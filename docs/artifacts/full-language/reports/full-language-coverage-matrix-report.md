@@ -6,8 +6,8 @@ Generated on: 2026-08-09
 
 - Matrix kind/schema: `gravity/full-language-coverage-matrix` / `1`
 - Matrix status: `incomplete`
-- Matrix semantic identity: `sha256:de0a61b46fb8a52bf892b4e321f23921535694cb312597e90e45d36175cda8ae`
-- Gap-report semantic identity: `sha256:6a2a78788e5413dbf5d86da865877711596683191ecf1290b2b6c9591db21349`
+- Matrix semantic identity: `sha256:93b6b775f30dde311b3be824b736962379e35f064374ab99b20e10cbfd3318c9`
+- Gap-report semantic identity: `sha256:4a5c6e53122b8714738682c45100da4ad0b8fb0385bde93b5ed0f6baf5d2796c`
 - Authority: non-authoritative observation
 - Completion, public authority, release readiness, self-hosting, and seed retirement are not claimed.
 
