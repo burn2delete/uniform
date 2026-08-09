@@ -5,10 +5,10 @@
   "scope": {
     "roots": ["src/gravity", "tools"],
     "excluded_segments": ["__pycache__"],
-    "inventory_count": 159,
-    "inventory_sha256": "sha256:57f0a92b0089b26b9607876c8fb0b8a2220f6a7234d42864c4b4b9fcad28720c",
-    "dependency_edge_count": 189,
-    "dependency_edge_sha256": "sha256:a97e2ad3dec16159064a0a225788a9ce7771aed2e9658e0f4e108fe6b5893b31"
+    "inventory_count": 161,
+    "inventory_sha256": "sha256:55a47d121dada9dfa54d7335a6b73dcc66f0269e76d980a078529732ab5187cf",
+    "dependency_edge_count": 190,
+    "dependency_edge_sha256": "sha256:265fcf887320b01426f863779b8708d3d9952c743f638a304056afcdb82f6d62"
   },
   "enums": {
     "categories": [
@@ -367,7 +367,8 @@
         "tools/validate_python_tooling_contract.py",
         "tools/validate_repository_hygiene.py",
         "tools/validate_safety_performance_gates.py",
-        "tools/validate_terminology_boundaries.py"
+        "tools/validate_terminology_boundaries.py",
+        "tools/validate_w1_executable_carrier_interface.py"
       ],
       "category": "validator",
       "role": "artifact-validator",
@@ -412,7 +413,8 @@
         "tools/validate_milestone_evidence.py",
         "tools/validate_project_structure.py",
         "tools/validate_safety_performance_gates.py",
-        "tools/validate_terminology_boundaries.py"
+        "tools/validate_terminology_boundaries.py",
+        "tools/validate_w1_executable_carrier_interface.py"
       ],
       "excludes": [],
       "category": "validator",
