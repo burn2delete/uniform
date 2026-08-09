@@ -2267,7 +2267,7 @@ class VerifyDevelopmentTests(unittest.TestCase):
                     self.assertEqual(expected_hash, hashlib.sha256(form.encode()).hexdigest())
                     observed += 1
         self.assertEqual(16, observed)
-        self.assertEqual(471, central.count("\n(deftest ") + central.startswith("(deftest "))
+        self.assertEqual(472, central.count("\n(deftest ") + central.startswith("(deftest "))
 
     def test_c4_c18_compatibility_batches_are_exact_routable_and_cacheable(self) -> None:
         manifest = verifier.load_manifest(ROOT / "tools" / "development_verification_manifest.json")
