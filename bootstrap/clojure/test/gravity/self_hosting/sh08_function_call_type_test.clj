@@ -15643,10 +15643,12 @@
           (is (= :rejected (:status (check (assoc established :operator changed))))))))
   ))
 
-(defn- list-predicate-input [argument-types]
-  (let [input (integral-ordering-input 'list? argument-types)]
-    (assoc input :binding-types (:types input)
-                 :products {:calls (get-in input [:core :calls]) :call-edges (get-in input [:core :call-edges]) :module (:module input)})))
+(defn- list-predicate-input
+  ([argument-types] (list-predicate-input 'list? argument-types))
+  ([operation argument-types]
+   (let [input (integral-ordering-input operation argument-types)]
+     (assoc input :binding-types (:types input)
+                  :products {:calls (get-in input [:core :calls]) :call-edges (get-in input [:core :call-edges]) :module (:module input)}))))
 
 (defn- list-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-listp-derive [core node call edge nodes bindings types forms]))
@@ -15670,8 +15672,8 @@
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/map :shape :literal :member-types []}
                   :gravity.type/never]]
-    (doseq [type families]
-      (let [{:keys [core nodes forms bindings products binding-types] :as input} (list-predicate-input [type])
+    (doseq [operation '[list? seq?] type families]
+      (let [{:keys [core nodes forms bindings products binding-types] :as input} (list-predicate-input operation [type])
             result (list-predicate-derived input) descriptor (:descriptor result)
             context {:ordering-core core :lookup-nodes nodes :lookup-forms (vec (vals forms))
                      :lookup-bindings (vec (vals bindings)) :shape-call-products products}
@@ -15683,7 +15685,9 @@
         (is (= (if (= :gravity.type/never type) :not-invoked :normal) (:application descriptor)))
         (is (= 'gravity.collections (:semantic-owner descriptor)))
         (is (= [] (:direct-effects descriptor) (:latent-effects descriptor) (:capabilities descriptor) (:thrown-error-effects descriptor)))
-        (is (= {:operation :list-family-classification :operand-evaluation :once :operand-position :non-tail
+        (is (= operation (:operation descriptor)))
+        (is (= {:operation (if (= 'seq? operation) :sequence-view-classification :list-family-classification)
+                :operand-evaluation :once :operand-position :non-tail
                 :construction :none :payload-evaluation :none :mutation :none :refinement :none} (:query-semantics descriptor)))
         (is (= :converged (:convergence-status inferred)))
         (is (= [] (:diagnostics inferred)))
@@ -15691,6 +15695,9 @@
         (is (= expected (get-in inferred [:type-table :call])))
         (is (= [(invoke-c7 'sh08-listp-constraint [descriptor])] (:constraints inferred)))
         ))
+    (let [input (list-predicate-input 'seq? [:gravity.type/list])]
+      (is (= :rejected (:status (list-predicate-derived (assoc-in input [:core :module :profile] :hosted)))))
+      (is (= :rejected (:status (list-predicate-derived (assoc-in input [:nodes :operator :attributes :symbol] 'list?))))))
     (doseq [arguments [[] [:gravity.type/bool :gravity.type/bool]]]
       (let [{:keys [core node call edge nodes bindings types forms] :as input} (list-predicate-input arguments)
             result (list-predicate-derived input)

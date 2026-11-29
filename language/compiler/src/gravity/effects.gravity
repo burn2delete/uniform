@@ -10018,8 +10018,10 @@
 (defn body-listp-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
-    [(= ['list? :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
-        [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
+    [(if (= 'list? (get binding :name)) true
+       (if (= 'seq? (get binding :name)) (= :meta (get module :profile)) false))
+     (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+        [(get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (= :jvm (get module :target))
@@ -10035,6 +10037,8 @@
   (if (body-listp-call-ids? node call)
 (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
+        operation (get binding :name)
+        classification (if (= operation 'seq?) :sequence-view-classification :list-family-classification)
         arguments (body-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
@@ -10057,7 +10061,9 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{list? gravity.core/list?} (get (get operator :attributes) :symbol)) false)
+           (if (= operation 'seq?)
+             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{seq? gravity.core/seq?} (get (get operator :attributes) :symbol)) false)
+             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{list? gravity.core/list?} (get (get operator :attributes) :symbol)) false))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
@@ -10065,11 +10071,12 @@
              (if (= 0 (count remaining)) true
                (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-list-predicate :version :sh08-list-predicate-v1
-       :operation 'list? :semantic-owner 'gravity.collections :intrinsic :gravity.collections/list-family-classification
+       :operation operation :semantic-owner 'gravity.collections
+       :intrinsic (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics {:operation :list-family-classification :operand-evaluation :once :operand-position :non-tail
+       :query-semantics {:operation classification :operand-evaluation :once :operand-position :non-tail
                          :construction :none :payload-evaluation :none :mutation :none :refinement :none}
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []

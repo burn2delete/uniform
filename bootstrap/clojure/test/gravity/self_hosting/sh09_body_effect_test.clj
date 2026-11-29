@@ -8386,13 +8386,14 @@
         input-fn (ns-resolve upstream 'list-predicate-input)
         derive (ns-resolve upstream 'list-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
+    (doseq [operation '[list? seq?]
+            type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}
                   {:kind :gravity.type/list :shape :homogeneous :element-type :gravity.type/string}
                   {:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword :gravity.type/string]} {:kind :gravity.type/map :shape :literal :member-types [:gravity.type/keyword :gravity.type/bool]}
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (input-fn [type])
+      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (input-fn operation [type])
             result (derive input) descriptor (:descriptor result)
             facts {:type-table (assoc types :operator descriptor :call (:type result))
                    :function-type-table [] :call-type-facts [(invoke 'sh08-listp-call-fact [descriptor module])]

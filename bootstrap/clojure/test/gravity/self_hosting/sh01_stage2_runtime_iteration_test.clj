@@ -28698,7 +28698,8 @@
           (is (= expected (c7 (symbol (str "sh08-" name "-binding?")) [binding module])))
           (is (= expected (body (symbol (str "body-" name "-binding?")) binding module)))
           (is (= expected (lower (symbol (str "p15-s23-" name "-binding?")) binding module))))))
-    (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
+    (doseq [operation '[list? seq?]
+            type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}
                   {:kind :gravity.type/list :shape :homogeneous :element-type :gravity.type/string}
@@ -28706,7 +28707,7 @@
                   {:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword :gravity.type/string]}
                   {:kind :gravity.type/map :shape :literal :member-types [:gravity.type/keyword :gravity.type/bool]}
                   {:kind :gravity.type/vector :shape :literal :element-types [:gravity.type/keyword]}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn [type])
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
                      :types (assoc types :operator descriptor :call (:type result))
@@ -28718,7 +28719,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "Set predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function 'list? :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function operation :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]
@@ -28764,6 +28765,10 @@
                                 [7M false] [7.0 false] [(float 7) false] [3/2 false] [(char 55) false]]]
         (is (= [expected "" :normal] (execute (predicate (literal value)))))
         (is (= [expected "operand\n" :normal] (execute (predicate (say (literal value)))))))
+      (doseq [[value expected] [[(clojure.lang.Cons. :head '()) true]
+                                [(seq [:head :tail]) true] ['() true] [[:head :tail] false]]]
+        (is (= [expected "operand\n" :normal]
+               (execute (assoc (predicate (say (literal value))) :function 'seq?)))))
       (is (= [:problem "operand\n" :thrown]
              (execute (predicate (say {:op :throw :value (literal :problem)})))))
       (let [instruction {:op :try :protected (predicate {:op :throw :value (literal "caught")})

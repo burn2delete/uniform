@@ -52,6 +52,11 @@ Collection semantics are owned by `gravity.collections`; a `gravity.core`
 compatibility binding does not change that ownership. Existing profile,
 target, effect, capability and safety legality requirements still apply.
 
+The Meta/JVM bootstrap also exposes unary `seq?` for sequence values. It
+recognizes actual sequence views and List values represented as sequences.
+It does not turn a merely traversable value into a sequence. It follows the
+same evaluation, effect and refinement rules as `list?`.
+
 ## Vector Family Predicate
 
 Unary `(vector? value)` returns Bool true exactly when the normally evaluated
