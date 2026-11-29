@@ -7046,10 +7046,10 @@
               :verification-ratio-denominator-zero nil)))))))
 
 (defn sh08-vf-original-expand-indexed [value kind size pending ancestors]
-  (let [items (vec value)]
+  (let [items (vec value) entries? (contains? #{:map :tree-map} kind)]
     (loop [i 0 out pending]
       (if (= i size) out
-        (if (contains? #{:map :tree-map} kind)
+        (if entries?
           (let [entry (get items i)]
             (recur (+ i 1)
               (conj (conj out [(get entry 0) false ancestors])
@@ -7062,23 +7062,34 @@
     (if (= 0 (count pending)) {:status :accepted}
       (let [frame (first pending) item (get frame 0) tail? (get frame 1)
             ancestors (get frame 2) tail (rest pending)
-            header (bootstrap-native-carrier-header item) kind (get header 0)
-            failure (sh08-vf-header-failure header tail?)]
-        (if (= failure nil)
-          (if (sh08-vf-ancestor? item ancestors)
-            (sh08-vf-data-failure :verification-native-cycle)
-            (if (contains? #{:map :tree-map :vector :set} kind)
-              (let [size (get header 2) path (conj ancestors item)]
-                (if (if (integer? size) (>= size 0) false)
-                  (let [expanded (sh08-vf-original-expand-indexed item kind size tail path)]
-                    (recur (if (= kind :set)
-                             (conj expanded [(get header 4) false path]) expanded)))
-                  (sh08-vf-data-failure :verification-native-extent)))
-              (if (= kind :list-node)
-                (let [path (conj ancestors item)]
-                  (recur (conj (conj tail [(get header 4) false path]) [(get header 5) true path])))
-                (recur tail))))
-          (sh08-vf-data-failure failure))))))
+            header (bootstrap-native-carrier-header item) kind (get header 0)]
+        ; These exact scalar tags have no payload check after the native
+        ; header. List-tail positions and metadata still need validation.
+        (if (if tail? false
+              (if (get header 1) false
+                (if (contains? #{:nil :boolean :character :integer8 :integer16 :integer32 :integer64
+                                 :big-int :big-integer :big-decimal :float32 :float64 :string :keyword
+                                 :empty-list} kind)
+                  true
+                  (if (= kind :symbol) (= true (get header 4)) false))))
+          (recur tail)
+          (let [failure (sh08-vf-header-failure header tail?)]
+            (if (= failure nil)
+              ; Only these containers can appear on the active ancestor path.
+              (if (contains? #{:map :tree-map :vector :set :list-node} kind)
+                (if (sh08-vf-ancestor? item ancestors)
+                  (sh08-vf-data-failure :verification-native-cycle)
+                  (let [path (conj ancestors item)]
+                    (if (= kind :list-node)
+                      (recur (conj (conj tail [(get header 4) false path]) [(get header 5) true path]))
+                      (let [size (get header 2)]
+                        (if (if (integer? size) (>= size 0) false)
+                          (let [expanded (sh08-vf-original-expand-indexed item kind size tail path)]
+                            (recur (if (= kind :set)
+                                     (conj expanded [(get header 4) false path]) expanded)))
+                          (sh08-vf-data-failure :verification-native-extent))))))
+                (recur tail))
+              (sh08-vf-data-failure failure))))))))
 
 (defn sh08-qd-failure [rule reason form expected actual]
   {:status :rejected :rule rule :reason reason :form form :expected expected :actual actual})
@@ -7266,12 +7277,18 @@
                                       (get result :expected) (get result :actual))))))
             (recur (rest remaining) types constraints diagnostics)))))))
 
-(defn sh08-qd-products [nodes source-forms module]
-  (if (= :accepted (get (sh08-vf-original-data [nodes source-forms module]) :status))
+(defn sh08-qd-products-with-core-check [nodes source-forms module native-core?]
+  ; The authenticated request already checked these same Core objects.
+  ; Source-form DATA receives its own walk on both paths.
+  (if (= :accepted (get (sh08-vf-original-data
+                          (if native-core? source-forms [nodes source-forms module])) :status))
     (sh08-qd-products-valid-data nodes source-forms module)
     {:type-table {} :constraints []
      :diagnostics [(sh08-bm-error "C7-VERIFY" :malformed-quoted-data-tree
                      {} :finite-native-quoted-data nil)]}))
+
+(defn sh08-qd-products [nodes source-forms module]
+  (sh08-qd-products-with-core-check nodes source-forms module false))
 
 (defn sh08-qd-shape [data node]
   (let [kind (get data :kind) children (get data :children)
@@ -11038,9 +11055,7 @@
         :validated-bare-set-and-independent-nonempty-keyword-anchor
         (get call :argument-node-ids))))))
 
-(defn sh08-bka-entry? [node call nodes bindings types module]
-  (if (types-set-equality-entry? node call nodes bindings types module)
-    true
+(defn sh08-bka-anchor-entry? [node call nodes bindings types module]
   ; Routing only. Neither the bare Set nor an empty anchor establishes a domain.
   (if (if (map? call) (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false) false)
     (if (sh08-sse-ids? [(get call :operator-binding-id)] 1)
@@ -11054,7 +11069,33 @@
               (if (sh08-bka-bare? left)
                 (if (sh08-bka-bare? right) true (map? right))
                 (if (sh08-bka-bare? right) (map? left) false))) true)
-          false)) false) false)))
+          false)) false) false))
+
+(defn sh08-bka-entry? [node call nodes bindings types module]
+  (if (types-set-equality-entry? node call nodes bindings types module)
+    true
+    (sh08-bka-anchor-entry? node call nodes bindings types module)))
+
+(defn sh08-bka-inference-entry? [node call nodes bindings types module]
+  ; The inference pass owns this table and its Core IDs. Rule out unrelated
+  ; calls from their local operands before walking the complete native DATA.
+  ; Potential Set applications still take the original validation path.
+  (let [args (get call :argument-node-ids)
+        bid (get call :operator-binding-id)]
+    (if (if (vector? args) (= 2 (count args)) false)
+      (if (if (sh08-sse-ids? args 2) (sh08-sse-ids? [bid] 1) false)
+        (let [binding (get bindings bid)
+              name (if (map? binding) (get binding :name) nil)]
+          (if (if (symbol? name) (= '= name) false)
+            (let [left (get types (get args 0)) right (get types (get args 1))]
+              (if (if (keyword? left)
+                    (if (keyword? right) (types-set-equality-type? [left right]) false)
+                    false)
+                (sh08-bka-entry? node call nodes bindings types module)
+                (sh08-bka-anchor-entry? node call nodes bindings types module)))
+            false))
+        (sh08-bka-entry? node call nodes bindings types module))
+      false)))
 
 (defn sh08-bka-inferred-call [core node call edge nodes bindings types]
   (if (types-set-equality-entry? node call nodes bindings types (get core :module))
@@ -18495,10 +18536,8 @@
 (defn sh08-kse-finish [header]
   (types-finish-boolean-result header))
 
-(defn sh08-kse-derive [core node call edge nodes bindings types forms]
-  (if (sh08-bka-entry? node call nodes bindings types (get core :module))
-    (sh08-bka-derive core node call edge nodes bindings types forms)
-    (if (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false)
+(defn sh08-kse-derive-without-bare-route [core node call edge nodes bindings types forms]
+  (if (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false)
       (if (if (sh08-sse-call-ids? node call)
             (sh08-sse-ids? (get (get forms (get (get node :source) :form-id)) :child-form-ids) 3) false)
         (let [args (get call :argument-node-ids) owner (get forms (get (get node :source) :form-id))
@@ -18531,7 +18570,12 @@
                 (if (= :string-set (get domain :comparison-domain)) :two-established-finite-string-set-values
                   :two-established-finite-keyword-set-values)) arguments)))
         (sh08-sm-failure "C7-VERIFY" :keyword-set-equality-source-mismatch nil :closed-equality-source-identities nil))
-      (sh08-sm-failure "C7-TYPE-MISMATCH" :keyword-set-equality-arity-mismatch nil :binary-equality-call nil))))
+      (sh08-sm-failure "C7-TYPE-MISMATCH" :keyword-set-equality-arity-mismatch nil :binary-equality-call nil)))
+
+(defn sh08-kse-derive [core node call edge nodes bindings types forms]
+  (if (sh08-bka-entry? node call nodes bindings types (get core :module))
+    (sh08-bka-derive core node call edge nodes bindings types forms)
+    (sh08-kse-derive-without-bare-route core node call edge nodes bindings types forms)))
 
 (defn sh08-kse-inferred-call [core node call edge nodes bindings types]
   (if (sh08-bka-entry? node call nodes bindings types (get core :module))
@@ -19033,13 +19077,17 @@
         domain))
     {:status :rejected :reason :vector-equality-arity-mismatch}))
 
-(defn sh08-ae-step [node types binding-types functions context]
+(defn sh08-ae-step-with-routing [node types binding-types functions context inference?]
   (if (if (if (sh08-sse-ids? (get node :children) 3)
           (sh08-sse-ids? [(get node :node-id) (get (get node :source) :form-id)
                           (get (get node :source) :syntax-id)] 3) false)
         (sh08-sse-call-ids? node (get (get context :ordering-operators) (first (get node :children)))) false)
-    (if (sh08-bka-entry? node (get (get context :ordering-operators) (first (get node :children)))
-          (get context :lookup-nodes) (get context :ordering-bindings) types (get (get context :ordering-core) :module))
+    (if (let [call (get (get context :ordering-operators) (first (get node :children)))
+              nodes (get context :lookup-nodes) bindings (get context :ordering-bindings)
+              module (get (get context :ordering-core) :module)]
+          (if inference?
+            (sh08-bka-inference-entry? node call nodes bindings types module)
+            (sh08-bka-entry? node call nodes bindings types module)))
       (sh08-bka-derive (get context :ordering-core) node
         (get (get context :ordering-operators) (first (get node :children)))
         (get (get context :ordering-edges) (get node :node-id))
@@ -19067,7 +19115,7 @@
           (sh08-le-derive (get context :ordering-core) node call edge
             (get context :lookup-nodes) (get context :ordering-bindings) types (get context :association-forms))
           (if keyword-set?
-            (sh08-kse-derive (get context :ordering-core) node call edge
+            (sh08-kse-derive-without-bare-route (get context :ordering-core) node call edge
               (get context :lookup-nodes) (get context :ordering-bindings) types (get context :association-forms))
             (if vector?
               (sh08-ve-derive (get context :ordering-core) node call edge
@@ -19078,6 +19126,9 @@
                   (sh08-ae-derive (get context :ordering-core) node call edge
                     (get context :lookup-nodes) (get context :ordering-bindings) types (get context :association-forms))))))))
     (sh08-sm-failure "C7-VERIFY" :keyword-set-equality-source-mismatch nil :closed-equality-source-identities nil)))
+
+(defn sh08-ae-step [node types binding-types functions context]
+  (sh08-ae-step-with-routing node types binding-types functions context false))
 
 (defn sh08-cq-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
@@ -23486,8 +23537,8 @@
         false))
     false))
 
-(defn sh08-ft-call-constraints-with-context
-  [calls edges nodes type-table binding-types function-types context]
+(defn sh08-ft-call-constraints-with-routing
+  [calls edges nodes type-table binding-types function-types context inference?]
   (loop [remaining calls remaining-edges edges next-bindings binding-types
          constraints [] diagnostics []]
     (if (= 0 (count remaining))
@@ -23500,8 +23551,9 @@
             operator-binding (get (get context :ordering-bindings)
                                   (get call :operator-binding-id))
             module (get (get context :ordering-core) :module)]
-        (if (sh08-bka-entry? node call nodes (get context :ordering-bindings)
-              type-table module)
+        (if (if inference?
+              (sh08-bka-inference-entry? node call nodes (get context :ordering-bindings) type-table module)
+              (sh08-bka-entry? node call nodes (get context :ordering-bindings) type-table module))
           (let [checked (sh08-bka-inferred-call
                           (get context :ordering-core) node call edge nodes
                           (get context :ordering-bindings) type-table)]
@@ -23746,6 +23798,11 @@
                                                 :expected :supported-local-first-order-call
                                                 :actual (get edge :classification)})}))))))))))))))
 
+(defn sh08-ft-call-constraints-with-context
+  [calls edges nodes type-table binding-types function-types context]
+  (sh08-ft-call-constraints-with-routing
+    calls edges nodes type-table binding-types function-types context false))
+
 (defn sh08-ft-call-constraints
   [calls edges nodes type-table binding-types function-types]
   (sh08-ft-call-constraints-with-context
@@ -23820,9 +23877,9 @@
             (sh08-ft-update-param-types
              function-result definition-types)
             call-result
-            (sh08-ft-call-constraints-with-context
+            (sh08-ft-call-constraints-with-routing
              calls edges node-index type-table definition-types
-             function-with-params context)
+             function-with-params context true)
             loop-result (if (map? (get context :loop-core))
                           (sh08-ft-loop-type-step (assoc (get context :loop-core) :loop-member-source
                             {:forms (get context :association-forms) :bindings (get context :ordering-bindings) :nodes node-index}) type-table (get call-result :binding-types))
@@ -23865,7 +23922,7 @@
                            (sh08-vp-step node type-table binding-types function-result context))
                          (sh08-nt-step node type-table binding-types function-result context))
                      (if (sh08-ae-node? node context)
-                       (sh08-ae-step node type-table binding-types function-result context)
+                       (sh08-ae-step-with-routing node type-table binding-types function-result context true)
                      (if (sh08-va-node? node context)
                        (sh08-va-step node type-table binding-types function-result context)
                      (if (sh08-si-node? node context)
@@ -25096,7 +25153,8 @@
                            :higher-order-functions :records :unions
                            :protocols :generics :casts :dynamic-boundaries]})))
 
-(defn sh08-ft-function-type-core-artifact-with-imports [core-artifact bindings source-forms imports]
+(defn sh08-ft-function-type-core-artifact-with-core-check
+  [core-artifact bindings source-forms imports native-core?]
   (if (map? core-artifact)
     (let [shape (sh08-validate-core-shape core-artifact)
           module (if (map? (get core-artifact :module))
@@ -25168,7 +25226,12 @@
                 function-skeletons
                 (sh08-ft-complete-function-skeletons
                  base-function-skeletons recursive-proof higher-order-proof)
-                quoted-products (sh08-qd-products (get shape :nodes) source-forms module)
+                quoted-products
+                (sh08-qd-products-with-core-check (get shape :nodes) source-forms module
+                  (if native-core?
+                    (if (bootstrap-native-identical? (get shape :nodes) (get core-artifact :nodes))
+                      (bootstrap-native-identical? module (get core-artifact :module)) false)
+                    false))
                 handler-products (sh08-eh-source-products core-artifact source-forms bindings)
                 unprojected-inference
                 (sh08-ft-infer-acyclic-with-context
@@ -25285,6 +25348,11 @@
    :independent-gravity-cryptographic-verification? false
    :host-digest-authority-retained? true
    :native-gravity-cryptographic-verification :pending})
+
+(defn sh08-ft-function-type-core-artifact-with-imports
+  [core-artifact bindings source-forms imports]
+  (sh08-ft-function-type-core-artifact-with-core-check
+    core-artifact bindings source-forms imports false))
 
 (defn sh08-ft-function-type-core-artifact-with-origins [core-artifact bindings source-forms]
   (sh08-ft-function-type-core-artifact-with-imports core-artifact bindings source-forms {}))
@@ -25577,9 +25645,9 @@
                         (sh08-im-imports request resolution (get producers :producers)) producers)
               result (if (= :accepted (get imports :status))
                        (sh08-im-result
-                         (sh08-ft-function-type-core-artifact-with-imports
+                         (sh08-ft-function-type-core-artifact-with-core-check
                            (get resolution :core) (get resolution :binding-table)
-                           (sh08-im-path request [:b47-context :authenticated-core-request :forms]) (get imports :imports))
+                           (sh08-im-path request [:b47-context :authenticated-core-request :forms]) (get imports :imports) true)
                          (get imports :imports))
                        (sh08-im-rejected-result request imports))
               next (get producers :memo memo)]

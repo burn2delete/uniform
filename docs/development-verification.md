@@ -162,6 +162,29 @@ blockers; an empty work queue does not establish completion. See the
 [Seedless workflow](../tools/seedless/README.md) for selection, recovery and
 execution boundaries.
 
+### Rerun the type checker on verified compiler Core
+
+Start the interactive development probe in a terminal:
+
+```bash
+clojure -J-Xmx2g -M:compiler-probe --type-replay
+```
+
+The initial run follows the full probe and prints its ordinary observation.
+If it reached C7, wait for the `:ready` message, edit
+`language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity` in the
+same checkout, and type `rerun` followed by Enter. Each replay compiles current
+C7 source and runs function typing and, on acceptance, typed-result
+verification on the latest complete module that reached C7. Its original
+verified Core request and any imported requests stay in memory in the same JVM.
+The result includes the Core identity, C7 source hash and plan identity,
+diagnostic or typed result identity, and elapsed milliseconds.
+
+Editing other compiler source, imports, host tooling or policy inputs
+invalidates the retained Core and requires a new session. EOF exits. The
+regular probe remains the Seedless workflow for a fresh frontend observation,
+and migration and release verification still require fresh evidence.
+
 ## Current-reader development
 
 The explicit current-reader route is for development and does not renew pinned

@@ -85,6 +85,27 @@
       (is (pos? (:whole-product-preflights original)))
       (is (< (:ancestor-visits current) (:ancestor-visits original))))))
 
+(deftest inferred-types-avoid-unrelated-set-routing-preflight
+  (let [base (support/atomic-equality-input [:gravity.type/string :gravity.type/string])
+        bare (support/atomic-equality-input [:gravity.type/set :gravity.type/set])
+        incompatible (support/atomic-equality-input [:gravity.type/set :gravity.type/string])
+        anchor (support/atomic-equality-input
+                 [:gravity.type/set {:kind :gravity.type/set :shape :literal
+                                     :element-types [:gravity.type/keyword]}])
+        non-equality (assoc-in bare [:bindings :ordering-binding :name] 'other)
+        malformed (update base :node dissoc :source)
+        run (fn [function input]
+              (let [{:keys [node call nodes bindings types module]} input]
+                (observe false #(support/invoke-c7 function [node call nodes bindings types module]))))]
+    (doseq [[input expected preflights] [[base false 0] [non-equality false 0]
+                                        [incompatible false 0] [anchor true 0]
+                                        [malformed true 0] [bare true 1]]]
+      (let [original (run 'sh08-bka-entry? input)
+            inferred (run 'sh08-bka-inference-entry? input)]
+        (is (= expected (:result original) (:result inferred)))
+        (is (= preflights (:routing-preflights inferred)))
+        (is (= preflights (:whole-product-preflights inferred)))))))
+
 (deftest bare-set-routing-preserves-native-lookup-order-development-kernel
   (let [base (support/atomic-equality-input [:gravity.type/set :gravity.type/set])
         non-equality (assoc-in base [:bindings :ordering-binding :name] 'other)

@@ -24,6 +24,62 @@
   (assoc-in (fixture/repository! (fixture/context))
             [:config :compiler-observation-command] compiler/command))
 
+(deftest type-replay-uses-current-c7-and-refuses-stale-core
+  (let [root (get-in (context) [:config :repo-dir])
+        c7 (io/file root probe/c7-source-path)
+        upstream (io/file (.getParentFile c7) "core.gravity")
+        snapshot (ns-resolve 'gravity.compiler-probe 'replay-inputs)
+        rerun (ns-resolve 'gravity.compiler-probe 'rerun-types)
+        api (ns-resolve 'gravity.compiler-probe 'api)
+        request {:canonical-core-artifact {:artifact-id "verified-core"}
+                 :module-type-inputs {:module-requests [{:imported "verified-core"}]}}
+        checkpoint {:subject {:core-artifact-id "verified-core" :core-verification :passed}
+                    :request request}
+        typed {:status :accepted :artifact-id-request {:domain :typed-core}}
+        calls (atom [])
+        during-type-check! (atom (constantly nil))]
+    (io/make-parents c7)
+    (spit upstream "original Core input")
+    (spit c7 "original C7")
+    (let [inputs (snapshot root ["language/compiler/src" probe/c7-source-path])]
+      (spit c7 "edited C7")
+      (with-redefs-fn
+        {api (fn [operation & arguments]
+               (case operation
+                 c-backend-stage2-plan-emitter-source-rule! {:emitter :emitter}
+                 p15-s23-stage2-compiler-artifact-plan
+                 (do (swap! calls conj (last arguments))
+                     {:plan-id "edited-plan"})
+                 p15-s23-c11-mir-digest
+                 (do (swap! calls conj (first arguments))
+                     "typed-core")
+                 p15-s23-stage2-runtime-execute-function
+                 (let [[_runtime plan function arguments] arguments]
+                   (swap! calls conj [(:plan-id plan) function arguments])
+                   (case function
+                     sh08-function-type-core-artifact (do (@during-type-check!) typed)
+                     sh08-verify-function-type-result {:status :passed}))))}
+        (fn []
+          (let [result (rerun root inputs checkpoint)]
+            (is (= :scoped-pass (:status result)))
+            (is (= "typed-core" (:typed-result-id result)))
+            (is (= (probe/input-sha256 root probe/c7-source-path)
+                   (get-in result [:c7 :source-sha256])))
+            (is (= ["edited C7"
+                    ["edited-plan" 'sh08-function-type-core-artifact [request]]
+                    ["edited-plan" 'sh08-verify-function-type-result [request typed]]
+                    (:artifact-id-request typed)]
+                   @calls)))
+          (reset! during-type-check! #(spit upstream "changed during C7"))
+          (let [result (rerun root inputs checkpoint)]
+            (is (= "C16-STALE" (get-in result [:failure :id])))
+            (is (nil? (:typed-result-id result))))
+          (reset! calls [])
+          (let [result (rerun root inputs checkpoint)]
+            (is (= "C16-STALE" (get-in result [:failure :id])))
+            (is (= ["language/compiler/src"] (get-in result [:failure :changed-inputs])))
+            (is (empty? @calls))))))))
+
 (def failure-key "compiler/SH-07/current-source-call")
 
 (defn observation [ctx key]
