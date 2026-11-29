@@ -227,6 +227,9 @@
     (> value 0)
     false))
 
+(defn ae-nonempty? [value]
+  (if (= (count value) 0) false true))
+
 (defn ae-keyword-vector? [values]
   (loop [values values]
     (if (vector? values)
@@ -561,8 +564,7 @@
                       (if (ae-sha256-id?
                            (get revision :builder-semantic-hash))
                         (if (map? (get revision :function-shapes))
-                          (if (> (count
-                                  (get revision :function-shapes)) 0)
+                          (if (ae-nonempty? (get revision :function-shapes))
                             (ae-path-neutral-semantic-value? revision)
                             false)
                           false)
@@ -669,7 +671,7 @@
           (if (= (get fact :input-count)
                  (ae-value-entry-count (get fact :input)))
             (if (ae-sha256-vector? (get fact :evidence-ids))
-              (if (> (count (get fact :evidence-ids)) 0)
+              (if (ae-nonempty? (get fact :evidence-ids))
                 (if (ae-path-neutral-semantic-value? (get fact :input))
                   (if (ae-path-neutral-semantic-value?
                        (get fact :output))
@@ -906,7 +908,7 @@
           edge-count (get closure :observed-edge-count)
           depth (get closure :observed-maximum-depth)]
       (if (vector? node-ids)
-        (if (> (count node-ids) 0)
+        (if (ae-nonempty? node-ids)
           (if (vector? edges)
             (if (vector? (get closure :fact-reference-ids))
               (if (vector? (get closure :origin-reference-ids))
@@ -982,11 +984,11 @@
   (if (ae-exact-keys?
        provenance #{:source-path :workspace-root :invocation-root})
     (if (string? (get provenance :source-path))
-      (if (> (count (get provenance :source-path)) 0)
+      (if (ae-nonempty? (get provenance :source-path))
         (if (string? (get provenance :workspace-root))
-          (if (> (count (get provenance :workspace-root)) 0)
+          (if (ae-nonempty? (get provenance :workspace-root))
             (if (string? (get provenance :invocation-root))
-              (> (count (get provenance :invocation-root)) 0)
+              (ae-nonempty? (get provenance :invocation-root))
               false)
             false)
           false)
@@ -1031,12 +1033,12 @@
                    (get descriptor :source-revision))
                 (if (ae-projection-contract-valid? contract)
                   (if (get projection-validation :valid?)
-                    (if (> (count projections) 0)
+                    (if (ae-nonempty? projections)
                       (if (= (get projection-validation :names)
                                (get contract
                                     :required-semantic-projections))
                           (if (get fact-validation :valid?)
-                            (if (> (count facts) 0)
+                            (if (ae-nonempty? facts)
                               (if (= (get fact-validation :names)
                                        (get contract
                                             :required-fact-families))
@@ -1050,14 +1052,14 @@
                                            facts
                                            (get fact-validation :names))
                                         (if (get identity-validation :valid?)
-                                          (if (> (count identities) 0)
+                                          (if (ae-nonempty? identities)
                                             (if (=
                                                    (get identity-validation
                                                         :names)
                                                    (get contract
                                                         :required-identity-subjects))
                                                 (if (vector? lineage)
-                                                  (if (> (count lineage) 0)
+                                                  (if (ae-nonempty? lineage)
                                                     (if (ae-lineage-valid?
                                                            lineage [])
                                                         (if (ae-reference-closure-valid?
