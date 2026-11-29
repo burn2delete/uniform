@@ -309,6 +309,17 @@
         pending
         (recur (rest remaining) (conj pending (first remaining)))))))
 
+(defn ae-map-children [value]
+  (let [entries (if (= (count value) 0)
+                  (list)
+                  (conj (rest value) (first value)))]
+    (loop [entries entries children []]
+      (if (= (count entries) 0)
+        children
+        (let [entry (first entries)]
+          (recur (rest entries)
+                 (conj (conj children (first entry)) (first (rest entry)))))))))
+
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
   (loop [pending (list value) result result]
@@ -320,13 +331,7 @@
           (recur pending (ae-conj-unique result (get value :digest-ref)))
           (let [children
                 (if (map? value)
-                  (loop [map-keys (keys value) children []]
-                    (if (= (count map-keys) 0)
-                      children
-                      (let [map-key (first map-keys)]
-                        (recur (rest map-keys)
-                               (conj (conj children map-key)
-                                     (get value map-key))))))
+                  (ae-map-children value)
                   (if (vector? value)
                     value
                     (if (set? value)
