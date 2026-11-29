@@ -12130,6 +12130,55 @@
            (invoke-c7 'sh08-ft-infer-node-nominal [(assoc-in (get-in input [:nodes :operator]) [:node-id] :escaped)
                                                  {} {} {} [] context])))))
 
+(deftest sh08-guarded-zero-comparison-refines-only-the-tested-parameter-read
+  (let [ordering (integral-ordering-input '>= [:gravity.type/unknown :gravity.type/integer])
+        predicate (integral-ordering-input 'integer? [:gravity.type/unknown])
+        owned #(assoc-in % [:evaluation :owner-function-syntax-id] :fn)
+        parameter {:binding-id :param :name 'value :binding-class :lexical :kind :local
+                   :definition-syntax-id :param-definition}
+        reference (fn [id]
+                    (owned {:node-id id :core-form :reference :children []
+                            :resolved-binding-ids [:param]
+                            :attributes {:symbol 'value :position :expression :binding-id :param
+                                         :binding-class :lexical :definition-syntax-id :param-definition}}))
+        condition (owned (assoc (:node predicate) :node-id :condition :children [:predicate :tested]
+                                :resolved-binding-ids [:predicate-binding]))
+        operator (owned (-> (get-in predicate [:nodes :operator])
+                            (assoc :node-id :predicate :resolved-binding-ids [:predicate-binding])
+                            (assoc-in [:attributes :binding-id] :predicate-binding)))
+        conditional (owned {:node-id :if :core-form :if :children [:condition :call :otherwise]})
+        nodes (merge (:nodes ordering)
+                     {:arg0 (reference :arg0) :tested (reference :tested)
+                      :arg1 {:node-id :arg1 :core-form :literal :children []
+                             :attributes {:literal-kind :integer :value 0}}
+                      :call (owned (:node ordering)) :condition condition :predicate operator
+                      :otherwise {:node-id :otherwise :core-form :literal :children []}
+                      :if conditional})
+        bindings (merge (:bindings ordering) {:param parameter
+                                              :predicate-binding (assoc (get-in predicate [:bindings :ordering-binding])
+                                                                        :binding-id :predicate-binding)})
+        core (assoc (:core ordering) :nodes (vec (vals nodes))
+                    :function-records [{:body-core-node-id :if :function-syntax-id :fn
+                                        :parameter-binding-ids [:param]}])
+        inferred (fn [nodes core bindings id types]
+                   (let [context (invoke-c7 'sh08-ft-source-join-context
+                                            [{:ordering-core (assoc core :nodes (vec (vals nodes)))
+                                              :lookup-nodes nodes :lookup-bindings (vec (vals bindings))}])]
+                     (invoke-c7 'sh08-ft-infer-node-nominal [(nodes id) {} types {} [] context])))]
+    (is (= :gravity.type/integer (inferred nodes core bindings :arg0 {})))
+    (is (= :gravity.type/unknown (inferred nodes core bindings :tested {})))
+    (is (= :gravity.type/i64 (inferred nodes core bindings :arg0 {:param :gravity.type/i64})))
+    (is (= :gravity.type/unknown
+           (inferred (assoc-in nodes [:if :children] [:condition :otherwise :call]) core bindings :arg0 {})))
+    (is (= :gravity.type/unknown
+           (inferred (assoc-in nodes [:arg1 :attributes :value] 1) core bindings :arg0 {})))
+    (is (= :gravity.type/unknown
+           (inferred nodes (assoc core :mutations [{:target-binding-id :param}]) bindings :arg0 {})))
+    (is (= :gravity.type/unknown
+           (inferred (assoc-in nodes [:tested :attributes :binding-id] :other) core bindings :arg0 {})))
+    (is (= :gravity.type/unknown
+           (inferred nodes core (assoc-in bindings [:predicate-binding :binding-class] :namespace) :arg0 {})))))
+
 (deftest sh08-boolean-match-development-kernel
   (let [{:keys [core products forms bindings remainder match-id scrutinee-id bodies]} (boolean-match-input)
         joined (invoke-c7 'sh08-bm-products [core products forms])

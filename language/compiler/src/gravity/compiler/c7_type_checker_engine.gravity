@@ -8054,6 +8054,50 @@
               (get (get context :ordering-edges) (get call :core-node-id))
               (get context :lookup-nodes) (get context :ordering-bindings) types (get core :module)) nil)))
 
+(defn sh08-guarded-integer-read? [node context]
+  ; C7/STD5: at a guarded zero comparison, Meta/JVM's generic integer
+  ; domain suffices for ordering. This establishes no width or range.
+  (let [id (get node :node-id)
+        parents (get context :ordering-parents)
+        use (get parents id)
+        branch (get parents (get use :owner))]
+    (if (= [1 1] [(get use :ordinal) (get branch :ordinal)])
+      (let [nodes (get context :lookup-nodes)
+            bindings (get context :ordering-bindings)
+            core (get context :ordering-core)
+            module (get core :module)
+            comparison (get nodes (get use :owner))
+            conditional (get nodes (get branch :owner))
+            zero (get nodes (get (get comparison :children) 2))
+            condition (get nodes (first (get conditional :children)))
+            operator (get nodes (first (get condition :children)))
+            tested (get nodes (get (get condition :children) 1))
+            bid (get (get node :attributes) :binding-id)
+            owner (get (get node :evaluation) :owner-function-syntax-id)
+            function (get (get context :ordering-functions) owner)]
+        (sh08-ft-all-true?
+          [(= [:meta :jvm] [(get module :profile) (get module :target)])
+           (= [:call :if :call :reference :literal]
+              [(get comparison :core-form) (get conditional :core-form)
+               (get condition :core-form) (get operator :core-form) (get zero :core-form)])
+           (= [3 3 2] [(count (get comparison :children)) (count (get conditional :children))
+                       (count (get condition :children))])
+           (= [0 :integer] [(get (get zero :attributes) :value)
+                             (get (get zero :attributes) :literal-kind)])
+           (sh08-io-binding? (get bindings (first (get comparison :resolved-binding-ids))) module)
+           (= (get operator :resolved-binding-ids) (get condition :resolved-binding-ids))
+           (sh08-ip-binding? (get bindings (first (get operator :resolved-binding-ids))) module)
+           (sh08-hl-reference? node bid bindings)
+           (sh08-hl-reference? tested bid bindings)
+           (contains? #{nil :immutable} (get (get bindings bid) :mutability))
+           (= false (contains? (get context :ordering-mutated-bindings) bid))
+           (= (get function :body-core-node-id) (get conditional :node-id))
+           (sh08-vector-contains? (get function :parameter-binding-ids) bid)
+           (= owner (get (get tested :evaluation) :owner-function-syntax-id)
+                    (get (get comparison :evaluation) :owner-function-syntax-id)
+                    (get (get condition :evaluation) :owner-function-syntax-id))]))
+      false)))
+
 (defn sh08-ft-infer-node-nominal
   [node type-table binding-types function-types edges context]
   (let [core-form (get node :core-form)
@@ -8076,10 +8120,11 @@
       (if (= core-form :collection-literal)
         (sh08-ft-collection-type node type-table)
         (if (= core-form :reference)
-          (let [intrinsic (sh08-io-occurrence node (get context :prior-type-table {}) context)]
-          (if (map? intrinsic) intrinsic (get binding-types
-               (get (get node :attributes) :binding-id)
-               :gravity.type/unknown)))
+          (let [intrinsic (sh08-io-occurrence node (get context :prior-type-table {}) context)
+                binding-type (get binding-types (get (get node :attributes) :binding-id) :gravity.type/unknown)]
+            (if (map? intrinsic) intrinsic
+              (if (if (sh08-ft-unknown? binding-type) (sh08-guarded-integer-read? node context) false)
+                :gravity.type/integer binding-type)))
           (if (= core-form :def)
             (get type-table (first children) :gravity.type/unknown)
             (if (= core-form :fn)
@@ -23766,11 +23811,21 @@
         result))))
 
 (defn sh08-ft-source-join-context [context]
-  (assoc context :ordering-operators (sh08-ft-index (get (get context :ordering-core) :calls) :operator-node-id)
-                  :ordering-edges (sh08-ft-index (get (get context :ordering-core) :call-edges) :call-core-node-id)
-                  :ordering-bindings (sh08-ft-binding-index (get context :lookup-bindings))
-                  :association-forms (if (map? (get context :lookup-forms)) (get context :lookup-forms)
-                                       (sh08-ft-index (get context :lookup-forms) :form-id))))
+  (let [core (get context :ordering-core)
+        module (get core :module)
+        parents (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+                  (sh08-ft-loop-kernel-parent-index (get core :nodes) (get context :lookup-nodes)) nil)]
+    (assoc context :ordering-operators (sh08-ft-index (get core :calls) :operator-node-id)
+                   :ordering-edges (sh08-ft-index (get core :call-edges) :call-core-node-id)
+                   :ordering-bindings (sh08-ft-binding-index (get context :lookup-bindings))
+                   :ordering-parents (get parents :index)
+                   :ordering-functions (sh08-ft-index (get core :function-records) :function-syntax-id)
+                   :ordering-mutated-bindings
+                   (loop [mutations (get core :mutations) ids #{}]
+                     (if (= 0 (count mutations)) ids
+                       (recur (rest mutations) (conj ids (get (first mutations) :target-binding-id)))))
+                   :association-forms (if (map? (get context :lookup-forms)) (get context :lookup-forms)
+                                        (sh08-ft-index (get context :lookup-forms) :form-id)))))
 
 (defn sh08-ft-infer-pass-products-prepared
   [nodes lexical-bindings definitions calls edges function-types
