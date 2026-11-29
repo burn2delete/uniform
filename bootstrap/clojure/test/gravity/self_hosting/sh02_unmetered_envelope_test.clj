@@ -132,6 +132,8 @@
            ['item [:symbol 'item]] [:item [:keyword :item]]
            [\x [:character \x]] [1.5 [:unsupported-scalar 1.5]]
            [{:digest-ref 0} [:digest-ref 0]]
+           [(sorted-map :digest-ref 1) [:digest-ref 1]]
+           [(sorted-map 'digest-ref 0) [:map #{[:entry [:symbol 'digest-ref] [:integer 0]]}]]
            [{:digest-ref -1} [:map #{[:entry [:keyword :digest-ref] [:integer -1]]}]]
            [{:digest-ref 1 :other 2}
             [:map #{[:entry [:keyword :digest-ref] [:integer 1]]

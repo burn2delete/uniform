@@ -260,10 +260,11 @@
 
 (defn ae-exact-digest-ref? [value]
   (if (map? value)
-    (if (= (count (keys value)) 1)
-      (if (= (first (keys value)) :digest-ref)
-        (ae-nonnegative-integer? (get value :digest-ref))
-        false)
+    (if (= (count value) 1)
+      (let [entry (first value)]
+        (if (= (first entry) :digest-ref)
+          (ae-nonnegative-integer? (second entry))
+          false))
       false)
     false))
 
