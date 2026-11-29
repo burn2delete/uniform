@@ -263,7 +263,7 @@
     (if (= (count value) 1)
       (let [entry (first value)]
         (if (= (first entry) :digest-ref)
-          (ae-nonnegative-integer? (second entry))
+          (ae-nonnegative-integer? (first (rest entry)))
           false))
       false)
     false))
