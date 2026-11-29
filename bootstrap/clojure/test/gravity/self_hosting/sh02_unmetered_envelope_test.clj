@@ -194,3 +194,14 @@
            (invoke-current-envelope 'ae-order-digest-dependencies [requests [12 13 2]])))
     (is (= []
            (invoke-current-envelope 'ae-order-digest-dependencies [requests []])))))
+
+(deftest maximum-reference-depth-follows-first-discovery
+  (let [edges [{:from :root :to :near}
+               {:from :root :to :shared}
+               {:from :near :to :shared}
+               {:from :shared :to :far}
+               {:from :far :to :root}]]
+    (is (= {:valid? true :reachable [:root :near :shared :far] :maximum-depth 2}
+           (invoke-current-envelope 'ae-reference-graph-validation [:root edges])))
+    (is (= {:valid? true :reachable [:root] :maximum-depth 0}
+           (invoke-current-envelope 'ae-reference-graph-validation [:root []])))))

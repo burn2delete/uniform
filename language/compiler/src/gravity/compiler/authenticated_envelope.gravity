@@ -867,6 +867,8 @@
 
 (defn ae-reference-graph-walk
   [pending edges reachable maximum-depth]
+  ; The FIFO queue discovers each node at its shortest depth. Any new
+  ; discovery is at least as deep as the previous one.
   (loop [pending pending edges edges reachable reachable maximum-depth maximum-depth]
     (if (= (count pending) 0)
       {:valid? true
@@ -882,13 +884,11 @@
           (let [neighbors (ae-reference-neighbors edges node-id [])
                 next-pending
                 (ae-reference-add-pending
-                 neighbors (+ depth 1) remaining)
-                next-maximum-depth
-                (if (> depth maximum-depth) depth maximum-depth)]
+                 neighbors (+ depth 1) remaining)]
             (recur
              next-pending edges
              (conj reachable node-id)
-             next-maximum-depth)))))))
+             depth)))))))
 
 (defn ae-reference-graph-validation [root-id edges]
   (ae-reference-graph-walk
