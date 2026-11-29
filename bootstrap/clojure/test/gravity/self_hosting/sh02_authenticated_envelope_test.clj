@@ -76,6 +76,22 @@
            [[] #{} false]]]
     (is (= accepted? (invoke-envelope 'ae-exact-keys? [value expected])))))
 
+(deftest logical-source-path-requires-valid-relative-segments
+  (doseq [[value accepted?]
+          [["source.gravity" true]
+           ["compiler/source.qst" true]
+           ["" false]
+           ["/source.gravity" false]
+           ["compiler/" false]
+           ["compiler//source.gravity" false]
+           ["compiler/./source.gravity" false]
+           ["compiler/../source.gravity" false]
+           ["compiler\\source.gravity" false]
+           ["C:source.gravity" false]
+           [nil false]]]
+    (is (= accepted? (invoke-envelope 'ae-logical-source-path? [value]))
+        (pr-str value))))
+
 (defn- canonical-id
   [value]
   (bootstrap/p15-s23-c6c10-canonical-digest

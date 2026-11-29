@@ -182,11 +182,10 @@
 
 (defn ae-logical-source-path? [value]
   (if (string? value)
-    (if (> (count value) 0)
-      (if (ae-logical-path-characters-valid? (vec value) 0)
-          (ae-logical-path-segments-valid? (vec value) [])
-          false)
-      false)
+    (let [characters (vec value)]
+      (if (ae-logical-path-characters-valid? characters 0)
+        (ae-logical-path-segments-valid? characters [])
+        false))
     false))
 
 (defn ae-reference-id-characters-valid? [characters index]
