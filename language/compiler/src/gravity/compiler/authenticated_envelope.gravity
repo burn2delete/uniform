@@ -127,6 +127,9 @@
       false)
     false))
 
+(defn ae-exact-key-list? [value expected :- (List Keyword)]
+  (ae-exact-keys? value (set expected)))
+
 (defn ae-lowercase-hex? [characters]
   (loop [characters characters]
     (if (= (count characters) 0)
@@ -544,13 +547,13 @@
               (recur (ae-push-children children pending)))))))))
 
 (defn ae-source-revision-valid? [revision]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        revision
-       #{:owner :source-language :logical-source-path
+       '(:owner :source-language :logical-source-path
          :source-content-hash :source-byte-count
          :plan-semantic-hash :functions-semantic-hash
          :builder-function :builder-semantic-hash
-         :function-shapes})
+         :function-shapes))
     (if (keyword? (get revision :owner))
       (if (= (get revision :source-language) :gravity)
         (if (ae-logical-source-path?
@@ -580,11 +583,11 @@
     false))
 
 (defn ae-projection-contract-valid? [contract]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        contract
-       #{:contract-kind :contract-version :profile :target
+       '(:contract-kind :contract-version :profile :target
          :required-semantic-projections :required-fact-families
-         :required-identity-subjects})
+         :required-identity-subjects))
     (if (keyword? (get contract :contract-kind))
       (if (= (get contract :contract-version) 1)
         (if (keyword? (get contract :profile))
@@ -613,8 +616,8 @@
     false))
 
 (defn ae-projection-valid? [projection]
-  (if (ae-exact-keys?
-       projection #{:name :role :entry-count :value})
+  (if (ae-exact-key-list?
+       projection '(:name :role :entry-count :value))
     (if (keyword? (get projection :name))
       (if (keyword? (get projection :role))
         (if (ae-nonnegative-integer? (get projection :entry-count))
@@ -661,10 +664,10 @@
           false)))))
 
 (defn ae-fact-transition-valid? [fact]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        fact
-       #{:name :disposition :input :output
-         :input-count :output-count :evidence-ids})
+       '(:name :disposition :input :output
+         :input-count :output-count :evidence-ids))
     (if (keyword? (get fact :name))
       (if (ae-nonnegative-integer? (get fact :input-count))
         (if (ae-nonnegative-integer? (get fact :output-count))
@@ -700,18 +703,18 @@
           {:valid? false :names names})))))
 
 (defn ae-effect-capability-relation-valid? [relation]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        relation
-       #{:effect-facts :capability-facts :capability-proof-facts
-         :effect-order :provider-selections :grant-scopes})
+       '(:effect-facts :capability-facts :capability-proof-facts
+         :effect-order :provider-selections :grant-scopes))
     (ae-path-neutral-semantic-value? relation)
     false))
 
 (defn ae-proof-composite-valid? [proof]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        proof
-       #{:proof-records :proof-certificate-table
-         :proof-summary :proof-usage})
+       '(:proof-records :proof-certificate-table
+         :proof-summary :proof-usage))
     (ae-path-neutral-semantic-value? proof)
     false))
 
@@ -727,10 +730,10 @@
            result))))))
 
 (defn ae-preservation-valid? [preservation facts fact-names]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        preservation
-       #{:requires :preserves :invalidates :regenerates
-         :residual-checks})
+       '(:requires :preserves :invalidates :regenerates
+         :residual-checks))
     (if (ae-keyword-vector? (get preservation :requires))
       (if (ae-keyword-vector? (get preservation :preserves))
         (if (ae-keyword-vector? (get preservation :invalidates))
@@ -754,8 +757,8 @@
     false))
 
 (defn ae-identity-subject-valid? [subject]
-  (if (ae-exact-keys?
-       subject #{:name :domain :preimage :observed-id})
+  (if (ae-exact-key-list?
+       subject '(:name :domain :preimage :observed-id))
     (if (keyword? (get subject :name))
       (if (keyword? (get subject :domain))
         (if (ae-path-neutral-semantic-value? (get subject :preimage))
@@ -779,10 +782,10 @@
           {:valid? false :names names})))))
 
 (defn ae-lineage-record-valid? [record]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        record
-       #{:stage :artifact-kind :semantic-id :artifact-id
-         :verification-id :relation})
+       '(:stage :artifact-kind :semantic-id :artifact-id
+         :verification-id :relation))
     (if (keyword? (get record :stage))
       (if (keyword? (get record :artifact-kind))
         (if (ae-sha256-id? (get record :semantic-id))
@@ -810,7 +813,7 @@
           false)))))
 
 (defn ae-reference-edge-valid? [edge node-ids]
-  (if (ae-exact-keys? edge #{:from :role :to})
+  (if (ae-exact-key-list? edge '(:from :role :to))
     (if (ae-scalar-identity? (get edge :from))
       (if (ae-scalar-identity? (get edge :to))
         (if (keyword? (get edge :role))
@@ -895,13 +898,13 @@
 
 
 (defn ae-reference-closure-valid? [closure]
-  (if (ae-exact-keys?
+  (if (ae-exact-key-list?
        closure
-       #{:root-id :node-ids :edges
+       '(:root-id :node-ids :edges
          :fact-reference-ids :origin-reference-ids
          :proof-reference-ids :runtime-check-reference-ids
          :observed-node-count :observed-edge-count
-         :observed-maximum-depth})
+         :observed-maximum-depth))
     (let [node-ids (get closure :node-ids)
           edges (get closure :edges)
           node-count (get closure :observed-node-count)
@@ -981,8 +984,8 @@
     false))
 
 (defn ae-actual-path-provenance-valid? [provenance]
-  (if (ae-exact-keys?
-       provenance #{:source-path :workspace-root :invocation-root})
+  (if (ae-exact-key-list?
+       provenance '(:source-path :workspace-root :invocation-root))
     (if (string? (get provenance :source-path))
       (if (ae-nonempty? (get provenance :source-path))
         (if (string? (get provenance :workspace-root))
@@ -997,13 +1000,13 @@
     false))
 
 (defn ae-descriptor-shape-valid? [descriptor]
-  (ae-exact-keys?
+  (ae-exact-key-list?
    descriptor
-   #{:artifact :schema-version :stage :artifact-kind
+   '(:artifact :schema-version :stage :artifact-kind
      :source-revision :projection-contract :semantic-projections
      :fact-transitions :effect-capability-relation :proof-composite
      :preservation :identity-subjects :lineage :reference-closure
-     :actual-path-provenance}))
+     :actual-path-provenance)))
 
 (defn ae-descriptor-validation [descriptor]
   (if (ae-descriptor-shape-valid? descriptor)
