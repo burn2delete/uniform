@@ -209,14 +209,12 @@
 
 (defn ae-logical-reference-id? [value]
   (if (string? value)
-    (if (> (count value) 0)
-      (let [characters (vec value)]
-          (if (ae-drive-absolute-reference-id? characters)
-            false
-            (if (ae-reference-id-characters-valid? characters 0)
-              (ae-logical-path-segments-valid? characters [])
-              false)))
-      false)
+    (let [characters (vec value)]
+      (if (ae-drive-absolute-reference-id? characters)
+        false
+        (if (ae-reference-id-characters-valid? characters 0)
+          (ae-logical-path-segments-valid? characters [])
+          false)))
     false))
 
 (defn ae-nonnegative-integer? [value]
