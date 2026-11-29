@@ -119,13 +119,7 @@
                         :later (list {:digest-ref 4}
                                      {:nested {:digest-ref 5}}))]
     (is (= [9 3 2 4 5]
-           (invoke-current-envelope 'ae-collect-digest-refs [refs [9 3]])))
-    (is (= [1 2 2 3 5 5]
-           (invoke-current-envelope 'ae-sort-ordinals [[5 2 1 5 2 3] []])))
-    (is (= [0 1 3 3 3 6]
-           (invoke-current-envelope 'ae-insert-ordinal [[1 3 3 6] 3 [0] false])))
-    (is (= [0 1 3 3 6]
-           (invoke-current-envelope 'ae-insert-ordinal [[1 3 3 6] 3 [0] true]))))
+           (invoke-current-envelope 'ae-collect-digest-refs [refs [9 3]]))))
   (doseq [[value expected]
           [[nil [:nil]] [false [:boolean false]] [true [:boolean true]]
            [-1 [:integer -1]] [17 [:integer 17]] ["17" [:string "17"]]
@@ -188,3 +182,12 @@
     (is (nil? (invoke-current-envelope 'ae-request-key-for-preimage
                                       [requests [::missing-preimage]])))
     (is (nil? (invoke-current-envelope 'ae-request-key-for-preimage [[] preimage])))))
+
+(deftest digest-dependencies-follow-prior-request-order
+  (let [requests (mapv #(hash-map :ordinal %) (range 13))]
+    (is (= [2 5 10 12]
+           (invoke-current-envelope 'ae-order-digest-dependencies [requests [12 2 10 5]])))
+    (is (= [12 13 2]
+           (invoke-current-envelope 'ae-order-digest-dependencies [requests [12 13 2]])))
+    (is (= []
+           (invoke-current-envelope 'ae-order-digest-dependencies [requests []])))))
