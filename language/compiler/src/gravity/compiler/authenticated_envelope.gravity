@@ -84,12 +84,7 @@
    :clojure-seed-boundary? true})
 
 (defn ae-vector-contains? [values value]
-  (loop [values values value value]
-    (if (= (count values) 0)
-      false
-      (if (= (first values) value)
-        true
-        (recur (rest values) value)))))
+  (contains? (set values) value))
 
 (defn ae-conj-unique [values value]
   (if (ae-vector-contains? values value)

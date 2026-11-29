@@ -84,6 +84,17 @@
   (#'gravity.self-hosting.sh02-authenticated-envelope-test/invoke-envelope
    function arguments))
 
+(deftest envelope-vector-membership-uses-stored-value-equality
+  (doseq [[values value expected]
+          [[[] nil false]
+           [[nil false :node 'node "node" 1] nil true]
+           [[nil false :node 'node "node" 1] false true]
+           [[nil false :node 'node "node" 1] 1N true]
+           [[:node 'node "node"] :missing false]
+           [[:node :node] :node true]]]
+    (is (= expected (invoke-current-envelope 'ae-vector-contains?
+                                             [values value])))))
+
 (deftest current-owner-has-an-acyclic-function-call-graph
   ;; The complete owner must pass C7's structural recursion gate before body
   ;; inference can inspect it. This is a seed-plan regression, not SH acceptance.
