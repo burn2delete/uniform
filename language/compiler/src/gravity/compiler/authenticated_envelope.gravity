@@ -299,14 +299,23 @@
             with-value (ae-collect-digest-refs (get value map-key) with-key)]
         (recur (rest map-keys) value with-value)))))
 
+(defn ae-push-children [children pending]
+  (let [reversed (loop [remaining children reversed (list)]
+                   (if (= (count remaining) 0)
+                     reversed
+                     (recur (rest remaining) (conj reversed (first remaining)))))]
+    (loop [remaining reversed pending pending]
+      (if (= (count remaining) 0)
+        pending
+        (recur (rest remaining) (conj pending (first remaining)))))))
+
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
-  (loop [pending [value] result result]
+  (loop [pending (list value) result result]
     (if (= (count pending) 0)
       result
-      (let [last-index (- (count pending) 1)
-            value (get pending last-index)
-            pending (subvec pending 0 last-index)]
+      (let [value (first pending)
+            pending (rest pending)]
         (if (ae-exact-digest-ref? value)
           (recur pending (ae-conj-unique result (get value :digest-ref)))
           (let [children
@@ -322,14 +331,8 @@
                     value
                     (if (set? value)
                       (vec value)
-                      (if (seq? value) (vec value) []))))
-                next-pending
-                (loop [index (- (count children) 1) next-pending pending]
-                  (if (< index 0)
-                    next-pending
-                    (recur (- index 1)
-                           (conj next-pending (get children index)))))]
-            (recur next-pending result)))))))
+                      (if (seq? value) (vec value) []))))]
+            (recur (ae-push-children children pending) result)))))))
 
 (defn ae-digest-ref [ordinal]
   {:digest-ref ordinal})
