@@ -4741,7 +4741,9 @@
                             premise
                             (assoc premise :member-invariant-bindings
                               member-bindings)))))
-                    checked)))
+                    ; A rejected transfer emits no loop constraints. Keep
+                    ; initializer facts for the next inference iteration.
+                    (assoc checked :inference-bindings (get result :bindings)))))
               slot-result)
             (sh08-ft-loop-kernel-failure :incoherent-loop-transfer
               id :original-nearest-tail-transfer transfer))
@@ -23891,7 +23893,8 @@
                           {:bindings (get call-result :binding-types) :constraints [] :issues []})]
         {:pass {:type-table type-table
          :binding-shapes binding-shapes :shape-call-context prepared
-         :binding-types (get loop-result :bindings (get call-result :binding-types))
+         :binding-types (get loop-result :bindings
+                         (get loop-result :inference-bindings (get call-result :binding-types)))
          :loop-member-products (get loop-result :member-invariants {})
          :function-types function-with-params
          :constraints (sh08-ft-add-values-to-set

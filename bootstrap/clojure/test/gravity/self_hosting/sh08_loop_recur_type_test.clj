@@ -344,6 +344,9 @@
     (is (= [:solved :solved :solved] (mapv :status (:constraints result))))
     (is (= :gravity.type/never (:result-type (last (:constraints result)))))
     (let [bad (c7-invoke 'sh08-ft-loop-type-step [core (assoc table :next-value :gravity.type/string) {}])]
+      (is (= :rejected (:status bad)))
+      (is (= {:again :gravity.type/bool :value :gravity.type/integer} (:inference-bindings bad)))
+      (is (nil? (:constraints bad)))
       (is (= ["C7-TYPE-MISMATCH" :next-value :gravity.type/integer :gravity.type/string]
              ((juxt :rule :core-node-id :expected :actual) (first (:issues bad))))))
     (let [pending (c7-invoke 'sh08-ft-loop-type-step [core (dissoc table :value-init) {}])]
