@@ -309,16 +309,20 @@
         pending
         (recur (rest remaining) (conj pending (first remaining)))))))
 
-(defn ae-map-children [value]
+(defn ae-map-children [value check-paths?]
   (let [entries (if (= (count value) 0)
                   (list)
                   (conj (rest value) (first value)))]
     (loop [entries entries children []]
       (if (= (count entries) 0)
         children
-        (let [entry (first entries)]
-          (recur (rest entries)
-                 (conj (conj children (first entry)) (first (rest entry)))))))))
+        (let [entry (first entries)
+              map-key (first entry)
+              map-value (first (rest entry))]
+          (if (if check-paths? (ae-physical-semantic-key? map-key map-value) false)
+            nil
+            (recur (rest entries)
+                   (conj (conj children map-key) map-value))))))))
 
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
@@ -331,7 +335,7 @@
           (recur pending (ae-conj-unique result (get value :digest-ref)))
           (let [children
                 (if (map? value)
-                  (ae-map-children value)
+                  (ae-map-children value false)
                   (if (vector? value)
                     value
                     (if (set? value)
@@ -420,7 +424,7 @@
                                    [:unsupported-scalar value]))))
                   (let [children
                         (if (= kind :map)
-                          (ae-map-children value)
+                          (ae-map-children value false)
                           (vec value))
                         tasks (loop [remaining children tasks []]
                                 (if (= (count remaining) 0)
@@ -517,25 +521,16 @@
         false))))
 
 (defn ae-path-neutral-semantic-value? [value]
-  (loop [pending [value]]
+  (loop [pending (list value)]
     (if (= (count pending) 0)
       true
-      (let [last-index (- (count pending) 1)
-            value (get pending last-index)
-            pending (subvec pending 0 last-index)]
+      (let [value (first pending)
+            pending (rest pending)]
         (if (ae-exact-digest-ref? value)
           false
           (let [children
                 (if (map? value)
-                  (loop [map-keys (keys value) children []]
-                    (if (= (count map-keys) 0)
-                      children
-                      (let [map-key (first map-keys)
-                            map-value (get value map-key)]
-                        (if (ae-physical-semantic-key? map-key map-value)
-                          nil
-                          (recur (rest map-keys)
-                                 (conj (conj children map-key) map-value))))))
+                  (ae-map-children value true)
                   (if (vector? value)
                     value
                     (if (set? value)
@@ -543,13 +538,7 @@
                       (if (seq? value) (vec value) []))))]
             (if (= children nil)
               false
-              (let [next-pending
-                    (loop [index (- (count children) 1) next-pending pending]
-                      (if (< index 0)
-                        next-pending
-                        (recur (- index 1)
-                               (conj next-pending (get children index)))))]
-                (recur next-pending)))))))))
+              (recur (ae-push-children children pending)))))))))
 
 (defn ae-source-revision-valid? [revision]
   (if (ae-exact-keys?
