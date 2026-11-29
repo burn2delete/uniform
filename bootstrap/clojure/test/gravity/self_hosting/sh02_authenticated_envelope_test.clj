@@ -92,6 +92,19 @@
     (is (= accepted? (invoke-envelope 'ae-logical-source-path? [value]))
         (pr-str value))))
 
+(deftest logical-reference-id-rejects-absolute-drive-prefixes
+  (doseq [[value accepted?]
+          [["" false]
+           ["C" true]
+           ["C:" true]
+           ["C:source.gravity" true]
+           ["compiler/source:1" true]
+           ["C:/source.gravity" false]
+           ["C:\\source.gravity" false]
+           ["/source.gravity" false]]]
+    (is (= accepted? (invoke-envelope 'ae-logical-reference-id? [value]))
+        (pr-str value))))
+
 (defn- canonical-id
   [value]
   (bootstrap/p15-s23-c6c10-canonical-digest

@@ -202,11 +202,10 @@
             (recur (rest characters) (+ index 1))))))))
 
 (defn ae-drive-absolute-reference-id? [characters]
-  (if (>= (count characters) 3)
-    (if (= (second characters) \:)
-      (= (first (rest (rest characters))) \/)
-      false)
-    false))
+  (let [suffix (rest characters)]
+    (if (= (first suffix) \:)
+      (= (first (rest suffix)) \/)
+      false)))
 
 (defn ae-logical-reference-id? [value]
   (if (string? value)
