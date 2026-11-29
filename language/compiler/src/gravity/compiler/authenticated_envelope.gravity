@@ -486,23 +486,20 @@
             1))))))
 
 (defn ae-physical-semantic-key? [map-key value]
-  (if (ae-vector-contains?
-       [:actual-path-provenance :actual-source-path :actual-path
-        :source-path :workspace-root :invocation-root :request-source
-        :source-root :root-path :directory :path]
-       map-key)
-    true
-    (if (= map-key :logical-source-path)
-      (if (ae-logical-source-path? value) false true)
-      (if (= map-key :file)
-        (if (string? value)
-          (if (ae-sha256-id? value) false true)
-          false)
-        (if (= map-key :source)
+  (if (keyword? map-key)
+    (if (contains? #{:actual-path-provenance :actual-source-path :actual-path
+                    :source-path :workspace-root :invocation-root :request-source
+                    :source-root :root-path :directory :path}
+                   map-key)
+      true
+      (if (= map-key :logical-source-path)
+        (if (ae-logical-source-path? value) false true)
+        (if (contains? #{:file :source} map-key)
           (if (string? value)
             (if (ae-sha256-id? value) false true)
             false)
-          false)))))
+          false)))
+    false))
 
 (defn ae-path-neutral-map? [map-keys value]
   (loop [map-keys map-keys value value]
