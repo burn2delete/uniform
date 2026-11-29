@@ -134,6 +134,9 @@
                     [:entry [:keyword :other] [:integer 2]]}]]
            [[] [:vector []]] ['() [:list []]] [#{} [:set #{}]] [{} [:map #{}]]
            [[1 :item] [:vector [[:integer 1] [:keyword :item]]]]
+           [[[1] [] '(2) nil]
+            [:vector [[:vector [[:integer 1]]] [:vector []]
+                      [:list [[:integer 2]]] [:nil]]]]
            ['(1 :item) [:list [[:integer 1] [:keyword :item]]]]
            [#{1 :item} [:set #{[:integer 1] [:keyword :item]}]]]]
     (is (= expected (invoke-current-envelope 'ae-digest-intern-key [value]))))
