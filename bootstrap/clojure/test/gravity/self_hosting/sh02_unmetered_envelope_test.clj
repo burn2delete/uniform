@@ -104,6 +104,17 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-reference-ids-accept-only-the-established-scalar-families
+  (let [ids [:node 'node -1 9223372036854775808N "graph/node" "sha256:leaf"]
+        invalid [nil false \a 1/2 "/graph/node" "C:/graph/node" "graph/../node"]]
+    (doseq [id ids]
+      (is (true? (invoke-current-envelope 'ae-scalar-identity? [id]))))
+    (doseq [id invalid]
+      (is (false? (invoke-current-envelope 'ae-scalar-identity? [id]))))
+    (is (true? (invoke-current-envelope 'ae-scalar-identity-vector? [ids])))
+    (is (false? (invoke-current-envelope 'ae-scalar-identity-vector? [(conj ids false)])))
+    (is (false? (invoke-current-envelope 'ae-scalar-identity-vector? [(seq ids)])))))
+
 (deftest envelope-vector-predicates-check-every-stored-member
   (let [digest (str "sha256:" (apply str (repeat 64 "a")))]
     (doseq [[function value expected]

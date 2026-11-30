@@ -125,15 +125,7 @@
   (sha256-id-vector? values))
 
 (defn ae-scalar-identity? [value]
-  (if (string? value)
-    (if (ae-sha256-id? value)
-      true
-      (ae-logical-reference-id? value))
-    (if (keyword? value)
-      true
-      (if (symbol? value)
-        true
-        (integer? value)))))
+  (native-reference-id? value))
 
 (defn ae-exact-digest-ref? [value]
   (if (map? value)
@@ -643,14 +635,7 @@
         false))))
 
 (defn ae-scalar-identity-vector? [values]
-  (loop [values values]
-    (if (vector? values)
-      (if (= (count values) 0)
-          true
-          (if (ae-scalar-identity? (first values))
-            (recur (vec (rest values)))
-            false))
-      false)))
+  (reference-id-vector? values))
 
 (defn ae-reference-neighbors [edges node-id result]
   (loop [edges edges node-id node-id result result]

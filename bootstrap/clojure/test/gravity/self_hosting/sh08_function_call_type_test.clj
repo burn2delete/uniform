@@ -7926,6 +7926,16 @@
       (is (= :rejected (:status (string-predicate-derived
                                 (assoc-in input [:forms :operator :value] 'sha256-id?))))))))
 
+(deftest sh08-checked-native-reference-id-development-kernel
+  (let [input (integral-ordering-input 'native-reference-id? [:gravity.type/unknown])
+        result (string-predicate-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= 'gravity.collections (get-in result [:descriptor :semantic-owner])))
+    (is (= :native-scalar-reference-id (get-in result [:descriptor :query-semantics :format])))
+    (is (= :rejected (:status (string-predicate-derived
+                              (assoc-in input [:forms :operator :value] 'logical-reference-id?)))))))
+
 (deftest sh08-checked-sha256-id-development-kernel
   (let [input (integral-ordering-input 'sha256-id? [:gravity.type/unknown])
         result (string-predicate-derived input)]
@@ -8226,7 +8236,8 @@
 
 (deftest sh08-checked-vector-member-domain-development-kernel
   (doseq [[operation domain] [['keyword-vector? :native-keyword]
-                              ['sha256-id-vector? :sha256-id-text]]]
+                              ['sha256-id-vector? :sha256-id-text]
+                              ['reference-id-vector? :native-scalar-reference-id]]]
     (let [input (integral-ordering-input operation [:gravity.type/unknown])
           result (vector-predicate-derived input)]
       (is (= :accepted (:status result)))

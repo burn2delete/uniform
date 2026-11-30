@@ -186,6 +186,12 @@ ID check, respectively. An empty native Vector passes either query. The
 queries validate the carrier and any view backing before reading members.
 Stored values are inspected as data and do not execute.
 
+For reference graph validation, `native-reference-id?` accepts native
+Keyword, Symbol, or exact Integer, and String when it passes the STD4
+logical-reference check. `reference-id-vector?` requires a native Vector
+of such values, including a validated view or an empty Vector. These
+queries do not coerce types or establish key presence.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

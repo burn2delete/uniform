@@ -49,6 +49,13 @@
                                          false)
                       :else (recur (inc index) start)))))))))
 
+(defn- p15-s23-stage2-native-reference-id?
+  [plan value]
+  (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
+    (if (= :string kind)
+      (p15-s23-stage2-logical-path? plan value true)
+      (contains? #{:keyword :symbol :integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind))))
+
 (defn- p15-s23-stage2-scalar-id?
   [plan value]
   (let [[kind metadata?] (p15-s23-stage2-native-carrier-header plan value)]
@@ -186,6 +193,14 @@
           (let [values (nth args 0)]
             (and (p15-s23-stage2-native-vector? plan values)
                  (every? #(p15-s23-stage2-sha256-id? plan %) values))))
+      native-reference-id?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-reference-id? plan (nth args 0)))
+      reference-id-vector?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [values (nth args 0)]
+            (and (p15-s23-stage2-native-vector? plan values)
+                 (every? #(p15-s23-stage2-native-reference-id? plan %) values))))
       logical-source-path?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-logical-path? plan (nth args 0) false))

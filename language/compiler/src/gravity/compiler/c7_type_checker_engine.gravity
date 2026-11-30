@@ -17624,7 +17624,7 @@
 (defn sh08-checked-text-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id?} name)
+      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id? native-reference-id?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
@@ -17681,7 +17681,8 @@
            (if checked?
              (let [names (get '{sha256-id? #{sha256-id? gravity.core/sha256-id?}
                                 logical-source-path? #{logical-source-path? gravity.core/logical-source-path?}
-                                logical-reference-id? #{logical-reference-id? gravity.core/logical-reference-id?}} name)]
+                                logical-reference-id? #{logical-reference-id? gravity.core/logical-reference-id?}
+                                native-reference-id? #{native-reference-id? gravity.core/native-reference-id?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{string? gravity.core/string?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -17693,11 +17694,12 @@
                      (contains? #{nil :gravity.type/unknown} (first remaining)))
                  false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-string-predicate :version :sh08-string-predicate-v1
-       :operation (get binding :name) :semantic-owner 'gravity.text
+       :operation name :semantic-owner (if (= name 'native-reference-id?) 'gravity.collections 'gravity.text)
        :intrinsic (if checked?
                     (get '{sha256-id? :gravity.text/sha256-id-classification
                            logical-source-path? :gravity.text/logical-source-path-classification
-                           logical-reference-id? :gravity.text/logical-reference-id-classification} name)
+                           logical-reference-id? :gravity.text/logical-reference-id-classification
+                           native-reference-id? :gravity.collections/checked-native-reference-id} name)
                     :gravity.text/string-family-classification)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
@@ -17705,10 +17707,12 @@
        :query-semantics (if checked?
                          {:operation (get '{sha256-id? :checked-sha256-id
                                             logical-source-path? :checked-logical-source-path
-                                            logical-reference-id? :checked-logical-reference-id} name)
+                                            logical-reference-id? :checked-logical-reference-id
+                                            native-reference-id? :checked-native-reference-id} name)
                           :format (get '{sha256-id? :sha256-prefix-and-lowercase-hex
                                          logical-source-path? :relative-source-path
-                                         logical-reference-id? :relative-reference-id} name)
+                                         logical-reference-id? :relative-reference-id
+                                         native-reference-id? :native-scalar-reference-id} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :string-family-classification :operand-evaluation :once :operand-position :non-tail
@@ -17979,7 +17983,7 @@
 (defn sh08-vector-members-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{keyword-vector? sha256-id-vector?} name)
+      (if (contains? '#{keyword-vector? sha256-id-vector? reference-id-vector?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
@@ -18035,7 +18039,8 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if checked?
              (let [names (get '{keyword-vector? #{keyword-vector? gravity.core/keyword-vector?}
-                                sha256-id-vector? #{sha256-id-vector? gravity.core/sha256-id-vector?}} name)]
+                                sha256-id-vector? #{sha256-id-vector? gravity.core/sha256-id-vector?}
+                                reference-id-vector? #{reference-id-vector? gravity.core/reference-id-vector?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{vector? gravity.core/vector?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -18055,7 +18060,9 @@
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :query-semantics (if checked?
                          {:operation :checked-vector-member-domain
-                          :member-domain (if (= name 'keyword-vector?) :native-keyword :sha256-id-text)
+                          :member-domain (get '{keyword-vector? :native-keyword
+                                                sha256-id-vector? :sha256-id-text
+                                                reference-id-vector? :native-scalar-reference-id} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :vector-family-classification :operand-evaluation :once :operand-position :non-tail
