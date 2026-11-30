@@ -925,8 +925,10 @@
         opaque (proxy [Object] []
                  (toString [] (swap! callbacks conj :render)
                    (throw (AssertionError. "quoted rendering"))))
-        opaque-products (invoke-c7 'sh08-qd-products
-                                   [[node] (conj (vec (vals forms)) {:unused opaque}) {}])]
+        opaque-forms (conj (vec (vals forms)) {:unused opaque})
+        opaque-products (invoke-c7 'sh08-qd-products [[node] opaque-forms {}])
+        opaque-products-checked-core (invoke-c7 'sh08-qd-products-with-core-check
+                                                [[node] opaque-forms {} true])]
     (is (= :accepted (:status result)) (pr-str result))
     (is (= :leaf (:value leaf)))
     (is (= (vec (repeat 192 0)) (get-in leaf [:origin :data-path])))
@@ -940,6 +942,7 @@
       (is (= :rejected (:status (invoke-c7 'sh08-qd-node [node changed])))))
     (is (= :malformed-quoted-data-tree
            (get-in opaque-products [:diagnostics 0 :reason])))
+    (is (= opaque-products opaque-products-checked-core))
     (is (empty? @callbacks))))
 
 (defn- pattern-alias-kernel-input []
@@ -23963,7 +23966,10 @@
       (is (= {:status :accepted} (original value))))
     (let [zero-denominator (clojure.lang.Ratio. java.math.BigInteger/ONE java.math.BigInteger/ZERO)]
       (is (= [:rejected :verification-ratio-denominator-zero]
-             ((juxt :status :reason) (data zero-denominator)))))))
+             ((juxt :status :reason) (data zero-denominator))
+             ((juxt :status :reason) (original zero-denominator)))))
+    (is (= {:status :rejected :reason :verification-carrier-metadata}
+           (original (with-meta '() {:inert true}))))))
 
 (deftest sh08-verifier-unmetered-native-comparison
   (let [compare-data #(invoke-c7 'sh08-vf-compare-data [%1 %2])]

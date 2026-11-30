@@ -16,6 +16,7 @@
 (def reader-path "bootstrap/gravity/src/gravity/bootstrap/reader.gravity")
 (def syntax-path "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity")
 (def emitter-path "bootstrap/gravity/p15_s23/emitter.gravity")
+(def c7-source-path "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
 (def cohort
   ;; docs/self-hosting-sh07-completion-plan.md, candidate-scope decision.
   ;; SH25 is the existing inventory; optional target entries are not a Linux
@@ -30,10 +31,7 @@
 (defn digest [value]
   (sha256 (.getBytes (pr-str value) "UTF-8")))
 
-(defn input-sha256
-  "Hash actual bytes, including every descendant of a declared directory.
-  Directory identities are ordered [relative-path byte-hash] rows."
-  [root path]
+(defn- hash-input [root path excluded-file]
   (let [root-path (.toPath (.getCanonicalFile (io/file root)))
         file (io/file root path)
         canonical (.toPath (.getCanonicalFile file))]
@@ -47,12 +45,19 @@
             (throw (ex-info "Probe input contains a symbolic link" {:path (str entry)}))))
         (digest (->> entries
                      (filter #(.isFile %))
+                     (remove #(= excluded-file %))
                      (map (fn [entry]
                             [(str/replace (str (.relativize canonical (.toPath (.getCanonicalFile entry)))) "\\" "/")
                              (sha256 (Files/readAllBytes (.toPath entry)))]))
                      (sort-by first)
                      vec)))
       (sha256 (Files/readAllBytes (.toPath file))))))
+
+(defn input-sha256
+  "Hash actual bytes, including every descendant of a declared directory.
+  Directory identities are ordered [relative-path byte-hash] rows."
+  [root path]
+  (hash-input root path nil))
 
 (def input-paths
   ;; Live planning and ownership context. These bytes remain current for
@@ -75,7 +80,7 @@
    "language/compiler/src/gravity/compiler/c5_name_resolution_namespace_analyzer.gravity"
    "language/compiler/src/gravity/compiler/c6_core_lowering_engine.gravity"
    "language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity"
-   "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity"
+   c7-source-path
    "language/compiler/src/gravity/checked_core.gravity"
    "language/compiler/src/gravity/compiler/l2_core_language_semantics.gravity"])
 
@@ -310,11 +315,13 @@
     (prn event)
     (flush)))
 
-(defn- compile-current [root relative]
-  (let [path (canonical root relative)
-        text (slurp path :encoding "UTF-8")
-        emitter (:emitter (api 'c-backend-stage2-plan-emitter-source-rule! path :jvm))]
+(defn- compile-source-plan [path text]
+  (let [emitter (:emitter (api 'c-backend-stage2-plan-emitter-source-rule! path :jvm))]
     (api 'p15-s23-stage2-compiler-artifact-plan emitter path text)))
+
+(defn- compile-current [root relative]
+  (let [path (canonical root relative)]
+    (compile-source-plan path (slurp path :encoding "UTF-8"))))
 
 (defn- current-emitter [root]
   ;; The existing development owner checks the current source snapshot, ABI,
@@ -455,6 +462,15 @@
                               :compiler-result-status (:status result)
                               :diagnostic diagnostic}))))))
 
+(defn- run-function-types! [invoke request enter-stage!]
+  (enter-stage! :function-types)
+  (let [typed (invoke 'sh08-function-type-core-artifact [request])]
+    (require-compiler-result! typed :accepted "Current C7")
+    (enter-stage! :type-verification)
+    (require-compiler-result!
+     (invoke 'sh08-verify-function-type-result [request typed]) :passed "Current C7 verification")
+    typed))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -484,10 +500,7 @@
              :reason "The terminal diagnostic needs a source-grounded owning implementation before dispatch."
              :diagnostic (diagnostic exception)}})
 
-(defn observe
-  "Run the declared development route. Full source is never replaced by an
-  extracted helper; stop at the first failed producer/consumer handoff."
-  [root]
+(defn- observe-with-c7 [root retain-c7!]
   (let [revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
         source-revision (str/trim (:out revision-result))
         _ (when-not (and (zero? (:exit revision-result))
@@ -569,15 +582,14 @@
                                    :recursion-components (get-in core [:gravity-core-boundary :canonical-core-artifact :recursion-components])
                                    :functions (mapv #(select-keys % [:ordinal :definition-name :function-syntax-id :function-core-node-id])
                                                     (get-in core [:gravity-core-boundary :canonical-core-artifact :function-records])))
-                          request (type-request component core report @type-requests)
-                          _ (reset! stage :function-types)
-                          _ (progress! {:component (:component-id component) :stage @stage :status :started})
-                          typed (type-api 'invoke-c7 'sh08-function-type-core-artifact [request])]
-                      (require-compiler-result! typed :accepted "Current C7")
-                      (reset! stage :type-verification)
-                      (progress! {:component (:component-id component) :stage @stage :status :started})
-                      (require-compiler-result!
-                       (type-api 'invoke-c7 'sh08-verify-function-type-result [request typed]) :passed "Current C7 verification")
+                          request (type-request component core report @type-requests)]
+                      (when retain-c7!
+                        (retain-c7! {:component component :subject @subject :request request}))
+                      (run-function-types! (partial type-api 'invoke-c7) request
+                                           (fn [next-stage]
+                                             (reset! stage next-stage)
+                                             (progress! {:component (:component-id component)
+                                                         :stage next-stage :status :started})))
                       (swap! type-requests assoc (:source-module component) request))
                     (swap! completed conj {:component-id (:component-id component)
                                            :source-path (:source-path component)
@@ -616,11 +628,114 @@
                        :exit (if (= :scoped-pass (:status outcome)) 0 1)}}
            outcome)))
 
-(defn -main [& arguments]
-  (when (seq arguments)
-    (throw (ex-info "compiler-probe uses the declared current source closure without filters" {:arguments arguments})))
-  (let [observation (observe (System/getProperty "user.dir"))]
+(defn observe
+  "Run the declared development route. Full source is never replaced by an
+  extracted helper; stop at the first failed producer/consumer handoff."
+  [root]
+  (observe-with-c7 root nil))
+
+(defn- replay-inputs [root paths]
+  ;; Whole source trees cover dynamic loads and source selection in the seed.
+  ;; The C7 engine is the only file that can change in this development loop.
+  (let [root (io/file (canonical root "."))
+        excluded-file (io/file root c7-source-path)]
+    (mapv (fn [path]
+            {:path path :sha256 (hash-input root path excluded-file)})
+          (remove #{c7-source-path} paths))))
+
+(defn- assert-replay-inputs! [root expected]
+  (let [actual (try
+                 (replay-inputs root (mapv :path expected))
+                 (catch java.io.IOException exception
+                   (throw (ex-info "A verified Core input could not be read. Restart the probe."
+                                   {:id "C16-STALE" :reason :upstream-input-unavailable}
+                                   exception))))
+        changed (into [] (keep (fn [[before after]]
+                                (when (not= before after) (:path before))))
+                      (map vector expected actual))]
+    (when (seq changed)
+      (throw (ex-info "Verified Core inputs changed. Restart the probe."
+                      {:id "C16-STALE" :reason :upstream-input-changed
+                       :changed-inputs changed})))))
+
+(defn- rerun-types [root inputs {:keys [component subject request]}]
+  (let [started (System/nanoTime)
+        stage (atom :replay-inputs)
+        compiler (atom nil)
+        outcome
+        (try
+          (assert-replay-inputs! root inputs)
+          (reset! stage :c7-plan)
+          (let [path (canonical root c7-source-path)
+                source (Files/readAllBytes (.toPath (io/file path)))
+                source-sha256 (sha256 source)]
+            (reset! compiler {:source-sha256 source-sha256})
+            (try
+              (let [plan (compile-source-plan path (String. source "UTF-8"))
+                    invoke (fn [function arguments]
+                             (api 'p15-s23-stage2-runtime-execute-function
+                                  {:engine :gravity-sh08-function-call-type-leaf :compiler-artifact-plan? true}
+                                  plan function arguments))]
+                (swap! compiler assoc :plan-id (:plan-id plan))
+                (let [typed (run-function-types! invoke request #(reset! stage %))]
+                  {:status :scoped-pass
+                   :typed-result-id (api 'p15-s23-c11-mir-digest (:artifact-id-request typed))}))
+              (finally
+                (assert-replay-inputs! root inputs)
+                (when-not (= source-sha256 (input-sha256 root c7-source-path))
+                  (throw (ex-info "C7 source changed during replay. Rerun the type checker."
+                                  {:id "COMPILER-PROBE-INPUT-CHANGED" :reason :c7-source-changed}))))))
+          (catch Exception exception
+            (cond-> (classify-failure component @stage exception)
+              (:changed-inputs (ex-data exception))
+              (assoc-in [:failure :changed-inputs] (:changed-inputs (ex-data exception))))))]
+    (merge {:mode :type-replay
+            :subject (select-keys subject [:source-path :source-sha256 :core-artifact-id :core-verification])
+            :upstream-input-id (digest inputs)
+            :c7 @compiler
+            :stage @stage
+            :elapsed-ms (quot (- (System/nanoTime) started) 1000000)}
+           outcome)))
+
+(defn- type-replay-loop [root]
+  (let [paths (vec (distinct (concat input-paths frontend-support-input-paths)))
+        inputs (replay-inputs root paths)
+        checkpoint (volatile! nil)
+        observation (observe-with-c7 root #(vreset! checkpoint %))
+        covered? (fn [{:keys [path]}]
+                   (some #(or (= % path) (str/starts-with? path (str % "/"))) paths))]
     (prn observation)
     (flush)
+    (if (and @checkpoint
+             (every? covered? (:inputs observation))
+             (not= "COMPILER-PROBE-INPUT-CHANGED" (get-in observation [:failure :id])))
+      (do
+        (assert-replay-inputs! root inputs)
+        (progress! {:mode :type-replay :status :ready
+                    :source (get-in @checkpoint [:subject :source-path])
+                    :command "rerun"})
+        (loop [exit (get-in observation [:terminal :exit])]
+          (if-let [line (read-line)]
+            (if (= "rerun" line)
+              (let [result (rerun-types root inputs @checkpoint)]
+                (prn result)
+                (flush)
+                (recur (if (= :scoped-pass (:status result)) 0 1)))
+              (do
+                (progress! {:mode :type-replay :command "rerun" :status :unknown-command})
+                (recur exit)))
+            exit)))
+      (get-in observation [:terminal :exit]))))
+
+(defn -main [& arguments]
+  (let [root (System/getProperty "user.dir")
+        exit (case (vec arguments)
+               [] (let [observation (observe root)]
+                    (prn observation)
+                    (flush)
+                    (get-in observation [:terminal :exit]))
+               ["--type-replay"] (type-replay-loop root)
+               (throw (ex-info "compiler-probe accepts only --type-replay"
+                               {:arguments arguments})))]
     (shutdown-agents)
-    (System/exit (get-in observation [:terminal :exit]))))
+    (System/exit exit)))
