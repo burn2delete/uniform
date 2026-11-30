@@ -253,6 +253,32 @@ Vector view. It rejects incompatible and empty carriers. The result has
 the opaque compiler-datum type from L5, including when the stored head
 is nil. The query evaluates the operand once and leaves the payload inert.
 
+The construction `(native-datum-list value)` in that scope stores one
+original operand in a new persistent List. It evaluates the operand once,
+keeps the stored value opaque, and records a bare List result and
+allocation on normal invocation.
+
+The query `(native-value-kind value)` in that scope classifies the
+checked native carrier as a Keyword. Exact integer widths and arbitrary
+precision integers share the `:integer` category. Persistent Maps, Sets,
+Lists, and Vectors have separate categories, including supported native
+sorted collections and validated Vector views. Unsupported carriers yield
+`:unsupported`. The query evaluates its operand once, leaves the stored
+payload inert, and records no type refinement for the operand.
+
+The query `(native-traversal-items value)` in that scope returns a bare
+persistent Vector. It reuses a native Vector or validated view, snapshots
+a native List or Set in stored iteration order, or returns the empty Vector
+for a native scalar. It checks each List link without evaluating its stored
+head. It rejects Maps, foreign carriers, and invalid storage. C8 records
+possible allocation for the snapshot.
+
+The conversion `(native-list-to-set values)` in that scope creates a
+persistent Set from the members of a native List. It validates its List
+and all stored member data before hashing or equality, rejects foreign
+carriers or invalid storage, and uses native Set duplicate elimination.
+C8 records possible Set allocation and C7 records a bare Set result.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

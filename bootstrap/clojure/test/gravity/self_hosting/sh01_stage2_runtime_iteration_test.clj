@@ -9463,7 +9463,11 @@
                                    ['native-map-entry-list :gravity.type/map]
                                    ['native-map-entry-list :gravity.type/never]
                                    ['native-first-datum :gravity.type/compiler-datum]
-                                   ['native-first-datum :gravity.type/never]]]
+                                   ['native-first-datum :gravity.type/never]
+                                   ['native-traversal-items :gravity.type/compiler-datum]
+                                   ['native-traversal-items :gravity.type/never]
+                                   ['native-list-to-set :gravity.type/compiler-datum]
+                                   ['native-list-to-set :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -10224,6 +10228,7 @@
 (deftest current-gravity-list-construction-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'list-construction-input)
+        datum-input (ns-resolve upstream 'datum-list-input)
         derive (ns-resolve upstream 'list-construction-derived) c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
@@ -10234,8 +10239,9 @@
     (doseq [arguments [[] [:gravity.type/string] [:gravity.type/nil :gravity.type/bool :gravity.type/map]
                        [wide]
                        [{:kind :gravity.type/list :element-types [:gravity.type/string] :shape :literal}]
-                       [:gravity.type/never :gravity.type/string] [:gravity.type/string :gravity.type/never]]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn arguments)
+                       [:gravity.type/never :gravity.type/string] [:gravity.type/string :gravity.type/never]
+                       [:gravity.type/compiler-datum]]]
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((if (= [:gravity.type/compiler-datum] arguments) datum-input input-fn) arguments)
             result (derive input) descriptor (:descriptor result) normal? (= :normal (:application descriptor))
             names (zipmap (:argument-node-ids call) (map #(symbol (str "value" %)) (range)))
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -10244,7 +10250,9 @@
                      :locals names :parameter-types types}
             compile #(invoke 'p15-s23-typed-compile-node % :call ) lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'list :args (mapv #(hash-map :op :local :name (names %)) (:argument-node-ids call))} (:value lowered)))
+        (is (= {:op :builtin-call :function (:operation descriptor)
+                :args (mapv #(hash-map :op :local :name (names %)) (:argument-node-ids call))}
+               (:value lowered)))
         (when (= [wide] arguments)
           (is (= :accepted (:status result)))
           (is (= 1025 (count (get-in descriptor [:argument-types 0 :element-types]))))
@@ -11183,6 +11191,7 @@
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
                        [:gravity.type/vector :gravity.type/integer]
+                       [:gravity.type/vector :gravity.type/compiler-datum]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]
@@ -28742,7 +28751,7 @@
           (is (= expected (c7 (symbol (str "sh08-" name "-binding?")) [binding module])))
           (is (= expected (body (symbol (str "body-" name "-binding?")) binding module)))
           (is (= expected (lower (symbol (str "p15-s23-" name "-binding?")) binding module))))))
-    (doseq [operation '[list? seq? native-nonempty?]
+    (doseq [operation '[list? seq? native-nonempty? native-value-kind]
             type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}

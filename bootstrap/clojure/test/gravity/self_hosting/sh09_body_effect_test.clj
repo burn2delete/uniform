@@ -699,7 +699,11 @@
                                    ['native-map-entry-list :gravity.type/map]
                                    ['native-map-entry-list :gravity.type/never]
                                    ['native-first-datum :gravity.type/compiler-datum]
-                                   ['native-first-datum :gravity.type/never]]]
+                                   ['native-first-datum :gravity.type/never]
+                                   ['native-traversal-items :gravity.type/compiler-datum]
+                                   ['native-traversal-items :gravity.type/never]
+                                   ['native-list-to-set :gravity.type/compiler-datum]
+                                   ['native-list-to-set :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -724,11 +728,15 @@
             record (get-in graph [:nodes (ids :call)]) normal? (not= :gravity.type/never input-type)
             suffix? (= 'native-rest-list operation)
             map-entries? (= 'native-map-entry-list operation)
-            latent (if (or suffix? map-entries?) [:memory/allocate] [])
+            traversal? (= 'native-traversal-items operation)
+            list-to-set? (= 'native-list-to-set operation)
+            latent (if (or suffix? map-entries? traversal? list-to-set?) [:memory/allocate] [])
             direct (if normal? (set latent) #{})
             allocation-rule (cond
                               suffix? :sh09-checked-native-list-suffix-allocation-v1
-                              map-entries? :sh09-checked-native-map-entry-list-allocation-v1)]
+                              map-entries? :sh09-checked-native-map-entry-list-allocation-v1
+                              traversal? :sh09-checked-native-traversal-vector-allocation-v1
+                              list-to-set? :sh09-checked-native-list-set-allocation-v1)]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
         (is (= direct (:direct record) (:transitive record)))
@@ -1477,13 +1485,15 @@
 (deftest body-list-construction-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'list-construction-input) derive (ns-resolve upstream 'list-construction-derived)
+        input-fn (ns-resolve upstream 'list-construction-input)
+        datum-input (ns-resolve upstream 'datum-list-input) derive (ns-resolve upstream 'list-construction-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [arguments [[] [:gravity.type/string] [:gravity.type/nil :gravity.type/bool :gravity.type/string]
                        [:gravity.type/map {:kind :gravity.type/list :element-types [:gravity.type/string] :shape :literal}]
                        [:gravity.type/never :gravity.type/string] [:gravity.type/string :gravity.type/never]
-                       [:gravity.type/never :gravity.type/never]]]
-      (let [base (-> (input-fn arguments) (assoc-in [:module :effects] [:memory/allocate])
+                       [:gravity.type/never :gravity.type/never]
+                       [:gravity.type/compiler-datum]]]
+      (let [base (-> ((if (= [:gravity.type/compiler-datum] arguments) datum-input input-fn) arguments) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
@@ -1870,6 +1880,7 @@
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword]} :gravity.type/never]
                        [:gravity.type/never :gravity.type/keyword]
                        [:gravity.type/vector :gravity.type/unknown]
+                       [:gravity.type/vector :gravity.type/compiler-datum]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]
@@ -8452,7 +8463,7 @@
         input-fn (ns-resolve upstream 'list-predicate-input)
         derive (ns-resolve upstream 'list-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [operation '[list? seq? native-nonempty?]
+    (doseq [operation '[list? seq? native-nonempty? native-value-kind]
             type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}
@@ -8485,7 +8496,7 @@
         (let [operand (if (= :gravity.type/never type) #{:error/throw} #{:io/write})
               record (leaf 'body-node-record node nil {:operator {:type descriptor :transitive #{}}
                                                        :arg0 {:type type :transitive operand}}
-                           (if (= :gravity.type/never type) :gravity.type/never :gravity.type/bool))]
+                           (:type result))]
           (is (= #{} (:direct record)))
           (is (= operand (:transitive record)))
           (is (nil? (:allocation record))))
@@ -8499,7 +8510,7 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-listp-context changed facts bindings)))))
-        (let [invalid-type (if (= operation 'native-nonempty?) :unsupported-type :gravity.type/unknown)
+        (let [invalid-type (if (contains? '#{native-nonempty? native-value-kind} operation) :unsupported-type :gravity.type/unknown)
               changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-listp-context request changed bindings)))))))
     (let [visits (atom 0)

@@ -4215,13 +4215,25 @@
 
 (defn body-lc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
-  (body-all?
-    [(= ['list :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+  (let [name (get binding :name)]
+   (body-all?
+    [(if (= 'native-datum-list name)
+       (= [:meta :jvm] [(get module :profile) (get module :target)]) (= 'list name))
+     (= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
-     (contains? (set (get binding :target-set)) :all)]) false))
+     (contains? (set (get binding :target-set)) :all)])) false))
+
+(defn body-lc-operand-validation [arguments binding]
+  (if (= 'native-datum-list (get binding :name))
+    (if (if (= 1 (count arguments))
+          (if (keyword? (first arguments))
+            (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
+      {:status :accepted}
+      (body-lc-validate-types arguments))
+    (body-lc-validate-types arguments)))
 
 (defn body-lc-source [core node call edge nodes bindings types module validation]
   (if (body-lc-native-map? validation)
@@ -4230,6 +4242,7 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (body-io-child-types args types)
+        datum-list? (= 'native-datum-list (get binding :name))
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -4251,19 +4264,26 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{list gravity.core/list} (get (get operator :attributes) :symbol))
+           (if datum-list?
+             (if (= 1 (count args))
+               (contains? '#{native-datum-list gravity.core/native-datum-list} (get (get operator :attributes) :symbol)) false)
+             (contains? '#{list gravity.core/list} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (= :accepted (get validation :status))] )
       {:kind :gravity.type/applied-list-construction :version :sh08-list-construction-v1
-       :operation 'list :semantic-owner 'gravity.collections :intrinsic :gravity.collections/evaluated-list
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if datum-list? :gravity.collections/opaque-datum-list :gravity.collections/evaluated-list)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :construction-policy {:value-kind :list :order :operand-order :operand-evaluation :once-left-to-right
+       :construction-policy (if datum-list?
+                            {:value-kind :list :operand-evaluation :once :operand-storage :opaque
+                             :payload-evaluation :none :allocation :normal-invocation}
+                            {:value-kind :list :order :operand-order :operand-evaluation :once-left-to-right
                              :values :preserved :nesting :preserved :duplicates :preserved
-                             :allocation :normal-invocation-even-empty}
+                             :allocation :normal-invocation-even-empty})
        :value-origin {:kind :evaluated-list-construction :operand-node-ids args}
 
        :application (if invoked? :normal :not-invoked)
@@ -4296,7 +4316,8 @@
 
 (defn body-lc-finish [header]
   (let [type (if (= :normal (get header :application))
-               {:kind :gravity.type/list :element-types (get header :argument-types) :shape :literal} :gravity.type/never)]
+               (if (= 'native-datum-list (get header :operation)) :gravity.type/list
+                 {:kind :gravity.type/list :element-types (get header :argument-types) :shape :literal}) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn body-lc-context [request facts bindings]
@@ -4316,7 +4337,8 @@
                            :bindings bindings :type-checks checks}}
                 (let [call (first remaining) args (get call :argument-node-ids)]
                   (if (body-lc-binding? (get bindings (get call :operator-binding-id)) (get core :module))
-                    (let [validation (body-lc-validate-types (body-io-child-types args (get facts :type-table)))]
+                    (let [validation (body-lc-operand-validation (body-io-child-types args (get facts :type-table))
+                                       (get bindings (get call :operator-binding-id)))]
                       (if (= :accepted (get validation :status))
                         (recur (rest remaining) (assoc checks (get call :core-node-id) validation))
                         (body-failure :body-list-construction-operand-type-required)))
@@ -4353,10 +4375,79 @@
       (body-lc-call-valid? core facts (get context :bindings) node (get (get context :calls) id)
                           (get (get context :edges) id) (get context :nodes)) false)))
 
+(def body-lq-checked-operations
+  '{native-first-map
+    {:operator-symbols #{native-first-map gravity.core/native-first-map}
+     :input-kinds #{:gravity.type/list :gravity.type/vector}
+     :return :gravity.type/map :effects []
+     :intrinsic :gravity.collections/checked-native-sequence-head-map
+     :query-policy {:input :nonempty-native-list-or-vector :selection :stored-head :result-carrier :native-map
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :native-list-or-validated-vector :copy :none}
+     :value-origin :checked-sequence-head}
+    native-rest-list
+    {:operator-symbols #{native-rest-list gravity.core/native-rest-list}
+     :input-kinds #{:gravity.type/list :gravity.type/vector}
+     :return :gravity.type/list :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-list-suffix
+     :query-policy {:input :native-list-or-vector :selection :ordered-suffix :result-carrier :native-list
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :native-list-or-validated-vector :list-tail :existing
+                      :vector-tail :persistent-list-materialization :empty-suffix :persistent-empty-list}
+     :value-origin :checked-sequence-suffix}
+    native-map-entry-list
+    {:operator-symbols #{native-map-entry-list gravity.core/native-map-entry-list}
+     :input-kinds #{:gravity.type/map}
+     :return :gravity.type/list :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-map-entry-list
+     :query-policy {:input :native-map :selection :stored-map-entries :entry-carrier :persistent-key-value-vector
+                    :result-carrier :native-list :operand-evaluation :once :payload-evaluation :none
+                    :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-list-of-entry-vectors :order :stored-entry-order
+                      :stored-keys-and-values :shallow-share :immutable-result true}
+     :value-origin :checked-map-entries}
+    native-first-datum
+    {:operator-symbols #{native-first-datum gravity.core/native-first-datum}
+     :input-kinds #{:gravity.type/list :gravity.type/vector}
+     :return :gravity.type/compiler-datum :effects []
+     :intrinsic :gravity.collections/checked-native-datum-head
+     :query-policy {:input :nonempty-native-list-or-vector :selection :stored-head :result-carrier :opaque-compiler-datum
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :native-list-or-validated-vector :copy :none}
+     :value-origin :checked-sequence-head}
+    native-traversal-items
+    {:operator-symbols #{native-traversal-items gravity.core/native-traversal-items}
+     :input-kinds #{:gravity.type/list :gravity.type/set :gravity.type/vector
+                    :gravity.type/nil :gravity.type/bool :gravity.type/integer :gravity.type/decimal :gravity.type/ratio
+                    :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
+                    :gravity.type/u8 :gravity.type/u16 :gravity.type/u32 :gravity.type/u64
+                    :gravity.type/f32 :gravity.type/f64 :gravity.type/character :gravity.type/string
+                    :gravity.type/symbol :gravity.type/keyword}
+     :return :gravity.type/vector :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-traversal-items
+     :query-policy {:input :native-non-map-datum :selection :stored-traversal-items :result-carrier :native-vector
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-vector :vector :original :list-or-set :materialized
+                      :scalar :empty-vector :order :stored-order :items :shallow-share}
+     :value-origin :checked-traversal-items}
+    native-list-to-set
+    {:operator-symbols #{native-list-to-set gravity.core/native-list-to-set}
+     :input-kinds #{:gravity.type/list}
+     :return :gravity.type/set :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-list-set
+     :query-policy {:input :native-list :selection :all-stored-members :result-carrier :native-set
+                    :member-validation :entire-native-data-before-hashing
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-set :duplicates :eliminate :items :shallow-share}
+     :value-origin :checked-list-to-set}})
+
+(defn body-lq-checked-operation [operation]
+  (if (symbol? operation) (get body-lq-checked-operations operation) nil))
+
 (defn body-lq-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
-    [(if (contains? '#{native-first-map native-rest-list native-map-entry-list native-first-datum} (get binding :name))
+    [(if (map? (body-lq-checked-operation (get binding :name)))
        (= [:meta :jvm] [(get module :profile) (get module :target)])
        (contains? '#{first rest empty?} (get binding :name)))
      (= [(get binding :name) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
@@ -5890,7 +5981,9 @@
 
 (defn body-vrest-allocation [node graph]
   (let [descriptor (get (get graph (first (get node :children))) :type)
-        entries? (= 'native-map-entry-list (get descriptor :operation))]
+        entries? (= 'native-map-entry-list (get descriptor :operation))
+        traversal? (= 'native-traversal-items (get descriptor :operation))
+        list-to-set? (= 'native-list-to-set (get descriptor :operation))]
     (if (if (= :call (get node :core-form)) (= :gravity.type/applied-vector-rest (get descriptor :kind)) false)
       {:rule-version :sh09-vector-rest-allocation-v1 :collection-kind :list :value-kind :list
        :behavior :possible-persistent-list-suffix-construction :condition :normal-operand-completion
@@ -5899,17 +5992,28 @@
        :allocation-policy (get descriptor :allocation-policy) :storage-policy (get descriptor :storage-policy)
        :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}
       (if (if (= :call (get node :core-form))
-            (if (= :gravity.type/applied-list-query (get descriptor :kind))
-              (if entries? true (= 'native-rest-list (get descriptor :operation))) false) false)
-        {:rule-version (if entries? :sh09-checked-native-map-entry-list-allocation-v1
-                          :sh09-checked-native-list-suffix-allocation-v1) :collection-kind :list :value-kind :list
-         :behavior (if entries? :ordered-map-entry-vector-and-list-construction
-                     :possible-persistent-list-suffix-construction)
-         :condition (if entries? :normal-map-operand :normal-vector-operand)
+            (if (= :gravity.type/applied-list-query (get descriptor :kind)) list-to-set? false) false)
+        {:rule-version :sh09-checked-native-list-set-allocation-v1 :collection-kind :set :value-kind :set
+         :behavior :possible-persistent-set-construction :condition :normal-validated-list-operand
          :normal-completion-possible? (= :normal (get descriptor :application))
          :extent :runtime-value-dependent :storage-policy (get descriptor :storage-policy)
          :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}
-        nil))))
+      (if (if (= :call (get node :core-form))
+            (if (= :gravity.type/applied-list-query (get descriptor :kind))
+              (if traversal? true (if entries? true (= 'native-rest-list (get descriptor :operation)))) false) false)
+        {:rule-version (if traversal? :sh09-checked-native-traversal-vector-allocation-v1
+                         (if entries? :sh09-checked-native-map-entry-list-allocation-v1
+                           :sh09-checked-native-list-suffix-allocation-v1))
+         :collection-kind (if traversal? :vector :list) :value-kind (if traversal? :vector :list)
+         :behavior (if traversal? :ordered-list-or-set-vector-snapshot
+                     (if entries? :ordered-map-entry-vector-and-list-construction
+                       :possible-persistent-list-suffix-construction))
+         :condition (if traversal? :normal-list-or-set-operand
+                      (if entries? :normal-map-operand :normal-vector-operand))
+         :normal-completion-possible? (= :normal (get descriptor :application))
+         :extent :runtime-value-dependent :storage-policy (get descriptor :storage-policy)
+         :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}
+        nil)))))
 
 (defn body-vemp-ids? [node call nodes bindings module]
   (if (if (map? node) (map? call) false)
@@ -6186,7 +6290,7 @@
                   (recur (+ index 1)) false)))) false) false) false)))
 
 (defn body-lq-validate-types [arguments binding]
-  (if (if (contains? '#{native-first-map native-rest-list native-map-entry-list native-first-datum} (get binding :name))
+  (if (if (map? (body-lq-checked-operation (get binding :name)))
         (if (= 1 (count arguments))
           (if (keyword? (first arguments)) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false) false)
     {:status :accepted}
@@ -6202,12 +6306,9 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
-        checked-head? (= 'native-first-map (get binding :name))
-        checked-tail? (= 'native-rest-list (get binding :name))
-        map-entries? (= 'native-map-entry-list (get binding :name))
-        datum-head? (= 'native-first-datum (get binding :name))
-        checked? (if checked-head? true (if checked-tail? true (if map-entries? true datum-head?)))
-        latent (if checked-tail? [:memory/allocate] (if map-entries? [:memory/allocate] []))
+        checked (body-lq-checked-operation (get binding :name))
+        checked? (map? checked)
+        latent (get checked :effects [])
         vector-first? (if (= 'first (get binding :name))
                         (if (map? (first arguments)) (= :gravity.type/vector (get (first arguments) :kind)) false) false)
         caller (loop [remaining (get core :function-records)]
@@ -6229,10 +6330,7 @@
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if checked?
-             (contains? (if checked-head? '#{native-first-map gravity.core/native-first-map}
-                           (if map-entries? '#{native-map-entry-list gravity.core/native-map-entry-list}
-                             (if datum-head? '#{native-first-datum gravity.core/native-first-datum}
-                               '#{native-rest-list gravity.core/native-rest-list}))) (get (get operator :attributes) :symbol))
+             (contains? (get checked :operator-symbols) (get (get operator :attributes) :symbol))
              (if (= 'first (get binding :name))
              (contains? '#{first gravity.core/first} (get (get operator :attributes) :symbol))
              (if (= 'rest (get binding :name))
@@ -6246,8 +6344,8 @@
              (if checked?
                (let [kind (if (map? input) (get input :kind) input)]
                  (if (keyword? kind)
-                   (contains? (if map-entries? #{:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never}
-                               #{:gravity.type/list :gravity.type/vector :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never}) kind) false))
+                   (if (contains? #{:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never} kind)
+                     true (contains? (get checked :input-kinds) kind)) false))
                (if vector-first?
                (if (vector? (get input :element-types)) (> (count (get input :element-types)) 0) false)
              (if (= input :gravity.type/never) true
@@ -6256,46 +6354,25 @@
                    (if (map? input) (= :gravity.type/list (get input :kind)) false)))))))] )
       (let [header {:kind :gravity.type/applied-list-query :version :sh08-list-query-v1
        :operation (get binding :name) :semantic-owner 'gravity.collections
-       :intrinsic (if checked-head? :gravity.collections/checked-native-sequence-head-map
-                    (if checked-tail? :gravity.collections/checked-native-list-suffix
-                      (if map-entries? :gravity.collections/checked-native-map-entry-list
-                        (if datum-head? :gravity.collections/checked-native-datum-head :gravity.collections/persistent-list-query))))
+       :intrinsic (get checked :intrinsic :gravity.collections/persistent-list-query)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-policy (if datum-head?
-                       {:input :nonempty-native-list-or-vector :selection :stored-head :result-carrier :opaque-compiler-datum
-                        :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
-                       (if map-entries?
-                       {:input :native-map :selection :stored-map-entries :entry-carrier :persistent-key-value-vector
-                        :result-carrier :native-list :operand-evaluation :once :payload-evaluation :none
-                        :invalid-carrier :reject :safety :runtime-checked}
-                       (if checked-tail?
-                       {:input :native-list-or-vector :selection :ordered-suffix :result-carrier :native-list
-                        :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
-                       (if checked-head?
-                       {:input :nonempty-native-list-or-vector :selection :stored-head :result-carrier :native-map
-                        :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+       :query-policy (if checked? (get checked :query-policy)
                        (if (= 'empty? (get binding :name))
                        {:input :persistent-list :operand-evaluation :once :payload-evaluation :none
                         :original :unchanged :test :zero-elements :static-length :not-required}
                      {:input :persistent-list :operand-evaluation :once :payload-evaluation :none
                       :original :unchanged :order :stored-order
                       :head-knowledge (if (body-hl-type? (first arguments)) :homogeneous-requires-nonempty :finite-positional)
-                      :suffix-knowledge (if (body-hl-type? (first arguments)) :homogeneous-preserved :available-positional-or-bare)})))))
-       :storage-policy (if map-entries?
-                         {:representation :persistent-list-of-entry-vectors :order :stored-entry-order
-                          :stored-keys-and-values :shallow-share :immutable-result true}
-                         (if checked-tail?
-                         {:representation :native-list-or-validated-vector :list-tail :existing
-                          :vector-tail :persistent-list-materialization :empty-suffix :persistent-empty-list}
-                         (if (if checked-head? true datum-head?) {:representation :native-list-or-validated-vector :copy :none}
+                      :suffix-knowledge (if (body-hl-type? (first arguments)) :homogeneous-preserved :available-positional-or-bare)}))
+       :storage-policy (if checked? (get checked :storage-policy)
                          (if (= 'empty? (get binding :name))
                          {:representation :development-persistent-list :empty? :stored-emptiness-test :copy :none}
                        {:representation :development-persistent-list :first :stored-head-value
-                        :rest :existing-immutable-tail :retention :may-retain-input-storage :copy :none}))))
-       :value-origin {:kind (if (if checked-head? true datum-head?) :checked-sequence-head (if checked-tail? :checked-sequence-suffix
-                                     (if map-entries? :checked-map-entries :list-value-query))) :operation (get binding :name) :operand-node-id (first args)}
+                        :rest :existing-immutable-tail :retention :may-retain-input-storage :copy :none}))
+       :value-origin {:kind (get checked :value-origin :list-value-query)
+                      :operation (get binding :name) :operand-node-id (first args)}
 
        :application (if invoked? :normal :not-invoked)
        :latent-effects latent :direct-effects (if invoked? latent []) :capabilities [] :thrown-error-effects []
@@ -6372,10 +6449,9 @@
 
 (defn body-lq-finish [header]
   (let [input (first (get header :argument-types))
+        checked (body-lq-checked-operation (get header :operation))
         type (if (= :not-invoked (get header :application)) :gravity.type/never
-               (if (= 'native-first-datum (get header :operation)) :gravity.type/compiler-datum
-                 (if (contains? '#{native-rest-list native-map-entry-list} (get header :operation)) :gravity.type/list
-                 (if (= 'native-first-map (get header :operation)) :gravity.type/map
+               (if (map? checked) (get checked :return)
                  (if (= 'empty? (get header :operation)) :gravity.type/bool
                  (if (= 'first (get header :operation))
                    (if (body-hl-type? input) (get (get header :head-proof) :result-type)
@@ -6384,7 +6460,7 @@
                    (if (if (= input :gravity.type/list) true (body-hl-type? input)) input
                      (assoc input :element-types
                        (if (= 0 (count (get input :element-types))) []
-                         (subvec (get input :element-types) 1 (count (get input :element-types))))))))))))]
+                         (subvec (get input :element-types) 1 (count (get input :element-types))))))))))]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn body-hl-parent-index [records nodes]
@@ -6524,7 +6600,7 @@
         binding (if (body-sse-ids? [(get call :operator-binding-id)] 1)
                   (get bindings (get call :operator-binding-id)) nil)
         name (if (map? binding) (get binding :name) nil)
-        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum} name) false)
+        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set} name) false)
         unary-value-query? (if (if (symbol? name) (contains? '#{keys empty? rest} name) false)
                               (if (vector? args) (= 1 (count args)) false) false)
         node (get nodes (get call :core-node-id))
@@ -6610,7 +6686,7 @@
                              (if (body-sse-ids? [bid] 1)
                                (let [binding (get bindings bid)
                                      name (if (map? binding) (get binding :name) nil)]
-                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum} name) false)
+                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set} name) false)
                                    (if (if (if (= 'keys name) true (= 'rest name))
                                          (if (keyword? (get binding :binding-class))
                                            (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true)
@@ -8433,7 +8509,7 @@
            (if checked?
              (let [receiver (first arguments)]
                (if (if (map? receiver) (= :gravity.type/map (get receiver :kind))
-                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/never} receiver) false))
+                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never} receiver) false))
                  (let [key (get arguments 1)]
                    (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false)) false))
              (if (= 2 (count args)) (body-mg-present-operands? arguments args nodes) (body-mg-operands? arguments invoked?)))
@@ -9147,7 +9223,7 @@
                 (if (keyword? right)
                   (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
                                :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
-                               :gravity.type/unknown :gravity.type/never} right) false)) false)))]
+                               :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} right) false)) false)))]
         (if supported?
           {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
           {:status :rejected :reason :scalar-id-membership-operand-type-required}))
@@ -10259,9 +10335,11 @@
                        (get (get node :source) :syntax-id)] 6) false) false) false))
 
 (defn body-listp-domain [arguments binding module]
-  (if (if (= 'native-nonempty? (get binding :name))
+  (if (if (contains? '#{native-nonempty? native-value-kind} (get binding :name))
         (if (= [:meta :jvm] [(get module :profile) (get module :target)])
-          (= arguments [:gravity.type/unknown]) false) false)
+          (if (if (vector? arguments) (= 1 (count arguments)) false)
+            (let [type (first arguments)]
+              (if (keyword? type) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type) false)) false) false) false)
     {:status :accepted}
     (body-lc-validate-types arguments)))
 
@@ -10270,7 +10348,7 @@
   (body-all?
     [(if (= 'list? (get binding :name)) true
        (if (symbol? (get binding :name))
-         (if (contains? '#{seq? native-nonempty?} (get binding :name)) (= :meta (get module :profile)) false)
+         (if (contains? '#{seq? native-nonempty? native-value-kind} (get binding :name)) (= :meta (get module :profile)) false)
          false))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
@@ -10291,8 +10369,10 @@
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         operation (get binding :name)
         nonempty? (= operation 'native-nonempty?)
-        classification (if nonempty? :checked-native-nonemptiness
-                         (if (= operation 'seq?) :sequence-view-classification :list-family-classification))
+        kind? (= operation 'native-value-kind)
+        classification (if kind? :checked-native-value-kind
+                         (if nonempty? :checked-native-nonemptiness
+                           (if (= operation 'seq?) :sequence-view-classification :list-family-classification)))
         arguments (body-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
@@ -10317,6 +10397,7 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if (symbol? (get (get operator :attributes) :symbol))
              (let [names (get '{native-nonempty? #{native-nonempty? gravity.core/native-nonempty?}
+                                native-value-kind #{native-value-kind gravity.core/native-value-kind}
                                 seq? #{seq? gravity.core/seq?} list? #{list? gravity.core/list?}} operation)]
                (contains? names (get (get operator :attributes) :symbol)))
              false)
@@ -10326,20 +10407,24 @@
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
                (if (if (= nil (first remaining)) true
-                     (if nonempty? false (= :gravity.type/unknown (first remaining))))
+                     (if (if nonempty? true kind?) false (= :gravity.type/unknown (first remaining))))
                  false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-list-predicate :version :sh08-list-predicate-v1
        :operation operation :semantic-owner 'gravity.collections
-       :intrinsic (if nonempty? :gravity.collections/checked-native-nonemptiness
-                    (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification))
+       :intrinsic (if kind? :gravity.collections/checked-native-value-kind
+                    (if nonempty? :gravity.collections/checked-native-nonemptiness
+                      (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification)))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :query-semantics (let [query {:operation classification :operand-evaluation :once :operand-position :non-tail
                                       :construction :none :payload-evaluation :none :mutation :none :refinement :none}]
-                         (if nonempty?
-                           (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
-                           query))
+                         (if kind?
+                           (assoc query :domain :native-scalar-or-persistent-collection
+                             :result-domain :value-kind-keyword :invalid-carrier-result :unsupported)
+                           (if nonempty?
+                             (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
+                             query)))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -10368,7 +10453,10 @@
      :dispatch :direct-list-predicate :applied-list-predicate descriptor :effect-facts-source :audited-list-predicate-intrinsic}))
 
 (defn body-listp-finish [header]
-  (body-normal-or-never-result-finish header))
+  (if (= 'native-value-kind (get header :operation))
+    (let [type (if (= :normal (get header :application)) :gravity.type/keyword :gravity.type/never)]
+      (assoc header :parameter-types (get header :argument-types) :return type :result-type type))
+    (body-normal-or-never-result-finish header)))
 
 (defn body-listp-source-groups? [core forms calls]
   (loop [groups [[(get core :nodes) :node-id]

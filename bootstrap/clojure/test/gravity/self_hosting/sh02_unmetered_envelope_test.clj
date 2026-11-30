@@ -321,20 +321,57 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest digest-traversal-classifies-native-sorted-sets-without-comparison
+  (let [calls (atom 0)
+        entries (sorted-set-by
+                 (fn [a b]
+                   (swap! calls inc)
+                   (compare (:digest-ref a) (:digest-ref b)))
+                 {:digest-ref 4} {:digest-ref 1})]
+    (reset! calls 0)
+    (is (= [1 4] (invoke-current-envelope 'ae-collect-digest-refs [entries []])))
+    (is (zero? @calls))))
+
+(deftest digest-traversal-walks-native-list-links-without-realizing-foreign-tails
+  (let [refs (cons {:digest-ref 8} (list {:digest-ref 2} {:digest-ref 8}))]
+    (is (= [8 2] (invoke-current-envelope 'ae-collect-digest-refs [refs []]))))
+  (let [calls (atom 0)
+        tail (lazy-seq (swap! calls inc) (list {:digest-ref 2}))]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-collect-digest-refs
+                                                   [(cons {:digest-ref 1} tail) []])))))
+    (is (zero? @calls))))
+
+(deftest digest-interning-checks-members-before-set-hashing
+  (let [calls (atom 0)
+        foreign (reify Object (hashCode [_] (swap! calls inc) 0))]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-digest-intern-key
+                                                   [(array-map :slot foreign)])))))
+    (is (zero? @calls))))
+
 (deftest map-traversal-snapshots-stored-entry-order-without-key-lookup
   (let [calls (atom 0)
         payload (Object.)
         value (sorted-map-by (fn [a b] (swap! calls inc) (compare a b))
                              :z 2 :a payload)]
     (reset! calls 0)
-    (let [entries (invoke-current-envelope 'ae-map-children [value false])]
+    (let [entries (invoke-current-envelope 'ae-map-children [value])]
       (is (= [:a :z 2] [(get entries 0) (get entries 2) (get entries 3)]))
       (is (identical? payload (get entries 1))))
     (is (zero? @calls)))
-  (is (= [] (invoke-current-envelope 'ae-map-children [{} true])))
-  (is (nil? (invoke-current-envelope 'ae-map-children [{:path "physical"} true])))
+  (is (= [] (invoke-current-envelope 'ae-map-children [{}])))
+  (is (false? (invoke-current-envelope 'ae-path-neutral-semantic-value? [{:path "physical"}])))
+  (doseq [[value blocked?] [[{:logical-source-path "../bad"} true]
+                            [{:logical-source-path "src/good.gravity"} false]
+                            [{:file "disk/path"} true]
+                            [{:source (str "sha256:" (apply str (repeat 64 \a)))} false]
+                            [{:source :logical} false]
+                            [{"path" "literal string key"} false]
+                            [{[:path] "structured key"} false]]]
+    (is (= (not blocked?) (invoke-current-envelope 'ae-path-neutral-semantic-value? [value]))))
   (is (= "L2-BUILTIN-ERROR"
-         (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]] false]))))))
+         (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]]]))))))
 
 (deftest pending-traversal-prefix-preserves-order-and-shares-the-tail
   (let [suffix (list :tail)
