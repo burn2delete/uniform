@@ -7439,7 +7439,7 @@
         (recur next (get core :call-edges) next touched))
       (let [edge (first remaining) caller (get edge :caller-function-syntax-id) callee (get edge :callee-function-syntax-id)
               local? (= :local-function (get edge :classification))
-              intrinsic? (if (keyword? (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
+              intrinsic? (if (keyword? (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
                             (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) false)
               touches? (if (contains? scope caller) true (if local? (contains? scope callee) false))]
           (if (if touches? (if local? false (= false intrinsic?)) false)
@@ -7720,7 +7720,7 @@
                  :invocation-guard :all-operand-types-normal :source-edge edge :source-call (get calls id)
                  :source-node node :operator-node (get nodes (first (get node :children)))
                  :caller-function caller :callee-function callee :callee-binding (get bindings (get edge :callee-binding-id))
-                 :callee-normal-type (if (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
+                 :callee-normal-type (if (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
                                                     (get (get types (first (get node :children))) :kind)) false)
                    (get types (first (get node :children)))
                    (sh08-bm-project (get functions (get edge :callee-function-syntax-id)) [:parameters :return :fixed-arity :signature :latent-effects]))
@@ -7768,7 +7768,7 @@
                                                   (sh08-vemp-entry? node call nodes binding-index types (get core :module)) false)
                                   vector-query? (if private-map-keys? true (if bare-keyword-anchor? true (if list-set? true (if map-keys? true (if vector-rest? true vector-empty?)))))
                                   vector? (if vector-query? false (if (contains? scope (get edge :caller-function-syntax-id))
-                                            (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get (get types (first (get node :children))) :kind)) false) false))
+                                            (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get (get types (first (get node :children))) :kind)) false) false))
                                   predicate? (if vector-query? false (if (contains? scope (get edge :caller-function-syntax-id))
                                                (if (if (sh08-st-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (sh08-ane-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (if (sh08-chp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (sh08-nilp-binding? (get binding-index (get call :operator-binding-id)) (get core :module))) true (if (sh08-boolp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (sh08-symp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (if (sh08-listp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (sh08-setp-binding? (get binding-index (get call :operator-binding-id)) (get core :module))) true (if (sh08-mapp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (sh08-kp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (if (sh08-strp-binding? (get binding-index (get call :operator-binding-id)) (get core :module)) true (sh08-ip-binding? (get binding-index (get call :operator-binding-id)) (get core :module))))))))))) true (sh08-vp-binding? (get binding-index (get call :operator-binding-id)) (get core :module))) false))
                                   vector-first? (if vector-query? false (if (contains? scope (get edge :caller-function-syntax-id))
@@ -7820,7 +7820,7 @@
                                               (if (contains? #{:gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality} (get (get types (first (get node :children))) :kind))
                                               (sh08-kse-inferred-call core node call edge nodes binding-index types
                                                )
-                                              (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get (get types (first (get node :children))) :kind))
+                                              (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get (get types (first (get node :children))) :kind))
                                                 (sh08-ksm-inferred-call core node call edge nodes binding-index types
                                                  )
                                                 (if (= :gravity.type/applied-list-equality (get (get types (get call :operator-node-id)) :kind))
@@ -7865,7 +7865,7 @@
                                       (if vector-query? (= :accepted (get checked :status))
 (let [node (get nodes (get edge :call-core-node-id))
                                             descriptor (if get2? nil
-                                                       (if (contains? #{:gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-keyword-set-contains :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys} (get (get types (first (get node :children))) :kind))
+                                                       (if (contains? #{:gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-keyword-set-contains :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys} (get (get types (first (get node :children))) :kind))
                                                          nil
                                                          (sh08-io-descriptor core node call edge nodes binding-index types (get core :module))))]
                                         (if (map? descriptor) (= descriptor (get types (first (get node :children))))
@@ -14919,10 +14919,15 @@
       (sh08-mg-derive core node call (get (get context :ordering-edges) (get node :node-id))
         (get context :lookup-nodes) (get context :ordering-bindings) types (get context :association-forms)))))
 
+(defn sh08-scalar-id-operator? [binding module]
+  (if (= 'scalar-id-member? (get binding :name))
+    (= [:meta :jvm] [(get module :profile) (get module :target)])
+    false))
+
 (defn sh08-mc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (sh08-ft-all-true?
-    [(= ['contains? :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [(if (sh08-scalar-id-operator? binding module) 'scalar-id-member? 'contains?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -15082,6 +15087,20 @@
                    (= :jvm (get module :target)) (sh08-mc-binding? binding module)]) false)
               false) false) false) false)) false))
 
+(defn sh08-membership-domain [arguments binding module]
+  (if (sh08-scalar-id-operator? binding module)
+    (if (if (vector? arguments) (= 2 (count arguments)) false)
+      (let [items (first arguments) needle (get arguments 1)]
+        (if (if (if (map? items) (= :gravity.type/vector (get items :kind))
+                  (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} items))
+              (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
+                           :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
+                           :gravity.type/unknown :gravity.type/never} needle) false)
+          {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
+          {:status :rejected :reason :scalar-id-membership-operand-type-required}))
+      {:status :rejected :reason :scalar-id-membership-arity-mismatch})
+    (sh08-ksm-domain arguments)))
+
 (defn sh08-ksm-source [core node call edge nodes bindings types module validation]
   (if (if (contains? #{:symbol :integer} (get validation :membership-family)) (sh08-sysm-source-ids? node call nodes bindings module) true)
     (if (if (vector? (get call :argument-node-ids))
@@ -15121,12 +15140,31 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol))
+           (if (= :checked-scalar-id (get validation :membership-family))
+             (if (sh08-scalar-id-operator? binding module)
+               (contains? '#{scalar-id-member? gravity.core/scalar-id-member?} (get (get operator :attributes) :symbol)) false)
+             (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
           ])
-      (if (= :integer (get validation :membership-family))
+      (if (= :checked-scalar-id (get validation :membership-family))
+        {:kind :gravity.type/applied-scalar-id-membership :version :sh08-scalar-id-membership-v1
+         :operation 'scalar-id-member? :semantic-owner 'gravity.collections
+         :intrinsic :gravity.collections/checked-scalar-id-membership
+         :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id)
+         :operator-binding-id bid :call-core-node-id (get node :node-id)
+         :source (get node :source) :operator-source (get operator :source)
+         :source-call call :source-edge edge :source-binding binding :argument-types arguments
+         :membership-policy {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
+                             :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
+                             :comparison :scalar-value-equality}
+         :safety :runtime-checked :application (if invoked? :normal :not-invoked)
+         :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
+         :profile (get module :profile) :target (get module :target)
+         :invalidation [:calls :call-edges :binding-table :source-forms :type-table
+                        :profile :target :evaluation-order]}
+        (if (= :integer (get validation :membership-family))
         {:kind :gravity.type/applied-integer-set-contains :version :sh08-integer-set-contains-v1
        :operation 'contains? :semantic-owner 'gravity.collections :intrinsic :gravity.collections/integer-set-membership
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
@@ -15236,10 +15274,20 @@
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
-                      :callee-body :membership-domain :member-value-policy :profile :target :evaluation-order]})))) nil)) nil) nil)
+                      :callee-body :membership-domain :member-value-policy :profile :target :evaluation-order]}))))) nil)) nil) nil)
     nil))
 
 (defn sh08-ksm-constraint [descriptor]
+  (if (= :gravity.type/applied-scalar-id-membership (get descriptor :kind))
+    {:constraint-id-request {:domain :gravity/sh08-scalar-id-membership-constraint-v1 :application descriptor}
+     :kind :equality :producer-rule :sh08-scalar-id-membership-v1
+     :lhs {:core-node-id (get descriptor :call-core-node-id) :projection :scalar-id-membership}
+     :rhs (get descriptor :result-type) :dependencies descriptor
+     :origin (get (get descriptor :source) :origin-chain)
+     :solution {:result-type (get descriptor :result-type) :application (get descriptor :application)
+                :direct-effects (get descriptor :direct-effects) :membership-policy (get descriptor :membership-policy)}
+     :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
+     :status :solved :diagnostics []}
   (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind))
     {:constraint-id-request {:domain :gravity/sh08-integer-set-contains-constraint-v1 :application descriptor}
    :kind :equality :producer-rule :sh08-integer-set-contains-v1
@@ -15266,12 +15314,25 @@
    :rhs (get descriptor :result-type) :dependencies descriptor :origin (get (get descriptor :source) :origin-chain)
    :solution (let [solution {:result-type (get descriptor :result-type) :application (get descriptor :application)
                              :direct-effects (get descriptor :direct-effects)}]
-               (if (contains? #{:gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get descriptor :kind))
+               (if (contains? #{:gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get descriptor :kind))
                  (assoc solution :membership-policy (get descriptor :membership-policy)) solution))
    :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
-   :status :solved :diagnostics []})))
+   :status :solved :diagnostics []}))))
 
 (defn sh08-ksm-call-fact [descriptor module]
+  (if (= :gravity.type/applied-scalar-id-membership (get descriptor :kind))
+    (let [source (get descriptor :source) edge (get descriptor :source-edge)]
+      {:artifact :gravity/c7-call-type-fact
+       :fact-id-request {:domain :gravity/sh08-scalar-id-membership-call-type-fact-v1 :application descriptor}
+       :call-core-node-id (get descriptor :call-core-node-id)
+       :caller-function-syntax-id (get edge :caller-function-syntax-id)
+       :callee-function-syntax-id nil :argument-types (get descriptor :argument-types)
+       :result-type (get descriptor :result-type) :evaluation-order :operator-then-arguments
+       :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
+       :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
+       :profile (get module :profile) :target (get module :target) :effects (get descriptor :direct-effects)
+       :capabilities [] :status :inferred :dispatch :direct-scalar-id-membership
+       :applied-scalar-id-membership descriptor :effect-facts-source :audited-checked-scalar-id-membership})
   (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind))
     (let [source (get descriptor :source) edge (get descriptor :source-edge)]
     {:artifact :gravity/c7-call-type-fact
@@ -15318,7 +15379,7 @@
      :evaluation-order :operator-then-arguments :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
      :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
      :profile (get module :profile) :target (get module :target) :effects (get descriptor :direct-effects) :capabilities [] :status :inferred
-     :dispatch :direct-keyword-set-contains :applied-keyword-set-contains descriptor :effect-facts-source :audited-keyword-set-membership-intrinsic}))))))
+     :dispatch :direct-keyword-set-contains :applied-keyword-set-contains descriptor :effect-facts-source :audited-keyword-set-membership-intrinsic})))))))
 
 (defn types-finish-boolean-result [header]
   (let [type (if (= :normal (get header :application)) :gravity.type/bool :gravity.type/never)]
@@ -15331,7 +15392,7 @@
   (if (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false)
     (if (sh08-sse-call-ids? node call)
       (let [args (get call :argument-node-ids) arguments (sh08-ft-ordered-child-types args types)
-            domain (sh08-ksm-domain arguments) owner-id (get (get node :source) :form-id)
+            domain (sh08-membership-domain arguments (get bindings (get call :operator-binding-id)) (get core :module)) owner-id (get (get node :source) :form-id)
             owner (if (if (keyword? owner-id) true (if (string? owner-id) (= 71 (count owner-id)) false)) (get forms owner-id) nil)
             ids (get owner :child-form-ids)]
         (if (= :accepted (get domain :status))
@@ -15369,7 +15430,8 @@
 (defn sh08-ksm-inferred-call [core node call edge nodes bindings types]
   (if (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false)
     (if (sh08-sse-call-ids? node call)
-      (let [domain (sh08-ksm-domain (sh08-ft-ordered-child-types (get call :argument-node-ids) types))]
+      (let [domain (sh08-membership-domain (sh08-ft-ordered-child-types (get call :argument-node-ids) types)
+                      (get bindings (get call :operator-binding-id)) (get core :module))]
         (if (= :accepted (get domain :status))
           (let [header (sh08-ksm-source core node call edge nodes bindings types (get core :module) domain)]
             (if (if (map? header) (= (get types (get call :operator-node-id)) (sh08-ksm-finish header)) false)
@@ -15489,7 +15551,7 @@
                      (get (get context :ordering-core) :module)) false))
 
 (defn sh08-mc-inferred-call-valid? [core node call edge nodes bindings types]
-  (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get (get types (get call :operator-node-id)) :kind))
+  (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get (get types (get call :operator-node-id)) :kind))
     (= :accepted (get (sh08-ksm-inferred-call core node call edge nodes bindings types) :status))
       (let [header (sh08-mc-source core node call edge nodes bindings types (get core :module))]
     (if (map? header) (= (get types (get call :operator-node-id)) (sh08-mc-finish header)) false))))
@@ -15508,7 +15570,7 @@
                              (if (keyword? needle)
                                (if (contains? #{:gravity.type/symbol :gravity.type/integer} needle) true
                                  (if (= :gravity.type/character needle) true (= :gravity.type/string needle))) true) false))]
-                (if set?
+                (if (if set? true (sh08-scalar-id-operator? (get (get context :ordering-bindings) (get call :operator-binding-id)) (get core :module)))
                   (sh08-ksm-derive core node call edge (get context :lookup-nodes) (get context :ordering-bindings)
                     types (get context :association-forms))
                   (sh08-mc-derive core node call edge (get context :lookup-nodes) (get context :ordering-bindings)
@@ -24458,8 +24520,8 @@
                            (if (if (if (= :gravity.type/applied-vector-slice (get intrinsic :kind)) true (= :gravity.type/applied-string-character-vector (get intrinsic :kind))) true (= :gravity.type/applied-count-quotient-scaling (get intrinsic :kind))) (if (if (= :gravity.type/applied-vector-slice (get intrinsic :kind)) true (= :gravity.type/applied-string-character-vector (get intrinsic :kind))) (if (= :gravity.type/applied-vector-slice (get intrinsic :kind)) (sh08-vsl-call-fact intrinsic module) (sh08-scv-call-fact intrinsic module)) (sh08-cqs-call-fact intrinsic module)) (sh08-nq-call-fact intrinsic module)) (sh08-sc-call-fact intrinsic module)))
                        (if (= :gravity.type/applied-map-get (get intrinsic :kind))
                        (sh08-mg-call-fact intrinsic module)
-                       (if (contains? #{:gravity.type/applied-map-contains :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get intrinsic :kind))
-                       (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get intrinsic :kind))
+                       (if (contains? #{:gravity.type/applied-map-contains :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get intrinsic :kind))
+                       (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get intrinsic :kind))
                          (sh08-ksm-call-fact intrinsic module) (sh08-mc-call-fact intrinsic module))
                        (if (contains? #{:gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality} (get intrinsic :kind))
                        (if (contains? #{:gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality} (get intrinsic :kind))

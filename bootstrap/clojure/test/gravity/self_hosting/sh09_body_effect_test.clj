@@ -1845,13 +1845,15 @@
 (deftest body-keyword-set-contains-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'map-contains-input) derive (fn [input] ((ns-resolve upstream 'keyword-set-contains-derived) input))
+        input-fn (ns-resolve upstream 'integral-ordering-input) derive (fn [input] ((ns-resolve upstream 'keyword-set-contains-derived) input))
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [arguments [[{:kind :gravity.type/set :shape :literal :element-types []} :gravity.type/keyword]
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword :gravity.type/keyword]} :gravity.type/keyword]
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword]} :gravity.type/never]
-                       [:gravity.type/never :gravity.type/keyword]]]
-      (let [base (input-fn arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
+                       [:gravity.type/never :gravity.type/keyword]
+                       [:gravity.type/vector :gravity.type/unknown]]]
+      (let [operation (if (= :gravity.type/vector (first arguments)) 'scalar-id-member? 'contains?)
+            base (input-fn operation arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
             node-list (mapv convert-node (get-in base [:core :nodes]))

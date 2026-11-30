@@ -6290,6 +6290,29 @@
   (let [{:keys [core node call edge nodes bindings types forms]} input]
     (invoke-c7 'sh08-ksm-derive [core node call edge nodes bindings types forms])))
 
+(deftest sh08-checked-scalar-id-membership-development-kernel
+  (let [unknown :gravity.type/unknown
+        vector-type {:kind :gravity.type/vector :shape :literal
+                     :element-types [:gravity.type/string :gravity.type/integer
+                                     :gravity.type/keyword :gravity.type/symbol]}
+        input (integral-ordering-input 'scalar-id-member? [vector-type unknown])
+        result (keyword-set-contains-derived input)
+        descriptor (:descriptor result)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :runtime-checked (:safety descriptor)))
+    (is (= [vector-type unknown] (:argument-types descriptor)))
+    (is (= :all-before-comparison (get-in descriptor [:membership-policy :domain-validation])))
+    (is (= :sh08-scalar-id-membership-v1 (get-in result [:constraint :producer-rule])))
+    (is (= :gravity.type/never
+           (:type (keyword-set-contains-derived (assoc-in input [:types :arg1] :gravity.type/never)))))
+    (doseq [changed [(assoc-in input [:core :module :profile] :core)
+                     (assoc-in input [:core :module :target] :llvm-x86_64-linux)
+                     (assoc-in input [:types :arg0] :gravity.type/set)
+                     (assoc-in input [:types :arg1] :gravity.type/map)
+                     (assoc-in input [:forms :operator :value] 'contains?)]]
+      (is (= :rejected (:status (keyword-set-contains-derived changed)))))))
+
 (deftest sh08-keyword-set-contains-development-kernel
   (let [finite #(hash-map :kind :gravity.type/set :shape :literal :element-types (vec %))
         k :gravity.type/keyword derive keyword-set-contains-derived]

@@ -1,6 +1,22 @@
 (declare ^:private p15-s23-stage2-native-carrier-header)
 (declare ^:private p15-s23-stage2-hosted-native-data)
 
+(defn- p15-s23-stage2-scalar-id-member?
+  [plan values needle]
+  (let [header #(p15-s23-stage2-native-carrier-header plan %)
+        scalar? (fn [value]
+                  (let [[kind metadata?] (header value)]
+                    (and (not metadata?)
+                         (contains? #{:nil :boolean :character :string :symbol :keyword
+                                      :integer8 :integer16 :integer32 :integer64
+                                      :big-int :big-integer} kind))))]
+    ;; Use the physical carrier before touching its sequence or members.
+    (when-not (and (= :vector (first (header values)))
+                   (scalar? needle)
+                   (every? scalar? values))
+      (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
+    (boolean (some #(= needle %) values))))
+
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
   (when-not (and (true? (:compiler-artifact-plan? plan))
@@ -60,6 +76,9 @@
       build-read-declared-input
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (declared-reader-bridge/read! runtime plan instruction args public-invocation-scope))
+      scalar-id-member?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-scalar-id-member? plan (nth args 0) (nth args 1)))
       hosted-native-data-preflight
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-hosted-native-data plan (nth args 0)))

@@ -84,7 +84,7 @@
    :clojure-seed-boundary? true})
 
 (defn ae-vector-contains? [values value]
-  (contains? (set values) value))
+  (scalar-id-member? values value))
 
 (defn ae-conj-unique [values value]
   (if (ae-vector-contains? values value)

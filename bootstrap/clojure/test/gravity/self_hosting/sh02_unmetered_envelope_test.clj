@@ -93,7 +93,15 @@
            [[:node 'node "node"] :missing false]
            [[:node :node] :node true]]]
     (is (= expected (invoke-current-envelope 'ae-vector-contains?
-                                             [values value])))))
+                                             [values value]))))
+  (let [calls (atom 0)
+        foreign (reify Object
+                  (equals [_ _] (swap! calls inc) false)
+                  (hashCode [_] (swap! calls inc) 0))]
+    (doseq [args [[[1 foreign] 1] [[1] foreign] [#{1} 1] [[1 3/2] 1]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
+    (is (zero? @calls))))
 
 (deftest current-owner-has-an-acyclic-function-call-graph
   ;; The complete owner must pass C7's structural recursion gate before body

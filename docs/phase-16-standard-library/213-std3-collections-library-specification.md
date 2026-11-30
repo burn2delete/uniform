@@ -153,6 +153,22 @@ Collection semantics remain owned by `gravity.collections`; a `gravity.core`
 compatibility binding does not grant profile, target, member-equality, hashing
 or representation support. Their governing requirements still apply.
 
+## Checked Compiler Scalar ID Membership
+
+In compiler-artifact execution for `:meta` on JVM, `(scalar-id-member? ids id)`
+returns Bool for membership by scalar value equality. The provider validates
+the physical persistent Vector and every stored member and validates the
+needle before any comparison. The scalar domain consists of native nil, Bool,
+Character, String, Symbol, Keyword, and exact Integer values, including
+integers of different native widths. Metadata-bearing symbols and other host
+carriers fail at the provider boundary. Evaluation follows L2 left to right
+once per operand, and transfers abort invocation.
+
+C7 records the runtime-checked operand boundary and Bool result without
+asserting any member type, length, or type refinement for an unresolved
+operand. Source resolution, effects, and lowering must independently retain
+the same operation and profile/target restriction.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

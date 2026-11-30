@@ -6680,7 +6680,7 @@
     :sh08-indexed-private-self-value-v1 :sh08-integer-inequality-v1
     :sh08-integer-predicate-v1 :sh08-integer-set-contains-v1 :sh08-integral-equality-v1
     :sh08-integral-ordering-v1 :sh08-keyword-map-lookup-v1 :sh08-keyword-predicate-v1
-    :sh08-keyword-set-contains-v1 :sh08-keyword-set-conversion-v1
+    :sh08-scalar-id-membership-v1 :sh08-keyword-set-contains-v1 :sh08-keyword-set-conversion-v1
     :sh08-keyword-set-equality-v1 :sh08-keyword-set-inequality-v1
     :sh08-keyword-set-insertion-v1 :sh08-keyword-vector-set-construction-v1
     :sh08-keyword-vector-set-input-v1 :sh08-list-construction-v1 :sh08-list-equality-v1
@@ -6717,7 +6717,7 @@
     :direct-character-set-contains :direct-character-set-first-membership
     :direct-collection-count :direct-count-quotient-scaling :direct-integer-predicate
     :direct-integer-set-contains :direct-integral-equality :direct-integral-ordering
-    :direct-keyword-predicate :direct-keyword-set-contains :direct-keyword-set-equality
+    :direct-scalar-id-membership :direct-keyword-predicate :direct-keyword-set-contains :direct-keyword-set-equality
     :direct-keyword-set-insertion :direct-left-vector-equality :direct-list-construction
     :direct-list-equality :direct-list-predicate :direct-list-prepend :direct-list-query
     :direct-list-set-conversion :direct-local-function :direct-imported-function :direct-map-association
@@ -6738,6 +6738,7 @@
     :audited-character-predicate-intrinsic :audited-character-set-membership-intrinsic
     :audited-collection-constructor :audited-collection-intrinsic
     :audited-integer-predicate-intrinsic :audited-integer-set-membership-intrinsic
+    :audited-checked-scalar-id-membership
     :audited-keyword-list-set-construction :audited-keyword-predicate-intrinsic
     :audited-keyword-set-inequality-intrinsic :audited-keyword-set-insertion-intrinsic
     :audited-keyword-set-membership-intrinsic :audited-keyword-set-value-intrinsic
@@ -6762,7 +6763,7 @@
    :applied-bounded-successor :applied-bounded-unit-addition :applied-character-predicate
    :applied-character-set-contains :applied-collection-count :applied-count-quotient-scaling
    :applied-integer-predicate :applied-integer-set-contains :applied-integral-equality
-   :applied-integral-ordering :applied-keyword-predicate :applied-keyword-set-contains
+   :applied-integral-ordering :applied-keyword-predicate :applied-scalar-id-membership :applied-keyword-set-contains
    :applied-keyword-set-equality :applied-keyword-set-insertion :applied-list-construction
    :applied-list-equality :applied-list-predicate :applied-list-prepend :applied-list-query
    :applied-list-set-conversion :applied-map-association :applied-map-contains
@@ -6797,6 +6798,7 @@
    :sh08-collection-count-v1 :gravity.type/applied-collection-count
    :sh08-count-quotient-scaling-v1 :gravity.type/applied-count-quotient-scaling
    :sh08-integer-predicate-v1 :gravity.type/applied-integer-predicate
+   :sh08-scalar-id-membership-v1 :gravity.type/applied-scalar-id-membership
    :sh08-integer-set-contains-v1 :gravity.type/applied-integer-set-contains
    :sh08-integral-equality-v1 :gravity.type/applied-integral-equality
    :sh08-integral-ordering-v1 :gravity.type/applied-integral-ordering
@@ -12671,10 +12673,15 @@
        compiled))
      (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-get node))))))
 
+(defn p15-s23-scalar-id-operator? [binding module]
+  (if (= 'scalar-id-member? (get binding :name))
+    (= [:meta :jvm] [(get module :profile) (get module :target)])
+    false))
+
 (defn p15-s23-mc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= ['contains? :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [(if (p15-s23-scalar-id-operator? binding module) 'scalar-id-member? 'contains?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -12866,6 +12873,20 @@
                    (= :jvm (get module :target)) (p15-s23-mc-binding? binding module)]) false)
               false) false) false) false)) false))
 
+(defn p15-s23-membership-domain [arguments binding module]
+  (if (p15-s23-scalar-id-operator? binding module)
+    (if (if (vector? arguments) (= 2 (count arguments)) false)
+      (let [items (first arguments) needle (get arguments 1)]
+        (if (if (if (map? items) (= :gravity.type/vector (get items :kind))
+                  (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} items))
+              (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
+                           :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
+                           :gravity.type/unknown :gravity.type/never} needle) false)
+          {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
+          {:status :rejected :reason :scalar-id-membership-operand-type-required}))
+      {:status :rejected :reason :scalar-id-membership-arity-mismatch})
+    (p15-s23-ksm-domain arguments)))
+
 (defn p15-s23-ksm-source [core node call edge nodes bindings types module validation]
   (if (if (contains? #{:symbol :integer} (get validation :membership-family)) (p15-s23-sysm-source-ids? node call nodes bindings module) true)
     (if (if (vector? (get call :argument-node-ids))
@@ -12904,12 +12925,31 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol))
+           (if (= :checked-scalar-id (get validation :membership-family))
+             (if (p15-s23-scalar-id-operator? binding module)
+               (contains? '#{scalar-id-member? gravity.core/scalar-id-member?} (get (get operator :attributes) :symbol)) false)
+             (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
           ])
-      (if (= :integer (get validation :membership-family))
+      (if (= :checked-scalar-id (get validation :membership-family))
+        {:kind :gravity.type/applied-scalar-id-membership :version :sh08-scalar-id-membership-v1
+         :operation 'scalar-id-member? :semantic-owner 'gravity.collections
+         :intrinsic :gravity.collections/checked-scalar-id-membership
+         :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id)
+         :operator-binding-id bid :call-core-node-id (get node :node-id)
+         :source (get node :source) :operator-source (get operator :source)
+         :source-call call :source-edge edge :source-binding binding :argument-types arguments
+         :membership-policy {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
+                             :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
+                             :comparison :scalar-value-equality}
+         :safety :runtime-checked :application (if invoked? :normal :not-invoked)
+         :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
+         :profile (get module :profile) :target (get module :target)
+         :invalidation [:calls :call-edges :binding-table :source-forms :type-table
+                        :profile :target :evaluation-order]}
+        (if (= :integer (get validation :membership-family))
         {:kind :gravity.type/applied-integer-set-contains :version :sh08-integer-set-contains-v1
        :operation 'contains? :semantic-owner 'gravity.collections :intrinsic :gravity.collections/integer-set-membership
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
@@ -13019,10 +13059,20 @@
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
-                      :callee-body :membership-domain :member-value-policy :profile :target :evaluation-order]})))) nil)) nil) nil)
+                      :callee-body :membership-domain :member-value-policy :profile :target :evaluation-order]}))))) nil)) nil) nil)
     nil))
 
 (defn p15-s23-ksm-constraint [descriptor]
+  (if (= :gravity.type/applied-scalar-id-membership (get descriptor :kind))
+    {:constraint-id-request {:domain :gravity/sh08-scalar-id-membership-constraint-v1 :application descriptor}
+     :kind :equality :producer-rule :sh08-scalar-id-membership-v1
+     :lhs {:core-node-id (get descriptor :call-core-node-id) :projection :scalar-id-membership}
+     :rhs (get descriptor :result-type) :dependencies descriptor
+     :origin (get (get descriptor :source) :origin-chain)
+     :solution {:result-type (get descriptor :result-type) :application (get descriptor :application)
+                :direct-effects (get descriptor :direct-effects) :membership-policy (get descriptor :membership-policy)}
+     :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
+     :status :solved :diagnostics []}
   (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind))
     {:constraint-id-request {:domain :gravity/sh08-integer-set-contains-constraint-v1 :application descriptor}
    :kind :equality :producer-rule :sh08-integer-set-contains-v1
@@ -13050,12 +13100,25 @@
    :solution (let [solution {:result-type (get descriptor :result-type) :application (get descriptor :application)
               :direct-effects (get descriptor :direct-effects)
               }]
-               (if (contains? #{:gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get descriptor :kind))
+               (if (contains? #{:gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get descriptor :kind))
                  (assoc solution :membership-policy (get descriptor :membership-policy)) solution))
    :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
-   :status :solved :diagnostics []})))
+   :status :solved :diagnostics []}))))
 
 (defn p15-s23-ksm-call-fact [descriptor module]
+  (if (= :gravity.type/applied-scalar-id-membership (get descriptor :kind))
+    (let [source (get descriptor :source) edge (get descriptor :source-edge)]
+      {:artifact :gravity/c7-call-type-fact
+       :fact-id-request {:domain :gravity/sh08-scalar-id-membership-call-type-fact-v1 :application descriptor}
+       :call-core-node-id (get descriptor :call-core-node-id)
+       :caller-function-syntax-id (get edge :caller-function-syntax-id)
+       :callee-function-syntax-id nil :argument-types (get descriptor :argument-types)
+       :result-type (get descriptor :result-type) :evaluation-order :operator-then-arguments
+       :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
+       :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
+       :profile (get module :profile) :target (get module :target) :effects (get descriptor :direct-effects)
+       :capabilities [] :status :inferred :dispatch :direct-scalar-id-membership
+       :applied-scalar-id-membership descriptor :effect-facts-source :audited-checked-scalar-id-membership})
   (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind))
     (let [source (get descriptor :source) edge (get descriptor :source-edge)]
     {:artifact :gravity/c7-call-type-fact
@@ -13102,7 +13165,7 @@
      :evaluation-order :operator-then-arguments :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
      :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
      :profile (get module :profile) :target (get module :target) :effects (get descriptor :direct-effects) :capabilities [] :status :inferred
-     :dispatch :direct-keyword-set-contains :applied-keyword-set-contains descriptor :effect-facts-source :audited-keyword-set-membership-intrinsic}))))))
+     :dispatch :direct-keyword-set-contains :applied-keyword-set-contains descriptor :effect-facts-source :audited-keyword-set-membership-intrinsic})))))))
 
 (defn lower-finish-boolean-result [header]
   (let [type (if (= :normal (get header :application)) :gravity.type/bool :gravity.type/never)]
@@ -13140,7 +13203,8 @@
      domain
      (if
       (if (vector? args) (= 2 (count args)) false)
-      (p15-s23-ksm-domain (p15-s23-io-child-types args (get context :types)))
+      (p15-s23-membership-domain (p15-s23-io-child-types args (get context :types))
+                                   (get (get context :bindings) (get call :operator-binding-id)) (get core :module))
       {:status :rejected})
      header
      (if (= :accepted (get domain :status))
@@ -13151,7 +13215,7 @@
      (loop [remaining (get context :ledger) out []]
                             (if (= 0 (count remaining)) out
                               (recur (rest remaining)
-                                (if (if (keyword? (get (first remaining) :producer-rule)) (contains? #{:sh08-keyword-set-contains-v1 :sh08-character-set-contains-v1 :sh08-string-set-contains-v2 :sh08-symbol-set-contains-v2 :sh08-integer-set-contains-v1} (get (first remaining) :producer-rule)) false)
+                                (if (if (keyword? (get (first remaining) :producer-rule)) (contains? #{:sh08-keyword-set-contains-v1 :sh08-character-set-contains-v1 :sh08-string-set-contains-v2 :sh08-symbol-set-contains-v2 :sh08-integer-set-contains-v1 :sh08-scalar-id-membership-v1} (get (first remaining) :producer-rule)) false)
                                   (conj out (first remaining)) out))))
      producer-ids?
      (loop [remaining producer-rows]
@@ -13159,16 +13223,17 @@
                               (let [row (first remaining) lhs (get row :lhs)]
                                 (if (map? lhs)
                                   (if (if (= 2 (count lhs))
-                                        (if (if (keyword? (get lhs :projection)) (contains? #{:keyword-set-contains :character-set-contains :string-set-contains :symbol-set-contains :integer-set-contains} (get lhs :projection)) false)
+                                        (if (if (keyword? (get lhs :projection)) (contains? #{:keyword-set-contains :character-set-contains :string-set-contains :symbol-set-contains :integer-set-contains :scalar-id-membership} (get lhs :projection)) false)
                                           (let [row-id (get lhs :core-node-id)]
                                             (if (keyword? row-id) true (if (string? row-id) (= 71 (count row-id)) false))) false) false)
                                     (recur (rest remaining)) false) false))))
      rows
      (if producer-ids?
-                   (p15-s23-pe-select producer-rows :lhs {:core-node-id id :projection (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind)) :integer-set-contains
+                   (p15-s23-pe-select producer-rows :lhs {:core-node-id id :projection (if (= :gravity.type/applied-scalar-id-membership (get descriptor :kind)) :scalar-id-membership
+                     (if (= :gravity.type/applied-integer-set-contains (get descriptor :kind)) :integer-set-contains
                      (if (= :gravity.type/applied-symbol-set-contains (get descriptor :kind)) :symbol-set-contains
                      (if (= :gravity.type/applied-character-set-contains (get descriptor :kind)) :character-set-contains
-                     (if (= :gravity.type/applied-string-set-contains (get descriptor :kind)) :string-set-contains :keyword-set-contains))))}) [])]
+                     (if (= :gravity.type/applied-string-set-contains (get descriptor :kind)) :string-set-contains :keyword-set-contains)))))}) [])]
     (if
      (if (if (map? descriptor) (if (contains? #{:symbol :integer} (get domain :membership-family))
                   (if (p15-s23-ksin-call-forms? node nodes forms) (p15-s23-sysm-ledger-ids? context producer-rows) false) true) false)
@@ -13185,7 +13250,7 @@
                                                (get (get context :types) (get source-call :operator-node-id)) nil)]
                              (if (p15-s23-typed-all [(= row-id (get source-call :core-node-id) (get source-node :node-id))
                                    (map? source-call) (map? source-node)
-                                   (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get source-type :kind))
+                                   (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get source-type :kind))
                                    (= source-call (get source-type :source-call))
                                    (= row (p15-s23-ksm-constraint source-type))])
                                (recur (rest remaining)) false)))) false)
@@ -13210,7 +13275,7 @@
       [remaining args values []]
       (if
        (= 0 (count remaining))
-       (p15-s23-compiler-result {:op :builtin-call :function 'contains? :args values})
+       (p15-s23-compiler-result {:op :builtin-call :function (get descriptor :operation) :args values})
        (let
         [compiled (p15-s23-typed-compile-node (assoc context :tail? false) (first remaining))]
         (if
@@ -21386,8 +21451,8 @@
         (= :gravity.type/applied-map-get (get (get (get context :types) (first (get node :children))) :kind)) false)
     (p15-s23-typed-compile-get context node)
   (if (if (= :nonlocal-or-nonfunction (get (get (get context :edges) (get node :node-id)) :classification))
-        (contains? #{:gravity.type/applied-map-contains :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get (get (get context :types) (first (get node :children))) :kind)) false)
-    (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains} (get (get (get context :types) (first (get node :children))) :kind))
+        (contains? #{:gravity.type/applied-map-contains :gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get (get (get context :types) (first (get node :children))) :kind)) false)
+    (if (contains? #{:gravity.type/applied-keyword-set-contains :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership} (get (get (get context :types) (first (get node :children))) :kind))
       (p15-s23-typed-compile-keyword-set-contains context node)
       (p15-s23-typed-compile-contains context node))
   (if (if (= :nonlocal-or-nonfunction (get (get (get context :edges) (get node :node-id)) :classification))

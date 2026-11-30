@@ -11157,7 +11157,7 @@
 
 (deftest current-gravity-keyword-set-contains-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
-  (let [input-fn (ns-resolve 'gravity.self-hosting.sh08-function-call-type-test 'map-contains-input)
+  (let [input-fn (ns-resolve 'gravity.self-hosting.sh08-function-call-type-test 'integral-ordering-input)
         c7 (ns-resolve 'gravity.self-hosting.sh08-function-call-type-test 'invoke-c7)
         finite #(hash-map :kind :gravity.type/set :shape :literal :element-types (vec %))
         nullable #(hash-map :kind :gravity.type/nil-or :value-type %)
@@ -11166,8 +11166,10 @@
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]]]
-      (let [{:keys [core node nodes forms bindings types module call edge]} (input-fn arguments)
+    (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
+                       [:gravity.type/vector :gravity.type/integer]]]
+      (let [operation (if (= :gravity.type/vector (first arguments)) 'scalar-id-member? 'contains?)
+            {:keys [core node nodes forms bindings types module call edge]} (input-fn operation arguments)
             result (c7 'sh08-ksm-derive [core node call edge nodes bindings types forms])
             descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -11181,7 +11183,7 @@
                                   :ledger [(c7 'sh08-ksm-constraint [changed])])))]
         (is (= :accepted (:status result)))
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'contains? :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value lowered)))
+        (is (= {:op :builtin-call :function operation :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value lowered)))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           (doseq [id [:arg0 :arg1]]
