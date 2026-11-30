@@ -182,70 +182,68 @@
 (defn ae-digest-intern-key [value]
   ; Postorder assembly keeps the existing tagged identity, including unordered
   ; Map entries and Set members, without recursive compiler calls.
-  (loop [pending (list [:visit value]) results (list)]
-    (if (= (count pending) 0)
-      (first results)
-      (let [task (first pending)
-            pending (rest pending)]
-        (if (= :assemble (get task 0))
-          (let [kind (get task 1)
-                ; Encoded values are Vectors. A nil marker delimits siblings.
-                assembled (loop [remaining results children (list)]
-                            (let [child (first remaining)]
-                              (if (= child nil)
-                                [children (rest remaining)]
-                                (recur (rest remaining) (conj children child)))))
-                children (get assembled 0)
-                members
-                (if (= kind :map)
-                  (loop [remaining children entries #{}]
-                    (if (= (count remaining) 0)
-                      entries
-                      (let [tail (rest remaining)]
-                        (recur (rest tail)
-                               (conj entries [:entry (first remaining) (first tail)])))))
-                  (if (= kind :set) (set children) (vec children)))]
-            (recur pending (conj (get assembled 1) [kind members])))
-          (let [value (get task 1)
-                scalar
-                (if (= value nil)
-                  [:nil]
-                  (if (boolean? value)
-                    [:boolean value]
-                    (if (integer? value)
-                      [:integer value]
-                      (if (string? value)
-                        [:string value]
-                        (if (symbol? value)
-                          [:symbol value]
-                          (if (ae-exact-digest-ref? value)
-                            [:digest-ref (get value :digest-ref)]
-                            nil))))))]
-            (if (vector? scalar)
-              (recur pending (conj results scalar))
-              (let [kind (if (map? value) :map
-                            (if (vector? value) :vector
-                              (if (set? value) :set
-                                (if (seq? value) :list nil))))]
-                (if (= kind nil)
-                  (recur pending
-                         (conj results
-                               (if (keyword? value)
-                                 [:keyword value]
-                                 (if (char? value)
-                                   [:character value]
-                                   [:unsupported-scalar value]))))
-                  (let [children
-                        (if (= kind :map)
-                          (ae-map-children value false)
-                          (vec value))
-                        tasks (loop [remaining children tasks []]
+  (let [empty-stack (native-rest-list [])]
+    (loop [pending (native-list-prepend-vector empty-stack [[:visit value]])
+           results empty-stack]
+      (if (= (count pending) 0)
+        (native-first-datum results)
+        (let [task (native-first-datum pending)
+              pending (rest pending)
+              tag (native-first-datum task)
+              payload (native-first-datum (native-rest-list task))]
+          (if (scalar-id-member? [:assemble] tag)
+            (let [kind payload
+                  ; Encoded values are Vectors. A nil marker delimits siblings.
+                  assembled (loop [remaining results children empty-stack]
+                              (let [child (native-first-datum remaining)]
+                                (if (= :nil (native-value-kind child))
+                                  [children (rest remaining)]
+                                  (recur (rest remaining)
+                                         (native-list-prepend-vector children [child])))))
+                  children (get assembled 0)
+                  members
+                  (if (scalar-id-member? [:map] kind)
+                    (loop [remaining children entries #{}]
+                      (if (= (count remaining) 0)
+                        entries
+                        (let [tail (rest remaining)]
+                          (recur (rest tail)
+                                 (conj entries [:entry (native-first-datum remaining)
+                                                        (native-first-datum tail)])))))
+                    (if (scalar-id-member? [:set] kind)
+                      (set children)
+                      (native-traversal-items children)))]
+              (recur pending
+                     (native-list-prepend-vector (get assembled 1) [[kind members]])))
+            (let [kind (native-value-kind payload)
+                  scalar
+                  (if (= :nil kind) [:nil]
+                    (if (= :boolean kind) [:boolean payload]
+                      (if (= :integer kind) [:integer payload]
+                        (if (= :string kind) [:string payload]
+                          (if (= :symbol kind) [:symbol payload]
+                            (if (ae-exact-digest-ref? payload)
+                              [:digest-ref (native-map-ordinal payload :digest-ref)]
+                              nil))))))]
+              (if (= :vector (native-value-kind scalar))
+                (recur pending (native-list-prepend-vector results [scalar]))
+                (if (scalar-id-member? [:map :vector :set :list] kind)
+                  (let [children (if (= :map kind)
+                                   (ae-map-children payload false)
+                                   (native-traversal-items payload))
+                        tasks (loop [remaining (native-list-prepend-vector empty-stack children)
+                                     tasks []]
                                 (if (= (count remaining) 0)
                                   tasks
                                   (recur (rest remaining)
-                                         (conj tasks [:visit (first remaining)]))))]
-                    (recur (ae-push-children tasks (conj pending [:assemble kind]))
-                           (conj results nil))))))))))))
+                                         (conj tasks [:visit (native-first-datum remaining)]))))
+                        pending (native-list-prepend-vector pending [[:assemble kind]])]
+                    (recur (ae-push-children tasks pending)
+                           (native-list-prepend-vector results [nil])))
+                  (let [encoded (if (= :keyword kind) [:keyword payload]
+                                  (if (= :character kind) [:character payload]
+                                    [:unsupported-scalar payload]))]
+                    (recur pending (native-list-prepend-vector results [encoded]))))))))))))
 
 (defn ae-request-key-for-preimage [requests preimage]
   (let [intern-key (ae-digest-intern-key preimage)]
