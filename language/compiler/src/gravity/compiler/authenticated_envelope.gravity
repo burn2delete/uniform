@@ -116,7 +116,7 @@
   (positive-integer? value))
 
 (defn ae-nonempty? [value]
-  (if (= (count value) 0) false true))
+  (native-nonempty? value))
 
 (defn ae-keyword-vector? [values]
   (loop [values values]

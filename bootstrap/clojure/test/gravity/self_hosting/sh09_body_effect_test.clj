@@ -8402,7 +8402,7 @@
         input-fn (ns-resolve upstream 'list-predicate-input)
         derive (ns-resolve upstream 'list-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [operation '[list? seq?]
+    (doseq [operation '[list? seq? native-nonempty?]
             type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}
@@ -8449,7 +8449,8 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-listp-context changed facts bindings)))))
-        (let [changed (assoc-in facts [:type-table :arg0] :gravity.type/unknown)]
+        (let [invalid-type (if (= operation 'native-nonempty?) :unsupported-type :gravity.type/unknown)
+              changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-listp-context request changed bindings)))))))
     (let [visits (atom 0)
           hostile (reify clojure.lang.Counted (count [_] 2048)

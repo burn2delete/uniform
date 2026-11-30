@@ -16156,11 +16156,20 @@
                        (get call :operator-binding-id) (get (get node :source) :form-id)
                        (get (get node :source) :syntax-id)] 6) false) false) false))
 
+(defn sh08-listp-domain [arguments binding module]
+  (if (if (= 'native-nonempty? (get binding :name))
+        (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+          (= arguments [:gravity.type/unknown]) false) false)
+    {:status :accepted}
+    (sh08-lc-validate-types arguments)))
+
 (defn sh08-listp-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (sh08-ft-all-true?
     [(if (= 'list? (get binding :name)) true
-       (if (= 'seq? (get binding :name)) (= :meta (get module :profile)) false))
+       (if (symbol? (get binding :name))
+         (if (contains? '#{seq? native-nonempty?} (get binding :name)) (= :meta (get module :profile)) false)
+         false))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
@@ -16179,7 +16188,9 @@
 (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         operation (get binding :name)
-        classification (if (= operation 'seq?) :sequence-view-classification :list-family-classification)
+        nonempty? (= operation 'native-nonempty?)
+        classification (if nonempty? :checked-native-nonemptiness
+                         (if (= operation 'seq?) :sequence-view-classification :list-family-classification))
         arguments (sh08-ft-ordered-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
@@ -16202,23 +16213,31 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (if (= operation 'seq?)
-             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{seq? gravity.core/seq?} (get (get operator :attributes) :symbol)) false)
-             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{list? gravity.core/list?} (get (get operator :attributes) :symbol)) false))
+           (if (symbol? (get (get operator :attributes) :symbol))
+             (let [names (get '{native-nonempty? #{native-nonempty? gravity.core/native-nonempty?}
+                                seq? #{seq? gravity.core/seq?} list? #{list? gravity.core/list?}} operation)]
+               (contains? names (get (get operator :attributes) :symbol)))
+             false)
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining)))))] )
+               (if (if (= nil (first remaining)) true
+                     (if nonempty? false (= :gravity.type/unknown (first remaining))))
+                 false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-list-predicate :version :sh08-list-predicate-v1
        :operation operation :semantic-owner 'gravity.collections
-       :intrinsic (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification)
+       :intrinsic (if nonempty? :gravity.collections/checked-native-nonemptiness
+                    (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics {:operation classification :operand-evaluation :once :operand-position :non-tail
-                         :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+       :query-semantics (let [query {:operation classification :operand-evaluation :once :operand-position :non-tail
+                                      :construction :none :payload-evaluation :none :mutation :none :refinement :none}]
+                         (if nonempty?
+                           (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
+                           query))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -16255,7 +16274,7 @@
                     (if (vector? children) (= 2 (count children)) false) false) false))
         (sh08-sm-failure "C7-TYPE-MISMATCH" :list-predicate-arity-mismatch nil :one-ordinary-operand nil)
         (if (sh08-listp-call-ids? node call) (let [arguments [(get types (first args) :gravity.type/unknown)]
-              validation (sh08-lc-validate-types arguments)
+              validation (sh08-listp-domain arguments (get bindings (get call :operator-binding-id)) (get core :module))
               owner (if (if (keyword? (get (get node :source) :form-id)) true (if (string? (get (get node :source) :form-id)) (= 71 (count (get (get node :source) :form-id))) false)) (get forms (get (get node :source) :form-id)) nil) ids (get owner :child-form-ids)]
           (if (= false (= :accepted (get validation :status)))
             (assoc (sh08-sm-failure "C7-TYPE-MISMATCH"
@@ -16289,7 +16308,8 @@
   (let [args (get call :argument-node-ids) children (get node :children)]
     (if (if (vector? args) (if (= 1 (count args))
             (if (vector? children) (= 2 (count children)) false) false) false)
-        (if (sh08-listp-call-ids? node call) (let [validation (sh08-lc-validate-types [(get types (first args) :gravity.type/unknown)])]
+        (if (sh08-listp-call-ids? node call) (let [validation (sh08-listp-domain [(get types (first args) :gravity.type/unknown)]
+                                             (get bindings (get call :operator-binding-id)) (get core :module))]
           (if (= :accepted (get validation :status))
             (let [header (sh08-listp-source core node call edge nodes bindings types (get core :module) validation)
                   descriptor (if (map? header) (sh08-listp-finish header) nil)]

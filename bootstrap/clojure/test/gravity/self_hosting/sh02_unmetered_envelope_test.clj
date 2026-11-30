@@ -104,6 +104,16 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-nonemptiness-observes-the-native-outer-carrier
+  (doseq [value [nil "" [] {} #{} '() (subvec [1] 1)]]
+    (is (false? (invoke-current-envelope 'ae-nonempty? [value]))))
+  (doseq [value ["x" [nil] {:x nil} #{false} '(nil) (subvec [:discard nil] 1)]]
+    (is (true? (invoke-current-envelope 'ae-nonempty? [value]))))
+  (let [calls (atom 0)
+        foreign (reify clojure.lang.Counted (count [_] (swap! calls inc) 1))]
+    (is (false? (invoke-current-envelope 'ae-nonempty? [foreign])))
+    (is (zero? @calls))))
+
 (deftest envelope-integer-sign-checks-exact-native-values
   (doseq [[value nonnegative? positive?]
           [[0 true false] [1 true true] [-1 false false]

@@ -175,6 +175,11 @@ for native Maps and native hash Sets of Keywords. The predicate returns false
 for incompatible carriers, non-Keyword keys, and unequal key sets. It validates
 keys before comparison and does not inspect the stored Map values.
 
+In the same scope, `native-nonempty?` returns true for a nonempty native
+Map, persistent Vector, persistent List, hash Set, or String. Empty values
+and unsupported carriers return false. This query validates the outer
+carrier, does not evaluate stored payloads, and does not establish a count.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

@@ -15729,6 +15729,18 @@
 (defn- list-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-listp-derive [core node call edge nodes bindings types forms]))
 
+(deftest sh08-checked-native-nonempty-development-kernel
+  (let [input (list-predicate-input 'native-nonempty? [:gravity.type/unknown])
+        result (list-predicate-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :checked-native-nonemptiness (get-in result [:descriptor :query-semantics :operation])))
+    (is (= :none (get-in result [:descriptor :query-semantics :refinement])))
+    (doseq [invalid [(assoc-in input [:core :module :profile] :core)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:forms :operator :value] 'list?)]]
+      (is (= :rejected (:status (list-predicate-derived invalid)))))))
+
 (deftest sh08-list-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string

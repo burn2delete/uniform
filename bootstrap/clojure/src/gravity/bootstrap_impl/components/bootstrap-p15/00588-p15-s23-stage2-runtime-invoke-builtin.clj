@@ -2,6 +2,17 @@
 (declare ^:private p15-s23-stage2-hosted-native-data)
 (declare ^:private p15-s23-hosted-native-view-reason)
 
+(defn- p15-s23-stage2-native-nonempty?
+  [plan value]
+  (let [[kind _ extent text-length] (p15-s23-stage2-native-carrier-header plan value)]
+    (case kind
+      (:vector :map :tree-map :set) (pos? extent)
+      :subvector (and (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.)))
+                      (pos? extent))
+      :string (pos? text-length)
+      :list-node true
+      false)))
+
 (defn- p15-s23-stage2-integer-sign?
   [plan value strictly-positive?]
   (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
@@ -170,6 +181,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      native-nonempty?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-nonempty? plan (nth args 0)))
       exact-keyword-keys?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))

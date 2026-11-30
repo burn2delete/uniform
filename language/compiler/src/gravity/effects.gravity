@@ -10115,11 +10115,20 @@
                        (get call :operator-binding-id) (get (get node :source) :form-id)
                        (get (get node :source) :syntax-id)] 6) false) false) false))
 
+(defn body-listp-domain [arguments binding module]
+  (if (if (= 'native-nonempty? (get binding :name))
+        (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+          (= arguments [:gravity.type/unknown]) false) false)
+    {:status :accepted}
+    (body-lc-validate-types arguments)))
+
 (defn body-listp-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
     [(if (= 'list? (get binding :name)) true
-       (if (= 'seq? (get binding :name)) (= :meta (get module :profile)) false))
+       (if (symbol? (get binding :name))
+         (if (contains? '#{seq? native-nonempty?} (get binding :name)) (= :meta (get module :profile)) false)
+         false))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
@@ -10138,7 +10147,9 @@
 (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         operation (get binding :name)
-        classification (if (= operation 'seq?) :sequence-view-classification :list-family-classification)
+        nonempty? (= operation 'native-nonempty?)
+        classification (if nonempty? :checked-native-nonemptiness
+                         (if (= operation 'seq?) :sequence-view-classification :list-family-classification))
         arguments (body-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
@@ -10161,23 +10172,31 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (if (= operation 'seq?)
-             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{seq? gravity.core/seq?} (get (get operator :attributes) :symbol)) false)
-             (if (symbol? (get (get operator :attributes) :symbol)) (contains? '#{list? gravity.core/list?} (get (get operator :attributes) :symbol)) false))
+           (if (symbol? (get (get operator :attributes) :symbol))
+             (let [names (get '{native-nonempty? #{native-nonempty? gravity.core/native-nonempty?}
+                                seq? #{seq? gravity.core/seq?} list? #{list? gravity.core/list?}} operation)]
+               (contains? names (get (get operator :attributes) :symbol)))
+             false)
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining)))))] )
+               (if (if (= nil (first remaining)) true
+                     (if nonempty? false (= :gravity.type/unknown (first remaining))))
+                 false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-list-predicate :version :sh08-list-predicate-v1
        :operation operation :semantic-owner 'gravity.collections
-       :intrinsic (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification)
+       :intrinsic (if nonempty? :gravity.collections/checked-native-nonemptiness
+                    (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics {:operation classification :operand-evaluation :once :operand-position :non-tail
-                         :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+       :query-semantics (let [query {:operation classification :operand-evaluation :once :operand-position :non-tail
+                                      :construction :none :payload-evaluation :none :mutation :none :refinement :none}]
+                         (if nonempty?
+                           (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
+                           query))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -10253,7 +10272,7 @@
                                  false))
                            (get (get facts :type-table) (first args) :gravity.type/unknown)
                            :gravity.type/unknown)
-                    validation (body-lc-validate-types [type])]
+                    validation (body-listp-domain [type] (get bindings (get call :operator-binding-id)) (get core :module))]
                 (if (= :accepted (get validation :status))
                   (let [next-checks (assoc checks (get call :core-node-id)
                                            {:argument-type type :validation validation})]
