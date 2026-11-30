@@ -152,9 +152,9 @@
     (loop [entries entries children []]
       (if (= (count entries) 0)
         children
-        (let [entry (first entries)
-              map-key (first entry)
-              map-value (first (rest entry))]
+        (let [entry (native-first-datum entries)
+              map-key (native-first-datum entry)
+              map-value (native-first-datum (native-rest-list entry))]
           (if (if check-paths? (ae-physical-semantic-key? map-key map-value) false)
             nil
             (recur (rest entries)

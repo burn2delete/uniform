@@ -247,6 +247,12 @@ the outer carrier first and performs no key lookup, comparison, or payload
 evaluation. It preserves the Map and records allocation for the List
 and entry Vectors. The result type is bare List.
 
+The query `(native-first-datum items)` in that scope selects the original
+stored head from a nonempty native List or Vector, including a validated
+Vector view. It rejects incompatible and empty carriers. The result has
+the opaque compiler-datum type from L5, including when the stored head
+is nil. The query evaluates the operand once and leaves the payload inert.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

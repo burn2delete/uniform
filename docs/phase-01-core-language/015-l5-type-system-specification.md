@@ -289,6 +289,16 @@ Dynamic operations carry effects and diagnostics:
 
 Each is profile-gated and capability-aware when it reaches host or runtime services.
 
+## Scoped Opaque Compiler Datum
+
+Verified compiler-artifact operations for `:meta` on JVM can produce the
+internal type `:gravity.type/compiler-datum`. It denotes a stored value
+carried opaquely by the compiler. A producer records its checked operation
+and exact source scope. Storage and transfer follow their own typing rules.
+Arithmetic, equality, dispatch, and further projection each require
+independent evidence for that operation. A further checked projection
+validates its operand before reading its contents.
+
 ## Ownership, Memory, and Resource Types
 
 Memory-sensitive types include:

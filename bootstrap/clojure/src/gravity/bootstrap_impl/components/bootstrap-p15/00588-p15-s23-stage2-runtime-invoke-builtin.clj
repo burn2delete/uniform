@@ -81,16 +81,20 @@
         (and (= :subvector kind)
              (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
 
+(defn- p15-s23-stage2-native-first-datum
+  [plan values]
+  (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
+    (cond
+      (= :list-node kind) list-head
+      (and (p15-s23-stage2-native-vector? plan values) (pos? extent)) (nth values 0)
+      :else (throw (IllegalArgumentException. "expected a nonempty native List or Vector")))))
+
 (defn- p15-s23-stage2-native-first-map
   [plan values]
-  (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)
-        selected (if (= :list-node kind)
-                   list-head
-                   (when (and (p15-s23-stage2-native-vector? plan values) (pos? extent))
-                     (nth values 0)))]
-    (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan selected)))
-      (throw (IllegalArgumentException. "native-first-map requires a native List or Vector with a native Map head")))
-    selected))
+  (let [head (p15-s23-stage2-native-first-datum plan values)]
+    (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan head)))
+      (throw (IllegalArgumentException. "native-first-map requires a native Map head")))
+    head))
 
 (defn- p15-s23-stage2-native-rest-list
   [plan values]
@@ -309,6 +313,9 @@
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))
+      native-first-datum
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-first-datum plan (nth args 0)))
       native-first-map
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-first-map plan (nth args 0)))

@@ -5549,6 +5549,28 @@
                      (assoc-in input [:forms :operator :value] 'keys)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-datum-head-development-kernel
+  (doseq [type [:gravity.type/list :gravity.type/vector :gravity.type/compiler-datum
+                :gravity.type/unknown :gravity.type/never]]
+    (let [input (list-query-input 'native-first-datum [type])
+          result (list-query-derived input)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if (= :gravity.type/never type) type :gravity.type/compiler-datum) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+      (is (= :opaque-compiler-datum (get-in result [:descriptor :query-policy :result-carrier])))
+      (is (= [] (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-first-datum [:gravity.type/compiler-datum])]
+    (is (= :rejected (:status (list-query-derived (list-query-input 'first [:gravity.type/compiler-datum])))))
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/map)
+                     (assoc-in input [:forms :operator :value] 'first)]]
+      (is (= :rejected (:status (list-query-derived invalid))))))
+  (let [{:keys [core node call edge nodes bindings types forms]}
+        (integral-ordering-input '= [:gravity.type/compiler-datum :gravity.type/compiler-datum])]
+    (is (= :rejected
+           (:status (invoke-c7 'sh08-ae-derive [core node call edge nodes bindings types forms]))))))
+
 (deftest sh08-list-query-development-kernel
   (let [s :gravity.type/string b :gravity.type/bool n :gravity.type/nil nv :gravity.type/never
         positional (fn [types] {:kind :gravity.type/list :element-types types :shape :literal})

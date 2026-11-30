@@ -697,7 +697,9 @@
                                    ['native-rest-list :gravity.type/vector]
                                    ['native-rest-list :gravity.type/never]
                                    ['native-map-entry-list :gravity.type/map]
-                                   ['native-map-entry-list :gravity.type/never]]]
+                                   ['native-map-entry-list :gravity.type/never]
+                                   ['native-first-datum :gravity.type/compiler-datum]
+                                   ['native-first-datum :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
