@@ -11189,6 +11189,7 @@
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
                        [:gravity.type/vector :gravity.type/integer]
+                       [:gravity.type/vector :gravity.type/compiler-datum]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]

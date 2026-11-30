@@ -6446,6 +6446,10 @@
     (is (= [vector-type unknown] (:argument-types descriptor)))
     (is (= :all-before-comparison (get-in descriptor [:membership-policy :domain-validation])))
     (is (= :sh08-scalar-id-membership-v1 (get-in result [:constraint :producer-rule])))
+    (let [opaque (keyword-set-contains-derived (assoc-in input [:types :arg1] :gravity.type/compiler-datum))]
+      (is (= :accepted (:status opaque)))
+      (is (= [vector-type :gravity.type/compiler-datum] (get-in opaque [:descriptor :argument-types])))
+      (is (= :all-before-comparison (get-in opaque [:descriptor :membership-policy :domain-validation]))))
     (is (= :gravity.type/never
            (:type (keyword-set-contains-derived (assoc-in input [:types :arg1] :gravity.type/never)))))
     (let [unique (integral-ordering-input 'scalar-ids-unique? [unknown vector-type])

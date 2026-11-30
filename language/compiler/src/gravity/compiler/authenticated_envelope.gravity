@@ -293,16 +293,16 @@
             1))))))
 
 (defn ae-physical-semantic-key? [map-key value]
-  (if (keyword? map-key)
-    (if (contains? #{:actual-path-provenance :actual-source-path :actual-path
-                    :source-path :workspace-root :invocation-root :request-source
-                    :source-root :root-path :directory :path}
-                   map-key)
+  (if (= :keyword (native-value-kind map-key))
+    (if (scalar-id-member? [:actual-path-provenance :actual-source-path :actual-path
+                           :source-path :workspace-root :invocation-root :request-source
+                           :source-root :root-path :directory :path]
+                          map-key)
       true
-      (if (= map-key :logical-source-path)
+      (if (scalar-id-member? [:logical-source-path] map-key)
         (if (ae-logical-source-path? value) false true)
-        (if (contains? #{:file :source} map-key)
-          (if (string? value)
+        (if (scalar-id-member? [:file :source] map-key)
+          (if (= :string (native-value-kind value))
             (if (ae-sha256-id? value) false true)
             false)
           false)))

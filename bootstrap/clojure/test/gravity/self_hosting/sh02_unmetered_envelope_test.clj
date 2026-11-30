@@ -354,6 +354,14 @@
     (is (zero? @calls)))
   (is (= [] (invoke-current-envelope 'ae-map-children [{} true])))
   (is (nil? (invoke-current-envelope 'ae-map-children [{:path "physical"} true])))
+  (doseq [[value blocked?] [[{:logical-source-path "../bad"} true]
+                            [{:logical-source-path "src/good.gravity"} false]
+                            [{:file "disk/path"} true]
+                            [{:source (str "sha256:" (apply str (repeat 64 \a)))} false]
+                            [{:source :logical} false]
+                            [{"path" "literal string key"} false]
+                            [{[:path] "structured key"} false]]]
+    (is (= blocked? (nil? (invoke-current-envelope 'ae-map-children [value true])))))
   (is (= "L2-BUILTIN-ERROR"
          (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]] false]))))))
 

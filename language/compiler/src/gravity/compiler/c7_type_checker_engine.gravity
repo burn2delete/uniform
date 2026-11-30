@@ -15322,7 +15322,7 @@
                 (if (keyword? right)
                   (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
                                :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
-                               :gravity.type/unknown :gravity.type/never} right) false)) false)))]
+                               :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} right) false)) false)))]
         (if supported?
           {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
           {:status :rejected :reason :scalar-id-membership-operand-type-required}))

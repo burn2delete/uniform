@@ -1876,6 +1876,7 @@
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword]} :gravity.type/never]
                        [:gravity.type/never :gravity.type/keyword]
                        [:gravity.type/vector :gravity.type/unknown]
+                       [:gravity.type/vector :gravity.type/compiler-datum]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]
