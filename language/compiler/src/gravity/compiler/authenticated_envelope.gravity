@@ -138,7 +138,7 @@
       ordered
       (if (= (native-collection-count requests) 0)
         references
-        (let [ordinal (get (first requests) :ordinal)]
+        (let [ordinal (get (native-first-map requests) :ordinal)]
           (recur (rest requests)
                  (if (ae-vector-contains? references ordinal)
                    (conj ordered ordinal)

@@ -691,7 +691,9 @@
                                    ['rest :gravity.type/list] ['first :gravity.type/never] ['rest :gravity.type/never]
                                    ['empty? :gravity.type/list]
                                    ['empty? {:kind :gravity.type/list :element-types [] :shape :literal}]
-                                   ['empty? :gravity.type/never]]]
+                                   ['empty? :gravity.type/never]
+                                   ['native-first-map :gravity.type/list]
+                                   ['native-first-map :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))

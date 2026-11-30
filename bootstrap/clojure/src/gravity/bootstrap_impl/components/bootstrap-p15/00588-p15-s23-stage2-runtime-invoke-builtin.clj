@@ -81,6 +81,17 @@
         (and (= :subvector kind)
              (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
 
+(defn- p15-s23-stage2-native-first-map
+  [plan values]
+  (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)
+        selected (if (= :list-node kind)
+                   list-head
+                   (when (and (p15-s23-stage2-native-vector? plan values) (pos? extent))
+                     (nth values 0)))]
+    (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan selected)))
+      (throw (IllegalArgumentException. "native-first-map requires a native List or Vector with a native Map head")))
+    selected))
+
 (defn- p15-s23-stage2-scalar-id-vector?
   [plan values]
   (and (p15-s23-stage2-native-vector? plan values)
@@ -236,6 +247,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      native-first-map
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-first-map plan (nth args 0)))
       native-collection-count
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-collection-count plan (nth args 0)))

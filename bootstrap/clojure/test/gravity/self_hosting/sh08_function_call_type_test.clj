@@ -5499,6 +5499,21 @@
         (is (zero? @callbacks))))
     (is (= :accepted (:status (derive base))))))
 
+(deftest sh08-checked-native-first-map-development-kernel
+  (let [checked (list-query-input 'native-first-map [:gravity.type/unknown])
+        result (list-query-derived checked)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/map (:type result)))
+    (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+    (is (= [:gravity.type/unknown] (get-in result [:descriptor :argument-types])))
+    (is (= :rejected (:status (list-query-derived (list-query-input 'first [:gravity.type/unknown])))))
+    (doseq [candidate [(assoc-in checked [:core :module :profile] :hosted)
+                       (assoc-in checked [:core :module :target] :wasm)
+                       (assoc-in checked [:types :arg0] :gravity.type/string)
+                       (assoc-in checked [:forms :operator :value] 'first)
+                       (assoc-in checked [:bindings :ordering-binding :package :version] "forged")]]
+      (is (= :rejected (:status (list-query-derived candidate)))))))
+
 (deftest sh08-list-query-development-kernel
   (let [s :gravity.type/string b :gravity.type/bool n :gravity.type/nil nv :gravity.type/never
         positional (fn [types] {:kind :gravity.type/list :element-types types :shape :literal})

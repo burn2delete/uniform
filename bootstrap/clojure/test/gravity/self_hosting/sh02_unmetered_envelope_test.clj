@@ -301,6 +301,9 @@
       (is (= "L2-BUILTIN-ERROR"
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [foreign [2]])))))
+      (is (= "L2-BUILTIN-ERROR"
+             (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
+                                                      [[payload] [2]])))))
       (is (zero? @calls)))))
 
 (deftest maximum-reference-depth-follows-first-discovery

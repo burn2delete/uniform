@@ -212,6 +212,13 @@ The query evaluates the operand once, leaves members unobserved, and
 establishes neither a member type nor a static extent. A proof that requires
 the ordinary statically typed `count` operation retains that requirement.
 
+In the same compiler-artifact scope, `(native-first-map items)` selects the
+original stored head of a nonempty native List or Vector after checking the
+carrier and any Vector view backing. It rejects if the head is unsupported
+as a native Map. The resulting bare Map type carries no key-presence,
+key-domain, value-type, or extent facts. Selection evaluates the operand
+once and does not traverse stored Map entries.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

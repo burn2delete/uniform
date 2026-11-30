@@ -9455,7 +9455,9 @@
                                    ['rest :gravity.type/list] ['first :gravity.type/never] ['rest :gravity.type/never]
                                    ['empty? :gravity.type/list]
                                    ['empty? {:kind :gravity.type/list :element-types [] :shape :literal}]
-                                   ['empty? :gravity.type/never]]]
+                                   ['empty? :gravity.type/never]
+                                   ['native-first-map :gravity.type/list]
+                                   ['native-first-map :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))

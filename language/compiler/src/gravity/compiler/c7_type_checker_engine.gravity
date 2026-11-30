@@ -10416,7 +10416,8 @@
                      (get (get context :ordering-core) :module)) false))
 
 (defn sh08-lc-inferred-call-valid? [core node call edge nodes bindings types]
-  (let [validation (sh08-lc-validate-types (sh08-ft-ordered-child-types (get call :argument-node-ids) types))
+  (let [validation (sh08-lq-validate-types (sh08-ft-ordered-child-types (get call :argument-node-ids) types)
+                     (get bindings (get call :operator-binding-id)))
         header (sh08-lc-source core node call edge nodes bindings types (get core :module) validation)]
     (if (map? header) (= (get types (get call :operator-node-id)) (sh08-lc-finish header)) false)))
 
@@ -10429,7 +10430,9 @@
 (defn sh08-lq-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (sh08-ft-all-true?
-    [(contains? '#{first rest empty?} (get binding :name))
+    [(if (= 'native-first-map (get binding :name))
+       (= [:meta :jvm] [(get module :profile) (get module :target)])
+       (contains? '#{first rest empty?} (get binding :name)))
      (= [(get binding :name) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
@@ -12399,6 +12402,13 @@
         {:status :rejected :reason :vector-empty-source-mismatch})
       result)))
 
+(defn sh08-lq-validate-types [arguments binding]
+  (if (if (= 'native-first-map (get binding :name))
+        (if (= 1 (count arguments))
+          (if (keyword? (first arguments)) (= :gravity.type/unknown (first arguments)) false) false) false)
+    {:status :accepted}
+    (sh08-lc-validate-types arguments)))
+
 (defn sh08-lq-source [core node call edge nodes bindings types module validation]
   (if (sh08-lc-native-map? validation)
     (if (if (= {:status :accepted} validation) true (if (= #{:status :head-proof} (set (keys validation))) (= :accepted (get validation :status)) false))
@@ -12409,6 +12419,7 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
+        checked-head? (= 'native-first-map (get binding :name))
         vector-first? (if (= 'first (get binding :name))
                         (if (map? (first arguments)) (= :gravity.type/vector (get (first arguments) :kind)) false) false)
         caller (loop [remaining (get core :function-records)]
@@ -12429,39 +12440,50 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (if (= 'first (get binding :name))
+           (if checked-head?
+             (contains? '#{native-first-map gravity.core/native-first-map} (get (get operator :attributes) :symbol))
+             (if (= 'first (get binding :name))
              (contains? '#{first gravity.core/first} (get (get operator :attributes) :symbol))
              (if (= 'rest (get binding :name))
                (contains? '#{rest gravity.core/rest} (get (get operator :attributes) :symbol))
-               (contains? '#{empty? gravity.core/empty?} (get (get operator :attributes) :symbol))))
+               (contains? '#{empty? gravity.core/empty?} (get (get operator :attributes) :symbol)))))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (= :accepted (get validation :status))
            (let [input (first arguments)]
-             (if vector-first?
+             (if checked-head?
+               (let [kind (if (map? input) (get input :kind) input)]
+                 (if (keyword? kind)
+                   (contains? #{:gravity.type/list :gravity.type/vector :gravity.type/unknown :gravity.type/never} kind) false))
+               (if vector-first?
                (if (vector? (get input :element-types)) (> (count (get input :element-types)) 0) false)
              (if (= input :gravity.type/never) true
                (if (= input :gravity.type/list) (= false (= 'first (get binding :name)))
                  (if (sh08-hl-type? input) (if (= 'first (get binding :name)) (map? (get validation :head-proof)) true)
-                   (if (map? input) (= :gravity.type/list (get input :kind)) false))))))] )
+                   (if (map? input) (= :gravity.type/list (get input :kind)) false)))))))] )
       (let [header {:kind :gravity.type/applied-list-query :version :sh08-list-query-v1
-       :operation (get binding :name) :semantic-owner 'gravity.collections :intrinsic :gravity.collections/persistent-list-query
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if checked-head? :gravity.collections/checked-native-sequence-head-map :gravity.collections/persistent-list-query)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-policy (if (= 'empty? (get binding :name))
+       :query-policy (if checked-head?
+                       {:input :nonempty-native-list-or-vector :selection :stored-head :result-carrier :native-map
+                        :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+                       (if (= 'empty? (get binding :name))
                        {:input :persistent-list :operand-evaluation :once :payload-evaluation :none
                         :original :unchanged :test :zero-elements :static-length :not-required}
                      {:input :persistent-list :operand-evaluation :once :payload-evaluation :none
                       :original :unchanged :order :stored-order
                       :head-knowledge (if (sh08-hl-type? (first arguments)) :homogeneous-requires-nonempty :finite-positional)
-                      :suffix-knowledge (if (sh08-hl-type? (first arguments)) :homogeneous-preserved :available-positional-or-bare)})
-       :storage-policy (if (= 'empty? (get binding :name))
+                      :suffix-knowledge (if (sh08-hl-type? (first arguments)) :homogeneous-preserved :available-positional-or-bare)}))
+       :storage-policy (if checked-head? {:representation :native-list-or-validated-vector :copy :none}
+                         (if (= 'empty? (get binding :name))
                          {:representation :development-persistent-list :empty? :stored-emptiness-test :copy :none}
                        {:representation :development-persistent-list :first :stored-head-value
-                        :rest :existing-immutable-tail :retention :may-retain-input-storage :copy :none})
-       :value-origin {:kind :list-value-query :operation (get binding :name) :operand-node-id (first args)}
+                        :rest :existing-immutable-tail :retention :may-retain-input-storage :copy :none}))
+       :value-origin {:kind (if checked-head? :checked-sequence-head :list-value-query) :operation (get binding :name) :operand-node-id (first args)}
 
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
@@ -12539,7 +12561,8 @@
 (defn sh08-lq-finish [header]
   (let [input (first (get header :argument-types))
         type (if (= :not-invoked (get header :application)) :gravity.type/never
-               (if (= 'empty? (get header :operation)) :gravity.type/bool
+               (if (= 'native-first-map (get header :operation)) :gravity.type/map
+                 (if (= 'empty? (get header :operation)) :gravity.type/bool
                  (if (= 'first (get header :operation))
                    (if (sh08-hl-type? input) (get (get header :head-proof) :result-type)
                      (if (= 0 (count (get input :element-types))) :gravity.type/nil
@@ -12547,7 +12570,7 @@
                    (if (if (= input :gravity.type/list) true (sh08-hl-type? input)) input
                      (assoc input :element-types
                        (if (= 0 (count (get input :element-types))) []
-                         (subvec (get input :element-types) 1 (count (get input :element-types)))))))))]
+                         (subvec (get input :element-types) 1 (count (get input :element-types))))))))))]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn sh08-hl-reference? [node bid bindings]
@@ -12684,7 +12707,8 @@
   (let [args (get call :argument-node-ids) receiver (first (sh08-ft-ordered-child-types args types))
         vector-first? (if (= 'first (get (get bindings (get call :operator-binding-id)) :name))
                         (if (= :gravity.type/vector receiver) true (if (map? receiver) (= :gravity.type/vector (get receiver :kind)) false)) false)
-        validation (sh08-lc-validate-types (sh08-ft-ordered-child-types args types))
+        validation (sh08-lq-validate-types (sh08-ft-ordered-child-types args types)
+                     (get bindings (get call :operator-binding-id)))
         head (if (= :accepted (get validation :status))
                (sh08-lq-head-proof core node call nodes bindings types) {:status :not-applicable})
         validation (if (= :accepted (get head :status)) (assoc validation :head-proof (get head :proof)) validation)
@@ -12768,7 +12792,8 @@
             (if (= :accepted (get result :status))
               (if (= :gravity.type/bool (get types (get node :node-id)))
                 (= (get result :descriptor) (get types (get call :operator-node-id))) false) false))
-  (let [validation (sh08-lc-validate-types (sh08-ft-ordered-child-types (get call :argument-node-ids) types))
+  (let [validation (sh08-lq-validate-types (sh08-ft-ordered-child-types (get call :argument-node-ids) types)
+                     (get bindings (get call :operator-binding-id)))
         head (sh08-lq-head-proof core node call nodes bindings types)
         validation (if (= :accepted (get head :status)) (assoc validation :head-proof (get head :proof)) validation)
         header (sh08-lq-source core node call edge nodes bindings types (get core :module) validation)]
