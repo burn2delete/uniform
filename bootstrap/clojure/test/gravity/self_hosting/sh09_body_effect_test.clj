@@ -8451,7 +8451,7 @@
         input-fn (ns-resolve upstream 'list-predicate-input)
         derive (ns-resolve upstream 'list-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [operation '[list? seq? native-nonempty?]
+    (doseq [operation '[list? seq? native-nonempty? native-value-kind]
             type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}
@@ -8484,7 +8484,7 @@
         (let [operand (if (= :gravity.type/never type) #{:error/throw} #{:io/write})
               record (leaf 'body-node-record node nil {:operator {:type descriptor :transitive #{}}
                                                        :arg0 {:type type :transitive operand}}
-                           (if (= :gravity.type/never type) :gravity.type/never :gravity.type/bool))]
+                           (:type result))]
           (is (= #{} (:direct record)))
           (is (= operand (:transitive record)))
           (is (nil? (:allocation record))))
@@ -8498,7 +8498,7 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-listp-context changed facts bindings)))))
-        (let [invalid-type (if (= operation 'native-nonempty?) :unsupported-type :gravity.type/unknown)
+        (let [invalid-type (if (contains? '#{native-nonempty? native-value-kind} operation) :unsupported-type :gravity.type/unknown)
               changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-listp-context request changed bindings)))))))
     (let [visits (atom 0)

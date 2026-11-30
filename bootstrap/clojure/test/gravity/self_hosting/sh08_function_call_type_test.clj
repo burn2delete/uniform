@@ -15944,6 +15944,21 @@
                      (assoc-in input [:forms :operator :value] 'list?)]]
       (is (= :rejected (:status (list-predicate-derived invalid)))))))
 
+(deftest sh08-checked-native-value-kind-development-kernel
+  (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/map :gravity.type/never]]
+    (let [input (list-predicate-input 'native-value-kind [type])
+          result (list-predicate-derived input)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if (= :gravity.type/never type) type :gravity.type/keyword) (:type result)))
+      (is (= :checked-native-value-kind (get-in result [:descriptor :query-semantics :operation])))
+      (is (= :unsupported (get-in result [:descriptor :query-semantics :invalid-carrier-result])))
+      (is (= :none (get-in result [:descriptor :query-semantics :refinement])))))
+  (let [input (list-predicate-input 'native-value-kind [:gravity.type/compiler-datum])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:forms :operator :value] 'list?)]]
+      (is (= :rejected (:status (list-predicate-derived invalid)))))))
+
 (deftest sh08-list-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string

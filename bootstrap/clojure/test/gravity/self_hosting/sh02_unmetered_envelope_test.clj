@@ -321,6 +321,17 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest digest-traversal-classifies-native-sorted-sets-without-comparison
+  (let [calls (atom 0)
+        entries (sorted-set-by
+                 (fn [a b]
+                   (swap! calls inc)
+                   (compare (:digest-ref a) (:digest-ref b)))
+                 {:digest-ref 4} {:digest-ref 1})]
+    (reset! calls 0)
+    (is (= [1 4] (invoke-current-envelope 'ae-collect-digest-refs [entries []])))
+    (is (zero? @calls))))
+
 (deftest map-traversal-snapshots-stored-entry-order-without-key-lookup
   (let [calls (atom 0)
         payload (Object.)

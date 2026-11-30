@@ -28743,7 +28743,7 @@
           (is (= expected (c7 (symbol (str "sh08-" name "-binding?")) [binding module])))
           (is (= expected (body (symbol (str "body-" name "-binding?")) binding module)))
           (is (= expected (lower (symbol (str "p15-s23-" name "-binding?")) binding module))))))
-    (doseq [operation '[list? seq? native-nonempty?]
+    (doseq [operation '[list? seq? native-nonempty? native-value-kind]
             type [:gravity.type/list :gravity.type/set :gravity.type/map :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/list :shape :literal :element-types []}
                   {:kind :gravity.type/list :shape :literal :element-types [:gravity.type/string :gravity.type/bool]}

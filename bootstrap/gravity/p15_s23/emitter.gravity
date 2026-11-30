@@ -14604,9 +14604,11 @@
                       (get (get node :source) :form-id) (get (get node :source) :syntax-id)] 6) false) false) false))
 
 (defn p15-s23-listp-domain [arguments binding module]
-  (if (if (= 'native-nonempty? (get binding :name))
+  (if (if (contains? '#{native-nonempty? native-value-kind} (get binding :name))
         (if (= [:meta :jvm] [(get module :profile) (get module :target)])
-          (= arguments [:gravity.type/unknown]) false) false)
+          (if (if (vector? arguments) (= 1 (count arguments)) false)
+            (let [type (first arguments)]
+              (if (keyword? type) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type) false)) false) false) false)
     {:status :accepted}
     (p15-s23-lc-validate-types arguments)))
 
@@ -14615,7 +14617,7 @@
   (p15-s23-typed-all
     [(if (= 'list? (get binding :name)) true
        (if (symbol? (get binding :name))
-         (if (contains? '#{seq? native-nonempty?} (get binding :name)) (= :meta (get module :profile)) false)
+         (if (contains? '#{seq? native-nonempty? native-value-kind} (get binding :name)) (= :meta (get module :profile)) false)
          false))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
@@ -14636,8 +14638,10 @@
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         operation (get binding :name)
         nonempty? (= operation 'native-nonempty?)
-        classification (if nonempty? :checked-native-nonemptiness
-                         (if (= operation 'seq?) :sequence-view-classification :list-family-classification))
+        kind? (= operation 'native-value-kind)
+        classification (if kind? :checked-native-value-kind
+                         (if nonempty? :checked-native-nonemptiness
+                           (if (= operation 'seq?) :sequence-view-classification :list-family-classification)))
         arguments (p15-s23-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -14661,6 +14665,7 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if (symbol? (get (get operator :attributes) :symbol))
              (let [names (get '{native-nonempty? #{native-nonempty? gravity.core/native-nonempty?}
+                                native-value-kind #{native-value-kind gravity.core/native-value-kind}
                                 seq? #{seq? gravity.core/seq?} list? #{list? gravity.core/list?}} operation)]
                (contains? names (get (get operator :attributes) :symbol)))
              false)
@@ -14670,20 +14675,24 @@
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
                (if (if (= nil (first remaining)) true
-                     (if nonempty? false (= :gravity.type/unknown (first remaining))))
+                     (if (if nonempty? true kind?) false (= :gravity.type/unknown (first remaining))))
                  false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-list-predicate :version :sh08-list-predicate-v1
        :operation operation :semantic-owner 'gravity.collections
-       :intrinsic (if nonempty? :gravity.collections/checked-native-nonemptiness
-                    (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification))
+       :intrinsic (if kind? :gravity.collections/checked-native-value-kind
+                    (if nonempty? :gravity.collections/checked-native-nonemptiness
+                      (if (= operation 'seq?) :gravity.collections/sequence-view-classification :gravity.collections/list-family-classification)))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :query-semantics (let [query {:operation classification :operand-evaluation :once :operand-position :non-tail
                                       :construction :none :payload-evaluation :none :mutation :none :refinement :none}]
-                         (if nonempty?
-                           (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
-                           query))
+                         (if kind?
+                           (assoc query :domain :native-scalar-or-persistent-collection
+                             :result-domain :value-kind-keyword :invalid-carrier-result :unsupported)
+                           (if nonempty?
+                             (assoc query :domain :native-text-or-persistent-collection :invalid-carrier-result false)
+                             query)))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -14711,7 +14720,10 @@
      :dispatch :direct-list-predicate :applied-list-predicate descriptor :effect-facts-source :audited-list-predicate-intrinsic}))
 
 (defn p15-s23-listp-finish [header]
-  (lower-finish-boolean-result header))
+  (if (= 'native-value-kind (get header :operation))
+    (let [type (if (= :normal (get header :application)) :gravity.type/keyword :gravity.type/never)]
+      (assoc header :parameter-types (get header :argument-types) :return type :result-type type))
+    (lower-finish-boolean-result header)))
 
 (defn p15-s23-typed-compile-list-predicate [context node]
   (let [id (get node :node-id) core (get context :core)]

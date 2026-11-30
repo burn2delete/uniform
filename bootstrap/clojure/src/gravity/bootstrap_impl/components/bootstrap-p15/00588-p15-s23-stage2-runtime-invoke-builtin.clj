@@ -2,6 +2,8 @@
 (declare ^:private p15-s23-stage2-hosted-native-data)
 (declare ^:private p15-s23-hosted-native-view-reason)
 
+(declare ^:private p15-s23-host-carrier-header)
+
 (defn- p15-s23-stage2-native-nonempty?
   [plan value]
   (let [[kind _ extent text-length] (p15-s23-stage2-native-carrier-header plan value)]
@@ -80,6 +82,25 @@
     (or (= :vector kind)
         (and (= :subvector kind)
              (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
+
+(def ^:private p15-s23-native-value-kinds
+  {Byte :integer Short :integer Integer :integer Long :integer
+   clojure.lang.BigInt :integer java.math.BigInteger :integer
+   clojure.lang.Ratio :ratio java.math.BigDecimal :decimal Float :float32 Double :float64
+   String :string Boolean :boolean Character :character clojure.lang.Symbol :symbol clojure.lang.Keyword :keyword
+   clojure.lang.PersistentArrayMap :map clojure.lang.PersistentHashMap :map clojure.lang.PersistentTreeMap :map
+   clojure.lang.PersistentHashSet :set clojure.lang.PersistentTreeSet :set
+   clojure.lang.PersistentList :list clojure.lang.PersistentList$EmptyList :list clojure.lang.Cons :list})
+
+(defn- p15-s23-stage2-native-value-kind
+  [plan value]
+  (p15-s23-stage2-native-carrier-header plan nil)
+  (let [kind (first (p15-s23-host-carrier-header value))]
+    (cond
+      (= :unsupported kind) :unsupported
+      (= :nil kind) :nil
+      (and (contains? #{clojure.lang.PersistentVector clojure.lang.APersistentVector$SubVector} (class value)) (p15-s23-stage2-native-vector? plan value)) :vector
+      :else (get p15-s23-native-value-kinds (class value) :unsupported))))
 
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
@@ -313,6 +334,9 @@
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))
+      native-value-kind
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-value-kind plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)

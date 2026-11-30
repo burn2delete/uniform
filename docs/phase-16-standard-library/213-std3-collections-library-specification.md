@@ -258,6 +258,14 @@ original operand in a new persistent List. It evaluates the operand once,
 keeps the stored value opaque, and records a bare List result and
 allocation on normal invocation.
 
+The query `(native-value-kind value)` in that scope classifies the
+checked native carrier as a Keyword. Exact integer widths and arbitrary
+precision integers share the `:integer` category. Persistent Maps, Sets,
+Lists, and Vectors have separate categories, including supported native
+sorted collections and validated Vector views. Unsupported carriers yield
+`:unsupported`. The query evaluates its operand once, leaves the stored
+payload inert, and records no type refinement for the operand.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving
