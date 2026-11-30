@@ -6316,6 +6316,14 @@
       (is (= [] (get-in abort [:descriptor :direct-effects])))
       (is (= :rejected (:status (keyword-set-contains-derived
                                 (assoc-in unique [:forms :operator :value] 'scalar-id-member?))))))
+    (let [keys-input (integral-ordering-input 'exact-keyword-keys? [unknown :gravity.type/set])
+          checked (keyword-set-contains-derived keys-input)]
+      (is (= :accepted (:status checked)))
+      (is (= :gravity.type/bool (:type checked)))
+      (is (= :keys-before-comparison (get-in checked [:descriptor :membership-policy :domain-validation])))
+      (is (= :unobserved (get-in checked [:descriptor :membership-policy :values])))
+      (is (= :rejected (:status (keyword-set-contains-derived
+                                (assoc-in keys-input [:forms :operator :value] 'scalar-id-member?))))))
     (doseq [changed [(assoc-in input [:core :module :profile] :core)
                      (assoc-in input [:core :module :target] :llvm-x86_64-linux)
                      (assoc-in input [:types :arg0] :gravity.type/set)

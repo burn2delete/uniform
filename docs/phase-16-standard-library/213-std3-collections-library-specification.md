@@ -170,6 +170,11 @@ equal to one in `observed`. The provider checks both complete operands before
 hashing or comparison. It may allocate a private temporary Set, reported as
 `:memory/allocate` for normal invocation.
 
+The same profile and target support `(exact-keyword-keys? map expected)`
+for native Maps and native hash Sets of Keywords. The predicate returns false
+for incompatible carriers, non-Keyword keys, and unequal key sets. It validates
+keys before comparison and does not inspect the stored Map values.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

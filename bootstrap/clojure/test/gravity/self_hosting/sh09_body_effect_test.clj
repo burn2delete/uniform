@@ -1852,9 +1852,11 @@
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword]} :gravity.type/never]
                        [:gravity.type/never :gravity.type/keyword]
                        [:gravity.type/vector :gravity.type/unknown]
-                       [:gravity.type/vector :gravity.type/vector]]]
+                       [:gravity.type/vector :gravity.type/vector]
+                       [:gravity.type/map :gravity.type/set]]]
       (let [unique? (= :gravity.type/vector (second arguments))
-            operation (cond unique? 'scalar-ids-unique?
+            operation (cond (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
+                            unique? 'scalar-ids-unique?
                             (= :gravity.type/vector (first arguments)) 'scalar-id-member?
                             :else 'contains?)
             base (input-fn operation arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))

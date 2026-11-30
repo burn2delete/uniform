@@ -95,18 +95,7 @@
   (scalar-ids-unique? values observed))
 
 (defn ae-exact-keys? [value expected]
-  (if (map? value)
-    (if (set? expected)
-      (if (= (count value) (count expected))
-        (loop [remaining (vec expected)]
-          (if (= (count remaining) 0)
-            true
-            (if (contains? value (first remaining))
-              (recur (rest remaining))
-              false)))
-        false)
-      false)
-    false))
+  (exact-keyword-keys? value expected))
 
 (defn ae-exact-key-list? [value expected :- (List Keyword)]
   (ae-exact-keys? value (set expected)))

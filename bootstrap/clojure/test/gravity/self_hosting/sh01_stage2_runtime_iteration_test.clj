@@ -11168,8 +11168,10 @@
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
                        [:gravity.type/vector :gravity.type/integer]
-                       [:gravity.type/vector :gravity.type/vector]]]
-      (let [operation (cond (= :gravity.type/vector (second arguments)) 'scalar-ids-unique?
+                       [:gravity.type/vector :gravity.type/vector]
+                       [:gravity.type/map :gravity.type/set]]]
+      (let [operation (cond (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
+                            (= :gravity.type/vector (second arguments)) 'scalar-ids-unique?
                             (= :gravity.type/vector (first arguments)) 'scalar-id-member?
                             :else 'contains?)
             {:keys [core node nodes forms bindings types module call edge]} (input-fn operation arguments)

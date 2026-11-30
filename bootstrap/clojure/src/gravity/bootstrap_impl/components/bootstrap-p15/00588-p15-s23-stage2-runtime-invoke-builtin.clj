@@ -38,6 +38,20 @@
           (recur (next remaining) (conj seen value))))
       true)))
 
+(defn- p15-s23-stage2-exact-keyword-keys?
+  [plan value expected]
+  (let [header #(p15-s23-stage2-native-carrier-header plan %)
+        [map-kind _ map-count] (header value)
+        [set-kind _ set-count] (header expected)
+        keyword-id? #(= :keyword (first (header %)))]
+    (and (contains? #{:map :tree-map} map-kind)
+         (= :set set-kind)
+         (= map-count set-count)
+         (every? keyword-id? expected)
+         (let [stored-keys (keys value)]
+           (and (every? keyword-id? stored-keys)
+                (every? #(contains? expected %) stored-keys))))))
+
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
   (when-not (and (true? (:compiler-artifact-plan? plan))
@@ -103,6 +117,9 @@
       scalar-ids-unique?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-scalar-ids-unique? plan (nth args 0) (nth args 1)))
+      exact-keyword-keys?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))
       hosted-native-data-preflight
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-hosted-native-data plan (nth args 0)))

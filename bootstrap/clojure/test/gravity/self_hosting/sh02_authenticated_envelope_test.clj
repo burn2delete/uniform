@@ -73,8 +73,16 @@
            [{:a nil :extra false} #{:a :b} false]
            [{:a nil :b false} #{:a} false]
            [{:a nil} [:a] false]
+           [{:a nil "b" false} #{:a :b} false]
+           [(sorted-map :a nil) #{:a} true]
            [[] #{} false]]]
-    (is (= accepted? (invoke-envelope 'ae-exact-keys? [value expected])))))
+    (is (= accepted? (invoke-envelope 'ae-exact-keys? [value expected]))))
+  (let [calls (atom 0)
+        foreign (reify Object
+                  (hashCode [_] (swap! calls inc) 0)
+                  (equals [_ _] (swap! calls inc) false))]
+    (is (true? (invoke-envelope 'ae-exact-keys? [{:a foreign} #{:a}])))
+    (is (zero? @calls))))
 
 (deftest logical-source-path-requires-valid-relative-segments
   (doseq [[value accepted?]

@@ -12675,7 +12675,7 @@
 
 (defn p15-s23-scalar-id-operator? [binding module]
   (if (symbol? (get binding :name))
-    (if (contains? '#{scalar-id-member? scalar-ids-unique?} (get binding :name))
+    (if (contains? '#{scalar-id-member? scalar-ids-unique? exact-keyword-keys?} (get binding :name))
       (= [:meta :jvm] [(get module :profile) (get module :target)])
       false)
     false))
@@ -12885,14 +12885,19 @@
 (defn p15-s23-membership-domain [arguments binding module]
   (if (p15-s23-scalar-id-operator? binding module)
     (if (if (vector? arguments) (= 2 (count arguments)) false)
-      (let [items (first arguments) right (get arguments 1)]
-        (if (if (p15-s23-scalar-id-vector-type? items)
+      (let [items (first arguments) right (get arguments 1)
+            supported? (if (= 'exact-keyword-keys? (get binding :name))
+                         (if (map? right) (= :gravity.type/set (get right :kind))
+                           (if (keyword? right)
+                             (contains? #{:gravity.type/set :gravity.type/unknown :gravity.type/never} right) false))
+                         (if (p15-s23-scalar-id-vector-type? items)
               (if (= 'scalar-ids-unique? (get binding :name))
                 (p15-s23-scalar-id-vector-type? right)
                 (if (keyword? right)
                   (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
                                :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
-                               :gravity.type/unknown :gravity.type/never} right) false)) false)
+                               :gravity.type/unknown :gravity.type/never} right) false)) false))]
+        (if supported?
           {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
           {:status :rejected :reason :scalar-id-membership-operand-type-required}))
       {:status :rejected :reason :scalar-id-membership-arity-mismatch})
@@ -12938,9 +12943,11 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if (= :checked-scalar-id (get validation :membership-family))
              (if (p15-s23-scalar-id-operator? binding module)
-               (if (= 'scalar-ids-unique? (get binding :name))
-                 (contains? '#{scalar-ids-unique? gravity.core/scalar-ids-unique?} (get (get operator :attributes) :symbol))
-                 (contains? '#{scalar-id-member? gravity.core/scalar-id-member?} (get (get operator :attributes) :symbol))) false)
+               (let [names (get '{scalar-id-member? #{scalar-id-member? gravity.core/scalar-id-member?}
+                                   scalar-ids-unique? #{scalar-ids-unique? gravity.core/scalar-ids-unique?}
+                                   exact-keyword-keys? #{exact-keyword-keys? gravity.core/exact-keyword-keys?}}
+                                 (get binding :name))]
+                 (contains? names (get (get operator :attributes) :symbol))) false)
              (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
@@ -12948,16 +12955,22 @@
           ])
       (if (= :checked-scalar-id (get validation :membership-family))
         (let [unique? (= 'scalar-ids-unique? (get binding :name))
+              exact-keys? (= 'exact-keyword-keys? (get binding :name))
               latent (if unique? [:memory/allocate] [])]
         {:kind :gravity.type/applied-scalar-id-membership :version :sh08-scalar-id-membership-v1
          :operation (get binding :name) :semantic-owner 'gravity.collections
-         :intrinsic (if unique? :gravity.collections/checked-scalar-id-uniqueness
-                               :gravity.collections/checked-scalar-id-membership)
+         :intrinsic (if exact-keys? :gravity.collections/checked-exact-keyword-keys
+                      (if unique? :gravity.collections/checked-scalar-id-uniqueness
+                                  :gravity.collections/checked-scalar-id-membership))
          :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id)
          :operator-binding-id bid :call-core-node-id (get node :node-id)
          :source (get node :source) :operator-source (get operator :source)
          :source-call call :source-edge edge :source-binding binding :argument-types arguments
-         :membership-policy (if unique?
+         :membership-policy (if exact-keys?
+                              {:input :native-map :expected :native-keyword-set :comparison :exact-key-set
+                               :domain-validation :keys-before-comparison
+                               :invalid-carrier-result false :values :unobserved}
+                              (if unique?
                               {:input :native-persistent-vector-of-scalar-ids
                                :observed :native-persistent-vector-of-scalar-ids
                                :domain-validation :all-before-comparison
@@ -12965,7 +12978,7 @@
                                :comparison :scalar-value-equality :storage :private-temporary-set}
                               {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
                                :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
-                               :comparison :scalar-value-equality})
+                               :comparison :scalar-value-equality}))
          :safety :runtime-checked :application (if invoked? :normal :not-invoked)
          :latent-effects latent :direct-effects (if invoked? latent []) :capabilities [] :thrown-error-effects []
          :profile (get module :profile) :target (get module :target)
