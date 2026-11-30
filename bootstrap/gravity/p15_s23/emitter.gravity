@@ -5446,15 +5446,18 @@
        (if (p15-s23-compiler-complete? child) (recur (+ index 1) (conj values (get child :value))) child))))
     (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-removal node)))))
 
-(defn p15-s23-va-binding? [binding module]
+(defn p15-s23-va-core-binding? [binding module name]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= ['conj :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
      (contains? (set (get binding :target-set)) :all)]) false))
+
+(defn p15-s23-va-binding? [binding module]
+  (p15-s23-va-core-binding? binding module 'conj))
 
 (defn p15-s23-va-source [core node call edge nodes bindings types module]
   (if (if (vector? (get call :argument-node-ids)) (vector? (get node :children)) false)
@@ -5756,6 +5759,30 @@
                         (if (= :accepted (get (p15-s23-lc-validate-types (get validation :argument-types)) :status))
                           (= :accepted (get (p15-s23-lc-validate-types [(get validation :result-type)]) :status)) false)
                         false) false) false) false))) false) false) false) false)))
+(defn p15-s23-pl-prefix? [binding]
+  (= 'native-list-prepend-vector (get binding :name)))
+
+(defn p15-s23-pl-operator? [binding module]
+  (if (p15-s23-pl-prefix? binding)
+    (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+      (p15-s23-va-core-binding? binding module 'native-list-prepend-vector) false)
+    (p15-s23-va-binding? binding module)))
+
+(defn p15-s23-pl-operand-validation [arguments binding]
+  (if (p15-s23-pl-prefix? binding)
+    (let [suffix (get arguments 0) items (get arguments 1)
+          suffix-kind (if (map? suffix) (get suffix :kind) suffix)
+          item-kind (if (map? items) (get items :kind) items)]
+      (if (if (= 2 (count arguments))
+            (if (keyword? suffix-kind)
+              (if (keyword? item-kind)
+                (if (contains? #{:gravity.type/list :gravity.type/unknown :gravity.type/never} suffix-kind)
+                  (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} item-kind) false) false) false) false)
+        {:status :accepted :result-type (if (if (= :gravity.type/never suffix) true (= :gravity.type/never items))
+                                          :gravity.type/never :gravity.type/list)}
+        {:status :rejected :reason :native-list-prepend-vector-operand-type-required}))
+    (p15-s23-pl-validate-types arguments)))
+
 (defn p15-s23-pl-source [core node call edge nodes bindings types module validation]
   (if (p15-s23-pl-validation? validation)
 
@@ -5767,6 +5794,7 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (p15-s23-io-child-types args types)
+        prefix? (p15-s23-pl-prefix? binding)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
         caller (loop [remaining (get core :function-records)]
@@ -5783,11 +5811,12 @@
                        :ordered-evaluation-node-ids children :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}]
     (if (p15-s23-typed-all
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (p15-s23-va-binding? binding module)
+           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (p15-s23-pl-operator? binding module)
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{conj gravity.core/conj} (get (get operator :attributes) :symbol))
+           (contains? (if prefix? '#{native-list-prepend-vector gravity.core/native-list-prepend-vector}
+                        '#{conj gravity.core/conj}) (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
@@ -5881,17 +5910,22 @@
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
                       :callee-body :set-member-domain :inferred-member-carrier :private-entry-domain :inserted-value :insertion-semantics :member-equality :allocation-policy :storage-policy :profile :target :evaluation-order]} nil)
         {:kind :gravity.type/applied-list-prepend :version :sh08-list-prepend-v1
-       :operation 'conj :semantic-owner 'gravity.collections :intrinsic :gravity.collections/persistent-list-prepend
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if prefix? :gravity.collections/checked-vector-prefix-on-list :gravity.collections/persistent-list-prepend)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :prepend-semantics {:operation :persistent-list-prepend :head :second-operand :suffix :complete-ordered-input
-                           :input-preserved? true :prepended-values 1 :operand-evaluation :once :payload-evaluation :none}
-       :allocation-policy {:behavior :persistent-head-construction :condition :normal-operand-completion :effect :memory/allocate}
-       :storage-policy {:representation :development-persistent-list :head :new-stored-value
+       :prepend-semantics (if prefix?
+                            {:operation :persistent-vector-prefix-on-list :prefix :all-second-operand-items
+                             :suffix :complete-ordered-first-operand :input-preserved? true :operand-evaluation :once
+                             :payload-evaluation :none :carrier-validation :runtime-checked :invalid-carrier :reject}
+                            {:operation :persistent-list-prepend :head :second-operand :suffix :complete-ordered-input
+                           :input-preserved? true :prepended-values 1 :operand-evaluation :once :payload-evaluation :none})
+       :allocation-policy {:behavior (if prefix? :persistent-prefix-construction :persistent-head-construction) :condition :normal-operand-completion :effect :memory/allocate}
+       :storage-policy {:representation :development-persistent-list :head (if prefix? :new-ordered-prefix :new-stored-value)
                         :suffix :existing-list-tail :retention :may-retain-input-storage :lifetime :result-retains-tail}
        :input-extent (if (= :literal (get (first arguments) :shape)) (count (get (first arguments) :element-types)) nil)
-       :result-extent (if (if invoked? (= :literal (get (first arguments) :shape)) false)
+       :result-extent (if (if prefix? false (if invoked? (= :literal (get (first arguments) :shape)) false))
                         (+ 1 (count (get (first arguments) :element-types))) nil)
        :result-type (get validation :result-type)
        :application (if invoked? :normal :not-invoked)
@@ -5986,9 +6020,19 @@
         (if (if (keyword? producer) (contains? #{:sh08-list-prepend-v1 :sh08-vector-append-v1 :sh08-string-set-insertion-v2 :sh08-keyword-set-insertion-v1 :sh08-symbol-set-insertion-v2} producer) false)
           (let [lhs (get row :lhs) id (get lhs :core-node-id)]
             (if (if (map? lhs) (if (= 2 (count lhs)) (p15-s23-sse-ids? [id] 1) false) false)
-              (let [call (get (get context :calls) id) node (get (get context :nodes) id)]
-                (if (p15-s23-ksin-source-ids? node call (get context :nodes) (get context :bindings) (get (get context :core) :module))
-                  (if (= id (get call :core-node-id) (get node :node-id)) (recur (rest remaining)) false) false)) false))
+              (let [call (get (get context :calls) id) node (get (get context :nodes) id)
+                    bindings (get context :bindings) core (get context :core)
+                    binding (get bindings (get call :operator-binding-id))
+                    valid? (if (p15-s23-pl-prefix? binding)
+                             (if (= :sh08-list-prepend-v1 producer)
+                               (let [types (get context :types) args (get call :argument-node-ids)
+                                     validation (p15-s23-pl-operand-validation (p15-s23-io-child-types args types) binding)
+                                     header (p15-s23-pl-source core node call (get (get context :edges) id)
+                                              (get context :nodes) bindings types (get core :module) validation)]
+                                 (if (map? header) (= row (p15-s23-pl-constraint (p15-s23-pl-finish header))) false)) false)
+                             (p15-s23-ksin-source-ids? node call (get context :nodes) bindings (get core :module)))]
+                (if (if valid? (= id (get call :core-node-id) (get node :node-id)) false)
+                  (recur (rest remaining)) false)) false))
           (recur (rest remaining)))))))
 
 (defn p15-s23-typed-compile-prepend [context node]
@@ -6008,7 +6052,8 @@
        [receiver
         (get (get context :types) (get args 0))
         validation
-        (p15-s23-pl-validate-types [(get (get context :types) (get args 0) :gravity.type/unknown) (get (get context :types) (get args 1) :gravity.type/unknown)])]
+        (p15-s23-pl-operand-validation [(get (get context :types) (get args 0) :gravity.type/unknown) (get (get context :types) (get args 1) :gravity.type/unknown)]
+          (get (get context :bindings) (get call :operator-binding-id)))]
        (if
         (= false (= :accepted (get validation :status)))
         (p15-s23-typed-node-error (get validation :reason) node)
@@ -6096,7 +6141,7 @@
              [compiled (p15-s23-typed-compile-children context (get call :argument-node-ids) [])]
              (if
               (p15-s23-compiler-complete? compiled)
-              (p15-s23-compiler-result {:op :builtin-call :function 'conj :args (get compiled :value)})
+              (p15-s23-compiler-result {:op :builtin-call :function (get descriptor :operation) :args (get compiled :value)})
               compiled)))
            (p15-s23-typed-node-error (if (= :symbol-set-insertion (get validation :collection-family))
             :unsupported-or-mismatched-typed-symbol-set-insertion

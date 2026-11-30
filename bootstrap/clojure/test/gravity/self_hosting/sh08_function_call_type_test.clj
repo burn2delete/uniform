@@ -10777,6 +10777,31 @@
 (defn- list-prepend-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-pl-derive [core node call edge nodes bindings types forms]))
 
+(defn- checked-list-prefix-input [suffix items]
+  (integral-ordering-input 'native-list-prepend-vector [suffix items]))
+
+(deftest sh08-checked-native-list-prefix-development-kernel
+  (doseq [[suffix items expected] [[:gravity.type/list :gravity.type/vector :gravity.type/list]
+                                  [:gravity.type/unknown :gravity.type/unknown :gravity.type/list]
+                                  [:gravity.type/never :gravity.type/vector :gravity.type/never]
+                                  [:gravity.type/list :gravity.type/never :gravity.type/never]]]
+    (let [{:keys [core node call edge nodes bindings types] :as input} (checked-list-prefix-input suffix items)
+          result (list-prepend-derived input)
+          descriptor (:descriptor result)
+          checked-types (assoc types :operator descriptor :call (:type result))]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= expected (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :prepend-semantics :carrier-validation])))
+      (is (= (if (= :gravity.type/never expected) [] [:memory/allocate]) (:direct-effects descriptor)))
+      (is (true? (invoke-c7 'sh08-va-inferred-call-valid? [core node call edge nodes bindings checked-types])))))
+  (let [input (checked-list-prefix-input :gravity.type/list :gravity.type/vector)]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/map)
+                     (assoc-in input [:types :arg1] :gravity.type/list)
+                     (assoc-in input [:forms :operator :value] 'conj)]]
+      (is (= :rejected (:status (list-prepend-derived invalid)))))))
+
 (deftest sh08-list-prepend-development-kernel
   (let [s :gravity.type/string k :gravity.type/keyword b :gravity.type/bool
         homogeneous {:kind :gravity.type/list :shape :homogeneous :element-type s}

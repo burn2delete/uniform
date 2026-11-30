@@ -17864,7 +17864,8 @@
 (deftest current-gravity-list-prepend-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'list-prepend-input) derive (ns-resolve upstream 'list-prepend-derived)
+        input-fn (ns-resolve upstream 'list-prepend-input)
+        checked-input (ns-resolve upstream 'checked-list-prefix-input) derive (ns-resolve upstream 'list-prepend-derived)
         c7 (ns-resolve upstream 'invoke-c7) path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
@@ -17873,8 +17874,9 @@
         positional #(hash-map :kind :gravity.type/list :shape :literal :element-types %)]
     (doseq [[receiver value] [[:gravity.type/list :gravity.type/nil] [(positional [s]) s]
                               [homogeneous s] [homogeneous :gravity.type/never]
-                              [(positional []) {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 1024 s))}]]]
-      (let [{:keys [core node nodes forms bindings types module call edge] :as input} (input-fn receiver value)
+                              [(positional []) {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 1024 s))}]
+                              [:gravity.type/list :gravity.type/vector]]]
+      (let [{:keys [core node nodes forms bindings types module call edge] :as input} ((if (= :gravity.type/vector value) checked-input input-fn) receiver value)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
                      :calls {:call call} :edges {:call edge} :call-order {:call 0}
@@ -17884,7 +17886,11 @@
             direct #(invoke 'p15-s23-typed-compile-prepend % %2 )
             lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'conj :args [{:op :local :name 'items} {:op :local :name 'value}]} (:value lowered)))
+        (is (= {:op :builtin-call :function (:operation descriptor) :args [{:op :local :name 'items} {:op :local :name 'value}]} (:value lowered)))
+        (when (= 'native-list-prepend-vector (:operation descriptor))
+          (is (true? (invoke 'p15-s23-ksin-ledger-ids? context)))
+          (is (false? (invoke 'p15-s23-ksin-ledger-ids?
+                              (assoc-in context [:ledger 0 :rhs] :gravity.type/vector)))))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )

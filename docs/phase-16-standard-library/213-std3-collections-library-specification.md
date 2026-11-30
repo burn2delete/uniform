@@ -233,6 +233,13 @@ the outer carrier and any Vector view backing, evaluates the operand once,
 and returns an empty List for an empty input or suffix. The effect facts
 retain possible allocation on the Vector path.
 
+The construction `(native-list-prepend-vector tail items)` in that scope
+requires a native persistent List tail and Vector prefix. It preserves the
+Vector's stored order and shares the original List tail. Empty prefixes
+return the original tail. Both carriers are checked before the items are
+read, and stored payloads are never executed. The operation records possible
+prefix allocation and a bare List result.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

@@ -145,14 +145,7 @@
                    ordered)))))))
 
 (defn ae-push-children [children pending]
-  (let [reversed (loop [remaining children reversed (list)]
-                   (if (= (count remaining) 0)
-                     reversed
-                     (recur (rest remaining) (conj reversed (first remaining)))))]
-    (loop [remaining reversed pending pending]
-      (if (= (count remaining) 0)
-        pending
-        (recur (rest remaining) (conj pending (first remaining)))))))
+  (native-list-prepend-vector pending children))
 
 (defn ae-map-children [value check-paths?]
   (let [entries (if (= (count value) 0)

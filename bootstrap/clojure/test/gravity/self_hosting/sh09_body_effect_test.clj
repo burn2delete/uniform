@@ -2540,6 +2540,26 @@
                     (positional [:gravity.type/unknown]) (positional [{:kind :gravity.type/list :shape :homogeneous :element-type :gravity.type/string}])]]
       (is (= :rejected (:status (leaf 'body-lr-validate-types {:kind :gravity.type/list :shape :homogeneous :element-type :gravity.type/string} actual)))))))
 
+(deftest body-native-list-prefix-development-kernel
+  (doseq [items [:gravity.type/vector :gravity.type/never]]
+    (let [{:keys [core node bindings descriptor facts request ids]}
+          (kernel-support/prepend-effect-input :gravity.type/list items 0
+            (fn [suffix items]
+              (kernel-support/integral-ordering-input 'native-list-prepend-vector [suffix items]))
+            kernel-support/invoke-c7)
+          context (leaf 'body-va-context request facts bindings)
+          facts (assoc facts :append-context (:context context))
+          valid #(leaf 'body-call-joins-with-foreign-valid? core % bindings {})
+          graph (leaf 'body-derive-nodes-with-foreign core facts {})
+          record (get-in graph [:nodes (:node-id node)])
+          effects (if (= :gravity.type/never items) #{} #{:memory/allocate})]
+      (is (= :accepted (:status context) (:status graph)) (pr-str [context graph]))
+      (is (true? (valid facts)))
+      (is (= effects (:direct record) (:transitive record)))
+      (is (= :checked-persistent-list-prefix-construction (get-in record [:allocation :behavior])))
+      (is (= :runtime-value-dependent (get-in record [:allocation :extent])))
+      (is (false? (valid (assoc-in facts [:type-table (ids :operator) :prepend-semantics :carrier-validation] :none)))))))
+
 (deftest body-list-prepend-development-kernel
   (let [s :gravity.type/string homogeneous {:kind :gravity.type/list :shape :homogeneous :element-type s}
         positional #(hash-map :kind :gravity.type/list :shape :literal :element-types %)]

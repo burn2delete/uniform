@@ -321,6 +321,19 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest pending-traversal-prefix-preserves-order-and-shares-the-tail
+  (let [suffix (list :tail)
+        payload (Object.)
+        prefixed (invoke-current-envelope 'ae-push-children
+                                          [(subvec [:discard payload :child] 1) suffix])]
+    (is (identical? payload (first prefixed)))
+    (is (= :child (second prefixed)))
+    (is (identical? suffix (nthrest prefixed 2)))
+    (is (identical? suffix (invoke-current-envelope 'ae-push-children [[] suffix])))
+    (doseq [args [[(list :not-vector) suffix] [[:child] [:not-list]]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (:id (failure #(invoke-current-envelope 'ae-push-children args))))))))
+
 (deftest maximum-reference-depth-follows-first-discovery
   (let [edges [{:from :root :to :near}
                {:from :root :to :shared}

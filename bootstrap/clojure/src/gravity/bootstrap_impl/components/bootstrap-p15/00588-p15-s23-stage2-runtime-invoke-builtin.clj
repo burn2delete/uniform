@@ -109,6 +109,17 @@
       :else
       (throw (IllegalArgumentException. "native-rest-list requires a native List or Vector")))))
 
+(defn- p15-s23-stage2-native-list-prepend-vector
+  [plan suffix items]
+  (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan suffix)]
+    (when-not (and (or (= :empty-list kind)
+                      (and (= :list-node kind) (integer? extent) (pos? extent)))
+                   (p15-s23-stage2-native-vector? plan items))
+      (throw (IllegalArgumentException. "native-list-prepend-vector requires a native List and Vector")))
+    (loop [index (dec (count items)) result suffix]
+      (if (neg? index) result
+        (recur (dec index) (conj result (nth items index)))))))
+
 (defn- p15-s23-stage2-scalar-id-vector?
   [plan values]
   (and (p15-s23-stage2-native-vector? plan values)
@@ -282,6 +293,9 @@
       native-map-ordinal
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))
+      native-list-prepend-vector
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-native-list-prepend-vector plan (nth args 0) (nth args 1)))
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))
