@@ -16966,15 +16966,18 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'vector-predicate-input)
+        normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'vector-predicate-derived)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         emitter-plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         lower (fn [name & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime emitter-plan name (vec args)))]
-    (doseq [type [:gravity.type/keyword :gravity.type/nil :gravity.type/never
+    (doseq [type [:checked-vector :gravity.type/keyword :gravity.type/nil :gravity.type/never
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn [type])
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} (if (= type :checked-vector)
+                                                                    (normalized-input 'sha256-id-vector? [:gravity.type/vector])
+                                                                    (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
                      :types (assoc types :operator descriptor :call (:type result))
@@ -16986,7 +16989,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "Vector predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function 'vector? :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function (if (= :checked-vector type) 'sha256-id-vector? 'vector?) :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]

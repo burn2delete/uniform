@@ -119,24 +119,10 @@
   (native-nonempty? value))
 
 (defn ae-keyword-vector? [values]
-  (loop [values values]
-    (if (vector? values)
-      (if (= (count values) 0)
-          true
-          (if (keyword? (first values))
-            (recur (vec (rest values)))
-            false))
-      false)))
+  (keyword-vector? values))
 
 (defn ae-sha256-vector? [values]
-  (loop [values values]
-    (if (vector? values)
-      (if (= (count values) 0)
-          true
-          (if (ae-sha256-id? (first values))
-            (recur (vec (rest values)))
-            false))
-      false)))
+  (sha256-id-vector? values))
 
 (defn ae-scalar-identity? [value]
   (if (string? value)

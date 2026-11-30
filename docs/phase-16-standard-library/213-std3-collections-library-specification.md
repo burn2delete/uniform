@@ -180,6 +180,12 @@ Map, persistent Vector, persistent List, hash Set, or String. Empty values
 and unsupported carriers return false. This query validates the outer
 carrier, does not evaluate stored payloads, and does not establish a count.
 
+The compiler queries `keyword-vector?` and `sha256-id-vector?` return true
+for a native Vector whose stored members all pass the Keyword or SHA-256
+ID check, respectively. An empty native Vector passes either query. The
+queries validate the carrier and any view backing before reading members.
+Stored values are inspected as data and do not execute.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

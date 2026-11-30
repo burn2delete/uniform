@@ -56,14 +56,23 @@
          (contains? #{:nil :boolean :character :string :symbol :keyword
                       :integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind))))
 
+(defn- p15-s23-stage2-native-vector?
+  [plan values]
+  ;; Inspect the physical carrier and its backing links before traversing it.
+  (let [kind (first (p15-s23-stage2-native-carrier-header plan values))]
+    (or (= :vector kind)
+        (and (= :subvector kind)
+             (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
+
 (defn- p15-s23-stage2-scalar-id-vector?
   [plan values]
-  ;; Inspect the physical carrier before touching its sequence or members.
-  (let [kind (first (p15-s23-stage2-native-carrier-header plan values))]
-    (and (or (= :vector kind)
-             (and (= :subvector kind)
-                  (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))
-         (every? #(p15-s23-stage2-scalar-id? plan %) values))))
+  (and (p15-s23-stage2-native-vector? plan values)
+       (every? #(p15-s23-stage2-scalar-id? plan %) values)))
+
+(defn- p15-s23-stage2-sha256-id?
+  [plan value]
+  (and (= :string (first (p15-s23-stage2-native-carrier-header plan value)))
+       (some? (re-matches #"sha256:[0-9a-f]{64}" value))))
 
 (defn- p15-s23-stage2-scalar-id-member?
   [plan values needle]
@@ -166,9 +175,17 @@
           (p15-s23-stage2-scalar-ids-unique? plan (nth args 0) (nth args 1)))
       sha256-id?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
-          (let [value (nth args 0)]
-            (and (= :string (first (p15-s23-stage2-native-carrier-header plan value)))
-                 (some? (re-matches #"sha256:[0-9a-f]{64}" value)))))
+          (p15-s23-stage2-sha256-id? plan (nth args 0)))
+      keyword-vector?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [values (nth args 0)]
+            (and (p15-s23-stage2-native-vector? plan values)
+                 (every? #(= :keyword (first (p15-s23-stage2-native-carrier-header plan %))) values))))
+      sha256-id-vector?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [values (nth args 0)]
+            (and (p15-s23-stage2-native-vector? plan values)
+                 (every? #(p15-s23-stage2-sha256-id? plan %) values))))
       logical-source-path?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-logical-path? plan (nth args 0) false))

@@ -8224,6 +8224,18 @@
 (defn- vector-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-vp-derive [core node call edge nodes bindings types forms]))
 
+(deftest sh08-checked-vector-member-domain-development-kernel
+  (doseq [[operation domain] [['keyword-vector? :native-keyword]
+                              ['sha256-id-vector? :sha256-id-text]]]
+    (let [input (integral-ordering-input operation [:gravity.type/unknown])
+          result (vector-predicate-derived input)]
+      (is (= :accepted (:status result)))
+      (is (= :gravity.type/bool (:type result)))
+      (is (= domain (get-in result [:descriptor :query-semantics :member-domain])))
+      (is (= :none (get-in result [:descriptor :query-semantics :refinement])))
+      (is (= :rejected (:status (vector-predicate-derived
+                                (assoc-in input [:forms :operator :value] 'vector?))))))))
+
 (deftest sh08-vector-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string

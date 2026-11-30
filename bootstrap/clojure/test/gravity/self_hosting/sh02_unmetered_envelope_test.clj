@@ -104,6 +104,20 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-vector-predicates-check-every-stored-member
+  (let [digest (str "sha256:" (apply str (repeat 64 "a")))]
+    (doseq [[function value expected]
+            [['ae-keyword-vector? [] true]
+             ['ae-keyword-vector? [:a :b] true]
+             ['ae-keyword-vector? (subvec [nil :a] 1) true]
+             ['ae-keyword-vector? [:a false] false]
+             ['ae-keyword-vector? '(:a) false]
+             ['ae-sha256-vector? [] true]
+             ['ae-sha256-vector? [digest digest] true]
+             ['ae-sha256-vector? [digest "sha256:bad"] false]
+             ['ae-sha256-vector? (list digest) false]]]
+      (is (= expected (invoke-current-envelope function [value]))))))
+
 (deftest envelope-nonemptiness-observes-the-native-outer-carrier
   (doseq [value [nil "" [] {} #{} '() (subvec [1] 1)]]
     (is (false? (invoke-current-envelope 'ae-nonempty? [value]))))
