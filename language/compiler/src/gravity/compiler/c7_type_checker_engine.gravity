@@ -17810,7 +17810,7 @@
 
 (defn sh08-strp-domain [arguments binding module]
   (if (if (sh08-checked-text-operator? binding module)
-        (= arguments [:gravity.type/unknown]) false)
+        (if (= arguments [:gravity.type/unknown]) true (= arguments [:gravity.type/compiler-datum])) false)
     {:status :accepted}
     (sh08-lc-validate-types arguments)))
 

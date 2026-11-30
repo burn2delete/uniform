@@ -4878,12 +4878,15 @@
         normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'string-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [type [:gravity.type/unknown :gravity.type/string :gravity.type/keyword :gravity.type/map :gravity.type/never
+    (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/string :gravity.type/keyword
+                  :gravity.type/map :gravity.type/never
                   {:kind :gravity.type/nil-or :value-type :gravity.type/string}
                   {:kind :gravity.type/vector :shape :literal :element-types [:gravity.type/string]}]]
-      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (if (= type :gravity.type/unknown)
-                                                                    (normalized-input 'sha256-id? [:gravity.type/unknown])
-                                                                    (input-fn [type]))
+      (let [checked-text? (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+            input (if checked-text?
+                    (normalized-input 'sha256-id? [type])
+                    (input-fn [type]))
+            {:keys [core node call edge nodes bindings types forms module]} input
             result (derive input) descriptor (:descriptor result)
             facts {:type-table (assoc types :operator descriptor :call (:type result))
                    :function-type-table [] :call-type-facts [(invoke 'sh08-strp-call-fact [descriptor module])]
@@ -4922,7 +4925,7 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-strp-context changed facts bindings)))))
-        (let [invalid-type (if (= type :gravity.type/unknown) :unsupported-type :gravity.type/unknown)
+        (let [invalid-type (if checked-text? :unsupported-type :gravity.type/unknown)
               changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-strp-context request changed bindings)))))))
     (let [visits (atom 0)
