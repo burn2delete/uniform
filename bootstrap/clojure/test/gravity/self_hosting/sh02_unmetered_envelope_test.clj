@@ -356,12 +356,12 @@
         value (sorted-map-by (fn [a b] (swap! calls inc) (compare a b))
                              :z 2 :a payload)]
     (reset! calls 0)
-    (let [entries (invoke-current-envelope 'ae-map-children [value false])]
+    (let [entries (invoke-current-envelope 'ae-map-children [value])]
       (is (= [:a :z 2] [(get entries 0) (get entries 2) (get entries 3)]))
       (is (identical? payload (get entries 1))))
     (is (zero? @calls)))
-  (is (= [] (invoke-current-envelope 'ae-map-children [{} true])))
-  (is (nil? (invoke-current-envelope 'ae-map-children [{:path "physical"} true])))
+  (is (= [] (invoke-current-envelope 'ae-map-children [{}])))
+  (is (false? (invoke-current-envelope 'ae-path-neutral-semantic-value? [{:path "physical"}])))
   (doseq [[value blocked?] [[{:logical-source-path "../bad"} true]
                             [{:logical-source-path "src/good.gravity"} false]
                             [{:file "disk/path"} true]
@@ -369,9 +369,9 @@
                             [{:source :logical} false]
                             [{"path" "literal string key"} false]
                             [{[:path] "structured key"} false]]]
-    (is (= blocked? (nil? (invoke-current-envelope 'ae-map-children [value true])))))
+    (is (= (not blocked?) (invoke-current-envelope 'ae-path-neutral-semantic-value? [value]))))
   (is (= "L2-BUILTIN-ERROR"
-         (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]] false]))))))
+         (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]]]))))))
 
 (deftest pending-traversal-prefix-preserves-order-and-shares-the-tail
   (let [suffix (list :tail)

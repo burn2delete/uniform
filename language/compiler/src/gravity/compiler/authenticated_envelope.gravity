@@ -147,18 +147,25 @@
 (defn ae-push-children [children pending]
   (native-list-prepend-vector pending children))
 
-(defn ae-map-children [value check-paths?]
-  (let [entries (native-map-entry-list value)]
-    (loop [entries entries children []]
-      (if (= (count entries) 0)
-        children
-        (let [entry (native-first-datum entries)
-              map-key (native-first-datum entry)
-              map-value (native-first-datum (native-rest-list entry))]
-          (if (if check-paths? (ae-physical-semantic-key? map-key map-value) false)
-            nil
-            (recur (rest entries)
-                   (conj (conj children map-key) map-value))))))))
+(defn ae-reverse-list [items :- List]
+  (loop [remaining items reversed (native-rest-list [])]
+    (if (= (count remaining) 0)
+      reversed
+      (recur (rest remaining)
+             (native-list-prepend-vector reversed [(native-first-datum remaining)])))))
+
+(defn ae-map-entry-children [entries :- List]
+  (loop [entries entries reversed (native-rest-list [])]
+    (if (= (count entries) 0)
+      (native-traversal-items (ae-reverse-list reversed))
+      (let [entry (native-first-datum entries)
+            map-key (native-first-datum entry)
+            map-value (native-first-datum (native-rest-list entry))]
+        (recur (rest entries)
+               (native-list-prepend-vector reversed [map-value map-key]))))))
+
+(defn ae-map-children [value]
+  (ae-map-entry-children (native-map-entry-list value)))
 
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
@@ -172,7 +179,7 @@
           (let [kind (native-value-kind value)
                 children
                 (if (= :map kind)
-                  (ae-map-children value false)
+                  (ae-map-children value)
                   (native-traversal-items value))]
             (recur (ae-push-children children pending) result)))))))
 
@@ -201,48 +208,46 @@
                                   (recur (rest remaining)
                                          (native-list-prepend-vector children [child])))))
                   children (get assembled 0)
-                  members
+                  outer-results (get assembled 1)
+                  next-results
                   (if (scalar-id-member? [:map] kind)
-                    (loop [remaining children entries empty-stack]
-                      (if (= (count remaining) 0)
-                        (native-list-to-set entries)
-                        (let [tail (rest remaining)
-                              entry [:entry (native-first-datum remaining) (native-first-datum tail)]]
-                          (recur (rest tail) (native-list-prepend-vector entries [entry])))))
+                    (let [members
+                          (loop [remaining children entries empty-stack]
+                            (if (= (count remaining) 0)
+                              (native-list-to-set entries)
+                              (let [tail (rest remaining)
+                                    entry [:entry (native-first-datum remaining)
+                                                  (native-first-datum tail)]]
+                                (recur (rest tail) (native-list-prepend-vector entries [entry])))))]
+                      (native-list-prepend-vector outer-results [[kind members]]))
                     (if (scalar-id-member? [:set] kind)
-                      (native-list-to-set children)
-                      (native-traversal-items children)))]
-              (recur pending
-                     (native-list-prepend-vector (get assembled 1) [[kind members]])))
-            (let [kind (native-value-kind payload)
-                  scalar
-                  (if (= :nil kind) [:nil]
-                    (if (= :boolean kind) [:boolean payload]
-                      (if (= :integer kind) [:integer payload]
-                        (if (= :string kind) [:string payload]
-                          (if (= :symbol kind) [:symbol payload]
-                            (if (ae-exact-digest-ref? payload)
-                              [:digest-ref (native-map-ordinal payload :digest-ref)]
-                              nil))))))]
-              (if (= :vector (native-value-kind scalar))
-                (recur pending (native-list-prepend-vector results [scalar]))
+                      (native-list-prepend-vector outer-results [[kind (native-list-to-set children)]])
+                      (native-list-prepend-vector outer-results [[kind (native-traversal-items children)]])))]
+              (recur pending next-results))
+            (let [kind (native-value-kind payload)]
+              (if (ae-exact-digest-ref? payload)
+                (recur pending (native-list-prepend-vector
+                                 results [[:digest-ref (native-map-ordinal payload :digest-ref)]]))
                 (if (scalar-id-member? [:map :vector :set :list] kind)
                   (let [children (if (= :map kind)
-                                   (ae-map-children payload false)
+                                   (ae-map-children payload)
                                    (native-traversal-items payload))
                         tasks (loop [remaining (native-list-prepend-vector empty-stack children)
-                                     tasks []]
+                                     reversed empty-stack]
                                 (if (= (count remaining) 0)
-                                  tasks
+                                  (native-traversal-items (ae-reverse-list reversed))
                                   (recur (rest remaining)
-                                         (conj tasks [:visit (native-first-datum remaining)]))))
+                                         (native-list-prepend-vector reversed
+                                           [[:visit (native-first-datum remaining)]]))))
                         pending (native-list-prepend-vector pending [[:assemble kind]])]
                     (recur (ae-push-children tasks pending)
                            (native-list-prepend-vector results [nil])))
-                  (let [encoded (if (= :keyword kind) [:keyword payload]
-                                  (if (= :character kind) [:character payload]
-                                    [:unsupported-scalar payload]))]
-                    (recur pending (native-list-prepend-vector results [encoded]))))))))))))
+                  (recur pending
+                         (if (= :nil kind)
+                           (native-list-prepend-vector results [[:nil]])
+                           (if (scalar-id-member? [:boolean :integer :string :symbol :keyword :character] kind)
+                             (native-list-prepend-vector results [[kind payload]])
+                             (native-list-prepend-vector results [[:unsupported-scalar payload]])))))))))))))
 
 (defn ae-request-key-for-preimage [requests preimage]
   (let [intern-key (ae-digest-intern-key preimage)]
@@ -305,25 +310,31 @@
           false)))
     false))
 
+(defn ae-map-entry-paths-neutral? [entries :- List]
+  (loop [entries entries]
+    (if (= (count entries) 0)
+      true
+      (let [entry (native-first-datum entries)
+            map-key (native-first-datum entry)
+            map-value (native-first-datum (native-rest-list entry))]
+        (if (ae-physical-semantic-key? map-key map-value)
+          false
+          (recur (rest entries)))))))
+
 (defn ae-path-neutral-semantic-value? [value]
-  (loop [pending (list value)]
+  (loop [pending (native-datum-list value)]
     (if (= (count pending) 0)
       true
-      (let [value (first pending)
+      (let [value (native-first-datum pending)
             pending (rest pending)]
         (if (ae-exact-digest-ref? value)
           false
-          (let [children
-                (if (map? value)
-                  (ae-map-children value true)
-                  (if (vector? value)
-                    value
-                    (if (set? value)
-                      (vec value)
-                      (if (seq? value) (vec value) []))))]
-            (if (= children nil)
-              false
-              (recur (ae-push-children children pending)))))))))
+          (if (= :map (native-value-kind value))
+            (let [entries (native-map-entry-list value)]
+              (if (ae-map-entry-paths-neutral? entries)
+                (recur (ae-push-children (ae-map-entry-children entries) pending))
+                false))
+            (recur (ae-push-children (native-traversal-items value) pending))))))))
 
 (defn ae-source-revision-valid? [revision]
   (if (ae-exact-key-list?
