@@ -253,6 +253,11 @@ Vector view. It rejects incompatible and empty carriers. The result has
 the opaque compiler-datum type from L5, including when the stored head
 is nil. The query evaluates the operand once and leaves the payload inert.
 
+The construction `(native-datum-list value)` in that scope stores one
+original operand in a new persistent List. It evaluates the operand once,
+keeps the stored value opaque, and records a bare List result and
+allocation on normal invocation.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

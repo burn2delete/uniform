@@ -162,13 +162,13 @@
 
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
-  (loop [pending (list value) result result]
+  (loop [pending (native-datum-list value) result result]
     (if (= (count pending) 0)
       result
-      (let [value (first pending)
+      (let [value (native-first-datum pending)
             pending (rest pending)]
         (if (ae-exact-digest-ref? value)
-          (recur pending (ae-conj-unique result (get value :digest-ref)))
+          (recur pending (ae-conj-unique result (native-map-ordinal value :digest-ref)))
           (let [children
                 (if (map? value)
                   (ae-map-children value false)

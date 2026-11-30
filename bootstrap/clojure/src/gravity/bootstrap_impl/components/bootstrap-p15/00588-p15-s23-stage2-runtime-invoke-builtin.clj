@@ -313,6 +313,10 @@
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))
+      native-datum-list
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-carrier-header plan nil)
+          (list (nth args 0)))
       native-first-datum
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-first-datum plan (nth args 0)))

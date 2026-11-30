@@ -10356,13 +10356,25 @@
 
 (defn sh08-lc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
-  (sh08-ft-all-true?
-    [(= ['list :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+  (let [name (get binding :name)]
+   (sh08-ft-all-true?
+    [(if (= 'native-datum-list name)
+       (= [:meta :jvm] [(get module :profile) (get module :target)]) (= 'list name))
+     (= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
-     (contains? (set (get binding :target-set)) :all)]) false))
+     (contains? (set (get binding :target-set)) :all)])) false))
+
+(defn sh08-lc-operand-validation [arguments binding]
+  (if (= 'native-datum-list (get binding :name))
+    (if (if (= 1 (count arguments))
+          (if (keyword? (first arguments))
+            (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
+      {:status :accepted}
+      (sh08-lc-validate-types arguments))
+    (sh08-lc-validate-types arguments)))
 
 (defn sh08-lc-source [core node call edge nodes bindings types module validation]
   (if (sh08-lc-native-map? validation)
@@ -10371,6 +10383,7 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (sh08-ft-ordered-child-types args types)
+        datum-list? (= 'native-datum-list (get binding :name))
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -10392,19 +10405,26 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{list gravity.core/list} (get (get operator :attributes) :symbol))
+           (if datum-list?
+             (if (= 1 (count args))
+               (contains? '#{native-datum-list gravity.core/native-datum-list} (get (get operator :attributes) :symbol)) false)
+             (contains? '#{list gravity.core/list} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (= :accepted (get validation :status))] )
       {:kind :gravity.type/applied-list-construction :version :sh08-list-construction-v1
-       :operation 'list :semantic-owner 'gravity.collections :intrinsic :gravity.collections/evaluated-list
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if datum-list? :gravity.collections/opaque-datum-list :gravity.collections/evaluated-list)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :construction-policy {:value-kind :list :order :operand-order :operand-evaluation :once-left-to-right
+       :construction-policy (if datum-list?
+                            {:value-kind :list :operand-evaluation :once :operand-storage :opaque
+                             :payload-evaluation :none :allocation :normal-invocation}
+                            {:value-kind :list :order :operand-order :operand-evaluation :once-left-to-right
                              :values :preserved :nesting :preserved :duplicates :preserved
-                             :allocation :normal-invocation-even-empty}
+                             :allocation :normal-invocation-even-empty})
        :value-origin {:kind :evaluated-list-construction :operand-node-ids args}
 
        :application (if invoked? :normal :not-invoked)
@@ -10437,14 +10457,16 @@
 
 (defn sh08-lc-finish [header]
   (let [type (if (= :normal (get header :application))
-               {:kind :gravity.type/list :element-types (get header :argument-types) :shape :literal} :gravity.type/never)]
+               (if (= 'native-datum-list (get header :operation)) :gravity.type/list
+                 {:kind :gravity.type/list :element-types (get header :argument-types) :shape :literal}) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn sh08-lc-derive [core node call edge nodes bindings types forms]
   ; Evaluated persistent List construction has no quote or syntax authority.
   ; Every operand must remain established even when another transfers control.
   (let [args (get call :argument-node-ids)
-        validation (sh08-lc-validate-types (sh08-ft-ordered-child-types args types))
+        validation (sh08-lc-operand-validation (sh08-ft-ordered-child-types args types)
+                     (get bindings (get call :operator-binding-id)))
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)]
     (let [header (sh08-lc-source core node call edge nodes bindings types (get core :module) validation)]
         (if (= header nil)
@@ -10473,7 +10495,7 @@
                      (get (get context :ordering-core) :module)) false))
 
 (defn sh08-lc-inferred-call-valid? [core node call edge nodes bindings types]
-  (let [validation (sh08-lq-validate-types (sh08-ft-ordered-child-types (get call :argument-node-ids) types)
+  (let [validation (sh08-lc-operand-validation (sh08-ft-ordered-child-types (get call :argument-node-ids) types)
                      (get bindings (get call :operator-binding-id)))
         header (sh08-lc-source core node call edge nodes bindings types (get core :module) validation)]
     (if (map? header) (= (get types (get call :operator-node-id)) (sh08-lc-finish header)) false)))
@@ -14805,7 +14827,7 @@
            (if checked?
              (let [receiver (first arguments)]
                (if (if (map? receiver) (= :gravity.type/map (get receiver :kind))
-                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/never} receiver) false))
+                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never} receiver) false))
                  (let [key (get arguments 1)]
                    (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false)) false))
              (if (= 2 (count args)) (sh08-mg-present-operands? arguments args nodes) (sh08-mg-operands? arguments invoked?)))

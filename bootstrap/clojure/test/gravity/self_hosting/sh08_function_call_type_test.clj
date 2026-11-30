@@ -6160,6 +6160,28 @@
 (defn- list-construction-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-lc-derive [core node call edge nodes bindings types forms]))
 
+(defn- datum-list-input [argument-types]
+  (integral-ordering-input 'native-datum-list argument-types))
+
+(deftest sh08-opaque-datum-list-development-kernel
+  (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never]]
+    (let [{:keys [core node call edge nodes bindings types] :as input} (datum-list-input [type])
+          result (list-construction-derived input)
+          descriptor (:descriptor result)
+          stops? (= type :gravity.type/never)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if stops? :gravity.type/never :gravity.type/list) (:type result)))
+      (is (= :opaque (get-in descriptor [:construction-policy :operand-storage])))
+      (is (= (if stops? [] [:memory/allocate]) (:direct-effects descriptor)))
+      (is (true? (invoke-c7 'sh08-lc-inferred-call-valid?
+                          [core node call edge nodes bindings (assoc types :operator descriptor)])))))
+  (is (= :rejected (:status (list-construction-derived (list-construction-input [:gravity.type/unknown])))))
+  (doseq [invalid [(datum-list-input [])
+                   (datum-list-input [:gravity.type/nil :gravity.type/nil])
+                   (assoc-in (datum-list-input [:gravity.type/unknown]) [:core :module :profile] :hosted)
+                   (assoc-in (datum-list-input [:gravity.type/unknown]) [:forms :operator :value] 'list)]]
+    (is (= :rejected (:status (list-construction-derived invalid))))))
+
 (deftest sh08-list-construction-development-kernel
   (let [s :gravity.type/string nv :gravity.type/never
         nested {:kind :gravity.type/list :element-types [s {:kind :gravity.type/vector :element-types [:gravity.type/nil] :shape :literal}] :shape :literal}

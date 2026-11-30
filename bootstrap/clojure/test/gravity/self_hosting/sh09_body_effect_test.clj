@@ -1477,13 +1477,15 @@
 (deftest body-list-construction-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'list-construction-input) derive (ns-resolve upstream 'list-construction-derived)
+        input-fn (ns-resolve upstream 'list-construction-input)
+        datum-input (ns-resolve upstream 'datum-list-input) derive (ns-resolve upstream 'list-construction-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [arguments [[] [:gravity.type/string] [:gravity.type/nil :gravity.type/bool :gravity.type/string]
                        [:gravity.type/map {:kind :gravity.type/list :element-types [:gravity.type/string] :shape :literal}]
                        [:gravity.type/never :gravity.type/string] [:gravity.type/string :gravity.type/never]
-                       [:gravity.type/never :gravity.type/never]]]
-      (let [base (-> (input-fn arguments) (assoc-in [:module :effects] [:memory/allocate])
+                       [:gravity.type/never :gravity.type/never]
+                       [:gravity.type/compiler-datum]]]
+      (let [base (-> ((if (= [:gravity.type/compiler-datum] arguments) datum-input input-fn) arguments) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
