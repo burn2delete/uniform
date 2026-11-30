@@ -92,12 +92,7 @@
     (conj values value)))
 
 (defn ae-all-unique? [values observed]
-  (loop [values values observed (set observed)]
-    (if (= (count values) 0)
-      true
-      (if (contains? observed (first values))
-        false
-        (recur (rest values) (conj observed (first values)))))))
+  (scalar-ids-unique? values observed))
 
 (defn ae-copy-vector [values result]
   (loop [values values result result]

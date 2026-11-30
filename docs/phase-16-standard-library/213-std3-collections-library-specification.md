@@ -164,6 +164,12 @@ integers of different native widths. Metadata-bearing symbols and other host
 carriers fail at the provider boundary. Evaluation follows L2 left to right
 once per operand, and transfers abort invocation.
 
+In the same execution scope, `(scalar-ids-unique? ids observed)` requires two
+Vectors from this domain. It returns whether `ids` has no repeats and no member
+equal to one in `observed`. The provider checks both complete operands before
+hashing or comparison. It may allocate a private temporary Set, reported as
+`:memory/allocate` for normal invocation.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

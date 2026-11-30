@@ -1851,8 +1851,12 @@
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword :gravity.type/keyword]} :gravity.type/keyword]
                        [{:kind :gravity.type/set :shape :literal :element-types [:gravity.type/keyword]} :gravity.type/never]
                        [:gravity.type/never :gravity.type/keyword]
-                       [:gravity.type/vector :gravity.type/unknown]]]
-      (let [operation (if (= :gravity.type/vector (first arguments)) 'scalar-id-member? 'contains?)
+                       [:gravity.type/vector :gravity.type/unknown]
+                       [:gravity.type/vector :gravity.type/vector]]]
+      (let [unique? (= :gravity.type/vector (second arguments))
+            operation (cond unique? 'scalar-ids-unique?
+                            (= :gravity.type/vector (first arguments)) 'scalar-id-member?
+                            :else 'contains?)
             base (input-fn operation arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
@@ -1876,8 +1880,8 @@
             record (get-in graph [:nodes (ids :call)])]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
-        (is (= #{} (:direct record) (:transitive record)))
-        (is (nil? (:allocation record)))
+        (is (= (if unique? #{:memory/allocate} #{}) (:direct record) (:transitive record)))
+        (is (= (when unique? :private-temporary-set) (get-in record [:allocation :behavior])))
         (is (= (mapv ids [:operator :arg0 :arg1]) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
         (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))
@@ -1887,7 +1891,7 @@
                          (assoc-in descriptor [:membership-policy :member-uniqueness] :not-validated)
                          (assoc-in descriptor [:membership-policy :budget] :traversal-dependent)
                          (assoc descriptor :type-domain-work-count 0 :set-member-count 99)
-                         (assoc descriptor :direct-effects [:memory/allocate])
+                         (assoc descriptor :direct-effects [:io/write])
                          (assoc descriptor :return :gravity.type/string :result-type :gravity.type/string)
                          (assoc-in descriptor [:source-binding :package :version] "forged")]]
           (let [candidate (-> facts (assoc-in [:type-table (ids :operator)] changed)

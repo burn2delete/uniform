@@ -12674,14 +12674,16 @@
      (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-get node))))))
 
 (defn p15-s23-scalar-id-operator? [binding module]
-  (if (= 'scalar-id-member? (get binding :name))
-    (= [:meta :jvm] [(get module :profile) (get module :target)])
+  (if (symbol? (get binding :name))
+    (if (contains? '#{scalar-id-member? scalar-ids-unique?} (get binding :name))
+      (= [:meta :jvm] [(get module :profile) (get module :target)])
+      false)
     false))
 
 (defn p15-s23-mc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= [(if (p15-s23-scalar-id-operator? binding module) 'scalar-id-member? 'contains?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [(if (p15-s23-scalar-id-operator? binding module) (get binding :name) 'contains?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -12873,15 +12875,24 @@
                    (= :jvm (get module :target)) (p15-s23-mc-binding? binding module)]) false)
               false) false) false) false)) false))
 
+(defn p15-s23-scalar-id-vector-type? [type]
+  (if (map? type)
+    (= :gravity.type/vector (get type :kind))
+    (if (keyword? type)
+      (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} type)
+      false)))
+
 (defn p15-s23-membership-domain [arguments binding module]
   (if (p15-s23-scalar-id-operator? binding module)
     (if (if (vector? arguments) (= 2 (count arguments)) false)
-      (let [items (first arguments) needle (get arguments 1)]
-        (if (if (if (map? items) (= :gravity.type/vector (get items :kind))
-                  (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} items))
-              (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
-                           :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
-                           :gravity.type/unknown :gravity.type/never} needle) false)
+      (let [items (first arguments) right (get arguments 1)]
+        (if (if (p15-s23-scalar-id-vector-type? items)
+              (if (= 'scalar-ids-unique? (get binding :name))
+                (p15-s23-scalar-id-vector-type? right)
+                (if (keyword? right)
+                  (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
+                               :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
+                               :gravity.type/unknown :gravity.type/never} right) false)) false)
           {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
           {:status :rejected :reason :scalar-id-membership-operand-type-required}))
       {:status :rejected :reason :scalar-id-membership-arity-mismatch})
@@ -12927,28 +12938,39 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if (= :checked-scalar-id (get validation :membership-family))
              (if (p15-s23-scalar-id-operator? binding module)
-               (contains? '#{scalar-id-member? gravity.core/scalar-id-member?} (get (get operator :attributes) :symbol)) false)
+               (if (= 'scalar-ids-unique? (get binding :name))
+                 (contains? '#{scalar-ids-unique? gravity.core/scalar-ids-unique?} (get (get operator :attributes) :symbol))
+                 (contains? '#{scalar-id-member? gravity.core/scalar-id-member?} (get (get operator :attributes) :symbol))) false)
              (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
           ])
       (if (= :checked-scalar-id (get validation :membership-family))
+        (let [unique? (= 'scalar-ids-unique? (get binding :name))
+              latent (if unique? [:memory/allocate] [])]
         {:kind :gravity.type/applied-scalar-id-membership :version :sh08-scalar-id-membership-v1
-         :operation 'scalar-id-member? :semantic-owner 'gravity.collections
-         :intrinsic :gravity.collections/checked-scalar-id-membership
+         :operation (get binding :name) :semantic-owner 'gravity.collections
+         :intrinsic (if unique? :gravity.collections/checked-scalar-id-uniqueness
+                               :gravity.collections/checked-scalar-id-membership)
          :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id)
          :operator-binding-id bid :call-core-node-id (get node :node-id)
          :source (get node :source) :operator-source (get operator :source)
          :source-call call :source-edge edge :source-binding binding :argument-types arguments
-         :membership-policy {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
-                             :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
-                             :comparison :scalar-value-equality}
+         :membership-policy (if unique?
+                              {:input :native-persistent-vector-of-scalar-ids
+                               :observed :native-persistent-vector-of-scalar-ids
+                               :domain-validation :all-before-comparison
+                               :operand-evaluation :values-then-observed-once
+                               :comparison :scalar-value-equality :storage :private-temporary-set}
+                              {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
+                               :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
+                               :comparison :scalar-value-equality})
          :safety :runtime-checked :application (if invoked? :normal :not-invoked)
-         :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
+         :latent-effects latent :direct-effects (if invoked? latent []) :capabilities [] :thrown-error-effects []
          :profile (get module :profile) :target (get module :target)
          :invalidation [:calls :call-edges :binding-table :source-forms :type-table
-                        :profile :target :evaluation-order]}
+                        :profile :target :evaluation-order]})
         (if (= :integer (get validation :membership-family))
         {:kind :gravity.type/applied-integer-set-contains :version :sh08-integer-set-contains-v1
        :operation 'contains? :semantic-owner 'gravity.collections :intrinsic :gravity.collections/integer-set-membership

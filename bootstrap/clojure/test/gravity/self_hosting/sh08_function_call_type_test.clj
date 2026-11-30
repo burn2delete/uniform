@@ -6306,6 +6306,16 @@
     (is (= :sh08-scalar-id-membership-v1 (get-in result [:constraint :producer-rule])))
     (is (= :gravity.type/never
            (:type (keyword-set-contains-derived (assoc-in input [:types :arg1] :gravity.type/never)))))
+    (let [unique (integral-ordering-input 'scalar-ids-unique? [unknown vector-type])
+          checked (keyword-set-contains-derived unique)
+          abort (keyword-set-contains-derived (assoc-in unique [:types :arg1] :gravity.type/never))]
+      (is (= :accepted (:status checked) (:status abort)))
+      (is (= :gravity.type/bool (:type checked)))
+      (is (= :gravity.type/never (:type abort)))
+      (is (= [:memory/allocate] (get-in checked [:descriptor :direct-effects])))
+      (is (= [] (get-in abort [:descriptor :direct-effects])))
+      (is (= :rejected (:status (keyword-set-contains-derived
+                                (assoc-in unique [:forms :operator :value] 'scalar-id-member?))))))
     (doseq [changed [(assoc-in input [:core :module :profile] :core)
                      (assoc-in input [:core :module :target] :llvm-x86_64-linux)
                      (assoc-in input [:types :arg0] :gravity.type/set)

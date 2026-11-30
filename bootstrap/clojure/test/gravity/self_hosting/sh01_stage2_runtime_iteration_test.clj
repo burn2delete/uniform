@@ -11167,8 +11167,11 @@
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
-                       [:gravity.type/vector :gravity.type/integer]]]
-      (let [operation (if (= :gravity.type/vector (first arguments)) 'scalar-id-member? 'contains?)
+                       [:gravity.type/vector :gravity.type/integer]
+                       [:gravity.type/vector :gravity.type/vector]]]
+      (let [operation (cond (= :gravity.type/vector (second arguments)) 'scalar-ids-unique?
+                            (= :gravity.type/vector (first arguments)) 'scalar-id-member?
+                            :else 'contains?)
             {:keys [core node nodes forms bindings types module call edge]} (input-fn operation arguments)
             result (c7 'sh08-ksm-derive [core node call edge nodes bindings types forms])
             descriptor (:descriptor result)
@@ -11200,7 +11203,7 @@
                          (assoc-in descriptor [:membership-policy :comparison] :identity)
                          (assoc-in descriptor [:membership-policy :member-uniqueness] :not-validated)
                          (assoc-in descriptor [:membership-policy :budget] :traversal-dependent)
-                         (assoc descriptor :direct-effects [:memory/allocate])
+                         (assoc descriptor :direct-effects [:io/write])
                          (assoc descriptor :return :gravity.type/string :result-type :gravity.type/string)]]
           (is (= :rejected (:status (compile (coherent changed) )))))
         (let [callbacks (atom 0) opaque (proxy [Object] []

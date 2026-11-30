@@ -87,6 +87,7 @@
 (deftest envelope-vector-membership-uses-stored-value-equality
   (doseq [[values value expected]
           [[[] nil false]
+           [(subvec [:discard :node] 1) :node true]
            [[nil false :node 'node "node" 1] nil true]
            [[nil false :node 'node "node" 1] false true]
            [[nil false :node 'node "node" 1] 1N true]
@@ -102,6 +103,19 @@
       (is (= "L2-BUILTIN-ERROR"
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
+
+(deftest envelope-scalar-id-uniqueness-checks-values-and-observed-ids
+  (doseq [[values observed expected]
+          [[[] [:node :node] true]
+           [[:node 'node "node" false nil 1] [] true]
+           [[1 1N] [] false]
+           [[nil false] [false] false]
+           [(subvec [:skip :one :two] 1) [:one] false]
+           [[:node] ["node" 'node] true]]]
+    (is (= expected (invoke-current-envelope 'ae-all-unique? [values observed]))))
+  (doseq [arguments [[[1 1 3/2] []] [[1] [1 3/2]]]]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-all-unique? arguments)))))))
 
 (deftest current-owner-has-an-acyclic-function-call-graph
   ;; The complete owner must pass C7's structural recursion gate before body

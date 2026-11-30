@@ -1,21 +1,42 @@
 (declare ^:private p15-s23-stage2-native-carrier-header)
 (declare ^:private p15-s23-stage2-hosted-native-data)
+(declare ^:private p15-s23-hosted-native-view-reason)
+
+(defn- p15-s23-stage2-scalar-id?
+  [plan value]
+  (let [[kind metadata?] (p15-s23-stage2-native-carrier-header plan value)]
+    (and (not metadata?)
+         (contains? #{:nil :boolean :character :string :symbol :keyword
+                      :integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind))))
+
+(defn- p15-s23-stage2-scalar-id-vector?
+  [plan values]
+  ;; Inspect the physical carrier before touching its sequence or members.
+  (let [kind (first (p15-s23-stage2-native-carrier-header plan values))]
+    (and (or (= :vector kind)
+             (and (= :subvector kind)
+                  (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))
+         (every? #(p15-s23-stage2-scalar-id? plan %) values))))
 
 (defn- p15-s23-stage2-scalar-id-member?
   [plan values needle]
-  (let [header #(p15-s23-stage2-native-carrier-header plan %)
-        scalar? (fn [value]
-                  (let [[kind metadata?] (header value)]
-                    (and (not metadata?)
-                         (contains? #{:nil :boolean :character :string :symbol :keyword
-                                      :integer8 :integer16 :integer32 :integer64
-                                      :big-int :big-integer} kind))))]
-    ;; Use the physical carrier before touching its sequence or members.
-    (when-not (and (= :vector (first (header values)))
-                   (scalar? needle)
-                   (every? scalar? values))
-      (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
-    (boolean (some #(= needle %) values))))
+  (when-not (and (p15-s23-stage2-scalar-id? plan needle)
+                 (p15-s23-stage2-scalar-id-vector? plan values))
+    (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
+  (boolean (some #(= needle %) values)))
+
+(defn- p15-s23-stage2-scalar-ids-unique?
+  [plan values observed]
+  (when-not (and (p15-s23-stage2-scalar-id-vector? plan values)
+                 (p15-s23-stage2-scalar-id-vector? plan observed))
+    (throw (IllegalArgumentException. "scalar-ids-unique? requires two native Vectors of scalar IDs")))
+  (loop [remaining (seq values) seen (set observed)]
+    (if remaining
+      (let [value (first remaining)]
+        (if (contains? seen value)
+          false
+          (recur (next remaining) (conj seen value))))
+      true)))
 
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
@@ -79,6 +100,9 @@
       scalar-id-member?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-scalar-id-member? plan (nth args 0) (nth args 1)))
+      scalar-ids-unique?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-scalar-ids-unique? plan (nth args 0) (nth args 1)))
       hosted-native-data-preflight
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-hosted-native-data plan (nth args 0)))
