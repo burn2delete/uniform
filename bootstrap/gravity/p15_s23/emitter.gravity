@@ -15760,7 +15760,7 @@
 
 (defn p15-s23-strp-domain [arguments binding module]
   (if (if (p15-s23-checked-text-operator? binding module)
-        (= arguments [:gravity.type/unknown]) false)
+        (if (= arguments [:gravity.type/unknown]) true (= arguments [:gravity.type/compiler-datum])) false)
     {:status :accepted}
     (p15-s23-lc-validate-types arguments)))
 

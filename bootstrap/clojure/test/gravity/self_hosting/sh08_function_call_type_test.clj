@@ -8078,6 +8078,16 @@
     (is (= :rejected (:status (string-predicate-derived
                               (assoc-in input [:forms :operator :value] 'logical-reference-id?)))))))
 
+(deftest sh08-checked-text-predicates-accept-opaque-compiler-data
+  (doseq [operation '[sha256-id? logical-source-path? logical-reference-id? native-reference-id?]]
+    (let [input (integral-ordering-input operation [:gravity.type/compiler-datum])
+          result (string-predicate-derived input)]
+      (is (= :accepted (:status result)))
+      (is (= :gravity.type/bool (:type result)))
+      (is (= :none (get-in result [:descriptor :query-semantics :refinement])))
+      (is (= :rejected (:status (string-predicate-derived (assoc-in input [:core :module :target] :wasm)))))))
+  (is (= :rejected (:status (string-predicate-derived (string-predicate-input [:gravity.type/compiler-datum]))))))
+
 (deftest sh08-checked-sha256-id-development-kernel
   (let [input (integral-ordering-input 'sha256-id? [:gravity.type/unknown])
         result (string-predicate-derived input)]

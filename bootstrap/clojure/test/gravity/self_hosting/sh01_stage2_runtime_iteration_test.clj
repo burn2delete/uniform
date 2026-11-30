@@ -16785,12 +16785,15 @@
           (is (= expected (c7 (symbol (str "sh08-" name "-binding?")) [binding module])))
           (is (= expected (body (symbol (str "body-" name "-binding?")) binding module)))
           (is (= expected (lower (symbol (str "p15-s23-" name "-binding?")) binding module))))))
-    (doseq [type [:sha256-string :gravity.type/string :gravity.type/keyword :gravity.type/map :gravity.type/never
+    (doseq [type [:sha256-string :sha256-datum :gravity.type/string :gravity.type/keyword :gravity.type/map :gravity.type/never
                   {:kind :gravity.type/nil-or :value-type :gravity.type/string}
                   {:kind :gravity.type/nil-or :value-type :gravity.type/keyword}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (if (= type :sha256-string)
-                                                                    (normalized-input 'sha256-id? [:gravity.type/string])
-                                                                    (input-fn [type]))
+      (let [sha256? (contains? #{:sha256-string :sha256-datum} type)
+            input (if sha256?
+                    (normalized-input 'sha256-id? [(if (= type :sha256-string)
+                                                     :gravity.type/string :gravity.type/compiler-datum)])
+                    (input-fn [type]))
+            {:keys [core nodes forms bindings types module call edge]} input
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
                      :types (assoc types :operator descriptor :call (:type result))
@@ -16802,7 +16805,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "String predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function (if (= :sha256-string type) 'sha256-id? 'string?) :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function (if sha256? 'sha256-id? 'string?) :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]

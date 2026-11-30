@@ -11946,7 +11946,7 @@
 
 (defn body-strp-domain [arguments binding module]
   (if (if (body-checked-text-operator? binding module)
-        (= arguments [:gravity.type/unknown]) false)
+        (if (= arguments [:gravity.type/unknown]) true (= arguments [:gravity.type/compiler-datum])) false)
     {:status :accepted}
     (body-lc-validate-types arguments)))
 
