@@ -203,15 +203,14 @@
                   children (get assembled 0)
                   members
                   (if (scalar-id-member? [:map] kind)
-                    (loop [remaining children entries #{}]
+                    (loop [remaining children entries empty-stack]
                       (if (= (count remaining) 0)
-                        entries
-                        (let [tail (rest remaining)]
-                          (recur (rest tail)
-                                 (conj entries [:entry (native-first-datum remaining)
-                                                        (native-first-datum tail)])))))
+                        (native-list-to-set entries)
+                        (let [tail (rest remaining)
+                              entry [:entry (native-first-datum remaining) (native-first-datum tail)]]
+                          (recur (rest tail) (native-list-prepend-vector entries [entry])))))
                     (if (scalar-id-member? [:set] kind)
-                      (set children)
+                      (native-list-to-set children)
                       (native-traversal-items children)))]
               (recur pending
                      (native-list-prepend-vector (get assembled 1) [[kind members]])))

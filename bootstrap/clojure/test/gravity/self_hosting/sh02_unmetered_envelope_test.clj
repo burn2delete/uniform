@@ -342,6 +342,14 @@
                                                    [(cons {:digest-ref 1} tail) []])))))
     (is (zero? @calls))))
 
+(deftest digest-interning-checks-members-before-set-hashing
+  (let [calls (atom 0)
+        foreign (reify Object (hashCode [_] (swap! calls inc) 0))]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-digest-intern-key
+                                                   [(array-map :slot foreign)])))))
+    (is (zero? @calls))))
+
 (deftest map-traversal-snapshots-stored-entry-order-without-key-lookup
   (let [calls (atom 0)
         payload (Object.)

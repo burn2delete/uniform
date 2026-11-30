@@ -273,6 +273,12 @@ for a native scalar. It checks each List link without evaluating its stored
 head. It rejects Maps, foreign carriers, and invalid storage. C8 records
 possible allocation for the snapshot.
 
+The conversion `(native-list-to-set values)` in that scope creates a
+persistent Set from the members of a native List. It validates its List
+and all stored member data before hashing or equality, rejects foreign
+carriers or invalid storage, and uses native Set duplicate elimination.
+C8 records possible Set allocation and C7 records a bare Set result.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

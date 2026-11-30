@@ -5549,6 +5549,22 @@
                      (assoc-in input [:forms :operator :value] 'keys)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-list-set-development-kernel
+  (doseq [type [:gravity.type/list :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never]]
+    (let [input (list-query-input 'native-list-to-set [type])
+          result (list-query-derived input)
+          continues? (not= :gravity.type/never type)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if continues? :gravity.type/set type) (:type result)))
+      (is (= :entire-native-data-before-hashing (get-in result [:descriptor :query-policy :member-validation])))
+      (is (= (if continues? [:memory/allocate] []) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-list-to-set [:gravity.type/list])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)
+                     (assoc-in input [:forms :operator :value] 'set)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-checked-native-traversal-vector-development-kernel
   (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/vector :gravity.type/compiler-datum
                 :gravity.type/nil :gravity.type/unknown :gravity.type/never]]

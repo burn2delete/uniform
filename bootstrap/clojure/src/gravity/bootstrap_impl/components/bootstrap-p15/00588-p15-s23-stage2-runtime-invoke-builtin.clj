@@ -3,6 +3,7 @@
 (declare ^:private p15-s23-hosted-native-view-reason)
 
 (declare ^:private p15-s23-host-carrier-header)
+(declare p15-s23-trusted-carrier-validation)
 
 (defn- p15-s23-stage2-native-nonempty?
   [plan value]
@@ -122,6 +123,15 @@
     (:map :unsupported)
     (throw (IllegalArgumentException. "native-traversal-items requires a native non-Map datum"))
     []))
+
+(defn- p15-s23-stage2-native-list-to-set
+  [plan values]
+  (let [[kind] (p15-s23-stage2-native-carrier-header plan values)]
+    (when-not (contains? #{:empty-list :list-node} kind)
+      (throw (IllegalArgumentException. "native-list-to-set requires a native List")))
+    (when-not (= :passed (:status (p15-s23-trusted-carrier-validation values :default-only)))
+      (throw (IllegalArgumentException. "native-list-to-set requires checked native data members")))
+    (into #{} values)))
 
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
@@ -361,6 +371,9 @@
       native-traversal-items
       (when (= 1 (count args))
         (p15-s23-stage2-native-traversal-items plan (nth args 0)))
+      native-list-to-set
+      (when (= 1 (count args))
+        (p15-s23-stage2-native-list-to-set plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)
