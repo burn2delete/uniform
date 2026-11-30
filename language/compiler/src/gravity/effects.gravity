@@ -8296,21 +8296,34 @@
             parent))
       gated)))
 
-(defn body-mg-binding? [binding module]
+(defn body-mg-core-binding? [binding module name]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
-    [(= ['get :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
      (contains? (set (get binding :target-set)) :all)]) false))
 
+(defn body-mg-binding? [binding module]
+  (body-mg-core-binding? binding module 'get))
+
+(defn body-mg-checked-ordinal? [binding]
+  (= 'native-map-ordinal (get binding :name)))
+
+(defn body-mg-operator? [binding module]
+  (if (body-mg-checked-ordinal? binding)
+    (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+      (body-mg-core-binding? binding module 'native-map-ordinal) false)
+    (body-mg-binding? binding module)))
+
 (defn body-mg-source [core node call edge nodes bindings types module]
   (if (if (vector? (get call :argument-node-ids)) (vector? (get node :children)) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (body-io-child-types args types)
+        checked? (body-mg-checked-ordinal? binding)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -8328,32 +8341,46 @@
                        :ordered-evaluation-node-ids children :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}]
     (if (body-all?
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (contains? #{2 3} (count args)) (= expected-call call) (= expected-edge edge) (body-mg-binding? binding module)
+           (if checked? (= 2 (count args)) (contains? #{2 3} (count args)))
+           (= expected-call call) (= expected-edge edge) (body-mg-operator? binding module)
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{get gravity.core/get} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get})
+                      (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (if (= 2 (count args)) (body-mg-present-operands? arguments args nodes) (body-mg-operands? arguments invoked?))
-           (loop [remaining arguments]
-             (if (= 0 (count remaining)) true
-               (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining)))))] )
+           (if checked?
+             (let [receiver (first arguments)]
+               (if (if (map? receiver) (= :gravity.type/map (get receiver :kind))
+                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/never} receiver) false))
+                 (let [key (get arguments 1)]
+                   (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false)) false))
+             (if (= 2 (count args)) (body-mg-present-operands? arguments args nodes) (body-mg-operands? arguments invoked?)))
+           (if checked? true
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining))))))] )
       (let [header {:kind :gravity.type/applied-map-get :version :sh08-map-get-v1
-       :operation 'get :semantic-owner 'gravity.collections :intrinsic :gravity.collections/map-lookup-default
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :lookup-policy {:input :established-member-map :keys [:string :keyword] :key-equality :value
+       :lookup-policy (if checked?
+                        {:input :native-map :key :native-keyword :key-equality :stored-native-keyword-equality
+                         :operand-evaluation :map-then-key-once :default :none :result :nonnegative-native-integer
+                         :invalid-carrier :reject :missing-key :reject :safety :runtime-checked}
+                        {:input :established-member-map :keys [:string :keyword] :key-equality :value
                        :presence :independent-of-value :default :eager :normalization :none :coercion :none
-                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type}
+                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type})
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
                       :callee-body :member-types :key-domain :default-type :lookup-policy :profile :target :evaluation-order]}]
-        (if (= 2 (count args)) (body-mg-present-header header nodes) header)) nil)) nil))
+        (if (if checked? false (= 2 (count args))) (body-mg-present-header header nodes) header)) nil)) nil))
 
 (defn body-mg-constraint [descriptor]
   {:constraint-id-request {:domain :gravity/sh08-map-get-constraint-v1 :application descriptor}
@@ -8378,7 +8405,9 @@
 
 
 (defn body-mg-finish [header]
-  (let [type (if (= :normal (get header :application)) (get (get header :argument-types) 2) :gravity.type/never)]
+  (let [type (if (= :normal (get header :application))
+               (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
+                 (get (get header :argument-types) 2)) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn body-pc-without [value fields]
@@ -8639,8 +8668,9 @@
                  (if (= 0 (count remaining))
                    {:calls selected :private-calls private-calls}
                    (let [call (first remaining)
-                         selected? (body-mg-binding? (get bindings (get call :operator-binding-id)) (get core :module))
-                         private? (if (if selected? (= 2 (count (get call :argument-node-ids))) false)
+                         binding (get bindings (get call :operator-binding-id))
+                         selected? (body-mg-operator? binding (get core :module))
+                         private? (if (if (body-mg-binding? binding (get core :module)) (= 2 (count (get call :argument-node-ids))) false)
                                     (let [receiver (get (get facts :type-table) (get (get call :argument-node-ids) 0))
                                           key-type (get (get facts :type-table) (get (get call :argument-node-ids) 1))]
                                       (if (= :gravity.type/map receiver) true
@@ -8772,7 +8802,9 @@
 (defn body-mg-call-valid? [core facts bindings node call edge nodes]
   (if (= :sh08-vector-get-indexed-private-self-v1 (get (get (get facts :type-table) (get call :operator-node-id)) :version))
     (body-ix-call-valid? core facts bindings node call edge nodes)
-  (if (= 2 (count (get call :argument-node-ids)))
+  (let [checked? (body-mg-checked-ordinal? (get bindings (get call :operator-binding-id)))
+        arity (if checked? 2 3) child-count (+ 1 arity)]
+  (if (if checked? false (= 2 (count (get call :argument-node-ids))))
     (body-mg-present-call-valid? core facts bindings node call edge nodes)
   (let [types (get facts :type-table) descriptor (get types (get call :operator-node-id))
         header (body-mg-source core node call edge nodes bindings types (get core :module))
@@ -8783,19 +8815,19 @@
     (if (map? header)
       (body-all?
         [(= descriptor (body-mg-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
-         (= :list (get owner :kind)) (vector? ids) (= 4 (if (vector? ids) (count ids) 0) (count (get node :children)))
+         (= :list (get owner :kind)) (vector? ids) (= child-count (if (vector? ids) (count ids) 0) (count (get node :children)))
          (= (get node :source) (get (body-ma-form-node {} owner) :source))
-         (= {:operator-child-index 0 :argument-count 3 :argument-child-indexes [1 2 3]
+         (= {:operator-child-index 0 :argument-count arity :argument-child-indexes (if checked? [1 2] [1 2 3])
              :evaluation-order :operator-then-arguments :dispatch :resolved-symbol-call} (get node :attributes))
          (loop [i 0]
-           (if (= i 4) true
+           (if (= i child-count) true
              (let [form (get forms (get ids i)) child (get nodes (get (get node :children) i))]
                (if (body-all? [(= (get owner :form-id) (get form :parent-form-id))
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
          (= (body-mg-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
-         (= [(body-mg-constraint descriptor)] rows)]) false)))))
+         (= [(body-mg-constraint descriptor)] rows)]) false))))))
 
 (defn body-mg-node? [node facts core]
   (let [context (get facts :map-get-context) id (get node :node-id)]
@@ -20039,7 +20071,7 @@ true
                               (if (if (if (if (body-vsl-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) true (body-scv-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) true (body-cqs-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) true (body-nq-binding? (get bindings (get edge :callee-binding-id)) (get core :module)))
                                 (if (if (if (body-vsl-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) true (body-scv-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) true (body-cqs-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) (if (if (body-vsl-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) true (body-scv-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) (if (body-vsl-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-vsl-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (body-scv-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)) (body-cqs-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)) (body-nq-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes))
                                 (body-sc-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)))
-                          (if (body-mg-binding? (get bindings (get edge :callee-binding-id)) (get core :module))
+                          (if (body-mg-operator? (get bindings (get edge :callee-binding-id)) (get core :module))
                             (if (= :sh08-vector-get-loop-v1 (get (get (get facts :type-table) (get (get calls id) :operator-node-id)) :version))
                               (body-vn-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)
                               (body-mg-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes))

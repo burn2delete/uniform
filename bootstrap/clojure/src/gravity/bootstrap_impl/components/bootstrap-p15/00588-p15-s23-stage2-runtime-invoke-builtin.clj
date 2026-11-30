@@ -149,6 +149,21 @@
                 (= expected-key actual-key)
                 (p15-s23-stage2-integer-sign? plan (val entry) false))))))
 
+(defn- p15-s23-stage2-native-map-ordinal
+  [plan value expected]
+  (let [kind #(first (p15-s23-stage2-native-carrier-header plan %))]
+    (when-not (and (contains? #{:map :tree-map} (kind value)) (= :keyword (kind expected)))
+      (throw (IllegalArgumentException. "native-map-ordinal requires a native Map and Keyword")))
+    ;; Walk stored entries so no foreign comparator or key callback can run.
+    (let [entry (some (fn [entry]
+                        (let [stored (key entry)]
+                          (when (and (= :keyword (kind stored)) (= expected stored)) entry)))
+                      value)
+          ordinal (when entry (val entry))]
+      (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
+        (throw (IllegalArgumentException. "native-map-ordinal requires a stored native nonnegative Integer")))
+      ordinal)))
+
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
   (when-not (and (true? (:compiler-artifact-plan? plan))
@@ -247,6 +262,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      native-map-ordinal
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))
       native-first-map
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-first-map plan (nth args 0)))

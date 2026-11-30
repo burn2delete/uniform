@@ -10814,6 +10814,7 @@
 (deftest current-gravity-map-get-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'map-get-input)
+        checked-input (ns-resolve upstream 'checked-map-ordinal-input)
         derive (ns-resolve upstream 'map-get-derived) c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
@@ -10823,8 +10824,10 @@
                        [{:kind :gravity.type/map :member-types [:gravity.type/keyword :gravity.type/bool]} :gravity.type/keyword :gravity.type/bool]
                        [{:kind :gravity.type/map :member-types [:gravity.type/string :gravity.type/nil]} :gravity.type/string :gravity.type/nil]
                        [:gravity.type/map :gravity.type/string :gravity.type/never]
-                       [:gravity.type/map :gravity.type/never :gravity.type/string]]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn arguments)
+                       [:gravity.type/map :gravity.type/never :gravity.type/string]
+                       [:gravity.type/map :gravity.type/keyword]
+                       [:gravity.type/map :gravity.type/never]]]
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((if (= 2 (count arguments)) checked-input input-fn) arguments)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
                      :calls {:call call} :edges {:call edge} :call-order {:call 0}
@@ -10832,7 +10835,11 @@
                      :locals {:arg0 'input :arg1 'key :arg2 'fallback} :parameter-types types}
             compile #(invoke 'p15-s23-typed-compile-node % :call ) lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'get :args [{:op :local :name 'input} {:op :local :name 'key} {:op :local :name 'fallback}]} (:value lowered)))
+        (let [checked? (= 2 (count arguments))]
+          (is (= {:op :builtin-call :function (if checked? 'native-map-ordinal 'get)
+                  :args (cond-> [{:op :local :name 'input} {:op :local :name 'key}]
+                          (not checked?) (conj {:op :local :name 'fallback}))}
+                 (:value lowered))))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )
@@ -10847,7 +10854,7 @@
             (is (= :rejected (:status (compile candidate ))))))
         (doseq [mutate [#(assoc % :ledger []) #(update % :ledger into (:ledger %))
                         #(assoc-in % [:nodes :call :evaluation :order] [])
-                        #(assoc-in % [:forms :arg2 :parent-form-id] :sibling)
+                        #(assoc-in % [:forms :arg1 :parent-form-id] :sibling)
                         #(assoc-in % [:bindings :ordering-binding :binding-class] :namespace)
                         #(assoc-in % [:call-facts :call :result-type] :gravity.type/unknown)]]
           (is (= :rejected (:status (compile (mutate context) )))))))))

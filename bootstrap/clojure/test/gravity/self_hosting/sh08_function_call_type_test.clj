@@ -6236,6 +6236,26 @@
 (defn- map-get-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-mg-derive [core node call edge nodes bindings types forms]))
 
+(defn- checked-map-ordinal-input [argument-types]
+  (integral-ordering-input 'native-map-ordinal argument-types))
+
+(deftest sh08-checked-native-map-ordinal-development-kernel
+  (let [input (checked-map-ordinal-input [:gravity.type/map :gravity.type/keyword])
+        result (map-get-derived input)]
+    (is (= :accepted (:status result)) (pr-str result))
+    (is (= :gravity.type/integer (:type result)))
+    (is (= :runtime-checked (get-in result [:descriptor :lookup-policy :safety])))
+    (is (= :reject (get-in result [:descriptor :lookup-policy :missing-key])))
+    (is (= :accepted (:status (map-get-derived (assoc-in input [:types :arg0] :gravity.type/unknown)))))
+    (is (= :rejected (:status (map-get-derived (map-get-input [:gravity.type/map :gravity.type/keyword])))))
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)
+                     (assoc-in input [:types :arg1] :gravity.type/string)
+                     (assoc-in input [:forms :operator :value] 'get)
+                     (assoc-in input [:bindings :ordering-binding :package :version] "forged")]]
+      (is (= :rejected (:status (map-get-derived invalid)))))))
+
 (deftest sh08-map-get-development-kernel
   (let [m #(hash-map :kind :gravity.type/map :member-types % :shape :independently-established)
         s :gravity.type/string k :gravity.type/keyword b :gravity.type/bool n :gravity.type/nil nv :gravity.type/never

@@ -12419,21 +12419,34 @@
      parent))
    family-check)))
 
-(defn p15-s23-mg-binding? [binding module]
+(defn p15-s23-mg-core-binding? [binding module name]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= ['get :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
      (contains? (set (get binding :target-set)) :all)]) false))
 
+(defn p15-s23-mg-binding? [binding module]
+  (p15-s23-mg-core-binding? binding module 'get))
+
+(defn p15-s23-mg-checked-ordinal? [binding]
+  (= 'native-map-ordinal (get binding :name)))
+
+(defn p15-s23-mg-operator? [binding module]
+  (if (p15-s23-mg-checked-ordinal? binding)
+    (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+      (p15-s23-mg-core-binding? binding module 'native-map-ordinal) false)
+    (p15-s23-mg-binding? binding module)))
+
 (defn p15-s23-mg-source [core node call edge nodes bindings types module]
   (if (if (vector? (get call :argument-node-ids)) (vector? (get node :children)) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (p15-s23-io-child-types args types)
+        checked? (p15-s23-mg-checked-ordinal? binding)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
         caller (loop [remaining (get core :function-records)]
@@ -12450,32 +12463,46 @@
                        :ordered-evaluation-node-ids children :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}]
     (if (p15-s23-typed-all
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (contains? #{2 3} (count args)) (= expected-call call) (= expected-edge edge) (p15-s23-mg-binding? binding module)
+           (if checked? (= 2 (count args)) (contains? #{2 3} (count args)))
+           (= expected-call call) (= expected-edge edge) (p15-s23-mg-operator? binding module)
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{get gravity.core/get} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get})
+                      (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (if (= 2 (count args)) (p15-s23-mg-present-operands? arguments args nodes) (p15-s23-mg-operands? arguments invoked?))
-           (loop [remaining arguments]
-             (if (= 0 (count remaining)) true
-               (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining)))))] )
+           (if checked?
+             (let [receiver (first arguments)]
+               (if (if (map? receiver) (= :gravity.type/map (get receiver :kind))
+                     (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/never} receiver) false))
+                 (let [key (get arguments 1)]
+                   (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false)) false))
+             (if (= 2 (count args)) (p15-s23-mg-present-operands? arguments args nodes) (p15-s23-mg-operands? arguments invoked?)))
+           (if checked? true
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining))))))] )
       (let [header {:kind :gravity.type/applied-map-get :version :sh08-map-get-v1
-       :operation 'get :semantic-owner 'gravity.collections :intrinsic :gravity.collections/map-lookup-default
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :lookup-policy {:input :established-member-map :keys [:string :keyword] :key-equality :value
+       :lookup-policy (if checked?
+                        {:input :native-map :key :native-keyword :key-equality :stored-native-keyword-equality
+                         :operand-evaluation :map-then-key-once :default :none :result :nonnegative-native-integer
+                         :invalid-carrier :reject :missing-key :reject :safety :runtime-checked}
+                        {:input :established-member-map :keys [:string :keyword] :key-equality :value
                        :presence :independent-of-value :default :eager :normalization :none :coercion :none
-                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type}
+                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type})
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
                       :callee-body :member-types :key-domain :default-type :lookup-policy :profile :target :evaluation-order]}]
-        (if (= 2 (count args)) (p15-s23-mg-present-header header nodes) header)) nil)) nil))
+        (if (if checked? false (= 2 (count args))) (p15-s23-mg-present-header header nodes) header)) nil)) nil))
 
 (defn p15-s23-mg-constraint [descriptor]
   {:constraint-id-request {:domain :gravity/sh08-map-get-constraint-v1 :application descriptor}
@@ -12499,7 +12526,9 @@
 
 
 (defn p15-s23-mg-finish [header]
-  (let [type (if (= :normal (get header :application)) (get (get header :argument-types) 2) :gravity.type/never)]
+  (let [type (if (= :normal (get header :application))
+               (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
+                 (get (get header :argument-types) 2)) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn p15-s23-mg-present-forms? [node nodes forms header]
@@ -12653,7 +12682,10 @@
       (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-get node)))))))
 
 (defn p15-s23-typed-compile-get [context node]
-  (if (= 2 (count (get (get (get context :calls) (get node :node-id)) :argument-node-ids)))
+  (let [call (get (get context :calls) (get node :node-id))
+        checked? (p15-s23-mg-checked-ordinal? (get (get context :bindings) (get call :operator-binding-id)))
+        arity (if checked? 2 3) child-count (+ 1 arity)]
+  (if (if checked? false (= 2 (count (get call :argument-node-ids))))
     (p15-s23-typed-compile-present-get context node)
   (let [id (get node :node-id) core (get context :core)]
     (let
@@ -12677,12 +12709,12 @@
                  (= (get (get context :current-function) :function-syntax-id) (get edge :caller-function-syntax-id))
                  (= [(p15-s23-mg-constraint descriptor)] rows)
                  (= (p15-s23-mg-call-fact descriptor (get core :module)) (get (get context :call-facts) id))
-                 (= :list (get owner :kind)) (vector? ids) (= 4 (if (vector? ids) (count ids) 0) (count (get node :children)))
+                 (= :list (get owner :kind)) (vector? ids) (= child-count (if (vector? ids) (count ids) 0) (count (get node :children)))
                  (= (get node :source) (p15-s23-typed-source owner))
-                 (= {:operator-child-index 0 :argument-count 3 :argument-child-indexes [1 2 3]
+                 (= {:operator-child-index 0 :argument-count arity :argument-child-indexes (if checked? [1 2] [1 2 3])
                      :evaluation-order :operator-then-arguments :dispatch :resolved-symbol-call} (get node :attributes))
                  (loop [i 0]
-                   (if (= i 4) true
+                   (if (= i child-count) true
                      (let [form (get forms (get ids i)) child (get nodes (get (get node :children) i))]
                        (if (p15-s23-typed-all [(= (get owner :form-id) (get form :parent-form-id))
                              (= (get child :source) (p15-s23-typed-source form))
@@ -12692,9 +12724,9 @@
       [compiled (p15-s23-typed-compile-children context (get call :argument-node-ids) [])]
       (if
        (p15-s23-compiler-complete? compiled)
-       (p15-s23-compiler-result {:op :builtin-call :function 'get :args (get compiled :value)})
+       (p15-s23-compiler-result {:op :builtin-call :function (get descriptor :operation) :args (get compiled :value)})
        compiled))
-     (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-get node))))))
+     (p15-s23-typed-node-error :unsupported-or-mismatched-typed-map-get node)))))))
 
 (defn p15-s23-scalar-id-operator? [binding module]
   (if (symbol? (get binding :name))

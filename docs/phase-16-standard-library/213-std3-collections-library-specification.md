@@ -219,6 +219,13 @@ as a native Map. The resulting bare Map type carries no key-presence,
 key-domain, value-type, or extent facts. Selection evaluates the operand
 once and does not traverse stored Map entries.
 
+The query `(native-map-ordinal map key)` in that scope returns the stored
+native nonnegative Integer for a native Keyword key. It observes the
+stored entries under native Keyword equality, without calling a Map's
+comparator or a foreign key's equality or hash method. It rejects a missing
+key or an incompatible carrier or value. It evaluates each operand once in
+source order and does not establish a static Map shape.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

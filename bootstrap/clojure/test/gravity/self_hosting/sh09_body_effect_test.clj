@@ -1718,13 +1718,16 @@
 (deftest body-map-get-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'map-get-input) derive (ns-resolve upstream 'map-get-derived)
+        input-fn (ns-resolve upstream 'map-get-input) checked-input (ns-resolve upstream 'checked-map-ordinal-input)
+        derive (ns-resolve upstream 'map-get-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [arguments [[{:kind :gravity.type/map :member-types [:gravity.type/string :gravity.type/string]} :gravity.type/string :gravity.type/string]
                        [{:kind :gravity.type/map :member-types [:gravity.type/keyword :gravity.type/bool]} :gravity.type/keyword :gravity.type/bool]
                        [:gravity.type/map :gravity.type/string :gravity.type/never]
-                       [:gravity.type/map :gravity.type/never :gravity.type/string]]]
-      (let [base (input-fn arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
+                       [:gravity.type/map :gravity.type/never :gravity.type/string]
+                       [:gravity.type/map :gravity.type/keyword]
+                       [:gravity.type/map :gravity.type/never]]]
+      (let [base ((if (= 2 (count arguments)) checked-input input-fn) arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
             node-list (mapv convert-node (get-in base [:core :nodes]))
@@ -1749,7 +1752,7 @@
         (is (true? (valid facts)))
         (is (= #{} (:direct record) (:transitive record)))
         (is (nil? (:allocation record)))
-        (is (= (mapv ids [:operator :arg0 :arg1 :arg2]) (:dependencies record) (:evaluated-children record)))
+        (is (= (mapv ids (get-in base [:node :children])) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
         (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))
         (is (= context (leaf 'body-mg-context request facts (:bindings base))))

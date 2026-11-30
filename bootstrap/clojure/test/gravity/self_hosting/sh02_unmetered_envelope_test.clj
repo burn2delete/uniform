@@ -304,7 +304,20 @@
       (is (= "L2-BUILTIN-ERROR"
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[payload] [2]])))))
-      (is (zero? @calls)))))
+      (is (zero? @calls)))
+    (let [calls (atom 0)
+          row (sorted-map-by (fn [a b] (swap! calls inc) (compare a b))
+                             :ordinal 9223372036854775808N
+                             :unrelated :inert)]
+      (reset! calls 0)
+      (is (= [9223372036854775808N]
+             (invoke-current-envelope 'ae-order-digest-dependencies
+                                      [[row] [9223372036854775808N]])))
+      (is (zero? @calls)))
+    (doseq [row [{} {:ordinal nil} {:ordinal -1} {:ordinal "2"}]]
+      (is (= "L2-BUILTIN-ERROR"
+             (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
+                                                      [[row] [2]]))))))))
 
 (deftest maximum-reference-depth-follows-first-discovery
   (let [edges [{:from :root :to :near}
