@@ -94,15 +94,6 @@
 (defn ae-all-unique? [values observed]
   (scalar-ids-unique? values observed))
 
-(defn ae-copy-vector [values result]
-  (loop [values values result result]
-    (if (= (count values) 0)
-      result
-      (recur (rest values) (conj result (first values))))))
-
-(defn ae-append [left right]
-  (ae-copy-vector right left))
-
 (defn ae-exact-keys? [value expected]
   (if (map? value)
     (if (set? expected)
@@ -278,23 +269,6 @@
                    (conj ordered ordinal)
                    ordered)))))))
 
-(defn ae-collect-ref-sequence [values result]
-  (loop [values values result result]
-    (if (= (count values) 0)
-      result
-      (recur
-       (rest values)
-       (ae-collect-digest-refs (first values) result)))))
-
-(defn ae-collect-ref-map [map-keys value result]
-  (loop [map-keys map-keys value value result result]
-    (if (= (count map-keys) 0)
-      result
-      (let [map-key (first map-keys)
-            with-key (ae-collect-digest-refs map-key result)
-            with-value (ae-collect-digest-refs (get value map-key) with-key)]
-        (recur (rest map-keys) value with-value)))))
-
 (defn ae-push-children [children pending]
   (let [reversed (loop [remaining children reversed (list)]
                    (if (= (count remaining) 0)
@@ -341,26 +315,6 @@
 
 (defn ae-digest-ref [ordinal]
   {:digest-ref ordinal})
-
-(defn ae-digest-intern-sequence [values result]
-  (loop [values values result result]
-    (if (= (count values) 0)
-      result
-      (recur
-       (rest values)
-       (conj result (ae-digest-intern-key (first values)))))))
-
-(defn ae-digest-intern-map-entries [map-keys value result]
-  (loop [map-keys map-keys value value result result]
-    (if (= (count map-keys) 0)
-      result
-      (let [map-key (first map-keys)]
-        (recur
-         (rest map-keys) value
-         (conj result
-               [:entry
-                (ae-digest-intern-key map-key)
-                (ae-digest-intern-key (get value map-key))]))))))
 
 (defn ae-digest-intern-key [value]
   ; Postorder assembly keeps the existing tagged identity, including unordered
@@ -490,28 +444,6 @@
             false)
           false)))
     false))
-
-(defn ae-path-neutral-map? [map-keys value]
-  (loop [map-keys map-keys value value]
-    (if (= (count map-keys) 0)
-      true
-      (let [map-key (first map-keys)
-            map-value (get value map-key)]
-        (if (ae-physical-semantic-key? map-key map-value)
-          false
-          (if (ae-path-neutral-semantic-value? map-key)
-            (if (ae-path-neutral-semantic-value? map-value)
-              (recur (rest map-keys) value)
-              false)
-            false))))))
-
-(defn ae-path-neutral-sequence? [values]
-  (loop [values values]
-    (if (= (count values) 0)
-      true
-      (if (ae-path-neutral-semantic-value? (first values))
-        (recur (rest values))
-        false))))
 
 (defn ae-path-neutral-semantic-value? [value]
   (loop [pending (list value)]
