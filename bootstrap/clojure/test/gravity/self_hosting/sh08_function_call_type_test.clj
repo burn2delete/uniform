@@ -10259,6 +10259,36 @@
 (defn- collection-count-derived [{:keys [core node nodes types binding-types bindings forms products]}]
   (invoke-c7 'sh08-cq-derive [core node (first (:calls products)) (first (:call-edges products)) nodes bindings types forms]))
 
+(defn- checked-collection-count-input [input]
+  (let [operation 'native-collection-count
+        operator (assoc-in (get-in input [:nodes :operator]) [:attributes :symbol] operation)]
+    (-> input
+        (assoc-in [:nodes :operator] operator)
+        (update-in [:core :nodes] #(mapv (fn [node] (if (= :operator (:node-id node)) operator node)) %))
+        (assoc-in [:bindings :association-binding :name] operation)
+        (assoc-in [:forms :operator :value] operation)
+        (update-in [:forms :association :value] #(cons operation (rest %))))))
+
+(deftest sh08-checked-native-collection-count-development-kernel
+  (let [base (collection-count-input :vector false)
+        unresolved (assoc-in base [:types :input] :gravity.type/unknown)
+        checked (checked-collection-count-input unresolved)
+        result (collection-count-derived checked)]
+    (is (= :rejected (:status (collection-count-derived unresolved))))
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/integer (:type result)))
+    (is (= [:gravity.type/unknown] (get-in result [:descriptor :argument-types])))
+    (is (= :runtime-checked (get-in result [:descriptor :query-semantics :carrier-validation])))
+    (is (nil? (invoke-c7 'sh08-cq-static-source
+                         [(:core checked) (:node checked) (:call checked) (:edge checked)
+                          (:nodes checked) (:bindings checked) (:types checked) (get-in checked [:core :module])])))
+    (doseq [candidate [(assoc-in checked [:core :module :profile] :hosted)
+                       (assoc-in checked [:core :module :target] :wasm)
+                       (assoc-in checked [:types :input] :gravity.type/string)
+                       (assoc-in checked [:forms :operator :value] 'count)
+                       (assoc-in checked [:bindings :association-binding :package :version] "forged")]]
+      (is (= :rejected (:status (collection-count-derived candidate)))))))
+
 (defn- nonnegative-integer-count-quotient-input [kind empty? divisor]
   (let [base (collection-count-input kind empty?)
         ids (into {} (map (fn [id] [id (keyword (str "count-" (name id)))]) (keys (:nodes base))))

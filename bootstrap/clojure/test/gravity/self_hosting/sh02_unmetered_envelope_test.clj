@@ -291,7 +291,17 @@
     (is (= [12 13 2]
            (invoke-current-envelope 'ae-order-digest-dependencies [requests [12 13 2]])))
     (is (= []
-           (invoke-current-envelope 'ae-order-digest-dependencies [requests []])))))
+           (invoke-current-envelope 'ae-order-digest-dependencies [requests []])))
+    (is (= [2 12]
+           (invoke-current-envelope 'ae-order-digest-dependencies [(subvec requests 2) [12N 2N]])))
+    (let [calls (atom 0)
+          payload (reify Object (equals [_ _] (swap! calls inc) false))
+          foreign (reify clojure.lang.Counted (count [_] (swap! calls inc) 1))]
+      (is (= [] (invoke-current-envelope 'ae-order-digest-dependencies [[payload] []])))
+      (is (= "L2-BUILTIN-ERROR"
+             (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
+                                                      [foreign [2]])))))
+      (is (zero? @calls)))))
 
 (deftest maximum-reference-depth-follows-first-discovery
   (let [edges [{:from :root :to :near}

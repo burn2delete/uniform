@@ -19368,13 +19368,17 @@
 
 (defn sh08-cq-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
-  (sh08-ft-all-true?
-    [(= ['count :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+  (let [name (get binding :name)]
+    (sh08-ft-all-true?
+     [(if (= name 'native-collection-count)
+        (= [:meta :jvm] [(get module :profile) (get module :target)])
+        (= name 'count))
+      (= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
-     (contains? (set (get binding :target-set)) :all)]) false))
+     (contains? (set (get binding :target-set)) :all)])) false))
 
 (defn sh08-cq-list? [type]
   (if (= :gravity.type/list type) true
@@ -19399,6 +19403,7 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments [(get types (get args 0) :gravity.type/unknown)]
+        checked? (= 'native-collection-count (get binding :name))
         list-input? (sh08-cq-list? (first arguments))
         set-input? (sh08-cq-set? (first arguments))
         invoked? (loop [remaining arguments]
@@ -19422,22 +19427,35 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{count gravity.core/count} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-collection-count gravity.core/native-collection-count}
+                                   '#{count gravity.core/count}) (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (if (= :gravity.type/never (first arguments)) true
+           (if checked?
+             (let [type (first arguments)]
+               (if (map? type) (contains? #{:gravity.type/map :gravity.type/vector :gravity.type/list :gravity.type/set} (get type :kind))
+                 (if (keyword? type)
+                   (contains? #{:gravity.type/map :gravity.type/vector :gravity.type/list :gravity.type/set
+                                :gravity.type/unknown :gravity.type/never} type) false)))
+             (if (= :gravity.type/never (first arguments)) true
              (if (if list-input? true set-input?) true
                (if (= :gravity.type/map (first arguments)) true
                  (if (keyword? (get (first arguments) :kind))
-                   (contains? #{:gravity.type/map :gravity.type/vector} (get (first arguments) :kind)) false))))
-           (if (= nil (first arguments)) false (= false (= :gravity.type/unknown (first arguments))))] )
+                   (contains? #{:gravity.type/map :gravity.type/vector} (get (first arguments) :kind)) false)))))
+           (if (= nil (first arguments)) false (if checked? true (= false (= :gravity.type/unknown (first arguments)))))] )
       {:kind :gravity.type/applied-collection-count :version :sh08-collection-count-v1
-       :operation 'count :semantic-owner 'gravity.collections :intrinsic :gravity.collections/finite-collection-count
+       :operation (get binding :name) :semantic-owner 'gravity.collections
+       :intrinsic (if checked? :gravity.collections/checked-native-collection-count :gravity.collections/finite-collection-count)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics (if list-input?
+       :query-semantics (if checked?
+                          {:operation :top-level-cardinality :construction :none :operand-evaluation :once
+                           :normal-input :native-persistent-collection-with-extent :payload-evaluation :none :input-preserved? true
+                           :carrier-validation :runtime-checked :invalid-carrier :reject
+                           :result-domain :nonnegative-integer}
+                          (if list-input?
                           {:operation :top-level-cardinality :construction :none :operand-evaluation :once
                            :normal-input :established-persistent-list :payload-evaluation :none :input-preserved? true
                            :result-domain :nonnegative-integer}
@@ -19446,12 +19464,16 @@
                              :normal-input :established-persistent-set :payload-evaluation :none :input-preserved? true
                              :result-domain :nonnegative-integer}
                             {:operation :top-level-cardinality :construction :none :operand-evaluation :once
-                           :normal-input :established-map-or-vector}))
+                           :normal-input :established-map-or-vector})))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
                       :callee-body :constructor-or-quote-shape :profile :target :evaluation-order]} nil)) nil))
+
+(defn sh08-cq-static-source [core node call edge nodes bindings types module]
+  (let [header (sh08-cq-source core node call edge nodes bindings types module)]
+    (if (= 'count (get header :operation)) header nil)))
 
 (defn sh08-cq-constraint [descriptor]
   {:constraint-id-request {:domain :gravity/sh08-collection-count-constraint-v1 :application descriptor}
@@ -21658,7 +21680,7 @@
           edge (sh08-nq-one (get core :call-edges) :call-core-node-id (get node :node-id))]
       (if (if (if (map? call) (sh08-nq-ids? node call nodes bindings (get core :module)) false)
             (if (integer? (get edge :ordinal)) (>= (get edge :ordinal) 0) false) false)
-        (let [header (sh08-cq-source core node call edge nodes bindings types (get core :module))
+        (let [header (sh08-cq-static-source core node call edge nodes bindings types (get core :module))
               descriptor (if (map? header) (sh08-cq-finish header) nil)
               form (get forms (get (get node :source) :form-id)) ids (get form :child-form-ids)
               children (get node :children)]
@@ -22170,7 +22192,7 @@
         calls (sh08-ft-index (get core :calls) :core-node-id) edges (sh08-ft-index (get core :call-edges) :call-core-node-id)
         guard-call (get calls (get test :node-id)) guard-args (get guard-call :argument-node-ids)
         count-node (get nodes (get guard-args 1)) count-call (get calls (get count-node :node-id))
-        count-header (sh08-cq-source core count-node count-call (get edges (get count-node :node-id)) nodes bindings types (get core :module))
+        count-header (sh08-cq-static-source core count-node count-call (get edges (get count-node :node-id)) nodes bindings types (get core :module))
         guard (sh08-io-descriptor core test guard-call (get edges (get test :node-id)) nodes bindings types (get core :module))
         expected (first (get count-header :argument-types)) extent (if (vector? (get expected :element-types)) (count (get expected :element-types)) nil)
         incoming (loop [remaining (get core :recur-transfers) out []]
@@ -22254,7 +22276,7 @@
             calls (sh08-ft-index (get core :calls) :core-node-id) edges (sh08-ft-index (get core :call-edges) :call-core-node-id)
             guard-call (get calls (get condition :node-id)) guard-args (get guard-call :argument-node-ids)
             count-node (get nodes (get guard-args 1)) count-call (get calls (get count-node :node-id))
-            count-header (sh08-cq-source core count-node count-call (get edges (get count-node :node-id)) nodes bindings types (get core :module))
+            count-header (sh08-cq-static-source core count-node count-call (get edges (get count-node :node-id)) nodes bindings types (get core :module))
             count-type (first (get count-header :argument-types)) extent (if (vector? (get count-type :element-types)) (count (get count-type :element-types)) nil)
             origin (sh08-si-vector-origin (first (get count-call :argument-node-ids)) loop-id count-type core nodes types bindings forms parents #{})
             guard (sh08-io-descriptor core condition guard-call (get edges (get condition :node-id)) nodes bindings types (get core :module))

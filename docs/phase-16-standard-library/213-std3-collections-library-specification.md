@@ -204,6 +204,14 @@ asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain
 the same operation and profile/target restriction.
 
+The compiler-artifact query `(native-collection-count collection)` in the
+same scope returns the nonnegative Integer extent of a native Map, Vector,
+hash Set, or persistent List with a stored extent. It checks a Vector view's
+backing and bounds before returning its extent. Unsupported carriers reject.
+The query evaluates the operand once, leaves members unobserved, and
+establishes neither a member type nor a static extent. A proof that requires
+the ordinary statically typed `count` operation retains that requirement.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

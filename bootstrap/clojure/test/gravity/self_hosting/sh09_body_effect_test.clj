@@ -2745,9 +2745,10 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'collection-count-input) derive (ns-resolve upstream 'collection-count-derived)
+        checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [kind [:map :vector] never? [false true]]
-      (let [base (cond-> (input-fn kind false) never? (assoc-in [:types :input] :gravity.type/never))
+    (doseq [kind [:map :vector] never? [false true] checked? [false true]]
+      (let [base (cond-> (input-fn kind false) checked? checked-input never? (assoc-in [:types :input] :gravity.type/never))
             ids (zipmap (keys (:nodes base)) (map sha (range 980 990)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
@@ -2817,6 +2818,7 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'vector-nth-input) derive (ns-resolve upstream 'vector-nth-derived)
+        checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [never-ids [[] [:input] [:index] [:input :index]]]
       (let [base (reduce #(assoc-in %1 [:types %2] :gravity.type/never) (input-fn [:gravity.type/string] 0) never-ids)
@@ -2894,6 +2896,7 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'bounded-successor-input) derive (ns-resolve upstream 'bounded-successor-derived)
+        checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [extent [0 1 3]]
       (let [{:keys [core nodes bindings types forms] :as input} (input-fn extent)

@@ -134,9 +134,9 @@
   ; The builder appends requests in ordinal order. Retain all references
   ; when any ordinal is missing so the graph verifier can reject the input.
   (loop [requests requests ordered []]
-    (if (= (count ordered) (count references))
+    (if (= (native-collection-count ordered) (native-collection-count references))
       ordered
-      (if (= (count requests) 0)
+      (if (= (native-collection-count requests) 0)
         references
         (let [ordinal (get (first requests) :ordinal)]
           (recur (rest requests)

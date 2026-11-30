@@ -18098,13 +18098,15 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'collection-count-input) derive (ns-resolve upstream 'collection-count-derived)
+        checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [kind [:map :vector] empty? [false true]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn kind empty?)
+    (doseq [kind [:map :vector] empty? [false true] checked? [false true]]
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} (cond-> (input-fn kind empty?) checked? checked-input)
+            operation (if checked? 'native-collection-count 'count)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :association (:type result))
                      :calls {:association call} :edges {:association edge} :call-order {:association 0}
@@ -18116,7 +18118,7 @@
                       {:op :map-literal :entries (if empty? [] [{:key {:op :literal :value :old} :value {:op :literal :value 7}}])}
                       {:op :vector-literal :items (if empty? [] [{:op :literal :value 7}])})]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'count :args [operand]} (:value lowered)))
+        (is (= {:op :builtin-call :function operation :args [operand]} (:value lowered)))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )

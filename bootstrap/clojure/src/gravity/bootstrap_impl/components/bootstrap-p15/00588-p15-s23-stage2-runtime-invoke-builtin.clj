@@ -13,6 +13,16 @@
       :list-node true
       false)))
 
+(defn- p15-s23-stage2-native-collection-count
+  [plan value]
+  (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan value)]
+    (when-not (and (integer? extent) (not (neg? extent))
+                   (or (contains? #{:vector :map :tree-map :set :empty-list :list-node} kind)
+                       (and (= :subvector kind)
+                            (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.))))))
+      (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection with known extent")))
+    extent))
+
 (defn- p15-s23-stage2-integer-sign?
   [plan value strictly-positive?]
   (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
@@ -226,6 +236,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      native-collection-count
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-collection-count plan (nth args 0)))
       native-nonempty?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-nonempty? plan (nth args 0)))
