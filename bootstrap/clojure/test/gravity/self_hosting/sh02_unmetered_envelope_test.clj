@@ -84,6 +84,21 @@
   (#'gravity.self-hosting.sh02-authenticated-envelope-test/invoke-envelope
    function arguments))
 
+(deftest seed-nth-checks-native-vector-and-bounds-before-reading
+  (let [plan (deref (var-get #'gravity.self-hosting.sh02-authenticated-envelope-test/envelope-plan))
+        nth-item #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan 'nth %)
+        payload (Object.)
+        calls (atom 0)
+        foreign (reify clojure.lang.Indexed
+                  (count [_] (swap! calls inc) 1)
+                  (nth [_ _] (swap! calls inc) payload)
+                  (nth [_ _ _] (swap! calls inc) payload))]
+    (is (identical? payload (nth-item [(subvec [nil payload] 1) 0N])))
+    (doseq [args [[foreign 0] [[payload] -1] [[payload] 1]
+                  [[payload] 9223372036854775808N] [[payload] 0.0] [[payload] "0"]]]
+      (is (= "L2-BUILTIN-ERROR" (:id (failure #(nth-item args))))))
+    (is (zero? @calls))))
+
 (deftest envelope-vector-membership-uses-stored-value-equality
   (doseq [[values value expected]
           [[[] nil false]

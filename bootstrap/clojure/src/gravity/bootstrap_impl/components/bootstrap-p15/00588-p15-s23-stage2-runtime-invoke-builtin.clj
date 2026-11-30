@@ -84,6 +84,14 @@
         (and (= :subvector kind)
              (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
 
+(defn- p15-s23-stage2-native-vector-nth
+  [plan values index]
+  (when-not (and (p15-s23-stage2-native-vector? plan values)
+                 (p15-s23-stage2-integer-sign? plan index false)
+                 (< index (count values)))
+    (throw (IllegalArgumentException. "nth requires a native Vector and an in-bounds Integer index")))
+  (nth values (int index)))
+
 (def ^:private p15-s23-native-value-kinds
   {Byte :integer Short :integer Integer :integer Long :integer
    clojure.lang.BigInt :integer java.math.BigInteger :integer
@@ -362,6 +370,9 @@
       native-list-prepend-vector
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-list-prepend-vector plan (nth args 0) (nth args 1)))
+      nth
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-native-vector-nth plan (nth args 0) (nth args 1)))
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))
@@ -369,11 +380,11 @@
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-value-kind plan (nth args 0)))
       native-traversal-items
-      (when (= 1 (count args))
-        (p15-s23-stage2-native-traversal-items plan (nth args 0)))
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-traversal-items plan (nth args 0)))
       native-list-to-set
-      (when (= 1 (count args))
-        (p15-s23-stage2-native-list-to-set plan (nth args 0)))
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-list-to-set plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)
