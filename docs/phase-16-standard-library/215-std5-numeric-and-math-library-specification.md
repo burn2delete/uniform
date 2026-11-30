@@ -53,6 +53,12 @@ overflow proof. Numeric-family semantics belong to `gravity.math`; an existing
 `gravity.core` compatibility spelling changes neither that ownership nor
 profile and target legality.
 
+In `:meta` compiler-artifact execution on JVM, `nonnegative-integer?` and
+`positive-integer?` check the native exact Integer carrier before comparing
+its sign. They return false for other carriers, perform no numeric conversion
+or arithmetic, and yield no occurrence type refinement. Nonnegative includes
+zero. Each operand is evaluated once, and transfers abort invocation.
+
 ## Dependencies
 
 - `L2`, `L5`, `L6`, `L9`, and `L10` for numeric types, effects, capabilities, ownership of artifacts, and collection interaction.

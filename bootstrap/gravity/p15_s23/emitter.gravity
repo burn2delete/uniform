@@ -15729,10 +15729,24 @@
         operand))
       (p15-s23-typed-node-error :unsupported-or-mismatched-typed-string-predicate node)))))))
 
+(defn p15-s23-checked-integer-operator? [binding module]
+  (let [name (get binding :name)]
+    (if (symbol? name)
+      (if (contains? '#{nonnegative-integer? positive-integer?} name)
+        (= [:meta :jvm] [(get module :profile) (get module :target)])
+        false)
+      false)))
+
+(defn p15-s23-ip-domain [arguments binding module]
+  (if (if (p15-s23-checked-integer-operator? binding module)
+        (= arguments [:gravity.type/unknown]) false)
+    {:status :accepted}
+    (p15-s23-lc-validate-types arguments)))
+
 (defn p15-s23-ip-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= ['integer? :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [(if (p15-s23-checked-integer-operator? binding module) (get binding :name) 'integer?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -15747,6 +15761,8 @@
           (if (vector? (get node :children)) (= 2 (count (get node :children))) false) false) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
+        checked? (p15-s23-checked-integer-operator? binding module)
+        name (get binding :name)
         arguments (p15-s23-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -15768,20 +15784,33 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{integer? gravity.core/integer?} (get (get operator :attributes) :symbol))
+           (if checked?
+             (let [names (get '{nonnegative-integer? #{nonnegative-integer? gravity.core/nonnegative-integer?}
+                                positive-integer? #{positive-integer? gravity.core/positive-integer?}} name)]
+               (contains? names (get (get operator :attributes) :symbol)))
+             (contains? '#{integer? gravity.core/integer?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining)))))] )
+               (if (if checked? (= nil (first remaining))
+                     (contains? #{nil :gravity.type/unknown} (first remaining)))
+                 false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-integer-predicate :version :sh08-integer-predicate-v1
-       :operation 'integer? :semantic-owner 'gravity.math :intrinsic :gravity.math/integer-family-classification
+       :operation (get binding :name) :semantic-owner 'gravity.math
+       :intrinsic (if checked? :gravity.math/checked-integer-sign :gravity.math/integer-family-classification)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics {:operation :integer-family-classification :operand-evaluation :once :operand-position :non-tail
-                         :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+       :query-semantics (if checked?
+                         {:operation :checked-integer-sign
+                          :relation (if (= 'positive-integer? name) :greater-than-zero :at-least-zero)
+                          :domain :native-exact-integer :invalid-carrier-result false
+                          :operand-evaluation :once :operand-position :non-tail
+                          :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+                         {:operation :integer-family-classification :operand-evaluation :once :operand-position :non-tail
+                          :construction :none :payload-evaluation :none :mutation :none :refinement :none})
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -15826,7 +15855,8 @@
       forms
       (get context :forms)
       validation
-      (p15-s23-lc-validate-types [(get (get context :types) (first args) :gravity.type/unknown)])
+      (p15-s23-ip-domain [(get (get context :types) (first args) :gravity.type/unknown)]
+                         (get (get context :bindings) (get call :operator-binding-id)) (get core :module))
       header
       (if (= :accepted (get validation :status))
                          (p15-s23-ip-source core node call edge nodes (get context :bindings) (get context :types) (get core :module) validation) nil)
@@ -15876,7 +15906,7 @@
        [operand (p15-s23-typed-compile-node (assoc context :tail? false) (first args))]
        (if
         (p15-s23-compiler-complete? operand)
-        (p15-s23-compiler-result {:op :builtin-call :function 'integer? :args [(get operand :value)]})
+        (p15-s23-compiler-result {:op :builtin-call :function (get descriptor :operation) :args [(get operand :value)]})
         operand))
       (p15-s23-typed-node-error :unsupported-or-mismatched-typed-integer-predicate node)))))))
 

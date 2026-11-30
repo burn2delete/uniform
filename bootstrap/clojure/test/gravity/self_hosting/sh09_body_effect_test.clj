@@ -4896,11 +4896,14 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'integer-predicate-input)
+        normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'integer-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [type [:gravity.type/integer :gravity.type/i8 :gravity.type/u64 :gravity.type/keyword :gravity.type/never
+    (doseq [type [:gravity.type/unknown :gravity.type/integer :gravity.type/i8 :gravity.type/u64 :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (input-fn [type])
+      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (if (= type :gravity.type/unknown)
+                                                                    (normalized-input 'positive-integer? [:gravity.type/unknown])
+                                                                    (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             facts {:type-table (assoc types :operator descriptor :call (:type result))
                    :function-type-table [] :call-type-facts [(invoke 'sh08-ip-call-fact [descriptor module])]
@@ -4923,7 +4926,8 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-ip-context changed facts bindings)))))
-        (let [changed (assoc-in facts [:type-table :arg0] :gravity.type/unknown)]
+        (let [invalid-type (if (= type :gravity.type/unknown) :unsupported-type :gravity.type/unknown)
+              changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-ip-context request changed bindings)))))))
     (let [visits (atom 0)
           hostile (reify clojure.lang.Counted (count [_] 2048)

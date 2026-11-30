@@ -8028,6 +8028,17 @@
 (defn- integer-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-ip-derive [core node call edge nodes bindings types forms]))
 
+(deftest sh08-checked-integer-sign-development-kernel
+  (doseq [[operation relation] [['nonnegative-integer? :at-least-zero]
+                                ['positive-integer? :greater-than-zero]]]
+    (let [input (integral-ordering-input operation [:gravity.type/unknown])
+          result (integer-predicate-derived input)]
+      (is (= :accepted (:status result)))
+      (is (= :gravity.type/bool (:type result)))
+      (is (= relation (get-in result [:descriptor :query-semantics :relation])))
+      (is (= :rejected (:status (integer-predicate-derived
+                                (assoc-in input [:forms :operator :value] 'integer?))))))))
+
 (deftest sh08-integer-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string

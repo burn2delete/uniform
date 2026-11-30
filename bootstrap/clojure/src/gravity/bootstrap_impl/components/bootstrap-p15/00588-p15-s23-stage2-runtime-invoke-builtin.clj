@@ -2,6 +2,12 @@
 (declare ^:private p15-s23-stage2-hosted-native-data)
 (declare ^:private p15-s23-hosted-native-view-reason)
 
+(defn- p15-s23-stage2-integer-sign?
+  [plan value strictly-positive?]
+  (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
+    (and (contains? #{:integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind)
+         (if strictly-positive? (pos? value) (not (neg? value))))))
+
 (defn- logical-segment?
   [^String text start end]
   (let [length (- end start)]
@@ -158,6 +164,12 @@
       logical-reference-id?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-logical-path? plan (nth args 0) true))
+      nonnegative-integer?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-integer-sign? plan (nth args 0) false))
+      positive-integer?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-integer-sign? plan (nth args 0) true))
       exact-keyword-keys?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))

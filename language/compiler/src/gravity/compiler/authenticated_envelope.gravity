@@ -110,14 +110,10 @@
   (logical-reference-id? value))
 
 (defn ae-nonnegative-integer? [value]
-  (if (integer? value)
-    (>= value 0)
-    false))
+  (nonnegative-integer? value))
 
 (defn ae-positive-integer? [value]
-  (if (integer? value)
-    (> value 0)
-    false))
+  (positive-integer? value))
 
 (defn ae-nonempty? [value]
   (if (= (count value) 0) false true))

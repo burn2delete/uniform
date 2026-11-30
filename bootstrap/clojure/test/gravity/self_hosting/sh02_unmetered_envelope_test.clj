@@ -104,6 +104,15 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-integer-sign-checks-exact-native-values
+  (doseq [[value nonnegative? positive?]
+          [[0 true false] [1 true true] [-1 false false]
+           [9223372036854775808N true true] [-9223372036854775809N false false]
+           [(biginteger "0") true false] [0.0 false false] [1/2 false false]
+           [nil false false] ["1" false false]]]
+    (is (= nonnegative? (invoke-current-envelope 'ae-nonnegative-integer? [value])))
+    (is (= positive? (invoke-current-envelope 'ae-positive-integer? [value])))))
+
 (deftest envelope-sha256-id-checks-the-exact-ascii-format
   (let [digits (apply str (repeat 4 "0123456789abcdef"))
         valid (str "sha256:" digits)]

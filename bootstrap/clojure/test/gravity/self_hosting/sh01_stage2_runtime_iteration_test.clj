@@ -16877,17 +16877,20 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'integer-predicate-input)
+        normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'integer-predicate-derived)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         emitter-plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         lower (fn [name & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime emitter-plan name (vec args)))]
-    (doseq [type [:gravity.type/integer :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
+    (doseq [type [:checked-integer :gravity.type/integer :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
                   :gravity.type/u8 :gravity.type/u16 :gravity.type/u32 :gravity.type/u64
                   :gravity.type/keyword :gravity.type/nil :gravity.type/never
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn [type])
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} (if (= type :checked-integer)
+                                                                    (normalized-input 'positive-integer? [:gravity.type/integer])
+                                                                    (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
                      :types (assoc types :operator descriptor :call (:type result))
@@ -16899,7 +16902,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "Integer predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function 'integer? :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function (if (= :checked-integer type) 'positive-integer? 'integer?) :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]
