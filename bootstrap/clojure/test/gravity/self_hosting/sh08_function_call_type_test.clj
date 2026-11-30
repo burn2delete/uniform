@@ -7915,6 +7915,17 @@
 (defn- string-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-strp-derive [core node call edge nodes bindings types forms]))
 
+(deftest sh08-checked-logical-path-development-kernel
+  (doseq [[operation classification] [['logical-source-path? :checked-logical-source-path]
+                                       ['logical-reference-id? :checked-logical-reference-id]]]
+    (let [input (integral-ordering-input operation [:gravity.type/unknown])
+          result (string-predicate-derived input)]
+      (is (= :accepted (:status result)))
+      (is (= :gravity.type/bool (:type result)))
+      (is (= classification (get-in result [:descriptor :query-semantics :operation])))
+      (is (= :rejected (:status (string-predicate-derived
+                                (assoc-in input [:forms :operator :value] 'sha256-id?))))))))
+
 (deftest sh08-checked-sha256-id-development-kernel
   (let [input (integral-ordering-input 'sha256-id? [:gravity.type/unknown])
         result (string-predicate-derived input)]

@@ -63,6 +63,14 @@ The operand evaluates once in ordinary L2 order and a control transfer aborts
 the query. C7 records the checked text query and Bool result. The query adds
 no refinement, digest computation, or authentication claim.
 
+The same compiler execution scope supports `logical-source-path?` and
+`logical-reference-id?`. Both require nonempty slash-separated segments and
+reject backslashes, the segments `.` and `..`, and leading or trailing slashes.
+Source paths also reject colons. Reference IDs allow colons except where the
+second and third characters are `:/`, which denotes an absolute reference.
+These queries validate text and make no filesystem access or path existence
+claim.
+
 ## Character Family Predicate
 
 Unary `(char? value)` returns Bool true exactly when the normally evaluated

@@ -103,75 +103,11 @@
 (defn ae-sha256-id? [value]
   (sha256-id? value))
 
-(defn ae-logical-path-characters-valid? [characters index]
-  (loop [characters characters index index]
-    (if (= (count characters) 0)
-      true
-      (let [character (first characters)]
-        (if (= character \\)
-          false
-          (if (= character \:)
-            false
-            (if (= index 0)
-              (if (= character \/)
-                false
-                (recur (rest characters) (+ index 1)))
-              (recur (rest characters) (+ index 1)))))))))
-
-(defn ae-logical-path-segment-valid? [segment]
-  (if (= (count segment) 0)
-    false
-    (if (= segment [\.])
-      false
-      (if (= segment [\. \.]) false true))))
-
-(defn ae-logical-path-segments-valid? [characters segment]
-  (loop [characters characters segment segment]
-    (if (= (count characters) 0)
-      (ae-logical-path-segment-valid? segment)
-      (let [character (first characters)]
-        (if (= character \/)
-          (if (ae-logical-path-segment-valid? segment)
-            (recur (rest characters) [])
-            false)
-          (recur (rest characters) (conj segment character)))))))
-
 (defn ae-logical-source-path? [value]
-  (if (string? value)
-    (let [characters (vec value)]
-      (if (ae-logical-path-characters-valid? characters 0)
-        (ae-logical-path-segments-valid? characters [])
-        false))
-    false))
-
-(defn ae-reference-id-characters-valid? [characters index]
-  (loop [characters characters index index]
-    (if (= (count characters) 0)
-      true
-      (let [character (first characters)]
-        (if (= character \\)
-          false
-          (if (= index 0)
-            (if (= character \/)
-              false
-              (recur (rest characters) (+ index 1)))
-            (recur (rest characters) (+ index 1))))))))
-
-(defn ae-drive-absolute-reference-id? [characters]
-  (let [suffix (rest characters)]
-    (if (= (first suffix) \:)
-      (= (first (rest suffix)) \/)
-      false)))
+  (logical-source-path? value))
 
 (defn ae-logical-reference-id? [value]
-  (if (string? value)
-    (let [characters (vec value)]
-      (if (ae-drive-absolute-reference-id? characters)
-        false
-        (if (ae-reference-id-characters-valid? characters 0)
-          (ae-logical-path-segments-valid? characters [])
-          false)))
-    false))
+  (logical-reference-id? value))
 
 (defn ae-nonnegative-integer? [value]
   (if (integer? value)

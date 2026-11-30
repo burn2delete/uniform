@@ -2,6 +2,36 @@
 (declare ^:private p15-s23-stage2-hosted-native-data)
 (declare ^:private p15-s23-hosted-native-view-reason)
 
+(defn- logical-segment?
+  [^String text start end]
+  (let [length (- end start)]
+    (and (pos? length)
+         (case length
+           1 (not= \. (.charAt text start))
+           2 (not (and (= \. (.charAt text start)) (= \. (.charAt text (inc start)))))
+           true))))
+
+(defn- p15-s23-stage2-logical-path?
+  [plan value reference?]
+  (and (= :string (first (p15-s23-stage2-native-carrier-header plan value)))
+       (let [^String text value
+             length (.length text)
+             drive-absolute? (and reference? (<= 3 length)
+                                  (= \: (.charAt text 1))
+                                  (= \/ (.charAt text 2)))]
+         (and (not drive-absolute?)
+              (loop [index 0 start 0]
+                (if (= index length)
+                  (logical-segment? text start index)
+                  (let [character (.charAt text index)]
+                    (cond
+                      (= character \\) false
+                      (and (not reference?) (= character \:)) false
+                      (= character \/) (if (logical-segment? text start index)
+                                         (recur (inc index) (inc index))
+                                         false)
+                      :else (recur (inc index) start)))))))))
+
 (defn- p15-s23-stage2-scalar-id?
   [plan value]
   (let [[kind metadata?] (p15-s23-stage2-native-carrier-header plan value)]
@@ -122,6 +152,12 @@
           (let [value (nth args 0)]
             (and (= :string (first (p15-s23-stage2-native-carrier-header plan value)))
                  (some? (re-matches #"sha256:[0-9a-f]{64}" value)))))
+      logical-source-path?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-logical-path? plan (nth args 0) false))
+      logical-reference-id?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-logical-path? plan (nth args 0) true))
       exact-keyword-keys?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))

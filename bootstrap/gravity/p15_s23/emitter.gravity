@@ -15538,13 +15538,16 @@
         operand))
       (p15-s23-typed-node-error :unsupported-or-mismatched-typed-keyword-predicate node)))))))
 
-(defn p15-s23-sha256-id-operator? [binding module]
-  (if (= 'sha256-id? (get binding :name))
-    (= [:meta :jvm] [(get module :profile) (get module :target)])
-    false))
+(defn p15-s23-checked-text-operator? [binding module]
+  (let [name (get binding :name)]
+    (if (symbol? name)
+      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id?} name)
+        (= [:meta :jvm] [(get module :profile) (get module :target)])
+        false)
+      false)))
 
 (defn p15-s23-strp-domain [arguments binding module]
-  (if (if (p15-s23-sha256-id-operator? binding module)
+  (if (if (p15-s23-checked-text-operator? binding module)
         (= arguments [:gravity.type/unknown]) false)
     {:status :accepted}
     (p15-s23-lc-validate-types arguments)))
@@ -15552,7 +15555,7 @@
 (defn p15-s23-strp-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= [(if (p15-s23-sha256-id-operator? binding module) 'sha256-id? 'string?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [(if (p15-s23-checked-text-operator? binding module) (get binding :name) 'string?) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -15568,7 +15571,8 @@
           (if (vector? (get node :children)) (= 2 (count (get node :children))) false) false) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
-        sha256? (p15-s23-sha256-id-operator? binding module)
+        checked? (p15-s23-checked-text-operator? binding module)
+        name (get binding :name)
         arguments (p15-s23-io-child-types args types)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -15590,25 +15594,37 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (if sha256?
-             (contains? '#{sha256-id? gravity.core/sha256-id?} (get (get operator :attributes) :symbol))
+           (if checked?
+             (let [names (get '{sha256-id? #{sha256-id? gravity.core/sha256-id?}
+                                logical-source-path? #{logical-source-path? gravity.core/logical-source-path?}
+                                logical-reference-id? #{logical-reference-id? gravity.core/logical-reference-id?}} name)]
+               (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{string? gravity.core/string?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (if sha256? (= nil (first remaining))
+               (if (if checked? (= nil (first remaining))
                      (contains? #{nil :gravity.type/unknown} (first remaining)))
                  false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-string-predicate :version :sh08-string-predicate-v1
        :operation (get binding :name) :semantic-owner 'gravity.text
-       :intrinsic (if sha256? :gravity.text/sha256-id-classification :gravity.text/string-family-classification)
+       :intrinsic (if checked?
+                    (get '{sha256-id? :gravity.text/sha256-id-classification
+                           logical-source-path? :gravity.text/logical-source-path-classification
+                           logical-reference-id? :gravity.text/logical-reference-id-classification} name)
+                    :gravity.text/string-family-classification)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics (if sha256?
-                         {:operation :checked-sha256-id :format :sha256-prefix-and-lowercase-hex
+       :query-semantics (if checked?
+                         {:operation (get '{sha256-id? :checked-sha256-id
+                                            logical-source-path? :checked-logical-source-path
+                                            logical-reference-id? :checked-logical-reference-id} name)
+                          :format (get '{sha256-id? :sha256-prefix-and-lowercase-hex
+                                         logical-source-path? :relative-source-path
+                                         logical-reference-id? :relative-reference-id} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :string-family-classification :operand-evaluation :once :operand-position :non-tail
