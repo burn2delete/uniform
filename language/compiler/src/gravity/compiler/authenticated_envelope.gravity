@@ -207,8 +207,8 @@
                                   [children (rest remaining)]
                                   (recur (rest remaining)
                                          (native-list-prepend-vector children [child])))))
-                  children (get assembled 0)
-                  outer-results (get assembled 1)
+                  children (nth assembled 0)
+                  outer-results (nth assembled 1)
                   next-results
                   (if (scalar-id-member? [:map] kind)
                     (let [members
