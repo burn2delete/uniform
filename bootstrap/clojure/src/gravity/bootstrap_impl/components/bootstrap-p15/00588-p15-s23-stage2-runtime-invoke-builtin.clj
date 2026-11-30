@@ -177,6 +177,13 @@
                 (= expected-key actual-key)
                 (p15-s23-stage2-integer-sign? plan (val entry) false))))))
 
+(defn- p15-s23-stage2-native-map-entry-list
+  [plan value]
+  (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan value)))
+    (throw (IllegalArgumentException. "native-map-entry-list requires a native persistent Map")))
+  ;; Use stored iteration order without performing key lookup or comparison.
+  (apply list (map (fn [entry] [(key entry) (val entry)]) value)))
+
 (defn- p15-s23-stage2-native-map-ordinal
   [plan value expected]
   (let [kind #(first (p15-s23-stage2-native-carrier-header plan %))]
@@ -290,6 +297,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      native-map-entry-list
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-map-entry-list plan (nth args 0)))
       native-map-ordinal
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))

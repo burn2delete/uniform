@@ -148,9 +148,7 @@
   (native-list-prepend-vector pending children))
 
 (defn ae-map-children [value check-paths?]
-  (let [entries (if (= (count value) 0)
-                  (list)
-                  (conj (rest value) (first value)))]
+  (let [entries (native-map-entry-list value)]
     (loop [entries entries children []]
       (if (= (count entries) 0)
         children

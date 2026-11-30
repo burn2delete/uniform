@@ -321,6 +321,21 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest map-traversal-snapshots-stored-entry-order-without-key-lookup
+  (let [calls (atom 0)
+        payload (Object.)
+        value (sorted-map-by (fn [a b] (swap! calls inc) (compare a b))
+                             :z 2 :a payload)]
+    (reset! calls 0)
+    (let [entries (invoke-current-envelope 'ae-map-children [value false])]
+      (is (= [:a :z 2] [(get entries 0) (get entries 2) (get entries 3)]))
+      (is (identical? payload (get entries 1))))
+    (is (zero? @calls)))
+  (is (= [] (invoke-current-envelope 'ae-map-children [{} true])))
+  (is (nil? (invoke-current-envelope 'ae-map-children [{:path "physical"} true])))
+  (is (= "L2-BUILTIN-ERROR"
+         (:id (failure #(invoke-current-envelope 'ae-map-children [[[:a 1]] false]))))))
+
 (deftest pending-traversal-prefix-preserves-order-and-shares-the-tail
   (let [suffix (list :tail)
         payload (Object.)

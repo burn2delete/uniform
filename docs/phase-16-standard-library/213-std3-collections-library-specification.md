@@ -240,6 +240,13 @@ return the original tail. Both carriers are checked before the items are
 read, and stored payloads are never executed. The operation records possible
 prefix allocation and a bare List result.
 
+The query `(native-map-entry-list map)` in that scope snapshots a native
+Map's stored iteration order into a persistent List of two-element Vectors.
+Each Vector contains the original key and value in that order. It checks
+the outer carrier first and performs no key lookup, comparison, or payload
+evaluation. It preserves the Map and records allocation for the List
+and entry Vectors. The result type is bare List.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

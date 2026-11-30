@@ -5530,6 +5530,22 @@
                      (assoc-in input [:forms :operator :value] 'rest)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-map-entry-list-development-kernel
+  (doseq [type [:gravity.type/map :gravity.type/unknown :gravity.type/never]]
+    (let [input (list-query-input 'native-map-entry-list [type])
+          result (list-query-derived input)
+          stops? (= :gravity.type/never type)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if stops? type :gravity.type/list) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+      (is (= [:memory/allocate] (get-in result [:descriptor :latent-effects])))
+      (is (= (if stops? [] [:memory/allocate]) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-map-entry-list [:gravity.type/map])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)
+                     (assoc-in input [:forms :operator :value] 'keys)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-list-query-development-kernel
   (let [s :gravity.type/string b :gravity.type/bool n :gravity.type/nil nv :gravity.type/never
         positional (fn [types] {:kind :gravity.type/list :element-types types :shape :literal})
