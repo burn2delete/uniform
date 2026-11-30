@@ -6290,6 +6290,17 @@
   (let [{:keys [core node call edge nodes bindings types forms]} input]
     (invoke-c7 'sh08-ksm-derive [core node call edge nodes bindings types forms])))
 
+(deftest sh08-checked-singleton-ordinal-map-development-kernel
+  (let [input (integral-ordering-input 'singleton-ordinal-map? [:gravity.type/unknown :gravity.type/keyword])
+        result (keyword-set-contains-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :native-nonnegative-integer (get-in result [:descriptor :membership-policy :value])))
+    (is (= :runtime-checked (get-in result [:descriptor :safety])))
+    (doseq [invalid [(assoc-in input [:types :arg1] :gravity.type/string)
+                     (assoc-in input [:forms :operator :value] 'exact-keyword-keys?)]]
+      (is (= :rejected (:status (keyword-set-contains-derived invalid)))))))
+
 (deftest sh08-checked-scalar-id-membership-development-kernel
   (let [unknown :gravity.type/unknown
         vector-type {:kind :gravity.type/vector :shape :literal

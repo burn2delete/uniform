@@ -11169,8 +11169,10 @@
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
                        [:gravity.type/vector :gravity.type/integer]
                        [:gravity.type/vector :gravity.type/vector]
-                       [:gravity.type/map :gravity.type/set]]]
-      (let [operation (cond (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
+                       [:gravity.type/map :gravity.type/set]
+                       [:gravity.type/map :gravity.type/keyword]]]
+      (let [operation (cond (= arguments [:gravity.type/map :gravity.type/keyword]) 'singleton-ordinal-map?
+                            (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
                             (= :gravity.type/vector (second arguments)) 'scalar-ids-unique?
                             (= :gravity.type/vector (first arguments)) 'scalar-id-member?
                             :else 'contains?)

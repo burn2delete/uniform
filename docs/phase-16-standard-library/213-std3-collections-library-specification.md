@@ -192,6 +192,13 @@ logical-reference check. `reference-id-vector?` requires a native Vector
 of such values, including a validated view or an empty Vector. These
 queries do not coerce types or establish key presence.
 
+The predicate `(singleton-ordinal-map? value key)` requires a native Map
+with exactly one stored entry, a matching native Keyword key, and a native
+nonnegative Integer value. Other carriers and shapes return false. The
+provider validates key carriers before comparing them and validates the
+stored value only after matching the key. The check establishes no access
+or key-presence refinement for subsequent expressions.
+
 C7 records the runtime-checked operand boundary and Bool result without
 asserting any member type, length, or type refinement for an unresolved
 operand. Source resolution, effects, and lowering must independently retain

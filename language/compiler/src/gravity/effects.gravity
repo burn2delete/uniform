@@ -8783,7 +8783,7 @@
 
 (defn body-scalar-id-operator? [binding module]
   (if (symbol? (get binding :name))
-    (if (contains? '#{scalar-id-member? scalar-ids-unique? exact-keyword-keys?} (get binding :name))
+    (if (contains? '#{scalar-id-member? scalar-ids-unique? exact-keyword-keys? singleton-ordinal-map?} (get binding :name))
       (= [:meta :jvm] [(get module :profile) (get module :target)])
       false)
     false))
@@ -9001,7 +9001,10 @@
   (if (body-scalar-id-operator? binding module)
     (if (if (vector? arguments) (= 2 (count arguments)) false)
       (let [items (first arguments) right (get arguments 1)
-            supported? (if (= 'exact-keyword-keys? (get binding :name))
+            supported? (if (= 'singleton-ordinal-map? (get binding :name))
+                         (if (keyword? right)
+                           (contains? #{:gravity.type/keyword :gravity.type/unknown :gravity.type/never} right) false)
+                         (if (= 'exact-keyword-keys? (get binding :name))
                          (if (map? right) (= :gravity.type/set (get right :kind))
                            (if (keyword? right)
                              (contains? #{:gravity.type/set :gravity.type/unknown :gravity.type/never} right) false))
@@ -9011,7 +9014,7 @@
                 (if (keyword? right)
                   (contains? #{:gravity.type/string :gravity.type/symbol :gravity.type/keyword
                                :gravity.type/integer :gravity.type/nil :gravity.type/bool :gravity.type/character
-                               :gravity.type/unknown :gravity.type/never} right) false)) false))]
+                               :gravity.type/unknown :gravity.type/never} right) false)) false)))]
         (if supported?
           {:status :accepted :argument-types arguments :membership-family :checked-scalar-id}
           {:status :rejected :reason :scalar-id-membership-operand-type-required}))
@@ -9061,7 +9064,8 @@
              (if (body-scalar-id-operator? binding module)
                (let [names (get '{scalar-id-member? #{scalar-id-member? gravity.core/scalar-id-member?}
                                    scalar-ids-unique? #{scalar-ids-unique? gravity.core/scalar-ids-unique?}
-                                   exact-keyword-keys? #{exact-keyword-keys? gravity.core/exact-keyword-keys?}}
+                                   exact-keyword-keys? #{exact-keyword-keys? gravity.core/exact-keyword-keys?}
+                                   singleton-ordinal-map? #{singleton-ordinal-map? gravity.core/singleton-ordinal-map?}}
                                  (get binding :name))]
                  (contains? names (get (get operator :attributes) :symbol))) false)
              (contains? '#{contains? gravity.core/contains?} (get (get operator :attributes) :symbol)))
@@ -9072,17 +9076,23 @@
       (if (= :checked-scalar-id (get validation :membership-family))
         (let [unique? (= 'scalar-ids-unique? (get binding :name))
               exact-keys? (= 'exact-keyword-keys? (get binding :name))
+              singleton? (= 'singleton-ordinal-map? (get binding :name))
               latent (if unique? [:memory/allocate] [])]
         {:kind :gravity.type/applied-scalar-id-membership :version :sh08-scalar-id-membership-v1
          :operation (get binding :name) :semantic-owner 'gravity.collections
-         :intrinsic (if exact-keys? :gravity.collections/checked-exact-keyword-keys
-                      (if unique? :gravity.collections/checked-scalar-id-uniqueness
-                                  :gravity.collections/checked-scalar-id-membership))
+         :intrinsic (if singleton? :gravity.collections/checked-singleton-ordinal-map
+                      (if exact-keys? :gravity.collections/checked-exact-keyword-keys
+                        (if unique? :gravity.collections/checked-scalar-id-uniqueness
+                                    :gravity.collections/checked-scalar-id-membership)))
          :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id)
          :operator-binding-id bid :call-core-node-id (get node :node-id)
          :source (get node :source) :operator-source (get operator :source)
          :source-call call :source-edge edge :source-binding binding :argument-types arguments
-         :membership-policy (if exact-keys?
+         :membership-policy (if singleton?
+                              {:input :native-singleton-map :key :native-keyword
+                               :value :native-nonnegative-integer :invalid-carrier-result false
+                               :domain-validation :key-before-comparison-then-value}
+                              (if exact-keys?
                               {:input :native-map :expected :native-keyword-set :comparison :exact-key-set
                                :domain-validation :keys-before-comparison
                                :invalid-carrier-result false :values :unobserved}
@@ -9094,7 +9104,7 @@
                                :comparison :scalar-value-equality :storage :private-temporary-set}
                               {:input :native-persistent-vector-of-scalar-ids :needle :native-scalar-id
                                :domain-validation :all-before-comparison :operand-evaluation :vector-then-value-once
-                               :comparison :scalar-value-equality}))
+                               :comparison :scalar-value-equality})))
          :safety :runtime-checked :application (if invoked? :normal :not-invoked)
          :latent-effects latent :direct-effects (if invoked? latent []) :capabilities [] :thrown-error-effects []
          :profile (get module :profile) :target (get module :target)

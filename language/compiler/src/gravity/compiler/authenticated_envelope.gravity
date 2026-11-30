@@ -128,14 +128,7 @@
   (native-reference-id? value))
 
 (defn ae-exact-digest-ref? [value]
-  (if (map? value)
-    (if (= (count value) 1)
-      (let [entry (first value)]
-        (if (= (first entry) :digest-ref)
-          (ae-nonnegative-integer? (first (rest entry)))
-          false))
-      false)
-    false))
+  (singleton-ordinal-map? value :digest-ref))
 
 (defn ae-order-digest-dependencies [requests references]
   ; The builder appends requests in ordinal order. Retain all references

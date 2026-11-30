@@ -104,6 +104,21 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-digest-reference-requires-one-keyword-and-a-nonnegative-integer
+  (doseq [value [{:digest-ref 0} {:digest-ref 9223372036854775808N}
+                 (sorted-map :digest-ref 11)]]
+    (is (true? (invoke-current-envelope 'ae-exact-digest-ref? [value]))))
+  (doseq [value [nil [] {} {:digest-ref nil} {:digest-ref -1}
+                 {:digest-ref 1.0} {:digest-ref 1/2} {:digest-ref 1 :extra 0}
+                 {"digest-ref" 1} {:other 1}]]
+    (is (false? (invoke-current-envelope 'ae-exact-digest-ref? [value]))))
+  (let [calls (atom 0)
+        foreign (reify Object
+                  (equals [_ _] (swap! calls inc) false)
+                  (hashCode [_] (swap! calls inc) 0))]
+    (is (false? (invoke-current-envelope 'ae-exact-digest-ref? [(array-map foreign 1)])))
+    (is (zero? @calls))))
+
 (deftest envelope-reference-ids-accept-only-the-established-scalar-families
   (let [ids [:node 'node -1 9223372036854775808N "graph/node" "sha256:leaf"]
         invalid [nil false \a 1/2 "/graph/node" "C:/graph/node" "graph/../node"]]

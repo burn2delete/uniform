@@ -1853,9 +1853,11 @@
                        [:gravity.type/never :gravity.type/keyword]
                        [:gravity.type/vector :gravity.type/unknown]
                        [:gravity.type/vector :gravity.type/vector]
-                       [:gravity.type/map :gravity.type/set]]]
+                       [:gravity.type/map :gravity.type/set]
+                       [:gravity.type/map :gravity.type/keyword]]]
       (let [unique? (= :gravity.type/vector (second arguments))
-            operation (cond (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
+            operation (cond (= arguments [:gravity.type/map :gravity.type/keyword]) 'singleton-ordinal-map?
+                            (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
                             unique? 'scalar-ids-unique?
                             (= :gravity.type/vector (first arguments)) 'scalar-id-member?
                             :else 'contains?)

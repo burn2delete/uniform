@@ -115,6 +115,19 @@
            (and (every? keyword-id? stored-keys)
                 (every? #(contains? expected %) stored-keys))))))
 
+(defn- p15-s23-stage2-singleton-ordinal-map?
+  [plan value expected-key]
+  (let [header #(p15-s23-stage2-native-carrier-header plan %)
+        [kind _ extent] (header value)]
+    (and (contains? #{:map :tree-map} kind)
+         (= 1 extent)
+         (= :keyword (first (header expected-key)))
+         (let [entry (first value)
+               actual-key (key entry)]
+           (and (= :keyword (first (header actual-key)))
+                (= expected-key actual-key)
+                (p15-s23-stage2-integer-sign? plan (val entry) false))))))
+
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
   (when-not (and (true? (:compiler-artifact-plan? plan))
@@ -216,6 +229,9 @@
       native-nonempty?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-nonempty? plan (nth args 0)))
+      singleton-ordinal-map?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-singleton-ordinal-map? plan (nth args 0) (nth args 1)))
       exact-keyword-keys?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))
