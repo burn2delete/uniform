@@ -100,25 +100,8 @@
 (defn ae-exact-key-list? [value expected :- (List Keyword)]
   (ae-exact-keys? value (set expected)))
 
-(defn ae-lowercase-hex? [characters]
-  (loop [characters characters]
-    (if (= (count characters) 0)
-      true
-      (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
-                       \a \b \c \d \e \f}
-                     (first characters))
-        (recur (rest characters))
-        false))))
-
 (defn ae-sha256-id? [value]
-  (if (string? value)
-    (if (= (count value) 71)
-      (let [characters (vec value)]
-        (if (= (subvec characters 0 7) [\s \h \a \2 \5 \6 \:])
-          (ae-lowercase-hex? (subvec characters 7 71))
-          false))
-      false)
-    false))
+  (sha256-id? value))
 
 (defn ae-logical-path-characters-valid? [characters index]
   (loop [characters characters index index]

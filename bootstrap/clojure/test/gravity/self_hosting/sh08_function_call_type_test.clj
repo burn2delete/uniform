@@ -7915,6 +7915,19 @@
 (defn- string-predicate-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-strp-derive [core node call edge nodes bindings types forms]))
 
+(deftest sh08-checked-sha256-id-development-kernel
+  (let [input (integral-ordering-input 'sha256-id? [:gravity.type/unknown])
+        result (string-predicate-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :checked-sha256-id (get-in result [:descriptor :query-semantics :operation])))
+    (is (= :gravity.type/never
+           (:type (string-predicate-derived (assoc-in input [:types :arg0] :gravity.type/never)))))
+    (doseq [invalid [(assoc-in input [:core :module :profile] :core)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:forms :operator :value] 'string?)]]
+      (is (= :rejected (:status (string-predicate-derived invalid)))))))
+
 (deftest sh08-string-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string

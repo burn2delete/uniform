@@ -117,6 +117,11 @@
       scalar-ids-unique?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-scalar-ids-unique? plan (nth args 0) (nth args 1)))
+      sha256-id?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [value (nth args 0)]
+            (and (= :string (first (p15-s23-stage2-native-carrier-header plan value)))
+                 (some? (re-matches #"sha256:[0-9a-f]{64}" value)))))
       exact-keyword-keys?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-exact-keyword-keys? plan (nth args 0) (nth args 1)))

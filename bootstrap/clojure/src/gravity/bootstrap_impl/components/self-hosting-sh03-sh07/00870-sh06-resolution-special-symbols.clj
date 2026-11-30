@@ -14,7 +14,7 @@
      get get-in assoc assoc-in update update-in dissoc select-keys merge
      merge-with conj disj into empty count first second last rest next nth
      peek pop take drop take-while drop-while subvec vec vector list hash-map
-     set sorted-map sorted-set keys vals contains? find scalar-id-member? scalar-ids-unique? exact-keyword-keys?
+     set sorted-map sorted-set keys vals contains? find scalar-id-member? scalar-ids-unique? exact-keyword-keys? sha256-id?
      nil? some? true? false? boolean? symbol? keyword? string? char? number?
      integer? ratio? map? vector? set? list? seq? coll? sequential? empty? seq
      map mapv map-indexed filter filterv remove keep keep-indexed reduce

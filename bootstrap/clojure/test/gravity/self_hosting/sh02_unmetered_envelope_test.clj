@@ -104,6 +104,14 @@
              (:id (failure #(invoke-current-envelope 'ae-vector-contains? args))))))
     (is (zero? @calls))))
 
+(deftest envelope-sha256-id-checks-the-exact-ascii-format
+  (let [digits (apply str (repeat 4 "0123456789abcdef"))
+        valid (str "sha256:" digits)]
+    (is (true? (invoke-current-envelope 'ae-sha256-id? [valid])))
+    (doseq [value [nil :sha256 (str "SHA256:" digits) (str "sha256:" digits "0")
+                   (subs valid 0 70) (str "sha256:G" (subs digits 1))]]
+      (is (false? (invoke-current-envelope 'ae-sha256-id? [value]))))))
+
 (deftest envelope-scalar-id-uniqueness-checks-values-and-observed-ids
   (doseq [[values observed expected]
           [[[] [:node :node] true]
@@ -186,9 +194,7 @@
   (doseq [value [{:digest-ref -1} {:digest-ref 0 :other :value}
                  {:logical-source-path "compiler/source.gravity"}
                  {:file (str "sha256:" (apply str (repeat 64 "a")))}]]
-    (is (true? (invoke-current-envelope 'ae-path-neutral-semantic-value? [value]))))
-  (is (true? (invoke-current-envelope 'ae-lowercase-hex? [(vec "0123456789abcdef")])))
-  (is (false? (invoke-current-envelope 'ae-lowercase-hex? [(vec "0123456789abcdefX")]))))
+    (is (true? (invoke-current-envelope 'ae-path-neutral-semantic-value? [value])))))
 
 (deftest iterative-envelope-traversals-use-data-depth-instead-of-call-depth
   ;; This depth is an executable regression input, not an accepted-data quota.

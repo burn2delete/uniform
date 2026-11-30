@@ -16740,6 +16740,7 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'string-predicate-input)
+        normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'string-predicate-derived)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
@@ -16761,10 +16762,12 @@
           (is (= expected (c7 (symbol (str "sh08-" name "-binding?")) [binding module])))
           (is (= expected (body (symbol (str "body-" name "-binding?")) binding module)))
           (is (= expected (lower (symbol (str "p15-s23-" name "-binding?")) binding module))))))
-    (doseq [type [:gravity.type/string :gravity.type/keyword :gravity.type/map :gravity.type/never
+    (doseq [type [:sha256-string :gravity.type/string :gravity.type/keyword :gravity.type/map :gravity.type/never
                   {:kind :gravity.type/nil-or :value-type :gravity.type/string}
                   {:kind :gravity.type/nil-or :value-type :gravity.type/keyword}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn [type])
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} (if (= type :sha256-string)
+                                                                    (normalized-input 'sha256-id? [:gravity.type/string])
+                                                                    (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
                      :types (assoc types :operator descriptor :call (:type result))
@@ -16776,7 +16779,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "String predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function 'string? :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function (if (= :sha256-string type) 'sha256-id? 'string?) :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]

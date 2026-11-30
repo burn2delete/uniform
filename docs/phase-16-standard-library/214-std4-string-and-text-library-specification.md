@@ -54,6 +54,15 @@ spelling does not establish an implemented `gravity.text` export or grant
 profile, target or host-service permission. Convertibility to String does not
 make Bytes, an arbitrary Text/view value or a host text carrier a String.
 
+## Compiler SHA-256 ID Predicate
+
+In `:meta` compiler-artifact execution on JVM, `(sha256-id? value)` returns
+true for a native String containing the literal `sha256:` prefix followed by
+exactly 64 ASCII lowercase hexadecimal digits. Other values return false.
+The operand evaluates once in ordinary L2 order and a control transfer aborts
+the query. C7 records the checked text query and Bool result. The query adds
+no refinement, digest computation, or authentication claim.
+
 ## Character Family Predicate
 
 Unary `(char? value)` returns Bool true exactly when the normally evaluated
