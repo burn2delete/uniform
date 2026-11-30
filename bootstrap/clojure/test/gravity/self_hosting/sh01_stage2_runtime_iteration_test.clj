@@ -9457,7 +9457,9 @@
                                    ['empty? {:kind :gravity.type/list :element-types [] :shape :literal}]
                                    ['empty? :gravity.type/never]
                                    ['native-first-map :gravity.type/list]
-                                   ['native-first-map :gravity.type/never]]]
+                                   ['native-first-map :gravity.type/never]
+                                   ['native-rest-list :gravity.type/vector]
+                                   ['native-rest-list :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -9470,8 +9472,8 @@
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )
-        (doseq [changed [(assoc descriptor :latent-effects [:memory/allocate])
-                         (assoc descriptor :direct-effects [:memory/allocate])
+        (doseq [changed [(assoc descriptor :latent-effects [:io/write])
+                         (assoc descriptor :direct-effects [:io/write])
                          (assoc-in descriptor [:query-policy :payload-evaluation] :execute)
                          (assoc-in descriptor [:storage-policy :copy] :rebuild)
                          (assoc-in descriptor [:value-origin :kind] :quoted-data)
@@ -9485,7 +9487,7 @@
                         #(assoc-in % [:nodes :call :evaluation :order] [])
                         #(assoc-in % [:forms :operator :parent-form-id] :sibling)
                         #(assoc-in % [:bindings :ordering-binding :binding-class] :lexical)
-                        #(assoc-in % [:call-facts :call :effects] [:memory/allocate])]]
+                        #(assoc-in % [:call-facts :call :effects] [:io/write])]]
           (is (= :rejected (:status (compile (mutate context) )))))))))
 
 

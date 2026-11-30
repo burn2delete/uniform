@@ -693,7 +693,9 @@
                                    ['empty? {:kind :gravity.type/list :element-types [] :shape :literal}]
                                    ['empty? :gravity.type/never]
                                    ['native-first-map :gravity.type/list]
-                                   ['native-first-map :gravity.type/never]]]
+                                   ['native-first-map :gravity.type/never]
+                                   ['native-rest-list :gravity.type/vector]
+                                   ['native-rest-list :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -715,19 +717,23 @@
             facts (assoc facts :list-query-context (:context context))
             valid #(leaf 'body-call-joins-with-foreign-valid? core % (:bindings base) {})
             graph (leaf 'body-derive-nodes-with-foreign core facts {})
-            record (get-in graph [:nodes (ids :call)]) normal? (not= :gravity.type/never input-type)]
+            record (get-in graph [:nodes (ids :call)]) normal? (not= :gravity.type/never input-type)
+            suffix? (= 'native-rest-list operation)
+            latent (if suffix? [:memory/allocate] [])
+            direct (if normal? (set latent) #{})
+            allocation-rule (when suffix? :sh09-checked-native-list-suffix-allocation-v1)]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
-        (is (= #{} (:direct record) (:transitive record)))
-        (is (= [] (:latent-effects descriptor)))
-        (is (nil? (:allocation record)))
+        (is (= direct (:direct record) (:transitive record)))
+        (is (= latent (:latent-effects descriptor)))
+        (is (= allocation-rule (get-in record [:allocation :rule-version])))
         (let [operand (ids :arg0)
               inherited #{:memory/allocate :error/throw}
               seeded (assoc-in (:nodes graph) [operand :transitive] inherited)
               derived (leaf 'body-node-record (:node input) nil seeded (:type result))]
-          (is (= #{} (:direct derived)))
+          (is (= direct (:direct derived)))
           (is (= inherited (:transitive derived)))
-          (is (nil? (:allocation derived))))
+          (is (= allocation-rule (get-in derived [:allocation :rule-version]))))
         (is (= (mapv ids (get-in base [:node :children])) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
         (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))
@@ -739,7 +745,7 @@
         (doseq [changed [(assoc-in descriptor [:query-policy :payload-evaluation] :execute)
                          (assoc-in descriptor [:storage-policy :rest] :copy)
                          (assoc-in descriptor [:value-origin :kind] :quoted-data)
-                         (assoc descriptor :latent-effects [:memory/allocate])
+                         (assoc descriptor :latent-effects [:io/write])
                          (assoc descriptor :return :gravity.type/unknown :result-type :gravity.type/unknown)
                          (assoc-in descriptor [:source-binding :package :version] "forged")]]
           (let [candidate (-> facts (assoc-in [:type-table (ids :operator)] changed)

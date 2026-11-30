@@ -226,6 +226,13 @@ comparator or a foreign key's equality or hash method. It rejects a missing
 key or an incompatible carrier or value. It evaluates each operand once in
 source order and does not establish a static Map shape.
 
+The query `(native-rest-list items)` in that scope returns the ordered
+suffix as a bare persistent List. It reuses a valid native List tail and
+materializes a persistent List for a nonempty Vector suffix. It validates
+the outer carrier and any Vector view backing, evaluates the operand once,
+and returns an empty List for an empty input or suffix. The effect facts
+retain possible allocation on the Vector path.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

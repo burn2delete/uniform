@@ -294,6 +294,8 @@
            (invoke-current-envelope 'ae-order-digest-dependencies [requests []])))
     (is (= [2 12]
            (invoke-current-envelope 'ae-order-digest-dependencies [(subvec requests 2) [12N 2N]])))
+    (is (= [2 12]
+           (invoke-current-envelope 'ae-order-digest-dependencies [(apply list requests) [12N 2N]])))
     (let [calls (atom 0)
           payload (reify Object (equals [_ _] (swap! calls inc) false))
           foreign (reify clojure.lang.Counted (count [_] (swap! calls inc) 1))]

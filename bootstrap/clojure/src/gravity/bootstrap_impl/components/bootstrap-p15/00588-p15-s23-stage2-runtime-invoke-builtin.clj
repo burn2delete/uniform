@@ -92,6 +92,23 @@
       (throw (IllegalArgumentException. "native-first-map requires a native List or Vector with a native Map head")))
     selected))
 
+(defn- p15-s23-stage2-native-rest-list
+  [plan values]
+  (let [[kind _ extent _ _ tail] (p15-s23-stage2-native-carrier-header plan values)]
+    (cond
+      (= :empty-list kind) '()
+      (and (= :list-node kind) (integer? extent) (pos? extent))
+      (if (= 1 extent)
+        '()
+        (let [[tail-kind _ tail-extent] (p15-s23-stage2-native-carrier-header plan tail)]
+          (when-not (and (= :list-node tail-kind) (= (dec extent) tail-extent))
+            (throw (IllegalArgumentException. "native-rest-list requires an intact native List tail")))
+          tail))
+      (p15-s23-stage2-native-vector? plan values)
+      (p15-s23-seed-readable-normalized-rest values)
+      :else
+      (throw (IllegalArgumentException. "native-rest-list requires a native List or Vector")))))
+
 (defn- p15-s23-stage2-scalar-id-vector?
   [plan values]
   (and (p15-s23-stage2-native-vector? plan values)
@@ -265,6 +282,9 @@
       native-map-ordinal
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))
+      native-rest-list
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-rest-list plan (nth args 0)))
       native-first-map
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-first-map plan (nth args 0)))

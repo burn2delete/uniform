@@ -139,7 +139,7 @@
       (if (= (native-collection-count requests) 0)
         references
         (let [ordinal (native-map-ordinal (native-first-map requests) :ordinal)]
-          (recur (rest requests)
+          (recur (native-rest-list requests)
                  (if (ae-vector-contains? references ordinal)
                    (conj ordered ordinal)
                    ordered)))))))

@@ -5514,6 +5514,22 @@
                        (assoc-in checked [:bindings :ordering-binding :package :version] "forged")]]
       (is (= :rejected (:status (list-query-derived candidate)))))))
 
+(deftest sh08-checked-native-rest-list-development-kernel
+  (doseq [type [:gravity.type/list :gravity.type/vector :gravity.type/unknown :gravity.type/never]]
+    (let [input (list-query-input 'native-rest-list [type])
+          result (list-query-derived input)
+          stops? (= :gravity.type/never type)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if stops? type :gravity.type/list) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+      (is (= [:memory/allocate] (get-in result [:descriptor :latent-effects])))
+      (is (= (if stops? [] [:memory/allocate]) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-rest-list [:gravity.type/vector])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:types :arg0] :gravity.type/string)
+                     (assoc-in input [:forms :operator :value] 'rest)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-list-query-development-kernel
   (let [s :gravity.type/string b :gravity.type/bool n :gravity.type/nil nv :gravity.type/never
         positional (fn [types] {:kind :gravity.type/list :element-types types :shape :literal})
