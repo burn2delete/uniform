@@ -102,6 +102,27 @@
       (and (contains? #{clojure.lang.PersistentVector clojure.lang.APersistentVector$SubVector} (class value)) (p15-s23-stage2-native-vector? plan value)) :vector
       :else (get p15-s23-native-value-kinds (class value) :unsupported))))
 
+(defn- p15-s23-stage2-native-traversal-items
+  [plan value]
+  (case (p15-s23-stage2-native-value-kind plan value)
+    :vector value
+    :set (into [] value)
+    :list
+    (let [seen (java.util.IdentityHashMap.)]
+      (loop [items value result (transient [])]
+        (let [[kind _ _ _ head tail] (p15-s23-stage2-native-carrier-header plan items)]
+          (case kind
+            (:nil :empty-list) (persistent! result)
+            :list-node
+            (do
+              (when (.put seen items true)
+                (throw (IllegalArgumentException. "native-traversal-items requires a finite native List")))
+              (recur tail (conj! result head)))
+            (throw (IllegalArgumentException. "native-traversal-items requires an intact native List"))))))
+    (:map :unsupported)
+    (throw (IllegalArgumentException. "native-traversal-items requires a native non-Map datum"))
+    []))
+
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
   (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
@@ -337,6 +358,9 @@
       native-value-kind
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-value-kind plan (nth args 0)))
+      native-traversal-items
+      (when (= 1 (count args))
+        (p15-s23-stage2-native-traversal-items plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)

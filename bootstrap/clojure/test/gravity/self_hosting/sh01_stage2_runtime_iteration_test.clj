@@ -9463,7 +9463,9 @@
                                    ['native-map-entry-list :gravity.type/map]
                                    ['native-map-entry-list :gravity.type/never]
                                    ['native-first-datum :gravity.type/compiler-datum]
-                                   ['native-first-datum :gravity.type/never]]]
+                                   ['native-first-datum :gravity.type/never]
+                                   ['native-traversal-items :gravity.type/compiler-datum]
+                                   ['native-traversal-items :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))

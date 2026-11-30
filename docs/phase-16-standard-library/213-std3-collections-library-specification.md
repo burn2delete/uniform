@@ -266,6 +266,13 @@ sorted collections and validated Vector views. Unsupported carriers yield
 `:unsupported`. The query evaluates its operand once, leaves the stored
 payload inert, and records no type refinement for the operand.
 
+The query `(native-traversal-items value)` in that scope returns a bare
+persistent Vector. It reuses a native Vector or validated view, snapshots
+a native List or Set in stored iteration order, or returns the empty Vector
+for a native scalar. It checks each List link without evaluating its stored
+head. It rejects Maps, foreign carriers, and invalid storage. C8 records
+possible allocation for the snapshot.
+
 ## Persistent Set Insertion
 
 For a persistent Set, binary `(conj items value)` returns a Set preserving

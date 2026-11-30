@@ -5549,6 +5549,23 @@
                      (assoc-in input [:forms :operator :value] 'keys)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-traversal-vector-development-kernel
+  (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/vector :gravity.type/compiler-datum
+                :gravity.type/nil :gravity.type/unknown :gravity.type/never]]
+    (let [input (list-query-input 'native-traversal-items [type])
+          result (list-query-derived input)
+          continues? (not= :gravity.type/never type)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if continues? :gravity.type/vector type) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+      (is (= (if continues? [:memory/allocate] []) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-traversal-items [:gravity.type/compiler-datum])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/map)
+                     (assoc-in input [:forms :operator :value] 'vec)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-checked-native-datum-head-development-kernel
   (doseq [type [:gravity.type/list :gravity.type/vector :gravity.type/compiler-datum
                 :gravity.type/unknown :gravity.type/never]]

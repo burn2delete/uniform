@@ -332,6 +332,16 @@
     (is (= [1 4] (invoke-current-envelope 'ae-collect-digest-refs [entries []])))
     (is (zero? @calls))))
 
+(deftest digest-traversal-walks-native-list-links-without-realizing-foreign-tails
+  (let [refs (cons {:digest-ref 8} (list {:digest-ref 2} {:digest-ref 8}))]
+    (is (= [8 2] (invoke-current-envelope 'ae-collect-digest-refs [refs []]))))
+  (let [calls (atom 0)
+        tail (lazy-seq (swap! calls inc) (list {:digest-ref 2}))]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-collect-digest-refs
+                                                   [(cons {:digest-ref 1} tail) []])))))
+    (is (zero? @calls))))
+
 (deftest map-traversal-snapshots-stored-entry-order-without-key-lookup
   (let [calls (atom 0)
         payload (Object.)

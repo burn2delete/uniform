@@ -699,7 +699,9 @@
                                    ['native-map-entry-list :gravity.type/map]
                                    ['native-map-entry-list :gravity.type/never]
                                    ['native-first-datum :gravity.type/compiler-datum]
-                                   ['native-first-datum :gravity.type/never]]]
+                                   ['native-first-datum :gravity.type/never]
+                                   ['native-traversal-items :gravity.type/compiler-datum]
+                                   ['native-traversal-items :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -724,11 +726,13 @@
             record (get-in graph [:nodes (ids :call)]) normal? (not= :gravity.type/never input-type)
             suffix? (= 'native-rest-list operation)
             map-entries? (= 'native-map-entry-list operation)
-            latent (if (or suffix? map-entries?) [:memory/allocate] [])
+            traversal? (= 'native-traversal-items operation)
+            latent (if (or suffix? map-entries? traversal?) [:memory/allocate] [])
             direct (if normal? (set latent) #{})
             allocation-rule (cond
                               suffix? :sh09-checked-native-list-suffix-allocation-v1
-                              map-entries? :sh09-checked-native-map-entry-list-allocation-v1)]
+                              map-entries? :sh09-checked-native-map-entry-list-allocation-v1
+                              traversal? :sh09-checked-native-traversal-vector-allocation-v1)]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
         (is (= direct (:direct record) (:transitive record)))

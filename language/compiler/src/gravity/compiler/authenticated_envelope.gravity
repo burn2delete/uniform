@@ -173,11 +173,7 @@
                 children
                 (if (= :map kind)
                   (ae-map-children value false)
-                  (if (= :vector kind)
-                    value
-                    (if (= :set kind)
-                      (vec value)
-                      (if (= :list kind) (vec value) []))))]
+                  (native-traversal-items value))]
             (recur (ae-push-children children pending) result)))))))
 
 (defn ae-digest-ref [ordinal]
