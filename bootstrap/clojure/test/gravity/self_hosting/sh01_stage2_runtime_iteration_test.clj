@@ -11200,13 +11200,15 @@
     (doseq [arguments [[(finite []) k] [(finite [k k]) k] [(finite [k]) :gravity.type/never]
                        [:gravity.type/vector :gravity.type/integer]
                        [:gravity.type/vector :gravity.type/compiler-datum]
+                       [:gravity.type/compiler-datum :gravity.type/compiler-datum]
+                       [:gravity.type/compiler-datum :gravity.type/vector]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]
       (let [operation (cond (= arguments [:gravity.type/map :gravity.type/keyword]) 'singleton-ordinal-map?
                             (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
                             (= :gravity.type/vector (second arguments)) 'scalar-ids-unique?
-                            (= :gravity.type/vector (first arguments)) 'scalar-id-member?
+                            (contains? #{:gravity.type/vector :gravity.type/compiler-datum} (first arguments)) 'scalar-id-member?
                             :else 'contains?)
             {:keys [core node nodes forms bindings types module call edge]} (input-fn operation arguments)
             result (c7 'sh08-ksm-derive [core node call edge nodes bindings types forms])
@@ -17013,10 +17015,11 @@
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         emitter-plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         lower (fn [name & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime emitter-plan name (vec args)))]
-    (doseq [type [:checked-vector :gravity.type/keyword :gravity.type/nil :gravity.type/never
+    (doseq [type [:checked-vector :checked-datum :gravity.type/keyword :gravity.type/nil :gravity.type/never
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (if (= type :checked-vector)
-                                                                    (normalized-input 'sha256-id-vector? [:gravity.type/vector])
+      (let [checked-member? (contains? #{:checked-vector :checked-datum} type)
+            {:keys [core nodes forms bindings types module call edge] :as input} (if checked-member?
+                                                                    (normalized-input 'sha256-id-vector? [(if (= type :checked-vector) :gravity.type/vector :gravity.type/compiler-datum)])
                                                                     (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings
@@ -17029,7 +17032,7 @@
         (is (= :complete (:status compiled)) (pr-str (select-keys compiled [:status :facts])))
         (when-not (= :complete (:status compiled))
           (throw (ex-info "Vector predicate lowering prerequisite rejected" (select-keys compiled [:status :facts]))))
-        (is (= {:op :builtin-call :function (if (= :checked-vector type) 'sha256-id-vector? 'vector?) :args [{:op :local :name 'value}]} (:value compiled)))
+        (is (= {:op :builtin-call :function (if checked-member? 'sha256-id-vector? 'vector?) :args [{:op :local :name 'value}]} (:value compiled)))
         (is (= compiled (compile context )))
         (let [changed (assoc context :locals {})
               failed (compile changed )]

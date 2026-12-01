@@ -6487,6 +6487,11 @@
       (is (= :all-before-comparison (get-in opaque [:descriptor :membership-policy :domain-validation]))))
     (is (= :gravity.type/never
            (:type (keyword-set-contains-derived (assoc-in input [:types :arg1] :gravity.type/never)))))
+    (doseq [operation '[scalar-id-member? scalar-ids-unique?]]
+      (let [datum :gravity.type/compiler-datum
+            checked (keyword-set-contains-derived (integral-ordering-input operation [datum datum]))]
+        (is (= :accepted (:status checked)))
+        (is (= [datum datum] (get-in checked [:descriptor :argument-types])))))
     (let [unique (integral-ordering-input 'scalar-ids-unique? [unknown vector-type])
           checked (keyword-set-contains-derived unique)
           abort (keyword-set-contains-derived (assoc-in unique [:types :arg1] :gravity.type/never))]
@@ -8429,8 +8434,9 @@
 (deftest sh08-checked-vector-member-domain-development-kernel
   (doseq [[operation domain] [['keyword-vector? :native-keyword]
                               ['sha256-id-vector? :sha256-id-text]
-                              ['reference-id-vector? :native-scalar-reference-id]]]
-    (let [input (integral-ordering-input operation [:gravity.type/unknown])
+                              ['reference-id-vector? :native-scalar-reference-id]]
+          type [:gravity.type/unknown :gravity.type/compiler-datum]]
+    (let [input (integral-ordering-input operation [type])
           result (vector-predicate-derived input)]
       (is (= :accepted (:status result)))
       (is (= :gravity.type/bool (:type result)))

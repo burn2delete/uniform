@@ -380,22 +380,24 @@
        '(:contract-kind :contract-version :profile :target
          :required-semantic-projections :required-fact-families
          :required-identity-subjects))
-    (if (keyword? (get contract :contract-kind))
-      (if (= (get contract :contract-version) 1)
-        (if (keyword? (get contract :profile))
-          (if (keyword? (get contract :target))
+    (if (= :keyword (native-value-kind (native-map-datum contract :contract-kind)))
+      (if (if (ae-nonnegative-integer? (native-map-datum contract :contract-version))
+            (= (native-map-ordinal contract :contract-version) 1)
+            false)
+        (if (= :keyword (native-value-kind (native-map-datum contract :profile)))
+          (if (= :keyword (native-value-kind (native-map-datum contract :target)))
             (if (ae-keyword-vector?
-                 (get contract :required-semantic-projections))
+                 (native-map-datum contract :required-semantic-projections))
               (if (ae-keyword-vector?
-                   (get contract :required-fact-families))
+                   (native-map-datum contract :required-fact-families))
                 (if (ae-keyword-vector?
-                     (get contract :required-identity-subjects))
+                     (native-map-datum contract :required-identity-subjects))
                   (if (ae-all-unique?
-                       (get contract :required-semantic-projections) [])
+                       (native-map-datum contract :required-semantic-projections) [])
                     (if (ae-all-unique?
-                         (get contract :required-fact-families) [])
+                         (native-map-datum contract :required-fact-families) [])
                       (ae-all-unique?
-                       (get contract :required-identity-subjects) [])
+                       (native-map-datum contract :required-identity-subjects) [])
                       false)
                     false)
                   false)
@@ -410,12 +412,12 @@
 (defn ae-projection-valid? [projection]
   (if (ae-exact-key-list?
        projection '(:name :role :entry-count :value))
-    (if (keyword? (get projection :name))
-      (if (keyword? (get projection :role))
-        (if (ae-nonnegative-integer? (get projection :entry-count))
-          (if (= (get projection :entry-count)
-                 (ae-value-entry-count (get projection :value)))
-            (ae-path-neutral-semantic-value? (get projection :value))
+    (if (= :keyword (native-value-kind (native-map-datum projection :name)))
+      (if (= :keyword (native-value-kind (native-map-datum projection :role)))
+        (if (ae-nonnegative-integer? (native-map-datum projection :entry-count))
+          (if (= (native-map-ordinal projection :entry-count)
+                 (ae-value-entry-count (native-map-datum projection :value)))
+            (ae-path-neutral-semantic-value? (native-map-datum projection :value))
             false)
           false)
         false)

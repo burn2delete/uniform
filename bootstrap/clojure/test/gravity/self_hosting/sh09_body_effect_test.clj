@@ -1886,6 +1886,8 @@
                        [:gravity.type/never :gravity.type/keyword]
                        [:gravity.type/vector :gravity.type/unknown]
                        [:gravity.type/vector :gravity.type/compiler-datum]
+                       [:gravity.type/compiler-datum :gravity.type/compiler-datum]
+                       [:gravity.type/compiler-datum :gravity.type/vector]
                        [:gravity.type/vector :gravity.type/vector]
                        [:gravity.type/map :gravity.type/set]
                        [:gravity.type/map :gravity.type/keyword]]]
@@ -1893,7 +1895,7 @@
             operation (cond (= arguments [:gravity.type/map :gravity.type/keyword]) 'singleton-ordinal-map?
                             (= :gravity.type/map (first arguments)) 'exact-keyword-keys?
                             unique? 'scalar-ids-unique?
-                            (= :gravity.type/vector (first arguments)) 'scalar-id-member?
+                            (contains? #{:gravity.type/vector :gravity.type/compiler-datum} (first arguments)) 'scalar-id-member?
                             :else 'contains?)
             base (input-fn operation arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -5021,10 +5023,11 @@
         normalized-input (ns-resolve upstream 'integral-ordering-input)
         derive (ns-resolve upstream 'vector-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
-    (doseq [type [:gravity.type/unknown :gravity.type/keyword :gravity.type/never
+    (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/keyword :gravity.type/never
                   {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [{:keys [core node call edge nodes bindings types forms module] :as input} (if (= type :gravity.type/unknown)
-                                                                    (normalized-input 'sha256-id-vector? [:gravity.type/unknown])
+      (let [checked-member? (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+            {:keys [core node call edge nodes bindings types forms module] :as input} (if checked-member?
+                                                                    (normalized-input 'sha256-id-vector? [type])
                                                                     (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             facts {:type-table (assoc types :operator descriptor :call (:type result))
@@ -5048,7 +5051,7 @@
           (is (false? (leaf 'body-call-joins-with-foreign-valid? core changed bindings {}))))
         (let [changed (assoc-in request [:b47-context :authenticated-core-request :forms] 7)]
           (is (= :rejected (:status (leaf 'body-vp-context changed facts bindings)))))
-        (let [invalid-type (if (= type :gravity.type/unknown) :unsupported-type :gravity.type/unknown)
+        (let [invalid-type (if checked-member? :unsupported-type :gravity.type/unknown)
               changed (assoc-in facts [:type-table :arg0] invalid-type)]
           (is (= :rejected (:status (leaf 'body-vp-context request changed bindings)))))))
     (let [visits (atom 0)

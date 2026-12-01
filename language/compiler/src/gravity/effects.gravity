@@ -9216,7 +9216,7 @@
   (if (map? type)
     (= :gravity.type/vector (get type :kind))
     (if (keyword? type)
-      (contains? #{:gravity.type/vector :gravity.type/unknown :gravity.type/never} type)
+      (contains? #{:gravity.type/vector :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} type)
       false)))
 
 (defn body-membership-domain [arguments binding module]
@@ -12360,7 +12360,7 @@
 
 (defn body-vp-domain [arguments binding module]
   (if (if (body-vector-members-operator? binding module)
-        (= arguments [:gravity.type/unknown]) false)
+        (if (= arguments [:gravity.type/unknown]) true (= arguments [:gravity.type/compiler-datum])) false)
     {:status :accepted}
     (body-lc-validate-types arguments)))
 

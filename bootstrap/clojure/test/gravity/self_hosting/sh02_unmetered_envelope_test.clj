@@ -366,6 +366,21 @@
                            plan 'native-data-equal? [[hostile] [nil]])))))
     (is (zero? @calls))))
 
+(deftest projections-validate-kinds-and-counts-from-checked-fields
+  (let [contract (:projection-contract @descriptor)
+        projection (first (:semantic-projections @descriptor))
+        contract-valid? #(invoke-current-envelope 'ae-projection-contract-valid? [%])
+        projection-valid? #(invoke-current-envelope 'ae-projection-valid? [%])]
+    (is (true? (contract-valid? contract)))
+    (is (true? (projection-valid? projection)))
+    (doseq [[key value] [[:contract-version 1.0] [:contract-version -1]
+                         [:profile "meta"] [:required-fact-families [:same :same]]
+                         [:required-identity-subjects (list :not-a-vector)]]]
+      (is (false? (contract-valid? (assoc contract key value)))))
+    (doseq [[key value] [[:name "projection"] [:role false] [:entry-count -1]
+                         [:entry-count (inc (:entry-count projection))]]]
+      (is (false? (projection-valid? (assoc projection key value)))))))
+
 (deftest source-revision-validates-values-from-checked-fields
   (let [revision (:source-revision @descriptor)
         valid? #(invoke-current-envelope 'ae-source-revision-valid? [%])]
