@@ -8567,6 +8567,34 @@
 (defn- atomic-equality-derived [{:keys [core node call edge nodes bindings types forms]}]
   (invoke-c7 'sh08-ae-derive [core node call edge nodes bindings types forms]))
 
+(defn- checked-native-data-equality-input [argument-types]
+  (let [input (integral-ordering-input 'native-data-equal? argument-types)]
+    (assoc input :binding-types (:types input)
+                 :products {:calls (get-in input [:core :calls]) :call-edges (get-in input [:core :call-edges]) :module (:module input)})))
+
+(deftest sh08-checked-native-data-equality-development-kernel
+  (let [datum :gravity.type/compiler-datum
+        input (checked-native-data-equality-input [datum datum])
+        result (atomic-equality-derived input)
+        {:keys [core nodes forms bindings products binding-types]} input
+        context {:ordering-core core :lookup-nodes nodes :lookup-forms (vec (vals forms))
+                 :lookup-bindings (vec (vals bindings)) :shape-call-products products}
+        inferred (invoke-c7 'sh08-ft-infer-acyclic-with-context
+                           [(:nodes core) nodes [] [] (:calls core) (:call-edges core) {} binding-types context])]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :both-operands-before-comparison (get-in result [:descriptor :equality-policy :carrier-validation])))
+    (is (= [] (:diagnostics inferred)))
+    (is (= (:descriptor result) (get-in inferred [:type-table :operator])))
+    (is (= :gravity.type/never
+           (:type (atomic-equality-derived (assoc-in input [:types :arg0] :gravity.type/never)))))
+    (doseq [invalid [(atomic-equality-input [datum datum])
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:types :arg0] :gravity.type/map)
+                     (assoc-in input [:forms :operator :value] '=)]]
+      (is (= :rejected (:status (atomic-equality-derived invalid)))))))
+
 (deftest sh08-atomic-equality-development-kernel
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string :gravity.type/symbol :gravity.type/keyword]]
     (doseq [left families right families]

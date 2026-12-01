@@ -12658,21 +12658,32 @@
       (body-nt-call-valid? core facts (get context :bindings) node (get (get context :calls) id)
                           (get (get context :edges) id) (get context :nodes)) false)))
 
-(defn body-ae-binding? [binding module]
+(defn body-ae-core-binding? [binding module operation]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
-    [(= ['= :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [operation :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
      (contains? (set (get binding :target-set)) :all)]) false))
 
+(defn body-ae-binding? [binding module]
+  (body-ae-core-binding? binding module '=))
+
+(defn body-ae-operator? [binding module]
+  (if (= 'native-data-equal? (get binding :name))
+    (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+      (body-ae-core-binding? binding module 'native-data-equal?) false)
+    (body-ae-binding? binding module)))
+
 (defn body-ae-source [core node call edge nodes bindings types module]
   (if (if (vector? (get call :argument-node-ids)) (vector? (get node :children)) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (body-io-child-types args types)
+        operation (get binding :name)
+        checked? (= 'native-data-equal? operation)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -12690,31 +12701,42 @@
                        :ordered-evaluation-node-ids children :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}]
     (if (body-all?
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (body-ae-binding? binding module)
+           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (body-ae-operator? binding module)
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{= gravity.core/=} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-data-equal? gravity.core/native-data-equal?} '#{= gravity.core/=})
+                      (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (loop [remaining arguments]
-             (if (= 0 (count remaining)) true
-               (if (if (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string
+           (if checked?
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (contains? #{:gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} (first remaining))
+                   (recur (rest remaining)) false)))
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (if (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string
                                     :gravity.type/symbol :gravity.type/keyword :gravity.type/never} (first remaining)) true
                        (body-ni-type? (first remaining)))
-                 (recur (rest remaining)) false)))
-           (loop [remaining arguments]
+                   (recur (rest remaining)) false))))
+           (if checked? true (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining)))))] )
-      (let [header {:kind :gravity.type/applied-atomic-equality :version :sh08-atomic-equality-v1
-       :operation '= :semantic-owner 'gravity.core :intrinsic :gravity.core/atomic-value-equality
+               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining))))))] )
+      (let [header {:kind :gravity.type/applied-atomic-equality :version (if checked? :sh08-checked-native-data-equality-v1 :sh08-atomic-equality-v1)
+       :operation operation :semantic-owner 'gravity.core
+       :intrinsic (if checked? :gravity.core/checked-native-data-equality :gravity.core/atomic-value-equality)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :equality-policy {:domain [:nil :boolean :character :string :symbol :keyword]
+       :equality-policy (if checked?
+                         {:domain :opaque-compiler-data :comparison :structural-value
+                          :carrier-validation :both-operands-before-comparison :operand-evaluation :left-then-right-once
+                          :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+                         {:domain [:nil :boolean :character :string :symbol :keyword]
                          :same-family :value :cross-family :false :identity :unobserved
-                         :strings :exact-valid-scalar-sequence :normalization :none :locale :none :numeric :unsupported}
+                         :strings :exact-valid-scalar-sequence :normalization :none :locale :none :numeric :unsupported})
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -14964,6 +14986,10 @@
          (= (body-ve-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
          (= [(body-ve-constraint descriptor)] rows)]) false)))
 
+(defn body-ae-source-hint? [binding]
+  (if (body-bka-source-hint? binding) true
+    (= 'native-data-equal? (get binding :name))))
+
 (defn
  body-ae-context
  [request facts bindings]
@@ -14999,7 +15025,7 @@
             (rest remaining)
             (+
              out
-             (if (body-bka-source-hint? (get bindings bid)) 1 0)))
+             (if (body-ae-source-hint? (get bindings bid)) 1 0)))
            nil)))))]
      (if
       (= nil count-calls)
@@ -15080,7 +15106,7 @@
                 args
                 (get call :argument-node-ids)]
                (if
-                (body-bka-source-hint?
+                (body-ae-source-hint?
                  (get bindings (get call :operator-binding-id)))
                 (let
                  [node (get nodes (get call :core-node-id))]
@@ -15139,7 +15165,7 @@
                        nodes
                        bindings
                        (get core :module))
-                      (body-ae-binding? binding (get core :module))
+                      (body-ae-operator? binding (get core :module))
                       false)
                      (if
                       (if
@@ -20260,7 +20286,7 @@ true
                                   (if (body-ane-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-ane-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (if (if (body-chp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) true (body-nilp-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) (if (body-chp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-chp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (body-nilp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)) (if (body-boolp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-boolp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (if (body-symp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-symp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (if (if (body-listp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) true (body-setp-binding? (get bindings (get edge :callee-binding-id)) (get core :module))) (if (body-listp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-listp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (body-setp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)) (if (body-mapp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-mapp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (if (body-kp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-kp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (if (body-strp-binding? (get bindings (get edge :callee-binding-id)) (get core :module)) (body-strp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes) (body-ip-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes))))))))))
                                 (body-vp-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes))
                               (body-nt-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes))
-                          (if (body-ae-binding? (get bindings (get edge :callee-binding-id)) (get core :module))
+                          (if (body-ae-operator? (get bindings (get edge :callee-binding-id)) (get core :module))
                             (body-ae-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)
                             (body-io-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)))))))))))))) false))))) false)
             (recur (rest remaining) (+ ordinal 1)

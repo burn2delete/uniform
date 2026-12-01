@@ -2326,12 +2326,14 @@
 (deftest body-atomic-equality-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
-        input-fn (ns-resolve upstream 'atomic-equality-input) derive (ns-resolve upstream 'atomic-equality-derived)
+        input-fn (ns-resolve upstream 'atomic-equality-input) checked-input (ns-resolve upstream 'checked-native-data-equality-input)
+        derive (ns-resolve upstream 'atomic-equality-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [arguments [[:gravity.type/string :gravity.type/string] [:gravity.type/character :gravity.type/character]
+    (doseq [arguments [[:gravity.type/compiler-datum :gravity.type/compiler-datum]
+                       [:gravity.type/string :gravity.type/string] [:gravity.type/character :gravity.type/character]
                        [:gravity.type/nil :gravity.type/bool] [:gravity.type/symbol :gravity.type/keyword]
                        [:gravity.type/never :gravity.type/string] [:gravity.type/string :gravity.type/never]]]
-      (let [base (input-fn arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
+      (let [base ((if (= :gravity.type/compiler-datum (first arguments)) checked-input input-fn) arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
             node-list (mapv convert-node (get-in base [:core :nodes]))

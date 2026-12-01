@@ -16467,21 +16467,32 @@
       compiled))
     (p15-s23-typed-node-error :unsupported-or-mismatched-typed-not node)))))
 
-(defn p15-s23-ae-binding? [binding module]
+(defn p15-s23-ae-core-binding? [binding module operation]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (p15-s23-typed-all
-    [(= ['= :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(= [operation :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
      (contains? (set (get binding :profile-set)) (get module :profile))
      (contains? (set (get binding :target-set)) :all)]) false))
 
+(defn p15-s23-ae-binding? [binding module]
+  (p15-s23-ae-core-binding? binding module '=))
+
+(defn p15-s23-ae-operator? [binding module]
+  (if (= 'native-data-equal? (get binding :name))
+    (if (= [:meta :jvm] [(get module :profile) (get module :target)])
+      (p15-s23-ae-core-binding? binding module 'native-data-equal?) false)
+    (p15-s23-ae-binding? binding module)))
+
 (defn p15-s23-ae-source [core node call edge nodes bindings types module]
   (if (if (vector? (get call :argument-node-ids)) (vector? (get node :children)) false)
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (p15-s23-io-child-types args types)
+        operation (get binding :name)
+        checked? (= 'native-data-equal? operation)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
         caller (loop [remaining (get core :function-records)]
@@ -16498,31 +16509,42 @@
                        :ordered-evaluation-node-ids children :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}]
     (if (p15-s23-typed-all
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (p15-s23-ae-binding? binding module)
+           (= 2 (count args)) (= expected-call call) (= expected-edge edge) (p15-s23-ae-operator? binding module)
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{= gravity.core/=} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-data-equal? gravity.core/native-data-equal?} '#{= gravity.core/=})
+                      (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (loop [remaining arguments]
-             (if (= 0 (count remaining)) true
-               (if (if (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string
+           (if checked?
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (contains? #{:gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} (first remaining))
+                   (recur (rest remaining)) false)))
+             (loop [remaining arguments]
+               (if (= 0 (count remaining)) true
+                 (if (if (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string
                                     :gravity.type/symbol :gravity.type/keyword :gravity.type/never} (first remaining)) true
                        (p15-s23-ni-type? (first remaining)))
-                 (recur (rest remaining)) false)))
-           (loop [remaining arguments]
+                   (recur (rest remaining)) false))))
+           (if checked? true (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining)))))] )
-      (let [header {:kind :gravity.type/applied-atomic-equality :version :sh08-atomic-equality-v1
-       :operation '= :semantic-owner 'gravity.core :intrinsic :gravity.core/atomic-value-equality
+               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining))))))] )
+      (let [header {:kind :gravity.type/applied-atomic-equality :version (if checked? :sh08-checked-native-data-equality-v1 :sh08-atomic-equality-v1)
+       :operation operation :semantic-owner 'gravity.core
+       :intrinsic (if checked? :gravity.core/checked-native-data-equality :gravity.core/atomic-value-equality)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :equality-policy {:domain [:nil :boolean :character :string :symbol :keyword]
+       :equality-policy (if checked?
+                         {:domain :opaque-compiler-data :comparison :structural-value
+                          :carrier-validation :both-operands-before-comparison :operand-evaluation :left-then-right-once
+                          :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+                         {:domain [:nil :boolean :character :string :symbol :keyword]
                          :same-family :value :cross-family :false :identity :unobserved
-                         :strings :exact-valid-scalar-sequence :normalization :none :locale :none :numeric :unsupported}
+                         :strings :exact-valid-scalar-sequence :normalization :none :locale :none :numeric :unsupported})
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -17107,7 +17129,7 @@
       [compiled (p15-s23-typed-compile-children context (get call :argument-node-ids) [])]
       (if
        (p15-s23-compiler-complete? compiled)
-       (p15-s23-compiler-result {:op :builtin-call :function '= :args (get compiled :value)})
+       (p15-s23-compiler-result {:op :builtin-call :function (get descriptor :operation) :args (get compiled :value)})
        compiled))
      (p15-s23-typed-node-error :unsupported-or-mismatched-typed-atomic-equality node))))))
 

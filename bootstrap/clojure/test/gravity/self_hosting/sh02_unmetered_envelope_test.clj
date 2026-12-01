@@ -336,6 +336,20 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest checked-digest-request-equality-preserves-cross-width-values
+  (let [double-value [1.5] float-value [(float 1.5)]]
+    (is (= 19 (invoke-current-envelope 'ae-request-key-for-preimage
+                                       [[{:key 19 :preimage double-value}] float-value])))
+    (is (= 20 (invoke-current-envelope 'ae-request-key-for-preimage
+                                       [[{:key 20 :preimage float-value}] double-value]))))
+  (let [calls (atom 0)
+        hostile (reify Object (equals [_ _] (swap! calls inc) false))
+        plan (deref (var-get #'gravity.self-hosting.sh02-authenticated-envelope-test/envelope-plan))]
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                           plan 'native-data-equal? [[hostile] [nil]])))))
+    (is (zero? @calls))))
+
 (deftest envelope-entry-count-validates-native-collections-without-reading-payloads
   (doseq [[value expected] [[nil 0] [:scalar 1] [false 1] ["text" 1] [{} 0]
                             [{:key :value} 1] [(subvec [0 1 2] 1) 2]

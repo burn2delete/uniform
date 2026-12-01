@@ -17698,14 +17698,16 @@
 (deftest current-gravity-atomic-equality-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'atomic-equality-input)
+        checked-input (ns-resolve upstream 'checked-native-data-equality-input)
         derive (ns-resolve upstream 'atomic-equality-derived) c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [arguments [[:gravity.type/string :gravity.type/string] [:gravity.type/nil :gravity.type/bool]
+    (doseq [arguments [[:gravity.type/compiler-datum :gravity.type/compiler-datum]
+                       [:gravity.type/string :gravity.type/string] [:gravity.type/nil :gravity.type/bool]
                        [:gravity.type/character :gravity.type/character] [:gravity.type/symbol :gravity.type/keyword]]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn arguments)
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((if (= :gravity.type/compiler-datum (first arguments)) checked-input input-fn) arguments)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
                      :calls {:call call} :edges {:call edge} :call-order {:call 0}
@@ -17713,7 +17715,7 @@
                      :locals {:arg0 'left :arg1 'right} :parameter-types types}
             compile #(invoke 'p15-s23-typed-compile-node % :call ) lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function '= :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value lowered)))
+        (is (= {:op :builtin-call :function (:operation descriptor) :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value lowered)))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )

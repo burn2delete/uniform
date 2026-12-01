@@ -232,6 +232,12 @@ Keyword boundary and stored key comparison. It returns the original
 stored value as an opaque compiler datum, or nil if the key is absent.
 The returned datum carries no member shape or dispatch authority.
 
+The comparison `(native-data-equal? left right)` in the same scope
+checks both opaque operands as complete native data before applying
+structural value equality. It evaluates the operands once in source
+order and rejects foreign carriers before comparison. It preserves
+the existing equality of native numeric values across widths.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates
