@@ -517,4 +517,10 @@
     (is (= {:valid? true :reachable [:root :near :shared :far] :maximum-depth 2}
            (invoke-current-envelope 'ae-reference-graph-validation [:root edges])))
     (is (= {:valid? true :reachable [:root] :maximum-depth 0}
-           (invoke-current-envelope 'ae-reference-graph-validation [:root []])))))
+           (invoke-current-envelope 'ae-reference-graph-validation [:root []]))))
+  (let [edges [{:from :root :to 1}
+               {:from 1N :to 'same}
+               {:from 'same :to "same"}
+               {:from "same" :to 1N}]]
+    (is (= {:valid? true :reachable [:root 1 'same "same"] :maximum-depth 3}
+           (invoke-current-envelope 'ae-reference-graph-validation [:root edges])))))
