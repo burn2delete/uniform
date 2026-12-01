@@ -250,7 +250,8 @@
                              (native-list-prepend-vector results [[:unsupported-scalar payload]])))))))))))))
 
 (defn ae-request-key-for-preimage [requests preimage]
-  (let [intern-key (ae-digest-intern-key preimage)]
+  (let [preimage (native-first-datum (native-datum-list preimage))
+        intern-key (ae-digest-intern-key preimage)]
     (loop [requests requests]
       (if (= (native-collection-count requests) 0)
         (native-first-datum (native-datum-list nil))
