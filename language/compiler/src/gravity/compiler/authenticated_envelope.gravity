@@ -900,11 +900,11 @@
      :stage
      (if (= :map (native-value-kind descriptor))
        (native-map-datum descriptor :stage)
-       :unknown)
+       (native-first-datum (native-datum-list :unknown)))
      :artifact-kind
      (if (= :map (native-value-kind descriptor))
        (native-map-datum descriptor :artifact-kind)
-       :unknown)
+       (native-first-datum (native-datum-list :unknown)))
      :remediation :reconstruct-envelope-from-fresh-stage-products}]
    :containment {:fatal? true
                  :stop-after :authenticated-envelope
