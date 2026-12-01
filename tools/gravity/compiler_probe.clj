@@ -8,8 +8,9 @@
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
             [clojure.string :as str])
-  (:import [java.nio.file Files]
-           [java.security MessageDigest]))
+  (:import [java.io OutputStream]
+           [java.nio.file Files]
+           [java.security DigestInputStream MessageDigest]))
 
 (def command ["clojure" "-J-Xmx2g" "-M:compiler-probe"])
 (def catalog-path "bootstrap/clojure/fixtures/self-hosting/sh-25/component_build_engine.gravity")
@@ -24,9 +25,18 @@
   [:authenticated-envelope :bootstrap-reader :bootstrap-syntax
    :bootstrap-macro :bootstrap-resolution :checked-core])
 
+(defn- digest-hex [bytes]
+  (apply str (map #(format "%02x" (bit-and 255 %)) bytes)))
+
 (defn sha256 [bytes]
-  (apply str (map #(format "%02x" (bit-and 255 %))
-                  (.digest (MessageDigest/getInstance "SHA-256") bytes))))
+  (digest-hex (.digest (MessageDigest/getInstance "SHA-256") bytes)))
+
+(defn- file-sha256 [file]
+  (let [digest (MessageDigest/getInstance "SHA-256")]
+    (with-open [input (DigestInputStream. (io/input-stream file) digest)
+                output (OutputStream/nullOutputStream)]
+      (.transferTo input output))
+    (digest-hex (.digest digest))))
 
 (defn digest [value]
   (sha256 (.getBytes (pr-str value) "UTF-8")))
@@ -48,10 +58,10 @@
                      (remove #(= excluded-file %))
                      (map (fn [entry]
                             [(str/replace (str (.relativize canonical (.toPath (.getCanonicalFile entry)))) "\\" "/")
-                             (sha256 (Files/readAllBytes (.toPath entry)))]))
+                             (file-sha256 entry)]))
                      (sort-by first)
                      vec)))
-      (sha256 (Files/readAllBytes (.toPath file))))))
+      (file-sha256 file))))
 
 (defn input-sha256
   "Hash actual bytes, including every descendant of a declared directory.

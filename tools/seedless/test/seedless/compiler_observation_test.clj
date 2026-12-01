@@ -1262,12 +1262,20 @@
       (.mkdirs directory)
       (spit (io/file directory "a.clj") "a")
       (let [before (compiler/input-sha256 cwd "sources")]
+        (is (= (probe/digest [["a.clj" (probe/sha256 (.getBytes "a" "UTF-8"))]])
+               before))
         (spit (io/file directory "b.clj") "b")
         (is (not= before (compiler/input-sha256 cwd "sources")))
         (.delete (io/file directory "b.clj"))
         (is (= before (compiler/input-sha256 cwd "sources")))
         (spit (io/file directory "a.clj") "changed")
         (is (not= before (compiler/input-sha256 cwd "sources"))))
+      (let [payload (byte-array (map unchecked-byte (range 32769)))
+            file (io/file directory "binary-input")]
+        (with-open [output (io/output-stream file)]
+          (.write output payload))
+        (is (= (probe/sha256 payload)
+               (compiler/input-sha256 cwd "sources/binary-input"))))
       (finally (fixture/delete-tree! (:root ctx))))))
 
 (deftest root-probe-and-controller-share-byte-identities-and-the-declared-scope
