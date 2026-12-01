@@ -336,6 +336,22 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest digest-request-state-retains-order-and-reuses-duplicates
+  (let [initial {:next-ordinal 0 :requests []}
+        first-preimage {:domain :fixture :value 1}
+        first-result (invoke-current-envelope 'ae-add-digest-request [initial first-preimage])
+        first-state (:state first-result)
+        second-preimage {:domain :fixture :parent (:ref first-result)}
+        second-result (invoke-current-envelope 'ae-add-digest-request [first-state second-preimage])
+        second-state (:state second-result)
+        duplicate (invoke-current-envelope 'ae-add-digest-request [second-state first-preimage])]
+    (is (= {:digest-ref 0} (:ref first-result) (:ref duplicate)))
+    (is (= {:digest-ref 1} (:ref second-result)))
+    (is (= 2 (:next-ordinal second-state)))
+    (is (= [first-preimage second-preimage] (mapv :preimage (:requests second-state))))
+    (is (= [[] [0]] (mapv :depends-on (:requests second-state))))
+    (is (identical? second-state (:state duplicate)))))
+
 (deftest checked-digest-request-equality-preserves-cross-width-values
   (let [double-value [1.5] float-value [(float 1.5)]]
     (is (= 19 (invoke-current-envelope 'ae-request-key-for-preimage

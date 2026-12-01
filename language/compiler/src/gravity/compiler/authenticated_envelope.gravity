@@ -262,25 +262,26 @@
             (native-map-datum request :key)
             (recur (native-rest-list requests))))))))
 
-(defn ae-add-digest-request [state preimage]
-  (let [existing
-        (ae-request-key-for-preimage (get state :requests) preimage)]
+(defn ae-add-digest-request [state :- Map preimage :- Map]
+  (let [request-vector (native-traversal-items (native-map-datum state :requests))
+        requests (native-list-prepend-vector (native-rest-list []) request-vector)
+        existing (ae-request-key-for-preimage requests preimage)]
     (if (= :nil (native-value-kind existing))
       (let [ordinal (native-map-ordinal state :next-ordinal)
             dependencies
             (ae-order-digest-dependencies
-             (get state :requests)
+             requests
              (ae-collect-digest-refs preimage (native-traversal-items [])))
             request {:key ordinal
                      :ordinal ordinal
                      :algorithm :sha256
                      :encoding :gravity/canonical-edn-v1
                      :depends-on dependencies
-                     :preimage preimage}]
-        {:state (assoc
-                 (assoc state :next-ordinal (+ ordinal 1))
-                 :requests (conj (get state :requests) request))
-         :ref (ae-digest-ref ordinal)})
+                     :preimage preimage}
+            next-state {:next-ordinal (+ ordinal 1)
+                        :requests (conj request-vector request)}]
+        {:state (native-first-map (native-list-prepend-vector (native-rest-list []) [next-state]))
+         :ref (ae-digest-ref (native-first-datum (native-datum-list ordinal)))})
       {:state state
        :ref (ae-digest-ref existing)})))
 
