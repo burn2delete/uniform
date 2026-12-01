@@ -381,6 +381,19 @@
                          [:entry-count (inc (:entry-count projection))]]]
       (is (false? (projection-valid? (assoc projection key value)))))))
 
+(deftest record-validation-retains-only-the-names-accepted-in-order
+  (doseq [[records function invalid-key]
+          [[(:semantic-projections @descriptor) 'ae-projections-valid? :role]
+           [(:fact-transitions @descriptor) 'ae-fact-transitions-valid? :disposition]]]
+    (let [record (first records)
+          names [(:name record)]
+          validate #(invoke-current-envelope function [% []])]
+      (is (= {:valid? true :names (mapv :name records)} (validate records)))
+      (is (= {:valid? false :names names} (validate [record record])))
+      (is (= {:valid? false :names names}
+             (validate [record (assoc record invalid-key false
+                                     :name :invalid)]))))))
+
 (deftest source-revision-validates-values-from-checked-fields
   (let [revision (:source-revision @descriptor)
         valid? #(invoke-current-envelope 'ae-source-revision-valid? [%])]

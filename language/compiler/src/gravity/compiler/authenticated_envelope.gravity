@@ -426,53 +426,56 @@
     false))
 
 (defn ae-projections-valid? [projections names]
-  (loop [projections projections names names]
-    (if (= (count projections) 0)
-      {:valid? true :names names}
-      (let [projection (first projections)
-            name (get projection :name)]
+  (loop [projections (native-list-prepend-vector
+                      (native-rest-list []) (native-traversal-items projections))
+         names (native-traversal-items names)]
+    (if (ae-nonempty? projections)
+      (let [projection (native-first-datum projections)]
         (if (ae-projection-valid? projection)
-          (if (ae-vector-contains? names name)
-            {:valid? false :names names}
-            (recur
-             (rest projections) (conj names name)))
-          {:valid? false :names names})))))
+          (let [name (native-map-datum projection :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list projections) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
 
 (defn ae-fact-disposition-valid? [fact]
-  (let [disposition (get fact :disposition)
-        input (get fact :input)
-        output (get fact :output)
-        input-count (get fact :input-count)
-        output-count (get fact :output-count)]
-    (if (= disposition :preserved)
-      (if (= input output)
-        (= input-count output-count)
-        false)
-      (if (= disposition :invalidated)
-        (if (= output nil)
-          (= output-count 0)
+  (let [disposition (native-map-datum fact :disposition)
+        input (native-map-datum fact :input)
+        output (native-map-datum fact :output)
+        input-count (native-map-ordinal fact :input-count)
+        output-count (native-map-ordinal fact :output-count)]
+    (if (= :keyword (native-value-kind disposition))
+      (if (scalar-id-member? [:preserved] disposition)
+        (if (native-data-equal? input output)
+          (= input-count output-count)
           false)
-        (if (= disposition :regenerated)
-          (if (= output nil)
-            false
-            (= output-count (ae-value-entry-count output)))
-          false)))))
+        (if (scalar-id-member? [:invalidated] disposition)
+          (if (= :nil (native-value-kind output))
+            (= output-count 0)
+            false)
+          (if (scalar-id-member? [:regenerated] disposition)
+            (if (= :nil (native-value-kind output))
+              false
+              (= output-count (ae-value-entry-count output)))
+            false)))
+      false)))
 
 (defn ae-fact-transition-valid? [fact]
   (if (ae-exact-key-list?
        fact
        '(:name :disposition :input :output
          :input-count :output-count :evidence-ids))
-    (if (keyword? (get fact :name))
-      (if (ae-nonnegative-integer? (get fact :input-count))
-        (if (ae-nonnegative-integer? (get fact :output-count))
-          (if (= (get fact :input-count)
-                 (ae-value-entry-count (get fact :input)))
-            (if (ae-sha256-vector? (get fact :evidence-ids))
-              (if (ae-nonempty? (get fact :evidence-ids))
-                (if (ae-path-neutral-semantic-value? (get fact :input))
+    (if (= :keyword (native-value-kind (native-map-datum fact :name)))
+      (if (ae-nonnegative-integer? (native-map-datum fact :input-count))
+        (if (ae-nonnegative-integer? (native-map-datum fact :output-count))
+          (if (= (native-map-ordinal fact :input-count)
+                 (ae-value-entry-count (native-map-datum fact :input)))
+            (if (ae-sha256-vector? (native-map-datum fact :evidence-ids))
+              (if (ae-nonempty? (native-map-datum fact :evidence-ids))
+                (if (ae-path-neutral-semantic-value? (native-map-datum fact :input))
                   (if (ae-path-neutral-semantic-value?
-                       (get fact :output))
+                       (native-map-datum fact :output))
                     (ae-fact-disposition-valid? fact)
                     false)
                   false)
@@ -485,17 +488,18 @@
     false))
 
 (defn ae-fact-transitions-valid? [facts names]
-  (loop [facts facts names names]
-    (if (= (count facts) 0)
-      {:valid? true :names names}
-      (let [fact (first facts)
-            name (get fact :name)]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         names (native-traversal-items names)]
+    (if (ae-nonempty? facts)
+      (let [fact (native-first-datum facts)]
         (if (ae-fact-transition-valid? fact)
-          (if (ae-vector-contains? names name)
-            {:valid? false :names names}
-            (recur
-             (rest facts) (conj names name)))
-          {:valid? false :names names})))))
+          (let [name (native-map-datum fact :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list facts) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
 
 (defn ae-effect-capability-relation-valid? [relation]
   (if (ae-exact-key-list?
