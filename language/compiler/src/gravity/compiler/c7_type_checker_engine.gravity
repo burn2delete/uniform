@@ -9501,6 +9501,7 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (sh08-ft-ordered-child-types args types)
+        bare? (= :gravity.type/vector (first arguments))
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -9526,23 +9527,26 @@
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (if (= :gravity.type/never (first arguments)) true
-             (if (= :gravity.type/vector (get (first arguments) :kind))
-               (let [elements (get (first arguments) :element-types)]
-                 (vector? elements)) false))
+           (if bare? (= [:meta :jvm] [(get module :profile) (get module :target)])
+             (if (= :gravity.type/never (first arguments)) true
+               (if (= :gravity.type/vector (get (first arguments) :kind))
+                 (let [elements (get (first arguments) :element-types)]
+                   (vector? elements)) false)))
            (loop [remaining arguments]
              (if (= 0 (count remaining)) true
                (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-vector-append :version :sh08-vector-append-v1
-       :operation 'conj :semantic-owner 'gravity.collections :intrinsic :gravity.collections/finite-vector-append
+       :operation 'conj :semantic-owner 'gravity.collections
+       :intrinsic (if bare? :gravity.collections/bare-vector-append :gravity.collections/finite-vector-append)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :append-semantics {:operation :persistent-vector-append :prefix :complete-ordered-input
                           :input-preserved? true :appended-values 1 :operand-evaluation :once
-                          :normal-input :established-vector}
-       :input-extent (if (= :gravity.type/never (first arguments)) nil (count (get (first arguments) :element-types)))
-       :result-extent (if invoked? (+ 1 (count (get (first arguments) :element-types))) nil)
+                          :normal-input (if bare? :established-bare-vector :established-vector)}
+       :input-extent (if (if bare? true (= :gravity.type/never (first arguments))) nil
+                       (count (get (first arguments) :element-types)))
+       :result-extent (if (if bare? false invoked?) (+ 1 (count (get (first arguments) :element-types))) nil)
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects (if invoked? [:memory/allocate] []) :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -9574,7 +9578,9 @@
 (defn sh08-va-finish [header]
   (let [arguments (get header :argument-types)
         type (if (= :normal (get header :application))
-               (assoc (first arguments) :element-types (conj (get (first arguments) :element-types) (get arguments 1))) :gravity.type/never)]
+               (if (= :gravity.type/vector (first arguments)) :gravity.type/vector
+                 (assoc (first arguments) :element-types (conj (get (first arguments) :element-types) (get arguments 1))))
+               :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn sh08-va-derive [core node call edge nodes bindings types forms]
@@ -23182,7 +23188,13 @@
         descriptor (get result :descriptor)
         demand (get context :vector-coordinate-demand)]
     (if (= :accepted (get result :status))
-      (if (contains? #{:sh08-string-set-insertion-v2 :sh08-keyword-set-insertion-v1
+      (if (= :gravity.collections/bare-vector-append (get descriptor :intrinsic))
+        (if (map? demand)
+          (sh08-sm-failure "C7-ANNOTATION" :vector-append-prefix-shape-required nil
+            :established-vector-prefix (get descriptor :result-type))
+          {:status :accepted :shape-kind :scalar :type (get descriptor :result-type)
+           :node-id id :source (get node :source) :binding-links [] :domain {:excluded-values []}})
+        (if (contains? #{:sh08-string-set-insertion-v2 :sh08-keyword-set-insertion-v1
                        :sh08-symbol-set-insertion-v2} (get descriptor :version))
         (if (map? demand)
           (sh08-sm-failure "C7-ANNOTATION"
@@ -23243,7 +23255,7 @@
                     (sh08-sm-failure "C7-ANNOTATION" :vector-append-prefix-shape-required nil
                       :established-vector-prefix input))
                   value)
-                input)))))
+                input))))))
       result)))
 (defn sh08-vn-project-input [id nodes types binding-types functions lexical bindings forms seen depth binding-shapes context]
   (let [demand (get context :vector-coordinate-demand)

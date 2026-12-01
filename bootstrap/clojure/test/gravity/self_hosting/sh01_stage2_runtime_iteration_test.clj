@@ -17999,8 +17999,12 @@
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [elements [[] [:gravity.type/keyword] [:gravity.type/string :gravity.type/integer]]]
-      (let [{:keys [core nodes forms bindings types module call edge binding-types] :as input} (input-fn elements :gravity.type/keyword)
+    (doseq [elements [[] [:gravity.type/keyword] [:gravity.type/string :gravity.type/integer] :bare]]
+      (let [bare? (= :bare elements)
+            input (cond-> (input-fn (if bare? [] elements) :gravity.type/keyword)
+                    bare? (-> (assoc-in [:types :input] :gravity.type/vector)
+                              (assoc-in [:binding-types :vector-binding] :gravity.type/vector)))
+            {:keys [core nodes forms bindings types module call edge binding-types]} input
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :association (:type result))
                      :calls {:association call} :edges {:association edge} :call-order {:association 0}

@@ -2671,8 +2671,10 @@
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'vector-append-input) derive (ns-resolve upstream 'vector-append-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [never-operand [nil :input :value]]
+    (doseq [[bare? never-operand] [[false nil] [false :input] [false :value] [true nil] [true :value]]]
       (let [base (cond-> (input-fn [:gravity.type/keyword] :gravity.type/keyword)
+                   bare? (-> (assoc-in [:types :input] :gravity.type/vector)
+                             (assoc-in [:binding-types :vector-binding] :gravity.type/vector))
                    never-operand (assoc-in [:types never-operand] :gravity.type/never))
             ids (zipmap (keys (:nodes base)) (map sha (range 1200 1210)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -2702,9 +2704,11 @@
         (is (true? (valid facts)))
         (is (= :accepted (:status graph)) (pr-str graph))
         (is (= (if never-operand #{} #{:memory/allocate}) (:direct record) (:transitive record)))
-        (is (= :static-persistent-vector-append (get-in record [:allocation :behavior])))
+        (is (= (if bare? :persistent-vector-append-runtime-extent :static-persistent-vector-append)
+               (get-in record [:allocation :behavior])))
         (is (= (nil? never-operand) (get-in record [:allocation :normal-completion-possible?])))
-        (is (= {:unit :elements :count (when-not never-operand 2)} (get-in record [:allocation :extent])))
+        (is (= (if bare? :runtime-value-dependent {:unit :elements :count (when-not never-operand 2)})
+               (get-in record [:allocation :extent])))
         (is (= :pending-runtime-provider (get-in record [:allocation :provider])))
         (is (= (mapv ids [:operator :input :value]) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
@@ -2739,7 +2743,7 @@
                                      :constraint-ledger [(c7 'sh08-va-constraint [changed])]))]
             (is (false? (valid candidate)) (pr-str changed))))
         (doseq [changed [(assoc-in (:nodes graph) [(ids :association) :direct] #{:io/write})
-                         (assoc-in (:nodes graph) [(ids :association) :allocation :extent :count] 9)
+                         (assoc-in (:nodes graph) [(ids :association) :allocation :extent] {:unit :elements :count 9})
                          (assoc-in (:nodes graph) [(ids :association) :allocation :normal-completion-possible?] (boolean never-operand))
                          (assoc-in (:nodes graph) [(ids :association) :dependencies] [])]]
           (is (false? (equations changed))))))))

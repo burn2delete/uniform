@@ -11072,6 +11072,25 @@
         (when (= status :deferred)
           (is (= :gravity.type/unknown (:type result))))))))
 
+(deftest sh08-bare-vector-append-development-kernel
+  (let [input (-> (vector-append-input [] :gravity.type/compiler-datum)
+                  (assoc-in [:types :input] :gravity.type/vector)
+                  (assoc-in [:binding-types :vector-binding] :gravity.type/vector))
+        result (vector-append-derived input)
+        descriptor (:descriptor result)]
+    (is (= :accepted (:status result)) (pr-str result))
+    (is (= :gravity.type/vector (:type result)))
+    (is (= :gravity.collections/bare-vector-append (:intrinsic descriptor)))
+    (is (nil? (:input-extent descriptor)))
+    (is (nil? (:result-extent descriptor)))
+    (is (= [:memory/allocate] (:direct-effects descriptor)))
+    (is (= :gravity.type/never
+           (:type (vector-append-derived (assoc-in input [:types :value] :gravity.type/never)))))
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :input] :gravity.type/unknown)]]
+      (is (= :rejected (:status (vector-append-derived invalid)))))))
+
 (deftest sh08-vector-append-development-kernel
   (doseq [[elements value] [[[] :gravity.type/keyword]
                             [[:gravity.type/integer] :gravity.type/string]

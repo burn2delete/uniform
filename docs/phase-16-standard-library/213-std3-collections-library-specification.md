@@ -340,6 +340,11 @@ or new static type/cardinality facts without their required evidence.
 Collection semantics remain owned by `gravity.collections`; a core compatibility
 binding does not grant representation or profile support.
 
+A Meta/JVM compiler-artifact append can start with an independently
+established bare Vector. C7 keeps the result bare and leaves positional and
+extent facts to their own proofs. C8 records possible allocation with
+runtime-dependent extent.
+
 ## Persistent Vector Value Equality
 
 For two persistent Vectors whose stored values support Gravity equality,

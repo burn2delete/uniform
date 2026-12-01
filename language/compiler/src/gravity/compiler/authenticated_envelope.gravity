@@ -133,7 +133,7 @@
 (defn ae-order-digest-dependencies [requests references]
   ; The builder appends requests in ordinal order. Retain all references
   ; when any ordinal is missing so the graph verifier can reject the input.
-  (loop [requests requests ordered []]
+  (loop [requests requests ordered (native-traversal-items [])]
     (if (= (native-collection-count ordered) (native-collection-count references))
       ordered
       (if (= (native-collection-count requests) 0)
@@ -270,7 +270,7 @@
             dependencies
             (ae-order-digest-dependencies
              (get state :requests)
-             (ae-collect-digest-refs preimage []))
+             (ae-collect-digest-refs preimage (native-traversal-items [])))
             request {:key ordinal
                      :ordinal ordinal
                      :algorithm :sha256
