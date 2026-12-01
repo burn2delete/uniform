@@ -431,7 +431,7 @@
   (loop [projections (native-list-prepend-vector
                       (native-rest-list []) (native-traversal-items projections))
          names (native-traversal-items names)]
-    (if (ae-nonempty? projections)
+    (if (native-nonempty? projections)
       (let [projection (native-first-datum projections)]
         (if (ae-projection-valid? projection)
           (let [name (native-map-datum projection :name)]
@@ -493,7 +493,7 @@
   (loop [facts (native-list-prepend-vector
                 (native-rest-list []) (native-traversal-items facts))
          names (native-traversal-items names)]
-    (if (ae-nonempty? facts)
+    (if (native-nonempty? facts)
       (let [fact (native-first-datum facts)]
         (if (ae-fact-transition-valid? fact)
           (let [name (native-map-datum fact :name)]
@@ -523,7 +523,7 @@
   (loop [facts (native-list-prepend-vector
                 (native-rest-list []) (native-traversal-items facts))
          result (native-traversal-items result)]
-    (if (ae-nonempty? facts)
+    (if (native-nonempty? facts)
       (let [fact (native-first-datum facts)
             actual (native-map-datum fact :disposition)]
         (recur
@@ -581,7 +581,7 @@
   (loop [subjects (native-list-prepend-vector
                    (native-rest-list []) (native-traversal-items subjects))
          names (native-traversal-items names)]
-    (if (ae-nonempty? subjects)
+    (if (native-nonempty? subjects)
       (let [subject (native-first-datum subjects)]
         (if (ae-identity-subject-valid? subject)
           (let [name (native-map-datum subject :name)]
@@ -613,7 +613,7 @@
   (loop [lineage (native-list-prepend-vector
                   (native-rest-list []) (native-traversal-items lineage))
          artifact-ids (native-traversal-items artifact-ids)]
-    (if (ae-nonempty? lineage)
+    (if (native-nonempty? lineage)
       (let [record (native-first-datum lineage)]
         (if (ae-lineage-record-valid? record)
           (let [artifact-id (native-map-datum record :artifact-id)]
@@ -641,7 +641,7 @@
 (defn ae-reference-edges-valid? [edges node-ids]
   (loop [edges (native-list-prepend-vector
                 (native-rest-list []) (native-traversal-items edges))]
-    (if (ae-nonempty? edges)
+    (if (native-nonempty? edges)
       (if (ae-reference-edge-valid? (native-first-datum edges) node-ids)
         (recur (native-rest-list edges))
         false)
@@ -652,7 +652,7 @@
 
 (defn ae-reference-neighbors [edges :- List node-id result]
   (loop [edges edges result (native-traversal-items result)]
-    (if (ae-nonempty? edges)
+    (if (native-nonempty? edges)
       (let [edge (native-first-datum edges)]
         (recur
          (native-rest-list edges)
@@ -673,7 +673,7 @@
            depth empty-list
            reachable empty-vector
            maximum-depth (native-collection-count empty-list)]
-      (if (ae-nonempty? pending)
+      (if (native-nonempty? pending)
         (let [node-id (native-first-datum pending)
               remaining (native-rest-list pending)]
           (if (scalar-id-member? reachable node-id)
@@ -683,7 +683,7 @@
                    depth
                    (conj reachable node-id)
                    (native-collection-count depth))))
-        (if (ae-nonempty? next-layer)
+        (if (native-nonempty? next-layer)
           (recur (native-list-prepend-vector empty-list next-layer)
                  empty-vector
                  (native-list-prepend-vector depth [nil])
