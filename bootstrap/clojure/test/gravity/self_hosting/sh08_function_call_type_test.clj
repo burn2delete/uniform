@@ -14027,6 +14027,25 @@
                  reduced-identity-definitions))]
         (check-rejected rewritten)))))
 
+(deftest sh08-qualified-definition-joins-resolved-namespace-and-name
+  (let [binding {:name 'read-with-table :namespace 'reader :binding-class :namespace
+                 :definition-syntax-id :name-syntax}
+        valid? (fn [declared-name resolved-binding]
+                 (invoke-c7 'sh08-ft-definition-valid?
+                            [{:name declared-name :binding-id :binding :core-node-id :definition
+                              :value-node-id :value :syntax-id :definition-syntax}
+                             {:definition {:core-form :def :children [:value]
+                                           :resolved-binding-ids [:binding]
+                                           :attributes {:name declared-name :name-syntax-id :name-syntax}
+                                           :source {:syntax-id :definition-syntax}}}
+                             {:binding resolved-binding}]))]
+    (is (true? (valid? 'reader/read-with-table binding)))
+    (is (true? (valid? 'read-with-table binding)))
+    (is (false? (valid? 'other/read-with-table binding)))
+    (is (false? (valid? 'reader/other binding)))
+    (is (false? (valid? 'reader/read-with-table (assoc binding :definition-syntax-id :wrong))))
+    (is (false? (valid? 'reader/read-with-table (assoc binding :binding-class :lexical))))))
+
 (deftest sh08-definition-and-edge-substitution-fails-before-inference
   (let [artifact @accepted-gravity
         core (canonical-core artifact)

@@ -1564,10 +1564,23 @@
        #{:name :binding-id :core-node-id :value-node-id :syntax-id})
     (let [binding (get bindings (get definition :binding-id))
           node (get nodes (get definition :core-node-id))
-          attributes (if (map? node) (get node :attributes) {})]
-      (if (symbol? (get definition :name))
+          attributes (if (map? node) (get node :attributes) {})
+          declared-name (get definition :name)
+          binding-name (get binding :name)
+          binding-namespace (get binding :namespace)]
+      (if (symbol? declared-name)
         (if (map? binding)
-          (if (= (get binding :name) (get definition :name))
+          ; C5 stores qualified declarations as a namespace and a simple name.
+          ; Core retains the declaration spelling from source.
+          (if (if (= binding-name declared-name)
+                true
+                (if (= :namespace (get binding :binding-class))
+                  (if (symbol? binding-name)
+                    (if (symbol? binding-namespace)
+                      (= (str binding-namespace "/" binding-name) (str declared-name))
+                      false)
+                    false)
+                  false))
             (if (= (get binding :definition-syntax-id)
                    (get attributes :name-syntax-id))
               (if (= (get node :core-form) :def)
@@ -1575,8 +1588,7 @@
                        [(get definition :value-node-id)])
                   (if (= (get node :resolved-binding-ids)
                          [(get definition :binding-id)])
-                    (if (= (get attributes :name)
-                           (get definition :name))
+                    (if (= (get attributes :name) declared-name)
                       (= (get (get node :source) :syntax-id)
                          (get definition :syntax-id))
                       false)
