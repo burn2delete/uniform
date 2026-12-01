@@ -693,7 +693,7 @@
 
 (defn ae-reference-closure-valid? [closure]
   (if (ae-exact-key-list?
-       closure
+       (native-first-datum (native-datum-list closure))
        '(:root-id :node-ids :edges
          :fact-reference-ids :origin-reference-ids
          :proof-reference-ids :runtime-check-reference-ids
