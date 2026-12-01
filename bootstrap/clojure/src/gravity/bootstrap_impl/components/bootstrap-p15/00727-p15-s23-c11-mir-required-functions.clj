@@ -75,8 +75,13 @@
 (defn p15-s23-c11-mir-digest
   [value]
   (str "sha256:"
-       (sha256-hex
-        (pr-str (c-backend-canonical-value value)))))
+       (digest/sha256-output-hex
+        (fn [output]
+          (with-open [writer (java.io.BufferedWriter.
+                              (java.io.OutputStreamWriter.
+                               output java.nio.charset.StandardCharsets/UTF_8))]
+            (binding [*out* writer]
+              (pr (c-backend-canonical-value value))))))))
 
 (defn p15-s23-c11-mir-safe-source-path
   [source-path]
