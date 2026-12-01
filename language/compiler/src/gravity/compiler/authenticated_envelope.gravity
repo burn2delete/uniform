@@ -792,15 +792,15 @@
           projection-validation
           (if (= :vector (native-value-kind projections))
             (ae-projections-valid? projections [])
-            {:valid? false :names []})
+            {:valid? false :names (native-traversal-items [])})
           fact-validation
           (if (= :vector (native-value-kind facts))
             (ae-fact-transitions-valid? facts [])
-            {:valid? false :names []})
+            {:valid? false :names (native-traversal-items [])})
           identity-validation
           (if (= :vector (native-value-kind identities))
             (ae-identity-subjects-valid? identities [])
-            {:valid? false :names []})]
+            {:valid? false :names (native-traversal-items [])})]
       (if (if (= :keyword (native-value-kind artifact))
             (scalar-id-member? [:gravity/private-authenticated-envelope-descriptor] artifact)
             false)
