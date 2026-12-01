@@ -544,7 +544,10 @@
             (with-bindings {(requiring-resolve 'gravity.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter}
               (loop [remaining @closure resolved {}]
                 (if-let [component (first remaining)]
-                  (let [path (canonical root (:source-path component))
+                  (let [later (next remaining)
+                        remaining-imports (into #{} (mapcat :source-imports) later)
+                        module (:source-module component)
+                        path (canonical root (:source-path component))
                         bytes (Files/readAllBytes (.toPath (io/file path)))
                         _ (binding [*frontend-source-identities* source-identities
                                     *frontend-source-changed?* source-changed?]
@@ -560,6 +563,8 @@
                                         (module-inputs component resolved)
                                         reader invocation)
                         _ (require-compiler-result! resolution :accepted "Current C5")
+                        retained-resolution (select-keys (assoc resolved module resolution)
+                                                         remaining-imports)
                         _ (reset! stage :canonical-core)
                         _ (progress! {:component (:component-id component) :stage @stage :status :started})
                         core (api 'sh07-core-from-resolution-artifact resolution invocation)
@@ -590,13 +595,16 @@
                                              (reset! stage next-stage)
                                              (progress! {:component (:component-id component)
                                                          :stage next-stage :status :started})))
-                      (swap! type-requests assoc (:source-module component) request))
+                      ;; Future imports need authenticated products. Completed
+                      ;; independent owners leave only their observation rows.
+                      (swap! type-requests #(select-keys (assoc % module request)
+                                                         remaining-imports)))
                     (swap! completed conj {:component-id (:component-id component)
                                            :source-path (:source-path component)
                                            :source-sha256 (sha256 (.getBytes text "UTF-8"))
                                            :status :accepted})
                     (progress! {:component (:component-id component) :stage @stage :status :accepted})
-                    (recur (next remaining) (assoc resolved (:source-module component) resolution)))
+                    (recur later retained-resolution))
                   {:status :scoped-pass}))))
           (catch OutOfMemoryError exception
             (classify-failure @current @stage exception))
