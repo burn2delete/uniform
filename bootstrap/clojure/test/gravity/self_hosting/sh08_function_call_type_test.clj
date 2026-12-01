@@ -10459,6 +10459,12 @@
     (is (= :gravity.type/integer (:type result)))
     (is (= [:gravity.type/unknown] (get-in result [:descriptor :argument-types])))
     (is (= :runtime-checked (get-in result [:descriptor :query-semantics :carrier-validation])))
+    (let [datum (assoc-in checked [:types :input] :gravity.type/compiler-datum)
+          result (collection-count-derived datum)]
+      (is (= :accepted (:status result)))
+      (is (= :gravity.type/integer (:type result)))
+      (is (= [:gravity.type/compiler-datum] (get-in result [:descriptor :argument-types])))
+      (is (= :rejected (:status (collection-count-derived (assoc-in base [:types :input] :gravity.type/compiler-datum))))))
     (is (nil? (invoke-c7 'sh08-cq-static-source
                          [(:core checked) (:node checked) (:call checked) (:edge checked)
                           (:nodes checked) (:bindings checked) (:types checked) (get-in checked [:core :module])])))

@@ -18227,7 +18227,7 @@
                (if (map? type) (contains? #{:gravity.type/map :gravity.type/vector :gravity.type/list :gravity.type/set} (get type :kind))
                  (if (keyword? type)
                    (contains? #{:gravity.type/map :gravity.type/vector :gravity.type/list :gravity.type/set
-                                :gravity.type/unknown :gravity.type/never} type) false)))
+                                :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} type) false)))
              (if (= :gravity.type/never (first arguments)) true
              (if (if list-input? true set-input?) true
                (if (= :gravity.type/map (first arguments)) true

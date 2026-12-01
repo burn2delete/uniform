@@ -16,15 +16,37 @@
       :list-node true
       false)))
 
+(defn- p15-s23-stage2-native-list-extent
+  [plan values]
+  (let [seen (java.util.IdentityHashMap.)]
+    (loop [tail values prefix-size 0]
+      (let [[kind _ extent _ _ link] (p15-s23-stage2-native-carrier-header plan tail)]
+        (cond
+          (contains? #{:nil :empty-list} kind) prefix-size
+          (and (= :list-node kind) (integer? extent) (pos? extent)) (+' prefix-size extent)
+          (and (= :list-node kind) (nil? extent))
+          (do
+            (when (.put seen tail true)
+              (throw (IllegalArgumentException. "native-collection-count requires a finite native List")))
+            (recur link (inc' prefix-size)))
+          :else
+          (throw (IllegalArgumentException. "native-collection-count requires an intact native List")))))))
+
 (defn- p15-s23-stage2-native-collection-count
   [plan value]
   (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan value)]
-    (when-not (and (integer? extent) (not (neg? extent))
-                   (or (contains? #{:vector :map :tree-map :set :empty-list :list-node} kind)
-                       (and (= :subvector kind)
-                            (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.))))))
-      (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection with known extent")))
-    extent))
+    (cond
+      (and (integer? extent) (not (neg? extent))
+           (or (contains? #{:vector :map :tree-map :set :empty-list :list-node} kind)
+               (and (= :subvector kind)
+                    (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.))))))
+      extent
+      (and (= :list-node kind) (nil? extent))
+      (p15-s23-stage2-native-list-extent plan value)
+      (and (= :unsupported kind) (= :tree-set (first (p15-s23-host-carrier-header value))))
+      (.count ^clojure.lang.PersistentTreeSet value)
+      :else
+      (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection")))))
 
 (defn- p15-s23-stage2-integer-sign?
   [plan value strictly-positive?]

@@ -265,7 +265,7 @@
   (let [existing
         (ae-request-key-for-preimage (get state :requests) preimage)]
     (if (= :nil (native-value-kind existing))
-      (let [ordinal (get state :next-ordinal)
+      (let [ordinal (native-map-ordinal state :next-ordinal)
             dependencies
             (ae-order-digest-dependencies
              (get state :requests)
@@ -284,17 +284,12 @@
        :ref (ae-digest-ref existing)})))
 
 (defn ae-value-entry-count [value]
-  (if (= value nil)
-    0
-    (if (map? value)
-      (count value)
-      (if (vector? value)
-        (count value)
-        (if (set? value)
-          (count value)
-          (if (seq? value)
-            (count value)
-            1))))))
+  (let [kind (native-value-kind value)]
+    (if (= :nil kind)
+      0
+      (if (scalar-id-member? [:map :vector :set :list] kind)
+        (native-collection-count value)
+        1))))
 
 (defn ae-physical-semantic-key? [map-key value]
   (if (= :keyword (native-value-kind map-key))

@@ -336,6 +336,20 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest envelope-entry-count-validates-native-collections-without-reading-payloads
+  (doseq [[value expected] [[nil 0] [:scalar 1] [false 1] ["text" 1] [{} 0]
+                            [{:key :value} 1] [(subvec [0 1 2] 1) 2]
+                            [(list nil 'sample) 2] [(cons nil (list :tail)) 2] [#{1 2} 2]]]
+    (is (= expected (invoke-current-envelope 'ae-value-entry-count [value]))))
+  (let [calls (atom 0)
+        values (sorted-set-by (fn [a b] (swap! calls inc) (compare a b)) 1 2 3)
+        foreign-tail (lazy-seq (swap! calls inc) (list :unrealized))]
+    (reset! calls 0)
+    (is (= 3 (invoke-current-envelope 'ae-value-entry-count [values])))
+    (is (= "L2-BUILTIN-ERROR"
+           (:id (failure #(invoke-current-envelope 'ae-value-entry-count [(cons :head foreign-tail)])))))
+    (is (zero? @calls))))
+
 (deftest checked-map-datum-preserves-stored-value-and-ignores-comparators
   (let [plan (deref (var-get #'gravity.self-hosting.sh02-authenticated-envelope-test/envelope-plan))
         calls (atom 0)
