@@ -1252,5 +1252,9 @@
                     :path-neutral-semantic-root
                     :separate-physical-provenance-root]
            :diagnostics []}
-          (ae-rejection descriptor :digest-request-replay :verification))
-        (ae-rejection descriptor :artifact-template-replay :verification)))))
+          (ae-rejection descriptor
+                        (native-first-datum (native-datum-list :digest-request-replay))
+                        :verification))
+        (ae-rejection descriptor
+                      (native-first-datum (native-datum-list :artifact-template-replay))
+                      :verification)))))
