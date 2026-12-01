@@ -278,8 +278,9 @@
                      :encoding :gravity/canonical-edn-v1
                      :depends-on dependencies
                      :preimage preimage}
-            next-state {:next-ordinal (+ ordinal 1)
-                        :requests (conj request-vector request)}]
+            updated-requests (conj request-vector request)
+            next-state {:next-ordinal (native-collection-count updated-requests)
+                        :requests updated-requests}]
         {:state (native-first-map (native-list-prepend-vector (native-rest-list []) [next-state]))
          :ref (ae-digest-ref (native-first-datum (native-datum-list ordinal)))})
       {:state state
