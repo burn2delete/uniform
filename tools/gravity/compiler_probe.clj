@@ -476,7 +476,7 @@
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
                               :stage :source-span :facts :remediation :missing-fact :missing-fields
                               :cause-diagnostic :cause-message :contained-diagnostic :resource-failure?
-                              :diagnostic :compiler-result-status])
+                              :diagnostic :compiler-result-status :failed-checks :upstream-verification])
            {:message (.getMessage exception)
             :class (.getName (class exception))})))
 
@@ -580,7 +580,11 @@
                     (let [report (api 'sh07-core-artifact-verification core invocation)
                           _ (when-not (= :passed (:status report))
                               (throw (ex-info "Fresh public SH07 verification failed"
-                                              {:id "COMPILER-PROBE-CORE-VERIFICATION" :report report})))
+                                              {:id "COMPILER-PROBE-CORE-VERIFICATION"
+                                               :failed-checks (:failed-checks report)
+                                               :upstream-verification
+                                               (select-keys (:upstream-verification report)
+                                                            [:status :failed-checks])})))
                           _ (swap! subject assoc
                                    :core-artifact-id (:artifact-id core)
                                    :core-verification (:status report)
