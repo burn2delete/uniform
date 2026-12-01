@@ -18122,6 +18122,9 @@
     (doseq [[family actual adapted?]
             [[:map (acc02-finite-map []) true]
              [:map (acc02-finite-map [:gravity.type/keyword :gravity.type/bool :gravity.type/string :gravity.type/nil]) true]
+             [:map (acc02-finite-map [:gravity.type/keyword :gravity.type/compiler-datum]) true]
+             [:map (acc02-finite-map [:gravity.type/keyword
+                                      (acc02-finite-map [:gravity.type/keyword :gravity.type/compiler-datum])]) true]
              [:map (acc02-finite-map [:gravity.type/symbol :gravity.type/string]) true]
              [:map (acc02-finite-map (vec (mapcat identity (repeat 513 [:gravity.type/keyword :gravity.type/string])))) true]
              [:bare (acc02-positional []) true] [:bare (acc02-positional [:gravity.type/string :gravity.type/bool]) true]
@@ -18233,6 +18236,15 @@
         (is (false? (acc02-local-valid? body input checked actual)))
         (is (= :rejected (:status lowered)))
         (is (empty? @callbacks))))
+    (let [actual (acc02-finite-map [:gravity.type/keyword :gravity.type/compiler-datum])
+          {:keys [core call edge callee nodes bindings]} (acc02-parameter-input helper :map actual)]
+      (doseq [module [{:profile :hosted :target :jvm}
+                      {:profile :meta :target :llvm}]]
+        (let [args [(update core :module merge module) call edge callee 0 actual nodes bindings]]
+          (is (= [:rejected :rejected :rejected]
+                 (mapv :status [(c7 'sh08-mp-compatibility args)
+                                (apply body 'body-mp-compatibility args)
+                                (apply emit 'p15-s23-mp-compatibility args)]))))))
     (doseq [family [:map :bare :hom]]
       (let [actual (case family :map (acc02-finite-map []) (acc02-positional []))
             {:keys [core call edge callee nodes bindings declaration] :as input} (acc02-parameter-input helper family actual)

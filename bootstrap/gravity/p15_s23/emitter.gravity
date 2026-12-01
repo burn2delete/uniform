@@ -6277,7 +6277,7 @@
                     {:status :rejected :reason :unsupported-arguments})))))
           {:status :rejected :reason :unsupported-arguments})))))
 
-(defn p15-s23-lc-validate-types [arguments]
+(defn p15-s23-lc-validate-type-tree [arguments compiler-data?]
   (let [ingress (p15-s23-lc-native-arguments arguments)]
     (if (= :accepted (get ingress :status))
       (let [arguments (get ingress :arguments)]
@@ -6290,12 +6290,14 @@
                   ancestors (get frame :ancestors)
                   tail (subvec pending 0 (- (count pending) 1))]
               (if (if (keyword? type)
-                    (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/integer :gravity.type/decimal :gravity.type/ratio
+                    (if (= :gravity.type/compiler-datum type)
+                      (if compiler-data? (= false (get frame :operand?)) false)
+                      (contains? #{:gravity.type/nil :gravity.type/bool :gravity.type/integer :gravity.type/decimal :gravity.type/ratio
                                  :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
                                  :gravity.type/u8 :gravity.type/u16 :gravity.type/u32 :gravity.type/u64
                                  :gravity.type/f32 :gravity.type/f64 :gravity.type/character :gravity.type/string
                                  :gravity.type/symbol :gravity.type/keyword :gravity.type/list :gravity.type/vector
-                                 :gravity.type/map :gravity.type/set} type) false)
+                                 :gravity.type/map :gravity.type/set} type)) false)
                 (recur tail)
                 (if (= :gravity.type/never type)
                   (if (get frame :operand?) (recur tail)
@@ -6331,6 +6333,9 @@
                           {:status :rejected :reason :malformed-type})))
                     {:status :rejected :reason :unsupported-type})))))))
       ingress)))
+
+(defn p15-s23-lc-validate-types [arguments]
+  (p15-s23-lc-validate-type-tree arguments false))
 
 (defn p15-s23-lc-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
@@ -21661,7 +21666,9 @@
     (if (if (= :gravity.type/map (get parameter :type))
           (if (map? actual) (= :gravity.type/map (get actual :kind)) false) false)
       (let [records (get core :function-records)
-            validation (p15-s23-lc-validate-types [actual])
+            validation (p15-s23-lc-validate-type-tree
+                         [actual] (= [:meta :jvm] [(get (get core :module) :profile)
+                                                  (get (get core :module) :target)]))
             record (loop [remaining records]
                      (if (= 0 (count remaining)) nil
                        (if (= (get callee :function-id) (get (first remaining) :function-syntax-id))

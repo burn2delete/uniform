@@ -117,6 +117,10 @@ not the value or its provenance; type artifacts must retain the actual argument
 type and the boundary-specific justification for compatibility with the
 declared type.
 
+In the Meta/JVM compiler artifact, opaque compiler data can appear in those
+Map member types. Passing the Map leaves its stored data opaque and preserves
+the independent evidence required by any later member operation.
+
 This rule applies per parameter, including calls that also have List or scalar
 parameters. It does not infer a structural Map shape from a bare Map, imply
 `Dynamic`, accept unrelated collection families, or change return inference or
