@@ -10388,7 +10388,7 @@
           (if (keyword? (first arguments))
             (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
       {:status :accepted}
-      (sh08-lc-validate-types arguments))
+      (sh08-lc-validate-type-tree arguments true))
     (sh08-lc-validate-types arguments)))
 
 (defn sh08-lc-source [core node call edge nodes bindings types module validation]

@@ -6205,7 +6205,9 @@
   (integral-ordering-input 'native-datum-list argument-types))
 
 (deftest sh08-opaque-datum-list-development-kernel
-  (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never]]
+  (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never
+                {:kind :gravity.type/map :shape :literal
+                 :member-types [:gravity.type/keyword :gravity.type/compiler-datum]}]]
     (let [{:keys [core node call edge nodes bindings types] :as input} (datum-list-input [type])
           result (list-construction-derived input)
           descriptor (:descriptor result)
@@ -6217,6 +6219,10 @@
       (is (true? (invoke-c7 'sh08-lc-inferred-call-valid?
                           [core node call edge nodes bindings (assoc types :operator descriptor)])))))
   (is (= :rejected (:status (list-construction-derived (list-construction-input [:gravity.type/unknown])))))
+  (is (= :rejected (:status (list-construction-derived
+                            (list-construction-input
+                             [{:kind :gravity.type/map :shape :literal
+                               :member-types [:gravity.type/keyword :gravity.type/compiler-datum]}])))))
   (doseq [invalid [(datum-list-input [])
                    (datum-list-input [:gravity.type/nil :gravity.type/nil])
                    (assoc-in (datum-list-input [:gravity.type/unknown]) [:core :module :profile] :hosted)

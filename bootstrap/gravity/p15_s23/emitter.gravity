@@ -6362,7 +6362,7 @@
           (if (keyword? (first arguments))
             (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
       {:status :accepted}
-      (p15-s23-lc-validate-types arguments))
+      (p15-s23-lc-validate-type-tree arguments true))
     (p15-s23-lc-validate-types arguments)))
 
 (defn p15-s23-lc-source [core node call edge nodes bindings types module validation]

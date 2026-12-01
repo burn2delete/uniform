@@ -4245,7 +4245,7 @@
           (if (keyword? (first arguments))
             (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
       {:status :accepted}
-      (body-lc-validate-types arguments))
+      (body-lc-validate-type-tree arguments true))
     (body-lc-validate-types arguments)))
 
 (defn body-lc-source [core node call edge nodes bindings types module validation]
