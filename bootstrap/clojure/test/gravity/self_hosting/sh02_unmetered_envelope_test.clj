@@ -336,6 +336,20 @@
              (:id (failure #(invoke-current-envelope 'ae-order-digest-dependencies
                                                       [[row] [2]]))))))))
 
+(deftest checked-map-datum-preserves-stored-value-and-ignores-comparators
+  (let [plan (deref (var-get #'gravity.self-hosting.sh02-authenticated-envelope-test/envelope-plan))
+        calls (atom 0)
+        payload (Object.)
+        row (sorted-map-by (fn [a b] (swap! calls inc) (compare a b))
+                           :preimage payload :present-nil nil)
+        lookup #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan 'native-map-datum [row %])]
+    (reset! calls 0)
+    (is (identical? payload (lookup :preimage)))
+    (is (nil? (lookup :present-nil)))
+    (is (nil? (lookup :missing)))
+    (is (= "L2-BUILTIN-ERROR" (:id (failure #(lookup "preimage")))))
+    (is (zero? @calls))))
+
 (deftest digest-traversal-classifies-native-sorted-sets-without-comparison
   (let [calls (atom 0)
         entries (sorted-set-by

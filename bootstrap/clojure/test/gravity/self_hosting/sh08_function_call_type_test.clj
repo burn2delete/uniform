@@ -6351,6 +6351,25 @@
 (defn- checked-map-ordinal-input [argument-types]
   (integral-ordering-input 'native-map-ordinal argument-types))
 
+(defn- checked-map-datum-input [argument-types]
+  (integral-ordering-input 'native-map-datum argument-types))
+
+(deftest sh08-checked-native-map-datum-development-kernel
+  (doseq [type [:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never]]
+    (let [input (checked-map-datum-input [type :gravity.type/keyword])
+          result (map-get-derived input)]
+      (is (= :accepted (:status result)) (pr-str result))
+      (is (= (if (= :gravity.type/never type) type :gravity.type/compiler-datum) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :lookup-policy :safety])))
+      (is (= :nil (get-in result [:descriptor :lookup-policy :missing-key])))))
+  (let [input (checked-map-datum-input [:gravity.type/compiler-datum :gravity.type/keyword])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)
+                     (assoc-in input [:types :arg1] :gravity.type/string)
+                     (assoc-in input [:forms :operator :value] 'get)]]
+      (is (= :rejected (:status (map-get-derived invalid)))))))
+
 (deftest sh08-checked-native-map-ordinal-development-kernel
   (let [input (checked-map-ordinal-input [:gravity.type/map :gravity.type/keyword])
         result (map-get-derived input)]

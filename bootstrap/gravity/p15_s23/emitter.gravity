@@ -12571,13 +12571,14 @@
 (defn p15-s23-mg-binding? [binding module]
   (p15-s23-mg-core-binding? binding module 'get))
 
-(defn p15-s23-mg-checked-ordinal? [binding]
-  (= 'native-map-ordinal (get binding :name)))
+(defn p15-s23-mg-checked? [binding]
+  (let [operation (get binding :name)]
+    (if (symbol? operation) (contains? '#{native-map-ordinal native-map-datum} operation) false)))
 
 (defn p15-s23-mg-operator? [binding module]
-  (if (p15-s23-mg-checked-ordinal? binding)
+  (if (p15-s23-mg-checked? binding)
     (if (= [:meta :jvm] [(get module :profile) (get module :target)])
-      (p15-s23-mg-core-binding? binding module 'native-map-ordinal) false)
+      (p15-s23-mg-core-binding? binding module (get binding :name)) false)
     (p15-s23-mg-binding? binding module)))
 
 (defn p15-s23-mg-source [core node call edge nodes bindings types module]
@@ -12585,7 +12586,9 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (p15-s23-io-child-types args types)
-        checked? (p15-s23-mg-checked-ordinal? binding)
+        operation (get binding :name)
+        checked? (p15-s23-mg-checked? binding)
+        datum? (= 'native-map-datum operation)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
         caller (loop [remaining (get core :function-records)]
@@ -12607,7 +12610,8 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get})
+           (contains? (if datum? '#{native-map-datum gravity.core/native-map-datum}
+                        (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get}))
                       (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
@@ -12625,14 +12629,16 @@
                  (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining))))))] )
       (let [header {:kind :gravity.type/applied-map-get :version :sh08-map-get-v1
        :operation (get binding :name) :semantic-owner 'gravity.collections
-       :intrinsic (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default)
+       :intrinsic (if datum? :gravity.collections/checked-native-map-datum
+                    (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :lookup-policy (if checked?
                         {:input :native-map :key :native-keyword :key-equality :stored-native-keyword-equality
-                         :operand-evaluation :map-then-key-once :default :none :result :nonnegative-native-integer
-                         :invalid-carrier :reject :missing-key :reject :safety :runtime-checked}
+                         :operand-evaluation :map-then-key-once :default (if datum? :implicit-nil :none)
+                         :result (if datum? :opaque-compiler-datum :nonnegative-native-integer)
+                         :invalid-carrier :reject :missing-key (if datum? :nil :reject) :safety :runtime-checked}
                         {:input :established-member-map :keys [:string :keyword] :key-equality :value
                        :presence :independent-of-value :default :eager :normalization :none :coercion :none
                        :operand-evaluation :map-then-key-then-default-once :result :one-established-type})
@@ -12666,8 +12672,9 @@
 
 (defn p15-s23-mg-finish [header]
   (let [type (if (= :normal (get header :application))
-               (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
-                 (get (get header :argument-types) 2)) :gravity.type/never)]
+               (if (= 'native-map-datum (get header :operation)) :gravity.type/compiler-datum
+                 (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
+                   (get (get header :argument-types) 2))) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn p15-s23-mg-present-forms? [node nodes forms header]
@@ -12822,7 +12829,7 @@
 
 (defn p15-s23-typed-compile-get [context node]
   (let [call (get (get context :calls) (get node :node-id))
-        checked? (p15-s23-mg-checked-ordinal? (get (get context :bindings) (get call :operator-binding-id)))
+        checked? (p15-s23-mg-checked? (get (get context :bindings) (get call :operator-binding-id)))
         arity (if checked? 2 3) child-count (+ 1 arity)]
   (if (if checked? false (= 2 (count (get call :argument-node-ids))))
     (p15-s23-typed-compile-present-get context node)

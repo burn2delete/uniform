@@ -250,19 +250,21 @@
                              (native-list-prepend-vector results [[:unsupported-scalar payload]])))))))))))))
 
 (defn ae-request-key-for-preimage [requests preimage]
-  (let [intern-key (ae-digest-intern-key preimage)]
+  (let [intern-key (native-list-to-set (native-datum-list (ae-digest-intern-key preimage)))]
     (loop [requests requests]
-      (if (= (count requests) 0)
-        nil
-        (if (= (ae-digest-intern-key (get (first requests) :preimage))
-               intern-key)
-          (get (first requests) :key)
-          (recur (rest requests)))))))
+      (if (= (native-collection-count requests) 0)
+        (native-first-datum (native-datum-list nil))
+        (let [request (native-first-map requests)
+              preimage (native-map-datum request :preimage)
+              stored-key (native-list-to-set (native-datum-list (ae-digest-intern-key preimage)))]
+          (if (= stored-key intern-key)
+            (native-map-datum request :key)
+            (recur (native-rest-list requests))))))))
 
 (defn ae-add-digest-request [state preimage]
   (let [existing
         (ae-request-key-for-preimage (get state :requests) preimage)]
-    (if (= existing nil)
+    (if (= :nil (native-value-kind existing))
       (let [ordinal (get state :next-ordinal)
             dependencies
             (ae-order-digest-dependencies

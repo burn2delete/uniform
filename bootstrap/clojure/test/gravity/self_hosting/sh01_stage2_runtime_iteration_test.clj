@@ -10829,6 +10829,7 @@
   (require 'gravity.self-hosting.sh08-function-call-type-test)
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'map-get-input)
         checked-input (ns-resolve upstream 'checked-map-ordinal-input)
+        datum-input (ns-resolve upstream 'checked-map-datum-input)
         derive (ns-resolve upstream 'map-get-derived) c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
@@ -10840,8 +10841,12 @@
                        [:gravity.type/map :gravity.type/string :gravity.type/never]
                        [:gravity.type/map :gravity.type/never :gravity.type/string]
                        [:gravity.type/map :gravity.type/keyword]
-                       [:gravity.type/map :gravity.type/never]]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((if (= 2 (count arguments)) checked-input input-fn) arguments)
+                       [:gravity.type/map :gravity.type/never]
+                       [:gravity.type/compiler-datum :gravity.type/keyword]]]
+      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((cond
+                     (= :gravity.type/compiler-datum (first arguments)) datum-input
+                     (= 2 (count arguments)) checked-input
+                     :else input-fn) arguments)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
                      :calls {:call call} :edges {:call edge} :call-order {:call 0}
@@ -10850,7 +10855,10 @@
             compile #(invoke 'p15-s23-typed-compile-node % :call ) lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
         (let [checked? (= 2 (count arguments))]
-          (is (= {:op :builtin-call :function (if checked? 'native-map-ordinal 'get)
+          (is (= {:op :builtin-call :function (cond
+                            (= :gravity.type/compiler-datum (first arguments)) 'native-map-datum
+                            checked? 'native-map-ordinal
+                            :else 'get)
                   :args (cond-> [{:op :local :name 'input} {:op :local :name 'key}]
                           (not checked?) (conj {:op :local :name 'fallback}))}
                  (:value lowered))))

@@ -226,6 +226,11 @@ comparator or a foreign key's equality or hash method. It rejects a missing
 key or an incompatible carrier or value. It evaluates each operand once in
 source order and does not establish a static Map shape.
 
+The query `(native-map-datum map key)` uses the same checked Map and
+Keyword boundary and stored key comparison. It returns the original
+stored value as an opaque compiler datum, or nil if the key is absent.
+The returned datum carries no member shape or dispatch authority.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates

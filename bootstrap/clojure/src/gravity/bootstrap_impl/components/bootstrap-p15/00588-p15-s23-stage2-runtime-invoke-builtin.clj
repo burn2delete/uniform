@@ -248,20 +248,24 @@
   ;; Use stored iteration order without performing key lookup or comparison.
   (apply list (map (fn [entry] [(key entry) (val entry)]) value)))
 
-(defn- p15-s23-stage2-native-map-ordinal
-  [plan value expected]
+(defn- p15-s23-stage2-native-map-keyword-entry
+  [plan operation value expected]
   (let [kind #(first (p15-s23-stage2-native-carrier-header plan %))]
     (when-not (and (contains? #{:map :tree-map} (kind value)) (= :keyword (kind expected)))
-      (throw (IllegalArgumentException. "native-map-ordinal requires a native Map and Keyword")))
+      (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))
     ;; Walk stored entries so no foreign comparator or key callback can run.
-    (let [entry (some (fn [entry]
-                        (let [stored (key entry)]
-                          (when (and (= :keyword (kind stored)) (= expected stored)) entry)))
-                      value)
-          ordinal (when entry (val entry))]
-      (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
-        (throw (IllegalArgumentException. "native-map-ordinal requires a stored native nonnegative Integer")))
-      ordinal)))
+    (some (fn [entry]
+            (let [stored (key entry)]
+              (when (and (= :keyword (kind stored)) (= expected stored)) entry)))
+          value)))
+
+(defn- p15-s23-stage2-native-map-ordinal
+  [plan value expected]
+  (let [entry (p15-s23-stage2-native-map-keyword-entry plan 'native-map-ordinal value expected)
+        ordinal (when entry (val entry))]
+    (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
+      (throw (IllegalArgumentException. "native-map-ordinal requires a stored native nonnegative Integer")))
+    ordinal))
 
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
@@ -367,6 +371,9 @@
       native-map-ordinal
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))
+      native-map-datum
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (some-> (p15-s23-stage2-native-map-keyword-entry plan callee (nth args 0) (nth args 1)) val))
       native-list-prepend-vector
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-list-prepend-vector plan (nth args 0) (nth args 1)))
