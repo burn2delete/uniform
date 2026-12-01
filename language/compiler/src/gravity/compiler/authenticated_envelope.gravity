@@ -518,79 +518,88 @@
     false))
 
 (defn ae-names-for-disposition [facts disposition result]
-  (loop [facts facts disposition disposition result result]
-    (if (= (count facts) 0)
-      result
-      (let [fact (first facts)]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         result (native-traversal-items result)]
+    (if (ae-nonempty? facts)
+      (let [fact (native-first-datum facts)
+            actual (native-map-datum fact :disposition)]
         (recur
-         (rest facts) disposition
-         (if (= (get fact :disposition) disposition)
-           (conj result (get fact :name))
-           result))))))
+         (native-rest-list facts)
+         (if (scalar-id-member? [disposition] actual)
+           (conj result (native-map-datum fact :name))
+           result)))
+      (native-first-datum (native-datum-list result)))))
 
 (defn ae-preservation-valid? [preservation facts fact-names]
   (if (ae-exact-key-list?
        preservation
        '(:requires :preserves :invalidates :regenerates
          :residual-checks))
-    (if (ae-keyword-vector? (get preservation :requires))
-      (if (ae-keyword-vector? (get preservation :preserves))
-        (if (ae-keyword-vector? (get preservation :invalidates))
-          (if (ae-keyword-vector? (get preservation :regenerates))
-            (if (ae-keyword-vector? (get preservation :residual-checks))
-              (if (= (get preservation :requires) fact-names)
-                (if (= (get preservation :preserves)
-                       (ae-names-for-disposition facts :preserved []))
-                  (if (= (get preservation :invalidates)
-                         (ae-names-for-disposition facts :invalidated []))
-                    (= (get preservation :regenerates)
-                       (ae-names-for-disposition facts :regenerated []))
+    (let [requires (native-map-datum preservation :requires)
+          preserves (native-map-datum preservation :preserves)
+          invalidates (native-map-datum preservation :invalidates)
+          regenerates (native-map-datum preservation :regenerates)
+          residual-checks (native-map-datum preservation :residual-checks)]
+      (if (ae-keyword-vector? requires)
+        (if (ae-keyword-vector? preserves)
+          (if (ae-keyword-vector? invalidates)
+            (if (ae-keyword-vector? regenerates)
+              (if (ae-keyword-vector? residual-checks)
+                (if (native-data-equal? requires fact-names)
+                  (if (native-data-equal?
+                       preserves (ae-names-for-disposition facts :preserved []))
+                    (if (native-data-equal?
+                         invalidates (ae-names-for-disposition facts :invalidated []))
+                      (native-data-equal?
+                       regenerates (ae-names-for-disposition facts :regenerated []))
+                      false)
                     false)
                   false)
                 false)
               false)
             false)
           false)
-        false)
-      false)
+        false))
     false))
 
 (defn ae-identity-subject-valid? [subject]
   (if (ae-exact-key-list?
        subject '(:name :domain :preimage :observed-id))
-    (if (keyword? (get subject :name))
-      (if (keyword? (get subject :domain))
-        (if (ae-path-neutral-semantic-value? (get subject :preimage))
-          (ae-sha256-id? (get subject :observed-id))
+    (if (= :keyword (native-value-kind (native-map-datum subject :name)))
+      (if (= :keyword (native-value-kind (native-map-datum subject :domain)))
+        (if (ae-path-neutral-semantic-value? (native-map-datum subject :preimage))
+          (ae-sha256-id? (native-map-datum subject :observed-id))
           false)
         false)
       false)
     false))
 
 (defn ae-identity-subjects-valid? [subjects names]
-  (loop [subjects subjects names names]
-    (if (= (count subjects) 0)
-      {:valid? true :names names}
-      (let [subject (first subjects)
-            name (get subject :name)]
+  (loop [subjects (native-list-prepend-vector
+                   (native-rest-list []) (native-traversal-items subjects))
+         names (native-traversal-items names)]
+    (if (ae-nonempty? subjects)
+      (let [subject (native-first-datum subjects)]
         (if (ae-identity-subject-valid? subject)
-          (if (ae-vector-contains? names name)
-            {:valid? false :names names}
-            (recur
-             (rest subjects) (conj names name)))
-          {:valid? false :names names})))))
+          (let [name (native-map-datum subject :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list subjects) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
 
 (defn ae-lineage-record-valid? [record]
   (if (ae-exact-key-list?
        record
        '(:stage :artifact-kind :semantic-id :artifact-id
          :verification-id :relation))
-    (if (keyword? (get record :stage))
-      (if (keyword? (get record :artifact-kind))
-        (if (ae-sha256-id? (get record :semantic-id))
-          (if (ae-sha256-id? (get record :artifact-id))
-            (if (ae-sha256-id? (get record :verification-id))
-              (keyword? (get record :relation))
+    (if (= :keyword (native-value-kind (native-map-datum record :stage)))
+      (if (= :keyword (native-value-kind (native-map-datum record :artifact-kind)))
+        (if (ae-sha256-id? (native-map-datum record :semantic-id))
+          (if (ae-sha256-id? (native-map-datum record :artifact-id))
+            (if (ae-sha256-id? (native-map-datum record :verification-id))
+              (= :keyword (native-value-kind (native-map-datum record :relation)))
               false)
             false)
           false)
@@ -599,17 +608,18 @@
     false))
 
 (defn ae-lineage-valid? [lineage artifact-ids]
-  (loop [lineage lineage artifact-ids artifact-ids]
-    (if (= (count lineage) 0)
-      true
-      (let [record (first lineage)
-            artifact-id (get record :artifact-id)]
+  (loop [lineage (native-list-prepend-vector
+                  (native-rest-list []) (native-traversal-items lineage))
+         artifact-ids (native-traversal-items artifact-ids)]
+    (if (ae-nonempty? lineage)
+      (let [record (native-first-datum lineage)]
         (if (ae-lineage-record-valid? record)
-          (if (ae-vector-contains? artifact-ids artifact-id)
-            false
-            (recur
-             (rest lineage) (conj artifact-ids artifact-id)))
-          false)))))
+          (let [artifact-id (native-map-datum record :artifact-id)]
+            (if (scalar-id-member? artifact-ids artifact-id)
+              false
+              (recur (native-rest-list lineage) (conj artifact-ids artifact-id))))
+          false))
+      true)))
 
 (defn ae-reference-edge-valid? [edge node-ids]
   (if (ae-exact-key-list? edge '(:from :role :to))

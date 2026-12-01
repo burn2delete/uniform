@@ -384,7 +384,8 @@
 (deftest record-validation-retains-only-the-names-accepted-in-order
   (doseq [[records function invalid-key]
           [[(:semantic-projections @descriptor) 'ae-projections-valid? :role]
-           [(:fact-transitions @descriptor) 'ae-fact-transitions-valid? :disposition]]]
+           [(:fact-transitions @descriptor) 'ae-fact-transitions-valid? :disposition]
+           [(:identity-subjects @descriptor) 'ae-identity-subjects-valid? :domain]]]
     (let [record (first records)
           names [(:name record)]
           validate #(invoke-current-envelope function [% []])]
@@ -393,6 +394,17 @@
       (is (= {:valid? false :names names}
              (validate [record (assoc record invalid-key false
                                      :name :invalid)]))))))
+
+(deftest preservation-and-lineage-check-ordered-native-records
+  (let [{:keys [fact-transitions lineage preservation]} @descriptor
+        names (mapv :name fact-transitions)
+        valid-preservation? #(invoke-current-envelope
+                              'ae-preservation-valid? [% fact-transitions names])
+        valid-lineage? #(invoke-current-envelope 'ae-lineage-valid? [% []])]
+    (is (true? (valid-preservation? preservation)))
+    (is (false? (valid-preservation? (update preservation :preserves conj :extra))))
+    (is (true? (valid-lineage? lineage)))
+    (is (false? (valid-lineage? (conj lineage (first lineage)))))))
 
 (deftest source-revision-validates-values-from-checked-fields
   (let [revision (:source-revision @descriptor)
