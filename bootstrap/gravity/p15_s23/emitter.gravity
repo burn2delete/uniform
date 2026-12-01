@@ -1422,8 +1422,14 @@
           form (get (get context :forms) (get declaration :type-form-id))]
       (p15-s23-typed-all [(= [:core :type 'gravity.core] [(get binding :binding-class) (get binding :kind) (get binding :namespace)])
                          (= type (get declaration :type-id)
-                            (if (= 'Map (get binding :name)) :gravity.type/map
-                              (if (= 'List (get binding :name)) :gravity.type/list (p15-s23-typed-atomic-id (get binding :name)))))
+                            (if (= 'CompilerDatum (get binding :name))
+                              (let [module (get (get context :core) :module)]
+                                (if (= [:meta :jvm [:meta] [:jvm]]
+                                       [(get module :profile) (get module :target)
+                                        (get binding :profile-set) (get binding :target-set)])
+                                  :gravity.type/compiler-datum nil))
+                              (if (= 'Map (get binding :name)) :gravity.type/map
+                                (if (= 'List (get binding :name)) :gravity.type/list (p15-s23-typed-atomic-id (get binding :name))))))
                          (= (get binding :name) (get declaration :type-symbol))
                          (if (= (get binding :name) (get form :value)) true
                            (if (symbol? (get form :value))

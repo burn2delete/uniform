@@ -1124,6 +1124,9 @@
                  :core-bindings [core] :imports [] :import-bindings []
                  :lexical-scopes [{:scope-id :scope :bindings [local]}]}
         reference {:position :type :qualifier nil :symbol 'I64 :name 'I64 :scope-chain [:scope]}]
+    (is (= {:kind :type :profile-set [:meta] :target-set [:jvm]}
+           (select-keys (bootstrap/sh06-resolution-core-record 'CompilerDatum :type 0)
+                        [:kind :profile-set :target-set])))
     (is (= :development-unadmitted (:revision-status binding)))
     (is (false? (:self-hosted? binding)))
     (is (identical? binding (bootstrap/sh06-resolution-current-binding! "<same-input>")))

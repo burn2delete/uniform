@@ -1404,8 +1404,12 @@
       (if (= [(get binding :binding-class) (get binding :kind) (get binding :namespace)] [:core :type 'gravity.core])
         (if (= (get binding :name) (get declaration :type-symbol))
           (if (= (get declaration :type-id) nil) false
-            (if (= (get declaration :type-id) (if (= 'Map (get binding :name)) :gravity.type/map
-                                               (if (= 'List (get binding :name)) :gravity.type/list (sh08-ft-atomic-type-id (get binding :name)))))
+            (if (= (get declaration :type-id)
+                   (if (= 'CompilerDatum (get binding :name))
+                     (if (= [[:meta] [:jvm]] [(get binding :profile-set) (get binding :target-set)])
+                       :gravity.type/compiler-datum nil)
+                     (if (= 'Map (get binding :name)) :gravity.type/map
+                       (if (= 'List (get binding :name)) :gravity.type/list (sh08-ft-atomic-type-id (get binding :name))))))
               (sh08-sha256-id-vector? [(get declaration :marker-form-id) (get declaration :marker-syntax-id)
                 (get declaration :type-form-id) (get declaration :type-syntax-id) (get declaration :type-binding-id)]) false)) false) false)) false))
 

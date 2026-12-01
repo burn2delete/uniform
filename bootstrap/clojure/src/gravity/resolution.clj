@@ -1138,7 +1138,7 @@
    :package {:name 'gravity/core, :version "bootstrap-contract-v1"},
    :source-span {:source "gravity.core", :form-index ordinal},
    :name symbol,
-   :target-set [:all],
+   :target-set (if (= symbol 'CompilerDatum) [:jvm] [:all]),
    :type-ref
    (case
     kind
@@ -1159,7 +1159,7 @@
     {:domain :gravity/sh06-core-binding-syntax-v1,
      :name symbol,
      :kind kind}),
-   :profile-set (vec (sort (input :known-source-profiles))),
+   :profile-set (if (= symbol 'CompilerDatum) [:meta] (vec (sort (input :known-source-profiles)))),
    :namespace 'gravity.core,
    :visibility :public,
    :binding-class :core}))

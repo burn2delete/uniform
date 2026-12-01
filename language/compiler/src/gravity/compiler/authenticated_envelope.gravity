@@ -1221,14 +1221,16 @@
         :physical-provenance-separate? true
         :self-hosted? false}}))
 
-(defn authenticated-envelope-build-template [descriptor]
+(defn authenticated-envelope-build-template [descriptor :- CompilerDatum]
   (let [validation (ae-descriptor-validation descriptor)]
     (if (scalar-id-member? [true] (native-map-datum validation :valid?))
       (ae-build-accepted-template descriptor)
       (ae-rejection descriptor (native-map-datum validation :reason) :validation))))
 
 (defn authenticated-envelope-verify-template
-  [descriptor artifact-template digest-requests]
+  [descriptor :- CompilerDatum
+   artifact-template :- CompilerDatum
+   digest-requests :- CompilerDatum]
   (let [expected
         (authenticated-envelope-build-template descriptor)]
     (if (scalar-id-member? [:rejected] (native-map-datum expected :status))

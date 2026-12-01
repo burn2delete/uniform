@@ -39,7 +39,7 @@
 
 (def sh06-resolution-type-symbols
   '#{I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 Bool String Symbol Keyword
-     Dynamic Unit Never Any Object Class Throwable Exception RuntimeException
+     CompilerDatum Dynamic Unit Never Any Object Class Throwable Exception RuntimeException
      Map Vector Set List Seq Fn Ratio BigInt BigDecimal})
 
 (def sh06-resolution-all-core-symbols

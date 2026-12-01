@@ -128,6 +128,12 @@ recur compatibility. Key presence, member access and other operations must
 establish their own required facts. Schema identity, ownership, linearity,
 regions, effects and profile/memory legality remain obligations.
 
+### Opaque Compiler Data
+
+Meta/JVM compiler artifacts can declare `CompilerDatum` at a function
+boundary. The declaration carries the opaque value unchanged. Operations
+that inspect the payload must establish their own checked input domain.
+
 ### Private Call-Entry Member Facts
 
 Local inference may establish a literal Map key's presence at an immutable

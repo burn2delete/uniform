@@ -3847,7 +3847,8 @@
 
 (defn sh07-signature-type-id [name]
   (if (= name 'Map) :gravity.type/map
-    (if (= name 'List) :gravity.type/list (sh07-atomic-type-id name))))
+    (if (= name 'List) :gravity.type/list
+      (if (= name 'CompilerDatum) :gravity.type/compiler-datum (sh07-atomic-type-id name)))))
 
 (defn sh07-type-declaration [request marker type-form coordinate]
   (let [indexes (get request :internal-indexes)
@@ -3862,7 +3863,11 @@
                 (sh07-resolution-binding-name-valid? indexes resolution binding) false) false)
           (if (= [(get binding :binding-class) (get binding :kind) (get binding :namespace)]
                  [:core :type 'gravity.core])
-            (if (= type-id nil)
+            (if (if (= type-id :gravity.type/compiler-datum)
+                  (= false (= [:meta :jvm [:meta] [:jvm]]
+                              [(get (get request :module) :profile) (get (get request :module) :target)
+                               (get binding :profile-set) (get binding :target-set)]))
+                  (= type-id nil))
               (sh07-annotation-failure type-form :unsupported-atomic-type-annotation)
               {:status :accepted
                :value {:source-child-index coordinate

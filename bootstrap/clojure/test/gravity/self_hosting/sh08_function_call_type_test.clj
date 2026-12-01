@@ -393,6 +393,14 @@
         result (infer body)
         mismatch (infer (assoc body :core-form :literal :attributes {:literal-kind :string}))]
     (is (true? (invoke-c7 'sh08-ft-signature-valid? [signature 1 bindings])))
+    (let [opaque (assoc declaration :type-symbol 'CompilerDatum :type-id :gravity.type/compiler-datum)
+          opaque-signature (assoc signature :parameters [opaque]
+                                  :return (assoc opaque :source-child-index 2))
+          scoped (update bindings (sha 5) assoc :name 'CompilerDatum :profile-set [:meta] :target-set [:jvm])]
+      (is (true? (invoke-c7 'sh08-ft-signature-valid? [opaque-signature 1 scoped])))
+      (doseq [[field value] [[:profile-set [:meta :hosted]] [:target-set [:all]]]]
+        (is (false? (invoke-c7 'sh08-ft-declaration-valid?
+                               [opaque (assoc-in scoped [(sha 5) field] value)])))))
     (is (= {(sha 13) :gravity.type/i64} seeds))
     (is (= :converged (:convergence-status result)))
     (is (= :gravity.type/i64 (get-in result [:type-table (sha 12)])))
