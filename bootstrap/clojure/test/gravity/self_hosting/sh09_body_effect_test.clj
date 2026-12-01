@@ -2329,6 +2329,11 @@
         input-fn (ns-resolve upstream 'atomic-equality-input) checked-input (ns-resolve upstream 'checked-native-data-equality-input)
         derive (ns-resolve upstream 'atomic-equality-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
+    (let [binding (get-in (checked-input [:gravity.type/compiler-datum :gravity.type/compiler-datum])
+                                [:bindings :ordering-binding])]
+      (is (true? (leaf 'body-ae-source-hint? binding)))
+      (doseq [binding-class [:lexical :namespace :import]]
+        (is (false? (leaf 'body-ae-source-hint? (assoc binding :binding-class binding-class))))))
     (doseq [arguments [[:gravity.type/compiler-datum :gravity.type/compiler-datum]
                        [:gravity.type/string :gravity.type/string] [:gravity.type/character :gravity.type/character]
                        [:gravity.type/nil :gravity.type/bool] [:gravity.type/symbol :gravity.type/keyword]

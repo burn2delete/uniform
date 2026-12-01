@@ -13041,13 +13041,16 @@
           header))) nil)) nil)
     nil))
 
-(defn body-bka-source-hint? [binding]
+(defn body-core-equality-source-hint? [binding operators]
   ; A source routing hint only; complete binding legality is checked with the binding.
   (if (map? binding)
     (if (symbol? (get binding :name))
-      (if (= '= (get binding :name))
+      (if (contains? operators (get binding :name))
         (if (keyword? (get binding :binding-class))
           (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true) true) false) false) false))
+
+(defn body-bka-source-hint? [binding]
+  (body-core-equality-source-hint? binding '#{=}))
 (defn effects-set-equality-data? [value]
   ; Validate complete native DATA before any structural equality or ID hashing.
   ; Metadata is inert but unsupported at this compiler evidence boundary.
@@ -14987,8 +14990,7 @@
          (= [(body-ve-constraint descriptor)] rows)]) false)))
 
 (defn body-ae-source-hint? [binding]
-  (if (body-bka-source-hint? binding) true
-    (= 'native-data-equal? (get binding :name))))
+  (body-core-equality-source-hint? binding '#{= native-data-equal?}))
 
 (defn
  body-ae-context
