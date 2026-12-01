@@ -778,67 +778,68 @@
 
 (defn ae-descriptor-validation [descriptor]
   (if (ae-descriptor-shape-valid? descriptor)
-    (let [contract (get descriptor :projection-contract)
-          projections (get descriptor :semantic-projections)
-          facts (get descriptor :fact-transitions)
-          identities (get descriptor :identity-subjects)
-          lineage (get descriptor :lineage)
+    (let [contract (native-map-datum descriptor :projection-contract)
+          projections (native-map-datum descriptor :semantic-projections)
+          facts (native-map-datum descriptor :fact-transitions)
+          identities (native-map-datum descriptor :identity-subjects)
+          lineage (native-map-datum descriptor :lineage)
+          artifact (native-map-datum descriptor :artifact)
+          schema-version (native-map-datum descriptor :schema-version)
           projection-validation
-          (if (vector? projections)
+          (if (= :vector (native-value-kind projections))
             (ae-projections-valid? projections [])
             {:valid? false :names []})
           fact-validation
-          (if (vector? facts)
+          (if (= :vector (native-value-kind facts))
             (ae-fact-transitions-valid? facts [])
             {:valid? false :names []})
           identity-validation
-          (if (vector? identities)
+          (if (= :vector (native-value-kind identities))
             (ae-identity-subjects-valid? identities [])
             {:valid? false :names []})]
-      (if (= (get descriptor :artifact)
-             :gravity/private-authenticated-envelope-descriptor)
-        (if (= (get descriptor :schema-version) 2)
-          (if (keyword? (get descriptor :stage))
-            (if (keyword? (get descriptor :artifact-kind))
+      (if (if (= :keyword (native-value-kind artifact))
+            (scalar-id-member? [:gravity/private-authenticated-envelope-descriptor] artifact)
+            false)
+        (if (if (ae-nonnegative-integer? schema-version)
+              (scalar-id-member? [2] schema-version)
+              false)
+          (if (= :keyword (native-value-kind (native-map-datum descriptor :stage)))
+            (if (= :keyword (native-value-kind (native-map-datum descriptor :artifact-kind)))
               (if (ae-source-revision-valid?
-                   (get descriptor :source-revision))
+                   (native-map-datum descriptor :source-revision))
                 (if (ae-projection-contract-valid? contract)
-                  (if (get projection-validation :valid?)
+                  (if (scalar-id-member? [true] (native-map-datum projection-validation :valid?))
                     (if (ae-nonempty? projections)
-                      (if (= (get projection-validation :names)
-                               (get contract
-                                    :required-semantic-projections))
-                          (if (get fact-validation :valid?)
+                      (if (native-data-equal?
+                           (native-map-datum projection-validation :names)
+                           (native-map-datum contract :required-semantic-projections))
+                          (if (scalar-id-member? [true] (native-map-datum fact-validation :valid?))
                             (if (ae-nonempty? facts)
-                              (if (= (get fact-validation :names)
-                                       (get contract
-                                            :required-fact-families))
+                              (if (native-data-equal?
+                                   (native-map-datum fact-validation :names)
+                                   (native-map-datum contract :required-fact-families))
                                   (if (ae-effect-capability-relation-valid?
-                                       (get descriptor
-                                            :effect-capability-relation))
+                                       (native-map-datum descriptor :effect-capability-relation))
                                     (if (ae-proof-composite-valid?
-                                         (get descriptor :proof-composite))
+                                         (native-map-datum descriptor :proof-composite))
                                       (if (ae-preservation-valid?
-                                           (get descriptor :preservation)
+                                           (native-map-datum descriptor :preservation)
                                            facts
-                                           (get fact-validation :names))
-                                        (if (get identity-validation :valid?)
+                                           (native-map-datum fact-validation :names))
+                                        (if (scalar-id-member? [true]
+                                             (native-map-datum identity-validation :valid?))
                                           (if (ae-nonempty? identities)
-                                            (if (=
-                                                   (get identity-validation
-                                                        :names)
-                                                   (get contract
-                                                        :required-identity-subjects))
-                                                (if (vector? lineage)
+                                            (if (native-data-equal?
+                                                 (native-map-datum identity-validation :names)
+                                                 (native-map-datum contract :required-identity-subjects))
+                                                (if (= :vector (native-value-kind lineage))
                                                   (if (ae-nonempty? lineage)
                                                     (if (ae-lineage-valid?
                                                            lineage [])
                                                         (if (ae-reference-closure-valid?
-                                                             (get descriptor
-                                                                  :reference-closure))
+                                                             (native-map-datum descriptor :reference-closure))
                                                           (if (ae-actual-path-provenance-valid?
-                                                               (get descriptor
-                                                                    :actual-path-provenance))
+                                                               (native-map-datum descriptor :actual-path-provenance))
                                                             {:valid? true
                                                              :reason :accepted}
                                                             {:valid? false
@@ -893,12 +894,12 @@
      :reason reason
      :phase phase
      :stage
-     (if (map? descriptor)
-       (get descriptor :stage)
+     (if (= :map (native-value-kind descriptor))
+       (native-map-datum descriptor :stage)
        :unknown)
      :artifact-kind
-     (if (map? descriptor)
-       (get descriptor :artifact-kind)
+     (if (= :map (native-value-kind descriptor))
+       (native-map-datum descriptor :artifact-kind)
        :unknown)
      :remediation :reconstruct-envelope-from-fresh-stage-products}]
    :containment {:fatal? true
@@ -908,119 +909,129 @@
                     :coordinator-assigns-normative-diagnostic-id]})
 
 (defn ae-build-projection-bindings
-  [projections contract-id state result]
-  (loop [projections projections contract-id contract-id state state result result]
-    (if (= (count projections) 0)
+  [projections contract-id state :- Map result]
+  (loop [projections (native-list-prepend-vector
+                      (native-rest-list []) (native-traversal-items projections))
+         state state
+         result (native-traversal-items result)]
+    (if (= (native-collection-count projections) 0)
       {:state state :bindings result}
-      (let [projection (first projections)
+      (let [projection (native-first-datum projections)
             content-request
             (ae-add-digest-request
              state
              {:domain :gravity/authenticated-envelope-projection-content-v1
-              :projection-name (get projection :name)
-              :projection-role (get projection :role)
-              :semantic-value (get projection :value)})
-            content-id (get content-request :ref)
+              :projection-name (native-map-datum projection :name)
+              :projection-role (native-map-datum projection :role)
+              :semantic-value (native-map-datum projection :value)})
+            content-id (native-map-datum content-request :ref)
             binding-request
             (ae-add-digest-request
-             (get content-request :state)
+             (native-first-map (native-datum-list (native-map-datum content-request :state)))
              {:domain :gravity/authenticated-envelope-projection-binding-v1
               :contract-id contract-id
-              :projection-name (get projection :name)
-              :projection-role (get projection :role)
-              :entry-count (get projection :entry-count)
+              :projection-name (native-map-datum projection :name)
+              :projection-role (native-map-datum projection :role)
+              :entry-count (native-map-datum projection :entry-count)
               :content-id content-id})
-            binding-id (get binding-request :ref)
+            binding-id (native-map-datum binding-request :ref)
             binding
-            {:name (get projection :name)
-             :role (get projection :role)
-             :entry-count (get projection :entry-count)
+            {:name (native-map-datum projection :name)
+             :role (native-map-datum projection :role)
+             :entry-count (native-map-datum projection :entry-count)
              :content-id content-id
              :binding-id binding-id}]
         (recur
-         (rest projections) contract-id
-         (get binding-request :state)
+         (native-rest-list projections)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
          (conj result binding))))))
 
 (defn ae-build-fact-transition-bindings
-  [facts contract-id state result]
-  (loop [facts facts contract-id contract-id state state result result]
-    (if (= (count facts) 0)
+  [facts contract-id state :- Map result]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         state state
+         result (native-traversal-items result)]
+    (if (= (native-collection-count facts) 0)
       {:state state :bindings result}
-      (let [fact (first facts)
+      (let [fact (native-first-datum facts)
             input-request
             (ae-add-digest-request
              state
              {:domain :gravity/authenticated-envelope-fact-input-v1
-              :fact-name (get fact :name)
-              :semantic-value (get fact :input)})
-            input-id (get input-request :ref)
+              :fact-name (native-map-datum fact :name)
+              :semantic-value (native-map-datum fact :input)})
+            input-id (native-map-datum input-request :ref)
             output-request
             (ae-add-digest-request
-             (get input-request :state)
+             (native-first-map (native-datum-list (native-map-datum input-request :state)))
              {:domain :gravity/authenticated-envelope-fact-output-v1
-              :fact-name (get fact :name)
-              :semantic-value (get fact :output)})
-            output-id (get output-request :ref)
+              :fact-name (native-map-datum fact :name)
+              :semantic-value (native-map-datum fact :output)})
+            output-id (native-map-datum output-request :ref)
             binding-request
             (ae-add-digest-request
-             (get output-request :state)
+             (native-first-map (native-datum-list (native-map-datum output-request :state)))
              {:domain :gravity/authenticated-envelope-fact-transition-v1
               :contract-id contract-id
-              :fact-name (get fact :name)
-              :disposition (get fact :disposition)
+              :fact-name (native-map-datum fact :name)
+              :disposition (native-map-datum fact :disposition)
               :input-content-id input-id
               :output-content-id output-id
-              :input-count (get fact :input-count)
-              :output-count (get fact :output-count)
-              :evidence-ids (get fact :evidence-ids)})
-            binding-id (get binding-request :ref)
+              :input-count (native-map-datum fact :input-count)
+              :output-count (native-map-datum fact :output-count)
+              :evidence-ids (native-map-datum fact :evidence-ids)})
+            binding-id (native-map-datum binding-request :ref)
             binding
-            {:name (get fact :name)
-             :disposition (get fact :disposition)
+            {:name (native-map-datum fact :name)
+             :disposition (native-map-datum fact :disposition)
              :input-content-id input-id
              :output-content-id output-id
-             :input-count (get fact :input-count)
-             :output-count (get fact :output-count)
-             :evidence-ids (get fact :evidence-ids)
+             :input-count (native-map-datum fact :input-count)
+             :output-count (native-map-datum fact :output-count)
+             :evidence-ids (native-map-datum fact :evidence-ids)
              :binding-id binding-id}]
         (recur
-         (rest facts) contract-id
-         (get binding-request :state)
+         (native-rest-list facts)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
          (conj result binding))))))
 
-(defn ae-build-identity-bindings [subjects state result checks]
-  (loop [subjects subjects state state result result checks checks]
-    (if (= (count subjects) 0)
+(defn ae-build-identity-bindings [subjects state :- Map result checks]
+  (loop [subjects (native-list-prepend-vector
+                   (native-rest-list []) (native-traversal-items subjects))
+         state state
+         result (native-traversal-items result)
+         checks (native-traversal-items checks)]
+    (if (= (native-collection-count subjects) 0)
       {:state state :bindings result :checks checks}
-      (let [subject (first subjects)
+      (let [subject (native-first-datum subjects)
             identity-request
             (ae-add-digest-request
              state
-             {:domain (get subject :domain)
-              :semantic-input (get subject :preimage)})
-            computed-id (get identity-request :ref)
+             {:domain (native-map-datum subject :domain)
+              :semantic-input (native-map-datum subject :preimage)})
+            computed-id (native-map-datum identity-request :ref)
             binding-request
             (ae-add-digest-request
-             (get identity-request :state)
+             (native-first-map (native-datum-list (native-map-datum identity-request :state)))
              {:domain :gravity/authenticated-envelope-identity-binding-v1
-              :identity-name (get subject :name)
-              :identity-domain (get subject :domain)
+              :identity-name (native-map-datum subject :name)
+              :identity-domain (native-map-datum subject :domain)
               :computed-id computed-id
-              :observed-id (get subject :observed-id)})
-            binding-id (get binding-request :ref)
-            binding {:name (get subject :name)
-                     :domain (get subject :domain)
+              :observed-id (native-map-datum subject :observed-id)})
+            binding-id (native-map-datum binding-request :ref)
+            binding {:name (native-map-datum subject :name)
+                     :domain (native-map-datum subject :domain)
                      :computed-id computed-id
-                     :observed-id (get subject :observed-id)
+                     :observed-id (native-map-datum subject :observed-id)
                      :binding-id binding-id}
-            check {:name (get subject :name)
-                   :domain (get subject :domain)
+            check {:name (native-map-datum subject :name)
+                   :domain (native-map-datum subject :domain)
                    :computed-id computed-id
-                   :observed-id (get subject :observed-id)}]
+                   :observed-id (native-map-datum subject :observed-id)}]
         (recur
-         (rest subjects)
-         (get binding-request :state)
+         (native-rest-list subjects)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
          (conj result binding)
          (conj checks check))))))
 
@@ -1030,93 +1041,93 @@
         (ae-add-digest-request
          initial-state
          {:domain :gravity/authenticated-envelope-contract-v1
-          :projection-contract (get descriptor :projection-contract)})
-        contract-id (get contract-request :ref)
+          :projection-contract (native-map-datum descriptor :projection-contract)})
+        contract-id (native-map-datum contract-request :ref)
         source-request
         (ae-add-digest-request
-         (get contract-request :state)
+         (native-first-map (native-datum-list (native-map-datum contract-request :state)))
          {:domain :gravity/authenticated-envelope-source-revision-v1
-          :source-revision (get descriptor :source-revision)})
-        source-revision-id (get source-request :ref)
+          :source-revision (native-map-datum descriptor :source-revision)})
+        source-revision-id (native-map-datum source-request :ref)
         projection-product
         (ae-build-projection-bindings
-         (get descriptor :semantic-projections)
-         contract-id (get source-request :state) [])
-        projection-bindings (get projection-product :bindings)
+         (native-map-datum descriptor :semantic-projections)
+         contract-id (native-first-map (native-datum-list (native-map-datum source-request :state))) [])
+        projection-bindings (native-map-datum projection-product :bindings)
         projection-set-request
         (ae-add-digest-request
-         (get projection-product :state)
+         (native-first-map (native-datum-list (native-map-datum projection-product :state)))
          {:domain :gravity/authenticated-envelope-projection-set-v1
           :contract-id contract-id
           :bindings projection-bindings})
-        projection-set-id (get projection-set-request :ref)
+        projection-set-id (native-map-datum projection-set-request :ref)
         fact-product
         (ae-build-fact-transition-bindings
-         (get descriptor :fact-transitions)
-         contract-id (get projection-set-request :state) [])
-        fact-bindings (get fact-product :bindings)
+         (native-map-datum descriptor :fact-transitions)
+         contract-id (native-first-map (native-datum-list (native-map-datum projection-set-request :state))) [])
+        fact-bindings (native-map-datum fact-product :bindings)
         fact-set-request
         (ae-add-digest-request
-         (get fact-product :state)
+         (native-first-map (native-datum-list (native-map-datum fact-product :state)))
          {:domain :gravity/authenticated-envelope-fact-transition-set-v1
           :contract-id contract-id
           :bindings fact-bindings})
-        fact-set-id (get fact-set-request :ref)
+        fact-set-id (native-map-datum fact-set-request :ref)
         relation-request
         (ae-add-digest-request
-         (get fact-set-request :state)
+         (native-first-map (native-datum-list (native-map-datum fact-set-request :state)))
          {:domain
           :gravity/authenticated-envelope-effect-capability-relation-v1
-          :relation (get descriptor :effect-capability-relation)
+          :relation (native-map-datum descriptor :effect-capability-relation)
           :fact-transition-set-id fact-set-id})
-        relation-id (get relation-request :ref)
+        relation-id (native-map-datum relation-request :ref)
         proof-request
         (ae-add-digest-request
-         (get relation-request :state)
+         (native-first-map (native-datum-list (native-map-datum relation-request :state)))
          {:domain :gravity/authenticated-envelope-proof-composite-v1
-          :proof-composite (get descriptor :proof-composite)
+          :proof-composite (native-map-datum descriptor :proof-composite)
           :effect-capability-relation-id relation-id})
-        proof-composite-id (get proof-request :ref)
+        proof-composite-id (native-map-datum proof-request :ref)
         preservation-request
         (ae-add-digest-request
-         (get proof-request :state)
+         (native-first-map (native-datum-list (native-map-datum proof-request :state)))
          {:domain :gravity/authenticated-envelope-preservation-v1
-          :preservation (get descriptor :preservation)
+          :preservation (native-map-datum descriptor :preservation)
           :fact-transition-set-id fact-set-id
           :proof-composite-id proof-composite-id})
-        preservation-id (get preservation-request :ref)
+        preservation-id (native-map-datum preservation-request :ref)
         identity-product
         (ae-build-identity-bindings
-         (get descriptor :identity-subjects)
-         (get preservation-request :state) [] [])
-        identity-bindings (get identity-product :bindings)
-        identity-checks (get identity-product :checks)
+         (native-map-datum descriptor :identity-subjects)
+         (native-first-map (native-datum-list (native-map-datum preservation-request :state))) [] [])
+        identity-bindings (native-map-datum identity-product :bindings)
+        identity-checks (native-map-datum identity-product :checks)
         identity-set-request
         (ae-add-digest-request
-         (get identity-product :state)
+         (native-first-map (native-datum-list (native-map-datum identity-product :state)))
          {:domain :gravity/authenticated-envelope-identity-set-v1
           :contract-id contract-id
           :bindings identity-bindings})
-        identity-set-id (get identity-set-request :ref)
+        identity-set-id (native-map-datum identity-set-request :ref)
         lineage-request
         (ae-add-digest-request
-         (get identity-set-request :state)
+         (native-first-map (native-datum-list (native-map-datum identity-set-request :state)))
          {:domain :gravity/authenticated-envelope-lineage-v1
-          :lineage (get descriptor :lineage)})
-        lineage-id (get lineage-request :ref)
+          :lineage (native-map-datum descriptor :lineage)})
+        lineage-id (native-map-datum lineage-request :ref)
         reference-request
         (ae-add-digest-request
-         (get lineage-request :state)
+         (native-first-map (native-datum-list (native-map-datum lineage-request :state)))
          {:domain :gravity/authenticated-envelope-reference-closure-v1
-          :reference-closure (get descriptor :reference-closure)})
-        reference-closure-id (get reference-request :ref)
+          :reference-closure (native-map-datum descriptor :reference-closure)})
+        reference-closure-id (native-map-datum reference-request :ref)
         semantic-request
         (ae-add-digest-request
-         (get reference-request :state)
+         (native-first-map (native-datum-list (native-map-datum reference-request :state)))
          {:domain :gravity/authenticated-envelope-semantic-identity-v1
           :schema-version 2
-          :stage (get descriptor :stage)
-          :artifact-kind (get descriptor :artifact-kind)
+          :stage (native-map-datum descriptor :stage)
+          :artifact-kind (native-map-datum descriptor :artifact-kind)
           :source-revision-id source-revision-id
           :contract-id contract-id
           :semantic-projection-set-id projection-set-id
@@ -1127,21 +1138,21 @@
           :identity-set-id identity-set-id
           :lineage-id lineage-id
           :reference-closure-id reference-closure-id})
-        semantic-id (get semantic-request :ref)
+        semantic-id (native-map-datum semantic-request :ref)
         artifact-request
         (ae-add-digest-request
-         (get semantic-request :state)
+         (native-first-map (native-datum-list (native-map-datum semantic-request :state)))
          {:domain :gravity/authenticated-envelope-artifact-v1
           :schema-version 2
-          :stage (get descriptor :stage)
-          :artifact-kind (get descriptor :artifact-kind)
+          :stage (native-map-datum descriptor :stage)
+          :artifact-kind (native-map-datum descriptor :artifact-kind)
           :semantic-id semantic-id})
-        artifact-id (get artifact-request :ref)
+        artifact-id (native-map-datum artifact-request :ref)
         semantic-template-base
         {:artifact :gravity/authenticated-envelope
          :schema-version 2
-         :stage (get descriptor :stage)
-         :artifact-kind (get descriptor :artifact-kind)
+         :stage (native-map-datum descriptor :stage)
+         :artifact-kind (native-map-datum descriptor :artifact-kind)
          :contract-id contract-id
          :source-revision-id source-revision-id
          :semantic-projection-bindings projection-bindings
@@ -1167,28 +1178,28 @@
          :clojure-seed-boundary? true}
         semantic-root-request
         (ae-add-digest-request
-         (get artifact-request :state)
+         (native-first-map (native-datum-list (native-map-datum artifact-request :state)))
          {:domain :gravity/authenticated-envelope-semantic-root-v1
           :semantic-envelope semantic-template-base})
-        semantic-root (get semantic-root-request :ref)
+        semantic-root (native-map-datum semantic-root-request :ref)
         provenance-request
         (ae-add-digest-request
-         (get semantic-root-request :state)
+         (native-first-map (native-datum-list (native-map-datum semantic-root-request :state)))
          {:domain :gravity/authenticated-envelope-provenance-binding-v1
           :semantic-envelope-id semantic-root
           :actual-path-provenance
-          (get descriptor :actual-path-provenance)})
-        provenance-root (get provenance-request :ref)
+          (native-map-datum descriptor :actual-path-provenance)})
+        provenance-root (native-map-datum provenance-request :ref)
         artifact-template
         (assoc
          (assoc
           (assoc semantic-template-base
                  :semantic-envelope-id semantic-root)
           :actual-path-provenance
-          (get descriptor :actual-path-provenance))
+          (native-map-datum descriptor :actual-path-provenance))
          :provenance-binding-id provenance-root)
-        final-state (get provenance-request :state)
-        requests (get final-state :requests)]
+        final-state (native-first-map (native-datum-list (native-map-datum provenance-request :state)))
+        requests (native-map-datum final-state :requests)]
     {:status :accepted
        :artifact-template artifact-template
        :digest-requests requests
@@ -1208,30 +1219,30 @@
 
 (defn authenticated-envelope-build-template [descriptor]
   (let [validation (ae-descriptor-validation descriptor)]
-    (if (get validation :valid?)
+    (if (scalar-id-member? [true] (native-map-datum validation :valid?))
       (ae-build-accepted-template descriptor)
-      (ae-rejection descriptor (get validation :reason) :validation))))
+      (ae-rejection descriptor (native-map-datum validation :reason) :validation))))
 
 (defn authenticated-envelope-verify-template
   [descriptor artifact-template digest-requests]
   (let [expected
         (authenticated-envelope-build-template descriptor)]
-    (if (= (get expected :status) :rejected)
+    (if (scalar-id-member? [:rejected] (native-map-datum expected :status))
       expected
-      (if (= artifact-template (get expected :artifact-template))
-        (if (= digest-requests (get expected :digest-requests))
+      (if (native-data-equal? artifact-template (native-map-datum expected :artifact-template))
+        (if (native-data-equal? digest-requests (native-map-datum expected :digest-requests))
           {:status :template-replay-passed
            :artifact-template artifact-template
-           :digest-graph-root (get expected :digest-graph-root)
-           :digest-graph-roots (get expected :digest-graph-roots)
+           :digest-graph-root (native-map-datum expected :digest-graph-root)
+           :digest-graph-roots (native-map-datum expected :digest-graph-roots)
            :semantic-envelope-root
-           (get expected :semantic-envelope-root)
+           (native-map-datum expected :semantic-envelope-root)
            :provenance-binding-root
-           (get expected :provenance-binding-root)
-           :identity-checks (get expected :identity-checks)
+           (native-map-datum expected :provenance-binding-root)
+           :identity-checks (native-map-datum expected :identity-checks)
            :identity-enforcement :pending-host-resolution
            :eligible-for-contextual-acceptance? false
-           :request-count (count digest-requests)
+           :request-count (native-collection-count digest-requests)
            :semantic-authority :gravity-source
            :checks [:fresh-descriptor-replay
                     :exact-artifact-template-replay
