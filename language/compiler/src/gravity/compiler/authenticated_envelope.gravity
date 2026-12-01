@@ -125,7 +125,9 @@
   (sha256-id-vector? values))
 
 (defn ae-scalar-identity? [value]
-  (native-reference-id? value))
+  (if (= :string (native-value-kind value))
+    (ae-logical-reference-id? value)
+    (native-reference-id? value)))
 
 (defn ae-exact-digest-ref? [value]
   (singleton-ordinal-map? value :digest-ref))
