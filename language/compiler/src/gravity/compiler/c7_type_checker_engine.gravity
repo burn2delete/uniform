@@ -24851,14 +24851,14 @@
    function-types binding-types {}))
 
 (defn sh08-ft-first-unknown-node [nodes type-table]
-  (if (= (count nodes) 0)
-    nil
-    (let [node (first nodes)
-          node-type
-          (get type-table (get node :node-id) :gravity.type/unknown)]
-      (if (sh08-ft-known? node-type)
-        (sh08-ft-first-unknown-node (rest nodes) type-table)
-        node))))
+  (loop [remaining nodes]
+    (if (= (count remaining) 0)
+      nil
+      (let [node (first remaining)
+            node-type (get type-table (get node :node-id) :gravity.type/unknown)]
+        (if (sh08-ft-known? node-type)
+          (recur (rest remaining))
+          node)))))
 
 (defn sh08-ft-function-facts
   [function-types nodes module]

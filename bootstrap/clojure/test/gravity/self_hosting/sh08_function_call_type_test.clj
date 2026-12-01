@@ -368,6 +368,19 @@
                     (some #(contains? #{'sh08-im-producers
                                         'sh08-ft-function-type-core-artifact-with-imports} (first %)) calls)))))))
 
+(deftest sh08-unresolved-node-scan-development-kernel
+  (let [nodes (mapv (fn [index] {:node-id (str "sha256:" (format "%064x" index))})
+                    (range 4096))
+        types (zipmap (map :node-id nodes) (repeat :gravity.type/keyword))
+        first-gap (nth nodes 3500)
+        second-gap (nth nodes 3900)]
+    (is (nil? (invoke-c7 'sh08-ft-first-unknown-node [nodes types])))
+    (is (= first-gap
+           (invoke-c7 'sh08-ft-first-unknown-node
+                      [nodes (-> types
+                                 (assoc (:node-id first-gap) :gravity.type/unknown)
+                                 (dissoc (:node-id second-gap)))])))))
+
 (deftest sh08-atomic-signature-inference-development-kernel
   ;; Execute the current Gravity inference algorithm with normalized records;
   ;; this does not substitute for authenticated B47/C7 composition.
