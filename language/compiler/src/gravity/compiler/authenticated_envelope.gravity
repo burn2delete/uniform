@@ -133,16 +133,17 @@
 (defn ae-order-digest-dependencies [requests references]
   ; The builder appends requests in ordinal order. Retain all references
   ; when any ordinal is missing so the graph verifier can reject the input.
-  (loop [requests requests ordered (native-traversal-items [])]
-    (if (= (native-collection-count ordered) (native-collection-count references))
-      ordered
-      (if (= (native-collection-count requests) 0)
-        references
-        (let [ordinal (native-map-ordinal (native-first-map requests) :ordinal)]
-          (recur (native-rest-list requests)
-                 (if (ae-vector-contains? references ordinal)
-                   (conj ordered ordinal)
-                   ordered)))))))
+  (let [references (native-traversal-items references)]
+    (loop [requests requests ordered (native-traversal-items [])]
+      (if (= (native-collection-count ordered) (native-collection-count references))
+        ordered
+        (if (= (native-collection-count requests) 0)
+          references
+          (let [ordinal (native-map-ordinal (native-first-map requests) :ordinal)]
+            (recur (native-rest-list requests)
+                   (if (ae-vector-contains? references ordinal)
+                     (conj ordered ordinal)
+                     ordered))))))))
 
 (defn ae-push-children [children pending]
   (native-list-prepend-vector pending children))
@@ -169,7 +170,8 @@
 
 (defn ae-collect-digest-refs [value result]
   ; The explicit stack retains depth-first, key-before-value discovery.
-  (loop [pending (native-datum-list value) result result]
+  (loop [pending (native-datum-list value)
+         result (native-traversal-items result)]
     (if (= (count pending) 0)
       result
       (let [value (native-first-datum pending)
@@ -271,7 +273,7 @@
             dependencies
             (ae-order-digest-dependencies
              requests
-             (ae-collect-digest-refs preimage (native-traversal-items [])))
+             (ae-collect-digest-refs preimage []))
             request {:key ordinal
                      :ordinal ordinal
                      :algorithm :sha256
