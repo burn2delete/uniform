@@ -343,20 +343,23 @@
          :plan-semantic-hash :functions-semantic-hash
          :builder-function :builder-semantic-hash
          :function-shapes))
-    (if (keyword? (get revision :owner))
-      (if (= (get revision :source-language) :gravity)
+    (if (= :keyword (native-value-kind (native-map-datum revision :owner)))
+      (if (let [language (native-map-datum revision :source-language)]
+            (if (= :keyword (native-value-kind language))
+              (scalar-id-member? [:gravity] language)
+              false))
         (if (ae-logical-source-path?
-             (get revision :logical-source-path))
-            (if (ae-sha256-id? (get revision :source-content-hash))
-              (if (ae-positive-integer? (get revision :source-byte-count))
-                (if (ae-sha256-id? (get revision :plan-semantic-hash))
+             (native-map-datum revision :logical-source-path))
+            (if (ae-sha256-id? (native-map-datum revision :source-content-hash))
+              (if (ae-positive-integer? (native-map-datum revision :source-byte-count))
+                (if (ae-sha256-id? (native-map-datum revision :plan-semantic-hash))
                   (if (ae-sha256-id?
-                       (get revision :functions-semantic-hash))
-                    (if (symbol? (get revision :builder-function))
+                       (native-map-datum revision :functions-semantic-hash))
+                    (if (= :symbol (native-value-kind (native-map-datum revision :builder-function)))
                       (if (ae-sha256-id?
-                           (get revision :builder-semantic-hash))
-                        (if (map? (get revision :function-shapes))
-                          (if (ae-nonempty? (get revision :function-shapes))
+                           (native-map-datum revision :builder-semantic-hash))
+                        (if (= :map (native-value-kind (native-map-datum revision :function-shapes)))
+                          (if (ae-nonempty? (native-map-datum revision :function-shapes))
                             (ae-path-neutral-semantic-value? revision)
                             false)
                           false)

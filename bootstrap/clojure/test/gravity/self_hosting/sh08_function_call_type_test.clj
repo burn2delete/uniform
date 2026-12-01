@@ -8231,8 +8231,9 @@
 
 (deftest sh08-checked-integer-sign-development-kernel
   (doseq [[operation relation] [['nonnegative-integer? :at-least-zero]
-                                ['positive-integer? :greater-than-zero]]]
-    (let [input (integral-ordering-input operation [:gravity.type/unknown])
+                                ['positive-integer? :greater-than-zero]]
+          type [:gravity.type/unknown :gravity.type/compiler-datum]]
+    (let [input (integral-ordering-input operation [type])
           result (integer-predicate-derived input)]
       (is (= :accepted (:status result)))
       (is (= :gravity.type/bool (:type result)))

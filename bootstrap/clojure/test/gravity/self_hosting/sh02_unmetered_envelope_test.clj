@@ -366,6 +366,15 @@
                            plan 'native-data-equal? [[hostile] [nil]])))))
     (is (zero? @calls))))
 
+(deftest source-revision-validates-values-from-checked-fields
+  (let [revision (:source-revision @descriptor)
+        valid? #(invoke-current-envelope 'ae-source-revision-valid? [%])]
+    (is (true? (valid? revision)))
+    (doseq [[field value] [[:owner "compiler"] [:source-language [:gravity]]
+                           [:source-byte-count -1] [:source-byte-count 0.5]
+                           [:builder-function "build"] [:function-shapes []]]]
+      (is (false? (valid? (assoc revision field value)))))))
+
 (deftest envelope-entry-count-validates-native-collections-without-reading-payloads
   (doseq [[value expected] [[nil 0] [:scalar 1] [false 1] ["text" 1] [{} 0]
                             [{:key :value} 1] [(subvec [0 1 2] 1) 2]
