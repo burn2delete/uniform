@@ -886,31 +886,33 @@
     {:valid? false :reason :descriptor-shape}))
 
 (defn ae-rejection [descriptor reason phase]
-  {:status :rejected
-   :fatal? true
-   :artifact-template nil
-   :digest-requests []
-   :digest-graph-roots []
-   :diagnostics
-   [{:artifact :gravity/authenticated-envelope-rejection
-     :schema-version 1
-     :diagnostic-family :coordinator-mapped
-     :reason reason
-     :phase phase
-     :stage
-     (if (= :map (native-value-kind descriptor))
-       (native-map-datum descriptor :stage)
-       (native-first-datum (native-datum-list :unknown)))
-     :artifact-kind
-     (if (= :map (native-value-kind descriptor))
-       (native-map-datum descriptor :artifact-kind)
-       (native-first-datum (native-datum-list :unknown)))
-     :remediation :reconstruct-envelope-from-fresh-stage-products}]
-   :containment {:fatal? true
-                 :stop-after :authenticated-envelope
-                 :downstream-artifacts-forbidden true}
-   :claim-boundary [:content-and-context-consistency
-                    :coordinator-assigns-normative-diagnostic-id]})
+  (native-first-map
+   (native-datum-list
+    {:status :rejected
+     :fatal? true
+     :artifact-template nil
+     :digest-requests []
+     :digest-graph-roots []
+     :diagnostics
+     [{:artifact :gravity/authenticated-envelope-rejection
+       :schema-version 1
+       :diagnostic-family :coordinator-mapped
+       :reason reason
+       :phase phase
+       :stage
+       (if (= :map (native-value-kind descriptor))
+         (native-map-datum descriptor :stage)
+         (native-first-datum (native-datum-list :unknown)))
+       :artifact-kind
+       (if (= :map (native-value-kind descriptor))
+         (native-map-datum descriptor :artifact-kind)
+         (native-first-datum (native-datum-list :unknown)))
+       :remediation :reconstruct-envelope-from-fresh-stage-products}]
+     :containment {:fatal? true
+                   :stop-after :authenticated-envelope
+                   :downstream-artifacts-forbidden true}
+     :claim-boundary [:content-and-context-consistency
+                      :coordinator-assigns-normative-diagnostic-id]})))
 
 (defn ae-build-projection-bindings
   [projections contract-id state :- Map result]
@@ -1204,7 +1206,9 @@
          :provenance-binding-id provenance-root)
         final-state (native-first-map (native-datum-list (native-map-datum provenance-request :state)))
         requests (native-map-datum final-state :requests)]
-    {:status :accepted
+    (native-first-map
+     (native-datum-list
+      {:status :accepted
        :artifact-template artifact-template
        :digest-requests requests
        :digest-graph-root semantic-root
@@ -1219,7 +1223,7 @@
         :scope :reusable-authenticated-envelope
         :semantic-root-path-neutral? true
         :physical-provenance-separate? true
-        :self-hosted? false}}))
+        :self-hosted? false}}))))
 
 (defn authenticated-envelope-build-template [descriptor :- CompilerDatum]
   (let [validation (ae-descriptor-validation descriptor)]
@@ -1237,25 +1241,27 @@
       expected
       (if (native-data-equal? artifact-template (native-map-datum expected :artifact-template))
         (if (native-data-equal? digest-requests (native-map-datum expected :digest-requests))
-          {:status :template-replay-passed
-           :artifact-template artifact-template
-           :digest-graph-root (native-map-datum expected :digest-graph-root)
-           :digest-graph-roots (native-map-datum expected :digest-graph-roots)
-           :semantic-envelope-root
-           (native-map-datum expected :semantic-envelope-root)
-           :provenance-binding-root
-           (native-map-datum expected :provenance-binding-root)
-           :identity-checks (native-map-datum expected :identity-checks)
-           :identity-enforcement :pending-host-resolution
-           :eligible-for-contextual-acceptance? false
-           :request-count (native-collection-count digest-requests)
-           :semantic-authority :gravity-source
-           :checks [:fresh-descriptor-replay
-                    :exact-artifact-template-replay
-                    :exact-digest-request-replay
-                    :path-neutral-semantic-root
-                    :separate-physical-provenance-root]
-           :diagnostics []}
+          (native-first-map
+           (native-datum-list
+            {:status :template-replay-passed
+             :artifact-template artifact-template
+             :digest-graph-root (native-map-datum expected :digest-graph-root)
+             :digest-graph-roots (native-map-datum expected :digest-graph-roots)
+             :semantic-envelope-root
+             (native-map-datum expected :semantic-envelope-root)
+             :provenance-binding-root
+             (native-map-datum expected :provenance-binding-root)
+             :identity-checks (native-map-datum expected :identity-checks)
+             :identity-enforcement :pending-host-resolution
+             :eligible-for-contextual-acceptance? false
+             :request-count (native-collection-count digest-requests)
+             :semantic-authority :gravity-source
+             :checks [:fresh-descriptor-replay
+                      :exact-artifact-template-replay
+                      :exact-digest-request-replay
+                      :path-neutral-semantic-root
+                      :separate-physical-provenance-root]
+             :diagnostics []}))
           (ae-rejection descriptor
                         (native-first-datum (native-datum-list :digest-request-replay))
                         :verification))
