@@ -1745,7 +1745,7 @@
    :raw-bytes raw-bytes})
 
 (defn sh03-decode-one-utf8-scalar [source-bytes position]
-  (let [size (count source-bytes)
+  (let [size (native-collection-count source-bytes)
         first-byte (sh03-byte-at source-bytes position)]
     (if (<= first-byte 127)
       (sh03-utf8-scalar first-byte 1 [first-byte])
@@ -1866,7 +1866,7 @@
 (defn sh03-decode-source-bytes [source-unit source-bytes]
   (if (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
                                     (native-first-datum [source-bytes]))
-    (let [source-byte-count (count source-bytes)]
+    (let [source-byte-count (native-collection-count source-bytes)]
     (loop [position 0
            scalar-index 0
            utf16-index 0
