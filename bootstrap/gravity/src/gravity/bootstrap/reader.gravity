@@ -1420,11 +1420,7 @@
       (recur (rest remaining) (str result (first remaining))))))
 
 (defn sh03-exact-keys? [value expected]
-  (if (map? value)
-    (if (= (count value) (count expected))
-      (= (set (keys value)) expected)
-      false)
-    false))
+  (exact-keyword-keys? value expected))
 
 (defn sh03-lowercase-hex? [characters]
   (loop [remaining characters]

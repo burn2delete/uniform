@@ -237,6 +237,17 @@
         (is (boolean? actual))
         (is (= expected actual) (pr-str characters))))))
 
+(deftest sh03-current-source-exact-keyword-fields
+  (let [expected #{:path :extension}
+        value {:path "module.gravity" :extension nil}
+        matches? #(current-sh03-seed-execute 'sh03-exact-keys? [% expected])]
+    (is (true? (matches? value)))
+    (is (true? (current-sh03-seed-execute 'sh03-exact-keys? [{} #{}])))
+    (is (false? (matches? (dissoc value :extension))))
+    (is (false? (matches? (assoc value :extra true))))
+    (is (false? (matches? {:path "module.gravity" "extension" nil})))
+    (is (false? (matches? [[:path "module.gravity"] [:extension nil]])))))
+
 (deftest sh03-current-source-sha256-caller-seed-behavior
   (let [suffix (apply str (take 64 (cycle "0123456789abcdef")))
         valid (str "sha256:" suffix)
