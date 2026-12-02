@@ -12669,7 +12669,8 @@
                                                  {} {} {} [] context])))))
 
 (deftest sh08-exact-integer-arithmetic-development-kernel
-  (doseq [operation '[exact-integer-add exact-integer-subtract exact-integer-multiply]
+  (doseq [operation '[exact-integer-add exact-integer-subtract exact-integer-multiply
+                      nonnegative-integer-quotient]
           types [[:gravity.type/integer :gravity.type/compiler-datum]
                  [:gravity.type/i64 :gravity.type/u64]
                  [:gravity.type/never :gravity.type/integer]]]
@@ -12679,6 +12680,10 @@
           transfer? (some #{:gravity.type/never} types)]
       (is (= :gravity.type/applied-exact-integer-arithmetic (:kind descriptor)))
       (is (= :runtime-checked (:safety descriptor)))
+      (is (= (if (= 'nonnegative-integer-quotient operation)
+               :checked-native-nonnegative-dividend-and-positive-divisor
+               :checked-native-exact-integer-operands-and-result)
+             (:safety-rule descriptor)))
       (is (= :exact-promotion (:numeric-mode descriptor)))
       (is (= (if transfer? :gravity.type/never :gravity.type/integer) (:result-type descriptor)))
       (is (= (if transfer? [] [:memory/allocate]) (:direct-effects descriptor)))

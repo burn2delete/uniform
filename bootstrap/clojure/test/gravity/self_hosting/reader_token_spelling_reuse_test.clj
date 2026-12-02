@@ -75,6 +75,11 @@
     (is (= [48] (execute 'sh03-normalize-decimal-digits [nil])))
     (is (= [49 48] (normalize "00010")))))
 
+(deftest decimal-digit-extraction-preserves-arbitrary-precision
+  (doseq [value [0 10 1010 Long/MAX_VALUE 1844674407370955161700N]]
+    (is (= (mapv int (str value))
+           (execute 'sh03-nonnegative-integer-decimal-digits [value])))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"

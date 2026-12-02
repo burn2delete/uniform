@@ -68,6 +68,12 @@ prevents invocation. C7 records runtime operand validation, exact promotion,
 and possible integer result allocation. No fixed width or range follows
 from the result type.
 
+The compiler-artifact operation `nonnegative-integer-quotient` checks that
+both operands are native exact Integers, that the dividend is nonnegative,
+and that the divisor is positive. It returns the Integer quotient, rounded
+down, after evaluating both operands once in source order. C7 retains the
+runtime sign and zero-divisor checks and records possible result allocation.
+
 ## Dependencies
 
 - `L2`, `L5`, `L6`, `L9`, and `L10` for numeric types, effects, capabilities, ownership of artifacts, and collection interaction.

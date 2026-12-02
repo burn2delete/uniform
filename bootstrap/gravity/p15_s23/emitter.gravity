@@ -4810,7 +4810,8 @@
 ; L5/L13/STD5/SAFE9: an applied intrinsic is evidence at one direct
 ; operator occurrence, never a callable type on a binding or a math import.
 (defn p15-s23-exact-integer-operation? [operation]
-  (contains? '#{exact-integer-add exact-integer-subtract exact-integer-multiply} operation))
+  (contains? '#{exact-integer-add exact-integer-subtract exact-integer-multiply
+                nonnegative-integer-quotient} operation))
 
 (defn p15-s23-io-binding? [binding module]
   (p15-s23-typed-all
@@ -4883,7 +4884,8 @@
                                              > :gravity.math.core/integral-greater-than >= :gravity.math.core/integral-greater-or-equal
                                              exact-integer-add :gravity.math.core/exact-integer-add
                                              exact-integer-subtract :gravity.math.core/exact-integer-subtract
-                                             exact-integer-multiply :gravity.math.core/exact-integer-multiply} operation)
+                                             exact-integer-multiply :gravity.math.core/exact-integer-multiply
+                                             nonnegative-integer-quotient :gravity.math.core/checked-nonnegative-integer-quotient} operation)
        :semantic-owner 'gravity.math :layer0-owner 'gravity.math.core :resolution :gravity.core-compatibility
        :operator-node-id (get operator :node-id) :operator-binding-id binding-id :call-core-node-id (get node :node-id)
        :source (get node :source) :operator-source (get operator :source) :source-call call :source-edge edge :source-binding binding
@@ -4893,7 +4895,10 @@
        :profile (get module :profile) :target (get module :target)
        :numeric-mode (if arithmetic? :exact-promotion :proof-required)
        :safety (if arithmetic? :runtime-checked :proven-safe)
-       :safety-rule (if arithmetic? :checked-native-exact-integer-operands-and-result
+       :safety-rule (if arithmetic?
+                      (if (= operation 'nonnegative-integer-quotient)
+                        :checked-native-nonnegative-dividend-and-positive-divisor
+                        :checked-native-exact-integer-operands-and-result)
                       :same-integral-total-order-no-conversion-overflow-or-rounding)
        :latent-effects [] :capabilities [] :thrown-error-effects [] :application (if invoked? :normal :not-invoked)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}]

@@ -194,7 +194,7 @@
 
 (deftest body-integral-ordering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
-  (doseq [operation ['< 'exact-integer-add]]
+  (doseq [operation ['< 'exact-integer-add 'nonnegative-integer-quotient]]
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'integral-ordering-input)
         c7 (ns-resolve upstream 'invoke-c7)

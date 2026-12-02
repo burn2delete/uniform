@@ -19952,7 +19952,7 @@
 
 (deftest current-gravity-integral-ordering-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
-  (doseq [operation ['< 'exact-integer-multiply]]
+  (doseq [operation ['< 'exact-integer-multiply 'nonnegative-integer-quotient]]
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'integral-ordering-input)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
@@ -20011,6 +20011,12 @@
     (is (= -9223372036854775809N (invoke 'exact-integer-subtract Long/MIN_VALUE 1)))
     (is (= 18446744073709551614N (invoke 'exact-integer-multiply Long/MAX_VALUE 2)))
     (is (= -5 (invoke 'exact-integer-add (byte 2) -7N)))
+    (is (= 9223372036854775808N (invoke 'nonnegative-integer-quotient 18446744073709551617N 2)))
+    (is (= 0 (invoke 'nonnegative-integer-quotient 0 1)))
+    (doseq [[left right] [[-1 2] [1 0] [1 -2] [1 2M] [1.0 2]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke 'nonnegative-integer-quotient left right)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
     (doseq [value [nil "2" 2M 2.0 [2]]]
       (is (= "L2-BUILTIN-ERROR"
              (try (invoke 'exact-integer-add value 1)

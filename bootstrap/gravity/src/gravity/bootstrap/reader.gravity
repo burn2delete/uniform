@@ -2363,17 +2363,18 @@
     (native-traversal-items [48])
     (sh03-trim-leading-zeroes digits)))
 
-(defn sh03-nonnegative-integer-decimal-digits [value]
-  (if (= value 0)
-    [48]
-    (loop [remaining value result []]
-      (if (= remaining 0)
-        result
-        (let [next (quot remaining 10)
-              digit (- remaining (* next 10))]
-          (recur next
-                 (sh03-append (native-first-datum [[(+ 48 digit)]])
-                              (native-first-datum [result]))))))))
+(defn sh03-nonnegative-integer-decimal-digits [value :- CompilerDatum]
+  (let [magnitude (exact-integer-add value 0)]
+    (if (= magnitude 0)
+      (native-traversal-items [48])
+      (loop [remaining magnitude result (native-traversal-items [])]
+        (if (= remaining 0)
+          result
+          (let [next (nonnegative-integer-quotient remaining 10)
+                digit (exact-integer-subtract remaining (exact-integer-multiply next 10))]
+            (recur next
+                   (sh03-append (native-first-datum [[(exact-integer-add 48 digit)]])
+                                (native-first-datum [result])))))))))
 
 (defn sh03-canonical-decimal-power [sign digits]
   (let [digits (sh03-normalize-decimal-digits (native-first-datum [digits]))]
@@ -2395,7 +2396,7 @@
         right-sign (if (< adjustment 0) -1 1)
         right
         (sh03-nonnegative-integer-decimal-digits
-         (if (< adjustment 0) (- 0 adjustment) adjustment))]
+         (native-first-datum [(if (< adjustment 0) (exact-integer-subtract 0 adjustment) adjustment)]))]
     (if (= right [48])
       (sh03-canonical-decimal-power exponent-sign left)
       (if (= left [48])

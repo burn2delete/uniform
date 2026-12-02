@@ -400,7 +400,7 @@
       utf8-continuation-byte?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-unsigned-byte-in-range? plan (nth args 0) 128 191))
-      (exact-integer-add exact-integer-subtract exact-integer-multiply)
+      (exact-integer-add exact-integer-subtract exact-integer-multiply nonnegative-integer-quotient)
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (when-not (every? #(= :integer (p15-s23-stage2-native-value-kind plan %)) args)
             (throw (IllegalArgumentException. (str callee " requires two native exact Integers"))))
@@ -408,7 +408,12 @@
             (case callee
               exact-integer-add (+' left right)
               exact-integer-subtract (-' left right)
-              exact-integer-multiply (*' left right))))
+              exact-integer-multiply (*' left right)
+              nonnegative-integer-quotient
+              (if (and (not (neg? left)) (pos? right))
+                (quot left right)
+                (throw (IllegalArgumentException.
+                        "nonnegative-integer-quotient requires a nonnegative dividend and a positive divisor"))))))
       native-map-entry-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-map-entry-list plan (nth args 0)))
