@@ -2897,247 +2897,198 @@
     (native-map-entry-list right)
     (native-traversal-items (native-map-entry-list left)))))
 
-(defn sh03-lexical-rejection [rule engine reason span raw facts token-id]
-  {:status :rejected
-   :rule rule
-   :engine engine
-   :reason reason
-   :span span
-   :raw raw
-   :facts facts
-   :token-id token-id
-   :form-id nil
-   :related []})
+(defn sh03-lexical-rejection
+  [rule :- CompilerDatum engine :- CompilerDatum reason :- CompilerDatum
+   span :- CompilerDatum raw :- CompilerDatum facts :- CompilerDatum token-id :- CompilerDatum]
+  (native-first-map
+   [{:status :rejected
+     :rule rule
+     :engine engine
+     :reason reason
+     :span span
+     :raw raw
+     :facts facts
+     :token-id token-id
+     :form-id nil
+     :related []}]))
 
-(defn sh03-scan-tokens [characters]
-  (let [bounds (sh03-bounds-record)]
-  (loop [position 0 token-index 0 tokens []]
-    (if (= position (count characters))
-      {:status :accepted :tokens tokens}
-      (let [character-data (native-first-datum [characters])
-            position-data (native-first-datum [position])
-            token-index-data (native-first-datum [token-index])
-            nil-data (native-first-datum [nil])
-            codepoint (sh03-codepoint-at character-data position-data)
-            codepoint-data (native-first-datum [codepoint])]
+(defn sh03-scan-tokens [characters :- CompilerDatum]
+  (let [bounds (sh03-bounds-record)
+        size (native-collection-count characters)
+        nil-data (native-first-datum [nil])
+        empty-facts (native-first-datum [{}])]
+    (loop [position 0 token-index 0 tokens (native-traversal-items [])]
+      (if (= position size)
+        (native-first-map [{:status :accepted :tokens tokens}])
+        (let [next-position (exact-integer-add position 1)
+              next-token-index (exact-integer-add token-index 1)
+              position-data (native-first-datum [position])
+              next-position-data (native-first-datum [next-position])
+              token-index-data (native-first-datum [token-index])
+              codepoint (sh03-codepoint-at characters position-data)
+              codepoint-data (native-first-datum [codepoint])]
           (if (sh03-ascii-whitespace? codepoint-data)
-            (let [end (sh03-scan-run-end character-data position-data :whitespace)
+            (let [end (sh03-scan-run-end characters position-data :whitespace)
                   token (sh03-make-token
-                         character-data token-index-data (native-first-datum [:whitespace])
+                         characters token-index-data (native-first-datum [:whitespace])
                          position-data (native-first-datum [end])
                          (native-first-datum [{:kind :whitespace}]) nil-data)]
-              (recur end (+ token-index 1) (conj tokens token)))
+              (recur end next-token-index (conj tokens (native-first-datum [token]))))
             (if (= codepoint 59)
-              (let [end (sh03-scan-run-end character-data (native-first-datum [(+ position 1)]) :comment)
+              (let [end (sh03-scan-run-end characters next-position-data :comment)
                     token (sh03-make-token
-                           character-data token-index-data (native-first-datum [:comment])
+                           characters token-index-data (native-first-datum [:comment])
                            position-data (native-first-datum [end])
                            (native-first-datum [{:kind :comment}]) nil-data)]
-                (recur end (+ token-index 1) (conj tokens token)))
+                (recur end next-token-index (conj tokens (native-first-datum [token]))))
               (if (= codepoint 34)
-                (let [scanned (sh03-scan-string character-data position-data)]
-                  (if (= (get scanned :status) :accepted)
-                    (let [end (get scanned :end)
-                          raw (sh03-range-raw-spelling
-                               character-data position-data (native-first-datum [end]))
+                (let [scanned (sh03-scan-string characters position-data)]
+                  (if (scalar-id-member? [:accepted] (native-map-datum scanned :status))
+                    (let [end (native-map-ordinal scanned :end)
+                          end-data (native-first-datum [end])
+                          raw (native-first-datum [(sh03-range-raw-spelling characters position-data end-data)])
                           descriptor
-                          {:artifact :gravity/string-literal
-                           :kind :string
-                           :raw raw
-                           :decoded-codepoints
-                           (get scanned :decoded-codepoints)}
+                          (native-first-datum
+                           [{:artifact :gravity/string-literal
+                             :kind :string
+                             :raw raw
+                             :decoded-codepoints (native-map-datum scanned :decoded-codepoints)}])
                           token (sh03-token-with-raw
-                                 character-data token-index-data (native-first-datum [:string])
-                                 position-data (native-first-datum [end])
-                                 (native-first-datum [descriptor]) nil-data (native-first-datum [raw]))]
-                      (recur end (+ token-index 1) (conj tokens token)))
-                    (sh03-lexical-rejection
-                     "C2-STRING" "STAGE1READER003"
-                     (get scanned :reason)
-                     (if (= (get scanned :position) (count characters))
-                       (native-map-datum (sh03-character-at character-data position-data) :span)
-                       (native-map-datum
-                        (sh03-character-at character-data (native-map-datum scanned :position)) :span))
-                     (sh03-range-raw-spelling
-                      character-data position-data
-                      (native-first-datum
-                       [(if (= (get scanned :position) (count characters))
-                          (count characters)
-                          (+ (get scanned :position) 1))]))
-                     {}
-                     (sh03-token-id (native-first-datum [token-index])))))
+                                 characters token-index-data (native-first-datum [:string])
+                                 position-data end-data descriptor nil-data raw)]
+                      (recur end next-token-index (conj tokens (native-first-datum [token]))))
+                    (let [failure-position (native-map-ordinal scanned :position)
+                          at-end? (= failure-position size)
+                          span-position (if at-end? position-data (native-first-datum [failure-position]))
+                          end (if at-end? size (exact-integer-add failure-position 1))]
+                      (sh03-lexical-rejection
+                       (native-first-datum ["C2-STRING"])
+                       (native-first-datum ["STAGE1READER003"])
+                       (native-map-datum scanned :reason)
+                       (native-map-datum (sh03-character-at characters span-position) :span)
+                       (native-first-datum
+                        [(sh03-range-raw-spelling characters position-data (native-first-datum [end]))])
+                       empty-facts
+                       (native-first-datum [(sh03-token-id token-index-data)])))))
                 (if (sh03-open-delimiter? codepoint-data)
-                  (let [kind
-                        (if (= codepoint 40)
-                          :list-open
-                          (if (= codepoint 91) :vector-open :map-open))
-                        closes
-                        (if (= codepoint 40)
-                          41
-                          (if (= codepoint 91) 93 125))
+                  (let [kind (if (= codepoint 40)
+                               :list-open
+                               (if (= codepoint 91) :vector-open :map-open))
+                        closes (if (= codepoint 40) 41 (if (= codepoint 91) 93 125))
                         token
                         (sh03-make-token
-                         character-data token-index-data (native-first-datum [kind])
-                         position-data (native-first-datum [(+ position 1)])
+                         characters token-index-data (native-first-datum [kind])
+                         position-data next-position-data
                          (native-first-datum [{:kind kind :closes-codepoint closes}])
-                         (native-first-datum [{:delimiter-codepoint codepoint
-                                               :closes-codepoint closes}]))]
-                    (recur (+ position 1)
-                           (+ token-index 1)
-                           (conj tokens token)))
+                         (native-first-datum [{:delimiter-codepoint codepoint :closes-codepoint closes}]))]
+                    (recur next-position next-token-index (conj tokens (native-first-datum [token]))))
                   (if (sh03-close-delimiter? codepoint-data)
                     (let [token
                           (sh03-make-token
-                           character-data token-index-data (native-first-datum [:close])
-                           position-data (native-first-datum [(+ position 1)])
+                           characters token-index-data (native-first-datum [:close])
+                           position-data next-position-data
                            (native-first-datum [{:kind :close :delimiter-codepoint codepoint}])
                            (native-first-datum [{:delimiter-codepoint codepoint}]))]
-                      (recur (+ position 1)
-                             (+ token-index 1)
-                             (conj tokens token)))
+                      (recur next-position next-token-index (conj tokens (native-first-datum [token]))))
                     (if (= codepoint 35)
-                      (if (< (+ position 1) (count characters))
-                        (let [next-codepoint
-                              (sh03-codepoint-at character-data (native-first-datum [(+ position 1)]))]
+                      (if (< next-position size)
+                        (let [next-codepoint (sh03-codepoint-at characters next-position-data)]
                           (if (= next-codepoint 123)
-                            (let [token
+                            (let [end (exact-integer-add position 2)
+                                  token
                                   (sh03-make-token
-                                   character-data token-index-data (native-first-datum [:set-open])
-                                   position-data (native-first-datum [(+ position 2)])
+                                   characters token-index-data (native-first-datum [:set-open])
+                                   position-data (native-first-datum [end])
                                    (native-first-datum [{:kind :set-open :closes-codepoint 125}])
                                    (native-first-datum [{:delimiter-codepoint 123
                                                          :dispatch-codepoint 35
                                                          :closes-codepoint 125}]))]
-                              (recur (+ position 2)
-                                     (+ token-index 1)
-                                     (conj tokens token)))
+                              (recur end next-token-index (conj tokens (native-first-datum [token]))))
                             (if (sh03-atom-boundary? (native-first-datum [next-codepoint]))
                               (sh03-lexical-rejection
-                               "C2-EXTENSION" "STAGE1READER004"
-                               :unsupported-dispatch
-                               (native-map-datum (sh03-character-at character-data position-data) :span)
-                               (sh03-range-raw-spelling
-                                character-data position-data (native-first-datum [(+ position 1)]))
-                               {}
-                               (sh03-token-id (native-first-datum [token-index])))
-                              (let [end (sh03-scan-run-end
-                                         character-data (native-first-datum [(+ position 1)]) :atom)
-                                    tag-codepoints
-                                    (sh03-character-range-codepoints
-                                     character-data (native-first-datum [(+ position 1)])
-                                     (native-first-datum [end]))
+                               (native-first-datum ["C2-EXTENSION"])
+                               (native-first-datum ["STAGE1READER004"])
+                               (native-first-datum [:unsupported-dispatch])
+                               (native-map-datum (sh03-character-at characters position-data) :span)
+                               (native-first-datum
+                                [(sh03-range-raw-spelling characters position-data next-position-data)])
+                               empty-facts
+                               (native-first-datum [(sh03-token-id token-index-data)]))
+                              (let [end (sh03-scan-run-end characters next-position-data :atom)
+                                    end-data (native-first-datum [end])
+                                    tag-codepoints (sh03-character-range-codepoints characters next-position-data end-data)
                                     token
                                     (sh03-make-token
-                                     character-data token-index-data (native-first-datum [:reader-tag])
-                                     position-data (native-first-datum [end])
+                                     characters token-index-data (native-first-datum [:reader-tag])
+                                     position-data end-data
                                      (native-first-datum [{:kind :reader-tag :tag-codepoints tag-codepoints}])
                                      (native-first-datum [{:tag-codepoints tag-codepoints}]))]
-                                (recur end (+ token-index 1)
-                                       (conj tokens token))))))
+                                (recur end next-token-index (conj tokens (native-first-datum [token])))))))
                         (sh03-lexical-rejection
-                         "C2-EXTENSION" "STAGE1READER004"
-                         :truncated-dispatch
-                         (native-map-datum (sh03-character-at character-data position-data) :span)
-                         (sh03-range-raw-spelling
-                          character-data position-data (native-first-datum [(+ position 1)]))
-                         {}
-                         (sh03-token-id (native-first-datum [token-index]))))
-                      (if (contains? #{39 64 94 96 126} codepoint)
-                        (let [splice?
-                              (if (= codepoint 126)
-                                (if (< (+ position 1) (count characters))
-                                  (= (sh03-codepoint-at
-                                      character-data (native-first-datum [(+ position 1)])) 64)
-                                  false)
-                                false)
-                              end (+ position (if splice? 2 1))
-                              abbrev
-                              (if (= codepoint 39)
-                                :quote
-                                (if (= codepoint 96)
-                                  :syntax-quote
-                                  (if (= codepoint 126)
-                                    (if splice?
-                                      :splice-unquote
-                                      :unquote)
-                                    (if (= codepoint 94)
-                                      :metadata
-                                      :deref))))
+                         (native-first-datum ["C2-EXTENSION"])
+                         (native-first-datum ["STAGE1READER004"])
+                         (native-first-datum [:truncated-dispatch])
+                         (native-map-datum (sh03-character-at characters position-data) :span)
+                         (native-first-datum
+                          [(sh03-range-raw-spelling characters position-data next-position-data)])
+                         empty-facts
+                         (native-first-datum [(sh03-token-id token-index-data)])))
+                      (if (scalar-id-member? [39 64 94 96 126] codepoint-data)
+                        (let [splice? (if (= codepoint 126)
+                                        (if (< next-position size)
+                                          (= (sh03-codepoint-at characters next-position-data) 64)
+                                          false)
+                                        false)
+                              end (if splice? (exact-integer-add position 2) next-position)
+                              abbreviation (if (= codepoint 39)
+                                             :quote
+                                             (if (= codepoint 96)
+                                               :syntax-quote
+                                               (if (= codepoint 126)
+                                                 (if splice? :splice-unquote :unquote)
+                                                 (if (= codepoint 94) :metadata :deref))))
                               token
                               (sh03-make-token
-                               character-data token-index-data (native-first-datum [:abbreviation])
+                               characters token-index-data (native-first-datum [:abbreviation])
                                position-data (native-first-datum [end])
-                               (native-first-datum [{:kind :abbreviation :abbreviation abbrev}])
-                               (native-first-datum [{:abbreviation abbrev}]))]
-                          (recur end (+ token-index 1)
-                                 (conj tokens token)))
-                        (let [character-next
-                              (if (if (= codepoint 92)
-                                    (< (+ position 1) (count characters))
-                                    false)
-                                (sh03-codepoint-at
-                                 character-data (native-first-datum [(+ position 1)]))
-                                nil)
-                              character-single?
-                              (if (= codepoint 92)
-                                (if (= character-next nil)
-                                  false
-                                  (sh03-atom-boundary? (native-first-datum [character-next])))
-                                false)
+                               (native-first-datum [{:kind :abbreviation :abbreviation abbreviation}])
+                               (native-first-datum [{:abbreviation abbreviation}]))]
+                          (recur end next-token-index (conj tokens (native-first-datum [token]))))
+                        (let [character-literal? (= codepoint 92)
+                              character-single? (if (if character-literal? (< next-position size) false)
+                                                  (sh03-atom-boundary?
+                                                   (native-first-datum [(sh03-codepoint-at characters next-position-data)]))
+                                                  false)
                               end (if character-single?
-                                    (+ position 2)
+                                    (exact-integer-add position 2)
                                     (sh03-scan-run-end
-                                     character-data
-                                     (if (= codepoint 92)
-                                       (native-first-datum [(+ position 1)])
-                                       position-data)
-                                     :atom))
-                              raw (sh03-range-raw-spelling
-                                   character-data position-data (native-first-datum [end]))
-                              codepoints (get raw :unicode-scalars)
-                              base-classification
-                              (if (sh03-numeric-looking? (native-first-datum [codepoints]))
-                                (sh03-classify-atom (native-first-datum [codepoints]) (native-first-datum [raw]))
-                                (sh03-classify-atom (native-first-datum [codepoints]) (native-first-datum [raw])))
-                              classified
-                              (if (= (get base-classification :status)
-                                     :accepted)
-                                (if (contains? #{:integer :ratio :decimal}
-                                               (get base-classification :kind))
-                                  base-classification
-                                  base-classification)
-                                base-classification)]
-                          (if (= (get classified :status) :accepted)
-                            (let [token
-                                  (sh03-token-with-raw
-                                   character-data token-index-data
-                                   (native-map-datum (native-first-datum [classified]) :kind)
-                                   position-data (native-first-datum [end])
-                                   (native-map-datum (native-first-datum [classified]) :descriptor)
-                                   nil-data (native-first-datum [raw]))]
-                              (recur end (+ token-index 1)
-                                     (conj tokens token)))
-                            (sh03-lexical-rejection
-                             (if (= (get classified :rule) nil)
-                               "C2-STRING"
-                               (get classified :rule))
-                             (if (= (get classified :rule) nil)
-                               "STAGE1READER003"
-                               (get classified :engine))
-                             (get classified :reason)
-                             (sh03-span-between-characters
-                              character-data position-data (native-first-datum [end]))
-                             raw
-                             (if (= (get classified :facts) nil)
-                               (if (= (get classified :rule) "C2-NUMERIC")
-                                 {:literal-kind :numeric :raw-spelling raw}
-                                 (if (= (get classified :rule)
-                                        "C2-IDENTIFIER")
-                                   {:literal-kind :identifier
-                                    :raw-spelling raw}
-                                   {}))
-                               (get classified :facts))
-                             (sh03-token-id (native-first-datum [token-index])))))))))))))))))
+                                     characters (if character-literal? next-position-data position-data) :atom))
+                              end-data (native-first-datum [end])
+                              raw (native-first-datum [(sh03-range-raw-spelling characters position-data end-data)])
+                              classified (sh03-classify-atom (native-map-datum raw :unicode-scalars) raw)]
+                          (if (scalar-id-member? [:accepted] (native-map-datum classified :status))
+                            (let [token (sh03-token-with-raw
+                                         characters token-index-data (native-map-datum classified :kind)
+                                         position-data end-data (native-map-datum classified :descriptor) nil-data raw)]
+                              (recur end next-token-index (conj tokens (native-first-datum [token]))))
+                            (let [rule (native-map-datum classified :rule)
+                                  no-rule? (= :nil (native-value-kind rule))
+                                  facts (native-map-datum classified :facts)
+                                  rejection-facts
+                                  (if (= :nil (native-value-kind facts))
+                                    (if (scalar-id-member? ["C2-NUMERIC"] rule)
+                                      (native-first-datum [{:literal-kind :numeric :raw-spelling raw}])
+                                      (if (scalar-id-member? ["C2-IDENTIFIER"] rule)
+                                        (native-first-datum [{:literal-kind :identifier :raw-spelling raw}])
+                                        empty-facts))
+                                    facts)]
+                              (sh03-lexical-rejection
+                               (if no-rule? (native-first-datum ["C2-STRING"]) rule)
+                               (if no-rule? (native-first-datum ["STAGE1READER003"]) (native-map-datum classified :engine))
+                               (native-map-datum classified :reason)
+                               (native-first-datum [(sh03-span-between-characters characters position-data end-data)])
+                               raw rejection-facts
+                               (native-first-datum [(sh03-token-id token-index-data)])))))))))))))))))
 
 (defn sh03-token-trivia? [token]
   (= (get token :trivia?) true))
@@ -5364,7 +5315,7 @@
               {:artifact :gravity/reader-resource-preparation
                :schema-version 1 :status :rejected :failure decoded}))
           (if (= phase :scan)
-            (let [scanned (sh03-scan-tokens characters)]
+            (let [scanned (sh03-scan-tokens (native-first-datum [characters]))]
               (if (= (get scanned :status) :accepted)
                 (recur :parse nil (get scanned :tokens) nil)
                 {:artifact :gravity/reader-resource-preparation
@@ -5492,7 +5443,7 @@
                 (sh03-rejected-decoded-source-unit
                  source-unit source-bytes reader-policy decoded)))
             (if (= phase :scan)
-              (let [scanned (sh03-scan-tokens characters)]
+              (let [scanned (sh03-scan-tokens (native-first-datum [characters]))]
                 (if (= (get scanned :status) :accepted)
                   (recur :parse nil (get scanned :tokens) nil)
                   (sh03-rejected-result
