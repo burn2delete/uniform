@@ -1645,49 +1645,61 @@
             false))))
     false))
 
-(defn sh03-reader-policy-input-summary [reader-policy]
-  (let [tags
-        (if (= :map (native-value-kind reader-policy))
+(defn sh03-reader-policy-input-summary [reader-policy :- CompilerDatum]
+  (let [absent (native-first-datum [nil])
+        policy-map? (= :map (native-value-kind reader-policy))
+        entry-count (if policy-map?
+                      (native-first-datum [(native-collection-count reader-policy)])
+                      absent)
+        tags
+        (if policy-map?
           (native-map-datum reader-policy :enabled-reader-tags)
-          (native-first-datum [nil]))
+          absent)
+        tags-vector? (= :vector (native-value-kind tags))
         registered-tag-shapes?
         (sh03-reader-tags-registered-shape? tags)
         reader-tags-unique?
         (if registered-tag-shapes? (sh03-all-unique? tags) false)]
-    {:input-kind (sh03-input-kind (native-first-datum [reader-policy]))
-     :map-entry-count (if (map? reader-policy) (count reader-policy) nil)
-     :exact-key-count? (if (map? reader-policy)
-                         (= (count reader-policy) 4)
-                         false)
-     :artifact-valid? (if (map? reader-policy)
-                        (= (get reader-policy :artifact)
-                           :gravity/sh03-reader-policy)
+    {:input-kind (sh03-input-kind reader-policy)
+     :map-entry-count entry-count
+     :exact-key-count? (native-data-equal? entry-count (native-first-datum [4]))
+     :artifact-valid? (if policy-map?
+                        (native-data-equal? (native-map-datum reader-policy :artifact)
+                                            (native-first-datum [:gravity/sh03-reader-policy]))
                         false)
-     :schema-version-valid? (if (map? reader-policy)
-                              (= (get reader-policy :schema-version) 1)
+     :schema-version-valid? (if policy-map?
+                              (native-data-equal? (native-map-datum reader-policy :schema-version)
+                                                  (native-first-datum [1]))
                               false)
      :retain-trivia-boolean?
-     (if (map? reader-policy)
-       (boolean? (get reader-policy :retain-trivia))
+     (if policy-map?
+       (= :boolean (native-value-kind (native-map-datum reader-policy :retain-trivia)))
        false)
-     :enabled-reader-tags-vector? (vector? tags)
-     :enabled-reader-tag-count (if (vector? tags) (count tags) nil)
+     :enabled-reader-tags-vector? tags-vector?
+     :enabled-reader-tag-count (if tags-vector?
+                                 (native-first-datum [(native-collection-count tags)])
+                                 absent)
      :registered-reader-tag-shapes?
      registered-tag-shapes?
      :reader-tags-unique? reader-tags-unique?}))
 
-(defn sh03-source-byte-vector-input-summary [source-unit source-bytes]
-  (let [expected
+(defn sh03-source-byte-vector-input-summary
+  [source-unit :- CompilerDatum source-bytes :- CompilerDatum]
+  (let [absent (native-first-datum [nil])
+        bytes-vector? (= :vector (native-value-kind source-bytes))
+        expected
         (if (sh03-source-unit-valid? source-unit)
-          (get source-unit :source-byte-count)
-          nil)
-        observed (if (vector? source-bytes) (count source-bytes) nil)]
-    {:input-kind (sh03-input-kind (native-first-datum [source-bytes]))
-     :vector? (vector? source-bytes)
+          (native-map-datum source-unit :source-byte-count)
+          absent)
+        observed (if bytes-vector?
+                   (native-first-datum [(native-collection-count source-bytes)])
+                   absent)]
+    {:input-kind (sh03-input-kind source-bytes)
+     :vector? bytes-vector?
      :expected-byte-count expected
      :observed-byte-count observed
-     :count-matches? (if (vector? source-bytes)
-                       (= expected observed)
+     :count-matches? (if bytes-vector?
+                       (native-data-equal? expected observed)
                        false)}))
 
 (defn sh03-neutral-position [position]
@@ -5356,12 +5368,13 @@
          "C2-HASH" :source-byte-vector-contract
          {:source-byte-vector
           (sh03-source-byte-vector-input-summary
-           source-unit source-bytes)}))
+           (native-first-datum [source-unit])
+           (native-first-datum [source-bytes]))}))
       (sh03-invalid-input-result
        source-unit source-bytes reader-policy
        "C2-EXTENSION" :reader-policy-contract
        {:reader-policy
-        (sh03-reader-policy-input-summary reader-policy)}))
+        (sh03-reader-policy-input-summary (native-first-datum [reader-policy]))}))
     (sh03-invalid-input-result
      source-unit source-bytes reader-policy
      (if (sh03-source-unit-extension-policy-failure? source-unit)

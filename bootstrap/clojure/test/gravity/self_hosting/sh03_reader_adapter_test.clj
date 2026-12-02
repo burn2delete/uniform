@@ -187,7 +187,8 @@
                                        :extension ".gravity"
                                        :source-kind :gravity}}
         valid? #(current-sh03-seed-execute 'sh03-source-unit-valid? [%])
-        summarize #(current-sh03-seed-execute 'sh03-source-unit-input-summary [%])
+        summarize-unit #(current-sh03-seed-execute 'sh03-source-unit-input-summary [%])
+        summarize-bytes #(current-sh03-seed-execute 'sh03-source-byte-vector-input-summary [%1 %2])
         policy {:artifact :gravity/sh03-reader-policy :schema-version 1
                 :retain-trivia false :enabled-reader-tags []}]
     (is (true? (valid? unit)))
@@ -197,16 +198,25 @@
     (is (false? (valid? (assoc unit :project-root-id "not-a-digest"))))
     (is (false? (valid? (assoc-in unit [:actual-path-provenance :source-kind] :qst))))
     (is (false? (valid? (assoc unit :extra-metadata true))))
-    (let [summary (summarize (-> unit
-                                 (assoc :logical-source-id "src/\uD83D\uDE42")
-                                 (assoc-in [:actual-path-provenance :path] "/\uD83D\uDE42")))]
+    (let [summary (summarize-unit (-> unit
+                                      (assoc :logical-source-id "src/\uD83D\uDE42")
+                                      (assoc-in [:actual-path-provenance :path] "/\uD83D\uDE42")))]
       (is (= 6 (:logical-source-id-code-units summary)))
       (is (= 3 (:actual-path-code-units summary)))
       (is (true? (:exact-key-count? summary))))
-    (let [summary (summarize [])]
+    (let [summary (summarize-unit [])]
       (is (= :vector (:input-kind summary)))
       (is (nil? (:logical-source-id-code-units summary)))
       (is (nil? (:actual-path-code-units summary))))
+    (is (= {:input-kind :vector :vector? true :expected-byte-count 0
+            :observed-byte-count 0 :count-matches? true}
+           (summarize-bytes unit [])))
+    (is (= {:input-kind :vector :vector? true :expected-byte-count nil
+            :observed-byte-count 1 :count-matches? false}
+           (summarize-bytes {:source-byte-count 1} [0])))
+    (is (= {:input-kind :sequence :vector? false :expected-byte-count 0
+            :observed-byte-count nil :count-matches? false}
+           (summarize-bytes unit '(0))))
     (is (false? (current-sh03-seed-execute
                  'sh03-reader-policy-valid?
                  [(assoc policy :resource-policy {})])))
@@ -226,6 +236,7 @@
         pure (assoc policy :extension-policy :gravity/pure-text-reader)
         sealed (assoc policy :extension-policy :gravity/sealed-pure-text-reader
                              :enabled-reader-tags [[116 101 120 116]])
+        summarize #(current-sh03-seed-execute 'sh03-reader-policy-input-summary [%])
         valid? #(current-sh03-seed-execute 'sh03-reader-policy-valid? [%])]
     (doseq [accepted [policy
                       (assoc pure :enabled-reader-tags [[116 101 120 116] [117 117 105 100]])
@@ -238,7 +249,17 @@
                       (assoc policy :enabled-reader-tags [[116 101 120 116]])
                       (assoc pure :enabled-reader-tags [[105 110 115 116] [105 110 115 116]])
                       (assoc sealed :enabled-reader-tags [[105 110 115 116]])]]
-      (is (false? (valid? rejected))))))
+      (is (false? (valid? rejected))))
+    (is (= {:input-kind :map :map-entry-count 4 :exact-key-count? true
+            :artifact-valid? true :schema-version-valid? true :retain-trivia-boolean? true
+            :enabled-reader-tags-vector? true :enabled-reader-tag-count 1
+            :registered-reader-tag-shapes? true :reader-tags-unique? true}
+           (summarize policy)))
+    (is (= {:input-kind :vector :map-entry-count nil :exact-key-count? false
+            :artifact-valid? false :schema-version-valid? false :retain-trivia-boolean? false
+            :enabled-reader-tags-vector? false :enabled-reader-tag-count nil
+            :registered-reader-tag-shapes? false :reader-tags-unique? false}
+           (summarize [])))))
 
 (deftest sh03-archived-hex-preserves-vector-tail
   (let [invoke bootstrap/p15-s23-stage2-runtime-invoke-builtin
