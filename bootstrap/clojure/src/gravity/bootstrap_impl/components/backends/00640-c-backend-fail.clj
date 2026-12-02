@@ -42,18 +42,27 @@
                         :missing-fact :output-path-containment
                         :remediation "Use target/ or a caller-owned temporary directory for C backend outputs."}))))
 
+(defn- c-backend-canonical-key
+  [value]
+  ;; The standard EDN printer writes a Keyword's string directly.
+  (if (keyword? value) (str value) (pr-str value)))
+
+(defn- c-backend-canonical-key-compare
+  [left right]
+  (compare (c-backend-canonical-key left) (c-backend-canonical-key right)))
+
 (defn c-backend-canonical-value
   "Canonicalize artifact inputs without allowing host map/set iteration order
   to influence hashes or emitted manifests."
   [value]
   (cond
     (map? value)
-    (into (sorted-map-by #(compare (pr-str %1) (pr-str %2)))
+    (into (sorted-map-by c-backend-canonical-key-compare)
           (map (fn [[k v]] [(c-backend-canonical-value k)
                             (c-backend-canonical-value v)]))
           value)
     (set? value)
-    (vec (sort-by pr-str (map c-backend-canonical-value value)))
+    (vec (sort-by c-backend-canonical-key (map c-backend-canonical-value value)))
     (vector? value)
     (mapv c-backend-canonical-value value)
     (seq? value)
