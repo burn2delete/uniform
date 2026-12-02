@@ -2376,42 +2376,53 @@
                    (sh03-append (native-first-datum [[(exact-integer-add 48 digit)]])
                                 (native-first-datum [result])))))))))
 
-(defn sh03-canonical-decimal-power [sign digits]
-  (let [digits (sh03-normalize-decimal-digits (native-first-datum [digits]))]
-    (if (= digits [48])
-      0
-      (if (<= (count digits) 18)
-        (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
-        {:artifact :gravity/signed-decimal-power
-         :sign (if (= sign -1) :negative :positive)
-         :digit-codepoints digits}))))
+(defn sh03-canonical-decimal-power [sign :- CompilerDatum digits :- CompilerDatum]
+  (let [normalized (sh03-normalize-decimal-digits digits)
+        normalized-data (native-first-datum [normalized])]
+    (if (sh03-zero-digits? normalized-data)
+      (native-first-datum [0])
+      (let [direction (exact-integer-add sign 0)]
+        (if (<= (native-collection-count normalized) 18)
+          (native-first-datum
+           [(exact-integer-multiply direction
+                                    (sh03-parse-unsigned-integer normalized-data (native-first-datum [10])))])
+          (native-first-datum [{:artifact :gravity/signed-decimal-power
+                                :sign (if (= direction -1) :negative :positive)
+                                :digit-codepoints normalized}]))))))
 
-(defn sh03-decimal-power-host-range-safe? [power]
-  (if (integer? power)
-    (if (>= power -2147483647) (<= power 2147483647) false)
+(defn sh03-decimal-power-host-range-safe? [power :- CompilerDatum]
+  (if (= (native-value-kind power) :integer)
+    (let [exponent (exact-integer-add power 0)]
+      (if (>= exponent -2147483647) (<= exponent 2147483647) false))
     false))
 
-(defn sh03-decimal-power-value [exponent-sign exponent-digits adjustment]
-  (let [left (sh03-normalize-decimal-digits (native-first-datum [exponent-digits]))
-        right-sign (if (< adjustment 0) -1 1)
+(defn sh03-decimal-power-value
+  [exponent-sign :- CompilerDatum exponent-digits :- CompilerDatum adjustment :- CompilerDatum]
+  (let [left (sh03-normalize-decimal-digits exponent-digits)
+        left-data (native-first-datum [left])
+        left-sign (exact-integer-add exponent-sign 0)
+        offset (exact-integer-add adjustment 0)
+        right-sign (if (< offset 0) -1 1)
+        right-sign-data (native-first-datum [right-sign])
         right
         (sh03-nonnegative-integer-decimal-digits
-         (native-first-datum [(if (< adjustment 0) (exact-integer-subtract 0 adjustment) adjustment)]))]
-    (if (= right [48])
-      (sh03-canonical-decimal-power exponent-sign left)
-      (if (= left [48])
-        (sh03-canonical-decimal-power right-sign right)
-        (if (= exponent-sign right-sign)
+         (native-first-datum [(if (< offset 0) (exact-integer-subtract 0 offset) offset)]))
+        right-data (native-first-datum [right])]
+    (if (sh03-zero-digits? right-data)
+      (sh03-canonical-decimal-power exponent-sign left-data)
+      (if (sh03-zero-digits? left-data)
+        (sh03-canonical-decimal-power right-sign-data right-data)
+        (if (= left-sign right-sign)
           (sh03-canonical-decimal-power
-           exponent-sign (sh03-decimal-digits-add left right))
+           exponent-sign (native-first-datum [(sh03-decimal-digits-add left right)]))
           (let [comparison (sh03-decimal-digits-compare left right)]
             (if (= comparison 0)
-              0
+              (native-first-datum [0])
               (if (> comparison 0)
                 (sh03-canonical-decimal-power
-                 exponent-sign (sh03-decimal-digits-subtract left right))
+                 exponent-sign (native-first-datum [(sh03-decimal-digits-subtract left right)]))
                 (sh03-canonical-decimal-power
-                 right-sign (sh03-decimal-digits-subtract right left))))))))))
+                 right-sign-data (native-first-datum [(sh03-decimal-digits-subtract right left)]))))))))))
 
 (defn sh03-decimal-semantic-key-from-codepoints [codepoints]
   (let [components (sh03-signed-components (native-first-datum [codepoints]))
@@ -2451,7 +2462,9 @@
        (sh03-decimal-power-value
         (native-map-datum exponent-components :sign)
         exponent-digits
-        (- (get trailing :removed) (count fraction-digits)))})))
+        (native-first-datum
+         [(exact-integer-subtract (native-map-ordinal trailing :removed)
+                                  (native-collection-count fraction-digits))]))})))
 
 
 (defn sh03-decimal-descriptor [codepoints raw]
@@ -2475,7 +2488,7 @@
         (sh03-decimal-semantic-key-from-codepoints codepoints)
         host-range-deferred?
         (if (sh03-decimal-power-host-range-safe?
-             (get semantic-key :decimal-power)) false true)]
+             (native-map-datum semantic-key :decimal-power)) false true)]
     {:artifact :gravity/decimal-literal
      :kind :decimal
      :raw raw

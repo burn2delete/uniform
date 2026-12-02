@@ -80,6 +80,26 @@
     (is (= (mapv int (str value))
            (execute 'sh03-nonnegative-integer-decimal-digits [value])))))
 
+(deftest decimal-powers-preserve-host-range-and-exact-adjustments
+  (let [canonical #(execute 'sh03-canonical-decimal-power [%1 (mapv int %2)])
+        adjust #(execute 'sh03-decimal-power-value [%1 (mapv int %2) %3])
+        in-host-range? #(execute 'sh03-decimal-power-host-range-safe? [%])
+        large-digits (apply str (repeat 19 "1"))
+        deferred {:artifact :gravity/signed-decimal-power
+                  :sign :negative
+                  :digit-codepoints (mapv int large-digits)}]
+    (is (= 0 (canonical -1 "000")))
+    (is (= -12 (canonical -1 "00012")))
+    (is (= deferred (canonical -1 large-digits)))
+    (doseq [power [-2147483647 0 2147483647]]
+      (is (true? (in-host-range? power))))
+    (doseq [power [-2147483648 2147483648 deferred]]
+      (is (false? (in-host-range? power))))
+    (is (= 0 (adjust 1 "5" -5)))
+    (is (= -3 (adjust -1 "5" 2)))
+    (is (= 7 (adjust 1 "5" 2)))
+    (is (= -3 (adjust 1 "5" -8)))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
