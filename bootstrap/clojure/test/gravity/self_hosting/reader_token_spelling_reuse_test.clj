@@ -100,6 +100,15 @@
     (is (= 7 (adjust 1 "5" 2)))
     (is (= -3 (adjust 1 "5" -8)))))
 
+(deftest decimal-digit-arithmetic-preserves-carry-borrow-and-order
+  (let [digits #(mapv int %)
+        operation #(execute %1 [(digits %2) (digits %3)])]
+    (is (= (digits "100") (operation 'sh03-decimal-digits-add "99" "1")))
+    (is (= (digits "99") (operation 'sh03-decimal-digits-subtract "100" "1")))
+    (is (= (digits "0") (operation 'sh03-decimal-digits-subtract "100" "100")))
+    (is (= -1 (operation 'sh03-decimal-digits-compare "0009" "10")))
+    (is (= 0 (operation 'sh03-decimal-digits-compare "0009" "9")))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"

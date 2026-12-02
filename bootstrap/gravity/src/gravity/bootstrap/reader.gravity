@@ -2414,15 +2414,15 @@
         (sh03-canonical-decimal-power right-sign-data right-data)
         (if (= left-sign right-sign)
           (sh03-canonical-decimal-power
-           exponent-sign (native-first-datum [(sh03-decimal-digits-add left right)]))
-          (let [comparison (sh03-decimal-digits-compare left right)]
+           exponent-sign (native-first-datum [(sh03-decimal-digits-add left-data right-data)]))
+          (let [comparison (sh03-decimal-digits-compare left-data right-data)]
             (if (= comparison 0)
               (native-first-datum [0])
               (if (> comparison 0)
                 (sh03-canonical-decimal-power
-                 exponent-sign (native-first-datum [(sh03-decimal-digits-subtract left right)]))
+                 exponent-sign (native-first-datum [(sh03-decimal-digits-subtract left-data right-data)]))
                 (sh03-canonical-decimal-power
-                 right-sign-data (native-first-datum [(sh03-decimal-digits-subtract right left)]))))))))))
+                 right-sign-data (native-first-datum [(sh03-decimal-digits-subtract right-data left-data)]))))))))))
 
 (defn sh03-decimal-semantic-key-from-codepoints [codepoints]
   (let [components (sh03-signed-components (native-first-datum [codepoints]))
@@ -3318,21 +3318,25 @@
       (if (= a 0) 1 a)
       (recur b (- a (* (quot a b) b))))))
 
-(defn sh03-decimal-digits-compare [left right]
-  (let [left (sh03-trim-leading-zeroes (native-first-datum [left]))
-        right (sh03-trim-leading-zeroes (native-first-datum [right]))]
-    (if (< (count left) (count right))
+(defn sh03-decimal-digits-compare [left :- CompilerDatum right :- CompilerDatum]
+  (let [left-items (sh03-trim-leading-zeroes left)
+        right-items (sh03-trim-leading-zeroes right)
+        left-size (native-collection-count left-items)
+        right-size (native-collection-count right-items)]
+    (if (< left-size right-size)
       -1
-      (if (> (count left) (count right))
+      (if (> left-size right-size)
         1
-        (loop [left left right right]
-          (if (= (count left) 0)
+        (loop [position 0]
+          (if (= position left-size)
             0
-            (if (< (first left) (first right))
-              -1
-              (if (> (first left) (first right))
-                1
-                (recur (rest left) (rest right))))))))))
+            (let [left-digit (native-vector-ordinal left-items position)
+                  right-digit (native-vector-ordinal right-items position)]
+              (if (< left-digit right-digit)
+                -1
+                (if (> left-digit right-digit)
+                  1
+                  (recur (exact-integer-add position 1)))))))))))
 
 (defn sh03-decimal-digits-multiply-small [digits factor]
   (if (= factor 0)
@@ -3356,70 +3360,65 @@
                  (sh03-append (native-first-datum [[(+ 48 next-digit)]])
                               (native-first-datum [result]))))))))
 
-(defn sh03-decimal-digits-add [left right]
-  (loop [left-position (- (count left) 1)
-         right-position (- (count right) 1)
-         carry 0
-         result []]
-    (if (if (< left-position 0) (< right-position 0) false)
-      (sh03-trim-leading-zeroes
-       (native-first-datum
-        [(if (= carry 0)
-           result
-           (sh03-append (native-first-datum [[(+ 48 carry)]])
-                        (native-first-datum [result])))]))
-      (let [left-digit
-            (if (< left-position 0)
-              0
-              (- (first
-                  (subvec left left-position (+ left-position 1)))
-                 48))
-            right-digit
-            (if (< right-position 0)
-              0
-              (- (first
-                  (subvec right right-position (+ right-position 1)))
-                 48))
-            value (+ (+ left-digit right-digit) carry)
-            next-carry (quot value 10)
-            digit (- value (* next-carry 10))]
-        (recur (- left-position 1)
-               (- right-position 1)
-               next-carry
-               (sh03-append (native-first-datum [[(+ 48 digit)]])
-                            (native-first-datum [result])))))))
+(defn sh03-decimal-digits-add [left :- CompilerDatum right :- CompilerDatum]
+  (let [left-items (native-traversal-items left)
+        right-items (native-traversal-items right)]
+    (loop [left-position (exact-integer-subtract (native-collection-count left-items) 1)
+           right-position (exact-integer-subtract (native-collection-count right-items) 1)
+           carry 0
+           result (native-traversal-items [])]
+      (if (if (< left-position 0) (< right-position 0) false)
+        (sh03-trim-leading-zeroes
+         (native-first-datum
+          [(if (= carry 0)
+             result
+             (sh03-append (native-first-datum [[(exact-integer-add 48 carry)]])
+                          (native-first-datum [result])))]))
+        (let [left-digit (if (< left-position 0)
+                           0
+                           (exact-integer-subtract (native-vector-ordinal left-items left-position) 48))
+              right-digit (if (< right-position 0)
+                            0
+                            (exact-integer-subtract (native-vector-ordinal right-items right-position) 48))
+              value (exact-integer-add (exact-integer-add left-digit right-digit) carry)
+              next-carry (nonnegative-integer-quotient value 10)
+              digit (exact-integer-subtract value (exact-integer-multiply next-carry 10))]
+          (recur (exact-integer-subtract left-position 1)
+                 (exact-integer-subtract right-position 1)
+                 next-carry
+                 (sh03-append (native-first-datum [[(exact-integer-add 48 digit)]])
+                              (native-first-datum [result]))))))))
 
-(defn sh03-decimal-digits-subtract [left right]
-  (loop [left-position (- (count left) 1)
-         right-position (- (count right) 1)
-         borrow 0
-         result []]
-    (if (< left-position 0)
-      (sh03-trim-leading-zeroes (native-first-datum [result]))
-      (let [left-digit
-            (- (first (subvec left left-position (+ left-position 1))) 48)
-            right-digit
-            (if (< right-position 0)
-              0
-              (- (first
-                  (subvec right right-position (+ right-position 1)))
-                 48))
-            difference (- (- left-digit right-digit) borrow)
-            next-borrow (if (< difference 0) 1 0)
-            digit (if (< difference 0) (+ difference 10) difference)]
-        (recur (- left-position 1)
-               (- right-position 1)
-               next-borrow
-               (sh03-append (native-first-datum [[(+ 48 digit)]])
-                            (native-first-datum [result])))))))
+(defn sh03-decimal-digits-subtract [left :- CompilerDatum right :- CompilerDatum]
+  (let [left-items (native-traversal-items left)
+        right-items (native-traversal-items right)]
+    (loop [left-position (exact-integer-subtract (native-collection-count left-items) 1)
+           right-position (exact-integer-subtract (native-collection-count right-items) 1)
+           borrow 0
+           result (native-traversal-items [])]
+      (if (< left-position 0)
+        (sh03-trim-leading-zeroes (native-first-datum [result]))
+        (let [left-digit (exact-integer-subtract (native-vector-ordinal left-items left-position) 48)
+              right-digit (if (< right-position 0)
+                            0
+                            (exact-integer-subtract (native-vector-ordinal right-items right-position) 48))
+              difference (exact-integer-subtract (exact-integer-subtract left-digit right-digit) borrow)
+              negative? (< difference 0)
+              next-borrow (if negative? 1 0)
+              digit (if negative? (exact-integer-add difference 10) difference)]
+          (recur (exact-integer-subtract left-position 1)
+                 (exact-integer-subtract right-position 1)
+                 next-borrow
+                 (sh03-append (native-first-datum [[(exact-integer-add 48 digit)]])
+                              (native-first-datum [result]))))))))
 
 (defn sh03-decimal-quotient-digit [remainder divisor]
   (loop [candidate 9]
     (if (= candidate 0)
       0
       (if (>= (sh03-decimal-digits-compare
-               remainder
-               (sh03-decimal-digits-multiply-small divisor candidate))
+               (native-first-datum [remainder])
+               (native-first-datum [(sh03-decimal-digits-multiply-small divisor candidate)]))
               0)
         candidate
         (recur (- candidate 1))))))
@@ -3439,7 +3438,8 @@
             reduced
             (if (= digit 0)
               next-remainder
-              (sh03-decimal-digits-subtract next-remainder product))]
+              (sh03-decimal-digits-subtract
+               (native-first-datum [next-remainder]) (native-first-datum [product])))]
         (recur (rest remaining)
                reduced
                (conj quotient (+ 48 digit)))))))
