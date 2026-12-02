@@ -277,6 +277,7 @@
     (is (true? (current-sh03-seed-execute 'sh03-vector-contains? [tags (mapv bigint instant)])))
     (is (false? (current-sh03-seed-execute 'sh03-vector-contains? [tags [105 110 115]])))
     (is (true? (current-sh03-seed-execute 'sh03-vector-contains? [[".gravity" ".qst"] ".qst"])))
+    (is (false? (current-sh03-seed-execute 'sh03-vector-contains? [".qst" ".qst"])))
     (is (true? (current-sh03-seed-execute 'sh03-all-unique? [tags])))
     (is (true? (current-sh03-seed-execute 'sh03-all-unique? [[]])))
     (is (false? (current-sh03-seed-execute 'sh03-all-unique? [(conj tags (mapv bigint instant))])))))

@@ -1391,7 +1391,7 @@
    :whole-language? false
    :clojure-seed-boundary? true})
 
-(defn sh03-list-contains? [values :- List value]
+(defn sh03-list-contains? [values :- List value :- CompilerDatum]
   (loop [remaining values]
     (if (= (count remaining) 0)
       false
@@ -1399,18 +1399,24 @@
         true
         (recur (rest remaining))))))
 
-(defn sh03-vector-contains? [values value]
-  (sh03-list-contains? (native-list-prepend-vector (native-rest-list []) values) value))
+(defn sh03-vector-contains? [values :- CompilerDatum value :- CompilerDatum]
+  (if (= :vector (native-value-kind values))
+    (sh03-list-contains?
+     (native-list-prepend-vector (native-rest-list []) (native-traversal-items values))
+     value)
+    false))
 
-(defn sh03-all-unique? [values]
-  (loop [remaining (native-list-prepend-vector (native-rest-list []) values)
-         observed (native-rest-list [])]
-    (if (= (count remaining) 0)
-      true
-      (let [value (native-first-datum remaining)]
-        (if (sh03-list-contains? observed value)
-          false
-          (recur (rest remaining) (native-list-prepend-vector observed [value])))))))
+(defn sh03-all-unique? [values :- CompilerDatum]
+  (if (= :vector (native-value-kind values))
+    (loop [remaining (native-list-prepend-vector (native-rest-list []) (native-traversal-items values))
+           observed (native-rest-list [])]
+      (if (= (count remaining) 0)
+        true
+        (let [value (native-first-datum remaining)]
+          (if (sh03-list-contains? observed value)
+            false
+            (recur (rest remaining) (native-list-prepend-vector observed [value]))))))
+    false))
 
 (defn sh03-append [left right]
   (loop [remaining right result left]

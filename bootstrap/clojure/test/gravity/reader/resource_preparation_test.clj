@@ -31,8 +31,11 @@
       (binding [*ns* n]
         (clojure.core/refer 'clojure.core)
         (eval (cons 'declare (filter #(nil? (namespace %)) (keys definitions))))
-        (doseq [name '[sh03-exact-keys? sh03-vector-contains? sh03-all-unique?
-                      sh03-valid-tag-codepoints? sh03-registered-tag?
+        ;; Model policy helper results while exercising resource control flow.
+        (intern n 'sh03-exact-keys?
+                (fn [value expected] (and (map? value) (= (set (keys value)) (set expected)))))
+        (intern n 'sh03-all-unique? (fn [values] (= (count values) (count (set values)))))
+        (doseq [name '[sh03-valid-tag-codepoints? sh03-registered-tag?
                       sh03-reader-tags-registered-shape? sh03-reader-pure-tags?
                       sh03-reader-policy-valid? sh03-record-by-id
                       sh03-reader-tag-payload-valid? reader-resource-forms

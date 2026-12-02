@@ -28,11 +28,14 @@
   (into {} (for [f (forms "bootstrap/gravity/src/gravity/bootstrap/reader.gravity")
                  :when (and (seq? f) (= 'defn (first f)))] [(second f) f])))
 
-;; Declarations only for the source bodies' port dependencies. Unbound ports
-;; fail if reached unexpectedly. No application namespace/load order is used.
+;; Model the checked policy helpers at their ports. Their actual execution
+;; through the Gravity seed is covered in the SH03 reader adapter tests.
 (binding [*ns* (the-ns 'gravity.reader.gravity-pure-text-test)]
   (eval (cons 'declare (filter #(nil? (namespace %)) (keys table))))
-  (doseq [name '[sh03-exact-keys? sh03-vector-contains? sh03-all-unique? sh03-valid-tag-codepoints?
+  (intern *ns* 'sh03-exact-keys?
+          (fn [value expected] (and (map? value) (= (set (keys value)) (set expected)))))
+  (intern *ns* 'sh03-all-unique? (fn [values] (= (count values) (count (set values)))))
+  (doseq [name '[sh03-valid-tag-codepoints?
                 sh03-registered-tag? sh03-reader-tags-registered-shape?
                 sh03-reader-pure-tags? sh03-reader-policy-valid?
                 sh03-record-by-id sh03-reader-sealed-text-forms-valid?
