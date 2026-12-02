@@ -35,6 +35,19 @@
         (intern n 'sh03-exact-keys?
                 (fn [value expected] (and (map? value) (= (set (keys value)) (set expected)))))
         (intern n 'sh03-all-unique? (fn [values] (= (count values) (count (set values)))))
+        (doseq [[name port]
+                {'native-value-kind (fn [value]
+                                      (cond (map? value) :map (vector? value) :vector
+                                            (keyword? value) :keyword (boolean? value) :boolean))
+                 'native-map-datum get
+                 'native-data-equal? =
+                 'native-first-datum first
+                 'native-nonempty? (comp boolean seq)
+                 'native-rest-list #(apply list (rest %))
+                 'native-list-prepend-vector (fn [tail items] (apply list (concat items tail)))
+                 'native-traversal-items vec
+                 'sh03-positive-integer? #(and (integer? %) (pos? %))}]
+          (intern n name port))
         (doseq [name '[sh03-valid-tag-codepoints? sh03-registered-tag?
                       sh03-reader-tags-registered-shape? sh03-reader-pure-tags?
                       sh03-reader-policy-valid? sh03-record-by-id
@@ -46,7 +59,11 @@
                       sh03-semantic-extension-invocations sh03-semantic-extension-records
                       sh03-extension-records-have-invocations? sh03-digest-request-summary
                       sh03-digest-request-summaries]]
-          (eval (get definitions name)))
+          (let [form (get definitions name)]
+            (eval (if (= name 'sh03-reader-policy-valid?)
+                    (let [[op function [parameter] & body] form]
+                      (list* op function [parameter] body))
+                    form))))
         (doseq [[name value] ports] (intern n name value)))
       (run #(ns-resolve n %))
       (finally (remove-ns (ns-name n))))))

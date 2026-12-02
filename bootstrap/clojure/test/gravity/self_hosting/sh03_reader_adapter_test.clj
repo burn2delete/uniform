@@ -194,6 +194,26 @@
            (get-in @current-sh03-seed-plan [:source :sha256])))
     (is (contains? (:functions @current-sh03-seed-plan) 'sh03-sha256-id?))))
 
+(deftest sh03-current-source-reader-policy-shapes
+  (let [policy {:artifact :gravity/sh03-reader-policy :schema-version 1
+                :retain-trivia false :enabled-reader-tags [[105 110 115 116]]}
+        pure (assoc policy :extension-policy :gravity/pure-text-reader)
+        sealed (assoc policy :extension-policy :gravity/sealed-pure-text-reader
+                             :enabled-reader-tags [[116 101 120 116]])
+        valid? #(current-sh03-seed-execute 'sh03-reader-policy-valid? [%])]
+    (doseq [accepted [policy
+                      (assoc pure :enabled-reader-tags [[116 101 120 116] [117 117 105 100]])
+                      sealed]]
+      (is (true? (valid? accepted))))
+    (doseq [rejected [nil [] (assoc policy :schema-version "1") (assoc policy :retain-trivia 0)
+                      (assoc policy :extension-policy :unknown)
+                      (assoc policy :enabled-reader-tags [[105 110 115 116] [105 110 115 116]])
+                      (assoc policy :enabled-reader-tags [[105 110 0 116]])
+                      (assoc policy :enabled-reader-tags [[116 101 120 116]])
+                      (assoc pure :enabled-reader-tags [[105 110 115 116] [105 110 115 116]])
+                      (assoc sealed :enabled-reader-tags [[105 110 115 116]])]]
+      (is (false? (valid? rejected))))))
+
 (deftest sh03-current-source-hex-preserves-vector-tail
   (let [invoke bootstrap/p15-s23-stage2-runtime-invoke-builtin
         unary-var (ns-resolve 'gravity.bootstrap
@@ -238,11 +258,11 @@
         (is (= expected actual) (pr-str characters))))))
 
 (deftest sh03-current-source-exact-keyword-fields
-  (let [expected #{:path :extension}
+  (let [expected '(:path :extension)
         value {:path "module.gravity" :extension nil}
         matches? #(current-sh03-seed-execute 'sh03-exact-keys? [% expected])]
     (is (true? (matches? value)))
-    (is (true? (current-sh03-seed-execute 'sh03-exact-keys? [{} #{}])))
+    (is (true? (current-sh03-seed-execute 'sh03-exact-keys? [{} ()])))
     (is (false? (matches? (dissoc value :extension))))
     (is (false? (matches? (assoc value :extra true))))
     (is (false? (matches? {:path "module.gravity" "extension" nil})))

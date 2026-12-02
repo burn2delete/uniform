@@ -1430,8 +1430,8 @@
       result
       (recur (rest remaining) (str result (first remaining))))))
 
-(defn sh03-exact-keys? [value expected]
-  (exact-keyword-keys? value expected))
+(defn sh03-exact-keys? [value expected :- (List Keyword)]
+  (exact-keyword-keys? value (set expected)))
 
 (defn sh03-lowercase-hex? [characters]
   (loop [remaining characters]
@@ -1449,7 +1449,7 @@
 (defn sh03-nonnegative-integer? [value]
   (nonnegative-integer? value))
 
-(defn sh03-positive-integer? [value]
+(defn sh03-positive-integer? [value :- CompilerDatum]
   (positive-integer? value))
 
 (defn sh03-actual-provenance [source-unit]
@@ -1463,28 +1463,29 @@
     (native-nonempty? value)
     false))
 
-(defn sh03-source-unit-valid? [source-unit]
+(defn sh03-source-unit-valid? [source-unit :- CompilerDatum]
   (if (sh03-exact-keys?
        source-unit
-       #{:artifact :schema-version :project-root-id :logical-source-id
+       '(:artifact :schema-version :project-root-id :logical-source-id
          :source-content-hash :source-byte-count :encoding
-         :actual-path-provenance})
-    (if (native-data-equal? (native-map-datum source-unit :artifact) :gravity/sh03-source-unit)
-      (if (native-data-equal? (native-map-datum source-unit :schema-version) 1)
+         :actual-path-provenance))
+    (if (native-data-equal? (native-map-datum source-unit :artifact)
+                           (native-first-datum [:gravity/sh03-source-unit]))
+      (if (native-data-equal? (native-map-datum source-unit :schema-version) (native-first-datum [1]))
         (if (sh03-sha256-id? (native-map-datum source-unit :project-root-id))
           (if (sh03-nonempty-string? (native-map-datum source-unit :logical-source-id))
             (if (sh03-sha256-id? (native-map-datum source-unit :source-content-hash))
               (if (sh03-nonnegative-integer? (native-map-datum source-unit :source-byte-count))
-                (if (native-data-equal? (native-map-datum source-unit :encoding) :utf-8)
+                (if (native-data-equal? (native-map-datum source-unit :encoding) (native-first-datum [:utf-8]))
                   (let [provenance (native-map-datum source-unit :actual-path-provenance)]
-                    (if (sh03-exact-keys? provenance #{:path :extension :source-kind})
+                    (if (sh03-exact-keys? provenance '(:path :extension :source-kind))
                       (if (sh03-nonempty-string? (native-map-datum provenance :path))
                         (let [extension (native-map-datum provenance :extension)
                               source-kind (native-map-datum provenance :source-kind)]
-                          (if (native-data-equal? extension ".gravity")
-                            (native-data-equal? source-kind :gravity)
-                            (if (native-data-equal? extension ".qst")
-                              (native-data-equal? source-kind :qst)
+                          (if (native-data-equal? extension (native-first-datum [".gravity"]))
+                            (native-data-equal? source-kind (native-first-datum [:gravity]))
+                            (if (native-data-equal? extension (native-first-datum [".qst"]))
+                              (native-data-equal? source-kind (native-first-datum [:qst]))
                               false)))
                         false)
                       false))
@@ -1497,76 +1498,83 @@
       false)
     false))
 
-(defn sh03-source-unit-extension-policy-failure? [source-unit]
+(defn sh03-source-unit-extension-policy-failure? [source-unit :- CompilerDatum]
   (if (= :map (native-value-kind source-unit))
     (let [provenance (native-map-datum source-unit :actual-path-provenance)]
       (if (= :map (native-value-kind provenance))
         (let [extension (native-map-datum provenance :extension)
               source-kind (native-map-datum provenance :source-kind)]
           (if (= :string (native-value-kind extension))
-            (if (native-data-equal? extension ".gravity")
-              (if (native-data-equal? source-kind :gravity) false true)
-              (if (native-data-equal? extension ".qst")
-                (if (native-data-equal? source-kind :qst) false true)
+            (if (native-data-equal? extension (native-first-datum [".gravity"]))
+              (if (native-data-equal? source-kind (native-first-datum [:gravity])) false true)
+              (if (native-data-equal? extension (native-first-datum [".qst"]))
+                (if (native-data-equal? source-kind (native-first-datum [:qst])) false true)
                 true))
             false))
         false))
     false))
 
 (defn sh03-valid-tag-codepoints? [tag]
-  (if (vector? tag)
-    (if (> (count tag) 0)
-      (loop [remaining tag]
-          (if (= (count remaining) 0)
-            true
-            (if (integer? (first remaining))
-              (if (> (first remaining) 0)
-                (recur (rest remaining))
-                false)
-              false)))
+  (if (= :vector (native-value-kind tag))
+    (if (native-nonempty? tag)
+      (loop [remaining (native-list-prepend-vector (native-rest-list []) (native-traversal-items tag))]
+        (if (= (count remaining) 0)
+          true
+          (if (sh03-positive-integer? (native-first-datum remaining))
+            (recur (rest remaining))
+            false)))
       false)
     false))
 
 (defn sh03-registered-tag? [tag]
-  (if (= tag [105 110 115 116])
+  (if (native-data-equal? tag (native-first-datum [[105 110 115 116]]))
     true
-    (= tag [117 117 105 100])))
+    (native-data-equal? tag (native-first-datum [[117 117 105 100]]))))
 
 (defn sh03-reader-pure-tags? [tags]
-  (if (vector? tags)
-    (loop [remaining tags]
+  (if (= :vector (native-value-kind tags))
+    (loop [remaining (native-list-prepend-vector (native-rest-list []) (native-traversal-items tags))]
       (if (= (count remaining) 0)
         true
-        (if (if (sh03-registered-tag? (first remaining))
-              true
-              (= (first remaining) [116 101 120 116]))
-          (recur (rest remaining))
-          false)))
+        (let [tag (native-first-datum remaining)]
+          (if (if (sh03-registered-tag? tag)
+                true
+                (native-data-equal? tag (native-first-datum [[116 101 120 116]])))
+            (recur (rest remaining))
+            false))))
     false))
 
-(defn sh03-reader-policy-valid? [policy]
-  (if (sh03-exact-keys?
-       policy
-       (if (contains? #{:gravity/pure-text-reader :gravity/sealed-pure-text-reader}
-                      (get policy :extension-policy))
-         #{:artifact :schema-version :retain-trivia :enabled-reader-tags :extension-policy}
-         #{:artifact :schema-version :retain-trivia :enabled-reader-tags}))
-    (if (= (get policy :artifact) :gravity/sh03-reader-policy)
-      (if (= (get policy :schema-version) 1)
-        (if (boolean? (get policy :retain-trivia))
-          (let [tags (get policy :enabled-reader-tags)]
-            (if (vector? tags)
-              (if (if (= (get policy :extension-policy) :gravity/sealed-pure-text-reader)
-                    (= tags [[116 101 120 116]])
-                    (if (= (get policy :extension-policy) :gravity/pure-text-reader)
-                    (sh03-reader-pure-tags? tags)
-                    (sh03-reader-tags-registered-shape? tags)))
-                  (sh03-all-unique? tags)
+(defn sh03-reader-policy-valid? [policy :- CompilerDatum]
+  (if (= :map (native-value-kind policy))
+    (let [extension-policy (native-map-datum policy :extension-policy)
+          extension-keyword? (= :keyword (native-value-kind extension-policy))
+          pure? (if extension-keyword?
+                  (native-data-equal? extension-policy (native-first-datum [:gravity/pure-text-reader]))
                   false)
-              false))
+          sealed? (if extension-keyword?
+                    (native-data-equal? extension-policy (native-first-datum [:gravity/sealed-pure-text-reader]))
+                    false)]
+      (if (if (if pure? true sealed?)
+            (sh03-exact-keys? policy '(:artifact :schema-version :retain-trivia :enabled-reader-tags :extension-policy))
+            (sh03-exact-keys? policy '(:artifact :schema-version :retain-trivia :enabled-reader-tags)))
+        (if (native-data-equal? (native-map-datum policy :artifact)
+                               (native-first-datum [:gravity/sh03-reader-policy]))
+          (if (native-data-equal? (native-map-datum policy :schema-version) (native-first-datum [1]))
+            (if (= :boolean (native-value-kind (native-map-datum policy :retain-trivia)))
+              (let [tags (native-map-datum policy :enabled-reader-tags)]
+                (if (= :vector (native-value-kind tags))
+                  (if (if sealed?
+                        (native-data-equal? tags (native-first-datum [[[116 101 120 116]]]))
+                        (if pure?
+                          (sh03-reader-pure-tags? tags)
+                          (sh03-reader-tags-registered-shape? tags)))
+                    (sh03-all-unique? tags)
+                    false)
+                  false))
+              false)
+            false)
           false)
-        false)
-      false)
+        false))
     false))
 
 (defn sh03-input-kind [value]
@@ -1641,23 +1649,23 @@
 
 
 (defn sh03-reader-tags-registered-shape? [tags]
-  (if (vector? tags)
-    (loop [remaining tags]
-        (if (= (count remaining) 0)
-          true
-          (let [tag (first remaining)]
-            (if (sh03-valid-tag-codepoints? tag)
-              (if (sh03-registered-tag? tag)
-                (recur (rest remaining))
-                false)
-              false))))
+  (if (= :vector (native-value-kind tags))
+    (loop [remaining (native-list-prepend-vector (native-rest-list []) (native-traversal-items tags))]
+      (if (= (count remaining) 0)
+        true
+        (let [tag (native-first-datum remaining)]
+          (if (sh03-valid-tag-codepoints? tag)
+            (if (sh03-registered-tag? tag)
+              (recur (rest remaining))
+              false)
+            false))))
     false))
 
 (defn sh03-reader-policy-input-summary [reader-policy]
   (let [tags
-        (if (map? reader-policy)
-          (get reader-policy :enabled-reader-tags)
-          nil)
+        (if (= :map (native-value-kind reader-policy))
+          (native-map-datum reader-policy :enabled-reader-tags)
+          (native-first-datum [nil]))
         registered-tag-shapes?
         (sh03-reader-tags-registered-shape? tags)
         reader-tags-unique?
@@ -4116,8 +4124,8 @@
                     :form-id (sh03-form-id next-form-index)}))
                 (if (= kind :reader-tag)
                   (if (sh03-vector-contains?
-                       (get reader-policy :enabled-reader-tags)
-                       (get token :tag-codepoints))
+                       (native-map-datum reader-policy :enabled-reader-tags)
+                       (native-map-datum token :tag-codepoints))
                     (recur (+ cursor 1)
                              (+ next-form-index 1)
                              (conj frames
@@ -5373,14 +5381,14 @@
 (defn sh03-result-envelope-shape? [result]
   (if (sh03-exact-keys?
        result
-       #{:artifact :schema-version :status :source-unit
+       '(:artifact :schema-version :status :source-unit
          :actual-path-provenance :token-stream :form-tree
          :semantic-value-table :top-level-form-ids
          :top-level-parsed-records :parsed-semantic-values
          :literal-decoding-records :semantic-error-deferment-record
          :reader-extension-invocation-records :reader-source-map
          :incremental-reader-hashes :semantic-reader-template
-         :digest-requests :diagnostics :bounds :execution-boundary})
+         :digest-requests :diagnostics :bounds :execution-boundary))
     (if (= (get result :artifact) :gravity/sh03-reader-result)
       (if (= (get result :schema-version) 1)
         (if (contains? #{:accepted :rejected} (get result :status))
