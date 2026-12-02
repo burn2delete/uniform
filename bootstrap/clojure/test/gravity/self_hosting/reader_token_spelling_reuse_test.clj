@@ -46,6 +46,13 @@
     (is (= {:found true :left [49] :right [50]} (split "1/2")))
     (is (= {:found :multiple :left [49] :right [50]} (split "1/2/3")))))
 
+(deftest decimal-shapes-require-a-mantissa-and-complete-exponent
+  (let [decimal-shape? #(execute 'sh03-decimal-shape? [(mapv int %)])]
+    (doseq [text ["-1.05E+2" ".5" "1." "1e2"]]
+      (is (true? (decimal-shape? text)) text))
+    (doseq [text ["1" "." "1.2.3" "1e" "1e2E3"]]
+      (is (false? (decimal-shape? text)) text))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
