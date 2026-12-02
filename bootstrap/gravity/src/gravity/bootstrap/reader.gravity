@@ -1428,16 +1428,6 @@
 (defn sh03-exact-keys? [value expected :- (List Keyword)]
   (exact-keyword-keys? value (set expected)))
 
-(defn sh03-lowercase-hex? [characters]
-  (loop [remaining characters]
-    (if (= (count remaining) 0)
-      true
-      (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
-                       \a \b \c \d \e \f}
-                     (first remaining))
-        (recur (subvec remaining 1 (count remaining)))
-        false))))
-
 (defn sh03-sha256-id? [value]
   (sha256-id? value))
 

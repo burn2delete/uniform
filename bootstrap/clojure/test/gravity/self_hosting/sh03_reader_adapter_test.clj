@@ -157,6 +157,22 @@
         (recur (rest remaining))
         false))))
 
+(def ^:private archived-hex-reader-path
+  (path "bootstrap/clojure/fixtures/self-hosting/sh-03/policy/sh03-phase-lifetime-5bb-reader.gravity"))
+
+(def ^:private archived-hex-seed-plan
+  (delay
+    (bootstrap/p15-s23-stage2-compiler-artifact-plan
+     (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule!
+                archived-hex-reader-path :jvm))
+     archived-hex-reader-path (utf8-text (source-bytes archived-hex-reader-path)))))
+
+(defn- archived-hex-seed-execute
+  [characters]
+  (bootstrap/p15-s23-stage2-runtime-execute-function
+   {:engine :gravity-sh03-archived-hex-seed-test :compiler-artifact-plan? true}
+   @archived-hex-seed-plan 'sh03-lowercase-hex? [characters]))
+
 (deftest sh03-current-source-intake-metadata-preserves-contract
   ;; Metadata still validates types, identities and physical provenance.  It
   ;; does not impose a source-size allowance or grant source acceptance.
@@ -187,7 +203,6 @@
                 'sh03-reader-policy-valid? [policy])))))
 
 (deftest sh03-current-source-hex-seed-binding
-  (is (true? (current-sh03-seed-execute 'sh03-lowercase-hex? [[]])))
   (let [source-path (path "bootstrap/gravity/src/gravity/bootstrap/reader.gravity")
         source-text (utf8-text (source-bytes source-path))]
     (is (= (str "sha256:" (bootstrap/sha256-hex source-text))
@@ -214,7 +229,7 @@
                       (assoc sealed :enabled-reader-tags [[105 110 115 116]])]]
       (is (false? (valid? rejected))))))
 
-(deftest sh03-current-source-hex-preserves-vector-tail
+(deftest sh03-archived-hex-preserves-vector-tail
   (let [invoke bootstrap/p15-s23-stage2-runtime-invoke-builtin
         unary-var (ns-resolve 'gravity.bootstrap
                               'p15-s23-stage2-runtime-invoke-unary-or-generic-builtin)
@@ -222,18 +237,17 @@
         calls (atom [])
         characters (vec "0af")]
     ;; Force compilation before tracing just the helper's actual execution.
-    (current-sh03-seed-execute 'sh03-lowercase-hex? [[]])
+    (archived-hex-seed-execute [])
     (with-redefs-fn
       {#'bootstrap/p15-s23-stage2-runtime-invoke-builtin
-       (fn [runtime plan callee arguments]
+       (fn [runtime plan callee arguments instruction scope]
          (swap! calls conj [callee arguments])
-         (invoke runtime plan callee arguments))
+         (invoke runtime plan callee arguments instruction scope))
        unary-var
        (fn [runtime plan callee value]
          (swap! calls conj [callee [value]])
          (invoke-unary runtime plan callee value))}
-      #(is (true? (current-sh03-seed-execute
-                   'sh03-lowercase-hex? [characters]))))
+      #(is (true? (archived-hex-seed-execute characters))))
     (is (= [] (filterv #(= 'rest (first %)) @calls)))
     (is (= [[characters 1 3] [(vec "af") 1 2] [(vec "f") 1 1]]
            (mapv second (filter #(= 'subvec (first %)) @calls))))
@@ -243,7 +257,7 @@
                              @calls))))
     (is (= characters (vec "0af")))))
 
-(deftest sh03-current-source-hex-finite-boolean-equivalence
+(deftest sh03-archived-hex-finite-boolean-equivalence
   (let [hexadecimal "0123456789abcdef"
         full (vec (take 64 (cycle hexadecimal)))
         cases (concat [[] full (vec hexadecimal)]
@@ -253,7 +267,7 @@
                         (assoc full position invalid)))]
     (doseq [characters cases]
       (let [expected (previous-sh03-hex-boolean-reference characters)
-            actual (current-sh03-seed-execute 'sh03-lowercase-hex? [characters])]
+            actual (archived-hex-seed-execute characters)]
         (is (boolean? actual))
         (is (= expected actual) (pr-str characters))))))
 
@@ -328,8 +342,8 @@
       (is (false? (current-sh03-seed-execute 'sh03-sha256-id? [value]))
           (pr-str value)))))
 
-(deftest sh03-current-hex-definitions-compose-through-authenticated-core
-  ;; A new two-function source subject, not whole-reader analysis or execution.
+(deftest sh03-archived-hex-definitions-compose-through-authenticated-core
+  ;; Replay the archived two-function subject through the current reader.
   (let [reader-path (path "bootstrap/gravity/src/gravity/bootstrap/reader.gravity")
         syntax-path (path "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity")
         invocation {:reader-source-path reader-path
@@ -348,10 +362,11 @@
         _ (require! (.isFile (io/file reader-path)) :reader-source-file)
         reader-text (slurp reader-path :encoding "UTF-8")
         names '[sh03-lowercase-hex? sh03-sha256-id?]
+        archived-text (utf8-text (source-bytes archived-hex-reader-path))
         definitions (filterv #(and (seq? %) (= 'defn (first %))
                                   (some #{(second %)} names))
-                             (map :form (bootstrap/read-source-form-records reader-path reader-text)))
-        _ (require! (= names (mapv second definitions)) :two-current-definitions)
+                             (map :form (bootstrap/read-source-form-records archived-hex-reader-path archived-text)))
+        _ (require! (= names (mapv second definitions)) :two-archived-definitions)
         header '(ns self-hosting.sh03.hex-source-composition
                   (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{})
                   (:safety :safe) (:exports [sh03-sha256-id?]))
@@ -366,9 +381,9 @@
                 (require! (= 1 (count selected)) :unique-selected-record) (first selected)))]
     (try
       (spit temporary text :encoding "UTF-8")
-      ;; Host parsing selects the current bodies; only source4 authenticates the new subject.
+      ;; Source4 authenticates the subject created from the archived bodies.
       (check (= definitions (mapv :form (rest (bootstrap/read-source-form-records source-path text))))
-             :selected-current-bodies)
+             :selected-archived-bodies)
       (let [resolved (stage :current-reader-c5
                            #(bootstrap/compiler-c5-resolution-source-artifact
                              source-path text
