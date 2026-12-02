@@ -19,6 +19,23 @@
                      (pr-str (bootstrap/c-backend-canonical-value value))))
                (bootstrap/p15-s23-c11-mir-digest value)))))))
 
+(deftest sh07-b47-exact-comparison-shares-unchanged-core-data
+  (let [normalize bootstrap/sh07-core-exact-comparison-value
+        stable {:node/id 7 :node/children [:left :right]}
+        unchanged [stable stable]
+        scaled [:gravity/exact-big-decimal "120" 2]
+        input (with-meta {:nodes (with-meta [stable 1.20M] {:fixture true})}
+                {:fixture true})
+        normalized (normalize input)]
+    (is (identical? unchanged (normalize unchanged)))
+    (is (identical? stable (get-in normalized [:nodes 0])))
+    (is (= {:nodes [stable scaled]} normalized))
+    (is (nil? (meta normalized)))
+    (is (nil? (meta (:nodes normalized))))
+    (is (not= (normalize 1.2M) (normalize 1.20M)))
+    (is (= {scaled :last} (normalize (array-map 1.20M :first scaled :last))))
+    (is (= {:decimal scaled} (normalize (sorted-map :decimal 1.20M))))))
+
 (defn- repository-root
   []
   (let [resource

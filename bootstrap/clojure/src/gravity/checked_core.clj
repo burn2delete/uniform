@@ -5133,13 +5133,30 @@
     (.toString (.unscaledValue ^java.math.BigDecimal value))
     (.scale ^java.math.BigDecimal value)]
    (map? value)
-   (into
-    {}
-    (map
-     (fn
-      [[key child]]
-      [(sh07-core-exact-comparison-value key)
-       (sh07-core-exact-comparison-value child)]))
+   (or
+    (when (or (instance? clojure.lang.PersistentArrayMap value)
+              (instance? clojure.lang.PersistentHashMap value))
+      (reduce-kv
+       (fn [result key child]
+         (if (identical? key (sh07-core-exact-comparison-value key))
+           (let [exact-child (sh07-core-exact-comparison-value child)]
+             (if (identical? child exact-child) result (assoc result key exact-child)))
+           ;; Rebuild in the original entry order if normalized keys can collide.
+           (reduced nil)))
+       (if (meta value) (with-meta value nil) value)
+       value))
+    (into
+     {}
+     (map (fn [[key child]]
+            [(sh07-core-exact-comparison-value key)
+             (sh07-core-exact-comparison-value child)]))
+     value))
+   (instance? clojure.lang.PersistentVector value)
+   (reduce-kv
+    (fn [result index child]
+      (let [exact-child (sh07-core-exact-comparison-value child)]
+        (if (identical? child exact-child) result (assoc result index exact-child))))
+    (if (meta value) (with-meta value nil) value)
     value)
    (vector? value)
    (mapv sh07-core-exact-comparison-value value)
