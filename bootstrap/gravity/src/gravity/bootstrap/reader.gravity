@@ -2106,48 +2106,51 @@
      :byte-start byte-position
      :byte-end byte-end}))
 
-(defn sh03-scan-run-end [characters start mode]
-  (loop [position start]
-    (if (= position (count characters))
-      position
-      (let [codepoint (sh03-codepoint-at (native-first-datum [characters])
-                                       (native-first-datum [position]))
-            continue?
-            (if (= mode :whitespace)
-              (sh03-ascii-whitespace? (native-first-datum [codepoint]))
-              (if (= mode :comment)
-                (if (= codepoint 10)
-                  false
-                  (if (= codepoint 13) false true))
-                (if (sh03-atom-boundary? (native-first-datum [codepoint])) false true)))]
-        (if continue?
-          (recur (+ position 1))
-          position)))))
+(defn sh03-scan-run-end [characters :- CompilerDatum start :- CompilerDatum mode :- Keyword]
+  (let [size (native-collection-count characters)]
+    (loop [position (exact-integer-add start 0)]
+      (if (= position size)
+        position
+        (let [codepoint (sh03-codepoint-at characters (native-first-datum [position]))
+              continue?
+              (if (= mode :whitespace)
+                (sh03-ascii-whitespace? (native-first-datum [codepoint]))
+                (if (= mode :comment)
+                  (if (= codepoint 10)
+                    false
+                    (if (= codepoint 13) false true))
+                  (if (sh03-atom-boundary? (native-first-datum [codepoint])) false true)))]
+          (if continue?
+            (recur (exact-integer-add position 1))
+            position))))))
 
-(defn sh03-all-base-digits? [codepoints base]
-  (if (> (count codepoints) 0)
-    (loop [remaining codepoints]
-      (if (= (count remaining) 0)
-        true
-        (if (= base 2)
-          (if (sh03-binary-digit? (native-first-datum [(first remaining)]))
-            (recur (rest remaining))
-            false)
-          (if (= base 16)
-            (if (sh03-hex-digit? (first remaining))
-              (recur (rest remaining))
-              false)
-            (if (sh03-digit? (first remaining))
-              (recur (rest remaining))
-              false)))))
-    false))
+(defn sh03-all-base-digits? [codepoints :- CompilerDatum base :- CompilerDatum]
+  (let [items (native-traversal-items codepoints)
+        size (native-collection-count items)
+        radix (exact-integer-add base 0)]
+    (if (= size 0)
+      false
+      (loop [position 0]
+        (if (= position size)
+          true
+          (let [codepoint (native-vector-ordinal items position)
+                digit? (if (= radix 2)
+                         (sh03-binary-digit? (native-first-datum [codepoint]))
+                         (if (= radix 16)
+                           (sh03-hex-digit? codepoint)
+                           (sh03-digit? codepoint)))]
+            (if digit? (recur (exact-integer-add position 1)) false)))))))
 
-(defn sh03-parse-unsigned-integer [codepoints base]
-  (loop [remaining codepoints value 0]
-    (if (= (count remaining) 0)
-      value
-      (recur (rest remaining)
-             (+ (* value base) (sh03-digit-value (native-first-datum [(first remaining)])))))))
+(defn sh03-parse-unsigned-integer [codepoints :- CompilerDatum base :- CompilerDatum]
+  (let [items (native-traversal-items codepoints)
+        size (native-collection-count items)]
+    (loop [position 0 value 0]
+      (if (= position size)
+        value
+        (recur (exact-integer-add position 1)
+               (exact-integer-add
+                (exact-integer-multiply value base)
+                (sh03-digit-value (native-vector-datum items position))))))))
 
 (defn sh03-host-integer-magnitude-safe? [digits base]
   (if (= base 10)
@@ -2183,7 +2186,7 @@
 
 (defn sh03-decimal-integer-shape? [codepoints]
   (let [components (sh03-signed-components codepoints)]
-    (sh03-all-base-digits? (get components :digits) 10)))
+    (sh03-all-base-digits? (native-first-datum [(get components :digits)]) (native-first-datum [10]))))
 
 (defn sh03-radix-integer-shape? [codepoints]
   (let [components (sh03-signed-components codepoints)
@@ -2191,9 +2194,9 @@
     (if (>= (count digits) 3)
       (if (= (first digits) 48)
         (if (contains? #{120 88} (second digits))
-          (sh03-all-base-digits? (vec (rest (rest digits))) 16)
+          (sh03-all-base-digits? (native-first-datum [(vec (rest (rest digits)))]) (native-first-datum [16]))
           (if (contains? #{98 66} (second digits))
-            (sh03-all-base-digits? (vec (rest (rest digits))) 2)
+            (sh03-all-base-digits? (native-first-datum [(vec (rest (rest digits)))]) (native-first-datum [2]))
             false))
         false)
       false)))
@@ -2209,12 +2212,12 @@
         (if (sh03-zero-digits? magnitude-digits)
           0
           (if (sh03-host-integer-magnitude-safe? magnitude-digits base)
-            (* sign (sh03-parse-unsigned-integer magnitude-digits base))
+            (* sign (sh03-parse-unsigned-integer (native-first-datum [magnitude-digits]) (native-first-datum [base])))
             (sh03-arbitrary-integer-value sign base magnitude-digits))))
       (if (sh03-zero-digits? digits)
         0
         (if (sh03-host-integer-magnitude-safe? digits 10)
-          (* sign (sh03-parse-unsigned-integer digits 10))
+          (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
           (sh03-arbitrary-integer-value sign 10 digits))))))
 
 (defn sh03-split-once [values separator]
@@ -2233,7 +2236,7 @@
   (let [split (sh03-split-once codepoints 47)]
     (if (= (get split :found) true)
       (if (sh03-decimal-integer-shape? (get split :left))
-        (sh03-all-base-digits? (get split :right) 10)
+        (sh03-all-base-digits? (native-first-datum [(get split :right)]) (native-first-datum [10]))
         false)
       false)))
 
@@ -2266,14 +2269,15 @@
               false)
           false
           (if (if (> (count integer-digits) 0)
-                (sh03-all-base-digits? integer-digits 10)
+                (sh03-all-base-digits? (native-first-datum [integer-digits]) (native-first-datum [10]))
                 true)
             (if (if (> (count fraction-digits) 0)
-                  (sh03-all-base-digits? fraction-digits 10)
+                  (sh03-all-base-digits? (native-first-datum [fraction-digits]) (native-first-datum [10]))
                   true)
               (if exponent-present
                 (sh03-all-base-digits?
-                 (get exponent-components :digits) 10)
+                 (native-first-datum [(get exponent-components :digits)])
+                 (native-first-datum [10]))
                 point-present)
               false)
             false))))))
@@ -2337,7 +2341,7 @@
     (if (= digits [48])
       0
       (if (<= (count digits) 18)
-        (* sign (sh03-parse-unsigned-integer digits 10))
+        (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
         {:artifact :gravity/signed-decimal-power
          :sign (if (= sign -1) :negative :positive)
          :digit-codepoints digits}))))
@@ -2452,7 +2456,7 @@
         denominator-spelling (get split :right)
         denominator
         (if (sh03-host-integer-magnitude-safe? denominator-spelling 10)
-          (sh03-parse-unsigned-integer denominator-spelling 10)
+          (sh03-parse-unsigned-integer (native-first-datum [denominator-spelling]) (native-first-datum [10]))
           (sh03-arbitrary-integer-value 1 10 denominator-spelling))]
     (if (sh03-zero-digits? denominator-spelling)
       {:artifact :gravity/deferred-ratio-literal
@@ -2494,8 +2498,8 @@
 
 (defn sh03-character-unicode-descriptor [body raw]
   (let [digits (vec (rest body))]
-    (if (sh03-all-base-digits? digits 16)
-      (let [codepoint (sh03-parse-unsigned-integer digits 16)]
+    (if (sh03-all-base-digits? (native-first-datum [digits]) (native-first-datum [16]))
+      (let [codepoint (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [16]))]
         (if (if (>= codepoint 55296) (<= codepoint 57343) false)
           {:status :rejected :reason :surrogate-character-literal}
           {:status :accepted
@@ -2513,7 +2517,7 @@
             (if (sh03-octal-digit? (first remaining))
               (recur (rest remaining))
               false)))
-      (let [codepoint (sh03-parse-unsigned-integer digits 8)]
+      (let [codepoint (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [8]))]
         (if (<= codepoint 255)
           {:status :accepted
            :descriptor
@@ -2664,8 +2668,8 @@
                   (native-first-datum [characters])
                   (native-first-datum [(+ position 1)])
                   (native-first-datum [(+ position 5)]))]
-      (if (sh03-all-base-digits? digits 16)
-        (let [codepoint (sh03-parse-unsigned-integer digits 16)]
+      (if (sh03-all-base-digits? (native-first-datum [digits]) (native-first-datum [16]))
+        (let [codepoint (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [16]))]
           (if (if (>= codepoint 55296) (<= codepoint 57343) false)
             {:status :rejected
              :reason :surrogate-string-escape
@@ -2826,15 +2830,14 @@
             codepoint (sh03-codepoint-at character-data position-data)
             codepoint-data (native-first-datum [codepoint])]
           (if (sh03-ascii-whitespace? codepoint-data)
-            (let [end (sh03-scan-run-end characters position :whitespace)
+            (let [end (sh03-scan-run-end character-data position-data :whitespace)
                   token (sh03-make-token
                          characters token-index :whitespace
                          position end
                          {:kind :whitespace} nil)]
               (recur end (+ token-index 1) (conj tokens token)))
             (if (= codepoint 59)
-              (let [end (sh03-scan-run-end
-                         characters (+ position 1) :comment)
+              (let [end (sh03-scan-run-end character-data (native-first-datum [(+ position 1)]) :comment)
                     token (sh03-make-token
                            characters token-index :comment
                            position end
@@ -2925,7 +2928,7 @@
                                {}
                                (sh03-token-id token-index))
                               (let [end (sh03-scan-run-end
-                                         characters (+ position 1) :atom)
+                                         character-data (native-first-datum [(+ position 1)]) :atom)
                                     tag-codepoints
                                     (sh03-character-range-codepoints
                                      character-data (native-first-datum [(+ position 1)])
@@ -2992,10 +2995,10 @@
                               end (if character-single?
                                     (+ position 2)
                                     (sh03-scan-run-end
-                                     characters
+                                     character-data
                                      (if (= codepoint 92)
-                                       (+ position 1)
-                                       position)
+                                       (native-first-datum [(+ position 1)])
+                                       position-data)
                                      :atom))
                               raw (sh03-range-raw-spelling
                                    characters position end)
@@ -3393,7 +3396,7 @@
     (if (= digits [48])
       0
       (if (sh03-host-integer-magnitude-safe? digits 10)
-        (* sign (sh03-parse-unsigned-integer digits 10))
+        (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
         (sh03-arbitrary-integer-value sign 10 digits)))))
 
 (defn sh03-decimal-digits-add-small [digits addend]
