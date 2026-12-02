@@ -1970,16 +1970,24 @@
       (native-map-ordinal character :codepoint))))
 
 (defn sh03-ascii-whitespace? [codepoint]
-  (contains? #{9 10 13 32 44} codepoint))
+  (if (nonnegative-integer? codepoint)
+    (scalar-id-member? [9 10 13 32 44] codepoint)
+    false))
 
 (defn sh03-open-delimiter? [codepoint]
-  (contains? #{40 91 123} codepoint))
+  (if (nonnegative-integer? codepoint)
+    (scalar-id-member? [40 91 123] codepoint)
+    false))
 
 (defn sh03-close-delimiter? [codepoint]
-  (contains? #{41 93 125} codepoint))
+  (if (nonnegative-integer? codepoint)
+    (scalar-id-member? [41 93 125] codepoint)
+    false))
 
 (defn sh03-reader-prefix? [codepoint]
-  (contains? #{34 35 39 64 92 94 96 126} codepoint))
+  (if (nonnegative-integer? codepoint)
+    (scalar-id-member? [34 35 39 64 92 94 96 126] codepoint)
+    false))
 
 (defn sh03-atom-boundary? [codepoint]
   (if (sh03-ascii-whitespace? codepoint)
@@ -1988,7 +1996,7 @@
       true
       (if (sh03-close-delimiter? codepoint)
         true
-        (if (= codepoint 59)
+        (if (if (nonnegative-integer? codepoint) (scalar-id-member? [59] codepoint) false)
           true
           (sh03-reader-prefix? codepoint))))))
 
@@ -2003,7 +2011,9 @@
       (if (>= codepoint 97) (<= codepoint 102) false))))
 
 (defn sh03-binary-digit? [codepoint]
-  (contains? #{48 49} codepoint))
+  (if (nonnegative-integer? codepoint)
+    (scalar-id-member? [48 49] codepoint)
+    false))
 
 (defn sh03-octal-digit? [codepoint]
   (if (>= codepoint 48) (<= codepoint 55) false))
