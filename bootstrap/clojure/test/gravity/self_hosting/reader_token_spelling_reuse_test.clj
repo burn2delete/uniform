@@ -124,6 +124,23 @@
     (is (= {:kind :decimal :sign 1 :coefficient [48] :decimal-power 0}
            (:semantic-key (descriptor "-0.000e-2300000000000000000"))))))
 
+(deftest atom-classification-preserves-character-and-name-boundaries
+  (doseq [[text escape codepoint] [["\\x" :scalar 120]
+                                  ["\\newline" :named 10]
+                                  ["\\u03bb" :unicode 955]
+                                  ["\\o377" :octal 255]]]
+    (let [descriptor (get-in (scan text) [:tokens 0 :descriptor])]
+      (is (= [escape codepoint] ((juxt :escape-kind :codepoint) descriptor)) text)))
+  (doseq [[text reason] [["\\ud800" :surrogate-character-literal]
+                         ["\\u03bz" :invalid-unicode-character-escape]
+                         ["\\o400" :octal-character-out-of-range]
+                         ["\\o78" :invalid-octal-character-escape]
+                         ["a/b/c" :malformed-symbol]
+                         [":a/" :malformed-keyword]]]
+    (is (= [:rejected reason] ((juxt :status :reason) (scan text))) text))
+  (doseq [[text kind] [["/" :symbol] ["a/b" :symbol] [":/" :keyword] [":a/b" :keyword]]]
+    (is (= kind (get-in (scan text) [:tokens 0 :kind])) text)))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
