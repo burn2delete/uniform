@@ -2450,10 +2450,10 @@
         trailing (sh03-trim-trailing-zeroes (native-first-datum [coefficient]))
         exponent-components (sh03-signed-components exponent-spelling)
         exponent-digits (native-map-datum exponent-components :digits)]
-    (native-first-map
-     [(if (sh03-zero-digits? (native-first-datum [coefficient]))
-        {:kind :decimal :sign 1 :coefficient [48] :decimal-power 0}
-        {:kind :decimal
+    (if (sh03-zero-digits? (native-first-datum [coefficient]))
+      (native-first-map [{:kind :decimal :sign 1 :coefficient [48] :decimal-power 0}])
+      (native-first-map
+       [{:kind :decimal
          :sign sign
          :coefficient (native-map-datum trailing :digits)
          :decimal-power
@@ -2462,7 +2462,7 @@
           exponent-digits
           (native-first-datum
            [(exact-integer-subtract (native-map-ordinal trailing :removed)
-                                    (native-collection-count fraction-digits))]))})])))
+                                    (native-collection-count fraction-digits))]))}]))))
 
 
 (defn sh03-decimal-descriptor [codepoints :- CompilerDatum raw :- CompilerDatum]
@@ -2705,93 +2705,121 @@
 
 
 
-(defn sh03-string-escape [codepoint]
-  (if (= codepoint 34)
-    {:status :accepted :codepoint 34}
-    (if (= codepoint 92)
-      {:status :accepted :codepoint 92}
-      (if (= codepoint 110)
-        {:status :accepted :codepoint 10}
-        (if (= codepoint 114)
-          {:status :accepted :codepoint 13}
-          (if (= codepoint 116)
-            {:status :accepted :codepoint 9}
-            (if (= codepoint 98)
-              {:status :accepted :codepoint 8}
-              (if (= codepoint 102)
-                {:status :accepted :codepoint 12}
-                {:status :rejected :reason :invalid-string-escape}))))))))
+(defn sh03-string-escape [codepoint :- CompilerDatum]
+  (let [decoded
+        (if (scalar-id-member? [34] codepoint)
+          34
+          (if (scalar-id-member? [92] codepoint)
+            92
+            (if (scalar-id-member? [110] codepoint)
+              10
+              (if (scalar-id-member? [114] codepoint)
+                13
+                (if (scalar-id-member? [116] codepoint)
+                  9
+                  (if (scalar-id-member? [98] codepoint)
+                    8
+                    (if (scalar-id-member? [102] codepoint) 12 -1)))))))]
+    (if (>= decoded 0)
+      (native-first-map [{:status :accepted :codepoint decoded}])
+      (native-first-map [{:status :rejected :reason :invalid-string-escape}]))))
 
-(defn sh03-string-unicode-escape [characters position]
-  (if (<= (+ position 5) (count characters))
-    (let [digits (sh03-character-range-codepoints
-                  (native-first-datum [characters])
-                  (native-first-datum [(+ position 1)])
-                  (native-first-datum [(+ position 5)]))]
-      (if (sh03-all-base-digits? (native-first-datum [digits]) (native-first-datum [16]))
-        (let [codepoint (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [16]))]
-          (if (if (>= codepoint 55296) (<= codepoint 57343) false)
-            {:status :rejected
-             :reason :surrogate-string-escape
-             :position position}
-            {:status :accepted
-             :codepoint codepoint
-             :end (+ position 5)}))
-        {:status :rejected
-         :reason :invalid-unicode-string-escape
-         :position position}))
-    {:status :rejected
-     :reason :truncated-unicode-string-escape
-     :position position}))
-
-(defn sh03-scan-string [characters start]
-  (loop [position (+ start 1)
-         decoded []
-         escape false]
-    (if (= position (count characters))
-      {:status :rejected
-       :reason :unclosed-string
-       :position position
-       :start start}
-      (let [codepoint (sh03-codepoint-at (native-first-datum [characters])
-                                       (native-first-datum [position]))]
-        (if escape
-          (if (= codepoint 117)
-            (let [escaped
-                  (sh03-string-unicode-escape characters position)]
-              (if (= (get escaped :status) :accepted)
-                (recur (get escaped :end)
-                       (conj decoded (get escaped :codepoint))
-                       false)
-                {:status :rejected
-                 :reason (get escaped :reason)
-                 :position (get escaped :position)
-                 :start start}))
-            (let [escaped (sh03-string-escape codepoint)]
-              (if (= (get escaped :status) :accepted)
-                (recur (+ position 1)
-                       (conj decoded (get escaped :codepoint))
-                       false)
-                {:status :rejected
-                 :reason (get escaped :reason)
-                 :position position
-                 :start start})))
-          (if (= codepoint 92)
-            (recur (+ position 1) decoded true)
-            (if (= codepoint 34)
+(defn sh03-string-unicode-escape [characters :- CompilerDatum position :- CompilerDatum]
+  (let [end (exact-integer-add position 5)]
+    (if (<= end (native-collection-count characters))
+      (let [digits (native-first-datum
+                     [(sh03-character-range-codepoints
+                       characters
+                       (native-first-datum [(exact-integer-add position 1)])
+                       (native-first-datum [end]))])
+            radix (native-first-datum [16])]
+        (if (sh03-all-base-digits? digits radix)
+          (let [codepoint (sh03-parse-unsigned-integer digits radix)]
+            (if (if (>= codepoint 55296) (<= codepoint 57343) false)
+              {:status :rejected
+               :reason :surrogate-string-escape
+               :position position}
               {:status :accepted
-               :end (+ position 1)
-               :decoded-codepoints decoded}
-              (recur (+ position 1)
-                     (conj decoded codepoint)
-                     false))))))))
+               :codepoint codepoint
+               :end end}))
+          {:status :rejected
+           :reason :invalid-unicode-string-escape
+           :position position}))
+      {:status :rejected
+       :reason :truncated-unicode-string-escape
+       :position position})))
 
-(defn sh03-token-id [index]
-  (str "token/" index))
+(defn sh03-scan-string [characters :- CompilerDatum start :- CompilerDatum]
+  (let [size (native-collection-count characters)]
+    (loop [position (exact-integer-add start 1)
+           decoded (native-traversal-items [])
+           escape false]
+      (if (= position size)
+        {:status :rejected
+         :reason :unclosed-string
+         :position position
+         :start start}
+        (let [position-data (native-first-datum [position])
+              codepoint (sh03-codepoint-at characters position-data)
+              codepoint-data (native-first-datum [codepoint])
+              next-position (exact-integer-add position 1)]
+          (if escape
+            (if (= codepoint 117)
+              (let [escaped (sh03-string-unicode-escape characters position-data)]
+                (if (scalar-id-member? [:accepted] (native-map-datum escaped :status))
+                  (recur (native-map-ordinal escaped :end)
+                         (conj decoded (native-map-datum escaped :codepoint))
+                         false)
+                  {:status :rejected
+                   :reason (native-map-datum escaped :reason)
+                   :position (native-map-ordinal escaped :position)
+                   :start start}))
+              (let [escaped (sh03-string-escape codepoint-data)]
+                (if (scalar-id-member? [:accepted] (native-map-datum escaped :status))
+                  (recur next-position
+                         (conj decoded (native-map-datum escaped :codepoint))
+                         false)
+                  {:status :rejected
+                   :reason (native-map-datum escaped :reason)
+                   :position position
+                   :start start})))
+            (if (= codepoint 92)
+              (recur next-position decoded true)
+              (if (= codepoint 34)
+                {:status :accepted
+                 :end next-position
+                 :decoded-codepoints decoded}
+                (recur next-position
+                       (conj decoded codepoint-data)
+                       false)))))))))
+
+(defn sh03-ordinal-digit-text [digit :- CompilerDatum]
+  (let [codepoint (exact-integer-add digit 0)]
+    (if (< codepoint 53)
+      (if (= codepoint 48) "0"
+        (if (= codepoint 49) "1"
+          (if (= codepoint 50) "2"
+            (if (= codepoint 51) "3" "4"))))
+      (if (= codepoint 53) "5"
+        (if (= codepoint 54) "6"
+          (if (= codepoint 55) "7"
+            (if (= codepoint 56) "8" "9")))))))
+
+(defn sh03-ordinal-id [prefix :- String index :- CompilerDatum]
+  (let [digits (native-first-datum [(sh03-nonnegative-integer-decimal-digits index)])
+        size (native-collection-count digits)]
+    (loop [position 0 text prefix]
+      (if (= position size)
+        text
+        (recur (exact-integer-add position 1)
+               (str text (sh03-ordinal-digit-text (native-vector-datum digits position))))))))
+
+(defn sh03-token-id [index :- CompilerDatum]
+  (sh03-ordinal-id "token/" index))
 
 (defn sh03-token-with-raw [characters index kind start end descriptor extra raw]
   (let [base
-        {:token-id (sh03-token-id index)
+        {:token-id (sh03-token-id (native-first-datum [index]))
          :index index
          :kind kind
          :scalar-start start
@@ -2904,7 +2932,7 @@
                            {:kind :comment} nil)]
                 (recur end (+ token-index 1) (conj tokens token)))
               (if (= codepoint 34)
-                (let [scanned (sh03-scan-string characters position)]
+                (let [scanned (sh03-scan-string character-data position-data)]
                   (if (= (get scanned :status) :accepted)
                     (let [end (get scanned :end)
                           raw (sh03-range-raw-spelling
@@ -2932,7 +2960,7 @@
                         (count characters)
                         (+ (get scanned :position) 1)))
                      {}
-                     (sh03-token-id token-index))))
+                     (sh03-token-id (native-first-datum [token-index])))))
                 (if (sh03-open-delimiter? codepoint-data)
                   (let [kind
                         (if (= codepoint 40)
@@ -2986,7 +3014,7 @@
                                (sh03-range-raw-spelling
                                 characters position (+ position 1))
                                {}
-                               (sh03-token-id token-index))
+                               (sh03-token-id (native-first-datum [token-index])))
                               (let [end (sh03-scan-run-end
                                          character-data (native-first-datum [(+ position 1)]) :atom)
                                     tag-codepoints
@@ -3009,7 +3037,7 @@
                          (sh03-range-raw-spelling
                           characters position (+ position 1))
                          {}
-                         (sh03-token-id token-index)))
+                         (sh03-token-id (native-first-datum [token-index]))))
                       (if (contains? #{39 64 94 96 126} codepoint)
                         (let [splice?
                               (if (= codepoint 126)
@@ -3104,7 +3132,7 @@
                                     :raw-spelling raw}
                                    {}))
                                (get classified :facts))
-                             (sh03-token-id token-index))))))))))))))))
+                             (sh03-token-id (native-first-datum [token-index])))))))))))))))))
 
 (defn sh03-token-trivia? [token]
   (= (get token :trivia?) true))
@@ -3166,8 +3194,8 @@
        :byte-start (get end-position :byte)
        :byte-end (get end-position :byte)})))
 
-(defn sh03-form-id [index]
-  (str "form/" index))
+(defn sh03-form-id [index :- CompilerDatum]
+  (sh03-ordinal-id "form/" index))
 
 (defn sh03-form-record [form-id form-index kind collection-kind parent-id
                         children open-token close-token open-token-index
@@ -4078,7 +4106,7 @@
 
 (defn sh03-open-collection-frame [token token-position form-index parent-id]
   {:frame-kind :collection
-   :form-id (sh03-form-id form-index)
+   :form-id (sh03-form-id (native-first-datum [form-index]))
    :form-index form-index
    :parent-form-id parent-id
    :collection-kind (sh03-collection-kind-from-token token)
@@ -4096,7 +4124,7 @@
         metadata? (= abbreviation :metadata)]
     {:frame-kind :wrapper
      :wrapper-kind (if metadata? :metadata-wrapper :abbreviation)
-     :form-id (sh03-form-id form-index)
+     :form-id (sh03-form-id (native-first-datum [form-index]))
      :form-index form-index
      :parent-form-id parent-id
      :open-token (get token :token-id)
@@ -4113,7 +4141,7 @@
 (defn sh03-open-tag-frame [token token-position form-index parent-id]
   {:frame-kind :wrapper
    :wrapper-kind :tagged-literal
-   :form-id (sh03-form-id form-index)
+   :form-id (sh03-form-id (native-first-datum [form-index]))
    :form-index form-index
    :parent-form-id parent-id
    :open-token (get token :token-id)
@@ -4130,7 +4158,7 @@
 (defn sh03-atomic-form [token token-position form-index parent-id]
   (let [descriptor (get token :descriptor)
         semantic-key (sh03-token-semantic-key token)
-        form-id (sh03-form-id form-index)]
+        form-id (sh03-form-id (native-first-datum [form-index]))]
     (sh03-form-record
      form-id form-index (get token :kind) nil parent-id []
      (get token :token-id) (get token :token-id)
@@ -4231,7 +4259,7 @@
                    (get token :span) (get token :raw)
                    {:abbreviation (get token :abbreviation)
                     :token-id (get token :token-id)
-                    :form-id (sh03-form-id next-form-index)}))
+                    :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
                 (if (= kind :reader-tag)
                   (if (sh03-vector-contains?
                        (native-map-datum reader-policy :enabled-reader-tags)
@@ -4255,7 +4283,7 @@
                      (get token :span) (get token :raw)
                      {:tag-codepoints (get token :tag-codepoints)
                       :token-id (get token :token-id)
-                      :form-id (sh03-form-id next-form-index)}))
+                      :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
                   (if (= kind :close)
                     (if (= (count frames) 0)
                       (sh03-frame-rejection
@@ -4265,7 +4293,7 @@
                        {:observed-close-codepoint
                         (get token :delimiter-codepoint)
                         :token-id (get token :token-id)
-                        :form-id (sh03-form-id next-form-index)})
+                        :form-id (sh03-form-id (native-first-datum [next-form-index]))})
                       (let [frame (first frames)]
                         (if (= (get frame :frame-kind) :collection)
                           (if (= (get frame :closes-codepoint)

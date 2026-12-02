@@ -141,6 +141,22 @@
   (doseq [[text kind] [["/" :symbol] ["a/b" :symbol] [":/" :keyword] [":a/b" :keyword]]]
     (is (= kind (get-in (scan text) [:tokens 0 :kind])) text)))
 
+(deftest string-escape-rejections-keep-the-failure-coordinate
+  (is (= [34 92 10 13 9 8 12 955]
+         (get-in (scan "\"\\\"\\\\\\n\\r\\t\\b\\f\\u03bb\"")
+                 [:tokens 0 :descriptor :decoded-codepoints])))
+  (doseq [[text reason] [["\"\\u12" :truncated-unicode-string-escape]
+                         ["\"\\u03bz\"" :invalid-unicode-string-escape]
+                         ["\"\\ud800\"" :surrogate-string-escape]]]
+    (let [result (scan text)]
+      (is (= [:rejected reason] ((juxt :status :reason) result)) text)
+      (is (= 2 (get-in result [:span :byte-start])) text))))
+
+(deftest reader-ids-format-exact-decimal-ordinals
+  (doseq [index [0 9 10 101 9876543210 1844674407370955161700N]]
+    (is (= (str "token/" index) (execute 'sh03-token-id [index])))
+    (is (= (str "form/" index) (execute 'sh03-form-id [index])))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
