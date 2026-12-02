@@ -109,6 +109,21 @@
     (is (= -1 (operation 'sh03-decimal-digits-compare "0009" "10")))
     (is (= 0 (operation 'sh03-decimal-digits-compare "0009" "9")))))
 
+(deftest decimal-descriptors-preserve-spelling-and-normalize-exact-value
+  (let [descriptor #(get-in (scan %) [:tokens 0 :descriptor])
+        ordinary (descriptor "-001.2300E+2")
+        deferred (descriptor "1e2147483648")]
+    (is (= (mapv int "-001") (:integer-spelling ordinary)))
+    (is (= (mapv int "2300") (:fraction-spelling ordinary)))
+    (is (= (mapv int "+2") (:exponent-spelling ordinary)))
+    (is (= {:kind :decimal :sign -1 :coefficient [49 50 51] :decimal-power 0}
+           (:semantic-key ordinary)))
+    (is (= [:deferred :host-independent-decimal-range 2147483648]
+           [(:semantic-validation deferred) (:reason deferred)
+            (get-in deferred [:semantic-key :decimal-power])]))
+    (is (= {:kind :decimal :sign 1 :coefficient [48] :decimal-power 0}
+           (:semantic-key (descriptor "-0.000e-2300000000000000000"))))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
