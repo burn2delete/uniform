@@ -1729,40 +1729,41 @@
       false)
     false))
 
-(defn sh03-utf8-rejection [reason position observed]
-  {:status :rejected
-   :reason reason
-   :byte-position position
-   :observed observed})
+(defn sh03-utf8-rejection [reason position :- CompilerDatum observed :- CompilerDatum]
+  (native-first-map [{:status :rejected
+                      :reason reason
+                      :byte-position position
+                      :observed observed}]))
 
-(defn sh03-utf8-scalar [codepoint width raw-bytes]
-  {:status :accepted
-   :codepoint codepoint
-   :width width
-   :raw-bytes raw-bytes})
+(defn sh03-utf8-scalar [codepoint width raw-bytes :- CompilerDatum]
+  (native-first-map [{:status :accepted
+                      :codepoint codepoint
+                      :width width
+                      :raw-bytes raw-bytes}]))
 
-(defn sh03-decode-one-utf8-scalar [source-bytes position]
+(defn sh03-decode-one-utf8-scalar [source-bytes :- CompilerDatum position :- CompilerDatum]
   (let [size (native-collection-count source-bytes)
         first-byte (native-vector-ordinal source-bytes position)]
     (if (<= first-byte 127)
-      (sh03-utf8-scalar first-byte 1 [first-byte])
+      (sh03-utf8-scalar first-byte 1 (native-first-datum [[first-byte]]))
       (if (if (>= first-byte 194) (<= first-byte 223) false)
-        (if (<= (+ position 2) size)
-          (let [second-byte (native-vector-ordinal source-bytes (+ position 1))]
+        (if (<= (exact-integer-add position 2) size)
+          (let [second-byte (native-vector-ordinal source-bytes (exact-integer-add position 1))]
             (if (sh03-continuation-byte? (native-first-datum [second-byte]))
               (sh03-utf8-scalar
-               (+ (* (- first-byte 192) 64) (- second-byte 128))
+               (exact-integer-add (exact-integer-multiply (exact-integer-subtract first-byte 192) 64)
+                                  (exact-integer-subtract second-byte 128))
                2
-               [first-byte second-byte])
+               (native-first-datum [[first-byte second-byte]]))
               (sh03-utf8-rejection
                :invalid-continuation-byte position
-               [first-byte second-byte])))
+               (native-first-datum [[first-byte second-byte]]))))
           (sh03-utf8-rejection
-           :truncated-two-byte-sequence position [first-byte]))
+           :truncated-two-byte-sequence position (native-first-datum [[first-byte]])))
         (if (if (>= first-byte 224) (<= first-byte 239) false)
-          (if (<= (+ position 3) size)
-            (let [second-byte (native-vector-ordinal source-bytes (+ position 1))
-                  third-byte (native-vector-ordinal source-bytes (+ position 2))
+          (if (<= (exact-integer-add position 3) size)
+            (let [second-byte (native-vector-ordinal source-bytes (exact-integer-add position 1))
+                  third-byte (native-vector-ordinal source-bytes (exact-integer-add position 2))
                   second-valid
                   (if (= first-byte 224)
                     (if (>= second-byte 160) (<= second-byte 191) false)
@@ -1772,18 +1773,20 @@
               (if second-valid
                 (if (sh03-continuation-byte? (native-first-datum [third-byte]))
                   (let [codepoint
-                        (+ (* (- first-byte 224) 4096)
-                           (* (- second-byte 128) 64)
-                           (- third-byte 128))]
+                        (exact-integer-add
+                         (exact-integer-add
+                          (exact-integer-multiply (exact-integer-subtract first-byte 224) 4096)
+                          (exact-integer-multiply (exact-integer-subtract second-byte 128) 64))
+                         (exact-integer-subtract third-byte 128))]
                     (if (if (>= codepoint 55296) (<= codepoint 57343) false)
                       (sh03-utf8-rejection
                        :surrogate-codepoint position
-                       [first-byte second-byte third-byte])
+                       (native-first-datum [[first-byte second-byte third-byte]]))
                       (sh03-utf8-scalar
-                       codepoint 3 [first-byte second-byte third-byte])))
+                       codepoint 3 (native-first-datum [[first-byte second-byte third-byte]]))))
                   (sh03-utf8-rejection
                    :invalid-continuation-byte position
-                   [first-byte second-byte third-byte]))
+                   (native-first-datum [[first-byte second-byte third-byte]])))
                 (sh03-utf8-rejection
                  (if (= first-byte 224)
                    :overlong-three-byte-sequence
@@ -1791,14 +1794,14 @@
                      :surrogate-codepoint
                      :invalid-continuation-byte))
                  position
-                 [first-byte second-byte third-byte])))
+                 (native-first-datum [[first-byte second-byte third-byte]]))))
             (sh03-utf8-rejection
-             :truncated-three-byte-sequence position [first-byte]))
+             :truncated-three-byte-sequence position (native-first-datum [[first-byte]])))
           (if (if (>= first-byte 240) (<= first-byte 244) false)
-            (if (<= (+ position 4) size)
-              (let [second-byte (native-vector-ordinal source-bytes (+ position 1))
-                    third-byte (native-vector-ordinal source-bytes (+ position 2))
-                    fourth-byte (native-vector-ordinal source-bytes (+ position 3))
+            (if (<= (exact-integer-add position 4) size)
+              (let [second-byte (native-vector-ordinal source-bytes (exact-integer-add position 1))
+                    third-byte (native-vector-ordinal source-bytes (exact-integer-add position 2))
+                    fourth-byte (native-vector-ordinal source-bytes (exact-integer-add position 3))
                     second-valid
                     (if (= first-byte 240)
                       (if (>= second-byte 144) (<= second-byte 191) false)
@@ -1809,24 +1812,27 @@
                   (if (sh03-continuation-byte? (native-first-datum [third-byte]))
                     (if (sh03-continuation-byte? (native-first-datum [fourth-byte]))
                       (let [codepoint
-                            (+ (* (- first-byte 240) 262144)
-                               (* (- second-byte 128) 4096)
-                               (* (- third-byte 128) 64)
-                               (- fourth-byte 128))]
+                            (exact-integer-add
+                             (exact-integer-add
+                              (exact-integer-add
+                               (exact-integer-multiply (exact-integer-subtract first-byte 240) 262144)
+                               (exact-integer-multiply (exact-integer-subtract second-byte 128) 4096))
+                              (exact-integer-multiply (exact-integer-subtract third-byte 128) 64))
+                             (exact-integer-subtract fourth-byte 128))]
                         (if (<= codepoint 1114111)
                           (sh03-utf8-scalar
                            codepoint 4
-                           [first-byte second-byte third-byte fourth-byte])
+                           (native-first-datum [[first-byte second-byte third-byte fourth-byte]]))
                           (sh03-utf8-rejection
                            :codepoint-above-unicode-maximum
                            position
-                           [first-byte second-byte third-byte fourth-byte])))
+                           (native-first-datum [[first-byte second-byte third-byte fourth-byte]]))))
                       (sh03-utf8-rejection
                        :invalid-continuation-byte position
-                       [first-byte second-byte third-byte fourth-byte]))
+                       (native-first-datum [[first-byte second-byte third-byte fourth-byte]])))
                     (sh03-utf8-rejection
                      :invalid-continuation-byte position
-                     [first-byte second-byte third-byte fourth-byte]))
+                     (native-first-datum [[first-byte second-byte third-byte fourth-byte]])))
                   (sh03-utf8-rejection
                    (if (= first-byte 240)
                      :overlong-four-byte-sequence
@@ -1834,16 +1840,16 @@
                        :codepoint-above-unicode-maximum
                        :invalid-continuation-byte))
                    position
-                   [first-byte second-byte third-byte fourth-byte])))
+                   (native-first-datum [[first-byte second-byte third-byte fourth-byte]]))))
               (sh03-utf8-rejection
-               :truncated-four-byte-sequence position [first-byte]))
+               :truncated-four-byte-sequence position (native-first-datum [[first-byte]])))
             (sh03-utf8-rejection
              (if (if (>= first-byte 128) (<= first-byte 191) false)
                :unexpected-continuation-byte
                (if (if (>= first-byte 192) (<= first-byte 193) false)
                  :overlong-two-byte-sequence
                  :invalid-leading-byte))
-             position [first-byte])))))))
+             position (native-first-datum [[first-byte]]))))))))
 
 (defn sh03-scalar-span [byte-start byte-end char-start char-end
                         line-start column-start line-end column-end]
@@ -1876,7 +1882,8 @@
          :character-count scalar-index
          :utf16-unit-count utf16-index
          :source-byte-count position}
-        (let [decoded (sh03-decode-one-utf8-scalar source-bytes position)]
+        (let [decoded (sh03-decode-one-utf8-scalar (native-first-datum [source-bytes])
+                                                   (native-first-datum [position]))]
             (if (= (get decoded :status) :accepted)
               (let [codepoint (get decoded :codepoint)
                   width (get decoded :width)
