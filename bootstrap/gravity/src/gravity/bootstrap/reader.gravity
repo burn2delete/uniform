@@ -1715,9 +1715,6 @@
    :byte-start (get span :byte-start)
    :byte-end (get span :byte-end)})
 
-(defn sh03-byte-at [source-bytes position]
-  (get source-bytes position))
-
 (defn sh03-continuation-byte? [value :- CompilerDatum]
   (utf8-continuation-byte? value))
 
@@ -1746,12 +1743,12 @@
 
 (defn sh03-decode-one-utf8-scalar [source-bytes position]
   (let [size (native-collection-count source-bytes)
-        first-byte (sh03-byte-at source-bytes position)]
+        first-byte (native-vector-ordinal source-bytes position)]
     (if (<= first-byte 127)
       (sh03-utf8-scalar first-byte 1 [first-byte])
       (if (if (>= first-byte 194) (<= first-byte 223) false)
         (if (<= (+ position 2) size)
-          (let [second-byte (sh03-byte-at source-bytes (+ position 1))]
+          (let [second-byte (native-vector-ordinal source-bytes (+ position 1))]
             (if (sh03-continuation-byte? (native-first-datum [second-byte]))
               (sh03-utf8-scalar
                (+ (* (- first-byte 192) 64) (- second-byte 128))
@@ -1764,8 +1761,8 @@
            :truncated-two-byte-sequence position [first-byte]))
         (if (if (>= first-byte 224) (<= first-byte 239) false)
           (if (<= (+ position 3) size)
-            (let [second-byte (sh03-byte-at source-bytes (+ position 1))
-                  third-byte (sh03-byte-at source-bytes (+ position 2))
+            (let [second-byte (native-vector-ordinal source-bytes (+ position 1))
+                  third-byte (native-vector-ordinal source-bytes (+ position 2))
                   second-valid
                   (if (= first-byte 224)
                     (if (>= second-byte 160) (<= second-byte 191) false)
@@ -1799,9 +1796,9 @@
              :truncated-three-byte-sequence position [first-byte]))
           (if (if (>= first-byte 240) (<= first-byte 244) false)
             (if (<= (+ position 4) size)
-              (let [second-byte (sh03-byte-at source-bytes (+ position 1))
-                    third-byte (sh03-byte-at source-bytes (+ position 2))
-                    fourth-byte (sh03-byte-at source-bytes (+ position 3))
+              (let [second-byte (native-vector-ordinal source-bytes (+ position 1))
+                    third-byte (native-vector-ordinal source-bytes (+ position 2))
+                    fourth-byte (native-vector-ordinal source-bytes (+ position 3))
                     second-valid
                     (if (= first-byte 240)
                       (if (>= second-byte 144) (<= second-byte 191) false)
@@ -1888,7 +1885,7 @@
                   crlf?
                   (if (= codepoint 13)
                     (if (< byte-end source-byte-count)
-                      (= (sh03-byte-at source-bytes byte-end) 10)
+                      (= (native-vector-ordinal source-bytes byte-end) 10)
                       false)
                     false)
                   line-end

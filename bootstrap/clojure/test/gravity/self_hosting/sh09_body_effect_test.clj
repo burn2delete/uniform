@@ -2893,8 +2893,11 @@
         input-fn (ns-resolve upstream 'vector-nth-input) derive (ns-resolve upstream 'vector-nth-derived)
         checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [never-ids [[] [:input] [:index] [:input :index]]]
-      (let [base (reduce #(assoc-in %1 [:types %2] :gravity.type/never) (input-fn [:gravity.type/string] 0) never-ids)
+    (doseq [operation ['nth 'native-vector-ordinal]
+            never-ids [[] [:input] [:index] [:input :index]]]
+      (let [member-type (if (= 'nth operation) :gravity.type/string :gravity.type/integer)
+            base (reduce #(assoc-in %1 [:types %2] :gravity.type/never)
+                         (input-fn [member-type] 0 operation) never-ids)
             ids (zipmap (keys (:nodes base)) (map sha (range 1000 1010)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))

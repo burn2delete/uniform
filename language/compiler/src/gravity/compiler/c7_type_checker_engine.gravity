@@ -22812,7 +22812,10 @@
 (defn sh08-vn-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (sh08-ft-all-true?
-    [(= ['nth :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
+    [(if (= 'native-vector-ordinal (get binding :name))
+       (= [:meta :jvm] [(get module :profile) (get module :target)])
+       (= 'nth (get binding :name)))
+     (= [(get binding :name) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :name) (get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
      (= [] (get binding :effects) (get binding :capabilities))
@@ -22824,6 +22827,8 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (sh08-ft-ordered-child-types args types)
+        operation (get binding :name)
+        checked? (= 'native-vector-ordinal operation)
         vector-type (first arguments) index-type (second arguments)
         elements (get vector-type :element-types) index-node (get nodes (get args 1))
         raw-index (get (get index-node :attributes) :value)
@@ -22852,37 +22857,59 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? '#{nth gravity.core/nth} (get (get operator :attributes) :symbol))
+           (contains? (if checked? '#{native-vector-ordinal gravity.core/native-vector-ordinal}
+                                   '#{nth gravity.core/nth}) (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
-           (if vector-never? true
-             (if (= :gravity.type/vector (get vector-type :kind)) (vector? elements) false))
+           (if checked?
+             (if (keyword? vector-type)
+               (contains? #{:gravity.type/vector :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} vector-type)
+               (= :gravity.type/vector (get vector-type :kind)))
+             (if vector-never? true
+               (if (= :gravity.type/vector (get vector-type :kind)) (vector? elements) false)))
+           (if checked?
+             (if (keyword? index-type)
+               (contains? #{:gravity.type/integer :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} index-type) false)
            (if index-never? true
              (if (= :gravity.type/integer index-type)
                (if (= :literal (get index-node :core-form))
                  (if (= :integer (get (get index-node :attributes) :literal-kind))
-                   (if (integer? index) (<= 0 index) false) false) false) false))
-           (if invoked? (if (if (integer? index) (integer? length) false)
+                   (if (integer? index) (<= 0 index) false) false) false) false)))
+           (if checked? true
+             (if invoked? (if (if (integer? index) (integer? length) false)
              (if (if (<= 0 index) (< index length) false)
-               (= false (contains? #{nil :gravity.type/unknown :gravity.type/never} selected)) false) false) true)
-           (loop [remaining arguments]
+               (= false (contains? #{nil :gravity.type/unknown :gravity.type/never} selected)) false) false) true))
+           (if checked? true (loop [remaining arguments]
              (if (= 0 (count remaining)) true
-               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining)))))] )
+               (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining))))))] )
       {:kind :gravity.type/applied-vector-nth :version :sh08-vector-nth-v1
-       :operation 'nth :semantic-owner 'gravity.collections :intrinsic :gravity.collections/proven-vector-nth
+       :operation operation :semantic-owner 'gravity.collections
+       :intrinsic (if checked? :gravity.collections/checked-native-vector-ordinal :gravity.collections/proven-vector-nth)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics {:operation :vector-element-access :construction :none
-                         :operand-evaluation :operator-then-vector-then-index :normal-input :typed-vector-and-source-literal-index}
-       :index-value (if index-never? nil index) :vector-length length :selected-type (if invoked? selected nil)
+       :query-semantics (if checked?
+                          {:operation :vector-ordinal-access :construction :none
+                           :operand-evaluation :operator-then-vector-then-index
+                           :normal-input :native-vector-and-exact-index
+                           :result :nonnegative-native-integer :invalid-carrier :reject :safety :runtime-checked}
+                          {:operation :vector-element-access :construction :none
+                           :operand-evaluation :operator-then-vector-then-index :normal-input :typed-vector-and-source-literal-index})
+       :index-value (if (if checked? true index-never?) nil index)
+       :vector-length (if checked? nil length)
+       :selected-type (if invoked? (if checked? :gravity.type/integer selected) nil)
        :bounds-proof (if invoked?
+                       (if checked?
+                         {:kind :gravity.safety/vector-index-bounds :rule "SAFE2-BOUNDS" :outcome :runtime-checked
+                          :scope :native-vector-index :predicate :zero-le-index-lt-length
+                          :vector-node-id (first args) :index-node-id (get args 1)
+                          :index-source (get index-node :source) :check-elision :not-authorized :runtime-guards :retained}
                        {:kind :gravity.safety/vector-index-bounds :rule "SAFE2-BOUNDS" :outcome :proven-safe
                         :scope :index-within-typed-vector-length :predicate :zero-le-index-lt-length
                         :vector-node-id (first args) :index-node-id (get args 1)
                         :vector-type vector-type :index-value index :vector-length length :selected-type selected
-                        :index-source (get index-node :source) :check-elision :not-authorized :runtime-guards :retained} nil)
+                        :index-source (get index-node :source) :check-elision :not-authorized :runtime-guards :retained}) nil)
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -23020,7 +23047,11 @@
   (let [args (get call :argument-node-ids)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)]
     (let [header (sh08-vn-source core node call edge nodes bindings types (get core :module))]
-      (if (= header nil) (sh08-vn-rejection call nodes types)
+      (if (= header nil)
+          (if (= 'native-vector-ordinal (get (get bindings (get call :operator-binding-id)) :name))
+            (sh08-sm-failure "C7-TYPE-MISMATCH" :native-vector-ordinal-operand-type-required nil
+                             :runtime-checked-vector-and-integer-index (sh08-ft-ordered-child-types args types))
+            (sh08-vn-rejection call nodes types))
           (if (sh08-ft-all-true?
                 [(= :list (get owner :kind)) (= (get node :source) (sh08-ma-form-source owner))
                  (vector? ids) (= 3 (if (vector? ids) (count ids) 0))
@@ -23032,8 +23063,11 @@
                        (if (sh08-ft-all-true? [(= (get owner :form-id) (get form :parent-form-id))
                              (= (get child :source) (sh08-ma-form-source form))
                              (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)
-                             (if (= i 2) (if (= :gravity.type/never (get types (get args 1))) true
-                               (if (= :integer (get form :kind)) (= (get form :value) (get header :index-value)) false)) true)])
+                             (if (if (= i 2)
+                                   (if (= 'nth (get header :operation)) true (= :literal (get child :core-form))) false)
+                               (if (= :gravity.type/never (get types (get args 1))) true
+                                 (if (= :integer (get form :kind))
+                                   (= (get form :value) (get (get child :attributes) :value)) false)) true)])
                          (recur (+ i 1)) false))))])
             (let [descriptor (sh08-vn-finish header)]
               {:status :accepted :descriptor descriptor :type (get descriptor :result-type)
@@ -23174,7 +23208,8 @@
 
 
 (defn sh08-vn-step [node types binding-types functions context]
-  (if (sh08-vl-index? node (get context :lookup-nodes) types)
+  (if (if (= 'nth (get (get (get context :ordering-bindings) (first (get node :resolved-binding-ids))) :name))
+        (sh08-vl-index? node (get context :lookup-nodes) types) false)
     (sh08-vl-step node types binding-types functions context)
     (sh08-vn-derive (get context :ordering-core) node
     (get (get context :ordering-operators) (first (get node :children)))
@@ -23428,8 +23463,9 @@
         result (sh08-vn-derive (get context :source-core) node call edge nodes bindings views forms)
         descriptor (get result :descriptor)]
     (if (= :accepted (get result :status))
-      (if (= :not-invoked (get descriptor :application))
-        {:status :accepted :shape-kind :scalar :type :gravity.type/never :node-id id :source (get node :source)
+      (if (if (= :not-invoked (get descriptor :application)) true
+            (= 'native-vector-ordinal (get descriptor :operation)))
+        {:status :accepted :shape-kind :scalar :type (get result :type) :node-id id :source (get node :source)
          :binding-links [] :vector-nth-selection {:application descriptor :projection-links []}}
         (let [demand {:query-core-node-id id :coordinate (get descriptor :index-value) :vector-type (first (get descriptor :argument-types))
                       :selected-type (get descriptor :selected-type) :application descriptor :next (get context :vector-coordinate-demand)}

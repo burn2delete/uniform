@@ -430,6 +430,12 @@
       nth
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-vector-nth plan (nth args 0) (nth args 1)))
+      native-vector-ordinal
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (let [ordinal (p15-s23-stage2-native-vector-nth plan (nth args 0) (nth args 1))]
+            (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
+              (throw (IllegalArgumentException. "native-vector-ordinal requires a stored native nonnegative Integer")))
+            ordinal))
       native-rest-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-rest-list plan (nth args 0)))

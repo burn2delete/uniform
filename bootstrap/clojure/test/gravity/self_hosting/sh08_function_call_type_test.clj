@@ -10967,9 +10967,11 @@
       (is (= :accepted (:status (collection-count-derived parameter)))))
     ))
 
-(defn- vector-nth-input [types index]
-  (let [base (collection-count-input :vector true) children [:operator :input :index]
-        operator (assoc-in (get-in base [:nodes :operator]) [:attributes :symbol] 'nth)
+(defn- vector-nth-input
+  ([types index] (vector-nth-input types index 'nth))
+  ([types index operation]
+   (let [base (collection-count-input :vector true) children [:operator :input :index]
+        operator (assoc-in (get-in base [:nodes :operator]) [:attributes :symbol] operation)
         index-node {:node-id :index :core-form :literal :children [] :attributes {:literal-kind :integer :value index}
                     :resolved-binding-ids [] :source {:form-id :index :syntax-id :index :semantic-span nil :origin-chain [] :generated-origin nil}
                     :evaluation {:kind :left-to-right :order []}}
@@ -10985,13 +10987,13 @@
                     :kind :integer :value index :parent-form-id :association :child-form-ids []}]
     (-> base (assoc :node node :call call :edge edge :nodes (into {} (map (juxt :node-id identity) nodes)))
         (assoc-in [:core :nodes] nodes) (assoc-in [:core :calls] [call]) (assoc-in [:core :call-edges] [edge])
-        (assoc-in [:bindings :association-binding :name] 'nth)
+        (assoc-in [:bindings :association-binding :name] operation)
         (assoc :types {:input vector-type :index :gravity.type/integer} :binding-types {:vector-binding vector-type})
         (assoc-in [:bindings :vector-binding] {:binding-id :vector-binding :binding-class :lexical :name 'vector-value})
         (assoc-in [:forms :input :kind] :symbol) (assoc-in [:forms :input :value] 'vector-value)
-        (assoc-in [:forms :association :child-form-ids] children) (assoc-in [:forms :association :value] (list 'nth [] index))
-        (assoc-in [:forms :operator :value] 'nth) (assoc-in [:forms :index] index-form)
-        (update :products assoc :calls [call] :call-edges [edge]))))
+        (assoc-in [:forms :association :child-form-ids] children) (assoc-in [:forms :association :value] (list operation [] index))
+        (assoc-in [:forms :operator :value] operation) (assoc-in [:forms :index] index-form)
+        (update :products assoc :calls [call] :call-edges [edge])))))
 
 (defn- vector-append-input [element-types value-type]
   ;; Normalized DATA; the source fixture must independently establish these types.
@@ -11235,6 +11237,26 @@
 
 (defn- vector-nth-derived [{:keys [core node nodes types bindings forms products]}]
 (invoke-c7 'sh08-vn-derive [core node (first (:calls products)) (first (:call-edges products)) nodes bindings types forms]))
+
+(deftest sh08-native-vector-ordinal-development-kernel
+  (let [input (-> (vector-nth-input [:gravity.type/integer] 0 'native-vector-ordinal)
+                  (assoc-in [:types :input] :gravity.type/compiler-datum)
+                  (assoc-in [:types :index] :gravity.type/compiler-datum))
+        result (vector-nth-derived input)
+        descriptor (:descriptor result)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/integer (:type result)))
+    (is (= :runtime-checked (get-in descriptor [:bounds-proof :outcome])))
+    (is (= :not-authorized (get-in descriptor [:bounds-proof :check-elision])))
+    (is (nil? (:vector-length descriptor)))
+    (is (nil? (:index-value descriptor)))
+    (doseq [changed [(assoc-in input [:types :input] :gravity.type/map)
+                     (assoc-in input [:types :index] :gravity.type/string)
+                     (assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:forms :operator :value] 'nth)
+                     (assoc-in input [:forms :index :value] 7)]]
+      (is (= :rejected (:status (vector-nth-derived changed)))))))
 
 (deftest sh08-vector-nth-development-kernel
   ;; Finite typed DATA tests. The authenticated fixture supplies real members.

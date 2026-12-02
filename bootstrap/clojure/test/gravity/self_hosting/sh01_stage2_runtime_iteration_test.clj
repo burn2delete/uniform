@@ -19853,10 +19853,12 @@
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [[types index] [[[:gravity.type/string] 0] [[:gravity.type/bool :gravity.type/string] 1]
+    (doseq [[types index requested-operation] [[[:gravity.type/string] 0] [[:gravity.type/bool :gravity.type/string] 1]
                            [[{:kind :gravity.type/map :member-types [:gravity.type/string :gravity.type/integer] :shape :literal}
-                             :gravity.type/string] 1]]]
-      (let [{:keys [core nodes forms bindings module call edge binding-types] :as input} (input-fn types index)
+                             :gravity.type/string] 1]
+                           [[:gravity.type/integer] 0 'native-vector-ordinal]]]
+      (let [operation (or requested-operation 'nth)
+            {:keys [core nodes forms bindings module call edge binding-types] :as input} (input-fn types index operation)
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc (:types input) :operator descriptor :association (:type result))
                      :calls {:association call} :edges {:association edge} :call-order {:association 0}
@@ -19864,14 +19866,15 @@
                      :locals {:vector-binding 'vector-value} :parameter-types binding-types}
             compile #(invoke 'p15-s23-typed-compile-node % :association ) lowered (compile context )]
         (is (= :complete (:status lowered)) (pr-str lowered))
-        (is (= {:op :builtin-call :function 'nth :args [{:op :local :name 'vector-value} {:op :literal :value index}]} (:value lowered)))
+        (is (= {:op :builtin-call :function operation :args [{:op :local :name 'vector-value} {:op :literal :value index}]} (:value lowered)))
         (when (= :complete (:status lowered))
           (is (= lowered (compile context )))
           )
         (doseq [changed [(assoc descriptor :index-value 7) (assoc descriptor :vector-length 9)
-                         (assoc descriptor :selected-type :gravity.type/integer) (assoc descriptor :bounds-proof nil)
+                         (assoc descriptor :selected-type :gravity.type/bool) (assoc descriptor :bounds-proof nil)
                          (assoc descriptor :application :not-invoked :bounds-proof nil :selected-type nil :return :gravity.type/never :result-type :gravity.type/never)
-                         (assoc-in descriptor [:bounds-proof :outcome] :runtime-checked)
+                         (assoc-in descriptor [:bounds-proof :outcome]
+                                   (if (= 'nth operation) :runtime-checked :proven-safe))
                          (assoc-in descriptor [:bounds-proof :check-elision] :authorized)
                          (assoc descriptor :direct-effects [:memory/allocate]) (assoc descriptor :thrown-error-effects [:error/throw])
                          (assoc-in descriptor [:source-binding :package :version] "forged")]]
@@ -19886,6 +19889,19 @@
                         #(assoc-in % [:bindings :association-binding :binding-class] :import)
                         #(assoc-in % [:edges :association :callee-function-syntax-id] :fake)]]
           (is (= :rejected (:status (compile (mutate context) )))))))))
+
+(deftest native-vector-ordinal-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        ordinal (bigint "18446744073709551616")
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                 plan 'native-vector-ordinal [%1 %2])]
+    (is (identical? ordinal (invoke (subvec [-1 ordinal :other] 1 3) 0N)))
+    (is (= 0 (invoke [0] 0)))
+    (doseq [[storage index] [['(1) 0] [[1] -1] [[1] 1] [[1] 0M] [[1] ordinal]
+                             [[-1] 0] [[1M] 0] [[:other] 0]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke storage index)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
 
 (deftest current-gravity-vector-nth-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))

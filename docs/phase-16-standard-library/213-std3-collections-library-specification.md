@@ -232,6 +232,13 @@ comparator or a foreign key's equality or hash method. It rejects a missing
 key or an incompatible carrier or value. It evaluates each operand once in
 source order and does not establish a static Map shape.
 
+The query `(native-vector-ordinal items index)` selects the original stored
+nonnegative native Integer from a native Vector or validated Vector view.
+It checks the exact Integer index and its bounds before access and rejects
+an incompatible carrier, index, or stored value. It evaluates the operands
+once in source order. C7 records runtime bounds checks and the Integer result
+without claiming positional shape or check-elision authority.
+
 The query `(native-map-datum map key)` uses the same checked Map and
 Keyword boundary and stored key comparison. It returns the original
 stored value as an opaque compiler datum, or nil if the key is absent.
