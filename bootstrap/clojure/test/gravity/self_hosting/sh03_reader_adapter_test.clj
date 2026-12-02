@@ -248,6 +248,28 @@
     (is (false? (matches? {:path "module.gravity" "extension" nil})))
     (is (false? (matches? [[:path "module.gravity"] [:extension nil]])))))
 
+(deftest sh03-current-source-unit-schema
+  (let [digest (str "sha256:" (apply str (repeat 64 "0")))
+        source {:artifact :gravity/sh03-source-unit :schema-version 1
+                :project-root-id digest :logical-source-id "module.gravity"
+                :source-content-hash digest :source-byte-count 0 :encoding :utf-8
+                :actual-path-provenance {:path "module.gravity" :extension ".gravity" :source-kind :gravity}}
+        provenance (fn [extension kind]
+                     (assoc source :actual-path-provenance
+                            {:path (str "module" extension) :extension extension :source-kind kind}))
+        valid? #(current-sh03-seed-execute 'sh03-source-unit-valid? [%])
+        extension-failed? #(current-sh03-seed-execute 'sh03-source-unit-extension-policy-failure? [%])]
+    (doseq [value [source (provenance ".qst" :qst)]]
+      (is (true? (valid? value)))
+      (is (false? (extension-failed? value))))
+    (doseq [value [(provenance ".gravity" :qst) (provenance ".qst" :gravity) (provenance ".txt" :gravity)]]
+      (is (false? (valid? value)))
+      (is (true? (extension-failed? value))))
+    (doseq [value [nil (assoc source :actual-path-provenance []) (provenance nil :gravity)
+                   (assoc source :source-byte-count -1) (assoc source :encoding :utf-16)]]
+      (is (false? (valid? value)))
+      (is (false? (extension-failed? value))))))
+
 (deftest sh03-current-source-tag-membership
   (let [instant [105 110 115 116]
         uuid [117 117 105 100]
