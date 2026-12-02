@@ -2308,34 +2308,36 @@
                 false)
               false)))))))
 
-(defn sh03-numeric-looking? [codepoints]
-  (if (= (count codepoints) 0)
-    false
-    (if (sh03-digit? (first codepoints))
-      true
-      (if (= (first codepoints) 46)
-        (if (> (count codepoints) 1)
-          (sh03-digit? (second codepoints))
-          false)
-      (if (contains? #{43 45} (first codepoints))
-        (if (> (count codepoints) 1)
-          (if (sh03-digit? (second codepoints))
-            true
-            (if (= (second codepoints) 46)
-              (if (> (count codepoints) 2)
-                (sh03-digit? (first (rest (rest codepoints))))
+(defn sh03-numeric-looking? [codepoints :- CompilerDatum]
+  (let [items (native-traversal-items codepoints)
+        size (native-collection-count items)]
+    (if (= size 0)
+      false
+      (let [prefix (native-vector-ordinal items 0)]
+        (if (sh03-digit? prefix)
+          true
+          (if (= prefix 46)
+            (if (> size 1) (sh03-digit? (native-vector-ordinal items 1)) false)
+            (if (if (= prefix 43) true (= prefix 45))
+              (if (> size 1)
+                (let [next-codepoint (native-vector-ordinal items 1)]
+                  (if (sh03-digit? next-codepoint)
+                    true
+                    (if (if (= next-codepoint 46) (> size 2) false)
+                      (sh03-digit? (native-vector-ordinal items 2))
+                      false)))
                 false)
-              false))
-          false)
-        false)))))
+              false)))))))
 
-(defn sh03-trim-leading-zeroes [digits]
-  (loop [remaining digits]
-    (if (<= (count remaining) 1)
-      (vec remaining)
-      (if (= (first remaining) 48)
-        (recur (rest remaining))
-        (vec remaining)))))
+(defn sh03-trim-leading-zeroes [digits :- CompilerDatum]
+  (let [items (native-traversal-items digits)]
+    (if (if (> (native-collection-count items) 1) (= (native-vector-ordinal items 0) 48) false)
+      (let [zero (native-first-datum [48])]
+        (loop [remaining (native-rest-list items)]
+          (if (if (> (count remaining) 1) (native-data-equal? (native-first-datum remaining) zero) false)
+            (recur (rest remaining))
+            (native-traversal-items remaining))))
+      items)))
 
 (defn sh03-trim-trailing-zeroes [digits]
   (loop [end (count digits) removed 0]
@@ -2348,7 +2350,7 @@
 (defn sh03-normalize-decimal-digits [digits]
   (if (= (count digits) 0)
     [48]
-    (sh03-trim-leading-zeroes digits)))
+    (sh03-trim-leading-zeroes (native-first-datum [digits]))))
 
 (defn sh03-nonnegative-integer-decimal-digits [value]
   (if (= value 0)
@@ -2422,8 +2424,9 @@
         fraction-digits (if point-present (get point :right) [])
         coefficient
         (sh03-trim-leading-zeroes
-         (sh03-append (native-first-datum [integer-digits])
-                      (native-first-datum [fraction-digits])))
+         (native-first-datum
+          [(sh03-append (native-first-datum [integer-digits])
+                        (native-first-datum [fraction-digits]))]))
         trailing (sh03-trim-trailing-zeroes coefficient)
         exponent-components (sh03-signed-components (native-first-datum [exponent-spelling]))
         exponent-digits (native-map-datum exponent-components :digits)]
@@ -2648,7 +2651,7 @@
                 (if (sh03-decimal-shape? (native-first-datum [codepoints]))
                   {:status :accepted :kind :decimal
                    :descriptor (sh03-decimal-descriptor codepoints raw)}
-                  (if (sh03-numeric-looking? codepoints)
+                  (if (sh03-numeric-looking? (native-first-datum [codepoints]))
                     {:status :rejected
                      :reason :malformed-numeric
                      :rule "C2-NUMERIC"
@@ -3035,7 +3038,7 @@
                                    characters position end)
                               codepoints (get raw :unicode-scalars)
                               base-classification
-                              (if (sh03-numeric-looking? codepoints)
+                              (if (sh03-numeric-looking? (native-first-datum [codepoints]))
                                 (sh03-classify-atom codepoints raw)
                                 (sh03-classify-atom codepoints raw))
                               classified
@@ -3291,8 +3294,8 @@
       (recur b (- a (* (quot a b) b))))))
 
 (defn sh03-decimal-digits-compare [left right]
-  (let [left (sh03-trim-leading-zeroes left)
-        right (sh03-trim-leading-zeroes right)]
+  (let [left (sh03-trim-leading-zeroes (native-first-datum [left]))
+        right (sh03-trim-leading-zeroes (native-first-datum [right]))]
     (if (< (count left) (count right))
       -1
       (if (> (count left) (count right))
@@ -3312,10 +3315,11 @@
     (loop [position (- (count digits) 1) carry 0 result []]
       (if (< position 0)
         (sh03-trim-leading-zeroes
-         (if (= carry 0)
-           result
-           (sh03-append (native-first-datum [[(+ 48 carry)]])
-                        (native-first-datum [result]))))
+         (native-first-datum
+          [(if (= carry 0)
+             result
+             (sh03-append (native-first-datum [[(+ 48 carry)]])
+                          (native-first-datum [result])))]))
         (let [value
               (+ (* (- (first (subvec digits position (+ position 1))) 48)
                     factor)
@@ -3334,10 +3338,11 @@
          result []]
     (if (if (< left-position 0) (< right-position 0) false)
       (sh03-trim-leading-zeroes
-       (if (= carry 0)
-         result
-         (sh03-append (native-first-datum [[(+ 48 carry)]])
-                      (native-first-datum [result]))))
+       (native-first-datum
+        [(if (= carry 0)
+           result
+           (sh03-append (native-first-datum [[(+ 48 carry)]])
+                        (native-first-datum [result])))]))
       (let [left-digit
             (if (< left-position 0)
               0
@@ -3365,7 +3370,7 @@
          borrow 0
          result []]
     (if (< left-position 0)
-      (sh03-trim-leading-zeroes result)
+      (sh03-trim-leading-zeroes (native-first-datum [result]))
       (let [left-digit
             (- (first (subvec left left-position (+ left-position 1))) 48)
             right-digit
@@ -3395,15 +3400,15 @@
         (recur (- candidate 1))))))
 
 (defn sh03-decimal-digits-divmod [dividend divisor]
-  (loop [remaining (sh03-trim-leading-zeroes dividend)
+  (loop [remaining (sh03-trim-leading-zeroes (native-first-datum [dividend]))
          remainder [48]
          quotient []]
     (if (= (count remaining) 0)
-      {:quotient (sh03-trim-leading-zeroes quotient)
-       :remainder (sh03-trim-leading-zeroes remainder)}
+      {:quotient (sh03-trim-leading-zeroes (native-first-datum [quotient]))
+       :remainder (sh03-trim-leading-zeroes (native-first-datum [remainder]))}
       (let [next-remainder
             (sh03-trim-leading-zeroes
-             (conj remainder (first remaining)))
+             (native-first-datum [(conj remainder (first remaining))]))
             digit (sh03-decimal-quotient-digit next-remainder divisor)
             product (sh03-decimal-digits-multiply-small divisor digit)
             reduced
@@ -3415,15 +3420,15 @@
                (conj quotient (+ 48 digit)))))))
 
 (defn sh03-decimal-digits-gcd [left right]
-  (loop [left (sh03-trim-leading-zeroes left)
-         right (sh03-trim-leading-zeroes right)]
+  (loop [left (sh03-trim-leading-zeroes (native-first-datum [left]))
+         right (sh03-trim-leading-zeroes (native-first-datum [right]))]
     (if (= right [48])
       (if (= left [48]) [49] left)
       (recur right
              (get (sh03-decimal-digits-divmod left right) :remainder)))))
 
 (defn sh03-canonical-ratio-number [sign digits]
-  (let [digits (sh03-trim-leading-zeroes digits)
+  (let [digits (sh03-trim-leading-zeroes (native-first-datum [digits]))
         digit-data (native-first-datum [digits])
         radix (native-first-datum [10])]
     (if (= digits [48])
@@ -3436,10 +3441,11 @@
   (loop [position (- (count digits) 1) carry addend result []]
     (if (< position 0)
       (sh03-trim-leading-zeroes
-       (if (= carry 0)
-         result
-         (sh03-append (native-first-datum [[(+ 48 carry)]])
-                      (native-first-datum [result]))))
+       (native-first-datum
+        [(if (= carry 0)
+           result
+           (sh03-append (native-first-datum [[(+ 48 carry)]])
+                        (native-first-datum [result])))]))
       (let [value
             (+ (- (first (subvec digits position (+ position 1))) 48)
                carry)
@@ -3453,7 +3459,7 @@
 (defn sh03-radix-digits-to-decimal [digits radix]
   (loop [remaining digits result [48]]
     (if (= (count remaining) 0)
-      (sh03-trim-leading-zeroes result)
+      (sh03-trim-leading-zeroes (native-first-datum [result]))
       (recur
        (rest remaining)
        (sh03-decimal-digits-add-small
@@ -3466,7 +3472,7 @@
     (let [sign (if (= (get value :sign) :negative) -1 1)
           decimal-digits
           (if (= (get value :radix) 10)
-            (sh03-trim-leading-zeroes (get value :digit-codepoints))
+            (sh03-trim-leading-zeroes (native-map-datum value :digit-codepoints))
             (sh03-radix-digits-to-decimal
              (get value :digit-codepoints) (get value :radix)))]
       (sh03-canonical-ratio-number sign decimal-digits))))
@@ -3478,7 +3484,7 @@
         numerator-digits
         (sh03-trim-leading-zeroes (native-map-datum numerator-components :digits))
         denominator-digits
-        (sh03-trim-leading-zeroes (get descriptor :denominator-spelling))]
+        (sh03-trim-leading-zeroes (native-map-datum descriptor :denominator-spelling))]
     (if (= denominator-digits [48])
       {:kind :ratio
        :numerator

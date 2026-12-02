@@ -53,6 +53,17 @@
     (doseq [text ["1" "." "1.2.3" "1e" "1e2E3"]]
       (is (false? (decimal-shape? text)) text))))
 
+(deftest numeric-prefixes-and-leading-zeroes-preserve-digit-order
+  (let [numeric-looking? #(execute 'sh03-numeric-looking? [(mapv int %)])
+        trim #(execute 'sh03-trim-leading-zeroes [(mapv int %)])]
+    (doseq [text ["0" ".5" "-1" "+.2"]]
+      (is (true? (numeric-looking? text)) text))
+    (doseq [text ["" "." "+" "-." "-.x"]]
+      (is (false? (numeric-looking? text)) text))
+    (is (= [] (trim "")))
+    (is (= [48] (trim "000")))
+    (is (= [49 48 50] (trim "000102")))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
