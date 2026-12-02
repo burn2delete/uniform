@@ -5,6 +5,7 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is]]
             [clojure.walk :as walk]
+            [gravity.reader]
             [gravity.reader.pure-text :as reader-pure-text]
             [gravity.reader.normal-dispatch-test :as normal]
             [gravity.reader.dispatch :as dispatch]))
@@ -214,6 +215,7 @@
          sh03-reader-authenticated-envelope-options p15-s23-trusted-carrier-validation
          reader-pure-source-artifact p15-s23-sh02-stage-envelope-keys
          p15-s23-stage2-sh02-descriptor-envelope-verify! c2-reader-fail!
+         sh03-reader-decimal-occurrence-projection-shape-valid?
          source-span standard-reader-options)
 
 (defn reader-resource-admission-required? [_] false)
@@ -226,16 +228,23 @@
 
 (deftest normal-consumer-port-reconstructs-before-admission
   (let [authority (Object.) calls (atom [])
+        projection {:projection-id "modeled-decimal-occurrences"}
         envelope {:status :accepted :stage :c2-reader
                   :sealed-artifact {:artifact-kind :gravity/sh03-reader-products}}
         artifact {:kind :gravity/stage0-c2-reader-document-artifact
                   :source-unit-record {:reader-options {:extension-policy (reader-pure-text/policy-id)}}
                   :reader-extension-invocation-records [{:schema-version 2}]
+                  :sh07-decimal-occurrence-projection projection
                   :gravity-reader-boundary
                   {:slice :SH-03 :owner :gravity-source
-                   :adapter-contract :gravity/sh03-to-c2-reader-products-v2
+                   :adapter-contract :gravity/sh03-to-c2-reader-products-v3
                    :plan-binding {:source :synthetic-current}
-                   :authenticated-envelope envelope :authenticated-envelope-descriptor {}
+                   :decimal-occurrence-projection-id (:projection-id projection)
+                   :authenticated-envelope envelope
+                   :authenticated-envelope-descriptor
+                   {:semantic-projections [{:name :reader-product-identities
+                                            :value {:decimal-occurrence-projection-id
+                                                    (:projection-id projection)}}]}
                    :pure-text-reconstruction-input {:source-text "original" :project-context {}}}}
         invocation {:reader-source-path "synthetic-current.gravity"}]
     (with-ports
@@ -245,6 +254,7 @@
        'source-span (fn [& _] {})
        'c2-reader-fail! (fn [id _ _ facts] (throw (ex-info id (assoc facts :id id))))
        'p15-s23-trusted-carrier-validation (fn [& _] {:status :passed})
+       'sh03-reader-decimal-occurrence-projection-shape-valid? #(= projection %)
        'sh03-reader-authenticated-envelope-options (fn [& _] (swap! calls conj :source-selection))
        'sh03-reader-verification-invocation! (fn [& _] {:binding {:source :synthetic-current}})
        'p15-s23-stage2-sh02-descriptor-envelope-verify! (fn [& _] (swap! calls conj :envelope) :passed)
