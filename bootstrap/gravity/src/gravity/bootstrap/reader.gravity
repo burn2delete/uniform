@@ -1954,7 +1954,7 @@
       (native-map-datum character :span)
       (native-first-datum [nil]))))
 
-(defn sh03-character-at [characters position]
+(defn sh03-character-at [characters :- CompilerDatum position :- CompilerDatum]
   (let [character (native-vector-datum characters position)]
     (if (= :vector (native-value-kind character))
       (native-first-datum [{:index position
@@ -1963,33 +1963,33 @@
                             :span (sh03-character-span character)}])
       character)))
 
-(defn sh03-codepoint-at [characters position]
+(defn sh03-codepoint-at [characters :- CompilerDatum position :- CompilerDatum]
   (let [character (native-vector-datum characters position)]
     (if (= :vector (native-value-kind character))
       (native-vector-ordinal character 0)
       (native-map-ordinal character :codepoint))))
 
-(defn sh03-ascii-whitespace? [codepoint]
+(defn sh03-ascii-whitespace? [codepoint :- CompilerDatum]
   (if (nonnegative-integer? codepoint)
     (scalar-id-member? [9 10 13 32 44] codepoint)
     false))
 
-(defn sh03-open-delimiter? [codepoint]
+(defn sh03-open-delimiter? [codepoint :- CompilerDatum]
   (if (nonnegative-integer? codepoint)
     (scalar-id-member? [40 91 123] codepoint)
     false))
 
-(defn sh03-close-delimiter? [codepoint]
+(defn sh03-close-delimiter? [codepoint :- CompilerDatum]
   (if (nonnegative-integer? codepoint)
     (scalar-id-member? [41 93 125] codepoint)
     false))
 
-(defn sh03-reader-prefix? [codepoint]
+(defn sh03-reader-prefix? [codepoint :- CompilerDatum]
   (if (nonnegative-integer? codepoint)
     (scalar-id-member? [34 35 39 64 92 94 96 126] codepoint)
     false))
 
-(defn sh03-atom-boundary? [codepoint]
+(defn sh03-atom-boundary? [codepoint :- CompilerDatum]
   (if (sh03-ascii-whitespace? codepoint)
     true
     (if (sh03-open-delimiter? codepoint)
@@ -2010,7 +2010,7 @@
       true
       (if (>= codepoint 97) (<= codepoint 102) false))))
 
-(defn sh03-binary-digit? [codepoint]
+(defn sh03-binary-digit? [codepoint :- CompilerDatum]
   (if (nonnegative-integer? codepoint)
     (scalar-id-member? [48 49] codepoint)
     false))
@@ -2030,7 +2030,8 @@
     (if (= position end)
       result
       (recur (+ position 1)
-             (conj result (sh03-codepoint-at characters position))))))
+             (conj result (sh03-codepoint-at (native-first-datum [characters])
+                                            (native-first-datum [position])))))))
 
 (defn sh03-character-range-bytes [characters start end]
   (loop [position start result []]
@@ -2048,7 +2049,8 @@
    :bytes (sh03-character-range-bytes characters start end)
    :unicode-scalars (sh03-character-range-codepoints characters start end)})
 
-(defn sh03-span-between-characters [characters start end]
+(defn sh03-span-between-characters
+  [characters :- CompilerDatum start :- CompilerDatum end :- CompilerDatum]
   (let [first-span (sh03-character-span (native-vector-datum characters start))
         last-span (sh03-character-span
                    (native-vector-datum characters (exact-integer-subtract end 1)))]
@@ -2099,15 +2101,16 @@
   (loop [position start]
     (if (= position (count characters))
       position
-      (let [codepoint (sh03-codepoint-at characters position)
+      (let [codepoint (sh03-codepoint-at (native-first-datum [characters])
+                                       (native-first-datum [position]))
             continue?
             (if (= mode :whitespace)
-              (sh03-ascii-whitespace? codepoint)
+              (sh03-ascii-whitespace? (native-first-datum [codepoint]))
               (if (= mode :comment)
                 (if (= codepoint 10)
                   false
                   (if (= codepoint 13) false true))
-                (if (sh03-atom-boundary? codepoint) false true)))]
+                (if (sh03-atom-boundary? (native-first-datum [codepoint])) false true)))]
         (if continue?
           (recur (+ position 1))
           position)))))
@@ -2118,7 +2121,7 @@
       (if (= (count remaining) 0)
         true
         (if (= base 2)
-          (if (sh03-binary-digit? (first remaining))
+          (if (sh03-binary-digit? (native-first-datum [(first remaining)]))
             (recur (rest remaining))
             false)
           (if (= base 16)
@@ -2675,7 +2678,8 @@
        :reason :unclosed-string
        :position position
        :start start}
-      (let [codepoint (sh03-codepoint-at characters position)]
+      (let [codepoint (sh03-codepoint-at (native-first-datum [characters])
+                                       (native-first-datum [position]))]
         (if escape
           (if (= codepoint 117)
             (let [escaped
@@ -2718,7 +2722,9 @@
          :scalar-start start
          :scalar-end end
          :raw raw
-         :span (sh03-span-between-characters characters start end)
+         :span (sh03-span-between-characters (native-first-datum [characters])
+                                            (native-first-datum [start])
+                                            (native-first-datum [end]))
          :descriptor descriptor
          :reader-origin :source
          :trivia? (contains? #{:whitespace :comment} kind)}]
@@ -2804,8 +2810,11 @@
   (loop [position 0 token-index 0 tokens []]
     (if (= position (count characters))
       {:status :accepted :tokens tokens}
-      (let [codepoint (sh03-codepoint-at characters position)]
-          (if (sh03-ascii-whitespace? codepoint)
+      (let [character-data (native-first-datum [characters])
+            position-data (native-first-datum [position])
+            codepoint (sh03-codepoint-at character-data position-data)
+            codepoint-data (native-first-datum [codepoint])]
+          (if (sh03-ascii-whitespace? codepoint-data)
             (let [end (sh03-scan-run-end characters position :whitespace)
                   token (sh03-make-token
                          characters token-index :whitespace
@@ -2840,10 +2849,9 @@
                      "C2-STRING" "STAGE1READER003"
                      (get scanned :reason)
                      (if (= (get scanned :position) (count characters))
-                       (get (sh03-character-at characters position) :span)
-                       (get (sh03-character-at
-                             characters (get scanned :position))
-                            :span))
+                       (native-map-datum (sh03-character-at character-data position-data) :span)
+                       (native-map-datum
+                        (sh03-character-at character-data (native-map-datum scanned :position)) :span))
                      (sh03-range-raw-spelling
                       characters position
                       (if (= (get scanned :position) (count characters))
@@ -2851,7 +2859,7 @@
                         (+ (get scanned :position) 1)))
                      {}
                      (sh03-token-id token-index))))
-                (if (sh03-open-delimiter? codepoint)
+                (if (sh03-open-delimiter? codepoint-data)
                   (let [kind
                         (if (= codepoint 40)
                           :list-open
@@ -2869,7 +2877,7 @@
                     (recur (+ position 1)
                            (+ token-index 1)
                            (conj tokens token)))
-                  (if (sh03-close-delimiter? codepoint)
+                  (if (sh03-close-delimiter? codepoint-data)
                     (let [token
                           (sh03-make-token
                            characters token-index :close
@@ -2883,7 +2891,7 @@
                     (if (= codepoint 35)
                       (if (< (+ position 1) (count characters))
                         (let [next-codepoint
-                              (sh03-codepoint-at characters (+ position 1))]
+                              (sh03-codepoint-at character-data (native-first-datum [(+ position 1)]))]
                           (if (= next-codepoint 123)
                             (let [token
                                   (sh03-make-token
@@ -2896,12 +2904,11 @@
                               (recur (+ position 2)
                                      (+ token-index 1)
                                      (conj tokens token)))
-                            (if (sh03-atom-boundary? next-codepoint)
+                            (if (sh03-atom-boundary? (native-first-datum [next-codepoint]))
                               (sh03-lexical-rejection
                                "C2-EXTENSION" "STAGE1READER004"
                                :unsupported-dispatch
-                               (get (sh03-character-at characters position)
-                                    :span)
+                               (native-map-datum (sh03-character-at character-data position-data) :span)
                                (sh03-range-raw-spelling
                                 characters position (+ position 1))
                                {}
@@ -2923,7 +2930,7 @@
                         (sh03-lexical-rejection
                          "C2-EXTENSION" "STAGE1READER004"
                          :truncated-dispatch
-                         (get (sh03-character-at characters position) :span)
+                         (native-map-datum (sh03-character-at character-data position-data) :span)
                          (sh03-range-raw-spelling
                           characters position (+ position 1))
                          {}
@@ -2933,7 +2940,7 @@
                               (if (= codepoint 126)
                                 (if (< (+ position 1) (count characters))
                                   (= (sh03-codepoint-at
-                                      characters (+ position 1)) 64)
+                                      character-data (native-first-datum [(+ position 1)])) 64)
                                   false)
                                 false)
                               end (+ position (if splice? 2 1))
@@ -2962,13 +2969,13 @@
                                     (< (+ position 1) (count characters))
                                     false)
                                 (sh03-codepoint-at
-                                 characters (+ position 1))
+                                 character-data (native-first-datum [(+ position 1)]))
                                 nil)
                               character-single?
                               (if (= codepoint 92)
                                 (if (= character-next nil)
                                   false
-                                  (sh03-atom-boundary? character-next))
+                                  (sh03-atom-boundary? (native-first-datum [character-next])))
                                 false)
                               end (if character-single?
                                     (+ position 2)
@@ -3011,7 +3018,7 @@
                                (get classified :engine))
                              (get classified :reason)
                              (sh03-span-between-characters
-                              characters position end)
+                              character-data position-data (native-first-datum [end]))
                              raw
                              (if (= (get classified :facts) nil)
                                (if (= (get classified :rule) "C2-NUMERIC")
