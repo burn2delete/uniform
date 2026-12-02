@@ -248,6 +248,14 @@ Keyword boundary and stored key comparison. It returns the original
 stored value as an opaque compiler datum, or nil if the key is absent.
 The returned datum carries no member shape or dispatch authority.
 
+`(native-scalar-map-values map keys)` in the same scope produces a bare
+Vector of values in the query Vector's order. The Map must be a native
+hash or array Map. The provider validates every stored key and every
+query key as a scalar ID before lookup, then selects the original stored
+values and returns nil for missing keys. It evaluates both operands once
+in source order, never invokes stored payloads, and may allocate the result
+Vector. The result carries no static extent or member-type facts.
+
 The comparison `(native-data-equal? left right)` in the same scope
 checks both opaque operands as complete native data before applying
 structural value equality. It evaluates the operands once in source

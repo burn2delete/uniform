@@ -1753,6 +1753,7 @@
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'map-get-input) checked-input (ns-resolve upstream 'checked-map-ordinal-input)
         datum-input (ns-resolve upstream 'checked-map-datum-input)
+        batch-input (ns-resolve upstream 'checked-scalar-map-values-input)
         derive (ns-resolve upstream 'map-get-derived)
         c7 (ns-resolve upstream 'invoke-c7)]
     (doseq [arguments [[{:kind :gravity.type/map :member-types [:gravity.type/string :gravity.type/string]} :gravity.type/string :gravity.type/string]
@@ -1761,11 +1762,17 @@
                        [:gravity.type/map :gravity.type/never :gravity.type/string]
                        [:gravity.type/map :gravity.type/keyword]
                        [:gravity.type/map :gravity.type/never]
-                       [:gravity.type/compiler-datum :gravity.type/keyword]]]
-      (let [base ((cond
+                       [:gravity.type/compiler-datum :gravity.type/keyword]
+                       [:gravity.type/map :gravity.type/vector]]]
+      (let [batch? (= :gravity.type/vector (second arguments))
+            base ((cond
+                     batch? batch-input
                      (= :gravity.type/compiler-datum (first arguments)) datum-input
                      (= 2 (count arguments)) checked-input
-                     :else input-fn) arguments) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
+                     :else input-fn) arguments)
+            base (cond-> base batch? (assoc-in [:core :module :effects] [:memory/allocate])
+                              batch? (assoc-in [:module :effects] [:memory/allocate]))
+            ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
             node-list (mapv convert-node (get-in base [:core :nodes]))
@@ -1788,8 +1795,9 @@
             record (get-in graph [:nodes (ids :call)])]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
-        (is (= #{} (:direct record) (:transitive record)))
-        (is (nil? (:allocation record)))
+        (is (= (if batch? #{:memory/allocate} #{}) (:direct record) (:transitive record)))
+        (is (= (when batch? :sh09-checked-scalar-map-values-allocation-v1)
+               (get-in record [:allocation :rule-version])))
         (is (= (mapv ids (get-in base [:node :children])) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
         (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))
@@ -1798,7 +1806,7 @@
         (doseq [changed [(assoc-in descriptor [:lookup-policy :key-equality] :identity)
                          (assoc-in descriptor [:lookup-policy :default] :lazy)
                          (assoc-in descriptor [:lookup-policy :normalization] :nfc)
-                         (assoc descriptor :direct-effects [:memory/allocate])
+                         (assoc descriptor :direct-effects (if batch? [:io/write] [:memory/allocate]))
                          (assoc descriptor :return :gravity.type/unknown :result-type :gravity.type/unknown)
                          (assoc-in descriptor [:source-binding :package :version] "forged")]]
           (let [candidate (-> facts (assoc-in [:type-table (ids :operator)] changed)

@@ -8536,7 +8536,7 @@
 
 (defn body-mg-checked? [binding]
   (let [operation (get binding :name)]
-    (if (symbol? operation) (contains? '#{native-map-ordinal native-map-datum} operation) false)))
+    (if (symbol? operation) (contains? '#{native-map-ordinal native-map-datum native-scalar-map-values} operation) false)))
 
 (defn body-mg-operator? [binding module]
   (if (body-mg-checked? binding)
@@ -8552,6 +8552,7 @@
         operation (get binding :name)
         checked? (body-mg-checked? binding)
         datum? (= 'native-map-datum operation)
+        batch? (= 'native-scalar-map-values operation)
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -8574,8 +8575,9 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? (if datum? '#{native-map-datum gravity.core/native-map-datum}
-                        (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get}))
+           (contains? (if batch? '#{native-scalar-map-values gravity.core/native-scalar-map-values}
+                        (if datum? '#{native-map-datum gravity.core/native-map-datum}
+                          (if checked? '#{native-map-ordinal gravity.core/native-map-ordinal} '#{get gravity.core/get})))
                       (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
@@ -8585,7 +8587,10 @@
                (if (if (map? receiver) (= :gravity.type/map (get receiver :kind))
                      (if (keyword? receiver) (contains? #{:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never} receiver) false))
                  (let [key (get arguments 1)]
-                   (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false)) false))
+                   (if batch?
+                     (if (map? key) (= :gravity.type/vector (get key :kind))
+                       (if (keyword? key) (contains? #{:gravity.type/vector :gravity.type/compiler-datum :gravity.type/never} key) false))
+                     (if (keyword? key) (contains? #{:gravity.type/keyword :gravity.type/never} key) false))) false))
              (if (= 2 (count args)) (body-mg-present-operands? arguments args nodes) (body-mg-operands? arguments invoked?)))
            (if checked? true
              (loop [remaining arguments]
@@ -8593,21 +8598,29 @@
                  (if (if (= nil (first remaining)) true (= :gravity.type/unknown (first remaining))) false (recur (rest remaining))))))] )
       (let [header {:kind :gravity.type/applied-map-get :version :sh08-map-get-v1
        :operation (get binding :name) :semantic-owner 'gravity.collections
-       :intrinsic (if datum? :gravity.collections/checked-native-map-datum
-                    (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default))
+       :intrinsic (if batch? :gravity.collections/checked-native-scalar-map-values
+                    (if datum? :gravity.collections/checked-native-map-datum
+                      (if checked? :gravity.collections/checked-native-map-ordinal :gravity.collections/map-lookup-default)))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :lookup-policy (if checked?
+       :lookup-policy (if batch?
+                        {:input :native-hash-or-array-map :keys :native-scalar-id-vector :key-equality :scalar-value
+                         :validation :all-stored-and-queried-keys-before-lookup :operand-evaluation :map-then-keys-once
+                         :order :query-vector-order :result :opaque-datum-vector :missing-key :nil
+                         :invalid-carrier :reject :safety :runtime-checked}
+                        (if checked?
                         {:input :native-map :key :native-keyword :key-equality :stored-native-keyword-equality
                          :operand-evaluation :map-then-key-once :default (if datum? :implicit-nil :none)
                          :result (if datum? :opaque-compiler-datum :nonnegative-native-integer)
                          :invalid-carrier :reject :missing-key (if datum? :nil :reject) :safety :runtime-checked}
                         {:input :established-member-map :keys [:string :keyword] :key-equality :value
                        :presence :independent-of-value :default :eager :normalization :none :coercion :none
-                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type})
+                       :operand-evaluation :map-then-key-then-default-once :result :one-established-type}))
        :application (if invoked? :normal :not-invoked)
-       :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
+       :latent-effects (if batch? [:memory/allocate] [])
+       :direct-effects (if (if batch? invoked? false) [:memory/allocate] [])
+       :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :lexical-bindings :definitions :function-records
                       :callee-body :member-types :key-domain :default-type :lookup-policy :profile :target :evaluation-order]}]
@@ -8637,9 +8650,10 @@
 
 (defn body-mg-finish [header]
   (let [type (if (= :normal (get header :application))
-               (if (= 'native-map-datum (get header :operation)) :gravity.type/compiler-datum
-                 (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
-                   (get (get header :argument-types) 2))) :gravity.type/never)]
+               (if (= 'native-scalar-map-values (get header :operation)) :gravity.type/vector
+                 (if (= 'native-map-datum (get header :operation)) :gravity.type/compiler-datum
+                   (if (= 'native-map-ordinal (get header :operation)) :gravity.type/integer
+                     (get (get header :argument-types) 2)))) :gravity.type/never)]
     (assoc header :parameter-types (get header :argument-types) :return type :result-type type)))
 
 (defn body-pc-without [value fields]
@@ -22596,6 +22610,20 @@ true
        :extent {:unit (if (= kind :map) :entries :elements) :count (if (= kind :map) (quot (count children) 2) (count children))}
        :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}) nil))
 
+(defn body-scalar-map-values-allocation [node graph]
+  (let [descriptor (get (get graph (first (get node :children))) :type)]
+    (if (if (= :call (get node :core-form))
+          (if (= :gravity.type/applied-map-get (get descriptor :kind))
+            (= 'native-scalar-map-values (get descriptor :operation)) false) false)
+      {:rule-version :sh09-checked-scalar-map-values-allocation-v1
+       :collection-kind :vector :value-kind :vector :behavior :queried-values-in-key-order
+       :condition :normal-validated-map-and-vector
+       :normal-completion-possible? (= :normal (get descriptor :application))
+       :extent :runtime-value-dependent
+       :placement :pending-profile-representation :provider :pending-runtime-provider
+       :ownership :pending-ownership-analysis}
+      nil)))
+
 (defn body-association-allocation [node graph]
   (if (if (= :call (get node :core-form))
         (= :gravity.type/applied-map-association (get (get (get graph (first (get node :children))) :type) :kind)) false)
@@ -22698,7 +22726,8 @@ true
                                                  list-set))
                              numeric-allocation (if (= set-allocation nil) (let [numeric (body-integer-result-allocation node graph)] (if (= numeric nil) (let [scaling (body-cqs-allocation node graph)] (if (= scaling nil) (let [converted (body-scv-allocation node graph)] (if (= converted nil) (body-vsl-allocation node graph) converted)) scaling)) numeric)) set-allocation)
                              map-keys-allocation (if (= numeric-allocation nil) (body-mkeys-allocation node graph) numeric-allocation)
-                             vector-rest-allocation (if (= map-keys-allocation nil) (body-vrest-allocation node graph) map-keys-allocation)
+                             scalar-map-allocation (if (= map-keys-allocation nil) (body-scalar-map-values-allocation node graph) map-keys-allocation)
+                             vector-rest-allocation (if (= scalar-map-allocation nil) (body-vrest-allocation node graph) scalar-map-allocation)
                              list-allocation (if (= vector-rest-allocation nil) (body-list-construction-allocation node graph) vector-rest-allocation)
                              concatenation (if (= list-allocation nil) (body-string-concat-allocation node graph) list-allocation)]
                          (if (= concatenation nil)

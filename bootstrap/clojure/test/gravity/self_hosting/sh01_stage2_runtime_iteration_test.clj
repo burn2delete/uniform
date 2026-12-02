@@ -10836,6 +10836,7 @@
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'map-get-input)
         checked-input (ns-resolve upstream 'checked-map-ordinal-input)
         datum-input (ns-resolve upstream 'checked-map-datum-input)
+        batch-input (ns-resolve upstream 'checked-scalar-map-values-input)
         derive (ns-resolve upstream 'map-get-derived) c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
@@ -10848,8 +10849,11 @@
                        [:gravity.type/map :gravity.type/never :gravity.type/string]
                        [:gravity.type/map :gravity.type/keyword]
                        [:gravity.type/map :gravity.type/never]
-                       [:gravity.type/compiler-datum :gravity.type/keyword]]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} ((cond
+                       [:gravity.type/compiler-datum :gravity.type/keyword]
+                       [:gravity.type/map :gravity.type/vector]]]
+      (let [batch? (= :gravity.type/vector (second arguments))
+            {:keys [core nodes forms bindings types module call edge] :as input} ((cond
+                     batch? batch-input
                      (= :gravity.type/compiler-datum (first arguments)) datum-input
                      (= 2 (count arguments)) checked-input
                      :else input-fn) arguments)
@@ -10862,6 +10866,7 @@
         (is (= :complete (:status lowered)) (pr-str lowered))
         (let [checked? (= 2 (count arguments))]
           (is (= {:op :builtin-call :function (cond
+                            batch? 'native-scalar-map-values
                             (= :gravity.type/compiler-datum (first arguments)) 'native-map-datum
                             checked? 'native-map-ordinal
                             :else 'get)
@@ -10874,7 +10879,7 @@
         (doseq [changed [(assoc-in descriptor [:lookup-policy :key-equality] :identity)
                          (assoc-in descriptor [:lookup-policy :default] :lazy)
                          (assoc-in descriptor [:lookup-policy :operand-evaluation] :map-then-default-then-key)
-                         (assoc descriptor :direct-effects [:memory/allocate])
+                         (assoc descriptor :direct-effects (if batch? [:io/write] [:memory/allocate]))
                          (assoc descriptor :result-type :gravity.type/unknown :return :gravity.type/unknown)
                          (assoc-in descriptor [:source-binding :package :version] "forged")]]
           (let [candidate (-> context (assoc-in [:types :operator] changed)
@@ -10886,6 +10891,27 @@
                         #(assoc-in % [:bindings :ordering-binding :binding-class] :namespace)
                         #(assoc-in % [:call-facts :call :result-type] :gravity.type/unknown)]]
           (is (= :rejected (:status (compile (mutate context) )))))))))
+
+(deftest native-scalar-map-values-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        callbacks (atom 0)
+        foreign (reify clojure.lang.IHashEq
+                  (hasheq [_] (swap! callbacks inc))
+                  Object
+                  (hashCode [_] (swap! callbacks inc)))
+        input (array-map foreign :unsupported-key)
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan 'native-scalar-map-values [%1 %2])]
+    (is (= [false nil :one nil false]
+           (invoke {"hit" false "nil" nil 1 :one} (subvec [:skip "hit" :missing 1N "nil" "hit"] 1))))
+    (is (identical? foreign (first (invoke {:payload foreign} [:payload]))))
+    (is (= [] (invoke {} [])))
+    (reset! callbacks 0)
+    (doseq [[items queries] [[nil []] [(sorted-map :a 1) [:a]] [{} '(:a)]
+                             [{:ok 1} [:ok foreign]] [input [:ok]] [input []]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke items queries)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
+    (is (zero? @callbacks))))
 
 (deftest current-gravity-map-get-runtime-development-kernel
   ;; Runtime value semantics include nil with a distinct fallback; this does

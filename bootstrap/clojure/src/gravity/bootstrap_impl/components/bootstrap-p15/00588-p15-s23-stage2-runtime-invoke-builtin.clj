@@ -308,6 +308,16 @@
       (throw (IllegalArgumentException. "native-map-ordinal requires a stored native nonnegative Integer")))
     ordinal))
 
+(defn- p15-s23-stage2-native-scalar-map-values
+  [plan value query-keys]
+  (when-not (and (= :map (first (p15-s23-stage2-native-carrier-header plan value)))
+                 (p15-s23-stage2-native-vector? plan query-keys))
+    (throw (IllegalArgumentException. "native-scalar-map-values requires a native hash or array Map and Vector")))
+  (when-not (and (every? #(p15-s23-stage2-scalar-id? plan %) (keys value))
+                 (every? #(p15-s23-stage2-scalar-id? plan %) query-keys))
+    (throw (IllegalArgumentException. "native-scalar-map-values requires native scalar keys")))
+  (mapv #(get value %) query-keys))
+
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
   (when-not (and (true? (:compiler-artifact-plan? plan))
@@ -437,6 +447,9 @@
       native-map-datum
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (some-> (p15-s23-stage2-native-map-keyword-entry plan callee (nth args 0) (nth args 1)) val))
+      native-scalar-map-values
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-native-scalar-map-values plan (nth args 0) (nth args 1)))
       native-data-equal?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-carrier-header plan nil)

@@ -6424,6 +6424,26 @@
 (defn- checked-map-datum-input [argument-types]
   (integral-ordering-input 'native-map-datum argument-types))
 
+(defn- checked-scalar-map-values-input [argument-types]
+  (integral-ordering-input 'native-scalar-map-values argument-types))
+
+(deftest sh08-checked-native-scalar-map-values-development-kernel
+  (doseq [[receiver queries] [[:gravity.type/map :gravity.type/vector]
+                              [:gravity.type/compiler-datum :gravity.type/compiler-datum]
+                              [:gravity.type/map :gravity.type/never]]]
+    (let [input (checked-scalar-map-values-input [receiver queries])
+          result (map-get-derived input)
+          stops? (= :gravity.type/never queries)]
+      (is (= :accepted (:status result)))
+      (is (= (if stops? :gravity.type/never :gravity.type/vector) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :lookup-policy :safety])))
+      (is (= (if stops? [] [:memory/allocate]) (get-in result [:descriptor :direct-effects])))))
+  (let [input (checked-scalar-map-values-input [:gravity.type/map :gravity.type/vector])]
+    (doseq [invalid [(assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)
+                     (assoc-in input [:types :arg1] :gravity.type/keyword)]]
+      (is (= :rejected (:status (map-get-derived invalid)))))))
+
 (deftest sh08-checked-native-map-datum-development-kernel
   (doseq [type [:gravity.type/map :gravity.type/unknown :gravity.type/compiler-datum :gravity.type/never]]
     (let [input (checked-map-datum-input [type :gravity.type/keyword])
