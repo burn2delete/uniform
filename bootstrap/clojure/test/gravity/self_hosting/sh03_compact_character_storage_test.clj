@@ -145,6 +145,8 @@
           result (execute 'sh03-decode-source-bytes [(source-unit bytes) bytes])]
       (is (= :rejected (:status result)))
       (is (= reason (:reason result)))
+      (is (= (execute 'sh03-decode-one-utf8-scalar [bytes 3])
+             (select-keys result [:status :reason :byte-position :observed])))
       (is (= {:byte-position 3 :line 2 :column 1 :char-position 3 :scalar-index 3}
              (select-keys result [:byte-position :line :column :char-position :scalar-index]))))))
 

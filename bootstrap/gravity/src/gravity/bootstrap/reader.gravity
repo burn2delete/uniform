@@ -1866,69 +1866,68 @@
    :byte-start byte-start
    :byte-end byte-end})
 
-(defn sh03-decode-source-bytes [source-unit source-bytes]
-  (if (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
-                                    (native-first-datum [source-bytes]))
+(defn sh03-decode-source-bytes [source-unit :- CompilerDatum source-bytes :- CompilerDatum]
+  (if (sh03-source-byte-vector-valid? source-unit source-bytes)
     (let [source-byte-count (native-collection-count source-bytes)]
-    (loop [position 0
-           scalar-index 0
-           utf16-index 0
-           line 1
-           column 1
-           characters []]
-      (if (= position source-byte-count)
-        {:status :accepted
-         :characters characters
-         :character-count scalar-index
-         :utf16-unit-count utf16-index
-         :source-byte-count position}
-        (let [decoded (sh03-decode-one-utf8-scalar (native-first-datum [source-bytes])
-                                                   (native-first-datum [position]))]
-            (if (= (get decoded :status) :accepted)
-              (let [codepoint (get decoded :codepoint)
-                  width (get decoded :width)
-                  byte-end (+ position width)
-                  char-end (+ utf16-index (if (> codepoint 65535) 2 1))
-                  crlf?
-                  (if (= codepoint 13)
-                    (if (< byte-end source-byte-count)
-                      (= (native-vector-ordinal source-bytes byte-end) 10)
+      (loop [position 0
+             scalar-index 0
+             utf16-index 0
+             line 1
+             column 1
+             characters (native-traversal-items [])]
+        (if (= position source-byte-count)
+          (native-first-map [{:status :accepted
+                              :characters characters
+                              :character-count scalar-index
+                              :utf16-unit-count utf16-index
+                              :source-byte-count position}])
+          (let [decoded (sh03-decode-one-utf8-scalar source-bytes (native-first-datum [position]))]
+            (if (native-data-equal? (native-map-datum decoded :status) (native-first-datum [:accepted]))
+              (let [codepoint (native-map-ordinal decoded :codepoint)
+                    width (native-map-ordinal decoded :width)
+                    byte-end (exact-integer-add position width)
+                    char-end (exact-integer-add utf16-index (if (> codepoint 65535) 2 1))
+                    crlf?
+                    (if (= codepoint 13)
+                      (if (< byte-end source-byte-count)
+                        (= (native-vector-ordinal source-bytes byte-end) 10)
+                        false)
                       false)
-                    false)
-                  line-end
-                  (if (= codepoint 10)
-                    (+ line 1)
-                    (if (= codepoint 13)
-                      (if crlf? line (+ line 1))
-                      line))
-                  column-end
-                  (if (= codepoint 10)
-                    1
-                    (if (= codepoint 13)
-                      (if crlf? (+ column 1) 1)
-                      (+ column 1)))
-                  ; Private positional storage has no retained span/position
-                  ; maps. The scalar's endpoints are reconstructed on demand.
-                  ; Slots: codepoint, raw bytes, byte start, UTF-16 start,
-                  ; scalar line, scalar column, CR-followed-by-LF flag.
-                  character
-                  [codepoint (get decoded :raw-bytes) position utf16-index
-                   line column crlf?]]
+                    line-end
+                    (if (= codepoint 10)
+                      (exact-integer-add line 1)
+                      (if (= codepoint 13)
+                        (if crlf? line (exact-integer-add line 1))
+                        line))
+                    column-end
+                    (if (= codepoint 10)
+                      1
+                      (if (= codepoint 13)
+                        (if crlf? (exact-integer-add column 1) 1)
+                        (exact-integer-add column 1)))
+                    ; Private positional storage has no retained span/position
+                    ; maps. The scalar's endpoints are reconstructed on demand.
+                    ; Slots: codepoint, raw bytes, byte start, UTF-16 start,
+                    ; scalar line, scalar column, CR-followed-by-LF flag.
+                    character
+                    [codepoint (native-map-datum decoded :raw-bytes) position utf16-index
+                     line column crlf?]]
                 (recur byte-end
-                       (+ scalar-index 1)
+                       (exact-integer-add scalar-index 1)
                        char-end
                        line-end
                        column-end
                        (conj characters character)))
-              (assoc
-               (assoc
-                (assoc
-                 (assoc decoded :line line)
-                 :column column)
-                :char-position utf16-index)
-               :scalar-index scalar-index))))))
+              (native-first-map [{:status :rejected
+                                  :reason (native-map-datum decoded :reason)
+                                  :byte-position position
+                                  :observed (native-map-datum decoded :observed)
+                                  :line line
+                                  :column column
+                                  :char-position utf16-index
+                                  :scalar-index scalar-index}]))))))
     (sh03-utf8-rejection
-     :source-byte-vector-contract 0 source-bytes)))
+     :source-byte-vector-contract (native-first-datum [0]) source-bytes)))
 
 (defn sh03-character-span [character]
   (if (vector? character)
@@ -5217,7 +5216,8 @@
            :extension-policy :gravity/declared-input-reader-preparation}]
       (loop [phase :decode characters nil tokens nil parsed nil]
         (if (= phase :decode)
-          (let [decoded (sh03-decode-source-bytes source-unit source-bytes)]
+          (let [decoded (sh03-decode-source-bytes (native-first-datum [source-unit])
+                                                  (native-first-datum [source-bytes]))]
             (if (= (get decoded :status) :accepted)
               (recur :scan (get decoded :characters) nil nil)
               {:artifact :gravity/reader-resource-preparation
@@ -5344,7 +5344,8 @@
                                         (native-first-datum [source-bytes]))
         (loop [phase :decode characters nil tokens nil parsed nil]
           (if (= phase :decode)
-            (let [decoded (sh03-decode-source-bytes source-unit source-bytes)]
+            (let [decoded (sh03-decode-source-bytes (native-first-datum [source-unit])
+                                                    (native-first-datum [source-bytes]))]
               (if (= (get decoded :status) :accepted)
                 (recur :scan (get decoded :characters) nil nil)
                 (sh03-rejected-decoded-source-unit
