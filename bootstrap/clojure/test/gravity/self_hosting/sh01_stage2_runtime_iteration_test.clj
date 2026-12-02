@@ -19918,23 +19918,24 @@
 
 (deftest current-gravity-integral-ordering-lowering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
+  (doseq [operation ['< 'exact-integer-multiply]]
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test input-fn (ns-resolve upstream 'integral-ordering-input)
         c7 (ns-resolve upstream 'invoke-c7)
         path (bootstrap/p15-s23-stage2-compiler-artifact-source-path)
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))
-        input (input-fn '< [:gravity.type/i64 :gravity.type/i64])
+        input (input-fn operation [:gravity.type/i64 :gravity.type/i64])
         {:keys [core node call edge nodes bindings types module forms]} input
         descriptor (c7 'sh08-io-descriptor [core node call edge nodes bindings types module])
-        context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call :gravity.type/bool)
+        context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:result-type descriptor))
                  :calls {:call call} :edges {:call edge} :call-order {:call 0}
                  :call-facts {:call (c7 'sh08-io-call-fact [descriptor module])} :ledger [(c7 'sh08-io-constraint [descriptor])]
                  :locals {:arg0 'left :arg1 'right} :parameter-types types}
         compile #(invoke 'p15-s23-typed-compile-node % :call )
         result (compile context)]
     (is (= :complete (:status result)) (pr-str result))
-    (is (= {:op :builtin-call :function '< :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value result)))
+    (is (= {:op :builtin-call :function operation :args [{:op :local :name 'left} {:op :local :name 'right}]} (:value result)))
     (doseq [changed [(assoc descriptor :operation '> :intrinsic :gravity.math.core/integral-greater-than)
                      (assoc descriptor :semantic-owner 'gravity.compare)
                      (assoc descriptor :profile :hosted) (assoc descriptor :target :wasm)
@@ -19967,7 +19968,19 @@
                     #(assoc % :ledger []) #(update % :ledger into (:ledger %))
                     #(assoc-in % [:ledger 0 :solution :numeric-mode] :wrapping)]]
       (is (= :rejected (:status (compile (mutate context))))))
-    ))
+    )))
+
+(deftest exact-integer-arithmetic-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan %1 [%2 %3])]
+    (is (= 9223372036854775808N (invoke 'exact-integer-add Long/MAX_VALUE 1)))
+    (is (= -9223372036854775809N (invoke 'exact-integer-subtract Long/MIN_VALUE 1)))
+    (is (= 18446744073709551614N (invoke 'exact-integer-multiply Long/MAX_VALUE 2)))
+    (is (= -5 (invoke 'exact-integer-add (byte 2) -7N)))
+    (doseq [value [nil "2" 2M 2.0 [2]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke 'exact-integer-add value 1)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
 
 (deftest current-gravity-integral-ordering-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))

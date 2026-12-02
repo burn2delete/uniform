@@ -59,6 +59,15 @@ its sign. They return false for other carriers, perform no numeric conversion
 or arithmetic, and yield no occurrence type refinement. Nonnegative includes
 zero. Each operand is evaluated once, and transfers abort invocation.
 
+The compiler-artifact operations `exact-integer-add`,
+`exact-integer-subtract`, and `exact-integer-multiply` in this scope
+require two native exact Integer operands. They return the exact Integer
+sum, difference, or product, promoting storage as needed and rejecting
+other carriers. The operands evaluate once in source order and a transfer
+prevents invocation. C7 records runtime operand validation, exact promotion,
+and possible integer result allocation. No fixed width or range follows
+from the result type.
+
 ## Dependencies
 
 - `L2`, `L5`, `L6`, `L9`, and `L10` for numeric types, effects, capabilities, ownership of artifacts, and collection interaction.

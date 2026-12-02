@@ -4809,9 +4809,14 @@
 
 ; L5/L13/STD5/SAFE9: an applied intrinsic is evidence at one direct
 ; operator occurrence, never a callable type on a binding or a math import.
+(defn p15-s23-exact-integer-operation? [operation]
+  (contains? '#{exact-integer-add exact-integer-subtract exact-integer-multiply} operation))
+
 (defn p15-s23-io-binding? [binding module]
   (p15-s23-typed-all
-    [(contains? '#{< <= > >=} (get binding :name))
+    [(if (p15-s23-exact-integer-operation? (get binding :name))
+       (= [:meta :jvm] [(get module :profile) (get module :target)])
+       (contains? '#{< <= > >=} (get binding :name)))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
@@ -4843,7 +4848,9 @@
                        :callee-function-syntax-id nil :callee-function-core-node-id nil
                        :argument-core-node-ids arguments :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}
-        operation (get binding :name)]
+        operation (get binding :name)
+        arithmetic? (p15-s23-exact-integer-operation? operation)
+        result (if arithmetic? :gravity.type/integer :gravity.type/bool)]
     (if (p15-s23-typed-all
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
            (= 2 (count args)) (= expected-call call) (= expected-edge edge)
@@ -4856,58 +4863,86 @@
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
+           (if arithmetic?
+             (loop [remaining normal]
+               (if (= 0 (count remaining)) true
+                 (let [type (first remaining)]
+                   (if (if (keyword? type)
+                         (contains? #{:gravity.type/compiler-datum :gravity.type/unknown :gravity.type/integer
+                                      :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
+                                      :gravity.type/u8 :gravity.type/u16 :gravity.type/u32 :gravity.type/u64} type) false)
+                     (recur (rest remaining)) false))))
            (if (= 0 (count normal)) true
              (if integral? (loop [remaining normal]
                             (if (= 0 (count remaining)) true
-                              (if (= family (first remaining)) (recur (rest remaining)) false))) false))])
-      {:kind :gravity.type/applied-integral-ordering :version :sh08-integral-ordering-v1
+                              (if (= family (first remaining)) (recur (rest remaining)) false))) false)))])
+      (let [descriptor
+      {:kind (if arithmetic? :gravity.type/applied-exact-integer-arithmetic :gravity.type/applied-integral-ordering)
+       :version (if arithmetic? :sh08-exact-integer-arithmetic-v1 :sh08-integral-ordering-v1)
        :operation operation :intrinsic (get '{< :gravity.math.core/integral-less-than <= :gravity.math.core/integral-less-or-equal
-                                             > :gravity.math.core/integral-greater-than >= :gravity.math.core/integral-greater-or-equal} operation)
+                                             > :gravity.math.core/integral-greater-than >= :gravity.math.core/integral-greater-or-equal
+                                             exact-integer-add :gravity.math.core/exact-integer-add
+                                             exact-integer-subtract :gravity.math.core/exact-integer-subtract
+                                             exact-integer-multiply :gravity.math.core/exact-integer-multiply} operation)
        :semantic-owner 'gravity.math :layer0-owner 'gravity.math.core :resolution :gravity.core-compatibility
        :operator-node-id (get operator :node-id) :operator-binding-id binding-id :call-core-node-id (get node :node-id)
        :source (get node :source) :operator-source (get operator :source) :source-call call :source-edge edge :source-binding binding
-       :argument-types args :parameter-types (if (= 0 (count normal)) nil [family family])
-       :return :gravity.type/bool :result-type (if invoked? :gravity.type/bool :gravity.type/never)
+       :argument-types args :parameter-types (if arithmetic? [:gravity.type/integer :gravity.type/integer]
+                                              (if (= 0 (count normal)) nil [family family]))
+       :return result :result-type (if invoked? result :gravity.type/never)
        :profile (get module :profile) :target (get module :target)
-       :numeric-mode :proof-required :safety :proven-safe
-       :safety-rule :same-integral-total-order-no-conversion-overflow-or-rounding
+       :numeric-mode (if arithmetic? :exact-promotion :proof-required)
+       :safety (if arithmetic? :runtime-checked :proven-safe)
+       :safety-rule (if arithmetic? :checked-native-exact-integer-operands-and-result
+                      :same-integral-total-order-no-conversion-overflow-or-rounding)
        :latent-effects [] :capabilities [] :thrown-error-effects [] :application (if invoked? :normal :not-invoked)
-       :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}
+       :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}]
+        (if arithmetic? (assoc descriptor :direct-effects (if invoked? [:memory/allocate] []))
+          descriptor))
       nil)))
 
 (defn p15-s23-io-constraint [descriptor]
-  {:constraint-id-request {:domain :gravity/sh08-integral-ordering-constraint-v1 :application descriptor}
-   :kind :numeric-mode :producer-rule :sh08-integral-ordering-v1
-   :lhs {:core-node-id (get descriptor :call-core-node-id) :projection :integral-ordering}
+  (let [arithmetic? (= :gravity.type/applied-exact-integer-arithmetic (get descriptor :kind))]
+  {:constraint-id-request {:domain (if arithmetic? :gravity/sh08-exact-integer-arithmetic-constraint-v1
+                                    :gravity/sh08-integral-ordering-constraint-v1) :application descriptor}
+   :kind :numeric-mode :producer-rule (get descriptor :version)
+   :lhs {:core-node-id (get descriptor :call-core-node-id)
+         :projection (if arithmetic? :exact-integer-arithmetic :integral-ordering)}
    :rhs (get descriptor :result-type) :dependencies descriptor :origin (get (get descriptor :source) :origin-chain)
-   :solution {:numeric-mode :proof-required :safety :proven-safe
-              :safety-rule :same-integral-total-order-no-conversion-overflow-or-rounding
+   :solution {:numeric-mode (get descriptor :numeric-mode) :safety (get descriptor :safety)
+              :safety-rule (get descriptor :safety-rule)
               :result-type (get descriptor :result-type) :application (get descriptor :application)}
    :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
-   :status :solved :diagnostics []})
+   :status :solved :diagnostics []}))
 
 (defn p15-s23-io-call-fact [descriptor module]
-  (let [source (get descriptor :source) edge (get descriptor :source-edge)]
+  (let [source (get descriptor :source) edge (get descriptor :source-edge)
+        arithmetic? (= :gravity.type/applied-exact-integer-arithmetic (get descriptor :kind))]
     {:artifact :gravity/c7-call-type-fact
-     :fact-id-request {:domain :gravity/sh08-integral-ordering-call-type-fact-v1 :application descriptor}
+     :fact-id-request {:domain (if arithmetic? :gravity/sh08-exact-integer-arithmetic-call-type-fact-v1
+                                 :gravity/sh08-integral-ordering-call-type-fact-v1) :application descriptor}
      :call-core-node-id (get descriptor :call-core-node-id) :caller-function-syntax-id (get edge :caller-function-syntax-id)
      :callee-function-syntax-id nil :argument-types (get descriptor :argument-types) :result-type (get descriptor :result-type)
      :evaluation-order :operator-then-arguments :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
      :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
-     :profile (get module :profile) :target (get module :target) :effects [] :capabilities [] :status :inferred
-     :dispatch :direct-integral-ordering :applied-integral-ordering descriptor :effect-facts-source :audited-numeric-intrinsic}))
+     :profile (get module :profile) :target (get module :target)
+     :effects (if arithmetic? (get descriptor :direct-effects) []) :capabilities [] :status :inferred
+     :dispatch (if arithmetic? :direct-exact-integer-arithmetic :direct-integral-ordering)
+     (if arithmetic? :applied-exact-integer-arithmetic :applied-integral-ordering) descriptor
+     :effect-facts-source :audited-numeric-intrinsic}))
 
 (defn p15-s23-typed-compile-ordering [context node]
   (let [id (get node :node-id) core (get context :core) forms (get context :forms) nodes (get context :nodes)
         call (get (get context :calls) id) edge (get (get context :edges) id)
         descriptor (p15-s23-io-descriptor core node call edge nodes (get context :bindings) (get context :types) (get core :module))
+        constraint (p15-s23-io-constraint descriptor)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
         children (get node :children) arguments (get call :argument-node-ids)
         rows (loop [remaining (get context :ledger) out []]
                (if (= 0 (count remaining)) out
                  (let [row (first remaining)]
-                   (recur (rest remaining) (if (if (= :sh08-integral-ordering-v1 (get row :producer-rule))
-                     (= {:core-node-id id :projection :integral-ordering} (get row :lhs)) false) (conj out row) out)))))]
+                   (recur (rest remaining) (if (if (= (get constraint :producer-rule) (get row :producer-rule))
+                     (= (get constraint :lhs) (get row :lhs)) false) (conj out row) out)))))]
     (if (if (map? descriptor)
             (p15-s23-typed-all
               [(= descriptor (get (get context :types) (first children)))
@@ -4915,7 +4950,7 @@
                (= (get edge :ordinal) (get (get context :call-order) id))
                (= (get (get context :current-function) :function-syntax-id) (get edge :caller-function-syntax-id))
                (= (p15-s23-io-call-fact descriptor (get core :module)) (get (get context :call-facts) id))
-               (= [(p15-s23-io-constraint descriptor)] rows)
+               (= [constraint] rows)
                (= :list (get owner :kind)) (= 3 (count ids) (count children))
                (= (get node :source) (p15-s23-typed-source owner))
                (= {:operator-child-index 0 :argument-count 2 :argument-child-indexes [1 2]
@@ -6834,7 +6869,7 @@
     :sh08-indexed-private-self-runtime-v1 :sh08-indexed-private-self-unit-addition-v1
     :sh08-indexed-private-self-value-v1 :sh08-integer-inequality-v1
     :sh08-integer-predicate-v1 :sh08-integer-set-contains-v1 :sh08-integral-equality-v1
-    :sh08-integral-ordering-v1 :sh08-keyword-map-lookup-v1 :sh08-keyword-predicate-v1
+    :sh08-integral-ordering-v1 :sh08-exact-integer-arithmetic-v1 :sh08-keyword-map-lookup-v1 :sh08-keyword-predicate-v1
     :sh08-scalar-id-membership-v1 :sh08-keyword-set-contains-v1 :sh08-keyword-set-conversion-v1
     :sh08-keyword-set-equality-v1 :sh08-keyword-set-inequality-v1
     :sh08-keyword-set-insertion-v1 :sh08-keyword-vector-set-construction-v1
@@ -6871,7 +6906,7 @@
     :direct-bounded-successor :direct-bounded-unit-addition :direct-character-predicate
     :direct-character-set-contains :direct-character-set-first-membership
     :direct-collection-count :direct-count-quotient-scaling :direct-integer-predicate
-    :direct-integer-set-contains :direct-integral-equality :direct-integral-ordering
+    :direct-exact-integer-arithmetic :direct-integer-set-contains :direct-integral-equality :direct-integral-ordering
     :direct-scalar-id-membership :direct-keyword-predicate :direct-keyword-set-contains :direct-keyword-set-equality
     :direct-keyword-set-insertion :direct-left-vector-equality :direct-list-construction
     :direct-list-equality :direct-list-predicate :direct-list-prepend :direct-list-query
@@ -6918,7 +6953,7 @@
    :applied-bounded-successor :applied-bounded-unit-addition :applied-character-predicate
    :applied-character-set-contains :applied-collection-count :applied-count-quotient-scaling
    :applied-integer-predicate :applied-integer-set-contains :applied-integral-equality
-   :applied-integral-ordering :applied-keyword-predicate :applied-scalar-id-membership :applied-keyword-set-contains
+   :applied-integral-ordering :applied-exact-integer-arithmetic :applied-keyword-predicate :applied-scalar-id-membership :applied-keyword-set-contains
    :applied-keyword-set-equality :applied-keyword-set-insertion :applied-list-construction
    :applied-list-equality :applied-list-predicate :applied-list-prepend :applied-list-query
    :applied-list-set-conversion :applied-map-association :applied-map-contains
@@ -6957,6 +6992,7 @@
    :sh08-integer-set-contains-v1 :gravity.type/applied-integer-set-contains
    :sh08-integral-equality-v1 :gravity.type/applied-integral-equality
    :sh08-integral-ordering-v1 :gravity.type/applied-integral-ordering
+   :sh08-exact-integer-arithmetic-v1 :gravity.type/applied-exact-integer-arithmetic
    :sh08-keyword-predicate-v1 :gravity.type/applied-keyword-predicate
    :sh08-keyword-set-contains-v1 :gravity.type/applied-keyword-set-contains
    :sh08-keyword-set-equality-v1 :gravity.type/applied-keyword-set-equality
@@ -21970,7 +22006,7 @@
     (if (= :gravity.type/applied-map-removal (get (get (get context :types) (first (get node :children))) :kind))
       (p15-s23-typed-compile-removal context node) (p15-s23-typed-compile-association context node))
   (if (if (= :nonlocal-or-nonfunction (get (get (get context :edges) (get node :node-id)) :classification))
-        (= :gravity.type/applied-integral-ordering (get (get (get context :types) (first (get node :children))) :kind)) false)
+        (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-exact-integer-arithmetic} (get (get (get context :types) (first (get node :children))) :kind)) false)
     (p15-s23-typed-compile-ordering context node)
   (let [id (get node :node-id) call (get (get context :calls) id) edge (get (get context :edges) id)
         forms (get context :forms) children (get node :children) owner (get forms (get (get node :source) :form-id))

@@ -12619,6 +12619,27 @@
            (invoke-c7 'sh08-ft-infer-node-nominal [(assoc-in (get-in input [:nodes :operator]) [:node-id] :escaped)
                                                  {} {} {} [] context])))))
 
+(deftest sh08-exact-integer-arithmetic-development-kernel
+  (doseq [operation '[exact-integer-add exact-integer-subtract exact-integer-multiply]
+          types [[:gravity.type/integer :gravity.type/compiler-datum]
+                 [:gravity.type/i64 :gravity.type/u64]
+                 [:gravity.type/never :gravity.type/integer]]]
+    (let [input (integral-ordering-input operation types)
+          descriptor (integral-ordering-descriptor input)
+          row (invoke-c7 'sh08-io-constraint [descriptor])
+          transfer? (some #{:gravity.type/never} types)]
+      (is (= :gravity.type/applied-exact-integer-arithmetic (:kind descriptor)))
+      (is (= :runtime-checked (:safety descriptor)))
+      (is (= :exact-promotion (:numeric-mode descriptor)))
+      (is (= (if transfer? :gravity.type/never :gravity.type/integer) (:result-type descriptor)))
+      (is (= (if transfer? [] [:memory/allocate]) (:direct-effects descriptor)))
+      (is (= :sh08-exact-integer-arithmetic-v1 (:producer-rule row)))
+      (is (nil? (integral-ordering-descriptor (assoc-in input [:module :profile] :hosted))))
+      (is (nil? (integral-ordering-descriptor (assoc-in input [:module :target] :wasm))))))
+  (doseq [type [:gravity.type/string :gravity.type/ratio :gravity.type/f64]]
+    (is (nil? (integral-ordering-descriptor
+               (integral-ordering-input 'exact-integer-add [:gravity.type/integer type]))))))
+
 (deftest sh08-guarded-zero-comparison-refines-only-the-tested-parameter-read
   (let [ordering (integral-ordering-input '>= [:gravity.type/unknown :gravity.type/integer])
         predicate (integral-ordering-input 'integer? [:gravity.type/unknown])

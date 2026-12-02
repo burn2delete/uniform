@@ -7473,7 +7473,7 @@
         (recur next (get core :call-edges) next touched))
       (let [edge (first remaining) caller (get edge :caller-function-syntax-id) callee (get edge :callee-function-syntax-id)
               local? (= :local-function (get edge :classification))
-              intrinsic? (if (keyword? (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
+              intrinsic? (if (keyword? (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) (contains? #{:gravity.type/applied-exact-integer-arithmetic :gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
                             (get (get types (first (get (get nodes (get edge :call-core-node-id)) :children))) :kind)) false)
               touches? (if (contains? scope caller) true (if local? (contains? scope callee) false))]
           (if (if touches? (if local? false (= false intrinsic?)) false)
@@ -7754,7 +7754,7 @@
                  :invocation-guard :all-operand-types-normal :source-edge edge :source-call (get calls id)
                  :source-node node :operator-node (get nodes (first (get node :children)))
                  :caller-function caller :callee-function callee :callee-binding (get bindings (get edge :callee-binding-id))
-                 :callee-normal-type (if (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
+                 :callee-normal-type (if (if (keyword? (get (get types (first (get node :children))) :kind)) (contains? #{:gravity.type/applied-exact-integer-arithmetic :gravity.type/applied-integral-ordering :gravity.type/applied-map-association :gravity.type/applied-map-removal :gravity.type/applied-collection-count :gravity.type/applied-vector-nth :gravity.type/applied-vector-get :gravity.type/applied-bounded-successor :gravity.type/applied-bounded-unit-addition :gravity.type/applied-vector-append :gravity.type/applied-list-prepend :gravity.type/applied-string-set-insertion :gravity.type/applied-keyword-set-insertion :gravity.type/applied-symbol-set-insertion :gravity.type/applied-atomic-equality :gravity.type/applied-vector-equality :gravity.type/applied-list-equality :gravity.type/applied-integral-equality :gravity.type/applied-not :gravity.type/applied-vector-predicate :gravity.type/applied-integer-predicate :gravity.type/applied-set-conversion :gravity.type/applied-list-set-conversion :gravity.type/applied-map-contains :gravity.type/applied-map-get :gravity.type/applied-string-concat :gravity.type/applied-nonnegative-integer-quotient :gravity.type/applied-vector-slice :gravity.type/applied-string-character-vector :gravity.type/applied-count-quotient-scaling :gravity.type/applied-list-construction :gravity.type/applied-list-query :gravity.type/applied-map-predicate  :gravity.type/applied-keyword-predicate :gravity.type/applied-string-predicate :gravity.type/applied-keyword-set-equality :gravity.type/applied-checked-bare-set-equality :gravity.type/applied-bare-keyword-anchor-set-equality :gravity.type/applied-string-set-equality  :gravity.type/applied-keyword-set-contains  :gravity.type/applied-set-predicate :gravity.type/applied-list-predicate :gravity.type/applied-symbol-predicate :gravity.type/applied-boolean-predicate :gravity.type/applied-nil-predicate :gravity.type/applied-character-predicate :gravity.type/applied-atomic-inequality :gravity.type/applied-character-set-contains :gravity.type/applied-string-set-contains :gravity.type/applied-symbol-set-contains :gravity.type/applied-integer-set-contains :gravity.type/applied-scalar-id-membership :gravity.type/applied-vector-first :gravity.type/applied-vector-empty :gravity.type/applied-vector-rest :gravity.type/applied-map-keys :gravity.type/applied-private-map-keys}
                                                     (get (get types (first (get node :children))) :kind)) false)
                    (get types (first (get node :children)))
                    (sh08-bm-project (get functions (get edge :callee-function-syntax-id)) [:parameters :return :fixed-arity :signature :latent-effects]))
@@ -7994,9 +7994,14 @@
 
 ; L5/L13/STD5/SAFE9: an applied intrinsic is evidence at one direct
 ; operator occurrence, never a callable type on a binding or a math import.
+(defn sh08-exact-integer-operation? [operation]
+  (contains? '#{exact-integer-add exact-integer-subtract exact-integer-multiply} operation))
+
 (defn sh08-io-binding? [binding module]
   (sh08-ft-all-true?
-    [(contains? '#{< <= > >=} (get binding :name))
+    [(if (sh08-exact-integer-operation? (get binding :name))
+       (= [:meta :jvm] [(get module :profile) (get module :target)])
+       (contains? '#{< <= > >=} (get binding :name)))
      (= [:core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
         [(get binding :binding-class) (get binding :kind) (get binding :namespace)
          (get binding :package) (get binding :type-ref) (get binding :safety)])
@@ -8029,7 +8034,9 @@
                        :callee-function-syntax-id nil :callee-function-core-node-id nil
                        :argument-core-node-ids arguments :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}
-        operation (get binding :name)]
+        operation (get binding :name)
+        arithmetic? (sh08-exact-integer-operation? operation)
+        result (if arithmetic? :gravity.type/integer :gravity.type/bool)]
     (if (sh08-ft-all-true?
           [(= :call (get node :core-form)) (= :reference (get operator :core-form))
            (= 2 (count args)) (= expected-call call) (= expected-edge edge)
@@ -8042,46 +8049,73 @@
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
+           (if arithmetic?
+             (loop [remaining normal]
+               (if (= 0 (count remaining)) true
+                 (let [type (first remaining)]
+                   (if (if (keyword? type)
+                         (contains? #{:gravity.type/compiler-datum :gravity.type/unknown :gravity.type/integer
+                                      :gravity.type/i8 :gravity.type/i16 :gravity.type/i32 :gravity.type/i64
+                                      :gravity.type/u8 :gravity.type/u16 :gravity.type/u32 :gravity.type/u64} type) false)
+                     (recur (rest remaining)) false))))
            (if (= 0 (count normal)) true
              (if integral? (loop [remaining normal]
                             (if (= 0 (count remaining)) true
-                              (if (= family (first remaining)) (recur (rest remaining)) false))) false))])
-      {:kind :gravity.type/applied-integral-ordering :version :sh08-integral-ordering-v1
+                              (if (= family (first remaining)) (recur (rest remaining)) false))) false)))])
+      (let [descriptor
+      {:kind (if arithmetic? :gravity.type/applied-exact-integer-arithmetic :gravity.type/applied-integral-ordering)
+       :version (if arithmetic? :sh08-exact-integer-arithmetic-v1 :sh08-integral-ordering-v1)
        :operation operation :intrinsic (get '{< :gravity.math.core/integral-less-than <= :gravity.math.core/integral-less-or-equal
-                                             > :gravity.math.core/integral-greater-than >= :gravity.math.core/integral-greater-or-equal} operation)
+                                             > :gravity.math.core/integral-greater-than >= :gravity.math.core/integral-greater-or-equal
+                                             exact-integer-add :gravity.math.core/exact-integer-add
+                                             exact-integer-subtract :gravity.math.core/exact-integer-subtract
+                                             exact-integer-multiply :gravity.math.core/exact-integer-multiply} operation)
        :semantic-owner 'gravity.math :layer0-owner 'gravity.math.core :resolution :gravity.core-compatibility
        :operator-node-id (get operator :node-id) :operator-binding-id binding-id :call-core-node-id (get node :node-id)
        :source (get node :source) :operator-source (get operator :source) :source-call call :source-edge edge :source-binding binding
-       :argument-types args :parameter-types (if (= 0 (count normal)) nil [family family])
-       :return :gravity.type/bool :result-type (if invoked? :gravity.type/bool :gravity.type/never)
+       :argument-types args :parameter-types (if arithmetic? [:gravity.type/integer :gravity.type/integer]
+                                              (if (= 0 (count normal)) nil [family family]))
+       :return result :result-type (if invoked? result :gravity.type/never)
        :profile (get module :profile) :target (get module :target)
-       :numeric-mode :proof-required :safety :proven-safe
-       :safety-rule :same-integral-total-order-no-conversion-overflow-or-rounding
+       :numeric-mode (if arithmetic? :exact-promotion :proof-required)
+       :safety (if arithmetic? :runtime-checked :proven-safe)
+       :safety-rule (if arithmetic? :checked-native-exact-integer-operands-and-result
+                      :same-integral-total-order-no-conversion-overflow-or-rounding)
        :latent-effects [] :capabilities [] :thrown-error-effects [] :application (if invoked? :normal :not-invoked)
-       :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}
+       :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}]
+        (if arithmetic? (assoc descriptor :direct-effects (if invoked? [:memory/allocate] []))
+          descriptor))
       nil)))
 
 (defn sh08-io-constraint [descriptor]
-  {:constraint-id-request {:domain :gravity/sh08-integral-ordering-constraint-v1 :application descriptor}
-   :kind :numeric-mode :producer-rule :sh08-integral-ordering-v1
-   :lhs {:core-node-id (get descriptor :call-core-node-id) :projection :integral-ordering}
+  (let [arithmetic? (= :gravity.type/applied-exact-integer-arithmetic (get descriptor :kind))]
+  {:constraint-id-request {:domain (if arithmetic? :gravity/sh08-exact-integer-arithmetic-constraint-v1
+                                    :gravity/sh08-integral-ordering-constraint-v1) :application descriptor}
+   :kind :numeric-mode :producer-rule (get descriptor :version)
+   :lhs {:core-node-id (get descriptor :call-core-node-id)
+         :projection (if arithmetic? :exact-integer-arithmetic :integral-ordering)}
    :rhs (get descriptor :result-type) :dependencies descriptor :origin (get (get descriptor :source) :origin-chain)
-   :solution {:numeric-mode :proof-required :safety :proven-safe
-              :safety-rule :same-integral-total-order-no-conversion-overflow-or-rounding
+   :solution {:numeric-mode (get descriptor :numeric-mode) :safety (get descriptor :safety)
+              :safety-rule (get descriptor :safety-rule)
               :result-type (get descriptor :result-type) :application (get descriptor :application)}
    :invalidation (get descriptor :invalidation) :profile (get descriptor :profile) :target (get descriptor :target)
-   :status :solved :diagnostics []})
+   :status :solved :diagnostics []}))
 
 (defn sh08-io-call-fact [descriptor module]
-  (let [source (get descriptor :source) edge (get descriptor :source-edge)]
+  (let [source (get descriptor :source) edge (get descriptor :source-edge)
+        arithmetic? (= :gravity.type/applied-exact-integer-arithmetic (get descriptor :kind))]
     {:artifact :gravity/c7-call-type-fact
-     :fact-id-request {:domain :gravity/sh08-integral-ordering-call-type-fact-v1 :application descriptor}
+     :fact-id-request {:domain (if arithmetic? :gravity/sh08-exact-integer-arithmetic-call-type-fact-v1
+                                 :gravity/sh08-integral-ordering-call-type-fact-v1) :application descriptor}
      :call-core-node-id (get descriptor :call-core-node-id) :caller-function-syntax-id (get edge :caller-function-syntax-id)
      :callee-function-syntax-id nil :argument-types (get descriptor :argument-types) :result-type (get descriptor :result-type)
      :evaluation-order :operator-then-arguments :source-span (get source :semantic-span) :syntax-id (get source :syntax-id)
      :origin-chain (get source :origin-chain) :generated-origin (get source :generated-origin)
-     :profile (get module :profile) :target (get module :target) :effects [] :capabilities [] :status :inferred
-     :dispatch :direct-integral-ordering :applied-integral-ordering descriptor :effect-facts-source :audited-numeric-intrinsic}))
+     :profile (get module :profile) :target (get module :target)
+     :effects (if arithmetic? (get descriptor :direct-effects) []) :capabilities [] :status :inferred
+     :dispatch (if arithmetic? :direct-exact-integer-arithmetic :direct-integral-ordering)
+     (if arithmetic? :applied-exact-integer-arithmetic :applied-integral-ordering) descriptor
+     :effect-facts-source :audited-numeric-intrinsic}))
 
 (defn sh08-io-occurrence [node types context]
   (let [core (get context :ordering-core) call (get (get context :ordering-operators) (get node :node-id))]
@@ -8121,6 +8155,7 @@
            (= [0 :integer] [(get (get zero :attributes) :value)
                              (get (get zero :attributes) :literal-kind)])
            (sh08-io-binding? (get bindings (first (get comparison :resolved-binding-ids))) module)
+           (contains? '#{< <= > >=} (get (get bindings (first (get comparison :resolved-binding-ids))) :name))
            (= (get operator :resolved-binding-ids) (get condition :resolved-binding-ids))
            (= 'integer? (get (get bindings (first (get operator :resolved-binding-ids))) :name))
            (sh08-ip-binding? (get bindings (first (get operator :resolved-binding-ids))) module)
@@ -8178,7 +8213,7 @@
                     (let [edge
                           (sh08-ft-edge-by-call-id
                            edges (get node :node-id))]
-                      (if (= :gravity.type/applied-integral-ordering (get (get type-table (first children)) :kind))
+                      (if (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-exact-integer-arithmetic} (get (get type-table (first children)) :kind))
                         (get (get type-table (first children)) :result-type)
                       (if (if (map? edge)
                             (= (get edge :classification) :local-function)
@@ -24286,11 +24321,15 @@
                       (recur (rest remaining) (rest remaining-edges) next-bindings
                         (conj constraints (sh08-io-constraint intrinsic)) diagnostics)
                       (if (sh08-io-binding? operator-binding module)
-                        (let [issue {:call call :rule "C7-TYPE-MISMATCH"
+                        (let [arithmetic? (sh08-exact-integer-operation? (get operator-binding :name))
+                              issue {:call call :rule "C7-TYPE-MISMATCH"
                                      :reason (if (= 2 (count args))
-                                               :integral-ordering-operand-type-mismatch
-                                               :integral-ordering-arity-mismatch)
-                                     :expected :two-operands-of-one-established-integral-type
+                                               (if arithmetic? :exact-integer-arithmetic-operand-type-mismatch
+                                                 :integral-ordering-operand-type-mismatch)
+                                               (if arithmetic? :exact-integer-arithmetic-arity-mismatch
+                                                 :integral-ordering-arity-mismatch))
+                                     :expected (if arithmetic? :two-checked-native-integer-operands
+                                                 :two-operands-of-one-established-integral-type)
                                      :actual args}]
                           (if (= 2 (count args))
                             (let [left (first args) right (second args)
@@ -25096,7 +25135,7 @@
                        (if (contains? #{:gravity.type/applied-map-association :gravity.type/applied-map-removal} (get intrinsic :kind))
                        (if (= :gravity.type/applied-map-removal (get intrinsic :kind))
                          (sh08-mr-call-fact intrinsic module) (sh08-ma-call-fact intrinsic module))
-                       (if (= :gravity.type/applied-integral-ordering (get intrinsic :kind))
+                       (if (contains? #{:gravity.type/applied-integral-ordering :gravity.type/applied-exact-integer-arithmetic} (get intrinsic :kind))
                        (sh08-io-call-fact intrinsic module)
                        (if (map? imported)
                         (assoc call-fact :dispatch :direct-imported-function

@@ -194,10 +194,11 @@
 
 (deftest body-integral-ordering-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
+  (doseq [operation ['< 'exact-integer-add]]
   (let [upstream 'gravity.self-hosting.sh08-function-call-type-test
         input-fn (ns-resolve upstream 'integral-ordering-input)
         c7 (ns-resolve upstream 'invoke-c7)
-        base (input-fn '< [:gravity.type/i64 :gravity.type/i64])
+        base (input-fn operation [:gravity.type/i64 :gravity.type/i64])
         id (zipmap [:operator :arg0 :arg1 :call] (map sha (range 900 904)))
         convert-node (fn [node] (-> node (update :node-id id) (update :children #(mapv id %))
                                     (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id id)) %))))
@@ -211,15 +212,16 @@
                      :types (into {} (map (fn [[k v]] [(id k) v]) (:types base))))
         {:keys [core node call edge nodes bindings types module]} input
         descriptor (c7 'sh08-io-descriptor [core node call edge nodes bindings types module])
-        facts {:module module :type-table (assoc types (id :operator) descriptor (id :call) :gravity.type/bool)
+        facts {:module module :type-table (assoc types (id :operator) descriptor (id :call) (:result-type descriptor))
                :function-type-table [] :call-type-facts [(c7 'sh08-io-call-fact [descriptor module])]
                :constraint-ledger [(c7 'sh08-io-constraint [descriptor])]}
         valid #(leaf 'body-call-joins-with-foreign-valid? core % bindings {})
-        graph (leaf 'body-derive-nodes-with-foreign core facts {})]
+        graph (leaf 'body-derive-nodes-with-foreign core facts {})
+        expected-effects (if (= '< operation) #{} #{:memory/allocate})]
     (is (true? (valid facts)))
     (is (= :accepted (:status graph)))
-    (is (= #{} (get-in graph [:nodes (id :call) :direct])))
-    (is (= #{} (get-in graph [:nodes (id :call) :transitive])))
+    (is (= expected-effects (get-in graph [:nodes (id :call) :direct])))
+    (is (= expected-effects (get-in graph [:nodes (id :call) :transitive])))
     (is (nil? (get-in graph [:nodes (id :call) :call-body-dependency])))
     (is (= (mapv id [:operator :arg0 :arg1]) (get-in graph [:nodes (id :call) :dependencies])))
     (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))
@@ -257,7 +259,7 @@
       (is (= [:gravity.type/string] (:rhs row)))
       (is (= [] (get-in row [:dependencies :callee-error-types])))
       (is (nil? (get-in row [:dependencies :callee-source-body-id])))
-      (is (= descriptor (get-in row [:dependencies :callee-normal-type]))))))
+      (is (= descriptor (get-in row [:dependencies :callee-normal-type])))))))
 
 (deftest body-map-association-development-kernel
   (require 'gravity.self-hosting.sh08-function-call-type-test)
