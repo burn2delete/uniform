@@ -1391,21 +1391,26 @@
    :whole-language? false
    :clojure-seed-boundary? true})
 
-(defn sh03-vector-contains? [values value]
+(defn sh03-list-contains? [values :- List value]
   (loop [remaining values]
     (if (= (count remaining) 0)
       false
-      (if (= (first remaining) value)
+      (if (native-data-equal? (native-first-datum remaining) value)
         true
         (recur (rest remaining))))))
 
+(defn sh03-vector-contains? [values value]
+  (sh03-list-contains? (native-list-prepend-vector (native-rest-list []) values) value))
+
 (defn sh03-all-unique? [values]
-  (loop [remaining values observed []]
+  (loop [remaining (native-list-prepend-vector (native-rest-list []) values)
+         observed (native-rest-list [])]
     (if (= (count remaining) 0)
       true
-      (if (sh03-vector-contains? observed (first remaining))
-        false
-        (recur (rest remaining) (conj observed (first remaining)))))))
+      (let [value (native-first-datum remaining)]
+        (if (sh03-list-contains? observed value)
+          false
+          (recur (rest remaining) (native-list-prepend-vector observed [value])))))))
 
 (defn sh03-append [left right]
   (loop [remaining right result left]
@@ -1433,20 +1438,13 @@
         false))))
 
 (defn sh03-sha256-id? [value]
-  (if (string? value)
-    (if (= (count value) 71)
-      (let [characters (vec value)]
-        (if (= (subvec characters 0 7) [\s \h \a \2 \5 \6 \:])
-          (sh03-lowercase-hex? (subvec characters 7 71))
-          false))
-      false)
-    false))
+  (sha256-id? value))
 
 (defn sh03-nonnegative-integer? [value]
-  (if (integer? value) (>= value 0) false))
+  (nonnegative-integer? value))
 
 (defn sh03-positive-integer? [value]
-  (if (integer? value) (> value 0) false))
+  (positive-integer? value))
 
 (defn sh03-actual-provenance [source-unit]
   (get source-unit :actual-path-provenance))
@@ -1455,10 +1453,8 @@
   (get (sh03-actual-provenance source-unit) :path))
 
 (defn sh03-nonempty-string? [value]
-  (if (string? value)
-    (if (> (count value) 0)
-      true
-      false)
+  (if (= :string (native-value-kind value))
+    (native-nonempty? value)
     false))
 
 (defn sh03-source-unit-valid? [source-unit]

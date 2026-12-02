@@ -248,6 +248,27 @@
     (is (false? (matches? {:path "module.gravity" "extension" nil})))
     (is (false? (matches? [[:path "module.gravity"] [:extension nil]])))))
 
+(deftest sh03-current-source-tag-membership
+  (let [instant [105 110 115 116]
+        uuid [117 117 105 100]
+        tags [instant uuid]]
+    (is (true? (current-sh03-seed-execute 'sh03-vector-contains? [tags (mapv bigint instant)])))
+    (is (false? (current-sh03-seed-execute 'sh03-vector-contains? [tags [105 110 115]])))
+    (is (true? (current-sh03-seed-execute 'sh03-vector-contains? [[".gravity" ".qst"] ".qst"])))
+    (is (true? (current-sh03-seed-execute 'sh03-all-unique? [tags])))
+    (is (true? (current-sh03-seed-execute 'sh03-all-unique? [[]])))
+    (is (false? (current-sh03-seed-execute 'sh03-all-unique? [(conj tags (mapv bigint instant))])))))
+
+(deftest sh03-current-source-scalar-validation
+  (doseq [value [nil true [] {:field true} "" "reader" "\u03bb"]]
+    (is (= (and (string? value) (not (empty? value)))
+           (current-sh03-seed-execute 'sh03-nonempty-string? [value]))))
+  (doseq [value [nil false "0" [] -1 -9223372036854775809N 0 1 9223372036854775808N 1/2]]
+    (is (= (and (integer? value) (not (neg? value)))
+           (current-sh03-seed-execute 'sh03-nonnegative-integer? [value])))
+    (is (= (and (integer? value) (pos? value))
+           (current-sh03-seed-execute 'sh03-positive-integer? [value])))))
+
 (deftest sh03-current-source-sha256-caller-seed-behavior
   (let [suffix (apply str (take 64 (cycle "0123456789abcdef")))
         valid (str "sha256:" suffix)
