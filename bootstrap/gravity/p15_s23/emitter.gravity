@@ -9827,10 +9827,12 @@
     (p15-s23-typed-node-error :unsupported-or-mismatched-typed-vector-empty {})))
 
 (defn p15-s23-lq-validate-types [arguments binding]
-  (if (if (map? (p15-s23-lq-checked-operation (get binding :name)))
-        (if (= 1 (count arguments))
-          (if (keyword? (first arguments)) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false) false)
-    {:status :accepted}
+  (if (map? (p15-s23-lq-checked-operation (get binding :name)))
+    (if (if (= 1 (count arguments))
+          (if (keyword? (first arguments))
+            (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
+      {:status :accepted}
+      (p15-s23-lc-validate-type-tree arguments true))
     (p15-s23-lc-validate-types arguments)))
 
 (defn p15-s23-lq-source [core node call edge nodes bindings types module validation]

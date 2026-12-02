@@ -6338,10 +6338,12 @@
                   (recur (+ index 1)) false)))) false) false) false)))
 
 (defn body-lq-validate-types [arguments binding]
-  (if (if (map? (body-lq-checked-operation (get binding :name)))
-        (if (= 1 (count arguments))
-          (if (keyword? (first arguments)) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false) false)
-    {:status :accepted}
+  (if (map? (body-lq-checked-operation (get binding :name)))
+    (if (if (= 1 (count arguments))
+          (if (keyword? (first arguments))
+            (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
+      {:status :accepted}
+      (body-lc-validate-type-tree arguments true))
     (body-lc-validate-types arguments)))
 
 (defn body-lq-source [core node call edge nodes bindings types module validation]

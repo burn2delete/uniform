@@ -9457,6 +9457,10 @@
                                    ['empty? {:kind :gravity.type/list :element-types [] :shape :literal}]
                                    ['empty? :gravity.type/never]
                                    ['native-first-map :gravity.type/list]
+                                   ['native-first-map {:kind :gravity.type/vector :shape :literal
+                                                       :element-types [{:kind :gravity.type/map :shape :literal
+                                                                        :member-types [:gravity.type/keyword
+                                                                                       :gravity.type/compiler-datum]}]}]
                                    ['native-first-map :gravity.type/never]
                                    ['native-rest-list :gravity.type/vector]
                                    ['native-rest-list :gravity.type/never]

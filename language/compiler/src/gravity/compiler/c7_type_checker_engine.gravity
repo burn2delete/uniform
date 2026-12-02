@@ -12638,10 +12638,12 @@
       result)))
 
 (defn sh08-lq-validate-types [arguments binding]
-  (if (if (map? (sh08-lq-checked-operation (get binding :name)))
-        (if (= 1 (count arguments))
-          (if (keyword? (first arguments)) (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false) false)
-    {:status :accepted}
+  (if (map? (sh08-lq-checked-operation (get binding :name)))
+    (if (if (= 1 (count arguments))
+          (if (keyword? (first arguments))
+            (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} (first arguments)) false) false)
+      {:status :accepted}
+      (sh08-lc-validate-type-tree arguments true))
     (sh08-lc-validate-types arguments)))
 
 (defn sh08-lq-source [core node call edge nodes bindings types module validation]

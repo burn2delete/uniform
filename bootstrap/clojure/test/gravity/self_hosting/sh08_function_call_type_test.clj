@@ -5541,6 +5541,17 @@
     (is (= :accepted (:status (derive base))))))
 
 (deftest sh08-checked-native-first-map-development-kernel
+  (let [input-type {:kind :gravity.type/vector :shape :literal
+                    :element-types [{:kind :gravity.type/map :shape :literal
+                                     :member-types [:gravity.type/keyword :gravity.type/compiler-datum]}]}
+        checked (list-query-input 'native-first-map [input-type])
+        result (list-query-derived checked)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/map (:type result)))
+    (is (= [input-type] (get-in result [:descriptor :argument-types])))
+    (is (= :rejected
+           (:status (list-query-derived
+                     (assoc-in checked [:types :arg0 :element-types 0 :member-types 1] :gravity.type/never))))))
   (let [checked (list-query-input 'native-first-map [:gravity.type/unknown])
         result (list-query-derived checked)]
     (is (= :accepted (:status result)))
