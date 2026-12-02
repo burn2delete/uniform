@@ -64,6 +64,17 @@
     (is (= [48] (trim "000")))
     (is (= [49 48 50] (trim "000102")))))
 
+(deftest trailing-zeroes-preserve-the-kept-digits-and-removed-count
+  (let [trim #(execute 'sh03-trim-trailing-zeroes [(mapv int %)])
+        normalize #(execute 'sh03-normalize-decimal-digits [(mapv int %)])]
+    (is (= {:digits [] :removed 0} (trim "")))
+    (is (= {:digits [48] :removed 2} (trim "000")))
+    (is (= {:digits [49 48 50] :removed 2} (trim "10200")))
+    (is (= {:digits [49 48 50] :removed 0} (trim "102")))
+    (is (= [48] (normalize "")))
+    (is (= [48] (execute 'sh03-normalize-decimal-digits [nil])))
+    (is (= [49 48] (normalize "00010")))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"

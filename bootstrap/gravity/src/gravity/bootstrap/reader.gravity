@@ -2339,18 +2339,29 @@
             (native-traversal-items remaining))))
       items)))
 
-(defn sh03-trim-trailing-zeroes [digits]
-  (loop [end (count digits) removed 0]
-    (if (<= end 1)
-      {:digits (subvec digits 0 end) :removed removed}
-      (if (= (first (subvec digits (- end 1) end)) 48)
-        (recur (- end 1) (+ removed 1))
-        {:digits (subvec digits 0 end) :removed removed}))))
+(defn sh03-trim-trailing-zeroes [digits :- CompilerDatum]
+  (let [items (native-traversal-items digits)
+        size (native-collection-count items)
+        end (loop [limit size]
+              (if (<= limit 1)
+                limit
+                (let [previous (exact-integer-subtract limit 1)]
+                  (if (= (native-vector-ordinal items previous) 48)
+                    (recur previous)
+                    limit))))
+        kept (if (= end size)
+               items
+               (loop [position 0 result (native-traversal-items [])]
+                 (if (= position end)
+                   result
+                   (recur (exact-integer-add position 1)
+                          (conj result (native-vector-datum items position))))))]
+    {:digits kept :removed (exact-integer-subtract size end)}))
 
-(defn sh03-normalize-decimal-digits [digits]
-  (if (= (count digits) 0)
-    [48]
-    (sh03-trim-leading-zeroes (native-first-datum [digits]))))
+(defn sh03-normalize-decimal-digits [digits :- CompilerDatum]
+  (if (if (= (native-value-kind digits) :nil) true (= (native-collection-count digits) 0))
+    (native-traversal-items [48])
+    (sh03-trim-leading-zeroes digits)))
 
 (defn sh03-nonnegative-integer-decimal-digits [value]
   (if (= value 0)
@@ -2365,7 +2376,7 @@
                               (native-first-datum [result]))))))))
 
 (defn sh03-canonical-decimal-power [sign digits]
-  (let [digits (sh03-normalize-decimal-digits digits)]
+  (let [digits (sh03-normalize-decimal-digits (native-first-datum [digits]))]
     (if (= digits [48])
       0
       (if (<= (count digits) 18)
@@ -2380,7 +2391,7 @@
     false))
 
 (defn sh03-decimal-power-value [exponent-sign exponent-digits adjustment]
-  (let [left (sh03-normalize-decimal-digits exponent-digits)
+  (let [left (sh03-normalize-decimal-digits (native-first-datum [exponent-digits]))
         right-sign (if (< adjustment 0) -1 1)
         right
         (sh03-nonnegative-integer-decimal-digits
@@ -2427,7 +2438,7 @@
          (native-first-datum
           [(sh03-append (native-first-datum [integer-digits])
                         (native-first-datum [fraction-digits]))]))
-        trailing (sh03-trim-trailing-zeroes coefficient)
+        trailing (sh03-trim-trailing-zeroes (native-first-datum [coefficient]))
         exponent-components (sh03-signed-components (native-first-datum [exponent-spelling]))
         exponent-digits (native-map-datum exponent-components :digits)]
     (if (sh03-zero-digits? (native-first-datum [coefficient]))
