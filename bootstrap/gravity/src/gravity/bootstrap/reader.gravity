@@ -1718,24 +1718,17 @@
 (defn sh03-byte-at [source-bytes position]
   (get source-bytes position))
 
-(defn sh03-continuation-byte? [value]
-  (if (integer? value)
-    (if (>= value 128) (<= value 191) false)
-    false))
+(defn sh03-continuation-byte? [value :- CompilerDatum]
+  (utf8-continuation-byte? value))
 
-(defn sh03-source-byte-vector-valid? [source-unit source-bytes]
-  (if (vector? source-bytes)
-    (if (= (count source-bytes) (get source-unit :source-byte-count))
-      (loop [remaining source-bytes]
-          (if (= (count remaining) 0)
-            true
-            (if (integer? (first remaining))
-              (if (>= (first remaining) 0)
-                (if (<= (first remaining) 255)
-                  (recur (rest remaining))
-                  false)
-                false)
-              false)))
+(defn sh03-source-byte-vector-valid?
+  [source-unit :- CompilerDatum source-bytes :- CompilerDatum]
+  (if (= :vector (native-value-kind source-bytes))
+    (if (= :map (native-value-kind source-unit))
+      (if (native-data-equal? (native-first-datum [(native-collection-count source-bytes)])
+                             (native-map-datum source-unit :source-byte-count))
+        (unsigned-byte-vector? source-bytes)
+        false)
       false)
     false))
 
@@ -1759,7 +1752,7 @@
       (if (if (>= first-byte 194) (<= first-byte 223) false)
         (if (<= (+ position 2) size)
           (let [second-byte (sh03-byte-at source-bytes (+ position 1))]
-            (if (sh03-continuation-byte? second-byte)
+            (if (sh03-continuation-byte? (native-first-datum [second-byte]))
               (sh03-utf8-scalar
                (+ (* (- first-byte 192) 64) (- second-byte 128))
                2
@@ -1778,9 +1771,9 @@
                     (if (>= second-byte 160) (<= second-byte 191) false)
                     (if (= first-byte 237)
                       (if (>= second-byte 128) (<= second-byte 159) false)
-                      (sh03-continuation-byte? second-byte)))]
+                      (sh03-continuation-byte? (native-first-datum [second-byte]))))]
               (if second-valid
-                (if (sh03-continuation-byte? third-byte)
+                (if (sh03-continuation-byte? (native-first-datum [third-byte]))
                   (let [codepoint
                         (+ (* (- first-byte 224) 4096)
                            (* (- second-byte 128) 64)
@@ -1814,10 +1807,10 @@
                       (if (>= second-byte 144) (<= second-byte 191) false)
                       (if (= first-byte 244)
                         (if (>= second-byte 128) (<= second-byte 143) false)
-                        (sh03-continuation-byte? second-byte)))]
+                        (sh03-continuation-byte? (native-first-datum [second-byte]))))]
                 (if second-valid
-                  (if (sh03-continuation-byte? third-byte)
-                    (if (sh03-continuation-byte? fourth-byte)
+                  (if (sh03-continuation-byte? (native-first-datum [third-byte]))
+                    (if (sh03-continuation-byte? (native-first-datum [fourth-byte]))
                       (let [codepoint
                             (+ (* (- first-byte 240) 262144)
                                (* (- second-byte 128) 4096)
@@ -1871,7 +1864,8 @@
    :byte-end byte-end})
 
 (defn sh03-decode-source-bytes [source-unit source-bytes]
-  (if (sh03-source-byte-vector-valid? source-unit source-bytes)
+  (if (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
+                                    (native-first-datum [source-bytes]))
     (let [source-byte-count (count source-bytes)]
     (loop [position 0
            scalar-index 0
@@ -5049,7 +5043,8 @@
   (let [source-unit-valid? (sh03-source-unit-valid? source-unit)
         source-bytes-valid?
         (if source-unit-valid?
-          (sh03-source-byte-vector-valid? source-unit source-bytes)
+          (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
+                                         (native-first-datum [source-bytes]))
           false)
         safe-source-unit
         (if source-bytes-valid?
@@ -5207,7 +5202,8 @@
 ; including equivalent spellings and trivia, before a host constructs requests.
 (defn reader-prepare-resources [source-unit source-bytes]
   (if (if (sh03-source-unit-valid? source-unit)
-        (sh03-source-byte-vector-valid? source-unit source-bytes)
+        (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
+                                       (native-first-datum [source-bytes]))
         false)
     (let [reader-policy
           {:artifact :gravity/reader-resource-preparation-policy
@@ -5340,7 +5336,8 @@
 (defn sh03-read-source-unit [source-unit source-bytes reader-policy]
   (if (sh03-source-unit-valid? source-unit)
     (if (sh03-reader-policy-valid? reader-policy)
-      (if (sh03-source-byte-vector-valid? source-unit source-bytes)
+      (if (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
+                                        (native-first-datum [source-bytes]))
         (loop [phase :decode characters nil tokens nil parsed nil]
           (if (= phase :decode)
             (let [decoded (sh03-decode-source-bytes source-unit source-bytes)]

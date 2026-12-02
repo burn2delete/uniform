@@ -348,6 +348,22 @@
     (is (true? (current-sh03-seed-execute 'sh03-all-unique? [[]])))
     (is (false? (current-sh03-seed-execute 'sh03-all-unique? [(conj tags (mapv bigint instant))])))))
 
+(deftest sh03-current-source-utf8-byte-boundaries
+  (let [continuation? #(current-sh03-seed-execute 'sh03-continuation-byte? [%])
+        valid-bytes? #(current-sh03-seed-execute 'sh03-source-byte-vector-valid? [%1 %2])
+        unit {:source-byte-count 2}]
+    (doseq [value [(short 128) 160N (int 191)]]
+      (is (true? (continuation? value))))
+    (doseq [value [-1 0 127 192 255 128M "128" nil]]
+      (is (false? (continuation? value))))
+    (doseq [bytes [[0 255N] [(byte 0) (short 255)] (subvec [256 0 255 -1] 1 3)]]
+      (is (true? (valid-bytes? unit bytes))))
+    (is (true? (valid-bytes? {:source-byte-count 0} [])))
+    (doseq [bytes [[0 256] [-1 0] [0 255M] [0 nil] '(0 255) [] nil]]
+      (is (false? (valid-bytes? unit bytes))))
+    (is (false? (valid-bytes? {:source-byte-count "2"} [0 255])))
+    (is (false? (valid-bytes? nil [0 255])))))
+
 (deftest sh03-current-source-input-summary-kinds
   (doseq [[value expected] [[nil :nil] [true :boolean] [1N :integer] ["" :string]
                             [[] :vector] [(subvec [1 2] 1) :vector] ['(1) :sequence]

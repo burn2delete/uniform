@@ -78,6 +78,11 @@ the String unchanged, and transfers abort invocation. This query observes
 the representation extent without decoding, normalization, allocation, or a
 Unicode scalar count. C7 records the checked text boundary and unit.
 
+In the same scope, `(utf8-continuation-byte? value)` returns true for a
+native exact Integer in the inclusive interval 128 through 191 and false
+otherwise. It classifies one byte without establishing the validity of a
+UTF-8 sequence.
+
 ## Character Family Predicate
 
 Unary `(char? value)` returns Bool true exactly when the normally evaluated

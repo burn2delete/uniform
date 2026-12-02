@@ -54,6 +54,11 @@
     (and (contains? #{:integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind)
          (if strictly-positive? (pos? value) (not (neg? value))))))
 
+(defn- p15-s23-stage2-unsigned-byte-in-range?
+  [plan value lower upper]
+  (and (p15-s23-stage2-integer-sign? plan value false)
+       (<= lower value upper)))
+
 (defn- logical-segment?
   [^String text start end]
   (let [length (- end start)]
@@ -375,6 +380,11 @@
           (let [values (nth args 0)]
             (and (p15-s23-stage2-native-vector? plan values)
                  (every? #(p15-s23-stage2-native-reference-id? plan %) values))))
+      unsigned-byte-vector?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [values (nth args 0)]
+            (and (p15-s23-stage2-native-vector? plan values)
+                 (every? #(p15-s23-stage2-unsigned-byte-in-range? plan % 0 255) values))))
       logical-source-path?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-logical-path? plan (nth args 0) false))
@@ -387,6 +397,9 @@
       positive-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) true))
+      utf8-continuation-byte?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-unsigned-byte-in-range? plan (nth args 0) 128 191))
       native-map-entry-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-map-entry-list plan (nth args 0)))

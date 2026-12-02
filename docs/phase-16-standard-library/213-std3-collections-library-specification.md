@@ -192,6 +192,11 @@ logical-reference check. `reference-id-vector?` requires a native Vector
 of such values, including a validated view or an empty Vector. These
 queries do not coerce types or establish key presence.
 
+In this scope, `(unsigned-byte-vector? value)` checks a native Vector,
+including a validated view, whose stored members are native exact Integers in
+the inclusive interval 0 through 255. An empty Vector passes. The predicate
+leaves the carrier and its members unchanged and adds no UTF-8 validity fact.
+
 The predicate `(singleton-ordinal-map? value key)` requires a native Map
 with exactly one stored entry, a matching native Keyword key, and a native
 nonnegative Integer value. Other carriers and shapes return false. The

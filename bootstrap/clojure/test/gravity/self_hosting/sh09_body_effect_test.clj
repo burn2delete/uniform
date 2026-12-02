@@ -4979,10 +4979,12 @@
         derive (ns-resolve upstream 'integer-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
     (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/integer :gravity.type/i8 :gravity.type/u64 :gravity.type/keyword :gravity.type/never
-                  {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [checked-integer? (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+                  {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]
+            operation (if (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+                        ['positive-integer? 'utf8-continuation-byte?] ['integer?])]
+      (let [checked-integer? (not= 'integer? operation)
             input (if checked-integer?
-                    (normalized-input 'positive-integer? [type])
+                    (normalized-input operation [type])
                     (input-fn [type]))
             {:keys [core node call edge nodes bindings types forms module]} input
             result (derive input) descriptor (:descriptor result)
@@ -5028,10 +5030,12 @@
         derive (ns-resolve upstream 'vector-predicate-derived)
         invoke (ns-resolve upstream 'invoke-c7)]
     (doseq [type [:gravity.type/unknown :gravity.type/compiler-datum :gravity.type/keyword :gravity.type/never
-                  {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]]
-      (let [checked-member? (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+                  {:kind :gravity.type/vector :shape :literal :element-types (vec (repeat 7 :gravity.type/keyword))}]
+            operation (if (contains? #{:gravity.type/unknown :gravity.type/compiler-datum} type)
+                        ['sha256-id-vector? 'unsigned-byte-vector?] ['vector?])]
+      (let [checked-member? (not= 'vector? operation)
             {:keys [core node call edge nodes bindings types forms module] :as input} (if checked-member?
-                                                                    (normalized-input 'sha256-id-vector? [type])
+                                                                    (normalized-input operation [type])
                                                                     (input-fn [type]))
             result (derive input) descriptor (:descriptor result)
             facts {:type-table (assoc types :operator descriptor :call (:type result))

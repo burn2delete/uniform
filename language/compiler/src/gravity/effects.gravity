@@ -12182,7 +12182,7 @@
 (defn body-checked-integer-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{nonnegative-integer? positive-integer?} name)
+      (if (contains? '#{nonnegative-integer? positive-integer? utf8-continuation-byte?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
@@ -12237,7 +12237,8 @@
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if checked?
              (let [names (get '{nonnegative-integer? #{nonnegative-integer? gravity.core/nonnegative-integer?}
-                                positive-integer? #{positive-integer? gravity.core/positive-integer?}} name)]
+                                positive-integer? #{positive-integer? gravity.core/positive-integer?}
+                                utf8-continuation-byte? #{utf8-continuation-byte? gravity.core/utf8-continuation-byte?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{integer? gravity.core/integer?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -12250,16 +12251,24 @@
                  false (recur (rest remaining)))))] )
       {:kind :gravity.type/applied-integer-predicate :version :sh08-integer-predicate-v1
        :operation (get binding :name) :semantic-owner 'gravity.math
-       :intrinsic (if checked? :gravity.math/checked-integer-sign :gravity.math/integer-family-classification)
+       :intrinsic (if checked?
+                    (if (= 'utf8-continuation-byte? name)
+                      :gravity.math/checked-integer-interval :gravity.math/checked-integer-sign)
+                    :gravity.math/integer-family-classification)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :query-semantics (if checked?
-                         {:operation :checked-integer-sign
-                          :relation (if (= 'positive-integer? name) :greater-than-zero :at-least-zero)
-                          :domain :native-exact-integer :invalid-carrier-result false
-                          :operand-evaluation :once :operand-position :non-tail
-                          :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+                         (if (= 'utf8-continuation-byte? name)
+                           {:operation :checked-integer-interval :inclusive-range [128 191]
+                            :domain :native-exact-integer :invalid-carrier-result false
+                            :operand-evaluation :once :operand-position :non-tail
+                            :construction :none :payload-evaluation :none :mutation :none :refinement :none}
+                           {:operation :checked-integer-sign
+                            :relation (if (= 'positive-integer? name) :greater-than-zero :at-least-zero)
+                            :domain :native-exact-integer :invalid-carrier-result false
+                            :operand-evaluation :once :operand-position :non-tail
+                            :construction :none :payload-evaluation :none :mutation :none :refinement :none})
                          {:operation :integer-family-classification :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none})
        :application (if invoked? :normal :not-invoked)
@@ -12360,7 +12369,7 @@
 (defn body-vector-members-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{keyword-vector? sha256-id-vector? reference-id-vector?} name)
+      (if (contains? '#{keyword-vector? sha256-id-vector? reference-id-vector? unsigned-byte-vector?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
@@ -12417,7 +12426,8 @@
            (if checked?
              (let [names (get '{keyword-vector? #{keyword-vector? gravity.core/keyword-vector?}
                                 sha256-id-vector? #{sha256-id-vector? gravity.core/sha256-id-vector?}
-                                reference-id-vector? #{reference-id-vector? gravity.core/reference-id-vector?}} name)]
+                                reference-id-vector? #{reference-id-vector? gravity.core/reference-id-vector?}
+                                unsigned-byte-vector? #{unsigned-byte-vector? gravity.core/unsigned-byte-vector?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{vector? gravity.core/vector?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -12439,7 +12449,8 @@
                          {:operation :checked-vector-member-domain
                           :member-domain (get '{keyword-vector? :native-keyword
                                                 sha256-id-vector? :sha256-id-text
-                                                reference-id-vector? :native-scalar-reference-id} name)
+                                                reference-id-vector? :native-scalar-reference-id
+                                                unsigned-byte-vector? :native-unsigned-byte} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :vector-family-classification :operand-evaluation :once :operand-position :non-tail

@@ -8290,6 +8290,18 @@
       (is (= :rejected (:status (integer-predicate-derived
                                 (assoc-in input [:forms :operator :value] 'integer?))))))))
 
+(deftest sh08-checked-utf8-continuation-byte-development-kernel
+  (let [input (integral-ordering-input 'utf8-continuation-byte? [:gravity.type/compiler-datum])
+        result (integer-predicate-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= [128 191] (get-in result [:descriptor :query-semantics :inclusive-range])))
+    (is (= :none (get-in result [:descriptor :query-semantics :refinement])))
+    (doseq [forged [(assoc-in input [:core :module :profile] :hosted)
+                    (assoc-in input [:core :module :target] :wasm)
+                    (assoc-in input [:forms :operator :value] 'integer?)]]
+      (is (= :rejected (:status (integer-predicate-derived forged)))))))
+
 (deftest sh08-integer-predicate-development-kernel
   ;; Closed normalized operand facts; this does not grant source admission.
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string
@@ -8478,7 +8490,8 @@
 (deftest sh08-checked-vector-member-domain-development-kernel
   (doseq [[operation domain] [['keyword-vector? :native-keyword]
                               ['sha256-id-vector? :sha256-id-text]
-                              ['reference-id-vector? :native-scalar-reference-id]]
+                              ['reference-id-vector? :native-scalar-reference-id]
+                              ['unsigned-byte-vector? :native-unsigned-byte]]
           type [:gravity.type/unknown :gravity.type/compiler-datum]]
     (let [input (integral-ordering-input operation [type])
           result (vector-predicate-derived input)]
