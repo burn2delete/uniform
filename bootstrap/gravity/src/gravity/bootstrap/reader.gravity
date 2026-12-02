@@ -1562,22 +1562,13 @@
         false))
     false))
 
-(defn sh03-input-kind [value]
-  (if (map? value)
-    :map
-    (if (vector? value)
-      :vector
-      (if (set? value)
-        :set
-        (if (seq? value)
-          :sequence
-          (if (string? value)
-            :string
-            (if (integer? value)
-              :integer
-              (if (boolean? value)
-                :boolean
-                (if (= value nil) :nil :scalar)))))))))
+(defn sh03-input-kind [value :- CompilerDatum]
+  (let [kind (native-value-kind value)]
+    (if (= kind :list)
+      :sequence
+      (if (contains? #{:map :vector :set :string :integer :boolean :nil} kind)
+        kind
+        :scalar))))
 
 (defn sh03-source-unit-input-summary [source-unit]
   (let [provenance
@@ -1588,7 +1579,7 @@
         (if (map? source-unit) (get source-unit :logical-source-id) nil)
         actual-path
         (if (map? provenance) (get provenance :path) nil)]
-    {:input-kind (sh03-input-kind source-unit)
+    {:input-kind (sh03-input-kind (native-first-datum [source-unit]))
      :map-entry-count (if (map? source-unit) (count source-unit) nil)
      :exact-key-count? (if (map? source-unit)
                          (= (count source-unit) 8)
@@ -1655,7 +1646,7 @@
         (sh03-reader-tags-registered-shape? tags)
         reader-tags-unique?
         (if registered-tag-shapes? (sh03-all-unique? tags) false)]
-    {:input-kind (sh03-input-kind reader-policy)
+    {:input-kind (sh03-input-kind (native-first-datum [reader-policy]))
      :map-entry-count (if (map? reader-policy) (count reader-policy) nil)
      :exact-key-count? (if (map? reader-policy)
                          (= (count reader-policy) 4)
@@ -1683,7 +1674,7 @@
           (get source-unit :source-byte-count)
           nil)
         observed (if (vector? source-bytes) (count source-bytes) nil)]
-    {:input-kind (sh03-input-kind source-bytes)
+    {:input-kind (sh03-input-kind (native-first-datum [source-bytes]))
      :vector? (vector? source-bytes)
      :expected-byte-count expected
      :observed-byte-count observed

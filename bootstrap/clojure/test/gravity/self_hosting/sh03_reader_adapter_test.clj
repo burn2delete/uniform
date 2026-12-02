@@ -316,6 +316,12 @@
     (is (true? (current-sh03-seed-execute 'sh03-all-unique? [[]])))
     (is (false? (current-sh03-seed-execute 'sh03-all-unique? [(conj tags (mapv bigint instant))])))))
 
+(deftest sh03-current-source-input-summary-kinds
+  (doseq [[value expected] [[nil :nil] [true :boolean] [1N :integer] ["" :string]
+                            [[] :vector] [(subvec [1 2] 1) :vector] ['(1) :sequence]
+                            [#{} :set] [{} :map] [:unknown :scalar] [1M :scalar]]]
+    (is (= expected (current-sh03-seed-execute 'sh03-input-kind [value])))))
+
 (deftest sh03-current-source-scalar-validation
   (doseq [value [nil true [] {:field true} "" "reader" "\u03bb"]]
     (is (= (and (string? value) (not (empty? value)))
