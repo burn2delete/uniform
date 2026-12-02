@@ -2840,19 +2840,20 @@
    characters index kind start end descriptor extra
    (native-first-datum [(sh03-range-raw-spelling characters start end)])))
 
-(defn sh03-semantic-value-token-index [value-table]
-  (loop [remaining value-table result {}]
-    (if (= (count remaining) 0)
-      result
-      (let [entry (first remaining)]
-        (recur
-         (rest remaining)
-         (assoc result
-                (get entry :token-id)
-                {:artifact :gravity/semantic-value-reference
-                 :schema-version 1
-                 :value-id (get entry :value-id)
-                 :field :descriptor}))))))
+(defn sh03-semantic-value-token-index [value-table :- CompilerDatum]
+  (let [items (native-traversal-items value-table)
+        size (native-collection-count items)]
+    (loop [position size entries (native-rest-list [])]
+      (if (= position 0)
+        (native-entry-list-to-map entries)
+        (let [previous (exact-integer-subtract position 1)
+              entry (native-vector-datum items previous)
+              reference {:artifact :gravity/semantic-value-reference
+                         :schema-version 1
+                         :value-id (native-map-datum entry :value-id)
+                         :field :descriptor}]
+          (recur previous
+                 (native-list-prepend-vector entries [[(native-map-datum entry :token-id) reference]])))))))
 
 (defn sh03-compact-token-descriptor [token value-index]
   (let [descriptor (get token :descriptor)
@@ -5169,7 +5170,7 @@
                           value-table
                           (sh03-semantic-value-table tokens raw-forms)
                           token-value-index
-                          (sh03-semantic-value-token-index value-table)
+                          (sh03-semantic-value-token-index (native-first-datum [value-table]))
                           form-value-index
                           (sh03-semantic-value-form-index value-table)
                           output-tokens

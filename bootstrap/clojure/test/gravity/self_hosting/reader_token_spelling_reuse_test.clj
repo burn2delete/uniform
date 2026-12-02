@@ -157,6 +157,14 @@
     (is (= (str "token/" index) (execute 'sh03-token-id [index])))
     (is (= (str "form/" index) (execute 'sh03-form-id [index])))))
 
+(deftest token-value-index-keeps-the-last-reference-for-an-equal-id
+  (is (= {} (execute 'sh03-semantic-value-token-index [[]])))
+  (is (= {"token/1" {:artifact :gravity/semantic-value-reference
+                     :schema-version 1 :value-id "value/2" :field :descriptor}}
+         (execute 'sh03-semantic-value-token-index
+                  [[{:token-id "token/1" :value-id "value/1"}
+                    {:token-id "token/1" :value-id "value/2"}]]))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
