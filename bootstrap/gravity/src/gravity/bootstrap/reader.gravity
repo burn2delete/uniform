@@ -1418,17 +1418,12 @@
             (recur (rest remaining) (native-list-prepend-vector observed [value]))))))
     false))
 
-(defn sh03-append [left right]
-  (loop [remaining right result left]
+(defn sh03-append [left :- CompilerDatum right :- CompilerDatum]
+  (loop [remaining (native-list-prepend-vector (native-rest-list []) (native-traversal-items right))
+         result (native-traversal-items left)]
     (if (= (count remaining) 0)
       result
-      (recur (rest remaining) (conj result (first remaining))))))
-
-(defn sh03-join-scalars [scalars]
-  (loop [remaining scalars result ""]
-    (if (= (count remaining) 0)
-      result
-      (recur (rest remaining) (str result (first remaining))))))
+      (recur (rest remaining) (conj result (native-first-datum remaining))))))
 
 (defn sh03-exact-keys? [value expected :- (List Keyword)]
   (exact-keyword-keys? value (set expected)))
@@ -2027,9 +2022,10 @@
       result
       (let [character (get characters position)]
         (recur (+ position 1)
-               (sh03-append result
-                            (if (vector? character) (get character 1)
-                              (get character :raw-bytes))))))))
+               (sh03-append (native-first-datum [result])
+                            (native-first-datum
+                             [(if (vector? character) (get character 1)
+                                (get character :raw-bytes))])))))))
 
 (defn sh03-range-raw-spelling [characters start end]
   {:encoding :utf-8
@@ -2303,7 +2299,9 @@
         result
         (let [next (quot remaining 10)
               digit (- remaining (* next 10))]
-          (recur next (sh03-append [(+ 48 digit)] result)))))))
+          (recur next
+                 (sh03-append (native-first-datum [[(+ 48 digit)]])
+                              (native-first-datum [result]))))))))
 
 (defn sh03-canonical-decimal-power [sign digits]
   (let [digits (sh03-normalize-decimal-digits digits)]
@@ -2365,7 +2363,8 @@
         fraction-digits (if point-present (get point :right) [])
         coefficient
         (sh03-trim-leading-zeroes
-         (sh03-append integer-digits fraction-digits))
+         (sh03-append (native-first-datum [integer-digits])
+                      (native-first-datum [fraction-digits])))
         trailing (sh03-trim-trailing-zeroes coefficient)
         exponent-components (sh03-signed-components exponent-spelling)
         exponent-digits (get exponent-components :digits)]
@@ -3038,8 +3037,8 @@
       {:encoding :utf-8 :bytes bytes :unicode-scalars scalars}
       (let [raw (get (sh03-token-at tokens position) :raw)]
         (recur (+ position 1)
-               (sh03-append bytes (get raw :bytes))
-               (sh03-append scalars (get raw :unicode-scalars)))))))
+               (sh03-append (native-first-datum [bytes]) (native-map-datum raw :bytes))
+               (sh03-append (native-first-datum [scalars]) (native-map-datum raw :unicode-scalars)))))))
 
 (defn sh03-token-range-span [tokens start end]
   (let [first-span (get (sh03-token-at tokens start) :span)
@@ -3245,7 +3244,8 @@
         (sh03-trim-leading-zeroes
          (if (= carry 0)
            result
-           (sh03-append [(+ 48 carry)] result)))
+           (sh03-append (native-first-datum [[(+ 48 carry)]])
+                        (native-first-datum [result]))))
         (let [value
               (+ (* (- (first (subvec digits position (+ position 1))) 48)
                     factor)
@@ -3254,7 +3254,8 @@
               next-digit (- value (* next-carry 10))]
           (recur (- position 1)
                  next-carry
-                 (sh03-append [(+ 48 next-digit)] result)))))))
+                 (sh03-append (native-first-datum [[(+ 48 next-digit)]])
+                              (native-first-datum [result]))))))))
 
 (defn sh03-decimal-digits-add [left right]
   (loop [left-position (- (count left) 1)
@@ -3265,7 +3266,8 @@
       (sh03-trim-leading-zeroes
        (if (= carry 0)
          result
-         (sh03-append [(+ 48 carry)] result)))
+         (sh03-append (native-first-datum [[(+ 48 carry)]])
+                      (native-first-datum [result]))))
       (let [left-digit
             (if (< left-position 0)
               0
@@ -3284,7 +3286,8 @@
         (recur (- left-position 1)
                (- right-position 1)
                next-carry
-               (sh03-append [(+ 48 digit)] result))))))
+               (sh03-append (native-first-datum [[(+ 48 digit)]])
+                            (native-first-datum [result])))))))
 
 (defn sh03-decimal-digits-subtract [left right]
   (loop [left-position (- (count left) 1)
@@ -3307,7 +3310,8 @@
         (recur (- left-position 1)
                (- right-position 1)
                next-borrow
-               (sh03-append [(+ 48 digit)] result))))))
+               (sh03-append (native-first-datum [[(+ 48 digit)]])
+                            (native-first-datum [result])))))))
 
 (defn sh03-decimal-quotient-digit [remainder divisor]
   (loop [candidate 9]
@@ -3362,7 +3366,8 @@
       (sh03-trim-leading-zeroes
        (if (= carry 0)
          result
-         (sh03-append [(+ 48 carry)] result)))
+         (sh03-append (native-first-datum [[(+ 48 carry)]])
+                      (native-first-datum [result]))))
       (let [value
             (+ (- (first (subvec digits position (+ position 1))) 48)
                carry)
@@ -3370,7 +3375,8 @@
             next-digit (- value (* next-carry 10))]
         (recur (- position 1)
                next-carry
-               (sh03-append [(+ 48 next-digit)] result))))))
+               (sh03-append (native-first-datum [[(+ 48 next-digit)]])
+                            (native-first-datum [result])))))))
 
 (defn sh03-radix-digits-to-decimal [digits radix]
   (loop [remaining digits result [48]]
