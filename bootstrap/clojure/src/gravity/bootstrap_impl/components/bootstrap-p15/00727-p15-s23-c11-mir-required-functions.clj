@@ -72,6 +72,52 @@
 
 (def p15-s23-c11-mir-allowed-source-operations gravity.mir/allowed-source-operations)
 
+(defn- p15-s23-write-canonical-mir-preimage!
+  [value ^java.io.Writer writer]
+  (cond
+    (map? value)
+    (let [ordered (into (sorted-map-by c-backend-canonical-key-compare)
+                        (map (fn [[key item]] [(c-backend-canonical-value key) item]))
+                        value)
+          entries (seq ordered)
+          first-key (ffirst entries)
+          lifted-namespace
+          (when (and *print-namespace-maps* (qualified-ident? first-key))
+            (let [candidate (namespace first-key)]
+              (when (every? (fn [[key]]
+                              (and (qualified-ident? key) (= candidate (namespace key))))
+                            entries)
+                candidate)))]
+      (when lifted-namespace
+        (.write writer "#:")
+        (.write writer ^String lifted-namespace))
+      (.write writer "{")
+      (when entries
+        (loop [[[key item] & remaining] entries]
+          (pr (if lifted-namespace
+                (if (symbol? key) (symbol nil (name key)) (keyword nil (name key)))
+                key))
+          (.write writer " ")
+          (p15-s23-write-canonical-mir-preimage! item writer)
+          (when remaining
+            (.write writer ", ")
+            (recur remaining))))
+      (.write writer "}"))
+
+    (or (vector? value) (seq? value))
+    (do
+      (.write writer "[")
+      (when-let [items (seq value)]
+        (loop [[item & remaining] items]
+          (p15-s23-write-canonical-mir-preimage! item writer)
+          (when remaining
+            (.write writer " ")
+            (recur remaining))))
+      (.write writer "]"))
+
+    :else
+    (pr (c-backend-canonical-value value))))
+
 (defn p15-s23-c11-mir-digest
   [value]
   (str "sha256:"
@@ -81,7 +127,11 @@
                               (java.io.OutputStreamWriter.
                                output java.nio.charset.StandardCharsets/UTF_8))]
             (binding [*out* writer]
-              (pr (c-backend-canonical-value value))))))))
+              ;; The usual printer uses these delimiters with unrestricted depth
+              ;; and width. Delegate the alternate formats to the original printer.
+              (if (or *print-dup* *print-level* *print-length*)
+                (pr (c-backend-canonical-value value))
+                (p15-s23-write-canonical-mir-preimage! value writer))))))))
 
 (defn p15-s23-c11-mir-safe-source-path
   [source-path]

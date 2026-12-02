@@ -7,13 +7,19 @@
   (let [value {:reader/text (str (char 0x03a9) (String. (Character/toChars 0x1f680)))
                :reader/nodes [{:node/id 1 :node/name (with-meta 'reader/node {:fixture true})}
                               {:node/id 2 :node/children (list 4 3 2)}]
-               :reader/imports #{:reader/local :reader/canonical}}]
+               :reader/imports #{:reader/local :reader/canonical}
+               :reader/canonical-key-collision
+               (array-map #{1} :set-key [1] :vector-key)}]
     (doseq [namespace-maps? [false true]
             print-meta? [false true]
-            print-length [nil 2]]
+            print-length [nil 2]
+            print-level [nil 3]
+            print-dup? [false true]]
       (binding [*print-namespace-maps* namespace-maps?
                 *print-meta* print-meta?
-                *print-length* print-length]
+                *print-length* print-length
+                *print-level* print-level
+                *print-dup* print-dup?]
         (is (= (str "sha256:"
                     (bootstrap/sha256-hex
                      (pr-str (bootstrap/c-backend-canonical-value value))))
