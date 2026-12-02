@@ -2559,13 +2559,14 @@
     (if (sh03-all-base-digits? digits radix)
       (let [codepoint (sh03-parse-unsigned-integer digits radix)]
         (if (if (>= codepoint 55296) (<= codepoint 57343) false)
-          {:status :rejected :reason :surrogate-character-literal}
-          {:status :accepted
-           :descriptor
-           {:artifact :gravity/character-literal
-            :kind :character :raw raw
-            :escape-kind :unicode :codepoint codepoint}}))
-      {:status :rejected :reason :invalid-unicode-character-escape})))
+          (native-first-map [{:status :rejected :reason :surrogate-character-literal}])
+          (native-first-map
+           [{:status :accepted
+             :descriptor
+             {:artifact :gravity/character-literal
+              :kind :character :raw raw
+              :escape-kind :unicode :codepoint codepoint}}])))
+      (native-first-map [{:status :rejected :reason :invalid-unicode-character-escape}]))))
 
 (defn sh03-character-octal-descriptor [body :- CompilerDatum raw :- CompilerDatum]
   (let [digits (native-traversal-items (native-rest-list body))
@@ -2578,13 +2579,14 @@
               false)))
       (let [codepoint (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [8]))]
         (if (<= codepoint 255)
-          {:status :accepted
-           :descriptor
-           {:artifact :gravity/character-literal
-            :kind :character :raw raw
-            :escape-kind :octal :codepoint codepoint}}
-          {:status :rejected :reason :octal-character-out-of-range}))
-      {:status :rejected :reason :invalid-octal-character-escape})))
+          (native-first-map
+           [{:status :accepted
+             :descriptor
+             {:artifact :gravity/character-literal
+              :kind :character :raw raw
+              :escape-kind :octal :codepoint codepoint}}])
+          (native-first-map [{:status :rejected :reason :octal-character-out-of-range}])))
+      (native-first-map [{:status :rejected :reason :invalid-octal-character-escape}]))))
 
 (defn sh03-character-descriptor [codepoints :- CompilerDatum raw :- CompilerDatum]
   (let [body (native-traversal-items (native-rest-list codepoints))
@@ -2595,26 +2597,28 @@
     (if (= size 1)
       (if (<= marker 1114111)
         (if (if (>= marker 55296) (<= marker 57343) false)
-          {:status :rejected :reason :surrogate-character-literal}
-          {:status :accepted
+          (native-first-map [{:status :rejected :reason :surrogate-character-literal}])
+          (native-first-map
+           [{:status :accepted
+             :descriptor
+             {:artifact :gravity/character-literal
+              :kind :character :raw raw
+              :escape-kind :scalar :codepoint marker}}]))
+        (native-first-map [{:status :rejected :reason :character-codepoint-out-of-range}]))
+      (if (nonnegative-integer? named-codepoint)
+        (native-first-map
+         [{:status :accepted
            :descriptor
            {:artifact :gravity/character-literal
             :kind :character :raw raw
-            :escape-kind :scalar :codepoint marker}})
-        {:status :rejected :reason :character-codepoint-out-of-range})
-      (if (nonnegative-integer? named-codepoint)
-        {:status :accepted
-         :descriptor
-         {:artifact :gravity/character-literal
-          :kind :character :raw raw
-          :escape-kind :named :codepoint named-codepoint}}
+            :escape-kind :named :codepoint named-codepoint}}])
         (if (if (= size 5) (= marker 117) false)
           (sh03-character-unicode-descriptor body-data raw)
           (if (if (>= size 2)
                 (if (<= size 4) (= marker 111) false)
                 false)
             (sh03-character-octal-descriptor body-data raw)
-            {:status :rejected :reason :invalid-character-literal}))))))
+            (native-first-map [{:status :rejected :reason :invalid-character-literal}])))))))
 
 (defn sh03-qualified-name-shape? [codepoints :- CompilerDatum]
   (let [items (native-traversal-items codepoints)
@@ -2641,68 +2645,66 @@
                  (native-vector-ordinal codepoints 0)
                  0)]
     (if (native-data-equal? codepoints (native-first-datum [[110 105 108]]))
-      {:status :accepted :kind :nil
-       :descriptor {:kind :nil :raw raw :value nil}}
+      (native-first-map
+       [{:status :accepted :kind :nil :descriptor {:kind :nil :raw raw :value nil}}])
       (if (native-data-equal? codepoints (native-first-datum [[116 114 117 101]]))
-        {:status :accepted :kind :boolean
-         :descriptor {:kind :boolean :raw raw :value true}}
+        (native-first-map
+         [{:status :accepted :kind :boolean :descriptor {:kind :boolean :raw raw :value true}}])
         (if (native-data-equal? codepoints (native-first-datum [[102 97 108 115 101]]))
-          {:status :accepted :kind :boolean
-           :descriptor {:kind :boolean :raw raw :value false}}
+          (native-first-map
+           [{:status :accepted :kind :boolean :descriptor {:kind :boolean :raw raw :value false}}])
           (if (= marker 92)
             (let [character (sh03-character-descriptor codepoints raw)]
               (if (scalar-id-member? [:accepted] (native-map-datum character :status))
-                {:status :accepted :kind :character
-                 :descriptor (native-map-datum character :descriptor)}
+                (native-first-map
+                 [{:status :accepted :kind :character :descriptor (native-map-datum character :descriptor)}])
                 character))
             (if (sh03-decimal-integer-shape? codepoints)
-              {:status :accepted :kind :integer
-               :descriptor {:kind :integer
-                            :raw raw
-                            :radix 10
-                            :value (sh03-integer-value codepoints)}}
+              (native-first-map
+               [{:status :accepted :kind :integer
+                 :descriptor {:kind :integer :raw raw :radix 10 :value (sh03-integer-value codepoints)}}])
               (if (sh03-radix-integer-shape? codepoints)
-                {:status :accepted :kind :integer
-                 :descriptor {:kind :integer
-                              :raw raw
-                              :radix
-                              (if (scalar-id-member?
-                                   [120 88]
-                                   (native-vector-datum
-                                    (native-traversal-items
-                                     (native-map-datum
-                                      (sh03-signed-components codepoints) :digits))
-                                    1))
-                                16 2)
-                              :value (sh03-integer-value codepoints)}}
+                (native-first-map
+                 [{:status :accepted :kind :integer
+                   :descriptor {:kind :integer
+                                :raw raw
+                                :radix
+                                (if (scalar-id-member?
+                                     [120 88]
+                                     (native-vector-datum
+                                      (native-traversal-items
+                                       (native-map-datum
+                                        (sh03-signed-components codepoints) :digits))
+                                      1))
+                                  16 2)
+                                :value (sh03-integer-value codepoints)}}])
                 (if (sh03-ratio-shape? codepoints)
-                  {:status :accepted :kind :ratio
-                   :descriptor (sh03-ratio-descriptor codepoints raw)}
+                  (native-first-map
+                   [{:status :accepted :kind :ratio :descriptor (sh03-ratio-descriptor codepoints raw)}])
                   (if (sh03-decimal-shape? codepoints)
-                    {:status :accepted :kind :decimal
-                     :descriptor (sh03-decimal-descriptor codepoints raw)}
+                    (native-first-map
+                     [{:status :accepted :kind :decimal :descriptor (sh03-decimal-descriptor codepoints raw)}])
                     (if (sh03-numeric-looking? codepoints)
-                      {:status :rejected
-                       :reason :malformed-numeric
-                       :rule "C2-NUMERIC"
-                       :engine "STAGE1READER007"}
+                      (native-first-map
+                       [{:status :rejected :reason :malformed-numeric
+                         :rule "C2-NUMERIC" :engine "STAGE1READER007"}])
                       (if (= marker 58)
                         (let [name-data (native-first-datum
                                          [(native-traversal-items (native-rest-list codepoints))])]
                           (if (sh03-qualified-name-shape? name-data)
-                            {:status :accepted :kind :keyword
-                             :descriptor {:kind :keyword :raw raw :name-codepoints name-data}}
-                            {:status :rejected :reason :malformed-keyword
-                             :rule "C2-IDENTIFIER" :engine nil}))
+                            (native-first-map
+                             [{:status :accepted :kind :keyword
+                               :descriptor {:kind :keyword :raw raw :name-codepoints name-data}}])
+                            (native-first-map
+                             [{:status :rejected :reason :malformed-keyword
+                               :rule "C2-IDENTIFIER" :engine nil}])))
                         (if (sh03-qualified-name-shape? codepoints)
-                          {:status :accepted :kind :symbol
-                           :descriptor {:kind :symbol
-                                        :raw raw
-                                        :name-codepoints codepoints}}
-                          {:status :rejected
-                           :reason :malformed-symbol
-                           :rule "C2-IDENTIFIER"
-                           :engine nil})))))))))))))
+                          (native-first-map
+                           [{:status :accepted :kind :symbol
+                             :descriptor {:kind :symbol :raw raw :name-codepoints codepoints}}])
+                          (native-first-map
+                           [{:status :rejected :reason :malformed-symbol
+                             :rule "C2-IDENTIFIER" :engine nil}]))))))))))))))
 
 
 
@@ -2737,18 +2739,13 @@
         (if (sh03-all-base-digits? digits radix)
           (let [codepoint (sh03-parse-unsigned-integer digits radix)]
             (if (if (>= codepoint 55296) (<= codepoint 57343) false)
-              {:status :rejected
-               :reason :surrogate-string-escape
-               :position position}
-              {:status :accepted
-               :codepoint codepoint
-               :end end}))
-          {:status :rejected
-           :reason :invalid-unicode-string-escape
-           :position position}))
-      {:status :rejected
-       :reason :truncated-unicode-string-escape
-       :position position})))
+              (native-first-map
+               [{:status :rejected :reason :surrogate-string-escape :position position}])
+              (native-first-map [{:status :accepted :codepoint codepoint :end end}])))
+          (native-first-map
+           [{:status :rejected :reason :invalid-unicode-string-escape :position position}])))
+      (native-first-map
+       [{:status :rejected :reason :truncated-unicode-string-escape :position position}]))))
 
 (defn sh03-scan-string [characters :- CompilerDatum start :- CompilerDatum]
   (let [size (native-collection-count characters)]
@@ -2756,10 +2753,8 @@
            decoded (native-traversal-items [])
            escape false]
       (if (= position size)
-        {:status :rejected
-         :reason :unclosed-string
-         :position position
-         :start start}
+        (native-first-map
+         [{:status :rejected :reason :unclosed-string :position position :start start}])
         (let [position-data (native-first-datum [position])
               codepoint (sh03-codepoint-at characters position-data)
               codepoint-data (native-first-datum [codepoint])
@@ -2771,25 +2766,26 @@
                   (recur (native-map-ordinal escaped :end)
                          (conj decoded (native-map-datum escaped :codepoint))
                          false)
-                  {:status :rejected
-                   :reason (native-map-datum escaped :reason)
-                   :position (native-map-ordinal escaped :position)
-                   :start start}))
+                  (native-first-map
+                   [{:status :rejected
+                     :reason (native-map-datum escaped :reason)
+                     :position (native-map-ordinal escaped :position)
+                     :start start}])))
               (let [escaped (sh03-string-escape codepoint-data)]
                 (if (scalar-id-member? [:accepted] (native-map-datum escaped :status))
                   (recur next-position
                          (conj decoded (native-map-datum escaped :codepoint))
                          false)
-                  {:status :rejected
-                   :reason (native-map-datum escaped :reason)
-                   :position position
-                   :start start})))
+                  (native-first-map
+                   [{:status :rejected
+                     :reason (native-map-datum escaped :reason)
+                     :position position
+                     :start start}]))))
             (if (= codepoint 92)
               (recur next-position decoded true)
               (if (= codepoint 34)
-                {:status :accepted
-                 :end next-position
-                 :decoded-codepoints decoded}
+                (native-first-map
+                 [{:status :accepted :end next-position :decoded-codepoints decoded}])
                 (recur next-position
                        (conj decoded codepoint-data)
                        false)))))))))
