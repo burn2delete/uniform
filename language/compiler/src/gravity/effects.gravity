@@ -19804,7 +19804,7 @@
 (defn body-vn-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (body-all?
-    [(if (= 'native-vector-ordinal (get binding :name))
+    [(if (contains? '#{native-vector-ordinal native-vector-datum} (get binding :name))
        (= [:meta :jvm] [(get module :profile) (get module :target)])
        (= 'nth (get binding :name)))
      (= [(get binding :name) :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
@@ -19820,7 +19820,8 @@
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (body-io-child-types args types)
         operation (get binding :name)
-        checked? (= 'native-vector-ordinal operation)
+        datum? (= 'native-vector-datum operation)
+        checked? (if datum? true (= 'native-vector-ordinal operation))
         vector-type (first arguments) index-type (second arguments)
         elements (get vector-type :element-types) index-node (get nodes (get args 1))
         raw-index (get (get index-node :attributes) :value)
@@ -19849,7 +19850,9 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? (if checked? '#{native-vector-ordinal gravity.core/native-vector-ordinal}
+           (contains? (if checked?
+                        (if datum? '#{native-vector-datum gravity.core/native-vector-datum}
+                          '#{native-vector-ordinal gravity.core/native-vector-ordinal})
                                    '#{nth gravity.core/nth}) (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
@@ -19877,20 +19880,26 @@
                (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining))))))] )
       {:kind :gravity.type/applied-vector-nth :version :sh08-vector-nth-v1
        :operation operation :semantic-owner 'gravity.collections
-       :intrinsic (if checked? :gravity.collections/checked-native-vector-ordinal :gravity.collections/proven-vector-nth)
+       :intrinsic (if checked?
+                    (if datum? :gravity.collections/checked-native-vector-datum
+                      :gravity.collections/checked-native-vector-ordinal)
+                    :gravity.collections/proven-vector-nth)
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :query-semantics (if checked?
-                          {:operation :vector-ordinal-access :construction :none
+                          {:operation (if datum? :vector-datum-access :vector-ordinal-access) :construction :none
                            :operand-evaluation :operator-then-vector-then-index
                            :normal-input :native-vector-and-exact-index
-                           :result :nonnegative-native-integer :invalid-carrier :reject :safety :runtime-checked}
+                           :result (if datum? :opaque-compiler-datum :nonnegative-native-integer)
+                           :invalid-carrier :reject :safety :runtime-checked}
                           {:operation :vector-element-access :construction :none
                            :operand-evaluation :operator-then-vector-then-index :normal-input :typed-vector-and-source-literal-index})
        :index-value (if (if checked? true index-never?) nil index)
        :vector-length (if checked? nil length)
-       :selected-type (if invoked? (if checked? :gravity.type/integer selected) nil)
+       :selected-type (if invoked?
+                        (if checked? (if datum? :gravity.type/compiler-datum :gravity.type/integer) selected)
+                        nil)
        :bounds-proof (if invoked?
                        (if checked?
                          {:kind :gravity.safety/vector-index-bounds :rule "SAFE2-BOUNDS" :outcome :runtime-checked

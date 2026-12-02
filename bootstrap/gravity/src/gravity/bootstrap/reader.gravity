@@ -1929,37 +1929,45 @@
     (sh03-utf8-rejection
      :source-byte-vector-contract (native-first-datum [0]) source-bytes)))
 
-(defn sh03-character-span [character]
-  (if (vector? character)
-    (let [codepoint (get character 0)
-          raw-bytes (get character 1)
-          byte-start (get character 2)
-          char-start (get character 3)
-          line (get character 4)
-          column (get character 5)
-          crlf? (get character 6)]
-      (sh03-scalar-span
-       byte-start (+ byte-start (count raw-bytes))
-       char-start (+ char-start (if (> codepoint 65535) 2 1))
-       line column
-       (if (= codepoint 10) (+ line 1)
-         (if (= codepoint 13) (if crlf? line (+ line 1)) line))
-       (if (= codepoint 10) 1
-         (if (= codepoint 13) (if crlf? (+ column 1) 1) (+ column 1)))))
-    (get character :span)))
+(defn sh03-character-span [character :- CompilerDatum]
+  (if (= :vector (native-value-kind character))
+    (let [codepoint (native-vector-ordinal character 0)
+          raw-bytes (native-vector-datum character 1)
+          byte-start (native-vector-ordinal character 2)
+          char-start (native-vector-ordinal character 3)
+          line (native-vector-ordinal character 4)
+          column (native-vector-ordinal character 5)
+          crlf? (native-data-equal? (native-vector-datum character 6)
+                                    (native-first-datum [true]))]
+      (native-first-datum
+       [(sh03-scalar-span
+         byte-start (exact-integer-add byte-start (native-collection-count raw-bytes))
+         char-start (exact-integer-add char-start (if (> codepoint 65535) 2 1))
+         line column
+         (if (= codepoint 10) (exact-integer-add line 1)
+           (if (= codepoint 13) (if crlf? line (exact-integer-add line 1)) line))
+         (if (= codepoint 10) 1
+           (if (= codepoint 13)
+             (if crlf? (exact-integer-add column 1) 1)
+             (exact-integer-add column 1))))]))
+    (if (= :map (native-value-kind character))
+      (native-map-datum character :span)
+      (native-first-datum [nil]))))
 
 (defn sh03-character-at [characters position]
-  (let [character (get characters position)]
-    (if (vector? character)
-      {:index position
-       :codepoint (get character 0)
-       :raw-bytes (get character 1)
-       :span (sh03-character-span character)}
+  (let [character (native-vector-datum characters position)]
+    (if (= :vector (native-value-kind character))
+      (native-first-datum [{:index position
+                            :codepoint (native-vector-ordinal character 0)
+                            :raw-bytes (native-vector-datum character 1)
+                            :span (sh03-character-span character)}])
       character)))
 
 (defn sh03-codepoint-at [characters position]
-  (let [character (get characters position)]
-    (if (vector? character) (get character 0) (get character :codepoint))))
+  (let [character (native-vector-datum characters position)]
+    (if (= :vector (native-value-kind character))
+      (native-vector-ordinal character 0)
+      (native-map-ordinal character :codepoint))))
 
 (defn sh03-ascii-whitespace? [codepoint]
   (contains? #{9 10 13 32 44} codepoint))
@@ -2031,12 +2039,13 @@
    :unicode-scalars (sh03-character-range-codepoints characters start end)})
 
 (defn sh03-span-between-characters [characters start end]
-  (let [first-span (sh03-character-span (get characters start))
-        last-span (sh03-character-span (get characters (- end 1)))]
-    {:start (get first-span :start)
-     :end (get last-span :end)
-     :byte-start (get first-span :byte-start)
-     :byte-end (get last-span :byte-end)}))
+  (let [first-span (sh03-character-span (native-vector-datum characters start))
+        last-span (sh03-character-span
+                   (native-vector-datum characters (exact-integer-subtract end 1)))]
+    {:start (native-map-datum first-span :start)
+     :end (native-map-datum last-span :end)
+     :byte-start (native-map-ordinal first-span :byte-start)
+     :byte-end (native-map-ordinal last-span :byte-end)}))
 
 (defn sh03-empty-span-at-byte [byte-position]
   {:start {:line 1 :column 1 :column-unit :unicode-scalar

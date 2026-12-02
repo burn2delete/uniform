@@ -427,7 +427,7 @@
       native-list-prepend-vector
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-list-prepend-vector plan (nth args 0) (nth args 1)))
-      nth
+      (nth native-vector-datum)
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-vector-nth plan (nth args 0) (nth args 1)))
       native-vector-ordinal

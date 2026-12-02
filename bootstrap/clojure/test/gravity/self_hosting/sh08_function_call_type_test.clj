@@ -11269,6 +11269,22 @@
                      (assoc-in input [:forms :index :value] 7)]]
       (is (= :rejected (:status (vector-nth-derived changed)))))))
 
+(deftest sh08-native-vector-datum-development-kernel
+  (let [input (-> (vector-nth-input [:gravity.type/string] 0 'native-vector-datum)
+                  (assoc-in [:types :input] :gravity.type/compiler-datum)
+                  (assoc-in [:types :index] :gravity.type/compiler-datum))
+        result (vector-nth-derived input)
+        descriptor (:descriptor result)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/compiler-datum (:type result) (:result-type descriptor)))
+    (is (= :opaque-compiler-datum (get-in descriptor [:query-semantics :result])))
+    (is (= :runtime-checked (get-in descriptor [:bounds-proof :outcome])))
+    (is (nil? (:index-value descriptor)))
+    (doseq [[path value] [[[:types :input] :gravity.type/map]
+                          [[:types :index] :gravity.type/string]
+                          [[:forms :operator :value] 'native-vector-ordinal]]]
+      (is (= :rejected (:status (vector-nth-derived (assoc-in input path value))))))))
+
 (deftest sh08-vector-nth-development-kernel
   ;; Finite typed DATA tests. The authenticated fixture supplies real members.
   (doseq [[types index expected] [[[:gravity.type/string] 0 :gravity.type/string]

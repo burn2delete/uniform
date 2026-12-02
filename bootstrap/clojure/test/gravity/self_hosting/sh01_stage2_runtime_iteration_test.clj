@@ -19860,7 +19860,8 @@
     (doseq [[types index requested-operation] [[[:gravity.type/string] 0] [[:gravity.type/bool :gravity.type/string] 1]
                            [[{:kind :gravity.type/map :member-types [:gravity.type/string :gravity.type/integer] :shape :literal}
                              :gravity.type/string] 1]
-                           [[:gravity.type/integer] 0 'native-vector-ordinal]]]
+                           [[:gravity.type/integer] 0 'native-vector-ordinal]
+                           [[:gravity.type/string] 0 'native-vector-datum]]]
       (let [operation (or requested-operation 'nth)
             {:keys [core nodes forms bindings module call edge binding-types] :as input} (input-fn types index operation)
             result (derive input) descriptor (:descriptor result)
@@ -19903,6 +19904,19 @@
     (is (= 0 (invoke [0] 0)))
     (doseq [[storage index] [['(1) 0] [[1] -1] [[1] 1] [[1] 0M] [[1] ordinal]
                              [[-1] 0] [[1M] 0] [[:other] 0]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke storage index)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
+
+(deftest native-vector-datum-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        payload (Object.)
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                 plan 'native-vector-datum [%1 %2])]
+    (is (identical? payload (invoke (subvec [0 payload :other] 1 3) 0N)))
+    (is (nil? (invoke [nil] 0)))
+    (is (false? (invoke [false] 0)))
+    (doseq [[storage index] [['(1) 0] [[1] -1] [[1] 1] [[1] 0M]]]
       (is (= "L2-BUILTIN-ERROR"
              (try (invoke storage index)
                   (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))

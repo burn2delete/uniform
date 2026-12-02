@@ -2897,9 +2897,9 @@
         input-fn (ns-resolve upstream 'vector-nth-input) derive (ns-resolve upstream 'vector-nth-derived)
         checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [operation ['nth 'native-vector-ordinal]
+    (doseq [operation ['nth 'native-vector-ordinal 'native-vector-datum]
             never-ids [[] [:input] [:index] [:input :index]]]
-      (let [member-type (if (= 'nth operation) :gravity.type/string :gravity.type/integer)
+      (let [member-type (if (= 'native-vector-ordinal operation) :gravity.type/integer :gravity.type/string)
             base (reduce #(assoc-in %1 [:types %2] :gravity.type/never)
                          (input-fn [member-type] 0 operation) never-ids)
             ids (zipmap (keys (:nodes base)) (map sha (range 1000 1010)))

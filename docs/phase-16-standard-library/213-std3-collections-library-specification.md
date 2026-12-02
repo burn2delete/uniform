@@ -239,6 +239,10 @@ an incompatible carrier, index, or stored value. It evaluates the operands
 once in source order. C7 records runtime bounds checks and the Integer result
 without claiming positional shape or check-elision authority.
 
+The query `(native-vector-datum items index)` uses the same Vector and index
+checks. It returns the original stored value as an opaque compiler datum
+without evaluating the selected payload or establishing its type.
+
 The query `(native-map-datum map key)` uses the same checked Map and
 Keyword boundary and stored key comparison. It returns the original
 stored value as an opaque compiler datum, or nil if the key is absent.
