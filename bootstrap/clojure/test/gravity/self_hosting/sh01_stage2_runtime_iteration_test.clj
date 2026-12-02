@@ -18157,9 +18157,13 @@
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (slurp path))
         invoke (fn [function & args] (bootstrap/p15-s23-stage2-runtime-execute-function runtime plan function (vec args)))]
-    (doseq [kind [:map :vector] empty? [false true] checked? [false true]]
-      (let [{:keys [core nodes forms bindings types module call edge] :as input} (cond-> (input-fn kind empty?) checked? checked-input)
-            operation (if checked? 'native-collection-count 'count)
+    (doseq [kind [:map :vector :string] empty? [false true]
+            checked? (if (= kind :string) [true] [false true])]
+      (let [operation (cond (= kind :string) 'native-string-code-unit-count
+                            checked? 'native-collection-count
+                            :else 'count)
+            {:keys [core nodes forms bindings types module call edge] :as input}
+            (cond-> (input-fn kind empty?) checked? (checked-input operation))
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :association (:type result))
                      :calls {:association call} :edges {:association edge} :call-order {:association 0}
@@ -18167,8 +18171,9 @@
                      :locals {} :parameter-types {}}
             compile #(invoke 'p15-s23-typed-compile-node % :association )
             lowered (compile context )
-            operand (if (= kind :map)
-                      {:op :map-literal :entries (if empty? [] [{:key {:op :literal :value :old} :value {:op :literal :value 7}}])}
+            operand (case kind
+                      :map {:op :map-literal :entries (if empty? [] [{:key {:op :literal :value :old} :value {:op :literal :value 7}}])}
+                      :string {:op :literal :value (get-in nodes [:input :attributes :value])}
                       {:op :vector-literal :items (if empty? [] [{:op :literal :value 7}])})]
         (is (= :complete (:status lowered)) (pr-str lowered))
         (is (= {:op :builtin-call :function operation :args [operand]} (:value lowered)))
@@ -18193,6 +18198,25 @@
                         #(assoc-in % [:forms :association :child-form-ids] 7)
                         #(assoc-in % [:edges :association :callee-function-syntax-id] :fake)]]
           (is (= :rejected (:status (compile (mutate context) )))))))))
+
+(deftest native-string-code-unit-count-runtime-boundary
+  (let [meta-jvm (assoc-in compiler-plan [:module :target] :jvm)
+        invoke (fn [plan value]
+                 (bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                  plan 'native-string-code-unit-count [value]))
+        rejection (fn [plan value]
+                    (try (invoke plan value)
+                         (catch clojure.lang.ExceptionInfo error
+                           ((juxt :id :cause-message) (ex-data error)))))]
+    (is (= 0 (invoke meta-jvm "")))
+    (is (= 3 (invoke meta-jvm "a\uD83D\uDE42")))
+    (doseq [value [nil 4 [] (StringBuilder. "text")]]
+      (is (= ["L2-BUILTIN-ERROR" "native-string-code-unit-count requires a native String"]
+             (rejection meta-jvm value))))
+    (doseq [plan [(assoc-in meta-jvm [:module :target] :wasm)
+                  (assoc-in meta-jvm [:module :profile] :hosted)]]
+      (is (= ["L2-BUILTIN-ERROR" "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"]
+             (rejection plan "text"))))))
 
 (deftest current-gravity-collection-count-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))

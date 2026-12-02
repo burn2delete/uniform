@@ -433,6 +433,12 @@
       native-collection-count
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-collection-count plan (nth args 0)))
+      native-string-code-unit-count
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (let [[kind _ _ units] (p15-s23-stage2-native-carrier-header plan (nth args 0))]
+            (if (= :string kind)
+              units
+              (throw (IllegalArgumentException. "native-string-code-unit-count requires a native String")))))
       native-nonempty?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-nonempty? plan (nth args 0)))

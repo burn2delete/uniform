@@ -15394,7 +15394,7 @@
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
   (let [name (get binding :name)]
     (body-all?
-     [(if (= name 'native-collection-count)
+     [(if (contains? '#{native-collection-count native-string-code-unit-count} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         (= name 'count))
       (= [name :core :var 'gravity.core {:name 'gravity/core :version "bootstrap-contract-v1"} :gravity.type/core-var :safe]
@@ -15427,7 +15427,9 @@
   (let [children (get node :children) operator (get nodes (get call :operator-node-id))
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments [(get types (get args 0) :gravity.type/unknown)]
-        checked? (= 'native-collection-count (get binding :name))
+        operation (get binding :name)
+        text? (= 'native-string-code-unit-count operation)
+        checked? (contains? '#{native-collection-count native-string-code-unit-count} operation)
         list-input? (body-cq-list? (first arguments))
         set-input? (body-cq-set? (first arguments))
         invoked? (loop [remaining arguments]
@@ -15451,11 +15453,18 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? (if checked? '#{native-collection-count gravity.core/native-collection-count}
-                                   '#{count gravity.core/count}) (get (get operator :attributes) :symbol))
+           (contains? (get '{count #{count gravity.core/count}
+                            native-collection-count #{native-collection-count gravity.core/native-collection-count}
+                            native-string-code-unit-count #{native-string-code-unit-count gravity.core/native-string-code-unit-count}}
+                           operation) (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
                 (recur (+ i 1) (conj out {:index i :core-node-id (get children i)})))) (get (get node :evaluation) :order))
+           (if text?
+             (let [type (first arguments)]
+               (if (keyword? type)
+                 (contains? #{:gravity.type/string :gravity.type/compiler-datum :gravity.type/unknown :gravity.type/never} type)
+                 false))
            (if checked?
              (let [type (first arguments)]
                (if (map? type) (contains? #{:gravity.type/map :gravity.type/vector :gravity.type/list :gravity.type/set} (get type :kind))
@@ -15466,15 +15475,21 @@
              (if (if list-input? true set-input?) true
                (if (= :gravity.type/map (first arguments)) true
                  (if (keyword? (get (first arguments) :kind))
-                   (contains? #{:gravity.type/map :gravity.type/vector} (get (first arguments) :kind)) false)))))
+                   (contains? #{:gravity.type/map :gravity.type/vector} (get (first arguments) :kind)) false))))))
            (if (= nil (first arguments)) false (if checked? true (= false (= :gravity.type/unknown (first arguments)))))] )
       {:kind :gravity.type/applied-collection-count :version :sh08-collection-count-v1
-       :operation (get binding :name) :semantic-owner 'gravity.collections
-       :intrinsic (if checked? :gravity.collections/checked-native-collection-count :gravity.collections/finite-collection-count)
+       :operation operation :semantic-owner (if text? 'gravity.text 'gravity.collections)
+       :intrinsic (if text? :gravity.text/checked-native-string-code-unit-count
+                    (if checked? :gravity.collections/checked-native-collection-count :gravity.collections/finite-collection-count))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
-       :query-semantics (if checked?
+       :query-semantics (if text?
+                          {:operation :string-code-unit-count :construction :none :operand-evaluation :once
+                           :normal-input :native-string :input-preserved? true :unit :utf-16-code-unit
+                           :carrier-validation :runtime-checked :invalid-carrier :reject
+                           :result-domain :nonnegative-integer}
+                        (if checked?
                           {:operation :top-level-cardinality :construction :none :operand-evaluation :once
                            :normal-input :native-persistent-collection-with-extent :payload-evaluation :none :input-preserved? true
                            :carrier-validation :runtime-checked :invalid-carrier :reject
@@ -15488,7 +15503,7 @@
                              :normal-input :established-persistent-set :payload-evaluation :none :input-preserved? true
                              :result-domain :nonnegative-integer}
                             {:operation :top-level-cardinality :construction :none :operand-evaluation :once
-                           :normal-input :established-map-or-vector})))
+                           :normal-input :established-map-or-vector}))))
        :application (if invoked? :normal :not-invoked)
        :latent-effects [] :direct-effects [] :capabilities [] :thrown-error-effects []
        :profile (get module :profile) :target (get module :target)
@@ -15502,7 +15517,9 @@
 (defn body-cq-constraint [descriptor]
   {:constraint-id-request {:domain :gravity/sh08-collection-count-constraint-v1 :application descriptor}
    :kind :equality :producer-rule :sh08-collection-count-v1
-   :lhs {:core-node-id (get descriptor :call-core-node-id) :projection :collection-cardinality}
+   :lhs {:core-node-id (get descriptor :call-core-node-id)
+         :projection (if (= 'native-string-code-unit-count (get descriptor :operation))
+                       :string-code-unit-count :collection-cardinality)}
    :rhs (get descriptor :result-type) :dependencies descriptor :origin (get (get descriptor :source) :origin-chain)
    :solution {:result-type (get descriptor :result-type) :application (get descriptor :application)
               :direct-effects (get descriptor :direct-effects)}
@@ -15547,7 +15564,9 @@
         forms (get (get facts :count-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
         rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-collection-count-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :collection-cardinality})]
+                          :lhs {:core-node-id (get node :node-id)
+                                :projection (if (= 'native-string-code-unit-count (get header :operation))
+                                              :string-code-unit-count :collection-cardinality)})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-cq-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))

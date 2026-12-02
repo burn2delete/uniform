@@ -1570,53 +1570,61 @@
         kind
         :scalar))))
 
-(defn sh03-source-unit-input-summary [source-unit]
-  (let [provenance
-        (if (map? source-unit)
-          (get source-unit :actual-path-provenance)
-          nil)
-        logical-source-id
-        (if (map? source-unit) (get source-unit :logical-source-id) nil)
-        actual-path
-        (if (map? provenance) (get provenance :path) nil)]
-    {:input-kind (sh03-input-kind (native-first-datum [source-unit]))
-     :map-entry-count (if (map? source-unit) (count source-unit) nil)
-     :exact-key-count? (if (map? source-unit)
-                         (= (count source-unit) 8)
-                         false)
-     :artifact-valid? (if (map? source-unit)
-                        (= (get source-unit :artifact)
-                           :gravity/sh03-source-unit)
+(defn sh03-source-unit-input-summary [source-unit :- CompilerDatum]
+  (let [absent (native-first-datum [nil])
+        unit-map? (= :map (native-value-kind source-unit))
+        entry-count (if unit-map?
+                      (native-first-datum [(native-collection-count source-unit)])
+                      absent)
+        provenance (if unit-map?
+                     (native-map-datum source-unit :actual-path-provenance)
+                     absent)
+        provenance-map? (= :map (native-value-kind provenance))
+        logical-source-id (if unit-map?
+                            (native-map-datum source-unit :logical-source-id)
+                            absent)
+        logical-id-string? (= :string (native-value-kind logical-source-id))
+        actual-path (if provenance-map? (native-map-datum provenance :path) absent)
+        actual-path-string? (= :string (native-value-kind actual-path))]
+    {:input-kind (sh03-input-kind source-unit)
+     :map-entry-count entry-count
+     :exact-key-count? (native-data-equal? entry-count (native-first-datum [8]))
+     :artifact-valid? (if unit-map?
+                        (native-data-equal? (native-map-datum source-unit :artifact)
+                                            (native-first-datum [:gravity/sh03-source-unit]))
                         false)
-     :schema-version-valid? (if (map? source-unit)
-                              (= (get source-unit :schema-version) 1)
+     :schema-version-valid? (if unit-map?
+                              (native-data-equal? (native-map-datum source-unit :schema-version)
+                                                  (native-first-datum [1]))
                               false)
-     :project-root-id-valid? (if (map? source-unit)
+     :project-root-id-valid? (if unit-map?
                                (sh03-sha256-id?
-                                (get source-unit :project-root-id))
+                                (native-map-datum source-unit :project-root-id))
                                false)
-     :logical-source-id-string? (string? logical-source-id)
+     :logical-source-id-string? logical-id-string?
      :logical-source-id-code-units
-     (if (string? logical-source-id) (count logical-source-id) nil)
+     (if logical-id-string?
+       (native-first-datum [(native-string-code-unit-count logical-source-id)])
+       absent)
      :logical-source-id-valid? (sh03-nonempty-string? logical-source-id)
      :source-content-hash-valid?
-     (if (map? source-unit)
-       (sh03-sha256-id? (get source-unit :source-content-hash))
+     (if unit-map?
+       (sh03-sha256-id? (native-map-datum source-unit :source-content-hash))
        false)
      :source-byte-count-valid?
-     (if (map? source-unit)
-       (let [source-byte-count (get source-unit :source-byte-count)]
-         (if (sh03-nonnegative-integer? source-byte-count)
-           true
-           false))
+     (if unit-map?
+       (sh03-nonnegative-integer? (native-map-datum source-unit :source-byte-count))
        false)
-     :encoding-valid? (if (map? source-unit)
-                        (= (get source-unit :encoding) :utf-8)
+     :encoding-valid? (if unit-map?
+                        (native-data-equal? (native-map-datum source-unit :encoding)
+                                            (native-first-datum [:utf-8]))
                         false)
-     :provenance-map? (map? provenance)
-     :actual-path-string? (string? actual-path)
+     :provenance-map? provenance-map?
+     :actual-path-string? actual-path-string?
      :actual-path-code-units
-     (if (string? actual-path) (count actual-path) nil)
+     (if actual-path-string?
+       (native-first-datum [(native-string-code-unit-count actual-path)])
+       absent)
      :actual-path-valid? (sh03-nonempty-string? actual-path)
      :extension-policy-valid?
      (if (sh03-source-unit-extension-policy-failure? source-unit)
@@ -5363,7 +5371,7 @@
        :source-unit-extension-policy
        :source-unit-contract)
      {:source-unit
-      (sh03-source-unit-input-summary source-unit)})))
+      (sh03-source-unit-input-summary (native-first-datum [source-unit]))})))
 
 (defn sh03-result-envelope-shape? [result]
   (if (sh03-exact-keys?

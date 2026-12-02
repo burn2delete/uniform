@@ -2814,8 +2814,12 @@
         input-fn (ns-resolve upstream 'collection-count-input) derive (ns-resolve upstream 'collection-count-derived)
         checked-input (ns-resolve upstream 'checked-collection-count-input)
         c7 (ns-resolve upstream 'invoke-c7)]
-    (doseq [kind [:map :vector] never? [false true] checked? [false true]]
-      (let [base (cond-> (input-fn kind false) checked? checked-input never? (assoc-in [:types :input] :gravity.type/never))
+    (doseq [kind [:map :vector :string] never? [false true]
+            checked? (if (= kind :string) [true] [false true])]
+      (let [operation (if (= kind :string) 'native-string-code-unit-count 'native-collection-count)
+            base (cond-> (input-fn kind false)
+                   checked? (checked-input operation)
+                   never? (assoc-in [:types :input] :gravity.type/never))
             ids (zipmap (keys (:nodes base)) (map sha (range 980 990)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
                                         (update-in [:evaluation :order] #(mapv (fn [entry] (update entry :core-node-id ids)) %))))
@@ -2844,7 +2848,7 @@
         (is (= :accepted (:status graph)) (pr-str graph))
         (is (= #{} (:direct record)))
         (is (nil? (:allocation record)))
-        (is (= #{:memory/allocate} (:transitive record)))
+        (is (= (if (= kind :string) #{} #{:memory/allocate}) (:transitive record)))
         (is (= (mapv ids [:operator :input]) (:dependencies record) (:evaluated-children record)))
         (is (nil? (:call-body-dependency record)))
         (is (true? (leaf 'body-graph-equations-valid? core facts {} (:nodes graph))))

@@ -71,6 +71,13 @@ second and third characters are `:/`, which denotes an absolute reference.
 These queries validate text and make no filesystem access or path existence
 claim.
 
+In the same compiler execution scope, `(native-string-code-unit-count value)`
+returns the nonnegative Integer extent in UTF-16 code units of a checked
+native String and rejects other carriers. The operand evaluates once, leaves
+the String unchanged, and transfers abort invocation. This query observes
+the representation extent without decoding, normalization, allocation, or a
+Unicode scalar count. C7 records the checked text boundary and unit.
+
 ## Character Family Predicate
 
 Unary `(char? value)` returns Bool true exactly when the normally evaluated

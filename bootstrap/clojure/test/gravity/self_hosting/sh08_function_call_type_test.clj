@@ -10492,41 +10492,50 @@
 
 (defn- collection-count-input [kind empty?]
   (let [base (map-association-input :unused :gravity.type/bool empty?)
-        operand-ids (if empty? [] (if (= kind :map) [:input-key :input-value] [:input-value]))
+        text? (= kind :string)
+        text (if empty? "" "\uD83D\uDE42")
+        operand-ids (if (or empty? text?) [] (if (= kind :map) [:input-key :input-value] [:input-value]))
         children [:operator :input]
         operator (-> (get-in base [:nodes :operator]) (assoc-in [:attributes :symbol] 'count))
         operand (-> (get-in base [:nodes :input]) (assoc :children operand-ids :attributes {:literal-kind kind :element-count (count operand-ids)})
-                    (assoc-in [:evaluation :order] (mapv #(hash-map :index %1 :core-node-id %2) (range) operand-ids)))
+                    (assoc-in [:evaluation :order] (mapv #(hash-map :index %1 :core-node-id %2) (range) operand-ids))
+                    (cond-> text? (assoc :core-form :literal :resolved-binding-ids []
+                                         :attributes {:literal-kind :string :value text}
+                                         :evaluation {:kind :value :order []})))
         node (-> (:node base) (assoc :children children :attributes {:operator-child-index 0 :argument-count 1 :argument-child-indexes [1]
                                                                   :evaluation-order :operator-then-arguments :dispatch :resolved-symbol-call})
                  (assoc-in [:evaluation :order] (mapv #(hash-map :index %1 :core-node-id %2) (range) children)))
         call (assoc (:call base) :argument-node-ids [:input] :ordered-evaluation-node-ids children)
         edge (assoc (:edge base) :argument-core-node-ids [:input] :ordered-evaluation-node-ids children)
         nodes (vec (concat [operator] (map #(get-in base [:nodes %]) operand-ids) [operand node]))
-        type (if (= kind :map) (get-in base [:types :input])
+        type (case kind
+               :map (get-in base [:types :input])
+               :string :gravity.type/string
                {:kind :gravity.type/vector :element-types (if empty? [] [:gravity.type/integer]) :shape :literal})]
     (-> base (assoc :node node :call call :edge edge :nodes (into {} (map (juxt :node-id identity) nodes)))
         (assoc-in [:core :nodes] nodes) (assoc-in [:core :calls] [call]) (assoc-in [:core :call-edges] [edge])
         (assoc-in [:bindings :association-binding :name] 'count)
         (assoc :types (assoc (select-keys (:types base) operand-ids) :input type) :binding-types {})
         (assoc-in [:forms :association :child-form-ids] children)
-        (assoc-in [:forms :association :value] (list 'count (if (= kind :map) {} [])))
+        (assoc-in [:forms :association :value] (list 'count (case kind :map {} :string text [])))
         (assoc-in [:forms :operator :value] 'count)
         (assoc-in [:forms :input :kind] kind) (assoc-in [:forms :input :child-form-ids] operand-ids)
+        (cond-> text? (assoc-in [:forms :input :value] text))
         (update :products assoc :calls [call] :call-edges [edge]))))
 
 (defn- collection-count-derived [{:keys [core node nodes types binding-types bindings forms products]}]
   (invoke-c7 'sh08-cq-derive [core node (first (:calls products)) (first (:call-edges products)) nodes bindings types forms]))
 
-(defn- checked-collection-count-input [input]
-  (let [operation 'native-collection-count
-        operator (assoc-in (get-in input [:nodes :operator]) [:attributes :symbol] operation)]
-    (-> input
-        (assoc-in [:nodes :operator] operator)
-        (update-in [:core :nodes] #(mapv (fn [node] (if (= :operator (:node-id node)) operator node)) %))
-        (assoc-in [:bindings :association-binding :name] operation)
-        (assoc-in [:forms :operator :value] operation)
-        (update-in [:forms :association :value] #(cons operation (rest %))))))
+(defn- checked-collection-count-input
+  ([input] (checked-collection-count-input input 'native-collection-count))
+  ([input operation]
+   (let [operator (assoc-in (get-in input [:nodes :operator]) [:attributes :symbol] operation)]
+     (-> input
+         (assoc-in [:nodes :operator] operator)
+         (update-in [:core :nodes] #(mapv (fn [node] (if (= :operator (:node-id node)) operator node)) %))
+         (assoc-in [:bindings :association-binding :name] operation)
+         (assoc-in [:forms :operator :value] operation)
+         (update-in [:forms :association :value] #(cons operation (rest %)))))))
 
 (deftest sh08-checked-native-collection-count-development-kernel
   (let [base (collection-count-input :vector false)
@@ -10553,6 +10562,24 @@
                        (assoc-in checked [:forms :operator :value] 'count)
                        (assoc-in checked [:bindings :association-binding :package :version] "forged")]]
       (is (= :rejected (:status (collection-count-derived candidate)))))))
+
+(deftest sh08-checked-native-string-code-unit-count-development-kernel
+  (let [base (collection-count-input :string false)
+        checked (checked-collection-count-input base 'native-string-code-unit-count)]
+    (is (= :rejected (:status (collection-count-derived base))))
+    (doseq [operand-type [:gravity.type/string :gravity.type/compiler-datum]]
+      (let [{:keys [status type constraint descriptor]}
+            (collection-count-derived (assoc-in checked [:types :input] operand-type))]
+        (is (= :accepted status))
+        (is (= :gravity.type/integer type))
+        (is (= 'gravity.text (:semantic-owner descriptor)))
+        (is (= :utf-16-code-unit (get-in descriptor [:query-semantics :unit])))
+        (is (= :string-code-unit-count (get-in constraint [:lhs :projection])))))
+    (doseq [changed [(assoc-in checked [:types :input] :gravity.type/vector)
+                     (assoc-in checked [:core :module :profile] :hosted)
+                     (assoc-in checked [:core :module :target] :wasm)
+                     (assoc-in checked [:forms :operator :value] 'count)]]
+      (is (= :rejected (:status (collection-count-derived changed)))))))
 
 (defn- nonnegative-integer-count-quotient-input [kind empty? divisor]
   (let [base (collection-count-input kind empty?)

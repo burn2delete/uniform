@@ -187,6 +187,7 @@
                                        :extension ".gravity"
                                        :source-kind :gravity}}
         valid? #(current-sh03-seed-execute 'sh03-source-unit-valid? [%])
+        summarize #(current-sh03-seed-execute 'sh03-source-unit-input-summary [%])
         policy {:artifact :gravity/sh03-reader-policy :schema-version 1
                 :retain-trivia false :enabled-reader-tags []}]
     (is (true? (valid? unit)))
@@ -196,6 +197,16 @@
     (is (false? (valid? (assoc unit :project-root-id "not-a-digest"))))
     (is (false? (valid? (assoc-in unit [:actual-path-provenance :source-kind] :qst))))
     (is (false? (valid? (assoc unit :extra-metadata true))))
+    (let [summary (summarize (-> unit
+                                 (assoc :logical-source-id "src/\uD83D\uDE42")
+                                 (assoc-in [:actual-path-provenance :path] "/\uD83D\uDE42")))]
+      (is (= 6 (:logical-source-id-code-units summary)))
+      (is (= 3 (:actual-path-code-units summary)))
+      (is (true? (:exact-key-count? summary))))
+    (let [summary (summarize [])]
+      (is (= :vector (:input-kind summary)))
+      (is (nil? (:logical-source-id-code-units summary)))
+      (is (nil? (:actual-path-code-units summary))))
     (is (false? (current-sh03-seed-execute
                  'sh03-reader-policy-valid?
                  [(assoc policy :resource-policy {})])))
