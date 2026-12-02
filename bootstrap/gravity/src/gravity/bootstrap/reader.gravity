@@ -2152,28 +2152,33 @@
                 (exact-integer-multiply value base)
                 (sh03-digit-value (native-vector-datum items position))))))))
 
-(defn sh03-host-integer-magnitude-safe? [digits base]
-  (if (= base 10)
-    (<= (count digits) 18)
-    (if (= base 16)
-      (<= (count digits) 15)
-      (<= (count digits) 62))))
+(defn sh03-host-integer-magnitude-safe? [digits :- CompilerDatum base :- CompilerDatum]
+  (let [size (native-collection-count digits)
+        radix (exact-integer-add base 0)]
+    (if (= radix 10)
+      (<= size 18)
+      (if (= radix 16)
+        (<= size 15)
+        (<= size 62)))))
 
-(defn sh03-arbitrary-integer-value [sign base digits]
+(defn sh03-arbitrary-integer-value
+  [sign :- CompilerDatum base :- CompilerDatum digits :- CompilerDatum]
   {:artifact :gravity/arbitrary-precision-integer
-   :sign (if (= sign -1) :negative :positive)
-   :radix base
+   :sign (if (= (exact-integer-add sign 0) -1) :negative :positive)
+   :radix (exact-integer-add base 0)
    :digit-codepoints digits})
 
-(defn sh03-zero-digits? [digits]
-  (if (= (count digits) 0)
-    false
-    (loop [remaining digits]
-      (if (= (count remaining) 0)
-        true
-        (if (= (first remaining) 48)
-          (recur (rest remaining))
-          false)))))
+(defn sh03-zero-digits? [digits :- CompilerDatum]
+  (let [items (native-traversal-items digits)
+        size (native-collection-count items)]
+    (if (= size 0)
+      false
+      (loop [position 0]
+        (if (= position size)
+          true
+          (if (scalar-id-member? [48] (native-vector-datum items position))
+            (recur (exact-integer-add position 1))
+            false))))))
 
 (defn sh03-signed-components [codepoints]
   (if (= (count codepoints) 0)
@@ -2204,21 +2209,25 @@
 (defn sh03-integer-value [codepoints]
   (let [components (sh03-signed-components codepoints)
         sign (get components :sign)
-        digits (get components :digits)]
+        digits (get components :digits)
+        sign-data (native-first-datum [sign])]
     (if (sh03-radix-integer-shape? codepoints)
       (let [radix-codepoint (second digits)
             base (if (contains? #{120 88} radix-codepoint) 16 2)
-            magnitude-digits (vec (rest (rest digits)))]
+            magnitude-digits (native-first-datum [(vec (rest (rest digits)))])
+            radix (native-first-datum [base])]
         (if (sh03-zero-digits? magnitude-digits)
           0
-          (if (sh03-host-integer-magnitude-safe? magnitude-digits base)
-            (* sign (sh03-parse-unsigned-integer (native-first-datum [magnitude-digits]) (native-first-datum [base])))
-            (sh03-arbitrary-integer-value sign base magnitude-digits))))
-      (if (sh03-zero-digits? digits)
-        0
-        (if (sh03-host-integer-magnitude-safe? digits 10)
-          (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
-          (sh03-arbitrary-integer-value sign 10 digits))))))
+          (if (sh03-host-integer-magnitude-safe? magnitude-digits radix)
+            (* sign (sh03-parse-unsigned-integer magnitude-digits radix))
+            (sh03-arbitrary-integer-value sign-data radix magnitude-digits))))
+      (let [digit-data (native-first-datum [digits])
+            radix (native-first-datum [10])]
+        (if (sh03-zero-digits? digit-data)
+          0
+          (if (sh03-host-integer-magnitude-safe? digit-data radix)
+            (* sign (sh03-parse-unsigned-integer digit-data radix))
+            (sh03-arbitrary-integer-value sign-data radix digit-data)))))))
 
 (defn sh03-split-once [values separator]
   (loop [remaining values left [] found false right []]
@@ -2401,7 +2410,7 @@
         trailing (sh03-trim-trailing-zeroes coefficient)
         exponent-components (sh03-signed-components exponent-spelling)
         exponent-digits (get exponent-components :digits)]
-    (if (sh03-zero-digits? coefficient)
+    (if (sh03-zero-digits? (native-first-datum [coefficient]))
       {:kind :decimal :sign 1 :coefficient [48] :decimal-power 0}
       {:kind :decimal
        :sign sign
@@ -2454,11 +2463,13 @@
   (let [split (sh03-split-once codepoints 47)
         numerator (sh03-integer-value (get split :left))
         denominator-spelling (get split :right)
+        denominator-data (native-first-datum [denominator-spelling])
+        radix (native-first-datum [10])
         denominator
-        (if (sh03-host-integer-magnitude-safe? denominator-spelling 10)
-          (sh03-parse-unsigned-integer (native-first-datum [denominator-spelling]) (native-first-datum [10]))
-          (sh03-arbitrary-integer-value 1 10 denominator-spelling))]
-    (if (sh03-zero-digits? denominator-spelling)
+        (if (sh03-host-integer-magnitude-safe? denominator-data radix)
+          (sh03-parse-unsigned-integer denominator-data radix)
+          (sh03-arbitrary-integer-value (native-first-datum [1]) radix denominator-data))]
+    (if (sh03-zero-digits? denominator-data)
       {:artifact :gravity/deferred-ratio-literal
        :kind :ratio
        :raw raw
@@ -3392,12 +3403,14 @@
              (get (sh03-decimal-digits-divmod left right) :remainder)))))
 
 (defn sh03-canonical-ratio-number [sign digits]
-  (let [digits (sh03-trim-leading-zeroes digits)]
+  (let [digits (sh03-trim-leading-zeroes digits)
+        digit-data (native-first-datum [digits])
+        radix (native-first-datum [10])]
     (if (= digits [48])
       0
-      (if (sh03-host-integer-magnitude-safe? digits 10)
-        (* sign (sh03-parse-unsigned-integer (native-first-datum [digits]) (native-first-datum [10])))
-        (sh03-arbitrary-integer-value sign 10 digits)))))
+      (if (sh03-host-integer-magnitude-safe? digit-data radix)
+        (* sign (sh03-parse-unsigned-integer digit-data radix))
+        (sh03-arbitrary-integer-value (native-first-datum [sign]) radix digit-data)))))
 
 (defn sh03-decimal-digits-add-small [digits addend]
   (loop [position (- (count digits) 1) carry addend result []]

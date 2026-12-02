@@ -26,6 +26,20 @@
         decoded (execute 'sh03-decode-source-bytes (subvec arguments 0 2))]
     (execute 'sh03-scan-tokens [(:characters decoded)])))
 
+(deftest integer-literals-preserve-native-and-arbitrary-representations
+  (let [read-integer #(execute 'sh03-integer-value [(mapv int %)])]
+    (doseq [[prefix radix native-width] [["" 10 18] ["0x" 16 15] ["0b" 2 62]]]
+      (let [native-digits (apply str (repeat native-width "1"))
+            arbitrary-digits (str native-digits "1")]
+        (is (= (Long/parseLong native-digits (int radix))
+               (read-integer (str prefix native-digits))))
+        (is (= {:artifact :gravity/arbitrary-precision-integer
+                :sign :negative
+                :radix radix
+                :digit-codepoints (mapv int arbitrary-digits)}
+               (read-integer (str "-" prefix arbitrary-digits))))
+        (is (= 0 (read-integer (str "-" prefix (apply str (repeat (inc native-width) "0"))))))))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"
