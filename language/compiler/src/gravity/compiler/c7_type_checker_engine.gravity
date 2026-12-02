@@ -5081,11 +5081,12 @@
 
 (defn sh08-ft-higher-order-call-by-node-id
   [calls node-id]
-  (if (= (count calls) 0)
-    nil
-    (if (= node-id (get (first calls) :core-node-id))
-      (first calls)
-      (sh08-ft-higher-order-call-by-node-id (rest calls) node-id))))
+  (loop [remaining calls]
+    (if (= (count remaining) 0)
+      nil
+      (if (= node-id (get (first remaining) :core-node-id))
+        (first remaining)
+        (recur (rest remaining))))))
 
 (defn sh08-ft-higher-order-identity-candidates
   [function-records nodes definitions]
@@ -5125,30 +5126,32 @@
 
 (defn sh08-ft-higher-order-outer-call
   [calls nodes apply-definition identity-definition]
-  (if (= (count calls) 0)
-    nil
-    (let [call (first calls)
-          node (get nodes (get call :core-node-id))
-          argument-ids (get call :argument-node-ids)
-          children (get node :children)
-          function-value-node (get nodes (first argument-ids))
-          value-node (get nodes (first (rest argument-ids)))]
-      (if (if (= :call (get node :core-form))
-            (if (= nil (get (get node :evaluation)
-                            :owner-function-syntax-id))
-              (if (= 2 (count argument-ids))
-                (if (= (get call :operator-binding-id)
-                       (get apply-definition :binding-id))
-                  (if (= (get call :ordered-evaluation-node-ids)
-                         children)
-                    (if (= :operator-then-arguments
-                           (get call :evaluation-order))
-                      (if (= (get function-value-node :core-form)
-                             :reference)
-                        (if (= (get (get function-value-node :attributes)
-                                  :binding-id)
-                             (get identity-definition :binding-id))
-                          (= (get value-node :core-form) :literal)
+  (loop [remaining calls]
+    (if (= (count remaining) 0)
+      nil
+      (let [call (first remaining)
+            node (get nodes (get call :core-node-id))
+            argument-ids (get call :argument-node-ids)
+            children (get node :children)
+            function-value-node (get nodes (first argument-ids))
+            value-node (get nodes (first (rest argument-ids)))]
+        (if (if (= :call (get node :core-form))
+              (if (= nil (get (get node :evaluation)
+                              :owner-function-syntax-id))
+                (if (= 2 (count argument-ids))
+                  (if (= (get call :operator-binding-id)
+                         (get apply-definition :binding-id))
+                    (if (= (get call :ordered-evaluation-node-ids)
+                           children)
+                      (if (= :operator-then-arguments
+                             (get call :evaluation-order))
+                        (if (= (get function-value-node :core-form)
+                               :reference)
+                          (if (= (get (get function-value-node :attributes)
+                                    :binding-id)
+                               (get identity-definition :binding-id))
+                            (= (get value-node :core-form) :literal)
+                            false)
                           false)
                         false)
                       false)
@@ -5156,10 +5159,8 @@
                   false)
                 false)
               false)
-            false)
-        call
-        (sh08-ft-higher-order-outer-call
-         (rest calls) nodes apply-definition identity-definition)))))
+          call
+          (recur (rest remaining)))))))
 
 (defn sh08-ft-higher-order-outer-edge-valid?
   [edge call function-record bindings]

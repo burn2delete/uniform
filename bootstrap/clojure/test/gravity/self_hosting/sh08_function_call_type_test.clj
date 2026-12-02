@@ -381,6 +381,23 @@
                                  (assoc (:node-id first-gap) :gravity.type/unknown)
                                  (dissoc (:node-id second-gap)))])))))
 
+(deftest sh08-higher-order-call-scans-development-kernel
+  (let [calls (mapv (fn [index] {:core-node-id (str "call-" index)}) (range 4096))
+        call {:core-node-id "chosen" :operator-binding-id :apply
+              :argument-node-ids [:function :value]
+              :ordered-evaluation-node-ids [:operator :function :value]
+              :evaluation-order :operator-then-arguments}
+        nodes {"chosen" {:core-form :call :children [:operator :function :value]}
+               :function {:core-form :reference :attributes {:binding-id :identity}}
+               :value {:core-form :literal}}]
+    (is (= (peek calls)
+           (invoke-c7 'sh08-ft-higher-order-call-by-node-id [calls "call-4095"])))
+    (is (nil? (invoke-c7 'sh08-ft-higher-order-call-by-node-id [calls "absent"])))
+    (is (= call (invoke-c7 'sh08-ft-higher-order-outer-call
+                          [(conj calls call) nodes {:binding-id :apply} {:binding-id :identity}])))
+    (is (nil? (invoke-c7 'sh08-ft-higher-order-outer-call
+                         [calls nodes {:binding-id :apply} {:binding-id :identity}])))))
+
 (deftest sh08-atomic-signature-inference-development-kernel
   ;; Execute the current Gravity inference algorithm with normalized records;
   ;; this does not substitute for authenticated B47/C7 composition.
