@@ -5614,6 +5614,21 @@
                      (assoc-in input [:forms :operator :value] 'set)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-entry-list-map-development-kernel
+  (doseq [type [:gravity.type/list :gravity.type/compiler-datum :gravity.type/never]]
+    (let [input (list-query-input 'native-entry-list-to-map [type])
+          result (list-query-derived input)
+          continues? (not= :gravity.type/never type)]
+      (is (= :accepted (:status result)))
+      (is (= (if continues? :gravity.type/map type) (:type result)))
+      (is (= :runtime-checked (get-in result [:descriptor :query-policy :safety])))
+      (is (= (if continues? [:memory/allocate] []) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-entry-list-to-map [:gravity.type/list])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/vector)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-checked-native-traversal-vector-development-kernel
   (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/vector :gravity.type/compiler-datum
                 :gravity.type/nil :gravity.type/unknown :gravity.type/never]]

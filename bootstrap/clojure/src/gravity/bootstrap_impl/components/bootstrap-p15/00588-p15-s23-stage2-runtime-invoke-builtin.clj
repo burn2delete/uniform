@@ -168,6 +168,20 @@
       (throw (IllegalArgumentException. "native-list-to-set requires checked native data members")))
     (into #{} values)))
 
+(defn- p15-s23-stage2-native-entry-list-to-map
+  [plan entries]
+  (let [[kind] (p15-s23-stage2-native-carrier-header plan entries)]
+    (when-not (contains? #{:empty-list :list-node} kind)
+      (throw (IllegalArgumentException. "native-entry-list-to-map requires a native List")))
+    (let [items (p15-s23-stage2-native-traversal-items plan entries)]
+      (doseq [entry items]
+        (when-not (and (p15-s23-stage2-native-vector? plan entry)
+                       (= 2 (count entry))
+                       (p15-s23-stage2-scalar-id? plan (nth entry 0)))
+          (throw (IllegalArgumentException.
+                  "native-entry-list-to-map requires native [scalar-key value] entries"))))
+      (into {} items))))
+
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
   (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
@@ -453,6 +467,9 @@
       native-list-to-set
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-list-to-set plan (nth args 0)))
+      native-entry-list-to-map
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-entry-list-to-map plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)

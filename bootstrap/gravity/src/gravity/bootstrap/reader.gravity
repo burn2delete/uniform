@@ -2094,11 +2094,12 @@
    :scalar-start scalar-start
    :scalar-end scalar-end})
 
-(defn sh03-invalid-byte-span [source-byte-count byte-position
-                              char-position line column]
-  (let [byte-end (if (< byte-position source-byte-count)
-                   (+ byte-position 1)
-                   byte-position)]
+(defn sh03-invalid-byte-span
+  [source-byte-count :- CompilerDatum byte-position :- CompilerDatum
+   char-position :- CompilerDatum line :- CompilerDatum column :- CompilerDatum]
+  (let [size (exact-integer-add source-byte-count 0)
+        position (exact-integer-add byte-position 0)
+        byte-end (if (< position size) (exact-integer-add position 1) position)]
     {:start {:line line :column column :column-unit :unicode-scalar
              :char char-position :byte byte-position}
      :end {:line line :column column :column-unit :unicode-scalar
@@ -2515,27 +2516,29 @@
           (native-first-datum
            [(sh03-arbitrary-integer-value (native-first-datum [1]) radix denominator-spelling)]))]
     (if (sh03-zero-digits? denominator-spelling)
-      {:artifact :gravity/deferred-ratio-literal
-       :kind :ratio
-       :raw raw
-       :numerator-spelling numerator-spelling
-       :denominator-spelling denominator-spelling
-       :numerator numerator
-       :denominator denominator
-       :semantic-validation :deferred
-       :reason :zero-denominator}
-      {:artifact :gravity/ratio-literal
-       :kind :ratio
-       :raw raw
-       :numerator-spelling numerator-spelling
-       :denominator-spelling denominator-spelling
-       :numerator numerator
-       :denominator denominator
-       :value
-       {:artifact :gravity/exact-ratio-value
-        :numerator numerator
-        :denominator denominator}
-       :semantic-validation :accepted})))
+      (native-first-map
+       [{:artifact :gravity/deferred-ratio-literal
+         :kind :ratio
+         :raw raw
+         :numerator-spelling numerator-spelling
+         :denominator-spelling denominator-spelling
+         :numerator numerator
+         :denominator denominator
+         :semantic-validation :deferred
+         :reason :zero-denominator}])
+      (native-first-map
+       [{:artifact :gravity/ratio-literal
+         :kind :ratio
+         :raw raw
+         :numerator-spelling numerator-spelling
+         :denominator-spelling denominator-spelling
+         :numerator numerator
+         :denominator denominator
+         :value
+         {:artifact :gravity/exact-ratio-value
+          :numerator numerator
+          :denominator denominator}
+         :semantic-validation :accepted}]))))
 
 (defn sh03-character-named-codepoint [body :- CompilerDatum]
   (if (native-data-equal? body (native-first-datum [[110 101 119 108 105 110 101]]))
@@ -2817,7 +2820,8 @@
 (defn sh03-token-id [index :- CompilerDatum]
   (sh03-ordinal-id "token/" index))
 
-(defn sh03-token-with-raw [characters index kind start end descriptor extra raw]
+(defn sh03-token-with-raw
+  [characters index kind :- CompilerDatum start end descriptor extra :- CompilerDatum raw]
   (let [base
         {:token-id (sh03-token-id (native-first-datum [index]))
          :index index
@@ -2830,12 +2834,14 @@
                                             (native-first-datum [end]))
          :descriptor descriptor
          :reader-origin :source
-         :trivia? (contains? #{:whitespace :comment} kind)}]
-    (if (= extra nil) base (sh03-append-map base extra))))
+         :trivia? (scalar-id-member? [:whitespace :comment] kind)}]
+    (if (= :nil (native-value-kind extra))
+      (native-first-map [base])
+      (sh03-append-map (native-first-datum [base]) extra))))
 
 (defn sh03-make-token [characters index kind start end descriptor extra]
   (sh03-token-with-raw
-   characters index kind start end descriptor extra
+   characters index (native-first-datum [kind]) start end descriptor (native-first-datum [extra])
    (sh03-range-raw-spelling characters start end)))
 
 (defn sh03-semantic-value-token-index [value-table]
@@ -2889,12 +2895,11 @@
                    (sh03-compact-token-record
                     (first remaining) value-index))))))
 
-(defn sh03-append-map [left right]
-  (loop [remaining (keys right) result left]
-    (if (= (count remaining) 0)
-      result
-      (let [key (first remaining)]
-        (recur (rest remaining) (assoc result key (get right key)))))))
+(defn sh03-append-map [left :- CompilerDatum right :- CompilerDatum]
+  (native-entry-list-to-map
+   (native-list-prepend-vector
+    (native-map-entry-list right)
+    (native-traversal-items (native-map-entry-list left)))))
 
 (defn sh03-lexical-rejection [rule engine reason span raw facts token-id]
   {:status :rejected
@@ -2944,8 +2949,8 @@
                            :decoded-codepoints
                            (get scanned :decoded-codepoints)}
                           token (sh03-token-with-raw
-                                 characters token-index :string
-                                 position end descriptor nil raw)]
+                                 characters token-index (native-first-datum [:string])
+                                 position end descriptor (native-first-datum [nil]) raw)]
                       (recur end (+ token-index 1) (conj tokens token)))
                     (sh03-lexical-rejection
                      "C2-STRING" "STAGE1READER003"
@@ -3107,9 +3112,9 @@
                             (let [token
                                   (sh03-token-with-raw
                                    characters token-index
-                                   (get classified :kind)
+                                   (native-map-datum (native-first-datum [classified]) :kind)
                                    position end
-                                   (get classified :descriptor) nil raw)]
+                                   (get classified :descriptor) (native-first-datum [nil]) raw)]
                               (recur end (+ token-index 1)
                                      (conj tokens token)))
                             (sh03-lexical-rejection
@@ -5289,23 +5294,25 @@
 
 (defn sh03-rejected-decoded-source-unit
   [source-unit source-bytes reader-policy decoded]
-  (sh03-rejected-result
-   source-unit source-bytes reader-policy
-   {:rule "C2-ENCODING" :engine nil
-    :reason (get decoded :reason)
-    :span (sh03-invalid-byte-span
-           (count source-bytes)
-           (get decoded :byte-position)
-           (get decoded :char-position)
-           (get decoded :line)
-           (get decoded :column))
-    :raw {:encoding :utf-8 :observed (get decoded :observed)}
-    :facts {:byte-position (get decoded :byte-position)
-            :char-position (get decoded :char-position)
-            :scalar-index (get decoded :scalar-index)
-            :line (get decoded :line)
-            :column (get decoded :column)}
-    :token-id nil :form-id nil :related []}))
+  (let [decoded-data (native-first-datum [decoded])
+        byte-position (native-map-datum decoded-data :byte-position)
+        char-position (native-map-datum decoded-data :char-position)
+        line (native-map-datum decoded-data :line)
+        column (native-map-datum decoded-data :column)]
+    (sh03-rejected-result
+     source-unit source-bytes reader-policy
+     {:rule "C2-ENCODING" :engine nil
+      :reason (native-map-datum decoded-data :reason)
+      :span (sh03-invalid-byte-span
+             (native-first-datum [(native-collection-count (native-first-datum [source-bytes]))])
+             byte-position char-position line column)
+      :raw {:encoding :utf-8 :observed (native-map-datum decoded-data :observed)}
+      :facts {:byte-position byte-position
+              :char-position char-position
+              :scalar-index (native-map-datum decoded-data :scalar-index)
+              :line line
+              :column column}
+      :token-id nil :form-id nil :related []})))
 
 (defn reader-resource-forms [forms]
   (loop [remaining forms resources []]

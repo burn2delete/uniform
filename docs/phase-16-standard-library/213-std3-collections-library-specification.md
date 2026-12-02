@@ -254,6 +254,14 @@ structural value equality. It evaluates the operands once in source
 order and rejects foreign carriers before comparison. It preserves
 the existing equality of native numeric values across widths.
 
+In the same compiler-artifact scope, `(native-entry-list-to-map entries)`
+constructs a bare persistent Map from a finite native List of two-element
+native Vectors. It validates every entry and its scalar ID key before any
+hashing. The last value for an equal key is retained. Values are shared as
+stored data without evaluation. The List operand evaluates once, and C7
+records the checked boundary and possible allocation without key-presence
+or member-type facts.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates
