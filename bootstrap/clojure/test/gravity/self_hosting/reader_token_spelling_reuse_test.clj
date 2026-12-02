@@ -40,6 +40,12 @@
                (read-integer (str "-" prefix arbitrary-digits))))
         (is (= 0 (read-integer (str "-" prefix (apply str (repeat (inc native-width) "0"))))))))))
 
+(deftest separator-split-retains-the-values-before-a-duplicate
+  (let [split #(execute 'sh03-split-once [(mapv int %) (int \/)])]
+    (is (= {:found false :left [49 50] :right []} (split "12")))
+    (is (= {:found true :left [49] :right [50]} (split "1/2")))
+    (is (= {:found :multiple :left [49] :right [50]} (split "1/2/3")))))
+
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "
                 "\\newline" " " "0x10" " " "2/3" " " "-1.5" " " "true" " " "nil"

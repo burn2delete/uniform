@@ -2213,13 +2213,12 @@
         false)
       false)))
 
-(defn sh03-integer-value [codepoints]
-  (let [codepoint-data (native-first-datum [codepoints])
-        components (sh03-signed-components codepoint-data)
+(defn sh03-integer-value [codepoints :- CompilerDatum]
+  (let [components (sh03-signed-components codepoints)
         sign-data (native-map-datum components :sign)
         sign (exact-integer-add sign-data 0)
         digits (native-map-datum components :digits)]
-    (if (sh03-radix-integer-shape? codepoint-data)
+    (if (sh03-radix-integer-shape? codepoints)
       (let [items (native-traversal-items digits)
             radix-codepoint (native-vector-datum items 1)
             base (if (scalar-id-member? [120 88] radix-codepoint) 16 2)
@@ -2227,42 +2226,49 @@
                               [(native-traversal-items (native-rest-list (native-rest-list items)))])
             radix (native-first-datum [base])]
         (if (sh03-zero-digits? magnitude-digits)
-          0
+          (native-first-datum [0])
           (if (sh03-host-integer-magnitude-safe? magnitude-digits radix)
-            (exact-integer-multiply sign (sh03-parse-unsigned-integer magnitude-digits radix))
-            (sh03-arbitrary-integer-value sign-data radix magnitude-digits))))
+            (native-first-datum [(exact-integer-multiply sign (sh03-parse-unsigned-integer magnitude-digits radix))])
+            (native-first-datum [(sh03-arbitrary-integer-value sign-data radix magnitude-digits)]))))
       (let [radix (native-first-datum [10])]
         (if (sh03-zero-digits? digits)
-          0
+          (native-first-datum [0])
           (if (sh03-host-integer-magnitude-safe? digits radix)
-            (exact-integer-multiply sign (sh03-parse-unsigned-integer digits radix))
-            (sh03-arbitrary-integer-value sign-data radix digits)))))))
+            (native-first-datum [(exact-integer-multiply sign (sh03-parse-unsigned-integer digits radix))])
+            (native-first-datum [(sh03-arbitrary-integer-value sign-data radix digits)])))))))
 
-(defn sh03-split-once [values separator]
-  (loop [remaining values left [] found false right []]
-    (if (= (count remaining) 0)
-      {:found found :left left :right right}
-      (if (= (first remaining) separator)
-        (if found
-          {:found :multiple :left left :right right}
-          (recur (rest remaining) left true right))
-        (if found
-          (recur (rest remaining) left found (conj right (first remaining)))
-          (recur (rest remaining) (conj left (first remaining)) found right))))))
+(defn sh03-split-once [values :- CompilerDatum separator :- CompilerDatum]
+  (let [items (native-traversal-items values)
+        size (native-collection-count items)]
+    (loop [position 0
+           left (native-traversal-items [])
+           found false
+           right (native-traversal-items [])]
+      (if (= position size)
+        (native-first-map [{:found found :left left :right right}])
+        (let [value (native-vector-datum items position)
+              next-position (exact-integer-add position 1)]
+          (if (native-data-equal? value separator)
+            (if found
+              (native-first-map [{:found :multiple :left left :right right}])
+              (recur next-position left true right))
+            (if found
+              (recur next-position left found (conj right value))
+              (recur next-position (conj left value) found right))))))))
 
-(defn sh03-ratio-shape? [codepoints]
-  (let [split (sh03-split-once codepoints 47)]
-    (if (= (get split :found) true)
+(defn sh03-ratio-shape? [codepoints :- CompilerDatum]
+  (let [split (sh03-split-once codepoints (native-first-datum [47]))]
+    (if (native-data-equal? (native-map-datum split :found) (native-first-datum [true]))
       (if (sh03-decimal-integer-shape? (native-map-datum split :left))
-        (sh03-all-base-digits? (native-first-datum [(get split :right)]) (native-first-datum [10]))
+        (sh03-all-base-digits? (native-map-datum split :right) (native-first-datum [10]))
         false)
       false)))
 
 (defn sh03-decimal-shape? [codepoints]
   (let [components (sh03-signed-components (native-first-datum [codepoints]))
         digits (native-map-datum components :digits)
-        lower (sh03-split-once digits 101)
-        upper (sh03-split-once digits 69)
+        lower (sh03-split-once digits (native-first-datum [101]))
+        upper (sh03-split-once digits (native-first-datum [69]))
         lower-found (= (get lower :found) true)
         upper-found (= (get upper :found) true)
         exponent-present (if lower-found true upper-found)
@@ -2273,7 +2279,7 @@
         exponent (if exponent-present
                    (get exponent-split :right)
                    [])
-        point (sh03-split-once mantissa 46)
+        point (sh03-split-once (native-first-datum [mantissa]) (native-first-datum [46]))
         point-present (= (get point :found) true)
         integer-digits (if point-present (get point :left) mantissa)
         fraction-digits (if point-present (get point :right) [])
@@ -2395,8 +2401,8 @@
   (let [components (sh03-signed-components (native-first-datum [codepoints]))
         sign (native-map-datum components :sign)
         digits (native-map-datum components :digits)
-        lower (sh03-split-once digits 101)
-        upper (sh03-split-once digits 69)
+        lower (sh03-split-once digits (native-first-datum [101]))
+        upper (sh03-split-once digits (native-first-datum [69]))
         exponent-split (if (= (get lower :found) true) lower upper)
         exponent-present
         (if (= (get lower :found) true)
@@ -2408,7 +2414,7 @@
         exponent-spelling (if exponent-present
                             (get exponent-split :right)
                             [])
-        point (sh03-split-once mantissa 46)
+        point (sh03-split-once (native-first-datum [mantissa]) (native-first-datum [46]))
         point-present (= (get point :found) true)
         integer-digits (if point-present (get point :left) mantissa)
         fraction-digits (if point-present (get point :right) [])
@@ -2432,8 +2438,9 @@
 
 
 (defn sh03-decimal-descriptor [codepoints raw]
-  (let [exponent-lower (sh03-split-once codepoints 101)
-        exponent-upper (sh03-split-once codepoints 69)
+  (let [codepoint-data (native-first-datum [codepoints])
+        exponent-lower (sh03-split-once codepoint-data (native-first-datum [101]))
+        exponent-upper (sh03-split-once codepoint-data (native-first-datum [69]))
         exponent-split
         (if (= (get exponent-lower :found) true)
           exponent-lower
@@ -2446,7 +2453,7 @@
         (if (= (get exponent-split :found) true)
           (get exponent-split :right)
           [])
-        point-split (sh03-split-once mantissa 46)
+        point-split (sh03-split-once (native-first-datum [mantissa]) (native-first-datum [46]))
         semantic-key
         (sh03-decimal-semantic-key-from-codepoints codepoints)
         host-range-deferred?
@@ -2469,8 +2476,8 @@
      (if host-range-deferred? :host-independent-decimal-range nil)}))
 
 (defn sh03-ratio-descriptor [codepoints raw]
-  (let [split (sh03-split-once codepoints 47)
-        numerator (sh03-integer-value (get split :left))
+  (let [split (sh03-split-once (native-first-datum [codepoints]) (native-first-datum [47]))
+        numerator (sh03-integer-value (native-map-datum split :left))
         denominator-spelling (get split :right)
         denominator-data (native-first-datum [denominator-spelling])
         radix (native-first-datum [10])
@@ -2618,7 +2625,7 @@
              :descriptor {:kind :integer
                           :raw raw
                           :radix 10
-                          :value (sh03-integer-value codepoints)}}
+                          :value (sh03-integer-value (native-first-datum [codepoints]))}}
             (if (sh03-radix-integer-shape? (native-first-datum [codepoints]))
               {:status :accepted :kind :integer
                :descriptor {:kind :integer
@@ -2632,8 +2639,8 @@
                                     (sh03-signed-components (native-first-datum [codepoints])) :digits))
                                   1))
                               16 2)
-                            :value (sh03-integer-value codepoints)}}
-              (if (sh03-ratio-shape? codepoints)
+                            :value (sh03-integer-value (native-first-datum [codepoints]))}}
+              (if (sh03-ratio-shape? (native-first-datum [codepoints]))
                 {:status :accepted :kind :ratio
                  :descriptor (sh03-ratio-descriptor codepoints raw)}
                 (if (sh03-decimal-shape? codepoints)
