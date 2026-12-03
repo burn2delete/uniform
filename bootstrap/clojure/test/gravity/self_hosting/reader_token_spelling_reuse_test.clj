@@ -46,6 +46,17 @@
            ["(ns sample (:unknown :x))" :rejected]]]
     (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
 
+(deftest registered-reader-tags-check-the-complete-payload
+  (doseq [[source status]
+          [["#inst \"2000-02-29\"" :accepted]
+           ["#inst \"1900-02-29\"" :rejected]
+           ["#inst \"2024-02-29T23:59:59.125+04:30\"" :accepted]
+           ["#inst \"2024-02-29T23:59:59+24:00\"" :rejected]
+           ["#inst \"2024-02-29T23:59:59.Z\"" :rejected]
+           ["#uuid \"F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6\"" :accepted]
+           ["#uuid \"f81d4fae:7dec-11d0-a765-00a0c91e6bf6\"" :rejected]]]
+    (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
+
 (deftest integer-literals-preserve-native-and-arbitrary-representations
   (let [read-integer #(execute 'sh03-integer-value [(mapv int %)])]
     (doseq [[prefix radix native-width] [["" 10 18] ["0x" 16 15] ["0b" 2 62]]]

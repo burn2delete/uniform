@@ -3681,62 +3681,65 @@
                            (native-map-datum value :artifact))
         false))))
 
-(defn sh03-codepoint-position [codepoints position]
-  (get codepoints position))
+(defn sh03-codepoint-position [codepoints :- CompilerDatum position :- CompilerDatum]
+  (native-vector-ordinal codepoints (exact-integer-add position 0)))
 
-(defn sh03-two-decimal-digits-value [codepoints position]
-  (+ (* 10 (sh03-digit-value
-            (native-first-datum [(sh03-codepoint-position codepoints position)])))
-     (sh03-digit-value
-      (native-first-datum [(sh03-codepoint-position codepoints (+ position 1))]))))
+(defn sh03-two-decimal-digits-value
+  [codepoints :- CompilerDatum position :- CompilerDatum]
+  (let [start (exact-integer-add position 0)]
+    (exact-integer-add
+     (exact-integer-multiply 10 (sh03-digit-value (native-vector-datum codepoints start)))
+     (sh03-digit-value (native-vector-datum codepoints (exact-integer-add start 1))))))
 
-(defn sh03-four-decimal-digits-value [codepoints position]
-  (+ (* 1000 (sh03-digit-value
-              (native-first-datum [(sh03-codepoint-position codepoints position)])))
-     (* 100 (sh03-digit-value
-             (native-first-datum [(sh03-codepoint-position codepoints (+ position 1))])))
-     (* 10 (sh03-digit-value
-            (native-first-datum [(sh03-codepoint-position codepoints (+ position 2))])))
-     (sh03-digit-value
-      (native-first-datum [(sh03-codepoint-position codepoints (+ position 3))]))))
+(defn sh03-four-decimal-digits-value
+  [codepoints :- CompilerDatum position :- CompilerDatum]
+  (let [start (exact-integer-add position 0)]
+    (exact-integer-add
+     (exact-integer-multiply 100 (sh03-two-decimal-digits-value codepoints position))
+     (sh03-two-decimal-digits-value codepoints (native-first-datum [(exact-integer-add start 2)])))))
 
-(defn sh03-integer-remainder [value divisor]
-  (- value (* (quot value divisor) divisor)))
+(defn sh03-integer-remainder [value :- CompilerDatum divisor :- CompilerDatum]
+  (exact-integer-subtract value
+                          (exact-integer-multiply
+                           (nonnegative-integer-quotient value divisor) divisor)))
 
-(defn sh03-leap-year? [year]
-  (if (= (sh03-integer-remainder year 400) 0)
+(defn sh03-leap-year? [year :- CompilerDatum]
+  (if (= (sh03-integer-remainder year (native-first-datum [400])) 0)
     true
-    (if (= (sh03-integer-remainder year 100) 0)
+    (if (= (sh03-integer-remainder year (native-first-datum [100])) 0)
       false
-      (= (sh03-integer-remainder year 4) 0))))
+      (= (sh03-integer-remainder year (native-first-datum [4])) 0))))
 
-(defn sh03-days-in-month [year month]
-  (if (contains? #{1 3 5 7 8 10 12} month)
+(defn sh03-days-in-month [year :- CompilerDatum month :- CompilerDatum]
+  (if (scalar-id-member? [1 3 5 7 8 10 12] month)
     31
-    (if (contains? #{4 6 9 11} month)
+    (if (scalar-id-member? [4 6 9 11] month)
       30
-      (if (= month 2)
+      (if (scalar-id-member? [2] month)
         (if (sh03-leap-year? year) 29 28)
         0))))
 
-(defn sh03-date-prefix-valid? [codepoints]
-  (if (>= (count codepoints) 10)
-    (if (= (sh03-codepoint-position codepoints 4) 45)
-      (if (= (sh03-codepoint-position codepoints 7) 45)
-        (if (loop [positions [0 1 2 3 5 6 8 9]]
-              (if (= (count positions) 0)
-                true
-                (if (sh03-digit?
-                     (sh03-codepoint-position codepoints (first positions)))
-                  (recur (rest positions))
-                  false)))
-          (let [year (sh03-four-decimal-digits-value codepoints 0)
-                month (sh03-two-decimal-digits-value codepoints 5)
-                day (sh03-two-decimal-digits-value codepoints 8)]
+(defn sh03-tag-decimal-positions? [codepoints :- CompilerDatum positions :- CompilerDatum]
+  (let [size (native-collection-count positions)]
+    (loop [index 0]
+      (if (= index size)
+        true
+        (if (sh03-digit? (sh03-codepoint-position codepoints (native-vector-datum positions index)))
+          (recur (exact-integer-add index 1))
+          false)))))
+
+(defn sh03-date-prefix-valid? [codepoints :- CompilerDatum]
+  (if (>= (native-collection-count codepoints) 10)
+    (if (= (native-vector-ordinal codepoints 4) 45)
+      (if (= (native-vector-ordinal codepoints 7) 45)
+        (if (sh03-tag-decimal-positions? codepoints (native-first-datum [[0 1 2 3 5 6 8 9]]))
+          (let [year (sh03-four-decimal-digits-value codepoints (native-first-datum [0]))
+                month (sh03-two-decimal-digits-value codepoints (native-first-datum [5]))
+                day (sh03-two-decimal-digits-value codepoints (native-first-datum [8]))]
             (if (>= year 1)
               (if (if (>= month 1) (<= month 12) false)
                 (if (>= day 1)
-                  (<= day (sh03-days-in-month year month))
+                  (<= day (sh03-days-in-month (native-first-datum [year]) (native-first-datum [month])))
                   false)
                 false)
               false))
@@ -3745,118 +3748,104 @@
       false)
     false))
 
-(defn sh03-timezone-valid-at? [codepoints position]
-  (let [remaining (- (count codepoints) position)]
+(defn sh03-timezone-valid-at? [codepoints :- CompilerDatum position :- CompilerDatum]
+  (let [start (exact-integer-add position 0)
+        remaining (exact-integer-subtract (native-collection-count codepoints) start)]
     (if (= remaining 0)
       true
       (if (= remaining 1)
-        (= 90 (sh03-codepoint-position codepoints position))
+        (= 90 (native-vector-ordinal codepoints start))
         (if (= remaining 6)
-          (if (contains? #{43 45}
-                         (sh03-codepoint-position codepoints position))
-            (if (= (sh03-codepoint-position codepoints (+ position 3)) 58)
-              (if (loop [positions [(+ position 1) (+ position 2)
-                                    (+ position 4) (+ position 5)]]
-                    (if (= (count positions) 0)
-                      true
-                      (if (sh03-digit?
-                           (sh03-codepoint-position
-                            codepoints (first positions)))
-                        (recur (rest positions))
-                        false)))
-                (if (<= (sh03-two-decimal-digits-value
-                         codepoints (+ position 1)) 23)
-                  (<= (sh03-two-decimal-digits-value
-                       codepoints (+ position 4)) 59)
-                  false)
-                false)
+          (if (scalar-id-member? [43 45] (native-vector-datum codepoints start))
+            (if (= (native-vector-ordinal codepoints (exact-integer-add start 3)) 58)
+              (let [hours (exact-integer-add start 1)
+                    minutes (exact-integer-add start 4)]
+                (if (sh03-tag-decimal-positions?
+                     codepoints
+                     (native-first-datum [[hours (exact-integer-add start 2)
+                                           minutes (exact-integer-add start 5)]]))
+                  (if (<= (sh03-two-decimal-digits-value codepoints (native-first-datum [hours])) 23)
+                    (<= (sh03-two-decimal-digits-value codepoints (native-first-datum [minutes])) 59)
+                    false)
+                  false))
               false)
             false)
           false)))))
 
-(defn sh03-inst-fraction-and-zone-valid? [codepoints position]
-  (if (= position (count codepoints))
-    true
-    (let [codepoint (sh03-codepoint-position codepoints position)]
-      (if (= codepoint 46)
-        (loop [cursor (+ position 1) observed-digit false]
-          (if (= cursor (count codepoints))
+(defn sh03-inst-fraction-and-zone-valid? [codepoints :- CompilerDatum position :- CompilerDatum]
+  (let [start (exact-integer-add position 0)
+        size (native-collection-count codepoints)]
+    (if (= start size)
+      true
+      (if (= (native-vector-ordinal codepoints start) 46)
+        (loop [cursor (exact-integer-add start 1) observed-digit false]
+          (if (= cursor size)
             observed-digit
-            (if (sh03-digit?
-                 (sh03-codepoint-position codepoints cursor))
-              (recur (+ cursor 1) true)
+            (if (sh03-digit? (native-vector-ordinal codepoints cursor))
+              (recur (exact-integer-add cursor 1) true)
               (if observed-digit
-                (sh03-timezone-valid-at? codepoints cursor)
+                (sh03-timezone-valid-at? codepoints (native-first-datum [cursor]))
                 false))))
         (sh03-timezone-valid-at? codepoints position)))))
 
-(defn sh03-inst-codepoints-valid? [codepoints]
-  (if (sh03-date-prefix-valid? codepoints)
-    (if (= (count codepoints) 10)
-      true
-      (if (>= (count codepoints) 20)
-        (if (= 84 (sh03-codepoint-position codepoints 10))
-          (if (= (sh03-codepoint-position codepoints 13) 58)
-            (if (= (sh03-codepoint-position codepoints 16) 58)
-              (if (loop [positions [11 12 14 15 17 18]]
-                    (if (= (count positions) 0)
-                      true
-                      (if (sh03-digit?
-                           (sh03-codepoint-position
-                            codepoints (first positions)))
-                        (recur (rest positions))
-                        false)))
-                (let [hour (sh03-two-decimal-digits-value codepoints 11)
-                      minute (sh03-two-decimal-digits-value codepoints 14)
-                      second (sh03-two-decimal-digits-value codepoints 17)]
-                  (if (if (>= hour 0) (<= hour 23) false)
-                    (if (if (>= minute 0) (<= minute 59) false)
-                      (if (if (>= second 0) (<= second 59) false)
-                        (sh03-inst-fraction-and-zone-valid?
-                         codepoints 19)
+(defn sh03-inst-codepoints-valid? [codepoints :- CompilerDatum]
+  (let [size (native-collection-count codepoints)]
+    (if (sh03-date-prefix-valid? codepoints)
+      (if (= size 10)
+        true
+        (if (>= size 20)
+          (if (= 84 (native-vector-ordinal codepoints 10))
+            (if (= (native-vector-ordinal codepoints 13) 58)
+              (if (= (native-vector-ordinal codepoints 16) 58)
+                (if (sh03-tag-decimal-positions? codepoints (native-first-datum [[11 12 14 15 17 18]]))
+                  (let [hour (sh03-two-decimal-digits-value codepoints (native-first-datum [11]))
+                        minute (sh03-two-decimal-digits-value codepoints (native-first-datum [14]))
+                        second (sh03-two-decimal-digits-value codepoints (native-first-datum [17]))]
+                    (if (if (>= hour 0) (<= hour 23) false)
+                      (if (if (>= minute 0) (<= minute 59) false)
+                        (if (if (>= second 0) (<= second 59) false)
+                          (sh03-inst-fraction-and-zone-valid? codepoints (native-first-datum [19]))
+                          false)
                         false)
-                      false)
-                    false))
+                      false))
+                  false)
                 false)
               false)
             false)
-          false)
-        false))
-    false))
+          false))
+      false)))
 
-(defn sh03-uuid-codepoints-valid? [codepoints]
-  (if (= (count codepoints) 36)
+(defn sh03-uuid-codepoints-valid? [codepoints :- CompilerDatum]
+  (if (= (native-collection-count codepoints) 36)
     (loop [position 0]
       (if (= position 36)
         true
-        (if (contains? #{8 13 18 23} position)
-          (if (= (sh03-codepoint-position codepoints position) 45)
-            (recur (+ position 1))
-            false)
-          (if (sh03-hex-digit?
-               (sh03-codepoint-position codepoints position))
-            (recur (+ position 1))
+        (let [codepoint (native-vector-ordinal codepoints position)]
+          (if (if (scalar-id-member? [8 13 18 23] (native-first-datum [position]))
+                (= codepoint 45)
+                (sh03-hex-digit? codepoint))
+            (recur (exact-integer-add position 1))
             false))))
     false))
 
-(defn sh03-reader-tag-payload-valid? [frame record]
-  (let [value (get record :value)
-        codepoints (get value :decoded-codepoints)
-        tag (get frame :tag-codepoints)]
-    (if (= (get record :kind) :string)
-      (if (= tag [105 110 115 116])
+(defn sh03-reader-tag-payload-valid? [frame :- CompilerDatum record :- CompilerDatum]
+  (if (scalar-id-member? [:string] (native-map-datum record :kind))
+    (let [value (native-map-datum record :value)
+          codepoints (native-map-datum value :decoded-codepoints)
+          tag (native-map-datum frame :tag-codepoints)]
+      (if (native-data-equal? tag (native-first-datum [[105 110 115 116]]))
         (sh03-inst-codepoints-valid? codepoints)
-        (if (= tag [117 117 105 100])
+        (if (native-data-equal? tag (native-first-datum [[117 117 105 100]]))
           (sh03-uuid-codepoints-valid? codepoints)
-          (if (= tag [116 101 120 116])
-            (= (get frame :extension-policy) :gravity/sealed-pure-text-reader)
-            (if (= tag [114 101 115 111 117 114 99 101])
-              (if (= (get frame :extension-policy)
-                     :gravity/declared-input-reader-preparation)
-                (> (count codepoints) 0)
-                false)
-              false))))
-      false)))
+          (let [policy (native-map-datum frame :extension-policy)]
+            (if (native-data-equal? tag (native-first-datum [[116 101 120 116]]))
+              (scalar-id-member? [:gravity/sealed-pure-text-reader] policy)
+              (if (native-data-equal? tag (native-first-datum [[114 101 115 111 117 114 99 101]]))
+                (if (scalar-id-member? [:gravity/declared-input-reader-preparation] policy)
+                  (native-nonempty? codepoints)
+                  false)
+                false))))))
+    false))
 
 (defn sh03-frame-rejection [rule engine reason span raw facts]
   (let [facts-data (native-first-datum [facts])
@@ -4069,7 +4058,7 @@
                 (if (= (count (get updated :children)) expected)
                   (if (if (= (get updated :wrapper-kind) :tagged-literal)
                         (sh03-reader-tag-payload-valid?
-                         updated completed-record)
+                         (native-first-datum [updated]) (native-first-datum [completed-record]))
                         true)
                     (let [wrapper-record
                           (sh03-finalize-wrapper tokens updated completed-record)]
