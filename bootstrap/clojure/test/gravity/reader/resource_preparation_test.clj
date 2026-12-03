@@ -38,12 +38,14 @@
         (doseq [[name port]
                 {'native-value-kind (fn [value]
                                       (cond (nil? value) :nil (map? value) :map (vector? value) :vector
-                                            (keyword? value) :keyword (boolean? value) :boolean))
+                                            (keyword? value) :keyword (boolean? value) :boolean
+                                            (string? value) :string))
                  'native-map-datum get
                  'native-vector-datum nth
                  'native-collection-count count
                  'native-data-equal? =
                  'native-data-matches? =
+                 'sh03-append-map merge
                  'native-first-datum first
                  'native-first-map first
                  'native-nonempty? (comp boolean seq)

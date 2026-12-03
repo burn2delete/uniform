@@ -5409,65 +5409,80 @@
    :extension-policy :gravity/declared-input-reader})
 
 (defn reader-resource-returns-valid? [source-unit resources invocations]
-  (if (= (count resources) (count invocations))
-    (loop [remaining resources returned invocations]
-      (if (= (count remaining) 0)
-        true
-        (let [resource (first remaining)
-              invocation (first returned)
-              seed (get invocation :input-seed)
-              result (get invocation :returned-seed)]
-          (if (if (= (get resource :form-id) (get invocation :form-id))
-                (if (= (get resource :payload-form-id) (get invocation :payload-form-id))
-                  (if (= (get resource :span) (get invocation :span))
-                    (if (= (get resource :raw) (get invocation :raw))
-                      (if (= (get seed :source-content-id)
-                             (get source-unit :source-content-hash))
-                        (if (sh03-sha256-id? (get seed :source-id))
-                          (if (= (get seed :form-id) (get resource :form-id))
-                            (if (= (get seed :payload-form-id) (get resource :payload-form-id))
-                              (if (= (get seed :span) (get resource :span))
-                                (if (string? (get seed :datum))
-                                  (if (string? (get result :datum))
-                                    (= result (assoc seed :datum (get result :datum)))
-                                    false)
-                                  false)
-                                false)
-                              false)
-                            false)
-                          false)
-                        false)
+  (let [source (native-first-datum [source-unit])
+        resource-items (native-traversal-items (native-first-datum [resources]))
+        returned-items (native-traversal-items (native-first-datum [invocations]))
+        size (native-collection-count resource-items)]
+    (if (= size (native-collection-count returned-items))
+      (loop [position 0]
+        (if (= position size)
+          true
+          (let [resource (native-vector-datum resource-items position)
+                invocation (native-vector-datum returned-items position)]
+            (if (= :map (native-value-kind invocation))
+              (let [seed (native-map-datum invocation :input-seed)
+                    returned (native-map-datum invocation :returned-seed)]
+                (if (if (sh03-exact-keys? seed '(:source-id :source-content-id :form-id :payload-form-id :span :datum))
+                      (= :map (native-value-kind returned))
                       false)
-                    false)
-                  false)
-                false)
-            (recur (rest remaining) (rest returned))
-            false))))
-    false))
+                  (let [id (native-map-datum resource :form-id)
+                        payload-id (native-map-datum resource :payload-form-id)
+                        span (native-map-datum resource :span)
+                        datum (native-map-datum returned :datum)]
+                    (if
+                     (if (native-data-matches?
+                          (native-first-datum [[id payload-id span (native-map-datum resource :raw)
+                                               (native-map-datum source :source-content-hash) id payload-id span]])
+                          (native-first-datum [[(native-map-datum invocation :form-id)
+                                               (native-map-datum invocation :payload-form-id)
+                                               (native-map-datum invocation :span)
+                                               (native-map-datum invocation :raw)
+                                               (native-map-datum seed :source-content-id)
+                                               (native-map-datum seed :form-id)
+                                               (native-map-datum seed :payload-form-id)
+                                               (native-map-datum seed :span)]]))
+                       (if (sh03-sha256-id? (native-map-datum seed :source-id))
+                         (if (= :string (native-value-kind (native-map-datum seed :datum)))
+                           (if (= :string (native-value-kind datum))
+                             (native-data-matches?
+                              returned
+                              (native-first-datum [(sh03-append-map seed (native-first-datum [{:datum datum}]))]))
+                             false)
+                           false)
+                         false)
+                       false)
+                     (recur (exact-integer-add position 1))
+                     false))
+                  false))
+              false))))
+      false)))
 
 ; Invocations here are the actual scoped handler returns supplied by the
 ; trusted host. This pure constructor grants no authority to those data. The
 ; host and C2 consumer independently replay the original lexical issuer results.
 (defn reader-complete-resources [source-unit source-bytes preparation invocations]
-  (if (= (get (reader-verify-resource-preparation source-unit source-bytes preparation)
-              :status) :accepted)
-    (if (reader-resource-returns-valid? source-unit (get preparation :resources) invocations)
-      (let [policy (reader-resource-policy)
-            record {:artifact :gravity/reader-extension-invocation :schema-version 3
-                    :policy policy
-                    :tag {:kind :symbol :name-codepoints [114 101 115 111 117 114 99 101]}
-                    :tag-codepoints [114 101 115 111 117 114 99 101]
-                    :handler (quote gravity.reader/read-input)
-                    :handler-policy {:registered? true :enabled? true :input :syntax-seed
-                                     :output :syntax-seed :ambient-authority-denied? true}
-                    :build-effects #{:build/read-file} :capabilities #{:fs/read}
-                    :profiles #{:meta} :invocations invocations
-                    :status (if (> (count invocations) 0) :invoked :registered-not-invoked)}]
-        (sh03-construct-parsed-source-unit
-         source-unit source-bytes policy (get preparation :tokens)
-         (assoc (get preparation :parsed) :resource-extension-records [record])))
-      {:status :rejected :reason :resource-return-contract})
-    {:status :rejected :reason :resource-preparation-mismatch}))
+  (let [verification (reader-verify-resource-preparation source-unit source-bytes preparation)]
+    (if (scalar-id-member? [:accepted] (native-map-datum verification :status))
+      (let [prepared (native-first-datum [preparation])]
+        (if (reader-resource-returns-valid? source-unit (native-map-datum prepared :resources) invocations)
+          (let [policy (reader-resource-policy)
+                record {:artifact :gravity/reader-extension-invocation :schema-version 3
+                        :policy policy
+                        :tag {:kind :symbol :name-codepoints [114 101 115 111 117 114 99 101]}
+                        :tag-codepoints [114 101 115 111 117 114 99 101]
+                        :handler (quote gravity.reader/read-input)
+                        :handler-policy {:registered? true :enabled? true :input :syntax-seed
+                                         :output :syntax-seed :ambient-authority-denied? true}
+                        :build-effects #{:build/read-file} :capabilities #{:fs/read}
+                        :profiles #{:meta} :invocations invocations
+                        :status (if (native-nonempty? (native-first-datum [invocations]))
+                                  :invoked :registered-not-invoked)}]
+            (sh03-construct-parsed-source-unit
+             source-unit source-bytes policy (native-map-datum prepared :tokens)
+             (sh03-append-map (native-map-datum prepared :parsed)
+                              (native-first-datum [{:resource-extension-records [record]}]))))
+          (native-first-map [{:status :rejected :reason :resource-return-contract}])))
+      (native-first-map [{:status :rejected :reason :resource-preparation-mismatch}]))))
 
 (defn reader-verify-resource-result [source-unit source-bytes preparation invocations result]
   (let [expected (native-first-datum [(reader-complete-resources source-unit source-bytes preparation invocations)])]
