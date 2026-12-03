@@ -484,6 +484,11 @@
           (when-not (every? #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only))) args)
             (throw (IllegalArgumentException. "native-data-equal? requires two checked native data values")))
           (p15-s23-stage2-runtime-equal args))
+      native-data-matches?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          (p15-s23-stage2-native-carrier-header plan nil)
+          (and (every? #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only :replay-value))) args)
+               (p15-s23-stage2-runtime-equal args)))
       native-list-prepend-vector
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-list-prepend-vector plan (nth args 0) (nth args 1)))

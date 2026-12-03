@@ -5063,21 +5063,21 @@
        :extension-invocation-set-id {:digest-ref 4}
        :semantic-template semantic-template}}]))
 
-(defn sh03-digest-request-summary [request]
-  {:key (get request :key)
-   :ordinal (get request :ordinal)
-   :algorithm (get request :algorithm)
-   :encoding (get request :encoding)
-   :depends-on (get request :depends-on)})
+(defn sh03-digest-request-summary [request :- CompilerDatum]
+  {:key (native-map-datum request :key)
+   :ordinal (native-map-datum request :ordinal)
+   :algorithm (native-map-datum request :algorithm)
+   :encoding (native-map-datum request :encoding)
+   :depends-on (native-map-datum request :depends-on)})
 
-(defn sh03-digest-request-summaries [requests]
-  (loop [remaining requests result []]
-    (if (= (count remaining) 0)
-      result
-      (recur
-       (rest remaining)
-       (conj result
-             (sh03-digest-request-summary (first remaining)))))))
+(defn sh03-digest-request-summaries [requests :- CompilerDatum]
+  (let [items (native-traversal-items requests)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur (exact-integer-add position 1)
+               (conj result (sh03-digest-request-summary (native-vector-datum items position))))))))
 
 (defn sh03-placeholder-source-unit []
   {:artifact :gravity/sh03-source-unit
@@ -5101,9 +5101,10 @@
    :enabled-reader-tags []})
 
 (defn sh03-safe-reader-policy [reader-policy]
-  (if (sh03-reader-policy-valid? reader-policy)
-    reader-policy
-    (sh03-placeholder-reader-policy)))
+  (let [policy (native-first-datum [reader-policy])]
+    (if (sh03-reader-policy-valid? policy)
+      (native-first-map [policy])
+      (native-first-map [(sh03-placeholder-reader-policy)]))))
 
 (defn sh03-rejected-result [source-unit source-bytes reader-policy rejection]
   (let [data (native-first-datum [rejection])
@@ -5172,17 +5173,18 @@
 
 (defn sh03-invalid-input-result [source-unit source-bytes reader-policy
                                  rule reason facts]
-  (let [source-unit-valid? (sh03-source-unit-valid? source-unit)
+  (let [source-data (native-first-datum [source-unit])
+        bytes-data (native-first-datum [source-bytes])
+        source-unit-valid? (sh03-source-unit-valid? source-data)
         source-bytes-valid?
         (if source-unit-valid?
-          (sh03-source-byte-vector-valid? (native-first-datum [source-unit])
-                                         (native-first-datum [source-bytes]))
+          (sh03-source-byte-vector-valid? source-data bytes-data)
           false)
         safe-source-unit
         (if source-bytes-valid?
-          source-unit
-          (sh03-placeholder-source-unit))
-        safe-source-bytes (if source-bytes-valid? source-bytes [])
+          (native-first-map [source-data])
+          (native-first-map [(sh03-placeholder-source-unit)]))
+        safe-source-bytes (if source-bytes-valid? (native-traversal-items bytes-data) (native-traversal-items []))
         safe-policy (sh03-safe-reader-policy reader-policy)]
     (sh03-rejected-result
      safe-source-unit
@@ -5311,31 +5313,40 @@
               :column column}
       :token-id nil :form-id nil :related []})))
 
-(defn reader-resource-forms [forms]
-  (loop [remaining forms resources []]
-    (if (= (count remaining) 0)
-      {:status :prepared :resources resources}
-      (let [form (first remaining)]
-        (if (= (get form :kind) :tagged-literal)
-          (let [payload-id (first (get form :children))
-                payload (sh03-record-by-id (native-first-datum [forms]) (native-first-datum [payload-id]))
-                codepoints (get (get payload :value) :decoded-codepoints)]
-            (if (if (= (get form :tag-codepoints) [114 101 115 111 117 114 99 101])
-                  (if (= (count (get form :children)) 1)
-                    (if (= (get payload :kind) :string)
-                      (> (count codepoints) 0)
+(defn reader-resource-forms [forms :- CompilerDatum]
+  (let [size (native-collection-count forms)]
+    (loop [position 0 resources (native-traversal-items [])]
+      (if (= position size)
+        (native-first-map [{:status :prepared :resources resources}])
+        (let [form (native-vector-datum forms position)
+              next-position (exact-integer-add position 1)]
+          (if (scalar-id-member? [:tagged-literal] (native-map-datum form :kind))
+            (let [children (native-map-datum form :children)
+                  resource? (native-data-equal? (native-map-datum form :tag-codepoints)
+                                                (native-first-datum [[114 101 115 111 117 114 99 101]]))]
+              (if (if resource?
+                    (if (= :vector (native-value-kind children))
+                      (= 1 (native-collection-count children))
                       false)
                     false)
-                  false)
-              (recur (rest remaining)
-                     (conj resources
-                           {:form-id (get form :form-id)
-                            :payload-form-id payload-id
-                            :span (get form :span)
-                            :raw (get form :raw)
-                            :input-codepoints codepoints}))
-              {:status :rejected :reason :resource-form-contract}))
-          (recur (rest remaining) resources))))))
+                (let [payload-id (native-first-datum children)
+                      payload (sh03-record-by-id forms payload-id)
+                      codepoints (if (if (= :map (native-value-kind payload))
+                                       (scalar-id-member? [:string] (native-map-datum payload :kind))
+                                       false)
+                                   (native-map-datum (native-map-datum payload :value) :decoded-codepoints)
+                                   (native-first-datum [nil]))]
+                  (if (native-nonempty? codepoints)
+                    (recur next-position
+                           (conj resources
+                                 {:form-id (native-map-datum form :form-id)
+                                  :payload-form-id payload-id
+                                  :span (native-map-datum form :span)
+                                  :raw (native-map-datum form :raw)
+                                  :input-codepoints codepoints}))
+                    (native-first-map [{:status :rejected :reason :resource-form-contract}])))
+                (native-first-map [{:status :rejected :reason :resource-form-contract}])))
+            (recur next-position resources)))))))
 
 ; Pure preparation is not a C2 result and never invokes an extension. The
 ; fixed policy is separate from every normal/pure Reader policy. Original
@@ -5356,40 +5367,40 @@
         (if (= phase :decode)
           (let [decoded (sh03-decode-source-bytes (native-first-datum [source-unit])
                                                   (native-first-datum [source-bytes]))]
-            (if (= (get decoded :status) :accepted)
-              (recur :scan (get decoded :characters) nil nil)
+            (if (scalar-id-member? [:accepted] (native-map-datum decoded :status))
+              (recur :scan (native-map-datum decoded :characters) nil nil)
               {:artifact :gravity/reader-resource-preparation
                :schema-version 1 :status :rejected :failure decoded}))
           (if (= phase :scan)
             (let [scanned (sh03-scan-tokens (native-first-datum [characters]))]
-              (if (= (get scanned :status) :accepted)
-                (recur :parse nil (get scanned :tokens) nil)
+              (if (scalar-id-member? [:accepted] (native-map-datum scanned :status))
+                (recur :parse nil (native-map-datum scanned :tokens) nil)
                 {:artifact :gravity/reader-resource-preparation
                  :schema-version 1 :status :rejected :failure scanned}))
             (if (= phase :parse)
               (let [parsed-result (sh03-parse-tokens (native-first-datum [tokens]) (native-first-datum [reader-policy]))]
-                (if (= (get parsed-result :status) :accepted)
+                (if (scalar-id-member? [:accepted] (native-map-datum parsed-result :status))
                   (recur :prepare nil tokens parsed-result)
                   {:artifact :gravity/reader-resource-preparation
                    :schema-version 1 :status :rejected :failure parsed-result}))
-              (let [population (reader-resource-forms (get parsed :form-tree))]
-                (if (= (get population :status) :prepared)
+              (let [population (reader-resource-forms (native-map-datum (native-first-datum [parsed]) :form-tree))]
+                (if (scalar-id-member? [:prepared] (native-map-datum population :status))
                   {:artifact :gravity/reader-resource-preparation
                    :schema-version 1 :status :prepared
                    :source-unit source-unit :source-bytes source-bytes
                    :reader-policy reader-policy :tokens tokens :parsed parsed
-                   :resources (get population :resources)}
+                   :resources (native-map-datum population :resources)}
                   {:artifact :gravity/reader-resource-preparation
                    :schema-version 1 :status :rejected :failure population})))))))
     {:artifact :gravity/reader-resource-preparation
      :schema-version 1 :status :rejected :reason :source-input-contract}))
 
 (defn reader-verify-resource-preparation [source-unit source-bytes preparation]
-  (let [expected (reader-prepare-resources source-unit source-bytes)]
+  (let [expected (native-first-datum [(reader-prepare-resources source-unit source-bytes)])]
     {:artifact :gravity/reader-resource-preparation-verification
      :schema-version 1
-     :status (if (= (get expected :status) :prepared)
-               (if (= expected preparation) :accepted :rejected)
+     :status (if (scalar-id-member? [:prepared] (native-map-datum expected :status))
+               (if (native-data-matches? expected (native-first-datum [preparation])) :accepted :rejected)
                :rejected)}))
 
 (defn reader-resource-policy []
@@ -5459,15 +5470,17 @@
     {:status :rejected :reason :resource-preparation-mismatch}))
 
 (defn reader-verify-resource-result [source-unit source-bytes preparation invocations result]
-  (let [expected (reader-complete-resources source-unit source-bytes preparation invocations)]
-    (if (if (= (get expected :status) :accepted) (= expected result) false)
-      {:artifact :gravity/sh03-reader-verification-report :schema-version 1
+  (let [expected (native-first-datum [(reader-complete-resources source-unit source-bytes preparation invocations)])]
+    (if (if (scalar-id-member? [:accepted] (native-map-datum expected :status))
+          (native-data-matches? expected (native-first-datum [result]))
+          false)
+      (native-first-map [{:artifact :gravity/sh03-reader-verification-report :schema-version 1
        :status :accepted :verified? true :reader-result-status :accepted
-       :semantic-reader-template (get expected :semantic-reader-template)
-       :digest-requests (sh03-digest-request-summaries (get expected :digest-requests))
+       :semantic-reader-template (native-map-datum expected :semantic-reader-template)
+       :digest-requests (sh03-digest-request-summaries (native-map-datum expected :digest-requests))
        :diagnostics [] :bounds (sh03-bounds-record)
-       :execution-boundary (sh03-execution-boundary-record)}
-      {:status :rejected :verified? false :reason :resource-result-replay-mismatch})))
+       :execution-boundary (sh03-execution-boundary-record)}])
+      (native-first-map [{:status :rejected :verified? false :reason :resource-result-replay-mismatch}]))))
 
 ; Recur replaces the interpreter loop environment with just its outer source
 ; arguments plus the four loop locals. It does not retain a prior phase's let
@@ -5527,7 +5540,7 @@
      {:source-unit
       (sh03-source-unit-input-summary (native-first-datum [source-unit]))})))
 
-(defn sh03-result-envelope-shape? [result]
+(defn sh03-result-envelope-shape? [result :- CompilerDatum]
   (if (sh03-exact-keys?
        result
        '(:artifact :schema-version :status :source-unit
@@ -5538,35 +5551,40 @@
          :reader-extension-invocation-records :reader-source-map
          :incremental-reader-hashes :semantic-reader-template
          :digest-requests :diagnostics :bounds :execution-boundary))
-    (if (= (get result :artifact) :gravity/sh03-reader-result)
-      (if (= (get result :schema-version) 1)
-        (if (contains? #{:accepted :rejected} (get result :status))
-          (if (vector? (get result :token-stream))
-            (if (vector? (get result :form-tree))
-              (if (vector? (get result :semantic-value-table))
-                (if (vector? (get result :digest-requests))
-                  (vector? (get result :diagnostics))
+    (let [artifact (native-map-datum result :artifact)
+          version (native-map-datum result :schema-version)
+          status (native-map-datum result :status)]
+      (if (if (= :keyword (native-value-kind artifact))
+            (scalar-id-member? [:gravity/sh03-reader-result] artifact)
+            false)
+        (if (if (nonnegative-integer? version) (scalar-id-member? [1] version) false)
+          (if (if (= :keyword (native-value-kind status)) (scalar-id-member? [:accepted :rejected] status) false)
+            (if (= :vector (native-value-kind (native-map-datum result :token-stream)))
+              (if (= :vector (native-value-kind (native-map-datum result :form-tree)))
+                (if (= :vector (native-value-kind (native-map-datum result :semantic-value-table)))
+                  (if (= :vector (native-value-kind (native-map-datum result :digest-requests)))
+                    (= :vector (native-value-kind (native-map-datum result :diagnostics)))
+                    false)
                   false)
                 false)
               false)
             false)
           false)
-        false)
-      false)
+        false))
     false))
 
-(defn sh03-result-preflight? [result]
+(defn sh03-result-preflight? [result :- CompilerDatum]
   (if (sh03-result-envelope-shape? result)
-    (<= (count (get result :digest-requests)) 6)
+    (<= (native-collection-count (native-map-datum result :digest-requests)) 6)
     false))
 
 (defn sh03-verify-reader-result [source-unit source-bytes
                                  reader-policy result]
-  (if (sh03-result-preflight? result)
+  (if (sh03-result-preflight? (native-first-datum [result]))
     (let [expected
           (sh03-read-source-unit source-unit source-bytes reader-policy)]
-      (if (= expected result)
-        {:artifact :gravity/sh03-reader-verification-report
+      (if (native-data-matches? (native-first-datum [expected]) (native-first-datum [result]))
+        (native-first-map [{:artifact :gravity/sh03-reader-verification-report
          :schema-version 1
          :status :accepted
          :verified? true
@@ -5575,11 +5593,11 @@
          (get result :semantic-reader-template)
          :digest-requests
          (sh03-digest-request-summaries
-          (get result :digest-requests))
+          (native-map-datum (native-first-datum [result]) :digest-requests))
          :diagnostics []
          :bounds (sh03-bounds-record)
-         :execution-boundary (sh03-execution-boundary-record)}
-        {:artifact :gravity/sh03-reader-verification-report
+         :execution-boundary (sh03-execution-boundary-record)}])
+        (native-first-map [{:artifact :gravity/sh03-reader-verification-report
          :schema-version 1
          :status :rejected
          :verified? false
@@ -5595,8 +5613,8 @@
             :observed-status (get result :status)}
            nil nil [])]
          :bounds (sh03-bounds-record)
-         :execution-boundary (sh03-execution-boundary-record)}))
-    {:artifact :gravity/sh03-reader-verification-report
+         :execution-boundary (sh03-execution-boundary-record)}])))
+    (native-first-map [{:artifact :gravity/sh03-reader-verification-report
      :schema-version 1
      :status :rejected
      :verified? false
@@ -5614,7 +5632,7 @@
        {:result-carrier :invalid-or-over-limit}
        nil nil [])]
      :bounds (sh03-bounds-record)
-     :execution-boundary (sh03-execution-boundary-record)}))
+     :execution-boundary (sh03-execution-boundary-record)}])))
 
 ; These locally compiled qualified functions preserve the historical source
 ; shapes for audit only.  They do not delegate to a host reader and are not the

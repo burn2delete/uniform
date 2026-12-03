@@ -8735,6 +8735,20 @@
                      (assoc-in input [:forms :operator :value] '=)]]
       (is (= :rejected (:status (atomic-equality-derived invalid)))))))
 
+(deftest sh08-checked-native-replay-match-development-kernel
+  (let [datum :gravity.type/compiler-datum
+        input (integral-ordering-input 'native-data-matches? [datum datum])
+        result (atomic-equality-derived input)]
+    (is (= :accepted (:status result)))
+    (is (= :gravity.type/bool (:type result)))
+    (is (= :gravity.core/checked-native-data-match (get-in result [:descriptor :intrinsic])))
+    (is (= :false (get-in result [:descriptor :equality-policy :invalid-carrier])))
+    (is (= [] (get-in result [:descriptor :direct-effects])))
+    (doseq [invalid [(assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:types :arg0] :gravity.type/map)]]
+      (is (= :rejected (:status (atomic-equality-derived invalid)))))))
+
 (deftest sh08-atomic-equality-development-kernel
   (let [families [:gravity.type/nil :gravity.type/bool :gravity.type/character :gravity.type/string :gravity.type/symbol :gravity.type/keyword]]
     (doseq [left families right families]

@@ -20039,6 +20039,21 @@
                   (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
     (is (zero? @callbacks))))
 
+(deftest native-data-matches-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        callbacks (atom 0)
+        foreign (reify clojure.lang.IHashEq
+                  (hasheq [_] (swap! callbacks inc))
+                  Object
+                  (equals [_ _] (swap! callbacks inc) false)
+                  (hashCode [_] (swap! callbacks inc)))
+        match? #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan 'native-data-matches? [%1 %2])]
+    (is (true? (match? {:requests (subvec [:unused 0 1] 1)} {:requests [0 1]})))
+    (is (false? (match? {:requests [0 1]} {:requests [0 2]})))
+    (is (false? (match? {:requests [(with-meta 'item {:extra true})]} {:requests ['item]})))
+    (is (false? (match? {:requests [foreign]} {:requests [foreign]})))
+    (is (zero? @callbacks))))
+
 (deftest current-gravity-vector-nth-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))
         evaluate #(bootstrap/p15-s23-stage2-runtime-execute-function runtime plan 'p15-s23-runtime-evaluate-closed-instruction [% {} ""])

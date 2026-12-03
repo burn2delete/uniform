@@ -262,6 +262,12 @@ structural value equality. It evaluates the operands once in source
 order and rejects foreign carriers before comparison. It preserves
 the existing equality of native numeric values across widths.
 
+`native-data-matches?` checks both opaque compiler data operands before
+structural equality in the same compiler-artifact scope. It accepts native
+Vector views whose backing and visible range validate. Invalid carriers
+return false before any value comparison. Reader replay uses this predicate
+to compare a reconstructed artifact with a supplied candidate.
+
 In the same compiler-artifact scope, `(native-entry-list-to-map entries)`
 constructs a bare persistent Map from a finite native List of two-element
 native Vectors. It validates every entry and its scalar ID key before any

@@ -107,6 +107,14 @@
            (:form-spans source-map)))
     (is (= (:top-level-form-ids result) (mapv :form-id (:top-level-parsed-records result))))))
 
+(deftest reader-replay-matches-rejected-results-with-native-vector-views
+  (let [arguments (input "([)]" false)
+        result (execute 'sh03-read-source-unit arguments)
+        verify #(execute 'sh03-verify-reader-result (conj arguments %))]
+    (is (= :rejected (:status result)))
+    (is (= :accepted (:status (verify result))))
+    (is (= :rejected (:status (verify (assoc result :semantic-reader-template {:foreign (Object.)})))))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}

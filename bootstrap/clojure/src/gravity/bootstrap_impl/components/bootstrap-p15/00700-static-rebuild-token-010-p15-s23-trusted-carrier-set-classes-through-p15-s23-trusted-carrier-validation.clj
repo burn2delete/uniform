@@ -96,9 +96,11 @@
   ([value sorted-policy]
    (p15-s23-trusted-carrier-validation value sorted-policy :strict-native))
   ([value sorted-policy policy]
-   (when-not (contains? #{:strict-native :hosted-initializer} policy)
+   (when-not (contains? #{:strict-native :hosted-initializer :replay-value} policy)
      (throw (IllegalArgumentException. "Unknown native carrier policy")))
-   (let [hosted? (= :hosted-initializer policy) active (java.util.IdentityHashMap.)]
+   (let [hosted? (= :hosted-initializer policy)
+         views? (contains? #{:hosted-initializer :replay-value} policy)
+         active (java.util.IdentityHashMap.)]
      (loop [stack [[:visit value]]]
        (if (empty? stack)
          {:status :passed}
@@ -125,7 +127,7 @@
                      (vector? item)
                      (when-not (and (not= :unsupported kind)
                                     (or (= "clojure.lang.PersistentVector" class-name)
-                                        (and hosted? view?)))
+                                        (and views? view?)))
                        :untrusted-vector-class)
                      (set? item)
                      (when-not (and (not= :unsupported kind)
@@ -142,7 +144,7 @@
                        :untrusted-scalar-class))
                    reason (or reason
                               (when (and metadata? (not hosted?)) :carrier-metadata)
-                              (when (and hosted? view?)
+                              (when (and views? view?)
                                 (p15-s23-hosted-native-view-reason item active))
                               (when (and tracked? (.containsKey active item)) :cyclic-carrier))]
                (if reason

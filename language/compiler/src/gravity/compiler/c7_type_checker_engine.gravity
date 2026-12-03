@@ -18699,9 +18699,9 @@
   (sh08-ae-core-binding? binding module '=))
 
 (defn sh08-ae-operator? [binding module]
-  (if (= 'native-data-equal? (get binding :name))
+  (if (contains? '#{native-data-equal? native-data-matches?} (get binding :name))
     (if (= [:meta :jvm] [(get module :profile) (get module :target)])
-      (sh08-ae-core-binding? binding module 'native-data-equal?) false)
+      (sh08-ae-core-binding? binding module (get binding :name)) false)
     (sh08-ae-binding? binding module)))
 
 (defn sh08-ae-source [core node call edge nodes bindings types module]
@@ -18710,7 +18710,8 @@
         bid (get call :operator-binding-id) binding (get bindings bid) args (get call :argument-node-ids)
         arguments (sh08-ft-ordered-child-types args types)
         operation (get binding :name)
-        checked? (= 'native-data-equal? operation)
+        matching? (= 'native-data-matches? operation)
+        checked? (if matching? true (= 'native-data-equal? operation))
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :gravity.type/never (first remaining)) false (recur (rest remaining)))))
@@ -18732,7 +18733,8 @@
            (= [bid] (get node :resolved-binding-ids) (get operator :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id bid :binding-class :core
                :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
-           (contains? (if checked? '#{native-data-equal? gravity.core/native-data-equal?} '#{= gravity.core/=})
+           (contains? (if matching? '#{native-data-matches? gravity.core/native-data-matches?}
+                        (if checked? '#{native-data-equal? gravity.core/native-data-equal?} '#{= gravity.core/=}))
                       (get (get operator :attributes) :symbol))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
            (= (loop [i 0 out []] (if (= i (count children)) out
@@ -18753,14 +18755,15 @@
                (if (contains? #{nil :gravity.type/unknown} (first remaining)) false (recur (rest remaining))))))] )
       (let [header {:kind :gravity.type/applied-atomic-equality :version (if checked? :sh08-checked-native-data-equality-v1 :sh08-atomic-equality-v1)
        :operation operation :semantic-owner 'gravity.core
-       :intrinsic (if checked? :gravity.core/checked-native-data-equality :gravity.core/atomic-value-equality)
+       :intrinsic (if matching? :gravity.core/checked-native-data-match
+                    (if checked? :gravity.core/checked-native-data-equality :gravity.core/atomic-value-equality))
        :resolution :gravity.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
        :source-call call :source-edge edge :source-binding binding :argument-types arguments
        :equality-policy (if checked?
                          {:domain :opaque-compiler-data :comparison :structural-value
                           :carrier-validation :both-operands-before-comparison :operand-evaluation :left-then-right-once
-                          :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+                          :payload-evaluation :none :invalid-carrier (if matching? :false :reject) :safety :runtime-checked}
                          {:domain [:nil :boolean :character :string :symbol :keyword]
                          :same-family :value :cross-family :false :identity :unobserved
                          :strings :exact-valid-scalar-sequence :normalization :none :locale :none :numeric :unsupported})
@@ -18835,7 +18838,7 @@
       (let [binding (get (get context :ordering-bindings) (first (get node :resolved-binding-ids)))]
         (if (map? binding)
           (if (symbol? (get binding :name))
-            (if (contains? '#{= native-data-equal?} (get binding :name))
+            (if (contains? '#{= native-data-equal? native-data-matches?} (get binding :name))
               (if (keyword? (get binding :binding-class))
                 (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true) true) false) false) false)) false) false))
 

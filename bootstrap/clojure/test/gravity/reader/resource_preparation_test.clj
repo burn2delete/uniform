@@ -43,6 +43,7 @@
                  'native-vector-datum nth
                  'native-collection-count count
                  'native-data-equal? =
+                 'native-data-matches? =
                  'native-first-datum first
                  'native-first-map first
                  'native-nonempty? (comp boolean seq)
