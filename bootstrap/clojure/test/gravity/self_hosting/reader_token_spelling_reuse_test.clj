@@ -57,6 +57,15 @@
            ["#uuid \"f81d4fae:7dec-11d0-a765-00a0c91e6bf6\"" :rejected]]]
     (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
 
+(deftest reader-abbreviations-retain-the-prefix-span-and-generated-child
+  (let [result (execute 'sh03-read-source-unit (input "'sample" true))
+        [wrapper child] (:form-tree result)
+        origin (first (:generated-origin wrapper))]
+    (is (= :accepted (:status result)))
+    (is (= :quote (:reason origin)))
+    (is (= (:surface-span wrapper) (:from origin)))
+    (is (= (:form-id child) (:child-form-id origin)))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}

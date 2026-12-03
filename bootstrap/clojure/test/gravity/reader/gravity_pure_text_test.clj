@@ -38,12 +38,17 @@
   (intern *ns* 'sh03-all-unique? (fn [values] (= (count values) (count (set values)))))
   (doseq [[name port]
           {'native-value-kind (fn [value]
-                               (cond (map? value) :map (vector? value) :vector
+                               (cond (nil? value) :nil (map? value) :map (vector? value) :vector
                                      (keyword? value) :keyword (boolean? value) :boolean))
            'native-map-datum get
+           'native-vector-datum nth
+           'native-collection-count count
            'native-data-equal? =
            'native-first-datum first
+           'native-first-map first
            'native-nonempty? (comp boolean seq)
+           'exact-integer-add +'
+           'scalar-id-member? (fn [ids value] (boolean (some #(= value %) ids)))
            'native-rest-list #(apply list (rest %))
            'native-list-prepend-vector (fn [tail items] (apply list (concat items tail)))
            'native-traversal-items vec
@@ -57,11 +62,9 @@
                 sh03-semantic-extension-invocations sh03-semantic-extension-records
                 sh03-extension-records-have-invocations? sh03-digest-requests
                 sh03-construct-parsed-source-unit sh03-verify-reader-result]]
-    (let [form (get table name)]
-      (eval (if (= name 'sh03-reader-policy-valid?)
-              (let [[op function [parameter] & body] form]
-                (list* op function [parameter] body))
-              form)))))
+    (let [[op function parameters & body] (get table name)
+          names (into [] (remove #{:- 'CompilerDatum}) parameters)]
+      (eval (list* op function names body)))))
 
 (def ^:private policy
   {:artifact :gravity/sh03-reader-policy :schema-version 1 :retain-trivia true

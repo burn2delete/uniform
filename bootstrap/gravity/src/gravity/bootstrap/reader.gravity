@@ -3907,98 +3907,85 @@
       (conj records record)
       (assoc records form-index record))))
 
-(defn sh03-value-index [values candidate]
-  (loop [remaining values position 0]
-    (if (= (count remaining) 0)
-      nil
-      (if (= (first remaining) candidate)
-        position
-        (recur (rest remaining) (+ position 1))))))
+(defn sh03-value-index [values :- CompilerDatum candidate :- CompilerDatum]
+  (let [items (native-traversal-items values)
+        size (native-collection-count items)]
+    (loop [position 0]
+      (if (= position size)
+        (native-first-datum [nil])
+        (if (native-data-equal? (native-vector-datum items position) candidate)
+          (native-first-datum [position])
+          (recur (exact-integer-add position 1)))))))
 
-(defn sh03-record-by-id [records form-id]
-  (loop [remaining records]
-    (if (= (count remaining) 0)
-      nil
-      (let [record (first remaining)]
-        (if (if (= record nil)
-              false
-              (= (get record :form-id) form-id))
-          record
-          (recur (rest remaining)))))))
+(defn sh03-record-by-id [records :- CompilerDatum form-id :- CompilerDatum]
+  (let [items (native-traversal-items records)
+        size (native-collection-count items)]
+    (loop [position 0]
+      (if (= position size)
+        (native-first-datum [nil])
+        (let [record (native-vector-datum items position)]
+          (if (if (= (native-value-kind record) :map)
+                (native-data-equal? (native-map-datum record :form-id) form-id)
+                false)
+            record
+            (recur (exact-integer-add position 1))))))))
+
+(defn sh03-wrapper-value
+  [kind :- CompilerDatum abbreviation :- CompilerDatum tag :- CompilerDatum payload :- CompilerDatum]
+  (if (scalar-id-member? [:metadata-wrapper] kind)
+    payload
+    (if (scalar-id-member? [:tagged-literal] kind)
+      (native-first-datum [{:kind :tagged-literal :tag-codepoints tag :payload payload}])
+      (native-first-datum
+       [{:kind :list
+         :items [{:kind :symbol
+                  :name-codepoints (sh03-abbreviation-operator-codepoints abbreviation)}
+                 payload]}]))))
 
 (defn sh03-finalize-wrapper [tokens frame child-record]
-  (let [kind (get frame :wrapper-kind)
-        abbreviation (get frame :abbreviation)
-        child-values (get frame :child-values)
-        semantic-keys (get frame :semantic-keys)
-        metadata-value
-        (if (= kind :metadata-wrapper) (first child-values) nil)
-        target-value
-        (if (= kind :metadata-wrapper)
-          (second child-values)
-          (first child-values))
-        target-key
-        (if (= kind :metadata-wrapper)
-          (second semantic-keys)
-          (first semantic-keys))
-        value
-        (if (= kind :metadata-wrapper)
-          target-value
-          (if (= kind :tagged-literal)
-            {:kind :tagged-literal
-             :tag-codepoints (get frame :tag-codepoints)
-             :payload target-value}
-            {:kind :list
-             :items
-             [{:kind :symbol
-               :name-codepoints
-               (sh03-abbreviation-operator-codepoints (native-first-datum [abbreviation]))}
-              target-value]}))
-        semantic-key
-        (if (= kind :metadata-wrapper)
-          target-key
-          (if (= kind :tagged-literal)
-            {:kind :tagged-literal
-             :tag-codepoints (get frame :tag-codepoints)
-             :payload target-key}
-            {:kind :list
-             :items
-             [{:kind :symbol
-               :name-codepoints
-               (sh03-abbreviation-operator-codepoints (native-first-datum [abbreviation]))}
-              target-key]}))
-        start (get frame :open-token-index)
-        end (get child-record :close-token-index)
-        open-token (get frame :open-token)
-        close-token (get child-record :close-token)
+  (let [token-data (native-first-datum [tokens])
+        frame-data (native-first-datum [frame])
+        child (native-first-datum [child-record])
+        kind (native-map-datum frame-data :wrapper-kind)
+        abbreviation (native-map-datum frame-data :abbreviation)
+        tag (native-map-datum frame-data :tag-codepoints)
+        child-values (native-map-datum frame-data :child-values)
+        semantic-keys (native-map-datum frame-data :semantic-keys)
+        metadata? (scalar-id-member? [:metadata-wrapper] kind)
+        metadata-value (if metadata? (native-vector-datum child-values 0) (native-first-datum [nil]))
+        payload-position (if metadata? 1 0)
+        value (sh03-wrapper-value kind abbreviation tag (native-vector-datum child-values payload-position))
+        semantic-key (sh03-wrapper-value kind abbreviation tag (native-vector-datum semantic-keys payload-position))
+        start (native-map-datum frame-data :open-token-index)
+        end (native-map-datum child :close-token-index)
+        open-token (native-map-datum frame-data :open-token)
+        close-token (native-map-datum child :close-token)
         record
         (sh03-form-record
-         (get frame :form-id)
-         (get frame :form-index)
+         (native-map-datum frame-data :form-id)
+         (native-map-datum frame-data :form-index)
          kind nil
-         (get frame :parent-form-id)
-         (get frame :children)
+         (native-map-datum frame-data :parent-form-id)
+         (native-map-datum frame-data :children)
          open-token close-token start end
-         (sh03-token-range-span (native-first-datum [tokens])
-                                (native-first-datum [start]) (native-first-datum [end]))
-         (sh03-token-range-source-slice (native-first-datum [tokens])
-                                        (native-first-datum [start]) (native-first-datum [end]))
-         value semantic-key (sh03-frame-subtree-form-count (native-first-datum [frame]))
-         metadata-value abbreviation
-         (get frame :tag-codepoints))]
-    (if (= abbreviation nil)
-      record
-      (assoc
-       (assoc record
-              :surface-span
-              (get (sh03-token-at tokens start) :span))
-       :generated-origin
-       [{:kind :generated
-         :producer :reader-abbreviation
-         :reason abbreviation
-         :from (get (sh03-token-at tokens start) :span)
-         :child-form-id (get child-record :form-id)
-         :expanded-form value}]))))
+         (sh03-token-range-span token-data start end)
+         (sh03-token-range-source-slice token-data start end)
+         value semantic-key (sh03-frame-subtree-form-count frame-data)
+         metadata-value abbreviation tag)]
+    (if (scalar-id-member? [nil] abbreviation)
+      (native-first-map [record])
+      (let [surface-span (native-map-datum (native-vector-datum token-data (exact-integer-add start 0)) :span)]
+        (sh03-append-map
+         (native-first-datum [record])
+         (native-first-datum
+          [{:surface-span surface-span
+            :generated-origin
+            [{:kind :generated
+              :producer :reader-abbreviation
+              :reason abbreviation
+              :from surface-span
+              :child-form-id (native-map-datum child :form-id)
+              :expanded-form value}]}]))))))
 
 (defn sh03-attach-completed-form [tokens frames records roots root-values
                                   record value semantic-key]
@@ -4025,7 +4012,8 @@
             (let [first-form-id
                   (get (get frame :semantic-key-index) completed-key)
                   first-record
-                  (sh03-record-by-id result-records first-form-id)]
+                  (sh03-record-by-id (native-first-datum [result-records])
+                                     (native-first-datum [first-form-id]))]
               (sh03-frame-rejection
                "C2-SET" nil :duplicate-set-entry
                (get completed-record :span)
@@ -4765,7 +4753,8 @@
         (if (= (get form :kind) :tagged-literal)
           (if (= (get form :tag-codepoints) [116 101 120 116])
             (if (= (count (get form :children)) 1)
-              (if (= (get (sh03-record-by-id forms (first (get form :children)))
+              (if (= (get (sh03-record-by-id (native-first-datum [forms])
+                                             (native-first-datum [(first (get form :children))]))
                           :kind) :string)
                 (recur (rest remaining))
                 false)
@@ -4784,7 +4773,7 @@
             (let [form (first remaining)]
               (if (= (get form :kind) :tagged-literal)
                 (let [payload-id (first (get form :children))
-                      payload (sh03-record-by-id forms payload-id)
+                      payload (sh03-record-by-id (native-first-datum [forms]) (native-first-datum [payload-id]))
                       seed {:source-id {:digest-ref 1}
                             :source-content-id {:digest-ref 0}
                             :form-id (get form :form-id)
@@ -5348,7 +5337,7 @@
       (let [form (first remaining)]
         (if (= (get form :kind) :tagged-literal)
           (let [payload-id (first (get form :children))
-                payload (sh03-record-by-id forms payload-id)
+                payload (sh03-record-by-id (native-first-datum [forms]) (native-first-datum [payload-id]))
                 codepoints (get (get payload :value) :decoded-codepoints)]
             (if (if (= (get form :tag-codepoints) [114 101 115 111 117 114 99 101])
                   (if (= (count (get form :children)) 1)
