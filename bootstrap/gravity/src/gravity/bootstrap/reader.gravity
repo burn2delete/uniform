@@ -5136,18 +5136,20 @@
     (sh03-placeholder-reader-policy)))
 
 (defn sh03-rejected-result [source-unit source-bytes reader-policy rejection]
-  (let [rule (get rejection :rule)
-        engine (get rejection :engine)
-        reason (get rejection :reason)
-        span (get rejection :span)
-        raw (get rejection :raw)
-        facts (get rejection :facts)
-        token-id (get rejection :token-id)
-        form-id (get rejection :form-id)
-        related (if (= (get rejection :related) nil)
-                  []
-                  (get rejection :related))]
-  {:artifact :gravity/sh03-reader-result
+  (let [data (native-first-datum [rejection])
+        rule (native-map-datum data :rule)
+        engine (native-map-datum data :engine)
+        reason (native-map-datum data :reason)
+        span (native-map-datum data :span)
+        raw (native-map-datum data :raw)
+        facts (native-map-datum data :facts)
+        token-id (native-map-datum data :token-id)
+        form-id (native-map-datum data :form-id)
+        entries (native-map-datum data :related)
+        related (if (= (native-value-kind entries) :nil)
+                  (native-first-datum [[]])
+                  entries)]
+  (native-first-map [{:artifact :gravity/sh03-reader-result
    :schema-version 1
    :status :rejected
    :source-unit (sh03-semantic-source-unit source-unit reader-policy)
@@ -5196,7 +5198,7 @@
    [(sh03-diagnostic source-unit reader-policy rule engine reason span raw facts
                      token-id form-id related)]
    :bounds (sh03-bounds-record)
-   :execution-boundary (sh03-execution-boundary-record)}))
+   :execution-boundary (sh03-execution-boundary-record)}])))
 
 (defn sh03-invalid-input-result [source-unit source-bytes reader-policy
                                  rule reason facts]
@@ -5224,7 +5226,8 @@
 ; replay do not depend on a projected construction-work allowance.
 (defn sh03-construct-parsed-source-unit
   [source-unit source-bytes reader-policy tokens parsed]
-  (if (if (= (get reader-policy :extension-policy) :gravity/sealed-pure-text-reader)
+  (let [extension-policy (native-map-datum (native-first-datum [reader-policy]) :extension-policy)]
+  (if (if (scalar-id-member? [:gravity/sealed-pure-text-reader] extension-policy)
         (sh03-reader-sealed-text-forms-valid? (get parsed :form-tree))
         true)
                     (let [token-data (native-first-datum [tokens])
@@ -5256,9 +5259,9 @@
                           (sh03-deferred-literal-records
                            forms form-value-index)
                           extension-records
-                          (if (= (get reader-policy :extension-policy) :gravity/declared-input-reader)
+                          (if (scalar-id-member? [:gravity/declared-input-reader] extension-policy)
                             (get parsed :resource-extension-records)
-                          (if (= (get reader-policy :extension-policy) :gravity/sealed-pure-text-reader)
+                          (if (scalar-id-member? [:gravity/sealed-pure-text-reader] extension-policy)
                             [(sh03-reader-sealed-text-record raw-forms reader-policy)]
                             (sh03-reader-extension-invocation-records forms reader-policy)))
                           source-map
@@ -5272,7 +5275,7 @@
                            source-unit source-bytes reader-policy
                            semantic-template output-tokens forms value-table
                            extension-records)]
-                      {:artifact :gravity/sh03-reader-result
+                      (native-first-map [{:artifact :gravity/sh03-reader-result
                        :schema-version 1
                        :status :accepted
                        :source-unit
@@ -5292,7 +5295,7 @@
                        :semantic-error-deferment-record
                        {:artifact
                         :gravity/semantic-error-deferment-record
-                        :deferred? (> (count deferred) 0)
+                        :deferred? (native-nonempty? (native-first-datum [deferred]))
                         :deferred-literal-records deferred}
                        :reader-extension-invocation-records
                        extension-records
@@ -5309,12 +5312,12 @@
                        :diagnostics []
                        :bounds (sh03-bounds-record)
                        :execution-boundary
-                       (sh03-execution-boundary-record)})
+                       (sh03-execution-boundary-record)}]))
     (sh03-rejected-result
      source-unit source-bytes reader-policy
      {:rule "C2-EXTENSION" :engine nil :reason :sealed-pure-text-population
       :span (sh03-empty-span-at-byte 0) :raw nil :facts {}
-      :token-id nil :form-id nil :related []})))
+      :token-id nil :form-id nil :related []}))))
 
 (defn sh03-rejected-decoded-source-unit
   [source-unit source-bytes reader-policy decoded]
@@ -5511,19 +5514,20 @@
           (if (= phase :decode)
             (let [decoded (sh03-decode-source-bytes (native-first-datum [source-unit])
                                                     (native-first-datum [source-bytes]))]
-              (if (= (get decoded :status) :accepted)
-                (recur :scan (get decoded :characters) nil nil)
+              (if (scalar-id-member? [:accepted] (native-map-datum decoded :status))
+                (recur :scan (native-map-datum decoded :characters) nil nil)
                 (sh03-rejected-decoded-source-unit
                  source-unit source-bytes reader-policy decoded)))
             (if (= phase :scan)
               (let [scanned (sh03-scan-tokens (native-first-datum [characters]))]
-                (if (= (get scanned :status) :accepted)
-                  (recur :parse nil (get scanned :tokens) nil)
+                (if (scalar-id-member? [:accepted] (native-map-datum scanned :status))
+                  (recur :parse nil (native-map-datum scanned :tokens) nil)
                   (sh03-rejected-result
                    source-unit source-bytes reader-policy scanned)))
               (if (= phase :parse)
                 (let [parsed-result (sh03-parse-tokens tokens reader-policy)]
-                  (if (= (get parsed-result :status) :accepted)
+                  (if (scalar-id-member? [:accepted]
+                                         (native-map-datum (native-first-datum [parsed-result]) :status))
                     (recur :construct nil tokens parsed-result)
                     (sh03-rejected-result
                      source-unit source-bytes reader-policy parsed-result)))
