@@ -109,6 +109,24 @@
     (is (= -1 (operation 'sh03-decimal-digits-compare "0009" "10")))
     (is (= 0 (operation 'sh03-decimal-digits-compare "0009" "9")))))
 
+(deftest ratio-normalization-preserves-exact-signed-and-deferred-values
+  (let [semantic-key #(execute 'sh03-token-semantic-key [(first (:tokens (scan %)))])
+        digits #(mapv int %)]
+    (is (= {:kind :ratio :numerator -3 :denominator 4} (semantic-key "-6/8")))
+    (is (= {:kind :ratio :numerator 0 :denominator 0} (semantic-key "0/0")))
+    (is (= {:kind :ratio
+            :numerator {:artifact :gravity/arbitrary-precision-integer
+                        :sign :positive :radix 10 :digit-codepoints (digits "25000000000000000000")}
+            :denominator 1}
+           (semantic-key "125000000000000000000/5")))
+    (is (= {:quotient (digits "184") :remainder (digits "17")}
+           (execute 'sh03-decimal-digits-divmod [(digits "0012345") (digits "67")])))
+    (is (= (digits "1584") (execute 'sh03-decimal-digits-multiply-small [(digits "99") 16])))
+    (is (= {:kind :integer
+            :value {:artifact :gravity/arbitrary-precision-integer
+                    :sign :positive :radix 10 :digit-codepoints (digits "18446744073709551615")}}
+           (semantic-key "0xffffffffffffffff")))))
+
 (deftest decimal-descriptors-preserve-spelling-and-normalize-exact-value
   (let [descriptor #(get-in (scan %) [:tokens 0 :descriptor])
         ordinary (descriptor "-001.2300E+2")
@@ -164,6 +182,24 @@
          (execute 'sh03-semantic-value-token-index
                   [[{:token-id "token/1" :value-id "value/1"}
                     {:token-id "token/1" :value-id "value/2"}]]))))
+
+(deftest checked-token-ranges-preserve-inclusive-endpoints
+  (let [tokens (:tokens (scan "a b"))
+        first-span (:span (first tokens))
+        last-span (:span (last tokens))
+        eof (execute 'sh03-end-of-token-stream-span [tokens])]
+    (is (= 2 (execute 'sh03-skip-trivia [tokens 1])))
+    (is (= 3 (execute 'sh03-skip-trivia [tokens 3])))
+    (is (= {:encoding :utf-8 :bytes [97 32 98] :unicode-scalars [97 32 98]}
+           (execute 'sh03-token-range-raw [tokens 0 2])))
+    (is (= {:start (:start first-span) :end (:end last-span) :byte-start 0 :byte-end 3}
+           (execute 'sh03-token-range-span [tokens 0 2])))
+    (is (= [0 3 0 3] ((juxt :byte-start :byte-end :scalar-start :scalar-end)
+                       (execute 'sh03-token-range-source-slice [tokens 0 2]))))
+    (is (= [(:end last-span) (:end last-span) 3 3]
+           ((juxt :start :end :byte-start :byte-end) eof)))
+    (is (= [0 0] ((juxt :byte-start :byte-end)
+                   (execute 'sh03-end-of-token-stream-span [[]]))))))
 
 (deftest scanner-reuses-one-spelling-per-raw-token
   (let [pieces ["(" "foo" " " ":ns/key" " " "\"\u03bb\uD83D\uDE42\\n\"" " "

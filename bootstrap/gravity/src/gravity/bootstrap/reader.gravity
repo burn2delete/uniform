@@ -3124,49 +3124,54 @@
 (defn sh03-token-at [tokens position]
   (get tokens position))
 
-(defn sh03-skip-trivia [tokens position]
-  (loop [cursor position]
-    (if (= cursor (count tokens))
-      cursor
-      (if (sh03-token-trivia? (native-first-datum [(sh03-token-at tokens cursor)]))
-        (recur (+ cursor 1))
-        cursor))))
+(defn sh03-skip-trivia [tokens :- CompilerDatum position :- CompilerDatum]
+  (let [size (native-collection-count tokens)]
+    (loop [cursor (exact-integer-add position 0)]
+      (if (if (< cursor 0) true (>= cursor size))
+        cursor
+        (if (sh03-token-trivia? (native-vector-datum tokens cursor))
+          (recur (exact-integer-add cursor 1))
+          cursor)))))
 
-(defn sh03-token-range-raw [tokens start end]
-  (loop [position start bytes [] scalars []]
-    (if (= position (+ end 1))
-      {:encoding :utf-8 :bytes bytes :unicode-scalars scalars}
-      (let [raw (get (sh03-token-at tokens position) :raw)]
-        (recur (+ position 1)
-               (sh03-append (native-first-datum [bytes]) (native-map-datum raw :bytes))
-               (sh03-append (native-first-datum [scalars]) (native-map-datum raw :unicode-scalars)))))))
+(defn sh03-token-range-raw
+  [tokens :- CompilerDatum start :- CompilerDatum end :- CompilerDatum]
+  (let [stop (exact-integer-add end 1)]
+    (loop [position (exact-integer-add start 0)
+           bytes (native-traversal-items []) scalars (native-traversal-items [])]
+      (if (= position stop)
+        {:encoding :utf-8 :bytes bytes :unicode-scalars scalars}
+        (let [raw (native-map-datum (native-vector-datum tokens position) :raw)]
+          (recur (exact-integer-add position 1)
+                 (sh03-append (native-first-datum [bytes]) (native-map-datum raw :bytes))
+                 (sh03-append (native-first-datum [scalars]) (native-map-datum raw :unicode-scalars))))))))
 
-(defn sh03-token-range-span [tokens start end]
-  (let [first-span (get (sh03-token-at tokens start) :span)
-        last-span (get (sh03-token-at tokens end) :span)]
-    {:start (get first-span :start)
-     :end (get last-span :end)
-     :byte-start (get first-span :byte-start)
-     :byte-end (get last-span :byte-end)}))
+(defn sh03-token-range-span
+  [tokens :- CompilerDatum start :- CompilerDatum end :- CompilerDatum]
+  (let [first-span (native-map-datum (native-vector-datum tokens start) :span)
+        last-span (native-map-datum (native-vector-datum tokens end) :span)]
+    {:start (native-map-datum first-span :start)
+     :end (native-map-datum last-span :end)
+     :byte-start (native-map-datum first-span :byte-start)
+     :byte-end (native-map-datum last-span :byte-end)}))
 
-(defn sh03-token-range-source-slice [tokens start end]
-  (let [first-token (sh03-token-at tokens start)
-        last-token (sh03-token-at tokens end)]
+(defn sh03-token-range-source-slice
+  [tokens :- CompilerDatum start :- CompilerDatum end :- CompilerDatum]
+  (let [first-token (native-vector-datum tokens start)
+        last-token (native-vector-datum tokens end)]
     (sh03-source-slice
      (native-first-datum [(sh03-token-range-span tokens start end)])
-     (native-map-datum (native-first-datum [first-token]) :scalar-start)
-     (native-map-datum (native-first-datum [last-token]) :scalar-end))))
+     (native-map-datum first-token :scalar-start)
+     (native-map-datum last-token :scalar-end))))
 
-(defn sh03-end-of-token-stream-span [tokens]
-  (if (= (count tokens) 0)
-    (sh03-empty-span-at-byte 0)
-    (let [end-position
-          (get (get (sh03-token-at tokens (- (count tokens) 1)) :span)
-               :end)]
-      {:start end-position
-       :end end-position
-       :byte-start (get end-position :byte)
-       :byte-end (get end-position :byte)})))
+(defn sh03-end-of-token-stream-span [tokens :- CompilerDatum]
+  (let [size (native-collection-count tokens)]
+    (if (= size 0)
+      (native-first-map [(sh03-empty-span-at-byte 0)])
+      (let [token (native-vector-datum tokens (exact-integer-subtract size 1))
+            end-position (native-map-datum (native-map-datum token :span) :end)
+            byte-position (native-map-datum end-position :byte)]
+        (native-first-map
+         [{:start end-position :end end-position :byte-start byte-position :byte-end byte-position}])))))
 
 (defn sh03-form-id [index :- CompilerDatum]
   (sh03-ordinal-id "form/" index))
@@ -3200,126 +3205,130 @@
    :generated-origin []
    :origin :source})
 
-(defn sh03-atomic-output-form? [form]
-  (contains? #{:nil :boolean :integer :decimal :ratio :string :character
-               :symbol :keyword}
-             (get form :kind)))
+(defn sh03-atomic-output-form? [form :- CompilerDatum]
+  (scalar-id-member? [:nil :boolean :integer :decimal :ratio :string :character
+                      :symbol :keyword]
+                    (native-map-datum form :kind)))
 
-(defn sh03-compact-form-generated-origins [origins]
-  (loop [remaining origins result []]
-    (if (= (count remaining) 0)
-      result
-      (let [origin (first remaining)]
-        (recur
-         (rest remaining)
-         (conj result
-               {:kind (get origin :kind)
-                :producer (get origin :producer)
-                :reason (get origin :reason)
-                :from (get origin :from)
-                :child-form-id (get origin :child-form-id)}))))))
+(defn sh03-compact-form-generated-origins [origins :- CompilerDatum]
+  (let [items (native-traversal-items origins)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [origin (native-vector-datum items position)]
+          (recur
+           (exact-integer-add position 1)
+           (conj result
+                 (native-first-datum
+                  [{:kind (native-map-datum origin :kind)
+                    :producer (native-map-datum origin :producer)
+                    :reason (native-map-datum origin :reason)
+                    :from (native-map-datum origin :from)
+                    :child-form-id (native-map-datum origin :child-form-id)}]))))))))
 
-(defn sh03-semantic-value-id [form]
-  (str "value/" (get form :form-index)))
+(defn sh03-semantic-value-id [form :- CompilerDatum]
+  (sh03-ordinal-id "value/" (native-map-datum form :form-index)))
 
-(defn sh03-semantic-value-reference [form field]
+(defn sh03-semantic-value-reference [form :- CompilerDatum field :- CompilerDatum]
   {:artifact :gravity/semantic-value-reference
    :schema-version 1
    :value-id (sh03-semantic-value-id form)
    :field field})
 
-(defn sh03-semantic-value-entry [tokens form]
+(defn sh03-semantic-value-entry [tokens :- CompilerDatum form :- CompilerDatum]
   (let [open-token
-        (sh03-token-at tokens (get form :open-token-index))
+        (native-vector-datum tokens (native-map-datum form :open-token-index))
         source-slice
-        (sh03-source-slice
-         (native-map-datum (native-first-datum [form]) :span)
-         (native-map-datum (native-first-datum [open-token]) :scalar-start)
-         (native-map-datum (native-first-datum [open-token]) :scalar-end))
-        descriptor (get form :value)]
+        (native-first-datum
+         [(sh03-source-slice (native-map-datum form :span)
+                             (native-map-datum open-token :scalar-start)
+                             (native-map-datum open-token :scalar-end))])
+        descriptor (native-map-datum form :value)]
     {:artifact :gravity/semantic-value
      :schema-version 1
      :value-id (sh03-semantic-value-id form)
-     :form-id (get form :form-id)
-     :token-id (get form :open-token)
-     :kind (get form :kind)
+     :form-id (native-map-datum form :form-id)
+     :token-id (native-map-datum form :open-token)
+     :kind (native-map-datum form :kind)
      :descriptor
-     (if (if (map? descriptor) (contains? descriptor :raw) false)
-       (assoc descriptor :raw source-slice)
+     (if (if (= :map (native-value-kind descriptor)) (sh03-map-has-raw? descriptor) false)
+       (native-first-datum [(sh03-append-map descriptor (native-first-datum [{:raw source-slice}]))])
        descriptor)
-     :semantic-key (get form :semantic-key)}))
+     :semantic-key (native-map-datum form :semantic-key)}))
 
-(defn sh03-semantic-value-table [tokens forms]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (let [form (first remaining)]
-        (if (sh03-atomic-output-form? form)
-          (recur
-           (rest remaining)
-           (conj result (sh03-semantic-value-entry tokens form)))
-          (recur (rest remaining) result))))))
+(defn sh03-semantic-value-table [tokens :- CompilerDatum forms :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [form (native-vector-datum items position)
+              next-position (exact-integer-add position 1)]
+          (if (sh03-atomic-output-form? form)
+            (recur next-position (conj result (native-first-datum [(sh03-semantic-value-entry tokens form)])))
+            (recur next-position result)))))))
 
-(defn sh03-semantic-value-form-index [value-table]
-  (loop [remaining value-table result {}]
-    (if (= (count remaining) 0)
-      result
-      (let [entry (first remaining)]
-        (recur
-         (rest remaining)
-         (assoc result (get entry :form-id) entry))))))
+(defn sh03-semantic-value-form-index [value-table :- CompilerDatum]
+  (let [items (native-traversal-items value-table)
+        size (native-collection-count items)]
+    (loop [position size entries (native-rest-list [])]
+      (if (= position 0)
+        (native-entry-list-to-map entries)
+        (let [previous (exact-integer-subtract position 1)
+              entry (native-vector-datum items previous)]
+          (recur previous (native-list-prepend-vector entries [[(native-map-datum entry :form-id) entry]])))))))
 
-(defn sh03-compact-form-record [tokens form]
-  (let [open-position (get form :open-token-index)
-        close-position (get form :close-token-index)
-        open-token (sh03-token-at tokens open-position)
-        close-token (sh03-token-at tokens close-position)
+(defn sh03-compact-form-record [tokens :- CompilerDatum form :- CompilerDatum]
+  (let [open-token (native-vector-datum tokens (native-map-datum form :open-token-index))
+        close-token (native-vector-datum tokens (native-map-datum form :close-token-index))
         source-slice
         (sh03-source-slice
-         (native-map-datum (native-first-datum [form]) :span)
-         (native-map-datum (native-first-datum [open-token]) :scalar-start)
-         (native-map-datum (native-first-datum [close-token]) :scalar-end))]
-    (assoc
-     (assoc
-      (assoc
-       (assoc
-        (assoc form :raw source-slice)
-        :value
-        (if (sh03-atomic-output-form? form)
-          (sh03-semantic-value-reference form :descriptor)
-          nil))
-       :semantic-key
-       (if (sh03-atomic-output-form? form)
-         (sh03-semantic-value-reference form :semantic-key)
-         nil))
-      :metadata nil)
-     :generated-origin
-     (sh03-compact-form-generated-origins
-      (get form :generated-origin)))))
+         (native-map-datum form :span)
+         (native-map-datum open-token :scalar-start)
+         (native-map-datum close-token :scalar-end))
+        atomic? (sh03-atomic-output-form? form)
+        nil-data (native-first-datum [nil])]
+    (sh03-append-map
+     form
+     (native-first-datum
+      [{:raw source-slice
+        :value (if atomic?
+                 (native-first-datum [(sh03-semantic-value-reference form (native-first-datum [:descriptor]))])
+                 nil-data)
+        :semantic-key (if atomic?
+                        (native-first-datum [(sh03-semantic-value-reference form (native-first-datum [:semantic-key]))])
+                        nil-data)
+        :metadata nil
+        :generated-origin (sh03-compact-form-generated-origins (native-map-datum form :generated-origin))}]))))
 
-(defn sh03-compact-form-records [tokens forms]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (recur
-       (rest remaining)
-       (conj result
-             (sh03-compact-form-record tokens (first remaining)))))))
+(defn sh03-compact-form-records [tokens :- CompilerDatum forms :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur
+         (exact-integer-add position 1)
+         (conj result
+               (native-first-datum [(sh03-compact-form-record tokens (native-vector-datum items position))])))))))
 
 (defn sh03-form-value-reference [form-id]
   {:artifact :gravity/form-value-reference
    :schema-version 1
    :form-id form-id})
 
-(defn sh03-absolute-integer [value]
-  (if (< value 0) (- 0 value) value))
+(defn sh03-absolute-integer [value :- CompilerDatum]
+  (let [number (exact-integer-add value 0)]
+    (if (< number 0) (exact-integer-subtract 0 number) number)))
 
-(defn sh03-greatest-common-divisor [left right]
+(defn sh03-greatest-common-divisor [left :- CompilerDatum right :- CompilerDatum]
   (loop [a (sh03-absolute-integer left)
          b (sh03-absolute-integer right)]
     (if (= b 0)
       (if (= a 0) 1 a)
-      (recur b (- a (* (quot a b) b))))))
+      (recur b (exact-integer-subtract a
+                (exact-integer-multiply (nonnegative-integer-quotient a b) b))))))
 
 (defn sh03-decimal-digits-compare [left :- CompilerDatum right :- CompilerDatum]
   (let [left-items (sh03-trim-leading-zeroes left)
@@ -3341,27 +3350,29 @@
                   1
                   (recur (exact-integer-add position 1)))))))))))
 
-(defn sh03-decimal-digits-multiply-small [digits factor]
-  (if (= factor 0)
-    [48]
-    (loop [position (- (count digits) 1) carry 0 result []]
-      (if (< position 0)
-        (sh03-trim-leading-zeroes
-         (native-first-datum
-          [(if (= carry 0)
-             result
-             (sh03-append (native-first-datum [[(+ 48 carry)]])
-                          (native-first-datum [result])))]))
-        (let [value
-              (+ (* (- (first (subvec digits position (+ position 1))) 48)
-                    factor)
-                 carry)
-              next-carry (quot value 10)
-              next-digit (- value (* next-carry 10))]
-          (recur (- position 1)
-                 next-carry
-                 (sh03-append (native-first-datum [[(+ 48 next-digit)]])
-                              (native-first-datum [result]))))))))
+(defn sh03-decimal-digits-multiply-small [digits :- CompilerDatum factor :- CompilerDatum]
+  (let [multiplier (exact-integer-add factor 0)]
+    (if (= multiplier 0)
+      (native-traversal-items [48])
+      (let [items (native-traversal-items digits)]
+        (loop [position (exact-integer-subtract (native-collection-count items) 1)
+               carry 0 result (native-traversal-items [])]
+          (if (< position 0)
+            (sh03-trim-leading-zeroes
+             (native-first-datum
+              [(if (= carry 0)
+                 result
+                 (sh03-append
+                  (native-first-datum [(sh03-nonnegative-integer-decimal-digits (native-first-datum [carry]))])
+                  (native-first-datum [result])))]))
+            (let [digit (exact-integer-subtract (native-vector-ordinal items position) 48)
+                  value (exact-integer-add (exact-integer-multiply digit multiplier) carry)
+                  next-carry (nonnegative-integer-quotient value 10)
+                  next-digit (exact-integer-subtract value (exact-integer-multiply next-carry 10))]
+              (recur (exact-integer-subtract position 1)
+                     next-carry
+                     (sh03-append (native-first-datum [[(exact-integer-add 48 next-digit)]])
+                                  (native-first-datum [result]))))))))))
 
 (defn sh03-decimal-digits-add [left :- CompilerDatum right :- CompilerDatum]
   (let [left-items (native-traversal-items left)
@@ -3415,154 +3426,152 @@
                  (sh03-append (native-first-datum [[(exact-integer-add 48 digit)]])
                               (native-first-datum [result]))))))))
 
-(defn sh03-decimal-quotient-digit [remainder divisor]
+(defn sh03-decimal-quotient-digit [remainder :- CompilerDatum divisor :- CompilerDatum]
   (loop [candidate 9]
     (if (= candidate 0)
       0
       (if (>= (sh03-decimal-digits-compare
-               (native-first-datum [remainder])
-               (native-first-datum [(sh03-decimal-digits-multiply-small divisor candidate)]))
+               remainder
+               (native-first-datum
+                [(sh03-decimal-digits-multiply-small divisor (native-first-datum [candidate]))]))
               0)
         candidate
-        (recur (- candidate 1))))))
+        (recur (exact-integer-subtract candidate 1))))))
 
-(defn sh03-decimal-digits-divmod [dividend divisor]
-  (loop [remaining (sh03-trim-leading-zeroes (native-first-datum [dividend]))
-         remainder [48]
-         quotient []]
-    (if (= (count remaining) 0)
-      {:quotient (sh03-trim-leading-zeroes (native-first-datum [quotient]))
-       :remainder (sh03-trim-leading-zeroes (native-first-datum [remainder]))}
-      (let [next-remainder
-            (sh03-trim-leading-zeroes
-             (native-first-datum [(conj remainder (first remaining))]))
-            digit (sh03-decimal-quotient-digit next-remainder divisor)
-            product (sh03-decimal-digits-multiply-small divisor digit)
-            reduced
-            (if (= digit 0)
-              next-remainder
-              (sh03-decimal-digits-subtract
-               (native-first-datum [next-remainder]) (native-first-datum [product])))]
-        (recur (rest remaining)
-               reduced
-               (conj quotient (+ 48 digit)))))))
+(defn sh03-decimal-digits-divmod [dividend :- CompilerDatum divisor :- CompilerDatum]
+  (let [items (sh03-trim-leading-zeroes dividend)
+        size (native-collection-count items)]
+    (loop [position 0 remainder (native-traversal-items [48]) quotient (native-traversal-items [])]
+      (if (= position size)
+        {:quotient (sh03-trim-leading-zeroes (native-first-datum [quotient]))
+         :remainder (sh03-trim-leading-zeroes (native-first-datum [remainder]))}
+        (let [next-remainder
+              (sh03-trim-leading-zeroes
+               (native-first-datum [(conj remainder (native-vector-datum items position))]))
+              remainder-data (native-first-datum [next-remainder])
+              digit (sh03-decimal-quotient-digit remainder-data divisor)
+              product (sh03-decimal-digits-multiply-small divisor (native-first-datum [digit]))
+              reduced
+              (if (= digit 0)
+                next-remainder
+                (sh03-decimal-digits-subtract remainder-data (native-first-datum [product])))]
+          (recur (exact-integer-add position 1)
+                 reduced
+                 (conj quotient (native-first-datum [(exact-integer-add 48 digit)]))))))))
 
-(defn sh03-decimal-digits-gcd [left right]
-  (loop [left (sh03-trim-leading-zeroes (native-first-datum [left]))
-         right (sh03-trim-leading-zeroes (native-first-datum [right]))]
-    (if (= right [48])
-      (if (= left [48]) [49] left)
-      (recur right
-             (get (sh03-decimal-digits-divmod left right) :remainder)))))
+(defn sh03-decimal-digits-gcd [left :- CompilerDatum right :- CompilerDatum]
+  (let [zero-digits (native-first-datum [[48]])]
+    (loop [left (native-first-datum [(sh03-trim-leading-zeroes left)])
+           right (native-first-datum [(sh03-trim-leading-zeroes right)])]
+      (if (native-data-equal? right zero-digits)
+        (if (native-data-equal? left zero-digits) (native-first-datum [[49]]) left)
+        (recur right (native-map-datum (sh03-decimal-digits-divmod left right) :remainder))))))
 
-(defn sh03-canonical-ratio-number [sign digits]
-  (let [digits (sh03-trim-leading-zeroes (native-first-datum [digits]))
-        digit-data (native-first-datum [digits])
+(defn sh03-canonical-ratio-number [sign :- CompilerDatum digits :- CompilerDatum]
+  (let [digit-data (native-first-datum [(sh03-trim-leading-zeroes digits)])
         radix (native-first-datum [10])]
-    (if (= digits [48])
-      0
+    (if (native-data-equal? digit-data (native-first-datum [[48]]))
+      (native-first-datum [0])
       (if (sh03-host-integer-magnitude-safe? digit-data radix)
-        (* sign (sh03-parse-unsigned-integer digit-data radix))
-        (sh03-arbitrary-integer-value (native-first-datum [sign]) radix digit-data)))))
+        (native-first-datum [(exact-integer-multiply sign (sh03-parse-unsigned-integer digit-data radix))])
+        (native-first-datum [(sh03-arbitrary-integer-value sign radix digit-data)])))))
 
-(defn sh03-decimal-digits-add-small [digits addend]
-  (loop [position (- (count digits) 1) carry addend result []]
-    (if (< position 0)
-      (sh03-trim-leading-zeroes
-       (native-first-datum
-        [(if (= carry 0)
-           result
-           (sh03-append (native-first-datum [[(+ 48 carry)]])
-                        (native-first-datum [result])))]))
-      (let [value
-            (+ (- (first (subvec digits position (+ position 1))) 48)
-               carry)
-            next-carry (quot value 10)
-            next-digit (- value (* next-carry 10))]
-        (recur (- position 1)
-               next-carry
-               (sh03-append (native-first-datum [[(+ 48 next-digit)]])
-                            (native-first-datum [result])))))))
+(defn sh03-decimal-digits-add-small [digits :- CompilerDatum addend :- CompilerDatum]
+  (let [items (native-traversal-items digits)]
+    (loop [position (exact-integer-subtract (native-collection-count items) 1)
+           carry (exact-integer-add addend 0) result (native-traversal-items [])]
+      (if (< position 0)
+        (sh03-trim-leading-zeroes
+         (native-first-datum
+          [(if (= carry 0)
+             result
+             (sh03-append
+              (native-first-datum [(sh03-nonnegative-integer-decimal-digits (native-first-datum [carry]))])
+              (native-first-datum [result])))]))
+        (let [value (exact-integer-add
+                     (exact-integer-subtract (native-vector-ordinal items position) 48)
+                     carry)
+              next-carry (nonnegative-integer-quotient value 10)
+              next-digit (exact-integer-subtract value (exact-integer-multiply next-carry 10))]
+          (recur (exact-integer-subtract position 1)
+                 next-carry
+                 (sh03-append (native-first-datum [[(exact-integer-add 48 next-digit)]])
+                              (native-first-datum [result]))))))))
 
-(defn sh03-radix-digits-to-decimal [digits radix]
-  (loop [remaining digits result [48]]
-    (if (= (count remaining) 0)
-      (sh03-trim-leading-zeroes (native-first-datum [result]))
-      (recur
-       (rest remaining)
-       (sh03-decimal-digits-add-small
-        (sh03-decimal-digits-multiply-small result radix)
-        (sh03-digit-value (native-first-datum [(first remaining)])))))))
+(defn sh03-radix-digits-to-decimal [digits :- CompilerDatum radix :- CompilerDatum]
+  (let [items (native-traversal-items digits)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [48])]
+      (if (= position size)
+        (sh03-trim-leading-zeroes (native-first-datum [result]))
+        (let [product (sh03-decimal-digits-multiply-small (native-first-datum [result]) radix)
+              digit (sh03-digit-value (native-vector-datum items position))]
+          (recur (exact-integer-add position 1)
+                 (sh03-decimal-digits-add-small (native-first-datum [product]) (native-first-datum [digit]))))))))
 
-(defn sh03-integer-semantic-number [value]
-  (if (integer? value)
+(defn sh03-integer-semantic-number [value :- CompilerDatum]
+  (if (= :integer (native-value-kind value))
     value
-    (let [sign (if (= (get value :sign) :negative) -1 1)
+    (let [sign (native-first-datum [(if (scalar-id-member? [:negative] (native-map-datum value :sign)) -1 1)])
+          radix (native-map-ordinal value :radix)
+          digits (native-map-datum value :digit-codepoints)
           decimal-digits
-          (if (= (get value :radix) 10)
-            (sh03-trim-leading-zeroes (native-map-datum value :digit-codepoints))
-            (sh03-radix-digits-to-decimal
-             (get value :digit-codepoints) (get value :radix)))]
-      (sh03-canonical-ratio-number sign decimal-digits))))
+          (if (= radix 10)
+            (sh03-trim-leading-zeroes digits)
+            (sh03-radix-digits-to-decimal digits (native-first-datum [radix])))]
+      (sh03-canonical-ratio-number sign (native-first-datum [decimal-digits])))))
 
-(defn sh03-ratio-semantic-key [descriptor]
+(defn sh03-ratio-semantic-key [descriptor :- CompilerDatum]
   (let [numerator-components
         (sh03-signed-components (native-map-datum descriptor :numerator-spelling))
         numerator-sign (native-map-datum numerator-components :sign)
         numerator-digits
-        (sh03-trim-leading-zeroes (native-map-datum numerator-components :digits))
+        (native-first-datum [(sh03-trim-leading-zeroes (native-map-datum numerator-components :digits))])
         denominator-digits
-        (sh03-trim-leading-zeroes (native-map-datum descriptor :denominator-spelling))]
-    (if (= denominator-digits [48])
-      {:kind :ratio
-       :numerator
-       (sh03-canonical-ratio-number numerator-sign numerator-digits)
-       :denominator 0}
+        (native-first-datum [(sh03-trim-leading-zeroes (native-map-datum descriptor :denominator-spelling))])]
+    (if (native-data-equal? denominator-digits (native-first-datum [[48]]))
+      (native-first-map
+       [{:kind :ratio :numerator (sh03-canonical-ratio-number numerator-sign numerator-digits) :denominator 0}])
       (let [divisor
             (sh03-decimal-digits-gcd numerator-digits denominator-digits)
             normalized-numerator
-            (get (sh03-decimal-digits-divmod numerator-digits divisor)
-                 :quotient)
+            (native-map-datum (sh03-decimal-digits-divmod numerator-digits divisor) :quotient)
             normalized-denominator
-            (get (sh03-decimal-digits-divmod denominator-digits divisor)
-                 :quotient)]
-        {:kind :ratio
-         :numerator
-         (sh03-canonical-ratio-number numerator-sign normalized-numerator)
-         :denominator
-         (sh03-canonical-ratio-number 1 normalized-denominator)}))))
+            (native-map-datum (sh03-decimal-digits-divmod denominator-digits divisor) :quotient)]
+        (native-first-map
+         [{:kind :ratio
+           :numerator (sh03-canonical-ratio-number numerator-sign normalized-numerator)
+           :denominator (sh03-canonical-ratio-number (native-first-datum [1]) normalized-denominator)}])))))
 
 
-(defn sh03-token-semantic-key [token]
-  (let [descriptor (get token :descriptor)
-        kind (get descriptor :kind)]
-    (if (= kind :nil)
-      {:kind :nil}
-      (if (= kind :boolean)
-        {:kind :boolean :value (get descriptor :value)}
-        (if (= kind :integer)
-          {:kind :integer
-           :value (sh03-integer-semantic-number (get descriptor :value))}
-          (if (= kind :ratio)
-            (sh03-ratio-semantic-key descriptor)
-            (if (= kind :decimal)
-              (get descriptor :semantic-key)
-              (if (= kind :string)
-                {:kind :string
-                 :decoded-codepoints (get descriptor :decoded-codepoints)}
-              (if (= kind :character)
-                {:kind :character :codepoint (get descriptor :codepoint)}
-                (if (= kind :symbol)
-                  {:kind :symbol
-                   :name-codepoints (get descriptor :name-codepoints)}
-                  (if (= kind :keyword)
-                    {:kind :keyword
-                     :name-codepoints (get descriptor :name-codepoints)}
-                    descriptor)))))))))))
+(defn sh03-token-semantic-key [token :- CompilerDatum]
+  (let [descriptor (native-map-datum token :descriptor)
+        kind (if (= :map (native-value-kind descriptor))
+               (native-map-datum descriptor :kind)
+               (native-first-datum [nil]))]
+    (if (scalar-id-member? [:nil] kind)
+      (native-first-datum [{:kind :nil}])
+      (if (scalar-id-member? [:boolean] kind)
+        (native-first-datum [{:kind :boolean :value (native-map-datum descriptor :value)}])
+        (if (scalar-id-member? [:integer] kind)
+          (native-first-datum
+           [{:kind :integer :value (sh03-integer-semantic-number (native-map-datum descriptor :value))}])
+          (if (scalar-id-member? [:ratio] kind)
+            (native-first-datum [(sh03-ratio-semantic-key descriptor)])
+            (if (scalar-id-member? [:decimal] kind)
+              (native-map-datum descriptor :semantic-key)
+              (if (scalar-id-member? [:string] kind)
+                (native-first-datum [{:kind :string
+                                      :decoded-codepoints (native-map-datum descriptor :decoded-codepoints)}])
+                (if (scalar-id-member? [:character] kind)
+                  (native-first-datum [{:kind :character :codepoint (native-map-datum descriptor :codepoint)}])
+                  (if (scalar-id-member? [:symbol :keyword] kind)
+                    (native-first-datum [{:kind kind :name-codepoints (native-map-datum descriptor :name-codepoints)}])
+                    descriptor))))))))))
 
 
-(defn sh03-not-equal? [left right]
-  (if (= left right) false true))
+(defn sh03-not-equal? [left :- CompilerDatum right :- CompilerDatum]
+  (if (native-data-equal? left right) false true))
 
 
 
@@ -3570,53 +3579,51 @@
 
 
 
-(defn sh03-current-parent-id [frames]
-  (if (= (count frames) 0)
-    nil
-    (get (first frames) :form-id)))
+(defn sh03-current-parent-id [frames :- CompilerDatum]
+  (if (native-nonempty? frames)
+    (native-map-datum (native-first-datum frames) :form-id)
+    (native-first-datum [nil])))
 
-(defn sh03-abbreviation-placement-valid? [frames abbreviation]
-  (if (contains? #{:unquote :splice-unquote} abbreviation)
+(defn sh03-abbreviation-placement-valid? [frames :- CompilerDatum abbreviation :- CompilerDatum]
+  (if (scalar-id-member? [:unquote :splice-unquote] abbreviation)
     (loop [remaining frames collection-observed false]
-      (if (= (count remaining) 0)
-        false
-        (let [frame (first remaining)]
-          (if (= (get frame :abbreviation) :syntax-quote)
-            (if (= abbreviation :splice-unquote)
+      (if (native-nonempty? remaining)
+        (let [frame (native-first-datum remaining)]
+          (if (scalar-id-member? [:syntax-quote] (native-map-datum frame :abbreviation))
+            (if (scalar-id-member? [:splice-unquote] abbreviation)
               collection-observed
               true)
             (recur
-             (rest remaining)
-             (if (= (get frame :frame-kind) :collection)
+             (native-first-datum [(native-rest-list remaining)])
+             (if (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
                true
-               collection-observed))))))
+               collection-observed))))
+        false))
     true))
 
-(defn sh03-abbreviation-operator-codepoints [abbreviation]
-  (if (= abbreviation :quote)
-    [113 117 111 116 101]
-    (if (= abbreviation :syntax-quote)
-      [115 121 110 116 97 120 45 113 117 111 116 101]
-      (if (= abbreviation :unquote)
-        [117 110 113 117 111 116 101]
-        (if (= abbreviation :splice-unquote)
-          [115 112 108 105 99 101 45 117 110 113 117 111 116 101]
-          [100 101 114 101 102])))))
+(defn sh03-abbreviation-operator-codepoints [abbreviation :- CompilerDatum]
+  (if (scalar-id-member? [:quote] abbreviation)
+    (native-traversal-items [113 117 111 116 101])
+    (if (scalar-id-member? [:syntax-quote] abbreviation)
+      (native-traversal-items [115 121 110 116 97 120 45 113 117 111 116 101])
+      (if (scalar-id-member? [:unquote] abbreviation)
+        (native-traversal-items [117 110 113 117 111 116 101])
+        (if (scalar-id-member? [:splice-unquote] abbreviation)
+          (native-traversal-items [115 112 108 105 99 101 45 117 110 113 117 111 116 101])
+          (native-traversal-items [100 101 114 101 102]))))))
 
-(defn sh03-collection-kind-from-token [token]
-  (let [kind (get token :kind)]
-    (if (= kind :list-open)
+(defn sh03-collection-kind-from-token [token :- CompilerDatum]
+  (let [kind (native-map-datum token :kind)]
+    (if (scalar-id-member? [:list-open] kind)
       :list
-      (if (= kind :vector-open)
+      (if (scalar-id-member? [:vector-open] kind)
         :vector
-        (if (= kind :map-open) :map :set)))))
+        (if (scalar-id-member? [:map-open] kind) :map :set)))))
 
-(defn sh03-collection-value [kind child-values]
-  (if (= kind :map)
-    {:kind :map :entries child-values}
-    (if (= kind :set)
-      {:kind :set :items child-values}
-      {:kind kind :items child-values})))
+(defn sh03-collection-value [kind :- CompilerDatum child-values :- CompilerDatum]
+  (if (scalar-id-member? [:map] kind)
+    (native-first-map [{:kind :map :entries child-values}])
+    (native-first-map [{:kind kind :items child-values}])))
 
 (defn sh03-semantic-map [semantic-keys]
   (loop [remaining semantic-keys result {}]
@@ -3632,35 +3639,39 @@
       {:kind :set :items (set semantic-keys)}
       {:kind kind :items semantic-keys})))
 
-(defn sh03-metadata-form-kind? [kind]
-  (contains? #{:keyword :symbol :map} kind))
+(defn sh03-metadata-form-kind? [kind :- CompilerDatum]
+  (scalar-id-member? [:keyword :symbol :map] kind))
 
-(defn sh03-metadata-map-keys-valid? [record]
-  (let [entries (get (get record :value) :entries)]
-    (loop [remaining entries]
-      (if (= (count remaining) 0)
-        true
-        (let [key-kind (get (first remaining) :kind)]
-          (if (contains? #{:keyword :symbol} key-kind)
-            (recur (subvec remaining 2 (count remaining)))
-            false))))))
+(defn sh03-metadata-map-keys-valid? [record :- CompilerDatum]
+  (let [entries (native-map-datum (native-map-datum record :value) :entries)
+        length (native-collection-count entries)]
+    (loop [position 0]
+      (if (< position length)
+        (if (scalar-id-member? [:keyword :symbol]
+                               (native-map-datum (native-vector-datum entries position) :kind))
+          (recur (exact-integer-add position 2))
+          false)
+        true))))
 
-(defn sh03-metadata-form-valid? [record]
-  (let [kind (get record :kind)]
-    (if (contains? #{:keyword :symbol} kind)
+(defn sh03-metadata-form-valid? [record :- CompilerDatum]
+  (let [kind (native-map-datum record :kind)]
+    (if (scalar-id-member? [:keyword :symbol] kind)
       true
-      (if (= kind :map)
+      (if (scalar-id-member? [:map] kind)
         (sh03-metadata-map-keys-valid? record)
         false))))
 
-(defn sh03-metadata-target-valid? [record]
-  (let [kind (get record :kind)
-        value (get record :value)]
-    (if (contains? #{:symbol :list :vector :map :set
-                     :abbreviation :metadata-wrapper}
-                   kind)
+(defn sh03-metadata-target-valid? [record :- CompilerDatum]
+  (let [kind (native-map-datum record :kind)
+        value (native-map-datum record :value)]
+    (if (scalar-id-member? [:symbol :list :vector :map :set
+                            :abbreviation :metadata-wrapper]
+                           kind)
       true
-      (= (get value :artifact) :gravity/deferred-ratio-literal))))
+      (if (= (native-value-kind value) :map)
+        (scalar-id-member? [:gravity/deferred-ratio-literal]
+                           (native-map-datum value :artifact))
+        false))))
 
 (defn sh03-codepoint-position [codepoints position]
   (get codepoints position))
@@ -3878,14 +3889,17 @@
          :semantic-key-index semantic-key-index)]
     result))
 
-(defn sh03-sum-integers [values]
-  (loop [remaining values result 0]
-    (if (= (count remaining) 0)
-      result
-      (recur (rest remaining) (+ result (first remaining))))))
+(defn sh03-sum-integers [values :- CompilerDatum]
+  (let [length (native-collection-count values)]
+    (loop [position 0 result 0]
+      (if (< position length)
+        (recur (exact-integer-add position 1)
+               (exact-integer-add result (native-vector-ordinal values position)))
+        result))))
 
-(defn sh03-frame-subtree-form-count [frame]
-  (+ 1 (sh03-sum-integers (get frame :subtree-form-counts))))
+(defn sh03-frame-subtree-form-count [frame :- CompilerDatum]
+  (exact-integer-add
+   1 (sh03-sum-integers (native-map-datum frame :subtree-form-counts))))
 
 (defn sh03-records-with-form [records record]
   (let [form-index (get record :form-index)]
@@ -3938,7 +3952,7 @@
              :items
              [{:kind :symbol
                :name-codepoints
-               (sh03-abbreviation-operator-codepoints abbreviation)}
+               (sh03-abbreviation-operator-codepoints (native-first-datum [abbreviation]))}
               target-value]}))
         semantic-key
         (if (= kind :metadata-wrapper)
@@ -3951,7 +3965,7 @@
              :items
              [{:kind :symbol
                :name-codepoints
-               (sh03-abbreviation-operator-codepoints abbreviation)}
+               (sh03-abbreviation-operator-codepoints (native-first-datum [abbreviation]))}
               target-key]}))
         start (get frame :open-token-index)
         end (get child-record :close-token-index)
@@ -3965,9 +3979,11 @@
          (get frame :parent-form-id)
          (get frame :children)
          open-token close-token start end
-         (sh03-token-range-span tokens start end)
-         (sh03-token-range-source-slice tokens start end)
-         value semantic-key (sh03-frame-subtree-form-count frame)
+         (sh03-token-range-span (native-first-datum [tokens])
+                                (native-first-datum [start]) (native-first-datum [end]))
+         (sh03-token-range-source-slice (native-first-datum [tokens])
+                                        (native-first-datum [start]) (native-first-datum [end]))
+         value semantic-key (sh03-frame-subtree-form-count (native-first-datum [frame]))
          metadata-value abbreviation
          (get frame :tag-codepoints))]
     (if (= abbreviation nil)
@@ -4032,8 +4048,8 @@
           (let [child-count (count (get frame :children))]
             (if (if (= (get frame :wrapper-kind) :metadata-wrapper)
                   (if (= child-count 0)
-                    (sh03-metadata-form-valid? completed-record)
-                    (sh03-metadata-target-valid? completed-record))
+                    (sh03-metadata-form-valid? (native-first-datum [completed-record]))
+                    (sh03-metadata-target-valid? (native-first-datum [completed-record])))
                   true)
               (let [updated
                     (sh03-frame-with-child
@@ -4083,7 +4099,7 @@
    :form-id (sh03-form-id (native-first-datum [form-index]))
    :form-index form-index
    :parent-form-id parent-id
-   :collection-kind (sh03-collection-kind-from-token token)
+   :collection-kind (sh03-collection-kind-from-token (native-first-datum [token]))
    :open-token (get token :token-id)
    :open-token-index token-position
    :closes-codepoint (get token :closes-codepoint)
@@ -4131,7 +4147,7 @@
 
 (defn sh03-atomic-form [token token-position form-index parent-id]
   (let [descriptor (get token :descriptor)
-        semantic-key (sh03-token-semantic-key token)
+        semantic-key (sh03-token-semantic-key (native-first-datum [token]))
         form-id (sh03-form-id (native-first-datum [form-index]))]
     (sh03-form-record
      form-id form-index (get token :kind) nil parent-id []
@@ -4147,7 +4163,8 @@
 (defn sh03-finalize-collection [tokens frame close-token close-position]
   (let [kind (get frame :collection-kind)
         child-values (get frame :child-values)
-        value (sh03-collection-value kind child-values)
+        value (sh03-collection-value (native-first-datum [kind])
+                                     (native-first-datum [child-values]))
         start (get frame :open-token-index)]
     (sh03-form-record
      (get frame :form-id)
@@ -4158,12 +4175,14 @@
      (get frame :open-token)
      (get close-token :token-id)
      start close-position
-     (sh03-token-range-span tokens start close-position)
-     (sh03-token-range-source-slice tokens start close-position)
+     (sh03-token-range-span (native-first-datum [tokens])
+                            (native-first-datum [start]) (native-first-datum [close-position]))
+     (sh03-token-range-source-slice (native-first-datum [tokens])
+                                    (native-first-datum [start]) (native-first-datum [close-position]))
      value
      (sh03-collection-semantic-key
       kind (get frame :semantic-keys))
-     (sh03-frame-subtree-form-count frame)
+     (sh03-frame-subtree-form-count (native-first-datum [frame]))
      nil nil nil)))
 
 
@@ -4175,7 +4194,7 @@
          records []
          roots []
          root-values []]
-    (let [cursor (sh03-skip-trivia tokens position)]
+    (let [cursor (sh03-skip-trivia (native-first-datum [tokens]) (native-first-datum [position]))]
       (if (= cursor (count tokens))
         (if (= (count frames) 0)
           (let [namespace-validation
@@ -4202,7 +4221,7 @@
                   nil)]
             (sh03-frame-rejection
              rule engine :unexpected-end-of-source
-             (sh03-end-of-token-stream-span tokens)
+             (sh03-end-of-token-stream-span (native-first-datum [tokens]))
              (get (sh03-token-at tokens
                                  (get frame :open-token-index))
                   :raw)
@@ -4211,7 +4230,7 @@
               :token-id (get frame :open-token)})))
         (let [token (sh03-token-at tokens cursor)
                 kind (get token :kind)
-                parent-id (sh03-current-parent-id frames)]
+                parent-id (sh03-current-parent-id (native-first-datum [frames]))]
             (if (contains? #{:list-open :vector-open :map-open :set-open} kind)
               (recur (+ cursor 1)
                        (+ next-form-index 1)
@@ -4221,7 +4240,8 @@
                        (conj records nil) roots root-values)
               (if (= kind :abbreviation)
                 (if (sh03-abbreviation-placement-valid?
-                     frames (get token :abbreviation))
+                     (native-first-datum [frames])
+                     (native-map-datum (native-first-datum [token]) :abbreviation))
                   (recur (+ cursor 1)
                            (+ next-form-index 1)
                            (conj frames
@@ -4296,13 +4316,13 @@
                                "C2-MAP" "STAGE1READER005"
                                :odd-map-arity
                                (sh03-token-range-span
-                                tokens
-                                (get frame :open-token-index)
-                                cursor)
+                                (native-first-datum [tokens])
+                                (native-map-datum (native-first-datum [frame]) :open-token-index)
+                                (native-first-datum [cursor]))
                                (sh03-token-range-source-slice
-                                tokens
-                                (get frame :open-token-index)
-                                cursor)
+                                (native-first-datum [tokens])
+                                (native-map-datum (native-first-datum [frame]) :open-token-index)
+                                (native-first-datum [cursor]))
                                {:observed-child-count
                                 (count (get frame :children))
                                 :token-id (get token :token-id)
@@ -5178,26 +5198,29 @@
   (if (if (= (get reader-policy :extension-policy) :gravity/sealed-pure-text-reader)
         (sh03-reader-sealed-text-forms-valid? (get parsed :form-tree))
         true)
-                    (let [raw-output-tokens
+                    (let [token-data (native-first-datum [tokens])
+                          raw-output-tokens
                           (sh03-filter-output-tokens
-                           (native-first-datum [tokens])
+                           token-data
                            (scalar-id-member? [true]
                                               (native-map-datum (native-first-datum [reader-policy]) :retain-trivia)))
                           raw-forms (get parsed :form-tree)
+                          form-data (native-first-datum [raw-forms])
                           roots (get parsed :top-level-form-ids)
                           values (get parsed :top-level-values)
                           value-table
-                          (sh03-semantic-value-table tokens raw-forms)
+                          (sh03-semantic-value-table token-data form-data)
+                          value-data (native-first-datum [value-table])
                           token-value-index
-                          (sh03-semantic-value-token-index (native-first-datum [value-table]))
+                          (sh03-semantic-value-token-index value-data)
                           form-value-index
-                          (sh03-semantic-value-form-index value-table)
+                          (sh03-semantic-value-form-index value-data)
                           output-tokens
                           (sh03-compact-token-records
-                           (native-first-datum [raw-output-tokens])
+                           raw-output-tokens
                            (native-first-datum [token-value-index]))
                           forms
-                          (sh03-compact-form-records tokens raw-forms)
+                          (sh03-compact-form-records token-data form-data)
                           literals
                           (sh03-literal-records forms form-value-index)
                           deferred
