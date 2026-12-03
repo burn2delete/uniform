@@ -5408,10 +5408,10 @@
    :retain-trivia true :enabled-reader-tags [[114 101 115 111 117 114 99 101]]
    :extension-policy :gravity/declared-input-reader})
 
-(defn reader-resource-returns-valid? [source-unit resources invocations]
-  (let [source (native-first-datum [source-unit])
-        resource-items (native-traversal-items (native-first-datum [resources]))
-        returned-items (native-traversal-items (native-first-datum [invocations]))
+(defn reader-resource-returns-valid?
+  [source-unit :- CompilerDatum resources :- CompilerDatum invocations :- CompilerDatum]
+  (let [resource-items (native-traversal-items resources)
+        returned-items (native-traversal-items invocations)
         size (native-collection-count resource-items)]
     (if (= size (native-collection-count returned-items))
       (loop [position 0]
@@ -5432,7 +5432,7 @@
                     (if
                      (if (native-data-matches?
                           (native-first-datum [[id payload-id span (native-map-datum resource :raw)
-                                               (native-map-datum source :source-content-hash) id payload-id span]])
+                                               (native-map-datum source-unit :source-content-hash) id payload-id span]])
                           (native-first-datum [[(native-map-datum invocation :form-id)
                                                (native-map-datum invocation :payload-form-id)
                                                (native-map-datum invocation :span)
@@ -5464,7 +5464,9 @@
   (let [verification (reader-verify-resource-preparation source-unit source-bytes preparation)]
     (if (scalar-id-member? [:accepted] (native-map-datum verification :status))
       (let [prepared (native-first-datum [preparation])]
-        (if (reader-resource-returns-valid? source-unit (native-map-datum prepared :resources) invocations)
+        (if (reader-resource-returns-valid?
+             (native-first-datum [source-unit]) (native-map-datum prepared :resources)
+             (native-first-datum [invocations]))
           (let [policy (reader-resource-policy)
                 record {:artifact :gravity/reader-extension-invocation :schema-version 3
                         :policy policy
