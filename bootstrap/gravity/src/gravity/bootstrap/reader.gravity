@@ -4895,101 +4895,113 @@
    :deferred-form-ids (sh03-form-ids-from-records deferred)
    :reader-extension-record-count (count extension-records)})
 
-(defn sh03-semantic-generated-origins [origins]
-  (loop [remaining origins result []]
-    (if (= (count remaining) 0)
-      result
-      (let [origin (first remaining)]
-        (recur
-         (rest remaining)
-         (conj result
-               {:kind (get origin :kind)
-                :producer (get origin :producer)
-                :reason (get origin :reason)
-                :child-form-id (get origin :child-form-id)}))))))
-
-(defn sh03-semantic-form-identity [form]
-  {:form-id (get form :form-id)
-   :form-index (get form :form-index)
-   :kind (get form :kind)
-   :collection-kind (get form :collection-kind)
-   :parent-form-id (get form :parent-form-id)
-   :children (get form :children)
-   :semantic-key (get form :semantic-key)
-   :abbrev (get form :abbrev)
-   :tag-codepoints (get form :tag-codepoints)
-   :generated-origin
-   (sh03-semantic-generated-origins (get form :generated-origin))})
-
-(defn sh03-semantic-form-tree [forms]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (recur (rest remaining)
-             (conj result
-                   (sh03-semantic-form-identity (first remaining)))))))
-
-(defn sh03-semantic-value-identity [entry]
-  {:value-id (get entry :value-id)
-   :form-id (get entry :form-id)
-   :kind (get entry :kind)
-   :descriptor (assoc (get entry :descriptor) :raw nil)
-   :semantic-key (get entry :semantic-key)})
-
-(defn sh03-semantic-value-identities [value-table]
-  (loop [remaining value-table result []]
-    (if (= (count remaining) 0)
-      result
-      (recur
-       (rest remaining)
-       (conj result
-             (sh03-semantic-value-identity (first remaining)))))))
-
-(defn sh03-semantic-extension-invocations [invocations]
-  (loop [remaining invocations result []]
-    (if (= (count remaining) 0)
-      result
-      (let [invocation (first remaining)]
-        (recur
-         (rest remaining)
-         (conj result
-               {:form-id (get invocation :form-id)
-                :payload-form-id (get invocation :payload-form-id)
-                :raw (get invocation :raw)}))))))
-
-(defn sh03-semantic-extension-records [records retain-trivia]
-  (if retain-trivia
-    records
-    (loop [remaining records result []]
-      (if (= (count remaining) 0)
+(defn sh03-semantic-generated-origins [origins :- CompilerDatum]
+  (let [items (native-traversal-items origins)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
         result
-        (let [record (first remaining)]
-          (if (= (get record :schema-version) 2)
-            (recur (rest remaining) (conj result record))
+        (let [origin (native-vector-datum items position)]
           (recur
-           (rest remaining)
+           (exact-integer-add position 1)
            (conj result
-                 {:artifact (get record :artifact)
-                  :schema-version (get record :schema-version)
-                  :tag (get record :tag)
-                  :tag-codepoints (get record :tag-codepoints)
-                  :handler (get record :handler)
-                  :handler-policy (get record :handler-policy)
-                  :build-effects (get record :build-effects)
-                  :capabilities (get record :capabilities)
-                  :profiles (get record :profiles)
-                  :invocations
-                  (sh03-semantic-extension-invocations
-                   (get record :invocations))
-                  :status (get record :status)}))))))))
+                 {:kind (native-map-datum origin :kind)
+                  :producer (native-map-datum origin :producer)
+                  :reason (native-map-datum origin :reason)
+                  :child-form-id (native-map-datum origin :child-form-id)})))))))
 
-(defn sh03-extension-records-have-invocations? [records]
-  (loop [remaining records]
-    (if (= (count remaining) 0)
-      false
-      (if (> (count (get (first remaining) :invocations)) 0)
-        true
-        (recur (rest remaining))))))
+(defn sh03-semantic-form-identity [form :- CompilerDatum]
+  {:form-id (native-map-datum form :form-id)
+   :form-index (native-map-datum form :form-index)
+   :kind (native-map-datum form :kind)
+   :collection-kind (native-map-datum form :collection-kind)
+   :parent-form-id (native-map-datum form :parent-form-id)
+   :children (native-map-datum form :children)
+   :semantic-key (native-map-datum form :semantic-key)
+   :abbrev (native-map-datum form :abbrev)
+   :tag-codepoints (native-map-datum form :tag-codepoints)
+   :generated-origin
+   (sh03-semantic-generated-origins (native-map-datum form :generated-origin))})
+
+(defn sh03-semantic-form-tree [forms :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur (exact-integer-add position 1)
+               (conj result
+                     (sh03-semantic-form-identity (native-vector-datum items position))))))))
+
+(defn sh03-semantic-value-identity [entry :- CompilerDatum]
+  {:value-id (native-map-datum entry :value-id)
+   :form-id (native-map-datum entry :form-id)
+   :kind (native-map-datum entry :kind)
+   :descriptor (sh03-append-map
+                (native-map-datum entry :descriptor) (native-first-datum [{:raw nil}]))
+   :semantic-key (native-map-datum entry :semantic-key)})
+
+(defn sh03-semantic-value-identities [value-table :- CompilerDatum]
+  (let [items (native-traversal-items value-table)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur (exact-integer-add position 1)
+               (conj result
+                     (sh03-semantic-value-identity (native-vector-datum items position))))))))
+
+(defn sh03-semantic-extension-invocations [invocations :- CompilerDatum]
+  (let [items (native-traversal-items invocations)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [invocation (native-vector-datum items position)]
+          (recur
+           (exact-integer-add position 1)
+           (conj result
+                 {:form-id (native-map-datum invocation :form-id)
+                  :payload-form-id (native-map-datum invocation :payload-form-id)
+                  :raw (native-map-datum invocation :raw)})))))))
+
+(defn sh03-semantic-extension-records [records :- CompilerDatum retain-trivia]
+  (let [items (native-traversal-items records)]
+    (if retain-trivia
+      items
+      (let [size (native-collection-count items)]
+        (loop [position 0 result (native-traversal-items [])]
+          (if (= position size)
+            result
+            (let [record (native-vector-datum items position)
+                  schema (native-map-datum record :schema-version)]
+              (if (scalar-id-member? [2] schema)
+                (recur (exact-integer-add position 1) (conj result record))
+                (recur
+                 (exact-integer-add position 1)
+                 (conj result
+                       {:artifact (native-map-datum record :artifact)
+                        :schema-version schema
+                        :tag (native-map-datum record :tag)
+                        :tag-codepoints (native-map-datum record :tag-codepoints)
+                        :handler (native-map-datum record :handler)
+                        :handler-policy (native-map-datum record :handler-policy)
+                        :build-effects (native-map-datum record :build-effects)
+                        :capabilities (native-map-datum record :capabilities)
+                        :profiles (native-map-datum record :profiles)
+                        :invocations
+                        (sh03-semantic-extension-invocations (native-map-datum record :invocations))
+                        :status (native-map-datum record :status)}))))))))))
+
+(defn sh03-extension-records-have-invocations? [records :- CompilerDatum]
+  (let [items (native-traversal-items records)
+        size (native-collection-count items)]
+    (loop [position 0]
+      (if (= position size)
+        false
+        (if (native-nonempty? (native-map-datum (native-vector-datum items position) :invocations))
+          true
+          (recur (exact-integer-add position 1)))))))
 
 (defn sh03-digest-requests
   [source-unit source-bytes reader-policy semantic-template
@@ -4997,14 +5009,16 @@
   (let [
         retain-trivia (get reader-policy :retain-trivia)
         form-identity
-        (if retain-trivia forms (sh03-semantic-form-tree forms))
+        (if retain-trivia
+          (native-traversal-items (native-first-datum [forms]))
+          (sh03-semantic-form-tree (native-first-datum [forms])))
         value-identity
         (if retain-trivia
-          value-table
-          (sh03-semantic-value-identities value-table))
+          (native-traversal-items (native-first-datum [value-table]))
+          (sh03-semantic-value-identities (native-first-datum [value-table])))
         semantic-extension-records
         (sh03-semantic-extension-records
-         extension-records retain-trivia)]
+         (native-first-datum [extension-records]) retain-trivia)]
     [{:key :source-content
       :ordinal 0
       :algorithm :sha256
@@ -5056,7 +5070,7 @@
       :encoding :gravity-canonical-edn-v1
       :depends-on
       (if (sh03-extension-records-have-invocations?
-           semantic-extension-records)
+           (native-first-datum [semantic-extension-records]))
         (if (= (get reader-policy :extension-policy) :gravity/sealed-pure-text-reader)
           [0 1 3]
           [0 3])

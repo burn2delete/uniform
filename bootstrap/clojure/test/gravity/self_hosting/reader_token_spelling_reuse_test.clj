@@ -57,6 +57,20 @@
            ["#uuid \"f81d4fae:7dec-11d0-a765-00a0c91e6bf6\"" :rejected]]]
     (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
 
+(deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
+  (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
+               :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}
+               :semantic-key {:kind :symbol :name-codepoints [97]}}
+        invocation {:form-id "form/1" :payload-form-id "form/2" :raw [97] :other :omit}
+        v1 {:schema-version 1 :invocations [invocation] :other :omit}
+        v2 {:schema-version 2 :invocations [invocation] :other :keep}]
+    (is (= (assoc-in entry [:descriptor :raw] nil)
+           (execute 'sh03-semantic-value-identity [entry])))
+    (is (= [v1 v2] (execute 'sh03-semantic-extension-records [[v1 v2] true])))
+    (let [[first-record second-record] (execute 'sh03-semantic-extension-records [[v1 v2] false])]
+      (is (= [(dissoc invocation :other)] (:invocations first-record)))
+      (is (= v2 second-record)))))
+
 (deftest integer-literals-preserve-native-and-arbitrary-representations
   (let [read-integer #(execute 'sh03-integer-value [(mapv int %)])]
     (doseq [[prefix radix native-width] [["" 10 18] ["0x" 16 15] ["0b" 2 62]]]
