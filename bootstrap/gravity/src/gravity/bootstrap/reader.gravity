@@ -3121,9 +3121,6 @@
               (recur next-position result)
               (recur next-position (conj result token)))))))))
 
-(defn sh03-token-at [tokens position]
-  (get tokens position))
-
 (defn sh03-skip-trivia [tokens :- CompilerDatum position :- CompilerDatum]
   (let [size (native-collection-count tokens)]
     (loop [cursor (exact-integer-add position 0)]
@@ -4084,30 +4081,30 @@
                 :form-id (get completed-record :form-id)
                 :token-id (get completed-record :open-token)}))))))))
 
-(defn sh03-open-collection-frame [token token-position form-index parent-id]
+(defn sh03-open-collection-frame [token :- CompilerDatum token-position form-index parent-id]
   {:frame-kind :collection
    :form-id (sh03-form-id (native-first-datum [form-index]))
    :form-index form-index
    :parent-form-id parent-id
-   :collection-kind (sh03-collection-kind-from-token (native-first-datum [token]))
-   :open-token (get token :token-id)
+   :collection-kind (sh03-collection-kind-from-token token)
+   :open-token (native-map-datum token :token-id)
    :open-token-index token-position
-   :closes-codepoint (get token :closes-codepoint)
+   :closes-codepoint (native-map-datum token :closes-codepoint)
    :children []
    :child-values []
    :semantic-keys []
    :subtree-form-counts []
    :semantic-key-index {}})
 
-(defn sh03-open-wrapper-frame [token token-position form-index parent-id]
-  (let [abbreviation (get token :abbreviation)
-        metadata? (= abbreviation :metadata)]
+(defn sh03-open-wrapper-frame [token :- CompilerDatum token-position form-index parent-id]
+  (let [abbreviation (native-map-datum token :abbreviation)
+        metadata? (scalar-id-member? [:metadata] abbreviation)]
     {:frame-kind :wrapper
      :wrapper-kind (if metadata? :metadata-wrapper :abbreviation)
      :form-id (sh03-form-id (native-first-datum [form-index]))
      :form-index form-index
      :parent-form-id parent-id
-     :open-token (get token :token-id)
+     :open-token (native-map-datum token :token-id)
      :open-token-index token-position
      :abbreviation abbreviation
      :tag-codepoints nil
@@ -4118,16 +4115,16 @@
      :subtree-form-counts []
      :semantic-key-index {}}))
 
-(defn sh03-open-tag-frame [token token-position form-index parent-id]
+(defn sh03-open-tag-frame [token :- CompilerDatum token-position form-index parent-id]
   {:frame-kind :wrapper
    :wrapper-kind :tagged-literal
    :form-id (sh03-form-id (native-first-datum [form-index]))
    :form-index form-index
    :parent-form-id parent-id
-   :open-token (get token :token-id)
+   :open-token (native-map-datum token :token-id)
    :open-token-index token-position
    :abbreviation nil
-   :tag-codepoints (get token :tag-codepoints)
+   :tag-codepoints (native-map-datum token :tag-codepoints)
    :expected-children 1
    :children []
    :child-values []
@@ -4135,229 +4132,202 @@
    :subtree-form-counts []
    :semantic-key-index {}})
 
-(defn sh03-atomic-form [token token-position form-index parent-id]
-  (let [descriptor (get token :descriptor)
-        semantic-key (sh03-token-semantic-key (native-first-datum [token]))
+(defn sh03-atomic-form [token :- CompilerDatum token-position form-index parent-id]
+  (let [descriptor (native-map-datum token :descriptor)
+        semantic-key (sh03-token-semantic-key token)
+        token-id (native-map-datum token :token-id)
+        span (native-map-datum token :span)
         form-id (sh03-form-id (native-first-datum [form-index]))]
     (sh03-form-record
-     form-id form-index (get token :kind) nil parent-id []
-     (get token :token-id) (get token :token-id)
+     form-id form-index (native-map-datum token :kind) nil parent-id []
+     token-id token-id
      token-position token-position
-     (get token :span)
+     span
      (sh03-source-slice
-      (native-map-datum (native-first-datum [token]) :span)
-      (native-map-datum (native-first-datum [token]) :scalar-start)
-      (native-map-datum (native-first-datum [token]) :scalar-end))
+      span (native-map-datum token :scalar-start) (native-map-datum token :scalar-end))
      descriptor semantic-key 1 nil nil nil)))
 
-(defn sh03-finalize-collection [tokens frame close-token close-position]
-  (let [kind (get frame :collection-kind)
-        child-values (get frame :child-values)
-        value (sh03-collection-value (native-first-datum [kind])
-                                     (native-first-datum [child-values]))
-        start (get frame :open-token-index)]
+(defn sh03-finalize-collection
+  [tokens :- CompilerDatum frame :- CompilerDatum close-token :- CompilerDatum close-position]
+  (let [kind (native-map-datum frame :collection-kind)
+        value (sh03-collection-value kind (native-map-datum frame :child-values))
+        start (native-map-datum frame :open-token-index)
+        end (native-first-datum [close-position])]
     (sh03-form-record
-     (get frame :form-id)
-     (get frame :form-index)
+     (native-map-datum frame :form-id)
+     (native-map-datum frame :form-index)
      kind kind
-     (get frame :parent-form-id)
-     (get frame :children)
-     (get frame :open-token)
-     (get close-token :token-id)
+     (native-map-datum frame :parent-form-id)
+     (native-map-datum frame :children)
+     (native-map-datum frame :open-token)
+     (native-map-datum close-token :token-id)
      start close-position
-     (sh03-token-range-span (native-first-datum [tokens])
-                            (native-first-datum [start]) (native-first-datum [close-position]))
-     (sh03-token-range-source-slice (native-first-datum [tokens])
-                                    (native-first-datum [start]) (native-first-datum [close-position]))
+     (sh03-token-range-span tokens start end)
+     (sh03-token-range-source-slice tokens start end)
      value
-     (sh03-collection-semantic-key
-      (native-first-datum [kind])
-      (native-map-datum (native-first-datum [frame]) :semantic-keys))
-     (sh03-frame-subtree-form-count (native-first-datum [frame]))
+     (sh03-collection-semantic-key kind (native-map-datum frame :semantic-keys))
+     (sh03-frame-subtree-form-count frame)
      nil nil nil)))
 
 
-(defn sh03-parse-tokens [tokens reader-policy]
-  (let [bounds (sh03-bounds-record)]
-  (loop [position 0
-         next-form-index 0
-         frames (list)
-         records []
-         roots []
-         root-values []]
-    (let [cursor (sh03-skip-trivia (native-first-datum [tokens]) (native-first-datum [position]))]
-      (if (= cursor (count tokens))
-        (if (= (count frames) 0)
-          (let [namespace-validation
-                (sh03-validate-namespace-shape
-                 records roots root-values)]
-            (if (= (get namespace-validation :status) :accepted)
-              {:status :accepted
-               :form-tree records
-               :top-level-form-ids roots
-               :top-level-values root-values}
-              namespace-validation))
-          (let [frame (first frames)
-                rule
-                (if (= (get frame :frame-kind) :collection)
-                  "C2-DELIMITER"
-                  (if (= (get frame :wrapper-kind) :metadata-wrapper)
-                    "C2-METADATA"
-                    (if (= (get frame :wrapper-kind) :tagged-literal)
-                      "C2-EXTENSION"
-                      "C2-ABBREV")))
-                engine
-                (if (= (get frame :frame-kind) :collection)
-                  "STAGE1READER002"
-                  nil)]
-            (sh03-frame-rejection
-             rule engine :unexpected-end-of-source
-             (sh03-end-of-token-stream-span (native-first-datum [tokens]))
-             (get (sh03-token-at tokens
-                                 (get frame :open-token-index))
-                  :raw)
-             {:open-form-id (get frame :form-id)
-              :form-id (get frame :form-id)
-              :token-id (get frame :open-token)})))
-        (let [token (sh03-token-at tokens cursor)
-                kind (get token :kind)
-                parent-id (sh03-current-parent-id (native-first-datum [frames]))]
-            (if (contains? #{:list-open :vector-open :map-open :set-open} kind)
-              (recur (+ cursor 1)
-                       (+ next-form-index 1)
-                       (conj frames
-                             (sh03-open-collection-frame
-                              token cursor next-form-index parent-id))
-                       (conj records nil) roots root-values)
-              (if (= kind :abbreviation)
-                (if (sh03-abbreviation-placement-valid?
-                     (native-first-datum [frames])
-                     (native-map-datum (native-first-datum [token]) :abbreviation))
-                  (recur (+ cursor 1)
-                           (+ next-form-index 1)
-                           (conj frames
-                                 (sh03-open-wrapper-frame
-                                  token cursor next-form-index parent-id))
-                           (conj records nil) roots root-values)
+(defn sh03-parse-tokens [tokens :- CompilerDatum reader-policy :- CompilerDatum]
+  (let [bounds (sh03-bounds-record)
+        token-count (native-collection-count tokens)
+        enabled-tags (native-map-datum reader-policy :enabled-reader-tags)
+        extension-policy (native-map-datum reader-policy :extension-policy)]
+    (loop [position 0
+           next-form-index 0
+           frames (native-rest-list [])
+           records (native-traversal-items [])
+           roots (native-traversal-items [])
+           root-values (native-traversal-items [])]
+      (let [cursor (sh03-skip-trivia tokens (native-first-datum [position]))
+            frames-data (native-first-datum [frames])]
+        (if (= cursor token-count)
+          (if (native-nonempty? frames)
+            (let [frame (native-first-datum frames)
+                  collection? (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
+                  wrapper-kind (native-map-datum frame :wrapper-kind)
+                  rule (if collection?
+                         "C2-DELIMITER"
+                         (if (scalar-id-member? [:metadata-wrapper] wrapper-kind)
+                           "C2-METADATA"
+                           (if (scalar-id-member? [:tagged-literal] wrapper-kind)
+                             "C2-EXTENSION"
+                             "C2-ABBREV")))
+                  engine (if collection?
+                           (native-first-datum ["STAGE1READER002"])
+                           (native-first-datum [nil]))
+                  open-token (native-vector-datum tokens (native-map-datum frame :open-token-index))]
+              (sh03-frame-rejection
+               rule engine :unexpected-end-of-source
+               (sh03-end-of-token-stream-span tokens)
+               (native-map-datum open-token :raw)
+               {:open-form-id (native-map-datum frame :form-id)
+                :form-id (native-map-datum frame :form-id)
+                :token-id (native-map-datum frame :open-token)}))
+            (let [validation (sh03-validate-namespace-shape records roots root-values)]
+              (if (scalar-id-member? [:accepted] (native-map-datum validation :status))
+                (native-first-map
+                 [{:status :accepted
+                   :form-tree records
+                   :top-level-form-ids roots
+                   :top-level-values root-values}])
+                validation)))
+          (let [token (native-vector-datum tokens cursor)
+                kind (native-map-datum token :kind)
+                parent-id (sh03-current-parent-id frames-data)
+                next-position (exact-integer-add cursor 1)]
+            (if (scalar-id-member? [:list-open :vector-open :map-open :set-open] kind)
+              (recur next-position
+                     (exact-integer-add next-form-index 1)
+                     (native-list-prepend-vector
+                      frames [(sh03-open-collection-frame token cursor next-form-index parent-id)])
+                     (conj records nil) roots root-values)
+              (if (scalar-id-member? [:abbreviation] kind)
+                (if (sh03-abbreviation-placement-valid? frames-data (native-map-datum token :abbreviation))
+                  (recur next-position
+                         (exact-integer-add next-form-index 1)
+                         (native-list-prepend-vector
+                          frames [(sh03-open-wrapper-frame token cursor next-form-index parent-id)])
+                         (conj records nil) roots root-values)
                   (sh03-frame-rejection
                    "C2-ABBREV" nil :invalid-abbreviation-placement
-                   (get token :span) (get token :raw)
-                   {:abbreviation (get token :abbreviation)
-                    :token-id (get token :token-id)
+                   (native-map-datum token :span) (native-map-datum token :raw)
+                   {:abbreviation (native-map-datum token :abbreviation)
+                    :token-id (native-map-datum token :token-id)
                     :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
-                (if (= kind :reader-tag)
-                  (if (sh03-vector-contains?
-                       (native-map-datum reader-policy :enabled-reader-tags)
-                       (native-map-datum token :tag-codepoints))
-                    (recur (+ cursor 1)
-                             (+ next-form-index 1)
-                             (conj frames
-                                   (if (contains? #{:gravity/sealed-pure-text-reader
-                                                   :gravity/declared-input-reader-preparation}
-                                                 (get reader-policy :extension-policy))
-                                     (assoc (sh03-open-tag-frame
-                                             token cursor next-form-index parent-id)
-                                            :extension-policy
-                                            (get reader-policy :extension-policy))
-                                     (sh03-open-tag-frame
-                                      token cursor next-form-index parent-id)))
-                             (conj records nil) roots root-values)
+                (if (scalar-id-member? [:reader-tag] kind)
+                  (if (sh03-vector-contains? enabled-tags (native-map-datum token :tag-codepoints))
+                    (let [frame (native-first-datum [(sh03-open-tag-frame token cursor next-form-index parent-id)])
+                          tagged (if (scalar-id-member? [:gravity/sealed-pure-text-reader
+                                                         :gravity/declared-input-reader-preparation]
+                                                       extension-policy)
+                                   (native-first-datum
+                                    [(sh03-append-map frame (native-first-datum [{:extension-policy extension-policy}]))])
+                                   frame)]
+                      (recur next-position (exact-integer-add next-form-index 1)
+                             (native-list-prepend-vector frames [tagged])
+                             (conj records nil) roots root-values))
                     (sh03-frame-rejection
-                     "C2-EXTENSION" "STAGE1READER004"
-                     :reader-tag-not-enabled
-                     (get token :span) (get token :raw)
-                     {:tag-codepoints (get token :tag-codepoints)
-                      :token-id (get token :token-id)
+                     "C2-EXTENSION" "STAGE1READER004" :reader-tag-not-enabled
+                     (native-map-datum token :span) (native-map-datum token :raw)
+                     {:tag-codepoints (native-map-datum token :tag-codepoints)
+                      :token-id (native-map-datum token :token-id)
                       :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
-                  (if (= kind :close)
-                    (if (= (count frames) 0)
-                      (sh03-frame-rejection
-                       "C2-DELIMITER" "STAGE1READER001"
-                       :unexpected-close-delimiter
-                       (get token :span) (get token :raw)
-                       {:observed-close-codepoint
-                        (get token :delimiter-codepoint)
-                        :token-id (get token :token-id)
-                        :form-id (sh03-form-id (native-first-datum [next-form-index]))})
-                      (let [frame (first frames)]
-                        (if (= (get frame :frame-kind) :collection)
-                          (if (= (get frame :closes-codepoint)
-                                 (get token :delimiter-codepoint))
-                            (if (if (= (get frame :collection-kind) :map)
-                                  (even? (count (get frame :children)))
-                                  true)
-                              (let [record
-                                        (sh03-finalize-collection
-                                         tokens frame token cursor)
-                                        attached
-                                        (sh03-attach-completed-form
-                                         tokens (rest frames)
-                                         records roots root-values
-                                         record (get record :value)
-                                         (get record :semantic-key))]
-                                    (if (= (get attached :status) :accepted)
-                                      (recur (+ cursor 1)
-                                             next-form-index
-                                             (get attached :frames)
-                                             (get attached :records)
-                                             (get attached :roots)
-                                             (get attached :root-values))
-                                      attached))
-                              (sh03-frame-rejection
-                               "C2-MAP" "STAGE1READER005"
-                               :odd-map-arity
-                               (sh03-token-range-span
-                                (native-first-datum [tokens])
-                                (native-map-datum (native-first-datum [frame]) :open-token-index)
-                                (native-first-datum [cursor]))
-                               (sh03-token-range-source-slice
-                                (native-first-datum [tokens])
-                                (native-map-datum (native-first-datum [frame]) :open-token-index)
-                                (native-first-datum [cursor]))
-                               {:observed-child-count
-                                (count (get frame :children))
-                                :token-id (get token :token-id)
-                                :form-id (get frame :form-id)}))
+                  (if (scalar-id-member? [:close] kind)
+                    (if (native-nonempty? frames)
+                      (let [frame (native-first-datum frames)]
+                        (if (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
+                          (if (native-data-equal? (native-map-datum frame :closes-codepoint)
+                                                  (native-map-datum token :delimiter-codepoint))
+                            (let [child-count (native-collection-count (native-map-datum frame :children))]
+                              (if (if (scalar-id-member? [:map] (native-map-datum frame :collection-kind))
+                                    (= child-count (exact-integer-multiply 2 (nonnegative-integer-quotient child-count 2)))
+                                    true)
+                                (let [record (sh03-finalize-collection tokens frame token cursor)
+                                      record-data (native-first-datum [record])
+                                      attached (sh03-attach-completed-form
+                                                tokens (native-rest-list frames)
+                                                records roots root-values record
+                                                (native-map-datum record-data :value)
+                                                (native-map-datum record-data :semantic-key))
+                                      result (native-first-datum [attached])]
+                                  (if (scalar-id-member? [:accepted] (native-map-datum result :status))
+                                    (recur next-position next-form-index
+                                           (native-list-prepend-vector (native-map-datum result :frames) [])
+                                           (native-traversal-items (native-map-datum result :records))
+                                           (native-traversal-items (native-map-datum result :roots))
+                                           (native-traversal-items (native-map-datum result :root-values)))
+                                    (native-first-map [attached])))
+                                (let [start (native-map-datum frame :open-token-index)
+                                      end (native-first-datum [cursor])]
+                                  (sh03-frame-rejection
+                                   "C2-MAP" "STAGE1READER005" :odd-map-arity
+                                   (sh03-token-range-span tokens start end)
+                                   (sh03-token-range-source-slice tokens start end)
+                                   {:observed-child-count child-count
+                                    :token-id (native-map-datum token :token-id)
+                                    :form-id (native-map-datum frame :form-id)}))))
                             (sh03-frame-rejection
-                             "C2-DELIMITER" "STAGE1READER001"
-                             :mismatched-close-delimiter
-                             (get token :span) (get token :raw)
-                             {:expected-close-codepoint
-                              (get frame :closes-codepoint)
-                              :observed-close-codepoint
-                              (get token :delimiter-codepoint)
-                              :token-id (get token :token-id)
-                              :form-id (get frame :form-id)}))
-                          (sh03-frame-rejection
-                           (if (= (get frame :wrapper-kind)
-                                  :metadata-wrapper)
-                             "C2-METADATA"
-                             (if (= (get frame :wrapper-kind)
-                                    :tagged-literal)
-                               "C2-EXTENSION"
-                               "C2-ABBREV"))
-                           nil
-                           :reader-prefix-missing-form
-                           (get token :span) (get token :raw)
-                           {:pending-form-id (get frame :form-id)
-                            :form-id (get frame :form-id)
-                            :token-id (get token :token-id)}))))
-                    (let [record
-                              (sh03-atomic-form
-                               token cursor next-form-index parent-id)
-                              attached
-                              (sh03-attach-completed-form
-                               tokens frames records roots root-values
-                               record (get record :value)
-                               (get record :semantic-key))]
-                          (if (= (get attached :status) :accepted)
-                            (recur (+ cursor 1)
-                                   (+ next-form-index 1)
-                                   (get attached :frames)
-                                   (get attached :records)
-                                   (get attached :roots)
-                                   (get attached :root-values))
-                            attached))))))))))))
+                             "C2-DELIMITER" "STAGE1READER001" :mismatched-close-delimiter
+                             (native-map-datum token :span) (native-map-datum token :raw)
+                             {:expected-close-codepoint (native-map-datum frame :closes-codepoint)
+                              :observed-close-codepoint (native-map-datum token :delimiter-codepoint)
+                              :token-id (native-map-datum token :token-id)
+                              :form-id (native-map-datum frame :form-id)}))
+                          (let [wrapper-kind (native-map-datum frame :wrapper-kind)]
+                            (sh03-frame-rejection
+                             (if (scalar-id-member? [:metadata-wrapper] wrapper-kind)
+                               "C2-METADATA"
+                               (if (scalar-id-member? [:tagged-literal] wrapper-kind)
+                                 "C2-EXTENSION"
+                                 "C2-ABBREV"))
+                             nil :reader-prefix-missing-form
+                             (native-map-datum token :span) (native-map-datum token :raw)
+                             {:pending-form-id (native-map-datum frame :form-id)
+                              :form-id (native-map-datum frame :form-id)
+                              :token-id (native-map-datum token :token-id)}))))
+                      (sh03-frame-rejection
+                       "C2-DELIMITER" "STAGE1READER001" :unexpected-close-delimiter
+                       (native-map-datum token :span) (native-map-datum token :raw)
+                       {:observed-close-codepoint (native-map-datum token :delimiter-codepoint)
+                        :token-id (native-map-datum token :token-id)
+                        :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
+                    (let [record (sh03-atomic-form token cursor next-form-index parent-id)
+                          record-data (native-first-datum [record])
+                          attached (sh03-attach-completed-form
+                                    tokens frames records roots root-values record
+                                    (native-map-datum record-data :value)
+                                    (native-map-datum record-data :semantic-key))
+                          result (native-first-datum [attached])]
+                      (if (scalar-id-member? [:accepted] (native-map-datum result :status))
+                        (recur next-position (exact-integer-add next-form-index 1)
+                               (native-list-prepend-vector (native-map-datum result :frames) [])
+                               (native-traversal-items (native-map-datum result :records))
+                               (native-traversal-items (native-map-datum result :roots))
+                               (native-traversal-items (native-map-datum result :root-values)))
+                        (native-first-map [attached])))))))))))))
 
 (defn sh03-namespace-clause-category [key-codepoints :- CompilerDatum]
   (if (sh03-vector-contains?
@@ -5416,7 +5386,7 @@
                 {:artifact :gravity/reader-resource-preparation
                  :schema-version 1 :status :rejected :failure scanned}))
             (if (= phase :parse)
-              (let [parsed-result (sh03-parse-tokens tokens reader-policy)]
+              (let [parsed-result (sh03-parse-tokens (native-first-datum [tokens]) (native-first-datum [reader-policy]))]
                 (if (= (get parsed-result :status) :accepted)
                   (recur :prepare nil tokens parsed-result)
                   {:artifact :gravity/reader-resource-preparation
@@ -5544,7 +5514,7 @@
                   (sh03-rejected-result
                    source-unit source-bytes reader-policy scanned)))
               (if (= phase :parse)
-                (let [parsed-result (sh03-parse-tokens tokens reader-policy)]
+                (let [parsed-result (sh03-parse-tokens (native-first-datum [tokens]) (native-first-datum [reader-policy]))]
                   (if (scalar-id-member? [:accepted]
                                          (native-map-datum (native-first-datum [parsed-result]) :status))
                     (recur :construct nil tokens parsed-result)

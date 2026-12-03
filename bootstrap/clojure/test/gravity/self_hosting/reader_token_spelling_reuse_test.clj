@@ -87,6 +87,17 @@
     (is (= ["form/0"] (mapv :form-id deferred)))
     (is (= [:zero-denominator] (mapv :reason deferred)))))
 
+(deftest checked-parser-state-preserves-rejection-order
+  (doseq [[source reason]
+          [["([)]" :mismatched-close-delimiter]
+           ["{:key}" :odd-map-arity]
+           ["(#uuid)" :reader-prefix-missing-form]
+           ["#resource \"file\"" :reader-tag-not-enabled]
+           ["#{[1 2] [1 2] (" :duplicate-set-entry]]]
+    (let [result (execute 'sh03-read-source-unit (input source false))]
+      (is (= :rejected (:status result)) source)
+      (is (= reason (get-in result [:diagnostics 0 :reader-state :reason])) source))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}
