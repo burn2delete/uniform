@@ -98,6 +98,15 @@
       (is (= :rejected (:status result)) source)
       (is (= reason (get-in result [:diagnostics 0 :reader-state :reason])) source))))
 
+(deftest source-map-spans-follow-token-and-form-order
+  (let [result (execute 'sh03-read-source-unit (input "(foo [bar])\r\nbaz" false))
+        source-map (:reader-source-map result)]
+    (is (= (mapv #(select-keys % [:token-id :span]) (:token-stream result))
+           (:token-spans source-map)))
+    (is (= (mapv #(select-keys % [:form-id :span :parent-form-id]) (:form-tree result))
+           (:form-spans source-map)))
+    (is (= (:top-level-form-ids result) (mapv :form-id (:top-level-parsed-records result))))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}
