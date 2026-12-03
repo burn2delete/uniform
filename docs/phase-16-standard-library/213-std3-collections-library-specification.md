@@ -275,6 +275,15 @@ validates each complete key as native data before hashing any key, including
 keys made from nested native collections. It preserves stored values and
 retains the last value for a structurally equal key.
 
+`(native-vector-replace [items index value])` in the same compiler-artifact
+scope checks a three-element native Vector entry. It requires a native
+persistent Vector (including a validated view) and a native exact Integer
+index satisfying `0 <= index < count(items)`. The persistent result preserves
+the input length and shares unchanged members. The entry evaluates once in
+source order, and the operation retains the replacement as opaque data. C7
+retains the runtime bounds check, and C8 records possible Vector allocation
+for normal invocation.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates

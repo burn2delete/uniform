@@ -9475,7 +9475,9 @@
                                    ['native-entry-list-to-map :gravity.type/compiler-datum]
                                    ['native-entry-list-to-map :gravity.type/never]
                                    ['native-data-entry-list-to-map :gravity.type/compiler-datum]
-                                   ['native-data-entry-list-to-map :gravity.type/never]]]
+                                   ['native-data-entry-list-to-map :gravity.type/never]
+                                   ['native-vector-replace :gravity.type/compiler-datum]
+                                   ['native-vector-replace :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -19993,6 +19995,22 @@
              (try (invoke invalid)
                   (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
     (is (zero? @callbacks))))
+
+(deftest native-vector-replace-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin plan 'native-vector-replace [%])
+        source [:outside :a :b :original]
+        view (subvec source 1 3)
+        opaque (Object.)]
+    (is (= [:a :b] view))
+    (is (= [:a nil] (invoke [view 1N nil])))
+    (is (identical? opaque (second (invoke [view 1 opaque]))))
+    (doseq [entry [nil [view 1] [(list :a) 0 :replacement]
+                   [view -1 :replacement] [view 2 :replacement]
+                   [view 0.0 :replacement] [view 100000000000000000000N :replacement]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke entry)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
 
 (deftest current-gravity-vector-nth-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))

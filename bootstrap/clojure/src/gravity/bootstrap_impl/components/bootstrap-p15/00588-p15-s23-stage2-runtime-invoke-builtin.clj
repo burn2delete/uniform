@@ -111,13 +111,26 @@
         (and (= :subvector kind)
              (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
 
-(defn- p15-s23-stage2-native-vector-nth
-  [plan values index]
+(defn- p15-s23-stage2-native-vector-index
+  [plan operation values index]
   (when-not (and (p15-s23-stage2-native-vector? plan values)
                  (p15-s23-stage2-integer-sign? plan index false)
                  (< index (count values)))
-    (throw (IllegalArgumentException. "nth requires a native Vector and an in-bounds Integer index")))
-  (nth values (int index)))
+    (throw (IllegalArgumentException.
+            (str operation " requires a native Vector and an in-bounds Integer index"))))
+  (int index))
+
+(defn- p15-s23-stage2-native-vector-nth
+  [plan values index]
+  (nth values (p15-s23-stage2-native-vector-index plan 'nth values index)))
+
+(defn- p15-s23-stage2-native-vector-replace
+  [plan entry]
+  (when-not (and (p15-s23-stage2-native-vector? plan entry) (= 3 (count entry)))
+    (throw (IllegalArgumentException. "native-vector-replace requires a native [Vector index value] entry")))
+  (let [[values index replacement] entry
+        position (p15-s23-stage2-native-vector-index plan 'native-vector-replace values index)]
+    (assoc values position replacement)))
 
 (def ^:private p15-s23-native-value-kinds
   {Byte :integer Short :integer Integer :integer Long :integer
@@ -490,6 +503,9 @@
            plan (nth args 0) callee
            #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only)))
            "checked-data-key"))
+      native-vector-replace
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-vector-replace plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)

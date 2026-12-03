@@ -3901,11 +3901,12 @@
   (exact-integer-add
    1 (sh03-sum-integers (native-map-datum frame :subtree-form-counts))))
 
-(defn sh03-records-with-form [records record]
-  (let [form-index (get record :form-index)]
-    (if (= form-index (count records))
-      (conj records record)
-      (assoc records form-index record))))
+(defn sh03-records-with-form [records :- CompilerDatum record :- CompilerDatum]
+  (let [items (native-traversal-items records)
+        form-index (native-map-ordinal record :form-index)]
+    (if (= form-index (native-collection-count items))
+      (conj items record)
+      (native-vector-replace [items form-index record]))))
 
 (defn sh03-value-index [values :- CompilerDatum candidate :- CompilerDatum]
   (let [items (native-traversal-items values)
@@ -3990,7 +3991,7 @@
 (defn sh03-attach-completed-form [tokens frames records roots root-values
                                   record value semantic-key]
   (loop [remaining-frames frames
-         result-records (sh03-records-with-form records record)
+         result-records (sh03-records-with-form (native-first-datum [records]) (native-first-datum [record]))
          result-roots roots
          result-root-values root-values
          completed-record record
@@ -4051,7 +4052,8 @@
                     (let [wrapper-record
                           (sh03-finalize-wrapper tokens updated completed-record)]
                       (recur more-frames
-                             (sh03-records-with-form result-records wrapper-record)
+                             (sh03-records-with-form (native-first-datum [result-records])
+                                                      (native-first-datum [wrapper-record]))
                              result-roots
                              result-root-values
                              wrapper-record
