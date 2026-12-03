@@ -3859,18 +3859,21 @@
       false)))
 
 (defn sh03-frame-rejection [rule engine reason span raw facts]
-  {:status :rejected
-   :rule rule
-   :engine engine
-   :reason reason
-   :span span
-   :raw raw
-   :facts facts
-   :token-id (get facts :token-id)
-   :form-id (sh03-diagnostic-form-id facts)
-   :related (if (= (get facts :related) nil)
-              []
-              (get facts :related))})
+  (let [facts-data (native-first-datum [facts])
+        related (native-map-datum facts-data :related)]
+    (native-first-map
+     [{:status :rejected
+       :rule rule
+       :engine engine
+       :reason reason
+       :span span
+       :raw raw
+       :facts facts
+       :token-id (native-map-datum facts-data :token-id)
+       :form-id (sh03-diagnostic-form-id facts-data)
+       :related (if (= (native-value-kind related) :nil)
+                  (native-first-datum [[]])
+                  related)}])))
 
 
 (defn sh03-frame-with-child [frame record value semantic-key]
@@ -4377,193 +4380,206 @@
                                    (get attached :root-values))
                             attached))))))))))))
 
-(defn sh03-namespace-clause-category [key-codepoints]
-  (if (contains? #{[112 114 111 102 105 108 101]
-                   [116 97 114 103 101 116]
-                   [115 97 102 101 116 121]}
-                 key-codepoints)
-    :single
-    (if (contains? #{[112 114 111 102 105 108 101 115]
-                     [116 97 114 103 101 116 115]
-                     [101 102 102 101 99 116 115]
-                     [99 97 112 97 98 105 108 105 116 105 101 115]}
-                   key-codepoints)
-      :set
-      (if (contains? #{[101 120 112 111 114 116 115]
-                       [112 114 111 118 105 100 101 114 115]}
-                     key-codepoints)
-        :vector
-        (if (contains? #{[114 101 113 117 105 114 101 115]
-                         [105 109 112 111 114 116 115]}
-                       key-codepoints)
-          :dependency
-          (if (= key-codepoints [100 111 99])
-            :doc
-            (if (= key-codepoints [109 101 116 97 100 97 116 97])
-              :metadata
-              nil)))))))
+(defn sh03-namespace-clause-category [key-codepoints :- CompilerDatum]
+  (if (sh03-vector-contains?
+       (native-first-datum [[[112 114 111 102 105 108 101]
+                             [116 97 114 103 101 116]
+                             [115 97 102 101 116 121]]])
+       key-codepoints)
+    (native-first-datum [:single])
+    (if (sh03-vector-contains?
+         (native-first-datum [[[112 114 111 102 105 108 101 115]
+                               [116 97 114 103 101 116 115]
+                               [101 102 102 101 99 116 115]
+                               [99 97 112 97 98 105 108 105 116 105 101 115]]])
+         key-codepoints)
+      (native-first-datum [:set])
+      (if (sh03-vector-contains?
+           (native-first-datum [[[101 120 112 111 114 116 115]
+                                 [112 114 111 118 105 100 101 114 115]]])
+           key-codepoints)
+        (native-first-datum [:vector])
+        (if (sh03-vector-contains?
+             (native-first-datum [[[114 101 113 117 105 114 101 115]
+                                   [105 109 112 111 114 116 115]]])
+             key-codepoints)
+          (native-first-datum [:dependency])
+          (if (native-data-equal? key-codepoints (native-first-datum [[100 111 99]]))
+            (native-first-datum [:doc])
+            (if (native-data-equal? key-codepoints (native-first-datum [[109 101 116 97 100 97 116 97]]))
+              (native-first-datum [:metadata])
+              (native-first-datum [nil]))))))))
 
-(defn sh03-namespace-dependency-args-valid? [args]
-  (if (= (count args) 0)
-    false
-    (loop [remaining args]
-      (if (= (count remaining) 0)
+(defn sh03-namespace-dependency-args-valid? [args :- CompilerDatum]
+  (let [size (native-collection-count args)]
+    (if (= size 0)
+      false
+      (loop [position 0]
+        (if (= position size)
+          true
+          (if (scalar-id-member? [:vector] (native-map-datum (native-vector-datum args position) :kind))
+            (recur (exact-integer-add position 1))
+            false))))))
+
+(defn sh03-namespace-clause-shape-valid? [category :- CompilerDatum args :- CompilerDatum]
+  (if (scalar-id-member? [:dependency] category)
+    (sh03-namespace-dependency-args-valid? args)
+    (if (= (native-collection-count args) 1)
+      (if (scalar-id-member? [:single] category)
         true
-        (if (= (get (first remaining) :kind) :vector)
-          (recur (rest remaining))
-          false)))))
-
-(defn sh03-namespace-clause-shape-valid? [category args]
-  (let [one (= (count args) 1)
-        value (first args)]
-    (if (= category :single)
-      one
-      (if (= category :set)
-        (if one (= (get value :kind) :set) false)
-        (if (= category :vector)
-          (if one (= (get value :kind) :vector) false)
-          (if (= category :dependency)
-            (sh03-namespace-dependency-args-valid? args)
-            (if (= category :doc)
-              (if one (= (get value :kind) :string) false)
-              (if (= category :metadata)
-                (if one (= (get value :kind) :map) false)
-                false))))))))
+        (let [kind (native-map-datum (native-vector-datum args 0) :kind)]
+          (if (scalar-id-member? [:doc] category)
+            (scalar-id-member? [:string] kind)
+            (if (scalar-id-member? [:metadata] category)
+              (scalar-id-member? [:map] kind)
+              (if (scalar-id-member? [:set :vector] category)
+                (native-data-equal? category kind)
+                false)))))
+      false)))
 
 (defn sh03-namespace-shape-rejection [record reason facts]
-  (sh03-frame-rejection
-   "L1-NS-SHAPE" nil reason
-   (get record :span) (get record :raw)
-   (assoc
-    (assoc facts :form-id (get record :form-id))
-    :token-id (get record :open-token))))
+  (let [record-data (native-first-datum [record])]
+    (sh03-frame-rejection
+     "L1-NS-SHAPE" nil reason
+     (native-map-datum record-data :span) (native-map-datum record-data :raw)
+     (sh03-append-map
+      (native-first-datum [facts])
+      (native-first-datum [{:form-id (native-map-datum record-data :form-id)
+                            :token-id (native-map-datum record-data :open-token)}])))))
 
-(defn sh03-validate-namespace-clause [record]
-  (let [value (get record :value)
-        items (get value :items)]
-    (if (= (get value :kind) :list)
-      (if (> (count items) 0)
-        (let [key-value (first items)]
-          (if (= (get key-value :kind) :keyword)
-            (let [key-codepoints (get key-value :name-codepoints)
-                  category
-                  (sh03-namespace-clause-category key-codepoints)
-                  args (vec (rest items))]
-              (if (= category nil)
-                (sh03-namespace-shape-rejection
-                 record :namespace-clause-key-unknown
-                 {:clause-key-codepoints key-codepoints
-                  :expected :allowed-l1-namespace-clause-key})
-                (if (sh03-namespace-clause-shape-valid? category args)
-                  {:status :accepted}
+(defn sh03-validate-namespace-clause [record :- CompilerDatum]
+  (let [value (native-map-datum record :value)]
+    (if (scalar-id-member? [:list] (native-map-datum value :kind))
+      (let [items (native-map-datum value :items)]
+        (if (native-nonempty? items)
+          (let [key-value (native-first-datum items)]
+            (if (scalar-id-member? [:keyword] (native-map-datum key-value :kind))
+              (let [key-codepoints (native-map-datum key-value :name-codepoints)
+                    category (sh03-namespace-clause-category key-codepoints)
+                    args (native-traversal-items (native-rest-list items))]
+                (if (= (native-value-kind category) :nil)
                   (sh03-namespace-shape-rejection
-                   record :namespace-clause-value-shape
+                   record :namespace-clause-key-unknown
                    {:clause-key-codepoints key-codepoints
-                    :clause-category category
-                    :observed-argument-count (count args)
-                    :expected :l1-namespace-clause-shape}))))
-            (sh03-namespace-shape-rejection
-             record :namespace-clause-keyword-required
-             {:observed-key-kind (get key-value :kind)
-              :expected :keyword-clause-key})))
-        (sh03-namespace-shape-rejection
-         record :namespace-clause-keyword-required
-         {:observed-argument-count 0
-          :expected :keyword-clause-key}))
+                    :expected :allowed-l1-namespace-clause-key})
+                  (if (sh03-namespace-clause-shape-valid? category (native-first-datum [args]))
+                    (native-first-map [{:status :accepted}])
+                    (sh03-namespace-shape-rejection
+                     record :namespace-clause-value-shape
+                     {:clause-key-codepoints key-codepoints
+                      :clause-category category
+                      :observed-argument-count (count args)
+                      :expected :l1-namespace-clause-shape}))))
+              (sh03-namespace-shape-rejection
+               record :namespace-clause-keyword-required
+               {:observed-key-kind (native-map-datum key-value :kind)
+                :expected :keyword-clause-key})))
+          (sh03-namespace-shape-rejection
+           record :namespace-clause-keyword-required
+           {:observed-argument-count 0
+            :expected :keyword-clause-key})))
       (sh03-namespace-shape-rejection
        record :namespace-clause-list-required
-       {:observed-clause-kind (get value :kind)
+       {:observed-clause-kind (native-map-datum value :kind)
         :expected :list-clause}))))
 
-(defn sh03-form-record-index [forms]
-  (loop [remaining forms result {}]
-    (if (= (count remaining) 0)
-      result
-      (let [record (first remaining)]
+(defn sh03-form-record-index [forms :- CompilerDatum]
+  (loop [end (native-collection-count forms) entries (native-rest-list [])]
+    (if (= end 0)
+      (native-entry-list-to-map entries)
+      (let [position (exact-integer-subtract end 1)
+            record (native-vector-datum forms position)]
         (recur
-         (rest remaining)
-         (assoc result (get record :form-id) record))))))
+         position
+         (native-list-prepend-vector entries [[(native-map-datum record :form-id) record]]))))))
 
-(defn sh03-validate-namespace-clauses [form-index clause-form-ids]
-  (loop [remaining clause-form-ids]
-    (if (= (count remaining) 0)
-      {:status :accepted}
-      (let [record (get form-index (first remaining))
-            validation (sh03-validate-namespace-clause record)]
-        (if (= (get validation :status) :accepted)
-          (recur (rest remaining))
-          validation)))))
+(defn sh03-validate-namespace-clauses [form-index :- CompilerDatum clause-form-ids :- CompilerDatum]
+  (let [records (native-scalar-map-values form-index clause-form-ids)
+        size (native-collection-count records)]
+    (loop [position 0]
+      (if (= position size)
+        (native-first-map [{:status :accepted}])
+        (let [validation (sh03-validate-namespace-clause (native-vector-datum records position))]
+          (if (scalar-id-member? [:accepted] (native-map-datum validation :status))
+            (recur (exact-integer-add position 1))
+            validation))))))
 
-(defn sh03-namespace-effective-record [form-index record]
+(defn sh03-namespace-effective-record [forms :- CompilerDatum record :- CompilerDatum]
   (loop [current record]
-    (if (= (get current :kind) :metadata-wrapper)
-      (recur
-       (get form-index (second (get current :children))))
+    (if (scalar-id-member? [:metadata-wrapper] (native-map-datum current :kind))
+      (let [metadata-position (exact-integer-add (native-map-ordinal current :form-index) 1)
+            metadata (native-vector-datum forms metadata-position)
+            target-position (exact-integer-add
+                             metadata-position (native-map-ordinal metadata :subtree-form-count))]
+        (recur (native-vector-datum forms target-position)))
       current)))
 
 (defn sh03-validate-namespace-shape [forms root-ids root-values]
-  (if (= (count root-ids) 0)
-    {:status :accepted}
-    (let [form-index (sh03-form-record-index forms)
-          root-value (first root-values)
-          root-items (get root-value :items)
-          head (first root-items)]
-      (if (if (= (get root-value :kind) :list)
-            (if (= (get head :kind) :symbol)
-              (= (get head :name-codepoints) [110 115])
+  (let [root-ids-data (native-first-datum [root-ids])]
+    (if (native-nonempty? root-ids-data)
+      (let [root-value (native-first-datum (native-first-datum [root-values]))
+            root-items (native-map-datum root-value :items)]
+        (if (if (scalar-id-member? [:list] (native-map-datum root-value :kind))
+              (if (native-nonempty? root-items)
+                (let [head (native-first-datum root-items)]
+                  (if (scalar-id-member? [:symbol] (native-map-datum head :kind))
+                    (native-data-equal? (native-map-datum head :name-codepoints) (native-first-datum [[110 115]]))
+                    false))
+                false)
               false)
-            false)
-        (let [root-record
-              (sh03-namespace-effective-record
-               form-index (get form-index (first root-ids)))
-              child-form-ids (get root-record :children)]
-          (if (< (count root-items) 2)
-            (sh03-namespace-shape-rejection
-             root-record :namespace-name-required
-             {:expected :symbolic-namespace-name})
-            (if (= (get (second root-items) :kind) :symbol)
-              (sh03-validate-namespace-clauses
-               form-index (vec (rest (rest child-form-ids))))
-              (let [name-record
-                    (get form-index (second child-form-ids))]
-                (sh03-namespace-shape-rejection
-                 name-record :namespace-name-symbol-required
-                 {:observed-name-kind (get (second root-items) :kind)
-                  :expected :symbolic-namespace-name})))))
-        {:status :accepted}))))
+          (let [forms-data (native-first-datum [forms])
+                form-index (sh03-form-record-index forms-data)
+                root-record (sh03-namespace-effective-record
+                             forms-data
+                             (native-vector-datum
+                              (native-scalar-map-values form-index [(native-first-datum root-ids-data)]) 0))
+                child-form-ids (native-map-datum root-record :children)]
+            (if (< (native-collection-count root-items) 2)
+              (sh03-namespace-shape-rejection
+               root-record :namespace-name-required
+               {:expected :symbolic-namespace-name})
+              (let [name-kind (native-map-datum (native-vector-datum root-items 1) :kind)]
+                (if (scalar-id-member? [:symbol] name-kind)
+                  (sh03-validate-namespace-clauses
+                   form-index
+                   (native-first-datum [(native-traversal-items (native-rest-list (native-rest-list child-form-ids)))]))
+                  (let [name-record (native-vector-datum
+                                     (native-scalar-map-values
+                                      form-index [(native-vector-datum child-form-ids 1)]) 0)]
+                    (sh03-namespace-shape-rejection
+                     name-record :namespace-name-symbol-required
+                     {:observed-name-kind name-kind
+                      :expected :symbolic-namespace-name}))))))
+          (native-first-map [{:status :accepted}])))
+      (native-first-map [{:status :accepted}]))))
 
-(defn sh03-rule-remapped-from [rule]
-  (if (= rule "C2-ENCODING")
-    "L1-SOURCE-ENCODING"
-    (if (= rule "C2-DELIMITER")
-      "L1-DELIMITER"
-      (if (= rule "C2-STRING")
-        "L1-STRING"
-        (if (= rule "C2-MAP")
-          "L1-MAP-ARITY"
-          (if (= rule "C2-SET")
-            "L1-SET"
-            (if (= rule "C2-METADATA")
-              "L1-METADATA"
-              (if (= rule "C2-ABBREV")
-                "L1-ABBREV"
-                (if (= rule "C2-EXTENSION")
-                  "L1-READER-EXTENSION"
-                  (if (= rule "C2-NUMERIC")
-                    "L1-NUMERIC"
-                    (if (= rule "C2-IDENTIFIER")
-                      "L1-IDENTIFIER"
-                      nil)))))))))))
+(defn sh03-rule-remapped-from [rule :- CompilerDatum]
+  (native-vector-datum
+   (native-scalar-map-values
+    {"C2-ENCODING" "L1-SOURCE-ENCODING"
+     "C2-DELIMITER" "L1-DELIMITER"
+     "C2-STRING" "L1-STRING"
+     "C2-MAP" "L1-MAP-ARITY"
+     "C2-SET" "L1-SET"
+     "C2-METADATA" "L1-METADATA"
+     "C2-ABBREV" "L1-ABBREV"
+     "C2-EXTENSION" "L1-READER-EXTENSION"
+     "C2-NUMERIC" "L1-NUMERIC"
+     "C2-IDENTIFIER" "L1-IDENTIFIER"}
+    [rule])
+   0))
 
-(defn sh03-diagnostic-form-id [facts]
-  (if (= (get facts :form-id) nil)
-    (if (= (get facts :open-form-id) nil)
-      (get facts :pending-form-id)
-      (get facts :open-form-id))
-    (get facts :form-id)))
+(defn sh03-diagnostic-form-id [facts :- CompilerDatum]
+  (let [form-id (native-map-datum facts :form-id)
+        open-form-id (native-map-datum facts :open-form-id)]
+    (if (scalar-id-member? [nil] form-id)
+      (if (scalar-id-member? [nil] open-form-id)
+        (native-map-datum facts :pending-form-id)
+        open-form-id)
+      form-id)))
 
-(defn sh03-diagnostic-family [rule]
-  (if (= rule "L1-NS-SHAPE")
+(defn sh03-diagnostic-family [rule :- CompilerDatum]
+  (if (scalar-id-member? ["L1-NS-SHAPE"] rule)
     :l1-surface-syntax
     :c2-reader))
 
@@ -4577,7 +4593,8 @@
          :end (get span :end)
          :byte-start (get span :byte-start)
          :byte-end (get span :byte-end)}
-        remapped-from (sh03-rule-remapped-from rule)]
+        rule-data (native-first-datum [rule])
+        remapped-from (sh03-rule-remapped-from rule-data)]
     {:artifact :gravity/diagnostic
      :diagnostic-id-request
      {:domain :gravity/sh03-reader-diagnostic-v1
@@ -4591,7 +4608,7 @@
      :id rule
      :severity :error
      :stage :read-source
-     :diagnostic-family (sh03-diagnostic-family rule)
+     :diagnostic-family (sh03-diagnostic-family rule-data)
      :source-span actual-span
      :primary {:span actual-span
                :artifact (get source-unit :source-content-hash)}

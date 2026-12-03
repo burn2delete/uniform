@@ -37,6 +37,15 @@
     (is (= {:kind :vector :items [right left]}
            (semantic-key :vector [right left])))))
 
+(deftest namespace-shape-checks-follow-metadata-wrapped-targets
+  (doseq [[source status]
+          [["^:private ^{:doc \"name\"} (ns sample (:doc \"a\"))" :accepted]
+           ["^:private ^{:doc \"name\"} (ns 42)" :rejected]
+           ["(ns sample (:requires [some.name]))" :accepted]
+           ["(ns sample (:requires))" :rejected]
+           ["(ns sample (:unknown :x))" :rejected]]]
+    (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
+
 (deftest integer-literals-preserve-native-and-arbitrary-representations
   (let [read-integer #(execute 'sh03-integer-value [(mapv int %)])]
     (doseq [[prefix radix native-width] [["" 10 18] ["0x" 16 15] ["0b" 2 62]]]
