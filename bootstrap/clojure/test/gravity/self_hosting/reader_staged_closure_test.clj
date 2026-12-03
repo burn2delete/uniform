@@ -40,7 +40,10 @@
     (is (contains? (:functions plan) 'sh03-token-with-raw))
     (is (= 8 (get-in plan [:functions 'sh03-token-with-raw :arity])))
     (is (not (contains? (:functions plan) 'reader-token-with-raw)))
-    (is (every? #(str/starts-with? (name %) "sh03-") (keys (:functions plan))))
+    (is (= '#{reader-resource-forms reader-prepare-resources reader-verify-resource-preparation
+              reader-resource-policy reader-resource-returns-valid? reader-complete-resources
+              reader-verify-resource-result}
+           (into #{} (remove #(str/starts-with? (name %) "sh03-")) (keys (:functions plan)))))
     (is (= (:source-content-hash binding) (get-in plan [:source :sha256])))
     (is (= [:accepted :accepted] (mapv :status [result report])))
     (is (true? (:verified? report)))
