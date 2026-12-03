@@ -78,6 +78,15 @@
     (is (= ["form/0" "form/2"] (mapv :form-id invocations)))
     (is (= (mapv :input-seed invocations) (mapv :returned-seed invocations)))))
 
+(deftest literal-evidence-preserves-source-order-and-deferment
+  (let [result (execute 'sh03-read-source-unit (input "1/0 1/2 #inst \"2000-02-29\"" false))
+        literal-records (:literal-decoding-records result)
+        deferred (get-in result [:semantic-error-deferment-record :deferred-literal-records])]
+    (is (= :accepted (:status result)))
+    (is (= [:ratio :ratio :tagged-literal :string] (mapv :kind literal-records)))
+    (is (= ["form/0"] (mapv :form-id deferred)))
+    (is (= [:zero-denominator] (mapv :reason deferred)))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}

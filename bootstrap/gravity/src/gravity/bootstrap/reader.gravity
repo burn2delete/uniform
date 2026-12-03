@@ -4628,71 +4628,82 @@
    :reader-options reader-policy
    :source-kinds [:gravity :qst]})
 
-(defn sh03-literal-form? [form]
-  (contains? #{:nil :boolean :integer :decimal :ratio :string :character
-               :symbol :keyword :tagged-literal}
-             (get form :kind)))
+(defn sh03-literal-form? [form :- CompilerDatum]
+  (scalar-id-member? [:nil :boolean :integer :decimal :ratio :string :character
+                      :symbol :keyword :tagged-literal]
+                    (native-map-datum form :kind)))
 
-(defn sh03-literal-records [forms value-index]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (let [form (first remaining)]
-        (if (sh03-literal-form? form)
-          (let [semantic-value
-                (get value-index (get form :form-id))]
-            (recur
-             (rest remaining)
-             (conj result
-                   {:artifact :gravity/literal-decoding-record
-                    :form-id (get form :form-id)
-                    :kind (get form :kind)
-                    :raw (get form :raw)
-                    :decoded
-                    (sh03-form-value-reference (get form :form-id))
-                    :span (get form :span)
-                    :facts
-                    {:lexical-shape-validated? true
-                     :semantic-validation
-                     (get (get semantic-value :descriptor)
-                          :semantic-validation)}})))
-          (recur (rest remaining) result))))))
+(defn sh03-literal-records [forms :- CompilerDatum value-index :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        values (native-scalar-map-values value-index (sh03-form-ids-from-records forms))
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [form (native-vector-datum items position)
+              next-position (exact-integer-add position 1)]
+          (if (sh03-literal-form? form)
+            (let [form-id (native-map-datum form :form-id)
+                  value (native-vector-datum values position)
+                  missing (native-first-datum [nil])
+                  descriptor (if (= :map (native-value-kind value))
+                               (native-map-datum value :descriptor)
+                               missing)
+                  validation (if (= :map (native-value-kind descriptor))
+                               (native-map-datum descriptor :semantic-validation)
+                               missing)]
+              (recur
+               next-position
+               (conj result
+                     {:artifact :gravity/literal-decoding-record
+                      :form-id form-id
+                      :kind (native-map-datum form :kind)
+                      :raw (native-map-datum form :raw)
+                      :decoded (sh03-form-value-reference form-id)
+                      :span (native-map-datum form :span)
+                      :facts {:lexical-shape-validated? true :semantic-validation validation}})))
+            (recur next-position result)))))))
 
-(defn sh03-deferred-literal? [kind value]
-  (if (contains? #{:integer :ratio :decimal} kind)
-    (if (= (get value :semantic-validation) :deferred)
-      (if (= (get value :reason) nil)
-        (if (= (get value :normalization-reason) nil) false true)
-        true)
+(defn sh03-deferred-literal? [kind :- CompilerDatum value :- CompilerDatum]
+  (if (scalar-id-member? [:integer :ratio :decimal] kind)
+    (if (= :map (native-value-kind value))
+      (if (scalar-id-member? [:deferred] (native-map-datum value :semantic-validation))
+        (if (= :nil (native-value-kind (native-map-datum value :reason)))
+          (if (= :nil (native-value-kind (native-map-datum value :normalization-reason))) false true)
+          true)
+        false)
       false)
     false))
 
-(defn sh03-deferred-literal-records [forms value-index]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (let [form (first remaining)
-            semantic-value
-            (get value-index (get form :form-id))
-            descriptor (get semantic-value :descriptor)]
-      (if (sh03-deferred-literal? (get form :kind) descriptor)
-        (let [form form]
-          (recur
-           (rest remaining)
-           (conj result
-                 {:form-id (get form :form-id)
-                  :kind (get form :kind)
-                  :raw (get form :raw)
-                  :descriptor
-                  (sh03-form-value-reference (get form :form-id))
-                  :semantic-validation :deferred
-                  :reason
-                  (if (= (get descriptor :reason) nil)
-                    (get descriptor :normalization-reason)
-                    (get descriptor :reason))
-                  :normalization-reason
-                  (get descriptor :normalization-reason)})))
-        (recur (rest remaining) result))))))
+(defn sh03-deferred-literal-records [forms :- CompilerDatum value-index :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        values (native-scalar-map-values value-index (sh03-form-ids-from-records forms))
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [form (native-vector-datum items position)
+              next-position (exact-integer-add position 1)
+              kind (native-map-datum form :kind)
+              value (native-vector-datum values position)
+              descriptor (if (= :map (native-value-kind value))
+                           (native-map-datum value :descriptor)
+                           (native-first-datum [nil]))]
+          (if (sh03-deferred-literal? kind descriptor)
+            (let [form-id (native-map-datum form :form-id)
+                  explicit-reason (native-map-datum descriptor :reason)
+                  normalization-reason (native-map-datum descriptor :normalization-reason)]
+              (recur
+               next-position
+               (conj result
+                     {:form-id form-id
+                      :kind kind
+                      :raw (native-map-datum form :raw)
+                      :descriptor (sh03-form-value-reference form-id)
+                      :semantic-validation :deferred
+                      :reason (if (= :nil (native-value-kind explicit-reason)) normalization-reason explicit-reason)
+                      :normalization-reason normalization-reason})))
+            (recur next-position result)))))))
 
 (defn sh03-standard-reader-handler-codepoints [tag-codepoints :- CompilerDatum]
   (if (native-data-equal? tag-codepoints (native-first-datum [[105 110 115 116]]))
@@ -4876,13 +4887,14 @@
        (conj result
              (sh03-form-value-reference (first remaining)))))))
 
-(defn sh03-form-ids-from-records [records]
-  (loop [remaining records result []]
-    (if (= (count remaining) 0)
-      result
-      (recur
-       (rest remaining)
-       (conj result (get (first remaining) :form-id))))))
+(defn sh03-form-ids-from-records [records :- CompilerDatum]
+  (let [items (native-traversal-items records)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur (exact-integer-add position 1)
+               (conj result (native-map-datum (native-vector-datum items position) :form-id)))))))
 
 (defn sh03-accepted-semantic-template
   [tokens forms roots value-table literals deferred extension-records]
@@ -4895,8 +4907,8 @@
    :form-count (count forms)
    :semantic-value-count (count value-table)
    :top-level-form-ids roots
-   :literal-form-ids (sh03-form-ids-from-records literals)
-   :deferred-form-ids (sh03-form-ids-from-records deferred)
+   :literal-form-ids (sh03-form-ids-from-records (native-first-datum [literals]))
+   :deferred-form-ids (sh03-form-ids-from-records (native-first-datum [deferred]))
    :reader-extension-record-count (count extension-records)})
 
 (defn sh03-semantic-generated-origins [origins :- CompilerDatum]
@@ -5258,10 +5270,10 @@
                           forms
                           (sh03-compact-form-records token-data form-data)
                           literals
-                          (sh03-literal-records forms form-value-index)
+                          (sh03-literal-records (native-first-datum [forms]) (native-first-datum [form-value-index]))
                           deferred
                           (sh03-deferred-literal-records
-                           forms form-value-index)
+                           (native-first-datum [forms]) (native-first-datum [form-value-index]))
                           extension-records
                           (if (scalar-id-member? [:gravity/declared-input-reader] extension-policy)
                             (get parsed :resource-extension-records)
