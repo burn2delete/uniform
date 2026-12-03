@@ -10669,7 +10669,19 @@
                     :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-vector :length :preserved
                       :unchanged-members :shallow-share :immutable-result true}
-     :value-origin :checked-vector-replacement}})
+     :value-origin :checked-vector-replacement}
+    native-data-map-insert-missing
+    {:operator-symbols #{native-data-map-insert-missing gravity.core/native-data-map-insert-missing}
+     :input-kinds #{:gravity.type/vector}
+     :return :gravity.type/vector :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-data-map-insert-missing
+     :query-policy {:input :native-map-key-value-entry :stored-map :native-hash-or-array-map
+                    :key-validation :complete-native-data-keys-before-hashing
+                    :stored-presence :independent-of-value :operand-evaluation :once :payload-evaluation :none
+                    :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-vector :fields [:present :previous-value :updated-map]
+                      :present-map :original :missing-map :persistent-insertion}
+     :value-origin :checked-map-insert-missing}})
 
 (defn sh08-lq-checked-operation [operation]
   (if (symbol? operation) (get sh08-lq-checked-operations operation) nil))

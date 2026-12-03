@@ -4523,7 +4523,19 @@
                     :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-vector :length :preserved
                       :unchanged-members :shallow-share :immutable-result true}
-     :value-origin :checked-vector-replacement}})
+     :value-origin :checked-vector-replacement}
+    native-data-map-insert-missing
+    {:operator-symbols #{native-data-map-insert-missing gravity.core/native-data-map-insert-missing}
+     :input-kinds #{:gravity.type/vector}
+     :return :gravity.type/vector :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-data-map-insert-missing
+     :query-policy {:input :native-map-key-value-entry :stored-map :native-hash-or-array-map
+                    :key-validation :complete-native-data-keys-before-hashing
+                    :stored-presence :independent-of-value :operand-evaluation :once :payload-evaluation :none
+                    :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-vector :fields [:present :previous-value :updated-map]
+                      :present-map :original :missing-map :persistent-insertion}
+     :value-origin :checked-map-insert-missing}})
 
 (defn body-lq-checked-operation [operation]
   (if (symbol? operation) (get body-lq-checked-operations operation) nil))
@@ -6065,6 +6077,7 @@
 
 (defn body-vrest-allocation [node graph]
   (let [descriptor (get (get graph (first (get node :children))) :type)
+        insertion? (= 'native-data-map-insert-missing (get descriptor :operation))
         entries? (= 'native-map-entry-list (get descriptor :operation))
         traversal? (= 'native-traversal-items (get descriptor :operation))
         list-to-set? (= 'native-list-to-set (get descriptor :operation))
@@ -6072,12 +6085,14 @@
                               (get descriptor :operation))]
     (if (if (= :call (get node :core-form))
           (if (= :gravity.type/applied-list-query (get descriptor :kind))
-            (= 'native-vector-replace (get descriptor :operation)) false) false)
-      {:rule-version :sh09-checked-native-vector-replacement-allocation-v1
+            (if insertion? true (= 'native-vector-replace (get descriptor :operation))) false) false)
+      {:rule-version (if insertion? :sh09-checked-native-map-insert-missing-allocation-v1
+                         :sh09-checked-native-vector-replacement-allocation-v1)
        :collection-kind :vector :value-kind :vector
-       :behavior :possible-persistent-vector-replacement :condition :normal-validated-vector-index-entry
+       :behavior (if insertion? :result-vector-and-possible-map-insertion :possible-persistent-vector-replacement)
+       :condition (if insertion? :normal-validated-map-key-value-entry :normal-validated-vector-index-entry)
        :normal-completion-possible? (= :normal (get descriptor :application))
-       :extent :same-as-input-vector :storage-policy (get descriptor :storage-policy)
+       :extent (if insertion? :three-elements :same-as-input-vector) :storage-policy (get descriptor :storage-policy)
        :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}
     (if (if (= :call (get node :core-form)) (= :gravity.type/applied-vector-rest (get descriptor :kind)) false)
       {:rule-version :sh09-vector-rest-allocation-v1 :collection-kind :list :value-kind :list
@@ -6701,7 +6716,7 @@
         binding (if (body-sse-ids? [(get call :operator-binding-id)] 1)
                   (get bindings (get call :operator-binding-id)) nil)
         name (if (map? binding) (get binding :name) nil)
-        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace} name) false)
+        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing} name) false)
         unary-value-query? (if (if (symbol? name) (contains? '#{keys empty? rest} name) false)
                               (if (vector? args) (= 1 (count args)) false) false)
         node (get nodes (get call :core-node-id))
@@ -6787,7 +6802,7 @@
                              (if (body-sse-ids? [bid] 1)
                                (let [binding (get bindings bid)
                                      name (if (map? binding) (get binding :name) nil)]
-                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace} name) false)
+                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing} name) false)
                                    (if (if (if (= 'keys name) true (= 'rest name))
                                          (if (keyword? (get binding :binding-class))
                                            (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true)

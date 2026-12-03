@@ -284,6 +284,14 @@ source order, and the operation retains the replacement as opaque data. C7
 retains the runtime bounds check, and C8 records possible Vector allocation
 for normal invocation.
 
+`(native-data-map-insert-missing [index key value])` requires a native hash
+or array Map. It checks every complete key and the query key as native data
+before hashing or equality. Its result is `[present previous updated]`. If
+the key is already present, it returns the stored value, including nil, and
+reuses the original Map. Otherwise it returns nil and the persistent Map with
+the new entry. The Vector entry evaluates once in source order, and the stored
+values are opaque. C8 records the result Vector and conditional Map allocation.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates

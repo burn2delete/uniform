@@ -9477,7 +9477,9 @@
                                    ['native-data-entry-list-to-map :gravity.type/compiler-datum]
                                    ['native-data-entry-list-to-map :gravity.type/never]
                                    ['native-vector-replace :gravity.type/compiler-datum]
-                                   ['native-vector-replace :gravity.type/never]]]
+                                   ['native-vector-replace :gravity.type/never]
+                                   ['native-data-map-insert-missing :gravity.type/compiler-datum]
+                                   ['native-data-map-insert-missing :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -20011,6 +20013,31 @@
       (is (= "L2-BUILTIN-ERROR"
              (try (invoke entry)
                   (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
+
+(deftest native-data-map-insert-missing-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        callbacks (atom 0)
+        foreign (reify clojure.lang.IHashEq
+                  (hasheq [_] (swap! callbacks inc))
+                  Object
+                  (hashCode [_] (swap! callbacks inc)))
+        stored (clojure.lang.PersistentArrayMap. (to-array [foreign :invalid]))
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                 plan 'native-data-map-insert-missing [%])
+        index {{:items #{1 2}} nil}
+        observed (invoke [index {:items #{2 1}} foreign])
+        inserted (invoke [{} {:items #{2 1}} foreign])]
+    (is (= [true nil] (subvec observed 0 2)))
+    (is (identical? index (nth observed 2)))
+    (is (= [false nil] (subvec inserted 0 2)))
+    (is (identical? foreign (get (nth inserted 2) {:items #{1 2}})))
+    (doseq [entry [nil [index :key] [nil :key :payload]
+                   [(sorted-map :a :b) :key :payload]
+                   [index {:nested [foreign]} :payload] [stored :key :payload]]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke entry)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
+    (is (zero? @callbacks))))
 
 (deftest current-gravity-vector-nth-runtime-development-kernel
   (let [plan (:plan (typed-catch-runtime-projection))

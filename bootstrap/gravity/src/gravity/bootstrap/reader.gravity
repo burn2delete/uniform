@@ -3862,29 +3862,19 @@
                   related)}])))
 
 
-(defn sh03-frame-with-child [frame record value semantic-key]
-  (let [children (conj (get frame :children) (get record :form-id))
-        child-values (conj (get frame :child-values) value)
-        semantic-keys (conj (get frame :semantic-keys) semantic-key)
-        subtree-form-counts
-        (conj (get frame :subtree-form-counts)
-              (get record :subtree-form-count))
-        semantic-key-index
-        (if (= (get frame :collection-kind) :set)
-          (assoc (get frame :semantic-key-index)
-                 semantic-key (get record :form-id))
-          (get frame :semantic-key-index))
-        result
-        (assoc
-         (assoc
-          (assoc
-           (assoc
-            (assoc frame :children children)
-            :child-values child-values)
-           :semantic-keys semantic-keys)
-          :subtree-form-counts subtree-form-counts)
-         :semantic-key-index semantic-key-index)]
-    result))
+(defn sh03-frame-with-child
+  [frame :- CompilerDatum record :- CompilerDatum value :- CompilerDatum
+   semantic-key :- CompilerDatum semantic-key-index :- CompilerDatum]
+  (sh03-append-map
+   frame
+   (native-first-datum
+    [{:children (conj (native-traversal-items (native-map-datum frame :children))
+                      (native-map-datum record :form-id))
+      :child-values (conj (native-traversal-items (native-map-datum frame :child-values)) value)
+      :semantic-keys (conj (native-traversal-items (native-map-datum frame :semantic-keys)) semantic-key)
+      :subtree-form-counts (conj (native-traversal-items (native-map-datum frame :subtree-form-counts))
+                                 (native-map-datum record :subtree-form-count))
+      :semantic-key-index semantic-key-index}])))
 
 (defn sh03-sum-integers [values :- CompilerDatum]
   (let [length (native-collection-count values)]
@@ -3985,101 +3975,89 @@
               :child-form-id (native-map-datum child :form-id)
               :expanded-form value}]}]))))))
 
-(defn sh03-attach-completed-form [tokens frames records roots root-values
-                                  record value semantic-key]
-  (loop [remaining-frames frames
-         result-records (sh03-records-with-form (native-first-datum [records]) (native-first-datum [record]))
-         result-roots roots
-         result-root-values root-values
-         completed-record record
-         completed-value value
-         completed-key semantic-key]
-    (if (= (count remaining-frames) 0)
-      {:status :accepted
-       :frames remaining-frames
-       :records result-records
-       :roots (conj result-roots (get completed-record :form-id))
-       :root-values (conj result-root-values completed-value)}
-      (let [frame (first remaining-frames)
-            more-frames (rest remaining-frames)
-            frame-kind (get frame :frame-kind)]
-        (if (= frame-kind :collection)
-          (if (if (= (get frame :collection-kind) :set)
-                (contains? (get frame :semantic-key-index) completed-key)
-                false)
-            (let [first-form-id
-                  (get (get frame :semantic-key-index) completed-key)
-                  first-record
-                  (sh03-record-by-id (native-first-datum [result-records])
-                                     (native-first-datum [first-form-id]))]
-              (sh03-frame-rejection
-               "C2-SET" nil :duplicate-set-entry
-               (get completed-record :span)
-               (get completed-record :raw)
-               {:duplicate-kind (get completed-record :kind)
-                :first-form-id first-form-id
-                :duplicate-form-id (get completed-record :form-id)
-                :form-id (get completed-record :form-id)
-                :token-id (get completed-record :open-token)
-                :related
-                [{:role :first-literal
-                  :span (get first-record :span)
-                  :artifact first-form-id}]}))
-            {:status :accepted
-             :frames (conj more-frames
-                           (sh03-frame-with-child
-                            frame completed-record completed-value completed-key))
-             :records result-records :roots result-roots
-             :root-values result-root-values})
-          (let [child-count (count (get frame :children))]
-            (if (if (= (get frame :wrapper-kind) :metadata-wrapper)
-                  (if (= child-count 0)
-                    (sh03-metadata-form-valid? (native-first-datum [completed-record]))
-                    (sh03-metadata-target-valid? (native-first-datum [completed-record])))
-                  true)
-              (let [updated
-                    (sh03-frame-with-child
-                     frame completed-record completed-value completed-key)
-                    expected (get updated :expected-children)]
-                (if (= (count (get updated :children)) expected)
-                  (if (if (= (get updated :wrapper-kind) :tagged-literal)
-                        (sh03-reader-tag-payload-valid?
-                         (native-first-datum [updated]) (native-first-datum [completed-record]))
-                        true)
-                    (let [wrapper-record
-                          (sh03-finalize-wrapper tokens updated completed-record)]
-                      (recur more-frames
-                             (sh03-records-with-form (native-first-datum [result-records])
-                                                      (native-first-datum [wrapper-record]))
-                             result-roots
-                             result-root-values
-                             wrapper-record
-                             (get wrapper-record :value)
-                             (get wrapper-record :semantic-key)))
-                    (sh03-frame-rejection
-                     "C2-EXTENSION" "STAGE1READER004"
-                     :invalid-reader-tag-payload
-                     (get completed-record :span)
-                     (get completed-record :raw)
-                     {:tag-codepoints (get updated :tag-codepoints)
-                      :payload-kind (get completed-record :kind)
-                      :form-id (get completed-record :form-id)
-                      :token-id (get completed-record :open-token)}))
-                  {:status :accepted
-                   :frames (conj more-frames updated)
-                   :records result-records
-                   :roots result-roots
-                   :root-values result-root-values}))
-              (sh03-frame-rejection
-               "C2-METADATA" nil
-               (if (= child-count 0)
-                 :invalid-metadata-shape
-                 :metadata-target-not-attachable)
-               (get completed-record :span)
-               (get completed-record :raw)
-               {:metadata-form-kind (get completed-record :kind)
-                :form-id (get completed-record :form-id)
-                :token-id (get completed-record :open-token)}))))))))
+(defn sh03-attach-completed-form
+  [tokens :- CompilerDatum frames :- CompilerDatum records :- CompilerDatum
+   roots :- CompilerDatum root-values :- CompilerDatum record :- CompilerDatum
+   value :- CompilerDatum semantic-key :- CompilerDatum]
+  (let [result-roots (native-traversal-items roots)
+        result-root-values (native-traversal-items root-values)]
+    (loop [remaining-frames (native-list-prepend-vector frames [])
+           result-records (sh03-records-with-form records record)
+           completed-record record
+           completed-value value
+           completed-key semantic-key]
+      (if (native-nonempty? remaining-frames)
+        (let [frame (native-first-datum remaining-frames)
+              more-frames (native-rest-list remaining-frames)
+              old-key-index (native-map-datum frame :semantic-key-index)]
+          (if (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
+            (let [entry (if (scalar-id-member? [:set] (native-map-datum frame :collection-kind))
+                          (native-data-map-insert-missing
+                           [old-key-index completed-key (native-map-datum completed-record :form-id)])
+                          (native-traversal-items [false nil old-key-index]))]
+              (if (scalar-id-member? [true] (native-vector-datum entry 0))
+                (let [first-id (native-vector-datum entry 1)
+                      first-record (sh03-record-by-id (native-first-datum [result-records]) first-id)]
+                  (sh03-frame-rejection
+                   "C2-SET" nil :duplicate-set-entry
+                   (native-map-datum completed-record :span)
+                   (native-map-datum completed-record :raw)
+                   {:duplicate-kind (native-map-datum completed-record :kind)
+                    :first-form-id first-id
+                    :duplicate-form-id (native-map-datum completed-record :form-id)
+                    :form-id (native-map-datum completed-record :form-id)
+                    :token-id (native-map-datum completed-record :open-token)
+                    :related [{:role :first-literal
+                               :span (native-map-datum first-record :span)
+                               :artifact first-id}]}))
+                (native-first-map
+                 [{:status :accepted
+                   :frames (native-list-prepend-vector
+                            more-frames [(sh03-frame-with-child frame completed-record completed-value
+                                                               completed-key (native-vector-datum entry 2))])
+                   :records result-records :roots result-roots :root-values result-root-values}])))
+            (let [child-count (native-collection-count (native-map-datum frame :children))]
+              (if (if (scalar-id-member? [:metadata-wrapper] (native-map-datum frame :wrapper-kind))
+                    (if (= child-count 0)
+                      (sh03-metadata-form-valid? completed-record)
+                      (sh03-metadata-target-valid? completed-record))
+                    true)
+                (let [updated (sh03-frame-with-child frame completed-record completed-value completed-key old-key-index)
+                      updated-data (native-first-datum [updated])
+                      expected (native-map-ordinal updated :expected-children)]
+                  (if (= (native-collection-count (native-map-datum updated :children)) expected)
+                    (if (if (scalar-id-member? [:tagged-literal] (native-map-datum updated :wrapper-kind))
+                          (sh03-reader-tag-payload-valid? updated-data completed-record)
+                          true)
+                      (let [wrapper (native-first-datum [(sh03-finalize-wrapper tokens updated-data completed-record)])]
+                        (recur more-frames
+                               (sh03-records-with-form (native-first-datum [result-records]) wrapper)
+                               wrapper
+                               (native-map-datum wrapper :value)
+                               (native-map-datum wrapper :semantic-key)))
+                      (sh03-frame-rejection
+                       "C2-EXTENSION" "STAGE1READER004" :invalid-reader-tag-payload
+                       (native-map-datum completed-record :span) (native-map-datum completed-record :raw)
+                       {:tag-codepoints (native-map-datum updated :tag-codepoints)
+                        :payload-kind (native-map-datum completed-record :kind)
+                        :form-id (native-map-datum completed-record :form-id)
+                        :token-id (native-map-datum completed-record :open-token)}))
+                    (native-first-map
+                     [{:status :accepted :frames (native-list-prepend-vector more-frames [updated])
+                       :records result-records :roots result-roots :root-values result-root-values}])))
+                (sh03-frame-rejection
+                 "C2-METADATA" nil
+                 (if (= child-count 0) :invalid-metadata-shape :metadata-target-not-attachable)
+                 (native-map-datum completed-record :span) (native-map-datum completed-record :raw)
+                 {:metadata-form-kind (native-map-datum completed-record :kind)
+                  :form-id (native-map-datum completed-record :form-id)
+                  :token-id (native-map-datum completed-record :open-token)})))))
+        (native-first-map
+         [{:status :accepted
+           :frames remaining-frames
+           :records result-records
+           :roots (conj result-roots (native-map-datum completed-record :form-id))
+           :root-values (conj result-root-values completed-value)}])))))
 
 (defn sh03-open-collection-frame [token :- CompilerDatum token-position form-index parent-id]
   {:frame-kind :collection
@@ -4268,8 +4246,9 @@
                                 (let [record (sh03-finalize-collection tokens frame token cursor)
                                       record-data (native-first-datum [record])
                                       attached (sh03-attach-completed-form
-                                                tokens (native-rest-list frames)
-                                                records roots root-values record
+                                                tokens (native-first-datum [(native-rest-list frames)])
+                                                (native-first-datum [records]) (native-first-datum [roots])
+                                                (native-first-datum [root-values]) record-data
                                                 (native-map-datum record-data :value)
                                                 (native-map-datum record-data :semantic-key))
                                       result (native-first-datum [attached])]
@@ -4317,7 +4296,9 @@
                     (let [record (sh03-atomic-form token cursor next-form-index parent-id)
                           record-data (native-first-datum [record])
                           attached (sh03-attach-completed-form
-                                    tokens frames records roots root-values record
+                                    tokens frames-data
+                                    (native-first-datum [records]) (native-first-datum [roots])
+                                    (native-first-datum [root-values]) record-data
                                     (native-map-datum record-data :value)
                                     (native-map-datum record-data :semantic-key))
                           result (native-first-datum [attached])]

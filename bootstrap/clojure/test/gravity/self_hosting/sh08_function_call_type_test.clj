@@ -5645,6 +5645,20 @@
                      (assoc-in input [:types :arg0] :gravity.type/list)]]
       (is (= :rejected (:status (list-query-derived invalid)))))))
 
+(deftest sh08-checked-native-map-insert-missing-development-kernel
+  (doseq [type [:gravity.type/vector :gravity.type/compiler-datum :gravity.type/never]]
+    (let [result (list-query-derived (list-query-input 'native-data-map-insert-missing [type]))
+          normal? (not= :gravity.type/never type)]
+      (is (= :accepted (:status result)))
+      (is (= (if normal? :gravity.type/vector type) (:type result)))
+      (is (= :complete-native-data-keys-before-hashing (get-in result [:descriptor :query-policy :key-validation])))
+      (is (= (if normal? [:memory/allocate] []) (get-in result [:descriptor :direct-effects])))))
+  (let [input (list-query-input 'native-data-map-insert-missing [:gravity.type/vector])]
+    (doseq [invalid [(assoc-in input [:core :module :profile] :hosted)
+                     (assoc-in input [:core :module :target] :wasm)
+                     (assoc-in input [:types :arg0] :gravity.type/list)]]
+      (is (= :rejected (:status (list-query-derived invalid)))))))
+
 (deftest sh08-checked-native-traversal-vector-development-kernel
   (doseq [type [:gravity.type/list :gravity.type/set :gravity.type/vector :gravity.type/compiler-datum
                 :gravity.type/nil :gravity.type/unknown :gravity.type/never]]

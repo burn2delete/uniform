@@ -715,7 +715,9 @@
                                    ['native-data-entry-list-to-map :gravity.type/compiler-datum]
                                    ['native-data-entry-list-to-map :gravity.type/never]
                                    ['native-vector-replace :gravity.type/compiler-datum]
-                                   ['native-vector-replace :gravity.type/never]]]
+                                   ['native-vector-replace :gravity.type/never]
+                                   ['native-data-map-insert-missing :gravity.type/compiler-datum]
+                                   ['native-data-map-insert-missing :gravity.type/never]]]
       (let [base (-> (input-fn operation [input-type]) (assoc-in [:module :effects] [:memory/allocate])
                      (assoc-in [:core :module :effects] [:memory/allocate])) ids (zipmap (keys (:nodes base)) (map sha (range 1250 1260)))
             convert-node (fn [node] (-> node (update :node-id ids) (update :children #(mapv ids %))
@@ -744,7 +746,8 @@
             list-to-set? (= 'native-list-to-set operation)
             entry-map? (contains? '#{native-entry-list-to-map native-data-entry-list-to-map} operation)
             replacement? (= 'native-vector-replace operation)
-            latent (if (or suffix? map-entries? traversal? list-to-set? entry-map? replacement?) [:memory/allocate] [])
+            insertion? (= 'native-data-map-insert-missing operation)
+            latent (if (or suffix? map-entries? traversal? list-to-set? entry-map? replacement? insertion?) [:memory/allocate] [])
             direct (if normal? (set latent) #{})
             allocation-rule (cond
                               suffix? :sh09-checked-native-list-suffix-allocation-v1
@@ -752,7 +755,8 @@
                               traversal? :sh09-checked-native-traversal-vector-allocation-v1
                               list-to-set? :sh09-checked-native-list-set-allocation-v1
                               entry-map? :sh09-checked-native-entry-list-map-allocation-v1
-                              replacement? :sh09-checked-native-vector-replacement-allocation-v1)]
+                              replacement? :sh09-checked-native-vector-replacement-allocation-v1
+                              insertion? :sh09-checked-native-map-insert-missing-allocation-v1)]
         (is (= :accepted (:status result) (:status context) (:status graph)) (pr-str graph))
         (is (true? (valid facts)))
         (is (= direct (:direct record) (:transitive record)))

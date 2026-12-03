@@ -195,6 +195,21 @@
                   (str operation " requires native [" key-description " value] entries")))))
       (into {} items))))
 
+(defn- p15-s23-stage2-native-data-map-insert-missing
+  [plan entry]
+  (when-not (and (p15-s23-stage2-native-vector? plan entry) (= 3 (count entry)))
+    (throw (IllegalArgumentException. "native-data-map-insert-missing requires a native [Map key value] entry")))
+  (let [[index key value] entry
+        checked-key? #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only)))]
+    (when-not (and (= :map (first (p15-s23-stage2-native-carrier-header plan index)))
+                   (checked-key? key)
+                   (every? checked-key? (keys index)))
+      (throw (IllegalArgumentException.
+              "native-data-map-insert-missing requires a native hash or array Map with checked data keys")))
+    (if-let [existing (find index key)]
+      [true (val existing) index]
+      [false nil (assoc index key value)])))
+
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
   (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
@@ -506,6 +521,9 @@
       native-vector-replace
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-vector-replace plan (nth args 0)))
+      native-data-map-insert-missing
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-data-map-insert-missing plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)
