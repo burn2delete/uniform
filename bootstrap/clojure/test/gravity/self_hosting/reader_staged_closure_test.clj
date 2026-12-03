@@ -2,6 +2,8 @@
   (:require [clojure.test :refer [deftest is]]
             [clojure.string :as str]
             [gravity.bootstrap :as bootstrap]
+            [gravity.c2-artifact-identity.canonical :as canonical]
+            [gravity.digest :as digest]
             [gravity.self-hosting.sh03-phase-lifetime-test]
             [gravity.self-hosting.sh12-zero-arity-bool-diamond-test]))
 
@@ -21,6 +23,23 @@
 (defn- execute [function args]
   (bootstrap/sh03-reader-execute-plan! "<reader-staged-closure>"
                                      (:plan @staged-binding) function args))
+
+(deftest streamed-reader-plan-hashing-preserves-canonical-preimages
+  (let [ambiguous-entries (clojure.lang.PersistentArrayMap. (to-array [1 :second 1 :first]))
+        value {:fn/example {:instructions [{:op :call :value ['abc nil 42N 1/2]}]}
+               :sets #{[1] '(2) {:nested {:value \u03bb}}}
+               :tags [(with-meta 'value {:tag 'String}) "a b" \space]
+               :ambiguous ambiguous-entries}]
+    (doseq [duplicates? [false true] readable? [false true] namespaces? [false true]]
+      (binding [*print-dup* duplicates? *print-readably* readable? *print-namespace-maps* namespaces?
+                *print-length* 1 *print-level* 1]
+        (is (= (bootstrap/reader-canonical-hash value)
+               (canonical/stream-reader-canonical-hash digest/sha256-output-hex value)))))
+    (let [observed (atom [])
+          ordinary bootstrap/reader-canonical-hash]
+      (with-redefs [bootstrap/reader-canonical-hash (fn [input] (swap! observed conj input) (ordinary input))]
+        (is (= (ordinary value) (#'bootstrap/sh03-reader-trusted-plan-hash value))))
+      (is (= [value] @observed)))))
 
 (deftest staged-reader-builds-selected-closure-and-fresh-verifier
   (let [binding @staged-binding plan (:plan binding)
@@ -45,6 +64,7 @@
               reader-verify-resource-result}
            (into #{} (remove #(str/starts-with? (name %) "sh03-")) (keys (:functions plan)))))
     (is (= (:source-content-hash binding) (get-in plan [:source :sha256])))
+    (is (= (:plan-id plan) (bootstrap/reader-canonical-hash (dissoc plan :plan-id))))
     (is (= [:accepted :accepted] (mapv :status [result report])))
     (is (true? (:verified? report)))
     (is (= (zipmap phases (repeat 2)) (select-keys @calls phases)))

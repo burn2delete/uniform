@@ -41,6 +41,24 @@
          (inc observed-nodes)
          (max observed-depth depth))))))
 
+(defn- sh03-reader-plan-hash-operations []
+  [reader-canonical-hash reader-canonical-value sha256-hex digest/sha256-hex
+   c2-artifact-identity/reader-canonical-hash c2-artifact-identity/reader-canonical-value
+   gravity.c2-artifact-identity.canonical/reader-canonical-hash
+   gravity.c2-artifact-identity.canonical/reader-canonical-value
+   digest/sha256-output-hex])
+
+(def ^:private sh03-reader-default-plan-hash-operations
+  (sh03-reader-plan-hash-operations))
+
+(defn- sh03-reader-trusted-plan-hash [value]
+  (if (and (not *c2-artifact-identity-leaf-call?*)
+           (every? true? (map identical? sh03-reader-default-plan-hash-operations
+                              (sh03-reader-plan-hash-operations))))
+    (gravity.c2-artifact-identity.canonical/stream-reader-canonical-hash
+     digest/sha256-output-hex value)
+    (reader-canonical-hash value)))
+
 (defn sh03-reader-build-plan!
   [request-source {:keys [source-path bytes source-byte-count
                           source-content-hash]}]
@@ -115,7 +133,7 @@
           :target-source-reread? false
           :clojure-seed-boundary? true
           :self-hosted? false}}
-        plan (assoc plan-base :plan-id (reader-canonical-hash plan-base))]
+        plan (assoc plan-base :plan-id (sh03-reader-trusted-plan-hash plan-base))]
     {:plan plan
      :source-path source-path
      :source-byte-count source-byte-count
@@ -123,7 +141,7 @@
      :builtin-functions (:builtin-functions audit)}))
 
 (defn- sh03-reader-compute-plan-identities
-  [plan]
+  [plan hash-value]
   (let [functions (:functions plan)
         function-names (vec (sort-by str (keys functions)))
         function-shapes
@@ -135,24 +153,24 @@
         (sh03-reader-plan-instruction-summary
          "<sh03-reader-plan>" functions)]
     {:plan-semantic-hash
-     (reader-canonical-hash (dissoc plan :plan-id))
-     :functions-semantic-hash (reader-canonical-hash functions)
+     (hash-value (dissoc plan :plan-id))
+     :functions-semantic-hash (hash-value functions)
      :function-count (count functions)
-     :function-names-hash (reader-canonical-hash function-names)
-     :function-shapes-hash (reader-canonical-hash function-shapes)
+     :function-names-hash (hash-value function-names)
+     :function-shapes-hash (hash-value function-shapes)
      :entrypoint-semantic-hash
-     (reader-canonical-hash (get functions sh03-reader-entrypoint))
+     (hash-value (get functions sh03-reader-entrypoint))
      :verifier-semantic-hash
-     (reader-canonical-hash (get functions sh03-reader-verifier))
+     (hash-value (get functions sh03-reader-verifier))
      :builtin-functions-hash
-     (reader-canonical-hash
+     (hash-value
       (vec (sort-by str (:builtin-functions audit))))
      :instruction-summary (:instruction-summary audit)
      :observed-instruction-nodes (:observed-nodes audit)
      :observed-instruction-depth (:observed-depth audit)}))
 
 (defn sh03-reader-plan-identities [plan]
-  (sh03-reader-compute-plan-identities plan))
+  (sh03-reader-compute-plan-identities plan reader-canonical-hash))
 
 (defn sh03-reader-plan-task
   [instruction locals target tail? depth]

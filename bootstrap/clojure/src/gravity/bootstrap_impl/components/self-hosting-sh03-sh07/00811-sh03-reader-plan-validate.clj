@@ -75,7 +75,7 @@
          source-path :exact-sh03-reader-plan-envelope
          plan {:observed-keys (when (map? plan) (set (keys plan)))}))
       (let [static-audit (sh03-reader-plan-static-audit! source-path plan)
-            identities (sh03-reader-compute-plan-identities plan)]
+            identities (sh03-reader-compute-plan-identities plan sh03-reader-trusted-plan-hash)]
         (when-not
          (and (= (:plan-semantic-hash identities) (:plan-id plan))
               (= (:instruction-summary plan)
