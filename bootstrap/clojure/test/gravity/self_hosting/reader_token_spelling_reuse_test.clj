@@ -26,6 +26,17 @@
         decoded (execute 'sh03-decode-source-bytes (subvec arguments 0 2))]
     (execute 'sh03-scan-tokens [(:characters decoded)])))
 
+(deftest collection-semantic-keys-respect-structural-equality
+  (let [semantic-key #(execute 'sh03-collection-semantic-key [%1 %2])
+        left {:kind :set :items #{:a :b}}
+        right {:kind :set :items #{:b :a}}]
+    (is (= {:kind :map :entries {left :last}}
+           (semantic-key :map [left :first right :last])))
+    (is (= {:kind :set :items #{left}}
+           (semantic-key :set [left right])))
+    (is (= {:kind :vector :items [right left]}
+           (semantic-key :vector [right left])))))
+
 (deftest integer-literals-preserve-native-and-arbitrary-representations
   (let [read-integer #(execute 'sh03-integer-value [(mapv int %)])]
     (doseq [[prefix radix native-width] [["" 10 18] ["0x" 16 15] ["0b" 2 62]]]

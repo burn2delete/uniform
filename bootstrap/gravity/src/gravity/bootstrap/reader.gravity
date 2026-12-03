@@ -3625,19 +3625,27 @@
     (native-first-map [{:kind :map :entries child-values}])
     (native-first-map [{:kind kind :items child-values}])))
 
-(defn sh03-semantic-map [semantic-keys]
-  (loop [remaining semantic-keys result {}]
-    (if (= (count remaining) 0)
-      result
-      (recur (subvec remaining 2 (count remaining))
-             (assoc result (first remaining) (second remaining))))))
+(defn sh03-semantic-map [semantic-keys :- CompilerDatum]
+  (loop [end (native-collection-count semantic-keys)
+         entries (native-rest-list [])]
+    (if (= end 0)
+      (native-data-entry-list-to-map entries)
+      (let [key-position (exact-integer-subtract end 2)
+            value-position (exact-integer-subtract end 1)]
+        (recur key-position
+               (native-list-prepend-vector
+                entries [[(native-vector-datum semantic-keys key-position)
+                          (native-vector-datum semantic-keys value-position)]]))))))
 
-(defn sh03-collection-semantic-key [kind semantic-keys]
-  (if (= kind :map)
-    {:kind :map :entries (sh03-semantic-map semantic-keys)}
-    (if (= kind :set)
-      {:kind :set :items (set semantic-keys)}
-      {:kind kind :items semantic-keys})))
+(defn sh03-collection-semantic-key [kind :- CompilerDatum semantic-keys :- CompilerDatum]
+  (if (scalar-id-member? [:map] kind)
+    (native-first-map [{:kind :map :entries (sh03-semantic-map semantic-keys)}])
+    (if (scalar-id-member? [:set] kind)
+      (native-first-map
+       [{:kind :set :items (native-list-to-set
+                            (native-list-prepend-vector
+                             (native-rest-list []) (native-traversal-items semantic-keys)))}])
+      (native-first-map [{:kind kind :items semantic-keys}]))))
 
 (defn sh03-metadata-form-kind? [kind :- CompilerDatum]
   (scalar-id-member? [:keyword :symbol :map] kind))
@@ -4181,7 +4189,8 @@
                                     (native-first-datum [start]) (native-first-datum [close-position]))
      value
      (sh03-collection-semantic-key
-      kind (get frame :semantic-keys))
+      (native-first-datum [kind])
+      (native-map-datum (native-first-datum [frame]) :semantic-keys))
      (sh03-frame-subtree-form-count (native-first-datum [frame]))
      nil nil nil)))
 

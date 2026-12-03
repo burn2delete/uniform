@@ -270,6 +270,11 @@ stored data without evaluation. The List operand evaluates once, and C7
 records the checked boundary and possible allocation without key-presence
 or member-type facts.
 
+`native-data-entry-list-to-map` uses the same List and entry shape. It
+validates each complete key as native data before hashing any key, including
+keys made from nested native collections. It preserves stored values and
+retains the last value for a structurally equal key.
+
 The query `(native-rest-list items)` in that scope returns the ordered
 suffix as a bare persistent List. It reuses a valid native List tail and
 materializes a persistent List for a nonempty Vector suffix. It validates

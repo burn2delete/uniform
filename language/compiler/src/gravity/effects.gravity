@@ -4502,7 +4502,17 @@
                     :member-validation :vector-pairs-with-native-scalar-keys-before-hashing
                     :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-map :duplicates :last-value :items :shallow-share}
-     :value-origin :checked-entry-list-to-map}})
+     :value-origin :checked-entry-list-to-map}
+    native-data-entry-list-to-map
+    {:operator-symbols #{native-data-entry-list-to-map gravity.core/native-data-entry-list-to-map}
+     :input-kinds #{:gravity.type/list}
+     :return :gravity.type/map :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-data-entry-list-map
+     :query-policy {:input :native-list :selection :all-stored-entries :result-carrier :native-map
+                    :member-validation :vector-pairs-with-complete-native-data-keys-before-hashing
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-map :duplicates :last-value :items :shallow-share}
+     :value-origin :checked-data-entry-list-to-map}})
 
 (defn body-lq-checked-operation [operation]
   (if (symbol? operation) (get body-lq-checked-operations operation) nil))
@@ -6047,7 +6057,8 @@
         entries? (= 'native-map-entry-list (get descriptor :operation))
         traversal? (= 'native-traversal-items (get descriptor :operation))
         list-to-set? (= 'native-list-to-set (get descriptor :operation))
-        entry-map? (= 'native-entry-list-to-map (get descriptor :operation))]
+        entry-map? (contains? '#{native-entry-list-to-map native-data-entry-list-to-map}
+                              (get descriptor :operation))]
     (if (if (= :call (get node :core-form)) (= :gravity.type/applied-vector-rest (get descriptor :kind)) false)
       {:rule-version :sh09-vector-rest-allocation-v1 :collection-kind :list :value-kind :list
        :behavior :possible-persistent-list-suffix-construction :condition :normal-operand-completion
@@ -6670,7 +6681,7 @@
         binding (if (body-sse-ids? [(get call :operator-binding-id)] 1)
                   (get bindings (get call :operator-binding-id)) nil)
         name (if (map? binding) (get binding :name) nil)
-        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map} name) false)
+        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map} name) false)
         unary-value-query? (if (if (symbol? name) (contains? '#{keys empty? rest} name) false)
                               (if (vector? args) (= 1 (count args)) false) false)
         node (get nodes (get call :core-node-id))
@@ -6756,7 +6767,7 @@
                              (if (body-sse-ids? [bid] 1)
                                (let [binding (get bindings bid)
                                      name (if (map? binding) (get binding :name) nil)]
-                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map} name) false)
+                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map} name) false)
                                    (if (if (if (= 'keys name) true (= 'rest name))
                                          (if (keyword? (get binding :binding-class))
                                            (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true)

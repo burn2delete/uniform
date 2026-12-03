@@ -10648,7 +10648,17 @@
                     :member-validation :vector-pairs-with-native-scalar-keys-before-hashing
                     :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-map :duplicates :last-value :items :shallow-share}
-     :value-origin :checked-entry-list-to-map}})
+     :value-origin :checked-entry-list-to-map}
+    native-data-entry-list-to-map
+    {:operator-symbols #{native-data-entry-list-to-map gravity.core/native-data-entry-list-to-map}
+     :input-kinds #{:gravity.type/list}
+     :return :gravity.type/map :effects [:memory/allocate]
+     :intrinsic :gravity.collections/checked-native-data-entry-list-map
+     :query-policy {:input :native-list :selection :all-stored-entries :result-carrier :native-map
+                    :member-validation :vector-pairs-with-complete-native-data-keys-before-hashing
+                    :operand-evaluation :once :payload-evaluation :none :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-map :duplicates :last-value :items :shallow-share}
+     :value-origin :checked-data-entry-list-to-map}})
 
 (defn sh08-lq-checked-operation [operation]
   (if (symbol? operation) (get sh08-lq-checked-operations operation) nil))

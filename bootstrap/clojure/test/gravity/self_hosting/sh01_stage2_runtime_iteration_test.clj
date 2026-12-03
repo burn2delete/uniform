@@ -9473,7 +9473,9 @@
                                    ['native-list-to-set :gravity.type/compiler-datum]
                                    ['native-list-to-set :gravity.type/never]
                                    ['native-entry-list-to-map :gravity.type/compiler-datum]
-                                   ['native-entry-list-to-map :gravity.type/never]]]
+                                   ['native-entry-list-to-map :gravity.type/never]
+                                   ['native-data-entry-list-to-map :gravity.type/compiler-datum]
+                                   ['native-data-entry-list-to-map :gravity.type/never]]]
       (let [{:keys [core nodes forms bindings types module call edge] :as input} (input-fn operation [input-type])
             result (derive input) descriptor (:descriptor result)
             context {:core core :nodes nodes :forms forms :bindings bindings :types (assoc types :operator descriptor :call (:type result))
@@ -19964,6 +19966,28 @@
     (is (identical? foreign (:opaque (invoke (list [:opaque foreign])))))
     (doseq [invalid [nil [[:a 1]] (list [:a]) (list [:a 1 2])
                      (list [:a 1] [foreign :incompatible])
+                     (list [(with-meta 'key {:fixture true}) :incompatible])]]
+      (is (= "L2-BUILTIN-ERROR"
+             (try (invoke invalid)
+                  (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))
+    (is (zero? @callbacks))))
+
+(deftest native-data-entry-list-to-map-runtime-boundary
+  (let [plan (assoc-in compiler-plan [:module :target] :jvm)
+        callbacks (atom 0)
+        foreign (reify clojure.lang.IHashEq
+                  (hasheq [_] (swap! callbacks inc))
+                  Object
+                  (hashCode [_] (swap! callbacks inc)))
+        invoke #(bootstrap/p15-s23-stage2-runtime-invoke-builtin
+                 plan 'native-data-entry-list-to-map [%])]
+    (is (= {} (invoke '())))
+    (is (= {{:shape [#{1 2}]} :last}
+           (invoke (list [{:shape [#{2 1}]} :first]
+                         [{:shape [#{1 2}]} :last]))))
+    (is (identical? foreign (:opaque (invoke (list [:opaque foreign])))))
+    (doseq [invalid [nil [[:a 1]] (list [:a])
+                     (list [:a 1] [{:nested [foreign]} :incompatible])
                      (list [(with-meta 'key {:fixture true}) :incompatible])]]
       (is (= "L2-BUILTIN-ERROR"
              (try (invoke invalid)
