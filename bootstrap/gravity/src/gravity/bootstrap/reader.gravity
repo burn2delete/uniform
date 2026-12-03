@@ -4694,37 +4694,40 @@
                   (get descriptor :normalization-reason)})))
         (recur (rest remaining) result))))))
 
-(defn sh03-standard-reader-handler-codepoints [tag-codepoints]
-  (if (= tag-codepoints [105 110 115 116])
-    [103 114 97 118 105 116 121 46 114 101 97 100 101 114 46
-     115 116 97 110 100 97 114 100 47 114 101 97 100 45 105 110 115 116]
-    (if (= tag-codepoints [116 101 120 116])
-      [103 114 97 118 105 116 121 46 114 101 97 100 101 114 47 114 101 97 100 45 116 101 120 116]
-      [103 114 97 118 105 116 121 46 114 101 97 100 101 114 46
-       115 116 97 110 100 97 114 100 47 114 101 97 100 45 117 117 105 100])))
+(defn sh03-standard-reader-handler-codepoints [tag-codepoints :- CompilerDatum]
+  (if (native-data-equal? tag-codepoints (native-first-datum [[105 110 115 116]]))
+    (native-traversal-items
+     [103 114 97 118 105 116 121 46 114 101 97 100 101 114 46
+      115 116 97 110 100 97 114 100 47 114 101 97 100 45 105 110 115 116])
+    (if (native-data-equal? tag-codepoints (native-first-datum [[116 101 120 116]]))
+      (native-traversal-items
+       [103 114 97 118 105 116 121 46 114 101 97 100 101 114 47 114 101 97 100 45 116 101 120 116])
+      (native-traversal-items
+       [103 114 97 118 105 116 121 46 114 101 97 100 101 114 46
+        115 116 97 110 100 97 114 100 47 114 101 97 100 45 117 117 105 100]))))
 
-(defn sh03-extension-invocations-for-tag [forms tag-codepoints]
-  (loop [remaining forms result []]
-    (if (= (count remaining) 0)
-      result
-      (let [form (first remaining)]
-        (if (if (= (get form :kind) :tagged-literal)
-              (= (get form :tag-codepoints) tag-codepoints)
-              false)
-          (recur
-           (rest remaining)
-           (conj result
-                 {:form-id (get form :form-id)
-                  :payload-form-id (first (get form :children))
-                  :span (get form :span)
-                  :raw (get form :raw)}))
-          (recur (rest remaining) result))))))
+(defn sh03-extension-invocations-for-tag [forms :- CompilerDatum tag-codepoints :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (let [form (native-vector-datum items position)]
+          (if (if (scalar-id-member? [:tagged-literal] (native-map-datum form :kind))
+                (native-data-equal? (native-map-datum form :tag-codepoints) tag-codepoints)
+                false)
+            (recur
+             (exact-integer-add position 1)
+             (conj result
+                   {:form-id (native-map-datum form :form-id)
+                    :payload-form-id (native-first-datum (native-map-datum form :children))
+                    :span (native-map-datum form :span)
+                    :raw (native-map-datum form :raw)}))
+            (recur (exact-integer-add position 1) result)))))))
 
-(defn sh03-reader-extension-invocation-record [forms tag-codepoints]
-  (let [handler-codepoints
-        (sh03-standard-reader-handler-codepoints tag-codepoints)
-        invocations
-        (sh03-extension-invocations-for-tag forms tag-codepoints)]
+(defn sh03-reader-extension-invocation-record [forms :- CompilerDatum tag-codepoints :- CompilerDatum]
+  (let [handler-codepoints (sh03-standard-reader-handler-codepoints tag-codepoints)
+        invocations (sh03-extension-invocations-for-tag forms tag-codepoints)]
     {:artifact :gravity/reader-extension-invocation
      :schema-version 1
      :tag {:kind :symbol :name-codepoints tag-codepoints}
@@ -4741,62 +4744,72 @@
      :capabilities #{}
      :profiles #{:kernel :core :hosted :meta}
      :invocations invocations
-     :status (if (> (count invocations) 0)
+     :status (if (native-nonempty? invocations)
                :invoked
                :registered-not-invoked)}))
 
-(defn sh03-reader-sealed-text-forms-valid? [forms]
-  (loop [remaining forms]
-    (if (= (count remaining) 0)
-      true
-      (let [form (first remaining)]
-        (if (= (get form :kind) :tagged-literal)
-          (if (= (get form :tag-codepoints) [116 101 120 116])
-            (if (= (count (get form :children)) 1)
-              (if (= (get (sh03-record-by-id (native-first-datum [forms])
-                                             (native-first-datum [(first (get form :children))]))
-                          :kind) :string)
-                (recur (rest remaining))
-                false)
+(defn sh03-reader-sealed-text-forms-valid? [forms :- CompilerDatum]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)]
+    (loop [position 0]
+      (if (= position size)
+        true
+        (let [form (native-vector-datum items position)]
+          (if (scalar-id-member? [:tagged-literal] (native-map-datum form :kind))
+            (if (native-data-equal? (native-map-datum form :tag-codepoints) (native-first-datum [[116 101 120 116]]))
+              (let [children (native-map-datum form :children)]
+                (if (if (= :vector (native-value-kind children))
+                      (= 1 (native-collection-count children))
+                      false)
+                  (let [payload (sh03-record-by-id forms (native-first-datum children))]
+                    (if (if (= :map (native-value-kind payload))
+                          (scalar-id-member? [:string] (native-map-datum payload :kind))
+                          false)
+                      (recur (exact-integer-add position 1))
+                      false))
+                  false))
               false)
-            false)
-          (recur (rest remaining)))))))
+            (recur (exact-integer-add position 1))))))))
 
 (defn sh03-reader-read-text [seed]
   seed)
 
-(defn sh03-reader-sealed-text-record [forms reader-policy]
-  (let [invocations
-        (loop [remaining forms result []]
-          (if (= (count remaining) 0)
+(defn sh03-reader-sealed-text-record [forms :- CompilerDatum reader-policy]
+  (let [items (native-traversal-items forms)
+        size (native-collection-count items)
+        invocations
+        (loop [position 0 result (native-traversal-items [])]
+          (if (= position size)
             result
-            (let [form (first remaining)]
-              (if (= (get form :kind) :tagged-literal)
-                (let [payload-id (first (get form :children))
-                      payload (sh03-record-by-id (native-first-datum [forms]) (native-first-datum [payload-id]))
+            (let [form (native-vector-datum items position)]
+              (if (scalar-id-member? [:tagged-literal] (native-map-datum form :kind))
+                (let [form-id (native-map-datum form :form-id)
+                      payload-id (native-first-datum (native-map-datum form :children))
+                      payload (sh03-record-by-id forms payload-id)
+                      span (native-map-datum form :span)
                       seed {:source-id {:digest-ref 1}
                             :source-content-id {:digest-ref 0}
-                            :form-id (get form :form-id)
+                            :form-id form-id
                             :payload-form-id payload-id
-                            :span (get form :span)
+                            :span span
                             :datum {:kind :string
                                     :decoded-codepoints
-                                    (get (get payload :value) :decoded-codepoints)}}
+                                    (native-map-datum (native-map-datum payload :value) :decoded-codepoints)}}
                       returned (sh03-reader-read-text seed)]
                   (recur
-                   (rest remaining)
+                   (exact-integer-add position 1)
                    (conj result
-                         {:form-id (get form :form-id)
+                         {:form-id form-id
                           :payload-form-id payload-id
-                          :span (get form :span)
-                          :raw (get form :raw)
+                          :span span
+                          :raw (native-map-datum form :raw)
                           :input-seed seed
                           :returned-seed returned
                           :invocation {:handler (quote sh03-reader-read-text)
                                        :policy reader-policy
                                        :build-effects #{} :capabilities #{}
                                        :status :invoked}})))
-                (recur (rest remaining) result)))))]
+                (recur (exact-integer-add position 1) result)))))]
     {:artifact :gravity/reader-extension-invocation
      :schema-version 2
      :policy reader-policy
@@ -4808,17 +4821,19 @@
                       :ambient-authority-denied? true}
      :build-effects #{} :capabilities #{} :profiles #{:meta}
      :invocations invocations
-     :status (if (> (count invocations) 0) :invoked :registered-not-invoked)}))
+     :status (if (native-nonempty? invocations) :invoked :registered-not-invoked)}))
 
-(defn sh03-reader-extension-invocation-records [forms reader-policy]
-  (loop [remaining (get reader-policy :enabled-reader-tags) result []]
-    (if (= (count remaining) 0)
-      result
-      (recur
-       (rest remaining)
-       (conj result
-             (sh03-reader-extension-invocation-record
-              forms (first remaining)))))))
+(defn sh03-reader-extension-invocation-records [forms :- CompilerDatum reader-policy :- CompilerDatum]
+  (let [tags (native-map-datum reader-policy :enabled-reader-tags)
+        size (native-collection-count tags)]
+    (loop [position 0 result (native-traversal-items [])]
+      (if (= position size)
+        result
+        (recur
+         (exact-integer-add position 1)
+         (conj result
+               (sh03-reader-extension-invocation-record
+                forms (native-vector-datum tags position))))))))
 
 (defn sh03-source-map-record [tokens forms]
   {:artifact :gravity/reader-source-map
@@ -5217,7 +5232,7 @@
   [source-unit source-bytes reader-policy tokens parsed]
   (let [extension-policy (native-map-datum (native-first-datum [reader-policy]) :extension-policy)]
   (if (if (scalar-id-member? [:gravity/sealed-pure-text-reader] extension-policy)
-        (sh03-reader-sealed-text-forms-valid? (get parsed :form-tree))
+        (sh03-reader-sealed-text-forms-valid? (native-map-datum (native-first-datum [parsed]) :form-tree))
         true)
                     (let [token-data (native-first-datum [tokens])
                           raw-output-tokens
@@ -5251,8 +5266,9 @@
                           (if (scalar-id-member? [:gravity/declared-input-reader] extension-policy)
                             (get parsed :resource-extension-records)
                           (if (scalar-id-member? [:gravity/sealed-pure-text-reader] extension-policy)
-                            [(sh03-reader-sealed-text-record raw-forms reader-policy)]
-                            (sh03-reader-extension-invocation-records forms reader-policy)))
+                            [(sh03-reader-sealed-text-record form-data reader-policy)]
+                            (sh03-reader-extension-invocation-records
+                             (native-first-datum [forms]) (native-first-datum [reader-policy]))))
                           source-map
                           (sh03-source-map-record output-tokens forms)
                           semantic-template

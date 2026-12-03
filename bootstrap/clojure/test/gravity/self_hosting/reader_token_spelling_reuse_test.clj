@@ -66,6 +66,18 @@
     (is (= (:surface-span wrapper) (:from origin)))
     (is (= (:form-id child) (:child-form-id origin)))))
 
+(deftest sealed-text-invocations-retain-order-and-syntax-seeds
+  (let [arguments (update (input "#text \"first\" #text \"second\"" false) 2 assoc
+                          :extension-policy :gravity/sealed-pure-text-reader
+                          :enabled-reader-tags [[116 101 120 116]])
+        result (execute 'sh03-read-source-unit arguments)
+        invocation-record (first (:reader-extension-invocation-records result))
+        invocations (:invocations invocation-record)]
+    (is (= :accepted (:status result)))
+    (is (= 2 (:schema-version invocation-record)))
+    (is (= ["form/0" "form/2"] (mapv :form-id invocations)))
+    (is (= (mapv :input-seed invocations) (mapv :returned-seed invocations)))))
+
 (deftest semantic-artifact-projections-preserve-stored-values-and-versioned-records
   (let [entry {:value-id "value/1" :form-id "form/1" :kind :symbol
                :descriptor {:kind :symbol :raw [97] :name-codepoints [97]}
