@@ -850,6 +850,25 @@
     (is (= {:metadata {:doc "preserved"}}
            (bootstrap/sh04-syntax-strip-host-metadata {:metadata {:doc "preserved"}})))))
 
+(deftest metadata-cleanup-shares-clean-native-subtrees
+  (let [clean [{:key 'value} (hash-map "Aa" [1] "BB" [2])]
+        wrapped (with-meta [clean (with-meta {:k (with-meta 'x {:host true})}
+                                    {:host true})]
+                  {:host true})
+        clean-result (bootstrap/sh04-syntax-strip-host-metadata clean)
+        result (bootstrap/sh04-syntax-strip-host-metadata wrapped)]
+    (is (identical? clean clean-result))
+    (is (identical? clean (first result)))
+    (is (= [clean '{:k x}] result))
+    (is (every? nil? (map meta [result (second result) (:k (second result))])))
+    (let [sorted (sorted-map-by #(compare %2 %1) :a (subvec clean 0 1) :b clean)
+          cleaned (bootstrap/sh04-syntax-strip-host-metadata sorted)]
+      (is (= sorted cleaned))
+      (is (= [:b :a] (vec (keys cleaned))))
+      (is (instance? clojure.lang.PersistentVector (:a cleaned))))
+    (let [operations {:sh04-syntax-strip-host-metadata #(if (keyword? %) :key %)}]
+      (is (= {:key 2} (syntax/strip-host-metadata (array-map :a 1 :b 2) operations))))))
+
 (deftest stage-literal-index-custom-operations-keep-the-factory-live
   (literal/with-operations (private-operation 'c3-literal-projection-ops)
    (fn []

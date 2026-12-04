@@ -3799,14 +3799,31 @@
    clean
    (cond
     (map? value)
-    (into
-     (empty value)
-     (map
-      (fn
-       [[key item]]
-       [(sh04-syntax-strip-host-metadata key)
-        (sh04-syntax-strip-host-metadata item)]))
-     value)
+    (let [unchanged? (volatile! true)
+          rebuilt (into
+                   (empty value)
+                   (map (fn [[key item]]
+                          (let [clean-key (sh04-syntax-strip-host-metadata key)
+                                clean-item (sh04-syntax-strip-host-metadata item)]
+                            (when-not (and (identical? key clean-key)
+                                           (identical? item clean-item))
+                              (vreset! unchanged? false))
+                            [clean-key clean-item])))
+                   value)]
+      ;; Retain clean native subtrees across an artifact boundary. Rebuilding
+      ;; still handles normalized keys in entry order and preserves map type.
+      (if (and @unchanged?
+               (identical? (class value) (class rebuilt))
+               (or (instance? clojure.lang.PersistentArrayMap value)
+                   (instance? clojure.lang.PersistentHashMap value)))
+        value
+        rebuilt))
+    (instance? clojure.lang.PersistentVector value)
+    (reduce-kv
+     (fn [result index item]
+       (let [clean-item (sh04-syntax-strip-host-metadata item)]
+         (if (identical? item clean-item) result (assoc result index clean-item))))
+     value value)
     (vector? value)
     (mapv sh04-syntax-strip-host-metadata value)
     (set? value)
