@@ -1437,11 +1437,16 @@
 (defn sh03-positive-integer? [value :- CompilerDatum]
   (positive-integer? value))
 
-(defn sh03-actual-provenance [source-unit]
-  (get source-unit :actual-path-provenance))
+(defn sh03-optional-map-datum [value :- CompilerDatum key :- Keyword]
+  (if (= :map (native-value-kind value))
+    (native-map-datum value key)
+    (native-first-datum [nil])))
 
-(defn sh03-actual-path [source-unit]
-  (get (sh03-actual-provenance source-unit) :path))
+(defn sh03-actual-provenance [source-unit :- CompilerDatum]
+  (sh03-optional-map-datum source-unit :actual-path-provenance))
+
+(defn sh03-actual-path [source-unit :- CompilerDatum]
+  (sh03-optional-map-datum (sh03-actual-provenance source-unit) :path))
 
 (defn sh03-nonempty-string? [value]
   (if (= :string (native-value-kind value))
@@ -1702,18 +1707,18 @@
                        (native-data-equal? expected observed)
                        false)}))
 
-(defn sh03-neutral-position [position]
-  {:line (get position :line)
-   :column (get position :column)
+(defn sh03-neutral-position [position :- CompilerDatum]
+  {:line (sh03-optional-map-datum position :line)
+   :column (sh03-optional-map-datum position :column)
    :column-unit :unicode-scalar
-   :char (get position :char)
-   :byte (get position :byte)})
+   :char (sh03-optional-map-datum position :char)
+   :byte (sh03-optional-map-datum position :byte)})
 
-(defn sh03-neutral-span [span]
-  {:start (sh03-neutral-position (get span :start))
-   :end (sh03-neutral-position (get span :end))
-   :byte-start (get span :byte-start)
-   :byte-end (get span :byte-end)})
+(defn sh03-neutral-span [span :- CompilerDatum]
+  {:start (sh03-neutral-position (native-map-datum span :start))
+   :end (sh03-neutral-position (native-map-datum span :end))
+   :byte-start (native-map-datum span :byte-start)
+   :byte-end (native-map-datum span :byte-end)})
 
 (defn sh03-continuation-byte? [value :- CompilerDatum]
   (utf8-continuation-byte? value))
@@ -4536,40 +4541,43 @@
     :l1-surface-syntax
     :c2-reader))
 
-(defn sh03-diagnostic [source-unit reader-policy rule engine reason span raw facts
-                       token-id form-id related]
+(defn sh03-diagnostic
+  [source-unit :- CompilerDatum reader-policy :- CompilerDatum rule :- CompilerDatum
+   engine :- CompilerDatum reason :- CompilerDatum span :- CompilerDatum raw :- CompilerDatum
+   facts :- CompilerDatum token-id :- CompilerDatum form-id :- CompilerDatum related :- CompilerDatum]
   (let [source-path (sh03-actual-path source-unit)
-        start-position (get span :start)
+        start-position (native-map-datum span :start)
         actual-span
         {:source source-path
-         :start (get span :start)
-         :end (get span :end)
-         :byte-start (get span :byte-start)
-         :byte-end (get span :byte-end)}
-        rule-data (native-first-datum [rule])
-        remapped-from (sh03-rule-remapped-from rule-data)]
+         :start start-position
+         :end (native-map-datum span :end)
+         :byte-start (native-map-datum span :byte-start)
+         :byte-end (native-map-datum span :byte-end)}
+        logical-source-id (sh03-optional-map-datum source-unit :logical-source-id)
+        source-content-hash (sh03-optional-map-datum source-unit :source-content-hash)
+        remapped-from (sh03-rule-remapped-from rule)]
     {:artifact :gravity/diagnostic
      :diagnostic-id-request
      {:domain :gravity/sh03-reader-diagnostic-v1
       :rule rule
-      :logical-source-id (get source-unit :logical-source-id)
-      :source-content-hash (get source-unit :source-content-hash)
+      :logical-source-id logical-source-id
+      :source-content-hash source-content-hash
       :reader-policy reader-policy
-      :span (sh03-neutral-span actual-span)
+      :span (sh03-neutral-span (native-first-datum [actual-span]))
       :reason reason
       :facts facts}
      :id rule
      :severity :error
      :stage :read-source
-     :diagnostic-family (sh03-diagnostic-family rule-data)
+     :diagnostic-family (sh03-diagnostic-family rule)
      :source-span actual-span
      :primary {:span actual-span
-               :artifact (get source-unit :source-content-hash)}
+               :artifact source-content-hash}
      :related related
      :origin-chain
      [{:kind :source
-       :logical-source-id (get source-unit :logical-source-id)
-       :source-content-hash (get source-unit :source-content-hash)}]
+       :logical-source-id logical-source-id
+       :source-content-hash source-content-hash}]
      :raw-spelling raw
      :reader-options reader-policy
      :facts facts
@@ -4580,11 +4588,11 @@
       :owner :gravity-source
       :stage :read-source
       :reason reason
-      :byte-offset (get span :byte-start)
-      :line (get start-position :line)
-      :column (get start-position :column)
+      :byte-offset (native-map-datum span :byte-start)
+      :line (sh03-optional-map-datum start-position :line)
+      :column (sh03-optional-map-datum start-position :column)
       :column-unit :unicode-scalar
-      :char-position (get start-position :char)
+      :char-position (sh03-optional-map-datum start-position :char)
       :token-id token-id
       :form-id form-id
       :result-committed? false}
@@ -4592,15 +4600,15 @@
      [{:kind :repair-source :rule rule :reason reason}]
      :redactions []}))
 
-(defn sh03-semantic-source-unit [source-unit reader-policy]
+(defn sh03-semantic-source-unit [source-unit :- CompilerDatum reader-policy :- CompilerDatum]
   {:artifact :gravity/source-unit
    :schema-version 1
    :source-id {:digest-ref 1}
-   :project-root-id (get source-unit :project-root-id)
-   :logical-source-id (get source-unit :logical-source-id)
+   :project-root-id (native-map-datum source-unit :project-root-id)
+   :logical-source-id (native-map-datum source-unit :logical-source-id)
    :encoding :utf-8
-   :bytes-hash (get source-unit :source-content-hash)
-   :source-byte-count (get source-unit :source-byte-count)
+   :bytes-hash (native-map-datum source-unit :source-content-hash)
+   :source-byte-count (native-map-datum source-unit :source-byte-count)
    :reader-options reader-policy
    :source-kinds [:gravity :qst]})
 
@@ -4995,10 +5003,35 @@
           true
           (recur (exact-integer-add position 1)))))))
 
+(defn sh03-source-digest-requests
+  [source-unit :- CompilerDatum source-bytes :- CompilerDatum reader-policy :- CompilerDatum]
+  [{:key :source-content
+      :ordinal 0
+      :algorithm :sha256
+      :encoding :raw-byte-vector-v1
+      :depends-on []
+      :preimage source-bytes
+      :observed-id (native-map-datum source-unit :source-content-hash)}
+     {:key :source-unit
+      :ordinal 1
+      :algorithm :sha256
+      :encoding :gravity-canonical-edn-v1
+      :depends-on [0]
+      :preimage
+      {:domain :gravity/sh03-source-unit-v1
+       :project-root-id (native-map-datum source-unit :project-root-id)
+       :logical-source-id (native-map-datum source-unit :logical-source-id)
+       :source-content-id {:digest-ref 0}
+       :encoding :utf-8
+       :reader-policy reader-policy}}])
+
 (defn sh03-digest-requests
   [source-unit source-bytes reader-policy semantic-template
    token-stream forms value-table extension-records]
-  (let [
+  (let [source-requests (native-first-datum [(sh03-source-digest-requests
+                                             (native-first-datum [source-unit])
+                                             (native-first-datum [source-bytes])
+                                             (native-first-datum [reader-policy]))])
         retain-trivia (get reader-policy :retain-trivia)
         form-identity
         (if retain-trivia
@@ -5011,25 +5044,8 @@
         semantic-extension-records
         (sh03-semantic-extension-records
          (native-first-datum [extension-records]) retain-trivia)]
-    [{:key :source-content
-      :ordinal 0
-      :algorithm :sha256
-      :encoding :raw-byte-vector-v1
-      :depends-on []
-      :preimage source-bytes
-      :observed-id (get source-unit :source-content-hash)}
-     {:key :source-unit
-      :ordinal 1
-      :algorithm :sha256
-      :encoding :gravity-canonical-edn-v1
-      :depends-on [0]
-      :preimage
-      {:domain :gravity/sh03-source-unit-v1
-       :project-root-id (get source-unit :project-root-id)
-       :logical-source-id (get source-unit :logical-source-id)
-       :source-content-id {:digest-ref 0}
-       :encoding :utf-8
-       :reader-policy reader-policy}}
+    [(native-vector-datum source-requests 0)
+     (native-vector-datum source-requests 1)
      {:key :token-stream
      :ordinal 2
      :algorithm :sha256
@@ -5129,17 +5145,17 @@
       (native-first-map [policy])
       (native-first-map [(sh03-placeholder-reader-policy)]))))
 
-(defn sh03-rejected-result [source-unit source-bytes reader-policy rejection]
-  (let [data (native-first-datum [rejection])
-        rule (native-map-datum data :rule)
-        engine (native-map-datum data :engine)
-        reason (native-map-datum data :reason)
-        span (native-map-datum data :span)
-        raw (native-map-datum data :raw)
-        facts (native-map-datum data :facts)
-        token-id (native-map-datum data :token-id)
-        form-id (native-map-datum data :form-id)
-        entries (native-map-datum data :related)
+(defn sh03-rejected-result
+  [source-unit :- CompilerDatum source-bytes :- CompilerDatum reader-policy :- CompilerDatum rejection :- CompilerDatum]
+  (let [rule (native-map-datum rejection :rule)
+        engine (native-map-datum rejection :engine)
+        reason (native-map-datum rejection :reason)
+        span (native-map-datum rejection :span)
+        raw (native-map-datum rejection :raw)
+        facts (native-map-datum rejection :facts)
+        token-id (native-map-datum rejection :token-id)
+        form-id (native-map-datum rejection :form-id)
+        entries (native-map-datum rejection :related)
         related (if (= (native-value-kind entries) :nil)
                   (native-first-datum [[]])
                   entries)]
@@ -5178,16 +5194,7 @@
     :span (sh03-neutral-span span)
     :raw raw
     :facts facts}
-   :digest-requests
-   (subvec
-    (sh03-digest-requests
-     source-unit source-bytes reader-policy
-     {:status :rejected
-      :source-unit-id {:digest-ref 1}
-      :top-level-form-ids []
-      :rule rule :reason reason}
-     [] [] [] [])
-    0 2)
+   :digest-requests (sh03-source-digest-requests source-unit source-bytes reader-policy)
    :diagnostics
    [(sh03-diagnostic source-unit reader-policy rule engine reason span raw facts
                      token-id form-id related)]
@@ -5210,12 +5217,12 @@
         safe-source-bytes (if source-bytes-valid? (native-traversal-items bytes-data) (native-traversal-items []))
         safe-policy (sh03-safe-reader-policy reader-policy)]
     (sh03-rejected-result
-     safe-source-unit
-     safe-source-bytes
-     safe-policy
-     {:rule rule :engine nil :reason reason
-      :span (sh03-empty-span-at-byte 0) :raw nil :facts facts
-      :token-id nil :form-id nil :related []})))
+     (native-first-datum [safe-source-unit])
+     (native-first-datum [safe-source-bytes])
+     (native-first-datum [safe-policy])
+     (native-first-datum [{:rule rule :engine nil :reason reason
+                           :span (sh03-empty-span-at-byte 0) :raw nil :facts facts
+                           :token-id nil :form-id nil :related []}]))))
 
 ; Construct the parsed product directly. Semantic validation and independent
 ; replay do not depend on a projected construction-work allowance.
@@ -5275,9 +5282,9 @@
                        :status :accepted
                        :source-unit
                        (sh03-semantic-source-unit
-                        source-unit reader-policy)
+                        (native-first-datum [source-unit]) (native-first-datum [reader-policy]))
                        :actual-path-provenance
-                       (sh03-actual-provenance source-unit)
+                       (sh03-actual-provenance (native-first-datum [source-unit]))
                        :token-stream output-tokens
                        :form-tree forms
                        :semantic-value-table value-table
@@ -5309,10 +5316,10 @@
                        :execution-boundary
                        (sh03-execution-boundary-record)}]))
     (sh03-rejected-result
-     source-unit source-bytes reader-policy
-     {:rule "C2-EXTENSION" :engine nil :reason :sealed-pure-text-population
-      :span (sh03-empty-span-at-byte 0) :raw nil :facts {}
-      :token-id nil :form-id nil :related []}))))
+     (native-first-datum [source-unit]) (native-first-datum [source-bytes]) (native-first-datum [reader-policy])
+     (native-first-datum [{:rule "C2-EXTENSION" :engine nil :reason :sealed-pure-text-population
+                           :span (sh03-empty-span-at-byte 0) :raw nil :facts {}
+                           :token-id nil :form-id nil :related []}])))))
 
 (defn sh03-rejected-decoded-source-unit
   [source-unit source-bytes reader-policy decoded]
@@ -5322,8 +5329,8 @@
         line (native-map-datum decoded-data :line)
         column (native-map-datum decoded-data :column)]
     (sh03-rejected-result
-     source-unit source-bytes reader-policy
-     {:rule "C2-ENCODING" :engine nil
+     (native-first-datum [source-unit]) (native-first-datum [source-bytes]) (native-first-datum [reader-policy])
+     (native-first-datum [{:rule "C2-ENCODING" :engine nil
       :reason (native-map-datum decoded-data :reason)
       :span (sh03-invalid-byte-span
              (native-first-datum [(native-collection-count (native-first-datum [source-bytes]))])
@@ -5334,7 +5341,7 @@
               :scalar-index (native-map-datum decoded-data :scalar-index)
               :line line
               :column column}
-      :token-id nil :form-id nil :related []})))
+      :token-id nil :form-id nil :related []}]))))
 
 (defn reader-resource-forms [forms :- CompilerDatum]
   (let [size (native-collection-count forms)]
@@ -5546,14 +5553,16 @@
                 (if (scalar-id-member? [:accepted] (native-map-datum scanned :status))
                   (recur :parse nil (native-map-datum scanned :tokens) nil)
                   (sh03-rejected-result
-                   source-unit source-bytes reader-policy scanned)))
+                   (native-first-datum [source-unit]) (native-first-datum [source-bytes])
+                   (native-first-datum [reader-policy]) (native-first-datum [scanned]))))
               (if (= phase :parse)
                 (let [parsed-result (sh03-parse-tokens (native-first-datum [tokens]) (native-first-datum [reader-policy]))]
                   (if (scalar-id-member? [:accepted]
                                          (native-map-datum (native-first-datum [parsed-result]) :status))
                     (recur :construct nil tokens parsed-result)
                     (sh03-rejected-result
-                     source-unit source-bytes reader-policy parsed-result)))
+                     (native-first-datum [source-unit]) (native-first-datum [source-bytes])
+                     (native-first-datum [reader-policy]) (native-first-datum [parsed-result]))))
                 (sh03-construct-parsed-source-unit
                  source-unit source-bytes reader-policy
                  tokens parsed)))))
@@ -5645,13 +5654,15 @@
          :semantic-reader-template nil
          :digest-requests []
          :diagnostics
-         [(sh03-diagnostic
-           source-unit reader-policy "C2-HASH" nil
-           :reader-result-replay-mismatch
-           (sh03-empty-span-at-byte 0) nil
-           {:expected-status (get expected :status)
-            :observed-status (get result :status)}
-           nil nil [])]
+         [(let [nil-data (native-first-datum [nil])]
+            (sh03-diagnostic
+             (native-first-datum [source-unit]) (native-first-datum [reader-policy])
+             (native-first-datum ["C2-HASH"]) nil-data
+             (native-first-datum [:reader-result-replay-mismatch])
+             (native-first-datum [(sh03-empty-span-at-byte 0)]) nil-data
+             (native-first-datum [{:expected-status (get expected :status)
+                                   :observed-status (get result :status)}])
+             nil-data nil-data (native-first-datum [[]])))]
          :bounds (sh03-bounds-record)
          :execution-boundary (sh03-execution-boundary-record)}])))
     (native-first-map [{:artifact :gravity/sh03-reader-verification-report
@@ -5662,15 +5673,16 @@
      :semantic-reader-template nil
      :digest-requests []
      :diagnostics
-     [(sh03-diagnostic
-       (if (sh03-source-unit-valid? source-unit)
-         source-unit
-         (sh03-placeholder-source-unit))
-       (sh03-safe-reader-policy reader-policy)
-       "C2-HASH" nil :reader-result-preflight
-       (sh03-empty-span-at-byte 0) nil
-       {:result-carrier :invalid-or-over-limit}
-       nil nil [])]
+     [(let [nil-data (native-first-datum [nil])]
+        (sh03-diagnostic
+         (native-first-datum [(if (sh03-source-unit-valid? source-unit)
+                                source-unit
+                                (sh03-placeholder-source-unit))])
+         (native-first-datum [(sh03-safe-reader-policy reader-policy)])
+         (native-first-datum ["C2-HASH"]) nil-data (native-first-datum [:reader-result-preflight])
+         (native-first-datum [(sh03-empty-span-at-byte 0)]) nil-data
+         (native-first-datum [{:result-carrier :invalid-or-over-limit}])
+         nil-data nil-data (native-first-datum [[]])))]
      :bounds (sh03-bounds-record)
      :execution-boundary (sh03-execution-boundary-record)}])))
 

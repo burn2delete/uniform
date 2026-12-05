@@ -61,7 +61,7 @@
                 sh03-record-by-id sh03-reader-sealed-text-forms-valid?
                 sh03-reader-read-text sh03-reader-sealed-text-record
                 sh03-semantic-extension-invocations sh03-semantic-extension-records
-                sh03-extension-records-have-invocations? sh03-digest-requests
+                sh03-extension-records-have-invocations? sh03-source-digest-requests sh03-digest-requests
                 sh03-construct-parsed-source-unit sh03-verify-reader-result]]
     (let [[op function parameters & body] (get table name)
           names (into [] (remove #{:- 'CompilerDatum}) parameters)]

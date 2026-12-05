@@ -63,7 +63,7 @@
                       reader-prepare-resources reader-verify-resource-preparation
                       reader-resource-policy reader-resource-returns-valid?
                       reader-complete-resources reader-verify-resource-result
-                      sh03-construct-parsed-source-unit sh03-digest-requests
+                      sh03-construct-parsed-source-unit sh03-source-digest-requests sh03-digest-requests
                       sh03-semantic-extension-invocations sh03-semantic-extension-records
                       sh03-extension-records-have-invocations? sh03-digest-request-summary
                       sh03-digest-request-summaries]]
