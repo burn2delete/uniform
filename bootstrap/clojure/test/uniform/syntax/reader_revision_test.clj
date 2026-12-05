@@ -3,8 +3,15 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is testing]]))
 
+(defn- strip-type-annotations [params]
+  (loop [remaining (seq params) out []]
+    (cond
+      (empty? remaining) out
+      (= ':- (second remaining)) (recur (drop 3 remaining) (conj out (first remaining)))
+      :else (recur (next remaining) (conj out (first remaining))))))
+
 (defn- with-predicates [check]
-  (let [names '[c3-exact-keys? c3-nonnegative-integer?
+  (let [names '[c3-optional-map-datum c3-nonnegative-integer?
                 c3-sha256-id? c3-reader-source-revision? c3-reader-binding?
                 c3-reader-binding-revision-match?]
         forms (with-open [r (java.io.PushbackReader.
@@ -34,9 +41,37 @@
                 (fn [value] (boolean (and (integer? value) (>= value 0)))))
         (intern space 'native-string-code-unit-count
                 (fn [value] (count value)))
+        (intern space 'native-value-kind
+                (fn [value]
+                  (cond
+                    (nil? value) :nil
+                    (map? value) :map
+                    (vector? value) :vector
+                    (string? value) :string
+                    (keyword? value) :keyword
+                    (symbol? value) :symbol
+                    (integer? value) :integer
+                    (boolean? value) :boolean
+                    :else :other)))
+        (intern space 'native-map-datum
+                (fn [value k]
+                  (when-not (and (map? value) (keyword? k))
+                    (throw (IllegalArgumentException. "native-map-datum requires map and keyword")))
+                  (get value k)))
+        (intern space 'native-first-datum
+                (fn [values]
+                  (when-not (and (or (vector? values) (seq? values)) (seq values))
+                    (throw (IllegalArgumentException. "native-first-datum requires non-empty collection")))
+                  (first values)))
+        (intern space 'native-data-equal?
+                (fn [left right] (= left right)))
         (doseq [name names]
           (assert (contains? forms name))
-          (eval (get forms name))))
+          (let [form (get forms name)
+                unannotated (list* (first form) (second form)
+                                   (strip-type-annotations (nth form 2))
+                                   (drop 3 form))]
+            (eval unannotated))))
       (check (fn [name & args] (apply (ns-resolve space name) args)))
       (finally (remove-ns (ns-name space))))))
 

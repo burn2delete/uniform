@@ -40,14 +40,11 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
    revision. On current `.uform` source (`main`), live `--component` probes with
    `compiler-probe` cleared `:current-emitter`, accepted
-   `:authenticated-envelope` and `:bootstrap-macro` through
-   `:type-verification`, and cleared the
-   `:map-keys-finite-keyword-map-type-required` (`keys`) frontier across
-   `:bootstrap-syntax` and `:bootstrap-resolution`: both pass
-   `:core-verification` and stop in `:function-types` at their next frontiers
-   (`C7-TYPE-MISMATCH` / `:call-argument-type-mismatch` in
-   `c3-syntax-template-shape?` in `:bootstrap-syntax`, and `C7-ANNOTATION` /
-   `:mutual-recursion-unsupported` in `:bootstrap-resolution`).
+   `:authenticated-envelope`, `:bootstrap-macro`, and `:bootstrap-syntax`
+   through `:type-verification`, and cleared the
+   `:map-keys-finite-keyword-map-type-required` (`keys`) frontier in
+   `:bootstrap-resolution`, which passes `:core-verification` and stops in
+   `:function-types` at `C7-ANNOTATION` / `:mutual-recursion-unsupported`.
    `:bootstrap-reader` passed `:current-frontend` and entered `:canonical-core`
    before a bounded wait, and `:checked-core` has not yet been probed on current
    `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
