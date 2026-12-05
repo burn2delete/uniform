@@ -1,32 +1,32 @@
-{:kind :gravity/capability-proof
+{:kind :uniform/capability-proof
  :phase :phase-01-core-language
  :tasks [:P01-T01 :P01-D011]
  :capability :reader-syntax-object-stream
  :status :complete
  :bootstrap {:owner :clojure-bootstrap
              :stage :stage0
-             :retirement-objective :replace-with-gravity-self-hosted-compiler}
+             :retirement-objective :replace-with-uniform-self-hosted-compiler}
  :governing-docs ["docs/phase-01-core-language/011-l1-surface-syntax-specification.md"
                   "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md"
                   "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"
                   "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/surface-syntax.gravity"
-                     "bootstrap/clojure/fixtures/accepted/reader-abbreviation.gravity"
-                     "bootstrap/clojure/fixtures/accepted/hello.gravity"]
- :rejected-fixtures [{:path "bootstrap/clojure/fixtures/rejected/malformed.gravity"
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/surface-syntax.uform"
+                     "bootstrap/clojure/fixtures/accepted/reader-abbreviation.uform"
+                     "bootstrap/clojure/fixtures/accepted/hello.uform"]
+ :rejected-fixtures [{:path "bootstrap/clojure/fixtures/rejected/malformed.uform"
                       :diagnostic "L1-DELIMITER"}
-                     {:path "bootstrap/clojure/fixtures/rejected/map-arity.gravity"
+                     {:path "bootstrap/clojure/fixtures/rejected/map-arity.uform"
                       :diagnostic "L1-MAP-ARITY"}
-                     {:path "bootstrap/clojure/fixtures/rejected/invalid-string.gravity"
+                     {:path "bootstrap/clojure/fixtures/rejected/invalid-string.uform"
                       :diagnostic "L1-STRING"}
-                     {:path "bootstrap/clojure/fixtures/rejected/invalid-ns-shape.gravity"
+                     {:path "bootstrap/clojure/fixtures/rejected/invalid-ns-shape.uform"
                       :diagnostic "L1-NS-SHAPE"}
-                     {:path "bootstrap/clojure/fixtures/rejected/reader-extension.gravity"
+                     {:path "bootstrap/clojure/fixtures/rejected/reader-extension.uform"
                       :diagnostic "L1-READER-EXTENSION"}
-                     {:path "bootstrap/clojure/fixtures/rejected/metadata.gravity"
+                     {:path "bootstrap/clojure/fixtures/rejected/metadata.uform"
                       :diagnostic "L1-METADATA"}]
- :artifact-command "clojure -M:gravity read bootstrap/clojure/fixtures/accepted/surface-syntax.gravity"
- :artifact-summary {:kind :gravity/stage0-reader-artifact
+ :artifact-command "clojure -M:uniform read bootstrap/clojure/fixtures/accepted/surface-syntax.uform"
+ :artifact-summary {:kind :uniform/stage0-reader-artifact
                     :source {:encoding :utf-8
                              :byte-count 353
                              :form-count 2}
@@ -45,9 +45,9 @@
                                                  :generated-origin]}
  :validation [{:command "clojure -M:test"
                :output "Ran 7 tests containing 111 assertions. 0 failures, 0 errors."}
-              {:command "clojure -M:gravity read bootstrap/clojure/fixtures/accepted/surface-syntax.gravity"
-               :output "emitted :gravity/stage0-reader-artifact with 2 syntax objects"}
-              {:command "python3 tools/validate_gravity_docs.py"
+              {:command "clojure -M:uniform read bootstrap/clojure/fixtures/accepted/surface-syntax.uform"
+               :output "emitted :uniform/stage0-reader-artifact with 2 syntax objects"}
+              {:command "python3 tools/validate_uniform_docs.py"
                :output "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}]
  :non-claims [:core-semantics
               :namespace-resolution

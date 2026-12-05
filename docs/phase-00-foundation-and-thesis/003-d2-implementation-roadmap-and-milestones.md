@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D2 defines the order in which Gravity becomes real. It converts the D0 thesis and D1 architecture into buildable milestones with exit gates, evidence, and non-goals.
+D2 defines the order in which Uniform becomes real. It converts the D0 thesis and D1 architecture into buildable milestones with exit gates, evidence, and non-goals.
 
-The roadmap is vertical-slice driven. Gravity must prove the whole-stack thesis with small end-to-end slices before claiming broad replacement of C, Rust, Clojure, JavaScript, Python, SQL, workflow engines, AI frameworks, HDL, or package ecosystems.
+The roadmap is vertical-slice driven. Uniform must prove the whole-stack thesis with small end-to-end slices before claiming broad replacement of C, Rust, Clojure, JavaScript, Python, SQL, workflow engines, AI frameworks, HDL, or package ecosystems.
 
 ## Roadmap Principle
 
@@ -68,7 +68,7 @@ Exit gates:
 
 ## Milestone 1 - Reader, Syntax, and Hosted Hello
 
-Milestone 1 proves that Gravity source is data.
+Milestone 1 proves that Uniform source is data.
 
 Scope:
 
@@ -87,7 +87,7 @@ Required positive fixture:
   (:capabilities #{:io/stdout}))
 
 (defn main []
-  (println "Hello Gravity"))
+  (println "Hello Uniform"))
 ```
 
 Required negative fixtures:
@@ -108,7 +108,7 @@ Exit artifacts:
 
 ## Milestone 2 - Typed Core and Effects
 
-Milestone 2 proves that Gravity has a semantic core.
+Milestone 2 proves that Uniform has a semantic core.
 
 Scope:
 
@@ -165,11 +165,11 @@ Exit artifacts:
 
 ## Milestone 4 - MIR and Native Lowering
 
-Milestone 4 proves that Gravity can leave the hosted environment.
+Milestone 4 proves that Uniform can leave the hosted environment.
 
 Scope:
 
-- Gravity MIR with blocks, values, calls, branches, loops, allocations, effects, errors, ownership facts, profile facts, and source provenance,
+- Uniform MIR with blocks, values, calls, branches, loops, allocations, effects, errors, ownership facts, profile facts, and source provenance,
 - MIR verifier,
 - simple optimization passes that preserve proof and diagnostic metadata,
 - C or LLVM backend,
@@ -198,11 +198,11 @@ Exit artifacts:
 
 ## Milestone 5 - Package, Build, and Schema Spine
 
-Milestone 5 proves that Gravity builds are reproducible artifacts.
+Milestone 5 proves that Uniform builds are reproducible artifacts.
 
 Scope:
 
-- `gravity.edn` or equivalent project file,
+- `uniform.edn` or equivalent project file,
 - lockfile,
 - build graph,
 - hermetic build effects,
@@ -228,7 +228,7 @@ Exit gates:
 
 ## Milestone 6 - Workflow and AI Vertical Slice
 
-Milestone 6 proves that AI and workflows are Gravity artifacts, not SDK side paths.
+Milestone 6 proves that AI and workflows are Uniform artifacts, not SDK side paths.
 
 Scope:
 
@@ -301,11 +301,11 @@ Milestone 8 starts shrinking the trusted computing base.
 Stages:
 
 1. seed compiler builds reader,
-2. Gravity reader builds macroexpander fixtures,
-3. Gravity macroexpander builds analyzer fixtures,
-4. Gravity analyzer builds MIR fixtures,
-5. Gravity pass libraries build selected optimizer passes,
-6. Gravity build/package system builds compiler components,
+2. Uniform reader builds macroexpander fixtures,
+3. Uniform macroexpander builds analyzer fixtures,
+4. Uniform analyzer builds MIR fixtures,
+5. Uniform pass libraries build selected optimizer passes,
+6. Uniform build/package system builds compiler components,
 7. stage N and stage N+1 produce equivalent artifacts for selected suites.
 
 Exit artifacts:

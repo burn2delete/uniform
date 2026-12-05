@@ -11,11 +11,11 @@ Integrated Attempt 32 requires the host admission boundary to construct local
 authoritative products, check immutable pins, compare the supplied carrier to
 that authority, validate both independent census certificates and every
 M0/M1/M2/M3/S30/root join, check the selected public root's owner, route, and
-arity, and only then attach a private runtime token and enter Gravity.
+arity, and only then attach a private runtime token and enter Uniform.
 
 The provisional implementation evidence shows that this order can admit an
 authentic Root-1 request while the fixed 8,388,608-step runtime machine still
-exhausts fuel inside Gravity's repeated digest, certificate, and carrier
+exhausts fuel inside Uniform's repeated digest, certificate, and carrier
 validation. This decision permits Root 1 and Root 6 to consume exactly the
 already-established admission facts through one private, invocation-bound
 receipt lookup. It does not remove or weaken host admission, change the public
@@ -28,9 +28,9 @@ certificate, carrier, pin, proof-contract, runtime, source, or roadmap change.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-once-per-carrier-validation-architecture-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-runtime-validation-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-once-per-carrier-validation-architecture-v1.md",
@@ -65,7 +65,7 @@ The governing contracts are `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`, `D9`,
 `BOOT7`, `BOOT8`, `TEST10`, `TEST11`, `TEST13`,
 `docs/self-hosting-slice-backlog.md`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 The diagnostic source lineage and its limitations are recorded in
 `docs/artifacts/phase-15/reports/sh07-b51-once-per-carrier-validation-provisional-evidence-v1.md`.
@@ -87,7 +87,7 @@ Every invocation retains this exact fail-closed order:
    function, and positional arity against the local products.
 5. Mint one fresh private token, invocation identity, and validation receipt,
    and attach their private context only after steps 1 through 4 pass.
-6. Invoke the selected Gravity root with the exact admitted argument vector.
+6. Invoke the selected Uniform root with the exact admitted argument vector.
 7. In a `finally` boundary, invalidate and unregister the receipt on return,
    rejection, host exception containment, interruption, or fatal propagation.
 
@@ -126,9 +126,9 @@ exactly these 18 keys:
 Its fixed header is:
 
 ```text
-:artifact       :gravity/sh07-b51-runtime-validation-receipt-v1
+:artifact       :uniform/sh07-b51-runtime-validation-receipt-v1
 :schema-version 1
-:fact-set       :gravity/sh07-b51-attempt32-admission-facts-v1
+:fact-set       :uniform/sh07-b51-attempt32-admission-facts-v1
 :role           exactly :root1-producer or :root6-independent-verifier
 ```
 
@@ -154,7 +154,7 @@ Weak references may be used to avoid retaining an abandoned invocation, but a
 cleared reference rejects. The registry must use token object identity, not
 hash or value equality, and must synchronously unregister in `finally`; weak
 cleanup is only a secondary lifetime defense. The receipt is never serialized,
-hashed into a semantic id, put in the carrier, returned to Gravity, placed in a
+hashed into a semantic id, put in the carrier, returned to Uniform, placed in a
 result or output, written to a trace, or accepted back from a caller.
 
 The runtime context may carry only the opaque token and fixed boundary id
@@ -165,7 +165,7 @@ object reference, registry handle, or reusable authority. This explicit,
 bounded runtime artifact and its documented invalidation avoid treating an
 untracked global cache as compiler authority.
 
-## Sole Gravity access seam
+## Sole Uniform access seam
 
 The successor may add exactly one compiler-internal builtin:
 
@@ -224,7 +224,7 @@ The `true` result authenticates exactly these immutable facts:
 
 - the outer raw request and nested carrier passed the Attempt-32 bounded
   preflights and closed outer/nested shapes;
-- the supplied raw and nested carrier are exact immutable canonical Gravity
+- the supplied raw and nested carrier are exact immutable canonical Uniform
   values and equal the locally constructed authority selected for this call;
 - the local authority matched the immutable M3, certificate-A,
   certificate-B, and semantic-root pins;
@@ -296,7 +296,7 @@ answer for any of those predicates.
 Independent Root-6 evidence therefore remains structural, not nominal: checker
 B is rebuilt and replayed from its independent source/dependency closure; its
 source, semantic, executable, transcript, evidence-root, and certificate ids
-remain distinct from checker A; Root 6 remains separate Gravity source and
+remain distinct from checker A; Root 6 remains separate Uniform source and
 plan; and independent mutation/reproduction must show that the B projection
 and Root-6 request proof fail without borrowing A or Root 1.
 
@@ -316,10 +316,10 @@ In particular, the receipt does not authenticate:
 - broad type, effect, capability, ownership, safety, proof, self-hosting,
   release, seed-retirement, roadmap, or performance authority.
 
-The host decides no B51 semantic branch and constructs no Gravity result. It
+The host decides no B51 semantic branch and constructs no Uniform result. It
 attests only work that the existing authoritative admission boundary already
 must complete before the root is called. All request-dependent semantic
-computation and stable public diagnostics remain Gravity-owned.
+computation and stable public diagnostics remain Uniform-owned.
 
 ## Mutation, replay, and failure atomicity
 
@@ -421,7 +421,7 @@ for reference and successor paths:
 - host preflight, local-authority construction, pin, equality, certificate-A,
   certificate-B, join, route/arity, receipt-mint, receipt-lookup, and cleanup
   counts;
-- Gravity legacy carrier, digest-shape, canonical-hash, certificate, join, and
+- Uniform legacy carrier, digest-shape, canonical-hash, certificate, join, and
   indexed-route validation call/transition counts;
 - result/output commit state, stable diagnostic identity, wall time, CPU time,
   allocation or peak RSS, and repeat variance; and
@@ -472,7 +472,7 @@ implementation branch.
 Clojure and the JVM remain bounded-preflight host, source reader, checker host,
 canonical-hash boundary, local authority constructor, immutable-pin boundary,
 receipt/token registry, runtime-machine host, external-call authorizer, and
-observer. The private receipt reduces duplicate Gravity validation only after
+observer. The private receipt reduces duplicate Uniform validation only after
 that declared boundary succeeds; it does not make the host the B51 semantic
 oracle.
 

@@ -39,7 +39,7 @@
   :self-hosting],
  :execution
  {:genuine-owner-tests :UNRUN,
-  :affected-Gravity-Bootstrap-native-runtime :UNRUN,
+  :affected-Uniform-Bootstrap-native-runtime :UNRUN,
   :new-genuine-execution false},
  :original-review
  {:receipt-sha256
@@ -58,7 +58,7 @@
   :all-three-reviewed-file-bytes :identical-to-original-f540ca1b,
   :only-two-extraction-records-added true,
   :changed-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
    "specs/accounting-removal/quote-fixture-controls-census.edn"
    "specs/accounting-removal/quote-fixture-controls.md"],
   :two-original-test-bodies :byte-exact,

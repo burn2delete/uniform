@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-validation-formal.gravity` emits a constrained profile validation
+`profile-validation-formal.uform` emits a constrained profile validation
 artifact with pure proof-oriented authority and eight required formal artifacts
 covering symbolic IR, proof object, assumptions, trusted kernel, checked
 theorem summary, certificate hash chain, math/rounding mode, and imported proof

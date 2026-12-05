@@ -2,7 +2,7 @@
   "active_profile": ":distributed",
   "compatibility_migration_records": [
     {
-      "facet_id": ":gravity.facet.schema",
+      "facet_id": ":uniform.facet.schema",
       "migration_record": "docs/artifacts/phase-01/facets/schema-0.1-migration.json",
       "schema_version_from": "schema-ir-v1",
       "schema_version_to": "schema-ir-v1",
@@ -16,19 +16,19 @@
       "boundary_declared": true,
       "capabilities_visible": true,
       "effects_visible": true,
-      "from": ":gravity.facet.workflow",
+      "from": ":uniform.facet.workflow",
       "span": {
         "end_line": 12,
         "source": "docs/artifacts/phase-01/fixtures/l14/accepted-facet-system.json",
         "start_line": 12
       },
-      "to": ":gravity.facet.schema"
+      "to": ":uniform.facet.schema"
     },
     {
       "boundary_declared": true,
       "capabilities_visible": true,
       "effects_visible": true,
-      "from": ":gravity.facet.zk",
+      "from": ":uniform.facet.zk",
       "privacy_boundary": {
         "preserved": true,
         "private_value_id": "witness:user-email",
@@ -41,7 +41,7 @@
         "source": "docs/artifacts/phase-01/fixtures/l14/accepted-facet-system.json",
         "start_line": 18
       },
-      "to": ":gravity.facet.schema"
+      "to": ":uniform.facet.schema"
     }
   ],
   "document": "L14",
@@ -49,13 +49,13 @@
     {
       "artifact_schema_version": "schema-ir-v1",
       "build_inputs": [
-        "app/user.gravity"
+        "app/user.uform"
       ],
       "capability_requirements": [
         ":schema/derive"
       ],
       "compatibility_version": "0.1.0",
-      "facet_id": ":gravity.facet.schema",
+      "facet_id": ":uniform.facet.schema",
       "facet_version": "0.1.0",
       "generated_origin_map": {
         "UserCodec": "schema User"
@@ -69,7 +69,7 @@
       "proof_obligations": [],
       "serialization_format": "json",
       "source_span_map": {
-        "User": "app/user.gravity:6"
+        "User": "app/user.uform:6"
       },
       "type_effect_annotations": {
         "UserCodec": {
@@ -85,14 +85,14 @@
     {
       "artifact_schema_version": "workflow-ir-v1",
       "build_inputs": [
-        "app/workflow.gravity"
+        "app/workflow.uform"
       ],
       "capability_requirements": [
         ":workflow/scheduler",
         ":workflow/store"
       ],
       "compatibility_version": "0.1.0",
-      "facet_id": ":gravity.facet.workflow",
+      "facet_id": ":uniform.facet.workflow",
       "facet_version": "0.1.0",
       "generated_origin_map": {
         "OrderWorkflow": "workflow OrderWorkflow"
@@ -108,7 +108,7 @@
       ],
       "serialization_format": "json",
       "source_span_map": {
-        "OrderWorkflow": "app/workflow.gravity:10"
+        "OrderWorkflow": "app/workflow.uform:10"
       },
       "type_effect_annotations": {
         "charge": {
@@ -126,13 +126,13 @@
     {
       "artifact_schema_version": "zk-ir-v1",
       "build_inputs": [
-        "app/proof.gravity"
+        "app/proof.uform"
       ],
       "capability_requirements": [
         ":zk/prover"
       ],
       "compatibility_version": "0.1.0",
-      "facet_id": ":gravity.facet.zk",
+      "facet_id": ":uniform.facet.zk",
       "facet_version": "0.1.0",
       "generated_origin_map": {
         "SignupProof": "zk-relation SignupProof"
@@ -148,7 +148,7 @@
       ],
       "serialization_format": "json",
       "source_span_map": {
-        "SignupProof": "app/proof.gravity:4"
+        "SignupProof": "app/proof.uform:4"
       },
       "type_effect_annotations": {
         "SignupProof": {
@@ -164,38 +164,38 @@
   ],
   "facet_activation_records": [
     {
-      "facet_id": ":gravity.facet.workflow",
+      "facet_id": ":uniform.facet.workflow",
       "facet_version": "0.1.0",
       "lexical_scope": "namespace",
       "namespace": "app.orders.workflow",
       "profile": ":distributed",
       "source_span": {
         "end_line": 4,
-        "source": "app/workflow.gravity",
+        "source": "app/workflow.uform",
         "start_line": 1
       }
     },
     {
-      "facet_id": ":gravity.facet.schema",
+      "facet_id": ":uniform.facet.schema",
       "facet_version": "0.1.0",
       "lexical_scope": "namespace",
       "namespace": "app.orders.workflow",
       "profile": ":distributed",
       "source_span": {
         "end_line": 4,
-        "source": "app/workflow.gravity",
+        "source": "app/workflow.uform",
         "start_line": 1
       }
     },
     {
-      "facet_id": ":gravity.facet.zk",
+      "facet_id": ":uniform.facet.zk",
       "facet_version": "0.1.0",
       "lexical_scope": "namespace",
       "namespace": "app.orders.workflow",
       "profile": ":distributed",
       "source_span": {
         "end_line": 4,
-        "source": "app/workflow.gravity",
+        "source": "app/workflow.uform",
         "start_line": 1
       }
     }
@@ -214,10 +214,10 @@
       "capabilities": [
         ":schema/derive"
       ],
-      "id": ":gravity.facet.schema",
+      "id": ":uniform.facet.schema",
       "lowers_to": [
-        ":gravity.core",
-        ":gravity.ir.schema"
+        ":uniform.core",
+        ":uniform.ir.schema"
       ],
       "profiles": [
         ":hosted",
@@ -246,16 +246,16 @@
         ":workflow/scheduler",
         ":workflow/store"
       ],
-      "id": ":gravity.facet.workflow",
+      "id": ":uniform.facet.workflow",
       "lowers_to": [
-        ":gravity.core",
-        ":gravity.ir.workflow"
+        ":uniform.core",
+        ":uniform.ir.workflow"
       ],
       "profiles": [
         ":distributed"
       ],
       "requires_facets": [
-        ":gravity.facet.schema"
+        ":uniform.facet.schema"
       ],
       "runtime_effects": [
         ":network/http"
@@ -279,16 +279,16 @@
       "capabilities": [
         ":zk/prover"
       ],
-      "id": ":gravity.facet.zk",
+      "id": ":uniform.facet.zk",
       "lowers_to": [
-        ":gravity.ir.zk"
+        ":uniform.ir.zk"
       ],
       "profiles": [
         ":distributed",
         ":native"
       ],
       "requires_facets": [
-        ":gravity.facet.schema"
+        ":uniform.facet.schema"
       ],
       "runtime_effects": [],
       "stability": ":draft",
@@ -299,37 +299,37 @@
       "version": "0.1.0"
     }
   ],
-  "generated_gravity_forms": [
+  "generated_uniform_forms": [
     {
-      "facet_id": ":gravity.facet.schema",
+      "facet_id": ":uniform.facet.schema",
       "form_hash": "sha256:schema-generated-user-codec",
       "generated_origin_chain": [
         {
-          "facet_id": ":gravity.facet.schema",
+          "facet_id": ":uniform.facet.schema",
           "phase": "facet-lowering",
           "source": "schema User"
         }
       ],
       "source_span": {
         "end_line": 8,
-        "source": "app/user.gravity",
+        "source": "app/user.uform",
         "start_line": 6
       },
       "validated": true
     },
     {
-      "facet_id": ":gravity.facet.workflow",
+      "facet_id": ":uniform.facet.workflow",
       "form_hash": "sha256:workflow-generated-wrapper",
       "generated_origin_chain": [
         {
-          "facet_id": ":gravity.facet.workflow",
+          "facet_id": ":uniform.facet.workflow",
           "phase": "facet-lowering",
           "source": "workflow OrderWorkflow"
         }
       ],
       "source_span": {
         "end_line": 18,
-        "source": "app/workflow.gravity",
+        "source": "app/workflow.uform",
         "start_line": 10
       },
       "validated": true

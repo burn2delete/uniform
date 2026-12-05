@@ -7,7 +7,7 @@ Task: P12-S1
 ## Command
 
 ```bash
-clojure -M:gravity hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 ## Artifact
@@ -19,7 +19,7 @@ clojure -M:gravity hosted-core-compiled-package bootstrap/clojure/fixtures/accep
 
 ## Accepted Capability
 
-The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.gravity`.
+The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.uform`.
 The command compiles the hosted core app to a stage0 instruction plan, executes
 that plan, and records package/build/artifact metadata for the compiled app
 path.
@@ -28,7 +28,7 @@ Accepted stdout:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
@@ -40,18 +40,18 @@ signing/SBOM/verification metadata.
 
 ## Rejected Fixtures
 
-- `core-app-package-lockfile.gravity` -> `PKG1006`
-- `core-app-package-build-effect.gravity` -> `PKG2001`
-- `core-app-package-evidence.gravity` -> `PKG3005`
-- `core-app-package-download.gravity` -> `PKG4001`
-- `core-app-package-capability.gravity` -> `PKG5002`
-- `core-app-package-denied-authority.gravity` -> `PKG6004`
-- `core-app-package-network.gravity` -> `PKG7003`
-- `core-app-package-unsafe-audit.gravity` -> `PKG8001`
-- `core-app-package-private-registry.gravity` -> `PKG9001`
-- `core-app-package-provenance.gravity` -> `PKG10001`
-- `core-app-package-target.gravity` -> `PKG11002`
-- `core-app-package-signature.gravity` -> `PKG12002`
+- `core-app-package-lockfile.uform` -> `PKG1006`
+- `core-app-package-build-effect.uform` -> `PKG2001`
+- `core-app-package-evidence.uform` -> `PKG3005`
+- `core-app-package-download.uform` -> `PKG4001`
+- `core-app-package-capability.uform` -> `PKG5002`
+- `core-app-package-denied-authority.uform` -> `PKG6004`
+- `core-app-package-network.uform` -> `PKG7003`
+- `core-app-package-unsafe-audit.uform` -> `PKG8001`
+- `core-app-package-private-registry.uform` -> `PKG9001`
+- `core-app-package-provenance.uform` -> `PKG10001`
+- `core-app-package-target.uform` -> `PKG11002`
+- `core-app-package-signature.uform` -> `PKG12002`
 
 ## Validation
 

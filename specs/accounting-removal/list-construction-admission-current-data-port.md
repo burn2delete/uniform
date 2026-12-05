@@ -44,7 +44,7 @@ Current main already contains the PR623 production width-removal behavior:
   changed by this port.
 
 The only new path is
-`bootstrap/clojure/test/gravity/self_hosting/list_construction_admission_current_test.clj`.
+`bootstrap/clojure/test/uniform/self_hosting/list_construction_admission_current_test.clj`.
 It adds three isolated current-owner matrices over widths `0`, `1023`, `1024`,
 `1025`, and `2049`:
 
@@ -66,7 +66,7 @@ arguments, or alter current arity behavior.
 The focused check passed on the source-only port commit:
 
 ```text
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.list-construction-admission-current-test --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.list-construction-admission-current-test --fail-fast
 3 tests / 133 assertions / 0 failures / 0 errors
 ```
 

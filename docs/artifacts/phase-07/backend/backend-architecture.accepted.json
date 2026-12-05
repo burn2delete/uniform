@@ -326,11 +326,11 @@
   },
   "backend_interface": {
     "accepts": [
-      "gravity/mir",
-      "gravity/domain-ir"
+      "uniform/mir",
+      "uniform/domain-ir"
     ],
     "artifact_manifest": "backend-artifact-manifest",
-    "backend": "gravity.backend/interface-v1",
+    "backend": "uniform.backend/interface-v1",
     "conformance_record": "backend-conformance-pack",
     "input_verified": true,
     "proof_to_metadata": [
@@ -454,7 +454,7 @@
       "data_layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64",
       "metadata_map": [
         {
-          "gravity_proof": "ownership-proof-nonnull",
+          "uniform_proof": "ownership-proof-nonnull",
           "llvm": "nonnull"
         }
       ],
@@ -472,7 +472,7 @@
       "backend": "mlir",
       "conversion_legality": ":passed",
       "dialect_registry": [
-        "gravity.mir",
+        "uniform.mir",
         "func",
         "arith",
         "memref",
@@ -544,7 +544,7 @@
         ]
       },
       "component_contract": {
-        "package": "gravity:sample",
+        "package": "uniform:sample",
         "world": "sample-world"
       },
       "imports": [
@@ -584,7 +584,7 @@
   "input_hash": "sha256:dd4f635b2a079161d06e55245c5b04e0adf67f53186ec020781e52e58a4c75a2",
   "kind": "backend-architecture-artifact",
   "module": "backend-architecture-smoke",
-  "package": "gravity.phase07.backend",
+  "package": "uniform.phase07.backend",
   "phase": "07",
   "target_lowering_manifest": {
     "eligible_targets": [

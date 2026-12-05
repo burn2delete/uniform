@@ -279,7 +279,7 @@ its explicit proposed disposition is in [the evolution proposal](#evolution-work
 
 | Contract and acceptance source | Package interfaces | Requirement-to-component basis | Disposition |
 | --- | --- | --- | --- |
-| [D0](../docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md#requirements) / [criteria](../docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow) | Semantic/profile obligations on every pipeline stage | Retained |
+| [D0](../docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md#requirements) / [criteria](../docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow) | Semantic/profile obligations on every pipeline stage | Retained |
 | [D1](../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#requirements) / [criteria](../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow), [legality-workflow](#package-legality-workflow) | Canonical stage order and preserved artifact boundaries | Retained |
 | [D2](../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md#requirements) / [criteria](../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow) | Evidence-bearing executable milestone ordering | Retained |
 | [D3](../docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md#requirements) / [criteria](../docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow) | Shared meanings of profile, target, runtime and authority | Retained |
@@ -308,7 +308,7 @@ its explicit proposed disposition is in [the evolution proposal](#evolution-work
 | [L17](../docs/phase-01-core-language/027-l17-alternative-type-system-contract.md#requirements) / [criteria](../docs/phase-01-core-language/027-l17-alternative-type-system-contract.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow), [types-workflow](#package-types-workflow) | Alternative typing produces accepted typed core | Retained |
 | [L18](../docs/phase-01-core-language/028-l18-alternative-memory-model-contract.md#requirements) / [criteria](../docs/phase-01-core-language/028-l18-alternative-memory-model-contract.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow), [legality-workflow](#package-legality-workflow), [runtime-workflow](#package-runtime-workflow) | Alternative memory providers preserve safety evidence | Extended |
 | [L19](../docs/phase-01-core-language/029-l19-language-interoperability-and-migration-specification.md#requirements) / [criteria](../docs/phase-01-core-language/029-l19-language-interoperability-and-migration-specification.md#conformance-criteria) | [backends-workflow](#package-backends-workflow), [domains-workflow](#package-domains-workflow), [runtime-workflow](#package-runtime-workflow) | Foreign ABI/host/schema boundaries and migration parity | Added |
-| [SAFE1](../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#requirements) / [criteria](../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Exactly one safety outcome per dangerous operation | Retained |
+| [SAFE1](../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#requirements) / [criteria](../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Exactly one safety outcome per dangerous operation | Retained |
 | [SAFE2](../docs/phase-02-safety/031-safe2-memory-safety-model.md#requirements) / [criteria](../docs/phase-02-safety/031-safe2-memory-safety-model.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Initialization, bounds and lifetime-safe memory access | Retained |
 | [SAFE3](../docs/phase-02-safety/032-safe3-ownership-borrowing-and-lifetimes.md#requirements) / [criteria](../docs/phase-02-safety/032-safe3-ownership-borrowing-and-lifetimes.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Exclusive mutation, borrow and move validity | Retained |
 | [SAFE4](../docs/phase-02-safety/033-safe4-region-and-arena-safety.md#requirements) / [criteria](../docs/phase-02-safety/033-safe4-region-and-arena-safety.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Region/arena lifetime and escape validity | Retained |
@@ -368,7 +368,7 @@ its explicit proposed disposition is in [the evolution proposal](#evolution-work
 | [C8](../docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md#conformance-criteria) | [effects-workflow](#package-effects-workflow) | Direct/latent effects and call graph enforcement | Retained |
 | [C9](../docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Borrow, move and linear resource analysis | Retained |
 | [C10](../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#conformance-criteria) | [legality-workflow](#package-legality-workflow) | Complete safety operation inventory and outcomes | Retained |
-| [C11](../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#conformance-criteria) | [mir-workflow](#package-mir-workflow) | Verified typed/effected MIR and fact references | Retained |
+| [C11](../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#conformance-criteria) | [mir-workflow](#package-mir-workflow) | Verified typed/effected MIR and fact references | Retained |
 | [C12](../docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md#conformance-criteria) | [compiler-api-workflow](#package-compiler-api-workflow), [domains-workflow](#package-domains-workflow) | Domain schema registration and source/MIR anchors | Retained |
 | [C13](../docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md#conformance-criteria) | [opt-workflow](#package-opt-workflow) | Pass contracts, deterministic order and verified transforms | Retained |
 | [C14](../docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md#requirements) / [criteria](../docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md#conformance-criteria) | [lower-workflow](#package-lower-workflow) | Verified input eligibility and explicit target lowering | Retained |
@@ -484,7 +484,7 @@ its explicit proposed disposition is in [the evolution proposal](#evolution-work
 | [BOOT1](../docs/phase-15-bootstrap-and-self-hosting/203-boot1-bootstrap-strategy.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/203-boot1-bootstrap-strategy.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Declared trusted inputs and stage conformance | Retained |
 | [BOOT2](../docs/phase-15-bootstrap-and-self-hosting/204-boot2-seed-compiler-design.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/204-boot2-seed-compiler-design.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Seed subset and explicit unsupported forms | Retained |
 | [BOOT3](../docs/phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Module-by-module self-hosting with stage equivalence | Retained |
-| [BOOT4](../docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Compiler modules obey meta profile and effect rules | Retained |
+| [BOOT4](../docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Compiler modules obey meta profile and effect rules | Retained |
 | [BOOT5](../docs/phase-15-bootstrap-and-self-hosting/207-boot5-stage-compatibility-matrix.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/207-boot5-stage-compatibility-matrix.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Stage support/unsupported compatibility matrix | Retained |
 | [BOOT6](../docs/phase-15-bootstrap-and-self-hosting/208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Locked reproducible bootstrap and compiler lineage | Retained |
 | [BOOT7](../docs/phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md#requirements) / [criteria](../docs/phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md#conformance-criteria) | [release-workflow](#package-release-workflow) | Pinned compiler equivalence and reviewed differences | Retained |
@@ -547,7 +547,7 @@ untouched to avoid overlap with task-authority migrations.
 ### L9
 
 - [core-workflow](#package-core-workflow): Core error/control forms preserve throw/try evaluation and propagation semantics; diagnostic formatting alone cannot implement error behavior.
-- [runtime-workflow](#package-runtime-workflow): Normalize host/FFI failures, cleanup and target error representations without leaking foreign exceptions into safe Gravity.
+- [runtime-workflow](#package-runtime-workflow): Normalize host/FFI failures, cleanup and target error representations without leaking foreign exceptions into safe Uniform.
 
 ### L11
 
@@ -614,7 +614,7 @@ untouched to avoid overlap with task-authority migrations.
 
 ### TEST13
 
-- [release-workflow](#package-release-workflow): Stage admission requires declared trusted inputs, conformance, rebuild comparisons, provenance and TCB delta. Gravity source presence or a wrapper does not establish seed retirement.
+- [release-workflow](#package-release-workflow): Stage admission requires declared trusted inputs, conformance, rebuild comparisons, provenance and TCB delta. Uniform source presence or a wrapper does not establish seed retirement.
 
 ### GOV2
 
@@ -700,9 +700,9 @@ Run from the repository root:
 
 ```bash
 clojure -J-Xmx256m -M .specify/validation/contract-mapping.clj
-clojure -J-Xmx256m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx256m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 git diff --check
 ```
 

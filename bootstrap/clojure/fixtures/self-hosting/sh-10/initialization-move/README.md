@@ -1,6 +1,6 @@
 # SH-10 Authenticated Initialization and Move Fixtures
 
-These paired `.gravity` and `.qst` fixtures provide bounded owned-mutable
+These paired `.uform` and `.qst` fixtures provide bounded owned-mutable
 lifecycle scenarios to C9. C9 binds each scenario to one exact value in the
 authenticated SH-09 identity-bound effected core, derives type, effect,
 capability, profile, target, span, and origin facts from that upstream result,

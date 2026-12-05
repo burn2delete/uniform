@@ -7,8 +7,8 @@
  :old-workspace
  {:head "929d0701aa9fad022be8f3a3ee1912db1e9e89aa",
   :three-retained-cache-paths
-  ["?? tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
-   "?? tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh09-body-effect-test.transit.json"
+  ["?? tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
+   "?? tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh09-body-effect-test.transit.json"
    "?? tools/ci/kondo/.cache/v1/lock"],
   :delete-move-exclusion-or-cleanup-retry false,
   :source-branches-and-files :preserved},
@@ -66,7 +66,7 @@
  :composition
  {:whole-tree-entry-count 10071,
   :only-delta-paths
-  ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    "specs/accounting-removal/loop-accounting-main-census.edn"
    "specs/accounting-removal/loop-accounting-main.md"],
   :tree-equals-precomputed-merge true,

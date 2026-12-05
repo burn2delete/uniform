@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover distributed-system slices normally
+This domain proves that Uniform can cover distributed-system slices normally
 written with workflow DSLs, actor frameworks, queue consumers, service meshes,
 or ad hoc service code in Go, Java, TypeScript, Python, C#, Rust, or Clojure.
 
@@ -94,7 +94,7 @@ for computations that can safely proceed without central coordination.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - actor definitions,
 - workflow definitions,
@@ -114,7 +114,7 @@ External brokers and stores remain providers with typed boundaries.
 
 The first complete slice is a checkout workflow:
 
-- Gravity source declares cart/payment/shipping schemas and workflow steps.
+- Uniform source declares cart/payment/shipping schemas and workflow steps.
 - Compiler emits workflow graph, event-log schema, idempotency keys, retry
   policy, and compensation handlers.
 - Runtime records replay events for payment and shipping calls.
@@ -123,7 +123,7 @@ The first complete slice is a checkout workflow:
 
 The first coordination-free slice is a local-first cart note:
 
-- Gravity source declares a replicated note schema, causal metadata, and CRDT
+- Uniform source declares a replicated note schema, causal metadata, and CRDT
   merge law.
 - Compiler emits CRDT manifest, sync manifest, conflict semantics table, and
   coordination analysis report.
@@ -136,7 +136,7 @@ The first coordination-free slice is a local-first cart note:
 
 ## CRDT and CALM Semantics
 
-Gravity models coordination-free state as typed replicated objects with explicit
+Uniform models coordination-free state as typed replicated objects with explicit
 merge semantics. A CRDT declaration must define:
 
 - state type and wire schema,
@@ -169,7 +169,7 @@ The coordination analysis report must identify each nonmonotonic dependency,
 the source span, the state or message type involved, and the required runtime
 mechanism. Accepted mechanisms include single-writer authority, quorum, lock,
 lease, escrow, consensus, explicit human reconciliation, or compensating saga.
-When no mechanism is declared, Gravity rejects the program instead of silently
+When no mechanism is declared, Uniform rejects the program instead of silently
 assuming eventual consistency is safe.
 
 ## Local-First and Offline Sync
@@ -189,7 +189,7 @@ A sync manifest must include:
 
 Conflict semantics must be explicit. A field or object may use CRDT merge,
 last-writer-wins with declared clock authority, domain-specific resolver,
-manual review, compensation, or rejection. Gravity diagnostics must distinguish
+manual review, compensation, or rejection. Uniform diagnostics must distinguish
 benign concurrent edits from conflicts that can lose intent, violate policy, or
 trigger external effects.
 
@@ -227,23 +227,23 @@ coordination classification, conflict policy, replay policy, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects distributed code that hides nondeterminism.
+Uniform rejects distributed code that hides nondeterminism.
 
-Gravity rejects schema-less messages and persisted state.
+Uniform rejects schema-less messages and persisted state.
 
-Gravity rejects replay that repeats side effects without idempotency.
+Uniform rejects replay that repeats side effects without idempotency.
 
-Gravity rejects event-log upgrades without migration evidence.
+Uniform rejects event-log upgrades without migration evidence.
 
-Gravity rejects ambient network, database, model, or tool authority.
+Uniform rejects ambient network, database, model, or tool authority.
 
-Gravity rejects CRDT declarations without explicit merge laws and convergence
+Uniform rejects CRDT declarations without explicit merge laws and convergence
 evidence.
 
-Gravity rejects coordination-free claims for nonmonotonic computations unless
+Uniform rejects coordination-free claims for nonmonotonic computations unless
 the required coordination or reconciliation mechanism is declared.
 
-Gravity rejects local-first sync that can silently drop, overwrite, or hide
+Uniform rejects local-first sync that can silently drop, overwrite, or hide
 conflicting user intent.
 
 ## Conformance Criteria

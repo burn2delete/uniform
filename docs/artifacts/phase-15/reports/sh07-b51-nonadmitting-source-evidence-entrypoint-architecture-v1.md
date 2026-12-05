@@ -8,8 +8,8 @@ Production implementation, native execution, PR creation, integration, H6
 resumption and the performance diagnostic remain held. An accepted proposal
 is a proposed contract, not an implemented entrypoint or an execution grant.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1.md","status":"draft","base_commit":"c344056b795d52f88e4f6ffd442437ad6b0b731a","dependencies":[{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1.md","status":"draft","base_commit":"c344056b795d52f88e4f6ffd442437ad6b0b731a","dependencies":[{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 D0-D3, D6, D8, D9, L1/L2, C2/C5/C6, BOOT1-BOOT8 and TEST10-TEST13 govern the
@@ -91,7 +91,7 @@ The proposed public bootstrap name is
 `p15-s23-sh07-b51-stage-source-product-evidence`, arity two. Its method authority
 is derived from authenticated process Qs/TQs, not a third caller argument.
 The new host launcher uses one fixed source facade
-`gravity.tools.sh07-b51-git-evidence/run-source-product-evidence!`, arity five
+`uniform.tools.sh07-b51-git-evidence/run-source-product-evidence!`, arity five
 `[C T Qs TQs OUT]`, in the existing `23` owner. It privately performs source
 materialization, serial process launch/join and cleanup through original
 primitives. Source child preflight names are
@@ -112,7 +112,7 @@ evidence. Its public arity, eleven keys, diagnostics and successful products
 remain unchanged.
 
 The source finalizer emits schema
-`:gravity/sh07-b51-source-product-session-receipt-v1`, role
+`:uniform/sh07-b51-source-product-session-receipt-v1`, role
 `:source-product-staging`, with exactly the same ten receipt keys:
 `:schema :role :commit :tree :source-descriptors :source-descriptors-root
 :events :event-root :counters :finalized`. Descriptor/event schemas, 13/40
@@ -140,7 +140,7 @@ Same-call equality proves retention fidelity, not independent semantics.
 
 The private retained-data view has exactly `:schema :role :content :products
 :source-object-proofs :emission-observations :affected-c2`, schema
-`:gravity/sh07-b51-source-retained-data-v1` and the fixed source role. It contains
+`:uniform/sh07-b51-source-retained-data-v1` and the fixed source role. It contains
 every complete semantic output slot; it has no TCB/control-results field or
 self-ID. TCB/transport are authenticated separately, then the final response
 wraps these validated slots. This prevents a mutation-result/self-ID cycle.
@@ -201,9 +201,9 @@ Affected joins distinguish every coordinate:
 
 | Module/transaction position | Source descriptor and unit ordinal | C2/L1 vector position | Source |
 | ---: | ---: | ---: | --- |
-| 2 | 5 | 3 | producer_c.gravity |
-| 4 | 7 | 5 | root6_a.gravity |
-| 5 | 8 | 6 | root6_b.gravity |
+| 2 | 5 | 3 | producer_c.uform |
+| 4 | 7 | 5 | root6_a.uform |
+| 5 | 8 | 6 | root6_b.uform |
 
 For each row, require exact module ordinal, descriptor ordinal, unit ordinal,
 vector position, path, blob OID, byte count, raw SHA, explicit project root,
@@ -256,7 +256,7 @@ identity checks use existing C4/canonical equations, not printed flags.
 Ordinal is `3 * module-ordinal + phase-index`, with phase indices 0, 1, 2 in
 the listed order. Reject a missing, duplicate, reordered or extra row. Each
 invocation has exactly `:context :arguments :result`. Entry context is the
-actual `{:engine :gravity-stage2-compiler-artifact-host-runner
+actual `{:engine :uniform-stage2-compiler-artifact-host-runner
 :compiler-artifact-plan? true}`; arguments is the complete actual three-vector
 `[emitter module ordered-definitions]`, result nil. Complete-return repeats
 those exact immutable context/arguments and retains the complete original
@@ -296,7 +296,7 @@ mixing or a second finalization rejects. The collector cannot mint authority.
 ## Authenticated process and reusable substrate
 
 Use a new canonical entry namespace
-`gravity.tools.sh07-b51-source-product-evidence-child`. Its ns form requires
+`uniform.tools.sh07-b51-source-product-evidence-child`. Its ns form requires
 only Clojure core/EDN/string and Java platform classes. Authenticate its actual
 ProcessHandle command/arguments, environment, CWD and four-entry classpath
 before loading project helpers. C/T are explicit immutable Git coordinates.
@@ -330,7 +330,7 @@ duplicate/ambiguous/dynamic namespace declarations reject. Literal in-ns/alias
 declarations must be represented as source DATA for the fixed metadata grammar,
 never executed. Full source bytes, including every later form, remain parsed
 and authenticated; selecting only the first ns or selected JAR records fails.
-This is a SOURCE-only CLJ TCB seam, not a Gravity reader/grammar/interface
+This is a SOURCE-only CLJ TCB seam, not a Uniform reader/grammar/interface
 change. Actual resolver API, exact full source closure and 250-line feasibility
 must be verified under a later implementation/method grant. Failure requires
 HOLD and a separately reviewed exact amendment, not a hidden parsing skip.
@@ -353,18 +353,18 @@ No mutable checkout or worktree classpath serves as semantic authority.
 The original native path has pre-final physical initialization in addition to
 the thirteen semantic Git/session sources. Authenticate the following complete
 ordered dependency materializations against C before bootstrap load. Prefix G
-is `bootstrap/gravity/`; byte counts below are current static input facts, not
+is `bootstrap/uniform/`; byte counts below are current static input facts, not
 runtime measurements or future implementation pins.
 
 | Ordinal | G-relative path | Bytes | Original route and use |
 | ---: | --- | ---: | --- |
-| 0 | `src/gravity/bootstrap/reader.gravity` | 257161 | SH03 `00808` physical reader; `00811` current-binding and cold plan delay; C2 construction/verification |
-| 1 | `src/gravity/bootstrap/syntax.gravity` | 81241 | SH04 `00850` physical reader; `00851` current-binding/cold plan; C3 and SH05/compiler/emitter initialization |
-| 2 | `src/gravity/macro.gravity` | 56488 | SH05 `00857` physical reader/current-binding/cold plan; compiler/emitter/resolution/checked-core parsing |
-| 3 | `src/gravity/compiler/authenticated_envelope.gravity` | 59495 | SH02 `00750-002` component-safe snapshot and strict UTF-8; `00750-003` binding compilation; every owning descriptor verifier that calls it |
-| 4 | `p15_s23/compiler.gravity` | 128447 | `00645` pinned compiler read via backend `00644` rule loader, including reader/SH04/SH05/SH02 cold initialization |
-| 5 | `p15_s23/emitter.gravity` | 53732 | Original `00580` path anchor; bytes/plans come from semantic source 11, not a replacement filesystem emitter read |
-| 6 | `src/gravity/compiler/c11_mir_specification.gravity` | 330835 | `00732` source-path/root discovery for SH02; metadata existence, no C11 compilation/blob decode on this native route |
+| 0 | `src/uniform/bootstrap/reader.uform` | 257161 | SH03 `00808` physical reader; `00811` current-binding and cold plan delay; C2 construction/verification |
+| 1 | `src/uniform/bootstrap/syntax.uform` | 81241 | SH04 `00850` physical reader; `00851` current-binding/cold plan; C3 and SH05/compiler/emitter initialization |
+| 2 | `src/uniform/macro.uform` | 56488 | SH05 `00857` physical reader/current-binding/cold plan; compiler/emitter/resolution/checked-core parsing |
+| 3 | `src/uniform/compiler/authenticated_envelope.uform` | 59495 | SH02 `00750-002` component-safe snapshot and strict UTF-8; `00750-003` binding compilation; every owning descriptor verifier that calls it |
+| 4 | `p15_s23/compiler.uform` | 128447 | `00645` pinned compiler read via backend `00644` rule loader, including reader/SH04/SH05/SH02 cold initialization |
+| 5 | `p15_s23/emitter.uform` | 53732 | Original `00580` path anchor; bytes/plans come from semantic source 11, not a replacement filesystem emitter read |
+| 6 | `src/uniform/compiler/c11_mir_specification.uform` | 330835 | `00732` source-path/root discovery for SH02; metadata existence, no C11 compilation/blob decode on this native route |
 
 Resolution and checked-core bytes/plans come from semantic entries 12 and 2
 through `014` and `017`; the original strict context and owner-internal
@@ -372,13 +372,13 @@ checked-core delay replacement remain explicit seed machinery. That existing
 `017` ns-resolve/with-redefs scope is not an externally injectable interface;
 restore original roots on every failure/interruption. C3/C4 facade source paths
 are logical provenance references here, not additional parsed source bodies.
-C13/C14/B1 target variants, runtime.gravity and `00584` fixture/direct facade
+C13/C14/B1 target variants, runtime.uform and `00584` fixture/direct facade
 are not reachable initial-native byte inputs; no claim is made for those routes.
 All bootstrap CLJ components/data resources still belong to the complete C
-classpath/load-order closure independently of this seven-row Gravity table.
+classpath/load-order closure independently of this seven-row Uniform table.
 
 This construction can consume the frozen source root without external
-interposition: backend `00642` searches user.dir first for compiler.gravity;
+interposition: backend `00642` searches user.dir first for compiler.uform;
 with CWD at the complete C root it returns the absolute C path. `00580` derives
 its emitter sibling; reader/syntax/macro resolvers climb that anchor to C's
 owned leaf. `00732` similarly finds C11 in user.dir first; `00750-001` derives
@@ -428,7 +428,7 @@ argv and the separate 25-string parent launcher template below:
  "-Duser.language=en" "-Duser.country=US" "-Duser.timezone=UTC"
  "-Djava.awt.headless=true" "-Dclojure.main.report=stderr"
  "-Duser.home=/nonexistent" "-cp" CP "clojure.main" "-m"
- "gravity.tools.sh07-b51-source-product-evidence-child"
+ "uniform.tools.sh07-b51-source-product-evidence-child"
  "--role" "source-product-staging"
  "--snapshot-commit" C "--snapshot-tree" T
  "--authorization-commit" Qs "--authorization-tree" TQs]
@@ -455,14 +455,14 @@ or receipt authority.
 Use original codec H/W/R and strict canonical plain EDN, one form plus EOF,
 duplicate/comparator collision rejection and strict UTF-8. No alternate encoder.
 New source-specific domains are explicitly separate from V9 identity domains:
-`:gravity/sh07-b51-source-product-request-v1`,
-`:gravity/sh07-b51-source-product-response-v1` and
-`:gravity/sh07-b51-source-product-evidence-v1`,
-`:gravity/sh07-b51-source-product-method-authorization-v1`,
-`:gravity/sh07-b51-source-loaded-namespace-root-v1`,
-`:gravity/sh07-b51-source-process-provenance-v1`,
-`:gravity/sh07-b51-source-response-comparison-v1` and
-`:gravity/sh07-b51-source-execution-grant-v1`. Their sole H payloads are the
+`:uniform/sh07-b51-source-product-request-v1`,
+`:uniform/sh07-b51-source-product-response-v1` and
+`:uniform/sh07-b51-source-product-evidence-v1`,
+`:uniform/sh07-b51-source-product-method-authorization-v1`,
+`:uniform/sh07-b51-source-loaded-namespace-root-v1`,
+`:uniform/sh07-b51-source-process-provenance-v1`,
+`:uniform/sh07-b51-source-response-comparison-v1` and
+`:uniform/sh07-b51-source-execution-grant-v1`. Their sole H payloads are the
 complete named map with only its own ID omitted. New receipt/observation maps
 have no additional self-ID. They are typed data under the source envelope.
 
@@ -490,7 +490,7 @@ Its actual five-operation object check is a separately named source-only
 authorization channel, never V9's Q/PRE eligibility. No Qs exists or is granted
 by this proposal. Authorization has exactly `:schema :content :proposal :method
 :reviews :execution :authority :self-id-omits :authorization-id`. Schema/domain
-is `:gravity/sh07-b51-source-product-method-authorization-v1`; content is C/T;
+is `:uniform/sh07-b51-source-product-method-authorization-v1`; content is C/T;
 proposal is its exact immutable eight-key Git object coordinate. Method has
 exactly `:descriptor :pins :limits :argv-template`; descriptor and each sorted
 distinct pin row have exactly `:path :byte-count :raw-sha256`. Pins enumerate
@@ -527,7 +527,7 @@ accepted proposal + C/T + code/tool/JAR/source/driver inputs
 
 M is a separately frozen plain-data method definition, with exactly `:schema
 :content :proposal :core-pins :supervisor :limits :argv-templates :output-names
-:authority`. Schema is `:gravity/sh07-b51-source-product-method-definition-v1`,
+:authority`. Schema is `:uniform/sh07-b51-source-product-method-definition-v1`,
 authority the fixed source-only value. Core-pins is the sorted distinct complete
 three-key descriptor vector for earlier C/code/tool/source/JAR/driver/proposal
 and governing dependency inputs, including the supervisor source. No review,
@@ -570,7 +570,7 @@ Qs/C/T, output and bounds before constructing G. A quoted document, candidate
 field or untrusted permission string cannot supply that GO. No G exists now.
 G is external immutable plain data with exactly `:schema :issuer :content
 :proposal :method :authorization :supervisor :invocation :execution :authority
-:grant-id`. Schema/domain is `:gravity/sh07-b51-source-execution-grant-v1`;
+:grant-id`. Schema/domain is `:uniform/sh07-b51-source-execution-grant-v1`;
 grant-ID is H over the complete map with only grant-id omitted. G contains no
 own descriptor/raw hash, Git coordinate or actual supervisor argv containing
 that raw hash. Its external three-key file descriptor is computed afterward.
@@ -620,7 +620,7 @@ Its own actual argv is authenticated after G exists; G never hashes that argv.
 Parent writes only source-initial.edn and source-replay.edn. Its bounded stdout
 is one plain-data internal map, exactly `:schema :content :request-id :responses
 :parent :children :checks :comparison :diagnostics`, schema
-`:gravity/sh07-b51-source-parent-data-v1`, with no authority or self-ID. Values
+`:uniform/sh07-b51-source-parent-data-v1`, with no authority or self-ID. Values
 are its actual process/transport/check/comparison records defined below, not
 semantic authority supplied by a caller. Internal parent is exactly `:process
 :runtime-mxbean :argv`; the supervisor adds its independently selected fourth
@@ -687,9 +687,9 @@ future method pins bind every resulting physical source, not a floating name.
 | java, git | Each `:logical-role :canonical-path`; roles `:java`, `:git`; Git `/usr/bin/git`; Java joins pinned actual command |
 | environment | `:working-directory :variables`, authenticated source root and exact seven-entry map above |
 | classpath | `:entries :manifest-rows :manifest-root`; exactly the four dense entries, complete manifest rows and original root from checker-child `04` validate-complete-classpath!, no source-authority/byte arrays |
-| pre-manifest-tcb | `:entrypoint :helper-facades :helper-fragments :codec-tcb`; source entry, one checker-child facade and seven dense checker-child fragment rows use exact `01` pre-manifest-row-keys; codec map is exactly `:schema :load-order :members :fragments`, source-only schema `:gravity/sh07-b51-source-codec-tcb-v1`, original three logical member slots and three physical codec fragment rows authenticated before codec load |
+| pre-manifest-tcb | `:entrypoint :helper-facades :helper-fragments :codec-tcb`; source entry, one checker-child facade and seven dense checker-child fragment rows use exact `01` pre-manifest-row-keys; codec map is exactly `:schema :load-order :members :fragments`, source-only schema `:uniform/sh07-b51-source-codec-tcb-v1`, original three logical member slots and three physical codec fragment rows authenticated before codec load |
 | source-closure | Exactly `:local-source-records :external-runtime-records` from checker-identity `02` source-closure-manifest, including all bootstrap load-order/data resources; sorted distinct records, no `:host-provided` fallback |
-| loaded-namespace-receipt | `:role :project-namespaces :external-namespaces :source-records :source-fragments :forbidden-overlap :root`; original `06` loaded record/fragment grammars, fixed source role; new source-only domain `:gravity/sh07-b51-source-loaded-namespace-root-v1` over whole map without root |
+| loaded-namespace-receipt | `:role :project-namespaces :external-namespaces :source-records :source-fragments :forbidden-overlap :root`; original `06` loaded record/fragment grammars, fixed source role; new source-only domain `:uniform/sh07-b51-source-loaded-namespace-root-v1` over whole map without root |
 | load-inventory | Dense vector of `:ordinal :owner-namespace :path :mode :blob-oid :byte-count :raw-sha256`; complete literal resource order from the authenticated facades/load-order, no runtime-event claim |
 | method-pin | Exact three-key descriptor `:path :byte-count :raw-sha256` selected by Qs |
 | classpath-checks | `:child-entry :child-exit`; each exact complete classpath receipt above; parent's two before/after checks occur in process-provenance, not fabricated child observations |
@@ -714,8 +714,8 @@ All nested complete data are response-ID payloads; ordinary identity domains
 are reused only where their original exact payload and purpose are unchanged.
 
 The seven helper-fragment rows are exactly this literal order. Prefix HC is
-`bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child/`.
-Every namespace owner is `gravity.tools.sh07-b51-attempt32-checker-child`, mode
+`bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child/`.
+Every namespace owner is `uniform.tools.sh07-b51-attempt32-checker-child`, mode
 100644, and no fragment may declare/change ns. Counts/SHA below are the exact
 static baseline at held content 1f47887d, independently rehashed; they do not
 pretend to pin uncreated edits to 03/04. The future method recomputes all rows
@@ -733,24 +733,24 @@ paths/order/owners and required full-row equality cannot change by method alone.
 | 6 | `07-build-response.clj` | 6285 | `d1ace7040d42a8c74ab09ed13c939275e17db177d8835e88b960bbfa4fd04229` |
 
 The separate helper-facades vector has one ordinal-0 row for
-`bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj`,
+`bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj`,
 same namespace owner, baseline 1783 bytes/raw SHA
 `b3d5a45566a6032355d23f05cdb761f3f9b76260ca2fb6414a2b3323f438070e`.
 The distinct source entry row is the proposed new child path/namespace above,
 with actual uncreated bytes to be frozen in future C, not the old checker main.
 
 Codec members have independent ordinals 0..2 and unchanged logical load order:
-`bootstrap/clojure/src/gravity/c2_artifact_identity/canonical.clj` owner
-`gravity.c2-artifact-identity.canonical` (1018 bytes,
+`bootstrap/clojure/src/uniform/c2_artifact_identity/canonical.clj` owner
+`uniform.c2-artifact-identity.canonical` (1018 bytes,
 `04973047e114d6b701ab14bc670b702e4d9ff3412efe954e8d177ff7dc151156`);
-`bootstrap/clojure/src/gravity/digest.clj` owner `gravity.digest` (2349 bytes,
+`bootstrap/clojure/src/uniform/digest.clj` owner `uniform.digest` (2349 bytes,
 `4d82d490a93b996c4a3f50876fb3be27ab655e98b2820d42b8b7464494c4fe44`);
-`bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj` owner
-`gravity.tools.sh07-b51-v9-codec` (843 bytes,
+`bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj` owner
+`uniform.tools.sh07-b51-v9-codec` (843 bytes,
 `a153b5028d8a2083525ad52280f354b3236d1637ed772bc741950bb50829e72d`).
 Canonical and digest have no literal implementation fragments. Codec fragments
 have independent ordinals 0..2, same codec namespace owner, exact prefix
-`bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec/` and suffixes
+`bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec/` and suffixes
 `01-transport-limits.clj`, `02-read-bounded-bytes.clj`,
 `03-unsigned-wire-sort.clj`. Their baseline bytes/raw SHA respectively are
 7037/`209da3202a146091ea94d94dbaaefe57e3ea13fe141e07c07245d66ae699f97e`,
@@ -775,7 +775,7 @@ Affected validation has exactly `:schema :module-ordinal :source-path
 :resolution-artifact :resolution-verification :authenticated-core-request
 :core-template-result :template-verification :resolved-digests :resolution-result
 :positive-verification :negative-verification :mapping-verification`.
-Schema is `:gravity/sh07-b51-source-transaction-observation-v1`. Values are the
+Schema is `:uniform/sh07-b51-source-transaction-observation-v1`. Values are the
 complete actual `014` locals after its original successful guard; preserve
 explicit nil members inside original results. The C2 artifact equals the outer
 artifact and original transaction field; C5/context/Q/RC identities join the
@@ -869,7 +869,7 @@ retry, fallback, implicit replay or bound growth follows.
 
 `process-provenance.edn` has exactly `:schema :content :authorization :parent
 :children :checks :resources :diagnostics :authority :provenance-id`. Schema/
-domain is `:gravity/sh07-b51-source-process-provenance-v1`, authority `:none`,
+domain is `:uniform/sh07-b51-source-process-provenance-v1`, authority `:none`,
 ID H over that complete map without its own ID. Parent is exactly
 `:process :runtime-mxbean :argv :supervisor`, using actual retained parent coordinates and
 the 25-string launcher argv. Children is a dense two-vector of
@@ -891,8 +891,8 @@ each exactly `:classpath :dependency-materializations` containing the complete
 independently observed classpath and seven dependency materialization rows.
 Resources has exactly `:heavy-lock :broker-root :lease-kind :lease-wait-ms
 :maximum-live-processes :lease-released :lock-released`, with canonical lock
-`/private/tmp/gravity-sh07-heavy.lock`, broker
-`/private/tmp/gravity-sh01-resource-broker-v1`, kind `:memory-heavy`, maximum 16
+`/private/tmp/uniform-sh07-heavy.lock`, broker
+`/private/tmp/uniform-sh01-resource-broker-v1`, kind `:memory-heavy`, maximum 16
 and actual successful release observations. Do not remove the supplied frozen
 source worktree; cleanup removes only exclusively owned temporary CP roots.
 Foreign entries quarantine the attempt and block successful cleanup.
@@ -1025,11 +1025,11 @@ on accepted main; never merge this unaccepted source branch wholesale.
 
 A future implementation reservation, currently unauthorized, proposes exactly
 these physical paths. BP means
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/`,
-TO means `bootstrap/clojure/src/gravity/tools/`, and TE means
-`bootstrap/clojure/test/gravity/self_hosting/`.
-SH means `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/`;
-BE means `bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/`.
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/`,
+TO means `bootstrap/clojure/src/uniform/tools/`, and TE means
+`bootstrap/clojure/test/uniform/self_hosting/`.
+SH means `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/`;
+BE means `bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/`.
 
 | Prefix | Exact suffix | Purpose |
 | --- | --- | --- |
@@ -1057,7 +1057,7 @@ BE means `bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/`.
 
 Its future child also owns a unique implementation report/shard and necessary
 manifest/parent-disposition metadata. No generic validator, runner, load order,
-00947, 018, parked H6 worktree, Gravity source, reader/envelope semantics,
+00947, 018, parked H6 worktree, Uniform source, reader/envelope semantics,
 semantic algorithm or shared interpreter is writable. The six existing owning
 physical read/decode files above permit only observation/containment hooks,
 not replacement initialization or parsing. Future ownership is a source-only
@@ -1119,7 +1119,7 @@ supervisor launches it only after the external grant gate:
  "-Duser.language=en" "-Duser.country=US" "-Duser.timezone=UTC"
  "-Djava.awt.headless=true" "-Dclojure.main.report=stderr"
  "-Duser.home=/nonexistent" "-cp" CP-PARENT "clojure.main" "-m"
- "gravity.tools.sh07-b51-source-product-evidence"
+ "uniform.tools.sh07-b51-source-product-evidence"
  "--snapshot-commit" C "--snapshot-tree" T
  "--authorization-commit" Qs "--authorization-tree" TQs
  "--output-root" OUT]

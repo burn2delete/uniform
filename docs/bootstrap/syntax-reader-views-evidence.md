@@ -2,7 +2,7 @@
 
 This increment moves the existing registered-literal occurrence registry,
 native projection and projection authentication, current-reader identity view,
-revision authentication and reader artifact view into `gravity.syntax`.
+revision authentication and reader artifact view into `uniform.syntax`.
 Bootstrap retains the original arities and supplies explicit callable Vars and
 fixed configuration. The stage never imports or resolves bootstrap. These are
 trusted seed composition APIs; injected operations and the retained internal
@@ -70,7 +70,7 @@ Executed development checks:
 | Ownership, catalog and language-boundary suites | 50 tests, 1025 assertions; passed |
 | Documentation, roadmap and governance validators | Passed; 240 documents, 19 indexes, 185 existing dispositions |
 | Changed-file lint and whitespace checks | Passed; no new warnings or errors |
-| Cold `gravity.syntax` loading | 25 public operations; bootstrap not loaded |
+| Cold `uniform.syntax` loading | 25 public operations; bootstrap not loaded |
 
 The existing CI syntax command includes these tests without a new runner or
 registration path. The existing syntax ownership/component records remain

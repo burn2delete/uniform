@@ -16,15 +16,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/facet-system.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-facet-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/facet-system.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-facet-*.uform`
 - `docs/artifacts/phase-01/facets/stage0-l14-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `facet-system.gravity` fixture is checked through the Clojure
+The accepted `facet-system.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. It records a meta-profile facet contract slice
 with explicit build grants and compiler IR capability, not full domain facet
 execution.
@@ -34,7 +34,7 @@ The emitted artifact records:
 - facet manifests with versions, surface forms, profiles, build effects,
   capabilities, lowering targets, artifact sets, and schema versions;
 - namespace-scoped facet activation records;
-- generated Gravity validation records;
+- generated Uniform validation records;
 - domain IR records with source maps, type/effect annotations, profile/target
   assumptions, and artifact schema version;
 - facet composition records;
@@ -43,7 +43,7 @@ The emitted artifact records:
 - complete L14 facet conformance.
 
 The current artifact summary is 2 facet manifests, 1 activation record, 1
-generated Gravity record, 1 domain IR record, 1 composition record, 1
+generated Uniform record, 1 domain IR record, 1 composition record, 1
 privacy-boundary record, and 1 compatibility record.
 
 ## Rejected Evidence
@@ -65,13 +65,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/facet-system.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/facet-system.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -81,7 +81,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 19 tests containing 771 assertions.
 0 failures, 0 errors.

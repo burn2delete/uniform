@@ -45,7 +45,7 @@ service criteria, specialist roles, finer source joins and status stay there.
 The [foundation criteria](plan.md#foundation-criteria-and-source-context) make
 D3 vocabulary, ambiguity, compatibility and domain mapping explicit within the
 existing Lint record. IR Explorer also compares actual tool and compiler
-behavior using the existing `gravity/tooling-semantic-consistency` criterion.
+behavior using the existing `uniform/tooling-semantic-consistency` criterion.
 These requirements remain in the sole task ledger. They neither make Lint an
 authority to change D3 nor transfer Formatter, Language Server or REPL behavior
 to the inspector.

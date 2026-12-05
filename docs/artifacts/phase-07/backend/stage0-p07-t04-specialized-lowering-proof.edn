@@ -1,17 +1,17 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-T04
  :date "2026-06-29"
  :status :complete
  :capability :specialized-gpu-hdl-workflow-query-mobile-lowering
- :command "clojure -M:gravity specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
- :artifact-kind :gravity/stage0-specialized-lowering-artifact
+ :command "clojure -M:uniform specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
+ :artifact-kind :uniform/stage0-specialized-lowering-artifact
  :artifact-hash "sha256:2ede3115d58c06d1c2048ce87157dc5b7c9dad704c12389c1687f6437c5dbc0a"
- :summary {:target-backends [:gravity.backend/gpu
-                              :gravity.backend/hdl
-                              :gravity.backend/workflow-graph
-                              :gravity.backend/query-relational
-                              :gravity.backend/mobile]
+ :summary {:target-backends [:uniform.backend/gpu
+                              :uniform.backend/hdl
+                              :uniform.backend/workflow-graph
+                              :uniform.backend/query-relational
+                              :uniform.backend/mobile]
            :artifact-manifests 5
            :diagnostics 51
            :negative-diagnostic-results 51
@@ -25,12 +25,12 @@
                        "docs/phase-07-backend-architecture/110-b13-artifact-emission-specification.md"
                        "docs/phase-07-backend-architecture/111-b14-backend-conformance-test-plan.md"
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"]
- :rejected-fixture-globs ["bootstrap/clojure/fixtures/rejected/backend-b8-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/backend-b9-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/backend-b10-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/backend-b11-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/backend-b12-*.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"]
+ :rejected-fixture-globs ["bootstrap/clojure/fixtures/rejected/backend-b8-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/backend-b9-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/backend-b10-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/backend-b11-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/backend-b12-*.uform"]
  :diagnostics ["B8-TARGET"
                "B8-KERNEL"
                "B8-HOST-EFFECT"
@@ -101,12 +101,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 74 tests containing 4170 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1032}
-              {:command "clojure -M:gravity specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
+              {:command "clojure -M:uniform specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:2ede3115d58c06d1c2048ce87157dc5b7c9dad704c12389c1687f6437c5dbc0a"}
               {:command "clojure -M -e <phase-07 backend EDN parse>"
                :result "parsed 4 phase-07 backend EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result "passed with no output"}]

@@ -49,7 +49,7 @@
    :remaining-loop-functions 30,
    :remaining-main-definitions 1087,
    :source-path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :direct-string-quoted-and-scoped-dynamic-source-checks
    :unchanged-and-reverified,
    :whole-callgraph-proof :not-conferred,

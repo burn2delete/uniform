@@ -363,9 +363,9 @@ PERF9 program latency/jitter, loop/recursion/retry/timeout, allocation/lock/phys
 
 Use the [sole dependency representation](../../docs/acceptance-dependencies.md#future-task-construction-and-composition). Declare actual claim/schema/pass/fact/guard/layout/latency/benchmark interfaces first, and develop bounded transformations or fixture protocols against authentic available products. Generic source correctness and valid unoptimized MIR need no whole optimizer/tuning/benchmark completion. Actual required proof/guard/grant/policy and admitted candidate facts precede protected transformation, narrowed use or measurement; actual transformed products precede their verifiers and consumers. Real measurement and independent correctness/safety/regression checks precede performance acceptance, reviewed baselines precede their use, and exact release/target evidence precedes wider claims. Construction interfaces, actual composition, acceptance and release are separate stages in the existing sole dependency representation. This refinement edits no shared route or current binding; exact selected-stage entailment remains separate.
 
-All task identities/statuses and historical scopes remain unchanged. This source increment expands no complete implementation audit and executes no compiler/Gravity/optimizer/specialization/provider/tuning/benchmark/profiler/device/realtime/proof/translation-validation/replay/migration/signing route. Current source-owner/interface entailment, independent acceptance, binding and Main integration remain pending. No narrower historical performance receipt is promoted to whole Phase4 or project acceptance. Reader contract-coverage reconciliation remains first; D1/C1/C5/C6 ordering stays separate and wider foundational conjunctions remain unproven.
+All task identities/statuses and historical scopes remain unchanged. This source increment expands no complete implementation audit and executes no compiler/Uniform/optimizer/specialization/provider/tuning/benchmark/profiler/device/realtime/proof/translation-validation/replay/migration/signing route. Current source-owner/interface entailment, independent acceptance, binding and Main integration remain pending. No narrower historical performance receipt is promoted to whole Phase4 or project acceptance. Reader contract-coverage reconciliation remains first; D1/C1/C5/C6 ordering stays separate and wider foundational conjunctions remain unproven.
 
-Preserve Clojure bootstrap/Gravity destination, current ownership/review and all compiler/Reader/Gravity/bootstrap/paired/provider/C12/plugin/native/callback/device/probe/replay/migration/private-store/signing/publication holds. The stopped public-contract-cluster handoff and denied reviewer wake remain held. Human review/integration coordination grants no product execution or Main acceptance.
+Preserve Clojure bootstrap/Uniform destination, current ownership/review and all compiler/Reader/Uniform/bootstrap/paired/provider/C12/plugin/native/callback/device/probe/replay/migration/private-store/signing/publication holds. The stopped public-contract-cluster handoff and denied reviewer wake remain held. Human review/integration coordination grants no product execution or Main acceptance.
 
 ## Historical task-authority-transfer plan
 
@@ -413,8 +413,8 @@ acceptance text while linking directly to the ledger.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

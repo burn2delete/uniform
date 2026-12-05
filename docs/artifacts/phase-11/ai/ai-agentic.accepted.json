@@ -295,7 +295,7 @@
         ":tool-calls",
         ":embeddings"
       ],
-      "tool_call_mode": ":gravity-mediated"
+      "tool_call_mode": ":uniform-mediated"
     },
     "A3": {
       "agent_id": "support-triage",
@@ -684,10 +684,10 @@
       ":tool-calls",
       ":embeddings"
     ],
-    "tool_call_mode": ":gravity-mediated"
+    "tool_call_mode": ":uniform-mediated"
   },
   "module": "ai-agentic-smoke",
-  "package": "gravity.phase11.ai",
+  "package": "uniform.phase11.ai",
   "phase": "11",
   "policy_manifest": {
     "agent_id": "support-triage",

@@ -10,7 +10,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 An abstraction is zero-cost only when optimized artifacts contain no extra
 allocation, boxing, synchronization, reflection, dynamic dispatch, runtime
 checks, capability calls, or host services beyond the equivalent handwritten
-lower-level form. When residual work remains, Gravity reports it instead of
+lower-level form. When residual work remains, Uniform reports it instead of
 calling the abstraction zero-cost.
 
 This document defines the evidence required for zero-cost claims and the
@@ -144,14 +144,14 @@ expected erased costs, residual costs, and IR artifact ids.
 
 ## Rejected Designs
 
-Gravity rejects zero-cost claims based on source appearance alone.
+Uniform rejects zero-cost claims based on source appearance alone.
 
-Gravity rejects hidden runtime costs in lower profiles.
+Uniform rejects hidden runtime costs in lower profiles.
 
-Gravity rejects calling an abstraction zero-cost when residual work is merely
+Uniform rejects calling an abstraction zero-cost when residual work is merely
 small.
 
-Gravity rejects erasure that loses safety or capability evidence.
+Uniform rejects erasure that loses safety or capability evidence.
 
 ## Conformance Criteria
 

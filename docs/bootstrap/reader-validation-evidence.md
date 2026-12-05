@@ -3,7 +3,7 @@
 ## Purpose and governing contracts
 
 This slice moves the existing ten-field native Reader report validation body
-from component00827 into gravity.reader. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
+from component00827 into uniform.reader. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
 BOOT8 and TEST2 govern the pipeline boundary, ordered refusals, provenance and
 development evidence. The source-artifact constructor and cache revalidation
 retain their existing calls and authentication prerequisites.
@@ -47,7 +47,7 @@ Reader operations and every held/restricted route remain untouched.
 
 ## Implemented native boundary and original control
 
-gravity.reader/validate-native-reader-report! now owns the original rule loop
+uniform.reader/validate-native-reader-report! now owns the original rule loop
 through three explicit late Vars. The wrapper keeps [source-path artifact].
 Proof construction occurs once before the rule loop; failure lookup remains
 before its diagnostic arguments and fallback span lookup. The surrounding

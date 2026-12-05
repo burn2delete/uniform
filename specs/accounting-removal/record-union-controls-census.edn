@@ -9,7 +9,7 @@
   :self-hosting],
  :tests
  {:path
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
   :base-sha256
   "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
   :candidate-sha256
@@ -33,7 +33,7 @@
  :independent-acceptance :pending,
  :production
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :base-file-sha256
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
   :all-production-bytes-unchanged true,

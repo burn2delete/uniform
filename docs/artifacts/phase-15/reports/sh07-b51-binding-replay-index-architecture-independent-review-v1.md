@@ -66,7 +66,7 @@ so the retained per-binding validation order is unchanged. On a retained early
 rejection, the dynamic call law applies to the exact visited binding-table
 prefix; it does not authorize visiting or skipping later bindings.
 
-The index is ephemeral Gravity data. It is not accepted from the request,
+The index is ephemeral Uniform data. It is not accepted from the request,
 carrier, runtime, caller, cache, or host. The public source, plan, manifest, and
 carrier admission chain prevents direct invocation with a forged index from
 becoming a public authority path. The separately authored Root-6 replay neither
@@ -126,7 +126,7 @@ existing authenticate-before-execute boundary.
 ## Metering and evidence findings
 
 The architecture changes an algorithm, not a limit or authority source. The
-existing index build remains real counted Gravity work. Only transitions from
+existing index build remains real counted Uniform work. Only transitions from
 the removed repeated full-form scan may disappear. The decision expressly
 forbids raising, resetting, refunding, hiding, reclassifying, aggregating, or
 moving fuel into a host answer.
@@ -173,13 +173,13 @@ clojure -M tools/validate_workstream_governance.clj
 validation passed: 158 workstreams; accepted=3, held=9, integrated=92,
 integration-eligible=1, rejected=48, review-pending=2, superseded=3
 
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
 clojure -M tools/validate_full_language_roadmap.clj
 full-language roadmap validation passed
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 6 tests, 11 assertions, 0 failures, 0 errors
 
 git diff --check \

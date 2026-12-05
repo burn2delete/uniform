@@ -54,7 +54,7 @@ clojure -M tools/expression_binding_test.clj
   c11-relative-policy-test: 4 tests, 54 assertions, 0 failures, 0 errors
   expression-binding-test: 8 tests, 63 assertions, 0 failures, 0 errors
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
   6 tests, 11 assertions, 0 failures, 0 errors
 
 git diff --check
@@ -71,7 +71,7 @@ declared oracles with synthetic fixture data.
 
 ## Limits and nonclaims
 
-This checkpoint does not execute the bootstrap, construct a real Gravity/Core
+This checkpoint does not execute the bootstrap, construct a real Uniform/Core
 program, prove C6/C11/C5 admission, establish source-authentication authority,
 or prove backend execution.  The relative-policy sub-harness reports
 synthetic fixture authority and `:source-authentication false`; those results

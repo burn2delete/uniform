@@ -1,4 +1,4 @@
-(ns gravity.tools.migrate-workstream-ledger
+(ns uniform.tools.migrate-workstream-ledger
   "Migrate the v1 aggregate lifecycle ledger into immutable shards.
 
   Migration is a one-shot, fail-closed operation.  It validates and snapshots
@@ -16,9 +16,9 @@
            (java.security MessageDigest)
            (java.util Arrays)))
 
-(System/setProperty "gravity.workstream-governance.library" "true")
+(System/setProperty "uniform.workstream-governance.library" "true")
 (load-file "tools/validate_workstream_governance.clj")
-(alias 'governance 'gravity.workstream-governance)
+(alias 'governance 'uniform.workstream-governance)
 
 (def ^:private active-states
   #{"draft" "frozen" "review-pending" "accepted" "integration-eligible"})
@@ -194,7 +194,7 @@
               active-count (- (count items) terminal-count)
               manifest-value
               {"schema_version" 2
-               "contract_id" "gravity/workstream-ledger-v2"
+               "contract_id" "uniform/workstream-ledger-v2"
                "governance_contract" "contracts/workstream-governance.json"
                "record_root" "contracts/workstream-records"
                "active_root" "contracts/workstream-active"
@@ -205,7 +205,7 @@
                "migration" {"source_path" source-relative
                              "source_sha256" (sha256-bytes (:bytes source-snapshot))
                              "source_schema_version" 1
-                             "source_contract_id" "gravity/workstream-ledger-v1"
+                             "source_contract_id" "uniform/workstream-ledger-v1"
                              "decoded_aggregate_sha256" aggregate-digest
                              "decoded_record_count" (count items)
                              "parity" "exact"}
@@ -266,5 +266,5 @@
                   (Files/deleteIfExists path))
                 (throw exception)))))))))
 
-(when-not (= "true" (System/getProperty "gravity.workstream.ledger.library"))
+(when-not (= "true" (System/getProperty "uniform.workstream.ledger.library"))
   (migrate! (parse-options *command-line-args*)))

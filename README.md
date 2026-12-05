@@ -1,6 +1,6 @@
-# Gravity
+# Uniform
 
-Gravity/Uniform is a homoiconic language platform with one semantic model and
+Uniform/Uniform is a homoiconic language platform with one semantic model and
 multiple compilation profiles. The Clojure/JVM bootstrap runs hosted programs
 and compiles a checked scalar subset to JavaScript that runs in Node 20. The
 compiler self-build and seedless release are still open. See the
@@ -8,12 +8,13 @@ compiler self-build and seedless release are still open. See the
 expected diagnostics, and the remaining self-build requirements.
 
 The implementation boundary is Lisp-only: Clojure is the temporary bootstrap,
-seed and tooling language, while Gravity/Uniform is the destination language.
+seed and tooling language, while Uniform/Uniform is the destination language.
 New Python source, bytecode and executable shebangs are prohibited. See
 [the tooling-language policy](docs/tooling-language-migration.md).
 
 ## Start here
 
+- [User documentation](docs/public/README.md) - [getting started](docs/public/guides/getting-started.md), [learn Uniform](docs/public/guides/learn-uniform.md), and [language reference](docs/public/reference/README.md).
 - [Documentation set](docs/README.md) - phase map and source-of-truth rules.
 - [Project structure](docs/project-structure.md) - language and bootstrap-replacement ownership.
 - [Uniform language project](language/README.md) - permanent language/compiler scope.
@@ -38,35 +39,33 @@ seed-retirement evidence. See [the project structure map](docs/project-structure
 
 ## Run the hosted bootstrap
 
-Gravity source files are co-canonical as `.gravity` and `.qst`; both extensions
-remain first-class.
+Uniform source files use the canonical `.uform` extension.
 
 ```bash
-clojure -M:gravity run examples/hello.gravity
-clojure -M:gravity run examples/hello.qst
-clojure -M:gravity run examples/core-app.gravity
-clojure -M:gravity run-compiled examples/core-app.gravity
+clojure -M:uniform run examples/hello.uform
+clojure -M:uniform run examples/core-app.uform
+clojure -M:uniform run-compiled examples/core-app.uform
 ```
 
 The repository launcher runs the current source by default, including when a
 historical JVM package is installed. Run it from the checkout:
 
 ```bash
-bin/gravity run examples/core-app.gravity
-bin/gravity test
-bin/gravity self-host verify
+bin/uniform run examples/core-app.uform
+bin/uniform test
+bin/uniform self-host verify
 ```
 
-`gravity test` covers the current public subset. `gravity self-host verify`
+`uniform test` covers the current public subset. `uniform self-host verify`
 exits 1 with diagnostic `P18T04007` while the Clojure seed boundary remains
 active.
 
 Inspect a hosted artifact when its evidence is relevant:
 
 ```bash
-clojure -M:gravity core bootstrap/clojure/fixtures/accepted/core-semantics.gravity
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/typed-core.gravity
-clojure -M:gravity hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform core bootstrap/clojure/fixtures/accepted/core-semantics.uform
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/typed-core.uform
+clojure -M:uniform hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 The complete stage, profile, compiler, backend, runtime, domain and release
@@ -83,9 +82,9 @@ The tested toolchain is OpenJDK 21.0.13, Clojure CLI 1.12.0.1530,
 Clojure 1.12.0 and Node v20.20.2. From the repository root:
 
 ```bash
-clojure -P -M:gravity
-clojure -J-Xmx2g -M:gravity --version
-bin/gravity compile examples/checked-js/acceptance.gravity \
+clojure -P -M:uniform
+clojure -J-Xmx2g -M:uniform --version
+bin/uniform compile examples/checked-js/acceptance.uform \
   --target js -o target/acceptance-js
 node --input-type=module -e '
   import {score} from "./target/acceptance-js/program.mjs";
@@ -100,8 +99,8 @@ Use a fresh output directory: compilation emits `program.mjs`, `program.d.ts`,
 `program.mjs.map`, `package.json`, `manifest.edn` and `provenance.edn` together.
 `--target js-ts` selects the same producer; the canonical source declaration
 remains `:js-ts`. The explicit source launcher is
-`clojure -J-Xmx2g -M:gravity compile` with the same arguments.
-Use `clojure -M:gravity help` for the current command forms.
+`clojure -J-Xmx2g -M:uniform compile` with the same arguments.
+Use `clojure -M:uniform help` for the current command forms.
 
 The CLI reads policy from the actual source. It requires no API expression,
 policy map or intermediate IR. Node syntax validation occurs during
@@ -131,7 +130,7 @@ For a selected test variable, use the development runner directly:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-var-reference-test \
+  --namespace uniform.self-hosting.sh07-var-reference-test \
   --exact sh07-b5-qualified-var-development-kernel
 git diff --check
 ```
@@ -144,7 +143,7 @@ work-unit budgets, task quotas and budget-only refusals are retired; host heap,
 process, capture and platform restrictions remain independent safeguards.
 
 For SH-07, the semantic owner is
-`language/compiler/src/gravity/checked_core.gravity`; the Clojure adapter is a
+`language/compiler/src/uniform/checked_core.uform`; the Clojure adapter is a
 transport boundary only. Follow the owning-path table and paired-source rules
 in [Development Verification](docs/development-verification.md).
 
@@ -153,7 +152,7 @@ in [Development Verification](docs/development-verification.md).
 Documentation and roadmap changes use:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 git diff --check
 ```
@@ -161,7 +160,7 @@ git diff --check
 After changing source or tooling, run the language-boundary gate:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Workstream governance and integration preflight are read-only admission tools,

@@ -1,6 +1,6 @@
 # SH-28 Trust and Provenance Leaf
 
-This leaf implements a bounded Gravity-authored validator for bootstrap trust
+This leaf implements a bounded Uniform-authored validator for bootstrap trust
 evidence governed by `D9`, `PKG7`, `PKG10`, `PKG12`, `BOOT6`, and `BOOT8`.
 It validates acyclic traversable compiler ancestry, controlled build inputs,
 exact source and dependency graphs, lock contents, build recipes and builders,
@@ -29,7 +29,7 @@ recursive validation or equality. Noncanonical sequences and host values are
 rejected without sequence realization; node, depth, width, and scalar bounds
 apply to canonical map/vector/set carriers.
 
-The accepted `.gravity` and `.qst` fixtures are byte-identical. Physical
+The accepted `.uform` and `.qst` fixtures are byte-identical. Physical
 checkout, toolchain, artifact, runtime, recovery, rebuild, and trust-anchor
 locations are retained in provenance but excluded from semantic identity.
 

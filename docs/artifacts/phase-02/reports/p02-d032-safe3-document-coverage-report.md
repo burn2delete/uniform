@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D032`
 Status: complete (stage0 SAFE3 capability)
 
-SAFE3 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.gravity`
+SAFE3 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.uform`
 and `docs/artifacts/phase-02/memory-safety/stage0-safe3-document-coverage-proof.edn`.
 The stage0 artifact records ownership graph, borrow graph, lifetime interval,
 ownership transfer, and runtime borrow-check evidence.

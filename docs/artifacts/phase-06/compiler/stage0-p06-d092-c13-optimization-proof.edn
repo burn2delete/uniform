@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D092
  :date "2026-06-25"
  :status :complete
  :capability :c13-mir-optimization-document-coverage
- :command "clojure -M:gravity compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity"
- :artifact-kind :gravity/stage0-c13-mir-optimization-artifact
+ :command "clojure -M:uniform compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform"
+ :artifact-kind :uniform/stage0-c13-mir-optimization-artifact
  :artifact-hash "sha256:dcd53778692db446e3bf54caf889bf66b47765a54abd73c00e6773552a0c2ce9"
  :summary {:pass-contracts 6
            :decisions 6
@@ -21,18 +21,18 @@
                        "docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md"
                        "docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md"
-                       "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-optimization-contract.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-preserve.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-invalidate.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-proof.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-check-elision.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-effect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-safety.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-domain.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-nondeterminism.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-verify.gravity"]
+                       "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-optimization-contract.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-preserve.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-invalidate.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-proof.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-check-elision.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-effect.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-safety.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-domain.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-nondeterminism.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-optimization-verify.uform"]
  :diagnostic-ids ["C13-CONTRACT"
                   "C13-PRESERVE"
                   "C13-INVALIDATE"
@@ -63,12 +63,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 65 tests containing 3493 assertions. 0 failures, 0 errors."
                :rejected-fixtures 869}
-              {:command "clojure -M:gravity compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity"
+              {:command "clojure -M:uniform compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform"
                :result :accepted
                :artifact-hash "sha256:dcd53778692db446e3bf54caf889bf66b47765a54abd73c00e6773552a0c2ce9"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 19 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

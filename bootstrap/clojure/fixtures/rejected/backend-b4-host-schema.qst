@@ -1,4 +1,0 @@
-(ns backend.b4-host-schema
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:hosted-lowering {:fail :b4-host-schema}}}))

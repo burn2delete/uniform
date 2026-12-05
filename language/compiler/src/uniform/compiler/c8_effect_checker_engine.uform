@@ -1,0 +1,2847 @@
+; Stage1 Uniform-owned C8 effect checker contract.
+(ns uniform.compiler.c8-effect-checker-engine
+  (:profile :meta)
+  (:target :jvm)
+  (:requires [uniform.effects :as effects])
+  (:exports [c8-effect-graph-contract
+             c8-effect-legality-contract
+             c8-capability-proof-contract
+             c8-build-effect-contract
+             c8-replay-ordering-contract
+             c8-effect-diagnostic-catalog
+             build-c8-effect-node
+             build-c8-capability-proof
+             verify-c8-effect-checker
+             sh09-effect-policy
+             sh09-check-effect-request
+             sh09-verify-effect-result
+             sh09-authenticated-sh08-adapter-policy
+             sh09-build-authenticated-pure-effect-result
+             sh09-verify-authenticated-pure-effect-result
+             sh09-authenticated-compiler-read-policy
+             sh09-build-authenticated-compiler-read-effect-result
+             sh09-verify-authenticated-compiler-read-effect-result
+             sh09-authenticated-effect-identity-requests
+             sh09-bind-authenticated-effect-identities
+             sh09-verify-authenticated-effect-identities
+             sh09-build-authenticated-body-effect-result
+             sh09-verify-authenticated-body-effect-result])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:bootstrap
+              {:stage :stage1
+               :component :effect-checker
+               :owner :uniform-source
+               :source-language :uniform
+               :seed :clojure-stage0
+               :retirement-objective :replace-clojure-seed
+               :ambient-authority-denied true
+               :documents ["C8" "L6" "L9" "L12" "L15"
+                           "C7" "C9" "C10" "C11" "C12"
+                           "C15" "P1" "P3" "P6" "P7" "P8"
+                           "R1" "R11" "PKG1" "PKG7"
+                           "SAFE1" "SAFE6" "BOOT1" "BOOT2"
+                           "BOOT3" "BOOT4" "BOOT5" "BOOT6"
+                           "BOOT7" "BOOT8" "TEST2"]
+               :implements [:effect-graph
+                             :effect-node-table
+                             :function-latent-effect-table
+                             :namespace-effect-summary
+                             :module-effect-summary
+                             :capability-proof-record
+                             :build-effect-log
+                             :replay-effect-requirements
+                             :effect-ordering-constraints
+                             :residual-effect-report
+                             :effect-legality-report
+                             :effect-diagnostic-catalog]
+               :preserves #{:source-spans :syntax-identity
+                            :diagnostic-codes :artifact-provenance
+                            :core-node-identity :type-facts
+                            :function-type-identity :latent-effects
+                            :thrown-error-effects
+                            :profile-target-metadata
+                            :effect-capability-metadata
+                            :package-grant-identity
+                            :runtime-provider-identity
+                            :replay-obligations
+                            :ordering-constraints
+                            :build-runtime-effect-separation
+                            :residual-effects}
+               :lineage {:verified-by :clojure-stage0
+                         :compiled-by :clojure-stage0
+                         :next-stage :stage1
+                         :replaces [:clojure-c8-effect-checker-contract-subset
+                                    :clojure-c8-diagnostic-catalog]}
+               :conformance {:accepted-fixture
+                             "bootstrap/uniform/src/uniform/compiler/c8_effect_checker_engine.uform"
+                             :accepted-source-extensions [".uform"]
+                             :rejected-fixtures
+                             ["compiler-c8-undeclared.uform"
+                              "compiler-c8-profile.uform"
+                              "compiler-c8-capability.uform"
+                              "compiler-c8-build.uform"
+                              "compiler-c8-replay.uform"
+                              "compiler-c8-order.uform"
+                              "compiler-c8-runtime.uform"
+                              "compiler-c8-unknown.uform"
+                              "compiler-c8-verify.uform"]}}}))
+
+(def c8-effect-graph-contract
+  {:artifact :uniform/c8-effect-graph-contract
+   :required-fields [:module :nodes :functions :namespace
+                     :build-effects :replay-required
+                     :ordering-constraints :residual-effects
+                     :diagnostics]
+   :node-fields [:core-node-id :direct :latent :transitive
+                 :ordering :source-span :type-fact-id]
+   :function-fields [:function-id :declared :inferred :latent
+                     :throws :capabilities :source-span]
+   :summaries [:function-latent-effect-table
+               :namespace-effect-summary
+               :module-effect-summary]
+   :must-preserve [:core-node-identity :source-spans
+                   :type-facts :latent-effects
+                   :thrown-error-effects :artifact-provenance]
+   :forbidden [:backend-only-effect-inference
+               :runtime-only-effect-legality
+               :hidden-macro-runtime-effect
+               :missing-effect-diagnostic]})
+
+(def c8-effect-legality-contract
+  {:artifact :uniform/c8-effect-legality-contract
+   :authorities [:function :namespace :profile :package
+                 :deployment :runtime :safety]
+   :result-values [:accepted :rejected]
+   :required-fields [:effect :source :allowed-by
+                     :required-capabilities :granted-capabilities
+                     :profile :target :provider :grant :result]
+   :intersection-rules [:source-declaration-required
+                        :profile-must-allow
+                        :package-grant-must-cover
+                        :deployment-grant-must-cover
+                        :runtime-provider-must-support
+                        :safe-mode-must-permit]
+   :forbidden [:backend-authority-widening
+               :runtime-authority-widening
+               :capability-from-effect-name
+               :implicit-unsafe-effect-acceptance]})
+
+(def c8-capability-proof-contract
+  {:artifact :uniform/c8-capability-proof-contract
+   :required-fields [:effect :source :capability :grant
+                     :provider :phase :status]
+   :grant-fields [:scope :principal :phase :source-span
+                  :package :deployment]
+   :statuses [:accepted :rejected :requires-runtime-check
+              :requires-human-review]
+   :consumers [:profile-validation :safety-analysis
+              :runtime-selection :audit-tooling
+              :package-verification]
+   :forbidden [:ambient-authority
+               :provider-without-grant
+               :grant-without-source
+               :capability-proof-as-safety-proof]})
+
+(def c8-build-effect-contract
+  {:artifact :uniform/c8-build-effect-contract
+   :effect-domains [:build :runtime :package]
+   :build-sources [:reader-extension :macro :compile-time-evaluation
+                   :compiler-plugin :target-probe :code-generator
+                   :dependency-resolution :artifact-generation]
+   :hermeticity-requirements [:declared-build-effect
+                              :package-grant
+                              :replay-record
+                              :artifact-provenance
+                              :diagnostic-on-gap]
+   :must-separate [:macro-build-effects
+                   :macro-emitted-runtime-effects
+                   :package-build-effects
+                   :program-runtime-effects]
+   :forbidden [:runtime-effect-hidden-as-build-effect
+               :build-effect-hidden-as-runtime-effect
+               :unguarded-target-probe
+               :unrecorded-dependency-effect]})
+
+(def c8-replay-ordering-contract
+  {:artifact :uniform/c8-replay-ordering-contract
+   :replay-sensitive-effects [:time :randomness :external-io
+                              :database-read :workflow-event
+                              :model-call :tool-call
+                              :ai-human-review
+                              :scheduler-sensitive-operation]
+   :ordering-modes [:sequence :may-commute :must-not-duplicate
+                    :must-not-eliminate :bracket-resource
+                    :preserve-volatile-order
+                    :preserve-mmio-order
+                    :preserve-atomic-order
+                    :preserve-replay-order]
+   :required-fields [:effect :core-node-id :source-span
+                     :replay-record :ordering :consumer]
+   :downstream-consumers [:workflow-runtime :ai-runtime
+                          :test-replay :optimizer :audit]
+   :forbidden [:replay-gap
+               :optimizer-reorder-without-proof
+               :duplicate-noncommutative-effect
+               :eliminate-observable-effect]})
+
+(def c8-effect-diagnostic-catalog
+  {:diagnostics ["C8-UNDECLARED" "C8-PROFILE"
+                 "C8-CAPABILITY" "C8-BUILD"
+                 "C8-REPLAY" "C8-ORDER"
+                 "C8-RUNTIME" "C8-UNKNOWN"
+                 "C8-VERIFY"]
+   :stable-diagnostic-fields [:diagnostic-id :severity
+                              :core-node-id :source-span
+                              :generated-origin-chain
+                              :function :namespace
+                              :effect :capability
+                              :profile :target :provider
+                              :grant :remediation]
+   :stops [:mir-construction :optimizer
+           :target-lowering :runtime-selection
+           :package-release]
+   :must-not-depend-on [:localized-rendering-text
+                        :host-runtime-provider-discovery
+                        :backend-only-effect-legality
+                        :implicit-capability-grant]})
+
+(defn build-c8-effect-node
+  [core-node-id direct latent transitive ordering source-span type-fact-id]
+  (quote {:artifact :uniform/c8-effect-node
+          :core-node-id core-node-id
+          :direct direct
+          :latent latent
+          :transitive transitive
+          :ordering ordering
+          :source-span source-span
+          :type-fact-id type-fact-id
+          :contract c8-effect-graph-contract}))
+
+(defn build-c8-capability-proof
+  [effect source capability grant provider phase status]
+  (quote {:artifact :uniform/c8-capability-proof
+          :effect effect
+          :source source
+          :capability capability
+          :grant grant
+          :provider provider
+          :phase phase
+          :status status
+          :contract c8-capability-proof-contract}))
+
+(defn verify-c8-effect-checker [typed-core-artifact]
+  (quote {:status :stage1-source-owned
+          :typed-core-artifact typed-core-artifact
+          :checks [:direct-latent-transitive-effects-computed
+                   :function-effects-fit-declarations
+                   :namespace-effects-fit-declarations
+                   :profile-effect-rejections-emitted
+                   :capability-proofs-recorded
+                   :build-effects-separated-from-runtime-effects
+                   :hermetic-build-gaps-rejected
+                   :replay-obligations-emitted
+                   :ordering-constraints-emitted
+                   :residual-effects-recorded
+                   :mir-effect-annotations-preserved
+                   :effect-legality-before-mir-construction]
+          :diagnostics c8-effect-diagnostic-catalog
+          :preserves [:source-spans :syntax-identity
+                      :core-node-identity :type-facts
+                      :function-type-identity
+                      :latent-effects :thrown-error-effects
+                      :profile-target-metadata
+                      :effect-capability-metadata
+                      :package-grant-identity
+                      :runtime-provider-identity
+                      :replay-obligations
+                      :ordering-constraints
+                      :build-runtime-effect-separation
+                      :residual-effects
+                      :artifact-provenance]}))
+
+; SH-09 begins with a deliberately narrow legality kernel. It consumes one
+; normalized typed operation at a time. Transitive inference, handler analysis,
+; and general authenticated SH-08 adaptation remain later integration work.
+; The adapter below admits one closed authenticated :compiler/read-ir call
+; tranche without claiming operation-level or general effect inference.
+
+(defn sh09-effect-registry [effect]
+  (if (= effect :error/raise)
+    {:capability nil
+     :profiles #{:meta}
+     :phases #{:build}
+     :replay-sensitive false
+     :ordering :sequence}
+  (if (= effect :compiler/read-ir)
+    {:capability :compiler/ir-read
+     :profiles #{:meta}
+     :phases #{:build}
+     :replay-sensitive false
+     :ordering :sequence}
+    (if (= effect :compiler/write-ir)
+      {:capability :compiler/ir-transform
+       :profiles #{:meta}
+       :phases #{:build}
+       :replay-sensitive false
+       :ordering :sequence}
+      (if (= effect :build/read-file)
+        {:capability :build/file-read
+         :profiles #{:meta}
+         :phases #{:build}
+         :replay-sensitive true
+         :ordering :sequence}
+        (if (= effect :build/write-artifact)
+          {:capability :build/artifact-write
+           :profiles #{:meta}
+           :phases #{:build}
+           :replay-sensitive false
+           :ordering :sequence}
+          (if (= effect :build/env)
+            {:capability :build/environment-read
+             :profiles #{:meta}
+             :phases #{:build}
+             :replay-sensitive true
+             :ordering :sequence}
+            (if (= effect :build/network)
+              {:capability :build/network
+               :profiles #{:meta}
+               :phases #{:build}
+               :replay-sensitive true
+               :ordering :sequence}
+              (if (= effect :build/exec)
+                {:capability :build/process
+                 :profiles #{:meta}
+                 :phases #{:build}
+                 :replay-sensitive true
+                 :ordering :sequence}
+                (if (= effect :build/time)
+                  {:capability :build/clock
+                   :profiles #{:meta}
+                   :phases #{:build}
+                   :replay-sensitive true
+                   :ordering :sequence}
+                  (if (= effect :build/random)
+                    {:capability :build/random
+                     :profiles #{:meta}
+                     :phases #{:build}
+                     :replay-sensitive true
+                     :ordering :sequence}
+                    (if (= effect :build/model-call)
+                      {:capability :build/model-call
+                       :profiles #{:meta}
+                       :phases #{:build}
+                       :replay-sensitive true
+                       :ordering :sequence}
+                      (if (= effect :build/tool-call)
+                        {:capability :build/tool-call
+                         :profiles #{:meta}
+                         :phases #{:build}
+                         :replay-sensitive true
+                         :ordering :sequence}
+                        (if (= effect :network/http)
+                          {:capability :http/client
+                           :profiles #{:hosted :native :distributed :ai}
+                           :phases #{:runtime}
+                           :replay-sensitive true
+                           :ordering :sequence}
+                          (if (= effect :filesystem/read)
+                            {:capability :fs/read
+                             :profiles #{:hosted :native}
+                             :phases #{:runtime}
+                             :replay-sensitive true
+                             :ordering :sequence}
+                            (if (= effect :shell/exec)
+                              {:capability :process/exec
+                               :profiles #{:hosted :native}
+                               :phases #{:runtime}
+                               :replay-sensitive true
+                               :ordering :sequence}
+                              (if (= effect :time/read)
+                                {:capability :time/read
+                                 :profiles #{:hosted :native
+                                            :distributed :ai}
+                                 :phases #{:runtime}
+                                 :replay-sensitive true
+                                 :ordering :sequence}
+                                nil)))))))))))))))))
+
+(defn sh09-effect-policy []
+  {:artifact :uniform/sh09-effect-policy
+   :version 2
+   :request-artifact :uniform/sh09-normalized-effect-request
+   :result-artifact :uniform/sh09-effect-legality-result
+   :profiles #{:meta}
+   :targets #{:jvm}
+   :phases #{:build}
+   :effects
+   #{:error/raise
+     :compiler/read-ir :compiler/write-ir
+     :build/read-file :build/write-artifact
+     :build/env :build/network :build/exec
+     :build/time :build/random
+     :build/model-call :build/tool-call}
+   :authorities [:source-declaration
+                 :profile
+                 :package
+                 :deployment
+                 :build-policy
+                 :provider
+                 :grant
+                 :phase
+                 :safety]
+   :diagnostics ["C8-UNDECLARED" "C8-PROFILE"
+                 "C8-CAPABILITY" "C8-BUILD"
+                 "C8-REPLAY" "C8-ORDER"
+                 "C8-RUNTIME" "C8-UNKNOWN"
+                 "C8-VERIFY"]
+   :pending [:effect-inference
+             :function-latent-effects
+             :transitive-call-effects
+             :handled-effects
+             :namespace-and-module-summaries
+             :runtime-profile-policy
+             :authenticated-sh08-function-and-effectful-adapters
+             :mir-preservation]})
+
+(defn sh09-diagnostic
+  [request rule reason denied-layer remediation]
+  {:diagnostic-id rule
+   :rule rule
+   :severity :error
+   :stage :effect-checking
+   :reason reason
+   :denied-layer denied-layer
+   :request-id (get request :request-id)
+   :core-node-id (get request :core-node-id)
+   :syntax-id (get request :syntax-id)
+   :source-span (get request :source-span)
+   :generated-origin-chain (get request :origin-chain)
+   :function (get request :function)
+   :namespace (get request :namespace)
+   :effect (get request :effect)
+   :capability (get request :required-capability)
+   :profile (get request :profile)
+   :target (get request :target)
+   :phase (get request :phase)
+   :provider (get (get request :provider) :id)
+   :grant (get (get request :grant) :id)
+   :remediation remediation})
+
+(defn sh09-rejected
+  [request rule reason denied-layer remediation]
+  {:artifact :uniform/sh09-effect-legality-result
+   :status :rejected
+   :request-id (get request :request-id)
+   :diagnostics
+   [(sh09-diagnostic
+     request rule reason denied-layer remediation)]
+   :identity-input
+   {:request request
+   :policy-version 2}
+   :pending (get (sh09-effect-policy) :pending)})
+
+(defn sh09-not [value]
+  (if value false true))
+
+(defn sh09-and [left right]
+  (if left right false))
+
+(defn sh09-not-equal [left right]
+  (sh09-not (= left right)))
+
+(defn sh09-member? [values value]
+  (= (get values value) value))
+
+(defn sh09-phase-valid? [phase]
+  (if (= phase :build)
+    true
+    (= phase :runtime)))
+
+(defn sh09-authority-mode-valid? [mode]
+  (if (= mode :explicit)
+    true
+    (if (= mode :ambient)
+      true
+      (if (= mode :declared)
+        true
+        (= mode :none)))))
+
+(defn sh09-boolean? [value]
+  (if (= value true)
+    true
+    (= value false)))
+
+(defn sh09-exact-keys? [value expected]
+  (if (map? value)
+    (= (set (keys value)) expected)
+    false))
+
+(defn sh09-lowercase-hex? [characters]
+  (if (= (count characters) 0)
+    true
+    (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
+                     \a \b \c \d \e \f}
+                   (first characters))
+      (sh09-lowercase-hex? (rest characters))
+      false)))
+
+(defn sh09-sha256-id? [value]
+  (if (string? value)
+    (if (= (count value) 71)
+      (let [characters (vec value)]
+        (if (= (subvec characters 0 7) [\s \h \a \2 \5 \6 \:])
+          (sh09-lowercase-hex? (subvec characters 7 71))
+          false))
+      false)
+    false))
+
+(defn sh09-authority-collections-valid? [request]
+  (if (set? (get request :declared-effects))
+    (if (set? (get request :package-effects))
+      (if (set? (get request :deployment-effects))
+        (if (set? (get request :declared-capabilities))
+          (if (set? (get request :package-capabilities))
+            (if (set? (get request :deployment-capabilities))
+              (set?
+               (get (get request :build-policy) :allowed-effects))
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-hermetic-build-policy? [request]
+  (let [policy (get request :build-policy)]
+    (if (sh09-exact-keys? policy #{:hermetic :allowed-effects})
+      (= true (get policy :hermetic))
+      false)))
+
+(defn sh09-valid-request-shape? [request]
+  (if (map? request)
+    (if (= :uniform/sh09-normalized-effect-request
+           (get request :artifact))
+      (if (= (get request :request-id) nil)
+        false
+        (if (= (get request :core-node-id) nil)
+          false
+          (if (= (get request :syntax-id) nil)
+            false
+            (if (map? (get request :source-span))
+              (if (vector? (get request :origin-chain))
+                (if (= (get request :function) nil)
+                  false
+                  (if (= (get request :namespace) nil)
+                    false
+                    (if (= (get request :profile) nil)
+                      false
+                      (if (= (get request :target) nil)
+                        false
+                        (if (sh09-phase-valid?
+                             (get request :phase))
+                          (if
+                           (sh09-hermetic-build-policy? request)
+                            (if
+                             (sh09-authority-collections-valid?
+                              request)
+                             (if
+                              (sh09-boolean?
+                               (get request :safety-allowed))
+                              (sh09-authority-mode-valid?
+                               (get request :authority-mode))
+                              false)
+                             false)
+                            false)
+                          false)))))
+                false)
+              false))))
+      false)
+    false))
+
+(defn sh09-authority-allows? [request field value]
+  (= (get (get request field) value) value))
+
+(defn sh09-capability-authorities-allow?
+  [request capability]
+  (if (= capability nil)
+    (=
+     #{}
+     (get request :declared-capabilities)
+     (get request :package-capabilities)
+     (get request :deployment-capabilities))
+    (if
+     (sh09-authority-allows?
+      request :declared-capabilities capability)
+     (if
+      (sh09-authority-allows?
+       request :package-capabilities capability)
+      (sh09-authority-allows?
+       request :deployment-capabilities capability)
+      false)
+     false)))
+
+(defn sh09-provider-allows?
+  [request effect capability]
+  (let [provider (get request :provider)]
+    (if (= capability nil)
+      (= provider nil)
+    (if (map? provider)
+      (if (= (get provider :id) nil)
+        false
+        (if (= (get (get provider :effects) effect) effect)
+          (if (= (get (get provider :capabilities) capability)
+                 capability)
+            (if (= (get (get provider :profiles)
+                        (get request :profile))
+                   (get request :profile))
+              (if (= (get (get provider :targets)
+                          (get request :target))
+                     (get request :target))
+                (= (get (get provider :phases)
+                        (get request :phase))
+                   (get request :phase))
+                false)
+              false)
+            false)
+          false))
+      false))))
+
+(defn sh09-grant-allows?
+  [request capability]
+  (let [grant (get request :grant)]
+    (if (= capability nil)
+      (= grant nil)
+    (if (map? grant)
+      (if (= (get grant :id) nil)
+        false
+        (if (= capability (get grant :capability))
+          (if (= (get (get request :provider) :id)
+                 (get grant :provider))
+            (if (= (get request :phase) (get grant :phase))
+              (if (= (get request :namespace)
+                     (get grant :principal))
+                (= (get request :resource-subject)
+                   (get grant :scope))
+                false)
+              false)
+            false)
+          false))
+      false))))
+
+(defn sh09-replay-record-valid? [request]
+  (let [record (get request :replay-record)]
+    (if
+     (sh09-exact-keys?
+      record
+      #{:artifact :record-id :request-id :core-node-id
+        :effect :provider :phase :subject :content-id})
+     (if (= :uniform/sh09-replay-record (get record :artifact))
+       (if (sh09-sha256-id? (get record :record-id))
+         (if (sh09-sha256-id? (get record :content-id))
+           (if (= (get request :request-id)
+                  (get record :request-id))
+             (if (= (get request :core-node-id)
+                    (get record :core-node-id))
+               (if (= (get request :effect) (get record :effect))
+                 (if (= (get (get request :provider) :id)
+                        (get record :provider))
+                   (if (= (get request :phase) (get record :phase))
+                     (if (= (get request :resource-subject)
+                            (get record :subject))
+                       (= (get (get request :resource-subject)
+                               :content-id)
+                          (get record :content-id))
+                       false)
+                     false)
+                   false)
+                 false)
+               false)
+             false)
+           false)
+         false)
+       false)
+     false)))
+
+(defn sh09-accepted
+  [request policy]
+  (let [effect (get request :effect)
+        capability (get request :required-capability)]
+    {:artifact :uniform/sh09-effect-legality-result
+     :status :accepted
+     :request-id (get request :request-id)
+     :effect effect
+     :direct-effects (if (= nil effect) #{} #{effect})
+     :residual-effects (if (= nil effect) #{} #{effect})
+     :legality
+     {:effect effect
+      :source (get request :core-node-id)
+      :allowed-by
+      {:source-declaration true
+       :profile true
+       :package true
+       :deployment true
+       :build-policy true
+       :provider true
+       :grant true
+       :phase true
+       :safety true}
+      :required-capability capability
+      :result :accepted}
+     :capability-proof
+     (if capability
+       {:artifact :uniform/c8-capability-proof
+        :effect effect
+        :source (get request :core-node-id)
+        :capability capability
+        :grant (get request :grant)
+        :provider (get (get request :provider) :id)
+        :phase (get request :phase)
+        :status :accepted}
+       nil)
+     :replay-obligation
+     (if (get policy :replay-sensitive)
+       {:effect effect
+        :core-node-id (get request :core-node-id)
+        :record (get request :replay-record)
+        :ordering (get request :ordering)
+        :status :recorded}
+       nil)
+     :ordering
+     {:effect effect
+      :core-node-id (get request :core-node-id)
+      :mode (get request :ordering)}
+     :preserves
+     {:core-node-id (get request :core-node-id)
+      :syntax-id (get request :syntax-id)
+      :source-span (get request :source-span)
+      :origin-chain (get request :origin-chain)
+      :profile (get request :profile)
+      :target (get request :target)}
+     :diagnostics []
+     :identity-input
+     {:request request
+      :policy-version 2}
+     :scope :single-normalized-typed-operation
+     :pending (get (sh09-effect-policy) :pending)}))
+
+(defn sh09-check-effect-request [request]
+  (if (sh09-not (sh09-valid-request-shape? request))
+    (sh09-rejected
+     request "C8-VERIFY" :malformed-normalized-effect-request
+     :request-shape :provide-complete-normalized-operation-facts)
+    (if (= nil (get request :effect))
+      (if
+       (sh09-and
+        (= :none (get request :authority-mode))
+        (= nil (get request :required-capability)))
+       (if (= nil (get request :provider))
+         (if (= nil (get request :grant))
+           (if (= nil (get request :resource-subject))
+             (if (= nil (get request :replay-record))
+               (if (= nil (get request :ordering))
+                 (if (= #{}
+                        (get request :declared-effects)
+                        (get request :package-effects)
+                        (get request :deployment-effects)
+                        (get request :declared-capabilities)
+                        (get request :package-capabilities)
+                        (get request :deployment-capabilities)
+                        (get (get request :build-policy)
+                             :allowed-effects))
+                   (sh09-accepted request nil)
+                   (sh09-rejected
+                    request "C8-VERIFY" :pure-operation-carries-authority
+                    :request-shape
+                    :remove-effect-authority-from-pure-operation))
+                 (sh09-rejected
+                  request "C8-VERIFY" :pure-operation-carries-authority
+                  :request-shape
+                  :remove-effect-authority-from-pure-operation))
+               (sh09-rejected
+                request "C8-VERIFY" :pure-operation-carries-authority
+                :request-shape
+                :remove-effect-authority-from-pure-operation))
+             (sh09-rejected
+              request "C8-VERIFY" :pure-operation-carries-authority
+              :request-shape
+              :remove-effect-authority-from-pure-operation))
+           (sh09-rejected
+            request "C8-VERIFY" :pure-operation-carries-authority
+            :request-shape
+            :remove-effect-authority-from-pure-operation))
+         (sh09-rejected
+          request "C8-VERIFY" :pure-operation-carries-authority
+          :request-shape
+          :remove-effect-authority-from-pure-operation))
+       (sh09-rejected
+        request "C8-VERIFY" :pure-operation-carries-authority
+        :request-shape :remove-effect-authority-from-pure-operation))
+      (let [effect (get request :effect)
+            capability (get request :required-capability)
+            policy (sh09-effect-registry effect)]
+        (if (sh09-not-equal :meta (get request :profile))
+          (sh09-rejected
+           request "C8-PROFILE" :slice-profile-mismatch
+           :profile :use-the-bounded-meta-profile-slice)
+          (if (sh09-not-equal :build (get request :phase))
+            (sh09-rejected
+             request "C8-PROFILE" :slice-phase-mismatch
+             :phase :use-the-bounded-build-phase-slice)
+            (if (sh09-not-equal :jvm (get request :target))
+              (sh09-rejected
+               request "C8-RUNTIME" :slice-target-mismatch
+               :target :use-the-supported-jvm-target)
+              (if
+               (sh09-not
+                (if (= capability nil)
+                  (= :declared
+                     (get request :authority-mode))
+                  (= :explicit
+                     (get request :authority-mode))))
+                (sh09-rejected
+                 request "C8-CAPABILITY"
+                 (if (= capability nil)
+                   :declared-authority-required
+                   :explicit-authority-required)
+                 :grant
+                 (if (= capability nil)
+                   :declare-the-language-effect-without-ambient-authority
+                   :supply-an-explicit-scoped-capability-grant))
+                (if
+                 (if (= capability nil)
+                   (sh09-not-equal
+                    nil (get request :resource-subject))
+                   (= nil (get request :resource-subject)))
+                  (sh09-rejected
+                   request "C8-CAPABILITY"
+                   (if (= capability nil)
+                     :language-effect-resource-subject-forbidden
+                     :resource-subject-required)
+                   :grant
+                   (if (= capability nil)
+                     :omit-resource-subject-for-language-effect
+                     :bind-the-grant-to-an-exact-resource-subject))
+        (if (= nil policy)
+          (sh09-rejected
+           request "C8-UNKNOWN" :unregistered-effect
+           :effect-registry :register-effect-policy-before-use)
+          (if (sh09-not-equal capability (get policy :capability))
+            (sh09-rejected
+             request "C8-VERIFY" :capability-policy-mismatch
+             :effect-registry :use-the-registered-capability-requirement)
+            (if
+             (sh09-not
+              (sh09-member?
+               (get policy :profiles) (get request :profile)))
+             (sh09-rejected
+              request "C8-PROFILE" :effect-forbidden-by-profile
+              :profile :use-a-profile-legal-effect-or-explicit-boundary)
+             (if
+              (sh09-not
+               (sh09-member?
+                (get policy :phases) (get request :phase)))
+              (sh09-rejected
+               request "C8-CAPABILITY" :capability-phase-mismatch
+               :phase :use-a-grant-for-the-effect-phase)
+              (if
+               (sh09-not
+                (sh09-authority-allows?
+                 request :declared-effects effect))
+               (sh09-rejected
+                request "C8-UNDECLARED" :effect-not-declared
+                :source-declaration
+                :declare-the-effect-at-the-source-boundary)
+               (if
+                (sh09-not
+                 (sh09-authority-allows?
+                  request :package-effects effect))
+                (sh09-rejected
+                 request "C8-UNDECLARED" :effect-not-allowed-by-package
+                 :package
+                 :narrow-source-or-add-an-explicit-package-allowance)
+                (if
+                 (sh09-not
+                  (sh09-authority-allows?
+                   request :deployment-effects effect))
+                 (sh09-rejected
+                  request "C8-UNDECLARED"
+                  :effect-not-allowed-by-deployment
+                  :deployment
+                  :narrow-source-or-add-an-explicit-deployment-allowance)
+                 (if (sh09-not (get request :safety-allowed))
+                   (sh09-rejected
+                    request "C8-PROFILE"
+                    :effect-rejected-by-safety-policy
+                    :safety
+                    :use-a-safe-provider-or-explicit-reviewed-boundary)
+                   (if
+                    (sh09-and
+                     (= :build (get request :phase))
+                     (sh09-not
+                      (sh09-member?
+                       (get (get request :build-policy)
+                            :allowed-effects)
+                       effect)))
+                    (sh09-rejected
+                     request "C8-BUILD" :build-effect-not-granted
+                     :build-policy
+                     :declare-the-build-effect-and-hermetic-input)
+                    (if
+                     (= :ambient (get request :authority-mode))
+                     (sh09-rejected
+                      request "C8-CAPABILITY" :ambient-authority-denied
+                      :grant
+                      :supply-an-explicit-scoped-capability-grant)
+                     (if
+                      (sh09-not
+                       (sh09-capability-authorities-allow?
+                        request capability))
+                      (sh09-rejected
+                       request "C8-CAPABILITY"
+                       :capability-not-allowed-by-all-authorities
+                       :capability-intersection
+                       :declare-and-grant-the-capability-at-every-policy-layer)
+                      (if
+                       (sh09-not
+                        (sh09-provider-allows?
+                         request effect capability))
+                       (sh09-rejected
+                        request "C8-RUNTIME"
+                        :provider-does-not-support-request
+                        :provider
+                        :select-a-provider-with-matching-contract)
+                       (if
+                        (sh09-not
+                         (sh09-grant-allows? request capability))
+                        (sh09-rejected
+                         request "C8-CAPABILITY"
+                         :grant-does-not-authorize-request
+                         :grant
+                         :supply-a-matching-scoped-principal-phase-grant)
+                        (if (get policy :replay-sensitive)
+                          (if
+                           (sh09-not
+                            (sh09-replay-record-valid? request))
+                           (sh09-rejected
+                            request "C8-REPLAY"
+                            :replay-sensitive-effect-without-record
+                            :replay
+                            :supply-a-content-addressed-replay-record)
+                           (if
+                            (sh09-not-equal
+                             (get policy :ordering)
+                             (get request :ordering))
+                            (sh09-rejected
+                             request "C8-ORDER" :effect-ordering-mismatch
+                             :ordering
+                             :preserve-the-registered-effect-ordering)
+                            (sh09-accepted request policy)))
+                          (if (= nil (get request :replay-record))
+                            (if
+                             (sh09-not-equal
+                              (get policy :ordering)
+                              (get request :ordering))
+                             (sh09-rejected
+                              request "C8-ORDER" :effect-ordering-mismatch
+                              :ordering
+                              :preserve-the-registered-effect-ordering)
+                             (sh09-accepted request policy))
+                            (sh09-rejected
+                             request "C8-VERIFY"
+                             :unexpected-replay-record
+                             :request-shape
+                             :remove-replay-data-from-deterministic-effect)))))))))))))))))))))))))
+
+(defn sh09-authenticated-sh08-adapter-policy []
+  {:artifact :uniform/sh09-authenticated-sh08-adapter-policy
+   :schema-version 1
+   :accepted-upstream-artifacts
+   [:uniform/sh08-authenticated-typed-core
+    :uniform/sh08-function-typed-core-template]
+   :accepted-upstream-schema-versions [1 3]
+   :accepted-upstream-scopes
+   [:primitive-literals-vector-map-set-definitions-equal-if-joins
+    :capture-free-higher-order-fixed-arity-one-hop
+    :first-order-fixed-arity-functions-locals-calls]
+   :accepted-effect-scopes
+   [:pure-typed-core
+    :declared-pure-call-effects-with-thrown-effects-pending
+    :declared-compiler-read-call-effect]
+   :profile :meta
+   :target :jvm
+   :phase :build
+   :required-upstream-verification
+   :uniform/sh08-authenticated-type-verification
+   :diagnostics ["C8-VERIFY" "C8-PROFILE" "C8-UNDECLARED"]
+   :pending [:effectful-sh08-adapter
+             :effectful-sh08-adapters-beyond-compiler-read
+             :trusted-digest-resolution
+             :effect-inference-beyond-declared-pure
+             :function-latent-effects
+             :transitive-call-effects
+             :handled-effects
+             :namespace-and-module-summaries
+             :runtime-profile-policy
+             :mir-preservation
+             :authenticated-effectful-or-nonprimitive-sh09-adapter]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh09-authenticated-compiler-read-policy []
+  {:artifact :uniform/sh09-authenticated-compiler-read-policy
+   :schema-version 1
+   :upstream-artifact :uniform/sh08-function-typed-core-template
+   :upstream-schema-version 3
+   :upstream-scope :first-order-fixed-arity-functions-locals-calls
+   :required-upstream-verification-checks
+   [:coherent-b47-function-records
+    :coherent-b47-call-edges
+    :coherent-b47-recursion-components
+    :coherent-b47-lexical-bindings
+    :fixed-arity-first-order-inference
+    :local-binding-facts
+    :call-type-facts
+    :constraint-ledger
+    :source-syntax-origin-generated-origin-links-preserved
+    :path-neutral-identity-input
+    :recursive-inference-rejected-without-annotation]
+   :effect :compiler/read-ir
+   :required-capability :compiler/ir-read
+   :profile :meta
+   :target :jvm
+   :phase :build
+   :authority-context-artifact
+   :uniform/sh09-compiler-read-authority-context
+   :upstream-binding-artifact
+   :uniform/sh09-authenticated-sh08-function-binding
+   :upstream-binding-domain
+   :uniform/sh09-sh08-function-binding-v1
+   :upstream-binding-boundary :clojure-coordinator-verifier
+   :authority-context-keys
+   #{:artifact :schema-version :occurrence
+     :package-effects :deployment-effects
+     :package-capabilities :deployment-capabilities
+     :provider :grant :resource-subject :build-policy
+     :safety-allowed :authority-mode :replay-record :ordering}
+   :occurrence-keys
+   #{:artifact :call-core-node-id :callee-function-syntax-id}
+   :pending [:other-effect-families
+             :operation-level-effect-inference
+             :transitive-call-effects-beyond-the-bound-call
+             :handled-effects
+             :completed-thrown-effects
+             :general-namespace-and-module-summaries
+             :runtime-profile-policy
+             :authenticated-authority-context
+             :effectful-identity-digest-binding
+             :native-uniform-upstream-binding-digest-verification
+             :mir-preservation]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh09-adapter-type-fact-valid? [fact module]
+  (if
+   (sh09-exact-keys?
+    fact
+    #{:artifact :fact-id-request :core-node-id :type :producer-rule
+      :dependencies :syntax-id :source-span :origin-chain
+      :generated-origin :binding-id :profile :target :effects
+      :capabilities :ownership :status})
+    (if (= :uniform/c7-type-fact (get fact :artifact))
+      (if
+       (=
+        {:domain :uniform/sh08-primitive-type-fact-v1
+         :core-node-id (get fact :core-node-id)
+         :type (get fact :type)
+         :producer (get fact :producer-rule)
+         :dependencies (get fact :dependencies)
+         :profile (get fact :profile)
+         :target (get fact :target)
+         :effects (get fact :effects)
+         :capabilities (get fact :capabilities)
+         :origin-chain (get fact :origin-chain)
+         :generated-origin (get fact :generated-origin)}
+        (get fact :fact-id-request))
+        (if (sh09-sha256-id? (get fact :core-node-id))
+          (if (sh09-sha256-id? (get fact :syntax-id))
+            (if (map? (get fact :source-span))
+              (if (vector? (get fact :origin-chain))
+                (if (= (get fact :profile) (get module :profile))
+                  (if (= (get fact :target) (get module :target))
+                    (if (= [] (get fact :effects))
+                      (if (= [] (get fact :capabilities))
+                        (= :inferred (get fact :status))
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-type-table-valid? [type-table facts]
+  (if (map? type-table)
+    (if (= (count type-table) (count facts))
+      (loop [remaining facts]
+        (if (= (count remaining) 0)
+          true
+          (let [fact (first remaining)]
+            (if (= (get fact :type)
+                   (get type-table (get fact :core-node-id)))
+              (recur (rest remaining))
+              false))))
+      false)
+    false))
+
+(defn sh09-adapter-type-facts-valid? [facts module]
+  (if (vector? facts)
+    (if (> (count facts) 0)
+      (loop [remaining facts seen #{}]
+        (if (= (count remaining) 0)
+          true
+          (let [fact (first remaining)
+                node-id (get fact :core-node-id)]
+            (if (sh09-adapter-type-fact-valid? fact module)
+              (if (contains? seen node-id)
+                false
+                (recur (rest remaining) (conj seen node-id)))
+              false))))
+      false)
+    false))
+
+(defn sh09-adapter-module-valid? [module]
+  (if (map? module)
+    (if (symbol? (get module :namespace))
+      (if (= :meta (get module :profile))
+        (if (= :jvm (get module :target))
+          (if (= [] (get module :effects))
+            (= [] (get module :capabilities))
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-upstream-identity-valid? [typed]
+  (let [identity (get typed :identity-input)]
+    (if (map? identity)
+      (if (sh09-sha256-id? (get identity :semantic-envelope-id))
+        (=
+         {:artifact :uniform/sh08-authenticated-typed-core
+          :scope (get typed :scope)
+          :sh07-artifact-id (get typed :sh07-artifact-id)
+          :typed-artifact-id (get typed :artifact-id)
+          :module (get typed :module)
+          :type-table (get typed :type-table)
+          :type-facts (get typed :type-facts)
+          :typed-core (get typed :typed-core)
+          :diagnostics (get typed :diagnostics)
+          :semantic-envelope-id (get identity :semantic-envelope-id)}
+         identity)
+        false)
+      false)))
+
+(defn sh09-adapter-upstream-valid? [typed verification]
+  (if
+   (sh09-exact-keys?
+    typed
+    #{:artifact :schema-version :status :scope :artifact-id
+      :sh07-artifact-id :module :type-table :type-facts :typed-core
+      :identity-input :provenance :diagnostics :pending
+      :self-hosted? :clojure-seed-boundary?})
+    (if (= :uniform/sh08-authenticated-typed-core (get typed :artifact))
+      (if (= 1 (get typed :schema-version))
+        (if (= :accepted (get typed :status))
+          (if
+           (=
+            :primitive-literals-vector-map-set-definitions-equal-if-joins
+            (get typed :scope))
+            (if (sh09-sha256-id? (get typed :artifact-id))
+              (if (sh09-sha256-id? (get typed :sh07-artifact-id))
+                (if (sh09-adapter-module-valid? (get typed :module))
+                  (if
+                   (sh09-adapter-type-table-valid?
+                    (get typed :type-table) (get typed :type-facts))
+                    (if
+                     (sh09-adapter-type-facts-valid?
+                      (get typed :type-facts) (get typed :module))
+                      (if
+                       (=
+                        {:artifact :uniform/typed-core
+                         :core-input (get typed :sh07-artifact-id)
+                         :module (get typed :module)
+                         :types (get typed :type-table)
+                         :constraints []
+                         :dynamic-boundaries []
+                         :casts []
+                         :diagnostics []}
+                        (get typed :typed-core))
+                        (if (= [] (get typed :diagnostics))
+                          (if
+                           (sh09-exact-keys?
+                            (get typed :provenance)
+                            #{:actual-source-path :provenance-binding-id})
+                            (if
+                             (sh09-sha256-id?
+                              (get (get typed :provenance)
+                                   :provenance-binding-id))
+                              (if (= false (get typed :self-hosted?))
+                                (if (= true
+                                       (get typed :clojure-seed-boundary?))
+                              (if
+                               (sh09-adapter-upstream-identity-valid? typed)
+                                (if
+                                 (sh09-exact-keys?
+                                  verification
+                                  #{:artifact :status :checks
+                                    :expected :candidate})
+                                  (if
+                                   (=
+                                    :uniform/sh08-authenticated-type-verification
+                                    (get verification :artifact))
+                                    (if
+                                     (=
+                                      [:verified-sh07-canonical-core
+                                       :authenticated-input-and-output-identities
+                                       :fresh-c7-result-replay
+                                       :exact-typed-result
+                                       :path-neutral-identity
+                                       :separate-actual-path-provenance]
+                                      (get verification :checks))
+                                      (if (= :passed
+                                             (get verification :status))
+                                        (if (= typed
+                                             (get verification :expected))
+                                          (= typed
+                                             (get verification :candidate))
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-pure-request [typed fact]
+  (let [module (get typed :module)]
+    {:artifact :uniform/sh09-normalized-effect-request
+     :request-id (get fact :fact-id-request)
+     :core-node-id (get fact :core-node-id)
+     :syntax-id (get fact :syntax-id)
+     :source-span (get fact :source-span)
+     :origin-chain (get fact :origin-chain)
+     :function (get module :namespace)
+     :namespace (get module :namespace)
+     :profile (get module :profile)
+     :target (get module :target)
+     :phase :build
+     :effect nil
+     :required-capability nil
+     :declared-effects #{}
+     :package-effects #{}
+     :deployment-effects #{}
+     :declared-capabilities #{}
+     :package-capabilities #{}
+     :deployment-capabilities #{}
+     :provider nil
+     :grant nil
+     :resource-subject nil
+     :build-policy {:hermetic true :allowed-effects #{}}
+     :safety-allowed true
+     :authority-mode :none
+     :replay-record nil
+     :ordering nil}))
+
+(defn sh09-adapter-pure-products [typed]
+  (loop [remaining (get typed :type-facts)
+         requests []
+         legality-results []
+         nodes {}]
+    (if (= (count remaining) 0)
+      {:status :accepted
+       :requests requests
+       :legality-results legality-results
+       :nodes nodes}
+      (let [fact (first remaining)
+            request (sh09-adapter-pure-request typed fact)
+            legality (sh09-check-effect-request request)]
+        (if (= :accepted (get legality :status))
+          (recur
+           (rest remaining)
+           (conj requests request)
+           (conj legality-results legality)
+           (assoc
+            nodes
+            (get fact :core-node-id)
+            {:artifact :uniform/c8-effect-node
+             :core-node-id (get fact :core-node-id)
+             :direct #{}
+             :latent #{}
+             :transitive #{}
+             :ordering :pure
+             :source-span (get fact :source-span)
+             :syntax-id (get fact :syntax-id)
+             :origin-chain (get fact :origin-chain)
+             :generated-origin (get fact :generated-origin)
+             :type-fact-id
+             {:resolution :coordinator-digest-required
+              :identity-input (get fact :fact-id-request)}}))
+          {:status :rejected
+           :requests (conj requests request)
+           :legality-results (conj legality-results legality)
+           :nodes nodes
+           :diagnostics (get legality :diagnostics)})))))
+
+(defn sh09-adapter-diagnostic [typed reason]
+  (let [fact (first (get typed :type-facts))
+        module (get typed :module)]
+    {:diagnostic-id "C8-VERIFY"
+     :rule "C8-VERIFY"
+     :severity :error
+     :stage :effect-checking
+     :reason reason
+     :denied-layer :authenticated-sh08-adapter
+     :core-node-id (get fact :core-node-id)
+     :syntax-id (get fact :syntax-id)
+     :source-span (get fact :source-span)
+     :generated-origin-chain (get fact :origin-chain)
+     :function (get module :namespace)
+     :namespace (get module :namespace)
+     :effect nil
+     :capability nil
+     :profile (get module :profile)
+     :target (get module :target)
+     :provider nil
+     :grant nil
+     :remediation :supply-a-fresh-passed-authenticated-sh08-typed-core}))
+
+(defn sh09-adapter-function-fact-valid? [function module]
+  (if (= :uniform/c7-function-type (get function :artifact))
+    (if (sh09-sha256-id? (get function :function-id))
+      (if (sh09-sha256-id? (get function :function-core-node-id))
+        (if (sh09-sha256-id? (get function :body-core-node-id))
+          (if (= [] (get function :latent-effects))
+            (if (= [] (get function :capabilities))
+              (if (= [:pending-sh09]
+                     (get function :thrown-error-effects))
+                (if (= (get module :profile) (get function :profile))
+                  (if (= (get module :target) (get function :target))
+                    (if (map? (get function :source-span))
+                      (= :inferred (get function :status))
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-function-facts-valid? [functions module]
+  (if (vector? functions)
+    (if (> (count functions) 0)
+      (loop [remaining functions seen #{}]
+        (if (= (count remaining) 0)
+          true
+          (let [function (first remaining)
+                function-id (get function :function-id)]
+            (if (sh09-adapter-function-fact-valid? function module)
+              (if (contains? seen function-id)
+                false
+                (recur (rest remaining) (conj seen function-id)))
+              false))))
+      false)
+    false))
+
+(defn sh09-adapter-call-fact-valid? [fact module]
+  (if (= :uniform/c7-call-type-fact (get fact :artifact))
+    (if (map? (get fact :fact-id-request))
+      (if (sh09-sha256-id? (get fact :call-core-node-id))
+        (if (sh09-sha256-id? (get fact :syntax-id))
+          (if (map? (get fact :source-span))
+            (if (vector? (get fact :origin-chain))
+              (if (= [] (get fact :effects))
+                (if (= [] (get fact :capabilities))
+                  (if (= (get module :profile) (get fact :profile))
+                    (if (= (get module :target) (get fact :target))
+                      (= :inferred (get fact :status))
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-call-facts-valid? [facts module]
+  (if (vector? facts)
+    (if (> (count facts) 0)
+      (loop [remaining facts seen #{}]
+        (if (= (count remaining) 0)
+          true
+          (let [fact (first remaining)
+                node-id (get fact :call-core-node-id)]
+            (if (sh09-adapter-call-fact-valid? fact module)
+              (if (contains? seen node-id)
+                false
+                (recur (rest remaining) (conj seen node-id)))
+              false))))
+      false)
+    false))
+
+(defn sh09-adapter-function-top-level-keys [scope]
+  (effects/sh09-adapter-function-top-level-keys scope))
+
+(defn sh09-adapter-function-typed-core [typed]
+  (effects/sh09-adapter-function-typed-core typed))
+
+(defn sh09-adapter-function-identity-domain [typed]
+  (effects/sh09-adapter-function-identity-domain typed))
+
+(defn sh09-adapter-function-identity-input [typed]
+  (effects/sh09-adapter-function-identity-input typed))
+
+(defn sh09-adapter-function-upstream-valid? [typed verification]
+  (if
+   (sh09-exact-keys?
+    typed
+    (sh09-adapter-function-top-level-keys (get typed :scope)))
+    (if (= :uniform/sh08-function-typed-core-template
+           (get typed :artifact))
+      (if (= 3 (get typed :schema-version))
+        (if (= :accepted (get typed :status))
+          (if (contains?
+               #{:capture-free-higher-order-fixed-arity-one-hop
+                 :first-order-fixed-arity-functions-locals-calls}
+               (get typed :scope))
+            (if (= :host-resolved-b47-verification-boundary
+                   (get typed :authentication-status))
+              (if (sh09-adapter-module-valid? (get typed :module))
+                (if (= [] (get typed :diagnostics))
+                  (if (= (get typed :artifact-id-request)
+                         (get typed :identity-input))
+                    (if (= (sh09-adapter-function-identity-input typed)
+                           (get typed :identity-input))
+                    (if (sh09-adapter-function-facts-valid?
+                         (get typed :function-type-table)
+                         (get typed :module))
+                      (if
+                       (sh09-adapter-call-facts-valid?
+                        (get typed :call-type-facts)
+                        (get typed :module))
+                        (if (= (sh09-adapter-function-typed-core typed)
+                               (get typed :typed-core))
+                          (if
+                           (sh09-exact-keys?
+                            (get typed :provenance)
+                            #{:actual-source-path})
+                            (if
+                               (sh09-exact-keys?
+                                verification
+                                #{:artifact :status :checks
+                                  :expected :candidate})
+                                (if
+                                 (=
+                                  :uniform/sh08-function-type-verification
+                                  (get verification :artifact))
+                                  (if (= :passed
+                                         (get verification :status))
+                                    (if (= typed
+                                           (get verification :expected))
+                                      (= typed
+                                         (get verification :candidate))
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-declarations-valid? [effects capabilities]
+  (if (if (= effects [])
+        true
+        (= effects [:compiler/read-ir]))
+    (if (= capabilities [])
+      true
+      (= capabilities [:compiler/ir-read]))
+    false))
+
+(defn sh09-adapter-compiler-read-b47-check-catalog []
+  (effects/sh09-adapter-compiler-read-b47-check-catalog ))
+
+(defn sh09-adapter-compiler-read-all-checks-true? [checks]
+  (effects/sh09-adapter-compiler-read-all-checks-true? checks))
+
+(defn sh09-adapter-compiler-read-receipt-valid? [receipt]
+  (effects/sh09-adapter-compiler-read-receipt-valid? receipt))
+
+(defn sh09-adapter-compiler-read-verification-preimage [descriptor context artifact-id]
+  (effects/sh09-adapter-compiler-read-verification-preimage descriptor context artifact-id))
+
+(defn sh09-adapter-compiler-read-verification-resolution-valid? [descriptor context artifact-id]
+  (effects/sh09-adapter-compiler-read-verification-resolution-valid? descriptor context artifact-id))
+
+(defn sh09-adapter-compiler-read-provenance-valid? [descriptor context artifact-id]
+  (effects/sh09-adapter-compiler-read-provenance-valid? descriptor context artifact-id))
+
+(defn sh09-adapter-compiler-read-b47-context-valid? [context typed]
+  (effects/sh09-adapter-compiler-read-b47-context-valid? context typed))
+
+(defn sh09-adapter-compiler-read-coordinator-valid? [descriptor context]
+  (effects/sh09-adapter-compiler-read-coordinator-valid? descriptor context))
+
+(defn sh09-adapter-compiler-read-request-valid? [request typed]
+  (effects/sh09-adapter-compiler-read-request-valid? request typed))
+
+(defn sh09-adapter-compiler-read-binding-valid? [typed verification binding]
+  (effects/sh09-adapter-compiler-read-binding-valid? typed verification binding))
+
+(defn sh09-adapter-compiler-read-module-valid? [module]
+  (if (map? module)
+    (if (symbol? (get module :namespace))
+      (if (contains? #{:meta :hosted} (get module :profile))
+        (if (= :jvm (get module :target))
+          (sh09-adapter-compiler-read-declarations-valid?
+           (get module :effects) (get module :capabilities))
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-function-fact-valid? [function module]
+  (if (sh09-exact-keys?
+       function
+       #{:artifact :function-id :function-core-node-id
+         :body-core-node-id :definition-name :parameter-binding-ids
+         :parameters :return :return-conflict :fixed-arity
+         :latent-effects :capabilities :ownership-constraints
+         :profile-constraints :thrown-error-effects :source-span
+         :status :syntax-id :origin-chain :generated-origin
+         :profile :target})
+    (if (= :uniform/c7-function-type (get function :artifact))
+      (if (sh09-sha256-id? (get function :function-id))
+        (if (sh09-sha256-id? (get function :function-core-node-id))
+          (if (sh09-sha256-id? (get function :body-core-node-id))
+            (if (= 1 (get function :fixed-arity))
+              (if (= 1 (count (get function :parameter-binding-ids)))
+                (if (= 1 (count (get function :parameters)))
+                  (if (= (get module :effects)
+                         (get function :latent-effects))
+                    (if (= (get module :capabilities)
+                           (get function :capabilities))
+                      (if (= [:pending-sh09]
+                             (get function :thrown-error-effects))
+                        (if (= [(get module :profile)]
+                               (get function :profile-constraints))
+                          (if (= (get module :profile)
+                                 (get function :profile))
+                            (if (= (get module :target)
+                                   (get function :target))
+                              (if (map? (get function :source-span))
+                                (= :inferred (get function :status))
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-function-facts-valid? [functions module]
+  (if (vector? functions)
+    (if (= 1 (count functions))
+      (sh09-adapter-compiler-read-function-fact-valid?
+       (first functions) module)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-call-fact-valid? [fact module]
+  (if (sh09-exact-keys?
+       fact
+       #{:artifact :fact-id-request :call-core-node-id
+         :caller-function-syntax-id :callee-function-syntax-id
+         :argument-types :result-type :evaluation-order :source-span
+         :syntax-id :origin-chain :generated-origin :profile :target
+         :effects :capabilities :status})
+    (if (= :uniform/c7-call-type-fact (get fact :artifact))
+      (if (= {:domain :uniform/sh08-call-type-fact-v1
+              :call-core-node-id (get fact :call-core-node-id)
+              :callee-function-syntax-id
+              (get fact :callee-function-syntax-id)
+              :argument-types (get fact :argument-types)
+              :result-type (get fact :result-type)}
+             (get fact :fact-id-request))
+        (if (sh09-sha256-id? (get fact :call-core-node-id))
+          (if (= nil (get fact :caller-function-syntax-id))
+            (if (sh09-sha256-id?
+                 (get fact :callee-function-syntax-id))
+              (if (sh09-sha256-id? (get fact :syntax-id))
+                (if (map? (get fact :source-span))
+                  (if (vector? (get fact :origin-chain))
+                    (if (= :operator-then-arguments
+                           (get fact :evaluation-order))
+                      (if (= (get module :effects)
+                             (get fact :effects))
+                        (if (= (get module :capabilities)
+                               (get fact :capabilities))
+                          (if (= (get module :profile)
+                                 (get fact :profile))
+                            (if (= (get module :target)
+                                   (get fact :target))
+                              (= :inferred (get fact :status))
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-call-facts-valid? [facts module]
+  (if (vector? facts)
+    (if (= 1 (count facts))
+      (sh09-adapter-compiler-read-call-fact-valid?
+       (first facts) module)
+      false)
+    false))
+
+(defn sh09-adapter-compiler-read-definition-by-binding-id
+  [definitions binding-id]
+  (loop [remaining definitions]
+    (if (= (count remaining) 0)
+      nil
+      (if (= (get (first remaining) :binding-id) binding-id)
+        (first remaining)
+        (recur (rest remaining))))))
+
+(defn sh09-adapter-compiler-read-index [records key-name]
+  (loop [remaining records result {}]
+    (if (= (count remaining) 0)
+      result
+      (recur
+       (rest remaining)
+       (assoc result (get (first remaining) key-name) (first remaining))))))
+
+(defn sh09-adapter-compiler-read-function-record-valid?
+  [record function core binding-table]
+  (if (sh09-exact-keys?
+       record
+       #{:ordinal :function-core-node-id :function-form-id
+         :function-syntax-id :body-core-node-id :parameter-binding-ids
+         :fixed-arity :definition-kind :definition-binding-id
+         :definition-core-node-id :definition-name})
+    (let [function-node
+          (get (get core :nodes) (get record :function-core-node-id))
+          definition
+          (sh09-adapter-compiler-read-definition-by-binding-id
+           (get core :definitions) (get record :definition-binding-id))
+          definition-node
+          (get (get core :nodes) (get record :definition-core-node-id))
+          binding
+          (get binding-table (get record :definition-binding-id))]
+      (if (= 0 (get record :ordinal))
+        (if (= :named-top-level (get record :definition-kind))
+          (if (= :fn (get function-node :core-form))
+            (if (= (get record :function-form-id)
+                   (get (get function-node :source) :form-id))
+              (if (= (get record :function-syntax-id)
+                     (get function :function-id))
+                (if (= (get record :function-syntax-id)
+                       (get (get function-node :source) :syntax-id))
+                  (if (= (get record :function-core-node-id)
+                         (get function :function-core-node-id))
+                    (if (= (get record :body-core-node-id)
+                           (first (get function-node :children)))
+                      (if (= (get record :body-core-node-id)
+                             (get function :body-core-node-id))
+                        (if (= (get record :parameter-binding-ids)
+                               (get function-node :resolved-binding-ids))
+                          (if (= (get record :parameter-binding-ids)
+                                 (get function :parameter-binding-ids))
+                            (if (= (get record :fixed-arity)
+                                   (get function :fixed-arity))
+                              (if (= (get record :definition-name)
+                                     (get function :definition-name))
+                                (if (map? definition)
+                                  (if (map? definition-node)
+                                    (if (map? binding)
+                                      (if (= (get definition :binding-id)
+                                             (get record
+                                                  :definition-binding-id))
+                                        (if (= (get definition :core-node-id)
+                                               (get record
+                                                    :definition-core-node-id))
+                                          (if (= (get definition :value-node-id)
+                                                 (get record
+                                                      :function-core-node-id))
+                                            (if (= (get definition :name)
+                                                   (get record
+                                                        :definition-name))
+                                              (if (= (get definition-node
+                                                          :core-form)
+                                                     :def)
+                                                (if (= (get definition
+                                                            :syntax-id)
+                                                       (get (get
+                                                             definition-node
+                                                             :source)
+                                                            :syntax-id))
+                                                  (= (get binding
+                                                          :definition-syntax-id)
+                                                     (get (get
+                                                           definition-node
+                                                           :attributes)
+                                                          :name-syntax-id))
+                                                  false)
+                                                false)
+                                              false)
+                                            false)
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn sh09-adapter-compiler-read-call-edge-valid?
+  [edge fact function record call core binding-table]
+  (if (sh09-exact-keys?
+       edge
+       #{:ordinal :call-core-node-id :caller-function-syntax-id
+         :caller-function-core-node-id :callee-binding-id
+         :callee-definition-syntax-id :callee-function-syntax-id
+         :callee-function-core-node-id :argument-core-node-ids
+         :ordered-evaluation-node-ids :evaluation-order
+         :classification})
+    (let [callee-binding
+          (get binding-table (get edge :callee-binding-id))]
+      (if (= 0 (get edge :ordinal))
+        (if (= :local-function (get edge :classification))
+          (if (= nil (get edge :caller-function-syntax-id))
+            (if (= nil (get edge :caller-function-core-node-id))
+              (if (= (get edge :call-core-node-id)
+                     (get fact :call-core-node-id))
+                (if (= (get edge :call-core-node-id)
+                       (get call :core-node-id))
+                  (if (= (get edge :callee-binding-id)
+                         (get call :operator-binding-id))
+                    (if (= (get edge :callee-binding-id)
+                           (get record :definition-binding-id))
+                      (if (= (get edge :callee-definition-syntax-id)
+                             (get callee-binding :definition-syntax-id))
+                        (if (= (get edge :callee-function-syntax-id)
+                               (get fact :callee-function-syntax-id))
+                          (if (= (get edge :callee-function-syntax-id)
+                                 (get function :function-id))
+                            (if (= (get edge :callee-function-core-node-id)
+                                   (get record :function-core-node-id))
+                              (if (= (get edge :argument-core-node-ids)
+                                     (get call :argument-node-ids))
+                                (if (= (get edge
+                                            :ordered-evaluation-node-ids)
+                                       (get call
+                                            :ordered-evaluation-node-ids))
+                                  (if (= (get edge :evaluation-order)
+                                         (get call :evaluation-order))
+                                    (if (= :operator-then-arguments
+                                           (get edge :evaluation-order))
+                                      (= (count
+                                          (get edge
+                                               :argument-core-node-ids))
+                                         (count (get fact :argument-types)))
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn sh09-adapter-compiler-read-local-fact-valid?
+  [fact record core module]
+  (let [node (get (get core :nodes) (get record :initializer-node-id))]
+    (if (sh09-exact-keys?
+         fact
+         #{:artifact :fact-id-request :binding-id :name :type
+           :initializer-node-id :let-core-node-id :source-span :syntax-id
+           :origin-chain :generated-origin :profile :target :effects
+           :capabilities :status})
+      (if (= :uniform/c7-local-binding-fact (get fact :artifact))
+        (if (= {:domain :uniform/sh08-local-binding-fact-v1
+                :binding-id (get record :binding-id)
+                :initializer-node-id (get record :initializer-node-id)
+                :type (get fact :type)
+                :profile (get module :profile)
+                :target (get module :target)}
+               (get fact :fact-id-request))
+          (if (= (get fact :binding-id) (get record :binding-id))
+            (if (= (get fact :name) (get record :name))
+              (if (= (get fact :initializer-node-id)
+                     (get record :initializer-node-id))
+                (if (= (get fact :let-core-node-id)
+                       (get record :let-core-node-id))
+                  (if (= (get fact :source-span)
+                         (get (get node :source) :semantic-span))
+                    (if (= (get fact :syntax-id)
+                           (get (get node :source) :syntax-id))
+                      (if (= (get fact :origin-chain)
+                             (get (get node :source) :origin-chain))
+                        (if (= (get fact :generated-origin)
+                               (get (get node :source) :generated-origin))
+                          (if (= (get fact :profile) (get module :profile))
+                            (if (= (get fact :target) (get module :target))
+                              (if (= (get fact :effects)
+                                     (get module :effects))
+                                (if (= (get fact :capabilities)
+                                       (get module :capabilities))
+                                  (= :inferred (get fact :status))
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)))
+
+(defn sh09-adapter-compiler-read-lexical-valid?
+  [record fact core binding-table module]
+  (if (sh09-exact-keys?
+       record
+       #{:let-core-node-id :ordinal :name :binding-id
+         :definition-form-id :definition-syntax-id :binding-scope-id
+         :initializer-form-id :initializer-syntax-id
+         :initializer-scope-id :initializer-node-id
+         :visible-prior-binding-ids :mutability})
+    (let [binding (get binding-table (get record :binding-id))
+          let-node (get (get core :nodes) (get record :let-core-node-id))
+          initializer
+          (get (get core :nodes) (get record :initializer-node-id))]
+      (if (= 0 (get record :ordinal))
+        (if (symbol? (get record :name))
+          (if (map? binding)
+            (if (= (get binding :name) (get record :name))
+              (if (= (get binding :definition-syntax-id)
+                     (get record :definition-syntax-id))
+                (if (= (get binding :scope-id)
+                       (get record :binding-scope-id))
+                  (if (= :let (get let-node :core-form))
+                    (if (contains?
+                         (set (get let-node :resolved-binding-ids))
+                         (get record :binding-id))
+                      (if (map? initializer)
+                        (if (sh09-sha256-id?
+                             (get record :definition-form-id))
+                          (if (= (get record :initializer-form-id)
+                                 (get (get initializer :source) :form-id))
+                            (if (= (get record :initializer-syntax-id)
+                                   (get (get initializer :source) :syntax-id))
+                              (if (sh09-sha256-id?
+                                   (get record :initializer-scope-id))
+                                (if (= []
+                                       (get record
+                                            :visible-prior-binding-ids))
+                                  (if (= :immutable (get record :mutability))
+                                    (sh09-adapter-compiler-read-local-fact-valid?
+                                     fact record core module)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn sh09-adapter-compiler-read-products-valid? [typed binding]
+  (let [products (get typed :function-products)
+        request
+        (get (get binding :digest-resolution) :preimage)
+        authenticated-request (get request :request)
+        context (get authenticated-request :b47-context)
+        core (get authenticated-request :canonical-core-artifact)
+        raw-binding-table
+        (get (get context :authenticated-core-request) :binding-table)
+        binding-table
+        (sh09-adapter-compiler-read-index
+         raw-binding-table :binding-id)
+        indexed-core
+        (assoc core :nodes
+               (sh09-adapter-compiler-read-index
+                (get core :nodes) :node-id))
+        records (get products :function-records)
+        edges (get products :call-edges)
+        components (get products :recursion-components)
+        bindings (get products :lexical-bindings)
+        functions (get typed :function-type-table)
+        facts (get typed :call-type-facts)
+        locals (get typed :local-binding-facts)]
+    (if (sh09-exact-keys?
+         products
+         #{:function-records :call-edges
+           :recursion-components :lexical-bindings})
+      (if (= products
+             {:function-records (get core :function-records)
+              :call-edges (get core :call-edges)
+              :recursion-components (get core :recursion-components)
+              :lexical-bindings (get core :lexical-bindings)})
+        (if (if (vector? records) (= 1 (count records)) false)
+          (if (if (vector? edges) (= 1 (count edges)) false)
+            (if (= [] components)
+              (if (if (vector? bindings) (= 1 (count bindings)) false)
+                (if (if (vector? locals) (= 1 (count locals)) false)
+                  (if (= (count raw-binding-table)
+                         (count (keys binding-table)))
+                    (if (sh09-adapter-compiler-read-function-record-valid?
+                         (first records) (first functions)
+                         indexed-core binding-table)
+                      (if (sh09-adapter-compiler-read-call-edge-valid?
+                           (first edges) (first facts) (first functions)
+                           (first records) (first (get core :calls))
+                           indexed-core binding-table)
+                        (sh09-adapter-compiler-read-lexical-valid?
+                         (first bindings) (first locals)
+                         indexed-core binding-table (get typed :module))
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)))
+
+(defn sh09-adapter-compiler-read-upstream-valid?
+  [typed verification binding]
+  (if
+   (=
+    (get (sh09-authenticated-compiler-read-policy)
+         :required-upstream-verification-checks)
+    (get verification :checks))
+   (if
+    (sh09-exact-keys?
+     typed
+     (sh09-adapter-function-top-level-keys (get typed :scope)))
+    (if (= :uniform/sh08-function-typed-core-template
+           (get typed :artifact))
+      (if (= 3 (get typed :schema-version))
+        (if (= :accepted (get typed :status))
+          (if (= :first-order-fixed-arity-functions-locals-calls
+                 (get typed :scope))
+            (if (= :host-resolved-b47-verification-boundary
+                   (get typed :authentication-status))
+              (if (sh09-adapter-compiler-read-module-valid?
+                   (get typed :module))
+                (if (= [] (get typed :diagnostics))
+                  (if (= (get typed :artifact-id-request)
+                         (get typed :identity-input))
+                    (if (= (sh09-adapter-function-identity-input typed)
+                           (get typed :identity-input))
+                      (if
+                       (sh09-adapter-compiler-read-function-facts-valid?
+                        (get typed :function-type-table)
+                        (get typed :module))
+                        (if
+                         (sh09-adapter-compiler-read-call-facts-valid?
+                          (get typed :call-type-facts)
+                          (get typed :module))
+                          (if
+                           (sh09-adapter-compiler-read-products-valid?
+                            typed binding)
+                            (if (= (sh09-adapter-function-typed-core typed)
+                                   (get typed :typed-core))
+                              (if
+                               (sh09-exact-keys?
+                                (get typed :provenance)
+                                #{:actual-source-path})
+                                (if
+                                 (sh09-exact-keys?
+                                  verification
+                                  #{:artifact :status :checks
+                                    :expected :candidate})
+                                  (if
+                                   (=
+                                    :uniform/sh08-function-type-verification
+                                    (get verification :artifact))
+                                    (if (= :passed
+                                           (get verification :status))
+                                      (if (= typed
+                                             (get verification :expected))
+                                        (= typed
+                                           (get verification :candidate))
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false)
+   false))
+
+(defn sh09-adapter-compiler-read-call [typed occurrence]
+  (let [fact (first (get typed :call-type-facts))]
+    (if (= (get fact :call-core-node-id)
+           (get occurrence :call-core-node-id))
+      (if (= (get fact :callee-function-syntax-id)
+             (get occurrence :callee-function-syntax-id))
+        fact
+        nil)
+      nil)))
+
+(defn sh09-adapter-compiler-read-context-valid? [typed context]
+  (let [policy (sh09-authenticated-compiler-read-policy)
+        occurrence (get context :occurrence)]
+    (if (sh09-exact-keys?
+         context (get policy :authority-context-keys))
+      (if (= (get policy :authority-context-artifact)
+             (get context :artifact))
+        (if (= 1 (get context :schema-version))
+          (if (sh09-exact-keys?
+               occurrence (get policy :occurrence-keys))
+            (if (= :uniform/sh09-compiler-read-occurrence
+                   (get occurrence :artifact))
+              (if (sh09-adapter-compiler-read-call typed occurrence)
+                (if (set? (get context :package-effects))
+                  (if (set? (get context :deployment-effects))
+                    (if (set? (get context :package-capabilities))
+                      (if (set? (get context :deployment-capabilities))
+                        (if (sh09-hermetic-build-policy? context)
+                          (if (sh09-boolean?
+                               (get context :safety-allowed))
+                            (sh09-authority-mode-valid?
+                             (get context :authority-mode))
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)))
+
+(defn sh09-adapter-function-request [typed fact]
+  (let [module (get typed :module)
+        function-id
+        (if (= nil (get fact :caller-function-syntax-id))
+          (get fact :callee-function-syntax-id)
+          (get fact :caller-function-syntax-id))]
+    {:artifact :uniform/sh09-normalized-effect-request
+     :request-id (get fact :fact-id-request)
+     :core-node-id (get fact :call-core-node-id)
+     :syntax-id (get fact :syntax-id)
+     :source-span (get fact :source-span)
+     :origin-chain (get fact :origin-chain)
+     :function function-id
+     :namespace (get module :namespace)
+     :profile (get module :profile)
+     :target (get module :target)
+     :phase :build
+     :effect nil
+     :required-capability nil
+     :declared-effects #{}
+     :package-effects #{}
+     :deployment-effects #{}
+     :declared-capabilities #{}
+     :package-capabilities #{}
+     :deployment-capabilities #{}
+     :provider nil
+     :grant nil
+     :resource-subject nil
+     :build-policy {:hermetic true :allowed-effects #{}}
+     :safety-allowed true
+     :authority-mode :none
+     :replay-record nil
+     :ordering nil}))
+
+(defn sh09-adapter-function-products [typed]
+  (loop [remaining (get typed :call-type-facts)
+         requests []
+         legality-results []
+         nodes {}]
+    (if (= (count remaining) 0)
+      {:status :accepted
+       :requests requests
+       :legality-results legality-results
+       :nodes nodes}
+      (let [fact (first remaining)
+            request (sh09-adapter-function-request typed fact)
+            legality (sh09-check-effect-request request)]
+        (if (= :accepted (get legality :status))
+          (recur
+           (rest remaining)
+           (conj requests request)
+           (conj legality-results legality)
+           (assoc
+            nodes (get fact :call-core-node-id)
+            {:artifact :uniform/c8-effect-node
+             :core-node-id (get fact :call-core-node-id)
+             :direct #{}
+             :latent #{}
+             :transitive #{}
+             :ordering :pure
+             :source-span (get fact :source-span)
+             :syntax-id (get fact :syntax-id)
+             :origin-chain (get fact :origin-chain)
+             :generated-origin (get fact :generated-origin)
+             :type-fact-id
+             {:resolution :coordinator-digest-required
+              :identity-input (get fact :fact-id-request)}}))
+          {:status :rejected
+           :requests (conj requests request)
+           :legality-results (conj legality-results legality)
+           :nodes nodes
+           :diagnostics (get legality :diagnostics)})))))
+
+(defn sh09-adapter-function-effect-table [functions]
+  (loop [remaining functions result {}]
+    (if (= (count remaining) 0)
+      result
+      (let [function (first remaining)]
+        (recur
+         (rest remaining)
+         (assoc
+          result (get function :function-id)
+          {:function-id (get function :function-id)
+           :declared #{}
+           :inferred #{}
+           :latent #{}
+           :throws (get function :thrown-error-effects)
+           :capabilities #{}
+           :source-span (get function :source-span)}))))))
+
+(defn sh09-build-authenticated-function-effect-result [typed verification]
+  (let [products (sh09-adapter-function-products typed)
+        function-table
+        (sh09-adapter-function-effect-table
+         (get typed :function-type-table))]
+    (if (= :accepted (get products :status))
+      (let [effect-graph
+            {:artifact :uniform/c8-effect-graph
+             :module (get typed :module)
+             :nodes (get products :nodes)
+             :functions function-table
+             :namespace
+             {:declared #{} :inferred #{} :escaping #{} :handled []}
+             :build-effects []
+             :replay-required #{}
+             :ordering-constraints []
+             :residual-effects #{}
+             :diagnostics []}
+            identity-input
+            {:domain :uniform/sh09-authenticated-function-effected-core-v1
+             :sh08-shaped-artifact-id
+             (get typed :sh07-shaped-artifact-id)
+             :sh08-identity-input (get typed :identity-input)
+             :module (get typed :module)
+             :type-table (get typed :type-table)
+             :function-type-table (get typed :function-type-table)
+             :local-binding-facts (get typed :local-binding-facts)
+             :call-type-facts (get typed :call-type-facts)
+             :effect-requests (get products :requests)
+             :effect-legality-results (get products :legality-results)
+             :effect-graph effect-graph
+             :sh08-verification-checks (get verification :checks)
+             :pending
+             (get (sh09-authenticated-sh08-adapter-policy) :pending)}]
+        {:artifact :uniform/sh09-authenticated-effected-core-template
+         :schema-version 1
+         :status :accepted
+         :scope
+         :declared-pure-call-effects-with-thrown-effects-pending
+         :authentication-status :host-resolved-sh08-verification-boundary
+         :sh08-shaped-artifact-id (get typed :sh07-shaped-artifact-id)
+         :module (get typed :module)
+         :typed-core (get typed :typed-core)
+         :type-table (get typed :type-table)
+         :function-type-table (get typed :function-type-table)
+         :local-binding-facts (get typed :local-binding-facts)
+         :call-type-facts (get typed :call-type-facts)
+         :effect-requests (get products :requests)
+         :effect-legality-results (get products :legality-results)
+         :effect-graph effect-graph
+         :identity-input identity-input
+         :identity-resolution :coordinator-digest-required
+         :upstream-verification
+         {:artifact (get verification :artifact)
+          :status (get verification :status)
+          :checks (get verification :checks)}
+         :provenance (get typed :provenance)
+         :diagnostics []
+         :pending (get identity-input :pending)
+         :self-hosted? false
+         :clojure-seed-boundary? true})
+      {:artifact :uniform/sh09-authenticated-effected-core-template
+       :schema-version 1
+       :status :rejected
+       :scope :declared-pure-call-effects-with-thrown-effects-pending
+       :diagnostics (get products :diagnostics)
+       :pending
+       (get (sh09-authenticated-sh08-adapter-policy) :pending)})))
+
+(defn sh09-build-authenticated-pure-effect-result-without-imports [typed verification]
+  (if (sh09-adapter-function-upstream-valid? typed verification)
+    (sh09-build-authenticated-function-effect-result typed verification)
+    (if (sh09-adapter-upstream-valid? typed verification)
+    (let [products (sh09-adapter-pure-products typed)]
+      (if (= :accepted (get products :status))
+        (let [effect-graph
+              {:artifact :uniform/c8-effect-graph
+               :module (get typed :module)
+               :nodes (get products :nodes)
+               :functions {}
+               :namespace
+               {:declared #{} :inferred #{} :escaping #{} :handled []}
+               :build-effects []
+               :replay-required #{}
+               :ordering-constraints []
+               :residual-effects #{}
+               :diagnostics []}
+              identity-input
+              {:domain :uniform/sh09-authenticated-pure-effected-core-v1
+               :sh08-artifact-id (get typed :artifact-id)
+               :sh08-identity-input (get typed :identity-input)
+               :module (get typed :module)
+               :type-table (get typed :type-table)
+               :type-facts (get typed :type-facts)
+               :effect-requests (get products :requests)
+               :effect-legality-results (get products :legality-results)
+               :effect-graph effect-graph
+               :sh08-verification-checks (get verification :checks)
+               :pending
+               (get (sh09-authenticated-sh08-adapter-policy) :pending)}]
+          {:artifact :uniform/sh09-authenticated-effected-core-template
+           :schema-version 1
+           :status :accepted
+           :scope :pure-authenticated-sh08-primitive-typed-core
+           :authentication-status :host-resolved-sh08-verification-boundary
+           :sh08-artifact-id (get typed :artifact-id)
+           :module (get typed :module)
+           :typed-core (get typed :typed-core)
+           :type-table (get typed :type-table)
+           :type-facts (get typed :type-facts)
+           :effect-requests (get products :requests)
+           :effect-legality-results (get products :legality-results)
+           :effect-graph effect-graph
+           :identity-input identity-input
+           :identity-resolution :coordinator-digest-required
+           :upstream-verification
+           {:artifact (get verification :artifact)
+            :status (get verification :status)
+            :checks (get verification :checks)}
+           :provenance (get typed :provenance)
+           :diagnostics []
+           :pending (get identity-input :pending)
+           :self-hosted? false
+           :clojure-seed-boundary? true})
+        {:artifact :uniform/sh09-authenticated-effected-core-template
+         :schema-version 1
+         :status :rejected
+         :scope :pure-authenticated-sh08-primitive-typed-core
+         :diagnostics (get products :diagnostics)
+         :pending
+         (get (sh09-authenticated-sh08-adapter-policy) :pending)}))
+    {:artifact :uniform/sh09-authenticated-effected-core-template
+     :schema-version 1
+     :status :rejected
+     :scope :pure-authenticated-sh08-primitive-typed-core
+     :diagnostics
+     [(sh09-adapter-diagnostic typed :untrusted-or-effectful-sh08-typed-core)]
+     :pending (get (sh09-authenticated-sh08-adapter-policy) :pending)})))
+
+(defn sh09-imported-effect-diagnostic [typed]
+  (let [fact (loop [facts (get typed :call-type-facts)]
+               (if (= (count facts) 0) {}
+                 (if (= :direct-imported-function (get (first facts) :dispatch))
+                   (first facts) (recur (rest facts)))))
+        diagnostic (sh09-adapter-diagnostic
+                     (assoc typed :type-facts [(assoc fact :core-node-id (get fact :call-core-node-id))])
+                     :imported-body-effects-pending)]
+    (assoc diagnostic
+      :function (if (= nil (get fact :caller-function-syntax-id)) (get diagnostic :function)
+                    (get fact :caller-function-syntax-id))
+      :remediation :derive-imported-body-and-reachable-call-effects-before-legality)))
+
+(defn sh09-build-authenticated-pure-effect-result [typed verification]
+  (if (= :direct-imported-functions-types-only (get typed :scope))
+    {:artifact :uniform/sh09-authenticated-effected-core-template
+     :schema-version 1 :status :rejected :scope :imported-function-effects-unsupported
+     :diagnostics [(sh09-imported-effect-diagnostic typed)]
+     :pending [:imported-body-effects :imported-effect-legality]}
+    (sh09-build-authenticated-pure-effect-result-without-imports typed verification)))
+
+(defn sh09-build-authenticated-body-effect-result [typed verification binding]
+  (effects/build-body-effect-result typed verification binding))
+
+(defn sh09-verify-authenticated-body-effect-result [typed verification binding candidate]
+  (effects/verify-body-effect-result typed verification binding candidate))
+
+(defn sh09-verify-authenticated-pure-effect-result
+  [typed verification candidate]
+  (let [expected
+        (sh09-build-authenticated-pure-effect-result typed verification)]
+    {:artifact :uniform/sh09-authenticated-effect-result-verification
+     :status (if (= expected candidate) :passed :rejected)
+     :checks [:fresh-sh08-verification-boundary
+              :exact-type-fact-preservation
+              :pure-effect-request-recomputation
+              :pure-effect-graph-recomputation
+              :path-neutral-identity-input
+              :separate-actual-path-provenance]
+     :expected expected
+     :candidate candidate}))
+
+(defn sh09-adapter-compiler-read-declared-set [values expected value]
+  (if (= values expected) #{value} #{}))
+
+(defn sh09-adapter-compiler-read-request [typed context]
+  (let [module (get typed :module)
+        fact
+        (sh09-adapter-compiler-read-call
+         typed (get context :occurrence))
+        function-id
+        (if (= nil (get fact :caller-function-syntax-id))
+          (get fact :callee-function-syntax-id)
+          (get fact :caller-function-syntax-id))]
+    {:artifact :uniform/sh09-normalized-effect-request
+     :request-id (get fact :fact-id-request)
+     :core-node-id (get fact :call-core-node-id)
+     :syntax-id (get fact :syntax-id)
+     :source-span (get fact :source-span)
+     :origin-chain (get fact :origin-chain)
+     :function function-id
+     :namespace (get module :namespace)
+     :profile (get module :profile)
+     :target (get module :target)
+     :phase :build
+     :effect :compiler/read-ir
+     :required-capability :compiler/ir-read
+     :declared-effects
+     (sh09-adapter-compiler-read-declared-set
+      (get module :effects) [:compiler/read-ir] :compiler/read-ir)
+     :package-effects (get context :package-effects)
+     :deployment-effects (get context :deployment-effects)
+     :declared-capabilities
+     (sh09-adapter-compiler-read-declared-set
+      (get module :capabilities)
+      [:compiler/ir-read] :compiler/ir-read)
+     :package-capabilities (get context :package-capabilities)
+     :deployment-capabilities (get context :deployment-capabilities)
+     :provider (get context :provider)
+     :grant (get context :grant)
+     :resource-subject (get context :resource-subject)
+     :build-policy (get context :build-policy)
+     :safety-allowed (get context :safety-allowed)
+     :authority-mode (get context :authority-mode)
+     :replay-record (get context :replay-record)
+     :ordering (get context :ordering)}))
+
+(defn sh09-adapter-compiler-read-diagnostic [typed reason]
+  (let [fact (first (get typed :call-type-facts))
+        module (get typed :module)]
+    {:diagnostic-id "C8-VERIFY"
+     :rule "C8-VERIFY"
+     :severity :error
+     :stage :effect-checking
+     :reason reason
+     :denied-layer :authenticated-sh08-compiler-read-adapter
+     :core-node-id (get fact :call-core-node-id)
+     :syntax-id (get fact :syntax-id)
+     :source-span (get fact :source-span)
+     :generated-origin-chain (get fact :origin-chain)
+     :function (get fact :caller-function-syntax-id)
+     :namespace (get module :namespace)
+     :effect :compiler/read-ir
+     :capability :compiler/ir-read
+     :profile (get module :profile)
+     :target (get module :target)
+     :provider nil
+     :grant nil
+     :remediation
+     :supply-an-exact-authenticated-sh08-call-and-bounded-authority-context}))
+
+(defn sh09-adapter-compiler-read-function-table [typed]
+  (let [function (first (get typed :function-type-table))
+        declared
+        (sh09-adapter-compiler-read-declared-set
+         (get (get typed :module) :effects)
+         [:compiler/read-ir] :compiler/read-ir)
+        capabilities
+        (sh09-adapter-compiler-read-declared-set
+         (get (get typed :module) :capabilities)
+         [:compiler/ir-read] :compiler/ir-read)]
+    {(get function :function-id)
+     {:function-id (get function :function-id)
+      :declared declared
+      :inferred declared
+      :latent declared
+      :throws (get function :thrown-error-effects)
+      :capabilities capabilities
+      :source-span (get function :source-span)}}))
+
+(defn sh09-build-authenticated-compiler-read-effect-result
+  [typed verification binding context]
+  (if (sh09-not
+       (sh09-adapter-compiler-read-binding-valid?
+        typed verification binding))
+        {:artifact :uniform/sh09-authenticated-effected-core-template
+         :schema-version 1
+         :status :rejected
+         :scope :declared-compiler-read-call-effect
+         :diagnostics
+         [(sh09-adapter-compiler-read-diagnostic
+           typed :untrusted-sh08-function-binding)]
+         :pending
+         (get (sh09-authenticated-compiler-read-policy) :pending)}
+    (if (sh09-not
+         (sh09-adapter-compiler-read-upstream-valid?
+          typed verification binding))
+          {:artifact :uniform/sh09-authenticated-effected-core-template
+           :schema-version 1
+           :status :rejected
+           :scope :declared-compiler-read-call-effect
+           :diagnostics
+           [(sh09-adapter-compiler-read-diagnostic
+             typed :untrusted-sh08-compiler-read-carrier)]
+           :pending
+           (get (sh09-authenticated-compiler-read-policy) :pending)}
+      (if (sh09-not
+           (sh09-adapter-compiler-read-context-valid? typed context))
+              {:artifact :uniform/sh09-authenticated-effected-core-template
+               :schema-version 1
+               :status :rejected
+               :scope :declared-compiler-read-call-effect
+               :diagnostics
+               [(sh09-adapter-compiler-read-diagnostic
+                 typed :malformed-compiler-read-authority-context)]
+               :pending
+               (get (sh09-authenticated-compiler-read-policy) :pending)}
+        (let [request
+              (sh09-adapter-compiler-read-request typed context)
+              legality (sh09-check-effect-request request)]
+                (if (= :accepted (get legality :status))
+                  (let [fact (first (get typed :call-type-facts))
+                        effect-set #{:compiler/read-ir}
+                        node
+                    {:artifact :uniform/c8-effect-node
+                     :core-node-id (get fact :call-core-node-id)
+                     :direct effect-set
+                     :latent effect-set
+                     :transitive effect-set
+                     :ordering (get request :ordering)
+                     :source-span (get fact :source-span)
+                     :syntax-id (get fact :syntax-id)
+                     :origin-chain (get fact :origin-chain)
+                     :generated-origin (get fact :generated-origin)
+                     :type-fact-id
+                     {:resolution :coordinator-digest-required
+                      :identity-input (get fact :fact-id-request)}}
+                        effect-graph
+                    {:artifact :uniform/c8-effect-graph
+                     :module (get typed :module)
+                     :nodes {(get fact :call-core-node-id) node}
+                     :functions
+                     (sh09-adapter-compiler-read-function-table typed)
+                     :namespace
+                     {:declared effect-set
+                      :inferred effect-set
+                      :escaping effect-set
+                      :handled []}
+                     :build-effects [:compiler/read-ir]
+                     :replay-required #{}
+                     :ordering-constraints
+                     [{:effect :compiler/read-ir
+                       :core-node-id (get fact :call-core-node-id)
+                       :ordering (get request :ordering)}]
+                     :residual-effects effect-set
+                     :diagnostics []}
+                        identity-input
+                    {:domain
+                     :uniform/sh09-authenticated-compiler-read-effected-core-v1
+                     :sh08-shaped-artifact-id
+                     (get typed :sh07-shaped-artifact-id)
+                     :sh08-identity-input (get typed :identity-input)
+                     :module (get typed :module)
+                     :function-type-table (get typed :function-type-table)
+                     :call-type-facts (get typed :call-type-facts)
+                     :authority-context context
+                     :effect-request request
+                     :effect-legality-result legality
+                     :capability-proof (get legality :capability-proof)
+                     :effect-graph effect-graph
+                     :sh08-verification-checks (get verification :checks)
+                     :pending
+                     (get (sh09-authenticated-compiler-read-policy)
+                          :pending)}]
+                    {:artifact :uniform/sh09-authenticated-effected-core-template
+                 :schema-version 1
+                 :status :accepted
+                 :scope :declared-compiler-read-call-effect
+                 :authentication-status
+                 :host-resolved-sh08-function-binding
+                 :upstream-binding
+                 {:artifact (get binding :artifact)
+                  :boundary (get binding :boundary)
+                  :status (get binding :status)
+                  :digest
+                  (get (get binding :digest-resolution) :digest)}
+                 :sh08-shaped-artifact-id
+                 (get typed :sh07-shaped-artifact-id)
+                 :module (get typed :module)
+                 :typed-core (get typed :typed-core)
+                 :function-type-table (get typed :function-type-table)
+                 :call-type-facts (get typed :call-type-facts)
+                 :authority-context context
+                 :effect-requests [request]
+                 :effect-legality-results [legality]
+                 :effect-graph effect-graph
+                 :identity-input identity-input
+                 :identity-resolution :coordinator-digest-required
+                 :upstream-verification
+                 {:artifact (get verification :artifact)
+                  :status (get verification :status)
+                  :checks (get verification :checks)}
+                 :provenance (get typed :provenance)
+                 :diagnostics []
+                 :pending (get identity-input :pending)
+                 :self-hosted? false
+                 :clojure-seed-boundary? true})
+                  {:artifact :uniform/sh09-authenticated-effected-core-template
+                   :schema-version 1
+                   :status :rejected
+                   :scope :declared-compiler-read-call-effect
+                   :authority-context context
+                   :effect-requests [request]
+                   :effect-legality-results [legality]
+                   :diagnostics (get legality :diagnostics)
+                   :pending
+                   (get (sh09-authenticated-compiler-read-policy)
+                        :pending)}))))))
+
+(defn sh09-verify-authenticated-compiler-read-effect-result
+  [typed verification binding context candidate]
+  (let [expected
+        (sh09-build-authenticated-compiler-read-effect-result
+         typed verification binding context)]
+    {:artifact
+     :uniform/sh09-authenticated-compiler-read-effect-result-verification
+     :status (if (= expected candidate) :passed :rejected)
+     :checks [:fresh-authenticated-sh08-function-typed-core
+              :coordinator-sealed-sh08-request-result-verification
+              :closed-compiler-read-occurrence-binding
+              :declared-effect-propagation
+              :separate-required-capability
+              :exact-authority-context
+              :profile-legality
+              :path-neutral-identity-input
+              :separate-actual-path-provenance]
+     :expected expected
+     :candidate candidate}))
+
+(defn sh09-effect-identity-request [kind core-node-id identity-input]
+  {:domain :uniform/sh09-effect-fact-identity-v1
+   :kind kind
+   :core-node-id core-node-id
+   :identity-input identity-input})
+
+(defn sh09-effect-identity-requests-loop
+  [remaining legality-results nodes requests]
+  (if (= (count remaining) 0)
+    requests
+    (let [effect-request (first remaining)
+          legality (first legality-results)
+          core-node-id (get effect-request :core-node-id)
+          node (get nodes core-node-id)
+          type-input (get (get node :type-fact-id) :identity-input)]
+      (sh09-effect-identity-requests-loop
+       (rest remaining)
+       (rest legality-results)
+       nodes
+       (conj
+        (conj
+         (conj
+          requests
+          (sh09-effect-identity-request
+           :type-fact core-node-id type-input))
+         (sh09-effect-identity-request
+          :effect-fact core-node-id
+          {:effect-request effect-request
+           :effect-legality-result legality
+           :effect-node node}))
+        (sh09-effect-identity-request
+         :capability-proof core-node-id
+         {:authority-mode :none
+          :declared-capabilities #{}
+          :required-capability nil}))))))
+
+(defn sh09-authenticated-effect-identity-requests-without-body
+  [typed verification effected]
+  (let [fresh
+        (sh09-verify-authenticated-pure-effect-result
+         typed verification effected)]
+    (if (= :passed (get fresh :status))
+      {:artifact :uniform/sh09-effect-identity-request-template
+       :schema-version 1
+       :status :accepted
+       :effect-scope (get effected :scope)
+       :requests
+       (sh09-effect-identity-requests-loop
+        (get effected :effect-requests)
+        (get effected :effect-legality-results)
+        (get (get effected :effect-graph) :nodes)
+        [])
+       :resolution :coordinator-digest-required
+       :diagnostics []}
+      {:artifact :uniform/sh09-effect-identity-request-template
+       :schema-version 1
+       :status :rejected
+       :effect-scope (get effected :scope)
+       :requests []
+       :resolution :coordinator-digest-required
+       :diagnostics
+       [(sh09-adapter-diagnostic
+         typed :unverified-authenticated-effected-core)]})))
+
+(defn sh09-authenticated-effect-identity-requests [typed verification effected]
+  (if (= :local-first-order-body-effects-with-thrown-effects-pending (get effected :scope))
+    {:artifact :uniform/sh09-effect-identity-request-template :schema-version 1 :status :rejected
+     :effect-scope (get effected :scope) :requests [] :resolution :coordinator-digest-required
+     :diagnostics [(sh09-adapter-diagnostic typed :body-effect-identities-pending)]}
+    (sh09-authenticated-effect-identity-requests-without-body typed verification effected)))
+
+(defn sh09-resolved-effect-identities-valid?
+  [requests resolved]
+  (if (= (count requests) (count resolved))
+    (if (= (count requests) 0)
+      true
+      (let [entry (first resolved)]
+        (if (map? entry)
+          (if (sh09-exact-keys? entry #{:request :digest})
+            (if (= (first requests) (get entry :request))
+              (if (sh09-sha256-id? (get entry :digest))
+                (sh09-resolved-effect-identities-valid?
+                 (rest requests) (rest resolved))
+                false)
+              false)
+            false)
+          false)))
+    false))
+
+(defn sh09-bound-effect-identities
+  [requests resolved result]
+  (if (= (count requests) 0)
+    result
+    (let [type-entry (first resolved)
+          effect-entry (first (rest resolved))
+          capability-entry (first (rest (rest resolved)))
+          core-node-id (get (first requests) :core-node-id)]
+      (sh09-bound-effect-identities
+       (rest (rest (rest requests)))
+       (rest (rest (rest resolved)))
+       (assoc
+        result core-node-id
+        {:type-fact-id (get type-entry :digest)
+         :effect-fact-id (get effect-entry :digest)
+         :capability-proof-id (get capability-entry :digest)})))))
+
+(defn sh09-bind-authenticated-effect-identities
+  [typed verification effected resolved]
+  (let [template
+        (sh09-authenticated-effect-identity-requests
+         typed verification effected)
+        requests (get template :requests)]
+    (if (= :accepted (get template :status))
+      (if (vector? resolved)
+        (if (sh09-resolved-effect-identities-valid? requests resolved)
+          (let [facts
+                (sh09-bound-effect-identities requests resolved {})
+                identity-input
+                {:domain :uniform/sh09-identity-bound-effected-core-v1
+                 :effected-core-identity-input
+                 (get effected :identity-input)
+                 :fact-identities facts
+                 :pending
+                 (get (sh09-authenticated-sh08-adapter-policy) :pending)}]
+            {:artifact
+             :uniform/sh09-identity-bound-effected-core-template
+             :schema-version 1
+             :status :accepted
+             :scope (get effected :scope)
+             :effected-core effected
+             :fact-identities facts
+             :identity-input identity-input
+             :identity-resolution :coordinator-digest-bound
+             :provenance (get effected :provenance)
+             :diagnostics []
+             :pending (get identity-input :pending)
+             :self-hosted? false
+             :clojure-seed-boundary? true})
+          {:artifact
+           :uniform/sh09-identity-bound-effected-core-template
+           :schema-version 1
+           :status :rejected
+           :scope (get effected :scope)
+           :diagnostics
+           [(sh09-adapter-diagnostic
+             typed :effect-identity-resolution-substitution)]
+           :pending
+           (get (sh09-authenticated-sh08-adapter-policy) :pending)})
+        {:artifact
+         :uniform/sh09-identity-bound-effected-core-template
+         :schema-version 1
+         :status :rejected
+         :scope (get effected :scope)
+         :diagnostics
+         [(sh09-adapter-diagnostic
+           typed :malformed-effect-identity-resolution)]
+         :pending
+         (get (sh09-authenticated-sh08-adapter-policy) :pending)})
+      {:artifact :uniform/sh09-identity-bound-effected-core-template
+       :schema-version 1
+       :status :rejected
+       :scope (get effected :scope)
+       :diagnostics (get template :diagnostics)
+       :pending
+       (get (sh09-authenticated-sh08-adapter-policy) :pending)})))
+
+(defn sh09-verify-authenticated-effect-identities
+  [typed verification effected resolved candidate]
+  (let [expected
+        (sh09-bind-authenticated-effect-identities
+         typed verification effected resolved)]
+    {:artifact :uniform/sh09-effect-identity-binding-verification
+     :status (if (= expected candidate) :passed :rejected)
+     :checks [:fresh-authenticated-effected-core
+              :exact-digest-request-order
+              :resolved-digest-shape
+              :type-effect-capability-linkage
+              :path-neutral-identity-input
+              :separate-actual-path-provenance]
+     :expected expected
+     :candidate candidate}))
+
+(defn sh09-verify-effect-result [request candidate]
+  (if (= candidate (sh09-check-effect-request request))
+    {:artifact :uniform/sh09-effect-result-verification
+     :status :passed
+     :request-id (get request :request-id)
+     :checks [:complete-recomputation
+              :policy-identity
+              :diagnostic-identity
+              :capability-proof-identity
+              :source-lineage-identity]}
+     {:artifact :uniform/sh09-effect-result-verification
+      :status :rejected
+      :request-id (get request :request-id)
+      :diagnostics
+      [(sh09-diagnostic
+        request "C8-VERIFY" :effect-result-substitution
+        :result-identity :recompute-from-the-normalized-request)]}))

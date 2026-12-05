@@ -1,17 +1,17 @@
 ;; Inert resource models and owned DATA IO. No real lease/process/target load.
 (require '[clojure.java.io :as io] '[clojure.edn :as edn]
          '[clojure.test :refer [deftest is run-tests]])
-(load-file (or (System/getProperty "gravity.parent-report-broker-source")
-               "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj"))
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker])
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(load-file (or (System/getProperty "uniform.parent-report-broker-source")
+               "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj"))
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker])
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (def quarantines (var-get (ns-resolve broker-ns 'quarantined-leases)))
 (def events (atom []))
 (def roots (atom []))
 (def normal-source {:source-commit (apply str (repeat 40 "a"))
                     :source-tree (apply str (repeat 40 "b"))
                     :configuration-sha256 (apply str (repeat 64 "c")) :limit-bytes 65536})
-(def selection {:namespaces ["gravity.fixture-test"] :test-vars ["gravity.fixture-test/a"] :fail-fast? false})
+(def selection {:namespaces ["uniform.fixture-test"] :test-vars ["uniform.fixture-test/a"] :fail-fast? false})
 (def complete {:status :passed :exit-code 0 :root-exited? true :cleanup-root-alive? false
                :tracked-owned-processes-terminal? true :capture-failed? false
                :stdout-capture-status :complete :stderr-capture-status :complete
@@ -21,10 +21,10 @@
                :development-result-binding-status :supplied-data-matched
                :development-result-request {:id "modeled-child" :source (dissoc normal-source :limit-bytes)
                                             :selection selection}
-               :development-result {:schema :gravity/development-test-result-v1 :authority :non-authoritative
+               :development-result {:schema :uniform/development-test-result-v1 :authority :non-authoritative
                                     :authoritative? false :selection selection
                                     :summary {:test 1 :pass 1 :fail 0 :error 0} :outcome :passed :exit-code 0}})
-(def release-receipt {:schema :gravity/sh01-host-resource-non-authoritative-receipt-v1
+(def release-receipt {:schema :uniform/sh01-host-resource-non-authoritative-receipt-v1
                       :resource-class :memory-heavy :capacity 1 :outcome :released :diagnostic-id nil})
 (defn exercise [settings operation observer]
   (reset! quarantines {}) (reset! events [])
@@ -64,15 +64,15 @@
                 (recur (if (and (seq? f) (#{'defn 'defn-} (first f)))
                          (assoc out (second f) f) out)))))))))
 (def parent-forms
-  (forms (or (System/getProperty "gravity.parent-report-parent-source")
-             "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj")))
+  (forms (or (System/getProperty "uniform.parent-report-parent-source")
+             "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj")))
 (def report-ns (create-ns 'parent-report.publisher-model))
 (binding [*ns* report-ns]
   (clojure.core/refer 'clojure.core) (alias 'io 'clojure.java.io) (alias 'edn 'clojure.edn)
   (import 'java.nio.charset.StandardCharsets)
   (eval (get parent-forms 'publish-parent-report!)))
 (def publish (var-get (ns-resolve report-ns 'publish-parent-report!)))
-(def job {:namespace 'gravity.fixture-test :resource-class :memory-heavy})
+(def job {:namespace 'uniform.fixture-test :resource-class :memory-heavy})
 (defn output-options []
   (let [root (java.nio.file.Files/createTempDirectory "parent-report-model-" (make-array java.nio.file.attribute.FileAttribute 0))]
     (swap! roots conj root)
@@ -241,8 +241,8 @@
       (doseq [path (reverse (sort-by #(.getNameCount ^java.nio.file.Path %) (iterator-seq (.iterator paths))))]
         (java.nio.file.Files/deleteIfExists path))))
   (reset! quarantines {})
-  (assert (nil? (find-ns 'gravity.self-hosting.sh01-parallel-test-runner)))
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.self-hosting.sh01-parallel-test-runner)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :parent-report-disposition/model-v1 :summary summary
         :actual-leases 0 :actual-children 0 :actual-probes 0 :runtime (System/getProperty "java.runtime.version")
         :real-final-receipt :UNRUN :unresolved-parent-exit :unsupported})

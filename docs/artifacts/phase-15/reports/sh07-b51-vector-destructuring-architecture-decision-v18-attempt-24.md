@@ -6,7 +6,7 @@ Status: draft architecture candidate; report only; no implementation authority
 
 Attempt 23 is the integrated semantic architecture for SH-07 B51. An
 implementation attempt exposed a separate physical-placement blocker: placing
-the B51 implementation in `gravity.checked-core` exceeds the frozen B16
+the B51 implementation in `uniform.checked-core` exceeds the frozen B16
 per-module binding ceiling, while compiling a public-root closure in isolation
 also exceeds that ceiling. The current Stage2 compiler resolves calls only
 against one plan's function table, so merely splitting the source would leave
@@ -22,9 +22,9 @@ owner-separated topology for the exact read-only implementation snapshot.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-architecture-v18-attempt-24",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-24.md",
@@ -72,11 +72,11 @@ replacement for any Attempt-5 Q/A/U/K/B/fragment join.
 
 ## Frozen checked-core and Stage2 baseline
 
-`bootstrap/gravity/src/gravity/checked_core.gravity` remains byte-for-byte the
+`bootstrap/uniform/src/uniform/checked_core.uform` remains byte-for-byte the
 authoritative-main B47 leaf:
 
 ```text
-repository-relative path     bootstrap/gravity/src/gravity/checked_core.gravity
+repository-relative path     bootstrap/uniform/src/uniform/checked_core.uform
 source bytes                 444325
 source SHA-256               sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092
 plan semantic identity       sha256:5bc9aeebb830350031c42814a3b47495205bd6108a617fcea977f8c0b918aebd
@@ -96,7 +96,7 @@ remain exact.
 Every new B51 module compiles under the already implemented effective Stage2
 source subset. Its builtin authority has three distinct layers.
 
-The `compiler.gravity` ordinary builtin vector is exactly:
+The `compiler.uform` ordinary builtin vector is exactly:
 
 ```text
 [* + - / < <= = > >= assoc conj count first get hash-map list pr-str
@@ -117,7 +117,7 @@ union are exactly
 `sh07-canonical-text-compare` at arity 2, `sh07-declared-digest-hash` at arity
 1, and `sh07-observe-utf8-byte-count` at arity 3, with their already governed
 caller and result contracts. `quot` is therefore supported by the effective
-augmented emitter even though it is absent from the `compiler.gravity`
+augmented emitter even though it is absent from the `compiler.uform`
 ordinary vector. `rem` and `mod` are not admitted. Attempt 24 adds no builtin,
 source operator, special form, or host arithmetic escape. Each module must
 pass an exact operator/callee closure audit against the effective union plus
@@ -131,11 +131,11 @@ audit includes reachable and otherwise relevant definition bodies, so
 malformed code cannot hide behind a fixture that does not invoke it.
 
 The compiler-internal source-authority check moves from the rejected WIP's
-single `gravity.checked-core` assumption to the exact M3 B51 bundle. Every
+single `uniform.checked-core` assumption to the exact M3 B51 bundle. Every
 internal-builtin instruction records this closed provenance:
 
 ```clojure
-{:artifact :gravity/sh07-compiler-internal-call-provenance-v2
+{:artifact :uniform/sh07-compiler-internal-call-provenance-v2
  :manifest-id <exact-M1-id>
  :module-source-id <exact-caller-M0-id>
  :source-sha256 <exact-caller-source-SHA-256>
@@ -156,7 +156,7 @@ provenance is confined to M3 B51 execution.
 
 The placement proof was derived read-only from the uncommitted implementation
 source at
-`/private/tmp/gravity-sh07-b51-attempt23-implementation/bootstrap/gravity/src/gravity/checked_core.gravity`.
+`/private/tmp/uniform-sh07-b51-attempt23-implementation/bootstrap/uniform/src/uniform/checked_core.uform`.
 That source is evidence about implementation size only. It is not a governed
 source path, accepted implementation, lifecycle candidate, or semantic
 authority.
@@ -265,13 +265,13 @@ The exact seven-slot names, logical source paths, and owners are:
 
 ```text
 ordinal  module                                source path                                                       owner
-0        gravity.sh07-b51.producer-a           bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity         :r1-producer
-1        gravity.sh07-b51.producer-b           bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity         :r1-producer
-2        gravity.sh07-b51.producer-c           bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity         :r1-producer
-3        gravity.sh07-b51.producer-d           bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity         :r1-producer
-4        gravity.sh07-b51.root6-a              bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity            :r6-independent-verifier
-5        gravity.sh07-b51.root6-b              bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity            :r6-independent-verifier
-6        gravity.sh07-b51.root8                bootstrap/gravity/src/gravity/sh07_b51/root8.gravity              :r8-finalizer
+0        uniform.sh07-b51.producer-a           bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform         :r1-producer
+1        uniform.sh07-b51.producer-b           bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform         :r1-producer
+2        uniform.sh07-b51.producer-c           bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform         :r1-producer
+3        uniform.sh07-b51.producer-d           bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform         :r1-producer
+4        uniform.sh07-b51.root6-a              bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform            :r6-independent-verifier
+5        uniform.sh07-b51.root6-b              bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform            :r6-independent-verifier
+6        uniform.sh07-b51.root8                bootstrap/uniform/src/uniform/sh07_b51/root8.uform              :r8-finalizer
 ```
 
 Each module is exactly `:profile :meta`, `:target :jvm`, `:effects #{}`,
@@ -323,9 +323,9 @@ root8       sha256:3e9afa8128138ee111f3872e8594cd8fd568684b48db97307415ac81036e7
 ```
 
 Each function-vector identity hashes
-`{:domain :gravity/sh07-b51-attempt24-census-functions-v1 :category <owner-family> :index <family-index> :functions <complete-source-order-vector>}`.
+`{:domain :uniform/sh07-b51-attempt24-census-functions-v1 :category <owner-family> :index <family-index> :functions <complete-source-order-vector>}`.
 Each external-vector identity uses the corresponding
-`:gravity/sh07-b51-attempt24-census-externals-v1` domain and canonical
+`:uniform/sh07-b51-attempt24-census-externals-v1` domain and canonical
 symbol-order `:externals` vector. Both use the existing canonical reader
 SHA-256 operation. The empty producer-a external vector remains domain,
 category, and index bound; its digest is not a generic empty-vector digest.
@@ -365,7 +365,7 @@ this bundle. R1, O, and R6 therefore remain independently implemented.
 No source definition may be copied under the same symbol into two modules.
 Owner-prefixed scalar reimplementations are permitted only when they have
 distinct symbols, distinct source hashes, and no equality-as-authority rule.
-The effective union of the `compiler.gravity` ordinary vector and artifact
+The effective union of the `compiler.uform` ordinary vector and artifact
 augmentation set, plus the three governed internal builtins, are the only
 shared executable scalar primitives. A later implementation may replace a
 cross-module scalar helper with an owner-prefixed local reimplementation only
@@ -392,7 +392,7 @@ An external instruction has exactly this additional closed field:
  :function <callee-symbol>
  :args [<compiled-argument> ...]
  :external-link
- {:artifact :gravity/sh07-b51-external-call-v1
+ {:artifact :uniform/sh07-b51-external-call-v1
   :manifest-id <manifest-id>
   :edge-ordinal <nonnegative-integer>}}
 ```
@@ -488,7 +488,7 @@ row. This ordering removes circular identity without weakening any join.
 M0 is the following closed record:
 
 ```clojure
-{:artifact :gravity/sh07-b51-module-source-v1
+{:artifact :uniform/sh07-b51-module-source-v1
  :schema-version 1
  :module-source-id <digest-id>
  :module-ordinal <0..6>
@@ -524,7 +524,7 @@ with only `:module-source-id` removed.
 M1 is closed to:
 
 ```clojure
-{:artifact :gravity/sh07-b51-link-manifest-v1
+{:artifact :uniform/sh07-b51-link-manifest-v1
  :schema-version 1
  :manifest-id <digest-id>
  :module-source-ids [<seven M0 ids in module-ordinal order>]
@@ -540,7 +540,7 @@ the canonical plan hash with only `:plan-id` removed.
 M3 is closed to:
 
 ```clojure
-{:artifact :gravity/sh07-b51-execution-bundle-v1
+{:artifact :uniform/sh07-b51-execution-bundle-v1
  :schema-version 1
  :bundle-id <digest-id>
  :manifest-id <same-M1-id>
@@ -599,8 +599,8 @@ prove exactly one Root-8-to-Root-1 callsite.
 The host coordinator first authenticates the exact Attempt-23 predecessor
 carrier and its C2/SH-04/SH-05/SH-06 identities. It then selects a public root
 only through the fixed eight-root M3 export table and supplies the ordinary
-Gravity value unchanged. Plans may pass ordinary Gravity arguments and return
-ordinary Gravity values; the host may not interpret a B51 outcome, choose an
+Uniform value unchanged. Plans may pass ordinary Uniform arguments and return
+ordinary Uniform values; the host may not interpret a B51 outcome, choose an
 owner, repair a fragment, manufacture a resolution, replace a predecessor
 observation, or choose a different callee.
 
@@ -634,7 +634,7 @@ external source callee and a runtime M0/M1/M2/M3 or route mismatch use
 `:unauthenticated-b51-external-link`; a wrong admitted function arity uses
 `L2-FUNCTION-ARITY`; builtin arity and execution retain
 `L2-BUILTIN-ARITY`/`L2-BUILTIN-ERROR`; user-source authorization failure
-remains `C6-VERIFY`. Attempt 24 adds no public Gravity diagnostic family.
+remains `C6-VERIFY`. Attempt 24 adds no public Uniform diagnostic family.
 
 The source compiler and runtime implementation of this link contract are part
 of the implementation candidate and its pinned evidence. A test-only
@@ -672,7 +672,7 @@ identity tier and edge field; changes every module name/path/owner/export;
    injects an unlisted callee or callsite; crosses owner families; attempts
    `rem`, `mod`, a fourth internal builtin, dynamic lookup, or direct host
    invocation; removes `quot` from the augmented-emitter contract or treats it
-   as `compiler.gravity`-local authority; supplies a two- or four-plus-operand
+   as `compiler.uform`-local authority; supplies a two- or four-plus-operand
    `if` and proves no operand is silently truncated; produces 2,441 bindings;
    forges the predecessor carrier; admits a lexical external; and constructs
    every unauthorized cross-fragment case from Attempt 5. Each failure occurs
@@ -697,7 +697,7 @@ Before commit, run:
 
 ```text
 clojure -M tools/validate_architecture_authority.clj --report docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-24.md
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 git diff --check
 ```
 
@@ -719,7 +719,7 @@ are true:
 
 1. Attempt 23 is integrated and every semantic rule outside physical module
    placement and authenticated plan routing remains unchanged.
-2. `checked_core.gravity` and every frozen B47/B16 identity and count remain
+2. `checked_core.uform` and every frozen B47/B16 identity and count remain
    exactly as printed.
 3. Exactly one Root-7 source definition exists in the sizing snapshot; its
    static closure and focused unit/ABI evidence are sufficient only for the
@@ -741,7 +741,7 @@ are true:
 10. Attempt-23 predecessor carrier authentication and Attempt-5 authentic
     external-binding acceptance/unauthorized cross-fragment rejection remain
     source-semantic authority rather than host/linker policy.
-11. Every module uses only the exact effective union of the `compiler.gravity`
+11. Every module uses only the exact effective union of the `compiler.uform`
     ordinary vector, the artifact-augmentation set (including `quot`), and the
     three governed internal builtins; `rem`, `mod`, and any new builtin are
     absent.

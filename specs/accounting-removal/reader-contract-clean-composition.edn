@@ -15,7 +15,7 @@
  :execution
  {:read-eval false,
   :Bootstrap-loaded false,
-  :Gravity-executed false,
+  :Uniform-executed false,
   :genuine-owner-controls :UNRUN},
  :candidate "b78b221a17684e02415a9317f2b605e78e59ef24",
  :dependency-report-sha256
@@ -27,13 +27,13 @@
   "83ce078f24cfc42c158da94f7267db623e2fbf8553130897289a2cacb49dbb80"},
  :reader-results
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
    :result {:test 2, :pass 223, :fail 0, :error 0, :type :summary}}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
    :result {:test 4, :pass 167, :fail 0, :error 0, :type :summary}}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
    :result {:test 8, :pass 276, :fail 0, :error 0, :type :summary}}],
  :historical-records
  :original-base-whole-file-pins-not-current-file-pins,
@@ -41,17 +41,17 @@
  "83c42cfb4e1dafa53101d810fbde743a49c5a369d996e24254a27aa379da946b",
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
    :sha256
    "70d6ba31a1eda4085d522c6c0bf97b3959d74bf7a88cecd9209bed85a8106ced",
    :entry "100644 blob 0d80baae5669b42600fa0b91839104d73c87d41c"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
    :sha256
    "1e80fb01f61bac427efd01d684c558e7263517315b481939966061aa27407ca5",
    :entry "100644 blob 5044725ee5e26c4a0cc0eadb690ab844d55d021d"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
    :sha256
    "856886bfada854ca9046cd4c84e236c09db7276e686b29b3fb13c07830ed14f8",
    :entry "100644 blob 47930197b5bd982690cf6a1bf19a0009f3bf3171"}
@@ -95,7 +95,7 @@
  :pr 626,
  :dependencies
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :file-sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
    :explicit-aliases {},
@@ -149,7 +149,7 @@
    :current-file-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :current-file-identical-to-reviewed false}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :file-sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57",
    :explicit-aliases
@@ -214,7 +214,7 @@
    :current-file-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :current-file-identical-to-reviewed false}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :file-sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637",
    :explicit-aliases

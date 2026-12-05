@@ -29,7 +29,7 @@ interrupt restoration for `InterruptedException`.
 The focused Clojure command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.a1-canonical-schema-test
+clojure -M:test --namespace uniform.self-hosting.a1-canonical-schema-test
 ```
 
 Observed result:

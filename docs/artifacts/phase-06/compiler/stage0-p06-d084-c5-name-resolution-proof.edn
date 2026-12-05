@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D084
  :date "2026-06-25"
  :status :complete
  :capability :c5-name-resolution-document-coverage
- :command "clojure -M:gravity compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity"
- :artifact-kind :gravity/stage0-c5-name-resolution-artifact
+ :command "clojure -M:uniform compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform"
+ :artifact-kind :uniform/stage0-c5-name-resolution-artifact
  :artifact-hash "sha256:9b94f6b87dabeb53716f20d452d70a8726f94a6861a81e051bf38612a4a8da94"
  :summary {:binding-records 45
            :namespace-bindings 16
@@ -23,17 +23,17 @@
                        "docs/phase-01-core-language/025-l15-capability-provider-specification.md"
                        "docs/phase-06-compiler-architecture/082-c3-syntax-object-model.md"
                        "docs/phase-06-compiler-architecture/083-c4-macro-expansion-engine-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c5-unresolved.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-ambiguous.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-private.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-alias.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-shadow.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-cycle.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-cross-profile.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-capability.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c5-foreign.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c5-unresolved.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-ambiguous.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-private.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-alias.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-shadow.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-cycle.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-cross-profile.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-capability.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c5-foreign.uform"]
  :diagnostic-ids ["C5-UNRESOLVED"
                   "C5-AMBIGUOUS"
                   "C5-PRIVATE"
@@ -60,12 +60,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 57 tests containing 3012 assertions. 0 failures, 0 errors."
                :rejected-fixtures 820}
-              {:command "clojure -M:gravity compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity"
+              {:command "clojure -M:uniform compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform"
                :result :accepted
                :artifact-hash "sha256:9b94f6b87dabeb53716f20d452d70a8726f94a6861a81e051bf38612a4a8da94"}
               {:command "clojure -M -e '(read every docs/artifacts/phase-06/compiler EDN proof file)'"
                :result "parsed 11 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

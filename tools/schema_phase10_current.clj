@@ -146,7 +146,7 @@
    {:join :source-schema-projection
     :path "docs/phase-10-schema-data-and-interop/153-s9-artifact-schema-specification.md"
     :sha256 "43efc2c36c338899d42d7a6a4e4c07fc62faf7ffe5335a4be9c91161e1b37138"
-    :markers [":artifact :gravity/artifact-schema"
+    :markers [":artifact :uniform/artifact-schema"
               ":compiler-version :source-graph :dependency-lock :passes"]}
    {:join :initial-configuration-loading
     :path "docs/phase-10-schema-data-and-interop/152-s8-typed-configuration-and-environment-specification.md"
@@ -163,7 +163,7 @@
    {:join :hosted-runtime-source-map
     :path "docs/phase-09-domain-specific-computing-coverage/129-dom6-web-frontend-and-ui-domain-specification.md"
     :sha256 "ea9d710d1015178f4a29f04255290162f5ddd79aa3a8f5e88cd78992c9e31127"
-    :markers ["Source maps must connect browser diagnostics to Gravity source and generated"
+    :markers ["Source maps must connect browser diagnostics to Uniform source and generated"
               "`DOM6-SOURCEMAP` for browser diagnostics without source mapping."]}
    {:join :types-schema-static-projection
     :path "specs/types-workflow/tasks.md"
@@ -191,7 +191,7 @@
     :markers ["Current source-join obligations remain inside the five Open criteria below"
               "`source-schema-projection`"
               "Generate a JSON Schema"
-              "typed `:gravity/artifact-schema`"
+              "typed `:uniform/artifact-schema`"
               "exact source/compiler/profile/target/provider/checker identities"]}
    {:join :initial-configuration-loading
     :markers ["`initial-configuration-loading`"
@@ -221,7 +221,7 @@
 
 (def current-join-plan-specs
   [{:join :source-schema-projection
-    :markers ["| source-schema-projection |" "JSON Schema" ":gravity/artifact-schema"]}
+    :markers ["| source-schema-projection |" "JSON Schema" ":uniform/artifact-schema"]}
    {:join :initial-configuration-loading
     :markers ["| initial-configuration-loading |" "S8-INITIAL"]}
    {:join :hosted-runtime-source-map
@@ -252,7 +252,7 @@
     :sha256 "3d8989b72d00461931e400b5617b9bea090c63265cfee553e12d7b3cd6bc88dc"
     :markers ["Current source-join obligations remain inside the five Open criteria below"
               "Generate a JSON Schema"
-              "typed `:gravity/artifact-schema`"
+              "typed `:uniform/artifact-schema`"
               "schema-static-projection"]}])
 
 (defn require! [condition message]

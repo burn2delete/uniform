@@ -16,18 +16,18 @@ Status: complete (stage0 SAFE2-SAFE5 memory-safety boundary)
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/memory-safety.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe2-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe3-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe4-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe5-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/memory-safety.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe2-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe3-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe4-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe5-*.uform`
 - `docs/artifacts/phase-02/memory-safety/stage0-p02-t02-memory-ownership-region-linear-proof.edn`
 
 ## Accepted Evidence
 
-The accepted fixture emits `:gravity/stage0-memory-safety-artifact` from the
+The accepted fixture emits `:uniform/stage0-memory-safety-artifact` from the
 Clojure bootstrap. It records:
 
 - SAFE2 memory operation, runtime check, allocation/release, escape analysis,
@@ -50,13 +50,13 @@ SAFE5: 12 SAFE2 diagnostics, 11 SAFE3 diagnostics, 10 SAFE4 diagnostics, and
 ## Validation
 
 ```bash
-clojure -M:gravity memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.gravity
+clojure -M:uniform memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-memory-safety-artifact
+:uniform/stage0-memory-safety-artifact
 ```
 
 ```bash
@@ -66,7 +66,7 @@ clojure -M -e memory-safety-artifact-summary
 Output:
 
 ```text
-:gravity/stage0-memory-safety-artifact safety.memory :complete 1 1 1 1 1
+:uniform/stage0-memory-safety-artifact safety.memory :complete 1 1 1 1 1
 ```
 
 ```bash
@@ -76,7 +76,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

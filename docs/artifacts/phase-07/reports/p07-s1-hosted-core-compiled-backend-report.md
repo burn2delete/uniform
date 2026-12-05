@@ -29,41 +29,41 @@ compiled app path.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-backend-proof
+:uniform/stage0-hosted-core-compiled-backend-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-unverified-input.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-unverified-input.uform`
   rejects backend lowering from non-verified input using `B1-INPUT`.
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-manifest.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-manifest.uform`
   rejects incomplete JVM artifact manifests using `B5-MANIFEST`.
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-null.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-null.uform`
   rejects unchecked JVM null flow using `B5-NULL`.
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-provenance.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-provenance.uform`
   rejects incomplete artifact provenance using `B13-PROVENANCE`.
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-release.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-release.uform`
   rejects release-grade backend overclaims using `B13-RELEASE`.
-- `bootstrap/clojure/fixtures/rejected/core-app-backend-conformance.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-backend-conformance.uform`
   rejects invalid backend artifact conformance using `B14-ARTIFACT`.
 
 ## Artifact
@@ -112,20 +112,20 @@ Ran 150 tests containing 8649 assertions.
 Direct accepted probes:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
-clojure -M:gravity run-compiled examples/core-app.gravity
-clojure -M:gravity hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
+clojure -M:uniform run-compiled examples/core-app.uform
+clojure -M:uniform hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-unverified-input.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-manifest.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-null.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-provenance.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-release.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-conformance.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-unverified-input.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-manifest.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-jvm-null.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-provenance.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-release.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-backend-conformance.uform
 ```
 
 The rejected probes emit `B1-INPUT`, `B5-MANIFEST`, `B5-NULL`,

@@ -38,7 +38,7 @@
   :self-hosting],
  :execution
  {:genuine-owner-controls :UNRUN,
-  :Gravity-Bootstrap-native-runtime :UNRUN,
+  :Uniform-Bootstrap-native-runtime :UNRUN,
   :new-genuine-execution false},
  :historical-failures
  {:original-query
@@ -52,9 +52,9 @@
   :base-entries 10075,
   :all-base-blob-mode-identities :preserved,
   :changed-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj"
    "specs/accounting-removal/reader-contract-controls-results.edn"
    "specs/accounting-removal/reader-contract-controls.md"],
   :List-query

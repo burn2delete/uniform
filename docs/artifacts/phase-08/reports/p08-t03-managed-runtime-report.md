@@ -24,16 +24,16 @@ Status: complete for the Clojure stage0 managed-runtime boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r4-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r4-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-t03-managed-runtime-proof.edn`
 
 ## Accepted Capability
 
-`clojure -M:gravity runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity`
-emits `:gravity/stage0-managed-runtime-artifact` for `P08-T03`.
+`clojure -M:uniform runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform`
+emits `:uniform/stage0-managed-runtime-artifact` for `P08-T03`.
 
 The artifact records:
 
@@ -45,7 +45,7 @@ The artifact records:
   resource cleanup, and source/debug map artifacts;
 - deterministic cleanup for managed linear resources instead of GC-only cleanup;
 - typed host adapters preserving effects, capabilities, taint, error mapping,
-  and host-to-Gravity source maps;
+  and host-to-Uniform source maps;
 - 9 stable `R4` managed runtime diagnostics.
 
 Artifact id:

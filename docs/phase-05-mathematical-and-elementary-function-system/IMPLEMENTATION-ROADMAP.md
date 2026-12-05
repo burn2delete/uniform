@@ -100,13 +100,13 @@ Subtasks:
 - [x] Emit or update the required artifact, manifest, report, certificate, trace, or evidence record for this task.
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
-Completion note: `numeric-modes` emits `:gravity/stage0-numeric-mode-artifact`
+Completion note: `numeric-modes` emits `:uniform/stage0-numeric-mode-artifact`
 with a numeric kind lattice, conversion rule table, profile support matrix,
 numeric mode environment, precision contract table, mode inheritance trace,
 provider eligibility report, floating manifests, target format map, EFIR
 numeric annotations, symbolic equality proof table, conformance results, and
 capability-based proof. The accepted fixture is
-`math-numeric-modes.gravity`; 29 rejected fixtures cover every `MATH1`,
+`math-numeric-modes.uform`; 29 rejected fixtures cover every `MATH1`,
 `MATH7`, and `MATH8` diagnostic. This does not claim full EFIR graph, EML,
 certified approximation, interval proof, math optimization, backend conformance,
 or self-hosting support.
@@ -128,13 +128,13 @@ Subtasks:
 - [x] Emit or update the required artifact, manifest, report, certificate, trace, or evidence record for this task.
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
-Completion note: `efir` emits `:gravity/stage0-efir-artifact` with an
+Completion note: `efir` emits `:uniform/stage0-efir-artifact` with an
 elementary function registry, EFIR semantic anchors, provider manifest,
 provider eligibility report, semantic-runtime implementation map, selection
 decision record, EFIR graph, domain and codomain facts, proof-obligation seed
 list, source anchor map, runtime implementation anchors, rewrite records, EML
 lowering records, conformance results, and capability-based proof. The
-accepted fixture is `math-efir.gravity`; 18 rejected fixtures cover every
+accepted fixture is `math-efir.uform`; 18 rejected fixtures cover every
 `MATH2` and `MATH3` diagnostic. This individual task does not claim EML
 normalization, certified approximation, interval proof, symbolic rewrite, the
 later P05-T06 optimization/conformance surface, production math runtime,
@@ -157,12 +157,12 @@ Subtasks:
 - [x] Emit or update the required artifact, manifest, report, certificate, trace, or evidence record for this task.
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
-Completion note: `eml` emits `:gravity/stage0-eml-artifact` with an EML
+Completion note: `eml` emits `:uniform/stage0-eml-artifact` with an EML
 expression tree, EFIR-to-EML node map, domain environment, branch-policy
 ledger, normalization trace, bounded deterministic search manifest, candidate
 list, proof request table, complex-intermediate ledger, accepted proof
 artifacts, conformance results, and capability-based proof. The accepted
-fixture is `math-eml.gravity`; nine rejected fixtures cover every `MATH4`
+fixture is `math-eml.uform`; nine rejected fixtures cover every `MATH4`
 diagnostic. This individual task does not claim certified approximation
 generation, interval proof, symbolic rewrite, the later P05-T06
 optimization/conformance surface, production math runtime, or self-hosting
@@ -186,12 +186,12 @@ Subtasks:
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
 Completion note: `approximation` emits
-`:gravity/stage0-certified-approximation-artifact` with a candidate
+`:uniform/stage0-certified-approximation-artifact` with a candidate
 approximation set, selected implementation record, approximation certificate,
 checker transcript, target assumption manifest, exceptional-path coverage
 report, runtime implementation anchor, rejection report, conformance results,
 and capability-based proof. The accepted fixture is
-`math-approximation.gravity`; nine rejected fixtures cover every `MATH5`
+`math-approximation.uform`; nine rejected fixtures cover every `MATH5`
 diagnostic. This does not claim a general synthesis engine, interval proof
 engine, symbolic rewrite engine, the later P05-T06 optimization/conformance
 surface, production math runtime, or self-hosting support.
@@ -214,13 +214,13 @@ Subtasks:
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
 Completion note: `math-proof` emits
-`:gravity/stage0-math-proof-artifact` with interval proof claims, exact
+`:uniform/stage0-math-proof-artifact` with interval proof claims, exact
 domain maps, replayable partition trees, rational and roundoff bound ledgers,
 unresolved-cell reports, Safe15 proof references, rewrite rule registries,
 proof artifacts, replayable rewrite traces, bounded termination records,
 counterexample fixtures, e-graph proof replay, equality explanation traces,
 conformance results, and capability-based proof. The accepted fixture is
-`math-proof.gravity`; 19 rejected fixtures cover every `MATH6` and `MATH9`
+`math-proof.uform`; 19 rejected fixtures cover every `MATH6` and `MATH9`
 diagnostic. This does not claim a general proof search engine, elementary
 function optimization strategy, the later P05-T06 optimization/conformance
 surface, production math runtime, backend floating conformance, or self-hosting
@@ -244,7 +244,7 @@ Subtasks:
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
 Completion note: `math-conformance` emits
-`:gravity/stage0-math-conformance-artifact` with elementary detection reports,
+`:uniform/stage0-math-conformance-artifact` with elementary detection reports,
 candidate implementation sets, correct-rounding target manifests,
 accepted-result interval ledgers, synthesis transcripts, semantic provider
 comparisons, autotune replay records, selected lowering decisions, backend
@@ -252,7 +252,7 @@ lowering maps, suite manifests, oracle manifests, fixture corpora, replay
 reports for EFIR, EML, certificates, interval proofs, rewrites, floating
 conformance reports, result matrices, deterministic negative diagnostics,
 conformance results, and capability-based proof. The accepted fixture is
-`math-conformance.gravity`; 26 rejected fixtures cover every `MATH10` and
+`math-conformance.uform`; 26 rejected fixtures cover every `MATH10` and
 `MATH11` diagnostic. This completes the Phase 05 stage0 capability surface
 without claiming production optimization, production math runtime, backend code
 generation, or self-hosting support.
@@ -281,14 +281,14 @@ Subtasks:
 - [x] Add validation commands and record their output in the Evidence Ledger.
 
 Completion note: `hosted-core-compiled-math` emits
-`:gravity/stage0-hosted-core-compiled-math-proof` with an accepted compiled app
+`:uniform/stage0-hosted-core-compiled-math-proof` with an accepted compiled app
 run, numeric operator counts, an exact observed-integer baseline record,
 floating-manifest non-claim, no silent fast-math policy, and
 capability-based proof. `run-compiled` rejects
-`core-app-math-implicit-narrow.gravity` with `MATH1-NARROW`,
-`core-app-math-mode-missing.gravity` with `MATH7-MISSING`,
-`core-app-math-float-manifest.gravity` with `MATH8-MANIFEST`, and
-`core-app-math-float-reassoc.gravity` with `MATH8-REASSOC`. This gate does
+`core-app-math-implicit-narrow.uform` with `MATH1-NARROW`,
+`core-app-math-mode-missing.uform` with `MATH7-MISSING`,
+`core-app-math-float-manifest.uform` with `MATH8-MANIFEST`, and
+`core-app-math-float-reassoc.uform` with `MATH8-REASSOC`. This gate does
 not claim production floating runtime support, EFIR lowering for the compiled
 app, elementary function lowering in executable code, native backend lowering,
 or self-hosting support.
@@ -541,13 +541,13 @@ conformance results. Rejected fixtures cover every `MATH11` diagnostic.
 
 | Date | Agent | Task ID | Evidence | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-06-30 | Codex | `P05-S1` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.gravity`; `bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.gravity`; `bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.gravity`; `bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.gravity`; `docs/artifacts/phase-05/math/stage0-hosted-core-compiled-math-proof.edn`; `docs/artifacts/phase-05/reports/p05-s1-hosted-core-compiled-math-report.md` | `hosted-core-compiled-math` emits `:gravity/stage0-hosted-core-compiled-math-proof` with artifact id `sha256:dc7dcfae6766a1a89a5923aea5a20fab809917cd9a1146b115a52e1ba3c47980`, math report id `sha256:fca224e0924c932ea8795b016ff1f67fc914da9373a50d28f638885dc05e7c74`, and compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`; accepted fixture records exact observed integer arithmetic for the app path, no floating runtime claim, no EFIR lowering claim, and no elementary function claim; rejected executable fixtures cover `MATH1-NARROW`, `MATH7-MISSING`, `MATH8-MANIFEST`, and `MATH8-REASSOC`; `clojure -M:test` passed with 146 tests and 8561 assertions; Phase 05 progress is 18/18. |
-| 2026-06-25 | Codex | `P05-T06` / `P05-D078` / `P05-D079` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-conformance.gravity`; rejected `math-opt-*.gravity` and `math-conf-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t06-math-conformance.edn`; `docs/artifacts/phase-05/math/stage0-math10-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math11-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t06-math-conformance-report.md` | MATH10/MATH11 now emit a Clojure-backed `:gravity/stage0-math-conformance-artifact`; accepted fixture proves verified EFIR optimization inputs, proof-gated candidates, complete correct-rounding targets, resolved accepted-result intervals, checkable synthesis constraints, semantic provider comparison, guarded SIMD/GPU lowering, replayable autotune, legal fallback, trusted oracles, complete artifact-family replay, deterministic negative diagnostics, and provenance; 26 rejected fixtures cover every MATH10 and MATH11 diagnostic; `clojure -M:test` passed 46 tests, 2348 assertions, 668 rejected fixtures; Phase 05 progress is 17/17. |
-| 2026-06-25 | Codex | `P05-T05` / `P05-D074` / `P05-D077` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-proof.gravity`; rejected `math-proof-*.gravity` and `math-rewrite-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t05-math-proof.edn`; `docs/artifacts/phase-05/math/stage0-math6-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math9-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t05-math-proof-report.md` | MATH6/MATH9 now emit a Clojure-backed `:gravity/stage0-math-proof-artifact`; accepted fixture proves interval claim shape, exact domains and branch policy, replayable partition trees, separated and sufficient real/roundoff bounds, Safe15 provider import, proof-gated rewrite rules, replayable rewrite traces, e-graph proof-backed extraction, and no equality-by-tree-identity claim; 19 rejected fixtures cover every MATH6 and MATH9 diagnostic. This row records the P05-T05 checkpoint; latest Phase 05 progress is 17/17. |
-| 2026-06-24 | Codex | `P05-T04` / `P05-D073` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-approximation.gravity`; rejected `math-approx-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t04-approximation-proof.edn`; `docs/artifacts/phase-05/math/stage0-math5-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t04-approximation-report.md` | MATH5 now emits a Clojure-backed `:gravity/stage0-certified-approximation-artifact`; accepted fixture proves certificate shape, EFIR anchors, domain coverage, separated approximation and roundoff evidence, explicit target assumptions, independent replayable checker evidence, runtime selection linked to certificate evidence, and capability-based proof; nine rejected fixtures cover every MATH5 diagnostic. This row records the P05-T04 checkpoint; latest Phase 05 progress is 17/17. |
-| 2026-06-24 | Codex | `P05-T03` / `P05-D072` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-eml.gravity`; rejected `math-eml-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t03-eml-proof.edn`; `docs/artifacts/phase-05/math/stage0-math4-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t03-eml-report.md` | MATH4 emits a Clojure-backed `:gravity/stage0-eml-artifact`; accepted fixture proves verified EFIR input, semantic fact preservation, replayable normalization trace, bounded deterministic search, proof-gated candidate promotion, complex-intermediate tracking, and no equality-by-EML-tree or runtime-representation claim; nine rejected fixtures cover every MATH4 diagnostic. This row records the P05-T03 checkpoint; latest Phase 05 progress is 17/17. |
-| 2026-06-24 | Codex | `P05-T02` / `P05-D070` / `P05-D071` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-efir.gravity`; rejected `math-efir-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t02-efir-proof.edn`; `docs/artifacts/phase-05/math/stage0-math2-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math3-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t02-efir-report.md` | MATH2/MATH3 emit a Clojure-backed `:gravity/stage0-efir-artifact`; accepted fixture proves elementary declarations, EFIR graph construction, provider eligibility, semantic-runtime separation, branch policy, numeric mode and precision contracts, source/runtime anchors, rewrite proof gates, EML lowering preservation checks, and capability-based proof; 18 rejected fixtures cover every MATH2 and MATH3 diagnostic. This row records the P05-T02 checkpoint; latest Phase 05 progress is 17/17. |
-| 2026-06-24 | Codex | `P05-T01` / `P05-D069` / `P05-D075` / `P05-D076` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity`; rejected `math-numeric-*.gravity`, `math-mode-*.gravity`, and `math-float-*.gravity` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t01-numeric-mode-proof.edn`; `docs/artifacts/phase-05/math/stage0-math1-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math7-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math8-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t01-numeric-mode-report.md` | MATH1/MATH7/MATH8 emit a Clojure-backed `:gravity/stage0-numeric-mode-artifact`; accepted fixture proves numeric kind lattice, conversions, profile support, mode and precision contracts, provider eligibility, floating manifests, target formats, EFIR numeric annotations, symbolic equality proof records, and capability-based proof; 29 rejected fixtures cover every MATH1, MATH7, and MATH8 diagnostic. This row records the P05-T01 checkpoint; latest Phase 05 progress is 17/17. |
+| 2026-06-30 | Codex | `P05-S1` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.uform`; `bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.uform`; `bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.uform`; `bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.uform`; `docs/artifacts/phase-05/math/stage0-hosted-core-compiled-math-proof.edn`; `docs/artifacts/phase-05/reports/p05-s1-hosted-core-compiled-math-report.md` | `hosted-core-compiled-math` emits `:uniform/stage0-hosted-core-compiled-math-proof` with artifact id `sha256:dc7dcfae6766a1a89a5923aea5a20fab809917cd9a1146b115a52e1ba3c47980`, math report id `sha256:fca224e0924c932ea8795b016ff1f67fc914da9373a50d28f638885dc05e7c74`, and compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`; accepted fixture records exact observed integer arithmetic for the app path, no floating runtime claim, no EFIR lowering claim, and no elementary function claim; rejected executable fixtures cover `MATH1-NARROW`, `MATH7-MISSING`, `MATH8-MANIFEST`, and `MATH8-REASSOC`; `clojure -M:test` passed with 146 tests and 8561 assertions; Phase 05 progress is 18/18. |
+| 2026-06-25 | Codex | `P05-T06` / `P05-D078` / `P05-D079` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-conformance.uform`; rejected `math-opt-*.uform` and `math-conf-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t06-math-conformance.edn`; `docs/artifacts/phase-05/math/stage0-math10-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math11-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t06-math-conformance-report.md` | MATH10/MATH11 now emit a Clojure-backed `:uniform/stage0-math-conformance-artifact`; accepted fixture proves verified EFIR optimization inputs, proof-gated candidates, complete correct-rounding targets, resolved accepted-result intervals, checkable synthesis constraints, semantic provider comparison, guarded SIMD/GPU lowering, replayable autotune, legal fallback, trusted oracles, complete artifact-family replay, deterministic negative diagnostics, and provenance; 26 rejected fixtures cover every MATH10 and MATH11 diagnostic; `clojure -M:test` passed 46 tests, 2348 assertions, 668 rejected fixtures; Phase 05 progress is 17/17. |
+| 2026-06-25 | Codex | `P05-T05` / `P05-D074` / `P05-D077` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-proof.uform`; rejected `math-proof-*.uform` and `math-rewrite-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t05-math-proof.edn`; `docs/artifacts/phase-05/math/stage0-math6-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math9-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t05-math-proof-report.md` | MATH6/MATH9 now emit a Clojure-backed `:uniform/stage0-math-proof-artifact`; accepted fixture proves interval claim shape, exact domains and branch policy, replayable partition trees, separated and sufficient real/roundoff bounds, Safe15 provider import, proof-gated rewrite rules, replayable rewrite traces, e-graph proof-backed extraction, and no equality-by-tree-identity claim; 19 rejected fixtures cover every MATH6 and MATH9 diagnostic. This row records the P05-T05 checkpoint; latest Phase 05 progress is 17/17. |
+| 2026-06-24 | Codex | `P05-T04` / `P05-D073` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-approximation.uform`; rejected `math-approx-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t04-approximation-proof.edn`; `docs/artifacts/phase-05/math/stage0-math5-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t04-approximation-report.md` | MATH5 now emits a Clojure-backed `:uniform/stage0-certified-approximation-artifact`; accepted fixture proves certificate shape, EFIR anchors, domain coverage, separated approximation and roundoff evidence, explicit target assumptions, independent replayable checker evidence, runtime selection linked to certificate evidence, and capability-based proof; nine rejected fixtures cover every MATH5 diagnostic. This row records the P05-T04 checkpoint; latest Phase 05 progress is 17/17. |
+| 2026-06-24 | Codex | `P05-T03` / `P05-D072` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-eml.uform`; rejected `math-eml-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t03-eml-proof.edn`; `docs/artifacts/phase-05/math/stage0-math4-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t03-eml-report.md` | MATH4 emits a Clojure-backed `:uniform/stage0-eml-artifact`; accepted fixture proves verified EFIR input, semantic fact preservation, replayable normalization trace, bounded deterministic search, proof-gated candidate promotion, complex-intermediate tracking, and no equality-by-EML-tree or runtime-representation claim; nine rejected fixtures cover every MATH4 diagnostic. This row records the P05-T03 checkpoint; latest Phase 05 progress is 17/17. |
+| 2026-06-24 | Codex | `P05-T02` / `P05-D070` / `P05-D071` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-efir.uform`; rejected `math-efir-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t02-efir-proof.edn`; `docs/artifacts/phase-05/math/stage0-math2-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math3-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t02-efir-report.md` | MATH2/MATH3 emit a Clojure-backed `:uniform/stage0-efir-artifact`; accepted fixture proves elementary declarations, EFIR graph construction, provider eligibility, semantic-runtime separation, branch policy, numeric mode and precision contracts, source/runtime anchors, rewrite proof gates, EML lowering preservation checks, and capability-based proof; 18 rejected fixtures cover every MATH2 and MATH3 diagnostic. This row records the P05-T02 checkpoint; latest Phase 05 progress is 17/17. |
+| 2026-06-24 | Codex | `P05-T01` / `P05-D069` / `P05-D075` / `P05-D076` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform`; rejected `math-numeric-*.uform`, `math-mode-*.uform`, and `math-float-*.uform` fixtures; `docs/artifacts/phase-05/math/stage0-p05-t01-numeric-mode-proof.edn`; `docs/artifacts/phase-05/math/stage0-math1-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math7-document-coverage-proof.edn`; `docs/artifacts/phase-05/math/stage0-math8-document-coverage-proof.edn`; `docs/artifacts/phase-05/reports/p05-t01-numeric-mode-report.md` | MATH1/MATH7/MATH8 emit a Clojure-backed `:uniform/stage0-numeric-mode-artifact`; accepted fixture proves numeric kind lattice, conversions, profile support, mode and precision contracts, provider eligibility, floating manifests, target formats, EFIR numeric annotations, symbolic equality proof records, and capability-based proof; 29 rejected fixtures cover every MATH1, MATH7, and MATH8 diagnostic. This row records the P05-T01 checkpoint; latest Phase 05 progress is 17/17. |
 | 2026-06-24 | Codex | stale scaffold reset | `docs/roadmap-capability-audit.md`; `docs/artifacts/README.md` | Historical scaffold artifacts and proof reports are not completion evidence for this phase. This row predates the Clojure-backed numeric mode capability now recorded above. |
 | 2026-06-24 | Codex | roadmap initialization | this file created | no implementation tasks completed |
 

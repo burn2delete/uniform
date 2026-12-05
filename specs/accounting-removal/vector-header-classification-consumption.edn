@@ -12,7 +12,7 @@
   :gap
   "STD3 specifies ordered Vector rest and in-range subvec. The pinned evidence supplies no finite persistent List-to-Vector vec conversion contract or independently qualified source witness for its ordered values. The String vec overload does not establish this List case. Do not infer that conversion from Clojure behavior or accounting removal.",
   :next-evidence
-  :existing-Gravity-vec-finite-List-conversion-contract-or-pinned-qualified-source-correspondence,
+  :existing-Uniform-vec-finite-List-conversion-contract-or-pinned-qualified-source-correspondence,
   :not-required-by-this-hold
   [:allocation-or-physical-sharing-equivalence
    :runtime-List-storage
@@ -175,193 +175,193 @@
  :helper-controls
  [{:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-native-arguments,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper sh08-lc-validate-types,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-native-arguments,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper body-lc-validate-types,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-native-arguments,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :work-limit,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :work-count,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :computed-reason,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :unknown-tail,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :loop-escape,
    :actual-return-map-mutated true,
    :refused true}
   {:helper p15-s23-lc-validate-types,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :case :shadowed-helper,
    :actual-return-map-mutated true,
    :refused true}],
@@ -370,7 +370,7 @@
  :headers
  [{:unit [defn sh08-vemp-header],
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :historical-form-sha256
    "5b60a0d677b354a073a4117b49d914fbbd34abc9e744290c18007b353b4f3a9b",
    :current-form-sha256
@@ -390,7 +390,7 @@
      :classification :retired-validator-reason}]}
   {:unit [defn sh08-vrest-header],
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :historical-form-sha256
    "845deaf0b8b2d038ebb3b84301623c1c66ac0436f11e795ace39028e01621915",
    :current-form-sha256
@@ -413,7 +413,7 @@
      :main (subvec elements 1 length),
      :classification :C7-result-element-expression}]}
   {:unit [defn body-vemp-header],
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-form-sha256
    "41543bebfad951af392edbba06b234088127cfadddc34e45028479acd69c726f",
    :current-form-sha256
@@ -436,7 +436,7 @@
      :main :vector-empty-vector-type-required,
      :classification :retired-validator-reason}]}
   {:unit [defn body-vrest-header],
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-form-sha256
    "2e7404dcd0b95173390ec1a375194e8d318ed00f79a5b76ca09c3c389177e75a",
    :current-form-sha256
@@ -459,7 +459,7 @@
      :main :vector-rest-finite-positional-vector-type-required,
      :classification :retired-validator-reason}]}
   {:unit [defn p15-s23-vemp-header],
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-form-sha256
    "0901288de85ac71a410e5f61937e3dec8e9b6c920e18b195aa2bdc7c4e1f45b6",
    :current-form-sha256
@@ -482,7 +482,7 @@
      :main :vector-empty-vector-type-required,
      :classification :retired-validator-reason}]}
   {:unit [defn p15-s23-vrest-header],
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-form-sha256
    "c3930645feeaba28737f77d931e924750857d9fee01ca317f1fc0bc1ce15b2c0",
    :current-form-sha256
@@ -551,7 +551,7 @@
   :not-used-as-independent-proof},
  :canonical-disposition-adoption :not-performed,
  :helper-envelopes
- {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+ {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   {sh08-lc-native-arguments
    #{{:keys #{:arguments :status},
       :status :accepted,
@@ -598,7 +598,7 @@
       :status :rejected,
       :reason-present true,
       :reason :cyclic-arguments}}},
-  "bootstrap/gravity/src/gravity/effects.gravity"
+  "bootstrap/uniform/src/uniform/effects.uform"
   {body-lc-native-arguments
    #{{:keys #{:arguments :status},
       :status :accepted,
@@ -645,7 +645,7 @@
       :status :rejected,
       :reason-present true,
       :reason :cyclic-arguments}}},
-  "bootstrap/gravity/p15_s23/emitter.gravity"
+  "bootstrap/uniform/p15_s23/emitter.uform"
   {p15-s23-lc-native-arguments
    #{{:keys #{:arguments :status},
       :status :accepted,

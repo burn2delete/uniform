@@ -1750,7 +1750,7 @@
         "capability": "tool, model, and service nodes require grants",
         "edge": "visual edges have typed compatible schemas",
         "effect": "node side effects are exposed in artifacts",
-        "generated": "generated Gravity source or MIR passes compiler checks",
+        "generated": "generated Uniform source or MIR passes compiler checks",
         "human_review": "human-review node and policy graph recorded",
         "mapping": "diagnostics map back to visual nodes and edges",
         "migration": "graph/schema changes require compatibility record",
@@ -2128,7 +2128,7 @@
         "numeric": "web numeric behavior records target differences",
         "package": "web bundle artifact records dependencies and source map",
         "schema": "component, route, API, and form schemas recorded",
-        "sourcemap": "diagnostics map to Gravity source",
+        "sourcemap": "diagnostics map to Uniform source",
         "taint": "form input remains tainted until validation"
       },
       "governing_doc": "docs/phase-09-domain-specific-computing-coverage/129-dom6-web-frontend-and-ui-domain-specification.md",
@@ -2495,7 +2495,7 @@
     ],
     "incumbent_comparison": [
       "records incumbent language or DSL family",
-      "records supported Gravity slice",
+      "records supported Uniform slice",
       "records provider boundaries that remain external"
     ],
     "packet": "domain-slice-v1",
@@ -2568,7 +2568,7 @@
   "input_hash": "sha256:07953128a7159dd3a61efe83f173009194f438995f0dd37e71a88efdf88be3cc",
   "kind": "domain-coverage-artifact",
   "module": "domain-coverage-smoke",
-  "package": "gravity.phase09.domain",
+  "package": "uniform.phase09.domain",
   "phase": "09",
   "rejected_domain_fixtures": [
     {

@@ -35,7 +35,7 @@ static int diagnostic(const char *id, const char *message) {
                 ":stage :p15-native-runtime-driver "
                 ":message \"%s\" :source-path \"%s\" "
                 ":profile :native :target :arm64-macos "
-                ":runtime-provider :gravity.native/libsystem-stdio-v1 "
+                ":runtime-provider :uniform.native/libsystem-stdio-v1 "
                 ":remediation :repair_bounded_native_runtime_packet "
                 ":public-command-route? false "
                 ":clojure-seed-boundary? true :self-hosted? false}\n",
@@ -136,8 +136,7 @@ static bool decode_source_path(const char *hex) {
     diagnostic_source[i] = (char)byte;
   }
   diagnostic_source[length] = '\0';
-  return (length > 8u && strcmp(diagnostic_source + length - 8u, ".gravity") == 0) ||
-         (length > 4u && strcmp(diagnostic_source + length - 4u, ".qst") == 0);
+  return (length > 6u && strcmp(diagnostic_source + length - 6u, ".uform") == 0);
 }
 
 static bool parse_size(const char *text, size_t maximum, size_t *result) {
@@ -358,7 +357,7 @@ static int run_packet(void) {
     cursor = newline + 1;
   }
   if (line_count != 6u || strchr(cursor, '\n') != NULL ||
-      strcmp(lines[0], "gravity-native-runtime-v1") != 0)
+      strcmp(lines[0], "uniform-native-runtime-v1") != 0)
     return diagnostic("P15NR003", "packet header schema is not exact");
 
   const char *prefixes[5] = {"rule-sha256 ", "source-path-hex ", "source-sha256 ",
@@ -373,7 +372,7 @@ static int run_packet(void) {
   if (!decode_source_path(values[1]) || !exact_sha(values[2]) || !exact_sha(values[3]))
     return diagnostic("P15NR003", "packet provenance or content hashes are malformed");
   if (!exact_sha(values[0]) || strcmp(values[0], RULE_SHA256) != 0)
-    return diagnostic("P15NR004", "packet runtime rule hash does not match the pinned Gravity source");
+    return diagnostic("P15NR004", "packet runtime rule hash does not match the pinned Uniform source");
   char observed_hash[65];
   sha256_hex((const unsigned char *)payload, payload_length, observed_hash);
   if (strcmp(values[3], observed_hash) != 0)
@@ -390,7 +389,7 @@ int main(int argc, char **argv) {
     return 0;
   }
   if (argc == 2 && strcmp(argv[1], "--boundary") == 0) {
-    (void)printf("{:artifact :gravity/p15-s23-native-runtime-boundary "
+    (void)printf("{:artifact :uniform/p15-s23-native-runtime-boundary "
                  ":runtime-rule-sha256 \"%s\" "
                  ":source-sha256-declared? true "
                  ":source-content-hash-verified-by-provider? false "

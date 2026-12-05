@@ -1,4 +1,4 @@
-(require '[gravity.tooling.full-language-roadmap :as roadmap])
+(require '[uniform.tooling.full-language-roadmap :as roadmap])
 
 (try
   (if (= ["--self-test"] *command-line-args*)

@@ -5,10 +5,10 @@ Status: draft architecture candidate; report only; no implementation authority
 ## Purpose
 
 Integrated Attempt 24 correctly replaces the impossible monolithic B51 source
-with seven bounded Gravity modules and authenticates their cross-plan calls with
+with seven bounded Uniform modules and authenticates their cross-plan calls with
 the closed M0-M3 identity chain. It also says that Attempt 5's executable
 carrier remains unchanged. Those two statements cannot both be true.
-Attempt 5's carrier P is closed over one `gravity.checked-core` source path,
+Attempt 5's carrier P is closed over one `uniform.checked-core` source path,
 one Stage2 plan and function map, one physical census, and one fourteen-export
 module contract. Attempt 24 freezes that source as the six-export B47 leaf and
 places B51 in seven other plans. A synthetic merged plan cannot satisfy either
@@ -24,9 +24,9 @@ general linker or a combined source module.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-carrier-topology-architecture-v18-attempt-25",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-topology-erratum-v18-attempt-25.md",
@@ -60,9 +60,9 @@ V2 remain governing.
 This report supersedes exactly two Attempt-5/Attempt-24 claims:
 
 1. B51 execution is not carried by
-   `:gravity/sh07-b51-v18-executable-closure-carrier-v18`; and
+   `:uniform/sh07-b51-v18-executable-closure-carrier-v18`; and
 2. the B51 raw request cannot retain
-   `:gravity/sh07-b51-raw-adapter-request-v18` while changing the closed type
+   `:uniform/sh07-b51-raw-adapter-request-v18` while changing the closed type
    of `:v18-executable-descriptor`.
 
 The historical domains remain immutable evidence of the old decision, but a
@@ -76,7 +76,7 @@ The B47 predecessor remains a separate leaf and is never merged into a B51
 module, plan, manifest, or execution bundle:
 
 ```text
-source path                    bootstrap/gravity/src/gravity/checked_core.gravity
+source path                    bootstrap/uniform/src/uniform/checked_core.uform
 source bytes                   444325
 source SHA-256                 sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092
 plan semantic identity         sha256:5bc9aeebb830350031c42814a3b47495205bd6108a617fcea977f8c0b918aebd
@@ -89,7 +89,7 @@ executable descriptor identity sha256:f473d088e1528275582dd5ce9194ee20773b7d5015
 
 The predecessor descriptor still selects the 298-function B47 closure, its
 three roots, its three source contract forms, and the exact six-export
-`gravity.checked-core` module contract. Neither B51 nor this erratum changes a
+`uniform.checked-core` module contract. Neither B51 nor this erratum changes a
 byte, export, function, contract value, plan field, or pin above. The outer raw
 request carries the full immutable predecessor executable descriptor and its
 separate contract carrier exactly as Attempt 5 requires.
@@ -100,13 +100,13 @@ The carrier admits exactly the following module ordinal, name, path, and owner
 rows, in this order:
 
 ```text
-0 gravity.sh07-b51.producer-a bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity :r1-producer
-1 gravity.sh07-b51.producer-b bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity :r1-producer
-2 gravity.sh07-b51.producer-c bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity :r1-producer
-3 gravity.sh07-b51.producer-d bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity :r1-producer
-4 gravity.sh07-b51.root6-a    bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity    :r6-independent-verifier
-5 gravity.sh07-b51.root6-b    bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity    :r6-independent-verifier
-6 gravity.sh07-b51.root8      bootstrap/gravity/src/gravity/sh07_b51/root8.gravity      :r8-finalizer
+0 uniform.sh07-b51.producer-a bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform :r1-producer
+1 uniform.sh07-b51.producer-b bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform :r1-producer
+2 uniform.sh07-b51.producer-c bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform :r1-producer
+3 uniform.sh07-b51.producer-d bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform :r1-producer
+4 uniform.sh07-b51.root6-a    bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform    :r6-independent-verifier
+5 uniform.sh07-b51.root6-b    bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform    :r6-independent-verifier
+6 uniform.sh07-b51.root8      bootstrap/uniform/src/uniform/sh07_b51/root8.uform      :r8-finalizer
 ```
 
 Every row remains `:profile :meta`, `:target :jvm`, `:effects #{}`,
@@ -147,7 +147,7 @@ coordinates, never a map obtained by unioning seven function tables:
 
 ```clojure
 S25 :=
-{:domain :gravity/sh07-b51-v18-linked-executable-semantic-closure-v1
+{:domain :uniform/sh07-b51-v18-linked-executable-semantic-closure-v1
  :schema-version 1
  :predecessor-executable-descriptor-id
  sha256:f473d088e1528275582dd5ce9194ee20773b7d501547bd882d6a201332a70234
@@ -179,7 +179,7 @@ S25 :=
   sh07-core-diagnostic-catalog <exact-B47-value>}}
 
 h25 := sha256(C11-pr-str
- {:domain :gravity/sh07-b51-v18-linked-executable-semantic-closure-hash-v1
+ {:domain :uniform/sh07-b51-v18-linked-executable-semantic-closure-hash-v1
   :schema-version 1
   :semantic-closure S25})
 ```
@@ -214,7 +214,7 @@ The physical carrier P25 is exactly:
 
 ```clojure
 P25 :=
-{:domain :gravity/sh07-b51-v18-linked-executable-closure-carrier-v1
+{:domain :uniform/sh07-b51-v18-linked-executable-closure-carrier-v1
  :schema-version 1
  :predecessor-executable-descriptor-id
  sha256:f473d088e1528275582dd5ce9194ee20773b7d501547bd882d6a201332a70234
@@ -268,7 +268,7 @@ namespace/filesystem lookup grants carrier authority.
 The raw adapter request becomes a new exact eleven-key domain:
 
 ```clojure
-{:artifact :gravity/sh07-b51-raw-adapter-request-linked-v1
+{:artifact :uniform/sh07-b51-raw-adapter-request-linked-v1
  :schema-version 1
  :authenticated-sh06-request schema15-request
  :authenticated-sh06-verification-report fresh-schema15-report
@@ -349,7 +349,7 @@ must succeed in their own domains.
 
 The host coordinator authenticates the immutable B47 predecessor and one
 pinned P25, selects an entry only through the exact M3 public-root table, and
-passes ordinary Gravity values unchanged. It may not merge plans, rewrite
+passes ordinary Uniform values unchanged. It may not merge plans, rewrite
 instructions, interpret a B51 outcome, choose source ownership, fabricate a
 fragment, manufacture a resolution, or substitute a predecessor observation.
 
@@ -369,7 +369,7 @@ An unlisted or unauthenticated external call or any M0-M3/P25 join mismatch is
 
 ## Required mutations and evidence
 
-Positive evidence must derive P25 from the exact seven real Gravity module
+Positive evidence must derive P25 from the exact seven real Uniform module
 sources and current pinned compiler, then execute all eight roots through the
 public coordinator and pinned M3 dispatcher. It proves the seven occupancies,
 all 1,347 external callsite routes, local edges, complete qualified closure,
@@ -382,7 +382,7 @@ Negative evidence must independently reject at least:
 
 1. the historical monolithic carrier or raw-request domain at the new
    boundary, a fabricated fourteen-export module, or any B51 addition to
-   `checked_core.gravity`;
+   `checked_core.uform`;
 2. a missing, extra, duplicated, reordered, or renamed module, M0, M2, module
    plan carrier, M3 plan row, public root, closure member, function, edge,
    builtin, census row, or unknown key;

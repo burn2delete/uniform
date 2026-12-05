@@ -1,0 +1,1270 @@
+; Uniform-owned reusable semantic and provenance envelope construction.
+(ns uniform.compiler.authenticated-envelope
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [authenticated-envelope-contract
+             authenticated-envelope-build-template
+             authenticated-envelope-verify-template])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:bootstrap
+              {:stage :stage1
+               :component :authenticated-envelope
+               :owner :uniform-source
+               :source-language :uniform
+               :seed :clojure-stage0
+               :retirement-objective :replace-clojure-seed
+               :ambient-authority-denied true
+               :documents ["D1" "D3" "D8" "D9"
+                           "L6" "L15" "C1" "C11" "C13" "C14"
+                           "C17" "C18" "B1" "B13" "S9" "PKG3"
+                           "BOOT1" "BOOT7" "BOOT8" "TEST13"]
+               :implements [:semantic-envelope-template
+                             :content-projection-bindings
+                             :fact-transition-bindings
+                             :effect-capability-relation-binding
+                             :proof-composite-binding
+                             :preservation-ledger-binding
+                             :identity-subject-checks
+                             :reference-closure-binding
+                             :lineage-binding
+                             :path-neutral-semantic-root
+                             :separate-physical-provenance-root
+                             :digest-request-dag
+                             :fresh-template-replay]
+               :preserves #{:source-spans :syntax-identity
+                            :diagnostic-codes :artifact-provenance
+                            :type-facts :effect-facts :ownership-facts
+                            :capability-facts :safety-outcomes
+                            :runtime-check-records :capability-proofs
+                            :proof-certificates :source-map
+                            :effect-order :artifact-lineage
+                            :physical-provenance}
+               :lineage {:verified-by :clojure-stage0
+                         :compiled-by :clojure-stage0
+                         :next-stage :stage1
+                         :replaces [:stage-specific-partial-bindings]}}}))
+
+(def authenticated-envelope-contract
+  {:artifact :uniform/authenticated-envelope-contract
+   :schema-version 2
+   :owner :uniform-source
+   :input :uniform/private-authenticated-envelope-descriptor
+   :output :uniform/authenticated-envelope-template
+   :semantic-root-domain
+   :uniform/authenticated-envelope-semantic-root-v1
+   :provenance-root-domain
+   :uniform/authenticated-envelope-provenance-binding-v1
+   :identity [:source-revision
+              :semantic-projections
+              :fact-transitions
+              :effect-capability-relation
+              :proof-composite
+              :preservation-ledger
+              :identity-subjects
+              :artifact-lineage
+              :reference-closure]
+   :reference-depth-metric :ordered-shortest-discovery-depth
+   :semantic-identity-excludes [:actual-path-provenance]
+   :host-authority [:canonical-carrier-validation
+                    :compile-and-pin-uniform-module
+                    :canonical-encode
+                    :sha256
+                    :validate-prior-only-reachable-digest-dag
+                    :resolve-digest-references
+                    :enforce-identity-subjects
+                    :instantiate-template
+                    :fresh-replay]
+   :claim-boundary [:content-and-context-consistency
+                    :not-a-release-signature
+                    :not-proof-of-verifier-correctness]
+   :self-hosted? false
+   :whole-language? false
+   :clojure-seed-boundary? true})
+
+(defn ae-vector-contains? [values value]
+  (scalar-id-member? values value))
+
+(defn ae-conj-unique [values value]
+  (if (ae-vector-contains? values value)
+    values
+    (conj values value)))
+
+(defn ae-all-unique? [values observed]
+  (scalar-ids-unique? values observed))
+
+(defn ae-exact-keys? [value expected]
+  (exact-keyword-keys? value expected))
+
+(defn ae-exact-key-list? [value expected :- (List Keyword)]
+  (ae-exact-keys? value (set expected)))
+
+(defn ae-sha256-id? [value]
+  (sha256-id? value))
+
+(defn ae-logical-source-path? [value]
+  (logical-source-path? value))
+
+(defn ae-logical-reference-id? [value]
+  (logical-reference-id? value))
+
+(defn ae-nonnegative-integer? [value]
+  (nonnegative-integer? value))
+
+(defn ae-positive-integer? [value]
+  (positive-integer? value))
+
+(defn ae-nonempty? [value]
+  (native-nonempty? value))
+
+(defn ae-keyword-vector? [values]
+  (keyword-vector? values))
+
+(defn ae-sha256-vector? [values]
+  (sha256-id-vector? values))
+
+(defn ae-scalar-identity? [value]
+  (if (= :string (native-value-kind value))
+    (ae-logical-reference-id? value)
+    (native-reference-id? value)))
+
+(defn ae-exact-digest-ref? [value]
+  (singleton-ordinal-map? value :digest-ref))
+
+(defn ae-order-digest-dependencies [requests references]
+  ; The builder appends requests in ordinal order. Retain all references
+  ; when any ordinal is missing so the graph verifier can reject the input.
+  (let [references (native-traversal-items references)]
+    (loop [requests requests ordered (native-traversal-items [])]
+      (if (= (native-collection-count ordered) (native-collection-count references))
+        ordered
+        (if (= (native-collection-count requests) 0)
+          references
+          (let [ordinal (native-map-ordinal (native-first-map requests) :ordinal)]
+            (recur (native-rest-list requests)
+                   (if (ae-vector-contains? references ordinal)
+                     (conj ordered ordinal)
+                     ordered))))))))
+
+(defn ae-push-children [children pending]
+  (native-list-prepend-vector pending children))
+
+(defn ae-reverse-list [items :- List]
+  (loop [remaining items reversed (native-rest-list [])]
+    (if (= (count remaining) 0)
+      reversed
+      (recur (rest remaining)
+             (native-list-prepend-vector reversed [(native-first-datum remaining)])))))
+
+(defn ae-map-entry-children [entries :- List]
+  (loop [entries entries reversed (native-rest-list [])]
+    (if (= (count entries) 0)
+      (native-traversal-items (ae-reverse-list reversed))
+      (let [entry (native-first-datum entries)
+            map-key (native-first-datum entry)
+            map-value (native-first-datum (native-rest-list entry))]
+        (recur (rest entries)
+               (native-list-prepend-vector reversed [map-value map-key]))))))
+
+(defn ae-map-children [value]
+  (ae-map-entry-children (native-map-entry-list value)))
+
+(defn ae-collect-digest-refs [value result]
+  ; The explicit stack retains depth-first, key-before-value discovery.
+  (loop [pending (native-datum-list value)
+         result (native-traversal-items result)]
+    (if (= (count pending) 0)
+      result
+      (let [value (native-first-datum pending)
+            pending (rest pending)]
+        (if (ae-exact-digest-ref? value)
+          (recur pending (ae-conj-unique result (native-map-ordinal value :digest-ref)))
+          (let [kind (native-value-kind value)
+                children
+                (if (= :map kind)
+                  (ae-map-children value)
+                  (native-traversal-items value))]
+            (recur (ae-push-children children pending) result)))))))
+
+(defn ae-digest-ref [ordinal]
+  {:digest-ref ordinal})
+
+(defn ae-digest-intern-key [value]
+  ; Postorder assembly keeps the existing tagged identity, including unordered
+  ; Map entries and Set members, without recursive compiler calls.
+  (let [empty-stack (native-rest-list [])]
+    (loop [pending (native-list-prepend-vector empty-stack [[:visit value]])
+           results empty-stack]
+      (if (= (count pending) 0)
+        (native-first-datum results)
+        (let [task (native-first-datum pending)
+              pending (rest pending)
+              tag (native-first-datum task)
+              payload (native-first-datum (native-rest-list task))]
+          (if (scalar-id-member? [:assemble] tag)
+            (let [kind payload
+                  ; Encoded values are Vectors. A nil marker delimits siblings.
+                  assembled (loop [remaining results children empty-stack]
+                              (let [child (native-first-datum remaining)]
+                                (if (= :nil (native-value-kind child))
+                                  [children (rest remaining)]
+                                  (recur (rest remaining)
+                                         (native-list-prepend-vector children [child])))))
+                  children (nth assembled 0)
+                  outer-results (nth assembled 1)
+                  next-results
+                  (if (scalar-id-member? [:map] kind)
+                    (let [members
+                          (loop [remaining children entries empty-stack]
+                            (if (= (count remaining) 0)
+                              (native-list-to-set entries)
+                              (let [tail (rest remaining)
+                                    entry [:entry (native-first-datum remaining)
+                                                  (native-first-datum tail)]]
+                                (recur (rest tail) (native-list-prepend-vector entries [entry])))))]
+                      (native-list-prepend-vector outer-results [[kind members]]))
+                    (if (scalar-id-member? [:set] kind)
+                      (native-list-prepend-vector outer-results [[kind (native-list-to-set children)]])
+                      (native-list-prepend-vector outer-results [[kind (native-traversal-items children)]])))]
+              (recur pending next-results))
+            (let [kind (native-value-kind payload)]
+              (if (ae-exact-digest-ref? payload)
+                (recur pending (native-list-prepend-vector
+                                 results [[:digest-ref (native-map-ordinal payload :digest-ref)]]))
+                (if (scalar-id-member? [:map :vector :set :list] kind)
+                  (let [children (if (= :map kind)
+                                   (ae-map-children payload)
+                                   (native-traversal-items payload))
+                        tasks (loop [remaining (native-list-prepend-vector empty-stack children)
+                                     reversed empty-stack]
+                                (if (= (count remaining) 0)
+                                  (native-traversal-items (ae-reverse-list reversed))
+                                  (recur (rest remaining)
+                                         (native-list-prepend-vector reversed
+                                           [[:visit (native-first-datum remaining)]]))))
+                        pending (native-list-prepend-vector pending [[:assemble kind]])]
+                    (recur (ae-push-children tasks pending)
+                           (native-list-prepend-vector results [nil])))
+                  (recur pending
+                         (if (= :nil kind)
+                           (native-list-prepend-vector results [[:nil]])
+                           (if (scalar-id-member? [:boolean :integer :string :symbol :keyword :character] kind)
+                             (native-list-prepend-vector results [[kind payload]])
+                             (native-list-prepend-vector results [[:unsupported-scalar payload]])))))))))))))
+
+(defn ae-request-key-for-preimage [requests preimage]
+  (let [preimage (native-first-datum (native-datum-list preimage))
+        intern-key (ae-digest-intern-key preimage)]
+    (loop [requests requests]
+      (if (= (native-collection-count requests) 0)
+        (native-first-datum (native-datum-list nil))
+        (let [request (native-first-map requests)
+              preimage (native-map-datum request :preimage)
+              stored-key (ae-digest-intern-key preimage)]
+          (if (native-data-equal? stored-key intern-key)
+            (native-map-datum request :key)
+            (recur (native-rest-list requests))))))))
+
+(defn ae-add-digest-request [state :- Map preimage :- Map]
+  (let [request-vector (native-traversal-items (native-map-datum state :requests))
+        requests (native-list-prepend-vector (native-rest-list []) request-vector)
+        existing (ae-request-key-for-preimage requests preimage)]
+    (if (= :nil (native-value-kind existing))
+      (let [ordinal (native-map-ordinal state :next-ordinal)
+            dependencies
+            (ae-order-digest-dependencies
+             requests
+             (ae-collect-digest-refs preimage []))
+            request {:key ordinal
+                     :ordinal ordinal
+                     :algorithm :sha256
+                     :encoding :uniform/canonical-edn-v1
+                     :depends-on dependencies
+                     :preimage preimage}
+            updated-requests (conj request-vector request)
+            next-state {:next-ordinal (native-collection-count updated-requests)
+                        :requests updated-requests}]
+        {:state (native-first-map (native-list-prepend-vector (native-rest-list []) [next-state]))
+         :ref (ae-digest-ref (native-first-datum (native-datum-list ordinal)))})
+      {:state state
+       :ref (ae-digest-ref existing)})))
+
+(defn ae-value-entry-count [value]
+  (let [kind (native-value-kind value)]
+    (if (= :nil kind)
+      0
+      (if (scalar-id-member? [:map :vector :set :list] kind)
+        (native-collection-count value)
+        1))))
+
+(defn ae-physical-semantic-key? [map-key value]
+  (if (= :keyword (native-value-kind map-key))
+    (if (scalar-id-member? [:actual-path-provenance :actual-source-path :actual-path
+                           :source-path :workspace-root :invocation-root :request-source
+                           :source-root :root-path :directory :path]
+                          map-key)
+      true
+      (if (scalar-id-member? [:logical-source-path] map-key)
+        (if (ae-logical-source-path? value) false true)
+        (if (scalar-id-member? [:file :source] map-key)
+          (if (= :string (native-value-kind value))
+            (if (ae-sha256-id? value) false true)
+            false)
+          false)))
+    false))
+
+(defn ae-map-entry-paths-neutral? [entries :- List]
+  (loop [entries entries]
+    (if (= (count entries) 0)
+      true
+      (let [entry (native-first-datum entries)
+            map-key (native-first-datum entry)
+            map-value (native-first-datum (native-rest-list entry))]
+        (if (ae-physical-semantic-key? map-key map-value)
+          false
+          (recur (rest entries)))))))
+
+(defn ae-path-neutral-semantic-value? [value]
+  (loop [pending (native-datum-list value)]
+    (if (= (count pending) 0)
+      true
+      (let [value (native-first-datum pending)
+            pending (rest pending)]
+        (if (ae-exact-digest-ref? value)
+          false
+          (if (= :map (native-value-kind value))
+            (let [entries (native-map-entry-list value)]
+              (if (ae-map-entry-paths-neutral? entries)
+                (recur (ae-push-children (ae-map-entry-children entries) pending))
+                false))
+            (recur (ae-push-children (native-traversal-items value) pending))))))))
+
+(defn ae-source-revision-valid? [revision]
+  (if (ae-exact-key-list?
+       revision
+       '(:owner :source-language :logical-source-path
+         :source-content-hash :source-byte-count
+         :plan-semantic-hash :functions-semantic-hash
+         :builder-function :builder-semantic-hash
+         :function-shapes))
+    (if (= :keyword (native-value-kind (native-map-datum revision :owner)))
+      (if (let [language (native-map-datum revision :source-language)]
+            (if (= :keyword (native-value-kind language))
+              (scalar-id-member? [:uniform] language)
+              false))
+        (if (ae-logical-source-path?
+             (native-map-datum revision :logical-source-path))
+            (if (ae-sha256-id? (native-map-datum revision :source-content-hash))
+              (if (ae-positive-integer? (native-map-datum revision :source-byte-count))
+                (if (ae-sha256-id? (native-map-datum revision :plan-semantic-hash))
+                  (if (ae-sha256-id?
+                       (native-map-datum revision :functions-semantic-hash))
+                    (if (= :symbol (native-value-kind (native-map-datum revision :builder-function)))
+                      (if (ae-sha256-id?
+                           (native-map-datum revision :builder-semantic-hash))
+                        (if (= :map (native-value-kind (native-map-datum revision :function-shapes)))
+                          (if (ae-nonempty? (native-map-datum revision :function-shapes))
+                            (ae-path-neutral-semantic-value? revision)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-projection-contract-valid? [contract]
+  (if (ae-exact-key-list?
+       contract
+       '(:contract-kind :contract-version :profile :target
+         :required-semantic-projections :required-fact-families
+         :required-identity-subjects))
+    (if (= :keyword (native-value-kind (native-map-datum contract :contract-kind)))
+      (if (if (ae-nonnegative-integer? (native-map-datum contract :contract-version))
+            (= (native-map-ordinal contract :contract-version) 1)
+            false)
+        (if (= :keyword (native-value-kind (native-map-datum contract :profile)))
+          (if (= :keyword (native-value-kind (native-map-datum contract :target)))
+            (if (ae-keyword-vector?
+                 (native-map-datum contract :required-semantic-projections))
+              (if (ae-keyword-vector?
+                   (native-map-datum contract :required-fact-families))
+                (if (ae-keyword-vector?
+                     (native-map-datum contract :required-identity-subjects))
+                  (if (ae-all-unique?
+                       (native-map-datum contract :required-semantic-projections) [])
+                    (if (ae-all-unique?
+                         (native-map-datum contract :required-fact-families) [])
+                      (ae-all-unique?
+                       (native-map-datum contract :required-identity-subjects) [])
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-projection-valid? [projection]
+  (if (ae-exact-key-list?
+       projection '(:name :role :entry-count :value))
+    (if (= :keyword (native-value-kind (native-map-datum projection :name)))
+      (if (= :keyword (native-value-kind (native-map-datum projection :role)))
+        (if (ae-nonnegative-integer? (native-map-datum projection :entry-count))
+          (if (= (native-map-ordinal projection :entry-count)
+                 (ae-value-entry-count (native-map-datum projection :value)))
+            (ae-path-neutral-semantic-value? (native-map-datum projection :value))
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-projections-valid? [projections names]
+  (loop [projections (native-list-prepend-vector
+                      (native-rest-list []) (native-traversal-items projections))
+         names (native-traversal-items names)]
+    (if (native-nonempty? projections)
+      (let [projection (native-first-datum projections)]
+        (if (ae-projection-valid? projection)
+          (let [name (native-map-datum projection :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list projections) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
+
+(defn ae-fact-disposition-valid? [fact]
+  (let [disposition (native-map-datum fact :disposition)
+        input (native-map-datum fact :input)
+        output (native-map-datum fact :output)
+        input-count (native-map-ordinal fact :input-count)
+        output-count (native-map-ordinal fact :output-count)]
+    (if (= :keyword (native-value-kind disposition))
+      (if (scalar-id-member? [:preserved] disposition)
+        (if (native-data-equal? input output)
+          (= input-count output-count)
+          false)
+        (if (scalar-id-member? [:invalidated] disposition)
+          (if (= :nil (native-value-kind output))
+            (= output-count 0)
+            false)
+          (if (scalar-id-member? [:regenerated] disposition)
+            (if (= :nil (native-value-kind output))
+              false
+              (= output-count (ae-value-entry-count output)))
+            false)))
+      false)))
+
+(defn ae-fact-transition-valid? [fact]
+  (if (ae-exact-key-list?
+       fact
+       '(:name :disposition :input :output
+         :input-count :output-count :evidence-ids))
+    (if (= :keyword (native-value-kind (native-map-datum fact :name)))
+      (if (ae-nonnegative-integer? (native-map-datum fact :input-count))
+        (if (ae-nonnegative-integer? (native-map-datum fact :output-count))
+          (if (= (native-map-ordinal fact :input-count)
+                 (ae-value-entry-count (native-map-datum fact :input)))
+            (if (ae-sha256-vector? (native-map-datum fact :evidence-ids))
+              (if (ae-nonempty? (native-map-datum fact :evidence-ids))
+                (if (ae-path-neutral-semantic-value? (native-map-datum fact :input))
+                  (if (ae-path-neutral-semantic-value?
+                       (native-map-datum fact :output))
+                    (ae-fact-disposition-valid? fact)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-fact-transitions-valid? [facts names]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         names (native-traversal-items names)]
+    (if (native-nonempty? facts)
+      (let [fact (native-first-datum facts)]
+        (if (ae-fact-transition-valid? fact)
+          (let [name (native-map-datum fact :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list facts) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
+
+(defn ae-effect-capability-relation-valid? [relation]
+  (if (ae-exact-key-list?
+       relation
+       '(:effect-facts :capability-facts :capability-proof-facts
+         :effect-order :provider-selections :grant-scopes))
+    (ae-path-neutral-semantic-value? relation)
+    false))
+
+(defn ae-proof-composite-valid? [proof]
+  (if (ae-exact-key-list?
+       proof
+       '(:proof-records :proof-certificate-table
+         :proof-summary :proof-usage))
+    (ae-path-neutral-semantic-value? proof)
+    false))
+
+(defn ae-names-for-disposition [facts disposition result]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         result (native-traversal-items result)]
+    (if (native-nonempty? facts)
+      (let [fact (native-first-datum facts)
+            actual (native-map-datum fact :disposition)]
+        (recur
+         (native-rest-list facts)
+         (if (scalar-id-member? [disposition] actual)
+           (conj result (native-map-datum fact :name))
+           result)))
+      (native-first-datum (native-datum-list result)))))
+
+(defn ae-preservation-valid? [preservation facts fact-names]
+  (if (ae-exact-key-list?
+       preservation
+       '(:requires :preserves :invalidates :regenerates
+         :residual-checks))
+    (let [requires (native-map-datum preservation :requires)
+          preserves (native-map-datum preservation :preserves)
+          invalidates (native-map-datum preservation :invalidates)
+          regenerates (native-map-datum preservation :regenerates)
+          residual-checks (native-map-datum preservation :residual-checks)]
+      (if (ae-keyword-vector? requires)
+        (if (ae-keyword-vector? preserves)
+          (if (ae-keyword-vector? invalidates)
+            (if (ae-keyword-vector? regenerates)
+              (if (ae-keyword-vector? residual-checks)
+                (if (native-data-equal? requires fact-names)
+                  (if (native-data-equal?
+                       preserves (ae-names-for-disposition facts :preserved []))
+                    (if (native-data-equal?
+                         invalidates (ae-names-for-disposition facts :invalidated []))
+                      (native-data-equal?
+                       regenerates (ae-names-for-disposition facts :regenerated []))
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn ae-identity-subject-valid? [subject]
+  (if (ae-exact-key-list?
+       subject '(:name :domain :preimage :observed-id))
+    (if (= :keyword (native-value-kind (native-map-datum subject :name)))
+      (if (= :keyword (native-value-kind (native-map-datum subject :domain)))
+        (if (ae-path-neutral-semantic-value? (native-map-datum subject :preimage))
+          (ae-sha256-id? (native-map-datum subject :observed-id))
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-identity-subjects-valid? [subjects names]
+  (loop [subjects (native-list-prepend-vector
+                   (native-rest-list []) (native-traversal-items subjects))
+         names (native-traversal-items names)]
+    (if (native-nonempty? subjects)
+      (let [subject (native-first-datum subjects)]
+        (if (ae-identity-subject-valid? subject)
+          (let [name (native-map-datum subject :name)]
+            (if (scalar-id-member? names name)
+              {:valid? false :names names}
+              (recur (native-rest-list subjects) (conj names name))))
+          {:valid? false :names names}))
+      {:valid? true :names names})))
+
+(defn ae-lineage-record-valid? [record]
+  (if (ae-exact-key-list?
+       record
+       '(:stage :artifact-kind :semantic-id :artifact-id
+         :verification-id :relation))
+    (if (= :keyword (native-value-kind (native-map-datum record :stage)))
+      (if (= :keyword (native-value-kind (native-map-datum record :artifact-kind)))
+        (if (ae-sha256-id? (native-map-datum record :semantic-id))
+          (if (ae-sha256-id? (native-map-datum record :artifact-id))
+            (if (ae-sha256-id? (native-map-datum record :verification-id))
+              (= :keyword (native-value-kind (native-map-datum record :relation)))
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn ae-lineage-valid? [lineage artifact-ids]
+  (loop [lineage (native-list-prepend-vector
+                  (native-rest-list []) (native-traversal-items lineage))
+         artifact-ids (native-traversal-items artifact-ids)]
+    (if (native-nonempty? lineage)
+      (let [record (native-first-datum lineage)]
+        (if (ae-lineage-record-valid? record)
+          (let [artifact-id (native-map-datum record :artifact-id)]
+            (if (scalar-id-member? artifact-ids artifact-id)
+              false
+              (recur (native-rest-list lineage) (conj artifact-ids artifact-id))))
+          false))
+      true)))
+
+(defn ae-reference-edge-valid? [edge node-ids]
+  (if (ae-exact-key-list? edge '(:from :role :to))
+    (let [from (native-map-datum edge :from)
+          to (native-map-datum edge :to)]
+      (if (ae-scalar-identity? from)
+        (if (ae-scalar-identity? to)
+          (if (= :keyword (native-value-kind (native-map-datum edge :role)))
+            (if (scalar-id-member? node-ids from)
+              (scalar-id-member? node-ids to)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn ae-reference-edges-valid? [edges node-ids]
+  (loop [edges (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items edges))]
+    (if (native-nonempty? edges)
+      (if (ae-reference-edge-valid? (native-first-datum edges) node-ids)
+        (recur (native-rest-list edges))
+        false)
+      true)))
+
+(defn ae-scalar-identity-vector? [values]
+  (reference-id-vector? values))
+
+(defn ae-reference-neighbors [edges :- List node-id result]
+  (loop [edges edges result (native-traversal-items result)]
+    (if (native-nonempty? edges)
+      (let [edge (native-first-datum edges)]
+        (recur
+         (native-rest-list edges)
+         (if (scalar-id-member? [node-id] (native-map-datum edge :from))
+           (conj result (native-map-datum edge :to))
+           result)))
+      result)))
+
+(defn ae-reference-graph-validation
+  [root-id edges]
+  (let [empty-list (native-rest-list [])
+        empty-vector (native-traversal-items [])
+        edges (native-list-prepend-vector empty-list (native-traversal-items edges))]
+    ; Preserve FIFO discovery by draining each layer before starting the next.
+    ; The depth witness has one entry per completed layer.
+    (loop [pending (native-datum-list root-id)
+           next-layer empty-vector
+           depth empty-list
+           reachable empty-vector
+           maximum-depth (native-collection-count empty-list)]
+      (if (native-nonempty? pending)
+        (let [node-id (native-first-datum pending)
+              remaining (native-rest-list pending)]
+          (if (scalar-id-member? reachable node-id)
+            (recur remaining next-layer depth reachable maximum-depth)
+            (recur remaining
+                   (ae-reference-neighbors edges node-id next-layer)
+                   depth
+                   (conj reachable node-id)
+                   (native-collection-count depth))))
+        (if (native-nonempty? next-layer)
+          (recur (native-list-prepend-vector empty-list next-layer)
+                 empty-vector
+                 (native-list-prepend-vector depth [nil])
+                 reachable
+                 maximum-depth)
+          {:valid? true :reachable reachable :maximum-depth maximum-depth})))))
+
+(defn ae-reference-closure-valid? [closure]
+  (if (ae-exact-key-list?
+       (native-first-datum (native-datum-list closure))
+       '(:root-id :node-ids :edges
+         :fact-reference-ids :origin-reference-ids
+         :proof-reference-ids :runtime-check-reference-ids
+         :observed-node-count :observed-edge-count
+         :observed-maximum-depth))
+    (let [root-id (native-map-datum closure :root-id)
+          node-ids (native-map-datum closure :node-ids)
+          edges (native-map-datum closure :edges)]
+      (if (ae-scalar-identity-vector? node-ids)
+        (if (ae-nonempty? node-ids)
+          (if (= :vector (native-value-kind edges))
+            (if (ae-nonnegative-integer? (native-map-datum closure :observed-node-count))
+              (if (ae-nonnegative-integer? (native-map-datum closure :observed-edge-count))
+                (if (ae-nonnegative-integer? (native-map-datum closure :observed-maximum-depth))
+                  (let [node-count (native-map-ordinal closure :observed-node-count)
+                        edge-count (native-map-ordinal closure :observed-edge-count)
+                        depth (native-map-ordinal closure :observed-maximum-depth)]
+                    (if (= node-count (native-collection-count node-ids))
+                      (if (= edge-count (native-collection-count edges))
+                        (if (ae-scalar-identity? root-id)
+                          (if (ae-all-unique? node-ids [])
+                            (if (scalar-id-member? node-ids root-id)
+                              (if (ae-reference-edges-valid? edges node-ids)
+                                (if (ae-scalar-identity-vector?
+                                     (native-map-datum closure :fact-reference-ids))
+                                  (if (ae-scalar-identity-vector?
+                                       (native-map-datum closure :origin-reference-ids))
+                                    (if (ae-scalar-identity-vector?
+                                         (native-map-datum closure :proof-reference-ids))
+                                      (if (ae-scalar-identity-vector?
+                                           (native-map-datum closure :runtime-check-reference-ids))
+                                        (let [graph (ae-reference-graph-validation root-id edges)]
+                                          (if (scalar-id-member? [true] (native-map-datum graph :valid?))
+                                            (if (= node-count (native-collection-count
+                                                               (native-map-datum graph :reachable)))
+                                              (= depth (native-map-ordinal graph :maximum-depth))
+                                              false)
+                                            false))
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false))
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn ae-actual-path-provenance-valid? [provenance]
+  (if (ae-exact-key-list?
+       provenance '(:source-path :workspace-root :invocation-root))
+    (let [source-path (native-map-datum provenance :source-path)
+          workspace-root (native-map-datum provenance :workspace-root)
+          invocation-root (native-map-datum provenance :invocation-root)]
+      (if (= :string (native-value-kind source-path))
+        (if (ae-nonempty? source-path)
+          (if (= :string (native-value-kind workspace-root))
+            (if (ae-nonempty? workspace-root)
+              (if (= :string (native-value-kind invocation-root))
+                (ae-nonempty? invocation-root)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn ae-descriptor-shape-valid? [descriptor]
+  (ae-exact-key-list?
+   descriptor
+   '(:artifact :schema-version :stage :artifact-kind
+     :source-revision :projection-contract :semantic-projections
+     :fact-transitions :effect-capability-relation :proof-composite
+     :preservation :identity-subjects :lineage :reference-closure
+     :actual-path-provenance)))
+
+(defn ae-descriptor-validation [descriptor]
+  (if (ae-descriptor-shape-valid? descriptor)
+    (let [contract (native-map-datum descriptor :projection-contract)
+          projections (native-map-datum descriptor :semantic-projections)
+          facts (native-map-datum descriptor :fact-transitions)
+          identities (native-map-datum descriptor :identity-subjects)
+          lineage (native-map-datum descriptor :lineage)
+          artifact (native-map-datum descriptor :artifact)
+          schema-version (native-map-datum descriptor :schema-version)
+          projection-validation
+          (if (= :vector (native-value-kind projections))
+            (ae-projections-valid? projections [])
+            {:valid? false :names (native-traversal-items [])})
+          fact-validation
+          (if (= :vector (native-value-kind facts))
+            (ae-fact-transitions-valid? facts [])
+            {:valid? false :names (native-traversal-items [])})
+          identity-validation
+          (if (= :vector (native-value-kind identities))
+            (ae-identity-subjects-valid? identities [])
+            {:valid? false :names (native-traversal-items [])})]
+      (if (if (= :keyword (native-value-kind artifact))
+            (scalar-id-member? [:uniform/private-authenticated-envelope-descriptor] artifact)
+            false)
+        (if (if (ae-nonnegative-integer? schema-version)
+              (scalar-id-member? [2] schema-version)
+              false)
+          (if (= :keyword (native-value-kind (native-map-datum descriptor :stage)))
+            (if (= :keyword (native-value-kind (native-map-datum descriptor :artifact-kind)))
+              (if (ae-source-revision-valid?
+                   (native-map-datum descriptor :source-revision))
+                (if (ae-projection-contract-valid? contract)
+                  (if (scalar-id-member? [true] (native-map-datum projection-validation :valid?))
+                    (if (ae-nonempty? projections)
+                      (if (native-data-equal?
+                           (native-map-datum projection-validation :names)
+                           (native-map-datum contract :required-semantic-projections))
+                          (if (scalar-id-member? [true] (native-map-datum fact-validation :valid?))
+                            (if (ae-nonempty? facts)
+                              (if (native-data-equal?
+                                   (native-map-datum fact-validation :names)
+                                   (native-map-datum contract :required-fact-families))
+                                  (if (ae-effect-capability-relation-valid?
+                                       (native-map-datum descriptor :effect-capability-relation))
+                                    (if (ae-proof-composite-valid?
+                                         (native-map-datum descriptor :proof-composite))
+                                      (if (ae-preservation-valid?
+                                           (native-map-datum descriptor :preservation)
+                                           facts
+                                           (native-map-datum fact-validation :names))
+                                        (if (scalar-id-member? [true]
+                                             (native-map-datum identity-validation :valid?))
+                                          (if (ae-nonempty? identities)
+                                            (if (native-data-equal?
+                                                 (native-map-datum identity-validation :names)
+                                                 (native-map-datum contract :required-identity-subjects))
+                                                (if (= :vector (native-value-kind lineage))
+                                                  (if (ae-nonempty? lineage)
+                                                    (if (ae-lineage-valid?
+                                                           lineage [])
+                                                        (if (ae-reference-closure-valid?
+                                                             (native-map-datum descriptor :reference-closure))
+                                                          (if (ae-actual-path-provenance-valid?
+                                                               (native-map-datum descriptor :actual-path-provenance))
+                                                            {:valid? true
+                                                             :reason :accepted}
+                                                            {:valid? false
+                                                             :reason
+                                                             :actual-path-provenance})
+                                                          {:valid? false
+                                                           :reason
+                                                           :reference-closure})
+                                                        {:valid? false
+                                                         :reason :lineage})
+                                                    {:valid? false
+                                                     :reason :empty-lineage})
+                                                  {:valid? false
+                                                   :reason :lineage-shape})
+                                                {:valid? false
+                                                 :reason
+                                                 :identity-contract})
+                                            {:valid? false
+                                             :reason :empty-identities})
+                                          {:valid? false
+                                           :reason :identity-subjects})
+                                        {:valid? false
+                                         :reason :preservation})
+                                      {:valid? false
+                                       :reason :proof-composite})
+                                    {:valid? false
+                                     :reason :effect-capability-relation})
+                                  {:valid? false :reason :fact-contract})
+                              {:valid? false :reason :empty-facts})
+                            {:valid? false :reason :fact-transitions})
+                          {:valid? false :reason :projection-contract})
+                      {:valid? false :reason :empty-projections})
+                    {:valid? false :reason :semantic-projections})
+                  {:valid? false :reason :contract})
+                {:valid? false :reason :source-revision})
+              {:valid? false :reason :artifact-kind})
+            {:valid? false :reason :stage})
+          {:valid? false :reason :schema-version})
+        {:valid? false :reason :artifact}))
+    {:valid? false :reason :descriptor-shape}))
+
+(defn ae-rejection [descriptor reason phase]
+  (native-first-map
+   (native-datum-list
+    {:status :rejected
+     :fatal? true
+     :artifact-template nil
+     :digest-requests []
+     :digest-graph-roots []
+     :diagnostics
+     [{:artifact :uniform/authenticated-envelope-rejection
+       :schema-version 1
+       :diagnostic-family :coordinator-mapped
+       :reason reason
+       :phase phase
+       :stage
+       (if (= :map (native-value-kind descriptor))
+         (native-map-datum descriptor :stage)
+         (native-first-datum (native-datum-list :unknown)))
+       :artifact-kind
+       (if (= :map (native-value-kind descriptor))
+         (native-map-datum descriptor :artifact-kind)
+         (native-first-datum (native-datum-list :unknown)))
+       :remediation :reconstruct-envelope-from-fresh-stage-products}]
+     :containment {:fatal? true
+                   :stop-after :authenticated-envelope
+                   :downstream-artifacts-forbidden true}
+     :claim-boundary [:content-and-context-consistency
+                      :coordinator-assigns-normative-diagnostic-id]})))
+
+(defn ae-build-projection-bindings
+  [projections contract-id state :- Map result]
+  (loop [projections (native-list-prepend-vector
+                      (native-rest-list []) (native-traversal-items projections))
+         state state
+         result (native-traversal-items result)]
+    (if (= (native-collection-count projections) 0)
+      {:state state :bindings result}
+      (let [projection (native-first-datum projections)
+            content-request
+            (ae-add-digest-request
+             state
+             {:domain :uniform/authenticated-envelope-projection-content-v1
+              :projection-name (native-map-datum projection :name)
+              :projection-role (native-map-datum projection :role)
+              :semantic-value (native-map-datum projection :value)})
+            content-id (native-map-datum content-request :ref)
+            binding-request
+            (ae-add-digest-request
+             (native-first-map (native-datum-list (native-map-datum content-request :state)))
+             {:domain :uniform/authenticated-envelope-projection-binding-v1
+              :contract-id contract-id
+              :projection-name (native-map-datum projection :name)
+              :projection-role (native-map-datum projection :role)
+              :entry-count (native-map-datum projection :entry-count)
+              :content-id content-id})
+            binding-id (native-map-datum binding-request :ref)
+            binding
+            {:name (native-map-datum projection :name)
+             :role (native-map-datum projection :role)
+             :entry-count (native-map-datum projection :entry-count)
+             :content-id content-id
+             :binding-id binding-id}]
+        (recur
+         (native-rest-list projections)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
+         (conj result binding))))))
+
+(defn ae-build-fact-transition-bindings
+  [facts contract-id state :- Map result]
+  (loop [facts (native-list-prepend-vector
+                (native-rest-list []) (native-traversal-items facts))
+         state state
+         result (native-traversal-items result)]
+    (if (= (native-collection-count facts) 0)
+      {:state state :bindings result}
+      (let [fact (native-first-datum facts)
+            input-request
+            (ae-add-digest-request
+             state
+             {:domain :uniform/authenticated-envelope-fact-input-v1
+              :fact-name (native-map-datum fact :name)
+              :semantic-value (native-map-datum fact :input)})
+            input-id (native-map-datum input-request :ref)
+            output-request
+            (ae-add-digest-request
+             (native-first-map (native-datum-list (native-map-datum input-request :state)))
+             {:domain :uniform/authenticated-envelope-fact-output-v1
+              :fact-name (native-map-datum fact :name)
+              :semantic-value (native-map-datum fact :output)})
+            output-id (native-map-datum output-request :ref)
+            binding-request
+            (ae-add-digest-request
+             (native-first-map (native-datum-list (native-map-datum output-request :state)))
+             {:domain :uniform/authenticated-envelope-fact-transition-v1
+              :contract-id contract-id
+              :fact-name (native-map-datum fact :name)
+              :disposition (native-map-datum fact :disposition)
+              :input-content-id input-id
+              :output-content-id output-id
+              :input-count (native-map-datum fact :input-count)
+              :output-count (native-map-datum fact :output-count)
+              :evidence-ids (native-map-datum fact :evidence-ids)})
+            binding-id (native-map-datum binding-request :ref)
+            binding
+            {:name (native-map-datum fact :name)
+             :disposition (native-map-datum fact :disposition)
+             :input-content-id input-id
+             :output-content-id output-id
+             :input-count (native-map-datum fact :input-count)
+             :output-count (native-map-datum fact :output-count)
+             :evidence-ids (native-map-datum fact :evidence-ids)
+             :binding-id binding-id}]
+        (recur
+         (native-rest-list facts)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
+         (conj result binding))))))
+
+(defn ae-build-identity-bindings [subjects state :- Map result checks]
+  (loop [subjects (native-list-prepend-vector
+                   (native-rest-list []) (native-traversal-items subjects))
+         state state
+         result (native-traversal-items result)
+         checks (native-traversal-items checks)]
+    (if (= (native-collection-count subjects) 0)
+      {:state state :bindings result :checks checks}
+      (let [subject (native-first-datum subjects)
+            identity-request
+            (ae-add-digest-request
+             state
+             {:domain (native-map-datum subject :domain)
+              :semantic-input (native-map-datum subject :preimage)})
+            computed-id (native-map-datum identity-request :ref)
+            binding-request
+            (ae-add-digest-request
+             (native-first-map (native-datum-list (native-map-datum identity-request :state)))
+             {:domain :uniform/authenticated-envelope-identity-binding-v1
+              :identity-name (native-map-datum subject :name)
+              :identity-domain (native-map-datum subject :domain)
+              :computed-id computed-id
+              :observed-id (native-map-datum subject :observed-id)})
+            binding-id (native-map-datum binding-request :ref)
+            binding {:name (native-map-datum subject :name)
+                     :domain (native-map-datum subject :domain)
+                     :computed-id computed-id
+                     :observed-id (native-map-datum subject :observed-id)
+                     :binding-id binding-id}
+            check {:name (native-map-datum subject :name)
+                   :domain (native-map-datum subject :domain)
+                   :computed-id computed-id
+                   :observed-id (native-map-datum subject :observed-id)}]
+        (recur
+         (native-rest-list subjects)
+         (native-first-map (native-datum-list (native-map-datum binding-request :state)))
+         (conj result binding)
+         (conj checks check))))))
+
+(defn ae-build-accepted-template [descriptor]
+  (let [initial-state {:next-ordinal 0 :requests []}
+        contract-request
+        (ae-add-digest-request
+         initial-state
+         {:domain :uniform/authenticated-envelope-contract-v1
+          :projection-contract (native-map-datum descriptor :projection-contract)})
+        contract-id (native-map-datum contract-request :ref)
+        source-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum contract-request :state)))
+         {:domain :uniform/authenticated-envelope-source-revision-v1
+          :source-revision (native-map-datum descriptor :source-revision)})
+        source-revision-id (native-map-datum source-request :ref)
+        projection-product
+        (ae-build-projection-bindings
+         (native-map-datum descriptor :semantic-projections)
+         contract-id (native-first-map (native-datum-list (native-map-datum source-request :state))) [])
+        projection-bindings (native-map-datum projection-product :bindings)
+        projection-set-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum projection-product :state)))
+         {:domain :uniform/authenticated-envelope-projection-set-v1
+          :contract-id contract-id
+          :bindings projection-bindings})
+        projection-set-id (native-map-datum projection-set-request :ref)
+        fact-product
+        (ae-build-fact-transition-bindings
+         (native-map-datum descriptor :fact-transitions)
+         contract-id (native-first-map (native-datum-list (native-map-datum projection-set-request :state))) [])
+        fact-bindings (native-map-datum fact-product :bindings)
+        fact-set-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum fact-product :state)))
+         {:domain :uniform/authenticated-envelope-fact-transition-set-v1
+          :contract-id contract-id
+          :bindings fact-bindings})
+        fact-set-id (native-map-datum fact-set-request :ref)
+        relation-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum fact-set-request :state)))
+         {:domain
+          :uniform/authenticated-envelope-effect-capability-relation-v1
+          :relation (native-map-datum descriptor :effect-capability-relation)
+          :fact-transition-set-id fact-set-id})
+        relation-id (native-map-datum relation-request :ref)
+        proof-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum relation-request :state)))
+         {:domain :uniform/authenticated-envelope-proof-composite-v1
+          :proof-composite (native-map-datum descriptor :proof-composite)
+          :effect-capability-relation-id relation-id})
+        proof-composite-id (native-map-datum proof-request :ref)
+        preservation-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum proof-request :state)))
+         {:domain :uniform/authenticated-envelope-preservation-v1
+          :preservation (native-map-datum descriptor :preservation)
+          :fact-transition-set-id fact-set-id
+          :proof-composite-id proof-composite-id})
+        preservation-id (native-map-datum preservation-request :ref)
+        identity-product
+        (ae-build-identity-bindings
+         (native-map-datum descriptor :identity-subjects)
+         (native-first-map (native-datum-list (native-map-datum preservation-request :state))) [] [])
+        identity-bindings (native-map-datum identity-product :bindings)
+        identity-checks (native-map-datum identity-product :checks)
+        identity-set-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum identity-product :state)))
+         {:domain :uniform/authenticated-envelope-identity-set-v1
+          :contract-id contract-id
+          :bindings identity-bindings})
+        identity-set-id (native-map-datum identity-set-request :ref)
+        lineage-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum identity-set-request :state)))
+         {:domain :uniform/authenticated-envelope-lineage-v1
+          :lineage (native-map-datum descriptor :lineage)})
+        lineage-id (native-map-datum lineage-request :ref)
+        reference-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum lineage-request :state)))
+         {:domain :uniform/authenticated-envelope-reference-closure-v1
+          :reference-closure (native-map-datum descriptor :reference-closure)})
+        reference-closure-id (native-map-datum reference-request :ref)
+        semantic-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum reference-request :state)))
+         {:domain :uniform/authenticated-envelope-semantic-identity-v1
+          :schema-version 2
+          :stage (native-map-datum descriptor :stage)
+          :artifact-kind (native-map-datum descriptor :artifact-kind)
+          :source-revision-id source-revision-id
+          :contract-id contract-id
+          :semantic-projection-set-id projection-set-id
+          :fact-transition-set-id fact-set-id
+          :effect-capability-relation-id relation-id
+          :proof-composite-id proof-composite-id
+          :preservation-id preservation-id
+          :identity-set-id identity-set-id
+          :lineage-id lineage-id
+          :reference-closure-id reference-closure-id})
+        semantic-id (native-map-datum semantic-request :ref)
+        artifact-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum semantic-request :state)))
+         {:domain :uniform/authenticated-envelope-artifact-v1
+          :schema-version 2
+          :stage (native-map-datum descriptor :stage)
+          :artifact-kind (native-map-datum descriptor :artifact-kind)
+          :semantic-id semantic-id})
+        artifact-id (native-map-datum artifact-request :ref)
+        semantic-template-base
+        {:artifact :uniform/authenticated-envelope
+         :schema-version 2
+         :stage (native-map-datum descriptor :stage)
+         :artifact-kind (native-map-datum descriptor :artifact-kind)
+         :contract-id contract-id
+         :source-revision-id source-revision-id
+         :semantic-projection-bindings projection-bindings
+         :semantic-projection-set-id projection-set-id
+         :fact-transition-bindings fact-bindings
+         :fact-transition-set-id fact-set-id
+         :effect-capability-relation-id relation-id
+         :proof-composite-id proof-composite-id
+         :preservation-id preservation-id
+         :identity-bindings identity-bindings
+         :identity-set-id identity-set-id
+         :lineage-id lineage-id
+         :reference-closure-id reference-closure-id
+         :reference-depth-metric :ordered-shortest-discovery-depth
+         :semantic-id semantic-id
+         :artifact-id artifact-id
+         :semantic-authority :uniform-source
+         :host-role :validation-hashing-and-instantiation
+         :claim-boundary [:content-and-context-consistency
+                          :not-a-release-signature
+                          :not-proof-of-verifier-correctness]
+         :self-hosted? false
+         :clojure-seed-boundary? true}
+        semantic-root-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum artifact-request :state)))
+         {:domain :uniform/authenticated-envelope-semantic-root-v1
+          :semantic-envelope semantic-template-base})
+        semantic-root (native-map-datum semantic-root-request :ref)
+        provenance-request
+        (ae-add-digest-request
+         (native-first-map (native-datum-list (native-map-datum semantic-root-request :state)))
+         {:domain :uniform/authenticated-envelope-provenance-binding-v1
+          :semantic-envelope-id semantic-root
+          :actual-path-provenance
+          (native-map-datum descriptor :actual-path-provenance)})
+        provenance-root (native-map-datum provenance-request :ref)
+        artifact-template
+        (assoc
+         (assoc
+          (assoc semantic-template-base
+                 :semantic-envelope-id semantic-root)
+          :actual-path-provenance
+          (native-map-datum descriptor :actual-path-provenance))
+         :provenance-binding-id provenance-root)
+        final-state (native-first-map (native-datum-list (native-map-datum provenance-request :state)))
+        requests (native-map-datum final-state :requests)]
+    (native-first-map
+     (native-datum-list
+      {:status :accepted
+       :artifact-template artifact-template
+       :digest-requests requests
+       :digest-graph-root semantic-root
+       :digest-graph-roots [semantic-root provenance-root]
+       :semantic-envelope-root semantic-root
+       :provenance-binding-root provenance-root
+       :identity-checks identity-checks
+       :diagnostics []
+       :authority
+       {:semantic-owner :uniform-source
+        :host-role :validation-hashing-and-instantiation
+        :scope :reusable-authenticated-envelope
+        :semantic-root-path-neutral? true
+        :physical-provenance-separate? true
+        :self-hosted? false}}))))
+
+(defn authenticated-envelope-build-template [descriptor :- CompilerDatum]
+  (let [validation (ae-descriptor-validation descriptor)]
+    (if (scalar-id-member? [true] (native-map-datum validation :valid?))
+      (ae-build-accepted-template descriptor)
+      (ae-rejection descriptor (native-map-datum validation :reason) :validation))))
+
+(defn authenticated-envelope-verify-template
+  [descriptor :- CompilerDatum
+   artifact-template :- CompilerDatum
+   digest-requests :- CompilerDatum]
+  (let [expected
+        (authenticated-envelope-build-template descriptor)]
+    (if (scalar-id-member? [:rejected] (native-map-datum expected :status))
+      expected
+      (if (native-data-equal? artifact-template (native-map-datum expected :artifact-template))
+        (if (native-data-equal? digest-requests (native-map-datum expected :digest-requests))
+          (native-first-map
+           (native-datum-list
+            {:status :template-replay-passed
+             :artifact-template artifact-template
+             :digest-graph-root (native-map-datum expected :digest-graph-root)
+             :digest-graph-roots (native-map-datum expected :digest-graph-roots)
+             :semantic-envelope-root
+             (native-map-datum expected :semantic-envelope-root)
+             :provenance-binding-root
+             (native-map-datum expected :provenance-binding-root)
+             :identity-checks (native-map-datum expected :identity-checks)
+             :identity-enforcement :pending-host-resolution
+             :eligible-for-contextual-acceptance? false
+             :request-count (native-collection-count digest-requests)
+             :semantic-authority :uniform-source
+             :checks [:fresh-descriptor-replay
+                      :exact-artifact-template-replay
+                      :exact-digest-request-replay
+                      :path-neutral-semantic-root
+                      :separate-physical-provenance-root]
+             :diagnostics []}))
+          (ae-rejection descriptor
+                        (native-first-datum (native-datum-list :digest-request-replay))
+                        :verification))
+        (ae-rejection descriptor
+                      (native-first-datum (native-datum-list :artifact-template-replay))
+                      :verification)))))

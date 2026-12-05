@@ -1,6 +1,6 @@
 # SH-03 Reader Fixtures
 
-Every source case is a byte-identical co-canonical `.gravity` / `.qst` pair.
+Every source case is a byte-identical co-canonical `.uform` / `.qst` pair.
 The source extension and actual path remain provenance; neither changes the
 paired source bytes.
 

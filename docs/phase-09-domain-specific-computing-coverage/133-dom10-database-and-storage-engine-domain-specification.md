@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover database client, migration, query, and
+This domain proves that Uniform can cover database client, migration, query, and
 storage-engine slices normally written in SQL, PL/pgSQL, Java, Go, C, C++, Rust,
 Python, TypeScript, or engine-specific DSLs.
 
@@ -66,7 +66,7 @@ records, index structures, crash-recovery fixtures, and storage benchmarks.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - schema and migration code,
 - typed SQL/query builders,
@@ -77,13 +77,13 @@ Gravity should replace:
 - write-ahead log records,
 - crash-recovery and corruption fixtures.
 
-External database engines remain providers when Gravity is only a client.
+External database engines remain providers when Uniform is only a client.
 
 ## Minimum End-to-End Slice
 
 The first complete slice is a schema migration plus typed query:
 
-- Gravity source declares `User` schema, migration, and query.
+- Uniform source declares `User` schema, migration, and query.
 - Compiler emits SQL migration, prepared statement, row adapter, and transaction
   manifest.
 - Taint check rejects string-built SQL.
@@ -114,15 +114,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects string-built queries with tainted input.
+Uniform rejects string-built queries with tainted input.
 
-Gravity rejects data-loss migrations without explicit policy.
+Uniform rejects data-loss migrations without explicit policy.
 
-Gravity rejects storage layouts without binary schemas and durability evidence.
+Uniform rejects storage layouts without binary schemas and durability evidence.
 
-Gravity rejects treating provider-specific SQL behavior as portable semantics.
+Uniform rejects treating provider-specific SQL behavior as portable semantics.
 
-Gravity rejects crash-recovery claims without replay or corruption fixtures.
+Uniform rejects crash-recovery claims without replay or corruption fixtures.
 
 ## Conformance Criteria
 

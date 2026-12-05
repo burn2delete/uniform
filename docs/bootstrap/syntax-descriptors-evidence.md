@@ -2,7 +2,7 @@
 
 This increment moves source descriptor construction, empty hygiene, recursive
 host metadata cleanup, descendant traversal, native carrier qualification,
-root-current checks and form/literal index algorithms into `gravity.syntax`.
+root-current checks and form/literal index algorithms into `uniform.syntax`.
 Bootstrap retains compatibility wrappers and process-local seed configuration:
 the transaction Var, supported-runtime flag, literal-operation defaults and
 immutable root snapshots. The stage receives these through explicit ports;

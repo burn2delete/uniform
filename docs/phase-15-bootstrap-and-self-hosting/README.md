@@ -1,13 +1,13 @@
 # Phase 15 - Bootstrap and Self-Hosting
 
-Defines how Gravity moves from a seed compiler to a mostly self-hosted compiler.
+Defines how Uniform moves from a seed compiler to a mostly self-hosted compiler.
 
 ## Documents
 
 - [203 BOOT1 - Bootstrap Strategy](203-boot1-bootstrap-strategy.md)
 - [204 BOOT2 - Seed Compiler Design](204-boot2-seed-compiler-design.md)
 - [205 BOOT3 - Self-Hosted Compiler Plan](205-boot3-self-hosted-compiler-plan.md)
-- [206 BOOT4 - Compiler-in-Gravity Coding Standard](206-boot4-compiler-in-gravity-coding-standard.md)
+- [206 BOOT4 - Compiler-in-Uniform Coding Standard](206-boot4-compiler-in-uniform-coding-standard.md)
 - [207 BOOT5 - Stage Compatibility Matrix](207-boot5-stage-compatibility-matrix.md)
 - [208 BOOT6 - Trusting Trust and Reproducible Bootstrap Plan](208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md)
 - [209 BOOT7 - Self-Hosting Validation and Equivalence Plan](209-boot7-self-hosting-validation-and-equivalence-plan.md)

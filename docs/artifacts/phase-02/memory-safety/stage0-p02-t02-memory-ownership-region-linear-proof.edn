@@ -6,15 +6,15 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/memory-safety.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe2-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe3-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe4-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe5-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/memory-safety.gravity"
- :artifact-kind :gravity/stage0-memory-safety-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/memory-safety.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe2-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe3-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe4-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe5-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/memory-safety.uform"
+ :artifact-kind :uniform/stage0-memory-safety-artifact
  :capability-proof {:module safety.memory
                     :profile :native
                     :safety-mode :audited-unsafe
@@ -111,11 +111,11 @@
                                 "SAFE5-CLEANUP-FAILURE"
                                 "SAFE5-CANCEL"
                                 "SAFE5-GENERATED"]}
- :validation [{:command "clojure -M:gravity memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.gravity"
-               :result "emitted :gravity/stage0-memory-safety-artifact"}
+ :validation [{:command "clojure -M:uniform memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.uform"
+               :result "emitted :uniform/stage0-memory-safety-artifact"}
               {:command "clojure -M -e memory-safety-artifact-summary"
-               :result ":gravity/stage0-memory-safety-artifact safety.memory :complete 1 1 1 1 1"}
+               :result ":uniform/stage0-memory-safety-artifact safety.memory :complete 1 1 1 1 1"}
               {:command "clojure -M:test"
                :result "27 tests, 1351 assertions, 300 rejected fixtures"}]
  :residual-risks ["This is the stage0 SAFE2-SAFE5 artifact boundary; deeper production MIR analysis, backend preservation suites, and runtime enforcement remain later-phase work."
-                  "The Clojure seed remains temporary until Phase 15 replaces the bootstrap with Gravity-owned compiler stages."]}
+                  "The Clojure seed remains temporary until Phase 15 replaces the bootstrap with Uniform-owned compiler stages."]}

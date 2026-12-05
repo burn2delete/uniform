@@ -1,8 +1,8 @@
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker]
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker]
          '[clojure.java.shell :as shell] '[clojure.string :as str])
-(System/setProperty "gravity.workstream-governance.library" "true")
+(System/setProperty "uniform.workstream-governance.library" "true")
 (load-file "tools/validate_workstream_governance.clj")
-(def read-json gravity.workstream-governance/read-strict-json)
+(def read-json uniform.workstream-governance/read-strict-json)
 (defn checked [& args]
  (let [r (apply shell/sh args)]
   (when-not (zero? (:exit r)) (throw (ex-info "serialized merge command failed" {:command args :exit (:exit r) :stderr (:err r) :stdout (:out r)})))
@@ -18,12 +18,12 @@
 (def start (System/nanoTime))
 (def watchdog (doto (Thread. #(do (Thread/sleep 720000) (println :serialized-merge-timeout) (flush) (System/exit 124))) (.setDaemon true) (.start)))
 (def result
- (broker/with-lease {:coordination-root "/private/tmp/gravity-sh01-resource-broker-v1" :timeout-ms 600000
+ (broker/with-lease {:coordination-root "/private/tmp/uniform-sh01-resource-broker-v1" :timeout-ms 600000
                     :on-event (fn [event] (prn (select-keys event [:event :phase :resource-class :wait-ms])) (flush))}
  :exclusive
  (fn []
   (with-open [channel (java.nio.channels.FileChannel/open
-                       (java.nio.file.Paths/get "/private/tmp/gravity-sh07-heavy.lock" (make-array String 0))
+                       (java.nio.file.Paths/get "/private/tmp/uniform-sh07-heavy.lock" (make-array String 0))
                        (into-array java.nio.file.OpenOption [java.nio.file.StandardOpenOption/CREATE java.nio.file.StandardOpenOption/WRITE java.nio.file.LinkOption/NOFOLLOW_LINKS]))]
    (let [held (.tryLock channel)]
     (ensure! held {:reason :canonical-lock-busy})
@@ -48,7 +48,7 @@
       (let [after (read-json (checked "gh" "pr" "view" pr "--json" "state,mergeCommit,mergedAt,headRefOid"))
             main (checked "git" "rev-parse" "origin/main")]
        (ensure! (= "MERGED" (get after "state")) {:reason :not-merged :value after})
-       {:schema :gravity/serialized-scoped-integration-observation-v1 :authority :integration-only
+       {:schema :uniform/serialized-scoped-integration-observation-v1 :authority :integration-only
         :base base :candidate head :tree tree :pull-request pr :github-after after :origin-main main
         :preflight preflight :github-before github :at (now) :elapsed-ms (/ (- (System/nanoTime) start) 1e6)
         :serialization [:exclusive-sh01-broker :canonical-sh07-heavy-lock]

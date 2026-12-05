@@ -1,5 +1,5 @@
 {:scan-roots ["."],
- :schema :gravity/language-boundary-v1,
+ :schema :uniform/language-boundary-v1,
  :programming-language-extensions
  [".py"
   ".pyw"
@@ -71,17 +71,17 @@
   "swift"
   "zsh"],
  :permitted-data-extensions [".edn"],
- :permitted-lisp-extensions [".clj" ".cljc" ".cljs" ".gravity" ".qst"],
+ :permitted-lisp-extensions [".clj" ".cljc" ".cljs" ".uform"],
  :legacy-shell
  {:classification :frozen-removal-only-shell-launcher-debt,
   :entries
-  [["bin/gravity"
-    "ada74e6bebb8d0f09cc1dfc02bcfa113483a49c9f3ed3656b710c759e2add00d"]
-   ["bin/gravity-bootstrap"
-    "97d796548093e845255dc4ffc766cf50831f5a1a1712155e3b3804e0a6b2a118"]]},
+  [["bin/uniform"
+    "13b0db0cd71f193dae84de338c35412ae3e06a126d5ce89831f708e7fbe558d1"]
+   ["bin/uniform-bootstrap"
+    "e02b72384206e64f46badc94de3492345c7ddf79a68a188318216c59e0460c0f"]]},
  :policy
  {:bootstrap-seed-tooling-language :clojure,
-  :successor-languages [:gravity :uniform],
+  :successor-languages [:uniform],
   :python-authority :none,
   :legacy-python-policy :frozen-removal-only,
   :legacy-java-policy :frozen-removal-only,
@@ -90,8 +90,8 @@
  :legacy-java
  {:classification :frozen-host-shim-debt,
   :entries
-  [["bootstrap/clojure/java/gravity/cli/Main.java"
-    "b8a9d62a8871f1fe9dc1394900f32a565d56b027a75db4397ceaf99a259e0d99"]]},
+  [["bootstrap/clojure/java/uniform/cli/Main.java"
+    "3891c3f34939c97991e8d89a57eb6409910c0d7990a5d221f4fad0422d2136d9"]]},
  :ignored-directory-paths [".cpcache" ".git" "target"],
  :legacy-python
  {:classification :frozen-removal-only-debt,
@@ -119,6 +119,6 @@
    ["bootstrap/clojure/fixtures/self-hosting/sh-18/rejected/runtime-timeout.c"
     "65ec94919b4db6dde47c182bcccff3eb41e521deff07b799ccd32640fe947a75"]
    ["bootstrap/native/p15_native_runtime_driver.c"
-    "ba62e0f054667daa9487d1d77e071ef2929b49ea7ffbccc83daac1b10a5f0ecd"]
+    "f4998faf7542f58049302f731c86f131b480c0fe4c6fb1e9c07c30e5e7da6e75"]
    ["bootstrap/native/p15_public_native_launcher.c"
-    "8db1b618f7a3803229f464235cf2594ee95dfbdd7586b34574fe6a381c91f1d6"]]}}
+    "9c9a600411268e794ded62638aefac2e22a8447a8941efa707ae883bd92f2afb"]]}}

@@ -13,11 +13,11 @@
    "c9adcfcf7887c37721e95cd7fb6cfb15e77ab35765f1fd28c880212816306772"}},
  :changed-entry
  {:section :production-helper-associations,
-  :path "bootstrap/clojure/src/gravity/macro_run_storage.clj",
+  :path "bootstrap/clojure/src/uniform/macro_run_storage.clj",
   :field :consumer-path,
   :before
-  "bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/150856-sh05-verification-expansion-replay.clj",
-  :after "bootstrap/clojure/src/gravity/macro.clj"},
+  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/150856-sh05-verification-expansion-replay.clj",
+  :after "bootstrap/clojure/src/uniform/macro.clj"},
  :predecessor-input-fingerprint
  "904a047459a1ddab17e8ac975c0c35df6e863ece53bb4383c284f4d5850e8048",
  :qualification

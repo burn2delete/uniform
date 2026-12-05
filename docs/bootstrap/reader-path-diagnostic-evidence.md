@@ -3,7 +3,7 @@
 ## Contract boundary
 
 This slice moves only the existing two-argument source-path refusal body from
-Bootstrap component00778 into gravity.reader. L1 owns the co-canonical extension
+Bootstrap component00778 into uniform.reader. L1 owns the co-canonical extension
 rule; C2 owns byte/hash/path provenance, and C15 owns diagnostic transport,
 identity, publication and rendering. D1/D2/D3/D8/D9, C1/C3, BOOT1/BOOT8 and TEST2
 also govern the slice. No language rule changes.
@@ -50,7 +50,7 @@ bytes and Var ports remain trusted host dependencies, not evidence of authority.
 
 ## Implemented native boundary
 
-The existing two-argument body now lives in gravity.reader/reject-source-path!.
+The existing two-argument body now lives in uniform.reader/reject-source-path!.
 Only its four owner lookups become explicit late Var ports. Bootstrap retains
 both compatibility arities, with its entire one-argument capture and late
 self-call unchanged. The original extraction conserved the earlier Reader

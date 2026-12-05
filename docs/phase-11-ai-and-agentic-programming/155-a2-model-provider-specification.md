@@ -43,7 +43,7 @@ single normalized provider manifest.
 - Credentials MUST come from a declared secret source and MUST never flow into prompts, logs, memory stores, eval datasets, or replay records.
 - Each model declaration MUST state provider id, model id, version policy, supported modes, context limits, and budget units.
 - Structured-output use MUST declare whether the provider enforces the schema, the runtime validates it, or both.
-- Tool-call use MUST declare whether tools are provider-native, Gravity-mediated, or runtime-adapted.
+- Tool-call use MUST declare whether tools are provider-native, Uniform-mediated, or runtime-adapted.
 - Fallback models MUST satisfy the requested mode, schema contract, policy, budget, and evaluation gate.
 - Provider failures MUST be classified as retryable, permanent, budget-denied, policy-denied, or schema-invalid.
 - Live provider calls in CI MUST be explicitly allowed by package or build policy.

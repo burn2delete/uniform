@@ -10,7 +10,7 @@
            [java.nio.file Files LinkOption Path Paths]
            [java.util.regex Pattern]))
 
-(def schema "gravity/worktree-preflight-v1")
+(def schema "uniform/worktree-preflight-v1")
 
 (binding [*command-line-args* nil]
   (load-file "tools/workstream_composition.clj"))

@@ -107,8 +107,8 @@ no heavy proof was run. The following children exited naturally with no timeout:
 | Exact command | Result | Elapsed |
 | --- | --- | --- |
 | `clojure -J-Xmx256m -M tools/result_handoff_test.clj` | Exit 0; 4 tests, 51 assertions, zero failures/errors | 649 ms |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0; 240 docs, 19 phase indexes, ASCII, no placeholders | 1378 ms |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions, zero failures/errors, one namespace attempted, none skipped | 1046 ms |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0; 240 docs, 19 phase indexes, ASCII, no placeholders | 1378 ms |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions, zero failures/errors, one namespace attempted, none skipped | 1046 ms |
 
 The exact tool SHA256 is
 `2e4e2a3a4331551992db2aa8386837ec0214cfaa7ff96855a4ba49a9d71c357e`;

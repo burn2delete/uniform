@@ -11,14 +11,14 @@ correction and effectful issuer branches are not edited.
 
 ## First actual source action
 
-`bootstrap/gravity/src/gravity/reader.gravity` defines the fixed destination
-handler `gravity.reader/read-input`. It declares `:meta`, `:jvm`,
+`bootstrap/uniform/src/uniform/reader.uform` defines the fixed destination
+handler `uniform.reader/read-input`. It declares `:meta`, `:jvm`,
 `:build/read-file` and `:fs/read`. Its one-argument function invokes the fixed
 `build-read-declared-input` operation exactly once and places that actual return
 in the input syntax seed's `:datum`, preserving the remaining seed fields.
 There is no host callback/provider parameter, grant flag, hash admission or
 copied result in this implementation. It is not yet connected to a normal
-producer or compiled/executed as Gravity.
+producer or compiled/executed as Uniform.
 
 Use a separate handler plan. The existing pure Reader source declares empty
 effects/capabilities, its builder selects `sh03-*` names, and
@@ -27,7 +27,7 @@ that parser plan or pretending the effectful operation is pure would violate
 its existing contract. This cut preserves that source and its defaults.
 
 The new handler's public identity is the qualified module/function pair
-`gravity.reader/read-input`; its actual function definition name is the
+`uniform.reader/read-input`; its actual function definition name is the
 unqualified `read-input`. `stage0-function-table` keys definitions by their
 actual normalized `:name`. The Stage2 evaluator also looks up the supplied
 callee directly in `plan.functions`. A scope must bind those actual compiled
@@ -37,7 +37,7 @@ objects, not manufacture an alias entry that was never compiled from source.
 
 The existing two-argument private Reader link receives the capability and
 request, not the outer principal. It need not change arity: the trusted host
-producer can read `(:grant (#'gravity.build.declared-inputs/live! capability))`.
+producer can read `(:grant (#'uniform.build.declared-inputs/live! capability))`.
 That existing private function checks exact capability membership, lexical
 liveness and the owner thread before returning its original context. Only the
 validated grant descriptor is used; no store access or new permission issuance
@@ -49,20 +49,20 @@ Reader will recompute implementation/policy/source identities and preflight
 them against the issued grant before effects. Request-supplied implementation
 and policy fields remain constraints, not source authentication.
 
-In the private `gravity.build.reader-bridge/call-with-scope`, keep the fixed
-public request handler `gravity.reader/read-input`, but select instructions
+In the private `uniform.build.reader-bridge/call-with-scope`, keep the fixed
+public request handler `uniform.reader/read-input`, but select instructions
 at `plan.functions['read-input']` and require
-`plan.module.module == gravity.reader`. Retain complete source/plan
+`plan.module.module == uniform.reader`. Retain complete source/plan
 authentication as Reader's prerequisite and all existing identity,
 instruction-membership, native, grant, mode and lifetime guards. Current
-code instead looks under `plan.functions['gravity.reader/read-input']`,
+code instead looks under `plan.functions['uniform.reader/read-input']`,
 which is neither the new definition's actual key nor a function in the
 existing pure parser plan. No caller-selected callee/module field, alias
 insertion, callback, nil scope or B51 routing change is needed.
 
 This one amendment belongs to OWN's current issuer/bridge writer. This Reader cut
 does not edit `invocation.clj`, `reader_bridge.clj`, `declared_inputs.clj`,
-`00516`, `00576`, `00588`, `00590`, `00593` or the owning Gravity emitter.
+`00516`, `00576`, `00588`, `00590`, `00593` or the owning Uniform emitter.
 No public command, permission schema or ordinary runtime entry is broadened.
 The private unavailable link must remain unavailable until the actual Reader
 producer below exists; do not replace it with a direct host-store read.
@@ -73,7 +73,7 @@ producer below exists; do not replace it with a direct host-store read.
    plan from their actual sources through the existing authenticated compiler
    seams. Bind their real source/plan identities to the selected policy and
    implementation identity, independently of target-supplied hashes.
-2. Add an explicit pure Gravity preparation producer/verifier to the Reader
+2. Add an explicit pure Uniform preparation producer/verifier to the Reader
    source: parse original bytes and derive every original tagged form,
    payload, span and decoded logical input, without executing a handler.
    Its product is pending effectful preparation, not a completed C2 artifact
@@ -90,13 +90,13 @@ producer below exists; do not replace it with a direct host-store read.
 4. Host iteration binds each original request with private `call-with-form`
    in construction mode, then calls the existing private scoped Stage2 function
    evaluator with callee `read-input`, its original native seed and that exact
-   registered scope. The Gravity function calls the registered builtin; its
+   registered scope. The Uniform function calls the registered builtin; its
    actual returned seed supplies the result. The bridge retains the original
-   receipt and record privately. The normal final Gravity raw-result builder
+   receipt and record privately. The normal final Uniform raw-result builder
    must include original input, actual returned seed and every invocation join
    before the existing raw verification/digests/envelope/adapter steps.
 5. Fresh verification prepares and verifies the original forms again, rebuilds
-   each request independently, and executes the same Gravity handler in private
+   each request independently, and executes the same Uniform handler in private
    verification mode. The builtin uses `verify-original-result!` and does not
    consult the store or provider. Compare complete freshly reconstructed results
    and bindings; candidate data cannot select the mode, create a receipt, or
@@ -119,9 +119,9 @@ The source model evaluates only the selected new handler definition with an
 injected in-memory builtin. It checks the exact module/effect contract, one
 builtin occurrence, full seed preservation and actual supplied return for
 empty, ordinary and Unicode text. This is Clojure-hosted source modeling,
-not a Gravity runtime, provider operation or result receipt.
+not a Uniform runtime, provider operation or result receipt.
 
-The existing paired `reader-extension-binding/granted.qst` and `.gravity`
+The existing paired `reader-extension-binding/granted.qst` and `.uform`
 files remain the original-input fixtures. Future normal controls bind that
 exact logical resource in the declared store and prove one original read and
 zero verification reads. Missing/wrong principal/provider/version/input/phase/
@@ -132,7 +132,7 @@ integration definitions only and remain unrun. Existing pure, standard and
 mixed-population definitions are preserved; no duplicate fixture set is added.
 
 No source above is claimed to be a working normal effectful constructor. No
-actual CLI, Bootstrap/Reader load, Gravity execution, provider IO, process,
+actual CLI, Bootstrap/Reader load, Uniform execution, provider IO, process,
 lease, probe, 6343 operation, publication or review dispatch was performed.
 The issuer has only the source/model acceptance stated above; the original
 genuine goal remains blocked.
@@ -146,7 +146,7 @@ producer/form/request-to-scope connection.
 ## Pure resource preparation source increment
 
 The successor to handler cut `ba461f4125d006380d653647d609b8e6fdfeedb0`
-adds actual Gravity definitions `reader-prepare-resources` and
+adds actual Uniform definitions `reader-prepare-resources` and
 `reader-verify-resource-preparation` to the existing pure Reader source.
 Preparation invokes the original decoder, scanner and parser on original
 source bytes under a fixed, separate resource-only preparation policy. It
@@ -172,8 +172,8 @@ source; development-current construction and migration acceptance remain
 separate under the governing development verification contract.
 
 The source models inject decoder/scanner/parser ports and execute only selected
-Gravity definitions as Clojure. They do not execute the actual Reader parser,
-compile a plan or run Gravity. With the frozen handler models they passed
+Uniform definitions as Clojure. They do not execute the actual Reader parser,
+compile a plan or run Uniform. With the frozen handler models they passed
 8 tests / 81 assertions, including full product mutation, original byte/unit
 changes, distinct occurrences, late invalid forms, payload legality, error propagation and the actual
 plan-builder selection expression. Language boundary passed 6 / 11; focused
@@ -181,7 +181,7 @@ test lint has no errors or warnings; document and roadmap structural validators
 passed. This is local evidence, not independent acceptance.
 
 The normal command link is still unavailable. The next source changes must
-compile the separate effectful plan from `gravity.reader`, use the original live
+compile the separate effectful plan from `uniform.reader`, use the original live
 grant to preflight the entire freshly verified preparation, execute every
 original scoped handler occurrence, and join actual returned seeds into raw
 C2 result, digest, adapter and envelope construction. Fresh verification must

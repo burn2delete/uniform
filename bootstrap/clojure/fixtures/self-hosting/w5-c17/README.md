@@ -1,17 +1,17 @@
 # W5 C17 executable plugin/pass leaf
 
 This directory contains the bounded executable C17 compiler-plugin/pass slice.
-It is a stage-owned `:meta` Gravity component, compiled and invoked through the
+It is a stage-owned `:meta` Uniform component, compiled and invoked through the
 existing stage2 compiler-artifact plan.  It is deliberately non-authoritative:
 the Clojure seed, JVM stage2 runtime, independent review, and later W4/W6
 integration remain residual boundaries.  It does not claim a global plugin
 loader, a global pass registry, self-host completion, or release readiness.
 
 The engine is
-`bootstrap/gravity/src/gravity/compiler/w5_c17_plugin_executor.gravity`.
-Accepted and rejected requests are co-canonical byte-identical `.gravity` and
+`bootstrap/uniform/src/uniform/compiler/w5_c17_plugin_executor.uform`.
+Accepted and rejected requests are co-canonical byte-identical `.uform` and
 `.qst` sources.  Exported request constructors require the actual source path,
-so extension provenance cannot silently default to `.gravity`.  The accepted fixture exercises both a sandboxed package and a
+so extension provenance cannot silently default to `.uform`.  The accepted fixture exercises both a sandboxed package and a
 policy-approved trusted package.  Both execute a deterministic identity pass,
 produce a C17 output-verifier report and execution trace, and expose all C16
 cache-key inputs (package/version, manifest, grants, dependencies, compiler API,

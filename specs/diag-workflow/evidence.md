@@ -8,7 +8,7 @@ Canonical implementation task source: [component roadmap](../../docs/component-r
 
 ## Observed documentation results
 
-Four workflow artifacts prepared. Contract routing is a reviewable proposal based on the canonical inventory and component boundaries; it does not establish semantic implementation or exclusive ownership. Documentation checks executed on 2026-10-26: 28 artifacts, 232 local target/anchor checks and seven migration-only ledgers passed ASCII/private-context scanning. Three negative fixtures rejected a missing file, missing anchor and added implementation task. Existing `clojure -M tools/validate_gravity_docs.clj` passed for 240 documents / 19 phase indexes; `clojure -M tools/validate_full_language_roadmap.clj` passed, including its accepted/rejected self-test. These dependency-free checks used the documented Clojure runtime entrypoint; no external Specify CLI was run. Validation covers structure and references, not full semantic conformance of the linked contracts.
+Four workflow artifacts prepared. Contract routing is a reviewable proposal based on the canonical inventory and component boundaries; it does not establish semantic implementation or exclusive ownership. Documentation checks executed on 2026-10-26: 28 artifacts, 232 local target/anchor checks and seven migration-only ledgers passed ASCII/private-context scanning. Three negative fixtures rejected a missing file, missing anchor and added implementation task. Existing `clojure -M tools/validate_uniform_docs.clj` passed for 240 documents / 19 phase indexes; `clojure -M tools/validate_full_language_roadmap.clj` passed, including its accepted/rejected self-test. These dependency-free checks used the documented Clojure runtime entrypoint; no external Specify CLI was run. Validation covers structure and references, not full semantic conformance of the linked contracts.
 
 ## Acceptance state
 
@@ -73,8 +73,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/diag_task_projection.clj --check`: passed, original table bytes retained.
 - `clojure -J-Xmx512m -M tools/diag_task_projection_test.clj`: 4 tests / 65 assertions, zero failures/errors. Covers identities, markers, explicit acceptance consistency, history exclusion, stale views, all five actual target paths, missing/unsupported/escaping links and symlinks. Subprocess controls cover read-only checks, fixed-roadmap writes, rejected extra paths and non-dispatching helper loads; an outside sentinel remains unchanged.
 - A Clojure comparison passed exact table/cells, four derived IDs, five actual targets, full historical suffix, original roadmap reconstruction, retained spec/plan navigation, five Markdown ASCII/file/heading checks and two missing-file/missing-heading negative controls. Table SHA256: `ed5658fa46485e91de1fff44d0927366951fb24d93f769d2053f464d20ce4e69`.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents / 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents / 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 
 The initial focused test incorrectly assumed one link per evidence cell and
@@ -115,7 +115,7 @@ Passive reads of C15, the owning spec/plan/task, suite assembly, failure carrier
 and artifact constructor established the narrow boundary: the constructor runs
 diagnostic validation before constructing its manifest. The existing
 `support/present?` accepted nonnil prose and scalars. The authored change in
-[diagnostic_validation.clj](../../bootstrap/clojure/src/gravity/compiler_pass_manifest/diagnostic_validation.clj)
+[diagnostic_validation.clj](../../bootstrap/clojure/src/uniform/compiler_pass_manifest/diagnostic_validation.clj)
 replaces that facts condition with a nonempty-map check and adds fixture
 indexing. Facts failures retain `C15-FACTS` and `:schema-field :facts`; absent
 or nil maps use `:missing`, empty maps use `:empty`, and other shapes use
@@ -124,7 +124,7 @@ offending diagnostic, stage and primary artifact without copying rejected
 facts. Public arities, default records and surrounding validation clauses are
 preserved in the authored source.
 
-[diagnostic_facts_test.clj](../../bootstrap/clojure/test/gravity/compiler_pass_manifest/diagnostic_facts_test.clj)
+[diagnostic_facts_test.clj](../../bootstrap/clojure/test/uniform/compiler_pass_manifest/diagnostic_facts_test.clj)
 contains authored expectations, not executed results:
 
 | Fixtures | Expected result at both boundaries |
@@ -153,11 +153,11 @@ The following are proposed argument vectors, all unrun. `:dev-test` selects
 the new namespace directly without editing a shared runner catalog.
 
 ```clojure
-["clojure" "-M:dev-test" "--namespace" "gravity.compiler-pass-manifest.diagnostic-facts-test"]
-["clojure" "-M:dev-test" "--namespace" "gravity.compiler-pass-manifest-test"]
-["clojure" "-M:dev-test" "--namespace" "gravity.self-hosting.sh01-compiler-pass-manifest-compatibility-test"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:dev-test" "--namespace" "uniform.compiler-pass-manifest.diagnostic-facts-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.compiler-pass-manifest-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.self-hosting.sh01-compiler-pass-manifest-compatibility-test"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 
@@ -174,7 +174,7 @@ do not restrict authored readiness.
 ### Coordination, authority and remaining obligations
 
 Only the five paths authorized by the finding are edited. New test namespace
-`gravity.compiler-pass-manifest.diagnostic-facts-test` names subsystem and
+`uniform.compiler-pass-manifest.diagnostic-facts-test` names subsystem and
 behavior; the finding key remains traceability metadata. No new public API or
 compatibility identity is introduced. PR1269's severity implementation and
 evidence are separate; this worker changes only fixture indexing and the facts
@@ -312,7 +312,7 @@ identity, stage, primary artifact, source and remediation. Omit rejected facts
 from failure data and messages. Fact-family typing remains a producer obligation.
 
 The implementation changes only fixture indexing and the facts clause in
-[diagnostic_validation.clj](../../bootstrap/clojure/src/gravity/compiler_pass_manifest/diagnostic_validation.clj).
+[diagnostic_validation.clj](../../bootstrap/clojure/src/uniform/compiler_pass_manifest/diagnostic_validation.clj).
 Preserve public arities, default records, provenance and refusal order: schema,
 catalog, then each fixture's span, origin, facts, remediation and redaction,
 followed by stream order. The first failing fixture wins. PR1269's severity
@@ -320,7 +320,7 @@ implementation remains separate; the controller must reconcile shared source
 and artifact composition against its exact candidate. No PR state or
 independent acceptance was inspected here.
 
-[diagnostic_facts_test.clj](../../bootstrap/clojure/test/gravity/compiler_pass_manifest/diagnostic_facts_test.clj)
+[diagnostic_facts_test.clj](../../bootstrap/clojure/test/uniform/compiler_pass_manifest/diagnostic_facts_test.clj)
 exercises public validation and actual construction using profile metadata
 suite overrides and full fixture replacement. Preserve complete records in
 `default-facts-unchanged`, `structured-facts-preserved` and
@@ -361,11 +361,11 @@ authorize replay of retained denied jobs:
 
 ```clojure
 ["clojure" "-M" "tools/acceptance_dependencies_test.clj"]
-["clojure" "-M:dev-test" "--namespace" "gravity.compiler-pass-manifest.diagnostic-facts-test"]
-["clojure" "-M:dev-test" "--namespace" "gravity.compiler-pass-manifest-test"]
-["clojure" "-M:dev-test" "--namespace" "gravity.self-hosting.sh01-compiler-pass-manifest-compatibility-test"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:dev-test" "--namespace" "uniform.compiler-pass-manifest.diagnostic-facts-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.compiler-pass-manifest-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.self-hosting.sh01-compiler-pass-manifest-compatibility-test"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 

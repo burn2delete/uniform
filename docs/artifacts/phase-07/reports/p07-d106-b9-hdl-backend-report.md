@@ -10,14 +10,14 @@ Status: complete (stage0 B9 HDL backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b9-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b9-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d106-b9-hdl-backend-proof.edn`
 
 The `backend-b9-hdl-document` command emits
-`:gravity/stage0-b9-hdl-backend-document-artifact` from the current P07-T04
+`:uniform/stage0-b9-hdl-backend-document-artifact` from the current P07-T04
 specialized lowering artifact. It records B9 HDL target and provider facts,
 hardware IR handoff, SystemVerilog output, interface and port schema,
 clock-domain and reset-domain reports, fixed-width numeric records, state
@@ -29,13 +29,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b9-hdl-backend-document-artifact,
+{:kind :uniform/stage0-b9-hdl-backend-document-artifact,
  :task "P07-D106",
  :artifact-id "sha256:4afd7038d44f6c020c9ddeddedc724fd59a5b6bdcfa902a6a6275170f0ef0314",
  :document-set ["B9"],
@@ -69,8 +69,8 @@ sha256:b728232c1b5321624afab7674b1354a430965af9de40ee155d88ea037de8edf2
 
 ```text
 clojure -M -e <extract B9 HDL, testbench, and timing constraints>
-{:dir "/tmp/gravity-p07-b9-hdl",
- :files ("gravity_stage0.sdc" "gravity_stage0_hdl.sv" "gravity_stage0_hdl_tb.sv"),
+{:dir "/tmp/uniform-p07-b9-hdl",
+ :files ("uniform_stage0.sdc" "uniform_stage0_hdl.sv" "uniform_stage0_hdl_tb.sv"),
  :hdl-structural true,
  :testbench-structural true,
  :timing-structural true,
@@ -78,8 +78,8 @@ clojure -M -e <extract B9 HDL, testbench, and timing constraints>
 ```
 
 ```text
-sed -n '1,35p' /tmp/gravity-p07-b9-hdl/gravity_stage0_hdl.sv
-module gravity_stage0_hdl(
+sed -n '1,35p' /tmp/uniform-p07-b9-hdl/uniform_stage0_hdl.sv
+module uniform_stage0_hdl(
   input logic clk,
   input logic rst,
   input logic input_valid,
@@ -108,15 +108,15 @@ endmodule
 ```
 
 ```text
-sed -n '1,30p' /tmp/gravity-p07-b9-hdl/gravity_stage0_hdl_tb.sv
-module gravity_stage0_hdl_tb;
+sed -n '1,30p' /tmp/uniform-p07-b9-hdl/uniform_stage0_hdl_tb.sv
+module uniform_stage0_hdl_tb;
   logic clk = 1'b0;
   logic rst = 1'b1;
   logic input_valid = 1'b0;
   logic [31:0] input_data = 32'd7;
   logic output_ready;
   logic done;
-  gravity_stage0_hdl dut(clk, rst, input_valid, input_data, output_ready, done);
+  uniform_stage0_hdl dut(clk, rst, input_valid, input_data, output_ready, done);
   always #5 clk = ~clk;
   initial begin
     repeat (2) @(posedge clk);
@@ -129,7 +129,7 @@ endmodule
 ```
 
 ```text
-sed -n '1,10p' /tmp/gravity-p07-b9-hdl/gravity_stage0.sdc
+sed -n '1,10p' /tmp/uniform-p07-b9-hdl/uniform_stage0.sdc
 create_clock -name clk -period 10 [get_ports clk]
 set_input_delay 1 -clock clk [get_ports input_data]
 set_output_delay 1 -clock clk [get_ports done]

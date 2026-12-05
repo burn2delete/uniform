@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The unsafe code governance policy defines how Gravity permits, reviews, audits, tests, and evolves unsafe code.
+The unsafe code governance policy defines how Uniform permits, reviews, audits, tests, and evolves unsafe code.
 Unsafe code is necessary for kernels, drivers, allocators, FFI, runtimes, compiler internals, crypto, SIMD, hardware, and performance-critical standard library internals.
-It is not allowed to leak undefined behavior into safe Gravity.
+It is not allowed to leak undefined behavior into safe Uniform.
 
 Unsafe code must be isolated into explicit unsafe islands with safe wrappers, preconditions, postconditions, proof obligations, tests, owners, and audit records.
 Governance exists to keep those islands visible over time, especially as optimizers, backends, targets, and standard-library APIs evolve.
@@ -33,7 +33,7 @@ Governance exists to keep those islands visible over time, especially as optimiz
 {:id "UNSAFE-std-memory-arena-fast-path"
  :owner "stdlib-systems-group"
  :profiles #{:native :firmware}
- :safe-wrappers [gravity.memory/arena-alloc]
+ :safe-wrappers [uniform.memory/arena-alloc]
  :preconditions [:aligned :region-live :size-in-bounds]
  :postconditions [:initialized :owned-by-region]
  :evidence [:negative-fixtures :fuzz :sanitizer :mir-proof]

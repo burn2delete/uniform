@@ -45,7 +45,7 @@ the [current cohort assessment](self-hosting-current-migration-cohort.md)
 retains its proposed-module scope and historical evidence classifications.
 
 The deliverable is verified canonical Core for a declared compiler subset,
-constructed by Gravity's owning lowerer from authentic resolved input, with
+constructed by Uniform's owning lowerer from authentic resolved input, with
 accepted/rejected behavior, preserved facts, and independently accepted
 stable-module migration evidence. Lowering constructs and verifies control
 semantics; executing compiled application control through MIR is SH-13 work.
@@ -64,7 +64,7 @@ migration may finish first, but cannot silently redefine the milestone.
 
 The canonical milestone's six requirements define one endpoint: the declared
 bootstrap compiler's required source forms pass authentic source, expansion
-and resolution through the owning Gravity lowerer to freshly verified L2
+and resolution through the owning Uniform lowerer to freshly verified L2
 Core, with preserved source/generated origins, bindings, evaluation order,
 canonical graph links, declarations and diagnostics. Required malformed or
 forged inputs reject at the owning boundary. The selected stable revision
@@ -110,10 +110,10 @@ not transfer a restricted operation or confer main integration authority.
 | Outcome | Accountable manager | Cooperating path owners and completion evidence |
 | --- | --- | --- |
 | C01 population, C02-C11 semantics and C13 public ingress | Core | Core owns the required source-to-Core and public-route outcome. Reader/envelope/native/adapter owners supply their actual changed boundaries. Close a row from applicable execution and source/product joins, not a structural census alone. |
-| C12 authentic source-to-Gravity-Core construction | Core for the permissible frontend outcome; ROOT for restricted dependency disposition | Existing Core and Reader/adapter writers retain their assigned files. The C12/Effects operation that is platform-restricted remains blocked with its existing owner; no new owner may retry or copy it. A hosted C6 product is not a substitute for Gravity lowerer execution. |
+| C12 authentic source-to-Uniform-Core construction | Core for the permissible frontend outcome; ROOT for restricted dependency disposition | Existing Core and Reader/adapter writers retain their assigned files. The C12/Effects operation that is platform-restricted remains blocked with its existing owner; no new owner may retry or copy it. A hosted C6 product is not a substitute for Uniform lowerer execution. |
 | C14 Core-to-C7 compatibility and affected consumer adoption | SOURCE | Core supplies the actual canonical producer; SOURCE owns the real C7 consumption result and coordinates affected emitter/runtime adapters through ROOT. Freeze all required joined identities and retain explicit unchecked later facts. |
 | C15 stage-produced diagnostics and negative composition | Core for Core ingress; Diagnostics for C15 preservation joins and the assigned authenticated-envelope producer | Diagnostics also owns the disjoint C3/SH02 envelope quota removal and its actual caller compatibility; Reader, Native, Core and Stdlib retain their separate files. Preserve each producing stage's fields and authentic input/result relationship. Private preservation, canonical diagnostic export and authenticated/public publication remain separate claims. |
-| C16 current-cohort applicability and assigned resolver producer | Cohort | Cohort owns the disjoint resolution.gravity quota-removal outcome and its owning SH06 tests/adapters. Core and macro owners supply full-source expansion, binding/origin comparison and real Gravity-Core consumer results. Preserve resolver visibility/phase/import/binding/cycle/source correctness and unadmitted status until actual acceptance; applicability work cannot manufacture producer execution. |
+| C16 current-cohort applicability and assigned resolver producer | Cohort | Cohort owns the disjoint resolution.uform quota-removal outcome and its owning SH06 tests/adapters. Core and macro owners supply full-source expansion, binding/origin comparison and real Uniform-Core consumer results. Preserve resolver visibility/phase/import/binding/cycle/source correctness and unadmitted status until actual acceptance; applicability work cannot manufacture producer execution. |
 | C17 stable migration evidence and C18 milestone decision | ROOT | ROOT selects the actual candidate, routes independent acceptance and integrates main. Outcome managers supply accepted immutable joins and precise residuals; no manager self-certifies milestone closure. |
 
 At the 2026-10-25 reconciliation, the following are explicit dispositions, not
@@ -133,11 +133,11 @@ historical detailed tables below remain locators with their original scope.
 | C09 | REMAINING: reconcile required protected/handler/error/cleanup variants and actual source/control joins; preserve unsupported cases and later runtime boundaries honestly. |
 | C10 | REMAINING: classify required pattern/guard variants from real uses; preserve scrutinee/branch bindings/control and leave later guard typing/effects to their owners. |
 | C11 | REMAINING: close complete canonical graph/primitive/domain/source-map joins and reconcile stale support declarations from actual behavior. |
-| C12 | REMAINING plus exact platform-BLOCKED dependency: complete permissible authentic source-to-Gravity-Core joins through existing owners. The restricted C12 transaction remains inaccessible; do not transfer it or call a hosted product equivalent. |
+| C12 | REMAINING plus exact platform-BLOCKED dependency: complete permissible authentic source-to-Uniform-Core joins through existing owners. The restricted C12 transaction remains inaccessible; do not transfer it or call a hosted product equivalent. |
 | C13 | APPLICABILITY RECONCILIATION: the backlog records a real executable public route gate. Core compares its actual loaded source/compiler/adapters/dependencies against the candidate; reuse valid results and run only affected cases. No new route or automatic task closure follows from the historical total. |
 | C14 | REMAINING: SOURCE tracks the complete authentic Core-to-C7 outcome and affected downstream adoption. Remove work accounting; preserve independent semantic reconstruction and actual consumer acceptance. |
 | C15 | REMAINING: reconcile Core negatives and real stage-produced rejection joins. The recovered C3 rejection-preservation work is permitted within Diagnostics ownership; canonical export/publication and restricted tests remain separate. |
-| C16 | REMAINING: actual full checked-Core macro expansion, expansion/origin/binding comparison and resolution-to-Gravity-Core consumer evidence remain required. Existing stale-reader/catalog/thread/consumer tests are not a reason to duplicate them. PR353's quota-oracle deletion does not close these rows. |
+| C16 | REMAINING: actual full checked-Core macro expansion, expansion/origin/binding comparison and resolution-to-Uniform-Core consumer evidence remain required. Existing stale-reader/catalog/thread/consumer tests are not a reason to duplicate them. PR353's quota-oracle deletion does not close these rows. |
 | C17 | REMAINING: select the joined stable revision after its required evidence is available, reuse applicable unchanged comparisons and refresh genuinely affected ones through independent acceptance. |
 | C18 | REMAINING: decide the single canonical finish line from explicit C01-C17 dispositions; narrow module credit leaves the milestone partial. No task is closed by this document change. |
 
@@ -166,9 +166,9 @@ development-unadmitted in the existing
 dependency; it does not prevent ordinary development in C02-C15.
 
 The primary semantic owner is
-`bootstrap/gravity/src/gravity/checked_core.gravity`. Transport defects belong
+`bootstrap/uniform/src/uniform/checked_core.uform`. Transport defects belong
 to its existing Clojure adapter, particularly `00887`/`00890`; hosted
-`gravity.c6-core-lowering` is a separate constructor. Existing ownership and
+`uniform.c6-core-lowering` is a separate constructor. Existing ownership and
 workstream reservations continue to apply. This checklist assigns task
 responsibility, not permission to take another writer's files or resume a
 held candidate.
@@ -250,7 +250,7 @@ pause or per-task handoff ceremony. A drained leaf queue does not justify
 default NEED_REFILL. Truly exhausted alternatives need an evidence-backed
 goal-wide frontier to Deus, naming the actual owner, action and wake event.
 Do not invent work or poll. The former coordinator's hourly automation is
-PAUSED; do not resume it or create a replacement. Gravity Progress reporting
+PAUSED; do not resume it or create a replacement. Uniform Progress reporting
 is unchanged. The denied advisory wake/handoff is not retried or transferred;
 it is not an admission gate on unrelated permitted work.
 
@@ -347,7 +347,7 @@ are not a newly executed aggregate.
 
 | Change | Exact merged revision | Retained actual checks and scope |
 | --- | --- | --- |
-| [PR294](https://github.com/burn2delete/uniform/pull/294), original loop helper | `223aeebdf496e748082b4a20bba5a5da34ba64dc` | 1 test/133 assertions: actual G current-reader/C5/Gravity Core target, binding, transfer, source/order joins and coherent target replay rejection. Q text parity only. This is the 435-byte extracted subject, not full checked-Core analysis or C7/runtime support. |
+| [PR294](https://github.com/burn2delete/uniform/pull/294), original loop helper | `223aeebdf496e748082b4a20bba5a5da34ba64dc` | 1 test/133 assertions: actual G current-reader/C5/Uniform Core target, binding, transfer, source/order joins and coherent target replay rejection. Q text parity only. This is the 435-byte extracted subject, not full checked-Core analysis or C7/runtime support. |
 | [PR295](https://github.com/burn2delete/uniform/pull/295), lawful selector spelling | `70a9628c37582bd7658ffe28930bc45a83024716` | All 13 malformed private loop-selector spellings repaired in three sources, preserving schema fields/order. V2 current-reader G/Q and seed-leaf checks passed 3 tests/47 assertions; separate V3 boundary/LOC checks passed 11 tests/23 assertions. Reuse after disjoint PR294 was independently checked; no fresh clean-merge run is implied. |
 | [PR296](https://github.com/burn2delete/uniform/pull/296), loop-target selection | `59da4107cb6a606e361f935e76c2269a055e513b` | Changed V2 batch passed 15 tests/102 assertions: lawful function-target skipping before loop-only slot lookup, selected occurrence/order and work/diagnostic conservation, plus boundary/LOC. Original-source seed-leaf scope; reader deliberately unselected. |
 | [PR297](https://github.com/burn2delete/uniform/pull/297), if/do selection | `c4b1d19da11def44f835d552e44d06488d31fe46` | Changed V2 batch passed 17 tests/314 assertions: four registered if/do field-selector pairs, mixed/skipped occurrence order, charges and malformed-selection priority, plus boundary/LOC. Existing loop behavior and standalone handlers conserved; reader deliberately unselected. |
@@ -387,7 +387,7 @@ C12 owns the disjoint two-`00581`-file/new-test repair: old public arities
 retain the legacy callee/two arguments; new explicit-options arities alone
 use the policy-aware fresh callee/three arguments and unwrap only its
 verification envelope. Keep the typed input's exact three keys, source/report
-joins, Gravity malformed-option validation and all local/default ceilings;
+joins, Uniform malformed-option validation and all local/default ceilings;
 no new schema, wrapper, cache or implicit allowance change.
 
 C12's prewrite 228-byte minimal-Map-get producer/fresh-policy-verifier probe
@@ -434,28 +434,28 @@ No held GIS execution follows from transport availability.
 The first concrete candidate is the existing proposed `:meta/:jvm`
 source-to-Core module endpoint. Its six executed owner sources are the
 envelope, reader, syntax, macro, resolver and checked-Core sources in the
-cohort assessment. Rule DATA in `p15_s23/compiler.gravity`, seed compilation,
+cohort assessment. Rule DATA in `p15_s23/compiler.uform`, seed compilation,
 generic plan execution, primitives, codecs/digests, source reads and artifact
 binding are declared dependencies. The emitter is a selected freshness input;
 it is not executed target lowering in this endpoint.
 
 The actual selected source-analysis subjects at the orchestration snapshot
-are the following complete files, relative to `bootstrap/gravity/`. This is
+are the following complete files, relative to `bootstrap/uniform/`. This is
 the existing six-subject selection, not a repeated whole-directory inventory
 or a claim that every declared function executes:
 
 | Subject | Existing executing owner / role |
 | --- | --- |
-| `src/gravity/compiler/authenticated_envelope.gravity` | Authenticated envelope construction and replay. |
-| `src/gravity/bootstrap/reader.gravity` | Full source selected for analysis; executed SH03 subset remains separately selected. |
-| `src/gravity/bootstrap/syntax.gravity` | Syntax/origin construction. |
-| `src/gravity/macro.gravity` | The source-required `defn` expansion subset, separate from quoted rule DATA. |
-| `src/gravity/resolution.gravity` | Current resolver; development-unadmitted. |
-| `src/gravity/checked_core.gravity` | Core builder and required full source-analysis subject. |
+| `src/uniform/compiler/authenticated_envelope.uform` | Authenticated envelope construction and replay. |
+| `src/uniform/bootstrap/reader.uform` | Full source selected for analysis; executed SH03 subset remains separately selected. |
+| `src/uniform/bootstrap/syntax.uform` | Syntax/origin construction. |
+| `src/uniform/macro.uform` | The source-required `defn` expansion subset, separate from quoted rule DATA. |
+| `src/uniform/resolution.uform` | Current resolver; development-unadmitted. |
+| `src/uniform/checked_core.uform` | Core builder and required full source-analysis subject. |
 
 The endpoint is canonical Core under `:meta/:jvm`, with later type/effect/
-ownership/safety facts pending. `p15_s23/compiler.gravity` is interpreted rule
-DATA; `p15_s23/emitter.gravity` is a freshness dependency here. The complete
+ownership/safety facts pending. `p15_s23/compiler.uform` is interpreted rule
+DATA; `p15_s23/emitter.uform` is a freshness dependency here. The complete
 loaded Clojure seed/adapters, actual selected function plans, primitive uses,
 classpath/runtime/environment identities and imported callee products still
 need their candidate-bound joins, as recorded in the cohort assessment.
@@ -493,9 +493,9 @@ These observations require affected-input reasoning, not automatic total
 invalidation or automatic reuse of every old result.
 
 The five separate historical hosted-Stage0 subject checks remain historical;
-they do not execute the Gravity Core builder. The old checked-Core exit-143
+they do not execute the Uniform Core builder. The old checked-Core exit-143
 attempt remains INCOMPLETE with unresolved cause. PR266's two-helper,
-at-most-2-KiB current-reader composition is useful bounded C3 -> C5 -> Gravity
+at-most-2-KiB current-reader composition is useful bounded C3 -> C5 -> Uniform
 Core evidence, not full-subject acceptance. The default reader still has its
 historical `00808` pin; the explicit current-source route is a separate
 development path. No old failed V1/V2 attempt, interrupted run or skipped
@@ -503,8 +503,8 @@ selector is overwritten by the reconciliation. SH-05.1, SH-05.6 and SH-06.6
 remain partial OPEN, and the resolver remains development-unadmitted.
 
 Construction's historical `64aa890a` C12 reconciliation found all 13 malformed
-`:target-kind=:loop` spellings in `sh07_b51/producer_c.gravity`, `root6_a.gravity`
-and `root6_b.gravity`. PR295 subsequently integrated their lawful spelling
+`:target-kind=:loop` spellings in `sh07_b51/producer_c.uform`, `root6_a.uform`
+and `root6_b.uform`. PR295 subsequently integrated their lawful spelling
 repair; PR296/PR297 separately repaired selector-before-field traversal.
 Those defects no longer remain in current main; that does not update or admit
 held H6 inputs/pins. The retained 1670330-byte emitter observation exceeds
@@ -515,13 +515,13 @@ checked-Core attempt's named raw `/tmp` log is absent locally; its committed
 audit records progress only through the hosted-C6 call, not a returned result.
 These are exact C12 stop conditions for those retained claims. They neither
 make H6/B51 a prerequisite for the ordinary endpoint nor close the ordinary
-full-source/Gravity-construction evidence gap. The retained 36.2-minute failed
+full-source/Uniform-construction evidence gap. The retained 36.2-minute failed
 attempt stays failed and is distinct from the `b999` interruption. Construction
 returned those read-only items and now owns the separate options bridge above;
 C12 remains OPEN. Private 12/22 construction, retained proof/classpath inputs,
 independent admission-load binding, full comparisons and actual producer/hostile evidence
 remain incomplete. Existing load/test timing does not separate construction
-from verification. The next transaction needs C01/C11-bound current Gravity
+from verification. The next transaction needs C01/C11-bound current Uniform
 source analysis/replay, authentic producer/consumer/rejection inputs and exact
 resource selection, without an unchanged retry, redesign or C17 grant.
 
@@ -558,7 +558,7 @@ required form, primitive or import is assigned to its existing owning task;
 optional features go to the full-language gap map. Changing the supported
 population requires an explicit scope amendment naming the source/use, owning
 contract, affected task, acceptance case and invalidated evidence. It does
-not silently create C19 or redefine SH-07 as all of Gravity.
+not silently create C19 or redefine SH-07 as all of Uniform.
 
 ## Evidence status at the planning baseline
 
@@ -569,11 +569,11 @@ complete. No completion checkboxes are checked by this documentation change.
 | Population or obligation | Located support | Remaining closure |
 | --- | --- | --- |
 | All 13 L2 form names | `sh07-core-contract` lists `quote`, `if`, `do`, `let`, `fn`, `loop`, `recur`, `def`, `var`, `set!`, `try`, `throw`, `match`. | Required variants and composition must pass; listing a form is insufficient. C02-C11. |
-| Values, control, bindings, vars, mutation, errors | B1-B9 tests and the current Gravity builder/verifiers. | Reconcile exact compiler uses, unsupported variants, real source composition and rejection coverage. C02-C09. |
+| Values, control, bindings, vars, mutation, errors | B1-B9 tests and the current Uniform builder/verifiers. | Reconcile exact compiler uses, unsupported variants, real source composition and rejection coverage. C02-C09. |
 | Calls and recursion | B47 function/call/recursion products; separate B48 direct local fixed-arity legality. | General callable/closure/cross-module and dispatch requirements need explicit disposition. B48 has pending nonlocal calls and is not complete call semantics. C05-C07. |
 | Patterns | Scalar/quoted-symbol, irrefutable, recursive fixed-vector, keyword-map and root-map guard checks. | Required constructor/rest/nested-guard variants and duplicate binding rejection must be classified; later type/effect/ownership facts remain pending. C10. |
 | Canonical products | Existing template/resolved/map verifiers, source mapping, origin, fragment and mutation checks. | Complete task-to-check matrix, declared pending boundaries and affected authentic joins. C11-C15. |
-| Source analysis of current checked-Core | Existing audit records an interrupted exit-143 run reaching `:hosted-c6-before`. | INCOMPLETE; original cause unresolved. Current Gravity source-analysis/replay/provenance needs its own finite decision, not a mandatory legacy hosted-C6 redesign. C12. |
+| Source analysis of current checked-Core | Existing audit records an interrupted exit-143 run reaching `:hosted-c6-before`. | INCOMPLETE; original cause unresolved. Current Uniform source-analysis/replay/provenance needs its own finite decision, not a mandatory legacy hosted-C6 redesign. C12. |
 | Current upstream migration | Retained historical SH03-SH06 credit and later bounded development results. | Current SH05/SH06 groups and resolver admission remain open. C16. |
 | Full compiler graph | Cohort assessment classifies current sources, targets, held work and required broader roles. | Actual executable recipe and semantic closure are not established by the 69+5 inventory. C01; full build ownership remains SH23-SH25. |
 
@@ -603,9 +603,9 @@ working form.
 | SH07-C09 | SH-07.4 | sh-core | C03, C04, C07 | Close `throw`/`try`: error value once, protected expression order, typed handler scope/source order, normal/error exits and nested transfers. Resolve protected/handler sequencing and `finally`/cleanup only where required by C01; otherwise retain explicit unsupported rejection. Reject malformed handlers, invalid placement and lost/forged transfer/origin. Runtime selection and stack unwinding remain downstream. |
 | SH07-C10 | SH-07.5 | sh-core | C03, C04, C07, C09 | Close selected scalar/quoted-symbol, wildcard/binding/default, recursive vector/map, record/union/constructor and guard patterns. Every named family receives required support or an explicit outside-subset rejection decision in C01; required cases cannot be excluded. Verify scrutinee once, branch-local unique bindings, clause/guard/body order and structural-failure skipping. Reject duplicate bindings and malformed constructor/guard. Preserve nonreturning guard transfer; SH08 establishes normally returning guard Bool and applicable match exhaustiveness/totality. |
 | SH07-C11 | SH-07.6 | sh-core | C02-C10 | Reconcile the canonical Core schema and truthful supported/pending declarations. For every required source occurrence, verify L2/primitive/domain disposition, exact child/binding links, evaluation records, origin/source maps, desugaring traces and retained metadata/declarations. Reject residual unowned surface forms and forged/dropped facts. All six requirement groups map to exact selected checks. |
-| SH07-C12 | SH-07.6 | Coordinator with sh-core/sh-resolution | C01; C11 before final selection | Close full-source analysis and actual Gravity-lowerer execution as distinct claims. Select the owning authenticated Gravity-Core route and exact subject/resource fit; legacy hosted-C6 representation redesign is not a prerequisite. A hosted-C6 result cannot substitute for Gravity builder execution, and a normalized kernel cannot substitute for source analysis. Required subjects and unsupported bounds stay explicit. |
+| SH07-C12 | SH-07.6 | Coordinator with sh-core/sh-resolution | C01; C11 before final selection | Close full-source analysis and actual Uniform-lowerer execution as distinct claims. Select the owning authenticated Uniform-Core route and exact subject/resource fit; legacy hosted-C6 representation redesign is not a prerequisite. A hosted-C6 result cannot substitute for Uniform builder execution, and a normalized kernel cannot substitute for source analysis. Required subjects and unsupported bounds stay explicit. |
 | SH07-C13 | SH-07.6 and uniform gate | Coordinator with sh-core | C11 | Verify existing source/file/public `sh07-core` entrypoints on accepted and rejected paired sources: deterministic identity, actual-path provenance, extension/UTF-8/read policy and no target reread. Record which spelling actually traversed each stage; parser parity alone is not paired composition evidence. Use existing routes; complete public compiler repointing is a later driver obligation. |
-| SH07-C14 | SH-07.6 | Coordinator with affected consumers | C11 | Pass actual SH06 -> Gravity Core -> C7 boundary checks on selected products; handwritten/macro-generated equivalents preserve behavior, source/origin/binding/order and explicit pending facts. Exercise affected C8/emitter/runtime consumers only for changed interfaces or concrete regressions. Do not require all later milestone implementations to finish. |
+| SH07-C14 | SH-07.6 | Coordinator with affected consumers | C11 | Pass actual SH06 -> Uniform Core -> C7 boundary checks on selected products; handwritten/macro-generated equivalents preserve behavior, source/origin/binding/order and explicit pending facts. Exercise affected C8/emitter/runtime consumers only for changed interfaces or concrete regressions. Do not require all later milestone implementations to finish. |
 | SH07-C15 | All six and uniform gate | sh-core with boundary owners | C11-C14 | Complete diagnostics and negative composition matrix: C6 lowering/shape/order/origin/effect-drop/unsafe-drop/domain/verify families as applicable, plus upstream-owned rejection. Stale/substituted/coherently forged inputs and dropped/reordered graph products fail closed; semantically valid graph sizes are accepted without capacity-only graph quotas. Preserve available source/generated provenance and prevent raw host exceptions. |
 | SH07-C16 | SH-06 prerequisite | Coordinator with sh-macro/sh-resolution | C01; semantic work can proceed independently | Reconcile current SH05.1/SH05.6/SH06.6 and resolver support for the exact selected candidate. Retain historical credit; obtain affected source/expansion/resolution/comparison and independent acceptance where missing or invalidated. This task closes the upstream current-cohort dependency, not every optional macro or namespace feature. |
 | SH07-C17 | Migration and uniform gate | Coordinator and independent reviewer | C12-C16 | Select the stable revision and produce the applicable fresh module conformance, provenance, actual compiler identities, stage/IR/diagnostic comparisons, reviewed deltas, BOOT5 support/TCB records and independent acceptance. Reuse valid unchanged expensive evidence; refresh affected evidence. Required skipped/failed/interrupted results block their claims. No new authority wrapper or receipt schema is needed. |
@@ -633,7 +633,7 @@ selectors; its locators are not current passing results.
 | C09 OPEN | Core | Throw/try/multiple-handler tests exist. Select actual protected/handler/transfer variants and cleanup requirements from the selected population. | Accept required ordered exits and handler scope; reject malformed handler, placement or lost transfer/origin. A required cleanup gap cannot be called optional; no held exception design resumes. |
 | C10 OPEN | Core | Scalar/quoted-symbol, Vector, Keyword-Map and root-map-guard products/tests exist. Required constructor/rest/nested-guard population still needs C01 disposition. | Accept scrutinee once, branch binding uniqueness and structural-failure skipping; reject duplicate/malformed/forged guard/constructor evidence. Bool/totality/effects remain later owners. |
 | C11 OPEN | Core | Canonical node/source maps, fragments and verifiers exist; header pending declarations are not a current support oracle. Reconcile all selected C02-C10 rows and retained declarations against actual products. | Accept complete L2/primitive/domain coverage and maps; reject residual unowned surface forms, malformed child/binding/source links and dropped metadata. No false checked downstream facts. |
-| C12 OPEN | Construction | PR295-297 integrated scoped spelling/selector repairs; full-source analysis and actual authenticated Gravity construction remain separate open claims. The independently accepted stock work-policy bridge is frozen at `1af5fd81`, awaiting integration; its minimal-Map-get prewrite probe is not DSE fit. | Retain fresh semantic verification and original source/report joins while removing the work-policy API and local/default work ceilings. Preserve actual C12 eligibility and denied-operation restrictions; unrelated permitted work continues. Full reconstruction still requires real accepted/rejected evidence. |
+| C12 OPEN | Construction | PR295-297 integrated scoped spelling/selector repairs; full-source analysis and actual authenticated Uniform construction remain separate open claims. The independently accepted stock work-policy bridge is frozen at `1af5fd81`, awaiting integration; its minimal-Map-get prewrite probe is not DSE fit. | Retain fresh semantic verification and original source/report joins while removing the work-policy API and local/default work ceilings. Preserve actual C12 eligibility and denied-operation restrictions; unrelated permitted work continues. Full reconstruction still requires real accepted/rejected evidence. |
 | C13 OPEN | Core | Existing source/file/public `sh07-core` routes and routing tests are locators. Select accepted/rejected co-canonical inputs with deterministic identity, actual-path provenance and extension/read policy. | Accept the exact spellings actually traversed; reject wrong extension/UTF-8, rereads, stale paths or forged identity. Byte/parser parity alone is not paired downstream composition. |
 | C14 OPEN | SOURCE | Unmerged `f3073c24` has independently accepted focused 13/678 code/evidence, but its 317-byte fixture whole-default composition failed C7 work limits; fresh verification/C8/assembly/runtime were unreached. The producer-only diagnostic accepted at existing N=1048576 with observed local DSE charges within unchanged limits. | Preserve the failed historical whole result. Remove work-limit refusals and verify fresh unmetered semantic composition; historical producer-only acceptance does not establish downstream correctness. Original helper Map/key-domain and loop/head frontiers remain separate. |
 | C15 OPEN | Core; SOURCE frontier only if allocated by ROOT | Core diagnostics, conformance and graph mutation owners exist. Join each required subset-negative family to its real ingress, stable ID/span/profile/target and retained result, including affected producer failures. | Reject shape/order/origin/effect-drop/unsafe-drop/domain/verify forgeries; accept semantically valid graphs without capacity-only graph quotas. Missing cases or raw host exceptions prevent closure; no diagnostic weakening. |
@@ -650,7 +650,7 @@ a new executable manifest. Each required variant row must contain:
 2. Exact source revision, path, function/form use or transitive dependency
    showing why the behavior is required; generated forms identify their macro.
 3. Owning entrypoint and expected Core product/order/control/source invariant.
-4. Accepted `.gravity`/`.qst` case and each applicable rejection-family case,
+4. Accepted `.uform`/`.qst` case and each applicable rejection-family case,
    expected stable diagnostic and provenance; spellings actually run are named.
 5. Exact existing/new owning selector, real composition boundary and evidence
    reference, with tested revision and implementation/integration/migration class.
@@ -674,7 +674,7 @@ The selected *source subjects* are the six complete owner files in the
 [current cohort table](self-hosting-current-migration-cohort.md#c01c16-reconciliation-at-2a94fb71),
 not six snippets, every directory entry, or every later typed/native owner.
 The output is ordinary verified canonical Core under `:meta/:jvm`. Source
-analysis, execution of the owning Gravity lowerer, and typed execution of a
+analysis, execution of the owning Uniform lowerer, and typed execution of a
 compiled compiler are three different claims. Only the first two belong to
 this bounded proposed module decision; the third still needs its real later
 producer/consumer/build graph.
@@ -688,9 +688,9 @@ file, not a newly executed or automatically applicable result. Status is
 **located-only** unless the original scoped result is explicitly retained by
 the audit; candidate-wide acceptance remains **verification-open**.
 
-The [Core test owner](../bootstrap/clojure/test/gravity/self_hosting/sh07_checked_core_test.clj),
-[B47 composition owner](../bootstrap/clojure/test/gravity/self_hosting/sh07_b47_function_call_recursion_test.clj)
-and [fragment owner](../bootstrap/clojure/test/gravity/self_hosting/sh07_module_fragment_test.clj)
+The [Core test owner](../bootstrap/clojure/test/uniform/self_hosting/sh07_checked_core_test.clj),
+[B47 composition owner](../bootstrap/clojure/test/uniform/self_hosting/sh07_b47_function_call_recursion_test.clj)
+and [fragment owner](../bootstrap/clojure/test/uniform/self_hosting/sh07_module_fragment_test.clj)
 contain the named checks below; the remaining owner paths are in
 [Existing validation starting points](#existing-validation-starting-points).
 
@@ -698,12 +698,12 @@ contain the named checks below; the remaining owner paths are in
 | --- | --- | --- | --- |
 | Six owner `def` DATA and `defn` bodies; quoted type/catalog maps, for example `sh07-atomic-type-id` | C02/C04/C05/C11; L1/L2/C4/C6 preserve kinds, inert quote, constructor order and generated `def`/`fn`. | `sh07_checked_core_test.clj` carrier-shaped DATA and decimal kernels; mutation tests for character occurrences, map source order and quoted duplicates; retained SH05 subject/reference comparisons. | Join every required literal/constructor/quote occurrence, including rejected shape/value/origin cases. A `defn` count is not execution of every body or completeness of primitive support. |
 | Named owner calls and exact source binding identities; `sh07-lower-reference`, `sh07-lower-def`, `sh07-lower-var` | C03/C05/C06; C5/C6 retain lexical/namespace/definition/value and call-edge distinctions. | `sh07_references_calls_test.clj`, alias-qualified and var-reference owners; `sh07-b5-qualified-var-development-kernel`; SH06 genuine imported/private/unresolved and stale binding compositions in the audit. | Select actual qualified/import/var uses, if any, from executable positions, not quoted handlers. Preserve upstream C5 rejection versus Core rejection. No ambient host lookup or inferred callee artifacts. |
-| Ordinary owner `if`/`let`/`loop`/`recur` algorithms; for example `sh07-vector-contains?` and `sh07-b13-flatten-fragment-field` | C04/C07/C11; L2 control/order/lexical/nearest-target records. | Existing control/let and loop/recur selectors remain scoped evidence. New `sh07_current_loop_helper_test.clj` / `current-loop-helper-source-to-gravity-core-and-hostile-replay` copies verbatim `checked_core.gravity:363-369` into the 435-byte paired `sh-07/compiler-vector-contains` fixtures, preserving private visibility. On base `ae6acbe9`, one actual current-reader SOURCE4 -> C5 -> Gravity Core product and one coherent target-substitution replay passed 1 test/133 assertions; the owning fresh Gravity template verifier returned `C6-VERIFY` / `:template-replay` for the mutant. The normal-broker single 2GiB JVM exited 0 under its unchanged 120s watchdog: 62.32s test execution plus 6.61s namespace loading (development observations, not a performance claim). Original log/timing: `/tmp/sh07-current-loop-helper-ae6acbe9-20261024-attempt1.{log,edn}`. | Only G traversed those compiler stages; Q received UTF-8 fixture-text parity checks. This separate subject authenticates its own fixture path and copied source occurrences, not the full 538443-byte production module. Other required variants and full-subject joins remain OPEN; no C7 compatibility, runtime, migration or C-task completion follows. |
-| Ordinary functions/calls, including real two-function products | C05/C06/C12-C14; original function signatures, parameter IDs, ordered arguments, captures and recursion components. | `sh07-b47-two-i64-call-current-gravity-composition`: retained real current-reader G composition, public fresh verification and session mutations at its original revision; Q source selector was not run. B48 is separate direct-call legality. | Do not turn paired byte/seed-parser checks into Q composition, raw Core into checked C7-C10, or B48 into public ordinary-call routing. Required closure/cross-module/indirect/variadic variants need an explicit use and consumer decision. |
+| Ordinary owner `if`/`let`/`loop`/`recur` algorithms; for example `sh07-vector-contains?` and `sh07-b13-flatten-fragment-field` | C04/C07/C11; L2 control/order/lexical/nearest-target records. | Existing control/let and loop/recur selectors remain scoped evidence. New `sh07_current_loop_helper_test.clj` / `current-loop-helper-source-to-uniform-core-and-hostile-replay` copies verbatim `checked_core.uform:363-369` into the 435-byte paired `sh-07/compiler-vector-contains` fixtures, preserving private visibility. On base `ae6acbe9`, one actual current-reader SOURCE4 -> C5 -> Uniform Core product and one coherent target-substitution replay passed 1 test/133 assertions; the owning fresh Uniform template verifier returned `C6-VERIFY` / `:template-replay` for the mutant. The normal-broker single 2GiB JVM exited 0 under its unchanged 120s watchdog: 62.32s test execution plus 6.61s namespace loading (development observations, not a performance claim). Original log/timing: `/tmp/sh07-current-loop-helper-ae6acbe9-20261024-attempt1.{log,edn}`. | Only G traversed those compiler stages; Q received UTF-8 fixture-text parity checks. This separate subject authenticates its own fixture path and copied source occurrences, not the full 538443-byte production module. Other required variants and full-subject joins remain OPEN; no C7 compatibility, runtime, migration or C-task completion follows. |
+| Ordinary functions/calls, including real two-function products | C05/C06/C12-C14; original function signatures, parameter IDs, ordered arguments, captures and recursion components. | `sh07-b47-two-i64-call-current-uniform-composition`: retained real current-reader G composition, public fresh verification and session mutations at its original revision; Q source selector was not run. B48 is separate direct-call legality. | Do not turn paired byte/seed-parser checks into Q composition, raw Core into checked C7-C10, or B48 into public ordinary-call routing. Required closure/cross-module/indirect/variadic variants need an explicit use and consumer decision. |
 | Mutation, typed errors/handlers and structural/guard match variants | C08-C10; L2/L7/L9/C6 location/RHS order, control exits, clause scopes and structural-failure skipping. | Qualified mutation, throw/try/multiple-catch, match/vector-pattern owners; quoted-symbol, keyword-map and root-map-guard kernels plus their source/forgery negatives. | Implementation exists for scoped variants, but source spelling in the lowerer's quoted dispatch DATA is not a required executable use. Do not exclude a variant as optional or close its task without the complete selected use matrix. Later guard Bool/totality, effects and ownership remain their owners' obligations. |
 | Complete Core graph, fragments, maps, retained metadata and declarations | C11/C13-C15; C6 canonical products and authentic source/input joins. | `sh07-b13-fragment-manifest-is-exact-root-aligned-and-exhaustive`, `sh07-b13-fragment-coverage-is-exact-ordered-and-complete`, `sh07-b13-fragment-request-alterations-fail-closed`; owning template/resolved/origin/source-map checks. | Inspect actual tested inputs/results and constructor route. Public default-pinned tests are not current-reader evidence. Graph/identity/provenance/source mutations require the real affected boundary, not a copied passed flag. |
-| Full checked-Core source as an analyzed subject versus the Gravity builder as executor | C12/C16, distinct from C02-C11 kernels. | Audit records the incomplete exit-143 source attempt and bounded smaller subject results. Existing `b-run-frontend-subject` ends in hosted `gravity.c6-core-lowering`, not `gravity.checked-core`. | Current Gravity source-analysis/replay/provenance remains OPEN with its own finite subject/resource decision. The legacy attempt remains INCOMPLETE, cause unresolved; no unchanged large retry or mandatory hosted-product redesign follows. |
-| Required raw seed primitives behind all six selected owner plans | C01/C11-C12; D1/L2/C6/BOOT2/BOOT8 and declared temporary TCB. | The [selected-owner map](artifacts/phase-15/reports/sh07-c01-selected-owner-use-map-v1.edn) and `sh07_selected_owner_primitive_use_test.clj` construct actual seed plans and join emitted calls to original function spans/body paths; details below. `compiler.gravity` remains rule DATA. | Potential compiled-use mapping is now recorded for all six selected plans. Accepted/rejected primitive case joins, actual runtime reachability and subsequent Core products remain OPEN. An allowed builtin declaration is still not actual use or implementation acceptance. |
+| Full checked-Core source as an analyzed subject versus the Uniform builder as executor | C12/C16, distinct from C02-C11 kernels. | Audit records the incomplete exit-143 source attempt and bounded smaller subject results. Existing `b-run-frontend-subject` ends in hosted `uniform.c6-core-lowering`, not `uniform.checked-core`. | Current Uniform source-analysis/replay/provenance remains OPEN with its own finite subject/resource decision. The legacy attempt remains INCOMPLETE, cause unresolved; no unchanged large retry or mandatory hosted-product redesign follows. |
+| Required raw seed primitives behind all six selected owner plans | C01/C11-C12; D1/L2/C6/BOOT2/BOOT8 and declared temporary TCB. | The [selected-owner map](artifacts/phase-15/reports/sh07-c01-selected-owner-use-map-v1.edn) and `sh07_selected_owner_primitive_use_test.clj` construct actual seed plans and join emitted calls to original function spans/body paths; details below. `compiler.uform` remains rule DATA. | Potential compiled-use mapping is now recorded for all six selected plans. Accepted/rejected primitive case joins, actual runtime reachability and subsequent Core products remain OPEN. An allowed builtin declaration is still not actual use or implementation acceptance. |
 | Typed downstream primitives used by the actual Core source: `sh07-exact-keys?` uses `map?`, both `count`s, `keys`, `set` and equality; Vector traversal uses `first`/`rest` | C14 affected integration; SH08/SH09/SH13/SH14/SH22 implementation ownership, not new Core forms. | In `sh08_function_call_type_test.clj`: `sh08-vector-rest-current-source-composition`, `sh08-map-keys-current-source-composition`, `sh08-list-set-current-source-composition`, `sh08-bare-keyword-anchor-current-source-composition`. Merged [PR265](https://github.com/burn2delete/uniform/pull/265) and [PR269](https://github.com/burn2delete/uniform/pull/269) add accepted scoped G composition: explicit private `BareMap keys -> HList Keyword -> List set -> bare Set -> nonempty literal Keyword anchor -> Bool`, 61 assertions. | This does not type or execute the whole unannotated helper or establish a variable expected Set, C8, runtime or migration. `map?` supplies no key-domain facts; call shapes do not automatically generalize parameters. Owning SH09/SH01 results remain separate. Do not narrow the helper's non-Map-to-false behavior by silently adding a Map annotation. |
 
 ### C01 selected-owner seed-plan use map at `0067e941`
@@ -734,7 +734,7 @@ The report binds actual source bytes, compiler rule DATA, emitter freshness,
 bootstrap/loader/load-order inputs, dependency options and a content identity
 over all 2146 seed resources. Runtime/classpath/JVM observations are included;
 external toolchain migration identity remains unfilled. These are construction
-dependencies, not a claim that Gravity compiled its successor or that emitter
+dependencies, not a claim that Uniform compiled its successor or that emitter
 lowering ran.
 
 One actual normal-broker 2GiB/120s-watchdog batch passed 13 tests/40 assertions
@@ -830,7 +830,7 @@ rows and earlier case evidence. Fresh construction observed the same six plan
 identities and source coordinates; earlier physical span paths remain recorded
 with their original context, while fresh construction paths and dependencies
 are separate execution evidence. The measured tracked host inputs still match;
-PR308 changed Gravity C15 source outside this selected execution, so that match
+PR308 changed Uniform C15 source outside this selected execution, so that match
 does not assert unchanged C15 bytes or consumer behavior. The generic report
 projection no longer stamps fresh output with the old hardcoded revision;
 the execution record supplies its actual local composition and main reference.
@@ -967,8 +967,8 @@ acceptance remain unproven.
 ### C02 quoted reader helper at `8ee78280`
 
 The exported original `read-source-form-records` helper in
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity` now has a genuine
-current-reader C5 -> owning Gravity Core composition. Its complete declaration
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform` now has a genuine
+current-reader C5 -> owning Uniform Core composition. Its complete declaration
 is copied verbatim into the paired 356-byte `sh-07/compiler-reader-quote`
 fixtures, with the selected original export retained. The fixture namespace
 and physical path are the authenticated subject. This does not authenticate
@@ -980,7 +980,7 @@ parameter binding, source/macro origins and three actual Core nodes: `def`,
 `fn` and `quote`. The quoted map retains its `source-bytes` Symbol and ordered
 vector as data. The quote has no executable children, records
 `:no-evaluation`, and creates no Core expression references or calls. The
-owning Gravity template verifier rejects a same-kind quoted Symbol change and
+owning Uniform template verifier rejects a same-kind quoted Symbol change and
 a quoted vector-order substitution with `C6-VERIFY` / `:template-replay`.
 Both changed templates retain matching identity-preimage node fields.
 
@@ -1032,7 +1032,7 @@ an actual envelope-owner probe changed a Bool literal and redirected a local
 reference from `state` to the existing parameter `preimage`. It recomputed the
 function hash and whole plan ID while preserving the source hash, definition
 hash and positions. The validator accepted both altered plans. This was a
-C01 source/plan record gap, not a public compiler or Gravity Core verifier
+C01 source/plan record gap, not a public compiler or Uniform Core verifier
 vulnerability claim.
 
 The owning check now compares scalar literal values, local names and quoted
@@ -1074,17 +1074,17 @@ OPEN. The private composition is not a claim of testing an exact main checkout.
 
 The source-region gap now has one actual Core join for the original
 `authenticated-envelope-bounds` declaration in
-`bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity`.
+`bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform`.
 The paired 724-byte `sh-07/compiler-envelope-bounds` fixtures copy its complete
 15-entry initializer and retain the selected declaration's explicit export.
 The fixture namespace and physical path are their own; this does not
 authenticate the complete owning module or its original namespace artifact.
 
 `sh07_current_data_declaration_test.clj` checks the original text and export,
-then constructs genuine current-reader C5 and owning Gravity Core products.
+then constructs genuine current-reader C5 and owning Uniform Core products.
 It joins the public definition binding to its once-only initializer, all 30
 keyword/integer children, exact constructor order, literal kind/value and
-source maps. The resulting Core has 32 nodes. The owning Gravity template
+source maps. The resulting Core has 32 nodes. The owning Uniform template
 verifier rejects a same-kind integer increment and a complete map-entry
 reordering with `C6-VERIFY` / `:template-replay`; the altered templates retain
 their corresponding identity-preimage node/order fields.
@@ -1130,14 +1130,14 @@ was newly excluded to obtain a passing count.
 The manager's bounded read-only next-gap inspection at `64aa890a` did not
 establish a missing required Core feature. For example, the actual
 `sh07-vector-contains?` loop/nested-if/tail-recur occurrence at
-`checked_core.gravity:363-369` already has `sh07-lower-loop`,
+`checked_core.uform:363-369` already has `sh07-lower-loop`,
 `sh07-lower-recur` and `sh07-lower-if` implementations. Existing
 `sh07-b4-products-bind-targets-transfers-and-order`,
 `sh07-b4-rejections-are-structured-and-oracle-bound` and
 `sh07-b4-target-transfer-and-order-mutations-fail-replay` locate accepted and
 rejected checks in `sh07_loop_recur_test.clj`. What is missing is the
 candidate-bound join from the original expanded/resolved occurrence to its
-actual Gravity-built target/transfer/order/source products, selected checks,
+actual Uniform-built target/transfer/order/source products, selected checks,
 tested revision and retained outcomes. The old source-coverage selector's
 historical byte/function pins cannot supply that join. That initial handoff
 therefore stopped before proposing a new Core feature. PR294 subsequently
@@ -1168,7 +1168,7 @@ release, or support for all later targets.
 ## Existing validation starting points
 
 Test stems below live under
-`bootstrap/clojure/test/gravity/self_hosting/`. They are evidence locators,
+`bootstrap/clojure/test/uniform/self_hosting/`. They are evidence locators,
 not a batch command or a claim that every task already has exhaustive checks.
 Add missing behavior tests to those owners and select exact vars.
 
@@ -1186,8 +1186,8 @@ Add missing behavior tests to those owners and select exact vars.
 For example, inspect then run the existing direct guard kernel:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --list
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --exact sh07-b10-root-map-guard-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --list
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --exact sh07-b10-root-map-guard-development-kernel --fail-fast
 ```
 
 This example is not full guard acceptance or a command to run for this plan.
@@ -1210,7 +1210,7 @@ maintenance. Final required evidence is still a real C17 dependency.
 
 The first next action is C01: adopt and populate the exact candidate support
 matrix from the existing cohort/source-use evidence. Independently, C12 selects
-the owning Gravity-Core source-analysis/replay transaction with exact resource fit.
+the owning Uniform-Core source-analysis/replay transaction with exact resource fit.
 Neither action requires legacy hosted-product redesign, old whole-corpus replay or a new
 proof architecture. Ordinary demonstrated semantic gaps can be fixed meanwhile.
 

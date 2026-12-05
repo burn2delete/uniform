@@ -27,7 +27,7 @@ The complete Git blob/mode map preserves 38 constructor-only paths and
 - `bootstrap_impl/load_order.edn` retains the constructor's native-view helper
   before the native validator and main's removal of three retired Resolution
   fragments; every resource remains unique.
-- `p15_s23/emitter.gravity` retains the constructor's build-read compiler helper
+- `p15_s23/emitter.uform` retains the constructor's build-read compiler helper
   and compile-call body byte-for-byte. Removing precisely that insertion and
   restoring the incoming call body reconstructs the incoming emitter bytes
   exactly, including main's independent parameter-source validation changes.
@@ -40,8 +40,8 @@ Pinned migration/release authority is not inferred from these source results.
 ## Concrete inventory correction
 
 The focused existing SH-01 ownership check initially reported two failures:
-`gravity/reader.gravity` existed but had no module-owner entry, and the expected
-Gravity inventory still described 69 modules. Registering the new module under
+`uniform/reader.uform` existed but had no module-owner entry, and the expected
+Uniform inventory still described 69 modules. Registering the new module under
 `:sh-reader` exposed the corresponding old total-owner count as well. The local
 metadata correction adds exactly that Reader entry and updates both inventory
 assertions for the one additional module. It changes no source implementation,
@@ -50,7 +50,7 @@ The original failed observations remain historical evidence.
 
 Affected source/injected controls passed 42 tests / 659 assertions. The language
 boundary passed 6 / 11. After correction the focused existing ownership check
-passed 1 test / 567 assertions. No Bootstrap, actual Reader/Gravity compiler or
+passed 1 test / 567 assertions. No Bootstrap, actual Reader/Uniform compiler or
 runtime, CLI, provider IO, shared 6343 operation, lease or probe was executed.
 The ownership metadata and combined-source composition need their own affected
 acceptance; prior source acceptance does not automatically cover them.

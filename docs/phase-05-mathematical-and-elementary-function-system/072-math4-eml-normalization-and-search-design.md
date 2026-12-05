@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-EML is Gravity's elementary-math normalization and search representation. EFIR
+EML is Uniform's elementary-math normalization and search representation. EFIR
 remains the semantic artifact. EML is entered only when the compiler, proof
 engine, or math tool wants a compact basis for normalization, equivalence
 search, approximation synthesis, or rewrite discovery.
@@ -66,7 +66,7 @@ An EML run produces:
 The required abstract model is:
 
 ```clojure
-{:ir :gravity/eml
+{:ir :uniform/eml
  :basis :exp-minus-log
  :source-efir graph-id
  :numeric-mode :certified-approx
@@ -191,7 +191,7 @@ EML is a proof input, not a proof result. Accepted evidence can come from:
 - complex-domain proof with explicit branch conditions,
 - SMT or theorem prover artifact accepted by the proof profile,
 - certified approximation certificate,
-- provider-specific certificate checked by a Gravity verifier.
+- provider-specific certificate checked by a Uniform verifier.
 
 The optimizer must preserve the EFIR semantic anchor even after proof acceptance
 so diagnostics can explain which source expression was transformed.
@@ -216,17 +216,17 @@ state, and the proof required to proceed.
 
 ## Rejected Designs
 
-Gravity rejects using EML as the mandatory runtime representation.
+Uniform rejects using EML as the mandatory runtime representation.
 
-Gravity rejects treating EML tree identity as equality.
+Uniform rejects treating EML tree identity as equality.
 
-Gravity rejects heuristic search that affects code generation without a manifest.
+Uniform rejects heuristic search that affects code generation without a manifest.
 
-Gravity rejects branch-sensitive identities without branch guards.
+Uniform rejects branch-sensitive identities without branch guards.
 
-Gravity rejects normalization traces that cannot be replayed.
+Uniform rejects normalization traces that cannot be replayed.
 
-Gravity rejects accepted math rewrites that lose EFIR source anchors.
+Uniform rejects accepted math rewrites that lose EFIR source anchors.
 
 ## Conformance Criteria
 

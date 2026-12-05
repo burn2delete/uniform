@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 AI and agentic programs introduce nondeterminism, tool authority, prompt
 injection, data exfiltration, unsafe generated code, hallucinated edits, and
-replay gaps. Gravity treats model calls and tool calls as effectful,
+replay gaps. Uniform treats model calls and tool calls as effectful,
 capability-gated operations with traceable inputs, outputs, policies, human-review decisions,
 and artifacts.
 
@@ -196,17 +196,17 @@ agent artifact id.
 
 ## Rejected Designs
 
-Gravity rejects prompts as security policy.
+Uniform rejects prompts as security policy.
 
-Gravity rejects model output as trusted authority.
+Uniform rejects model output as trusted authority.
 
-Gravity rejects hidden tool invocation inside ordinary pure functions.
+Uniform rejects hidden tool invocation inside ordinary pure functions.
 
-Gravity rejects read/write tool equivalence; side-effect class matters.
+Uniform rejects read/write tool equivalence; side-effect class matters.
 
-Gravity rejects AI-generated code that skips compiler safety checks.
+Uniform rejects AI-generated code that skips compiler safety checks.
 
-Gravity rejects release or workflow AI behavior without replay or audit records.
+Uniform rejects release or workflow AI behavior without replay or audit records.
 
 ## Conformance Criteria
 

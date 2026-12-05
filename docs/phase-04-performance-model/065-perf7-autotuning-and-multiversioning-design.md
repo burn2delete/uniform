@@ -150,15 +150,15 @@ missing certificate, benchmark id, and selected/fallback status.
 
 ## Rejected Designs
 
-Gravity rejects benchmarking invalid candidates.
+Uniform rejects benchmarking invalid candidates.
 
-Gravity rejects multiversioning without explicit guards.
+Uniform rejects multiversioning without explicit guards.
 
-Gravity rejects tuning results without target fingerprints.
+Uniform rejects tuning results without target fingerprints.
 
-Gravity rejects ignoring dispatch overhead.
+Uniform rejects ignoring dispatch overhead.
 
-Gravity rejects autotuning that cannot be reproduced or pinned.
+Uniform rejects autotuning that cannot be reproduced or pinned.
 
 ## Conformance Criteria
 

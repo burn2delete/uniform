@@ -12,7 +12,7 @@ and six disjoint incoming Main paths retain exact modes and blobs. No
 foreign unmerged source, control state or execution authority is adopted.
 
 Move the four existing effect-only helpers in foundation component 00067 and
-the effect-only prefix of check-effects-and-capabilities! into gravity.effects.
+the effect-only prefix of check-effects-and-capabilities! into uniform.effects.
 Retain handled-capability? and the complete capability/provider loop in
 Bootstrap. Effects describe actions; capabilities/providers grant authority.
 Preserve declaration/profile checks, build/replay metadata checks, registry
@@ -38,7 +38,7 @@ Bootstrap-backed native-check tests.
 
 ## Tests and integration
 
-Add focused positive/negative native checks in gravity.effects.pipeline-test,
+Add focused positive/negative native checks in uniform.effects.pipeline-test,
 including actual paired current-source plan compilation/emission and real
 L6 refusals. Cover unknown/profile/undeclared/build/replay cases, override ids,
 handled effects, preservation of capability refusal after effect checks,

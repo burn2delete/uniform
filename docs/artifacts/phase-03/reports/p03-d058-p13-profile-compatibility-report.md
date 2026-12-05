@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-compatibility boundary
 
 ## Capability
 
-`profile-compatibility-matrix.gravity` emits a profile compatibility artifact
+`profile-compatibility-matrix.uform` emits a profile compatibility artifact
 with the compatibility matrix, direct/facade/artifact dependency graph,
 facade manifest, artifact boundary manifest, evidence records, standard-library
 facade record, and capability-based proof.

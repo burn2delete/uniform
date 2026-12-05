@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity packages can execute macros, compile-time code, build scripts, compiler
+Uniform packages can execute macros, compile-time code, build scripts, compiler
 plugins, schema generators, native linkers, model calls, and tool calls before
 the final program runs. Supply-chain safety makes that behavior visible and
 policy-controlled before a package is built, imported, published, or deployed.
@@ -61,7 +61,7 @@ artifact provenance, signatures, transitive authority, and diagnostics.
 A package safety manifest includes:
 
 ```clojure
-{:package/name "gravity.math"
+{:package/name "uniform.math"
  :package/version "0.1.0"
  :profiles #{:core :hosted :native}
  :runtime-capabilities #{}
@@ -206,17 +206,17 @@ policy layer, manifest entry, lockfile entry, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects package builds that execute hidden scripts.
+Uniform rejects package builds that execute hidden scripts.
 
-Gravity rejects transitive authority expansion without a safety diff.
+Uniform rejects transitive authority expansion without a safety diff.
 
-Gravity rejects generated artifacts without provenance.
+Uniform rejects generated artifacts without provenance.
 
-Gravity rejects undeclared native dependencies in safe builds.
+Uniform rejects undeclared native dependencies in safe builds.
 
-Gravity rejects registry trust without digest, signature, or provenance checks.
+Uniform rejects registry trust without digest, signature, or provenance checks.
 
-Gravity rejects treating package metadata as trusted input before validation.
+Uniform rejects treating package metadata as trusted input before validation.
 
 ## Conformance Criteria
 

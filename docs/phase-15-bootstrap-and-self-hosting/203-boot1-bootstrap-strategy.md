@@ -7,10 +7,10 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This strategy defines how Gravity moves from a seed compiler to a mostly
+This strategy defines how Uniform moves from a seed compiler to a mostly
 self-hosted compiler. The seed compiler is a temporary trusted tool, not the
 definition of the language. Each bootstrap stage moves compiler responsibility
-into Gravity source while preserving conformance, reproducibility, provenance,
+into Uniform source while preserving conformance, reproducibility, provenance,
 and diagnostic compatibility.
 
 Bootstrap success is measured by shrinking the trusted computing base and by
@@ -20,8 +20,8 @@ compiler.
 ## Stage Outline
 
 - `stage0` is the seed compiler and minimal runtime/tooling.
-- `stage1` moves reader, core forms, minimal macros, and analyzer subsets into Gravity.
-- `stage2` moves MIR, diagnostics, selected passes, package/build logic, and standard library core into Gravity.
+- `stage1` moves reader, core forms, minimal macros, and analyzer subsets into Uniform.
+- `stage2` moves MIR, diagnostics, selected passes, package/build logic, and standard library core into Uniform.
 - `stage3` is a reproducible self-hosted release candidate with equivalence evidence.
 
 Each stage declares supported documents, language subset, profiles, backends,
@@ -60,7 +60,7 @@ Bootstrap emits:
 ## Example
 
 ```clojure
-(bootstrap-plan gravityc
+(bootstrap-plan uniformc
   {:stages [:stage0 :stage1 :stage2 :stage3]
    :trust-reduction [:reader :macroexpander :analyzer :mir :passes :package-tool]
    :release-gates [:conformance :equivalence :reproducible :provenance]})

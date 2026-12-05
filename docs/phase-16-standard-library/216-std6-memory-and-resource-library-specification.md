@@ -7,11 +7,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.memory` defines standard APIs for ownership helpers, regions, arenas, borrows, allocators, finalization-free resource scopes, and linear resources.
-It exists because Gravity must serve hosted code, native programs, firmware, kernels, drivers, and self-hosting compiler internals without pretending they share one memory model.
+`uniform.memory` defines standard APIs for ownership helpers, regions, arenas, borrows, allocators, finalization-free resource scopes, and linear resources.
+It exists because Uniform must serve hosted code, native programs, firmware, kernels, drivers, and self-hosting compiler internals without pretending they share one memory model.
 The library exposes memory strategy as part of the type and effect contract.
 
-Safe Gravity has no undefined behavior.
+Safe Uniform has no undefined behavior.
 Memory APIs therefore cannot provide safe functions that permit use-after-free, double close, uninitialized reads, invalid aliasing, region escape, dangling borrow, data race, or unbounded allocation in profiles that forbid it.
 Unsafe allocator and pointer internals may exist, but safe wrappers must enforce ownership and lifetime rules.
 
@@ -25,7 +25,7 @@ Unsafe allocator and pointer internals may exist, but safe wrappers must enforce
 - `:firmware` and `:kernel` APIs MUST reject ambient allocators and hidden dynamic allocation.
 - Raw pointer and manual free APIs MUST remain inside explicit unsafe islands.
 - Safe APIs over unsafe internals MUST emit audit records and proof or test evidence.
-- Host-managed resources MUST still expose Gravity-level close, ownership, and leak diagnostics.
+- Host-managed resources MUST still expose Uniform-level close, ownership, and leak diagnostics.
 - Optimizations MUST preserve lifetime, aliasing, and linearity proofs.
 
 ## Module Surface
@@ -50,7 +50,7 @@ Unsafe allocator and pointer internals may exist, but safe wrappers must enforce
 
 ```clojure
 (ns sample.packet
-  (:require [gravity.memory :as mem])
+  (:require [uniform.memory :as mem])
   (:profile :firmware))
 
 (defn parse-frame [bytes]
@@ -93,7 +93,7 @@ If `decode-frame` stores `scratch` in a longer-lived value, the compiler rejects
 - `STD6005` when a region reference escapes its region.
 - `STD6006` when a raw memory operation is used outside an unsafe island.
 - `STD6007` when optimization invalidates ownership or lifetime proof.
-- `STD6008` when host-managed cleanup lacks a Gravity resource contract.
+- `STD6008` when host-managed cleanup lacks a Uniform resource contract.
 
 ## Conformance Criteria
 
@@ -101,7 +101,7 @@ If `decode-frame` stores `scratch` in a longer-lived value, the compiler rejects
 - Linear resource fixtures prove exactly-once close or explicit transfer.
 - Restricted profile fixtures reject hidden allocation and ambient allocators.
 - Unsafe memory internals have audit records and safe wrapper tests.
-- Host resource wrappers produce the same Gravity-level close and leak diagnostics as native resources.
+- Host resource wrappers produce the same Uniform-level close and leak diagnostics as native resources.
 - MIR artifacts retain ownership and lifetime facts through optimization.
 - Documentation examples compile under declared systems profiles and fail under invalid lifetime cases.
 - Performance evidence names allocator, region, target, layout, and compiler settings.

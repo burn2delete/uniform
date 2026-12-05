@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D037`
 Status: complete (stage0 SAFE8 capability)
 
-SAFE8 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.gravity`
+SAFE8 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.uform`
 and `docs/artifacts/phase-02/boundary-safety/stage0-safe8-document-coverage-proof.edn`.
 The stage0 artifact records concurrency graphs, task captures, ownership
 transfers, shared-state access records, synchronization proofs, atomic memory

@@ -8,9 +8,9 @@
                   "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"
                   "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"
                   "docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/effect-system.gravity"
- :command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/effect-system.gravity"
- :expected-artifact-kind :gravity/stage0-typed-core-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/effect-system.uform"
+ :command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/effect-system.uform"
+ :expected-artifact-kind :uniform/stage0-typed-core-artifact
  :artifact-facts [:effect-registry-snapshot
                   :effect-environment
                   :effect-conformance-fixture
@@ -39,19 +39,19 @@
                            :resumable-error :ffi :reflection :dynamic
                            :compiler :build :secrets :shell :workflow :ai
                            :unsafe-island :handler]
- :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-effect-undeclared.gravity" "L6-EFFECT-UNDECLARED"
-                    "bootstrap/clojure/fixtures/rejected/typed-effect-profile.gravity" "L6-EFFECT-PROFILE"
-                    "bootstrap/clojure/fixtures/rejected/typed-effect-capability.gravity" "L6-EFFECT-CAPABILITY"
-                    "bootstrap/clojure/fixtures/rejected/typed-build-effect.gravity" "L6-BUILD-EFFECT"
-                    "bootstrap/clojure/fixtures/rejected/typed-replay-effect.gravity" "L6-REPLAY-EFFECT"
-                    "bootstrap/clojure/fixtures/rejected/typed-effect-order.gravity" "L6-EFFECT-ORDER"
-                    "bootstrap/clojure/fixtures/rejected/typed-effect-unknown.gravity" "L6-EFFECT-UNKNOWN"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-type.gravity" "L6-HANDLER-TYPE"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-profile.gravity" "L6-HANDLER-PROFILE"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-capability.gravity" "L6-HANDLER-CAPABILITY"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-continuation.gravity" "L6-HANDLER-CONTINUATION"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-replay.gravity" "L6-HANDLER-REPLAY"
-                    "bootstrap/clojure/fixtures/rejected/typed-handler-coverage.gravity" "L6-HANDLER-COVERAGE"}
+ :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-effect-undeclared.uform" "L6-EFFECT-UNDECLARED"
+                    "bootstrap/clojure/fixtures/rejected/typed-effect-profile.uform" "L6-EFFECT-PROFILE"
+                    "bootstrap/clojure/fixtures/rejected/typed-effect-capability.uform" "L6-EFFECT-CAPABILITY"
+                    "bootstrap/clojure/fixtures/rejected/typed-build-effect.uform" "L6-BUILD-EFFECT"
+                    "bootstrap/clojure/fixtures/rejected/typed-replay-effect.uform" "L6-REPLAY-EFFECT"
+                    "bootstrap/clojure/fixtures/rejected/typed-effect-order.uform" "L6-EFFECT-ORDER"
+                    "bootstrap/clojure/fixtures/rejected/typed-effect-unknown.uform" "L6-EFFECT-UNKNOWN"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-type.uform" "L6-HANDLER-TYPE"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-profile.uform" "L6-HANDLER-PROFILE"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-capability.uform" "L6-HANDLER-CAPABILITY"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-continuation.uform" "L6-HANDLER-CONTINUATION"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-replay.uform" "L6-HANDLER-REPLAY"
+                    "bootstrap/clojure/fixtures/rejected/typed-handler-coverage.uform" "L6-HANDLER-COVERAGE"}
  :validation {:command "clojure -M:test"
               :output "Ran 14 tests containing 530 assertions. 0 failures, 0 errors. clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core artifacts, L3 module artifacts, L4 macro artifacts, L5 typed/effected artifacts, L6 effect-system artifacts, L7 pattern-match artifacts, L8 dispatch artifacts, L9 error-handling artifacts, L10 memory-model artifacts, L11 concurrency artifacts, and 92 rejected fixtures"}
  :scope-note "This completes the stage0 L6 document task by proving effect registry coverage, effect legality, build grants, replay records, handled-effect records, handler capability/profile records, continuation/replay records, MIR effect annotations, and stable L6 diagnostics. It does not claim production runtime replay, backend lowering, package policy, or self-hosting."}

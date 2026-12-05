@@ -6,7 +6,7 @@ The split is an ownership and dependency boundary. The current physical source
 locations are recorded below; relocation does not change language semantics or
 the 240-document inventory.
 
-The current physical split contains 35 byte-identical Gravity source modules:
+The current physical split contains 35 byte-identical Uniform source modules:
 12 backend modules, 18 compiler modules, four compiler-root modules
 (`checked_core`, `effects`, `macro`, and `resolution`), and one runtime module.
 Their temporary seed transport and the remaining mixed bootstrap behavior stay
@@ -44,15 +44,15 @@ does not grant authority that either project has not proved.
 
 | Current path | Initial owner | Notes |
 | --- | --- | --- |
-| `language/compiler/src/gravity/compiler/` and `language/compiler/src/gravity/backend/` | Uniform language | Relocated compiler pass and backend semantics. The Clojure seed may execute them, but the physical source and contract are language-owned. |
-| `language/compiler/src/gravity/checked_core.gravity`, `language/compiler/src/gravity/effects.gravity`, `language/runtime/src/gravity/runtime.gravity` | Uniform language | Relocated core, effects, and runtime contracts. Their temporary seed transport remains bootstrap-owned. |
-| `language/compiler/src/gravity/macro.gravity`, `language/compiler/src/gravity/compiler/c4_macro_expansion_engine.gravity`, `language/compiler/src/gravity/resolution.gravity`, `language/compiler/src/gravity/compiler/c5_name_resolution_namespace_analyzer.gravity` | Uniform language | Relocated frontend modules retain their legacy namespaces/APIs; Clojure adapters and migration evidence remain bootstrap-owned. |
-| `bootstrap/gravity/src/gravity/compiler/` and `bootstrap/gravity/src/gravity/reader.gravity` | Mixed, by behavior | Remaining C2 reader, C3 syntax, C15 diagnostics, and W5 stage modules remain bootstrap/stage bridges until their owning slices are split. |
-| `bootstrap/gravity/src/gravity/bootstrap/` | Mixed, by behavior | C2/C3 reader, syntax, and diagnostic semantics are language-owned; stage executors, release-attestation, and seed-retirement entrypoints in the same files remain bootstrap-owned until extracted. The directory name alone does not decide ownership. |
-| `bootstrap/gravity/src/gravity/self_hosting/` | Bootstrap replacement, by behavior | Stage rebuild orchestration, compiler identity, equivalence, trust, and evidence modules such as `w5_stage_rebuild_orchestrator.gravity`, `w5_stage_equivalence_verifier.gravity`, and `w5_trust_provenance_verifier.gravity` belong to bootstrap. A module that implements a permanent compiler rule is language-owned after behavior review. |
-| `bootstrap/gravity/p15_s23/compiler.gravity` | Mixed; extraction required | This source combines compiler rule inventories with stage/rebuild/seed-retirement records. Extract permanent compiler behavior to the language project and keep stage inventory, rebuild orchestration, and retirement evidence in bootstrap. Do not assign the whole file to either project. |
-| `bootstrap/gravity/p15_s23/` | Mixed, by behavior | Review each file before relocation. Target lowering/runtime semantics can be language-owned; stage drivers, seed-boundary publication, and rebuild evidence remain bootstrap-owned. |
-| `bootstrap/clojure/src/gravity/bootstrap_impl/` | Bootstrap replacement | Stage0 implementation, adapters, and temporary host composition. If a Clojure function embodies a permanent language rule, its ownership moves to the Uniform successor; this does not mean moving the `.clj` seed file into the language tree or hiding the remaining seed debt. |
+| `language/compiler/src/uniform/compiler/` and `language/compiler/src/uniform/backend/` | Uniform language | Relocated compiler pass and backend semantics. The Clojure seed may execute them, but the physical source and contract are language-owned. |
+| `language/compiler/src/uniform/checked_core.uform`, `language/compiler/src/uniform/effects.uform`, `language/runtime/src/uniform/runtime.uform` | Uniform language | Relocated core, effects, and runtime contracts. Their temporary seed transport remains bootstrap-owned. |
+| `language/compiler/src/uniform/macro.uform`, `language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform`, `language/compiler/src/uniform/resolution.uform`, `language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform` | Uniform language | Relocated frontend modules retain their legacy namespaces/APIs; Clojure adapters and migration evidence remain bootstrap-owned. |
+| `bootstrap/uniform/src/uniform/compiler/` and `bootstrap/uniform/src/uniform/reader.uform` | Mixed, by behavior | Remaining C2 reader, C3 syntax, C15 diagnostics, and W5 stage modules remain bootstrap/stage bridges until their owning slices are split. |
+| `bootstrap/uniform/src/uniform/bootstrap/` | Mixed, by behavior | C2/C3 reader, syntax, and diagnostic semantics are language-owned; stage executors, release-attestation, and seed-retirement entrypoints in the same files remain bootstrap-owned until extracted. The directory name alone does not decide ownership. |
+| `bootstrap/uniform/src/uniform/self_hosting/` | Bootstrap replacement, by behavior | Stage rebuild orchestration, compiler identity, equivalence, trust, and evidence modules such as `w5_stage_rebuild_orchestrator.uform`, `w5_stage_equivalence_verifier.uform`, and `w5_trust_provenance_verifier.uform` belong to bootstrap. A module that implements a permanent compiler rule is language-owned after behavior review. |
+| `bootstrap/uniform/p15_s23/compiler.uform` | Mixed; extraction required | This source combines compiler rule inventories with stage/rebuild/seed-retirement records. Extract permanent compiler behavior to the language project and keep stage inventory, rebuild orchestration, and retirement evidence in bootstrap. Do not assign the whole file to either project. |
+| `bootstrap/uniform/p15_s23/` | Mixed, by behavior | Review each file before relocation. Target lowering/runtime semantics can be language-owned; stage drivers, seed-boundary publication, and rebuild evidence remain bootstrap-owned. |
+| `bootstrap/clojure/src/uniform/bootstrap_impl/` | Bootstrap replacement | Stage0 implementation, adapters, and temporary host composition. If a Clojure function embodies a permanent language rule, its ownership moves to the Uniform successor; this does not mean moving the `.clj` seed file into the language tree or hiding the remaining seed debt. |
 | `bootstrap/clojure/test/` | Split by assertion | Language conformance and compiler composition tests follow their owner; stage/equivalence/retirement tests remain bootstrap-owned. |
 | `docs/` | Normative documentation | Remains in place; project pages link to the governing documents. |
 | `tools/` | Shared repository tooling | Tool ownership follows whether a command validates language behavior, bootstrap evidence, or repository policy. |
@@ -78,12 +78,12 @@ Relocation is incremental and preserves runnable development paths:
    tooling dependencies.
 
 The current split includes
-`language/compiler/src/gravity/checked_core.gravity`, whose semantic ownership
+`language/compiler/src/uniform/checked_core.uform`, whose semantic ownership
 and temporary Clojure transport boundary are documented in
 `docs/development-verification.md`, plus the 34 sibling modules listed by the
 physical roots above. Their legacy bootstrap paths are retired as current
 source paths; historical evidence continues to retain the old paths. The mixed
-`bootstrap/gravity/p15_s23/compiler.gravity` and self-hosting orchestrators
+`bootstrap/uniform/p15_s23/compiler.uform` and self-hosting orchestrators
 must be split by behavior before they are candidates for further relocation.
 
 Some linked roadmaps and recorded plan inputs intentionally retain the former
@@ -107,7 +107,7 @@ for any later migration or release claim.
 
 ## Governing contracts
 
-This map follows [D0](phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md),
+This map follows [D0](phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md),
 [D1](phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md),
 [D2](phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md),
 [D3](phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md),

@@ -28,4 +28,4 @@ Verification is fail closed and emits stable structured diagnostics.
 
 Later focused validation command (not run by this static-only slice):
 
-`clojure -M:test --namespace gravity.self-hosting.w5-typed-effect-safety-executor-test`
+`clojure -M:test --namespace uniform.self-hosting.w5-typed-effect-safety-executor-test`

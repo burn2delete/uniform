@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Capability security prevents Gravity programs from relying on ambient authority.
+Capability security prevents Uniform programs from relying on ambient authority.
 Code can read files, open sockets, call models, invoke tools, execute processes,
 read secrets, touch raw memory, query databases, access hardware, or mutate
 compiler IR only when it holds an explicit capability or operates in a declared
@@ -217,17 +217,17 @@ policy layer, source span, active profile, phase, and scope.
 
 ## Rejected Designs
 
-Gravity rejects ambient authority by default.
+Uniform rejects ambient authority by default.
 
-Gravity rejects capability checks that only exist in documentation.
+Uniform rejects capability checks that only exist in documentation.
 
-Gravity rejects provider selection that bypasses package or deployment policy.
+Uniform rejects provider selection that bypasses package or deployment policy.
 
-Gravity rejects secret values in public artifacts.
+Uniform rejects secret values in public artifacts.
 
-Gravity rejects build-time authority silently becoming runtime authority.
+Uniform rejects build-time authority silently becoming runtime authority.
 
-Gravity rejects attenuation that can expand authority.
+Uniform rejects attenuation that can expand authority.
 
 ## Conformance Criteria
 

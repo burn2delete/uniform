@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D034`
 Status: complete (stage0 SAFE5 capability)
 
-SAFE5 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.gravity`
+SAFE5 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.uform`
 and `docs/artifacts/phase-02/memory-safety/stage0-safe5-document-coverage-proof.edn`.
 The stage0 artifact records linear resource flow, terminal operation,
 exceptional cleanup, structured resource lowering, and generated linear-flow

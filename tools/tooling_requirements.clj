@@ -664,7 +664,7 @@
   (edn/read-string (slurp source-view-path)))
 
 (defn validate-view! [v]
-  (require! (= :gravity/noncanonical-tooling-current-source-view (:kind v))
+  (require! (= :uniform/noncanonical-tooling-current-source-view (:kind v))
             "Wrong tooling source-view kind")
   (require! (= 1 (:version v)) "Unsupported tooling source-view version")
   (require! (= :proposal-only (:authority v))

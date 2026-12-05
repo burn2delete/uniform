@@ -13,7 +13,7 @@
 (def recipe (str/join "\n" (subvec (vec (str/split-lines source-text))
                                    (dec (:start observed)) (:end observed))))
 (def header
-  (str "(ns gravity.c2-artifact-identity)\n"
+  (str "(ns uniform.c2-artifact-identity)\n"
        "(def ^:dynamic *bypass-next-operation-keys* #{})\n"
        "(def ^:dynamic *active-operation-keys* #{})\n"
        "(defn- current-operation [key] (get {} key))\n" recipe "\n"))
@@ -23,7 +23,7 @@
   (str/join "\n" (subvec (vec (str/split-lines module-source-text))
                          (dec (:start module-observed)) (:end module-observed))))
 (def module-header
-  (str "(ns gravity.module-analysis)\n"
+  (str "(ns uniform.module-analysis)\n"
        "(def ^:dynamic *bypass-next-operation-keys* #{})\n"
        "(def ^:dynamic *active-operation-keys* #{})\n"
        "(defn- current-operation [key] (get {} key))\n"
@@ -137,7 +137,7 @@
 
 (deftest source-recipe-and-support-guards
   (is (= macros/recipe-sha256 (:macro-sha256 (macros/contract! (.getBytes header "UTF-8")))))
-  (doseq [program [(str/replace header "(ns gravity.c2-artifact-identity)" "(ns different.namespace)")
+  (doseq [program [(str/replace header "(ns uniform.c2-artifact-identity)" "(ns different.namespace)")
                    (str header recipe "\n")
                    (str/replace header "(do ~@body)" "(do :changed ~@body)")
                    (str/replace header "(defn- current-operation [key] (get {} key))\n" "")
@@ -158,8 +158,8 @@
     (is (empty? (findings! (str header "(definterposable generated :key [value] (spit "
                                 (pr-str (.getCanonicalPath marker)) " value))\n"))))
     (is (not (.exists marker)))
-    (is (nil? (find-ns 'gravity.c2-artifact-identity)))
-    (is (nil? (find-ns 'gravity.bootstrap)))))
+    (is (nil? (find-ns 'uniform.c2-artifact-identity)))
+    (is (nil? (find-ns 'uniform.bootstrap)))))
 
 (deftest project-configuration-remains-active
   (let [root (io/file ci/output "macro-project-config")

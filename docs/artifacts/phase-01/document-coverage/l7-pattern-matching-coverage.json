@@ -10,7 +10,7 @@
         "schema validation links",
         "ownership move/borrow facts"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform"
     }
   ],
   "document": "L7",
@@ -18,31 +18,31 @@
   "rejected": [
     {
       "diagnostic": "L7-NONEXHAUSTIVE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-nonexhaustive.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-nonexhaustive.uform"
     },
     {
       "diagnostic": "L7-UNREACHABLE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-unreachable.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-unreachable.uform"
     },
     {
       "diagnostic": "L7-DUP-BINDING",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-duplicate-binding.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-duplicate-binding.uform"
     },
     {
       "diagnostic": "L7-PATTERN-TYPE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-pattern-type.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-pattern-type.uform"
     },
     {
       "diagnostic": "L7-GUARD-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-guard-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-guard-effect.uform"
     },
     {
       "diagnostic": "L7-UNVALIDATED-SHAPE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-unvalidated-shape.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-unvalidated-shape.uform"
     },
     {
       "diagnostic": "L7-LINEAR-MOVE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-linear-move.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l7/rejected-linear-move.uform"
     }
   ]
 }

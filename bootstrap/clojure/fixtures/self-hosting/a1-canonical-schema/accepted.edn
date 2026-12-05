@@ -1,4 +1,4 @@
-{:artifact :gravity/a1-canonical-schema-accepted-fixtures
+{:artifact :uniform/a1-canonical-schema-accepted-fixtures
  :decision "docs/artifacts/phase-15/reports/a1-canonical-schema-invariant-architecture-decision.md"
  :literal-cases
  [{:operation :canonical-copy :value nil :diagnostic "OK"}

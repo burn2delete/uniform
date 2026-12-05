@@ -56,7 +56,7 @@
   :verdict :pass-exact-source-composition,
   :files
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :tree-entry "100644 blob c5daa95712a2c8e30333fc250fe3108c3aea0432",
     :sha256
     "8ab474154d0d87ab2414296d19badf3539e77b58a5f16ca60574803d92d10cca"}
@@ -128,7 +128,7 @@
   :reachable-from-origin-main true,
   :tree-identical-to-reviewed-candidate true,
   :changed-paths
-  ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    "specs/accounting-removal/loop-accounting-main-census.edn"
    "specs/accounting-removal/loop-accounting-main.md"]},
  :base "0fb44a5b0152a56408753da1c1df94c3e4ccd711",

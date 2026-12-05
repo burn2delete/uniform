@@ -26,7 +26,7 @@
  :preserved-head "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :paths
  [{:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/compatibility_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/compatibility_premise_test.clj",
    :planning-ref :ACC-02,
    :original-sha256
    "1d980512679e517094d0ba2b5f322167e6618ae1a17d37aa5151d2a4121425e1",
@@ -112,7 +112,7 @@
           edge
           callee
           0
-          :gravity.type/never
+          :uniform.type/never
           nodes
           bindings
           65536))))
@@ -127,7 +127,7 @@
           edge
           callee
           0
-          :gravity.type/never
+          :uniform.type/never
           nodes
           bindings
           65536))))]}
@@ -144,7 +144,7 @@
      :old-only-assertions [],
      :current-only-assertions []}]}
   {:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/list_return_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_return_premise_test.clj",
    :planning-ref :ACC-03,
    :original-sha256
    "60358bed80b605a8b3311c8496c7a91434aa957d811461eb3e15c475bb42ed8c",
@@ -247,7 +247,7 @@
      :old-only-assertions [],
      :current-only-assertions []}]}
   {:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/prepend_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/prepend_premise_test.clj",
    :planning-ref [:ACC-05 :ACC-06],
    :original-sha256
    "ef01b806ebe3cd04ca7990bcb917f0a85f565da45ae180a64b795d8dc0ff591b",
@@ -267,67 +267,67 @@
    {:identical true,
     :original-template
     ((concat
-      [[(pr359-prepend-literal :gravity.type/list [])
-        :gravity.type/nil]
+      [[(pr359-prepend-literal :uniform.type/list [])
+        :uniform.type/nil]
        [(pr359-prepend-literal
-         :gravity.type/list
-         [:gravity.type/bool :gravity.type/string])
-        :gravity.type/keyword]
-       [:gravity.type/list :gravity.type/string]
+         :uniform.type/list
+         [:uniform.type/bool :uniform.type/string])
+        :uniform.type/keyword]
+       [:uniform.type/list :uniform.type/string]
        [(pr359-prepend-homogeneous
-         :gravity.type/list
-         :gravity.type/string)
-        :gravity.type/string]
+         :uniform.type/list
+         :uniform.type/string)
+        :uniform.type/string]
        [(pr359-prepend-homogeneous
-         :gravity.type/list
-         :gravity.type/string)
-        :gravity.type/never]]
+         :uniform.type/list
+         :uniform.type/string)
+        :uniform.type/never]]
       (for
        [element
-        [:gravity.type/string
-         :gravity.type/keyword
-         :gravity.type/symbol]
+        [:uniform.type/string
+         :uniform.type/keyword
+         :uniform.type/symbol]
         [receiver value]
-        [[(pr359-prepend-literal :gravity.type/set []) element]
-         [(pr359-prepend-literal :gravity.type/set [element]) element]
-         [(pr359-prepend-literal :gravity.type/set [element])
-          :gravity.type/never]]]
+        [[(pr359-prepend-literal :uniform.type/set []) element]
+         [(pr359-prepend-literal :uniform.type/set [element]) element]
+         [(pr359-prepend-literal :uniform.type/set [element])
+          :uniform.type/never]]]
        [receiver value])
       (for
-       [element [:gravity.type/string :gravity.type/symbol]]
-       [(pr359-prepend-homogeneous :gravity.type/set element)
+       [element [:uniform.type/string :uniform.type/symbol]]
+       [(pr359-prepend-homogeneous :uniform.type/set element)
         element]))),
     :current-template
     ((concat
-      [[(pr359-prepend-literal :gravity.type/list [])
-        :gravity.type/nil]
+      [[(pr359-prepend-literal :uniform.type/list [])
+        :uniform.type/nil]
        [(pr359-prepend-literal
-         :gravity.type/list
-         [:gravity.type/bool :gravity.type/string])
-        :gravity.type/keyword]
-       [:gravity.type/list :gravity.type/string]
+         :uniform.type/list
+         [:uniform.type/bool :uniform.type/string])
+        :uniform.type/keyword]
+       [:uniform.type/list :uniform.type/string]
        [(pr359-prepend-homogeneous
-         :gravity.type/list
-         :gravity.type/string)
-        :gravity.type/string]
+         :uniform.type/list
+         :uniform.type/string)
+        :uniform.type/string]
        [(pr359-prepend-homogeneous
-         :gravity.type/list
-         :gravity.type/string)
-        :gravity.type/never]]
+         :uniform.type/list
+         :uniform.type/string)
+        :uniform.type/never]]
       (for
        [element
-        [:gravity.type/string
-         :gravity.type/keyword
-         :gravity.type/symbol]
+        [:uniform.type/string
+         :uniform.type/keyword
+         :uniform.type/symbol]
         [receiver value]
-        [[(pr359-prepend-literal :gravity.type/set []) element]
-         [(pr359-prepend-literal :gravity.type/set [element]) element]
-         [(pr359-prepend-literal :gravity.type/set [element])
-          :gravity.type/never]]]
+        [[(pr359-prepend-literal :uniform.type/set []) element]
+         [(pr359-prepend-literal :uniform.type/set [element]) element]
+         [(pr359-prepend-literal :uniform.type/set [element])
+          :uniform.type/never]]]
        [receiver value])
       (for
-       [element [:gravity.type/string :gravity.type/symbol]]
-       [(pr359-prepend-homogeneous :gravity.type/set element)
+       [element [:uniform.type/string :uniform.type/symbol]]
+       [(pr359-prepend-homogeneous :uniform.type/set element)
         element]))),
     :limit :unevaluated-source-templates-only},
    :helpers
@@ -404,7 +404,7 @@
         (:status
          (invoke
           (symbol (str prefix "pl-type-work"))
-          [receiver :gravity.type/string]
+          [receiver :uniform.type/string]
           65536))))],
      :current-only-assertions
      [(is
@@ -413,9 +413,9 @@
         (:status
          (invoke
           (symbol (str prefix "pl-validate-types"))
-          [receiver :gravity.type/string]))))]}]}
+          [receiver :uniform.type/string]))))]}]}
   {:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj",
    :planning-ref [:ACC-04 :ACC-05 :ACC-12],
    :original-sha256
    "8c58b98522b799fdbc0763293ab21946d7bee59c071a575bff02b602f7a5d4d8",
@@ -433,34 +433,34 @@
    :case-template-comparison
    {:identical false,
     :original-template
-    ([[:ane [:gravity.type/nil :gravity.type/bool]]
-      [:ane [:gravity.type/keyword :gravity.type/string]]
+    ([[:ane [:uniform.type/nil :uniform.type/bool]]
+      [:ane [:uniform.type/keyword :uniform.type/string]]
       [:ane
-       [{:kind :gravity.type/nil-or, :value-type :gravity.type/string}
-        {:kind :gravity.type/nil-or,
-         :value-type :gravity.type/keyword}]]
+       [{:kind :uniform.type/nil-or, :value-type :uniform.type/string}
+        {:kind :uniform.type/nil-or,
+         :value-type :uniform.type/keyword}]]
       [:bka
-       [:gravity.type/set
-        (pr359-descriptor-finite [:gravity.type/keyword])]]
+       [:uniform.type/set
+        (pr359-descriptor-finite [:uniform.type/keyword])]]
       [:bka
        [(pr359-descriptor-finite
-         [:gravity.type/keyword :gravity.type/keyword])
-        :gravity.type/set]]
-      [:dse [:gravity.type/set :gravity.type/set]]]),
+         [:uniform.type/keyword :uniform.type/keyword])
+        :uniform.type/set]]
+      [:dse [:uniform.type/set :uniform.type/set]]]),
     :current-template
-    ([[:ane [:gravity.type/nil :gravity.type/bool]]
-      [:ane [:gravity.type/keyword :gravity.type/string]]
+    ([[:ane [:uniform.type/nil :uniform.type/bool]]
+      [:ane [:uniform.type/keyword :uniform.type/string]]
       [:ane
-       [{:kind :gravity.type/nil-or, :value-type :gravity.type/string}
-        {:kind :gravity.type/nil-or,
-         :value-type :gravity.type/keyword}]]
+       [{:kind :uniform.type/nil-or, :value-type :uniform.type/string}
+        {:kind :uniform.type/nil-or,
+         :value-type :uniform.type/keyword}]]
       [:bka
-       [:gravity.type/set
-        (pr359-descriptor-finite [:gravity.type/keyword])]]
+       [:uniform.type/set
+        (pr359-descriptor-finite [:uniform.type/keyword])]]
       [:bka
        [(pr359-descriptor-finite
-         [:gravity.type/keyword :gravity.type/keyword])
-        :gravity.type/set]]]),
+         [:uniform.type/keyword :uniform.type/keyword])
+        :uniform.type/set]]]),
     :limit :unevaluated-source-templates-only},
    :helpers
    [{:original-helper body,
@@ -541,7 +541,7 @@
      :old-only-assertions [],
      :current-only-assertions []}]}],
  :current-path
- "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
  :assessed-main "0f7acce5fc93e019062d84a3fd9dcf05643ba7fd",
  :kind :preserved-premise-test-source-mapping,
  :generator

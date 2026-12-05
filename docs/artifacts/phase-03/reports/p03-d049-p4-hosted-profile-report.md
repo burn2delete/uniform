@@ -4,7 +4,7 @@ Date: 2026-06-24
 Task: `P03-D049`
 Status: complete for the Clojure stage0 `:hosted` profile boundary
 
-`profile-set-hosted.gravity` proves managed allocation, reflection, dynamic
+`profile-set-hosted.uform` proves managed allocation, reflection, dynamic
 evaluation, host-error normalization, and corresponding authority in the hosted
 profile. Rejected fixtures cover every P4 diagnostic: host effect, host
 capability, reflection, dynamic behavior, host object metadata, exception

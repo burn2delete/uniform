@@ -29,7 +29,7 @@ or final seed retirement; any remaining host boundary must be named, not hidden.
 
 ## Scope and non-goals
 
-In scope: UTF-8 decoding, both `.qst` and `.gravity`, actual supplied-path
+In scope: UTF-8 decoding, both `.qst` and `.uform`, actual supplied-path
 provenance, explicit project-relative identity, all literal and collection
 families, namespace-clause shape, abbreviations and origins, metadata, trivia,
 registered extension dispatch, stable diagnostics, reproducible hashes and
@@ -68,13 +68,13 @@ execution or acceptance results. Later accepted evidence is recorded below.
 
 | Evidence | What exists; what it does not establish |
 | --- | --- |
-| [Uniform Reader source](../../bootstrap/gravity/src/gravity/bootstrap/reader.gravity) | Declares Reader entrypoints and source lineage, with staged execution bridges; the presence of bridges does not retire the seed. |
-| [Surface Reader source](../../bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity) | Declares both source extensions, source-unit/diagnostic packaging and preserved facts; not an accepted whole-surface release. |
-| [Source-unit leaf](../../bootstrap/clojure/src/gravity/source_unit.clj) | Owns extension metadata; explicitly does not own complete source identity or bytes. Records a Clojure seed boundary. |
-| [Cursor leaf](../../bootstrap/clojure/src/gravity/reader_cursor.clj) | Skips whitespace/comments using a Clojure reader. Explicitly does not parse forms or build artifacts. |
-| [Primitive leaf](../../bootstrap/clojure/src/gravity/reader_primitives.clj) | Classifies already-read values and excerpts, not source parsing. |
-| [Product projection](../../bootstrap/clojure/src/gravity/c2_reader_product_projection.clj) | Projects already-produced products and explicitly disclaims reading, authentication and self-hosting authority. |
-| [Source coverage fixture](../../bootstrap/clojure/test/gravity/self_hosting/sh07_reader_source_coverage_test.clj) and [surface coverage fixture](../../bootstrap/clojure/test/gravity/self_hosting/sh07_l1_c2_surface_reader_source_coverage_test.clj) | Pinned censuses and source-path expectations exist; assertions and historical counts do not prove current execution or complete compiler population. |
+| [Uniform Reader source](../../bootstrap/uniform/src/uniform/bootstrap/reader.uform) | Declares Reader entrypoints and source lineage, with staged execution bridges; the presence of bridges does not retire the seed. |
+| [Surface Reader source](../../bootstrap/uniform/src/uniform/compiler/l1_c2_surface_syntax_reader.uform) | Declares both source extensions, source-unit/diagnostic packaging and preserved facts; not an accepted whole-surface release. |
+| [Source-unit leaf](../../bootstrap/clojure/src/uniform/source_unit.clj) | Owns extension metadata; explicitly does not own complete source identity or bytes. Records a Clojure seed boundary. |
+| [Cursor leaf](../../bootstrap/clojure/src/uniform/reader_cursor.clj) | Skips whitespace/comments using a Clojure reader. Explicitly does not parse forms or build artifacts. |
+| [Primitive leaf](../../bootstrap/clojure/src/uniform/reader_primitives.clj) | Classifies already-read values and excerpts, not source parsing. |
+| [Product projection](../../bootstrap/clojure/src/uniform/c2_reader_product_projection.clj) | Projects already-produced products and explicitly disclaims reading, authentication and self-hosting authority. |
+| [Source coverage fixture](../../bootstrap/clojure/test/uniform/self_hosting/sh07_reader_source_coverage_test.clj) and [surface coverage fixture](../../bootstrap/clojure/test/uniform/self_hosting/sh07_l1_c2_surface_reader_source_coverage_test.clj) | Pinned censuses and source-path expectations exist; assertions and historical counts do not prove current execution or complete compiler population. |
 | [Current migration cohort](../self-hosting-current-migration-cohort.md) | First source-to-Core endpoint is proposed. The six frontend sources are not the whole required compiler population. |
 
 ## Accepted finite invocation evidence

@@ -12,7 +12,7 @@ core AST and emits typed core, type environments, constraints, generic
 instantiations, dynamic boundary records, layout facts, ownership/resource type
 facts, schema links, checked casts, and diagnostics.
 
-Gravity is gradually typed at the language level, but profiles decide how much
+Uniform is gradually typed at the language level, but profiles decide how much
 static evidence is required. The type checker therefore records both accepted
 dynamic boundaries and rejected missing facts.
 
@@ -59,7 +59,7 @@ dynamic boundaries and rejected missing facts.
 ## Typed Core Artifact
 
 ```clojure
-{:artifact :gravity/typed-core
+{:artifact :uniform/typed-core
  :module module-id
  :core-input core-module-hash
  :types {core-node-id type-id}
@@ -146,7 +146,7 @@ Cast records classify:
 - saturating,
 - wrapping,
 - schema validation,
-- host nullable to Gravity option/result,
+- host nullable to Uniform option/result,
 - FFI representation conversion,
 - unsafe reinterpretation.
 
@@ -204,15 +204,15 @@ and remediation.
 
 ## Rejected Designs
 
-Gravity rejects implicit dynamic fallback in constrained profiles.
+Uniform rejects implicit dynamic fallback in constrained profiles.
 
-Gravity rejects unchecked casts in safe typed core.
+Uniform rejects unchecked casts in safe typed core.
 
-Gravity rejects host nulls entering non-null Gravity types without checks.
+Uniform rejects host nulls entering non-null Uniform types without checks.
 
-Gravity rejects schema-derived types that lose validation identity.
+Uniform rejects schema-derived types that lose validation identity.
 
-Gravity rejects function type artifacts that omit latent effects.
+Uniform rejects function type artifacts that omit latent effects.
 
 ## Conformance Criteria
 

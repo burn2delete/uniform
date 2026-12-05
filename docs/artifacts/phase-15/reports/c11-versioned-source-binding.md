@@ -4,7 +4,7 @@
 
 PR552's missing versioned public C11 verifier cannot be implemented by adding
 an arity alone. Its genuine source path needs versioned C11 compilation and
-identity checks, versioned fresh Core authentication, actual Gravity replay,
+identity checks, versioned fresh Core authentication, actual Uniform replay,
 and exact contextual artifact parity. C11 and D9 require provenance and
 evidence attribution across that path. This finite ACC10 increment restores
 the source-binding dependency without claiming the other requirements.

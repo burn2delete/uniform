@@ -9,10 +9,10 @@ Phase: 11
 The active standalone AI/agentic command is:
 
 ```bash
-clojure -M:gravity ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.gravity
+clojure -M:uniform ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.uform
 ```
 
-It emits `:gravity/stage0-ai-agentic-artifact` with artifact id
+It emits `:uniform/stage0-ai-agentic-artifact` with artifact id
 `sha256:54c1c6830ee382ee8a62bf5df4c44f355900e7649cd9e350040415421818ebc4`.
 
 The current proof record is
@@ -23,10 +23,10 @@ task report is
 The active compiled app AI/agentic command is:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
-It emits `:gravity/stage0-hosted-core-compiled-ai-proof` with artifact id
+It emits `:uniform/stage0-hosted-core-compiled-ai-proof` with artifact id
 `sha256:4d236c5f82c8e8c567b948ac50e1bc741c5d4471f6c1d24dfb6833fa53427436`.
 
 The compiled AI proof record is
@@ -52,7 +52,7 @@ bringing Phase 11 progress to 18 of 18 tasks.
 ## Design Basis
 
 Phase 11 requires AI and agentic programming to be compiled, audited, replayed,
-evaluated, and capability-limited as Gravity artifacts. Model calls, prompt
+evaluated, and capability-limited as Uniform artifacts. Model calls, prompt
 rendering, tool calls, memory access, output validation, eval runs, human
 review, and generated code are effectful and evidence-bearing.
 
@@ -62,15 +62,15 @@ contracts.
 
 ## Implemented Behavior
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj` validates and emits the Phase
+- `bootstrap/clojure/src/uniform/bootstrap.clj` validates and emits the Phase
   11 AI/agentic artifact through the Clojure bootstrap.
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj` validates the accepted
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj` validates the accepted
   artifact and rejected fixtures.
-- `bootstrap/clojure/fixtures/accepted/ai-agentic.gravity` is the accepted
+- `bootstrap/clojure/fixtures/accepted/ai-agentic.uform` is the accepted
   source fixture.
-- `bootstrap/clojure/fixtures/rejected/ai-a*.gravity` are the rejected source
+- `bootstrap/clojure/fixtures/rejected/ai-a*.uform` are the rejected source
   fixtures.
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-*.gravity` are the rejected
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-*.uform` are the rejected
   compiled app AI/agentic fixtures.
 
 The accepted fixture proves:
@@ -91,7 +91,7 @@ The accepted fixture proves:
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/ai-agentic.gravity`
+- `bootstrap/clojure/fixtures/accepted/ai-agentic.uform`
 - `docs/artifacts/phase-11/fixtures/ai/accepted-ai-agentic.json`
 - `docs/artifacts/phase-11/fixtures/document-coverage/accepted-ai-document-coverage.json`
 
@@ -137,7 +137,7 @@ Phase 11 is satisfied for the stage0 surface because every AI source document
 has accepted behavior, rejected behavior, stable diagnostics, artifacts, and
 validation evidence, and because the phase artifact models AI as typed,
 effectful, capability-gated, tainted, replayable, evaluable, and reviewable
-Gravity behavior. P11-S1 additionally proves that the compiled hosted core app
+Uniform behavior. P11-S1 additionally proves that the compiled hosted core app
 path records AI/agentic metadata and rejects A1-A11 violations before
 instruction-plan execution.
 

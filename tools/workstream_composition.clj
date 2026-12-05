@@ -4,7 +4,7 @@
   (:import [java.nio.charset StandardCharsets]
            [java.security MessageDigest]))
 
-(let [property "gravity.workstream-governance.library"
+(let [property "uniform.workstream-governance.library"
       previous (System/getProperty property)]
   (try
     (System/setProperty property "true")
@@ -12,7 +12,7 @@
     (finally
       (if previous (System/setProperty property previous)
           (System/clearProperty property)))))
-(alias 'wg 'gravity.workstream-governance)
+(alias 'wg 'uniform.workstream-governance)
 
 (defn sha256 [text]
   (apply str (map #(format "%02x" (bit-and (int %) 255))
@@ -85,7 +85,7 @@
                 _ (require! (= (get manifest "aggregate_sha256")
                                 (sha256 (wg/canonical-json items)))
                             "decoded aggregate digest differs from manifest")
-                aggregate {"schema_version" 1 "contract_id" "gravity/workstream-ledger-v1"
+                aggregate {"schema_version" 1 "contract_id" "uniform/workstream-ledger-v1"
                            "governance_contract" "contracts/workstream-governance.json"
                            "workstreams" items}
                 _ (require! (empty? (wg/validate-ledger aggregate))

@@ -3,7 +3,7 @@
 ## Purpose and scope
 
 Remove repeated serialization while sorting the bounded canonical map and set
-entries used by `gravity.pass-execution`. This changes one production function:
+entries used by `uniform.pass-execution`. This changes one production function:
 compute each exact printed sort key once, stable-sort the decorated entries,
 and return the original entries. The decorations live only for that invocation.
 There is no result, proof, verifier, source, or persistent shared cache.
@@ -18,9 +18,9 @@ The closed record below binds this report's immutable draft authority tuple.
 It permits only a request for governed integration after exact independent
 acceptance and all admission gates; it grants no proof or performance authority.
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "pass-execution-canonical-sort-work-v1",
   "invariant_family": "verification/pass-execution-canonical-sort-work",
   "report_path": "docs/artifacts/phase-15/reports/pass-execution-canonical-sort-work-v1.md",

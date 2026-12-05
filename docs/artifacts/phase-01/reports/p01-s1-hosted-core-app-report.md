@@ -26,20 +26,20 @@ execution, release readiness, or self-hosting.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
-- `examples/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
+- `examples/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
 ```
 
 Output:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
@@ -49,9 +49,9 @@ the supported core builtins `+`, `*`, `>`, `str`, `pr-str`, `hash-map`,
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-function-arity.gravity` rejects
+- `bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform` rejects
   a wrong user function arity with `L2-FUNCTION-ARITY`.
-- `bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.gravity` rejects
+- `bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.uform` rejects
   a wrong builtin arity with `L2-BUILTIN-ARITY`.
 
 ## Artifact
@@ -59,7 +59,7 @@ the supported core builtins `+`, `*`, `>`, `str`, `pr-str`, `hash-map`,
 Regenerate:
 
 ```bash
-clojure -M:gravity hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Proof artifact:
@@ -95,9 +95,9 @@ Ran 136 tests containing 8408 assertions.
 Additional capability probes:
 
 ```bash
-clojure -M:gravity hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.gravity
-clojure -M:gravity run bootstrap/clojure/fixtures/rejected/core-app-function-arity.gravity
-clojure -M:gravity run bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.gravity
+clojure -M:uniform hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.uform
+clojure -M:uniform run bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform
+clojure -M:uniform run bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.uform
 ```
 
 The rejected probes emit `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`.
@@ -106,6 +106,6 @@ The rejected probes emit `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`.
 
 The runner is still implemented by the Clojure stage0 bootstrap and records the
 next required capability as
-`:replace-hosted-core-runner-with-gravity-compiled-execution`. It does not
+`:replace-hosted-core-runner-with-uniform-compiled-execution`. It does not
 retire the Clojure seed, does not produce a native artifact, and does not
-execute arbitrary Gravity beyond the listed stage0 hosted subset.
+execute arbitrary Uniform beyond the listed stage0 hosted subset.

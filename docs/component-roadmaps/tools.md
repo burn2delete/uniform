@@ -49,12 +49,12 @@ whose own inputs already exist. Real integration replaces fixture responses.
 
 ## Pinned evidence
 
-The [existing tooling proof assembler](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00571-hosted-core-compiled-tooling-proof-source-artifact.clj)
+The [existing tooling proof assembler](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00571-hosted-core-compiled-tooling-proof-source-artifact.clj)
 executes a hosted core plan and inspects assembled tooling records. Its explicit
 limitations include no interactive REPL server, LSP transport, debugger runtime
 session, dev-server process, registry UI service or profiler runtime. Its
 complete status does not establish any of those services. The
-[tooling validator](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/platform-phases/00348-p13-tooling-validate.clj)
+[tooling validator](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/platform-phases/00348-p13-tooling-validate.clj)
 checks declared artifact fields/command sets, not an independently demonstrated
 implementation of each tool. These are source-inspection facts only; no tooling
 session or compiler test was executed for this roadmap.

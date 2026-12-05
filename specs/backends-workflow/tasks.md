@@ -23,7 +23,7 @@ ABI/layout mappings and reject unrepresentable values; connect runtime/provider
 selection and proof-to-target assumptions; exercise accepted and missing-proof,
 wrong-profile, unsupported-operation and incompatible-ABI handoffs. Yes/no:
 are unchecked inputs rejected, assumptions justified and ABI decisions explicit?
-All must be yes. Evidence: [existing interface artifact](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00225-b1-document-source-artifact.clj).
+All must be yes. Evidence: [existing interface artifact](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00225-b1-document-source-artifact.clj).
 Decision owner: interface maintainer; recommendation: versioned shared envelope
 with target-specific ABI records, not one host-shaped layout. Integration needs
 MIR/Lower facts; envelope fixtures and individual backends proceed in parallel.
@@ -42,7 +42,7 @@ Complete B1 backend declaration: implement and validate the versioned backend im
 
 Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteria) within this existing Open task. Preserve original requirements and historical review scopes; current source/interface and implementation acceptance remain pending.
 
-Complete B1 target assumptions: produce the actual proof-to-target map joining each claimed no-overflow/no-alias/dereferenceability/alignment, volatile/atomic order, floating rounding/fast-math, trap/panic, tail-call, host-exception and GC/no-GC assumption to its matching current Gravity proof, certificate, check or governing profile/unsafe disposition. Target metadata does not establish source truth. Missing required proof rejects eligibility; an optional optimization assumption may be omitted only when the resulting lowering remains defined and satisfies the requested contract. Preserve the four safety outcomes and explicit audit boundaries; safe Gravity cannot acquire target undefined behavior. Exercise actual matching and missing/stale/mismatched-evidence fixtures with source/operation/target identities; metadata labels alone are insufficient.
+Complete B1 target assumptions: produce the actual proof-to-target map joining each claimed no-overflow/no-alias/dereferenceability/alignment, volatile/atomic order, floating rounding/fast-math, trap/panic, tail-call, host-exception and GC/no-GC assumption to its matching current Uniform proof, certificate, check or governing profile/unsafe disposition. Target metadata does not establish source truth. Missing required proof rejects eligibility; an optional optimization assumption may be omitted only when the resulting lowering remains defined and satisfies the requested contract. Preserve the four safety outcomes and explicit audit boundaries; safe Uniform cannot acquire target undefined behavior. Exercise actual matching and missing/stale/mismatched-evidence fixtures with source/operation/target identities; metadata labels alone are insufficient.
 <!-- backends-backend-core-source-assumptions:end -->
 
 
@@ -78,8 +78,8 @@ Remaining tasks: lock dialect/compiler/ABI matrix; lower values/control/errors/
 resources with explicit overflow/shift/narrowing behavior; generate helpers and
 freestanding/hosted dependency records; compile/run positive fixtures and reject
 missing provenance, hidden libc/allocator and unsafe assumptions. Yes/no: do
-results and diagnostics agree with Gravity, is safe code free of target UB, and
-are helper dependencies explicit? Evidence: [C manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/140134-c-backend-manifest.clj)
+results and diagnostics agree with Uniform, is safe code free of target UB, and
+are helper dependencies explicit? Evidence: [C manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/140134-c-backend-manifest.clj)
 records source, dialect, plan, execution and provenance inputs, not full C
 conformance. Decision owner: C maintainer; recommendation: preserve the contract's
 explicit freestanding C11 versus hosted C17 distinction. Integrates Lower,
@@ -93,7 +93,7 @@ Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteri
 Existing source obligation `backend/c/source-emission` (Open; B2 producer/consumer contract).
 Required outputs: Declared-dialect C translation units and headers, C backend/build manifests, source/debug/provenance maps and compilation fixtures under the recorded flags.
 Accept: Consume B1-eligible verified MIR or domain IR; declare freestanding C11, hosted C17 or a named extension profile. Emit values, control, calls, closures, regions, linear cleanup, panic/error paths and initialized storage without importing C semantics. Preserve source/generated origins and proof-to-C assumptions; helpers belong to the artifact graph.
-Positive evidence: Compile hosted and freestanding fixtures under the exact declared compiler/flags, including structs, unions, calls, closures, regions, linear resources and error paths; compare Gravity observations and preserve maps.
+Positive evidence: Compile hosted and freestanding fixtures under the exact declared compiler/flags, including structs, unions, calls, closures, regions, linear resources and error paths; compare Uniform observations and preserve maps.
 Refuse: Missing/unsupported dialect, unverified input, signed-overflow/uninitialized-read/invalid-shift/fallthrough/unchecked-narrowing UB, incomplete manifests or missing source/debug/provenance maps. Report applicable B2-DIALECT/B2-UB/B2-MANIFEST with MIR/domain anchor, source/generated origins, profile, target, dialect, missing fact, selected/rejected helper and remediation.
 Dependencies consume actual artifacts: B1 eligible packet and C14 lowering/proof request; ABI, memory, numeric and helper outputs below; Emit/Build consume actual translation/header/build/map artifacts.
 Evidence status: Open; actual compilation/execution and independent acceptance remain required. This source refinement performs neither and does not add a task unit.
@@ -107,7 +107,7 @@ Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteri
 
 Existing source obligation `backend/c/abi-layout` (Open; B2 producer/consumer contract).
 Required outputs: Pinned C ABI/layout manifest and checked exported-value/foreign-boundary representations.
-Accept: Record compiler family/version constraint, target/platform, data model, endianness, alignment, field order/padding, enum/tag widths, closure/slice/buffer/region/arena/linear-handle representations and FFI calling convention. Demonstrate layout for structs, tagged unions and exported/foreign values; safe representations preserve Gravity semantics.
+Accept: Record compiler family/version constraint, target/platform, data model, endianness, alignment, field order/padding, enum/tag widths, closure/slice/buffer/region/arena/linear-handle representations and FFI calling convention. Demonstrate layout for structs, tagged unions and exported/foreign values; safe representations preserve Uniform semantics.
 Positive evidence: Produce matching ABI/layout and calling-convention fixtures for the declared compiler/data model and reject mismatched or incomplete foreign boundaries.
 Refuse: Unpinned implementation-defined assumptions, incompatible or unrepresentable ABI/layout, incomplete FFI mapping or changed target/compiler facts without invalidation; report B2-ABI/B2-FFI with the exact missing subject.
 Dependencies consume actual artifacts: B1/C14 target/layout request, Types/ownership representation facts and SAFE7 FFI contract; C source and foreign adapters consume this exact manifest.
@@ -139,7 +139,7 @@ Existing source obligation `backend/c/numeric-lowering` (Open; B2 producer/consu
 Required outputs: C numeric-mode lowering, check/proof or helper decisions, MATH8 manifests, applicable MATH5 certificate references and matching compiler-flag assumptions.
 Accept: Checked integers keep checks or matching proof-elision records; wrapping uses unsigned or explicitly wrapped operations; saturating uses explicit helpers/inlining. Preserve declared floating modes and elementary-function certificates. Record every flag affecting floating/overflow behavior in the build manifest and match its proof assumptions.
 Positive evidence: Compile/run checked, wrapping, saturating and declared floating fixtures under recorded flags, including required exceptional/boundary cases; reject incompatible flags, proof subjects or unchecked operations.
-Refuse: Unsafe overflow, shift or narrowing, signed-UB shortcuts, changed floating behavior, missing/stale approximation evidence or compiler flags that invalidate the Gravity numeric contract; report B2-NUMERIC/B2-UB.
+Refuse: Unsafe overflow, shift or narrowing, signed-UB shortcuts, changed floating behavior, missing/stale approximation evidence or compiler flags that invalidate the Uniform numeric contract; report B2-NUMERIC/B2-UB.
 Dependencies consume actual artifacts: SAFE9 numeric legality, MATH8 mode and MATH5 certificate/checker outputs where applicable, C14 selected operation and Build compiler flags; no benchmark or backend optimization substitutes for matching evidence.
 Evidence status: Open; actual compilation/execution and independent acceptance remain required. This source refinement performs neither and does not add a task unit.
 <!-- backends-backend-core-source-c-numeric:end -->
@@ -167,9 +167,9 @@ Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteri
 
 B2 C-subset refinement (Open; existing backend/c/source-emission).
 Required outputs: Generated C width-sensitive declarations and operations using explicit fixed-width integer types, with their existing ABI/numeric representation facts.
-Accept: Where width matters, use explicit fixed-width C integer types and preserve the mapping from Gravity value width/mode through the pinned C compiler, target and data model. Any dialect, extension, helper or alternate representation used must remain explicit and profile-legal under the existing ABI/numeric contracts.
-Positive evidence: For every claimed width-sensitive representation, the generated declarations and compilation fixtures demonstrate the chosen type widths and Gravity numeric behavior under the recorded compiler/flags.
-Refuse: Width-sensitive generated C relies on ambient int/long width, loses declared Gravity width/mode facts, or uses an unsupported/unrepresentable type without a legal explicit mapping; emit applicable B2-ABI/B2-NUMERIC/B2-UB with the existing owning source context.
+Accept: Where width matters, use explicit fixed-width C integer types and preserve the mapping from Uniform value width/mode through the pinned C compiler, target and data model. Any dialect, extension, helper or alternate representation used must remain explicit and profile-legal under the existing ABI/numeric contracts.
+Positive evidence: For every claimed width-sensitive representation, the generated declarations and compilation fixtures demonstrate the chosen type widths and Uniform numeric behavior under the recorded compiler/flags.
+Refuse: Width-sensitive generated C relies on ambient int/long width, loses declared Uniform width/mode facts, or uses an unsupported/unrepresentable type without a legal explicit mapping; emit applicable B2-ABI/B2-NUMERIC/B2-UB with the existing owning source context.
 Dependencies consume actual artifacts: backend/c/source-emission consumes backend/c/abi-layout representation facts and backend/c/numeric-lowering mode/check/proof decisions. This adds no target selection or execution claim.
 <!-- backends-backend-core-source-c-width:end -->
 
@@ -185,7 +185,7 @@ atomic/error/FFI mappings; admit attributes only from matching proofs; run LLVM
 verification, real native execution and missing-proof/poison/target-mismatch
 rejection; attach reproducibility and debug/provenance evidence. Yes/no: are
 attributes justified, undefined/poison shortcuts absent, target facts pinned
-and emitted artifacts executable? Evidence: [Linux artifact implementation](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_llvm/036-linux-artifact-record.clj).
+and emitted artifacts executable? Evidence: [Linux artifact implementation](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_llvm/036-linux-artifact-record.clj).
 Decision owner: LLVM maintainer; recommendation: retain the adopted Linux
 candidate and treat additional triples as explicit family extensions, not
 silent release-target substitution. Integrates Lower/Emit/Runtime. The selected
@@ -205,7 +205,7 @@ Complete B3 target eligibility: consume B1/C14-eligible verified MIR or verified
 
 Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteria) within this existing Open task. Preserve original requirements and historical review scopes; current source/interface and implementation acceptance remain pending.
 
-Complete B3 actual lowering: emit requested LLVM IR, bitcode, objects, static/shared libraries and native debug artifacts with explicit mappings for structs/tuples/enums/tagged unions/closures, calls and conventions, profile-selected stack/heap/region/arena strategies, linear acquire/transfer/terminal cleanup, unwind/result/trap/abort errors, declared FFI shims, concurrency helpers/intrinsics, feature-gated vectors or legal scalar fallbacks and anchored domain modules or verified fallback MIR. Preserve Gravity semantics and manifest representations; safe code must remain defined when optional metadata is omitted. Actual fixture outputs, runtime/helper and ABI maps, proof/source/debug/safety/capability/audit preservation and unsupported-feature records remain required. Exercise calls, closures, unions, regions, linear resources, errors, FFI, checked arithmetic, atomics and vectors, including differential execution against MIR reference fixtures. String construction or manifest assembly alone is insufficient; native execution remains held.
+Complete B3 actual lowering: emit requested LLVM IR, bitcode, objects, static/shared libraries and native debug artifacts with explicit mappings for structs/tuples/enums/tagged unions/closures, calls and conventions, profile-selected stack/heap/region/arena strategies, linear acquire/transfer/terminal cleanup, unwind/result/trap/abort errors, declared FFI shims, concurrency helpers/intrinsics, feature-gated vectors or legal scalar fallbacks and anchored domain modules or verified fallback MIR. Preserve Uniform semantics and manifest representations; safe code must remain defined when optional metadata is omitted. Actual fixture outputs, runtime/helper and ABI maps, proof/source/debug/safety/capability/audit preservation and unsupported-feature records remain required. Exercise calls, closures, unions, regions, linear resources, errors, FFI, checked arithmetic, atomics and vectors, including differential execution against MIR reference fixtures. String construction or manifest assembly alone is insufficient; native execution remains held.
 <!-- backends-backend-core-source-llvm-emission:end -->
 
 
@@ -214,7 +214,7 @@ Complete B3 actual lowering: emit requested LLVM IR, bitcode, objects, static/sh
 
 Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteria) within this existing Open task. Preserve original requirements and historical review scopes; current source/interface and implementation acceptance remain pending.
 
-Complete B3 proof-to-LLVM assumptions: emit nuw/nsw/exact/nonnull/dereferenceable/align/range/noalias/readonly/writeonly/inbounds/fast/reassoc/contract/afn and TBAA metadata only from matching Gravity evidence. Map non-overflow and the actual checked/wrapping mode disposition, division divisibility/shift range, type/ownership/check dominance, bounds/lifetime/initialization/allocator, alignment, refinement/interval, exclusive borrow/region separation/linear ownership, object identity/provenance/range and explicit math mode/certificates. A wrapping label alone cannot justify an overflow assertion. LLVM metadata never proves Gravity facts. Without justification omit optional metadata, use a valid guarded variant or reject the request. Reject undef/poison/uninitialized values, invalid inbounds, unguarded shifts, strict-aliasing and unchecked-overflow shortcuts. Test each claimed assumption with matching and stale/missing/wrong-subject proof cases; safe code remains defined through subsequent passes.
+Complete B3 proof-to-LLVM assumptions: emit nuw/nsw/exact/nonnull/dereferenceable/align/range/noalias/readonly/writeonly/inbounds/fast/reassoc/contract/afn and TBAA metadata only from matching Uniform evidence. Map non-overflow and the actual checked/wrapping mode disposition, division divisibility/shift range, type/ownership/check dominance, bounds/lifetime/initialization/allocator, alignment, refinement/interval, exclusive borrow/region separation/linear ownership, object identity/provenance/range and explicit math mode/certificates. A wrapping label alone cannot justify an overflow assertion. LLVM metadata never proves Uniform facts. Without justification omit optional metadata, use a valid guarded variant or reject the request. Reject undef/poison/uninitialized values, invalid inbounds, unguarded shifts, strict-aliasing and unchecked-overflow shortcuts. Test each claimed assumption with matching and stale/missing/wrong-subject proof cases; safe code remains defined through subsequent passes.
 <!-- backends-backend-core-source-llvm-metadata:end -->
 
 
@@ -259,7 +259,7 @@ Complete B3 runtime and ABI: select allocation/deallocation, region/arena, panic
 
 Apply the [complete B1-B3 source criteria](plan.md#complete-b1-b3-source-criteria) within this existing Open task. Preserve original requirements and historical review scopes; current source/interface and implementation acceptance remain pending.
 
-Complete B3 pass verification: record exact LLVM version/target backend, optimization level, mandatory verification, instrumentation/sanitizers, vectorization/loop and target-specific passes, preservation rules, disabled passes/reasons and post-pass verifier results. Run LLVM verification after emission and after the configured optimization pipeline. Disable/reconfigure a pass that erases required source/debug/safety/capability/proof/audit/conformance metadata or follow it with validated repair before consumption; preserve invalidation and recomputation identities. LLVM verifier acceptance alone does not establish Gravity semantics or metadata preservation. Exercise verifier failures and independently broken metadata despite equal execution values, plus successful actual pass and differential/reference results. An optional optimization pipeline does not become a universal prerequisite for valid raw/unoptimized compilation.
+Complete B3 pass verification: record exact LLVM version/target backend, optimization level, mandatory verification, instrumentation/sanitizers, vectorization/loop and target-specific passes, preservation rules, disabled passes/reasons and post-pass verifier results. Run LLVM verification after emission and after the configured optimization pipeline. Disable/reconfigure a pass that erases required source/debug/safety/capability/proof/audit/conformance metadata or follow it with validated repair before consumption; preserve invalidation and recomputation identities. LLVM verifier acceptance alone does not establish Uniform semantics or metadata preservation. Exercise verifier failures and independently broken metadata despite equal execution values, plus successful actual pass and differential/reference results. An optional optimization pipeline does not become a universal prerequisite for valid raw/unoptimized compilation.
 <!-- backends-backend-core-source-llvm-passes:end -->
 
 
@@ -283,7 +283,7 @@ completion/cancellation/backpressure for claimed async targets; generate/import
 bindings; validate and execute modules with bounds, missing-grant, unsupported-
 feature, resource-lifetime and replay rejection fixtures. Yes/no: are exports
 schema-correct, imports authorized, resource lifetimes enforced and selected
-features actually supported? Evidence: [feature mapping](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00231-b4-document-feature-requirement.clj)
+features actually supported? Evidence: [feature mapping](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00231-b4-document-feature-requirement.clj)
 is document coverage, not a working component runtime. Decision owner: Wasm
 maintainer; recommendation: explicit core versus component acceptance tracks and
 pinned embedder versions; do not treat synchronous core support as async-component
@@ -321,7 +321,7 @@ Existing source obligation `backend/wasm/component-composition` (Open; complete 
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/wasm/component-contracts` (Open; complete owning B-family source proposal): Emit actual WIT-like packages, interfaces, worlds, functions, records, variants, flags, lists, options, results, streams, futures and resources for every selected host/guest boundary. Map each item to Gravity type/effect/capability and source/generated origin with import/export/re-export/adapter role. Worlds name granted imports, exports/resources, schemas, replay, construction/borrow/transfer/drop, async/completion/cancellation/backpressure and version compatibility. Resources are linear unless real type/schema facts prove safe sharing; each handle retains owner, borrow scope, destructor/close and leak policy. Reject incomplete contracts or host authority inferred from item names; demonstrate emitted contracts and accepted/refused world composition.
+Existing source obligation `backend/wasm/component-contracts` (Open; complete owning B-family source proposal): Emit actual WIT-like packages, interfaces, worlds, functions, records, variants, flags, lists, options, results, streams, futures and resources for every selected host/guest boundary. Map each item to Uniform type/effect/capability and source/generated origin with import/export/re-export/adapter role. Worlds name granted imports, exports/resources, schemas, replay, construction/borrow/transfer/drop, async/completion/cancellation/backpressure and version compatibility. Resources are linear unless real type/schema facts prove safe sharing; each handle retains owner, borrow scope, destructor/close and leak policy. Reject incomplete contracts or host authority inferred from item names; demonstrate emitted contracts and accepted/refused world composition.
 <!-- backends-family-source-owner-backend-wasm-component-contracts:end -->
 
 
@@ -339,7 +339,7 @@ Existing source obligation `backend/wasm/core-emission` (Open; complete owning B
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/wasm/host-bindings` (Open; complete owning B-family source proposal): Generate actual import/export/binding descriptors with host namespace/symbol, component interface/world/item where applicable, Gravity effects, accepted grants, parameter/result schemas, deterministic/replay policy, traps/errors, async/sync scheduling, resource ownership, taint and source/generated origins. Emit host boundary schema id, item id, canonical-ABI id, validation rule, version and fallback/refusal for every import/export/adapter. Browser, Node, edge, WASI and custom hosts retain separate provider manifests. Refuse ambient globals/memory/tables/clocks/DOM/network/model authority, unvalidated host values or exports exposing undeclared layouts; exercise each claimed embedder and denial boundary.
+Existing source obligation `backend/wasm/host-bindings` (Open; complete owning B-family source proposal): Generate actual import/export/binding descriptors with host namespace/symbol, component interface/world/item where applicable, Uniform effects, accepted grants, parameter/result schemas, deterministic/replay policy, traps/errors, async/sync scheduling, resource ownership, taint and source/generated origins. Emit host boundary schema id, item id, canonical-ABI id, validation rule, version and fallback/refusal for every import/export/adapter. Browser, Node, edge, WASI and custom hosts retain separate provider manifests. Refuse ambient globals/memory/tables/clocks/DOM/network/model authority, unvalidated host values or exports exposing undeclared layouts; exercise each claimed embedder and denial boundary.
 <!-- backends-family-source-owner-backend-wasm-host-bindings:end -->
 
 
@@ -348,7 +348,7 @@ Existing source obligation `backend/wasm/host-bindings` (Open; complete owning B
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/wasm/linear-memory` (Open; complete owning B-family source proposal): Generate the actual allocation-provider, stack/heap/static-data/exported-memory, string/buffer/aggregate/tag layout, handle/resource-table and copy/borrow/transfer plan. Retain current bounds/lifetime proofs and invalidate affected references/assumptions on memory growth. Internal offsets become safe boundary values only through explicit schemas and copied/owned ranges or resources; host retention needs a real lifetime record. Elide bounds checks only with both Wasm memory semantics and matching Gravity proof valid at use; otherwise keep checks or reject the requested lowering. Exercise memory growth, pointer/handle lifetime, invalid escape, missing proof and stale layout independently of values.
+Existing source obligation `backend/wasm/linear-memory` (Open; complete owning B-family source proposal): Generate the actual allocation-provider, stack/heap/static-data/exported-memory, string/buffer/aggregate/tag layout, handle/resource-table and copy/borrow/transfer plan. Retain current bounds/lifetime proofs and invalidate affected references/assumptions on memory growth. Internal offsets become safe boundary values only through explicit schemas and copied/owned ranges or resources; host retention needs a real lifetime record. Elide bounds checks only with both Wasm memory semantics and matching Uniform proof valid at use; otherwise keep checks or reject the requested lowering. Exercise memory growth, pointer/handle lifetime, invalid escape, missing proof and stale layout independently of values.
 <!-- backends-family-source-owner-backend-wasm-linear-memory:end -->
 
 
@@ -357,7 +357,7 @@ Existing source obligation `backend/wasm/linear-memory` (Open; complete owning B
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/wasm/numeric-lowering` (Open; complete owning B-family source proposal): Lower actual checked/wrapping/saturating integer and floating operations according to Gravity modes using legal instructions, checks or helpers. Preserve MATH8 and applicable independently checked MATH5 evidence, exceptional behavior and target assumptions. Restored SIMD and atomic predicates remain separate conjuncts with lane/bounds/alignment/numeric/features and shared-memory/order/embedder requirements. Volatile/MMIO needs declared capability and ordering support. Exercise real mode and feature positives/refusals, wrong certificate/check-elision assumptions, unavailable features and illegal fallbacks without inheriting Wasm wrapping as every integer mode.
+Existing source obligation `backend/wasm/numeric-lowering` (Open; complete owning B-family source proposal): Lower actual checked/wrapping/saturating integer and floating operations according to Uniform modes using legal instructions, checks or helpers. Preserve MATH8 and applicable independently checked MATH5 evidence, exceptional behavior and target assumptions. Restored SIMD and atomic predicates remain separate conjuncts with lane/bounds/alignment/numeric/features and shared-memory/order/embedder requirements. Volatile/MMIO needs declared capability and ordering support. Exercise real mode and feature positives/refusals, wrong certificate/check-elision assumptions, unavailable features and illegal fallbacks without inheriting Wasm wrapping as every integer mode.
 <!-- backends-family-source-owner-backend-wasm-numeric-lowering:end -->
 
 
@@ -445,7 +445,7 @@ and interop lowering; enforce nullability, exception translation, deterministic
 linear cleanup and dynamic-use grants; execute packaged programs and reject
 ungranted reflection/native access, unchecked null and missing metadata. Yes/no:
 do real class/JAR artifacts execute, do host boundaries preserve semantics, and
-are cleanup/grants enforced? Evidence: [JVM manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/142709-jvm-backend-manifest.clj)
+are cleanup/grants enforced? Evidence: [JVM manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/142709-jvm-backend-manifest.clj)
 consumes class/JAR and execution fields; inspection is not execution proof.
 Decision owner: JVM maintainer; recommendation: a pinned baseline classfile/JVM
 pair plus explicit compatibility matrix. Integrates managed Runtime and Build;
@@ -510,7 +510,7 @@ Existing source obligation `backend/jvm/thread-runtime-binding` (Open; complete 
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/jvm/value-interop` (Open; complete owning B-family source proposal): Produce actual primitive/boxed/record/array/interface/invokedynamic/opaque-host/handle representation and Java class/method/field/constructor/module descriptors. Preserve Gravity/JVM types and generic signatures, nullability, boxing, equality/hash, mutability, exported schema, lifetime/ownership/rooting, thread/event affinity, exceptions, effects/grants and host taint. Specialization preserves generic semantics and emits required bridges. Null reaches safe values only through Option, Result, checked wrappers or validated opaque operations. Exercise checked host inputs and rejection of unchecked null, missing descriptors/roots, wrong equality/hash or lower-profile host leakage; host API calls need accepted profile/package policy.
+Existing source obligation `backend/jvm/value-interop` (Open; complete owning B-family source proposal): Produce actual primitive/boxed/record/array/interface/invokedynamic/opaque-host/handle representation and Java class/method/field/constructor/module descriptors. Preserve Uniform/JVM types and generic signatures, nullability, boxing, equality/hash, mutability, exported schema, lifetime/ownership/rooting, thread/event affinity, exceptions, effects/grants and host taint. Specialization preserves generic semantics and emits required bridges. Null reaches safe values only through Option, Result, checked wrappers or validated opaque operations. Exercise checked host inputs and rejection of unchecked null, missing descriptors/roots, wrong equality/hash or lower-profile host leakage; host API calls need accepted profile/package policy.
 <!-- backends-family-source-owner-backend-jvm-value-interop:end -->
 
 
@@ -534,7 +534,7 @@ promise adapters; preserve source maps/package side-effect policy; execute
 programs and reject unauthorized globals, lossy numeric conversions and unsafe
 imports. Yes/no: do exports match declarations, numeric modes survive, host
 values are validated and denied globals stay inaccessible? Evidence:
-[JS manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj)
+[JS manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj)
 explicitly records Node host globals; it does not establish every JS environment.
 Decision owner: JS maintainer; recommendation: separate runtime adapters sharing
 one semantic lowering layer. Parallel to JVM/LLVM; integrates Schema/Runtime/UI.
@@ -544,7 +544,7 @@ one semantic lowering layer. Parallel to JVM/LLVM; integrates Schema/Runtime/UI.
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/js/async-error-adapter` (Open; complete owning B-family source proposal): Generate actual promise creation/await, timer/UI/DOM event, network/filesystem/process/storage/worker/model/tool and cancellation adapters with explicit effects/grants, scheduler/event-loop and replay policy. Translate exceptions, rejected promises and event callback failures into declared Gravity error/panic/effect channels, preserving source maps and outstanding-work ownership. Rejections cannot vanish into host logging. Exercise real success/error/cancel/callback/replay observations and refuse hidden effects, missing cancellation/scheduling or untranslated errors.
+Existing source obligation `backend/js/async-error-adapter` (Open; complete owning B-family source proposal): Generate actual promise creation/await, timer/UI/DOM event, network/filesystem/process/storage/worker/model/tool and cancellation adapters with explicit effects/grants, scheduler/event-loop and replay policy. Translate exceptions, rejected promises and event callback failures into declared Uniform error/panic/effect channels, preserving source maps and outstanding-work ownership. Rejections cannot vanish into host logging. Exercise real success/error/cancel/callback/replay observations and refuse hidden effects, missing cancellation/scheduling or untranslated errors.
 <!-- backends-family-source-owner-backend-js-async-error-adapter:end -->
 
 
@@ -580,7 +580,7 @@ Existing source obligation `backend/js/module-api-emission` (Open; complete owni
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/js/nullish-adapter` (Open; complete owning B-family source proposal): Implement actual representation and validation for Gravity types, JS values and TypeScript surfaces, preserving nullish policy, object layout/prototype, mutability/freezing, equality/hash, numeric and exported serialization schema and host taint. null/undefined reach safe values only through Option, Result, checked adapters or validated opaque values. TypeScript annotations are insufficient: validate untrusted host/package/network/storage/DOM/tool/model data before safe use. Exercise correct adapters and independent invalid shapes/nullish/prototype/taint cases; reject lossy or unchecked host flow.
+Existing source obligation `backend/js/nullish-adapter` (Open; complete owning B-family source proposal): Implement actual representation and validation for Uniform types, JS values and TypeScript surfaces, preserving nullish policy, object layout/prototype, mutability/freezing, equality/hash, numeric and exported serialization schema and host taint. null/undefined reach safe values only through Option, Result, checked adapters or validated opaque values. TypeScript annotations are insufficient: validate untrusted host/package/network/storage/DOM/tool/model data before safe use. Exercise correct adapters and independent invalid shapes/nullish/prototype/taint cases; reject lossy or unchecked host flow.
 <!-- backends-family-source-owner-backend-js-nullish-adapter:end -->
 
 
@@ -607,7 +607,7 @@ Existing source obligation `backend/js/ui-artifacts` (Open; complete owning B-fa
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Complete B6 contract and evidence: validate actual runtime/module/ECMAScript/bundler/package/tree-shake/source-map assumptions and emit real JS, exported TS declarations, package/global capability, null/error/async/numeric and selected UI artifacts. Exercise ESM and selected runtime output, API/declaration fidelity, source/generated maps, admitted and denied packages/globals, nullish/exception/rejected-promise/callback/cancel, Number/BigInt/typed-array/schema-boundary cases and selected UI metadata. Refuse eval/prototype/ambient/untyped/lossy behaviors through exact source policy. Declarations do not replace runtime validation or Gravity type/safety artifacts; each browser/Node/edge/mobile claim needs its own required evidence. Preserve B6-TARGET/B6-GLOBAL/B6-IMPORT/B6-NULLISH/B6-EXCEPTION/B6-NUMERIC/B6-EVAL/B6-PROTOTYPE/B6-ASYNC/B6-UI/B6-MANIFEST refusal meanings. Diagnostic context includes source span, MIR operation or domain anchor, runtime, module format, host symbol or package id, missing effect/capability/schema fact, selected adapter or rejection, and remediation. Exercise expected and actual diagnostic identities and missing facts, not only a refusal flag. Current source/interface and implementation acceptance remain pending.
+Complete B6 contract and evidence: validate actual runtime/module/ECMAScript/bundler/package/tree-shake/source-map assumptions and emit real JS, exported TS declarations, package/global capability, null/error/async/numeric and selected UI artifacts. Exercise ESM and selected runtime output, API/declaration fidelity, source/generated maps, admitted and denied packages/globals, nullish/exception/rejected-promise/callback/cancel, Number/BigInt/typed-array/schema-boundary cases and selected UI metadata. Refuse eval/prototype/ambient/untyped/lossy behaviors through exact source policy. Declarations do not replace runtime validation or Uniform type/safety artifacts; each browser/Node/edge/mobile claim needs its own required evidence. Preserve B6-TARGET/B6-GLOBAL/B6-IMPORT/B6-NULLISH/B6-EXCEPTION/B6-NUMERIC/B6-EVAL/B6-PROTOTYPE/B6-ASYNC/B6-UI/B6-MANIFEST refusal meanings. Diagnostic context includes source span, MIR operation or domain anchor, runtime, module format, host symbol or package id, missing effect/capability/schema fact, selected adapter or rejection, and remediation. Exercise expected and actual diagnostic identities and missing facts, not only a refusal flag. Current source/interface and implementation acceptance remain pending.
 <!-- backends-family-source-b6-contract:end -->
 
 
@@ -621,7 +621,7 @@ types/effects/ownership/proof attributes and verifiers; implement conversions an
 metadata-preservation checks; run actual verification/conversion and reject
 illegal targets or fact loss. Yes/no: do modules verify, conversions preserve
 facts and downstream consumers accept the result? Evidence:
-[MLIR manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00244-b7-document-mlir-manifest.clj)
+[MLIR manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00244-b7-document-mlir-manifest.clj)
 uses `stage0-recorded` version and a narrow operation map; nested complete flags
 are not tool execution. Decision owner: MLIR maintainer; recommendation: explicit
 versioned dialect registry and legal conversion pipeline. Optional MLIR use
@@ -632,7 +632,7 @@ must not become a prerequisite for backends that do not require it.
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mlir/conversion-verification` (Open; complete owning B-family source proposal): Run actual configured passes/conversions with versioned name, input/output dialects, legality, preserved/invalidated facts, verifier before/after, needed accepted repair/recomputation and downstream target. Changed memory effects, synchronization, numeric/alias/capability/profile facts update the manifest and undergo Gravity validation before use. Disable generic cleanup that erases required metadata. Exercise valid conversions and illegal targets, effect changes, verifier failure and lost/invalidated evidence, with real pass logs and reference/equivalence results; MLIR verification alone is not Gravity correctness.
+Existing source obligation `backend/mlir/conversion-verification` (Open; complete owning B-family source proposal): Run actual configured passes/conversions with versioned name, input/output dialects, legality, preserved/invalidated facts, verifier before/after, needed accepted repair/recomputation and downstream target. Changed memory effects, synchronization, numeric/alias/capability/profile facts update the manifest and undergo Uniform validation before use. Disable generic cleanup that erases required metadata. Exercise valid conversions and illegal targets, effect changes, verifier failure and lost/invalidated evidence, with real pass logs and reference/equivalence results; MLIR verification alone is not Uniform correctness.
 <!-- backends-family-source-owner-backend-mlir-conversion-verification:end -->
 
 
@@ -641,7 +641,7 @@ Existing source obligation `backend/mlir/conversion-verification` (Open; complet
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mlir/dialect-registry` (Open; complete owning B-family source proposal): Declare the actual pinned MLIR version, allowed dialect and operation/type registry, coverage, conversion targets/legality and pass pipeline. Gravity MIR/domain dialects expose type/effect/memory-region/ownership/capability/profile/proof/source verifier hooks; domains need genuine verified anchors. Standard dialects encode all required missing Gravity facts through attributes, interfaces or accompanying artifacts, including effects/memory/symbol/debug semantics. Exercise undeclared/unsupported operations and invalid types/legality; dialect verifier assumptions and UB never justify source safety. MLIR remains optional.
+Existing source obligation `backend/mlir/dialect-registry` (Open; complete owning B-family source proposal): Declare the actual pinned MLIR version, allowed dialect and operation/type registry, coverage, conversion targets/legality and pass pipeline. Uniform MIR/domain dialects expose type/effect/memory-region/ownership/capability/profile/proof/source verifier hooks; domains need genuine verified anchors. Standard dialects encode all required missing Uniform facts through attributes, interfaces or accompanying artifacts, including effects/memory/symbol/debug semantics. Exercise undeclared/unsupported operations and invalid types/legality; dialect verifier assumptions and UB never justify source safety. MLIR remains optional.
 <!-- backends-family-source-owner-backend-mlir-dialect-registry:end -->
 
 
@@ -650,7 +650,7 @@ Existing source obligation `backend/mlir/dialect-registry` (Open; complete ownin
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mlir/downstream-handoff` (Open; complete owning B-family source proposal): Produce actual selected destination, accepted dialects, remaining illegal operations, conversion/verifier status, source/proof/safety/capability map, ABI/runtime assumptions, features and rejected/deferred constructs. LLVM/GPU consumers use attributes only through current matching Gravity evidence. Reject unrepresentable operations without profile-valid fallback or incomplete handoffs; demonstrate real LLVM and GPU handoff fixtures and MIR/domain reference comparison where required. No universal MLIR pipeline or new physical target is selected.
+Existing source obligation `backend/mlir/downstream-handoff` (Open; complete owning B-family source proposal): Produce actual selected destination, accepted dialects, remaining illegal operations, conversion/verifier status, source/proof/safety/capability map, ABI/runtime assumptions, features and rejected/deferred constructs. LLVM/GPU consumers use attributes only through current matching Uniform evidence. Reject unrepresentable operations without profile-valid fallback or incomplete handoffs; demonstrate real LLVM and GPU handoff fixtures and MIR/domain reference comparison where required. No universal MLIR pipeline or new physical target is selected.
 <!-- backends-family-source-owner-backend-mlir-downstream-handoff:end -->
 
 
@@ -659,7 +659,7 @@ Existing source obligation `backend/mlir/downstream-handoff` (Open; complete own
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mlir/module-emission` (Open; complete owning B-family source proposal): Emit actual MLIR modules and operation/type maps recording MIR/domain anchor, operands/results, memory effects, control-flow regions, source/generated origin, ownership/lifetime, effects/capabilities, safety/proofs and diagnostic back edge. Compiler temporaries still require recorded origin. Map range/affine bounds, alias/memref/buffer metadata, math/vector modes, synchronization/barriers, authority and locations/side tables back to Gravity facts. Reject any lost fact/back edge and target behavior smuggled into generic MIR by round trips; exercise genuine modules and metadata/refusal cases.
+Existing source obligation `backend/mlir/module-emission` (Open; complete owning B-family source proposal): Emit actual MLIR modules and operation/type maps recording MIR/domain anchor, operands/results, memory effects, control-flow regions, source/generated origin, ownership/lifetime, effects/capabilities, safety/proofs and diagnostic back edge. Compiler temporaries still require recorded origin. Map range/affine bounds, alias/memref/buffer metadata, math/vector modes, synchronization/barriers, authority and locations/side tables back to Uniform facts. Reject any lost fact/back edge and target behavior smuggled into generic MIR by round trips; exercise genuine modules and metadata/refusal cases.
 <!-- backends-family-source-owner-backend-mlir-module-emission:end -->
 
 
@@ -668,7 +668,7 @@ Existing source obligation `backend/mlir/module-emission` (Open; complete owning
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Complete B7 contract and evidence: emit actual versioned dialect registry, Gravity operation/type schema, MLIR module, conversion/legal-target/pass/verifier records, current proof/source/debug maps and downstream handoff. Exercise standard and Gravity dialect mappings, verifier acceptance/refusal, pass preservation/invalidation/accepted repair, real LLVM/GPU handoff and MIR/domain differential or semantic equivalence. Refuse lost source/audit/effect/capability/numeric/alias/proof facts and remaining illegal operations. Standard dialects or verifier success never establish Gravity semantics; optional MLIR cannot become a universal compiler/backend gate. Preserve B7-DIALECT/B7-VERIFY/B7-CONVERSION/B7-METADATA/B7-EFFECT/B7-NUMERIC/B7-ALIAS/B7-PASS/B7-HANDOFF/B7-MANIFEST refusal meanings. Diagnostic context includes source span, MIR operation or domain anchor, MLIR operation, dialect, pass name when relevant, missing or invalidated fact, downstream target, and remediation. Exercise expected and actual diagnostic identities and missing facts, not only a refusal flag. Current source/interface and implementation acceptance remain pending.
+Complete B7 contract and evidence: emit actual versioned dialect registry, Uniform operation/type schema, MLIR module, conversion/legal-target/pass/verifier records, current proof/source/debug maps and downstream handoff. Exercise standard and Uniform dialect mappings, verifier acceptance/refusal, pass preservation/invalidation/accepted repair, real LLVM/GPU handoff and MIR/domain differential or semantic equivalence. Refuse lost source/audit/effect/capability/numeric/alias/proof facts and remaining illegal operations. Standard dialects or verifier success never establish Uniform semantics; optional MLIR cannot become a universal compiler/backend gate. Preserve B7-DIALECT/B7-VERIFY/B7-CONVERSION/B7-METADATA/B7-EFFECT/B7-NUMERIC/B7-ALIAS/B7-PASS/B7-HANDOFF/B7-MANIFEST refusal meanings. Diagnostic context includes source span, MIR operation or domain anchor, MLIR operation, dialect, pass name when relevant, missing or invalidated fact, downstream target, and remediation. Exercise expected and actual diagnostic identities and missing facts, not only a refusal flag. Current source/interface and implementation acceptance remain pending.
 <!-- backends-family-source-b7-contract:end -->
 
 
@@ -682,7 +682,7 @@ and argument ABI; generate explicit transfer/launch/cleanup stubs; execute real
 or declared simulator kernels and reject host-only effects, invalid barriers,
 implicit transfers and uncertified relaxed math. Yes/no: do kernels run, buffer
 lifetimes hold, synchronization matches IR and numeric results meet mode?
-Evidence: [GPU manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00248-b8-document-gpu-manifest.clj)
+Evidence: [GPU manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00248-b8-document-gpu-manifest.clj)
 records a SPIR-V-shaped fixture, not device execution. Decision owner: GPU
 maintainer; recommendation: one explicit reference API/device pair first with
 named additional target obligations. Integrates GPU domain/Runtime/Emit;
@@ -751,7 +751,7 @@ state/port/memory lowering and explicit width behavior; preserve clock/reset
 crossing proofs; generate testbenches and simulate/synthesize; reject hidden
 runtime, illegal crossings and unrepresentable hardware behavior. Yes/no: does
 HDL synthesize, do cycle traces match source, and are width/reset/crossing rules
-enforced? Evidence: [HDL module fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj)
+enforced? Evidence: [HDL module fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj)
 is a fixed string, not general lowering. Decision owner: hardware emitter
 maintainer; recommendation: explicit SystemVerilog reference flow, subject to
 architecture adoption and tool availability. Hardware IR is prerequisite for
@@ -810,7 +810,7 @@ Existing source obligation `backend/hdl/interface-adapter` (Open; complete ownin
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/hdl/testbench-trace` (Open; complete owning B-family source proposal): Generate actual test benches and simulation trace schemas/results linking combinational, sequential, FSM and memory cycle behavior to Gravity source/generated origins, state-machine maps, fixed widths, clocks/resets, timing, proofs and hardware audits. Reject disconnected trace/source identities or absent required emitted HDL/constraint/interface artifacts; exercise valid and rejected runtime/width/CDC cases with exact owning diagnostics. Simulation or synthesis is required where claimed and unavailable execution remains visible; a fixed HDL string or record is no evidence of general lowering or fabrication.
+Existing source obligation `backend/hdl/testbench-trace` (Open; complete owning B-family source proposal): Generate actual test benches and simulation trace schemas/results linking combinational, sequential, FSM and memory cycle behavior to Uniform source/generated origins, state-machine maps, fixed widths, clocks/resets, timing, proofs and hardware audits. Reject disconnected trace/source identities or absent required emitted HDL/constraint/interface artifacts; exercise valid and rejected runtime/width/CDC cases with exact owning diagnostics. Simulation or synthesis is required where claimed and unavailable execution remains visible; a fixed HDL string or record is no evidence of general lowering or fabrication.
 <!-- backends-family-source-owner-backend-hdl-testbench-trace:end -->
 
 
@@ -842,7 +842,7 @@ idempotency policy; encode retry/compensation/review transitions; run emitted
 graphs through a declared runtime including restart/replay; reject unrecorded
 nondeterminism, missing review and repeated external effects. Yes/no: can the
 graph resume/replay correctly, are external effects guarded and origins retained?
-Evidence: [workflow graph fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
+Evidence: [workflow graph fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
 is fixed graph/event text, not general executable lowering. Decision owner:
 graph maintainer; recommendation: provider-neutral graph plus a versioned runtime
 adapter. Parallel to native backends; depends on Workflow/Schema/Auth interfaces.
@@ -912,7 +912,7 @@ execute accepted model/tool fixtures and reject injection, wrong provider,
 missing review and unvalidated output; bind evaluations to emitted identities.
 Yes/no: do artifacts execute only permitted actions, preserve schema/taint and
 review, and retain exact model/prompt/tool provenance? Baseline evidence:
-[workflow graph fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
+[workflow graph fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
 contains model/tool/review nodes but proves no live provider completion.
 Decision owner: AI adapter maintainer; recommendation: provider-neutral artifacts
 with explicit adapters, not a vendor SDK as semantics. Integrates AI domain,
@@ -937,7 +937,7 @@ and null/collation/numeric mappings; generate row/transaction/migration adapters
 execute queries and reject tainted SQL, unauthorized writes, schema drift and
 unapproved data loss. Yes/no: do rows match types, parameterization survive and
 transactions/migrations respect policy? Evidence:
-[query fixtures](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00259-b11-document-validate-source-overrides.clj)
+[query fixtures](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00259-b11-document-validate-source-overrides.clj)
 contain one parameterized select and no-op migration, not general query support.
 Decision owner: relational maintainer; recommendation: one explicit dialect
 adapter with provider/version records, then separate conformance per extension.
@@ -948,7 +948,7 @@ Integrates Query domain/Schema/Runtime; no database service gates compiler boots
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/query/dialect-semantics` (Open; complete owning B-family source proposal): Record actual engine/version/features, identifier quoting/parameter style, transaction/lock/migration support and explicit null/three-valued logic, collation, timezone, numeric precision/rounding, JSON/array/enum/vendor maps. Connect Gravity records/enums/unions/references/constraints/indexes/computed fields to real tables/views/types/constraints/generated columns/adapters. Exercise semantic and boundary fixtures, refusing unsupported or lossy mappings rather than importing provider-specific SQL as portable Gravity. Target selection remains explicit; illustrative PostgreSQL is no universal database adoption.
+Existing source obligation `backend/query/dialect-semantics` (Open; complete owning B-family source proposal): Record actual engine/version/features, identifier quoting/parameter style, transaction/lock/migration support and explicit null/three-valued logic, collation, timezone, numeric precision/rounding, JSON/array/enum/vendor maps. Connect Uniform records/enums/unions/references/constraints/indexes/computed fields to real tables/views/types/constraints/generated columns/adapters. Exercise semantic and boundary fixtures, refusing unsupported or lossy mappings rather than importing provider-specific SQL as portable Uniform. Target selection remains explicit; illustrative PostgreSQL is no universal database adoption.
 <!-- backends-family-source-owner-backend-query-dialect-semantics:end -->
 
 
@@ -966,7 +966,7 @@ Existing source obligation `backend/query/migration-artifacts` (Open; complete o
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/query/predicate-movement` (Open; complete owning B-family source proposal): Record where actual query evaluation occurs: database, Gravity after result materialization or hybrid. Moving predicates across that boundary requires current taint/null/collation and semantic-equivalence evidence under selected dialect/schema/numeric/provider facts. Preserve effects, parameter validation and source/proof maps. Exercise actual reference-plan comparisons and deliberate divergence, rejecting unsupported movement even when one sampled result agrees. SQL strings, optimizer labels or a provider's plan name cannot establish equivalence.
+Existing source obligation `backend/query/predicate-movement` (Open; complete owning B-family source proposal): Record where actual query evaluation occurs: database, Uniform after result materialization or hybrid. Moving predicates across that boundary requires current taint/null/collation and semantic-equivalence evidence under selected dialect/schema/numeric/provider facts. Preserve effects, parameter validation and source/proof maps. Exercise actual reference-plan comparisons and deliberate divergence, rejecting unsupported movement even when one sampled result agrees. SQL strings, optimizer labels or a provider's plan name cannot establish equivalence.
 <!-- backends-family-source-owner-backend-query-predicate-movement:end -->
 
 
@@ -975,7 +975,7 @@ Existing source obligation `backend/query/predicate-movement` (Open; complete ow
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/query/result-adapter` (Open; complete owning B-family source proposal): Generate actual typed row adapters validating shape, nullability, type conversion, enum values, precision, timezone, JSON and taint before data becomes safe Gravity. Preserve selected dialect/schema/version, query/column/parameter and source identities. Exercise valid rows and independently malformed/null/lossy/tainted data with B11-RESULT/NULL and related exact context. Database trust or a typed client annotation cannot replace validation.
+Existing source obligation `backend/query/result-adapter` (Open; complete owning B-family source proposal): Generate actual typed row adapters validating shape, nullability, type conversion, enum values, precision, timezone, JSON and taint before data becomes safe Uniform. Preserve selected dialect/schema/version, query/column/parameter and source identities. Exercise valid rows and independently malformed/null/lossy/tainted data with B11-RESULT/NULL and related exact context. Database trust or a typed client annotation cannot replace validation.
 <!-- backends-family-source-owner-backend-query-result-adapter:end -->
 
 
@@ -984,7 +984,7 @@ Existing source obligation `backend/query/result-adapter` (Open; complete owning
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/query/sql-plan-emission` (Open; complete owning B-family source proposal): Emit actual SQL statements, prepared bindings and explicit database/Gravity-materialized/hybrid plans from eligible verified relational/schema IR. Declare dialect/database/schema version, connection/provider, transaction/isolation/migration and read/write/admin requirements. Map selections/joins/filters/aggregates/grouping/order/pagination/inserts/updates/deletes/upserts and allowed stored procedures/provider-wrapped functions. Every external parameter records source/span, Gravity/database type, taint/schema, encoding, required authority and binding position. Reject tainted dynamic syntax; concatenation is only static fragments or audited unsafe code proving no tainted executable syntax. Exercise actual execution or reference plan simulation and exact binding refusals.
+Existing source obligation `backend/query/sql-plan-emission` (Open; complete owning B-family source proposal): Emit actual SQL statements, prepared bindings and explicit database/Uniform-materialized/hybrid plans from eligible verified relational/schema IR. Declare dialect/database/schema version, connection/provider, transaction/isolation/migration and read/write/admin requirements. Map selections/joins/filters/aggregates/grouping/order/pagination/inserts/updates/deletes/upserts and allowed stored procedures/provider-wrapped functions. Every external parameter records source/span, Uniform/database type, taint/schema, encoding, required authority and binding position. Reject tainted dynamic syntax; concatenation is only static fragments or audited unsafe code proving no tainted executable syntax. Exercise actual execution or reference plan simulation and exact binding refusals.
 <!-- backends-family-source-owner-backend-query-sql-plan-emission:end -->
 
 
@@ -1017,7 +1017,7 @@ package metadata; run simulator/device apps and reject absent permissions,
 wrong-thread UI, invalid lifecycle use and hidden background work; attach source
 maps/store-audit records. Yes/no: does the bundle launch, do lifecycle and denial
 paths execute correctly, and are host values/errors normalized? Evidence:
-[mobile fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00263-b12-document-app-bundle.clj)
+[mobile fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00263-b12-document-app-bundle.clj)
 is an iOS-shaped string validated by substring checks, not an actual app bundle.
 Decision owner: mobile maintainer; recommendation: independent iOS and Android
 adapters and explicit simulator/device evidence, not one generic mobile claim.
@@ -1047,7 +1047,7 @@ Existing source obligation `backend/mobile/lifecycle-thread-dispatch` (Open; com
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mobile/permission-policy` (Open; complete owning B-family source proposal): For actual selected camera/microphone/photos/location/contacts/calendar/notification/Bluetooth/sensor/keychain-keystore/files/network/background/inter-app/model-tool/local-database services, emit permission text, deployment grant, runtime request, denial behavior and source locations with effects/capabilities. Refuse permission-less APIs, hidden background/sync/network/sensor work or absent denial paths. Exercise accepted and denied platform capability fixtures, preserving source/permission/policy identities. OS permission and Gravity authority remain distinct and neither is issued by these metadata records.
+Existing source obligation `backend/mobile/permission-policy` (Open; complete owning B-family source proposal): For actual selected camera/microphone/photos/location/contacts/calendar/notification/Bluetooth/sensor/keychain-keystore/files/network/background/inter-app/model-tool/local-database services, emit permission text, deployment grant, runtime request, denial behavior and source locations with effects/capabilities. Refuse permission-less APIs, hidden background/sync/network/sensor work or absent denial paths. Exercise accepted and denied platform capability fixtures, preserving source/permission/policy identities. OS permission and Uniform authority remain distinct and neither is issued by these metadata records.
 <!-- backends-family-source-owner-backend-mobile-permission-policy:end -->
 
 
@@ -1056,7 +1056,7 @@ Existing source obligation `backend/mobile/permission-policy` (Open; complete ow
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Existing source obligation `backend/mobile/platform-bindings` (Open; complete owning B-family source proposal): Generate actual platform symbol/framework/class/method/intent/callback/delegate descriptors with Gravity/platform type, nullability, error/exception translation, thread/actor affinity, lifecycle state, permission/grant, input taint, cleanup and source/generated origins. Normalize activities/scenes/deep links and delegate boundaries into declared Gravity types/effects. Insufficient metadata yields opaque foreign values usable only through audited wrappers. Exercise valid/null/error/callback/cleanup and incomplete-binding refusals with actual selected artifacts, preserving real native/callback restrictions.
+Existing source obligation `backend/mobile/platform-bindings` (Open; complete owning B-family source proposal): Generate actual platform symbol/framework/class/method/intent/callback/delegate descriptors with Uniform/platform type, nullability, error/exception translation, thread/actor affinity, lifecycle state, permission/grant, input taint, cleanup and source/generated origins. Normalize activities/scenes/deep links and delegate boundaries into declared Uniform types/effects. Insufficient metadata yields opaque foreign values usable only through audited wrappers. Exercise valid/null/error/callback/cleanup and incomplete-binding refusals with actual selected artifacts, preserving real native/callback restrictions.
 <!-- backends-family-source-owner-backend-mobile-platform-bindings:end -->
 
 
@@ -1088,7 +1088,7 @@ kinds; bind hashes and provenance to actual bytes and dependencies; enforce
 missing/stale/contradictory evidence rejection; attach per-family conformance
 packs before package/release consumers. Yes/no: do records identify real bytes,
 all required edges exist and tampering/staleness reject? Evidence:
-[emission contract implementation](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj)
+[emission contract implementation](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj)
 assembles required records; existence is not family execution evidence. Decision
 owner: artifact maintainer; recommendation: one versioned envelope with
 kind-specific validation. Independent family fixtures may develop in parallel;
@@ -1177,7 +1177,7 @@ record unavailable targets explicitly without converting skips to passes;
 publish exact-source family coverage. Yes/no: does each claim have positive and
 negative execution evidence, are metadata checks independent of result equality,
 and are unavailable targets honestly open? Evidence:
-[existing test-matrix artifact](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00224-backend-test-matrix-file-artifact.clj)
+[existing test-matrix artifact](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00224-backend-test-matrix-file-artifact.clj)
 is a starting integration surface, not acceptance. Decision owner: conformance
 maintainer; recommendation: shared fixture semantics plus target-specific runners,
 with explicit availability records. Conformance interface work is parallel;
@@ -1252,7 +1252,7 @@ Decision allocation interface/testing/test6/report (Open). Role: backend conform
 
 Apply the [complete B4-B14 source criteria](plan.md#complete-b4-b14-source-criteria) within this existing Open task. Preserve historical scopes, current holds and original predicates; current source/interface entailment and implementation acceptance remain pending.
 
-Decision allocation interface/testing/test6/source-maps (Open). Role: backend conformance maintainer. Map backend diagnostics and target source maps back to Gravity source spans. Refusals and conditional cases: Reject target diagnostics or source maps that cannot resolve to the original/generated Gravity source spans; exercise a broken source-map edge independently of result equality. Required outputs: Target-to-Gravity diagnostic/source-map validation report and TEST6005 mismatch diagnostics. Consume actual dependency interface outputs: backend-emission; whole-component completion is not a prerequisite. Retain exact source/compiler/pass/profile/target and checker/provider identities, actual positive products and refused-case diagnostics. Implementation acceptance remains unassessed.
+Decision allocation interface/testing/test6/source-maps (Open). Role: backend conformance maintainer. Map backend diagnostics and target source maps back to Uniform source spans. Refusals and conditional cases: Reject target diagnostics or source maps that cannot resolve to the original/generated Uniform source spans; exercise a broken source-map edge independently of result equality. Required outputs: Target-to-Uniform diagnostic/source-map validation report and TEST6005 mismatch diagnostics. Consume actual dependency interface outputs: backend-emission; whole-component completion is not a prerequisite. Retain exact source/compiler/pass/profile/target and checker/provider identities, actual positive products and refused-case diagnostics. Implementation acceptance remains unassessed.
 <!-- backends-family-source-test-source-maps:end -->
 
 

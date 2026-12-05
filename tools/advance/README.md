@@ -10,7 +10,7 @@ seedless release. GitHub Projects provides tracking and operator controls.
 Matt's 2026-11-03 decision delegates this harness's full integration loop to its
 controller. Existing restrictions, external approvals and branch protection
 remain effective. This is temporary Clojure repository tooling under AGENTS.md,
-D0/D1/D2/D3/D6/D8/D9 and T13, not the Gravity AI runtime or conformance evidence.
+D0/D1/D2/D3/D6/D8/D9 and T13, not the Uniform AI runtime or conformance evidence.
 
 ## Run
 
@@ -204,7 +204,7 @@ current catalog outcome checked, no unclassified or missing outcomes, every
 admitted increment verified merged, configured release checks actually passed,
 and an independent assessment of canonical coverage, full-language, self-hosting
 and seed-retirement evidence on still-current main. Default completion checks
-include the document/roadmap validators and `gravity self-host verify`, whose
+include the document/roadmap validators and `uniform self-host verify`, whose
 current fail-closed result is not a completion pass.
 
 After a native check refusal, an operator may explicitly accept a previously
@@ -271,7 +271,7 @@ make no GitHub writes. The scoped harness CI runs this combined suite.
 After source/tooling changes also run the repository language-boundary gate:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Model output is a proposal, not proof. Independent review and source-bound

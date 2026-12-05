@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 performance governance boundary
 
 ## Capability
 
-`clojure -M:gravity performance-governance` emits
-`:gravity/stage0-performance-governance-artifact`.
+`clojure -M:uniform performance-governance` emits
+`:uniform/stage0-performance-governance-artifact`.
 
 The artifact starts from the PERF1 performance-claim artifact and then emits a
 benchmark manifest, environment fingerprint, correctness/safety gate record,
@@ -20,7 +20,7 @@ records, conformance results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/performance-governance.gravity`
+- `bootstrap/clojure/fixtures/accepted/performance-governance.uform`
 
 The fixture records one governed benchmark with safety and correctness gates,
 stable samples, a reviewed baseline, environment fingerprint, and no
@@ -76,7 +76,7 @@ Ran 39 tests containing 1989 assertions.
 
 ```text
 clojure -M -e '(require ... performance-governance summary)'
-{:pgo 1, :diagnostics 24, :benchmarks 1, :autotuning 1, :proof :complete, :output :performance-governance-report, :status :complete, :kind :gravity/stage0-performance-governance-artifact, :pass :performance-governance-validation}
+{:pgo 1, :diagnostics 24, :benchmarks 1, :autotuning 1, :proof :complete, :output :performance-governance-report, :status :complete, :kind :uniform/stage0-performance-governance-artifact, :pass :performance-governance-validation}
 ```
 
 Proof records:

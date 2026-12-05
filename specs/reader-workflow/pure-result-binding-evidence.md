@@ -12,14 +12,14 @@ remain history; this increment implements part of their proposed boundary.
 ## Selection, execution and verification
 
 The existing reader-options `:extension-policy` hash selects the fixed
-implementation-owned `:gravity/pure-text-reader` policy via
-`gravity.reader.dispatch/pure-policy-id`. Its registrations are inst, uuid and
-text; text selects the existing private `gravity.reader/read-text` function.
+implementation-owned `:uniform/pure-text-reader` policy via
+`uniform.reader.dispatch/pure-policy-id`. Its registrations are inst, uuid and
+text; text selects the existing private `uniform.reader/read-text` function.
 This is a finite registration, not a caller-extensible handler registry.
 No new caller callbacks, purity assertions or authentication flags exist.
 
-`sh03-reader-input-policy` adds `:extension-policy :gravity/pure-text-reader`
-to the existing policy data argument only for that hash. The Gravity policy
+`sh03-reader-input-policy` adds `:extension-policy :uniform/pure-text-reader`
+to the existing policy data argument only for that hash. The Uniform policy
 validator admits this exact opt-in schema and its explicit tag set. The
 producer and verifier keep their existing three/four positional arguments.
 The namespace validator and original-byte Reader/replay functions are unchanged.
@@ -66,17 +66,17 @@ Under `bootstrap/clojure/fixtures/reader-extension-binding/`:
 | `normal-unknown` | Unknown tag after text refuses before any handler |
 | `normal-effect` | Resource tag after text refuses before any handler/provider |
 
-Each stem has byte-identical `.qst` and `.gravity` files with a complete
+Each stem has byte-identical `.qst` and `.uform` files with a complete
 namespace declaration. These are unrun integration definitions. Earlier
 single-form planning fixtures remain unchanged. No namespace guard is relaxed
 to admit them as complete source units.
 
 ## Compiler-free checks and limits
 
-`gravity.reader.pure-binding-test` replaces `dispatch` in every execution
+`uniform.reader.pure-binding-test` replaces `dispatch` in every execution
 test. It tests real result production/comparison and normal whole-population
 preflight around a modeled dispatch result. It does not execute any real
-handler, Gravity Reader, Bootstrap compiler, provider or genuine transaction.
+handler, Uniform Reader, Bootstrap compiler, provider or genuine transaction.
 Its synthetic source identities and injected graph cannot establish source
 authenticity or normal integration acceptance.
 
@@ -88,7 +88,7 @@ namespace for exact assertions. Whole granted-handler acceptance remains open:
 no trusted recorded-effect-result producer and non-repeating verifier is added.
 
 Source reading with `*read-eval* false` checked every changed implementation
-and test file without evaluating Gravity code. An initial missing close in
+and test file without evaluating Uniform code. An initial missing close in
 the host-walk arity failed that check and was corrected. A first definition
 equality check used reader-created regex objects and falsely differed; raw
 definition-text comparison then confirmed the existing standard dispatcher,
@@ -119,7 +119,7 @@ Inspected exact local commit
 `e6b12e5bb8ff8a7f522ffe8068430dcb2ee5caf5`, with merge base
 `ae0cd80165b2085e7ce362d0c7bfc5eeec79b2de`. Its changed path inventory has
 no direct overlap with this increment's production paths. Its
-`00847-c3-reader-artifact-view.clj` delegates to `gravity.syntax`, and that
+`00847-c3-reader-artifact-view.clj` delegates to `uniform.syntax`, and that
 namespace retains the internal Reader reverification port. Its
 `00850-sh03-c3-precomputed-c2-verify.clj` extraction concerns later syntax
 runtime bodies; this increment leaves the existing precomputed-product/C2
@@ -132,8 +132,8 @@ namespace migration is imported, and its integration is not a prerequisite.
 ## Final focused commands
 
 ```sh
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.reader.pure-binding-test)) (let [r (clojure.test/run-tests (quote gravity.reader.pure-binding-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.reader.pure-binding-test)) (let [r (clojure.test/run-tests (quote uniform.reader.pure-binding-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 git diff --check
 ```
 

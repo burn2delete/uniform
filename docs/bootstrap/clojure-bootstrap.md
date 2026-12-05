@@ -2,165 +2,165 @@
 
 Status: stage0 executable seed
 
-Gravity is a Lisp-family language, so the first executable bootstrap is written
+Uniform is a Lisp-family language, so the first executable bootstrap is written
 in Clojure. This keeps the seed implementation close to the
 language model while remaining explicit that Clojure is a temporary trusted
-tool, not the definition of Gravity.
+tool, not the definition of Uniform.
 
 ## Commands
 
 Read source into a syntax-object artifact:
 
 ```bash
-clojure -M:gravity read bootstrap/clojure/fixtures/accepted/surface-syntax.gravity
+clojure -M:uniform read bootstrap/clojure/fixtures/accepted/surface-syntax.uform
 ```
 
 Analyze a namespace into a module artifact:
 
 ```bash
-clojure -M:gravity module bootstrap/clojure/fixtures/accepted/namespace-module.gravity
+clojure -M:uniform module bootstrap/clojure/fixtures/accepted/namespace-module.uform
 ```
 
 Expand macros into an expanded-syntax artifact:
 
 ```bash
-clojure -M:gravity macro bootstrap/clojure/fixtures/accepted/macro-expansion.gravity
+clojure -M:uniform macro bootstrap/clojure/fixtures/accepted/macro-expansion.uform
 ```
 
 Lower source into a core AST artifact:
 
 ```bash
-clojure -M:gravity core bootstrap/clojure/fixtures/accepted/core-semantics.gravity
+clojure -M:uniform core bootstrap/clojure/fixtures/accepted/core-semantics.uform
 ```
 
 Check source into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/typed-core.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/typed-core.uform
 ```
 
 Check the L6 effect-system fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/effect-system.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/effect-system.uform
 ```
 
 Check the L7 pattern-match fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/pattern-match.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/pattern-match.uform
 ```
 
 Check the L8 dispatch fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/dispatch-system.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/dispatch-system.uform
 ```
 
 Check the L9 error-handling fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/error-handling.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/error-handling.uform
 ```
 
 Check the L10 memory-model fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/memory-model.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/memory-model.uform
 ```
 
 Check the L11 concurrency fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/concurrency-model.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/concurrency-model.uform
 ```
 
 Check the L12 compile-time evaluation fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/compile-time-evaluation.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/compile-time-evaluation.uform
 ```
 
 Check the L13 standard-library fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/standard-library.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/standard-library.uform
 ```
 
 Check the L14 language-facet fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/facet-system.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/facet-system.uform
 ```
 
 Check the L15 capability-provider fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/capability-provider.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/capability-provider.uform
 ```
 
 Check the L16 alternative-macro fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-macro.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-macro.uform
 ```
 
 Check the L17 alternative-type fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-type.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-type.uform
 ```
 
 Check the L18 alternative-memory fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-memory.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-memory.uform
 ```
 
 Check the L19 interop and migration fixture into a typed/effected core artifact:
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/interop-migration.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/interop-migration.uform
 ```
 
 Classify SAFE1 safety outcomes into a safety analysis artifact:
 
 ```bash
-clojure -M:gravity safety bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity
+clojure -M:uniform safety bootstrap/clojure/fixtures/accepted/safety-outcomes.uform
 ```
 
 Analyze SAFE2-SAFE5 memory, ownership, region, and linear-resource safety into
 a memory-safety artifact:
 
 ```bash
-clojure -M:gravity memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.gravity
+clojure -M:uniform memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.uform
 ```
 
 Extract SAFE6 unsafe islands and audit records into an unsafe-audit artifact:
 
 ```bash
-clojure -M:gravity unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity
+clojure -M:uniform unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.uform
 ```
 
 Analyze SAFE7, SAFE8, SAFE9, and SAFE11 boundary safety into a safe-wrapper
 test report:
 
 ```bash
-clojure -M:gravity boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.gravity
+clojure -M:uniform boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.uform
 ```
 
 Analyze SAFE10 and SAFE14 capability and supply-chain safety into an authority
 and provenance report:
 
 ```bash
-clojure -M:gravity capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity
+clojure -M:uniform capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform
 ```
 
 Analyze SAFE12, SAFE13, SAFE15, and SAFE16 final safety conformance into a
 macro, AI/tool, proof/certificate, and conformance report:
 
 ```bash
-clojure -M:gravity safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.gravity
+clojure -M:uniform safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.uform
 ```
 
 Emit the P1 profile manifest with effect/capability permission tables,
@@ -168,829 +168,829 @@ memory/runtime records, dependency graph, backend eligibility, and conformance
 diagnostics:
 
 ```bash
-clojure -M:gravity profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.gravity
+clojure -M:uniform profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.uform
 ```
 
 Emit the P2-P5 profile-set artifact for the first executable profile set:
 
 ```bash
-clojure -M:gravity profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.gravity
+clojure -M:uniform profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.uform
 ```
 
 Emit the P6/P7/P8/P11/P12 constrained profile-validation artifact:
 
 ```bash
-clojure -M:gravity profile-validation bootstrap/clojure/fixtures/accepted/profile-validation-hardware.gravity
+clojure -M:uniform profile-validation bootstrap/clojure/fixtures/accepted/profile-validation-hardware.uform
 ```
 
 Emit the P9/P10 distributed/AI profile-validation artifact:
 
 ```bash
-clojure -M:gravity profile-distributed-ai bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.gravity
+clojure -M:uniform profile-distributed-ai bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.uform
 ```
 
 Emit the P13 profile compatibility artifact:
 
 ```bash
-clojure -M:gravity profile-compatibility bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.gravity
+clojure -M:uniform profile-compatibility bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.uform
 ```
 
 Emit the P03 all-profile compliance suite artifact:
 
 ```bash
-clojure -M:gravity profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.gravity
+clojure -M:uniform profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.uform
 ```
 
 Emit the PERF1 performance claim artifact:
 
 ```bash
-clojure -M:gravity performance bootstrap/clojure/fixtures/accepted/performance-claim.gravity
+clojure -M:uniform performance bootstrap/clojure/fixtures/accepted/performance-claim.uform
 ```
 
 Emit the PERF2 zero-cost abstraction artifact:
 
 ```bash
-clojure -M:gravity zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity
+clojure -M:uniform zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform
 ```
 
 Emit the PERF3 specialization artifact:
 
 ```bash
-clojure -M:gravity specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity
+clojure -M:uniform specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform
 ```
 
 Emit the PERF4 layout optimization artifact:
 
 ```bash
-clojure -M:gravity layout bootstrap/clojure/fixtures/accepted/layout-optimization.gravity
+clojure -M:uniform layout bootstrap/clojure/fixtures/accepted/layout-optimization.uform
 ```
 
 Emit the PERF5-PERF7 performance governance artifact:
 
 ```bash
-clojure -M:gravity performance-governance bootstrap/clojure/fixtures/accepted/performance-governance.gravity
+clojure -M:uniform performance-governance bootstrap/clojure/fixtures/accepted/performance-governance.uform
 ```
 
 Emit the PERF8-PERF10 realtime governance artifact:
 
 ```bash
-clojure -M:gravity realtime-governance bootstrap/clojure/fixtures/accepted/realtime-governance.gravity
+clojure -M:uniform realtime-governance bootstrap/clojure/fixtures/accepted/realtime-governance.uform
 ```
 
 Emit the MATH1/MATH7/MATH8 numeric mode artifact:
 
 ```bash
-clojure -M:gravity numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity
+clojure -M:uniform numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform
 ```
 
 Emit the MATH2/MATH3 EFIR artifact:
 
 ```bash
-clojure -M:gravity efir bootstrap/clojure/fixtures/accepted/math-efir.gravity
+clojure -M:uniform efir bootstrap/clojure/fixtures/accepted/math-efir.uform
 ```
 
 Emit the MATH4 EML artifact:
 
 ```bash
-clojure -M:gravity eml bootstrap/clojure/fixtures/accepted/math-eml.gravity
+clojure -M:uniform eml bootstrap/clojure/fixtures/accepted/math-eml.uform
 ```
 
 Emit the MATH5 certified approximation artifact:
 
 ```bash
-clojure -M:gravity approximation bootstrap/clojure/fixtures/accepted/math-approximation.gravity
+clojure -M:uniform approximation bootstrap/clojure/fixtures/accepted/math-approximation.uform
 ```
 
 Emit the MATH6/MATH9 interval and symbolic proof artifact:
 
 ```bash
-clojure -M:gravity math-proof bootstrap/clojure/fixtures/accepted/math-proof.gravity
+clojure -M:uniform math-proof bootstrap/clojure/fixtures/accepted/math-proof.uform
 ```
 
 Emit the MATH10/MATH11 optimization and conformance artifact:
 
 ```bash
-clojure -M:gravity math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.gravity
+clojure -M:uniform math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.uform
 ```
 
 Emit the hosted core compiled app math proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app compiler proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app backend proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app runtime proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app domain proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app schema/data/interop proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app AI/agentic proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the P06-T01 compiler pass-contract manifest artifact:
 
 ```bash
-clojure -M:gravity compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.gravity
+clojure -M:uniform compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.uform
 ```
 
 Emit the P06-T02 checked-core pipeline artifact:
 
 ```bash
-clojure -M:gravity checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity
+clojure -M:uniform checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform
 ```
 
 Emit the P06-T03 MIR artifact:
 
 ```bash
-clojure -M:gravity mir bootstrap/clojure/fixtures/accepted/compiler-mir.gravity
+clojure -M:uniform mir bootstrap/clojure/fixtures/accepted/compiler-mir.uform
 ```
 
 Emit the P06-T04 domain IR artifact:
 
 ```bash
-clojure -M:gravity domain-ir bootstrap/clojure/fixtures/accepted/compiler-domain-ir.gravity
+clojure -M:uniform domain-ir bootstrap/clojure/fixtures/accepted/compiler-domain-ir.uform
 ```
 
 Emit the P06-T05 optimization/lowering artifact:
 
 ```bash
-clojure -M:gravity optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity
+clojure -M:uniform optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform
 ```
 
 Emit the P06-T06 compiler verification artifact:
 
 ```bash
-clojure -M:gravity compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.gravity
+clojure -M:uniform compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.uform
 ```
 
 Emit the P06-D080 C1 compiler architecture artifact:
 
 ```bash
-clojure -M:gravity compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity
+clojure -M:uniform compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform
 ```
 
 Emit the P06-D081 C2 reader document artifact:
 
 ```bash
-clojure -M:gravity compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity
+clojure -M:uniform compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform
 ```
 
 Emit the P06-D082 C3 syntax object artifact:
 
 ```bash
-clojure -M:gravity compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity
+clojure -M:uniform compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform
 ```
 
 Emit the P06-D083 C4 macro expansion artifact:
 
 ```bash
-clojure -M:gravity compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity
+clojure -M:uniform compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform
 ```
 
 Emit the P06-D084 C5 name resolution artifact:
 
 ```bash
-clojure -M:gravity compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity
+clojure -M:uniform compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform
 ```
 
 Emit the P06-D085 C6 core lowering artifact:
 
 ```bash
-clojure -M:gravity compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity
+clojure -M:uniform compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform
 ```
 
 Emit the P06-D086 C7 type checker artifact:
 
 ```bash
-clojure -M:gravity compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity
+clojure -M:uniform compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform
 ```
 
 Emit the P06-D087 C8 effect checker artifact:
 
 ```bash
-clojure -M:gravity compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity
+clojure -M:uniform compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform
 ```
 
 Emit the P06-D088 C9 ownership checker artifact:
 
 ```bash
-clojure -M:gravity compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity
+clojure -M:uniform compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform
 ```
 
 Emit the P06-D089 C10 safety analysis artifact:
 
 ```bash
-clojure -M:gravity compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity
+clojure -M:uniform compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform
 ```
 
 Emit the P06-D090 C11 MIR specification artifact:
 
 ```bash
-clojure -M:gravity compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity
+clojure -M:uniform compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform
 ```
 
 Emit the P06-D091 C12 domain IR architecture artifact:
 
 ```bash
-clojure -M:gravity compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity
+clojure -M:uniform compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform
 ```
 
 Emit the P06-D092 C13 MIR optimization artifact:
 
 ```bash
-clojure -M:gravity compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity
+clojure -M:uniform compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform
 ```
 
 Emit the P06-D093 C14 target lowering artifact:
 
 ```bash
-clojure -M:gravity compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity
+clojure -M:uniform compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform
 ```
 
 Emit the P06-D094 C15 compiler diagnostics artifact:
 
 ```bash
-clojure -M:gravity compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity
+clojure -M:uniform compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform
 ```
 
 Emit the P06-D095 C16 incremental compilation artifact:
 
 ```bash
-clojure -M:gravity compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity
+clojure -M:uniform compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform
 ```
 
 Emit the P06-D096 C17 compiler plugin/pass API artifact:
 
 ```bash
-clojure -M:gravity compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity
+clojure -M:uniform compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform
 ```
 
 Emit the P06-D097 C18 compiler verification/pass-correctness artifact:
 
 ```bash
-clojure -M:gravity compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity
+clojure -M:uniform compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform
 ```
 
 Emit the P07-T01 backend interface/conformance harness artifact:
 
 ```bash
-clojure -M:gravity backend-interface bootstrap/clojure/fixtures/accepted/backend-interface.gravity
+clojure -M:uniform backend-interface bootstrap/clojure/fixtures/accepted/backend-interface.uform
 ```
 
 Emit the P07-T02 native C/LLVM/MLIR lowering artifact:
 
 ```bash
-clojure -M:gravity native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Emit the P07-T03 hosted Wasm/JVM/JS-TS lowering artifact:
 
 ```bash
-clojure -M:gravity hosted-lowering bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform hosted-lowering bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Emit the P07-T04 specialized GPU/HDL/workflow/query/mobile lowering artifact:
 
 ```bash
-clojure -M:gravity specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-T05 artifact emission/provenance artifact:
 
 ```bash
-clojure -M:gravity artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity
+clojure -M:uniform artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform
 ```
 
 Emit the P07-T06 backend test matrix artifact:
 
 ```bash
-clojure -M:gravity backend-test-matrix bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity
+clojure -M:uniform backend-test-matrix bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform
 ```
 
 Emit the P07-D098 B1 backend interface document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b1-document bootstrap/clojure/fixtures/accepted/backend-interface.gravity
+clojure -M:uniform backend-b1-document bootstrap/clojure/fixtures/accepted/backend-interface.uform
 ```
 
 Emit the P07-D099 B2 C backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b2-c-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b2-c-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Emit the P07-D100 B3 LLVM backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b3-llvm-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b3-llvm-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Emit the P07-D101 B4 Wasm backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b4-wasm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b4-wasm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Emit the P07-D102 B5 JVM backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b5-jvm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b5-jvm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Emit the P07-D103 B6 JavaScript / TypeScript backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Emit the P07-D104 B7 MLIR backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b7-mlir-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b7-mlir-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Emit the P07-D105 B8 GPU backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-D106 B9 HDL backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-D107 B10 workflow graph backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b10-workflow-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b10-workflow-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-D108 B11 query/relational backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-D109 B12 mobile backend document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Emit the P07-D110 B13 artifact emission document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b13-artifact-document bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity
+clojure -M:uniform backend-b13-artifact-document bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform
 ```
 
 Emit the P07-D111 B14 backend conformance document coverage artifact:
 
 ```bash
-clojure -M:gravity backend-b14-conformance-document bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity
+clojure -M:uniform backend-b14-conformance-document bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform
 ```
 
 Emit the P08-T01 runtime selection and no-runtime proof artifact:
 
 ```bash
-clojure -M:gravity runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
+clojure -M:uniform runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
 ```
 
 Emit the P08-T02 minimal native and memory runtime artifact:
 
 ```bash
-clojure -M:gravity runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
+clojure -M:uniform runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
 ```
 
 Emit the P08-T03 managed host runtime artifact:
 
 ```bash
-clojure -M:gravity runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity
+clojure -M:uniform runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform
 ```
 
 Emit the P08-T04 concurrency, distributed, and replay runtime artifact:
 
 ```bash
-clojure -M:gravity runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
+clojure -M:uniform runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
 ```
 
 Emit the P08-T05 AI, REPL, FFI, and capability runtime artifact:
 
 ```bash
-clojure -M:gravity runtime-ai-ffi bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-ai-ffi bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Emit the P08-T06 runtime observability artifact:
 
 ```bash
-clojure -M:gravity runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.gravity
+clojure -M:uniform runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.uform
 ```
 
 Emit the P08-D112 R1 runtime architecture document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
+clojure -M:uniform runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
 ```
 
 Emit the P08-D113 R2 no-runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r2-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
+clojure -M:uniform runtime-r2-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
 ```
 
 Emit the P08-D114 R3 minimal native document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
+clojure -M:uniform runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
 ```
 
 Emit the P08-D115 R4 managed runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity
+clojure -M:uniform runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform
 ```
 
 Emit the P08-D116 R5 memory runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
+clojure -M:uniform runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
 ```
 
 Emit the P08-D117 R6 concurrency runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
+clojure -M:uniform runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
 ```
 
 Emit the P08-D118 R7 distributed runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
+clojure -M:uniform runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
 ```
 
 Emit the P08-D119 R8 AI runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Emit the P08-D120 R9 REPL runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Emit the P08-D121 R10 FFI runtime document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Emit the P08-D122 R11 runtime capability enforcement document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Emit the P08-D123 R12 runtime observability document coverage artifact:
 
 ```bash
-clojure -M:gravity runtime-r12-document bootstrap/clojure/fixtures/accepted/runtime-observability.gravity
+clojure -M:uniform runtime-r12-document bootstrap/clojure/fixtures/accepted/runtime-observability.uform
 ```
 
 Emit the Phase 09 domain-specific coverage artifact:
 
 ```bash
-clojure -M:gravity domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.gravity
+clojure -M:uniform domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.uform
 ```
 
 Emit the Phase 10 schema/data/interop artifact:
 
 ```bash
-clojure -M:gravity schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.gravity
+clojure -M:uniform schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.uform
 ```
 
 Emit the hosted core compiled schema/data/interop proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled AI/agentic proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the Phase 11 AI/agentic artifact:
 
 ```bash
-clojure -M:gravity ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.gravity
+clojure -M:uniform ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.uform
 ```
 
 Emit the Phase 12 package/build/artifact artifact:
 
 ```bash
-clojure -M:gravity package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.gravity
+clojure -M:uniform package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.uform
 ```
 
 Emit the hosted core compiled Phase 12 package/build/artifact proof:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the Phase 13 tooling/developer-experience artifact:
 
 ```bash
-clojure -M:gravity tooling-experience bootstrap/clojure/fixtures/accepted/tooling-experience.gravity
+clojure -M:uniform tooling-experience bootstrap/clojure/fixtures/accepted/tooling-experience.uform
 ```
 
 Emit the hosted core compiled Phase 13 tooling/developer-experience proof:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-tooling bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-tooling bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the Phase 14 testing/verification/conformance artifact:
 
 ```bash
-clojure -M:gravity conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.gravity
+clojure -M:uniform conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.uform
 ```
 
 Emit the hosted core compiled Phase 14 testing/verification/conformance proof:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the Phase 15 bootstrap/self-hosting artifact:
 
 ```bash
-clojure -M:gravity bootstrap-self-hosting bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.gravity
+clojure -M:uniform bootstrap-self-hosting bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.uform
 ```
 
-Emit the first stage1 Gravity bootstrap-source bridge artifact:
+Emit the first stage1 Uniform bootstrap-source bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-bootstrap-source bootstrap/gravity/src
+clojure -M:uniform stage1-bootstrap-source bootstrap/uniform/src
 ```
 
 Emit the first stage1 reader-table execution bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-execute bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-execute bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader algorithm bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-algorithm bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-algorithm bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader character pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-character-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-character-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader token-classifier pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-token-classifier-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-token-classifier-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader token-realizer pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-token-realizer-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-token-realizer-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader token-automaton pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-token-automaton-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-token-automaton-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader form-builder pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-form-builder-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-form-builder-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader executor pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-executor-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-executor-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader runtime pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-runtime-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-runtime-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader compiled pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-compiled-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-compiled-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader binary pipeline bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-binary-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-binary-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader self-hosted runtime bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader core bootstrap bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader compiler-driver bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader runtime-entrypoint bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader runtime-image bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader verified boot-chain bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader diverse bootstrap verification bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader release attestation seed-retirement bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the first stage1 reader formal release governance seed-retirement bridge artifact:
 
 ```bash
-clojure -M:gravity stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 Emit the Phase 16 standard-library artifact:
 
 ```bash
-clojure -M:gravity standard-library bootstrap/clojure/fixtures/accepted/standard-library-phase16.gravity
+clojure -M:uniform standard-library bootstrap/clojure/fixtures/accepted/standard-library-phase16.uform
 ```
 
 Emit the Phase 17 governance/evolution artifact:
 
 ```bash
-clojure -M:gravity governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.gravity
+clojure -M:uniform governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.uform
 ```
 
 Run the hosted hello fixture:
 
 ```bash
-clojure -M:gravity run examples/hello.gravity
+clojure -M:uniform run examples/hello.uform
 ```
 
 Run the hosted core app fixture:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
 ```
 
 Run the hosted core app through the compiled stage0 instruction plan:
 
 ```bash
-clojure -M:gravity run-compiled examples/core-app.gravity
+clojure -M:uniform run-compiled examples/core-app.uform
 ```
 
 Emit the hosted core app proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled app proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-app bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-app bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled safety proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled profile proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled performance proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled math proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled compiler proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled backend proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-backend bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled runtime proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled domain proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled schema/data/interop proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Emit the hosted core compiled AI/agentic proof artifact:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Validate the stage0 bootstrap:
@@ -1001,7 +1001,7 @@ clojure -M:test
 
 ## Supported Stage0 Surface
 
-- `.gravity` source shaped as Lisp data readable by Clojure.
+- `.uform` source shaped as Lisp data readable by Clojure.
 - Reader artifact emission with byte, line, and column spans, reader-origin
   records, namespace/profile context, metadata preservation, namespace clause
   syntax records, and abbreviation generated-origin records.
@@ -1041,7 +1041,7 @@ clojure -M:test
   reports, documentation examples, unsafe wrapper audits, compatibility
   records, numeric mode records, resource records, and standard-library
   conformance fixtures, facet manifests, facet activation records, generated
-  Gravity validation records, domain IR records, facet composition records,
+  Uniform validation records, domain IR records, facet composition records,
   privacy-boundary records, compatibility records, facet conformance fixtures,
   provider declaration records, grant records, explicit capability value
   records, deterministic provider selection records, scope audit logs,
@@ -1374,118 +1374,118 @@ clojure -M:test
 
 ## Retirement Objective
 
-The Clojure bootstrap must shrink over time. It is replaced when Gravity can:
+The Clojure bootstrap must shrink over time. It is replaced when Uniform can:
 
-- read the stage0 source subset with a Gravity-owned reader,
-- compile the stage0 compiler modules from Gravity source,
+- read the stage0 source subset with a Uniform-owned reader,
+- compile the stage0 compiler modules from Uniform source,
 - emit equivalent diagnostics and artifacts,
 - run the hosted hello and rejected fixtures without Clojure compiler logic,
-- record bootstrap provenance showing which Gravity stage compiled the next
+- record bootstrap provenance showing which Uniform stage compiled the next
   compiler stage.
 
 Until those gates pass, roadmap items that imply self-hosting or broad language
 completion must remain open.
 
 The first stage1 bridge is
-`clojure -M:gravity stage1-bootstrap-source bootstrap/gravity/src`. It proves
-that Gravity-owned reader, syntax, and diagnostic source modules exist and that
+`clojure -M:uniform stage1-bootstrap-source bootstrap/uniform/src`. It proves
+that Uniform-owned reader, syntax, and diagnostic source modules exist and that
 the Clojure seed can verify their owner, profile, authority, lineage, preserved
 facts, and component coverage. It does not retire the Clojure seed.
 
 The reader execution bridge is
-`clojure -M:gravity stage1-reader-execute bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It proves that the `stage1-reader-table` authored in Gravity source can drive a
+`clojure -M:uniform stage1-reader-execute bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It proves that the `stage1-reader-table` authored in Uniform source can drive a
 Clojure-hosted reader interpreter and match stage0 reader forms. It does not
-move the reader algorithm itself into executable Gravity yet.
+move the reader algorithm itself into executable Uniform yet.
 
 The reader algorithm bridge is
-`clojure -M:gravity stage1-reader-algorithm bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the `stage1-read-source` entrypoint authored in Gravity source while
+`clojure -M:uniform stage1-reader-algorithm bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the `stage1-read-source` entrypoint authored in Uniform source while
 recording the remaining `:reader/read-with-table` host primitive. It does not
 retire the Clojure seed or the host character scanner.
 
 The reader pipeline bridge is
-`clojure -M:gravity stage1-reader-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the `stage1-read-source-pipeline` entrypoint authored in Gravity
+`clojure -M:uniform stage1-reader-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the `stage1-read-source-pipeline` entrypoint authored in Uniform
 source and records the split host primitive boundary
 `[:reader/scan-tokens :reader/forms-from-tokens]`. It does not retire the
 Clojure seed, host tokenizer, or host form builder.
 
 The reader character pipeline bridge is
-`clojure -M:gravity stage1-reader-character-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-character-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-character-pipeline` entrypoint authored in
-Gravity source and records the split host primitive boundary
+Uniform source and records the split host primitive boundary
 `[:reader/source-characters :reader/tokens-from-characters :reader/forms-from-tokens]`.
 It removes `:reader/scan-tokens` from this bridge, but it does not retire the
 Clojure seed, host character stream, host tokenizer, or host form builder.
 
 The reader token-classifier pipeline bridge is
-`clojure -M:gravity stage1-reader-token-classifier-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-token-classifier-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-token-classifier-pipeline` entrypoint
-authored in Gravity source and records the split host primitive boundary
+authored in Uniform source and records the split host primitive boundary
 `[:reader/source-characters :reader/tokens-from-classifier :reader/forms-from-tokens]`.
 It removes `:reader/tokens-from-characters` from the latest bridge by making
-the token classifier Gravity-authored, but it does not retire the Clojure seed,
+the token classifier Uniform-authored, but it does not retire the Clojure seed,
 host character stream, host token realizer, or host form builder.
 
 The reader token-realizer pipeline bridge is
-`clojure -M:gravity stage1-reader-token-realizer-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-token-realizer-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-token-realizer-pipeline` entrypoint
-authored in Gravity source and records the split host primitive boundary
+authored in Uniform source and records the split host primitive boundary
 `[:reader/source-characters :reader/realize-tokens :reader/forms-from-tokens]`.
 It removes `:reader/tokens-from-classifier` from the latest bridge by making
-the token realizer specification Gravity-authored, but it does not retire the
+the token realizer specification Uniform-authored, but it does not retire the
 Clojure seed, host character stream, host token realizer executor, or host form
 builder.
 
 The reader token-automaton pipeline bridge is
-`clojure -M:gravity stage1-reader-token-automaton-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-token-automaton-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-token-automaton-pipeline` entrypoint
-authored in Gravity source and records the split host primitive boundary
+authored in Uniform source and records the split host primitive boundary
 `[:reader/source-characters :reader/run-token-automaton :reader/forms-from-tokens]`.
 It removes `:reader/realize-tokens` from the latest bridge by making the token
-automaton specification Gravity-authored, but it does not retire the Clojure
+automaton specification Uniform-authored, but it does not retire the Clojure
 seed, host character stream, host token automaton executor, or host form
 builder.
 
 The reader form-builder pipeline bridge is
-`clojure -M:gravity stage1-reader-form-builder-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-form-builder-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-form-builder-pipeline` entrypoint authored
-in Gravity source and records the split host primitive boundary
+in Uniform source and records the split host primitive boundary
 `[:reader/source-characters :reader/run-token-automaton :reader/build-forms]`.
 It removes `:reader/forms-from-tokens` from the latest bridge by making the
-form-builder specification Gravity-authored, but it does not retire the Clojure
+form-builder specification Uniform-authored, but it does not retire the Clojure
 seed, host character stream, host token automaton executor, or host
 form-builder executor.
 
 The reader executor pipeline bridge is
-`clojure -M:gravity stage1-reader-executor-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-executor-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-executor-pipeline` entrypoint authored in
-Gravity source and records the remaining host primitive boundary
-`[:reader/source-characters]` plus Gravity executors
+Uniform source and records the remaining host primitive boundary
+`[:reader/source-characters]` plus Uniform executors
 `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`.
 It removes `:reader/run-token-automaton` and `:reader/build-forms` from the
-latest bridge by making both executor records Gravity-authored, but it does not
+latest bridge by making both executor records Uniform-authored, but it does not
 retire the Clojure seed evaluator, host character stream, or Clojure seed
 builtins.
 
 The reader runtime pipeline bridge is
-`clojure -M:gravity stage1-reader-runtime-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform stage1-reader-runtime-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It executes the `stage1-read-source-runtime-pipeline` entrypoint authored in
-Gravity source and records the host primitive boundary `[]`, Gravity runtimes
+Uniform source and records the host primitive boundary `[]`, Uniform runtimes
 `[:stage1-reader-evaluator-runtime :stage1-reader-source-runtime]`, and
-Gravity executors
+Uniform executors
 `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`.
 It removes `:reader/source-characters` from the latest bridge by making the
-source runtime record Gravity-authored, but it does not retire the Clojure
+source runtime record Uniform-authored, but it does not retire the Clojure
 runtime interpreter, Clojure character-stream implementation, or Clojure seed
 builtins.
 
 The reader compiled pipeline bridge is
-`clojure -M:gravity stage1-reader-compiled-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-compiled-program` instruction
+`clojure -M:uniform stage1-reader-compiled-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-compiled-program` instruction
 stream for `stage1-read-source-compiled-pipeline`, records the host primitive
-boundary `[]`, Gravity runtimes `[:stage1-reader-source-runtime]`, and Gravity
+boundary `[]`, Uniform runtimes `[:stage1-reader-source-runtime]`, and Uniform
 executors
 `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`.
 It removes the Clojure runtime interpreter from the latest bridge, but it does
@@ -1493,10 +1493,10 @@ not retire the Clojure instruction executor, Clojure character-stream
 implementation, or Clojure seed builtins.
 
 The reader binary pipeline bridge is
-`clojure -M:gravity stage1-reader-binary-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-emitted-binary` direct stage
+`clojure -M:uniform stage1-reader-binary-pipeline bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-emitted-binary` direct stage
 plan for `stage1-read-source-binary-pipeline`, records the host primitive
-boundary `[]`, Gravity runtimes `[:stage1-reader-source-runtime]`, and Gravity
+boundary `[]`, Uniform runtimes `[:stage1-reader-source-runtime]`, and Uniform
 executors
 `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`.
 It removes the Clojure instruction executor from the latest bridge, but it does
@@ -1504,32 +1504,32 @@ not retire the Clojure binary runner, Clojure character-stream implementation,
 or Clojure seed builtins.
 
 The reader self-hosted runtime bridge is
-`clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-self-hosted-runtime` direct
+`clojure -M:uniform stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-self-hosted-runtime` direct
 runtime record for `stage1-read-source-self-hosted-runtime`, records the host
-primitive boundary `[]`, Gravity runtimes
+primitive boundary `[]`, Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime]`, and
-Gravity executors
+Uniform executors
 `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`.
 It removes the Clojure binary runner and Clojure character-stream
 implementation from the latest bridge, but it does not retire Clojure seed
 builtins.
 
 The reader core bootstrap bridge is
-`clojure -M:gravity stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-core-bootstrap-runtime` direct
+`clojure -M:uniform stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-core-bootstrap-runtime` direct
 runtime record with `stage1-reader-core-bootstrap-builtins` for
 `stage1-read-source-core-bootstrap`, records the host primitive boundary `[]`,
-records seed builtin fallbacks `[]`, and records Gravity runtimes
+records seed builtin fallbacks `[]`, and records Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime]`.
 It removes Clojure seed builtins from the latest bridge, but it does not retire
 Clojure seed orchestration or the Clojure seed.
 
 The reader compiler-driver bridge is
-`clojure -M:gravity stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-compiler-driver` orchestration
+`clojure -M:uniform stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-compiler-driver` orchestration
 record for `stage1-read-source-compiler-driver`, records host primitives `[]`,
-seed builtin fallbacks `[]`, seed orchestration fallbacks `[]`, and Gravity
+seed builtin fallbacks `[]`, seed orchestration fallbacks `[]`, and Uniform
 runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver]`.
 It removes Clojure seed orchestration from the latest bridge, but it does not
@@ -1537,31 +1537,31 @@ retire the Clojure driver runner, host command invocation, host file read, or
 the Clojure seed.
 
 The reader runtime-entrypoint bridge is
-`clojure -M:gravity stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-runtime-entrypoint` record for
+`clojure -M:uniform stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-runtime-entrypoint` record for
 `stage1-read-source-runtime-entrypoint`, records host primitives `[]`, seed
 builtin fallbacks `[]`, seed orchestration fallbacks `[]`, runner fallbacks
-`[]`, and Gravity runtimes
+`[]`, and Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint]`.
 It removes the Clojure driver runner, host command invocation, and host file
 read from the latest bridge, but it does not retire OS process launch,
 filesystem read, stdout stream routing, or the Clojure seed.
 
 The reader runtime-image bridge is
-`clojure -M:gravity stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-runtime-image` record for
+`clojure -M:uniform stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-runtime-image` record for
 `stage1-read-source-runtime-image`, records host primitives `[]`, seed builtin
 fallbacks `[]`, seed orchestration fallbacks `[]`, runner fallbacks `[]`, OS
 boundaries `[]`, image fallbacks `[]`, replaced OS boundaries
-`[:os-process-launch :os-filesystem-read :stdout-stream]`, and Gravity runtimes
+`[:os-process-launch :os-filesystem-read :stdout-stream]`, and Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image]`.
 It removes OS process launch, filesystem read, and stdout stream routing from
 the latest bridge, but it does not retire machine instruction dispatch, kernel
 process scheduler authority, artifact-loader authority, or the Clojure seed.
 
 The reader verified boot-chain bridge is
-`clojure -M:gravity stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored `stage1-reader-verified-boot-chain` record for
+`clojure -M:uniform stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored `stage1-reader-verified-boot-chain` record for
 `stage1-read-source-verified-boot-chain`, records host primitives `[]`, seed
 builtin fallbacks `[]`, seed orchestration fallbacks `[]`, runner fallbacks
 `[]`, OS boundaries `[]`, machine boundaries `[]`, boot-chain fallbacks `[]`,
@@ -1569,7 +1569,7 @@ replaced machine boundaries
 `[:machine-instruction-dispatch :kernel-process-scheduler :artifact-loader]`,
 trust-anchor boundaries
 `[:hardware-reset-vector :firmware-root-of-trust :external-auditor-key]`, and
-Gravity runtimes
+Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain]`.
 It removes machine instruction dispatch, kernel process scheduler authority,
 and artifact-loader authority from the latest bridge, but it does not retire
@@ -1577,8 +1577,8 @@ hardware reset vector authority, firmware root-of-trust authority, external
 auditor-key authority, or the Clojure seed.
 
 The reader diverse bootstrap verification bridge is
-`clojure -M:gravity stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored
+`clojure -M:uniform stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored
 `stage1-reader-diverse-bootstrap-verification` record for
 `stage1-read-source-diverse-bootstrap-verification`, records host primitives
 `[]`, seed builtin fallbacks `[]`, seed orchestration fallbacks `[]`, runner
@@ -1586,7 +1586,7 @@ fallbacks `[]`, OS boundaries `[]`, machine boundaries `[]`, trust-anchor
 boundaries `[]`, image fallbacks `[]`, boot-chain fallbacks `[]`, diverse
 verification fallbacks `[]`, replaced trust-anchor boundaries
 `[:hardware-reset-vector :firmware-root-of-trust :external-auditor-key]`, and
-Gravity runtimes
+Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification]`.
 It removes hardware reset vector authority, firmware root-of-trust authority,
 and external auditor-key authority from the latest bridge, but it does not
@@ -1594,8 +1594,8 @@ retire physical device manufacturing assumptions, supply-chain custody,
 independent diversity review, or the Clojure seed.
 
 The reader release attestation seed-retirement bridge is
-`clojure -M:gravity stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored
+`clojure -M:uniform stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored
 `stage1-reader-release-attestation-seed-retirement` record for
 `stage1-read-source-release-attestation-seed-retirement`, records host
 primitives `[]`, seed builtin fallbacks `[]`, seed orchestration fallbacks
@@ -1606,7 +1606,7 @@ attestation fallbacks `[]`, replaced physical release boundaries
 `[:physical-device-manufacturing :supply-chain-custody :independent-diversity-review]`,
 residual trust boundaries `[]`, residual release-governance boundaries
 `[:human-release-governance :legal-custody-record-retention :deployment-environment-custody]`,
-and Gravity runtimes
+and Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement]`.
 It removes physical device manufacturing assumptions, supply-chain custody, and
 independent diversity review from the latest bridge, but it does not retire
@@ -1615,8 +1615,8 @@ deployment-environment custody, full compiler self-hosting evidence, or the
 Clojure seed.
 
 The reader formal release governance seed-retirement bridge is
-`clojure -M:gravity stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
-It executes the Gravity-authored
+`clojure -M:uniform stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
+It executes the Uniform-authored
 `stage1-reader-formal-release-governance-seed-retirement` record for
 `stage1-read-source-formal-release-governance-seed-retirement`, records host
 primitives `[]`, seed builtin fallbacks `[]`, seed orchestration fallbacks
@@ -1626,7 +1626,7 @@ boundaries `[]`, residual release-governance boundaries `[]`, release
 attestation fallbacks `[]`, formal release governance fallbacks `[]`, replaced
 release-governance boundaries
 `[:human-release-governance :legal-custody-record-retention :deployment-environment-custody]`,
-and Gravity runtimes
+and Uniform runtimes
 `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement :stage1-reader-formal-release-governance-seed-retirement]`.
 It removes human release governance, legal custody record retention, and
 deployment-environment custody assumptions from the stage1 reader claimed
@@ -1634,10 +1634,10 @@ subset, but it does not retire whole-language compiler self-hosting evidence or
 the Clojure seed.
 
 The P15-S23 whole-language self-hosting gate is
-`clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`.
+`clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`.
 It emits the current P15-S23 gate status, records the preparatory and
 stage2/stage3 evidence that exists, and keeps the final seed-retirement
-candidate open until the public self-hosted `gravity` binary produces final
+candidate open until the public self-hosted `uniform` binary produces final
 verification. The current final seed-retirement artifact records
 `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`,
 and `:clojure-seed-boundary? true`. The gate still rejects unsupported
@@ -1645,8 +1645,8 @@ full-self-hosting or seed-retirement claims with `P15S23016` and unretires
 seed boundaries with `P15S23014`.
 
 The P15-S23 compiler source inventory is
-`clojure -M:gravity p15-s23-compiler-source-inventory bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored compiler inventory that records the C1 canonical
+`clojure -M:uniform p15-s23-compiler-source-inventory bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored compiler inventory that records the C1 canonical
 pipeline, source components `[:reader :syntax :diagnostics
 :compiler-source-inventory]`, required self-hosting evidence keys, and the
 Clojure seed-retirement guard. It emits status `:in-progress` and keeps
@@ -1654,15 +1654,15 @@ Clojure seed-retirement guard. It emits status `:in-progress` and keeps
 false`.
 
 The P15-S23 compiler pipeline manifest is
-`clojure -M:gravity p15-s23-compiler-pipeline-manifest bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored C1 pipeline manifest with 16 pass contracts,
+`clojure -M:uniform p15-s23-compiler-pipeline-manifest bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored C1 pipeline manifest with 16 pass contracts,
 required preservation facts, diagnostics `P15S23M001` through `P15S23M005`, and
 explicit self-hosting limitations. It emits status `:in-progress` and does not
 claim whole-language compiler self-hosting or Clojure seed retirement.
 
 The P15-S23 source/syntax serialization proof is
-`clojure -M:gravity p15-s23-source-syntax-serialization-proof bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored source-unit and syntax-object serialization
+`clojure -M:uniform p15-s23-source-syntax-serialization-proof bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored source-unit and syntax-object serialization
 proof with focused C2 source-unit evidence, C3 syntax-object evidence, EDN
 round-tripping, source span preservation, syntax identity preservation,
 origin-chain preservation, and diagnostics `P15S23S001` through `P15S23S005`.
@@ -1670,8 +1670,8 @@ It emits status `:in-progress` and does not claim whole-language compiler
 self-hosting or Clojure seed retirement.
 
 The P15-S23 core lowering and diagnostic preservation proof is
-`clojure -M:gravity p15-s23-core-lowering-diagnostic-preservation bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored core lowering and diagnostic preservation report
+`clojure -M:uniform p15-s23-core-lowering-diagnostic-preservation bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored core lowering and diagnostic preservation report
 with focused C6 core-lowering evidence, C15 diagnostic preservation evidence,
 core verifier status, source span preservation, syntax identity preservation,
 origin-chain preservation, stable diagnostic ids, remediation preservation, and
@@ -1680,8 +1680,8 @@ and does not claim whole-language compiler self-hosting or Clojure seed
 retirement.
 
 The P15-S23 runtime manifest and capability enforcement proof is
-`clojure -M:gravity p15-s23-runtime-manifest-capability-enforcement bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored runtime/capability report with explicit managed
+`clojure -M:uniform p15-s23-runtime-manifest-capability-enforcement bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored runtime/capability report with explicit managed
 runtime selection, runtime service classification, a deny-by-default runtime
 capability manifest, grant/deny/delegate/revoke decision records, scoped
 delegated handles, revocation records, principal identity, audit logs,
@@ -1690,17 +1690,17 @@ emits status `:in-progress` and does not claim whole-language compiler
 self-hosting or Clojure seed retirement.
 
 The P15-S23 accepted app execution proof is
-`clojure -M:gravity p15-s23-accepted-app-execution bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored accepted app execution proof by running
-`bootstrap/clojure/fixtures/accepted/core-app.gravity` through the current
+`clojure -M:uniform p15-s23-accepted-app-execution bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored accepted app execution proof by running
+`bootstrap/clojure/fixtures/accepted/core-app.uform` through the current
 compiled instruction-plan path, comparing accepted and reference stdout,
 linking to the P15-S23 runtime/capability proof, and recording the Clojure
 instruction-runner boundary. It emits status `:in-progress` and does not claim
 whole-language compiler self-hosting or Clojure seed retirement.
 
 The P15-S23 reproducible rebuild log is
-`clojure -M:gravity p15-s23-reproducible-rebuild-log bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored reproducible rebuild proof by rebuilding the
+`clojure -M:uniform p15-s23-reproducible-rebuild-log bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored reproducible rebuild proof by rebuilding the
 P15-S23 source inventory, pipeline manifest, source/syntax proof, core
 lowering proof, runtime/capability proof, accepted app proof, and rejected app
 proof twice, comparing artifact/proof/manifest/serialization identities,
@@ -1710,8 +1710,8 @@ nondeterministic or overclaiming rebuild candidates. It emits status
 Clojure seed retirement.
 
 The P15-S23 stage comparison report is
-`clojure -M:gravity p15-s23-stage-comparison-report bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored stage comparison proof for the current
+`clojure -M:uniform p15-s23-stage-comparison-report bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored stage comparison proof for the current
 Clojure-seed candidate by comparing the compiler pipeline manifest, accepted
 app output, rejected app diagnostics, and reproducible rebuild log. The report
 records that current candidate behavior matches the seed-stage evidence while
@@ -1719,8 +1719,8 @@ also recording `:full-self-hosted-equivalence? false`; it does not claim
 whole-language compiler self-hosting or Clojure seed retirement.
 
 The P15-S23 self-hosting conformance report is
-`clojure -M:gravity p15-s23-self-hosting-conformance-report bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored self-hosting conformance proof for the current
+`clojure -M:uniform p15-s23-self-hosting-conformance-report bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored self-hosting conformance proof for the current
 Clojure-seed candidate by linking the P15-S23 stage comparison report to the
 Phase 14 hosted-core compiled conformance proof and TEST13 self-hosting
 validation record. The report records three linked conformance suites,
@@ -1728,8 +1728,8 @@ validation record. The report records three linked conformance suites,
 keeping whole-language compiler self-hosting and Clojure seed retirement false.
 
 The P15-S23 bootstrap provenance attestation is
-`clojure -M:gravity p15-s23-provenance-attestation bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored BOOT8 provenance proof for the current
+`clojure -M:uniform p15-s23-provenance-attestation bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored BOOT8 provenance proof for the current
 Clojure-seed candidate by linking the compiler source inventory, pipeline
 manifest, reproducible rebuild log, stage comparison report, and self-hosting
 conformance report. The attestation records a bootstrap provenance record,
@@ -1739,8 +1739,8 @@ eligibility, whole-language compiler self-hosting, and Clojure seed retirement
 false.
 
 The P15-S23 trusted-computing-base delta record is
-`clojure -M:gravity p15-s23-tcb-delta-record bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored BOOT1/BOOT3/BOOT6/TEST13 TCB delta record for
+`clojure -M:uniform p15-s23-tcb-delta-record bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored BOOT1/BOOT3/BOOT6/TEST13 TCB delta record for
 the current Clojure-seed candidate. The record enumerates five baseline
 trusted components, five current residual trusted components, seven evidence
 controls, required provenance/conformance/stage links, and residual Clojure
@@ -1750,24 +1750,24 @@ and `:no-unaccounted-trusted-components? true` while keeping whole-language
 compiler self-hosting and Clojure seed retirement false.
 
 The P15-S23 unsafe audit report is
-`clojure -M:gravity p15-s23-unsafe-audit-report bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored SAFE6/SAFE16/PKG8/GOV9 unsafe audit report for
-the current Clojure-seed compiler candidate. The report records zero Gravity
+`clojure -M:uniform p15-s23-unsafe-audit-report bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored SAFE6/SAFE16/PKG8/GOV9 unsafe audit report for
+the current Clojure-seed compiler candidate. The report records zero Uniform
 unsafe islands, zero unsafe operation families, reviewed package safety
 metadata, current revalidation triggers, required evidence links, and external
 Clojure stage0/JVM/filesystem boundaries as trusted TCB facts rather than safe
-Gravity unsafe islands. It keeps release eligibility, whole-language compiler
+Uniform unsafe islands. It keeps release eligibility, whole-language compiler
 self-hosting, and Clojure seed retirement false.
 
 The P15-S23 current-stage whole-language compiler artifact is
-`clojure -M:gravity p15-s23-whole-language-compiler-artifact bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored BOOT1/BOOT3/BOOT6/BOOT7/BOOT8 compiler artifact
+`clojure -M:uniform p15-s23-whole-language-compiler-artifact bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored BOOT1/BOOT3/BOOT6/BOOT7/BOOT8 compiler artifact
 contract for the current claimed implementation subset. The artifact links the
 P15-S23 source inventory, pipeline manifest, source/syntax proof, core
 lowering proof, runtime/capability proof, accepted app execution proof,
 rejected app diagnostic proof, reproducible rebuild log, stage comparison
 report, self-hosting conformance report, provenance attestation, TCB delta,
-and unsafe audit report. It runs `core-app.gravity` through the current
+and unsafe audit report. It runs `core-app.uform` through the current
 compiled instruction-plan path, preserves rejected diagnostics
 `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`, emits compiler artifact id
 `sha256:59c63b31d964c375541f6685f8c9db127c132ea08a2987fff73f7edf38e17710`,
@@ -1775,9 +1775,9 @@ records the residual Clojure stage0 boundary, and keeps release eligibility,
 whole-language compiler self-hosting, and Clojure seed retirement false.
 
 The P15-S23 governance and package release record is
-`clojure -M:gravity p15-s23-governance-and-package-release-record bootstrap/gravity/p15_s23/compiler.gravity`.
+`clojure -M:uniform p15-s23-governance-and-package-release-record bootstrap/uniform/p15_s23/compiler.uform`.
 It emits
-`:gravity/p15-s23-governance-and-package-release-record-artifact` with
+`:uniform/p15-s23-governance-and-package-release-record-artifact` with
 artifact id
 `sha256:31a2c834e792605e375fa9fb04686162a11da628d781d98f4e0c1a43f346920c`,
 proof id
@@ -1788,8 +1788,8 @@ queries. Final release and registry publication remain blocked on
 `:clojure-seed-retired`.
 
 The P15-S23 stage2 compiler nucleus transition proof is
-`clojure -M:gravity p15-s23-stage2-compiler-nucleus bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-compiler-nucleus-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-compiler-nucleus bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-compiler-nucleus-artifact` with artifact id
 `sha256:5c11489252eba2c6e48e99da0b507091bcd459087d0e92c6b37f265bf59d2422`,
 proof id
 `sha256:43ee1c6666f0ac6e06f9e315f7689d35ce27dd8427a6ecda63a66ee4b40da01e`,
@@ -1801,63 +1801,63 @@ runner boundaries and does not claim whole-language compiler self-hosting or
 Clojure seed retirement.
 
 The P15-S23 stage2 plan emitter proof is
-`clojure -M:gravity p15-s23-stage2-plan-emitter bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-plan-emitter-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-plan-emitter bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-plan-emitter-artifact` with artifact id
 `sha256:06c4808db981d04305569930ccd591749b0f988e1b979e3dad57785a6ca544d0`,
 proof id
 `sha256:23c8d02c669b122dfedc9226c5379f8e70c76b30fe8ad0253988e8fef984b407`,
 and stage2 plan id
 `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877af6f19f60`.
-It executes Gravity-authored plan-emitter rules through the Clojure stage0
-rule-runner, runs `core-app.gravity`, preserves rejected diagnostics
+It executes Uniform-authored plan-emitter rules through the Clojure stage0
+rule-runner, runs `core-app.uform`, preserves rejected diagnostics
 `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`, and records that the Clojure
 instruction runner still remains.
 
 The P15-S23 stage2 runtime executor proof is
-`clojure -M:gravity p15-s23-stage2-runtime-executor bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-runtime-executor-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-runtime-executor bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-runtime-executor-artifact` with artifact id
 `sha256:ea620a0792680674788b312e07770f43a010609cf3e1923aab2db7cef9bbe333`,
 proof id
 `sha256:f18bf56e490ee64f466b80115fde89265209d5bbbb361137b1030107f2dd3c89`,
 and stage2 plan id
 `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877af6f19f60`.
-It executes `core-app.gravity` through Gravity-authored stage2 runtime rules
+It executes `core-app.uform` through Uniform-authored stage2 runtime rules
 and the stage2 runtime kernel, preserves runtime diagnostics
 `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY` using mutated stage2 plans, and
 records that the Clojure instruction runner, Clojure runtime host, and Clojure
 primitive boundary are replaced for this proof path.
 
 The P15-S23 stage2 runtime kernel proof is
-`clojure -M:gravity p15-s23-stage2-runtime-kernel bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-runtime-kernel-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-runtime-kernel bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-runtime-kernel-artifact` with artifact id
 `sha256:688877bd53e068d3e416a7a711eda186a1219becb3f90b68b5f516c9f16c6280`,
 proof id
 `sha256:18ae54aecd5dc5769c21658483a8a6d7d2fcef4ad2c30b056da5d5141775084f`,
 and stage2 plan id
 `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877af6f19f60`.
 It executes hosted-core instruction plans through
-`:gravity-stage2-runtime-kernel`, dispatches primitive operations through
-`:gravity-runtime-primitives`, preserves `L2-BUILTIN-ARITY` and
+`:uniform-stage2-runtime-kernel`, dispatches primitive operations through
+`:uniform-runtime-primitives`, preserves `L2-BUILTIN-ARITY` and
 `L2-FUNCTION-ARITY`, and records `:clojure-stage0-runtime-host? false` plus
 `:clojure-host-primitive-boundary? false`.
 
 The P15-S23 stage2 front-end executor proof is
-`clojure -M:gravity p15-s23-stage2-front-end-executor bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-front-end-executor-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-front-end-executor bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-front-end-executor-artifact` with artifact id
 `sha256:7b43464601b7de6b6cf7ad1525cb478f5bda0a083c6410d590445392e9d50f61`,
 proof id
 `sha256:7c7a78d96c8acec27ba233a1e6dc5985fc82da060839254aa73730ff3c1b13ad`,
 and stage2 plan id
 `sha256:b68010b7364e3d02cc872d0624758215715ea4991f8d55a305d6c0b379d4e017`.
-It executes the stage2 source front-end through a Gravity-authored executor
+It executes the stage2 source front-end through a Uniform-authored executor
 contract, preserves rejected diagnostics `L2-BUILTIN-ARITY`,
 `L2-FUNCTION-ARITY`, and `P15S23F009`, records that the Clojure stage2
 front-end host is replaced for this proof path, and records that the stage2
 runtime kernel replaces the Clojure runtime-host and primitive boundaries.
 
 The P15-S23 stage2 source front-end proof is
-`clojure -M:gravity p15-s23-stage2-source-front-end bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-source-front-end-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-source-front-end bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-source-front-end-artifact` with artifact id
 `sha256:5d0e0b9dde76eb19e53238bcc080b7c798ab2e17ca9ca2e13a4e4d64d96f14c0`,
 proof id
 `sha256:de0e84160ed01f5e7e6348566d8c3ddfc38f6f9a2119d6761ec3fc376b9a4e89`,
@@ -1872,8 +1872,8 @@ stage2 runtime kernel replaces the Clojure runtime-host and primitive
 boundaries.
 
 The P15-S23 stage2 compiler driver proof is
-`clojure -M:gravity p15-s23-stage2-compiler-driver bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-compiler-driver-artifact` with artifact id
+`clojure -M:uniform p15-s23-stage2-compiler-driver bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-compiler-driver-artifact` with artifact id
 `sha256:cd8c6b7916f3a416e9c6a23876884010913a25212e389f3065ced581d9558791`,
 proof id
 `sha256:ed213d03a6a5259ac7d77722a98555a0285a99d977c86051605fbf85bd880651`,
@@ -1881,15 +1881,15 @@ and stage2 plan id
 `sha256:b68010b7364e3d02cc872d0624758215715ea4991f8d55a305d6c0b379d4e017`.
 It drives source reading and macro expansion through the stage2 source
 front-end, then performs stage2 plan emission and stage2 runtime execution as
-one Gravity-authored driver contract. It proves accepted output and diagnostic
+one Uniform-authored driver contract. It proves accepted output and diagnostic
 equivalence, records that the stage0 compiler driver, rule-runner, reader, and
 macro-expander boundaries and the Clojure stage2 front-end host are replaced
 for this proof path, and records that the stage2 runtime kernel replaces the
 Clojure runtime-host and primitive boundaries.
 
 The P15-S23 stage2 whole-language compiler stage proof is
-`clojure -M:gravity p15-s23-stage2-whole-language-compiler bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage2-whole-language-compiler-artifact` with
+`clojure -M:uniform p15-s23-stage2-whole-language-compiler bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage2-whole-language-compiler-artifact` with
 artifact id
 `sha256:24cd7c717e665d9412514a86fce883ff257c30db812e19b84688ecc793082bd9`,
 proof id
@@ -1897,25 +1897,25 @@ proof id
 and stage2 plan id
 `sha256:b68010b7364e3d02cc872d0624758215715ea4991f8d55a305d6c0b379d4e017`.
 It records accepted output equivalence for
-`core-app\ngravity:19:2\n(:ok 19)\n`, rejected diagnostics
+`core-app\nuniform:19:2\n(:ok 19)\n`, rejected diagnostics
 `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`, diagnostics `P15S23Z001` through
 `P15S23Z008`, and the residual Clojure stage0 verifier and release-compiler
 boundaries. It does not claim whole-language compiler self-hosting or Clojure
 seed retirement.
 
 The P15-S23 stage3 seedless compiler candidate proof is
-`clojure -M:gravity p15-s23-stage3-seedless-compiler-candidate bootstrap/gravity/p15_s23/compiler.gravity`.
+`clojure -M:uniform p15-s23-stage3-seedless-compiler-candidate bootstrap/uniform/p15_s23/compiler.uform`.
 It emits
-`:gravity/p15-s23-stage3-seedless-compiler-candidate-artifact` with artifact
+`:uniform/p15-s23-stage3-seedless-compiler-candidate-artifact` with artifact
 id
 `sha256:6697f2e5d96073cc745dc5fa1277c357ddeaaae000df69011c4ab790ade91427`
 and proof id
 `sha256:a964608ac45af7d841b9e2fec67ff78408bf8de322aef8565337f0db3892dd08`.
 It records a candidate compiler path compiled by
-`:gravity-stage2-compiler-driver`, verified by `:gravity-stage3-verifier`,
-release-compiled by `:gravity-stage3-release-compiler`, and executed by
-`:gravity-stage2-runtime-kernel`. The candidate preserves accepted output
-`core-app\ngravity:19:2\n(:ok 19)\n`, preserves rejected diagnostics
+`:uniform-stage2-compiler-driver`, verified by `:uniform-stage3-verifier`,
+release-compiled by `:uniform-stage3-release-compiler`, and executed by
+`:uniform-stage2-runtime-kernel`. The candidate preserves accepted output
+`core-app\nuniform:19:2\n(:ok 19)\n`, preserves rejected diagnostics
 `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`, records diagnostics
 `P15S23AA001` through `P15S23AA008`, and records
 `:clojure-stage0-verifier? false` plus
@@ -1925,14 +1925,14 @@ stage it still kept `:full-language-compiler-self-hosted? false` and
 final seed-retirement proof are now present.
 
 The P15-S23 stage3 equivalence bundle proof is
-`clojure -M:gravity p15-s23-stage3-equivalence-bundle bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-stage3-equivalence-bundle-artifact` with artifact
+`clojure -M:uniform p15-s23-stage3-equivalence-bundle bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-stage3-equivalence-bundle-artifact` with artifact
 id
 `sha256:421b3e070fff35d83d1e64ec60b990a49865028d8c720e4941fb8c81b9022d2a`
 and proof id
 `sha256:339ccbc8b0ef8b68ce0e4e580b0412699b7305a2a1783e1eeb25c5445720630a`.
 It proves the stage3 candidate against accepted output
-`core-app\ngravity:19:2\n(:ok 19)\n`, rejected diagnostics
+`core-app\nuniform:19:2\n(:ok 19)\n`, rejected diagnostics
 `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`, reproducible rebuild output, stage
 comparison, conformance, provenance, TCB, and unsafe audit evidence. It records
 diagnostics `P15S23AB001` through `P15S23AB008`,
@@ -1942,15 +1942,15 @@ compiler self-hosting or Clojure seed retirement. The follow-on stage3
 self-hosted application proof and final seed-retirement proof are now present.
 
 The P15-S23 stage3 self-hosted application execution proof is
-`clojure -M:gravity p15-s23-stage3-self-hosted-application bootstrap/gravity/p15_s23/compiler.gravity`.
+`clojure -M:uniform p15-s23-stage3-self-hosted-application bootstrap/uniform/p15_s23/compiler.uform`.
 It emits
-`:gravity/p15-s23-stage3-self-hosted-application-execution-artifact` with
+`:uniform/p15-s23-stage3-self-hosted-application-execution-artifact` with
 artifact id
 `sha256:6db87f031086b44c7feb2c2a7eaca7f200a26fe070bd3ddeb53a1ec49e659c04`
 and proof id
 `sha256:fd4da1b054af8eace07702fcafdf06e5308c5956b8b6783feae4d4e251a56398`.
-It runs `core-app.gravity` through the stage3 self-hosted application path,
-proves accepted stdout `core-app\ngravity:19:2\n(:ok 19)\n`, preserves
+It runs `core-app.uform` through the stage3 self-hosted application path,
+proves accepted stdout `core-app\nuniform:19:2\n(:ok 19)\n`, preserves
 rejected diagnostics `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`, records
 diagnostics `P15S23AC001` through `P15S23AC008`, and links the stage3
 equivalence bundle, stage3 seedless compiler candidate, stage2 compiler
@@ -1962,21 +1962,21 @@ records `:stage3-self-hosted-application-execution-present? true` and
 still incomplete and points to self-hosted public-binary final verification.
 
 The P15-S23 final seed-retirement proof is
-`clojure -M:gravity p15-s23-final-seed-retirement-proof bootstrap/gravity/p15_s23/compiler.gravity`.
-It emits `:gravity/p15-s23-final-seed-retirement-proof-artifact` with artifact
+`clojure -M:uniform p15-s23-final-seed-retirement-proof bootstrap/uniform/p15_s23/compiler.uform`.
+It emits `:uniform/p15-s23-final-seed-retirement-proof-artifact` with artifact
 id `sha256:f3475037fbac3f85baa49d1b1b5c9719f053ab2db8afbf2e5ad798953ebcae7e`
 and proof id
 `sha256:d5f1cb9d7ecf43448469a70534fd752fdbc3a715c7b372febf978ff8f4e21728`.
 It currently records status `:incomplete`, diagnostics `P15S23AD002` through
 `P15S23AD008`, final self-hosting false, Clojure seed retired false, and
 Clojure seed boundary true. It keeps the final P15-S23 gate open until the
-self-hosted public `gravity` binary verifies the compiler, runtime, standard
+self-hosted public `uniform` binary verifies the compiler, runtime, standard
 library, package/build path, and release executable without Clojure product
 behavior.
 
 The P15-S23 rejected app diagnostic proof is
-`clojure -M:gravity p15-s23-rejected-app-diagnostic bootstrap/gravity/p15_s23/compiler.gravity`.
-It verifies a Gravity-authored rejected app diagnostic proof by running invalid
+`clojure -M:uniform p15-s23-rejected-app-diagnostic bootstrap/uniform/p15_s23/compiler.uform`.
+It verifies a Uniform-authored rejected app diagnostic proof by running invalid
 compiled app fixtures through the current compiled path, capturing stable
 diagnostics `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`, linking to the
 accepted app and runtime/capability proofs, and recording the Clojure

@@ -13,7 +13,7 @@ episodic records, tool outputs, embeddings, and durable user or project facts.
 Memory is not trusted instruction text. Retrieved content is data with
 provenance, taint labels, retention policy, and replay behavior.
 
-The memory system gives Gravity agents long-lived context without introducing
+The memory system gives Uniform agents long-lived context without introducing
 ambient authority, cross-tenant leakage, secret exfiltration, or unreplayable
 hidden state.
 

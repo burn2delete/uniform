@@ -1,34 +1,34 @@
-{:artifact :gravity/stage0-minimal-native-memory-runtime-proof
+{:artifact :uniform/stage0-minimal-native-memory-runtime-proof
  :task "P08-T02"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
- :artifact-kind :gravity/stage0-minimal-native-memory-runtime-artifact
+ :command "clojure -M:uniform runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
+ :artifact-kind :uniform/stage0-minimal-native-memory-runtime-artifact
  :artifact-id "sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3"
  :input-artifact "sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8"
- :input-artifact-kind :gravity/stage0-runtime-selection-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
+ :input-artifact-kind :uniform/stage0-runtime-selection-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
  :rejected-fixtures
- ["bootstrap/clojure/fixtures/rejected/runtime-r3-service.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-allocator.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-panic.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-atomics.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-ffi.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-capability.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-debug.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-managed.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r3-manifest.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-provider.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-alloc.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-lifetime.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-linear.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-raw.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-device.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-bounds.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-proof.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-debug.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r5-manifest.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r3-service.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-allocator.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-panic.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-atomics.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-ffi.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-capability.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-debug.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-managed.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r3-manifest.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-provider.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-alloc.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-lifetime.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-linear.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-raw.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-device.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-bounds.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-proof.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-debug.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r5-manifest.uform"]
  :required-diagnostic-ids
  ["R3-SERVICE"
   "R3-ALLOCATOR"

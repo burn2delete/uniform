@@ -17,9 +17,9 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/core-semantics.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/core-semantics.uform`
 - L2 rejected fixtures under `bootstrap/clojure/fixtures/rejected/`
 - `docs/artifacts/phase-01/core/stage0-core-capability-proof.edn`
 
@@ -28,10 +28,10 @@ Status: complete by capability proof
 The Clojure stage0 bootstrap now exposes a core lowering command:
 
 ```bash
-clojure -M:gravity core bootstrap/clojure/fixtures/accepted/core-semantics.gravity
+clojure -M:uniform core bootstrap/clojure/fixtures/accepted/core-semantics.uform
 ```
 
-The emitted artifact is `:gravity/stage0-core-artifact` and includes:
+The emitted artifact is `:uniform/stage0-core-artifact` and includes:
 
 - expanded core AST,
 - core node source map,
@@ -68,7 +68,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.
@@ -76,13 +76,13 @@ clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core 
 ```
 
 ```bash
-clojure -M:gravity core bootstrap/clojure/fixtures/accepted/core-semantics.gravity
+clojure -M:uniform core bootstrap/clojure/fixtures/accepted/core-semantics.uform
 ```
 
 Output summary:
 
 ```text
-:kind :gravity/stage0-core-artifact
+:kind :uniform/stage0-core-artifact
 :module {:module core.semantics, :profile :hosted, :target :jvm}
 :core-form-kind-records include quote, if, do, let, fn, loop, recur, def, var, set!, try, throw, and match
 ```

@@ -30,8 +30,8 @@
   "d4b78094ca4fa2f22416f50c0d690a53ee17e80ba0ee3620061dbb38fff48a68"},
  :added-entries
  {:module-owners
-  ["bootstrap/clojure/src/gravity/source_interface_header.clj"
-   "bootstrap/clojure/test/gravity/source_interface_header_test.clj"],
+  ["bootstrap/clojure/src/uniform/source_interface_header.clj"
+   "bootstrap/clojure/test/uniform/source_interface_header_test.clj"],
   :reserved-leaf-modules ["source-interface-header"]},
  :source-merge "c581bfb8465b1fcb066e51d3e335d14ae465dc72",
  :status :pending-independent-affected-composition-review,

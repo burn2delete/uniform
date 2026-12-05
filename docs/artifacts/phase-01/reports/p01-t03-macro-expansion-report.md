@@ -17,9 +17,9 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/macro-expansion.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/macro-expansion.uform`
 - L4 rejected fixtures under `bootstrap/clojure/fixtures/rejected/`
 - `docs/artifacts/phase-01/macro/stage0-macro-capability-proof.edn`
 
@@ -28,10 +28,10 @@ Status: complete by capability proof
 The Clojure stage0 bootstrap now exposes a macro expansion command:
 
 ```bash
-clojure -M:gravity macro bootstrap/clojure/fixtures/accepted/macro-expansion.gravity
+clojure -M:uniform macro bootstrap/clojure/fixtures/accepted/macro-expansion.uform
 ```
 
-The emitted artifact is `:gravity/stage0-macro-artifact` and includes:
+The emitted artifact is `:uniform/stage0-macro-artifact` and includes:
 
 - macro namespace entries,
 - macro build-effect records,
@@ -74,7 +74,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.
@@ -82,15 +82,15 @@ clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core 
 ```
 
 ```bash
-clojure -M:gravity macro bootstrap/clojure/fixtures/accepted/macro-expansion.gravity
+clojure -M:uniform macro bootstrap/clojure/fixtures/accepted/macro-expansion.uform
 ```
 
 Output summary:
 
 ```text
-:kind :gravity/stage0-macro-artifact
+:kind :uniform/stage0-macro-artifact
 :module {:module macro.expansion, :profile :hosted, :target :jvm}
-:macro-expansion-trace includes gravity.core/defn, gravity.core/when, gravity.core/->, macro.expansion/stage0-unless, and macro.expansion/capture-local
+:macro-expansion-trace includes uniform.core/defn, uniform.core/when, uniform.core/->, macro.expansion/stage0-unless, and macro.expansion/capture-local
 ```
 
 ## Residual Risks

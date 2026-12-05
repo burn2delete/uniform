@@ -14,15 +14,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/pattern-match.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-pattern-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/pattern-match.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-pattern-*.uform`
 - `docs/artifacts/phase-01/patterns/stage0-l7-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `pattern-match.gravity` fixture is checked through the Clojure
+The accepted `pattern-match.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. Its artifact records:
 
 - match decision-tree records;
@@ -52,13 +52,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/pattern-match.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/pattern-match.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash

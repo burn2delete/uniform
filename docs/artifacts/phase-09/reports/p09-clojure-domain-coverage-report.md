@@ -6,16 +6,16 @@ Tasks: P09-T01 through P09-T06 and P09-D124 through P09-D144
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
-- `bootstrap/clojure/fixtures/rejected/domain-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
+- `bootstrap/clojure/fixtures/rejected/domain-*.uform`
 - `docs/artifacts/phase-09/domain/stage0-p09-domain-coverage-proof.edn`
 
 ## Capability Proven
 
-`clojure -M:gravity domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
-emits `:gravity/stage0-domain-coverage-artifact` with artifact id
+`clojure -M:uniform domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
+emits `:uniform/stage0-domain-coverage-artifact` with artifact id
 `sha256:4bf23d9d1720695755ab715013d44deef8c27a0ae127eff05a2dcf1e2aa82e00`.
 
 The artifact records:

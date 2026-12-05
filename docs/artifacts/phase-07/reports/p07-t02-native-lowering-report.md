@@ -15,18 +15,18 @@ Status: complete (stage0 native C/LLVM/MLIR lowering capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b2-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b3-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b7-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b13-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b14-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b2-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b3-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b7-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b13-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b14-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t02-native-lowering-proof.edn`
 
 The `native-lowering` command emits
-`:gravity/stage0-native-lowering-artifact` from the current P07-T01 backend
+`:uniform/stage0-native-lowering-artifact` from the current P07-T01 backend
 interface artifact. It records target-lowering manifests for C, LLVM, and MLIR;
 C source/header/build/runtime/ABI/proof records; LLVM target/data-layout,
 IR, metadata gate, pass-pipeline, and verifier records; MLIR dialect,
@@ -37,16 +37,16 @@ preservation; backend conformance; diagnostics; and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-native-lowering-artifact,
+{:kind :uniform/stage0-native-lowering-artifact,
  :task "P07-T02",
  :status :complete,
- :targets [:gravity.backend/c :gravity.backend/llvm :gravity.backend/mlir],
+ :targets [:uniform.backend/c :uniform.backend/llvm :uniform.backend/mlir],
  :artifact-manifests 3,
  :diagnostics 45,
  :negative-diagnostic-results 45,

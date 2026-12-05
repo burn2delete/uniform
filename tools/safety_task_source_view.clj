@@ -197,7 +197,7 @@
     true))
 
 (defn validate-view! [view proposal]
-  (require! (= :gravity/noncanonical-safety-current-source-view (:kind view))
+  (require! (= :uniform/noncanonical-safety-current-source-view (:kind view))
             "Wrong safety current-source-view kind")
   (require! (= 1 (:version view)) "Unsupported safety current-source-view version")
   (require! (= :proposal-only (:authority view))

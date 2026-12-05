@@ -215,7 +215,7 @@ For the same fixture C/T
 `59fe96fa7e9658201b19df88ac7eb347d1706991` /
 `d0be2c7585e5dec241145203f996967a39fba2bf`, both the candidate implementation and
 clean main fail with `C5-UNRESOLVED`, observed reason
-`:content-object-proof-shape`, at `producer_a.gravity` form index 0. Each
+`:content-object-proof-shape`, at `producer_a.uform` form index 0. Each
 observed thirteen acquisitions and all forty source events, with no
 finalization. A finalized 13 acquisition / 13 decode / 40 event / 1 finalize
 receipt is required, but has not been observed.
@@ -294,7 +294,7 @@ The real proof positive and missing/extra/corrupt-proof negatives pass. The
 first resumed seam run reports 5 tests / 30 assertions, with 29 passed and the
 snapshot defect as its one error. A second producer probe has crossed that
 snapshot guard but reached its 600-second watchdog while executing the
-unmodified Gravity SH06 resolver, before finalization. It supplies no completion
+unmodified Uniform SH06 resolver, before finalization. It supplies no completion
 or performance evidence.
 
 The refreshed ordinary scoped run passes 106 tests / 744 assertions with zero
@@ -380,7 +380,7 @@ The minimum prerequisite ownership is the existing module-transaction consumer
 in `00945...plan-linker-14.clj`, its existing authentic seam test, and the
 governed evidence/coordination records. C6, C3-C5 provenance, D1, D3, D9, and the
 V9 source-handoff contract govern it. The producer already accepts and verifies
-the core; changing `checked_core.gravity`, its bounds, profile/safety rules, or
+the core; changing `checked_core.uform`, its bounds, profile/safety rules, or
 the source-session allocation is not justified by this evidence. Existing C6
 source-coverage evidence also records 29,231 forms and 24,597 core nodes. The
 required replacement must validate source-to-core coverage and generated

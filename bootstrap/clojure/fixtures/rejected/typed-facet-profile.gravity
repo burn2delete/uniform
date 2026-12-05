@@ -1,9 +1,0 @@
-(ns facet.profile
-  (:profile :firmware)
-  (:target :jvm)
-  (:effects #{})
-  (:capabilities #{})
-  (:safety :safe))
-
-(def invalid
-  (facet/profile :gravity.facet.workflow))

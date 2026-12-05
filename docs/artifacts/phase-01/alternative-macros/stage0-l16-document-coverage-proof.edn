@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/alternative-macro.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-altmacro-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-macro.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/alternative-macro.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-altmacro-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-macro.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'alternative.macro
                     :conformance-status :complete
                     :missing-families []
@@ -37,25 +37,25 @@
                     :facet-dispatch-records 1
                     :generated-validation-records 1
                     :capability-basis :l4-equivalent-provider-trace-and-normal-validation}
- :rejected-diagnostics [{:fixture "typed-altmacro-provider.gravity"
+ :rejected-diagnostics [{:fixture "typed-altmacro-provider.uform"
                          :diagnostic "L16-PROVIDER"}
-                        {:fixture "typed-altmacro-equivalence.gravity"
+                        {:fixture "typed-altmacro-equivalence.uform"
                          :diagnostic "L16-EQUIVALENCE"}
-                        {:fixture "typed-altmacro-syntax-object.gravity"
+                        {:fixture "typed-altmacro-syntax-object.uform"
                          :diagnostic "L16-SYNTAX-OBJECT"}
-                        {:fixture "typed-altmacro-hygiene.gravity"
+                        {:fixture "typed-altmacro-hygiene.uform"
                          :diagnostic "L16-HYGIENE"}
-                        {:fixture "typed-altmacro-phase.gravity"
+                        {:fixture "typed-altmacro-phase.uform"
                          :diagnostic "L16-PHASE"}
-                        {:fixture "typed-altmacro-build-effect.gravity"
+                        {:fixture "typed-altmacro-build-effect.uform"
                          :diagnostic "L16-BUILD-EFFECT"}
-                        {:fixture "typed-altmacro-hermetic.gravity"
+                        {:fixture "typed-altmacro-hermetic.uform"
                          :diagnostic "L16-HERMETIC"}
-                        {:fixture "typed-altmacro-cache.gravity"
+                        {:fixture "typed-altmacro-cache.uform"
                          :diagnostic "L16-CACHE"}
-                        {:fixture "typed-altmacro-facet.gravity"
+                        {:fixture "typed-altmacro-facet.uform"
                          :diagnostic "L16-FACET"}
-                        {:fixture "typed-altmacro-generated.gravity"
+                        {:fixture "typed-altmacro-generated.uform"
                          :diagnostic "L16-GENERATED"}]
  :validation [{:command "clojure -M:test"
                :result "19 tests, 771 assertions, 142 rejected fixtures"}

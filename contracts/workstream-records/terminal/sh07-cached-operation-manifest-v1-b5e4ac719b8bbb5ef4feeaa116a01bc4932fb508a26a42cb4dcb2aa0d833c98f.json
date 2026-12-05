@@ -11,8 +11,8 @@
   "disposition": "Integrated the exact independently accepted whole candidate onto canonical local main at merge commit 22cbee3697fceeb59850aaa9d014802f655bd3e0. This records the cached-shard operation, shard, and result contract as closed executor-request data on exactly five compatibility routes and expands their authenticated implementation closure without changing execution. It invokes no cached lane, retires no runner, and grants no SH roadmap credit or acceptance authority.",
   "evidence": {
     "accepted_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/unified_execution_plan_test.clj",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_cached_shard_runner_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_cached_shard_runner_test.clj",
       "exact five-route operation, shard, selector-order, and closure oracle"
     ],
     "rejected_fixtures": [
@@ -30,17 +30,17 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure focused gravity.self-hosting.unified-execution-plan-test namespace",
+        "command": "clojure focused uniform.self-hosting.unified-execution-plan-test namespace",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure focused gravity.self-hosting.sh07-cached-shard-runner-test namespace",
+        "command": "clojure focused uniform.self-hosting.sh07-cached-shard-runner-test namespace",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure focused gravity.self-hosting.sh01-language-boundary-test namespace",
+        "command": "clojure focused uniform.self-hosting.sh01-language-boundary-test namespace",
         "exit_code": 0,
         "result": "passed"
       },
@@ -127,9 +127,9 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_cached_shard_runner_test.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/unified_execution_plan.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/unified_execution_plan_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_cached_shard_runner_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan_test.clj",
     "contracts/verification-catalog.edn"
   ],
   "owner": "uniform-coordinator",

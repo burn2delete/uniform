@@ -5,7 +5,7 @@ extraction. Its source parent is ee460c1003fd3ead39bd75be26e72343555ef530,
 tree 57b6fdf1c30702af50fa41014032dc63816defce, pending in draft PR833 at
 source creation. Parent checks and acceptance do not transfer to this slice.
 
-Two existing native sets move from Bootstrap to gravity.mir:
+Two existing native sets move from Bootstrap to uniform.mir:
 allowed-opcodes and allowed-source-operations. The literal vocabularies are
 unchanged. Legacy Vars remain snapshot aliases, and call-time legacy Var
 interposition still reaches the existing operation validator. The component's
@@ -19,8 +19,8 @@ operation validation body; callers retain complete legality, profile/effect/
 capability/safety checks, diagnostic construction, input authentication and
 admission. The stage imports nothing and is consumed by Bootstrap.
 
-Before extraction, the ordinary fixed seed executes current Gravity C11 and
-emits MIR for both normalized Gravity fixtures. Native operation checks accept
+Before extraction, the ordinary fixed seed executes current Uniform C11 and
+emits MIR for both normalized Uniform fixtures. Native operation checks accept
 each. Replacing an emitted opcode with :llvm/add rejects C11-TARGET-LEAK,
 missing checked-core-operation-parity. Captures retain complete source/compiler
 text and hashes, checked input, MIR, both vocabulary sets, native validation

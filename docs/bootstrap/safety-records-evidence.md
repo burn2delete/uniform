@@ -5,7 +5,7 @@
 D1, D2, D3, D8, D9, SAFE1, SAFE15, C1, C6-C11, C15, PERF10, BOOT8
 and TEST2 govern this increment. The source base is main
 6d1ed9e58fdcf4c8668c49fc43cbdf26b20184cb. Nine existing seed algorithms
-move from Bootstrap components 00684 and 00685 into gravity.safety:
+move from Bootstrap components 00684 and 00685 into uniform.safety:
 managed-allocation-check, transcript-delivery-check, safety-basis,
 pure-safety-proof, pure-safety-proof-valid?, structural-safety-proof,
 structural-safety-proof-valid?, child-obligation-refs and
@@ -20,7 +20,7 @@ remain unchanged, including the full owner verification and authority checks.
 
 These are native record constructors, digest/structural predicates and ordered
 proof-data rederivation. Outcome classification remains with the existing
-Gravity C10 engine and checked-core verifier. Existing callers retain
+Uniform C10 engine and checked-core verifier. Existing callers retain
 C10-NO-OUTCOME, C10-PROOF, source enrichment and diagnostic construction.
 The stage does not grant providers/capabilities, execute checks, authenticate
 input or validate proof providers. A self-consistent digest is not admission.
@@ -41,7 +41,7 @@ outcome or new safe-code admission path is introduced.
 The before producer runs at clean main 6d1ed9e5 in the original analysis
 checkout. The after producer runs with working extraction before final
 registration/tests/docs. Both actual accepted and rejected SH-11 source
-spellings compile. The current Gravity C10 source executes normalized numeric
+spellings compile. The current Uniform C10 source executes normalized numeric
 requests with proven-safe, runtime-checked and unsafe-island outcomes; a zero
 divisor without valid evidence is rejected with C10-NUMERIC and rejected
 outcome. These are original classification kernels, not execution of dangerous
@@ -73,7 +73,7 @@ execution at a later committed head, migration bookends or proof certificates.
 
 ## Tests and association
 
-gravity.safety.pipeline-test covers actual paired four-outcome classification,
+uniform.safety.pipeline-test covers actual paired four-outcome classification,
 fixture plan identity, record/check identity preimages, source fields,
 invalidation records, digest/child-link tampering, capability callback order,
 prior-node child references, late Var interposition and preservation of
@@ -83,7 +83,7 @@ the predicate is not advertised as safety admission. Mock capability records
 exercise joins only and grant no authority.
 
 Focused tests pass 5 / 129. EDN/JSON registration joins
-gravity.safety/sh-safety/SH-11 with its actual Bootstrap consumer and standalone
+uniform.safety/sh-safety/SH-11 with its actual Bootstrap consumer and standalone
 test. Association tests reject missing/forged source, namespace, owner,
 consumer, test and registration data. Existing primary counts and the leaf
 catalog remain unchanged. The original C10 semantic engine remains the owner.
@@ -146,7 +146,7 @@ the prior source; all nine bodies, ports and unmoved forms conserve against
 actual main. CI configuration, authority pins and count formulas are unchanged.
 
 At clean main 6dc, the ordinary producer compiles both complete accepted and
-rejected fixtures and executes the normalized Gravity C10 kernel. The same
+rejected fixtures and executes the normalized Uniform C10 kernel. The same
 producer runs on the working composition. Both spellings yield proven-safe,
 runtime-checked, unsafe-island and rejected outcomes; zero division rejects
 C10-NUMERIC. Forty-two complete and serialized record pairs match exactly.
@@ -161,10 +161,10 @@ boundary passes 6 / 11. The complete C10 source plan is captured separately:
 157 functions, source SHA
 786b98b8c307bb96271126a3ab876bcb8c0d54037a26afe31020e79832826a11,
 plan ID sha256:d0a6a977812cd7aff11a7c5c6af65653342fb860f51e15e634d259ccae15a6c9.
-Compilation uses the existing fixed Stage2 compiler.gravity seed, SHA
+Compilation uses the existing fixed Stage2 compiler.uform seed, SHA
 57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527,
-and execution uses native Clojure gravity.runtime and component 00593. This
-does not execute main's changed Gravity emitter/runtime modules or renew
+and execution uses native Clojure uniform.runtime and component 00593. This
+does not execute main's changed Uniform emitter/runtime modules or renew
 authenticated source, migration, certificate or source-readiness authority.
 The provenance record binds actual input hashes to main 6dc and retains the
 inherited compiler stamps without fabrication.
@@ -203,7 +203,7 @@ boundary passes 6 / 11. The fresh producer's 42 full/text records match the
 explicitly historical clean-6dc control, including recomputed actual source
 hashes, fixture plan IDs and native data proof/check IDs. The complete C10 plan
 and actual fixed-seed/native provenance are captured again and bound to a117;
-the two Gravity emitter/runtime modules remain non-executed inputs.
+the two Uniform emitter/runtime modules remain non-executed inputs.
 
 Both prior reviewers accepted d338 conditionally. Its CI 41256196592 remains
 separate evidence on base 6dc. This new complete tuple requires its own exact
@@ -233,7 +233,7 @@ and normalized C9/C10 regressions pass 49 tests / 2036 assertions. Registration
 passes 36 / 1063 and language 6 / 11. All 42 full/text records still match the
 explicitly historical clean-6dc control, with actual source hashes and fixture/
 native data IDs recomputed. Complete C10 plan and actual fixed-seed/native
-provenance bind to main d84; the two Gravity modules remain non-executed inputs.
+provenance bind to main d84; the two Uniform modules remain non-executed inputs.
 
 The new complete tuple requires its own exact reviews, contextual lint, CI and
 clean current-main integration preflight. No authority, release, self-hosting,
@@ -286,7 +286,7 @@ The next normal composition uses actual Tooling main
 conflicts reconstruct five complete metadata files from that main, appending
 only Safety's existing association/test. Safety's native algorithms, both
 components, tests and explicit Var ports are unchanged. All incoming Tooling
-source, wrapper, tests, three Gravity source-repair files and evidence remain
+source, wrapper, tests, three Uniform source-repair files and evidence remain
 byte-identical to main. Primary catalog/count formulas and authority pins stay
 unchanged.
 
@@ -297,7 +297,7 @@ Optimization, Lowering, normalized C9/C10, Tooling and complete W5 tests pass
 6dc control; actual source hashes, fixture/native identities and all four C10
 outcomes verify. Full-stage/component conservation and exact single Safety
 require now bind to fd159. The complete 157-function C10 plan and fixed-seed /
-native-Clojure provenance remain exact. Current Gravity emitter/runtime bytes
+native-Clojure provenance remain exact. Current Uniform emitter/runtime bytes
 are captured but not executed.
 
 Evidence uses `/tmp/uniform-safety-records-evidence/tooling-main-*` and
@@ -359,7 +359,7 @@ Fresh ownership39/1110 and language6/11 pass. Full-stage, both components and
 single-require conservation bind actual3b. Complete accepted/rejected fixture
 spellings compile; all four C10 outcomes and C10-NUMERIC refusal remain. The
 157-function C10 source/plan and fixed seed/native runtime still match actual
-main. The current Gravity emitter hash is
+main. The current Uniform emitter hash is
 `dad556ad561890e4c107144c1160966fd4440a65293ddbc186d47422ab273564`;
 that file is captured but not executed by the native/C10 controls. Earlier
 53e92df5 emitter captures remain historical. Source and fixture/native identity
@@ -439,7 +439,7 @@ serialized pairs still match the explicitly historical clean6dc control;
 source hashes, fixture/native identities and all four C10 outcomes recompute.
 Whole stage, both components and the single require delta conserve against625.
 The actual157-function C10 source/plan and fixed-seed/native-Clojure provenance
-remain exact; captured current Gravity emitter/runtime files are not executed.
+remain exact; captured current Uniform emitter/runtime files are not executed.
 Contextual lint7 paths/3486 unchanged baseline warnings/0 blockers passes;
 terminal receipts are archived outside the clean source checkout.
 
@@ -459,14 +459,14 @@ pin, runner or semantic comparison was weakened.
 The normal composition uses actual main
 da68cb09ca88710a4a57a14b9d14dc612a743c32/tree
 1a46d2728d826f07d0f555fe9fa52e0ecbad1391. Its four incoming paths add
-the lazy CLI launcher and its tests, select it for the :gravity alias, and
+the lazy CLI launcher and its tests, select it for the :uniform alias, and
 register launcher tests in the CI runner. All four remain byte-identical
 to main. Stage algorithms, compatibility components, tests and executed
 compiler/runtime/fixture inputs remain conserved from the Release-main
 composition. No source admission or authority changes are introduced.
 
 Fresh ownership/language checks pass46/1135, and fresh-JVM launcher
-checks pass2/32. The actual new :gravity entrypoint emits complete Core
+checks pass2/32. The actual new :uniform entrypoint emits complete Core
 for both compiler-exact-keys spellings with the explicit
 --development-current-reader flag. A real malformed UTF-8 file exits1,
 emits L1-SOURCE-ENCODING on stderr and emits no artifact on stdout.
@@ -567,7 +567,7 @@ Fresh Safety coupled30/521 and ownership/language47/1153 pass. All42 complete
 data and original serialized pairs pass with current source hashes and
 recomputed plan, proof and check identities. Whole-stage, whole-component
 and Bootstrap conservation pass against bf5c4c36. Current provenance records
-the actual fixed seed and native runtime execution; captured Gravity emitter
+the actual fixed seed and native runtime execution; captured Uniform emitter
 and runtime inputs receive no execution or authority claim. Contextual lint
 passes7 paths/3486 unchanged baseline warnings/0 blockers.
 Terminal lint receipts are archived outside the checkout. Documentation,

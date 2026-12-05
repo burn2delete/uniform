@@ -7,9 +7,9 @@ Date: 2026-07-01
 ## Evidence
 
 - Packaged jar:
-  `target/phase-18/jvm-cli/gravity-jvm-cli.jar`
+  `target/phase-18/jvm-cli/uniform-jvm-cli.jar`
 - Java launcher source:
-  `bootstrap/clojure/java/gravity/cli/Main.java`
+  `bootstrap/clojure/java/uniform/cli/Main.java`
 - Proof artifact:
   `docs/artifacts/phase-18/jvm-cli/p18-t02-packaged-jvm-cli-proof.edn`
 - Package records:
@@ -18,7 +18,7 @@ Date: 2026-07-01
   `p18-t02-reproducible-build.edn`, `p18-t02-provenance.edn`,
   `p18-t02-sbom.edn`, and `p18-t02-signing-record.edn`
 - Evidence command:
-  `clojure -M:gravity p18-t02-write-packaged-jvm-cli-artifacts`
+  `clojure -M:uniform p18-t02-write-packaged-jvm-cli-artifacts`
 
 The proof artifact id is
 `sha256:99499872bd04d794013b4eb1237521a9c0441aaf094d250161b18950ba1f185e`.
@@ -28,24 +28,24 @@ The packaged jar content hash is
 
 ## Command Proof
 
-`bin/gravity --version` now reports `:phase "P18-T02"`,
+`bin/uniform --version` now reports `:phase "P18-T02"`,
 `:packaged-jvm-cli? true`, `:bootstrap-hosted? true`, and
 `:seedless-release? false`.
 
-`bin/gravity run examples/core-app.gravity` prints:
+`bin/uniform run examples/core-app.uform` prints:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 The P18-T02 proof records packaged-vs-Clojure parity for `check`, `run`,
-`compile`, and `p18-t01-thin-cli-wrapper`, across `examples/hello.gravity` and
-`examples/core-app.gravity`. The rejected app diagnostic is preserved through
+`compile`, and `p18-t01-thin-cli-wrapper`, across `examples/hello.uform` and
+`examples/core-app.uform`. The rejected app diagnostic is preserved through
 the packaged path with `L2-BUILTIN-ARITY`.
 
-`bin/gravity --assert-seedless-release` fails with stable diagnostic
+`bin/uniform --assert-seedless-release` fails with stable diagnostic
 `P18T02001`.
 
 ## Package Records

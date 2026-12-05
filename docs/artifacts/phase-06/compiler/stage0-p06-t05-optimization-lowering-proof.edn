@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-T05
  :date "2026-06-25"
  :status :complete
  :capability :optimization-and-target-lowering-api
- :command "clojure -M:gravity optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity"
- :artifact-kind :gravity/stage0-optimization-lowering-artifact
+ :command "clojure -M:uniform optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform"
+ :artifact-kind :uniform/stage0-optimization-lowering-artifact
  :artifact-hash "sha256:07ed66f3a131e02a57abf31989a7d63e72ebaef7a26d28c1432756c62d68d98e"
  :summary {:pass-contracts 6
            :decisions 6
@@ -19,31 +19,31 @@
  :governing-documents ["docs/phase-06-compiler-architecture/README.md"
                        "docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md"
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"
-                       "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md"
+                       "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md"
                        "docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md"
                        "docs/phase-04-performance-model/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-07-backend-architecture/IMPLEMENTATION-ROADMAP.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity"]
- :rejected-fixtures ["compiler-optimization-contract.gravity"
-                     "compiler-optimization-preserve.gravity"
-                     "compiler-optimization-invalidate.gravity"
-                     "compiler-optimization-proof.gravity"
-                     "compiler-optimization-check-elision.gravity"
-                     "compiler-optimization-effect.gravity"
-                     "compiler-optimization-safety.gravity"
-                     "compiler-optimization-domain.gravity"
-                     "compiler-optimization-nondeterminism.gravity"
-                     "compiler-optimization-verify.gravity"
-                     "compiler-lowering-input.gravity"
-                     "compiler-lowering-profile.gravity"
-                     "compiler-lowering-target.gravity"
-                     "compiler-lowering-abi.gravity"
-                     "compiler-lowering-runtime.gravity"
-                     "compiler-lowering-provider.gravity"
-                     "compiler-lowering-proof-metadata.gravity"
-                     "compiler-lowering-capability.gravity"
-                     "compiler-lowering-unsupported.gravity"
-                     "compiler-lowering-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform"]
+ :rejected-fixtures ["compiler-optimization-contract.uform"
+                     "compiler-optimization-preserve.uform"
+                     "compiler-optimization-invalidate.uform"
+                     "compiler-optimization-proof.uform"
+                     "compiler-optimization-check-elision.uform"
+                     "compiler-optimization-effect.uform"
+                     "compiler-optimization-safety.uform"
+                     "compiler-optimization-domain.uform"
+                     "compiler-optimization-nondeterminism.uform"
+                     "compiler-optimization-verify.uform"
+                     "compiler-lowering-input.uform"
+                     "compiler-lowering-profile.uform"
+                     "compiler-lowering-target.uform"
+                     "compiler-lowering-abi.uform"
+                     "compiler-lowering-runtime.uform"
+                     "compiler-lowering-provider.uform"
+                     "compiler-lowering-proof-metadata.uform"
+                     "compiler-lowering-capability.uform"
+                     "compiler-lowering-unsupported.uform"
+                     "compiler-lowering-manifest.uform"]
  :diagnostic-ids ["C13-CONTRACT"
                   "C13-PRESERVE"
                   "C13-INVALIDATE"
@@ -79,11 +79,11 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 56 tests containing 2952 assertions. 0 failures, 0 errors."
                :rejected-fixtures 791}
-              {:command "clojure -M:gravity optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity"
+              {:command "clojure -M:uniform optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform"
                :result :accepted}
               {:command "clojure -M -e '(doseq [path (sort (map str (file-seq (clojure.java.io/file \"docs/artifacts/phase-06/compiler\"))))] (when (.endsWith path \".edn\") (read-string (slurp path))))'"
                :result "parsed 10 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

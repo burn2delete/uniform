@@ -7,7 +7,7 @@
   {:case :changed-call-edge, :refused-complete-let-equation true}
   {:case :changed-argument-source,
    :refused-complete-let-equation true}],
- :path "bootstrap/gravity/p15_s23/emitter.gravity",
+ :path "bootstrap/uniform/p15_s23/emitter.uform",
  :caller p15-s23-typed-compile-call,
  :historical-caller-sha256
  "c9c8d1251afb6f34b2892447b75b67260e8edb8bdef5151599ea09c042c921be",
@@ -23,7 +23,7 @@
   :no-whole-PR569-ACC01-PR502-closure],
  :execution
  {:reader-eval false,
-  :Gravity-Bootstrap-compiler-native-runtime :UNRUN},
+  :Uniform-Bootstrap-compiler-native-runtime :UNRUN},
  :current-caller-sha256
  "2102aef6ba63e91e075e8bcc1f497ff793293a80965ed2d325f7939c2e9f27c3",
  :common-caller-parameters [context node budget],
@@ -47,7 +47,7 @@
  [:pinned-unrebound-source-and-callees
   :L2-lexical-binding-and-pure-variable-argument-access],
  :rows
- [{:path "bootstrap/gravity/p15_s23/emitter.gravity",
+ [{:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-complete-body-path
    [3
     3
@@ -137,7 +137,7 @@
    [context call edge callee arguments types parameters budget],
    :historical-form-sha256
    "71d4c4a3df5665181bd37bc24db6e9c619c4838cf1eeac6e4d40dbdd631f1f6f"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-complete-body-path
    [3
     3
@@ -290,7 +290,7 @@
       (if
        (p15-s23-sse-ids? [(first (get node :children))] 1)
        (=
-        :gravity.type/applied-list-set-conversion
+        :uniform.type/applied-list-set-conversion
         (get
          (get (get context :types) (first (get node :children)))
          :kind))
@@ -334,7 +334,7 @@
       (if
        (p15-s23-sse-ids? [(first (get node :children))] 1)
        (=
-        :gravity.type/applied-map-keys
+        :uniform.type/applied-map-keys
         (get
          (get (get context :types) (first (get node :children)))
          :kind))
@@ -378,7 +378,7 @@
       (if
        (p15-s23-sse-ids? [(first (get node :children))] 1)
        (=
-        :gravity.type/applied-vector-rest
+        :uniform.type/applied-vector-rest
         (get
          (get (get context :types) (first (get node :children)))
          :kind))
@@ -422,7 +422,7 @@
       (if
        (p15-s23-sse-ids? [(first (get node :children))] 1)
        (=
-        :gravity.type/applied-vector-empty
+        :uniform.type/applied-vector-empty
         (get
          (get (get context :types) (first (get node :children)))
          :kind))

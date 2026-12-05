@@ -5,7 +5,7 @@
 D1/D2/D3/D6/D8/D9, C1/C14/C15, B1/B5/B13/B14, P4 and TEST2 govern
 this bounded extraction. B5 requires verified input for backend admission and
 declared JVM/profile/interop policy. This increment moves existing internal
-Java source construction and plan-level rejection behind gravity.backend.jvm;
+Java source construction and plan-level rejection behind uniform.backend.jvm;
 it does not implement canonical public emit/verify or authenticate input.
 
 The API owns byte-array/value/write/test source, recursive value and
@@ -65,7 +65,7 @@ exact CI and clean current-main integration preflight remain required.
 
 ## Retained local nonpasses
 
-The initial test attempted to compile the complete current Gravity B5 module.
+The initial test attempted to compile the complete current Uniform B5 module.
 The frontend rejected its keyword call, operator :required-fields, with
 L2-UNKNOWN-CORE-FORM before runtime execution. No fallback, source rewrite or
 model execution claim replaces this result; the unsupported execution test was
@@ -114,7 +114,7 @@ class files, build JARs, authenticate stage2 packets or admit untrusted plans.
 The source map is source-unit-only and explicitly partial, with no per-form
 origin claim. Existing host scalar formatting is preserved; unsupported emitter
 operations still return empty text and test-source defaults false, so emission
-is not a validator. General MIR/domain lowering, Gravity B5 execution parity, nullability,
+is not a validator. General MIR/domain lowering, Uniform B5 execution parity, nullability,
 exception/reflection/classloading/resource policy, native-image support, full
 B5 conformance, migration, release, self-hosting and seed retirement are not
 established by this extraction.

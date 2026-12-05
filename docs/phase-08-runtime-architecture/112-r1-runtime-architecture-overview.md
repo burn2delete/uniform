@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity has multiple runtime families instead of one universal runtime. Runtime
+Uniform has multiple runtime families instead of one universal runtime. Runtime
 selection is driven by profile, target, backend, package policy, effects,
 capabilities, memory strategy, and deployment requirements.
 
@@ -60,7 +60,7 @@ capability enforcement points, diagnostics, and conformance evidence.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/runtime-manifest
+{:artifact :uniform/runtime-manifest
  :profile :native
  :target {:backend :llvm :platform :linux}
  :family :minimal-native
@@ -70,7 +70,7 @@ capability enforcement points, diagnostics, and conformance evidence.
             :external #{:filesystem/provider}
             :forbidden #{:gc :dynamic-eval :ai/model-call}}
  :capability-checks true
- :diagnostics :gravity/runtime-diagnostics}
+ :diagnostics :uniform/runtime-diagnostics}
 ```
 
 The manifest is attached to every backend artifact that relies on runtime
@@ -78,7 +78,7 @@ services.
 
 ## Runtime Families
 
-Gravity runtime families are:
+Uniform runtime families are:
 
 - no-runtime for firmware, kernel, hardware, and raw artifacts,
 - minimal native for native executables and libraries,
@@ -126,7 +126,7 @@ names the enforcement hook.
 
 Each runtime manifest records startup entry, initialization order, cleanup order,
 panic/trap/error strategy, resource teardown, debug behavior, and target failure
-translation. Failure paths must preserve Gravity diagnostics and cannot rely on
+translation. Failure paths must preserve Uniform diagnostics and cannot rely on
 host behavior that lacks source or artifact provenance.
 
 ## Diagnostics
@@ -148,16 +148,16 @@ family, service id, effect, capability, provider, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects a universal hidden runtime.
+Uniform rejects a universal hidden runtime.
 
-Gravity rejects backend artifacts that assume services absent from their runtime
+Uniform rejects backend artifacts that assume services absent from their runtime
 manifest.
 
-Gravity rejects runtime APIs that bypass effect and capability checks.
+Uniform rejects runtime APIs that bypass effect and capability checks.
 
-Gravity rejects host delegation without typed adapters and diagnostics.
+Uniform rejects host delegation without typed adapters and diagnostics.
 
-Gravity rejects replay-sensitive runtimes that re-execute nondeterminism
+Uniform rejects replay-sensitive runtimes that re-execute nondeterminism
 silently.
 
 ## Conformance Criteria

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Memory safety is the guarantee that safe Gravity code cannot read or write
+Memory safety is the guarantee that safe Uniform code cannot read or write
 storage through an invalid reference, invalid pointer, invalid index, expired
 lifetime, wrong allocator, uninitialized value, invalid alias, or race-prone
 access. This document defines the memory-safety property checked by the compiler
@@ -99,7 +99,7 @@ profile, provider id, and generated-origin chain when applicable.
 
 ## Memory Regimes
 
-Safe Gravity can use several memory regimes:
+Safe Uniform can use several memory regimes:
 
 - Managed heap.
 - Reference counting.
@@ -169,7 +169,7 @@ must use unsafe code.
 
 ## Aliasing and Mutation
 
-Safe mutation requires legal aliasing. Gravity allows:
+Safe mutation requires legal aliasing. Uniform allows:
 
 - Many immutable aliases.
 - One mutable alias when exclusive access is required.
@@ -189,7 +189,7 @@ declares or inherits one of:
 - Raises a declared recoverable error.
 - Panics with a declared panic kind.
 - Is statically proven not to fail under a bounded profile.
-- Is unsafe because failure behavior is outside Gravity's model.
+- Is unsafe because failure behavior is outside Uniform's model.
 
 Profiles may forbid panicking allocation or hidden allocation. Constrained
 profiles may require static resource budgets.
@@ -269,17 +269,17 @@ safe API or annotation.
 
 ## Rejected Designs
 
-Gravity rejects undefined behavior as the outcome for invalid memory access.
+Uniform rejects undefined behavior as the outcome for invalid memory access.
 
-Gravity rejects unchecked raw pointers in safe code.
+Uniform rejects unchecked raw pointers in safe code.
 
-Gravity rejects backend-only memory diagnostics.
+Uniform rejects backend-only memory diagnostics.
 
-Gravity rejects hidden allocation in profiles that forbid it.
+Uniform rejects hidden allocation in profiles that forbid it.
 
-Gravity rejects check elimination without proof artifacts.
+Uniform rejects check elimination without proof artifacts.
 
-Gravity rejects FFI memory boundaries that omit ownership, lifetime, and
+Uniform rejects FFI memory boundaries that omit ownership, lifetime, and
 allocator identity.
 
 ## Conformance Criteria

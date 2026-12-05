@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity symbolic math is a guarded rewrite and proof system for numeric and
+Uniform symbolic math is a guarded rewrite and proof system for numeric and
 elementary expressions. It supports simplification, identity registration,
 domain reasoning, EML normalization, candidate discovery, proof replay, and
 counterexample reporting.
@@ -72,7 +72,7 @@ proof status, and invalidation rules match the expression being transformed.
    :numeric-modes #{:symbolic :exact-real :interval}
    :side-conditions [(not= (cos x) 0)]
    :proof {:kind :symbolic
-           :checker :gravity.rewrite/check
+           :checker :uniform.rewrite/check
            :status :proved}}
   (tan x)
   (/ (sin x) (cos x)))
@@ -87,7 +87,7 @@ generated search tools. Package rules are imported under trust policy.
 ## Rule Artifact
 
 ```clojure
-{:artifact :gravity/rewrite-rule
+{:artifact :uniform/rewrite-rule
  :rule-id :tan-via-sin-cos
  :version 1
  :pattern '(tan x)
@@ -101,7 +101,7 @@ generated search tools. Package rules are imported under trust policy.
  :proof-ref proof-hash
  :counterexamples []
  :invalidated-by #{:branch-policy-change :domain-change :mode-change}
- :source {:package :gravity.math
+ :source {:package :uniform.math
           :span source-span}}
 ```
 
@@ -193,7 +193,7 @@ define deterministic tie breaks and must not hide a semantic requirement inside
 an implementation heuristic.
 
 ```clojure
-{:artifact :gravity/egraph-extraction
+{:artifact :uniform/egraph-extraction
  :run-id saturation-hash
  :root-eclass :e17
  :selected expr-b
@@ -300,20 +300,20 @@ mode, domain, branch policy, source span, proof status, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects global algebraic identities without domain and branch guards.
+Uniform rejects global algebraic identities without domain and branch guards.
 
-Gravity rejects EML, EFIR, or symbolic tree identity as equality evidence.
+Uniform rejects EML, EFIR, or symbolic tree identity as equality evidence.
 
-Gravity rejects rewrite systems with unbounded nondeterministic application.
+Uniform rejects rewrite systems with unbounded nondeterministic application.
 
-Gravity rejects e-graph extraction that depends on unproved equality edges.
+Uniform rejects e-graph extraction that depends on unproved equality edges.
 
-Gravity rejects cost models that choose a representative without replayable
+Uniform rejects cost models that choose a representative without replayable
 guarded proof.
 
-Gravity rejects rewrites that erase floating manifests or exceptional behavior.
+Uniform rejects rewrites that erase floating manifests or exceptional behavior.
 
-Gravity rejects imported package rules accepted solely by package trust.
+Uniform rejects imported package rules accepted solely by package trust.
 
 ## Conformance Criteria
 

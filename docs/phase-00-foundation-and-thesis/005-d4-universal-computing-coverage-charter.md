@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D4 defines Gravity's coverage claim. Gravity aims to cover the full software stack with one homoiconic language and one semantic model, but it does not promise one feature set, runtime, or memory model everywhere.
+D4 defines Uniform's coverage claim. Uniform aims to cover the full software stack with one homoiconic language and one semantic model, but it does not promise one feature set, runtime, or memory model everywhere.
 
 Universal coverage means each computing domain can be represented through source forms, profiles, effects, capabilities, safety rules, IRs, targets, runtimes, artifacts, and conformance evidence. It does not mean every domain accepts dynamic eval, GC, reflection, host IO, threads, or allocation.
 
 ## Coverage Model
 
-A Gravity coverage claim has six parts:
+A Uniform coverage claim has six parts:
 
 1. domain,
 2. profile set,
@@ -64,7 +64,7 @@ The claim is invalid if any part is implicit.
 
 ## Universal Layer
 
-The following features are universal across Gravity, but their allowed use is profile-dependent:
+The following features are universal across Uniform, but their allowed use is profile-dependent:
 
 - source forms and syntax objects,
 - namespaces,
@@ -104,22 +104,22 @@ Each appears only when a profile, package manifest, capability grant, and runtim
 
 ## Replacement Criteria
 
-Gravity may claim credible replacement for a domain only when all of these are true:
+Uniform may claim credible replacement for a domain only when all of these are true:
 
-- a canonical example compiles through normal Gravity syntax,
+- a canonical example compiles through normal Uniform syntax,
 - the example uses the domain's real effects and constraints rather than a toy pure subset,
 - the active profile rejects at least one domain-relevant illegal operation,
 - the backend emits the expected artifact kind,
 - the runtime or no-runtime choice is explicit,
 - the emitted artifact contains provenance, safety status, profile, target, effects, and capabilities,
 - conformance tests include both accepted and rejected fixtures,
-- interop boundaries are named when Gravity does not replace an external platform.
+- interop boundaries are named when Uniform does not replace an external platform.
 
 For example, replacing a driver language slice requires MMIO, volatile access, interrupt capability, unsafe audit, object emission, and negative fixtures for unaligned register access. A pure function that simulates a register map is not enough.
 
 ## Interop Boundaries
 
-Universal coverage permits interop. It does not require Gravity to reimplement every operating system, browser, database, model provider, GPU driver, or package registry immediately.
+Universal coverage permits interop. It does not require Uniform to reimplement every operating system, browser, database, model provider, GPU driver, or package registry immediately.
 
 Interop is acceptable when it is:
 
@@ -131,7 +131,7 @@ Interop is acceptable when it is:
 - represented in artifacts,
 - covered by positive and negative fixtures.
 
-Interop is not acceptable when it silently imports host semantics as Gravity semantics.
+Interop is not acceptable when it silently imports host semantics as Uniform semantics.
 
 ## Requirements
 
@@ -139,7 +139,7 @@ Interop is not acceptable when it silently imports host semantics as Gravity sem
 - Every replacement claim must have at least one end-to-end conformance fixture.
 - Every domain-specific IR must have a semantic anchor to typed core or MIR.
 - Every domain-specific runtime service must be explicit in profile, target, package, and runtime manifests.
-- Every coverage claim must state what Gravity is not yet replacing.
+- Every coverage claim must state what Uniform is not yet replacing.
 
 ## Dependencies
 
@@ -192,4 +192,4 @@ D4 rejects claims that depend on:
 
 ## Change Control
 
-A change to D4 changes Gravity's replacement promise. It requires review of phase 9 domain documents, profile documents, backend/runtime support, and conformance suites. Broadening a coverage claim requires a new accepted fixture, rejected fixture, artifact example, and evidence bundle.
+A change to D4 changes Uniform's replacement promise. It requires review of phase 9 domain documents, profile documents, backend/runtime support, and conformance suites. Broadening a coverage claim requires a new accepted fixture, rejected fixture, artifact example, and evidence bundle.

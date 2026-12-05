@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-T05
  :date "2026-06-29"
  :status :complete
  :capability :backend-artifact-emission-and-provenance
- :command "clojure -M:gravity artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity"
- :artifact-kind :gravity/stage0-artifact-emission-artifact
+ :command "clojure -M:uniform artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform"
+ :artifact-kind :uniform/stage0-artifact-emission-artifact
  :artifact-hash "sha256:fb13e5e7323c6a7ba0ddaa92862b950d4a9c89002207d7094a41fb6298e6f79b"
  :summary {:artifact-manifests 12
            :content-hash-records 12
@@ -18,17 +18,17 @@
  :governing-documents ["docs/phase-07-backend-architecture/110-b13-artifact-emission-specification.md"
                        "docs/phase-07-backend-architecture/111-b14-backend-conformance-test-plan.md"
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-artifact-b13-schema.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-hash.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-provenance.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-sourcemap.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-evidence.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-conformance.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-reproducibility.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-release.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-graph.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-artifact-b13-schema.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-hash.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-provenance.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-sourcemap.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-evidence.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-conformance.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-reproducibility.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-release.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-artifact-b13-graph.uform"]
  :diagnostics ["B13-SCHEMA"
                "B13-HASH"
                "B13-PROVENANCE"
@@ -56,12 +56,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 75 tests containing 4233 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1042}
-              {:command "clojure -M:gravity artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity"
+              {:command "clojure -M:uniform artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform"
                :result :accepted
                :artifact-hash "sha256:fb13e5e7323c6a7ba0ddaa92862b950d4a9c89002207d7094a41fb6298e6f79b"}
               {:command "clojure -M -e <phase-07 backend EDN parse>"
                :result "parsed 5 phase-07 backend EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result "passed with no output"}]

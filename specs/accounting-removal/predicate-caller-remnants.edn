@@ -1,5 +1,5 @@
 {:path
- "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+ "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
  :nonclaims
  [:old-four-caller-acceptance-extends-to-new22
   :arithmetic-or-number-object-identity-equivalence
@@ -14,7 +14,7 @@
  :execution
  {:read-eval false,
   :Bootstrap-loaded false,
-  :Gravity-or-helper-execution :UNRUN},
+  :Uniform-or-helper-execution :UNRUN},
  :validation-binding
  {:one-direct-call-per-caller sh08-lc-validate-types,
   :argument-count 1,
@@ -1090,7 +1090,7 @@
  :main "b1d590cc7edda61c81a53eeccbf879d7e4d2bcbf",
  :selection
  {:family-path
-  "bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj",
   :family-form-sha256
   "e0c44a1fe91e03ed61d423ed6258ea7ca7c7694fcd955752291cfe25c03966d4",
   :families

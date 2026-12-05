@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover game engine and simulation slices
+This domain proves that Uniform can cover game engine and simulation slices
 normally written in C++, C#, Rust, Lua, Python, JavaScript, engine blueprints,
 or shader/compute DSLs.
 
@@ -66,7 +66,7 @@ native, web, mobile, and GPU targets.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - gameplay systems,
 - ECS-style data transforms,
@@ -84,7 +84,7 @@ provider or FFI boundaries.
 
 The first complete slice is a deterministic physics step:
 
-- Gravity source declares fixed timestep, deterministic numeric mode, entity
+- Uniform source declares fixed timestep, deterministic numeric mode, entity
   layout, and no-allocation frame policy.
 - Compiler rejects hidden allocation and unrecorded randomness.
 - Native/GPU backend emits update kernel.
@@ -109,15 +109,15 @@ schema id, capability, numeric mode, missing artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects unbounded frame allocation by default.
+Uniform rejects unbounded frame allocation by default.
 
-Gravity rejects gameplay-critical nondeterminism without replay policy.
+Uniform rejects gameplay-critical nondeterminism without replay policy.
 
-Gravity rejects plugin and script ambient authority.
+Uniform rejects plugin and script ambient authority.
 
-Gravity rejects asset formats without schemas and migrations.
+Uniform rejects asset formats without schemas and migrations.
 
-Gravity rejects performance claims without frame budget and target context.
+Uniform rejects performance claims without frame budget and target context.
 
 ## Conformance Criteria
 

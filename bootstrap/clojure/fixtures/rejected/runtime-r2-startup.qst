@@ -1,4 +1,0 @@
-(ns runtime.r2-startup
-  (:profile :firmware)
-  (:target :jvm)
-  (:metadata {:runtime {:selection {:fail :r2-startup}}}))

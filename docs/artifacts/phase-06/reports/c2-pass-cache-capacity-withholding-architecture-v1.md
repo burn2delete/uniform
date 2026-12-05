@@ -18,9 +18,9 @@ equivalence, proof, or self-hosting gate.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "c2-pass-cache-capacity-withholding-architecture-v1",
   "invariant_family": "architecture/compiler-c2-pass-cache-capacity-withholding-v1",
   "report_path": "docs/artifacts/phase-06/reports/c2-pass-cache-capacity-withholding-architecture-v1.md",
@@ -112,7 +112,7 @@ current overloaded validation operation into these explicit roles:
   they must not be routed through or counted as
   `:validate-requested-retained-artifact!`.
 
-`gravity.pass-cache.receipt-validation` must distinguish the requested-hit role
+`uniform.pass-cache.receipt-validation` must distinguish the requested-hit role
 from envelope-only output validation and reject missing or aliased roles for the
 C2 adapter. Recovery remains on its existing validation operations. The
 requested lookup context, exact cache-key id, and artifact id must be supplied
@@ -123,7 +123,7 @@ After a fresh producer succeeds, or before the C2 public direct `store!` enters
 generic publication, the adapter creates this exact-key, in-memory-only state:
 
 ```clojure
-{:artifact :gravity/c2-pass-cache-prevalidated-carrier
+{:artifact :uniform/c2-pass-cache-prevalidated-carrier
  :schema-version 1
  :state :semantic-validated
  :exact-artifact exact-current-C2-object
@@ -189,7 +189,7 @@ On bounded envelope serialization, only the C2 adapter may create a
 
 ```clojure
 {:id "C16-POLICY"
- :artifact :gravity/c2-pass-cache-envelope-capacity-exception
+ :artifact :uniform/c2-pass-cache-envelope-capacity-exception
  :schema-version 1
  :stage :c2-reader
  :operation one-of-[:lookup-or-compute :store]
@@ -211,7 +211,7 @@ be strictly greater than `:maximum`. The token is
 matched with `identical?`, not equality, and is never encoded, persisted,
 logged, or returned in public evidence.
 
-`gravity.pass-cache.execution` adds one catch immediately around fresh producer
+`uniform.pass-cache.execution` adds one catch immediately around fresh producer
 execution only. Fatal and interruption exceptions are rethrown under existing
 rules. For every other throwable it invokes `:capacity-failure-handoff!` with
 the exact throwable and the already completed local lookup result. The closure
@@ -225,7 +225,7 @@ exception the closure creates and registers one
 wrapper `ExceptionInfo`. Clean-miss wrapper data has exactly:
 
 ```clojure
-{:artifact :gravity/pass-cache-capacity-handoff
+{:artifact :uniform/pass-cache-capacity-handoff
  :schema-version 1
  :phase :fresh-producer-capacity-handoff
  :invocation-token identical-private-object
@@ -268,7 +268,7 @@ malformed. Its externally contained diagnostic is `C16-POLICY`.
 For a clean miss, the public C2 compatibility projection returns exactly:
 
 ```clojure
-{:artifact :gravity/c2-local-pass-cache-evidence
+{:artifact :uniform/c2-local-pass-cache-evidence
  :schema-version 1
  :stage :c2-reader
  :semantic-key-id sha256
@@ -309,10 +309,10 @@ release record, or bootstrap provenance artifact.
 ## Existing generic containment boundary
 
 This decision does not change generic lookup, recovery, retention scanning, or
-path-policy containment. In particular, `gravity.pass-cache.lookup` currently
+path-policy containment. In particular, `uniform.pass-cache.lookup` currently
 turns many pre-existing read and validation failures into rejected lookup
-evidence; `gravity.pass-cache.recovery`, `gravity.pass-cache.retention-scan`,
-and `gravity.pass-cache.path-policy` retain their existing error and policy
+evidence; `uniform.pass-cache.recovery`, `uniform.pass-cache.retention-scan`,
+and `uniform.pass-cache.path-policy` retain their existing error and policy
 behavior. Propagation of every historical filesystem throwable as an identical
 object is neither claimed nor required.
 
@@ -377,10 +377,10 @@ A later implementation is conforming only if its positive capacity fixture is
 an authentic ordinary C2 product, not a hand-authored accepted map. The fixture
 must:
 
-- use a real byte-identical `.gravity`/`.qst` pair through the current
-  Gravity-owned SH-03 reader and the ordinary uncached C2 producer;
-- preserve the current `:gravity/sh03-to-c2-reader-products-v2` adapter,
-  `:SH-03` slice, `:gravity-source` owner, exact current plan binding, accepted
+- use a real byte-identical `.uform`/`.qst` pair through the current
+  Uniform-owned SH-03 reader and the ordinary uncached C2 producer;
+- preserve the current `:uniform/sh03-to-c2-reader-products-v2` adapter,
+  `:SH-03` slice, `:uniform-source` owner, exact current plan binding, accepted
   resolved-reader result, authenticated SH-02 descriptor envelope, semantic
   value-table binding, and `:target-source-reread? false`;
 - preserve the C2 artifact kind, `P06-D081` task, `C2` document set, pass
@@ -414,20 +414,20 @@ focused regressions, residual-host disclosure, and no broader claim.
 The repository contains two layers with similar names, so implementation
 review must prove that it changed the live path rather than a dormant analogue:
 
-- `gravity.c2-pass-cache` retains C2-specific bounded key and opaque artifact
+- `uniform.c2-pass-cache` retains C2-specific bounded key and opaque artifact
   encoding. Its semantic-key API remains authoritative for C2 cache key shape.
-- `gravity.c2-pass-cache.publication` contains the frozen legacy-v1 helpers.
+- `uniform.c2-pass-cache.publication` contains the frozen legacy-v1 helpers.
   The active public storage functions are the later definitions in
-  `gravity.c2-pass-cache.adapter-projection`; v1 bytes are forensic-only.
-- `gravity.c2-pass-cache.adapter-request` constructs the live opaque C2 v2
+  `uniform.c2-pass-cache.adapter-projection`; v1 bytes are forensic-only.
+- `uniform.c2-pass-cache.adapter-request` constructs the live opaque C2 v2
   envelope and bridges the exact C2 producer and validator into the generic
   pass execution contract.
-- `gravity.c2-pass-cache.adapter-projection` owns the live C2 public
+- `uniform.c2-pass-cache.adapter-projection` owns the live C2 public
   `lookup!`, `store!`, and `lookup-or-compute!` compatibility projection.
-- `gravity.pass-cache.execution` owns generic lookup/compute/publication
+- `uniform.pass-cache.execution` owns generic lookup/compute/publication
   orchestration and the one new producer-local handoff call;
-  `gravity.pass-cache.receipt-validation` owns the requested-hit versus
-  envelope-only validator roles; and `gravity.pass-cache.publication` owns
+  `uniform.pass-cache.receipt-validation` owns the requested-hit versus
+  envelope-only validator roles; and `uniform.pass-cache.publication` owns
   direct storage and atomic blob/receipt/entry publication. Generic lookup,
   recovery, retention scanning, and path policy retain existing behavior.
 - The C2 and generic canonical encoders have different roles and bounds. No

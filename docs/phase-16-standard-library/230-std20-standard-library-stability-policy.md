@@ -7,11 +7,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The standard-library stability policy defines how Gravity classifies, evolves, deprecates, and removes standard modules and exports.
+The standard-library stability policy defines how Uniform classifies, evolves, deprecates, and removes standard modules and exports.
 It applies to API names, types, effects, capabilities, diagnostics, artifact schemas, profile availability, safety guarantees, performance contracts, and conformance fixtures.
-Stability is broader than source compatibility because Gravity libraries feed the compiler, package manager, runtime adapters, tests, self-hosting, and governance process.
+Stability is broader than source compatibility because Uniform libraries feed the compiler, package manager, runtime adapters, tests, self-hosting, and governance process.
 
-The policy lets early Gravity evolve while protecting users and downstream implementers from silent semantic drift.
+The policy lets early Uniform evolve while protecting users and downstream implementers from silent semantic drift.
 Experimental surfaces can exist, but they must be marked.
 Stable surfaces can change only through compatibility rules, migration artifacts, deprecation windows, and governance approval.
 
@@ -62,7 +62,7 @@ Stable surfaces can change only through compatibility rules, migration artifacts
 
 ```clojure
 (std-stability-policy
-  {:module gravity.net.http
+  {:module uniform.net.http
    :export request
    :level :stable
    :tracked [:source :behavior :effects :capabilities :diagnostics

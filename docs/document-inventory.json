@@ -4,8 +4,8 @@
     "phase": 0,
     "phaseName": "Foundation and Thesis",
     "id": "D0",
-    "title": "Gravity Vision & Design Thesis",
-    "path": "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md",
+    "title": "Uniform Vision & Design Thesis",
+    "path": "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md",
     "category": "foundation"
   },
   {
@@ -265,8 +265,8 @@
     "phase": 2,
     "phaseName": "Safety",
     "id": "SAFE1",
-    "title": "Safe Gravity Semantics",
-    "path": "docs/phase-02-safety/030-safe1-safe-gravity-semantics.md",
+    "title": "Safe Uniform Semantics",
+    "path": "docs/phase-02-safety/030-safe1-safe-uniform-semantics.md",
     "category": "safety"
   },
   {
@@ -805,8 +805,8 @@
     "phase": 6,
     "phaseName": "Compiler Architecture",
     "id": "C11",
-    "title": "Gravity MIR Specification",
-    "path": "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md",
+    "title": "Uniform MIR Specification",
+    "path": "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md",
     "category": "compiler"
   },
   {
@@ -1849,8 +1849,8 @@
     "phase": 15,
     "phaseName": "Bootstrap and Self-Hosting",
     "id": "BOOT4",
-    "title": "Compiler-in-Gravity Coding Standard",
-    "path": "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md",
+    "title": "Compiler-in-Uniform Coding Standard",
+    "path": "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md",
     "category": "bootstrap"
   },
   {

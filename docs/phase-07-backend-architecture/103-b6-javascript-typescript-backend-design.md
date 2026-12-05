@@ -12,7 +12,7 @@ declarations, source maps, package metadata, UI/runtime bindings, and capability
 manifests for browser, Node.js, edge, serverless, desktop-shell, and React
 Native-style hosted environments.
 
-JavaScript is a dynamic host target for Gravity. `undefined`, `null`, prototype
+JavaScript is a dynamic host target for Uniform. `undefined`, `null`, prototype
 mutation, dynamic import, eval, package side effects, event loops, timers,
 promises, host globals, and `Number` behavior must be made explicit through
 types, effects, capabilities, schemas, runtime manifests, and diagnostics.
@@ -23,17 +23,17 @@ types, effects, capabilities, schemas, runtime manifests, and diagnostics.
 - The backend must declare runtime kind, ECMAScript target, module format,
   bundler policy, package boundary, tree-shaking assumptions, and source-map
   strategy.
-- Generated TypeScript declarations must represent the exported Gravity API and
+- Generated TypeScript declarations must represent the exported Uniform API and
   identify opaque, unsafe, host, async, and capability-bearing boundaries.
 - Host globals such as `window`, `document`, `globalThis`, `process`, storage,
   timers, crypto, network, filesystem, and environment variables require
   effects and capabilities.
-- `undefined` and `null` must not enter safe Gravity except through `Option`,
+- `undefined` and `null` must not enter safe Uniform except through `Option`,
   `Result`, checked adapters, or opaque host values.
 - JavaScript exceptions, rejected promises, and event callback failures must be
-  translated into Gravity error, panic, or effect channels.
+  translated into Uniform error, panic, or effect channels.
 - Numeric lowering must choose `Number`, `BigInt`, typed arrays, checked helper
-  calls, or schema validation according to Gravity numeric mode.
+  calls, or schema validation according to Uniform numeric mode.
 - Dynamic `eval`, Function constructors, prototype mutation, untyped package
   imports, hidden global state, and lossy object layout conversions are rejected
   unless isolated behind unsafe or audited host wrappers.
@@ -68,8 +68,8 @@ types, effects, capabilities, schemas, runtime manifests, and diagnostics.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/js-ts-backend-manifest
- :backend :gravity.backend/js-ts
+{:artifact :uniform/js-ts-backend-manifest
+ :backend :uniform.backend/js-ts
  :target {:runtime :browser
           :ecmascript :es2022
           :module-format :esm}
@@ -105,7 +105,7 @@ accepted by profile policy.
 
 Representation records include:
 
-- Gravity type,
+- Uniform type,
 - JavaScript representation,
 - TypeScript surface type,
 - nullish policy,
@@ -136,9 +136,9 @@ Async effect records include:
 - scheduler or event-loop assumptions,
 - replay and nondeterminism policy.
 
-Callbacks generated from Gravity code must preserve source maps and error
+Callbacks generated from Uniform code must preserve source maps and error
 translation. Rejected promises cannot disappear into host logging; they must map
-to Gravity error, panic, or effect handling.
+to Uniform error, panic, or effect handling.
 
 ## Host Globals and Package Imports
 
@@ -203,7 +203,7 @@ JavaScript/TypeScript backend diagnostics use `B6` identifiers:
 - `B6-EVAL` for dynamic eval, Function construction, or dynamic code loading
   without policy.
 - `B6-PROTOTYPE` for prototype mutation or object-layout assumptions that
-  violate safe Gravity.
+  violate safe Uniform.
 - `B6-ASYNC` for missing async effect, cancellation, or event-loop metadata.
 - `B6-UI` for UI/component output without schema, source map, or capability
   records.
@@ -215,16 +215,16 @@ selected adapter or rejection, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating TypeScript annotations as a substitute for Gravity type
+Uniform rejects treating TypeScript annotations as a substitute for Uniform type
 and safety artifacts.
 
-Gravity rejects ambient access to browser, Node.js, edge, or package globals.
+Uniform rejects ambient access to browser, Node.js, edge, or package globals.
 
-Gravity rejects unchecked `null` and `undefined` in safe Gravity values.
+Uniform rejects unchecked `null` and `undefined` in safe Uniform values.
 
-Gravity rejects dynamic eval and prototype mutation as ordinary hosted behavior.
+Uniform rejects dynamic eval and prototype mutation as ordinary hosted behavior.
 
-Gravity rejects lossy `Number` lowering when exact numeric semantics are
+Uniform rejects lossy `Number` lowering when exact numeric semantics are
 required.
 
 ## Conformance Criteria
@@ -232,7 +232,7 @@ required.
 A conforming JavaScript/TypeScript backend must demonstrate:
 
 - ESM and selected runtime target emission,
-- TypeScript declaration generation for exported Gravity APIs,
+- TypeScript declaration generation for exported Uniform APIs,
 - source-map and generated-origin preservation,
 - host global capability manifests,
 - accepted and rejected package import fixtures,

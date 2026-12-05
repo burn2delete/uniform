@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 This plan defines defenses against trusting-trust attacks and accidental
-bootstrap drift. Reproducible builds are necessary but not sufficient: Gravity
+bootstrap drift. Reproducible builds are necessary but not sufficient: Uniform
 also records compiler lineage, stage comparisons, independent rebuilds where
 available, source and dependency hashes, environment controls, and accepted
 differences.
@@ -65,7 +65,7 @@ The plan emits:
 ## Example
 
 ```clojure
-(trusting-trust-check gravityc-stage3
+(trusting-trust-check uniformc-stage3
   {:rebuilds [:seed-built :self-built :clean-environment]
    :compare [:manifest-hash :compiler-hash :diagnostic-output :conformance]
    :controls [:locked-dependencies :fixed-time :no-network]})

@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c5_name_resolution/resolution.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c5_name_resolution/resolution.clj).
 The current resolver constructs alias/local/core bindings and includes a dotted fully-qualified-name branch synthesizing a stage0 package identity. This is an inspection finding, not proof of complete module validation. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

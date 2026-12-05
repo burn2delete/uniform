@@ -1,4 +1,4 @@
-{:kind :gravity/read-only-package-source-projection,
+{:kind :uniform/read-only-package-source-projection,
  :authority :historical-proposal-input-only,
  :source
  {:ref "53ae6a403b20d15155bb5b04911fe7ac0092b921",

@@ -19,15 +19,15 @@
     ],
     "stable_diagnostics": ["SH07-CONFORMANCE-SUITE", "SH07-CONFORMANCE-LEGACY", "SH07-CONFORMANCE-PATH", "SH07-CONFORMANCE-SYMLINK", "SH07-CONFORMANCE-BOUND", "SH07-CONFORMANCE-PEER", "SH07-CONFORMANCE-ROW"],
     "validation_commands": [
-      {"command": "governed SH-01 memory-heavy sh07_conformance_parity/prove-exact-batch for all six B15 rows and paired .gravity/.qst inputs; parity sha256:9d4a913f8e32799ea2be544609d4ef8a6cbb01483f66257de805fcff60da592f; selected 6, passed 6, failed 0", "exit_code": 0, "result": "passed"},
+      {"command": "governed SH-01 memory-heavy sh07_conformance_parity/prove-exact-batch for all six B15 rows and paired .uform/.qst inputs; parity sha256:9d4a913f8e32799ea2be544609d4ef8a6cbb01483f66257de805fcff60da592f; selected 6, passed 6, failed 0", "exit_code": 0, "result": "passed"},
       {"command": "focused exact sh07-b15-fixtures-are-complete-paired-and-byte-identical candidate var; 1 test, 10 assertions, preserving legacy counters", "exit_code": 0, "result": "passed"},
-      {"command": "clojure focused gravity.self-hosting.sh07-conformance-table-test on candidate; 10 tests, 50 assertions", "exit_code": 0, "result": "passed"},
-      {"command": "clojure focused gravity.self-hosting.language-boundary-test on candidate; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure focused uniform.self-hosting.sh07-conformance-table-test on candidate; 10 tests, 50 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure focused uniform.self-hosting.language-boundary-test on candidate; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
       {"command": "git diff --check 410e5bcfae3b67ea38e195a580d00b1b0ff51309..188b6ab36e0fb6007c3332bbf9e4bfdbea72ee94", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/check_worktree_preflight.clj --mode integration --base-ref 410e5bcfae3b67ea38e195a580d00b1b0ff51309 --candidate-base 410e5bcfae3b67ea38e195a580d00b1b0ff51309 --candidate-commit 188b6ab36e0fb6007c3332bbf9e4bfdbea72ee94 --candidate-tree bb8c8097d0fa0737e3ee72afde942d576c5893df", "exit_code": 0, "result": "passed"},
       {"command": "focused exact B15 census after merge ba5fbb8add22e9b8e3b21288e5426601841e6839; 1 test, 10 assertions", "exit_code": 0, "result": "passed"},
-      {"command": "clojure focused gravity.self-hosting.sh07-conformance-table-test after merge; 10 tests, 50 assertions", "exit_code": 0, "result": "passed"},
-      {"command": "clojure focused gravity.self-hosting.sh01-language-boundary-test after merge; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure focused uniform.self-hosting.sh07-conformance-table-test after merge; 10 tests, 50 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure focused uniform.self-hosting.sh01-language-boundary-test after merge; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
       {"command": "git merge-base --is-ancestor 188b6ab36e0fb6007c3332bbf9e4bfdbea72ee94 ba5fbb8add22e9b8e3b21288e5426601841e6839", "exit_code": 0, "result": "passed"}
     ]
   },
@@ -46,7 +46,7 @@
   "id": "sh07-b15-conformance-census-v1",
   "invariant_family": "testing/sh07-data-driven-conformance",
   "no_overclaim_authority": {"integration_only": true, "release": false, "seed_retirement": false, "self_hosting": false},
-  "owned_paths": ["bootstrap/clojure/test/gravity/self_hosting/sh07_keyword_map_lookup_test.clj"],
+  "owned_paths": ["bootstrap/clojure/test/uniform/self_hosting/sh07_keyword_map_lookup_test.clj"],
   "owner": "uniform-coordinator",
   "residual_host_boundaries": [
     "Clojure and the JVM remain the temporary fixture census, compiler, and verification boundary",

@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 Taint tracking records where untrusted data comes from, how it is transformed,
-what has been validated, and which sinks may safely receive it. Gravity applies
+what has been validated, and which sinks may safely receive it. Uniform applies
 taint not only to strings, but also to paths, URLs, binary payloads, syntax,
 package metadata, model outputs, prompts, tool arguments, deserialized values,
 and secret-bearing data.
@@ -221,17 +221,17 @@ missing validator, residual constraints, capability context, and source span.
 
 ## Rejected Designs
 
-Gravity rejects treating all strings as equally trusted.
+Uniform rejects treating all strings as equally trusted.
 
-Gravity rejects one-size-fits-all sanitization.
+Uniform rejects one-size-fits-all sanitization.
 
-Gravity rejects secret values in logs or public artifacts.
+Uniform rejects secret values in logs or public artifacts.
 
-Gravity rejects model output as trusted instructions.
+Uniform rejects model output as trusted instructions.
 
-Gravity rejects generated code that drops taint provenance.
+Uniform rejects generated code that drops taint provenance.
 
-Gravity rejects unsafe deserialization in safe code.
+Uniform rejects unsafe deserialization in safe code.
 
 ## Conformance Criteria
 

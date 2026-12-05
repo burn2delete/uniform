@@ -3,7 +3,7 @@
   form containment do not resolve calls, expand macros or prove effects."
   (:require [clojure.java.io :as io]
             [clojure.string :as str]
-            [gravity.digest :as digest])
+            [uniform.digest :as digest])
   (:import [java.nio ByteBuffer]
            [java.nio.charset StandardCharsets CodingErrorAction]
            [java.nio.file Files]))
@@ -11,7 +11,7 @@
 (binding [*command-line-args* nil] (load-file "tools/compatibility_closure_audit.clj"))
 (require '[compatibility-closure-audit :as dependencies])
 
-(def schema :gravity/compatibility-initialization-observations-v1)
+(def schema :uniform/compatibility-initialization-observations-v1)
 
 (def ^:private lexical-resolver
   ;; Alias names remain lexical labels. No observed namespace is created or

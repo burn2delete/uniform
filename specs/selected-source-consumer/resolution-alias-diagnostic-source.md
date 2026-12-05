@@ -32,7 +32,7 @@ as structured data. Redaction remains nil/unassessed, so the text view shows
 `<redacted>`; it does not disclose source or producer internals. No public CLI,
 JSON parity, full origin text renderer, privacy assessment or public C15
 conformance is implemented or claimed. Hosted synthetic record fields and
-`diag-` identities are not substitutes for this Gravity record protocol.
+`diag-` identities are not substitutes for this Uniform record protocol.
 
 ## Preserved boundaries
 
@@ -53,9 +53,9 @@ increment adds only the private C15 adapter.
 
 ## Validation and remaining evidence
 
-Reader/data-only checks conserve every pre-existing Gravity form, inspect the
+Reader/data-only checks conserve every pre-existing Uniform form, inspect the
 new source wiring and paired fixture/test definitions, and do not evaluate a
-Gravity helper. Clojure lint, whitespace and language-boundary checks are
+Uniform helper. Clojure lint, whitespace and language-boundary checks are
 separate source evidence. A first checker binding error is preserved in `/tmp`;
 it executed no project helper. Corrected checks are recorded in the frozen
 candidate receipt. No modeled result is called a genuine product.
@@ -67,8 +67,8 @@ The current-source port was based on main commit
 `a3531ead43ec2b2f07813b16e808856bb3eb9de2`. The source/fixture/test commit is
 `86340358c209c88be0b0b8f21c5524758c145da1`, tree
 `50685d88d1f3c1978040737743cbede6bad48c4e`. It contains the implementation
-paths from the five authored artifacts: the private C15 Gravity adapter,
-paired Gravity/QST fixtures, and the Clojure consumer test; this receipt is the
+paths from the five authored artifacts: the private C15 Uniform adapter,
+paired Uniform/QST fixtures, and the Clojure consumer test; this receipt is the
 separate metadata update.
 
 The repaired test uses the existing explicit current Reader, Syntax and Macro
@@ -96,7 +96,7 @@ selectors recorded above; those bounded results do not upgrade the original
 candidate's historical receipt or confer public admission:
 
 ```text
-gravity.self-hosting.resolution-alias-diagnostic-test/
+uniform.self-hosting.resolution-alias-diagnostic-test/
   actual-paired-generated-alias-consumes-canonical-C15-fields
   noncausal-or-malformed-alias-inputs-stay-unsupported
   fresh-original-comparison-and-whole-request-refuse-substitution
@@ -115,7 +115,7 @@ blocked genuine OWN-02 goal and all request/denial histories remain unchanged.
 The prior `3 tests / 103 assertions` alias result remains historical. Its
 negative case changed the source record before constructing C15, so the
 constructed record's private `:redactions` value was nil and the test never
-proved that the changed Gravity field rejected a non-nil vector. The repair
+proved that the changed Uniform field rejected a non-nil vector. The repair
 requires exact nil in `resolution-alias-diagnostic-fields`, exercises that
 field directly with `[]`, keeps the builder rejection, and adds omission of
 `:redactions` to the candidate-ID tamper controls. It changes no public
@@ -144,9 +144,9 @@ bytes, and hash `ffb56f136f13172c1e366ae60a7514402ece009ccb3b018e2c50c9cb96b1d58
 while the current source has the existing export, 71,007 bytes, and hash
 `6ac5af325d4e3a31ecb24d345c28d39a5b348dca1dd3d2180b1cd8d2fb199f9f`.
 Those integrity expectations were not blindly repinned as part of this
-redaction-only repair. Direct pinned lint of the Gravity source is not a
+redaction-only repair. Direct pinned lint of the Uniform source is not a
 valid source-language lint: it reports the repository's existing unsupported
-Gravity namespace options and unresolved Gravity helpers; the Clojure test
+Uniform namespace options and unresolved Uniform helpers; the Clojure test
 file has the zero-finding contextual result above. No native, C14,
 public-dispatch, full-namespace, release, or self-hosting operation was run.
 
@@ -170,9 +170,9 @@ This candidate was composed from the accepted PR647 source checkpoint
 checkpoint and the complete current-main base.
 
 The candidate-owned net delta against that base is exactly the five original
-PR647 paths: the paired `.gravity`/`.qst` rejected fixtures,
-`bootstrap/clojure/test/gravity/self_hosting/resolution_alias_diagnostic_test.clj`,
-`bootstrap/gravity/src/gravity/compiler/c15_compiler_diagnostics.gravity`, and
+PR647 paths: the paired `.uform`/`.qst` rejected fixtures,
+`bootstrap/clojure/test/uniform/self_hosting/resolution_alias_diagnostic_test.clj`,
+`bootstrap/uniform/src/uniform/compiler/c15_compiler_diagnostics.uform`, and
 this receipt. Main's C15 Diagnostics ownership, native helper, catalog,
 validation, and List-join controls remain inherited main content; no native or
 public-dispatch claim is added. The source adapter and all original assertions

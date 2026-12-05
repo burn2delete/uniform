@@ -6,16 +6,16 @@ Progress: 20/20 tasks complete
 ## Downstream Phase 18 Release Work
 
 Phase 13 remains complete for its stated stage0 and compiled hosted core app
-tooling surfaces. Do not reopen Phase 13 tasks because `bin/gravity`,
+tooling surfaces. Do not reopen Phase 13 tasks because `bin/uniform`,
 packaged CLI launch, public command parity, or seedless executable release work
-is missing. Phase 18 owns the user-facing `gravity` command boundary and
+is missing. Phase 18 owns the user-facing `uniform` command boundary and
 consumes the Phase 13 CLI/tooling contracts.
 
-Cross-phase source extension note: Co-canonical `.qst` and `.gravity` source
+Cross-phase source extension note: Co-canonical `.qst` and `.uform` source
 extension support is tracked and proven by Phase 18 `P18-T00`. CLI, REPL,
 formatter, linter, LSP, debugger, docs, registry, and AI tooling surfaces must
-accept both extensions anywhere Gravity source files are accepted and must use
-"Gravity source files" or "QST/Gravity source files" where extension wording
+accept both extensions anywhere Uniform source files are accepted and must use
+"Uniform source files" or "QST/Uniform source files" where extension wording
 matters.
 
 ## Objective
@@ -405,7 +405,7 @@ Subtasks:
 - [x] Read the Phase 13 roadmap, README, and all `T1` through `T13` source
   documents directly before implementing the compiled gate.
 - [x] Add `validate-stage0-compiled-tooling!` to the compiled core plan so
-  metadata attached to executable Gravity source is checked before execution.
+  metadata attached to executable Uniform source is checked before execution.
 - [x] Add rejected compiled app fixtures for CLI authority denial, REPL
   capability grants, formatter round trips, linter autofix safety, LSP
   diagnostic parity, debugger redaction, documentation freshness, dev-server
@@ -430,8 +430,8 @@ AI patch application, and self-hosted tooling remain future work.
 
 | Date | Agent | Task ID | Evidence | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-06-30 | Codex | `P13-S1` | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; rejected `core-app-tooling-*.gravity` fixtures; `docs/artifacts/phase-13/tooling/stage0-hosted-core-compiled-tooling-proof.edn`; `docs/artifacts/phase-13/reports/p13-s1-hosted-core-compiled-tooling-report.md`; `docs/artifacts/phase-13/reports/phase-13-proof-report.md` | `hosted-core-compiled-tooling` emits `:gravity/stage0-hosted-core-compiled-tooling-proof` with artifact id `sha256:6aff9e3d049bce3c97822653c18fdbe955a148a0fb89d7226f5fb0effc4c899a`, tooling report id `sha256:3d03298212b69fd9daaaf131475424e47c7b7a6ba4ebd14793b0f8fbf7df2917`, and compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`; the accepted compiled app records CLI, REPL, formatter, linter, LSP, debugger, documentation, dev server, registry UX, IR inspector, profiler, safety audit, AI tooling, and tooling UI records, and `run-compiled` rejects tooling violations with `T1003`, `T2002`, `T3002`, `T4003`, `T5001`, `T6004`, `T7001`, `T8003`, `T9001`, `T10002`, `T11003`, `T12001`, and `T13002`; latest validation passed `clojure -M:test` with 162 tests and 8917 assertions. This does not claim production CLI, interactive REPL server, LSP transport, debugger runtime session, dev server process, registry UI service, profiler runtime, AI patch application, or self-hosted tooling. |
-| 2026-06-29 | Codex | Phase 13 complete | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/tooling-experience.gravity`; rejected `tooling-t*.gravity` fixtures; `docs/artifacts/phase-13/tooling/stage0-p13-tooling-experience-proof.edn`; `docs/artifacts/phase-13/reports/phase-13-proof-report.md`; `docs/artifacts/phase-13/reports/p13-t01-t06-tooling-experience-report.md`; `docs/artifacts/phase-13/reports/p13-document-coverage-report.md` | `tooling-experience` emits a Clojure-backed `:gravity/stage0-tooling-experience-artifact` with artifact id `sha256:d195768af77abb887871ed311bc695c57053b4825261bcf03ce6b489cfcecc3f`; it records CLI, REPL, formatter, linter, LSP, debugger, documentation, dev server, registry UX, IR inspector, profiler, safety audit, AI tooling, and UI data model artifacts, 13 accepted fixture records, 13 rejected fixture records, 13 conformance records, 91 stable diagnostics, and capability-based proof for the original 19 standalone Phase 13 tasks; `clojure -M:test` passed 113 tests and 7355 assertions with 1492 rejected fixtures. |
+| 2026-06-30 | Codex | `P13-S1` | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; rejected `core-app-tooling-*.uform` fixtures; `docs/artifacts/phase-13/tooling/stage0-hosted-core-compiled-tooling-proof.edn`; `docs/artifacts/phase-13/reports/p13-s1-hosted-core-compiled-tooling-report.md`; `docs/artifacts/phase-13/reports/phase-13-proof-report.md` | `hosted-core-compiled-tooling` emits `:uniform/stage0-hosted-core-compiled-tooling-proof` with artifact id `sha256:6aff9e3d049bce3c97822653c18fdbe955a148a0fb89d7226f5fb0effc4c899a`, tooling report id `sha256:3d03298212b69fd9daaaf131475424e47c7b7a6ba4ebd14793b0f8fbf7df2917`, and compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`; the accepted compiled app records CLI, REPL, formatter, linter, LSP, debugger, documentation, dev server, registry UX, IR inspector, profiler, safety audit, AI tooling, and tooling UI records, and `run-compiled` rejects tooling violations with `T1003`, `T2002`, `T3002`, `T4003`, `T5001`, `T6004`, `T7001`, `T8003`, `T9001`, `T10002`, `T11003`, `T12001`, and `T13002`; latest validation passed `clojure -M:test` with 162 tests and 8917 assertions. This does not claim production CLI, interactive REPL server, LSP transport, debugger runtime session, dev server process, registry UI service, profiler runtime, AI patch application, or self-hosted tooling. |
+| 2026-06-29 | Codex | Phase 13 complete | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/tooling-experience.uform`; rejected `tooling-t*.uform` fixtures; `docs/artifacts/phase-13/tooling/stage0-p13-tooling-experience-proof.edn`; `docs/artifacts/phase-13/reports/phase-13-proof-report.md`; `docs/artifacts/phase-13/reports/p13-t01-t06-tooling-experience-report.md`; `docs/artifacts/phase-13/reports/p13-document-coverage-report.md` | `tooling-experience` emits a Clojure-backed `:uniform/stage0-tooling-experience-artifact` with artifact id `sha256:d195768af77abb887871ed311bc695c57053b4825261bcf03ce6b489cfcecc3f`; it records CLI, REPL, formatter, linter, LSP, debugger, documentation, dev server, registry UX, IR inspector, profiler, safety audit, AI tooling, and UI data model artifacts, 13 accepted fixture records, 13 rejected fixture records, 13 conformance records, 91 stable diagnostics, and capability-based proof for the original 19 standalone Phase 13 tasks; `clojure -M:test` passed 113 tests and 7355 assertions with 1492 rejected fixtures. |
 | 2026-06-24 | Codex | stale scaffold reset | `docs/roadmap-capability-audit.md`; `docs/artifacts/README.md` | Historical scaffold artifacts and proof reports are not completion evidence for this phase. They are retained only as prior contract-review evidence. |
 | 2026-06-24 | Codex | roadmap initialization | this file created | no implementation tasks completed |
 

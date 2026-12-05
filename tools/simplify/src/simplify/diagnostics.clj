@@ -42,10 +42,10 @@
 (defn timeout-progress [result]
   (when (= 124 (:exitCode result))
     (let [frames (keep (fn [line]
-                         (when (str/starts-with? line "{:schema :gravity/development-test-progress-v2,")
+                         (when (str/starts-with? line "{:schema :uniform/development-test-progress-v2,")
                            (try
                              (let [frame (edn/read-string line)]
-                               (when (and (= :gravity/development-test-progress-v2 (:schema frame))
+                               (when (and (= :uniform/development-test-progress-v2 (:schema frame))
                                           (= :non-authoritative (:authority frame))
                                           (= :test-var (:phase frame))
                                           (string? (:test-var frame))

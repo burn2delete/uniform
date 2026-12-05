@@ -6,9 +6,9 @@
     "SAFE4",
     "SAFE5"
   ],
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "module": "safety.memory",
-  "source": "docs/artifacts/phase-02/fixtures/memory-safety/accepted-memory-safety.gravity",
+  "source": "docs/artifacts/phase-02/fixtures/memory-safety/accepted-memory-safety.uform",
   "profile": ":native",
   "target": ":llvm",
   "typed_core_artifact_hash": "sha256:69a4f8c0cd6f20f46a3d9e1863f89c0b708ec2f23d072c24f448ad751c633bc0",
@@ -18,13 +18,13 @@
       "id": "mem-owned-load",
       "kind": ":memory-access",
       "source_span": {
-        "source": "src/memory_demo.gravity",
+        "source": "src/memory_demo.uform",
         "line": 12,
         "column": 9
       },
       "active_profile": ":native",
       "memory_regime": ":ownership",
-      "provider_id": "gravity.memory/owned-buffer",
+      "provider_id": "uniform.memory/owned-buffer",
       "safety_outcome": ":proven-safe",
       "type_facts": {
         "value_type": "Owned[Buffer]",
@@ -77,7 +77,7 @@
       "proof_records": [
         {
           "id": "bounds-proof-mem-owned-load",
-          "checker": "gravity.safety.range/check",
+          "checker": "uniform.safety.range/check",
           "claim": "index is inside buffer length",
           "result": ":accepted",
           "replaces_check": "bounds"
@@ -88,7 +88,7 @@
           "allocation_id": "alloc-buffer-1",
           "allocation_site": "core-00017",
           "release_policy": ":owned-by-value",
-          "allocator_provider": "gravity.memory/owned-buffer"
+          "allocator_provider": "uniform.memory/owned-buffer"
         }
       ]
     },
@@ -96,13 +96,13 @@
       "id": "mem-slice-runtime-bounds",
       "kind": ":memory-access",
       "source_span": {
-        "source": "src/memory_demo.gravity",
+        "source": "src/memory_demo.uform",
         "line": 18,
         "column": 11
       },
       "active_profile": ":native",
       "memory_regime": ":borrowing",
-      "provider_id": "gravity.memory/slice-view",
+      "provider_id": "uniform.memory/slice-view",
       "safety_outcome": ":runtime-checked",
       "type_facts": {
         "value_type": "Borrow[Slice[U8]]",
@@ -172,13 +172,13 @@
       "id": "owner-borrow-flow",
       "kind": ":ownership",
       "source_span": {
-        "source": "src/memory_demo.gravity",
+        "source": "src/memory_demo.uform",
         "line": 27,
         "column": 5
       },
       "active_profile": ":native",
       "memory_regime": ":ownership",
-      "provider_id": "gravity.memory/owned-buffer",
+      "provider_id": "uniform.memory/owned-buffer",
       "safety_outcome": ":proven-safe",
       "type_facts": {
         "owner_type": "Owned[Buffer]",
@@ -252,13 +252,13 @@
       "id": "region-arena-valid",
       "kind": ":region",
       "source_span": {
-        "source": "src/memory_demo.gravity",
+        "source": "src/memory_demo.uform",
         "line": 35,
         "column": 3
       },
       "active_profile": ":native",
       "memory_regime": ":region",
-      "provider_id": "gravity.memory/region-provider",
+      "provider_id": "uniform.memory/region-provider",
       "safety_outcome": ":proven-safe",
       "type_facts": {
         "region_type": "Region[r, Scratch]",
@@ -332,13 +332,13 @@
       "id": "linear-file-flow",
       "kind": ":linear-resource",
       "source_span": {
-        "source": "src/memory_demo.gravity",
+        "source": "src/memory_demo.uform",
         "line": 49,
         "column": 3
       },
       "active_profile": ":native",
       "memory_regime": ":linear-resource",
-      "provider_id": "gravity.resource/file-host",
+      "provider_id": "uniform.resource/file-host",
       "safety_outcome": ":proven-safe",
       "type_facts": {
         "resource_type": "Linear[FileHandle]"
@@ -377,7 +377,7 @@
             "terminal_operations": [
               {
                 "operation": ":closed",
-                "provider_id": "gravity.resource/file-host"
+                "provider_id": "uniform.resource/file-host"
               }
             ]
           },
@@ -386,7 +386,7 @@
             "terminal_operations": [
               {
                 "operation": ":closed",
-                "provider_id": "gravity.resource/file-host"
+                "provider_id": "uniform.resource/file-host"
               }
             ]
           },
@@ -395,7 +395,7 @@
             "terminal_operations": [
               {
                 "operation": ":closed",
-                "provider_id": "gravity.resource/file-host"
+                "provider_id": "uniform.resource/file-host"
               }
             ]
           }
@@ -414,7 +414,7 @@
         {
           "resource_id": "file-1",
           "terminal_state": ":closed",
-          "provider_id": "gravity.resource/file-host"
+          "provider_id": "uniform.resource/file-host"
         }
       ],
       "exceptional_cleanup_records": [
@@ -436,13 +436,13 @@
       "id": "raw-mmio-audited",
       "kind": ":raw-memory",
       "source_span": {
-        "source": "drivers/mmio.gravity",
+        "source": "drivers/mmio.uform",
         "line": 44,
         "column": 5
       },
       "active_profile": ":kernel",
       "memory_regime": ":mmio",
-      "provider_id": "gravity.kernel/mmio-provider",
+      "provider_id": "uniform.kernel/mmio-provider",
       "safety_outcome": ":unsafe-island",
       "type_facts": {
         "address_type": "MMIO[U32]",

@@ -8,11 +8,11 @@ tree22e79703f29a2a2bab3195d11fa8bfdde31f3a9a. This declaration precedes
 implementation and supplies no implementation or integration credit.
 
 The bounded change moves the existing Reader diagnostic request resolver into
-gravity.diagnostics through explicit canonical-digest and missing-request
+uniform.diagnostics through explicit canonical-digest and missing-request
 operations. The Reader wrapper retains its rule and native canonical encoder.
 The stage will also orchestrate private C15 record construction, full-request
 digest binding and fresh source verification from the separate original eleven
-fields. Gravity C15 continues to own schema, phase availability and substitution
+fields. Uniform C15 continues to own schema, phase availability and substitution
 decisions. The seed operations remain trusted host inputs, not authenticated
 source admission or proof of a correct operation provider.
 
@@ -26,7 +26,7 @@ original fields, digest requests and complete results must retain provenance.
 
 ## Dependency and acceptance boundary
 
-gravity.diagnostics requires only clojure.core. Bootstrap supplies compiler,
+uniform.diagnostics requires only clojure.core. Bootstrap supplies compiler,
 runtime, canonical EDN v1/SHA-256 and Reader failure operations. The stage must
 not import Bootstrap or execute the pinned Reader/H6 or historical authenticated
 pipeline to create evidence. Existing C15 source is unchanged; the separate
@@ -38,7 +38,7 @@ secret classification/redaction, rendering, canonical stream verification,
 upstream source authentication, full C15 conformance, migration, release,
 self-hosting and seed retirement remain outside this increment. The existing
 source verifier's digest-recomputation nonclaim is preserved; a native host
-digest call is a development observation, not a new Gravity proof.
+digest call is a development observation, not a new Uniform proof.
 
 Focused positive and adversarial tests, affected carrier and native C15 tests,
 language boundary, docs/roadmap/governance, exact contextual lint, independent
@@ -53,10 +53,10 @@ verify-private-record. The existing Reader wrapper forwards the same data and
 retains a late canonical-digest Var plus its original missing-request rule.
 Its complete component text is conserved apart from that wrapper; normalized
 resolver body equality is checked against the frozen base. No Reader source,
-pin, canonical encoder, semantic rule, CI policy or Gravity C15 source changes.
+pin, canonical encoder, semantic rule, CI policy or Uniform C15 source changes.
 The existing component's test dependencies now declare the real C15 import.
 
-The complete current Gravity C15 source compiles with108 functions and source
+The complete current Uniform C15 source compiles with108 functions and source
 SHA-2564dea49ae632a5d07399ec5db45112103f44c510534b097a1199c7720da86aacf.
 The native C15 validator rejects an actual empty artifact with C15-SCHEMA.
 A new private diagnostic about that schema failure uses its actual rule and

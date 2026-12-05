@@ -27,41 +27,41 @@ for this compiled app path.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-domain-proof
+:uniform/stage0-hosted-core-compiled-domain-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-manifest.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-manifest.uform`
   rejects incomplete compiled domain slice manifests using `P09-MANIFEST`.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-broad-claim.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-broad-claim.uform`
   rejects platform-wide or provider-wide replacement claims using `P09-CLAIM`.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-accepted-fixture.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-accepted-fixture.uform`
   rejects domain claims without accepted fixture evidence using `P09-ACCEPTED`.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-rejected-fixture.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-rejected-fixture.uform`
   rejects domain claims without rejected fixture evidence using `P09-REJECTED`.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-conformance.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-conformance.uform`
   rejects domain claims without conformance evidence using `P09-CONFORMANCE`.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-metadata-loss.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-metadata-loss.uform`
   rejects compiler/tooling domain metadata loss using `DOM17-METADATA`.
 
 ## Artifact
@@ -108,20 +108,20 @@ Ran 154 tests containing 8738 assertions.
 Direct accepted probes:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
-clojure -M:gravity run-compiled examples/core-app.gravity
-clojure -M:gravity hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
+clojure -M:uniform run-compiled examples/core-app.uform
+clojure -M:uniform hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-manifest.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-broad-claim.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-accepted-fixture.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-rejected-fixture.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-conformance.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-metadata-loss.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-manifest.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-broad-claim.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-accepted-fixture.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-rejected-fixture.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-conformance.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-domain-metadata-loss.uform
 ```
 
 The rejected probes emit `P09-MANIFEST`, `P09-CLAIM`, `P09-ACCEPTED`,

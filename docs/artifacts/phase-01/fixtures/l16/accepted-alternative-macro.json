@@ -8,7 +8,7 @@
       "provider_id": "custom.macros/typed-expander",
       "redaction_policy": ":public",
       "replay_policy": ":content-digest",
-      "source_span": "app/codegen.gravity:8"
+      "source_span": "app/codegen.uform:8"
     },
     {
       "effect": ":compiler/read-ir",
@@ -18,7 +18,7 @@
       "provider_id": "custom.macros/typed-expander",
       "redaction_policy": ":public",
       "replay_policy": ":content-digest",
-      "source_span": "app/codegen.gravity:9"
+      "source_span": "app/codegen.uform:9"
     }
   ],
   "cache_decision": {
@@ -37,14 +37,14 @@
   },
   "expansion_trace": {
     "active_facets": [
-      ":gravity.facet.schema"
+      ":uniform.facet.schema"
     ],
     "generated_origin_chain": [
       {
         "macro_symbol": "derive-json",
         "phase": "macro-invocation",
         "provider_id": "custom.macros/typed-expander",
-        "source": "app/codegen.gravity:8"
+        "source": "app/codegen.uform:8"
       }
     ],
     "hygiene_operations": [
@@ -112,7 +112,7 @@
     "runtime_capture": false
   },
   "provider": {
-    "artifact_schema": ":gravity.macro/trace-v1",
+    "artifact_schema": ":uniform.macro/trace-v1",
     "build_effects": [
       ":build/read-file",
       ":compiler/read-ir"
@@ -120,7 +120,7 @@
     "cache_policy": ":input-sensitive",
     "determinism": ":deterministic-with-replay",
     "facets": [
-      ":gravity.facet.schema"
+      ":uniform.facet.schema"
     ],
     "grants": [
       {
@@ -157,7 +157,7 @@
       ":native",
       ":meta"
     ],
-    "reference_suite": ":gravity.conformance/macro-l4",
+    "reference_suite": ":uniform.conformance/macro-l4",
     "syntax_object_guarantees": [
       "kind",
       "children",

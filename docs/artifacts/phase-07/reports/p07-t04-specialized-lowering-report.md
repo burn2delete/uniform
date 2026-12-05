@@ -17,18 +17,18 @@ Status: complete (stage0 specialized GPU/HDL/workflow/query/mobile lowering capa
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b8-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b9-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b10-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b11-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b12-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b8-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b9-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b10-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b11-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b12-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t04-specialized-lowering-proof.edn`
 
 The `specialized-lowering` command emits
-`:gravity/stage0-specialized-lowering-artifact` from the current P07-T01
+`:uniform/stage0-specialized-lowering-artifact` from the current P07-T01
 backend interface artifact. It records target-lowering manifests for GPU, HDL,
 workflow graph, query/relational, and mobile backends; GPU host-device boundary,
 launch, memory, transfer, synchronization, and math-certificate records; HDL
@@ -44,19 +44,19 @@ diagnostics; and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform specialized-lowering bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-specialized-lowering-artifact,
+{:kind :uniform/stage0-specialized-lowering-artifact,
  :task "P07-T04",
- :targets [:gravity.backend/gpu
-           :gravity.backend/hdl
-           :gravity.backend/workflow-graph
-           :gravity.backend/query-relational
-           :gravity.backend/mobile],
+ :targets [:uniform.backend/gpu
+           :uniform.backend/hdl
+           :uniform.backend/workflow-graph
+           :uniform.backend/query-relational
+           :uniform.backend/mobile],
  :artifact-manifests 5,
  :diagnostics 51,
  :negative-results 51,

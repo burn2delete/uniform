@@ -41,7 +41,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -77,9 +77,9 @@
     "tools/validate_architecture_authority.clj",
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-24.md",
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-topology-erratum-v18-attempt-27.md",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_b16_binding_bound_test.clj",
-    "bootstrap/gravity/p15_s23/compiler.gravity",
-    "bootstrap/gravity/src/gravity/checked_core.gravity"
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_b16_binding_bound_test.clj",
+    "bootstrap/uniform/p15_s23/compiler.uform",
+    "bootstrap/uniform/src/uniform/checked_core.uform"
   ],
   "history": [
     {

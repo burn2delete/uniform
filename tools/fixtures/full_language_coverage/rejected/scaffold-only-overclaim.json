@@ -4,10 +4,10 @@
     "docs/artifacts/example-proof.edn"
   ],
   "claimedFullLanguageComplete": true,
-  "gravityAuthoredImplementation": [],
+  "uniformAuthoredImplementation": [],
   "proofCommands": [],
-  "publicGravityAcceptedProof": [],
-  "publicGravityRejectedProof": [],
+  "publicUniformAcceptedProof": [],
+  "publicUniformRejectedProof": [],
   "rejectedFixtures": [],
   "scaffoldOnlyCoverage": true,
   "stableDiagnostics": []

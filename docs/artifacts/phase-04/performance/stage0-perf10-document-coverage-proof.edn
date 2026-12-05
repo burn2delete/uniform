@@ -7,18 +7,18 @@
  :status :passed
  :implementation-surface
  {:command "realtime-governance"
-  :entrypoint :gravity.bootstrap/realtime-governance-file-artifact
-  :artifact-kind :gravity/stage0-realtime-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.gravity"
+  :entrypoint :uniform.bootstrap/realtime-governance-file-artifact
+  :artifact-kind :uniform/stage0-realtime-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/realtime-elision-proof-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-dominance.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-invalidated.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-residual.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-policy.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-backend.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-certificate.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-elision-sourcemap.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/realtime-elision-proof-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-dominance.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-invalidated.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-residual.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-policy.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-backend.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-certificate.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-elision-sourcemap.uform"]}
  :accepted-behavior
  ["check elision records name erased check, proof, pass, profile, target, IR node, source map, certificate, residual checks, invalidation outcome, and backend preservation"
   "bounds, overflow, division, shift, null, initialization, lifetime, borrow, linear, race, taint, and capability policy checks are represented"

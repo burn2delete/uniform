@@ -16,15 +16,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compile-time-evaluation.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-compile-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compile-time-evaluation.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-compile-*.uform`
 - `docs/artifacts/phase-01/compile-time/stage0-l12-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `compile-time-evaluation.gravity` fixture is checked through the
+The accepted `compile-time-evaluation.uform` fixture is checked through the
 Clojure stage0 typed/effected core pass. Its namespace metadata declares build
 grants, hermetic inputs, target manifests, replay policy, strict cache policy,
 and the compile-time language facet.
@@ -63,13 +63,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/compile-time-evaluation.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/compile-time-evaluation.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -79,7 +79,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 19 tests containing 771 assertions.
 0 failures, 0 errors.

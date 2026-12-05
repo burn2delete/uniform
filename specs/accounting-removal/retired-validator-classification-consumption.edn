@@ -199,7 +199,7 @@
    [{:at [3 2 2 2 2 2 2 1],
      :historical
      [cold-type
-      {:kind :gravity.type/vector,
+      {:kind :uniform.type/vector,
        :shape :literal,
        :element-types (get scanned :types)}
       actual
@@ -212,7 +212,7 @@
       (+ used 0)],
      :main
      [cold-type
-      {:kind :gravity.type/vector,
+      {:kind :uniform.type/vector,
        :shape :literal,
        :element-types (get scanned :types)}
       actual
@@ -271,7 +271,7 @@
   "100627a70b6e40bc3dd53360ee7d47760b21b4b5b3f903d5ca21b3776ed7b37b",
   "specs/accounting-removal/retired-validator-return-envelope.edn"
   "084a90ba845d88bf4ffa909a5483fde14f919de6a53d3d25d79f6c660680de5a",
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
   "specs/accounting-removal/preserved-source-inventory.edn"
   "ab1bba9f55312be5cd7c84d2628f54dbd2fe3e23f625764df0a9b757fb4828a0"},

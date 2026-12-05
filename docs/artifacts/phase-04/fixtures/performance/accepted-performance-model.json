@@ -1,6 +1,6 @@
 {
   "kind": "performance-model-input",
-  "package": "gravity.performance.phase04",
+  "package": "uniform.performance.phase04",
   "module": "perf/vector-sum",
   "performance_claim": {
     "claim_id": "bounds-elision/vector-sum/native-x86",
@@ -34,7 +34,7 @@
         ":fma"
       ],
       "os": "darwin-test",
-      "compiler": "gravityc-phase04-contract",
+      "compiler": "uniformc-phase04-contract",
       "backend": "llvm-contract",
       "runtime_provider": "minimal-native-1",
       "memory_provider": "arena-1",
@@ -66,7 +66,7 @@
       "target-feature-report"
     ],
     "source_span": {
-      "source": "fixtures/perf/vector_sum.gravity",
+      "source": "fixtures/perf/vector_sum.uform",
       "line": 8,
       "column": 12
     }
@@ -102,7 +102,7 @@
         "check-elision-certificate"
       ],
       "source_span": {
-        "source": "fixtures/perf/vector_sum.gravity",
+        "source": "fixtures/perf/vector_sum.uform",
         "line": 8,
         "column": 12
       }
@@ -133,7 +133,7 @@
       "profile": ":native",
       "target": "llvm-x86_64-linux",
       "source_span": {
-        "source": "fixtures/perf/protocol.gravity",
+        "source": "fixtures/perf/protocol.uform",
         "line": 11,
         "column": 4
       }
@@ -162,7 +162,7 @@
       "profile": ":native",
       "target": "llvm-x86_64-linux",
       "source_span": {
-        "source": "fixtures/perf/pipeline.gravity",
+        "source": "fixtures/perf/pipeline.uform",
         "line": 5,
         "column": 7
       }
@@ -245,7 +245,7 @@
         "source-map"
       ],
       "source_span": {
-        "source": "fixtures/perf/fixed_map.gravity",
+        "source": "fixtures/perf/fixed_map.uform",
         "line": 3,
         "column": 1
       }
@@ -305,7 +305,7 @@
         "working_set": "1m-particles"
       },
       "source_span": {
-        "source": "fixtures/perf/particle.gravity",
+        "source": "fixtures/perf/particle.uform",
         "line": 1,
         "column": 1
       }
@@ -337,7 +337,7 @@
           ":fma"
         ],
         "os": "darwin-test",
-        "compiler": "gravityc-phase04-contract",
+        "compiler": "uniformc-phase04-contract",
         "backend": "llvm-contract",
         "runtime_provider": "minimal-native-1",
         "memory_provider": "arena-1",
@@ -375,7 +375,7 @@
         "source_revision": "phase04-contract"
       },
       "source_span": {
-        "source": "fixtures/perf/vector_sum.gravity",
+        "source": "fixtures/perf/vector_sum.uform",
         "line": 1,
         "column": 1
       }
@@ -391,7 +391,7 @@
         "source_hash": "sha256:source",
         "typed_core_hash": "sha256:typed",
         "mir_hash": "sha256:mir",
-        "compiler": "gravityc-phase04-contract",
+        "compiler": "uniformc-phase04-contract",
         "profile": ":native",
         "target": "llvm-x86_64-linux",
         "workload": "checkout",
@@ -423,7 +423,7 @@
         }
       ],
       "source_span": {
-        "source": "fixtures/perf/checkout.gravity",
+        "source": "fixtures/perf/checkout.uform",
         "line": 4,
         "column": 1
       }
@@ -513,7 +513,7 @@
         ]
       },
       "source_span": {
-        "source": "fixtures/perf/pricing.gravity",
+        "source": "fixtures/perf/pricing.uform",
         "line": 12,
         "column": 1
       }
@@ -562,7 +562,7 @@
         "evidence": "bench/saxpy-cache-tiling"
       },
       "source_span": {
-        "source": "fixtures/perf/saxpy.gravity",
+        "source": "fixtures/perf/saxpy.uform",
         "line": 9,
         "column": 3
       }
@@ -607,7 +607,7 @@
       "worst_case_path": "report/control-loop-wcet",
       "failure_mode": ":reject-build",
       "source_span": {
-        "source": "fixtures/perf/control_loop.gravity",
+        "source": "fixtures/perf/control_loop.uform",
         "line": 2,
         "column": 1
       }
@@ -629,7 +629,7 @@
       "certificate": "cert/check-elision/bounds",
       "source_map": "sourcemap/slice-get",
       "source_span": {
-        "source": "fixtures/perf/vector_sum.gravity",
+        "source": "fixtures/perf/vector_sum.uform",
         "line": 8,
         "column": 12
       }
@@ -860,7 +860,7 @@
       "fingerprint": {
         "hardware": "x86_64-test-host",
         "os": "darwin-test",
-        "compiler": "gravityc-phase04-contract"
+        "compiler": "uniformc-phase04-contract"
       },
       "guards": [
         "(feature? :avx2)",
@@ -883,12 +883,12 @@
   "proof_index": {
     "proof/range/vector-index": {
       "kind": ":range-proof",
-      "checker": "gravity.proof/range-check",
+      "checker": "uniform.proof/range-check",
       "result": ":accepted"
     },
     "proof/int-range/sum": {
       "kind": ":integer-range-proof",
-      "checker": "gravity.proof/int-range-check",
+      "checker": "uniform.proof/int-range-check",
       "result": ":accepted"
     }
   },

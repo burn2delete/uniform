@@ -8,7 +8,7 @@
         "end_byte": 82,
         "end_column": 20,
         "end_line": 5,
-        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.uform",
         "start_byte": 73,
         "start_column": 11,
         "start_line": 5
@@ -24,7 +24,7 @@
         "end_byte": 122,
         "end_column": 18,
         "end_line": 9,
-        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.uform",
         "start_byte": 109,
         "start_column": 5,
         "start_line": 9
@@ -41,7 +41,7 @@
         "end_byte": 271,
         "end_column": 18,
         "end_line": 19,
-        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.uform",
         "start_byte": 256,
         "start_column": 3,
         "start_line": 19
@@ -56,13 +56,13 @@
         "end_byte": 311,
         "end_column": 25,
         "end_line": 22,
-        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.uform",
         "start_byte": 289,
         "start_column": 3,
         "start_line": 22
       }
     }
   ],
-  "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.gravity",
+  "source": "docs/artifacts/phase-01/fixtures/l9/accepted-error-handling.uform",
   "workflow_failure_records": []
 }

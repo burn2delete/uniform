@@ -76,7 +76,7 @@ single Clojure definition in a private model namespace. Its process wait,
 capture, finalization and interruption dependencies are model functions. The
 broker acquisition and release functions are replaced with identity-checked
 in-memory models; the fake Process never launches and refuses wait, exit
-observation or termination. Neither the runner/planner nor Bootstrap/Gravity
+observation or termination. Neither the runner/planner nor Bootstrap/Uniform
 namespaces are required. These controls do not execute the genuine runtime
 implementation and do not claim actual OS/lease behavior.
 
@@ -94,7 +94,7 @@ behavior. The repository language-boundary gate is separate tooling evidence.
 
 Independent affected source review is required before this candidate receives
 acceptance. No actual child, lease acquisition, process probe, ALIAS selector,
-Gravity/compiler runtime, publication, CI, merge or held retry is performed.
+Uniform/compiler runtime, publication, CI, merge or held retry is performed.
 All original denied/unknown operations and the original blocked goal remain
 unchanged. This creates no blanket prohibition or bespoke binding prerequisite
 for ordinary permitted development selections.

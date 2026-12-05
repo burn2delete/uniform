@@ -9,7 +9,7 @@ The original independent source base is main
 the unmerged effects graph candidate in PR699. That candidate's failed
 Resolution check remains a separate nonpassing observation.
 
-Move the existing native C15 record and stable-ID bodies into gravity.diagnostics.
+Move the existing native C15 record and stable-ID bodies into uniform.diagnostics.
 The stage consumes explicit span/hash/identity operations, diagnostic fields,
 source paths, primary artifact, facts, remediation and optional related/origin/
 redaction/lifecycle data. It emits the existing diagnostic record, ordering key
@@ -42,7 +42,7 @@ Both imported input text hashes verify; both diagnostic IDs recompute under
 the unchanged legacy preimage protocol. The IDs differ between spellings
 because the retained facts contain their distinct actual source paths:
 
-- gravity: diag-5bd08a38f040f4069d2c1390839b2a0ea3c113691c3a69106cbec67b3b0961e7.
+- uniform: diag-5bd08a38f040f4069d2c1390839b2a0ea3c113691c3a69106cbec67b3b0961e7.
 - qst: diag-28d25cce3d2a72a9680c314539659eb2613e64055b09c57b75b23d7d82cf2a66.
 
 The C15 bootstrap-free suite passes 6 tests / 87 assertions; the existing base
@@ -74,7 +74,7 @@ That exact candidate was not independently accepted for integration.
 
 The correction adds those existing component IDs, attaches the namespace
 contract to all four public Vars and checks each API's arity metadata. An
-ownership regression compares the manifest with the stage's declared Gravity
+ownership regression compares the manifest with the stage's declared Uniform
 dependencies and the test file's actual imports. No component count, catalog
 entry or registration changes. C15 now passes 6 / 95; ownership passes
 22 / 824; language passes 6 / 11. All six changed Clojure paths pass contextual
@@ -150,7 +150,7 @@ policy are inherited unchanged. This is working-source evidence, not a claim
 that the earlier failed candidate passed. A later actual-main composition and
 fresh exact integration checks remain required.
 
-C15's availability rule and the Gravity C15 owner's context/primary predicates
+C15's availability rule and the Uniform C15 owner's context/primary predicates
 govern the correction. `diagnostic-record` accepts explicit optional `:profile`,
 `:target` and `:syntax-id`; absent values remain present as nil. It does not
 derive syntax identity from a form index. The native records facade and

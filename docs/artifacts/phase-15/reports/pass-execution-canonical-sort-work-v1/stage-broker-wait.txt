@@ -1,4 +1,4 @@
-Execution error (ExceptionInfo) at gravity.self-hosting.sh01-host-resource-broker/fail! (sh01_host_resource_broker.clj:50).
+Execution error (ExceptionInfo) at uniform.self-hosting.sh01-host-resource-broker/fail! (sh01_host_resource_broker.clj:50).
 SH-01 broker timed out waiting for host-wide capacity
 
 Full report at:

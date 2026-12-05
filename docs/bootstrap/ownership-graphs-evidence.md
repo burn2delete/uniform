@@ -6,8 +6,8 @@ D1/D2/D3/D6/D8/D9, L10, SAFE2-SAFE5, C1/C7-C11/C15, BOOT8 and
 TEST2 govern this increment. Its base is actual main
 e7c91f68587b2ac0dcdd90a8dbd70dcc5509ebb8, tree
 d6d9872288a5c658bb5b923047870a4f4481365b. Move only the existing two
-native graph projection bodies from gravity.c9-ownership-checker.graphs
-into gravity.ownership. Preserve the helper's existing names/arities as
+native graph projection bodies from uniform.c9-ownership-checker.graphs
+into uniform.ownership. Preserve the helper's existing names/arities as
 compatibility wrappers and keep facade interposition unchanged.
 
 The added native-ownership-graph API takes source-span, node-ids and node
@@ -39,9 +39,9 @@ It records five explicit native projection cases, three callback failures
 and an actual incompatible-owner-key collection failure. These graph inputs
 and their spans/status labels are supplied test data, not authenticated C8.
 
-Separately, four actual paired .gravity/.qst normalized-transition fixture
-plans and the current Gravity ownership engine plan compile with recomputed
-identities. Actual Gravity execution accepts eight normalized requests and
+Separately, four actual paired .uform/.qst normalized-transition fixture
+plans and the current Uniform ownership engine plan compile with recomputed
+identities. Actual Uniform execution accepts eight normalized requests and
 rejects twenty-eight with their existing rule ids. Full source bytes/hashes,
 plans, requests, results and their declared fixture spans are retained. These
 observations establish no source/Core/C8 admission. The unchanged owning
@@ -54,7 +54,7 @@ at C2-HASH / exact-regular-pinned-sh03-reader-source: expected Reader bytes
 /var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/clojure-989257543689436270.edn.
 No source artifact or physical C9 refusal result was produced by that control.
 It is not retried, repinned, transferred or used for acceptance. The native
-data API and preexisting normalized Gravity fixture boundary are independent;
+data API and preexisting normalized Uniform fixture boundary are independent;
 they do not substitute for that refused source authentication.
 
 Acceptance requires exact two-body and surrounding-source conservation,
@@ -67,7 +67,7 @@ committed lint, independent acceptance, own CI and integration evidence
 remain outstanding.
 
 The working extraction passes 8 owning tests / 208 assertions, including
-actual normalized Gravity fixture compilation/execution, golden owner
+actual normalized Uniform fixture compilation/execution, golden owner
 numbering and sorted-map order, source-record identity, profile/target
 transport, every borrow callback/fallback, facade interposition, exception
 identity and failure barriers. The standalone C9 regression passes 4 / 94
@@ -88,7 +88,7 @@ pin or authority gate was changed to obtain a pass.
 The existing owner-kind cycle, example move/consume/borrow records, completion
 labels and conflict-analysis outcomes remain native compatibility data.
 They do not become canonical ownership, borrow or lifetime analysis by moving
-namespaces. The separately executed Gravity normalized-transition kernel
+namespaces. The separately executed Uniform normalized-transition kernel
 retains its existing semantic ownership and limited fixture boundary.
 
 No source/Core/C8 authentication, region/arena/linear analysis, grant,

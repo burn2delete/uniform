@@ -16,18 +16,18 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/alternative-memory.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-altmem-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/alternative-memory.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-altmem-*.uform`
 - `docs/artifacts/phase-01/alternative-memory/stage0-l18-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `alternative-memory.gravity` fixture is checked through the
+The accepted `alternative-memory.uform` fixture is checked through the
 Clojure stage0 typed/effected core pass. It records a selected alternative
 memory provider and proves that memory-provider variation still preserves
-Gravity safe-code outcomes: `:proven-safe`, `:runtime-checked`, `:rejected`,
+Uniform safe-code outcomes: `:proven-safe`, `:runtime-checked`, `:rejected`,
 or `:unsafe-island`.
 
 The emitted artifact records:
@@ -77,13 +77,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-memory.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-memory.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -93,7 +93,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 21 tests containing 904 assertions.
 0 failures, 0 errors.

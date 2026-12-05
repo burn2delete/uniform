@@ -21,9 +21,9 @@ fabricated.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-git-object-evidence-publication-v9-pre-evidence-erratum-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-pin-free-publication-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-v9-pre-evidence-erratum-v1.md",
@@ -123,7 +123,7 @@ descriptor. `A9-TERMINAL-MANIFEST-ENTRY-E1` is the exact eight-key ledger row.
 `A9-STAGE-RESULT-E1` has exactly:
 
 ```clojure
-{:schema :gravity/sh07-b51-a9-stage-result-e1
+{:schema :uniform/sh07-b51-a9-stage-result-e1
  :stage :a9
  :content {:commit C :tree T}
  :a9-artifact-descriptors A9-ARTIFACT-DESCRIPTORS-E1
@@ -201,7 +201,7 @@ The first milestone is renamed from `:a9-architecture-integrated` to
 `:a9-terminal-record-integrated`; phase prefix lengths remain `[1 4 6 7 9]`.
 The old A9 lifecycle artifact tag is removed from `V9-TAG-REGISTRY`, and its
 old hash domain is removed from `H-DOMAIN-REGISTRY`.
-`:gravity/sh07-b51-a9-stage-result-e1` is added to `V9-TAG-REGISTRY` only. It
+`:uniform/sh07-b51-a9-stage-result-e1` is added to `V9-TAG-REGISTRY` only. It
 has no independent H identity. Any old A9 lifecycle receipt, generic A9
 governance result, preservation root, ownership result, or cleanup projection
 is forbidden.
@@ -227,7 +227,7 @@ The two global ownership booleans in `V9-OWNERSHIP-PLAN` are replaced by exact
 stage scopes. `V9-OWNERSHIP-PLAN-E1` has exactly:
 
 ```clojure
-{:schema :gravity/sh07-b51-v9-ownership-plan-e1
+{:schema :uniform/sh07-b51-v9-ownership-plan-e1
  :allocations [[0 :a9 :master-coordinator A9-PATHS-E1]
                [1 :i9 :master-coordinator I9-LIFECYCLE-PATHS]
                [2 :e9 :master-coordinator E9-PATHS]
@@ -250,9 +250,9 @@ literal or governance-path-spec grammar as V9. `READ-ONLY-PATHS` and every
 non-A9 allocation are unchanged. Allocation 0 attributes the immutable A9
 prerequisite paths only; it is not a reservation, handoff, ownership-result, or
 cleanup claim. `PLAN-ID-E1` is
-`H([:gravity/sh07-b51-v9-ownership-plan-e1
+`H([:uniform/sh07-b51-v9-ownership-plan-e1
 PLAN-WITHOUT-PLAN-ID])`. The old ownership-plan tag and H domain are removed
-from both registries; `:gravity/sh07-b51-v9-ownership-plan-e1` is added to both.
+from both registries; `:uniform/sh07-b51-v9-ownership-plan-e1` is added to both.
 
 The generic `OWNERSHIP-RESULT` remains normative only for I9, G9, and P9, the
 three stages for which V9's row plan selects an authenticated ownership result
@@ -287,8 +287,8 @@ exactly:
 The five coordinates, delimiter checks, adjacency bytes, source paths, load
 ordinals, form ordinals, owners, RHS kinds, mask bytes, and preimage span/file
 algorithms are unchanged from V9. Every RHS at C must be exactly
-`:gravity/provisional-no-authority`. `PREIMAGE-ROOT` retains V9's
-`:gravity/sh07-b51-masked-source-root-v1` domain over the closed coordinates
+`:uniform/provisional-no-authority`. `PREIMAGE-ROOT` retains V9's
+`:uniform/sh07-b51-masked-source-root-v1` domain over the closed coordinates
 and two masked preimage file descriptors. PRE contains no postimage span,
 postimage file, final digest, final carrier, E9 blob, or descendant identity.
 

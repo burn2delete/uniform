@@ -10,7 +10,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 The `:formal` profile targets proof-oriented compilation, symbolic execution,
 formal semantics, theorem checking, certificate validation, proof-carrying
 packages, exact or interval math, and machine-checkable safety evidence. It
-narrows Gravity to deterministic, proof-checkable behavior or to explicit
+narrows Uniform to deterministic, proof-checkable behavior or to explicit
 assumptions recorded in proof artifacts.
 
 The profile may reject implementation conveniences that cannot be modeled by the
@@ -95,7 +95,7 @@ Proof code declares claims:
    :where (<= -1 x 1)
    :claim (<= (abs (- (fast-sin x) (sin x))) 1e-7)
    :mode :interval
-   :trusted-kernel :gravity.proof/kernel-v1})
+   :trusted-kernel :uniform.proof/kernel-v1})
 ```
 
 The compiler emits theorem summary, assumptions, proof method, provider, and
@@ -166,15 +166,15 @@ span, assumption, profile, target, and failed check.
 
 ## Rejected Designs
 
-Gravity rejects formal claims without machine-readable assumptions.
+Uniform rejects formal claims without machine-readable assumptions.
 
-Gravity rejects floating or elementary math proofs under hidden target defaults.
+Uniform rejects floating or elementary math proofs under hidden target defaults.
 
-Gravity rejects unsafe code in formal namespaces.
+Uniform rejects unsafe code in formal namespaces.
 
-Gravity rejects imported proof artifacts accepted by name alone.
+Uniform rejects imported proof artifacts accepted by name alone.
 
-Gravity rejects solver or proof-provider trust not represented in artifacts.
+Uniform rejects solver or proof-provider trust not represented in artifacts.
 
 ## Conformance Criteria
 

@@ -1,6 +1,6 @@
 # Phase 0 - Foundation and Thesis
 
-Defines what Gravity is, why it exists, and which constraints keep the project coherent.
+Defines what Uniform is, why it exists, and which constraints keep the project coherent.
 
 Phase 0 is the dependency root for the whole documentation set. The PDF's required chain is:
 
@@ -13,16 +13,16 @@ Vision -> Architecture -> Terminology -> Syntax -> Core Semantics -> Namespaces
 
 No downstream document may weaken these commitments:
 
-- Gravity is one homoiconic language and one semantic model, not one universal runtime.
+- Uniform is one homoiconic language and one semantic model, not one universal runtime.
 - Profiles are compile-time contracts for legal forms, effects, capabilities, memory, runtime, and target lowering.
-- Safe Gravity has no undefined behavior; unsafe behavior is explicit, typed, capability-gated, effect-tracked, auditable, and mechanically checkable.
+- Safe Uniform has no undefined behavior; unsafe behavior is explicit, typed, capability-gated, effect-tracked, auditable, and mechanically checkable.
 - Builds are hermetic by default. Build-time file, environment, network, and shell access are explicit effects.
 - Schemas, workflows, agents, proofs, diagnostics, and benchmark evidence are artifacts in the same graph as binaries and libraries.
 - The canonical AI review effect is `:ai/human-review`; approval is one possible human-review decision, not a separate ambient authorization path.
 
 ## Documents
 
-- [001 D0 - Gravity Vision & Design Thesis](001-d0-gravity-vision-and-design-thesis.md)
+- [001 D0 - Uniform Vision & Design Thesis](001-d0-uniform-vision-and-design-thesis.md)
 - [002 D1 - System Architecture Overview](002-d1-system-architecture-overview.md)
 - [003 D2 - Implementation Roadmap & Milestones](003-d2-implementation-roadmap-and-milestones.md)
 - [004 D3 - Terminology & Concept Model](004-d3-terminology-and-concept-model.md)

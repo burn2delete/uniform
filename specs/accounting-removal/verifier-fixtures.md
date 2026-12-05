@@ -25,7 +25,7 @@ proof that either source spelling executed successfully.
 
 The preserved work-ledger source defines `tone`, returning Keyword through an
 ordinary present Map lookup. The qualified source defines `shade`, returning
-Keyword through `gravity.core/get`. These are real source/typing/verification
+Keyword through `uniform.core/get`. These are real source/typing/verification
 cases; the first basename does not make its behavior accounting-only.
 
 [The census](verifier-fixtures-census.edn) compares thirty complete relevant C7
@@ -52,7 +52,7 @@ callback/cycle safety, imported carriers and policy APIs are not accepted here.
 
 ## Fixtures and genuine controls
 
-All four original `.gravity`/`.qst` files are copied byte for byte under
+All four original `.uform`/`.qst` files are copied byte for byte under
 `bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/`. Both pairs have equal
 bytes. The original accepted paths remain historical source identities; the new
 copies are outside accepted fixtures. No contents, namespace or operator spelling
@@ -70,7 +70,7 @@ new budget requirement.
 
 The new fresh-verification control uses the actual existing source-request
 constructor and public C7 producer/verifier, not the private comparison arenas.
-For each `.gravity` fixture it checks source/companion bytes, actual Keyword
+For each `.uform` fixture it checks source/companion bytes, actual Keyword
 returns, the expected Map-get fact, nonempty type/constraint products and a fresh
 passed result with complete expected/candidate equality. Eight candidate
 mutations per fixture alter schema version, status, typed types, constraint
@@ -87,10 +87,10 @@ byte copies, equal pairs, unique definitions, thirty production correspondences
 and eight candidate mutations. The generator and invocation are retained locally;
 the generator digest is in the census. Production source equals the parent bytes.
 
-`clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`
+`clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`
 passed 6 tests / 11 assertions. Contextual SH08 clj-kondo reports zero errors /
 71 warnings, exactly the parent's finding multiset. Canonical docs, full-language
-roadmap and whitespace checks passed. No Bootstrap, Gravity/compiler, C12,
+roadmap and whitespace checks passed. No Bootstrap, Uniform/compiler, C12,
 authenticated request, Effects/emitter, runtime, broker or held selector ran
 locally; the checks above are source/structure evidence only.
 
@@ -142,7 +142,7 @@ ordinary source/Core path, while keeping the pinned/default route fail-closed.
 The C7 importer is the current four-argument
 `sh08-ft-function-type-core-artifact-with-imports` API:
 `[core bindings forms imports]`. No allowance, work-policy, project-cost or
-admission quota is restored or renamed. The Gravity C7 production source is
+admission quota is restored or renamed. The Uniform C7 production source is
 unchanged; the additional Clojure paths are source-handoff adapters and their
 focused Syntax controls.
 
@@ -152,7 +152,7 @@ portable EDN form required by #643. The historical census still records thirty
 complete production forms, twenty-eight exact matches and two explicit
 differences; those differences are not normalized into equivalence.
 
-The fresh-verification loop uses each `.gravity` source through the current
+The fresh-verification loop uses each `.uform` source through the current
 Reader/Syntax/Macro handoff. Each `.qst` companion is read and compared for exact
 byte equality, but it is not independently executed as a second typed/runtime
 source. No paired execution or runtime value is claimed for `.qst`.
@@ -163,10 +163,10 @@ The first finite checks below are historical evidence from the immutable source
 input before this report repair and before normal composition. Logs are local
 evidence artifacts, not authority or release receipts:
 
-- `clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact ordinary-function-construction-preserves-semantic-results --exact qualified-map-get-construction-preserves-semantic-results --exact function-verifier-source-reconstruction-and-tampering --fail-fast`
+- `clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact ordinary-function-construction-preserves-semantic-results --exact qualified-map-get-construction-preserves-semantic-results --exact function-verifier-source-reconstruction-and-tampering --fail-fast`
   passed 3 tests / 78 assertions, 0 failures/errors;
   log `/tmp/uniform-pr599-focused.log`.
-- `clojure -J-Xmx2g -M:dev-test --namespace gravity.syntax.pipeline-test --exact genuine-paired-products-use-the-stage-and-preserve-identity --exact pinned-runtime-builds-the-real-plan-and-rechecks-cache-freshness --exact pinned-source-refuses-real-byte-length-and-content-drift --exact development-current-syntax-binding-is-explicit-and-unadmitted --exact development-current-syntax-rejects-selection-mode-and-source-tampering --fail-fast`
+- `clojure -J-Xmx2g -M:dev-test --namespace uniform.syntax.pipeline-test --exact genuine-paired-products-use-the-stage-and-preserve-identity --exact pinned-runtime-builds-the-real-plan-and-rechecks-cache-freshness --exact pinned-source-refuses-real-byte-length-and-content-drift --exact development-current-syntax-binding-is-explicit-and-unadmitted --exact development-current-syntax-rejects-selection-mode-and-source-tampering --fail-fast`
   passed 5 tests / 64 assertions, 0 failures/errors;
   log `/tmp/uniform-pr599-syntax-regression-focused.log`. The positive pinned
   plan-replay control was retired during composition because current main's
@@ -176,9 +176,9 @@ evidence artifacts, not authority or release receipts:
   synthetic current-byte oracle without admitting a pinned plan.
   Assertion accounting is explicit: 64 historical - 12 retired obsolete
   positive-pin assertions + 10 direct byte/hash-guard assertions = 62 final.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test --fail-fast`
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test --fail-fast`
   passed 6 tests / 11 assertions; log `/tmp/uniform-pr599-boundary.log`.
-- `clojure -M tools/validate_gravity_docs.clj` passed 240 docs / 19 indexes;
+- `clojure -M tools/validate_uniform_docs.clj` passed 240 docs / 19 indexes;
   log `/tmp/uniform-pr599-docs.log`.
 - `clojure -M tools/validate_full_language_roadmap.clj` passed its structural
   validation; log `/tmp/uniform-pr599-roadmap.log`.
@@ -188,7 +188,7 @@ The first composed tree then reran the affected controls:
 
 - The same three SH08 controls passed 3 tests / 78 assertions, 0 failures/errors;
   log `/tmp/uniform-pr599-current-merge-sh08.log`.
-- `clojure -J-Xmx2g -M:dev-test --namespace gravity.syntax.pipeline-test --exact genuine-paired-products-use-the-stage-and-preserve-identity --exact pinned-runtime-refuses-stale-source-before-plan-replay --exact pinned-source-refuses-current-source-after-quota-removal --exact pinned-source-guards-byte-count-and-content-hash --exact development-current-syntax-binding-is-explicit-and-unadmitted --exact development-current-syntax-rejects-selection-mode-and-source-tampering --fail-fast`
+- `clojure -J-Xmx2g -M:dev-test --namespace uniform.syntax.pipeline-test --exact genuine-paired-products-use-the-stage-and-preserve-identity --exact pinned-runtime-refuses-stale-source-before-plan-replay --exact pinned-source-refuses-current-source-after-quota-removal --exact pinned-source-guards-byte-count-and-content-hash --exact development-current-syntax-binding-is-explicit-and-unadmitted --exact development-current-syntax-rejects-selection-mode-and-source-tampering --fail-fast`
   passed 6 tests / 62 assertions, 0 failures/errors;
   log `/tmp/uniform-pr599-current-merge-syntax-guards.log`.
 - The paired resolution controls for pinned/default source admission and

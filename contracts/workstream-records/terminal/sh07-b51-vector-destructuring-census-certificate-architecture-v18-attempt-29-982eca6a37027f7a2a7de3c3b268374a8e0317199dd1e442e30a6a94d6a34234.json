@@ -26,14 +26,14 @@
       "checker A and checker B share traversal, normalization, reachability, ordering, row, or digest-schedule implementation",
       "certificate, expected M3, expected certificate id, expected root, sealer, runtime token, ownership, route, or external-link authority is caller supplied",
       "whole-value carrier equality occurs before bounded iterative shape/size preflight",
-      "certificate transport selects request-specific success/rejection or replaces Gravity-owned Root1/Root6 compact verification"
+      "certificate transport selects request-specific success/rejection or replaces Uniform-owned Root1/Root6 compact verification"
       ,"independent-review:undefined-or-cyclic-P29-and-no-admitted-certificate-value-location"
       ,"independent-review:D9-certificate-lacks-named-assumptions-and-result"
       ,"independent-review:carrier-equality-order-contradicts-bounded-preflight"
     ],
     "stable_diagnostics": ["AA001", "AA002", "AA003", "AA004", "AA005", "AA006", "AA007", "AA008", "C6-VERIFY", "L2-UNKNOWN-CORE-FORM", "L2-FUNCTION-ARITY", "L2-BUILTIN-ARITY", "L2-BUILTIN-ERROR"],
     "validation_commands": [
-      {"command": "clojure -M tools/validate_gravity_docs.clj", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -M tools/validate_uniform_docs.clj", "exit_code": 0, "result": "passed"},
       {"command": "git diff --check fd43aef695c8b4ed494c305f98ef298af56e8cd8..54e2de21bd81dac8b63b3eb3deff6d01d8c3d3a8", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/validate_full_language_roadmap.clj", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/validate_workstream_governance.clj", "exit_code": 0, "result": "passed"},
@@ -44,10 +44,10 @@
     "AGENTS.md", "D1", "D2", "D3", "D6", "D8", "D9", "L1", "L2", "C5", "C6", "C11", "BOOT7", "BOOT8", "TEST10", "TEST11", "TEST13",
     "docs/self-hosting-slice-backlog.md", "docs/self-hosting-slice-ownership.edn", "docs/workstream-governance.md", "docs/workstream-ledger-v2.md", "contracts/workstream-governance.json", "tools/validate_architecture_authority.clj",
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-topology-erratum-v18-attempt-28.md",
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj",
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00946-p15-s23-sh07-b51-runtime-machine.clj",
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v3.clj",
-    "bootstrap/gravity/p15_s23/compiler.gravity", "bootstrap/gravity/src/gravity/checked_core.gravity"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00946-p15-s23-sh07-b51-runtime-machine.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v3.clj",
+    "bootstrap/uniform/p15_s23/compiler.uform", "bootstrap/uniform/src/uniform/checked_core.uform"
   ],
   "history": [
     {

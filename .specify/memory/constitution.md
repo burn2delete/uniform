@@ -11,7 +11,7 @@ language contracts. Relative links here resolve from this file.
 
 Follow D0, D1, D2, D3, D6, D8 and D9 in the
 [foundation phase](../../docs/phase-00-foundation-and-thesis/README.md).
-Preserve Gravity semantics, compiler-stage boundaries, source provenance,
+Preserve Uniform semantics, compiler-stage boundaries, source provenance,
 effects/capabilities and safety evidence. Host behavior is not a language
 contract. Use positive and negative fixtures when the owning contract requires
 them. A passing structural check is not semantic conformance.

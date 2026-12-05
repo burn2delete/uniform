@@ -1,7 +1,7 @@
 {:nonclaims
  [:semantic-equivalence-from-names
   :historical-suite-passed
-  :fresh-Gravity-execution
+  :fresh-Uniform-execution
   :independent-acceptance
   :PR502-closure],
  :failure-disposition-proposal
@@ -16,17 +16,17 @@
  :preserved-head "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637"}],
  :scope
- {:gravity-source-evaluated false,
+ {:uniform-source-evaluated false,
   :compiler-runtime-or-Bootstrap-executed false,
   :reader-contracts-compared true,
   :production-and-original-tests-modified false},
@@ -52,8 +52,8 @@
    [[(if
       (keyword? (get descriptor :kind))
       (contains?
-       #{:gravity.type/applied-map-keys
-         :gravity.type/applied-private-map-keys}
+       #{:uniform.type/applied-map-keys
+         :uniform.type/applied-private-map-keys}
        (get descriptor :kind))
       false)
      (sh08-mkeys-constraint descriptor)]],
@@ -65,8 +65,8 @@
    [[(if
       (keyword? (get descriptor :kind))
       (contains?
-       #{:gravity.type/applied-map-keys
-         :gravity.type/applied-private-map-keys}
+       #{:uniform.type/applied-map-keys
+         :uniform.type/applied-private-map-keys}
        (get descriptor :kind))
       false)
      (sh08-mkeys-call-fact descriptor module)]],

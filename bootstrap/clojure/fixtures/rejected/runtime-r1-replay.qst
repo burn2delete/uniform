@@ -1,4 +1,0 @@
-(ns runtime.r1-replay
-  (:profile :distributed)
-  (:target :jvm)
-  (:metadata {:runtime {:selection {:fail :r1-replay}}}))

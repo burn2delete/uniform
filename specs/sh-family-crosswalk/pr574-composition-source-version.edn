@@ -146,8 +146,8 @@
  :source-commit "3f22e4be1ec73b85bec9dd1a47c5dea9732cdd63",
  :added-entries
  {:module-owners
-  ["bootstrap/clojure/src/gravity/source_interface_header.clj"
-   "bootstrap/clojure/test/gravity/source_interface_header_test.clj"],
+  ["bootstrap/clojure/src/uniform/source_interface_header.clj"
+   "bootstrap/clojure/test/uniform/source_interface_header_test.clj"],
   :reserved-leaf-modules ["source-interface-header"]},
  :status :pending-independent-affected-composition-review,
  :kind :pr574-current-main-ownership-composition,

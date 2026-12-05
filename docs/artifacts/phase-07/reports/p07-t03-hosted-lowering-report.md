@@ -15,16 +15,16 @@ Status: complete (stage0 hosted Wasm/JVM/JS-TS lowering capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b4-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b5-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b6-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b4-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b5-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b6-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t03-hosted-lowering-proof.edn`
 
 The `hosted-lowering` command emits
-`:gravity/stage0-hosted-lowering-artifact` from the current P07-T01 backend
+`:uniform/stage0-hosted-lowering-artifact` from the current P07-T01 backend
 interface artifact. It records target-lowering manifests for Wasm, JVM, and
 JS/TS; Wasm component/ABI/import/export/host-schema/async/replay records; JVM
 class/JAR/interop/nullability/exception/reflection/runtime/native-image
@@ -36,16 +36,16 @@ diagnostics; and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity hosted-lowering bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform hosted-lowering bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-hosted-lowering-artifact,
+{:kind :uniform/stage0-hosted-lowering-artifact,
  :task "P07-T03",
  :status :complete,
- :targets [:gravity.backend/wasm :gravity.backend/jvm :gravity.backend/js-ts],
+ :targets [:uniform.backend/wasm :uniform.backend/jvm :uniform.backend/js-ts],
  :artifact-manifests 3,
  :diagnostics 36,
  :negative-diagnostic-results 36,

@@ -53,7 +53,7 @@ No standard module may evolve through unreviewed convenience changes.
 
 ```clojure
 {:id "STD-CHANGE-0001"
- :module gravity.collections
+ :module uniform.collections
  :exports [persistent transient]
  :kind :stabilization
  :profiles #{:core :hosted :native}

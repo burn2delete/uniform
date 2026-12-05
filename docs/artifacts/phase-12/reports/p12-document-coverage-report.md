@@ -9,10 +9,10 @@ This report covers `P12-D165` through `P12-D176`.
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/package-artifacts.gravity`
-- `bootstrap/clojure/fixtures/rejected/package-pkg*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/package-artifacts.uform`
+- `bootstrap/clojure/fixtures/rejected/package-pkg*.uform`
 - `docs/artifacts/phase-12/package/stage0-p12-package-artifacts-proof.edn`
 
 ## Coverage Summary

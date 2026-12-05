@@ -49,7 +49,7 @@ The corrected source was tested at
   `2eb5f2427274abeb13c22c136eb284eb55a6ac4dd3f769fe4e1143ccfcf69c19`.
 
 The exact integration selector is
-`gravity.self-hosting.sh04-current-reader-provenance-test/selected-current-reader-preserves-syntax-spans-origins-and-pair-identity`.
+`uniform.self-hosting.sh04-current-reader-provenance-test/selected-current-reader-preserves-syntax-spans-origins-and-pair-identity`.
 It invokes the genuine seven-argument C3 source constructor with explicit
 current Reader invocation and nil precomputed products/candidate. Both actual
 source extensions are constructed; there is no separately constructed C2 prefix.

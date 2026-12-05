@@ -36,7 +36,7 @@
         }
       ],
       "layer": 2,
-      "name": "gravity.memory",
+      "name": "uniform.memory",
       "profiles": [
         ":native"
       ],

@@ -13,7 +13,7 @@ Phase: Foundation and Thesis
 - `docs/document-sequence.md`
 - `docs/implementation-roadmap.md`
 - `docs/phase-00-foundation-and-thesis/README.md`
-- `tmp/pdfs/gravity-lisp-design.txt`
+- `tmp/pdfs/uniform-lisp-design.txt`
 - D0 through D9 in `docs/phase-00-foundation-and-thesis/`
 
 ## Completed Tasks

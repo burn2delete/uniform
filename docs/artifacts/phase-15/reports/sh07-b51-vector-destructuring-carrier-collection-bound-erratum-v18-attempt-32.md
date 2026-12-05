@@ -15,9 +15,9 @@ rejected attempt as authority, and scopes scalar evidence to its unchanged
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-carrier-collection-bound-architecture-v18-attempt-32",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-collection-bound-erratum-v18-attempt-32.md",
@@ -94,8 +94,8 @@ test -z "$(git status --porcelain)"
 clojure -Srepro \
   -Sdeps '{:aliases {:receipt {:extra-paths ["bootstrap/clojure/test"]}}}' \
   -M:receipt -e '
-(require (quote [gravity.bootstrap :as b])
-         (quote [gravity.self-hosting.sh07-b51-attempt30-integration-support
+(require (quote [uniform.bootstrap :as b])
+         (quote [uniform.self-hosting.sh07-b51-attempt30-integration-support
                  :as s]))
 (let [carrier (s/carrier)
       plans (:module-plan-carriers carrier)
@@ -180,7 +180,7 @@ deduplicates the budget.
    stops at width 65,537, bounds every root-key scalar, and locates
    `:v18-executable-descriptor` without descending into values.
 2. The outer request is profiled with that coordinate replaced by local-only
-   scalar `:gravity/bounded-carrier-preflight-placeholder`. It counts once and
+   scalar `:uniform/bounded-carrier-preflight-placeholder`. It counts once and
    is never supplied, transported, hashed, compared, or authoritative. The
    outer collection ceiling remains 65,536.
 3. Before reading a nested key, checking plan cardinality, iterating a plan, or
@@ -194,7 +194,7 @@ deduplicates the budget.
    host pins without reading or comparing supplied carrier values.
 6. Supplied carrier equality and every certificate/M0/M1/M2/M3/S30/root join
    are checked, then public-root owner/route/arity, private token attachment,
-   and selected Gravity invocation occur in that order.
+   and selected Uniform invocation occur in that order.
 
 No preflight step hashes or compares the supplied carrier, allocates from a
 declared count, loads authority, or invokes Root 1. Any failure commits no

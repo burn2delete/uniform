@@ -10,8 +10,8 @@ The human authorized architecture preparation and independent review on
 2026-10-14. This candidate changes no production source, runtime schema,
 allocation constant, source counter, pin or accepted terminal record.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-retained-origin-pure-reader-architecture-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-origin-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-retained-origin-pure-reader-architecture-v1.md","status":"draft","base_commit":"4d45fe4cb1b5c91ac3b2c25e5f67539e3e44b0a8","dependencies":[{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-v9-c6-source-core-map-erratum-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"baseline-loc-contract-repair-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-retained-origin-pure-reader-architecture-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-origin-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-retained-origin-pure-reader-architecture-v1.md","status":"draft","base_commit":"4d45fe4cb1b5c91ac3b2c25e5f67539e3e44b0a8","dependencies":[{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-v9-c6-source-core-map-erratum-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"baseline-loc-contract-repair-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 D0/D1/D2/D3/D6/D8/D9, L1, C2-C6 and BOOT1-BOOT8 govern this amendment.
@@ -34,7 +34,7 @@ through C5 and ordinal 12 through resolution-plan authority. It does not retain
 complete origin for 0/1/2/10/11. Direct C2 units 2/10/11 therefore cannot be
 replayed from its return. PRE discards compiler/emitter raw bytes, while the
 classpath source authority covers only `bootstrap/clojure/src`. Canonical C2
-currently rereads `reader.gravity`; its executable plan is omitted from the
+currently rereads `reader.uform`; its executable plan is omitted from the
 returned plan-binding. Rehashed supplied vectors cannot fill these gaps.
 
 The amendment defines H6, a separately versioned in-memory handoff. It adds
@@ -142,7 +142,7 @@ is separately exactly `:source-path :workspace-root :invocation-root`: its
 source-path is that unit's descriptor path, and both roots equal the captured
 reader-provenance roots. It cannot use the reader's logical path as unit path.
 Envelope-provenance has the same six-key type, with literal logical path
-`bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity`.
+`bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform`.
 Its supplied path/count/hash join the independently observed pre-final
 envelope materialization and proved Git blob. Its workspace/invocation roots
 equal reader-provenance roots; neither dependency path replaces a unit path.
@@ -212,17 +212,17 @@ receipt/PRE descriptor. The fixed path/kind/module roles are:
 | --- | --- | --- |
 | 0 | L1 contract | `docs/phase-01-core-language/011-l1-surface-syntax-specification.md` |
 | 1 | L2 contract | `docs/phase-01-core-language/012-l2-core-language-semantics.md` |
-| 2 | checked core | `bootstrap/gravity/src/gravity/checked_core.gravity` |
-| 3-6 | modules 0-3 | `bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity` through `producer_d.gravity`, in letter order |
-| 7-8 | modules 4-5 | `bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity`, `root6_b.gravity` |
-| 9 | module 6 | `bootstrap/gravity/src/gravity/sh07_b51/root8.gravity` |
-| 10 | compiler | `bootstrap/gravity/p15_s23/compiler.gravity` |
-| 11 | emitter | `bootstrap/gravity/p15_s23/emitter.gravity` |
-| 12 | resolution | `bootstrap/gravity/src/gravity/resolution.gravity` |
+| 2 | checked core | `bootstrap/uniform/src/uniform/checked_core.uform` |
+| 3-6 | modules 0-3 | `bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform` through `producer_d.uform`, in letter order |
+| 7-8 | modules 4-5 | `bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform`, `root6_b.uform` |
+| 9 | module 6 | `bootstrap/uniform/src/uniform/sh07_b51/root8.uform` |
+| 10 | compiler | `bootstrap/uniform/p15_s23/compiler.uform` |
+| 11 | emitter | `bootstrap/uniform/p15_s23/emitter.uform` |
+| 12 | resolution | `bootstrap/uniform/src/uniform/resolution.uform` |
 
 SOURCE-OBJECT-PROOF has exactly `:schema :path :root-tree :tree-chain
 :blob-bytes`. Schema is the existing
-`:gravity/sh07-b51-git-tree-inclusion-proof-v1`. Each chain row has exactly
+`:uniform/sh07-b51-git-tree-inclusion-proof-v1`. Each chain row has exactly
 `:tree-oid :tree-bytes :component :selected-mode :selected-oid`. Recompute
 every Git tree OID and select exactly one component from the raw tree bytes.
 Require dense root-to-leaf order, no cycle/reused link, exact parent/child OID
@@ -234,7 +234,7 @@ Text must contain Unicode scalars without replacement or unpaired surrogates.
 
 READER-INPUT has exactly `:descriptor :source-object-proof :supplied-path`.
 Descriptor is the five-key amendment-descriptor type above, with literal path
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`. The complete proof
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`. The complete proof
 uses the same C/T and raw byte rules. Supplied path equals reader-provenance;
 its count/hash equal both the proof and that independent pre-final observation.
 This dependency is outside the 13 source-session entries and has no source
@@ -247,13 +247,13 @@ IMPLEMENTATION-INPUTS has exactly `:clojure-parent-tree :source-objects
 same three-key type as READER-INPUT; descriptor path is the fixed SH02 path
 above, proof authenticates its raw bytes at C/T, supplied path/count/hash join
 expected envelope-provenance. It is outside the 13 semantic entries. From
-source-entry2's proved gravity tree select its compiler directory, authenticate
-the additional raw compiler tree, then select authenticated_envelope.gravity.
+source-entry2's proved uniform tree select its compiler directory, authenticate
+the additional raw compiler tree, then select authenticated_envelope.uform.
 Shared ancestor tree OIDs/raw bytes equal the corresponding proved objects;
-selected-component fields at the shared gravity tree differ. This is a full
+selected-component fields at the shared uniform tree differ. This is a full
 inclusion proof, not an independent source/path claim.
 Load-order-path is literally
-`bootstrap/clojure/src/gravity/bootstrap_impl/load_order.edn`, subject to the
+`bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn`, subject to the
 actual source-controlled load resource identity check; no alternate manifest
 or caller-selected resource is permitted.
 Clojure-parent-tree has exactly `:tree-oid :tree-bytes`, the raw
@@ -264,11 +264,11 @@ bootstrap tree select exactly one `clojure` entry with mode40000; its OID must
 equal Clojure-parent-tree's recomputed Git tree OID. From this proved parent
 select exactly one `src` directory OID; require the complete reconstruction
 below to equal that OID. No standalone parent tree or ls-tree claim suffices.
-For the reader, use source-entry2's proved root/bootstrap/gravity/src/gravity
+For the reader, use source-entry2's proved root/bootstrap/uniform/src/uniform
 rows, require reader-input's chain to reproduce the shared tree OIDs and raw
 tree bytes byte-for-byte (the last shared row selects a different component), then
 select `bootstrap` and join the additional proved raw reader-parent tree and
-its `reader.gravity` leaf. This is a complete root-to-reader proof, not a
+its `reader.uform` leaf. This is a complete root-to-reader proof, not a
 descriptor-only dependency. SOURCE-OBJECTS is the complete UTF-8-path-sorted classpath source
 vector below `bootstrap/clojure/src`, each row exactly `:descriptor :bytes`,
 descriptor the five-key type above and bytes persistent unsigned integers.
@@ -345,7 +345,7 @@ reader/emitter/compiler plan. The exact future private operations are:
    ordinal10 rules, checking their source/semantic identities against the
    expected literals in the authenticated C/T helper closure, not a second
    table introduced in this report.
-3. Parse proved `reader.gravity`, select the existing `sh03-` function closure,
+3. Parse proved `reader.uform`, select the existing `sh03-` function closure,
    and compile it with those freshly derived rules through the authenticated
    stage0/Stage2 helper TCB. No source constructor resolves a physical path.
 4. Apply the current static instruction audit and exact SH03 plan validator.
@@ -403,7 +403,7 @@ this validation by sh03-binding-from-origin; fresh-envelope-binding is likewise
 derived once by sh02-binding-from-origin. These exact two values are private
 lexical let bindings in the admission operation, captured only by its owning
 internal helpers; they are not caller arguments in the signatures above.
-SH02's stage/artifact-kind are fixed:c2-reader/:gravity/sh03-reader-products;
+SH02's stage/artifact-kind are fixed:c2-reader/:uniform/sh03-reader-products;
 its implementation source path equals envelope-provenance supplied-path.
 Stage descriptor source-path remains the unit's declared source-provenance
 source-path, which its descriptor/diagnostic path must equal. These are distinct
@@ -445,7 +445,7 @@ Any temporary byte arrays/ZIP streams exist only within bounded conversion,
 hashing or execution, copy results into immutable data, close resources and
 never escape into origin/admission/returned products as retained authority.
 Standard-reader-options is the fixed authenticated C/T options value; only its
-derived policy enters the Gravity reader, while the canonical adapter/common
+derived policy enters the Uniform reader, while the canonical adapter/common
 C2 body uses those same options. Neither is caller-selected. Every pure source
 constructor derives one strict text from its retained bytes and validates the
 round trip before use. It bypasses legacy00819's .getBytes route and all
@@ -492,7 +492,7 @@ derived binding/plan-ID equations apply without replacing literals. H6 applies
 its static plan-carrier/instruction audit before template execution, and the
 existing SH02 bounds/result/request-graph/verifier grammar independently
 bound both construction and verification. Stage and artifact-kind are fixed
-to:c2-reader and:gravity/sh03-reader-products for this route. Internal018
+to:c2-reader and:uniform/sh03-reader-products for this route. Internal018
 construction uses only its own freshly derived binding; callers cannot
 directly install a binding into the admission operation. Boundary and00828
 invoke only the pure018 constructor/validator, never their legacy wrappers.
@@ -508,16 +508,16 @@ source records, target additions, cache or user-selected operation override
 can affect this route. If another ambient branch is needed, implementation
 must HOLD rather than substitute a weaker parser.
 The owning admission initializes `*macro-expansion-ops-context*` and
-`gravity.macro-expansion/*normalized-ops-context*` to nil;
+`uniform.macro-expansion/*normalized-ops-context*` to nil;
 `*additional-bootstrap-targets*` to#{},
 `*p15-s23-stage2-plan-emission-context*`,
 `*p15-s23-artifact-build-context*`,
 `*p15-s23-stage2-compiler-artifact-binding*`,
 `*p15-s23-sh07-b51-governed-source-session*`,
 `*sh07-proof-transaction-context*` and its cleanup observer to nil.
-The five C2 leaf namespaces gravity.c2-source-identity,
-gravity.c2-reader-diagnostics, gravity.c2-reader-product-projection,
-gravity.c2-lexical-validation and gravity.c2-artifact-identity enter with
+The five C2 leaf namespaces uniform.c2-source-identity,
+uniform.c2-reader-diagnostics, uniform.c2-reader-product-projection,
+uniform.c2-lexical-validation and uniform.c2-artifact-identity enter with
 their `*operations*` equal{}, and active/bypass operation-key sets equal#{}
 where declared. Their bootstrap C2 identity/diagnostic/projection/lexical
 leaf-call flags enter false; any internal recursion guard may be established
@@ -534,7 +534,7 @@ data-reader mappings or default handlers never participate. Any internal
 macro/C2 operation map is reconstructed solely by the existing authenticated
 owning wrapper with its exact fixed functions/constants, not caller callbacks.
 Before Stage2 invocation require the exact compiler-artifact plan context:
-module gravity.compiler.authenticated-envelope for SH02 (the declared SH03
+module uniform.compiler.authenticated-envelope for SH02 (the declared SH03
 module for reader), profile:meta, target:jvm, safety:safe, empty effects and
 capabilities, exact pinned plan/functions/instructions/builtin set, no external
 links and no runtime-artifact/runtime-context/atom channel. The fixed runtime
@@ -577,7 +577,7 @@ unchanged. The plan and scratch verification values die with this call.
 
 Explicit C/T project context is exactly `{:project-root-id PROJECT-ROOT-ID
 :project-root-path nil :project-relative-path DESCRIPTOR-PATH}`, with the
-existing `:gravity/sh07-b51-c2-project-root-id-v1` equation. All ten units are
+existing `:uniform/sh07-b51-c2-project-root-id-v1` equation. All ten units are
 freshly replayed, including 3-9; every replayed module C2 joins its transaction.
 For 2/10/11 use the same canonical reader directly without a transaction.
 Derive every UNIT-DESCRIPTOR, PN token/form/span/seed/diagnostic/literal/extension
@@ -593,7 +593,7 @@ FULL-C2-COMPARATOR is a transient complete equality check, not the unit
 projection predicate. For ordinals3-9 require `W(FRESH-ARTIFACT) =
 W(TRANSACTION[:c2-reader-artifact])` over the entire validated artifact,
 including artifact ID, reader-product integrity/incremental hashes, full
-gravity-reader-boundary, plan-binding, all retained resolved reader result data,
+uniform-reader-boundary, plan-binding, all retained resolved reader result data,
 authenticated envelope/descriptor and adapter contract. No artifact field is
 omitted or normalized by this comparator. Both are produced/replayed with the
 same declared logical unit path, project context and explicit anchored
@@ -614,7 +614,7 @@ The pure L1 operation constructs the exact ordinal0 document descriptor,
 ordinal2..11 source units/source order/syntax from the fresh validated C2
 artifacts, and grammar-change exactly:none. It joins ordinal0/1 strict decoded
 contract text to their existing source events; it does not parse Markdown as
-Gravity or confer L2 semantic reconstruction. Ordinal11 is both the emitter
+Uniform or confer L2 semantic reconstruction. Ordinal11 is both the emitter
 subject unit and the source of the plan-emitter artifact data; ordinal10
 provides the compiler's plan-emitter rule. Each consumer must identify its
 precise entry and recompute its existing source/semantic/rule identities.
@@ -642,7 +642,7 @@ weaker shape checks. Legacy file routes remain outside H6.
 Origin admission first performs bounded plain-data shape traversal before any
 conversion, hash, decode, sorting or plan execution. New origin caps are:
 
-```json gravity-gate-h-origin-contract-v1
+```json uniform-gate-h-origin-contract-v1
 {"artifact_tag_delta":0,"checker_key_count":22,"diagnostic_order":["origin-shape-bound","admission-anchor","handoff-shared-join","origin-object-proof","origin-source-binding","origin-implementation-binding","origin-reader-contract","origin-reader-replay","origin-semantic-mismatch"],"identity_domain_delta":0,"legacy_checker_key_count":21,"legacy_product_key_count":11,"logical_algorithms":7,"origin_bounds":{"max_classpath_bytes":16777216,"max_classpath_files":4096,"max_commit_bytes":65536,"max_depth":64,"max_jar_bytes":16777216,"max_nodes":67108864,"max_origin_pair_nodes":134217728,"max_origin_pair_raw_bytes":100663296,"max_path_segments":32,"max_path_utf8_bytes":4096,"max_proof_bytes":2097152,"max_source_entry_bytes":1048576,"max_total_raw_bytes":50331648,"max_width":16777216},"origin_key_count":7,"origin_proof_operations_per_source_session":3,"origin_proof_participants":["m","a","b"],"owned_c_after":172,"owned_c_before":160,"owned_c_delta":12,"participants":4,"physical_fragment_delta":0,"pre_decodes_after":208,"pre_decodes_before":196,"pre_operations_after":223,"pre_operations_before":209,"pre_paths_after":218,"pre_paths_before":204,"product_key_count":12,"pure_admission_guards":{"additional_bootstrap_targets":[],"artifact_build_context":null,"authenticated_source_form_records":null,"c2_external_operation_maps":{},"compiler_artifact_binding_context":null,"data_readers":{},"default_data_reader":null,"fixed_logical_diagnostic_paths":true,"fresh_bindings_are_lexical":true,"legacy_source_routes_forbidden":true,"macro_operation_context":null,"plan_emission_context":null,"read_eval":false,"reject_host_metadata":true,"reject_unrealized_pin_delays":true,"strict_source_roundtrip":true},"q_operations_per_participant":5,"q_participants":["l","m","a","b"],"source_counters":[13,13,40,1],"source_entry_count":13,"source_only_after":10,"source_only_before":8,"unit_ordinals":[2,3,4,5,6,7,8,9,10,11],"version":1}
 ```
 
@@ -699,7 +699,7 @@ use origin-reader-replay; complete artifact or PN/MR mismatch uses
 origin-semantic-mismatch. Earliest phase/coordinate/field wins. The owning C2 diagnostic ID
 is retained in owner-id for malformed UTF-8/literal/reader/resource failure.
 Owner-id is nil or an exact member of `diagnostic-ids` in the authenticated C/T
-`gravity/c2_reader_diagnostics/catalog.clj` (including C2-HASH); extract that
+`uniform/c2_reader_diagnostics/catalog.clj` (including C2-HASH); extract that
 finite literal vector non-evaluating from the retained source closure. Other
 owner diagnostics are preserved in their owning internal execution result but
 map to nil in this bounded H6 detail. Exception messages,
@@ -722,22 +722,22 @@ literal 160-path OWNED-C vector plus this report and these eleven existing
 physical helper paths, unsigned-UTF-8 sorted without duplicates:
 
 ```text
-bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-018-p15-s23-stage2-sh02-authenticated-envelope-verification-report-through-p15-s23-c-backend-diagnostic-stage.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00819-c2-reader-products-clojure-oracle.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00809-sh03-reader-plan-instruction-summary.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00811-sh03-reader-plan-validate.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00813-sh03-reader-canonical-identity.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00816-sh03-reader-raise-rejection.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00828-sh03-reader-internal-product-authority.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/146156-sh03-reader-adapt-boundary.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/146156-sh03-reader-adapt-install.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-018-p15-s23-stage2-sh02-authenticated-envelope-verification-report-through-p15-s23-c-backend-diagnostic-stage.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00819-c2-reader-products-clojure-oracle.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00809-sh03-reader-plan-instruction-summary.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00811-sh03-reader-plan-validate.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00813-sh03-reader-canonical-identity.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00816-sh03-reader-raise-rejection.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00828-sh03-reader-internal-product-authority.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/146156-sh03-reader-adapt-boundary.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/146156-sh03-reader-adapt-install.clj
 ```
 
 These additions provide only pure retained-input plan/C2 construction and
 verification. `00808` pins/bounds, `00645` pinned filesystem reader,
-`reader.gravity`, `authenticated_envelope.gravity`, compiler/emitter Gravity
+`reader.uform`, `authenticated_envelope.uform`, compiler/emitter Uniform
 sources, `00748` SH02 pins, `00750-003` pure compilation, `00750-004`
 invocation and `00750-009` bounded envelope constructors,
 C3-C6 semantic producers,
@@ -766,11 +766,11 @@ the exact parent handoff before any edits. No speculative blanket I9 writer.
 No source file or load resource is added/moved. The 250-line production ceiling
 and seven logical algorithm descriptor slots remain unchanged. The load-order
 manifest stays byte-identical; helpers remain their existing enclosing
-`gravity.bootstrap` components, not extra algorithm rows. If factoring cannot
+`uniform.bootstrap` components, not extra algorithm rows. If factoring cannot
 fit these physical files or needs a C3/other helper edit, stop for a further
 independently governed allocation amendment; do not silently add a fragment.
 
-Add exactly `reader.gravity` and `authenticated_envelope.gravity` at the fixed
+Add exactly `reader.uform` and `authenticated_envelope.uform` at the fixed
 paths above to SOURCE-ONLY-H6. These are reader/envelope dependencies, not new
 semantic source specs. Counts change explicitly:
 
@@ -793,9 +793,9 @@ hashes; H6 then checks complete inclusion proofs against C/T.
 
 The additional origin-proof channel performs exactly three pre-final `cat-file
 tree` operations per source-session participant `[:m :a :b]` (the exact aliases
-above): raw `bootstrap/clojure`, `bootstrap/gravity/src/gravity/bootstrap`
-and `bootstrap/gravity/src/gravity/compiler` trees. The existing13 session proofs
-already contain root/bootstrap/gravity/src/gravity ancestors; all classpath
+above): raw `bootstrap/clojure`, `bootstrap/uniform/src/uniform/bootstrap`
+and `bootstrap/uniform/src/uniform/compiler` trees. The existing13 session proofs
+already contain root/bootstrap/uniform/src/uniform ancestors; all classpath
 src trees are reconstructed from the complete retained leaf manifest. No
 additional commit/blob operation is needed. Requested tree OIDs are derived
 from proved parent tree bytes, never supplied or predicted. Record the three
@@ -810,7 +810,7 @@ proof/source session. This is921 combined PRE+Q+origin-proof operations,
 excluding unchanged classpath/other V9 channels, not a relabeling of PRE's912
 aggregate. Each source-session participant's existing checker/M preflight
 owner additionally performs exactly two bounded NOFOLLOW physical reads of
-reader.gravity and authenticated_envelope.gravity at the authenticated
+reader.uform and authenticated_envelope.uform at the authenticated
 materialized C/T dependency paths BEFORE its
 H6 session finalization. It requires a regular `100644` file, a maximum 1MiB read,
 and byte-for-byte equality with the PRE Git blob; it captures supplied path,
@@ -891,14 +891,14 @@ intake assumptions identified here. It does not accept the held H6 candidate
 or reopen any historical execution grant.
 
 At the design base `a14d0485302edb22f94e65ef84cfc3316cd21ef4`, the required
-`bootstrap/gravity/p15_s23/emitter.gravity` input is 1,670,330 bytes. That input
+`bootstrap/uniform/p15_s23/emitter.uform` input is 1,670,330 bytes. That input
 cannot satisfy the V1 1,048,576-byte per-entry requirement. A second, independent
 implementation restriction used the 524,288 plan-node bound as a source-text
 code-unit limit. Text length does not establish parsed plan-node population.
 
 The amended `max_source_entry_bytes` is 16,777,216, derived from the existing
 origin byte-vector `max_width`. It applies independently to every retained
-source and dependency entry. It is a resource policy, not a Gravity language
+source and dependency entry. It is a resource policy, not a Uniform language
 profile, a proof allowance, or a grant from a supplied descriptor. Before
 array creation, decoding or hashing, the intake must validate native plain
 carrier classes, byte-vector length and every byte's integer range. Paths must
@@ -919,7 +919,7 @@ checks; passing the lexical preflight cannot substitute for those checks.
 The new private seed-intake subset rejects syntax quote, auto-resolving keyword
 prefixes and dispatch forms other than sets, var quote and discard before host
 reading. This prevents host expansion or ambient namespace/alias resolution.
-It does not change the Gravity reader's L1 grammar or its accepted extensions.
+It does not change the Uniform reader's L1 grammar or its accepted extensions.
 
 The minimal production boundary is
 `p15-s23-h6-retained-source-form-records!` in

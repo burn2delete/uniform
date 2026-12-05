@@ -13,7 +13,7 @@ features, standard library modules, and tests are supported at each stage. The
 matrix prevents bootstrap stages from making unsupported claims.
 
 The matrix is also the roadmap for moving trust from seed implementation to
-Gravity source.
+Uniform source.
 
 ## Matrix Columns
 

@@ -1,12 +1,12 @@
 # Macro plan execution boundary
 
-This increment assigns the pinned Gravity macro plan adapter to `gravity.macro`.
+This increment assigns the pinned Uniform macro plan adapter to `uniform.macro`.
 L4, L12, L16, SAFE12, C1, C3, C4, C15, D1, D2, D3 and D9 govern the boundary.
 The implementation work moves executable algorithms from bootstrap into the
 stage; bootstrap retains pinned configuration, process-local lifetime and
 explicit compatibility operations.
 
-The stage inputs are pinned Gravity source/plan configuration, syntax macro
+The stage inputs are pinned Uniform source/plan configuration, syntax macro
 requests, explicit seed operations, a plan-identity cache and a cached binding.
 Outputs are
 verified plan bindings, resolved expansions and ordered digest/verification
@@ -24,9 +24,9 @@ explicit host boundaries and confer no proof authority by their presence.
 | `resolve-plan-source-path`, `read-pinned-plan-source!` | Seed anchor and pinned identity -> regular source bytes and identity record |
 | `compute-plan-identities`, `plan-identities` | Plan and explicit seed identity cache -> semantic/function/shape identities |
 | `build-plan-binding!`, `current-plan-binding!` | Pinned source, compiler operations and cached binding -> checked plan binding |
-| `execute-plan!` | Binding, function and arguments -> metadata-cleaned Gravity result or contained host failure |
+| `execute-plan!` | Binding, function and arguments -> metadata-cleaned Uniform result or contained host failure |
 | `resolve-digest-preimage!`, `resolve-digests!` | Ordered requests and prior digests -> declared preimages and resolved digest vector |
-| `raise-rejection!`, `contain-operation!` | Gravity diagnostic template or host operation -> structured rejection or preserved result |
+| `raise-rejection!`, `contain-operation!` | Uniform diagnostic template or host operation -> structured rejection or preserved result |
 | `resolve-expansion-template!` | Template and digests -> expansion with only schema-declared control slots resolved |
 | `expand` | Binding and authenticated syntax request -> expansion plus template/resolved verification records |
 
@@ -47,7 +47,7 @@ The paired `defn-basic` fixtures emit `(def add-one (fn [x] (+ x 1)))` with
 artifact identity
 `sha256:f47b8ed8b4f008970ba41a8e06e37f6cfc6f2899179ba8676f3c53dd7836788a`.
 Complete artifact and plan-binding equality passed across this extraction.
-`gravity.macro.pipeline-test` covers these actual products, illegal return/build-effect
+`uniform.macro.pipeline-test` covers these actual products, illegal return/build-effect
 requests, pinned-input and binding tampering, declared digest control slots,
 ordinary digest-reference-shaped data, host failure and interruption behavior.
 

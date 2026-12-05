@@ -5,24 +5,24 @@
  :status :passed
  :capability :profile-manifest-schema
  :implementation
- {:source "bootstrap/clojure/src/gravity/bootstrap.clj"
-  :tests "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-manifest.gravity"
+ {:source "bootstrap/clojure/src/uniform/bootstrap.clj"
+  :tests "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-manifest.uform"
   :accepted-standard-profile-fixtures
-  ["bootstrap/clojure/fixtures/accepted/profile-accepted-core.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-hosted.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-native.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-firmware.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-kernel.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-hardware.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-distributed.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-ai.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-gpu.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-formal.gravity"]}
+  ["bootstrap/clojure/fixtures/accepted/profile-accepted-core.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-hosted.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-native.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-firmware.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-kernel.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-hardware.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-distributed.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-ai.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-gpu.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-formal.uform"]}
  :artifact
- {:command "clojure -M:gravity profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.gravity"
-  :kind :gravity/stage0-profile-manifest-artifact
+ {:command "clojure -M:uniform profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.uform"
+  :kind :uniform/stage0-profile-manifest-artifact
   :pass :profile-manifest-validation
   :output :profile-manifest
   :manifest-status :complete
@@ -42,16 +42,16 @@
   :profile-diagnostics :emitted
   :profile-conformance-fixture :emitted}
  :rejected-fixtures
- {"bootstrap/clojure/fixtures/rejected/profile-missing-profile.gravity" "P1-MISSING-PROFILE"
-  "bootstrap/clojure/fixtures/rejected/profile-ambiguous-profile.gravity" "P1-AMBIGUOUS-PROFILE"
-  "bootstrap/clojure/fixtures/rejected/profile-effect.gravity" "P1-EFFECT"
-  "bootstrap/clojure/fixtures/rejected/profile-capability.gravity" "P1-CAPABILITY"
-  "bootstrap/clojure/fixtures/rejected/profile-memory.gravity" "P1-MEMORY"
-  "bootstrap/clojure/fixtures/rejected/profile-runtime.gravity" "P1-RUNTIME"
-  "bootstrap/clojure/fixtures/rejected/profile-cross-import.gravity" "P1-CROSS-IMPORT"
-  "bootstrap/clojure/fixtures/rejected/profile-macro.gravity" "P1-MACRO"
-  "bootstrap/clojure/fixtures/rejected/profile-facet.gravity" "P1-FACET"
-  "bootstrap/clojure/fixtures/rejected/profile-backend.gravity" "P1-BACKEND"}
+ {"bootstrap/clojure/fixtures/rejected/profile-missing-profile.uform" "P1-MISSING-PROFILE"
+  "bootstrap/clojure/fixtures/rejected/profile-ambiguous-profile.uform" "P1-AMBIGUOUS-PROFILE"
+  "bootstrap/clojure/fixtures/rejected/profile-effect.uform" "P1-EFFECT"
+  "bootstrap/clojure/fixtures/rejected/profile-capability.uform" "P1-CAPABILITY"
+  "bootstrap/clojure/fixtures/rejected/profile-memory.uform" "P1-MEMORY"
+  "bootstrap/clojure/fixtures/rejected/profile-runtime.uform" "P1-RUNTIME"
+  "bootstrap/clojure/fixtures/rejected/profile-cross-import.uform" "P1-CROSS-IMPORT"
+  "bootstrap/clojure/fixtures/rejected/profile-macro.uform" "P1-MACRO"
+  "bootstrap/clojure/fixtures/rejected/profile-facet.uform" "P1-FACET"
+  "bootstrap/clojure/fixtures/rejected/profile-backend.uform" "P1-BACKEND"}
  :validation
  [{:command "clojure -M:test"
    :output "Ran 35 tests containing 1848 assertions. 0 failures, 0 errors. P1 profile manifest artifacts, P2-P5 profile-set artifacts, P6-P8/P11-P12 constrained profile-validation artifacts, and 479 rejected fixtures"}]

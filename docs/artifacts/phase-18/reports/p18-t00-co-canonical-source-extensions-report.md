@@ -4,7 +4,7 @@ Date: 2026-07-02
 
 ## Scope
 
-P18-T00 proves that `.qst` and `.gravity` are co-canonical Gravity source file extensions. `.qst` represents QST theory source, `.gravity` represents Gravity-branded source, and both extensions are first-class canonical source forms.
+P18-T00 proves that `.qst` and `.uform` are co-canonical Uniform source file extensions. `.qst` represents QST theory source, `.uform` represents Uniform-branded source, and both extensions are first-class canonical source forms.
 
 ## Proof Summary
 

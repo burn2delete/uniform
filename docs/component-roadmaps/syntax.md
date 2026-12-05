@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/syntax_object_stream.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/syntax_object_stream.clj).
 The hosted projection copies spans and metadata, assigns stage0 positional IDs and empty hygiene, and explicitly disclaims canonical syntax and hygiene authority. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines cross-compilation and target matrices for Gravity
-packages. Gravity is one language with many profiles and targets, so packages
+This specification defines cross-compilation and target matrices for Uniform
+packages. Uniform is one language with many profiles and targets, so packages
 must say which profile/target/backend/runtime combinations they support and
 which evidence is required for each combination.
 

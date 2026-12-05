@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r11-runtime-capability-document-proof
+{:artifact :uniform/stage0-r11-runtime-capability-document-proof
  :task "P08-D122"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
- :artifact-kind :gravity/stage0-r11-runtime-capability-document-artifact
+ :command "clojure -M:uniform runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
+ :artifact-kind :uniform/stage0-r11-runtime-capability-document-artifact
  :artifact-id "sha256:5ef21af361a329d392eb45fe7c8d08084f21f151ee945d197f72fae1c41ffbf9"
  :input-artifact "sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9"
- :input-artifact-kind :gravity/stage0-ai-repl-ffi-capability-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
+ :input-artifact-kind :uniform/stage0-ai-repl-ffi-capability-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r11-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r11-*.uform"]
  :required-diagnostic-ids
  ["R11-GRANT" "R11-AMBIENT" "R11-PRINCIPAL" "R11-DELEGATE"
   "R11-REVOKE" "R11-TOOL" "R11-SECRET" "R11-OBSERVABILITY"

@@ -60,7 +60,7 @@
 (deftest local-projections-preserve-the-declared-historical-slice
   (let [projection (edn/read-string (slurp (get-in patch/input-projections [:manifest :path])))
         ids (:global-requirement-ids manifest)]
-    (is (= :gravity/read-only-package-input-projection (:kind projection)))
+    (is (= :uniform/read-only-package-input-projection (:kind projection)))
     (is (= :historical-proposal-input-only (:authority projection)))
     (is (= :ids-only (get-in projection [:coverage :other-requirements])))
     (is (= 1231 (count ids) (count (set ids))))

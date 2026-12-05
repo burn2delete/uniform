@@ -10,10 +10,10 @@ records here remain unchanged.
 ## Scope and finish line
 
 This increment extends the production
-`gravity.compiler.application/current-source-to-verified-mir` entrypoint to
+`uniform.compiler.application/current-source-to-verified-mir` entrypoint to
 ordinary hosted, safe JVM modules containing first-order, nonrecursive scalar
 functions, direct calls, eager computed `let` bindings, checked I64 addition,
-and Boolean conditionals. The input remains an actual `.gravity` or `.qst`
+and Boolean conditionals. The input remains an actual `.uform` or `.qst`
 source path and explicit policy. The existing Uniform C6-C10 and C11 owners
 must construct and freshly verify the actual source-derived products.
 
@@ -68,7 +68,7 @@ increment's compiler, application test or documentation paths.
 ## Reproduced first rejection
 
 The following exact ordinary source was written to
-`/workspace/scratch/f97e4bae66e6/evidence/scalar-functions.gravity`:
+`/workspace/scratch/f97e4bae66e6/evidence/scalar-functions.uform`:
 
 ```clojure
 (ns acceptance.scalar
@@ -121,7 +121,7 @@ The required original application selector completed on untouched base
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-to-verified-mir --progress
 ```
 
@@ -143,7 +143,7 @@ Preserved candidate checkpoints:
 
 The first implementation probe reached an accepted Uniform multi-function
 Core template, then rejected at host `C6-VERIFY` with
-`:exact-gravity-builder-result-envelope`. The transport recognized only the
+`:exact-uniform-builder-result-envelope`. The transport recognized only the
 prior family/authority combinations. The next checkpoint added the exact
 new scalar family/authority carrier, while retaining digest-graph validation,
 fresh parent reconstruction and actual Uniform verifier execution. That
@@ -170,7 +170,7 @@ The recurring production selector is:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact scalar-functions-and-control-flow --progress
 ```
 
@@ -197,7 +197,7 @@ its first I64 argument. C5 resolved the caller's operator to that namespace
 function, while the seed plan classified the spelling as a builtin. The
 production API rejected with `C6-VERIFY`,
 `:missing-fact :resolved-core-i64-add-primitive`, at the actual operator
-span, line 11 columns 41-42. Its expected binding was core `gravity.core/+`;
+span, line 11 columns 41-42. Its expected binding was core `uniform.core/+`;
 its actual binding was the private namespace function `acceptance.shadow/+`.
 This identifies a concrete direct-call classification gap. The correction
 uses actual C5 operator bindings for both dependency discovery and call
@@ -331,7 +331,7 @@ ended with **2 tests, 110 assertions, 0 failures, 1 error**. The namespace
 function named `+` executed correctly, retained its unused parameter, and
 had no primitive-add node, overflow guard or numeric effect. The three-function
 nested `.qst` source instead rejected in the real C6 builder with
-`C6-VERIFY`, `:missing-fact :contained-gravity-source-host-stack`, boundary
+`C6-VERIFY`, `:missing-fact :contained-uniform-source-host-stack`, boundary
 `:compiler-application-builder`, and `java.lang.StackOverflowError`.
 
 A small data-only invocation of the actual compiled C6
@@ -351,7 +351,7 @@ That ordinary-source retry on local execution commit
 `30dfdc855faeb349ebcb497aae694f99550565a0`, whose tree equals published
 `4103a4978be5fd3776f2514e9e1670d9a45775b4`, ended with **1 test, 1 assertion,
 0 failures, 1 error, exit 1**. The actual remaining failure was still
-`C6-VERIFY` / `:contained-gravity-source-host-stack` at
+`C6-VERIFY` / `:contained-uniform-source-host-stack` at
 `:compiler-application-builder`. The effect-fold change alone did not resolve
 the composed program. A diagnostic-only run of the ordinary source recorded
 the genuine builder input and observed Uniform calls while retaining original
@@ -382,7 +382,7 @@ negative body and all compiler bytes stayed unchanged throughout the run.
 The source/binding-substitution and supplied-authority selectors completed
 from clean local `6681c275a0d0390e648e9631caedc26f1207f92f` (published
 `0ce42bfbc850f0d9e9f52094c4ee6629289948a9`) with **2 tests, 58 assertions,
-0 failures, 0 errors, exit 0**. Both `.gravity` and `.qst` source envelopes,
+0 failures, 0 errors, exit 0**. Both `.uform` and `.qst` source envelopes,
 binding pins and post-envelope file bytes rejected when substituted. The
 production API also rejected supplied Core/MIR, verifier reports, bindings,
 authority tokens and semantic fact maps. These cases retain actual source
@@ -424,7 +424,7 @@ the default stack configuration:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact scalar-functions-compose-renamed-qst --progress
 ```
 
@@ -540,7 +540,7 @@ module still uses the Clojure seed plan assembler.
 
 ## Verification matrix and remaining target boundary
 
-`gravity.compiler.application-test` contains focused selectors for the exact
+`uniform.compiler.application-test` contains focused selectors for the exact
 representative source, renamed `.qst` with three functions and nested calls,
 shadowed operator binding, both legacy single-function families, invalid
 calls/types/branches/effects/recursion, source-policy mismatch, supplied
@@ -561,7 +561,7 @@ Its corrected focused run passed **1 test, 16 assertions, 0 failures,
 ### Reproducing the selected checks
 
 Run the commands from the repository root. Application checks use
-`clojure -J-Xmx2g -M:dev-test --namespace gravity.compiler.application-test`,
+`clojure -J-Xmx2g -M:dev-test --namespace uniform.compiler.application-test`,
 one or more of the exact selectors below, and `--progress`. The recorded
 terminal results belong to the individual selectors or groups above, not to
 an unexecuted aggregate namespace run.
@@ -579,15 +579,15 @@ an unexecuted aggregate namespace run.
 | `scalar-functions-reject-policy-mismatch` | Declared policy mismatch and unsupported source target |
 | `current-source-rejects-tampered-handoffs` | Genuine Core/MIR and verifier-report handoff mutation |
 | `scalar-functions-reject-tampered-products` | Sixteen detailed products, source attribution and execution recomputation |
-| `current-source-rejects-source-and-binding-substitution` | `.gravity` and `.qst` source, binding and file-byte substitution |
+| `current-source-rejects-source-and-binding-substitution` | `.uform` and `.qst` source, binding and file-byte substitution |
 | `current-source-keeps-the-increment-scope` | Unsupported subtraction and multiplication |
 
 The six original checked-add/source-MIR regressions are selected with:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-checked-i64-add-producer-test \
-  --namespace gravity.self-hosting.sh13-mir-integer-add-bridge-test \
+  --namespace uniform.self-hosting.sh12-checked-i64-add-producer-test \
+  --namespace uniform.self-hosting.sh13-mir-integer-add-bridge-test \
   --exact sh12-checked-i64-add-produces-original-bound-facts \
   --exact sh12-checked-i64-add-rejects-undeclared-error-effect \
   --exact sh12-checked-i64-add-replay-rejects-fact-and-check-substitution \
@@ -601,7 +601,7 @@ The two source-reader/replay regressions are selected with:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-branch-join-mir-test \
+  --namespace uniform.self-hosting.sh12-branch-join-mir-test \
   --exact sh12-current-c6-replay-distinguishes-projection-substitution-from-source \
   --exact sh12-current-reader-parent-products-feed-original-parameter-production \
   --progress
@@ -610,8 +610,8 @@ clojure -J-Xmx2g -M:dev-test \
 The required language, documentation and whitespace checks are:
 
 ```sh
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -M tools/validate_gravity_docs.clj
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 git diff --check
 ```
@@ -629,7 +629,7 @@ That source identity is
 `sha256:a4f939c1ca8a638c5313c07e77c6ef8a6f8bbe0fcb956241c11b2d23904cd8c3`.
 The real API rejects at `p15-s23-application-request!` with `C11-MODULE` and
 `:missing-fact :application-explicit-hosted-safe-jvm-policy`, attributed to
-the actual `scalar-functions-js.gravity` path. The diagnostic's generic
+the actual `scalar-functions-js.uform` path. The diagnostic's generic
 message is `MIR module record is malformed`; the missing-fact field identifies
 the precise policy handoff. The recording probe exits 0 after catching that
 exception, which is compiler rejection evidence. This is earlier than any

@@ -11,7 +11,7 @@ A fresh five-path source claim covers only the C stage, component 00642,
 its complete existing pipeline tests, this evidence and the namespace map.
 
 Move the existing iterative c-backend-validate-runtime-plan! body into
-gravity.backend.c/validate-runtime-plan!. Preserve statement/value position,
+uniform.backend.c/validate-runtime-plan!. Preserve statement/value position,
 lexical scalar locals, direct println str restrictions, malformed-shape and
 unsupported-operation refusals, stable parent diagnostic subjects, traversal
 order, original exceptions and per-use live operation selection. Source-path
@@ -61,7 +61,7 @@ native executable conformance evidence.
 
 ## Implemented source and local evidence
 
-The existing 220-line validator body now lives in gravity.backend.c with six
+The existing 220-line validator body now lives in uniform.backend.c with six
 per-use recognizer/refusal ports and one live instruction-catalog port. The
 stage reuses its existing private owner-value selector; no new abstraction or
 Bootstrap import is added. Public APIs increase from 20 to 21. The original
@@ -74,7 +74,7 @@ evidence is neither repinned nor relabelled as direct stage admission.
 The immutable original validator at scope commit
 f0b8cf79755a58dd73bdb3bbe95680ba2672447e and current wrapper consume
 identical live inputs. All 22 complete raw and parsed outcomes match: ten
-returns and twelve real B2 refusals. The paired actual Hello Gravity sources
+returns and twelve real B2 refusals. The paired actual Hello Uniform sources
 compile through the existing ordinary current compiler route, retain equal
 plan identities, and emit identical deterministic runtime C text after
 validation. Capture records actual source paths/hashes and compiler metadata.

@@ -1,4 +1,0 @@
-(ns backend.b12-resource
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:specialized-lowering {:fail :b12-resource}}}))

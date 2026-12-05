@@ -57,10 +57,10 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`,
-`bootstrap/clojure/src/gravity/bootstrap.clj`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`,
+`bootstrap/clojure/src/uniform/bootstrap.clj`,
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Incorporated Attempt-18 authority
 
@@ -81,7 +81,7 @@ is exactly sign `1`, coefficient `[48]`, and decimal power `0`. Decimal power is
 an exact integer or this closed canonical record:
 
 ```clojure
-{:artifact :gravity/signed-decimal-power
+{:artifact :uniform/signed-decimal-power
  :sign one-of-[:negative :positive]
  :digit-codepoints nonempty-normalized-nonzero-ASCII-decimal-digits}
 ```
@@ -175,7 +175,7 @@ inverse accepts no more than 261 bytes and performs these exact steps:
    subtraction without fixed-width conversion;
 8. encode `P` as integer `0` when zero, as the exact signed integer when its
    magnitude has at most 18 digits, or as the exact closed
-   `:gravity/signed-decimal-power` record otherwise; and
+   `:uniform/signed-decimal-power` record otherwise; and
 9. return exactly the four-key normalized semantic key, then independently
    respell it and require byte equality with the input.
 
@@ -195,7 +195,7 @@ no new public limit or C2 work allowance is added.
 
 The 18-digit representation threshold is not host range authority. It repeats
 C2's exact semantic-key representation rule so the reconstructed key is byte
-equal, while Gravity exact integers remain semantic values. Nineteen or more
+equal, while Uniform exact integers remain semantic values. Nineteen or more
 magnitude digits use the canonical signed-power record even if a particular
 host could represent them.
 

@@ -35,7 +35,7 @@ ten task identities, source-facet references and Open states. Do not regenerate
 a T001 implementation checklist or treat this package as permission to perform
 a governed external action. Use [development verification](../../docs/development-verification.md)
 for focused work; new temporary tooling is Clojure and destination implementation
-remains Gravity/Uniform.
+remains Uniform/Uniform.
 
 Bind the governed subject, old/new artifacts and source hashes, applicable
 policy, accountable roles, baseline/profile/target surfaces and consumer.

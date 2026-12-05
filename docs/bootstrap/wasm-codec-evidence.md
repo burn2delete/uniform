@@ -3,8 +3,8 @@
 ## Contract and scope
 
 D1, D2, D3, D6, D8, D9, C1, C11, C14, C15, B1, B4, B13, B14 and TEST2
-govern this extraction into `gravity.backend.wasm`. The existing semantic
-owner remains `bootstrap/gravity/src/gravity/backend/b4_wasm_backend_design.gravity`.
+govern this extraction into `uniform.backend.wasm`. The existing semantic
+owner remains `bootstrap/uniform/src/uniform/backend/b4_wasm_backend_design.uform`.
 The stage will own scalar Wasm byte emission and canonical unsigned/signed
 32-bit LEB codecs. Its explicit inputs are operation/function data, byte
 vectors, offsets and compatibility operations. Its outputs are module bytes,
@@ -33,7 +33,7 @@ four-block diamond. They cover signed i32 endpoints, booleans, nil, all five
 forwarded forms, truthiness, five comparisons and a conditional join. The
 emitter input tuple contains only function, block order, operations and index;
 it is never fabricated as an authenticated packet or actual preflight result.
-The current Gravity B4 source is compiled and its function-instruction,
+The current Uniform B4 source is compiled and its function-instruction,
 evaluation, section and integer-encoding kernels execute on the same data and
 compare equal. Its full builder receives nil and genuinely rejects
 B1-INPUT/:verified-bounded-wasm-b1-packet. No source admission, authority,
@@ -50,7 +50,7 @@ buffer boundaries. These are format checks, not input or work quotas.
 
 Three complete EDN/text capture pairs and two raw binary pairs match exactly.
 Each capture includes original input source/origin associations, reconstruction
-records, integer vectors and complete structured refusals. Both Gravity source
+records, integer vectors and complete structured refusals. Both Uniform source
 hashes and declared plan identities recompute through the unchanged canonical
 identity protocol. The existing B4 data identity operation gives equal IDs for
 both module pairs; these are data identities, not admitted artifact identities.
@@ -93,9 +93,9 @@ These failed observations remain in their original local logs.
 Reproduction:
 
 ```bash
-clojure -M:dev-test --namespace gravity.backend.wasm.pipeline-test
-clojure -M:test --namespace gravity.self-hosting.sh01-ownership-test
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:dev-test --namespace uniform.backend.wasm.pipeline-test
+clojure -M:test --namespace uniform.self-hosting.sh01-ownership-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Local scripts are `/tmp/uniform-wasm-codec-{evidence,extract,verify}.clj`;

@@ -1,12 +1,12 @@
-{:artifact :gravity/p15-public-native-admission-contract
- :schema-version "gravity.p15-public-native-admission-contract/v1"
+{:artifact :uniform/p15-public-native-admission-contract
+ :schema-version "uniform.p15-public-native-admission-contract/v1"
 
  :public-native-admission-contract
  {:future-request-v2-exact-keys
   #{:schema :status :missing-contracts :request-field? :policy-field?
     :result-field? :artifact-field? :authority?}
   :future-request-v2
-  {:schema "gravity.p15-public-native-admission-request/v2"
+  {:schema "uniform.p15-public-native-admission-request/v2"
    :status :unfrozen
    :missing-contracts
    #{:accepted-w1-replay-owner-contract
@@ -158,9 +158,9 @@
 
  :request
  {:exact-keys #{:artifact :schema-version :pins :observations :source-extension}
-  :artifact :gravity/p15-public-native-admission-request
-  :schema-version "gravity.p15-public-native-admission-request/v1"
-  :source-extensions #{".gravity" ".qst"}
+  :artifact :uniform/p15-public-native-admission-request
+  :schema-version "uniform.p15-public-native-admission-request/v1"
+  :source-extensions #{".uform"}
   :workstreams [:w1 :w2 :w3]}
 
  :exact-key-sets
@@ -280,7 +280,7 @@
    :formula
    [:sha256-lowercase-64hex
     [:concat-ascii
-     "gravity-w4-checkout-root-v1" 0
+     "uniform-w4-checkout-root-v1" 0
      [:pins ws :payload-containing-commit] 0
      [:pins ws :payload-containing-tree]]]}
   :field-paths
@@ -355,39 +355,39 @@
        :artifact-path
        "docs/artifacts/workstreams/w1/w1-executable-carrier-interface.json"
        :interface-kind :w1/executable-c13-c14-b1-llvm-x86_64-linux-backend
-       :interface-schema "gravity.w1.executable-carrier-interface/v1"
+       :interface-schema "uniform.w1.executable-carrier-interface/v1"
        :target :llvm-x86_64-linux
-       :verifier-predicate "gravity.bootstrap/p15-s23-stage2-b3-llvm-verify!"
+       :verifier-predicate "uniform.bootstrap/p15-s23-stage2-b3-llvm-verify!"
        :predicate-version 1
        :b3-artifact-kind
-       :gravity/p15-s23-b3-authenticated-llvm-x86_64-linux-artifact
+       :uniform/p15-s23-b3-authenticated-llvm-x86_64-linux-artifact
        :b3-schema-version 1
        :development-candidate
        {:artifact-path
         "docs/artifacts/workstreams/w1/development/w1-executable-carrier-linux-amd64-emulated-evidence.json"
         :interface-kind
-        :gravity/w1-executable-carrier-linux-amd64-emulated-development-evidence
+        :uniform/w1-executable-carrier-linux-amd64-emulated-development-evidence
         :interface-schema
-        "gravity.w1.executable-carrier-development-evidence/v1"
+        "uniform.w1.executable-carrier-development-evidence/v1"
         :path-and-shape :distinct-from-final
         :consumer_handoff_candidate :only
         :consumer_handoff :forbidden
         :authoritative? false}}
   :w2 {:artifact-path
-       "docs/artifacts/phase-15/native-runtime/p15-s23-gravity-native-runtime-provider-interface.edn"
-       :interface-kind "gravity-authored-native-runtime-provider"
+       "docs/artifacts/phase-15/native-runtime/p15-s23-uniform-native-runtime-provider-interface.edn"
+       :interface-kind "uniform-authored-native-runtime-provider"
        :interface-schema
-       "gravity/p15-s23-gravity-native-runtime-provider-interface-v1"
+       "uniform/p15-s23-uniform-native-runtime-provider-interface-v1"
        :verifier-predicate
-       "gravity.p15-gravity-native-runtime-provider/consumer-handoff-valid?"
+       "uniform.p15-uniform-native-runtime-provider/consumer-handoff-valid?"
        :predicate-version 1}
   :w3 {:artifact-path
        "docs/artifacts/phase-15/native-launcher/p15-s23-contained-execution-authority.edn"
        :interface-kind :linux-execveat-cgroup-contained-execution-authority
        :interface-schema
-       "gravity.p15-linux-execveat-cgroup-contained-execution-authority/v1"
+       "uniform.p15-linux-execveat-cgroup-contained-execution-authority/v1"
        :verifier-predicate
-       "gravity.p15-containment-authority/verify-consumer-handoff"
+       "uniform.p15-containment-authority/verify-consumer-handoff"
        :predicate-version 1
        :development-candidate
        {:artifact-path
@@ -410,13 +410,13 @@
        :native-replay
        {:artifact-path
         "docs/artifacts/phase-15/native-launcher/p15-s23-contained-execution-replay.edn"
-        :kind :gravity/p15-linux-contained-execution-native-replay
+        :kind :uniform/p15-linux-contained-execution-native-replay
         :supplement-version :v3.2
         :supplement-frozen? true
         :authoritatively-supersedes :replay-v1
         :schema-version
-        "gravity.p15-linux-execveat-cgroup-contained-execution-replay/v2"
-        :predicate "gravity.p15-containment-authority/verify-native-replay"
+        "uniform.p15-linux-execveat-cgroup-contained-execution-replay/v2"
+        :predicate "uniform.p15-containment-authority/verify-native-replay"
         :predicate-version 2
         :third-permitted-symbol
         {:path [:authority :platform-gate :toolchain :predicate]
@@ -456,7 +456,7 @@
           #{:format :text :bytes :content-hash :packet-bytes :rule-sha256
             :source-path-hex :source-sha256 :payload :payload-bytes
             :payload-sha256 :instruction-count}
-          :format "gravity-native-runtime-v1"
+          :format "uniform-native-runtime-v1"
           :content-hash-relation :sha256-of-bytes
           :classification #{:development-only :nontracked :non-native
                             :nonauthoritative}}
@@ -468,7 +468,7 @@
        :provenance-edges-exact-keys #{:artifact-kind :schema-version}
        :provenance-edges
        {:artifact-kind
-        :gravity/p15-s23-b3-authenticated-llvm-x86_64-linux-artifact
+        :uniform/p15-s23-b3-authenticated-llvm-x86_64-linux-artifact
         :schema-version 1}
        :accepted-and-rejected-diagnostic-values
        :structured-but-not-frozen}
@@ -483,8 +483,8 @@
              :architecture :x86_64
              :calling-convention :sysv-amd64}
        :provider-executable-path
-       "target/phase-15/native-runtime/linux-x86_64/p15-s23-gravity-native-runtime-provider"
-       :packet-schema "gravity-native-runtime-v1"
+       "target/phase-15/native-runtime/linux-x86_64/p15-s23-uniform-native-runtime-provider"
+       :packet-schema "uniform-native-runtime-v1"
        :inherited-fds {:stdin 0 :stdout 1 :stderr 2}
        :effects {:exact-keys #{:declared :inferred :required}}
        :capabilities {:exact-keys #{:declared :required}}
@@ -509,7 +509,7 @@
        :generic-v1-regex-admissible? false
        :development-candidate
        {:artifact-path
-        "docs/artifacts/phase-15/native-runtime/p15-s23-gravity-native-runtime-provider-candidate.edn"
+        "docs/artifacts/phase-15/native-runtime/p15-s23-uniform-native-runtime-provider-candidate.edn"
         :consumer-handoff :omitted
         :authoritative? false}}
   :w3 {:identity-binding-method
@@ -526,7 +526,7 @@
         :method :linux-cgroup-v2-clone-into-cgroup-v1
         :evidence-id "sha256:<64hex>"}
        :receipt-schema
-       "gravity.p15-linux-execveat-cgroup-contained-execution-receipt/v1"
+       "uniform.p15-linux-execveat-cgroup-contained-execution-receipt/v1"
        :native-evidence
        {:os-gate-fact-required? true
         :process-tree-containment-fact-required? true
@@ -659,10 +659,10 @@
  :payload-containing-commit-registry
  {:artifact-path
   "docs/artifacts/phase-18/release/p18-t06-payload-containing-commit-bindings.edn"
-  :artifact :gravity/p18-t06-payload-containing-commit-bindings
-  :schema "gravity/p18-t06-payload-containing-commit-bindings/v1"
+  :artifact :uniform/p18-t06-payload-containing-commit-bindings
+  :schema "uniform/p18-t06-payload-containing-commit-bindings/v1"
   :schema-version 1
-  :contract :gravity/p18-payload-containing-commit-bindings
+  :contract :uniform/p18-payload-containing-commit-bindings
   :contract-version 1
   :target :llvm-x86_64-linux
   :top-keys
@@ -690,7 +690,7 @@
   #{:status :reviewer-class :reviewed-commit :reviewed-tree :review-path
     :review-artifact-id :review-raw-content-hash}
   :strict-command
-  "clojure -M:test --namespace gravity.self-hosting.p15-public-native-admission-test"
+  "clojure -M:test --namespace uniform.self-hosting.p15-public-native-admission-test"
   :separate-registry-predicate-symbol? false
   :claims {:public-route? false
            :clojure-seed-boundary? true
@@ -723,10 +723,10 @@
  :future-public-route
  {:artifact-path
   "docs/artifacts/phase-15/public-native/p15-s23-public-native-admission.edn"
-  :interface-kind :gravity/p15-public-native-route-admission
-  :interface-schema "gravity.p15-public-native-route-admission/v1"
+  :interface-kind :uniform/p15-public-native-route-admission
+  :interface-schema "uniform.p15-public-native-route-admission/v1"
   :verifier-predicate
-  "gravity.p15-public-native-admission/verified-public-route-handoff?"
+  "uniform.p15-public-native-admission/verified-public-route-handoff?"
   :predicate-version 1
   :claims {:public-route? false
            :clojure-seed-boundary? true
@@ -736,7 +736,7 @@
   :blocked-until :exact-tracked-route-schema}
 
  :recovery
- {:command "bin/gravity-bootstrap"
+ {:command "bin/uniform-bootstrap"
   :boundary :outside-public-native-route}
 
  :development-evidence

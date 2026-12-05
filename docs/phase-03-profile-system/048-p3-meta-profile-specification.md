@@ -97,8 +97,8 @@ A pass declares:
 ```clojure
 (defpass inline-small-functions
   {:profile :meta
-   :input :gravity/mir
-   :output :gravity/mir
+   :input :uniform/mir
+   :output :uniform/mir
    :requires #{:types :effects :call-graph}
    :preserves #{:source-spans :types :effects}
    :invalidates #{:range-proofs}
@@ -164,16 +164,16 @@ grant.
 
 ## Rejected Designs
 
-Gravity rejects compiler plugins with ambient host authority.
+Uniform rejects compiler plugins with ambient host authority.
 
-Gravity rejects passes that mutate global compiler state without declared
+Uniform rejects passes that mutate global compiler state without declared
 outputs.
 
-Gravity rejects generated code as a safety bypass.
+Uniform rejects generated code as a safety bypass.
 
-Gravity rejects build effects hidden behind macro expansion.
+Uniform rejects build effects hidden behind macro expansion.
 
-Gravity rejects self-hosting as an excuse to skip artifact provenance.
+Uniform rejects self-hosting as an excuse to skip artifact provenance.
 
 ## Conformance Criteria
 

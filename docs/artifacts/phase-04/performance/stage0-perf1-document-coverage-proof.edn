@@ -6,8 +6,8 @@
  :status :passed
  :governing-document "docs/phase-04-performance-model/059-perf1-performance-model-specification.md"
  :capability :performance-model-specification-document-coverage
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-claim.gravity"
- :accepted-artifact-kind :gravity/stage0-performance-claim-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-claim.uform"
+ :accepted-artifact-kind :uniform/stage0-performance-claim-artifact
  :required-artifacts
  [:performance-contract-manifest
   :optimization-decision-log

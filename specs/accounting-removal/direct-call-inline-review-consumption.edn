@@ -185,7 +185,7 @@
   :no-currentmain-composition-integration-or-wholePR569-ACC01-PR502-closure],
  :reviewer "01a18528-ebbf-7033-bb47-501bd7e204d5",
  :source-correspondence
- {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+ {:path "bootstrap/uniform/p15_s23/emitter.uform",
   :caller p15-s23-typed-compile-call,
   :whole-caller-equivalence :not-claimed,
   :outer-binding-vectors
@@ -202,7 +202,7 @@
        (if
         (p15-s23-sse-ids? [(first (get node :children))] 1)
         (=
-         :gravity.type/applied-list-set-conversion
+         :uniform.type/applied-list-set-conversion
          (get
           (get (get context :types) (first (get node :children)))
           :kind))
@@ -246,7 +246,7 @@
        (if
         (p15-s23-sse-ids? [(first (get node :children))] 1)
         (=
-         :gravity.type/applied-map-keys
+         :uniform.type/applied-map-keys
          (get
           (get (get context :types) (first (get node :children)))
           :kind))
@@ -290,7 +290,7 @@
        (if
         (p15-s23-sse-ids? [(first (get node :children))] 1)
         (=
-         :gravity.type/applied-vector-rest
+         :uniform.type/applied-vector-rest
          (get
           (get (get context :types) (first (get node :children)))
           :kind))
@@ -334,7 +334,7 @@
        (if
         (p15-s23-sse-ids? [(first (get node :children))] 1)
         (=
-         :gravity.type/applied-vector-empty
+         :uniform.type/applied-vector-empty
          (get
           (get (get context :types) (first (get node :children)))
           :kind))

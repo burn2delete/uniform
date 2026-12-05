@@ -2,26 +2,26 @@
 
 Scope: the entire repository.
 
-This repository contains Gravity's normative design contracts and incremental
+This repository contains Uniform's normative design contracts and incremental
 compiler implementation with a temporary Clojure bootstrap. Treat `docs/` as
 normative inputs. Do not replace their semantics with assumptions from a host
 language, target backend, or ad hoc prototype.
 
 ## Source Language Boundary
 
-- Gravity/Uniform is the destination implementation language.
+- Uniform/Uniform is the destination implementation language.
 - Clojure is the only permitted temporary bootstrap, seed, and repository
   tooling language. New bootstrap or tooling code must be Clojure.
 - Do not add Python. The boundary gate rejects Python source, bytecode, and
   executable shebangs; Python has no implementation or evidence authority.
 - Do not introduce another host language to extend the seed.
-- Clojure is retired incrementally behind Gravity/Uniform-authored equivalents
+- Clojure is retired incrementally behind Uniform/Uniform-authored equivalents
   and the governing self-hosting evidence.
 
 Run the boundary gate after adding, removing, or replacing source or tooling:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 ## Start Here
@@ -41,7 +41,7 @@ Before making project changes, read:
 For compiler, runtime, package, tooling, or standard-library work, also read the
 foundation contracts that apply broadly:
 
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`
 - `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`
@@ -49,7 +49,7 @@ foundation contracts that apply broadly:
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
 
-Use `tmp/pdfs/gravity-lisp-design.txt` as the local PDF text fallback when a
+Use `tmp/pdfs/uniform-lisp-design.txt` as the local PDF text fallback when a
 question requires checking the original source basis. `docs/review-ledger.md`
 records the second-pass review standard and phase status.
 
@@ -83,7 +83,7 @@ records the second-pass review standard and phase status.
 - The canonical pipeline in `D1` is the architectural reference. Optimized or
   fused passes must still expose equivalent inputs, outputs, invalidated facts,
   diagnostics, and artifacts.
-- Safe Gravity has no undefined behavior. Dangerous operations must become one
+- Safe Uniform has no undefined behavior. Dangerous operations must become one
   of `:proven-safe`, `:runtime-checked`, `:rejected`, or `:unsafe-island`; there
   is no implicit fifth outcome.
 - Unsafe behavior must be explicit, isolated, audited, and connected to safe API
@@ -147,7 +147,7 @@ history, and never retry, transfer or route around a denied/restricted action.
 - Keep Markdown and tooling text ASCII unless a task explicitly requires
   otherwise.
 - Do not add scaffold or filler markers that the validator rejects to canonical
-  docs; see `tools/validate_gravity_docs.clj` for the exact pattern.
+  docs; see `tools/validate_uniform_docs.clj` for the exact pattern.
 - Canonical docs are expected to contain sections equivalent to purpose,
   requirements, dependencies, outputs/artifacts, and conformance/acceptance
   criteria.
@@ -164,7 +164,7 @@ tooling. Run them with the repository's Clojure tests; do not add new Python to
 close validation gaps:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 ```
 

@@ -36,7 +36,7 @@ constraints.
 - HDL output must preserve source spans, generated origins, state-machine maps,
   timing constraints, and hardware audit records.
 - Test benches and simulation traces must connect cycle-level behavior to
-  Gravity source.
+  Uniform source.
 
 ## Dependencies
 
@@ -68,8 +68,8 @@ constraints.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/hdl-backend-manifest
- :backend :gravity.backend/hdl
+{:artifact :uniform/hdl-backend-manifest
+ :backend :uniform.backend/hdl
  :target {:hdl :systemverilog
           :synthesis-tool :declared-provider}
  :emits #{:hdl :testbench :timing-constraints :interface-schema}
@@ -180,16 +180,16 @@ and remediation.
 
 ## Rejected Designs
 
-Gravity rejects compiling runtime code to hardware by accident.
+Uniform rejects compiling runtime code to hardware by accident.
 
-Gravity rejects implicit host integer widths in HDL output.
+Uniform rejects implicit host integer widths in HDL output.
 
-Gravity rejects unmediated clock-domain crossing.
+Uniform rejects unmediated clock-domain crossing.
 
-Gravity rejects heap allocation, GC, reflection, dynamic eval, host IO, and
+Uniform rejects heap allocation, GC, reflection, dynamic eval, host IO, and
 unbounded runtime control flow in hardware artifacts.
 
-Gravity rejects HDL generation without source maps, typed hardware IR, and
+Uniform rejects HDL generation without source maps, typed hardware IR, and
 synthesis-visible constraints.
 
 ## Conformance Criteria

@@ -7,18 +7,18 @@
  :status :passed
  :implementation-surface
  {:command "performance-governance"
-  :entrypoint :gravity.bootstrap/performance-governance-file-artifact
-  :artifact-kind :gravity/stage0-performance-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.gravity"
+  :entrypoint :uniform.bootstrap/performance-governance-file-artifact
+  :artifact-kind :uniform/stage0-performance-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/governance-benchmark-manifest.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-fingerprint.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-safety-gate.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-correctness-gate.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-regression.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-noise.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-baseline.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-benchmark-drift.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/governance-benchmark-manifest.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-fingerprint.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-safety-gate.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-correctness-gate.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-regression.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-noise.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-baseline.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-benchmark-drift.uform"]}
  :accepted-behavior
  ["benchmark manifests carry workload, profile, target, metric, warmup, units, sample count, statistics, environment, thresholds, baseline, and machine-readable report identity"
   "safety and correctness gates must pass before performance evidence can accept a win"

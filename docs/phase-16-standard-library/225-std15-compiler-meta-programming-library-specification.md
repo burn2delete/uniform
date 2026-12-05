@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.meta` defines syntax objects, macro helpers, compile-time evaluation controls, compiler pass APIs, IR inspection, generated-code artifacts, and compiler plugin boundaries.
-It is the standard library surface for Gravity's homoiconic and self-hosting character.
+`uniform.meta` defines syntax objects, macro helpers, compile-time evaluation controls, compiler pass APIs, IR inspection, generated-code artifacts, and compiler plugin boundaries.
+It is the standard library surface for Uniform's homoiconic and self-hosting character.
 It gives programs controlled access to compiler data without letting generated code bypass normal type, effect, capability, profile, or safety checks.
 
 The meta-programming library sits downstream of the reader, syntax, macro, core AST, MIR, and artifact documents.
@@ -52,7 +52,7 @@ It provides typed APIs over that pipeline for macros, tools, libraries, and even
 
 ```clojure
 (ns sample.meta
-  (:require [gravity.meta :as meta])
+  (:require [uniform.meta :as meta])
   (:profile :meta))
 
 (meta/defmacro when [test & body]

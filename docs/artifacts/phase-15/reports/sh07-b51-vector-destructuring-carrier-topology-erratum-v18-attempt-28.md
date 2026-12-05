@@ -22,9 +22,9 @@ accepts the implementation.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-carrier-topology-architecture-v18-attempt-28",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-topology-erratum-v18-attempt-28.md",
@@ -102,7 +102,7 @@ receipt is required before this report can be frozen or registered.
 The B47 predecessor remains the immutable separate leaf from Attempt 27:
 
 ```text
-source path                    bootstrap/gravity/src/gravity/checked_core.gravity
+source path                    bootstrap/uniform/src/uniform/checked_core.uform
 source bytes                   444325
 source SHA-256                 sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092
 plan semantic identity         sha256:5bc9aeebb830350031c42814a3b47495205bd6108a617fcea977f8c0b918aebd

@@ -12,8 +12,8 @@ integrated non-admitting source evidence entrypoint architecture. Its own
 candidate contains documentation and coordination metadata only. Fresh semantic
 and adversarial acceptance of its exact tuple precede code expansion.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-source-identity-lexical-closure-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-identity-lexical-closure-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-identity-lexical-closure-amendment-v1.md","status":"draft","base_commit":"fbe200f8587b3bddc0da4230d6d24284e7d999f5","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-source-identity-lexical-closure-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-identity-lexical-closure-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-identity-lexical-closure-amendment-v1.md","status":"draft","base_commit":"fbe200f8587b3bddc0da4230d6d24284e7d999f5","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 The integrated architecture report remains byte-for-byte unchanged: path
@@ -42,7 +42,7 @@ Identity 02 `source-closure-manifest` calls `source-product`, which calls the
 private byte-only `read-forms` in identity 01. Dependency traversal and the
 bootstrap load-order scan repeat that ambient read for different lexical
 owners. `loaded-source-fragments` repeats the same route. For example,
-`gravity.macro-expansion` and a `gravity.bootstrap` component both contain
+`uniform.macro-expansion` and a `uniform.bootstrap` component both contain
 `::splice`; their authenticated owners differ. A global resolver or an
 unrelated 03/04 parse does not supply per-file lexical provenance to ordinary
 identity 02's output. This is a source review finding, not a native observation.
@@ -57,15 +57,15 @@ Governing contracts include D0-D3, D6, D8, D9, L1/L2, C2/C5/C6, BOOT1-BOOT8,
 TEST10/TEST11/TEST13, GOV2/GOV4/GOV6, workstream governance, V9/E1-E5 and the
 integrated source-session/retained-origin/C6 prerequisites. This report is the
 bounded RFC decision artifact required by GOV6 for the affected TCB contract.
-It amends no Gravity language, profile, target, backend or runtime semantics.
+It amends no Uniform language, profile, target, backend or runtime semantics.
 
 ## Exact ownership delta and activation
 
 The implementation set is exactly the integrated report's 21 physical paths
 plus these two existing paths, totaling 23 source/test/fixture paths:
 
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity/01-checker-specs.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity/02-source-product.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity/01-checker-specs.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity/02-source-product.clj`
 
 Their sole SOURCE implementation writer remains the owner above, in
 `sh07-b51-nonadmitting-source-evidence-entrypoint-implementation-v1`.
@@ -86,7 +86,7 @@ the amendment dependency must be integrated under the existing lifecycle floor.
 Acceptance of this amendment does not confer implementation acceptance.
 
 No identity facade, identity 03, ordinary checker-child 06, generic validator,
-load-order manifest, Gravity source, shared interpreter, new file/fragment/load
+load-order manifest, Uniform source, shared interpreter, new file/fragment/load
 resource or 020 fallback is added to production ownership. Existing 21-path
 constraints remain. Keep all seven logical algorithms, fifteen physical early
 pre-manifest rows and three logical codec slots unchanged. Do not load identity
@@ -104,7 +104,7 @@ The new fixed public identity-02 facades have exactly these arities and inputs:
 | `loaded-source-fragments-for-source` | 2 | Complete C-derived source authority and authenticated namespace/object DATA |
 
 Their sole production caller is the allocated
-`gravity.tools.sh07-b51-source-product-evidence-child`, executing its actual
+`uniform.tools.sh07-b51-source-product-evidence-child`, executing its actual
 authenticated SOURCE invocation. Each boundary derives and joins the fixed
 source purpose and selected C/T internally. A caller's role flag, synthetic
 process/context, expected product or success field cannot supply authority.
@@ -205,7 +205,7 @@ No future C/T, native product, certificate or runtime success is predicted here.
 
 Under GOV2 this is additive for fixed SOURCE-only APIs and compatible for the
 ordinary baseline at the exact main base. It changes SOURCE TCB bytes and
-provenance, so downstream SOURCE hashes must be regenerated. It adds no Gravity
+provenance, so downstream SOURCE hashes must be regenerated. It adds no Uniform
 profile, effect, capability, unsafe island, target, package, registry or ABI.
 No stable ordinary schema/diagnostic or runtime contract is intentionally changed.
 If preservation fails, reject the implementation; do not relabel it a security

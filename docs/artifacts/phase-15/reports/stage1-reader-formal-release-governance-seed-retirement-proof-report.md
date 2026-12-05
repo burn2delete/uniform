@@ -27,12 +27,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-formal-release-governance-seed-retirement-artifact`
+- artifact kind: `:uniform/stage1-reader-formal-release-governance-seed-retirement-artifact`
 - artifact id: `sha256:c759234df3f06dd3bec7fc3b4c976643a0ae41a0c17e0ec30ced865f6764474d`
 - entrypoint: `stage1-read-source-formal-release-governance-seed-retirement`
 - host primitives: `[]`
@@ -48,8 +48,8 @@ clojure -M:gravity stage1-reader-formal-release-governance-seed-retirement boots
 - release attestation fallbacks: `[]`
 - formal release governance fallbacks: `[]`
 - replaced release-governance boundaries: `[:human-release-governance :legal-custody-record-retention :deployment-environment-custody]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement :stage1-reader-formal-release-governance-seed-retirement]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement :stage1-reader-formal-release-governance-seed-retirement]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -71,7 +71,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 The command proves that the formal release governance record, deployment
 custody record, staged self-hosting evidence for the stage1 reader claimed
 subset, reproducible rebuild log, stage comparison report, TCB delta, unsafe
-audit report, and formal release provenance are described by the Gravity-authored
+audit report, and formal release provenance are described by the Uniform-authored
 `stage1-reader-formal-release-governance-seed-retirement` record. The bridge
 preserves source spans, character coverage, token coverage, form coverage,
 artifact provenance, release-attestation routing, diverse bootstrap
@@ -82,7 +82,7 @@ coverage, and stage0 form parity.
 This is not a whole-language self-hosting claim. The proof keeps
 `:full-language-compiler-self-hosted? false` and `:clojure-seed-retired? false`
 because the repository still does not contain full compiler self-hosting
-evidence for writing and running arbitrary Gravity applications without the
+evidence for writing and running arbitrary Uniform applications without the
 Clojure seed.
 
 ## Rejected Behavior
@@ -109,8 +109,8 @@ $ clojure -M:test
 Ran 182 tests containing 9729 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-formal-release-governance-seed-retirement-artifact
+$ clojure -M:uniform stage1-reader-formal-release-governance-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-formal-release-governance-seed-retirement-artifact
 sha256:c759234df3f06dd3bec7fc3b4c976643a0ae41a0c17e0ec30ced865f6764474d
 ```
 

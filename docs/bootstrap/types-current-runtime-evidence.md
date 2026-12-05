@@ -1,4 +1,4 @@
-# Types: current Gravity runtime boundary
+# Types: current Uniform runtime boundary
 
 ## Scope and governing contracts
 
@@ -7,12 +7,12 @@ increment. The clean control is 9cd520974f5271db18e512278d5a328da32f247e,
 tree 9ed75816b12902a50014d0abe3f1b02aff2d8c44. It contains the independently
 accepted, not yet integrated, types products and ownership correction.
 
-The extraction gives gravity.types compile-plan, check-primitives,
+The extraction gives uniform.types compile-plan, check-primitives,
 verify-primitives and verify-function-result, with explicit compiler/runtime
 operations. Bootstrap supplies the existing Var operations and retains source
 reading and orchestration order. The production typed-lowering handoff now uses
 the stage for its existing C7 plan compilation and fresh function-result replay.
-Gravity's existing c7_type_checker_engine.gravity owns all typing and diagnostic
+Uniform's existing c7_type_checker_engine.uform owns all typing and diagnostic
 semantics. The stage imports no Bootstrap, CLI, release or C7 consumer.
 
 Inputs are explicit emitter/source records, compiler plans and native Core or
@@ -37,7 +37,7 @@ Its complete data and serialized text equal direct existing compiler output;
 the declared plan hash recomputes to
 4ef112430794d8e31f3704ecb1731e89a68c7d4e69effe801b900d818bc4a9b7.
 Source hash 9ec6e65adfa8a7288712ff1ec6394218027eb2606cb58879822bf6543f39adf1
-matches the unchanged Gravity C7 file. Compiler/emitter/Core source-key
+matches the unchanged Uniform C7 file. Compiler/emitter/Core source-key
 bookends match actual current sources, and C7 source text is unchanged across
 the producer. A working-file snapshot taken after producer load verifies
 unchanged before commit; it is not an execution bookend for Clojure code.

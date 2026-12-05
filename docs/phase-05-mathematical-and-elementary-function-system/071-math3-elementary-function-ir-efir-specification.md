@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-EFIR is Gravity's semantic IR for elementary-function reasoning. It captures
+EFIR is Uniform's semantic IR for elementary-function reasoning. It captures
 elementary expression graphs, domains, codomains, numeric modes, precision
 contracts, branch policies, source spans, generated origins, proof obligations,
 and runtime selection anchors.
@@ -87,7 +87,7 @@ facts.
 An EFIR graph contains:
 
 ```clojure
-{:ir :gravity/efir
+{:ir :uniform/efir
  :graph-id graph-hash
  :source-anchors [{:span span :origin :source-or-generated}]
  :nodes [{:id :n1
@@ -164,15 +164,15 @@ domain, branch policy, and required proof.
 
 ## Rejected Designs
 
-Gravity rejects math optimization without a semantic IR.
+Uniform rejects math optimization without a semantic IR.
 
-Gravity rejects EFIR graphs without source anchors.
+Uniform rejects EFIR graphs without source anchors.
 
-Gravity rejects treating EML tree identity as equality.
+Uniform rejects treating EML tree identity as equality.
 
-Gravity rejects runtime provider selection without EFIR linkage.
+Uniform rejects runtime provider selection without EFIR linkage.
 
-Gravity rejects branch behavior hidden in backend libraries.
+Uniform rejects branch behavior hidden in backend libraries.
 
 ## Conformance Criteria
 

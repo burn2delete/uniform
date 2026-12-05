@@ -3,7 +3,7 @@
 ## Contract boundary
 
 D1, D2, D3, D8, D9, C1, C15, B1, B9, B13, B14, BOOT8 and TEST2 govern
-this extraction. Three existing native functions move to gravity.backend.hdl:
+this extraction. Three existing native functions move to uniform.backend.hdl:
 source-overrides, missing-fact and signal-id. Trusted native module metadata
 and diagnostic ids produce borrowed overrides and existing diagnostic context
 labels. The stage imports only clojure.core; Bootstrap consumes the stage.
@@ -33,12 +33,12 @@ defaults and late stage/wrapper lookup. The correctly launched parent capture
 completed before editing. An initial extraction helper used a nonexistent
 component filename and failed before writing its three implementation files;
 the helper and error report are retained. The filename was corrected; no
-compiler mode, Gravity source form, pin or admission fact was changed to obtain
+compiler mode, Uniform source form, pin or admission fact was changed to obtain
 a pass.
 
 ## Unsupported boundaries
 
-This is native diagnostic data extraction. Full Gravity B9 compilation,
+This is native diagnostic data extraction. Full Uniform B9 compilation,
 verified hardware/domain ingress, HDL emission, simulation, synthesis, width
 or numeric checks, clock/reset/CDC validation, finite-control legality,
 interface/timing validation, downstream handoff, source authentication and

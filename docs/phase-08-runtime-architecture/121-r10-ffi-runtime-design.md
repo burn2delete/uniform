@@ -23,7 +23,7 @@ authority.
 - Every FFI binding must have ABI, calling convention, symbol identity, layout,
   alignment, nullability, lifetime, ownership, effect, capability, and error
   mapping records.
-- Safe Gravity code may call foreign functionality only through accepted safe
+- Safe Uniform code may call foreign functionality only through accepted safe
   wrappers or provider APIs.
 - Foreign pointers, handles, callbacks, buffers, and host objects crossing into
   safe APIs must have lifetime and ownership policies.
@@ -31,7 +31,7 @@ authority.
   device, GPU, model, tool, or secret access require capabilities.
 - Runtime adapters must validate layout assumptions or reference conformance
   layout tests for the target.
-- Callback entry from foreign code must re-enter Gravity through capability,
+- Callback entry from foreign code must re-enter Uniform through capability,
   thread-affinity, taint, and error adapters.
 - Symbol resolution and dynamic loading must follow package and deployment
   policy.
@@ -61,7 +61,7 @@ authority.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/ffi-runtime
+{:artifact :uniform/ffi-runtime
  :family :ffi
  :services #{:foreign-call :layout-adapter :error-conversion
              :callback-adapter :safe-wrapper}
@@ -81,7 +81,7 @@ Binding records include:
 - foreign library, module, class, package, or service,
 - link symbol or host symbol,
 - ABI and calling convention,
-- Gravity type and foreign type,
+- Uniform type and foreign type,
 - layout and alignment,
 - nullability,
 - ownership transfer,
@@ -106,7 +106,7 @@ policy.
 
 Foreign handles record provider, raw representation, lifetime owner, release
 function, nullability, thread affinity, aliasing policy, and taint. Callbacks
-from foreign code re-enter Gravity with source-like generated origins, runtime
+from foreign code re-enter Uniform with source-like generated origins, runtime
 capability checks, error translation, and scheduler/thread checks.
 
 ## Diagnostics
@@ -132,16 +132,16 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects raw extern calls from safe code.
+Uniform rejects raw extern calls from safe code.
 
-Gravity rejects foreign pointers crossing safe boundaries without lifetime and
+Uniform rejects foreign pointers crossing safe boundaries without lifetime and
 ownership records.
 
-Gravity rejects foreign effects outside declared capabilities.
+Uniform rejects foreign effects outside declared capabilities.
 
-Gravity rejects ABI assumptions without layout validation or target evidence.
+Uniform rejects ABI assumptions without layout validation or target evidence.
 
-Gravity rejects callbacks that bypass scheduler, taint, error, and capability
+Uniform rejects callbacks that bypass scheduler, taint, error, and capability
 adapters.
 
 ## Conformance Criteria

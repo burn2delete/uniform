@@ -100,8 +100,8 @@ task ledger.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

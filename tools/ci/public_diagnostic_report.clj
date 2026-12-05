@@ -11,13 +11,13 @@
            [java.security MessageDigest]))
 
 (def diagnostic-schema
-  "gravity/ci-public-diagnostic-report-v1")
+  "uniform/ci-public-diagnostic-report-v1")
 
 (def macro-diagnostic-schema
-  "gravity/ci-macro-diagnostic-report-v1")
+  "uniform/ci-macro-diagnostic-report-v1")
 
 (def ^:private producer-schema
-  "gravity/ci-public-release-diagnostic-v1")
+  "uniform/ci-public-release-diagnostic-v1")
 
 (def ^:private accepted-result-keys
   [:check-result :run-result :compile-result :executable-result])
@@ -370,7 +370,7 @@
   #{:passed :failed :timeout :launch-error :skipped})
 
 (def ^:private macro-progress-v2-schema
-  :gravity/development-test-progress-v2)
+  :uniform/development-test-progress-v2)
 
 (def ^:private macro-progress-schema-prefix
   ;; Keep historical name-only recognition: malformed or foreign-namespace
@@ -552,8 +552,8 @@
   (require-map! value label)
   (let [schema (:schema value)
         allowed-keys (case schema
-                       :gravity/development-test-progress-v1 macro-progress-v1-keys
-                       :gravity/development-test-progress-v2 macro-progress-v2-keys
+                       :uniform/development-test-progress-v1 macro-progress-v1-keys
+                       :uniform/development-test-progress-v2 macro-progress-v2-keys
                        (fail! (str label " has an unsupported progress schema")
                               {:label label :schema schema}))]
     (when-not (set/subset? (set (keys value)) allowed-keys)

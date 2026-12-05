@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 The canonical data format is the deterministic, content-addressable encoding
-for Gravity manifests, lockfiles, replay logs, schema-bearing values, proof
+for Uniform manifests, lockfiles, replay logs, schema-bearing values, proof
 artifacts, signing inputs, and portable data that claims byte-stable identity.
 
 Equal semantic values must encode to identical bytes under the same schema,
@@ -48,7 +48,7 @@ version, and canonical policy.
 ## Canonical Manifest
 
 ```clojure
-{:artifact :gravity/canonical-format
+{:artifact :uniform/canonical-format
  :version 1
  :schema-hash true
  :map-order :lexicographic-encoded-key
@@ -94,15 +94,15 @@ hash/signature context when relevant, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects canonical claims based on host iteration order.
+Uniform rejects canonical claims based on host iteration order.
 
-Gravity rejects signatures over noncanonical encodings.
+Uniform rejects signatures over noncanonical encodings.
 
-Gravity rejects target layout as canonical data representation.
+Uniform rejects target layout as canonical data representation.
 
-Gravity rejects ambiguous floats and metadata in canonical contexts.
+Uniform rejects ambiguous floats and metadata in canonical contexts.
 
-Gravity rejects implementations without byte-for-byte reference vectors.
+Uniform rejects implementations without byte-for-byte reference vectors.
 
 ## Conformance Criteria
 

@@ -67,7 +67,7 @@ A proof record contains:
  :target :x86_64-linux
  :assumptions #{:i-in-range :len-known :no-overflow}
  :method :range-analysis
- :provider gravity.compiler/range
+ :provider uniform.compiler/range
  :inputs [:typed-core-22 :loop-invariant-8]
  :invalidated-by #{:loop-transform :integer-mode-change :target-width-change}
  :result :proven-safe}
@@ -228,15 +228,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects check erasure without proof.
+Uniform rejects check erasure without proof.
 
-Gravity rejects opaque certificates whose assumptions cannot be inspected.
+Uniform rejects opaque certificates whose assumptions cannot be inspected.
 
-Gravity rejects imported certificates accepted solely by package name.
+Uniform rejects imported certificates accepted solely by package name.
 
-Gravity rejects compiler passes that discard proof mapping without invalidation.
+Uniform rejects compiler passes that discard proof mapping without invalidation.
 
-Gravity rejects manual review as a universal substitute for formal or mechanical
+Uniform rejects manual review as a universal substitute for formal or mechanical
 evidence.
 
 ## Conformance Criteria

@@ -93,8 +93,8 @@ Select one task and one named source predicate in its closing criterion. Read
 the complete [Testing contracts](../../docs/phase-14-testing-verification-and-conformance/README.md),
 the applicable BOOT/Phase 18 and upstream semantic contracts, and actual owner
 interfaces. Reuse the existing
-[development runner](../../bootstrap/clojure/test/gravity/development_test_runner.clj),
-[self-hosting runner](../../bootstrap/clojure/test/gravity/self_hosting_test_runner.clj)
+[development runner](../../bootstrap/clojure/test/uniform/development_test_runner.clj),
+[self-hosting runner](../../bootstrap/clojure/test/uniform/self_hosting_test_runner.clj)
 and [CI entrypoint](../../tools/ci/run.clj) where applicable after inspecting the
 selected call path. Existing phase-14 artifact validators and source declarations
 are inspection leads, not proof that a suite runner executes. Add cases beside
@@ -147,12 +147,12 @@ required binary, preserving both source extensions and the nontrivial app.
 Final rebuilds, four-boundary Clojure exclusion, signed supply-chain bundles and
 eligibility require actual artifacts; hosted wrappers and supplied records do
 not close them. Signing custody, external live calls and every existing held
-Reader/Gravity/Bootstrap/C12/native/provider operation retain their actual policy.
+Reader/Uniform/Bootstrap/C12/native/provider operation retain their actual policy.
 This source reconciliation executes none of those operations.
 
 Record real commands, inputs, exits, artifacts, diagnostics, failures/unrun
 cases and residual host/provider boundaries in the existing evidence route.
-New temporary tooling remains Clojure and Gravity remains the destination.
+New temporary tooling remains Clojure and Uniform remains the destination.
 Independent review and coordinator integration remain separate from author
 validation; no suite result or source-copy check awards itself admission.
 
@@ -216,7 +216,7 @@ accepted source conjunction or independent release decision.
 
 ## Complete macro source interface
 
-Use the [complete macro source criteria](../expand-workflow/plan.md#complete-macro-source-criteria). Consume actual owner corpus/trace/equivalence products before independent harness execution and compare the declared seed/Gravity subjects without widening finite receipts.
+Use the [complete macro source criteria](../expand-workflow/plan.md#complete-macro-source-criteria). Consume actual owner corpus/trace/equivalence products before independent harness execution and compare the declared seed/Uniform subjects without widening finite receipts.
 
 Existing task identities/statuses, historical reviews, actual restrictions and ordinary construction versus composition/acceptance boundaries remain. These are source-backed current criteria proposals; full source/interface entailment and independent current acceptance are pending.
 
@@ -437,7 +437,7 @@ these scoped dependencies. They add navigation and evidence obligations, not
 implementation tasks, accepted outcomes or new semantic authority. Existing
 task IDs, statuses, acceptance text and historical receipts retain their scope.
 
-- [TEST13](../../docs/phase-14-testing-verification-and-conformance/202-test13-self-hosting-validation-plan.md#requirements): Stage admission requires declared trusted inputs, conformance, rebuild comparisons, provenance and TCB delta. Gravity source presence or a wrapper does not establish seed retirement.
+- [TEST13](../../docs/phase-14-testing-verification-and-conformance/202-test13-self-hosting-validation-plan.md#requirements): Stage admission requires declared trusted inputs, conformance, rebuild comparisons, provenance and TCB delta. Uniform source presence or a wrapper does not establish seed retirement.
 - [GOV2](../../docs/phase-17-governance-and-evolution/232-gov2-compatibility-policy.md#requirements): Consume baseline/profile/target/artifact compatibility reports and migration records for release claims; Release does not approve semantic breaks.
 
 ## Governance evidence consumers

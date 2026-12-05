@@ -23,12 +23,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-core-bootstrap-artifact`
+- artifact kind: `:uniform/stage1-reader-core-bootstrap-artifact`
 - artifact id: `sha256:13735aef5b2b86de76d2d74c8c145228b4ea47312ef0f4e59dc44bbf2b062af6`
 - core bootstrap artifact id: `sha256:2d4471b874eb9fdff3cfc65891d21f2b70485251240e4aa6acd87cf9bee74acb`
 - core bootstrap runtime id: `sha256:befba5b87d3d82786473ba17bca09d814b67a6c21d2a09be362d0b9193f6ba96`
@@ -36,8 +36,8 @@ clojure -M:gravity stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accep
 - entrypoint: `stage1-read-source-core-bootstrap`
 - host primitives: `[]`
 - seed builtin fallbacks: `[]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -57,7 +57,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 ```
 
 The command proves that the latest reader bridge now uses the
-Gravity-authored `stage1-reader-core-bootstrap-builtins` record for source
+Uniform-authored `stage1-reader-core-bootstrap-builtins` record for source
 character stream, token classification, token realization, token automaton
 execution, form builder execution, stage0 parity, diagnostic stream, and
 artifact provenance operations. The bridge preserves accepted fixture source
@@ -67,7 +67,7 @@ parity.
 The proof does not claim the Clojure seed is retired. The remaining trusted
 boundary is `:clojure-seed-orchestration? true`, and the next required
 capability is
-`:replace-clojure-seed-orchestration-with-gravity-compiler-driver`.
+`:replace-clojure-seed-orchestration-with-uniform-compiler-driver`.
 
 ## Rejected Behavior
 
@@ -89,8 +89,8 @@ $ clojure -M:test
 Ran 168 tests containing 9086 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-core-bootstrap-artifact
+$ clojure -M:uniform stage1-reader-core-bootstrap bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-core-bootstrap-artifact
 ```
 
 ## Artifacts

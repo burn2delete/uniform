@@ -1,9 +1,9 @@
 (ns expression-binding-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.digest :as digest]
-            [gravity.c6-c10.source-contract :as contract]
-            [gravity.source-interface-header :as header]))
+            [uniform.digest :as digest]
+            [uniform.c6-c10.source-contract :as contract]
+            [uniform.source-interface-header :as header]))
 
 ;; This is a bounded current-source control harness.  It evaluates the actual
 ;; 00581a/00581/00582 forms in an isolated namespace and supplies only the
@@ -133,7 +133,7 @@
         (java.nio.file.Files/createTempDirectory
          "expression-control-"
          (make-array java.nio.file.attribute.FileAttribute 0))
-        path (.resolve directory "emitter.gravity")]
+        path (.resolve directory "emitter.uform")]
     (reset! events [])
     (try
       (java.nio.file.Files/write path (.getBytes text "UTF-8")
@@ -166,7 +166,7 @@
 
 (defn bind-current []
   (call 'p15-s23-stage2-compiler-artifact-binding!
-        emitter "request.gravity" :jvm 2))
+        emitter "request.uform" :jvm 2))
 
 (deftest explicit-binding-checks-real-source-and-complete-program-without-execution-claim
   (with-fixture {}
@@ -185,11 +185,11 @@
 
 (deftest version-host-context-and-emitter-refusals-precede-source-read
   (doseq [[version target source fact]
-          [[3 :jvm "request.gravity"
+          [[3 :jvm "request.uform"
             :expression-lowering-source-contract-version]
-           [(int 2) :jvm "request.gravity"
+           [(int 2) :jvm "request.uform"
             :expression-lowering-source-contract-version]
-           [2 :native "request.gravity"
+           [2 :native "request.uform"
             :current-expression-selected-host-source-context]
            [2 :jvm {} :current-expression-request-source-context]]]
     (with-fixture {}
@@ -231,7 +231,7 @@
   (with-fixture
    {:before
     (fn [path]
-      (let [target (.resolveSibling path "target.gravity")]
+      (let [target (.resolveSibling path "target.uform")]
         (java.nio.file.Files/move path target
                                   (make-array java.nio.file.CopyOption 0))
         (java.nio.file.Files/createSymbolicLink
@@ -253,18 +253,18 @@
                (:missing-fact
                 (diagnostic
                  #(call 'p15-s23-stage2-validate-current-expression-program!
-                        "fixture.gravity" (change plan)))))))
+                        "fixture.uform" (change plan)))))))
       (is (= :current-expression-recomputable-plan-id
              (:missing-fact
               (diagnostic
                #(call 'p15-s23-stage2-validate-current-expression-program!
-                      "fixture.gravity" (assoc plan :plan-id "changed")))))))))
+                      "fixture.uform" (assoc plan :plan-id "changed")))))))))
 
 (defn record []
   (merge
    (zipmap @(ns-resolve owner 'p15-s23-stage2-compiler-artifact-record-keys)
            (repeat true))
-   {:artifact :gravity/p15-s23-stage2-expression-lowering-binding
+   {:artifact :uniform/p15-s23-stage2-expression-lowering-binding
     :source-content-hash source-hash
     :semantic-hash (:semantic-hash fixture-contract)
     :artifact-hash (:artifact-hash fixture-contract)
@@ -329,18 +329,18 @@
   (let [calls (atom [])]
     (redefine
      {'p15-s23-sh07-b51-compatibility-source-record
-      (constantly {:path "legacy.gravity" :text "synthetic"})
+      (constantly {:path "legacy.uform" :text "synthetic"})
       'p15-s23-stage2-compiler-artifact-source-path
-      (constantly "legacy.gravity")
+      (constantly "legacy.uform")
       'p15-s23-stage2-compiler-artifact-binding-from-source!
       (fn [& args] (swap! calls conj args) :synthetic-legacy-result)}
      (fn []
        (is (= :synthetic-legacy-result
               (call 'p15-s23-stage2-compiler-artifact-binding!
-                    emitter "request.gravity" :jvm)))
+                    emitter "request.uform" :jvm)))
        (is (= :synthetic-legacy-result
               (call 'p15-s23-stage2-compiler-artifact-binding!
-                    emitter "request.gravity" :jvm 1)))
+                    emitter "request.uform" :jvm 1)))
        (is (= 2 (count @calls)))
        (is (= (first @calls) (second @calls)))
        (is (= 5 (count (first @calls))))))))
@@ -366,7 +366,7 @@
                          :target :jvm
                          :p15-s23-sh07-compiler-artifact-binding binding}
                  output (call 'p15-s23-stage2-construct-emitted-core-plan
-                              emitter "synthetic.gravity" text module
+                              emitter "synthetic.uform" text module
                               {'main {:params []}})]
              (is (= (when native-version? 2)
                     (get-in output [:compiler
@@ -404,7 +404,7 @@
                make-plan
                (fn [binding]
                  (call 'p15-s23-stage2-construct-emitted-core-plan
-                       emitter "synthetic.gravity" text
+                       emitter "synthetic.uform" text
                        {:module 'synthetic :profile :hosted :target :jvm
                         :p15-s23-sh07-compiler-artifact-binding binding}
                        {'main {:params []}}))
@@ -422,7 +422,7 @@
                       (get-in current-plan [:compiler]))))))))))
 
 (let [result (run-tests 'expression-binding-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :versioned-expression-binding-current-composition-controls
             :fixed-v2-and-development-current :actual
             :native-carriers-source-io-digests-and-validation :actual

@@ -2,7 +2,7 @@
   (:require [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is use-fixtures]]
-            [gravity.compiler-probe :as probe]
+            [uniform.compiler-probe :as probe]
             [seedless.compiler-diagnosis :as diagnosis]
             [seedless.compiler-observation :as compiler]
             [seedless.workflow-test :as fixture]
@@ -25,7 +25,7 @@
     (spit (io/file cwd "producer.clj") "(defn infer [x] {:status :rejected :reason :unfamiliar-alpha})\n")
     (io/make-parents (io/file cwd diagnosis/ownership-path))
     (spit (io/file cwd diagnosis/ownership-path)
-          (pr-str {:schema :gravity/self-hosting-slice-ownership-v1
+          (pr-str {:schema :uniform/self-hosting-slice-ownership-v1
                    :module-owners {"producer.clj" :sh-types "module.clj" :sh-envelope}
                    :reserved-leaf-modules {"c7-type-checker" :sh-types}
                    :slice-owners {"SH-08" {:leaf-owner :sh-types} "SH-02" {:leaf-owner :sh-envelope}}
@@ -177,8 +177,8 @@
                                         {"retained" {:key "retained" :status :review :paths ["producer.clj"]}} [])))
       (is (diagnosis/validate! cwd compiler/command raw
                               (assoc-in output [:owners 0 :paths]
-                                        ["producer.clj" "bootstrap/clojure/src/gravity/c7_type_checker/inference.clj"
-                                         "bootstrap/clojure/test/gravity/c7_type_checker/inference_test.clj"])
+                                        ["producer.clj" "bootstrap/clojure/src/uniform/c7_type_checker/inference.clj"
+                                         "bootstrap/clojure/test/uniform/c7_type_checker/inference_test.clj"])
                               {} []))
       (let [blocker (assoc output :outcome "blocked" :owners [] :producer-refs [] :trigger-refs []
                            :checks [] :missing-evidence ["The retained capture omits the inferred receiver type."])

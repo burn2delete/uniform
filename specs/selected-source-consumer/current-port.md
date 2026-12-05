@@ -28,7 +28,7 @@ the paired EDN receipt.
   exports, byte/hash/rule bookends, operation context, implementation projection,
   and fresh verification responsibilities are retained.
 - Old rich-object, resolved-result and compiler construction implementations are
-  now owned by `gravity.syntax`. Current `00842`, `00851`, `00852` and resolution
+  now owned by `uniform.syntax`. Current `00842`, `00851`, `00852` and resolution
   construction-input changes preserve their protocol responsibilities.
 - All 22 original adapter test names remain. Quota-only assertions are retired;
   type, graph, serialization, Unicode, provenance, metadata, identity, mutation

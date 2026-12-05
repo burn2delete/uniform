@@ -16,7 +16,7 @@ Defines schemas, encodings, migrations, typed outputs, and cross-language bindin
 
 ## Phase Contract
 
-Schemas are the bridge between Gravity source, runtime validation, external APIs, databases, binary formats, typed configuration, artifact manifests, and AI structured outputs. The source schema remains authoritative; generated artifacts must not weaken it.
+Schemas are the bridge between Uniform source, runtime validation, external APIs, databases, binary formats, typed configuration, artifact manifests, and AI structured outputs. The source schema remains authoritative; generated artifacts must not weaken it.
 
 The phase is successful when the same schema can drive static types, validators, serialization, GraphQL, OpenAPI, migrations, ABI layouts, config loaders, artifact manifests, and model-output contracts with deterministic compatibility rules.
 

@@ -1,38 +1,38 @@
 (ns current-flat-bool-public-transaction-test
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is run-tests testing]]
-            [gravity.bootstrap :as bootstrap]
-            [gravity.c6-c10.source-contract :as c6-contract]
-            [gravity.c6-c10.source-interface :as c6-interface]
-            [gravity.c11-mir.source-contract :as c11-contract]
-            [gravity.c11-mir.source-interface :as c11-interface]))
+            [uniform.bootstrap :as bootstrap]
+            [uniform.c6-c10.source-contract :as c6-contract]
+            [uniform.c6-c10.source-interface :as c6-interface]
+            [uniform.c11-mir.source-contract :as c11-contract]
+            [uniform.c11-mir.source-interface :as c11-interface]))
 
 (def ^:private source-text
-  "(ns gravity.test.flat-bool-v3 (:profile :hosted) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [main]))\n\n(defn main [] (do true false true))\n")
+  "(ns uniform.test.flat-bool-v3 (:profile :hosted) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [main]))\n\n(defn main [] (do true false true))\n")
 
 (def ^:private v2-source-text
-  "(ns gravity.test.flat-bool-v2 (:profile :hosted) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [main]))\n\n(defn main [] (if true false true))\n")
+  "(ns uniform.test.flat-bool-v2 (:profile :hosted) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [main]))\n\n(defn main [] (if true false true))\n")
 
 (def ^:private c6-v3-header
-  {:interface :gravity/c6-c10 :version 3})
+  {:interface :uniform/c6-c10 :version 3})
 
 (def ^:private c11-v3-header
-  {:interface :gravity/c11-mir :version 3})
+  {:interface :uniform/c11-mir :version 3})
 
 (def ^:private c6-v2-header
-  {:interface :gravity/c6-c10 :version 2})
+  {:interface :uniform/c6-c10 :version 2})
 
 (def ^:private c11-v2-header
-  {:interface :gravity/c11-mir :version 2})
+  {:interface :uniform/c11-mir :version 2})
 
 (def ^:private flat-bool-family
   :closed-flat-bool-literal-sequence)
 
 (def ^:private fixture*
   (delay
-    (let [left (java.io.File/createTempFile "gravity-flat-bool-public-" ".gravity")
-          right (java.io.File/createTempFile "gravity-flat-bool-crossed-" ".gravity")
-          v2 (java.io.File/createTempFile "gravity-flat-bool-v2-" ".gravity")
+    (let [left (java.io.File/createTempFile "uniform-flat-bool-public-" ".uform")
+          right (java.io.File/createTempFile "uniform-flat-bool-crossed-" ".uform")
+          v2 (java.io.File/createTempFile "uniform-flat-bool-v2-" ".uform")
           left-path (.getCanonicalPath left)
           right-path (.getCanonicalPath right)
           v2-path (.getCanonicalPath v2)]
@@ -43,13 +43,13 @@
        :right-path right-path
        :v2-path v2-path
        :left-context
-       (bootstrap/p15-s23-stage2-gravity-checked-core-context
+       (bootstrap/p15-s23-stage2-uniform-checked-core-context
         left-path source-text :jvm)
        :right-context
-       (bootstrap/p15-s23-stage2-gravity-checked-core-context
+       (bootstrap/p15-s23-stage2-uniform-checked-core-context
         right-path source-text :jvm)
        :v2-context
-       (bootstrap/p15-s23-stage2-gravity-checked-core-context
+       (bootstrap/p15-s23-stage2-uniform-checked-core-context
         v2-path v2-source-text :jvm)
        :files [left right v2]})))
 
@@ -57,10 +57,10 @@
   (delay
     (let [{:keys [left-context]} @fixture*
           core
-          (bootstrap/p15-s23-stage2-gravity-checked-core-source-artifact
+          (bootstrap/p15-s23-stage2-uniform-checked-core-source-artifact
            left-context c6-v3-header)
           core-report
-          (bootstrap/p15-s23-stage2-gravity-checked-core-verification-report
+          (bootstrap/p15-s23-stage2-uniform-checked-core-verification-report
            core left-context c6-v3-header)
           mir
           (bootstrap/p15-s23-stage2-c11-mir-artifact
@@ -77,10 +77,10 @@
   (delay
     (let [{:keys [v2-context]} @fixture*
           core
-          (bootstrap/p15-s23-stage2-gravity-checked-core-source-artifact
+          (bootstrap/p15-s23-stage2-uniform-checked-core-source-artifact
            v2-context c6-v2-header)
           core-report
-          (bootstrap/p15-s23-stage2-gravity-checked-core-verification-report
+          (bootstrap/p15-s23-stage2-uniform-checked-core-verification-report
            core v2-context c6-v2-header)
           mir
           (bootstrap/p15-s23-stage2-c11-mir-artifact
@@ -137,7 +137,7 @@
   [rule]
   (let [identity (file-identity (:source-relative-path rule))
         abi c11-contract/flat-bool-current-source-contract-abi]
-    (is (= {:interface :gravity/c11-mir :version 3}
+    (is (= {:interface :uniform/c11-mir :version 3}
            (:source-interface rule)))
     (is (= :development-current (:source-mode rule)))
     (is (= flat-bool-family (:semantic-family rule)))
@@ -195,7 +195,7 @@
         operations (bootstrap/p15-s23-c11-mir-operation-sequence module)
         source-binding (get-in core-report [:source-policy-receipt])]
     (testing "the real public C6 route and its fresh report are v3/current"
-      (is (= :gravity/p15-s23-stage2-gravity-checked-core-artifact
+      (is (= :uniform/p15-s23-stage2-uniform-checked-core-artifact
              (:kind core)))
       (is (= :passed (:status core-report)))
       (is (= c6-v3-header (:source-interface core-report)))
@@ -207,7 +207,7 @@
       (is (= [:literal :literal :literal :do :function]
              (mapv :source-operation (:core-nodes core)))))
     (testing "the public C11 constructor and separate fresh report join the C6 product"
-      (is (= :gravity/p15-s23-c11-authenticated-mir-artifact (:kind mir)))
+      (is (= :uniform/p15-s23-c11-authenticated-mir-artifact (:kind mir)))
       (is (= 3 (:schema-version mir)))
       (is (= flat-bool-family (get-in mir [:scope :semantic-family])))
       (is (= (:artifact-id core) (:source-core-artifact-id mir)))
@@ -224,7 +224,7 @@
                            :source-relative-path :source-byte-count
                            :source-content-hash :builder-function
                            :verifier-function :function-shapes])))
-      (is (= :gravity/c11-mir-verification-report (:artifact mir-report)))
+      (is (= :uniform/c11-mir-verification-report (:artifact mir-report)))
       (is (= :passed (:status mir-report)))
       (is (= :passed (:semantic-replay-parity mir-report)))
       (is (= :passed (get-in mir-report [:independent-verifier :status])))
@@ -316,10 +316,10 @@
       (is (= 2 (:version c11-contract/v2-source-contract)))
       (is (map? (rejection-data
                  #(c6-interface/interface-version!
-                   {:interface :gravity/c6-c10 :version 1}))))
+                   {:interface :uniform/c6-c10 :version 1}))))
       (is (map? (rejection-data
                  #(c11-interface/public-interface-version!
-                   {:interface :gravity/c11-mir :version 1})))))))
+                   {:interface :uniform/c11-mir :version 1})))))))
 
 (defn- bounded-test-report
   [event]
@@ -356,7 +356,7 @@
             [:missing-core :foreign-core :native-core-class :crossed-context
              :forged-core-id :tampered-source-rule :tampered-builder-metadata
              :type-fact :origin-chain :data-flow-edge]
-            :source-input-transport :gravity-source-input-context
+            :source-input-transport :uniform-source-input-context
             :clojure-seed-boundary? true
             :self-hosted? false
             :native-c? false

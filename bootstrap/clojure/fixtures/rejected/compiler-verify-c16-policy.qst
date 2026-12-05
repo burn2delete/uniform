@@ -1,4 +1,0 @@
-(ns compiler.verify.c16-policy
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:compiler {:verification {:fail :c16-policy}}}))

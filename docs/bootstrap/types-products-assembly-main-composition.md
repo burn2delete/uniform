@@ -16,7 +16,7 @@ only its types row replaced by the accepted type-products row. All other
 incoming paths are byte-exact main.
 
 Types bodies, inference wrappers, existing C7 tests, ownership EDN/test and
-strict JSON registration remain byte-conserved from 9cd520974. Gravity C7,
+strict JSON registration remain byte-conserved from 9cd520974. Uniform C7,
 compiler, emitter, Reader and runtime sources are unchanged by this incoming
 delta. The native type API still receives its explicit recorded Core node view;
 the Core adapter's relocated assembly maps add no type premise or authority.

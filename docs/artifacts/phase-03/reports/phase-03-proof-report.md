@@ -31,8 +31,8 @@ Progress: 20/20 tasks complete
 ## Capability Proof
 
 ```text
-clojure -M:gravity profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.gravity
-:gravity/stage0-profile-manifest-artifact
+clojure -M:uniform profile-manifest bootstrap/clojure/fixtures/accepted/profile-manifest.uform
+:uniform/stage0-profile-manifest-artifact
 ```
 
 The artifact emits a profile manifest with profile, target, effects,
@@ -40,8 +40,8 @@ capabilities, memory regime, runtime assumptions, unsafe policy, dependency
 graph, provider selections, backend eligibility, and P1 conformance status.
 
 ```text
-clojure -M:gravity profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.gravity
-:gravity/stage0-profile-set-artifact
+clojure -M:uniform profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.uform
+:uniform/stage0-profile-set-artifact
 ```
 
 The profile-set artifact carries the P1 manifest forward and emits an
@@ -49,8 +49,8 @@ effect/capability matrix plus profile-specific reports for `P2`, `P3`, `P4`,
 and `P5`.
 
 ```text
-clojure -M:gravity profile-validation bootstrap/clojure/fixtures/accepted/profile-validation-hardware.gravity
-:gravity/stage0-constrained-profile-validation-artifact
+clojure -M:uniform profile-validation bootstrap/clojure/fixtures/accepted/profile-validation-hardware.uform
+:uniform/stage0-constrained-profile-validation-artifact
 ```
 
 The constrained profile-validation artifact carries the P1 manifest forward and
@@ -59,8 +59,8 @@ matrices, and capability-based proof tables for `P6`, `P7`, `P8`, `P11`, and
 `P12`.
 
 ```text
-clojure -M:gravity profile-distributed-ai bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.gravity
-:gravity/stage0-distributed-ai-profile-artifact
+clojure -M:uniform profile-distributed-ai bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.uform
+:uniform/stage0-distributed-ai-profile-artifact
 ```
 
 The distributed/AI profile-validation artifact carries the P1 manifest forward
@@ -69,8 +69,8 @@ effect/capability matrices, replay status, and capability-based proof tables
 for `P9` and `P10`.
 
 ```text
-clojure -M:gravity profile-compatibility bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.gravity
-:gravity/stage0-profile-compatibility-artifact
+clojure -M:uniform profile-compatibility bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.uform
+:uniform/stage0-profile-compatibility-artifact
 ```
 
 The profile compatibility artifact carries the P1 manifest forward and emits
@@ -79,8 +79,8 @@ artifact boundary manifest, evidence records, conformance results, and
 capability-based proof.
 
 ```text
-clojure -M:gravity profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.gravity
-:gravity/stage0-profile-compliance-suite-artifact
+clojure -M:uniform profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.uform
+:uniform/stage0-profile-compliance-suite-artifact
 ```
 
 The profile compliance artifact compiles accepted and rejected namespaces
@@ -90,8 +90,8 @@ profiles, all P1-P13 documents, and capability-based proof that rejected
 profile fixtures fail before backend lowering.
 
 ```text
-clojure -M:gravity hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.gravity
-:gravity/stage0-hosted-core-compiled-profile-proof
+clojure -M:uniform hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.uform
+:uniform/stage0-hosted-core-compiled-profile-proof
 ```
 
 The compiled hosted profile artifact attaches P1/P4/P13 profile proof to the

@@ -30,7 +30,7 @@
      :mirInstructionId
      "sha256:760d243600c81f69fde02482837258528b5226309a56339606817e60f0b79780",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 207,
       :byte-start 193,
@@ -41,9 +41,9 @@
        :column-unit ":unicode-scalar",
        :line 10},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 193,
        :char 193,
@@ -73,7 +73,7 @@
      :mirInstructionId
      "sha256:760d243600c81f69fde02482837258528b5226309a56339606817e60f0b79780",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 207,
       :byte-start 193,
@@ -84,9 +84,9 @@
        :column-unit ":unicode-scalar",
        :line 10},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 193,
        :char 193,
@@ -114,7 +114,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -125,9 +125,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -152,7 +152,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -163,9 +163,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -190,7 +190,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -201,9 +201,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -227,7 +227,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -238,9 +238,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -264,7 +264,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -275,9 +275,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -301,7 +301,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -312,9 +312,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -338,7 +338,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -349,9 +349,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -375,7 +375,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -386,9 +386,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -412,7 +412,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -423,9 +423,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -449,7 +449,7 @@
      :mirInstructionId
      "sha256:7602ff271237cd8de32f415d2f279771042796e314355f3e89495665d0820f47",
      :path
-     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+     "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
      :span
      {:byte-end 340,
       :byte-start 210,
@@ -460,9 +460,9 @@
        :column-unit ":unicode-scalar",
        :line 16},
       :file
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :source
-      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+      "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
       :start
       {:byte 210,
        :char 210,
@@ -482,7 +482,7 @@
   "sha256:6106ceb392db3f25eb9a0996df3b08a61fa825403ee96da408957a765434bdc1",
   :mir-module-id acceptance.scalar},
  :required-selector
- {:namespace gravity.backend.js-checked-mir-test,
+ {:namespace uniform.backend.js-checked-mir-test,
   :exact scalar-module-target-execution,
   :tests 1,
   :assertions 426,
@@ -490,7 +490,7 @@
   :errors 0},
  :source-target :js-ts,
  :production-launch-command
- "Candidate: 4470a4fbe8fe104b114310cb31d7fd916d77b458\nTree: 6c3faf0c9b1839ab0bf6faa7c06999760007637b\nCWD: /workspace/scratch/0b2be7afba4b/uniform\nProduction source/test bytes frozen. Documentation updates do not change compiler sources.\n\nPATH=/workspace/scratch/0b2be7afba4b/toolchain/clojure-cli/bin:/workspace/scratch/0b2be7afba4b/toolchain/node-v20.20.2-linux-x64/bin:$PATH CLJ_CONFIG=/workspace/scratch/0b2be7afba4b/toolchain/clojure-config clojure -J-Xmx2g -M -e '\n(require (quote [gravity.compiler.application :as compiler]))\n(prn\n  (select-keys\n    (compiler/current-source-to-js-module\n      \"examples/checked-js/acceptance.gravity\"\n      {:profile :hosted :target :js-ts :effects #{:error/raise}\n       :capabilities #{} :safety :safe}\n      {:output-path \"target/acceptance-js\" :target :js-ts\n       :runtime :node20 :language :es2022 :module-format :esm})\n    [:status :paths :runtime-observation]))\n' > /workspace/scratch/0b2be7afba4b/evidence/finalnumeric-production-api.log 2>&1\n",
+ "Candidate: 4470a4fbe8fe104b114310cb31d7fd916d77b458\nTree: 6c3faf0c9b1839ab0bf6faa7c06999760007637b\nCWD: /workspace/scratch/0b2be7afba4b/uniform\nProduction source/test bytes frozen. Documentation updates do not change compiler sources.\n\nPATH=/workspace/scratch/0b2be7afba4b/toolchain/clojure-cli/bin:/workspace/scratch/0b2be7afba4b/toolchain/node-v20.20.2-linux-x64/bin:$PATH CLJ_CONFIG=/workspace/scratch/0b2be7afba4b/toolchain/clojure-config clojure -J-Xmx2g -M -e '\n(require (quote [uniform.compiler.application :as compiler]))\n(prn\n  (select-keys\n    (compiler/current-source-to-js-module\n      \"examples/checked-js/acceptance.uform\"\n      {:profile :hosted :target :js-ts :effects #{:error/raise}\n       :capabilities #{} :safety :safe}\n      {:output-path \"target/acceptance-js\" :target :js-ts\n       :runtime :node20 :language :es2022 :module-format :esm})\n    [:status :paths :runtime-observation]))\n' > /workspace/scratch/0b2be7afba4b/evidence/finalnumeric-production-api.log 2>&1\n",
  :production-api-exit 0,
  :compiler-checkpoint-tree "6c3faf0c9b1839ab0bf6faa7c06999760007637b",
  :authority :non-authoritative-development-evidence,
@@ -537,7 +537,7 @@
     "sha256:64acc2f135aa947398fb74b395f0135517fc5099bf6412b01a26ef1f2f47394f",
     :rule-record
     {:missing-builtin-functions [],
-     :compiler-owner :gravity-source,
+     :compiler-owner :uniform-source,
      :builtin-functions
      [*
       +
@@ -563,9 +563,9 @@
       vector],
      :missing-special-forms [],
      :status :complete,
-     :artifact :gravity/p15-s23-stage2-plan-emitter-rule-record,
-     :engine :gravity-stage2-plan-emitter-rules-v1,
-     :plan-kind :gravity/stage2-hosted-core-compiled-plan,
+     :artifact :uniform/p15-s23-stage2-plan-emitter-rule-record,
+     :engine :uniform-stage2-plan-emitter-rules-v1,
+     :plan-kind :uniform/stage2-hosted-core-compiled-plan,
      :special-forms [do host-reflect if let println quote],
      :rule-set-complete? true}},
    :verifier-function b1-verify-checked-js-input,
@@ -573,14 +573,14 @@
    :builder-semantic-hash
    "sha256:ed9624259e18f32672669c8e68b4498f667a65747a1cc8a6ebc8a6b655ea5f73",
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/backend/b1_backend_interface_specification.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/backend/b1_backend_interface_specification.uform",
    :compiler-host :clojure-stage0-seed,
    :source-byte-count 149871,
    :verifier-semantic-hash
    "sha256:667d7ca612fb9358bb9bd7e19b08ec5464fbb74f6fb5bf65339e5ed145c93f05",
    :functions-semantic-hash
    "sha256:dee2c23a2a881d926afd776f5dcea356ee193d578dca08449bebc7e19bdcba45",
-   :semantic-authority :gravity-source,
+   :semantic-authority :uniform-source,
    :plan-semantic-hash
    "sha256:f506e75a5d689e90450488856e4ca54e7a0f87092254c0c3d4070f980a7c16dd",
    :admission-status :development-unadmitted},
@@ -593,7 +593,7 @@
     "sha256:64acc2f135aa947398fb74b395f0135517fc5099bf6412b01a26ef1f2f47394f",
     :rule-record
     {:missing-builtin-functions [],
-     :compiler-owner :gravity-source,
+     :compiler-owner :uniform-source,
      :builtin-functions
      [*
       +
@@ -619,9 +619,9 @@
       vector],
      :missing-special-forms [],
      :status :complete,
-     :artifact :gravity/p15-s23-stage2-plan-emitter-rule-record,
-     :engine :gravity-stage2-plan-emitter-rules-v1,
-     :plan-kind :gravity/stage2-hosted-core-compiled-plan,
+     :artifact :uniform/p15-s23-stage2-plan-emitter-rule-record,
+     :engine :uniform-stage2-plan-emitter-rules-v1,
+     :plan-kind :uniform/stage2-hosted-core-compiled-plan,
      :special-forms [do host-reflect if let println quote],
      :rule-set-complete? true}},
    :verifier-function b6-verify-checked-js-program,
@@ -629,14 +629,14 @@
    :builder-semantic-hash
    "sha256:36e11c203b3ec80003ebaf32341b646be788aa2475c327ffba155bf0ba6d7cb9",
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform",
    :compiler-host :clojure-stage0-seed,
    :source-byte-count 36897,
    :verifier-semantic-hash
    "sha256:44e6e5cf562ac4368fbaf995f6f3c2ba9ddef8fafed3471a33e72af2432bcafb",
    :functions-semantic-hash
    "sha256:1e0eeaeb5a17c4154d78d893d141dfd074971354c127a51094090c937b804d10",
-   :semantic-authority :gravity-source,
+   :semantic-authority :uniform-source,
    :plan-semantic-hash
    "sha256:827aac8ba81abeb12c100e7552fae2df937e4a67879fe0b9346dc05711bbf3c7",
    :admission-status :development-unadmitted},
@@ -649,7 +649,7 @@
    :builder-semantic-hash
    "sha256:fd5fa6edb5a0af19cfd8808f4085d48ff2c03ac170ea2ef7a61124eef41b10a7",
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/compiler/c11_mir_specification.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/compiler/c11_mir_specification.uform",
    :source-byte-count 642364,
    :verifier-semantic-hash
    "sha256:f1c4e943bdf1dde4721648d57dab88caef6356365242779c9182bbe6278e927c",
@@ -666,7 +666,7 @@
     "sha256:64acc2f135aa947398fb74b395f0135517fc5099bf6412b01a26ef1f2f47394f",
     :rule-record
     {:missing-builtin-functions [],
-     :compiler-owner :gravity-source,
+     :compiler-owner :uniform-source,
      :builtin-functions
      [*
       +
@@ -692,9 +692,9 @@
       vector],
      :missing-special-forms [],
      :status :complete,
-     :artifact :gravity/p15-s23-stage2-plan-emitter-rule-record,
-     :engine :gravity-stage2-plan-emitter-rules-v1,
-     :plan-kind :gravity/stage2-hosted-core-compiled-plan,
+     :artifact :uniform/p15-s23-stage2-plan-emitter-rule-record,
+     :engine :uniform-stage2-plan-emitter-rules-v1,
+     :plan-kind :uniform/stage2-hosted-core-compiled-plan,
      :special-forms [do host-reflect if let println quote],
      :rule-set-complete? true}},
    :verifier-function c14-verify-checked-js-lowering,
@@ -702,14 +702,14 @@
    :builder-semantic-hash
    "sha256:95e489294693ca663d751e9e4009512d39c145efc893cd4d116e1e3b35d1d5ca",
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/compiler/c14_target_lowering_architecture.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/compiler/c14_target_lowering_architecture.uform",
    :compiler-host :clojure-stage0-seed,
    :source-byte-count 217437,
    :verifier-semantic-hash
    "sha256:b1fbf2c975405128faafac253d8e1cad504b669ef9a419192d8740527281c2ca",
    :functions-semantic-hash
    "sha256:3b58afe31c449a23afe3501b974f35f6eac1b610d03bfbf9c22a8946fc6fd069",
-   :semantic-authority :gravity-source,
+   :semantic-authority :uniform-source,
    :plan-semantic-hash
    "sha256:ae2c9e744cf79e0ca6d46d79f057820e59581670039bbfc896e12b7d7f4a7dd9",
    :admission-status :development-unadmitted},
@@ -722,13 +722,13 @@
    :builder-semantic-hash
    "sha256:1d6300beaa13de4f3078a1127e7b0d3aae5f0ce66e5ac98fed39de9be8741397",
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform",
    :source-byte-count 238746,
    :verifier-semantic-hash
    "sha256:317c55f7a95ff199be4c3f459522150c1247e281d6fa99dc428c28fa6452b79b",
    :functions-semantic-hash
    "sha256:522bca0787fc70ceb665fc0069019548f8b92cca57d3088610374bf5971c5ca3",
-   :semantic-authority :gravity-source,
+   :semantic-authority :uniform-source,
    :plan-semantic-hash
    "sha256:1f72fd222e415c4a13be10b9d50c2706d72c8ac4538037ae4e965d6d26222ae5"}},
  :standalone
@@ -790,27 +790,27 @@
   :node-archive-sha256
   "df770b2a6f130ed8627c9782c988fda9669fa23898329a61a871e32f965e007d"},
  :host-transport-sources
- {"bootstrap/clojure/src/gravity/backend/js.clj"
+ {"bootstrap/clojure/src/uniform/backend/js.clj"
   {:source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/gravity/backend/js.clj",
+   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/uniform/backend/js.clj",
    :source-content-hash
    "sha256:d5636ad80b3ae72baabab370022819aecc254a5254dfbcae1b69039f2a0c269a",
    :source-byte-count 20680},
-  "bootstrap/clojure/src/gravity/backend/js_checked_mir.clj"
+  "bootstrap/clojure/src/uniform/backend/js_checked_mir.clj"
   {:source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/gravity/backend/js_checked_mir.clj",
+   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/uniform/backend/js_checked_mir.clj",
    :source-content-hash
    "sha256:164c1c504fcee6df43d060aa78254fc88f4df9920512899f66b2873d077a6c1f",
    :source-byte-count 17478},
-  "bootstrap/clojure/src/gravity/backend/js_scalar.clj"
+  "bootstrap/clojure/src/uniform/backend/js_scalar.clj"
   {:source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/gravity/backend/js_scalar.clj",
+   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/clojure/src/uniform/backend/js_scalar.clj",
    :source-content-hash
    "sha256:7a10b4a9aca57b6acdc6bc5b7347e06cf3a032af10cfb694a82eb88c41d9ff95",
    :source-byte-count 15006}},
  :source
  {:path
-  "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.gravity",
+  "/workspace/scratch/0b2be7afba4b/uniform/examples/checked-js/acceptance.uform",
   :content-hash
   "sha256:6f6d2b94071cf17eee814d176d1dcf5ce9b6906ddbd79c6ac42ed472d7d11162",
   :byte-count 341},
@@ -833,7 +833,7 @@
      "-J-Xmx2g"
      "-M:dev-test"
      "--namespace"
-     "gravity.backend.js-checked-mir-test"
+     "uniform.backend.js-checked-mir-test"
      "--exact"
      "scalar-module-target-execution"
      "--progress"]}
@@ -843,7 +843,7 @@
      "-J-Xmx2g"
      "-M:dev-test"
      "--namespace"
-     "gravity.backend.js-checked-mir-test"
+     "uniform.backend.js-checked-mir-test"
      "--exact"
      "scalar-module-runtime-rejections"
      "--exact"
@@ -857,7 +857,7 @@
      "-J-Xmx2g"
      "-M:dev-test"
      "--namespace"
-     "gravity.backend.js-checked-mir-test"
+     "uniform.backend.js-checked-mir-test"
      "--exact"
      "scalar-module-rejects-source-and-target-mismatch"
      "--exact"
@@ -871,21 +871,21 @@
  {:c14
   {:application-id
    "sha256:f0524ac3892e473a3518130550dd245f0f2c6e683af53b30fc63cc66be72506c",
-   :artifact :gravity/c14-checked-js-verification,
+   :artifact :uniform/c14-checked-js-verification,
    :checks [:fresh-target-lowering-reconstruction],
    :diagnostics [],
    :status :passed},
   :b1
   {:application-id
    "sha256:f0524ac3892e473a3518130550dd245f0f2c6e683af53b30fc63cc66be72506c",
-   :artifact :gravity/b1-checked-js-verification,
+   :artifact :uniform/b1-checked-js-verification,
    :checks [:fresh-backend-input-reconstruction],
    :diagnostics [],
    :status :passed},
   :b6
   {:application-id
    "sha256:f0524ac3892e473a3518130550dd245f0f2c6e683af53b30fc63cc66be72506c",
-   :artifact :gravity/b6-checked-js-verification,
+   :artifact :uniform/b6-checked-js-verification,
    :checks [:fresh-static-program-lowering],
    :diagnostics [],
    :status :passed}},
@@ -974,7 +974,7 @@
  :core-verification
  {:status :passed,
   :request-count 154,
-  :semantic-authority :gravity-source,
+  :semantic-authority :uniform-source,
   :checks
   [:fresh-template-replay
    :exact-digest-request-replay
@@ -1014,10 +1014,10 @@
    :capabilities
    :safety
    :source-origins],
-  :artifact :gravity/c11-scalar-functions-report,
+  :artifact :uniform/c11-scalar-functions-report,
   :checked-core-artifact-id
   "sha256:6106ceb392db3f25eb9a0996df3b08a61fa825403ee96da408957a765434bdc1"},
- :artifact :gravity/checked-js-development-execution-receipt,
+ :artifact :uniform/checked-js-development-execution-receipt,
  :output-directory "target/acceptance-js",
  :acceptance-checkpoint "4470a4fbe8fe104b114310cb31d7fd916d77b458",
  :target
@@ -1060,10 +1060,10 @@
   {:artifact-id
    "sha256:c6f4627bb03680d32f07ec0d15869d1a3babb0de97d878f6bad96bd7ee794811",
    :binding
-   {:artifact :gravity/sh04-development-syntax-plan-binding-v1,
+   {:artifact :uniform/sh04-development-syntax-plan-binding-v1,
     :status :complete,
     :source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/src/gravity/bootstrap/syntax.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/src/uniform/bootstrap/syntax.uform",
     :source-byte-count 78643,
     :source-content-hash
     "sha256:a9252e729c2bf830c157708352b9f760e6cb959bf621eb4d5893fdc968074ffa",
@@ -1081,14 +1081,14 @@
     :source-byte-count 78643,
     :functions-semantic-hash
     "sha256:8eaf764d380866acc5822cccefd571c394026fa206c51d0dbcc8192901d031ba",
-    :source-language :gravity,
+    :source-language :uniform,
     :owner :sh04-syntax,
     :logical-source-path
-    "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity",
+    "bootstrap/uniform/src/uniform/bootstrap/syntax.uform",
     :plan-semantic-hash
     "sha256:2eb36a0fcec4f1d35c595d9f7b6c956f1e7db88b17525a2bb953480090606801"},
    :envelope
-   {:artifact :gravity/sh02-stage-authenticated-envelope,
+   {:artifact :uniform/sh02-stage-authenticated-envelope,
     :schema-version 1,
     :status :accepted,
     :stage :c3-syntax,
@@ -1110,10 +1110,10 @@
    "sha256:625bbeccf94f75fedbd6232e4a54b1a44435f06bf07352b8d19b1a35196038a7",
    :functions-semantic-hash
    "sha256:7be1bd97600db2d9cab88e7ac8cbf10e9644fa2e120309a9b892e11c3c83a701",
-   :source-language :gravity,
+   :source-language :uniform,
    :owner :sh03-reader,
    :logical-source-path
-   "bootstrap/gravity/src/gravity/bootstrap/reader.gravity",
+   "bootstrap/uniform/src/uniform/bootstrap/reader.uform",
    :plan-semantic-hash
    "sha256:cf23056d9f691c24fc7344445723d69e288dd1b755db3199086d4608323d4aa6"},
   :owner-metadata-content-id
@@ -1131,7 +1131,7 @@
    "sha256:32401a608a596e84fac2663ea87efbfa2c758afa150c8a50242d84a6be92c78a",
    :self-hosted? false,
    :source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/src/gravity/bootstrap/reader.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/src/uniform/bootstrap/reader.uform",
    :function-count 232,
    :source-byte-count 246369,
    :status :complete,
@@ -1140,8 +1140,8 @@
    "sha256:625bbeccf94f75fedbd6232e4a54b1a44435f06bf07352b8d19b1a35196038a7",
    :functions-semantic-hash
    "sha256:7be1bd97600db2d9cab88e7ac8cbf10e9644fa2e120309a9b892e11c3c83a701",
-   :artifact :gravity/sh03-current-source-reader-plan-binding,
-   :semantic-authority :gravity-source,
+   :artifact :uniform/sh03-current-source-reader-plan-binding,
+   :semantic-authority :uniform-source,
    :function-shapes-hash
    "sha256:3ccb1d0fc93c71951a1660e3a6a6fe069c3166cce5f08d87bfb07b9d979555ee",
    :compiled-by :clojure-stage0-seed,
@@ -1152,7 +1152,7 @@
    :generic-bridge-residual? true},
   :envelope-verification :passed,
   :projection-contract
-  {:artifact :gravity/c6-reader-owner-metadata-projection,
+  {:artifact :uniform/c6-reader-owner-metadata-projection,
    :schema-version 1,
    :encoding :owner-canonical-semantic-v1,
    :sorted-metadata-policy :default-only,
@@ -1167,37 +1167,37 @@
   :owner-sources
   {:reader
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/src/gravity/bootstrap/reader.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/src/uniform/bootstrap/reader.uform",
     :source-byte-count 246369,
     :source-content-hash
     "sha256:eec041127cb2785f92e7e2c79d14350d869a0ea8a0194ea3da55f75d52099205"},
    :syntax
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/src/gravity/bootstrap/syntax.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/src/uniform/bootstrap/syntax.uform",
     :source-byte-count 78643,
     :source-content-hash
     "sha256:a9252e729c2bf830c157708352b9f760e6cb959bf621eb4d5893fdc968074ffa"},
    :expansion
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/macro.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/macro.uform",
     :source-byte-count 54374,
     :source-content-hash
     "sha256:0a6e58a8134c6f9dbd139617fda376cd8978223820562c1f5b214b658f1d8db1"},
    :resolution
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/resolution.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/resolution.uform",
     :source-byte-count 94395,
     :source-content-hash
     "sha256:6243c361dc86902e40965c1fcbeabaadea7d898b587d8ba987842b3c8c28b408"},
    :expression
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/p15_s23/emitter.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/p15_s23/emitter.uform",
     :source-byte-count 1599012,
     :source-content-hash
     "sha256:f60b1dbd3d51364f229de0a8ef3a2a5149d87efd03e341ce33be9092e93b8303"},
    :checked-core
    {:source-path
-    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity",
+    "/workspace/scratch/0b2be7afba4b/uniform/language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform",
     :source-byte-count 238746,
     :source-content-hash
     "sha256:a1e887a7a430076dfff573aa69ff0deb339db9cc103100b29b9b6527803209e7"}},
@@ -1225,7 +1225,7 @@
       :target-set [:js-ts],
       :upstream-binding-id
       "sha256:f06e7452b691487bb5fb32b75f9805f17c1c1889638152611777e2e883d81510",
-      :type-ref :gravity.type/function,
+      :type-ref :uniform.type/function,
       :definition-artifact-id
       "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
       :effects [:error/raise],
@@ -1250,7 +1250,7 @@
         :target-set [:js-ts],
         :upstream-binding-id
         "sha256:0330ad1b9f97db4e25251ed41b0b5bb82b965368a57fe30cce2e2f370bbde8aa",
-        :type-ref :gravity.type/local,
+        :type-ref :uniform.type/local,
         :definition-artifact-id
         "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
         :effects [],
@@ -1270,12 +1270,12 @@
        :type-binding
        {:capabilities [],
         :package
-        {:name gravity/core, :version "bootstrap-contract-v1"},
+        {:name uniform/core, :version "bootstrap-contract-v1"},
         :name I64,
         :target-set [:all],
         :upstream-binding-id
         "sha256:0a2a820027d3ef1a1887d3ce0024d77b17d2cc4c28cd3b01a832e4d868b8e995",
-        :type-ref :gravity.type/type,
+        :type-ref :uniform.type/type,
         :definition-artifact-id
         "sha256:36ea553f78c4ea8325b5dfe9d89d5e09048fea615d6fb0cabe8234dbde84371a",
         :effects [],
@@ -1283,7 +1283,7 @@
         :binding-id
         "sha256:5c0404af6994933ab856ed182e7c9071be1c758df4aa94537340ec8b0c1dba71",
         :kind :type,
-        :semantic-span {:catalog :gravity/core, :ordinal 21},
+        :semantic-span {:catalog :uniform/core, :ordinal 21},
         :scope-id nil,
         :definition-syntax-id
         "sha256:f3a635539336b1e372aff8a4e3a8b0a77b1a42c244eae27e4ec3642c140ed8d6",
@@ -1299,7 +1299,7 @@
          :kernel
          :meta
          :native],
-        :namespace gravity.core,
+        :namespace uniform.core,
         :visibility :public,
         :binding-class :core},
        :type-resolution
@@ -1354,7 +1354,7 @@
         :target-set [:js-ts],
         :upstream-binding-id
         "sha256:3d6bd3cda266643c35a37da48f5fe8ea6ad0bed544f995b59bd8fd51fb13b32d",
-        :type-ref :gravity.type/local,
+        :type-ref :uniform.type/local,
         :definition-artifact-id
         "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
         :effects [],
@@ -1374,12 +1374,12 @@
        :type-binding
        {:capabilities [],
         :package
-        {:name gravity/core, :version "bootstrap-contract-v1"},
+        {:name uniform/core, :version "bootstrap-contract-v1"},
         :name I64,
         :target-set [:all],
         :upstream-binding-id
         "sha256:0a2a820027d3ef1a1887d3ce0024d77b17d2cc4c28cd3b01a832e4d868b8e995",
-        :type-ref :gravity.type/type,
+        :type-ref :uniform.type/type,
         :definition-artifact-id
         "sha256:36ea553f78c4ea8325b5dfe9d89d5e09048fea615d6fb0cabe8234dbde84371a",
         :effects [],
@@ -1387,7 +1387,7 @@
         :binding-id
         "sha256:5c0404af6994933ab856ed182e7c9071be1c758df4aa94537340ec8b0c1dba71",
         :kind :type,
-        :semantic-span {:catalog :gravity/core, :ordinal 21},
+        :semantic-span {:catalog :uniform/core, :ordinal 21},
         :scope-id nil,
         :definition-syntax-id
         "sha256:f3a635539336b1e372aff8a4e3a8b0a77b1a42c244eae27e4ec3642c140ed8d6",
@@ -1403,7 +1403,7 @@
          :kernel
          :meta
          :native],
-        :namespace gravity.core,
+        :namespace uniform.core,
         :visibility :public,
         :binding-class :core},
        :type-resolution
@@ -1463,7 +1463,7 @@
       :target-set [:js-ts],
       :upstream-binding-id
       "sha256:fd86da5e973d891c4ba0f98051d96ba3b92363260b82fdb51956f488b53b9a65",
-      :type-ref :gravity.type/function,
+      :type-ref :uniform.type/function,
       :definition-artifact-id
       "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
       :effects [:error/raise],
@@ -1488,7 +1488,7 @@
         :target-set [:js-ts],
         :upstream-binding-id
         "sha256:c62367746a6287b27910c6da5f8b163ef515ce42744ccc10ab8f4e8e1781bbfa",
-        :type-ref :gravity.type/local,
+        :type-ref :uniform.type/local,
         :definition-artifact-id
         "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
         :effects [],
@@ -1508,12 +1508,12 @@
        :type-binding
        {:capabilities [],
         :package
-        {:name gravity/core, :version "bootstrap-contract-v1"},
+        {:name uniform/core, :version "bootstrap-contract-v1"},
         :name Bool,
         :target-set [:all],
         :upstream-binding-id
         "sha256:a32ccc3819e90afcc8d96a6c7cc3b030e5e8887adf78d6ea6f2e3d878aba2e5d",
-        :type-ref :gravity.type/type,
+        :type-ref :uniform.type/type,
         :definition-artifact-id
         "sha256:36ea553f78c4ea8325b5dfe9d89d5e09048fea615d6fb0cabe8234dbde84371a",
         :effects [],
@@ -1521,7 +1521,7 @@
         :binding-id
         "sha256:545dd26bff971db19d97bc1f34f5c617cec068f1b3edac46eab041c4681086f4",
         :kind :type,
-        :semantic-span {:catalog :gravity/core, :ordinal 12},
+        :semantic-span {:catalog :uniform/core, :ordinal 12},
         :scope-id nil,
         :definition-syntax-id
         "sha256:6f66f07fce2c022ae6b57a5257dcd253d4f6a38f90bcca148ebd5b2699391f45",
@@ -1537,7 +1537,7 @@
          :kernel
          :meta
          :native],
-        :namespace gravity.core,
+        :namespace uniform.core,
         :visibility :public,
         :binding-class :core},
        :type-resolution
@@ -1592,7 +1592,7 @@
         :target-set [:js-ts],
         :upstream-binding-id
         "sha256:8aaf533b8c818d86691dbeebb94f3b595be79c2bce3b5f71cd66b46fd5e3418b",
-        :type-ref :gravity.type/local,
+        :type-ref :uniform.type/local,
         :definition-artifact-id
         "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
         :effects [],
@@ -1612,12 +1612,12 @@
        :type-binding
        {:capabilities [],
         :package
-        {:name gravity/core, :version "bootstrap-contract-v1"},
+        {:name uniform/core, :version "bootstrap-contract-v1"},
         :name I64,
         :target-set [:all],
         :upstream-binding-id
         "sha256:0a2a820027d3ef1a1887d3ce0024d77b17d2cc4c28cd3b01a832e4d868b8e995",
-        :type-ref :gravity.type/type,
+        :type-ref :uniform.type/type,
         :definition-artifact-id
         "sha256:36ea553f78c4ea8325b5dfe9d89d5e09048fea615d6fb0cabe8234dbde84371a",
         :effects [],
@@ -1625,7 +1625,7 @@
         :binding-id
         "sha256:5c0404af6994933ab856ed182e7c9071be1c758df4aa94537340ec8b0c1dba71",
         :kind :type,
-        :semantic-span {:catalog :gravity/core, :ordinal 21},
+        :semantic-span {:catalog :uniform/core, :ordinal 21},
         :scope-id nil,
         :definition-syntax-id
         "sha256:f3a635539336b1e372aff8a4e3a8b0a77b1a42c244eae27e4ec3642c140ed8d6",
@@ -1641,7 +1641,7 @@
          :kernel
          :meta
          :native],
-        :namespace gravity.core,
+        :namespace uniform.core,
         :visibility :public,
         :binding-class :core},
        :type-resolution
@@ -1696,7 +1696,7 @@
         :target-set [:js-ts],
         :upstream-binding-id
         "sha256:c33c34a68c832d0ecaf5a01eef9805067eeff62630400170f3188929c1e77f2b",
-        :type-ref :gravity.type/local,
+        :type-ref :uniform.type/local,
         :definition-artifact-id
         "sha256:ba6f06ec51941c4609694b62e6355e4122cbc7f02b293a89b2cdc596edf96429",
         :effects [],
@@ -1716,12 +1716,12 @@
        :type-binding
        {:capabilities [],
         :package
-        {:name gravity/core, :version "bootstrap-contract-v1"},
+        {:name uniform/core, :version "bootstrap-contract-v1"},
         :name I64,
         :target-set [:all],
         :upstream-binding-id
         "sha256:0a2a820027d3ef1a1887d3ce0024d77b17d2cc4c28cd3b01a832e4d868b8e995",
-        :type-ref :gravity.type/type,
+        :type-ref :uniform.type/type,
         :definition-artifact-id
         "sha256:36ea553f78c4ea8325b5dfe9d89d5e09048fea615d6fb0cabe8234dbde84371a",
         :effects [],
@@ -1729,7 +1729,7 @@
         :binding-id
         "sha256:5c0404af6994933ab856ed182e7c9071be1c758df4aa94537340ec8b0c1dba71",
         :kind :type,
-        :semantic-span {:catalog :gravity/core, :ordinal 21},
+        :semantic-span {:catalog :uniform/core, :ordinal 21},
         :scope-id nil,
         :definition-syntax-id
         "sha256:f3a635539336b1e372aff8a4e3a8b0a77b1a42c244eae27e4ec3642c140ed8d6",
@@ -1745,7 +1745,7 @@
          :kernel
          :meta
          :native],
-        :namespace gravity.core,
+        :namespace uniform.core,
         :visibility :public,
         :binding-class :core},
        :type-resolution
@@ -1794,14 +1794,14 @@
          "sha256:f2aa439d160c4f2546dddfe9b99131080cf827703618d7d787b2ca3a26a160fe"}]}]}]},
   :expression-binding
   {:source-path
-   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/gravity/p15_s23/emitter.gravity",
+   "/workspace/scratch/0b2be7afba4b/uniform/bootstrap/uniform/p15_s23/emitter.uform",
    :source-byte-count 1599012,
    :source-content-hash
    "sha256:f60b1dbd3d51364f229de0a8ef3a2a5149d87efd03e341ce33be9092e93b8303",
    :invoked? false,
    :reason :scalar-module-seed-plan},
   :source-interface
-  {:interface :gravity/compiler-application, :version 1},
+  {:interface :uniform/compiler-application, :version 1},
   :reader-result-identity
   {:actual-sh03-reader-result-id
    "sha256:3baa87e219fd4a205dd171c80f84dbeeca42453e692df1637cd492a02ccc0317",
@@ -1812,7 +1812,7 @@
    :actual-reader-source-id
    "sha256:d9b6b9c46342935771a36ea0d393c4c791b508ed87edd692a867b1f7fd8653d4",
    :actual-sh03-semantic-product-binding
-   {:adapter-contract :gravity/sh03-to-c2-reader-products-v3,
+   {:adapter-contract :uniform/sh03-to-c2-reader-products-v3,
     :adapted-source-unit-id
     "sha256:d9b6b9c46342935771a36ea0d393c4c791b508ed87edd692a867b1f7fd8653d4",
     :adapted-token-stream-id
@@ -1822,7 +1822,7 @@
     :adapted-extension-invocation-set-id
     "sha256:2273149eb3f9197a78ff830cb363c5f84a3bec5c9d6ca33c7743b7a09c3ec176"}},
   :authenticated-envelope
-  {:artifact :gravity/sh02-stage-authenticated-envelope,
+  {:artifact :uniform/sh02-stage-authenticated-envelope,
    :schema-version 1,
    :status :accepted,
    :stage :c2-reader,
@@ -1848,19 +1848,19 @@
     "sha256:0791c54ef861f8596325d01b477e40f650bc346a61fc70a1f29af6f6bb08e56f",
     :functions-semantic-hash
     "sha256:0c04397dd7a0fd54a89156ea09079117599b116b9c3d2db3221cd1645ada97c6",
-    :artifact :gravity/pinned-authenticated-envelope-source-rule,
-    :semantic-authority :gravity-source,
+    :artifact :uniform/pinned-authenticated-envelope-source-rule,
+    :semantic-authority :uniform-source,
     :compiled-by :clojure-stage0-seed,
-    :owner :gravity.compiler/authenticated-envelope,
+    :owner :uniform.compiler/authenticated-envelope,
     :plan-semantic-hash
     "sha256:2f6c3810a46cc333718da8212117109fdf76a5aabe24142aa859bbf1a131dcde",
     :admission-status :development-unadmitted},
-   :gravity-template-replay
+   :uniform-template-replay
    {:status :template-replay-passed,
     :identity-enforcement :pending-host-resolution,
     :eligible-for-contextual-acceptance? false,
     :request-count 21,
-    :semantic-authority :gravity-source,
+    :semantic-authority :uniform-source,
     :checks-content-id
     "sha256:0263adbb3f33bc407ecc2db3587b87dd8373c3cbb9da2ded19620a42eb5d3a36",
     :diagnostics-content-id

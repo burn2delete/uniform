@@ -29,37 +29,37 @@ not yet proven.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-math bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-math-proof
+:uniform/stage0-hosted-core-compiled-math-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.uform`
   rejects implicit numeric narrowing using `MATH1-NARROW`.
-- `bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.uform`
   rejects missing numeric mode records using `MATH7-MISSING`.
-- `bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.uform`
   rejects floating arithmetic without a manifest using `MATH8-MANIFEST`.
-- `bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.uform`
   rejects strict floating reassociation without proof using `MATH8-REASSOC`.
 
 ## Artifact
@@ -104,10 +104,10 @@ Ran 146 tests containing 8561 assertions.
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-implicit-narrow.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-mode-missing.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-float-manifest.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-math-float-reassoc.uform
 ```
 
 The probes emit `MATH1-NARROW`, `MATH7-MISSING`, `MATH8-MANIFEST`, and

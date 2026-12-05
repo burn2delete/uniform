@@ -205,7 +205,7 @@
     {
       "task_id": "P06-D090",
       "document": "C11",
-      "governing_doc": "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md",
+      "governing_doc": "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md",
       "accepted": {
         "fixture": "docs/artifacts/phase-06/fixtures/compiler/accepted-compiler-architecture.json",
         "required_artifact_fields": [

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L2 defines Gravity's core semantic language after reading and macro expansion. Surface conveniences lower into this core unless another document explicitly defines a primitive or domain IR boundary.
+L2 defines Uniform's core semantic language after reading and macro expansion. Surface conveniences lower into this core unless another document explicitly defines a primitive or domain IR boundary.
 
 The core is intentionally small so the type checker, effect checker, profile validator, safety analyzers, MIR builder, optimizer, and backends all preserve the same meaning.
 
@@ -35,11 +35,11 @@ Later documents may add core-adjacent forms only by updating this document and t
 
 ## Evaluation Model
 
-Gravity evaluation is expression-oriented. Every expression either produces a value, transfers control through `throw`, performs a declared effect, reaches a profile-defined panic path, or is rejected before execution.
+Uniform evaluation is expression-oriented. Every expression either produces a value, transfers control through `throw`, performs a declared effect, reaches a profile-defined panic path, or is rejected before execution.
 
 Evaluation order is left-to-right for function arguments, binding initializers, `do` forms, and effectful expressions unless a later optimization proves reordering preserves effect semantics. Pure expressions may be reordered only after type/effect checking identifies them as pure and optimization preserves diagnostics.
 
-Evaluation never relies on target-language undefined behavior. If a target has undefined behavior for a construct, Gravity must prove the construct cannot reach that behavior, emit a runtime check, reject the program, or isolate the behavior in an unsafe island.
+Evaluation never relies on target-language undefined behavior. If a target has undefined behavior for a construct, Uniform must prove the construct cannot reach that behavior, emit a runtime check, reject the program, or isolate the behavior in an unsafe island.
 
 ## Value Model
 
@@ -127,7 +127,7 @@ The meaning of core forms is shared, but profile legality varies.
 
 `:kernel`, `:firmware`, and `:hardware` may reject `try` lowering strategies, var indirection, heap closures, dynamic dispatch, and unbounded collection literals unless a profile-specific lowering exists.
 
-`:hosted` may delegate some semantics to a host runtime, but host nulls, exceptions, reflection, and dynamic behavior must be normalized into Gravity semantics before crossing the boundary.
+`:hosted` may delegate some semantics to a host runtime, but host nulls, exceptions, reflection, and dynamic behavior must be normalized into Uniform semantics before crossing the boundary.
 
 `:meta` allows syntax and IR values as ordinary data for compiler work, but generated code is checked under the caller profile.
 
@@ -181,7 +181,7 @@ L2 rejects:
 - `L2-RECUR-TARGET`: `recur` has no compatible target or wrong arity/type.
 - `L2-SET-ILLEGAL`: `set!` targets an immutable or profile-forbidden location.
 - `L2-THROW-ILLEGAL`: `throw` is used where profile or effect rules reject it.
-- `L2-HOST-SEMANTICS`: code depends on host behavior not represented in Gravity semantics.
+- `L2-HOST-SEMANTICS`: code depends on host behavior not represented in Uniform semantics.
 - `L2-LOWERING-GAP`: surface form failed to lower to core or declared domain IR.
 
 ## Conformance Criteria
@@ -195,4 +195,4 @@ L2 rejects:
 
 ## Change Control
 
-Changing L2 changes the semantic center of Gravity. New core forms, changed evaluation order, changed truthiness, changed mutation rules, or changed error semantics require updates to syntax, type, effect, safety, compiler, backend, runtime, test, and documentation artifacts.
+Changing L2 changes the semantic center of Uniform. New core forms, changed evaluation order, changed truthiness, changed mutation rules, or changed error semantics require updates to syntax, type, effect, safety, compiler, backend, runtime, test, and documentation artifacts.

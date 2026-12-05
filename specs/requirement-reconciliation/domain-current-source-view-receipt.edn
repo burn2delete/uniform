@@ -94,10 +94,10 @@
    :source-facets 29177 :unresolved-source-occurrences 10095
    :denominator-ready? false :result :pass}
   :language-boundary
-  {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test"
+  {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test"
    :exit 0 :tests 6 :assertions 11 :result :pass}
   :canonical-documents
-  {:command "clojure -M tools/validate_gravity_docs.clj"
+  {:command "clojure -M tools/validate_uniform_docs.clj"
    :exit 0 :documents 240 :phase-indexes 19 :result :pass}
   :full-language-roadmap
   {:command "clojure -M tools/validate_full_language_roadmap.clj"

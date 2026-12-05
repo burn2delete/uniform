@@ -5,7 +5,7 @@ Its source parent is 06af36c694dcdd38191991591799c87ec74d85ac, tree
 17105fbe8c14d4a5c1b7f0dc0ef7ad0b228a922c, the pending catalog candidate
 in PR837. That candidate's acceptance and CI do not transfer to this slice.
 
-Three existing C15 validation bodies move into gravity.diagnostics:
+Three existing C15 validation bodies move into uniform.diagnostics:
 native-context-valid?, native-primary-valid? and validate-native!. Inputs are
 native diagnostic/artifact data, configuration and four explicit live owner
 Vars: failure, stable identity, context and primary-location predicates.
@@ -20,10 +20,10 @@ Callers retain source/configuration admission, diagnostic construction,
 identity operations, redaction and publication. A public-safe flag or matched
 golden row is supplied data: checking it performs no secret redaction or
 golden comparison. Returning complete does not establish canonical C15
-conformance or permit public disclosure. Gravity C15 retains canonical source
+conformance or permit public disclosure. Uniform C15 retains canonical source
 schema and substitution semantics.
 
-Before/after controls compile the complete current Gravity C15 source with
+Before/after controls compile the complete current Uniform C15 source with
 108 functions and SHA-256
 4dea49ae632a5d07399ec5db45112103f44c510534b097a1199c7720da86aacf.
 Native empty-artifact validation rejects C15-SCHEMA. Its actual system facts

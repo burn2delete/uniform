@@ -7,7 +7,7 @@ slice remains pending in draft PR830. Its review and tests do not transfer
 acceptance, and its inherited CI formatting failure and resolution watchdog
 timeout remain nonpasses.
 
-Four existing bodies move from Bootstrap to gravity.mir: validate-carrier!,
+Four existing bodies move from Bootstrap to uniform.mir: validate-carrier!,
 metadata-free?, require-strict-structure! and require!. The legacy
 bounded-value! name remains a compatibility wrapper; its five-argument form
 still calls its live three-argument Var and ignores the two former accounting
@@ -25,8 +25,8 @@ owns these traversal and rule bodies; existing callers own input and callback
 authentication, native class policy, diagnostic construction and containment.
 The stage imports nothing and is consumed by Bootstrap.
 
-Before extraction, the ordinary fixed seed executes current Gravity C11 source
-and emits MIR for the paired normalized .gravity/.qst fixtures. Native carrier
+Before extraction, the ordinary fixed seed executes current Uniform C11 source
+and emits MIR for the paired normalized .uform/.qst fixtures. Native carrier
 validation accepts both. Replacing the module identity with a lone UTF-16
 surrogate rejects C11-VERIFY, missing well-formed-unicode-c11-carrier. Changing
 the module identity also rejects relative structural parity. Captures retain

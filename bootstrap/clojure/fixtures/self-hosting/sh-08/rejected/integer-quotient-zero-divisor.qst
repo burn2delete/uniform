@@ -1,7 +1,0 @@
-(ns self-hosting.sh08.integer-quotient-zero-divisor
-  (:profile :meta) (:target :jvm)
-  (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe)
-  (:exports [main]))
-
-(defn main []
-  (quot 127 0))

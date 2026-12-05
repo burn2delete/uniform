@@ -39,8 +39,8 @@ This decision is governed by `AGENTS.md`, D1, D2, D3, D8, D9, L2, L7, C6,
 BOOT7, BOOT8, TEST13, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`, and the authenticated SH-07/B47 v16
-contracts in `bootstrap/gravity/src/gravity/checked_core.gravity` and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+contracts in `bootstrap/uniform/src/uniform/checked_core.uform` and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 The integrated SH-06 resolver and B47 v16 canonical core remain authenticated
 inputs. Their requests, binding ids, scope ids, forms, resolutions, origin
@@ -79,12 +79,12 @@ The successor changes the canonical SH-07 semantic product domain from v16 to
 v17. The core candidate must use these exact versioned names:
 
 ```text
-:gravity/sh07-to-c6-core-products-v17
-:gravity/sh07-b51-canonical-core-v17
-:gravity/sh07-b51-core-identity-v17
-:gravity/sh07-b51-c6-diagnostic-v17
-:gravity/sh07-b51-binding-slot-v17
-:gravity/sh07-b51-binding-extraction-v17
+:uniform/sh07-to-c6-core-products-v17
+:uniform/sh07-b51-canonical-core-v17
+:uniform/sh07-b51-core-identity-v17
+:uniform/sh07-b51-c6-diagnostic-v17
+:uniform/sh07-b51-binding-slot-v17
+:uniform/sh07-b51-binding-extraction-v17
 ```
 
 The authenticated upstream B47 request remains its actual v15 request and v16
@@ -107,7 +107,7 @@ The v17 canonical core contains a required `:binding-slots` vector. Each map
 has exactly these keys and no others:
 
 ```text
-{:schema :gravity/sh07-b51-binding-slot-v17
+{:schema :uniform/sh07-b51-binding-slot-v17
  :global-slot-ordinal nonnegative-integer
  :owner-kind :let | :loop
  :owner-form-id id
@@ -160,7 +160,7 @@ Every accepted pattern node contributes exactly one record. Each record has
 exactly these keys and no others:
 
 ```text
-{:schema :gravity/sh07-b51-binding-extraction-v17
+{:schema :uniform/sh07-b51-binding-extraction-v17
  :global-ordinal nonnegative-integer
  :global-slot-ordinal nonnegative-integer
  :slot-ordinal nonnegative-integer
@@ -269,7 +269,7 @@ replay.
 
 Physical project roots, checkout paths, source paths, extensions, and observed
 filesystem data remain in a separate provenance preimage bound to the semantic
-id. Byte-identical `.gravity` and `.qst` fixtures and fresh byte-identical
+id. Byte-identical `.uform` and `.qst` fixtures and fresh byte-identical
 checkouts must have the same semantic identity but distinct authenticated
 physical provenance. A path or extension substitution under stale upstream
 artifacts rejects. Diagnostics use actual provenance and are not themselves
@@ -283,7 +283,7 @@ v17 verifier rebinds each result to the exact request ordinal and preimage.
 
 ## Independent verifier
 
-The v17 independent verifier is a separately authored Gravity function path.
+The v17 independent verifier is a separately authored Uniform function path.
 It must not call or reuse the lowerer, slot builder, extraction walker,
 descriptor helper, executor, fixture helper, expected-result helper, template
 verifier, resolved-core verifier, or a shared function whose output contains
@@ -354,7 +354,7 @@ evidence.
 
 ## Evidence and acceptance boundary
 
-The semantic successor requires byte-identical `.gravity`/`.qst` pairs for:
+The semantic successor requires byte-identical `.uform`/`.qst` pairs for:
 
 - simple and nested vector `let`, including `_` and an empty nested vector;
 - simple and nested vector `loop` with at least one successful recur transfer;
@@ -384,11 +384,11 @@ broader L7 pattern catalog executable and must leave `:sh07-complete? false`.
 After this decision is independently accepted and integrated, one core
 candidate owned by `:sh-core` may change only:
 
-- `bootstrap/gravity/src/gravity/checked_core.gravity`;
-- `bootstrap/gravity/src/gravity/compiler/l2_core_language_semantics.gravity`
+- `bootstrap/uniform/src/uniform/checked_core.uform`;
+- `bootstrap/uniform/src/uniform/compiler/l2_core_language_semantics.uform`
   if the runtime-check/transfer leaf cannot be expressed in the checked-core
   file without duplication;
-- dedicated B51 `.gravity`/`.qst` fixtures; and
+- dedicated B51 `.uform`/`.qst` fixtures; and
 - dedicated B51 semantic tests and the narrowly necessary checked-core source
   coverage test.
 
@@ -403,9 +403,9 @@ Only after the core candidate is accepted and reconciled may one coordinator
 candidate owned by `:master-coordinator` update the exact necessary central
 surfaces:
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj` for mechanical v17 adapter,
+- `bootstrap/clojure/src/uniform/bootstrap.clj` for mechanical v17 adapter,
   source/plan/function pins, and authenticated request projection;
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn` and
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn` and
   authoritative source/census assertions when exact measured identities require
   them;
 - the dedicated B51 orchestration test if it crosses the coordinator boundary;
@@ -436,7 +436,7 @@ workstreams, and each owns a disjoint invariant and path set.
 ## Residual boundaries and nonclaims
 
 Clojure and the JVM remain the temporary source loader, strict decoder,
-SH-06/B47 producer and verifier host, Gravity plan executor, opaque digest
+SH-06/B47 producer and verifier host, Uniform plan executor, opaque digest
 resolver, runtime-check host, and final test observer. The independent verifier
 is bounded executable evidence, not a proof of its own correctness. B51 does
 not retire any seed or host boundary.

@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r9-repl-runtime-document-proof
+{:artifact :uniform/stage0-r9-repl-runtime-document-proof
  :task "P08-D120"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
- :artifact-kind :gravity/stage0-r9-repl-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
+ :artifact-kind :uniform/stage0-r9-repl-runtime-document-artifact
  :artifact-id "sha256:601e6f9bbcd9a4df5fe4a93a5fc5c254028f0ece7633ecae876ca066742ed096"
  :input-artifact "sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9"
- :input-artifact-kind :gravity/stage0-ai-repl-ffi-capability-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
+ :input-artifact-kind :uniform/stage0-ai-repl-ffi-capability-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r9-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r9-*.uform"]
  :required-diagnostic-ids
  ["R9-PROFILE" "R9-CHECKS" "R9-CAPABILITY" "R9-SESSION"
   "R9-HERMETICITY" "R9-HOT-RELOAD" "R9-DEBUG" "R9-AUDIT"

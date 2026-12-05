@@ -27,7 +27,7 @@ assertions, zero failures/errors, exit 0, recorded in
 `/tmp/uniform-pr593-post844-source.log`. The four native DATA/index/comparison
 controls passed 4/117 at `2969dc22fe6ea8b286b1a1943fe2168dc464d0eb`; their
 owned source files are byte-identical at this checkpoint. Only the minimum and
-interval `.gravity` files executed in the source-product check. Their `.qst`
+interval `.uform` files executed in the source-product check. Their `.qst`
 companions were byte-compared, not independently executed.
 
 ## Historical port identities and ancestry
@@ -51,7 +51,7 @@ companions were byte-compared, not independently executed.
 ## Conserved scope
 
 The original eight changed paths are conserved: four fixture files forming two
-byte-identical `compact-source-proof-{minimum,interval}` `.gravity`/`.qst` pairs under a
+byte-identical `compact-source-proof-{minimum,interval}` `.uform`/`.qst` pairs under a
 `preserved/` development-fixture directory, the SH08 focused controls, the C7
 engine, and the source-product census/description. The C7 port contains the
 39 private `sh08-gis3-*` definitions, five native arena/comparison definitions,

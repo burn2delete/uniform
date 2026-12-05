@@ -34,7 +34,7 @@
         }
       ],
       "layer": 1,
-      "name": "gravity.collections.vector",
+      "name": "uniform.collections.vector",
       "profiles": [
         ":firmware"
       ],

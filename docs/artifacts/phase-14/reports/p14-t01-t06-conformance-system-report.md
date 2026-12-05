@@ -31,10 +31,10 @@ Agent: Codex
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/conformance-system.gravity`
-- `bootstrap/clojure/fixtures/rejected/conformance-test*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/conformance-system.uform`
+- `bootstrap/clojure/fixtures/rejected/conformance-test*.uform`
 - `docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn`
 
 ## Accepted Behavior
@@ -69,13 +69,13 @@ $ clojure -M:test
 Ran 114 tests containing 7478 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.gravity > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
+$ clojure -M:uniform conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.uform > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
 ```
 
 Proof parse:
 
 ```text
-:gravity/stage0-conformance-system-artifact
+:uniform/stage0-conformance-system-artifact
 sha256:2022cb836bef36b57e282bb88d9af39d71745f3513154e6156ddaf989ac0a983
 13
 87

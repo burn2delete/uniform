@@ -18,12 +18,12 @@ Proof id:
 
 ## Capability Proven
 
-`p15-s23-stage3-seedless-compiler-candidate` records a Gravity-authored
+`p15-s23-stage3-seedless-compiler-candidate` records a Uniform-authored
 candidate compile path for the current implementation language subset. The
-candidate compiles through `:gravity-stage2-compiler-driver`, verifies through
-`:gravity-stage3-verifier`, records `:gravity-stage3-release-compiler` as the
+candidate compiles through `:uniform-stage2-compiler-driver`, verifies through
+`:uniform-stage3-verifier`, records `:uniform-stage3-release-compiler` as the
 release compiler boundary, and executes through
-`:gravity-stage2-runtime-kernel`.
+`:uniform-stage2-runtime-kernel`.
 
 The candidate boundary records `:compiler-path-uses-clojure-seed? false`,
 `:clojure-stage0-verifier? false`, and
@@ -35,7 +35,7 @@ final self-hosted application run and seed-retirement proof are not complete.
 ## Evidence
 
 - Accepted application output:
-  `core-app\ngravity:19:2\n(:ok 19)\n`.
+  `core-app\nuniform:19:2\n(:ok 19)\n`.
 - Rejected application diagnostics:
   `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`.
 - Candidate diagnostics covered:
@@ -54,14 +54,14 @@ final self-hosted application run and seed-retirement proof are not complete.
 
 ## Verification
 
-- `clojure -M:gravity p15-s23-stage3-seedless-compiler-candidate
-  bootstrap/gravity/p15_s23/compiler.gravity`: emitted status `:candidate`,
+- `clojure -M:uniform p15-s23-stage3-seedless-compiler-candidate
+  bootstrap/uniform/p15_s23/compiler.uform`: emitted status `:candidate`,
   accepted output equivalence, rejected diagnostic equivalence, seedless
   candidate boundary, and fail-closed candidate diagnostics.
 - `clojure -M:test`: 236 tests, 11391 assertions, 0 failures, 0 errors.
 
 ## Remaining Work
 
-Do not mark `P15-S23` complete until Gravity emits the final seed-retirement
+Do not mark `P15-S23` complete until Uniform emits the final seed-retirement
 proof artifact with both
 `:full-language-compiler-self-hosted? true` and `:clojure-seed-retired? true`.

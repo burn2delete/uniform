@@ -4,10 +4,10 @@
 
 D1, D2, D3, D8, D9, C1, C15, B1, B10, B13, B14, BOOT8 and TEST2 govern
 this extraction. Three existing native functions move to
-gravity.backend.workflow: source-overrides, missing-policy and step-id.
+uniform.backend.workflow: source-overrides, missing-policy and step-id.
 Trusted native module metadata and diagnostic ids produce borrowed overrides,
 missing-policy labels and step labels. The native backend id remains
-:gravity.backend/workflow-graph; the profile and target remain distinct.
+:uniform.backend/workflow-graph; the profile and target remain distinct.
 The stage imports only clojure.core, and Bootstrap consumes it.
 
 The stage owns native override precedence and rule-context defaults. Existing
@@ -31,7 +31,7 @@ defaults and stage/wrapper interposition.
 
 The first capture helper had a syntax error before producing a baseline. That
 helper/log remain nonpass history. A correctly launched frozen-parent capture
-completed before source editing. No Gravity source form, compiler mode, pin,
+completed before source editing. No Uniform source form, compiler mode, pin,
 callback policy or admission fact was changed to obtain that result.
 
 ## Unsupported boundaries

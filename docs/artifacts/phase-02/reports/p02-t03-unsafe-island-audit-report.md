@@ -14,15 +14,15 @@ Status: complete (stage0 SAFE6 capability)
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe6-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/unsafe-audit.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe6-*.uform`
 - `docs/artifacts/phase-02/unsafe-audit/stage0-p02-t03-unsafe-island-audit-proof.edn`
 
 ## Accepted Evidence
 
-The accepted fixture emits `:gravity/stage0-unsafe-audit-artifact` with:
+The accepted fixture emits `:uniform/stage0-unsafe-audit-artifact` with:
 
 - unsafe island record;
 - safe wrapper record;
@@ -47,13 +47,13 @@ Rejected fixtures cover all SAFE6 diagnostics: `SAFE6-UNSAFE-FORBIDDEN`,
 ## Validation
 
 ```bash
-clojure -M:gravity unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity
+clojure -M:uniform unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-unsafe-audit-artifact
+:uniform/stage0-unsafe-audit-artifact
 ```
 
 ```bash
@@ -63,7 +63,7 @@ clojure -M -e unsafe-audit-artifact-summary
 Output:
 
 ```text
-:gravity/stage0-unsafe-audit-artifact safety.unsafe :complete 1 1 1 1
+:uniform/stage0-unsafe-audit-artifact safety.unsafe :complete 1 1 1 1
 ```
 
 ```bash
@@ -73,7 +73,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

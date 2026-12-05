@@ -1,6 +1,6 @@
 {
   "kind": "math-system-input",
-  "package": "gravity.math.phase05",
+  "package": "uniform.math.phase05",
   "module": "math/elementary",
   "numeric_tower": {
     "families": [
@@ -127,14 +127,14 @@
           ":exact-real"
         ],
         "providers": [
-          "gravity.poly",
-          "gravity.libm"
+          "uniform.poly",
+          "uniform.libm"
         ]
       }
     ],
     "provider_eligibility_reports": [
       {
-        "provider": "gravity.poly",
+        "provider": "uniform.poly",
         "function": "sigmoid",
         "profile": ":native",
         "target": "llvm-x86_64-linux",
@@ -142,7 +142,7 @@
         "certificate": "cert/sigmoid-poly"
       },
       {
-        "provider": "gravity.fast",
+        "provider": "uniform.fast",
         "function": "sigmoid",
         "profile": ":native",
         "target": "llvm-x86_64-linux",
@@ -155,7 +155,7 @@
         "id": "select/sigmoid-poly",
         "function": "sigmoid",
         "efir_graph": "efir/sigmoid",
-        "selected_provider": "gravity.poly",
+        "selected_provider": "uniform.poly",
         "selected_status": ":eligible",
         "requires_certificate": true,
         "certificate": "cert/sigmoid-poly",
@@ -169,7 +169,7 @@
       "graph_id": "efir/sigmoid",
       "source_anchors": [
         {
-          "span": "fixtures/math/sigmoid.gravity:3:12",
+          "span": "fixtures/math/sigmoid.uform:3:12",
           "origin": ":source"
         }
       ],
@@ -248,10 +248,10 @@
       },
       "runtime_selection": {
         "efir_anchor": "efir/sigmoid",
-        "provider": "gravity.poly"
+        "provider": "uniform.poly"
       },
       "source_span": {
-        "source": "fixtures/math/sigmoid.gravity",
+        "source": "fixtures/math/sigmoid.uform",
         "line": 3,
         "column": 12
       }
@@ -266,7 +266,7 @@
         {
           "efir": "n2",
           "eml": "e2",
-          "span": "fixtures/math/sigmoid.gravity:3:12"
+          "span": "fixtures/math/sigmoid.uform:3:12"
         }
       ],
       "domain": {
@@ -321,7 +321,7 @@
         }
       ],
       "source_span": {
-        "source": "fixtures/math/sigmoid.gravity",
+        "source": "fixtures/math/sigmoid.uform",
         "line": 3,
         "column": 12
       }
@@ -383,14 +383,14 @@
         "satisfied": true
       },
       "checker": {
-        "name": ":gravity-interval-checker",
+        "name": ":uniform-interval-checker",
         "version": "1",
         "independent": true,
         "replayable": true,
         "transcript_hash": "sha256:transcript"
       },
       "source_span": {
-        "source": "fixtures/math/sigmoid.gravity",
+        "source": "fixtures/math/sigmoid.uform",
         "line": 3,
         "column": 12
       }
@@ -402,7 +402,7 @@
       "source": {
         "efir": "efir/sigmoid",
         "eml_candidate": "candidate/sigmoid-poly",
-        "span": "fixtures/math/sigmoid.gravity:3:12"
+        "span": "fixtures/math/sigmoid.uform:3:12"
       },
       "claim": {
         "kind": ":bounded-error",
@@ -508,7 +508,7 @@
     ],
     "provider_mode_eligibility": [
       {
-        "provider": "gravity.poly",
+        "provider": "uniform.poly",
         "mode": ":certified-approx",
         "status": ":eligible"
       }
@@ -578,8 +578,8 @@
         "used_for_code": true,
         "tree_identity_equality": false,
         "source": {
-          "package": "gravity.math",
-          "span": "stdlib/math/rewrite.gravity:9:1"
+          "package": "uniform.math",
+          "span": "stdlib/math/rewrite.uform:9:1"
         }
       }
     ],
@@ -612,7 +612,7 @@
       "decision_id": "opt/sigmoid-poly",
       "efir": "efir/sigmoid",
       "source_spans": [
-        "fixtures/math/sigmoid.gravity:3:12"
+        "fixtures/math/sigmoid.uform:3:12"
       ],
       "profile": ":native",
       "target": "llvm-x86_64-linux",
@@ -790,7 +790,7 @@
       ":efir-to-mir",
       ":efir-to-target-provider"
     ],
-    "verifier": "gravity.math/verify-efir",
+    "verifier": "uniform.math/verify-efir",
     "supported_profiles": [
       ":core",
       ":native",

@@ -7,11 +7,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-GraphQL generation projects Gravity schemas, resolvers, effects, capabilities,
+GraphQL generation projects Uniform schemas, resolvers, effects, capabilities,
 errors, pagination, and compatibility policy into GraphQL SDL, resolver adapters,
 typed clients, validation rules, auth metadata, and schema diff reports.
 
-Gravity schemas remain authoritative. GraphQL output is a generated boundary
+Uniform schemas remain authoritative. GraphQL output is a generated boundary
 artifact, not the source of truth.
 
 ## Requirements
@@ -19,7 +19,7 @@ artifact, not the source of truth.
 - GraphQL generation must declare source schemas, resolver declarations,
   query/mutation/subscription effects, auth/capability policy, error model,
   naming policy, nullability mapping, pagination policy, and compatibility mode.
-- Gravity `Option`, `Result`, tagged unions, enums, refinements, lists, IDs, and
+- Uniform `Option`, `Result`, tagged unions, enums, refinements, lists, IDs, and
   scalars must map without weakening constraints.
 - Resolver effects must be explicit and capability-checked at runtime.
 - Generated SDL must preserve metadata needed for auth, validation, source maps,
@@ -50,12 +50,12 @@ artifact, not the source of truth.
 ## Generation Manifest
 
 ```clojure
-{:artifact :gravity/graphql-generation
+{:artifact :uniform/graphql-generation
  :source-schemas #{User Ticket}
  :operations {:user {:effects #{:database/read}
                      :capabilities #{:db/query}}}
  :artifacts #{:sdl :resolver-adapters :typed-client :schema-diff}
- :nullability :gravity-option-result}
+ :nullability :uniform-option-result}
 ```
 
 ## Mapping Rules
@@ -70,7 +70,7 @@ represented through explicit custom scalar/adapters with validation.
 GraphQL diagnostics use `S4` identifiers:
 
 - `S4-MAPPING` for unsupported or lossy schema projection.
-- `S4-NULLABILITY` for GraphQL nullability that misrepresents Gravity types.
+- `S4-NULLABILITY` for GraphQL nullability that misrepresents Uniform types.
 - `S4-RESOLVER` for resolver effects or capabilities not declared.
 - `S4-AUTH` for missing authorization metadata.
 - `S4-DIFF` for breaking schema changes without compatibility policy.
@@ -83,15 +83,15 @@ span, effect, capability, compatibility status, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects GraphQL as the canonical schema source.
+Uniform rejects GraphQL as the canonical schema source.
 
-Gravity rejects nullability weakening.
+Uniform rejects nullability weakening.
 
-Gravity rejects resolvers with hidden IO or model/tool effects.
+Uniform rejects resolvers with hidden IO or model/tool effects.
 
-Gravity rejects generated SDL that loses auth/capability metadata.
+Uniform rejects generated SDL that loses auth/capability metadata.
 
-Gravity rejects typed clients without schema hash validation.
+Uniform rejects typed clients without schema hash validation.
 
 ## Conformance Criteria
 

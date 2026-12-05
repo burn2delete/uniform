@@ -5,7 +5,7 @@ evidenced unnecessary complexity, implement independent improvements in
 parallel, independently review exact candidates, open PRs, wait for CI, and
 serialize main integration. GitHub Projects is the visual tracker.
 
-This is temporary Clojure repository tooling, not a Gravity AI runtime or a
+This is temporary Clojure repository tooling, not a Uniform AI runtime or a
 claim of language, release, self-hosting, or seed-retirement conformance. It
 follows AGENTS.md, the foundation contracts, T13 and current workstream rules.
 AGENTS.md supersedes historical AI cost/accounting requirements.
@@ -509,7 +509,7 @@ for harness/toolchain changes, using the existing pinned Clojure setup action.
 After source changes, run the root language-boundary gate:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Official interfaces:

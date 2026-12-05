@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Foreign function interfaces connect Gravity to systems whose semantics the
-Gravity compiler does not control. C libraries, operating-system calls, Rust
+Foreign function interfaces connect Uniform to systems whose semantics the
+Uniform compiler does not control. C libraries, operating-system calls, Rust
 crates, JVM classes, JavaScript modules, Python runtimes, WebAssembly components,
-device APIs, and generated schema bindings can all violate Gravity's safety
+device APIs, and generated schema bindings can all violate Uniform's safety
 model unless their boundaries are explicit.
 
-This document defines how FFI remains usable while preserving safe Gravity:
+This document defines how FFI remains usable while preserving safe Uniform:
 foreign calls are unsafe by default, safe wrappers own the invariants, and all
 ABI, ownership, lifetime, effect, capability, and error behavior is recorded.
 
@@ -27,7 +27,7 @@ ABI, ownership, lifetime, effect, capability, and error behavior is recorded.
 - Foreign pointers and handles must not become ordinary safe references without
   ownership and lifetime evidence.
 - Foreign errors, exceptions, panics, signals, rejected promises, and status codes
-  must be translated into declared Gravity behavior.
+  must be translated into declared Uniform behavior.
 - Callbacks must state capture, lifetime, threading, reentrancy, and exception
   behavior.
 - Generated FFI bindings must preserve source schema or header provenance and
@@ -94,7 +94,7 @@ Incomplete declarations are rejected in safe namespaces.
 
 ## Safe Wrappers
 
-Safe Gravity calls wrappers, not raw imports:
+Safe Uniform calls wrappers, not raw imports:
 
 ```clojure
 (defn safe-strlen
@@ -109,7 +109,7 @@ Safe Gravity calls wrappers, not raw imports:
   (unsafe
     {:reason :c-strlen
      :operation :ffi/call
-     :source-span "interop/string.gravity:24:3"
+     :source-span "interop/string.uform:24:3"
      :profiles [:native :hosted]
      :target :c-abi
      :effects [:ffi/call]
@@ -134,7 +134,7 @@ artifacts.
 
 FFI type mapping records:
 
-- Source Gravity type.
+- Source Uniform type.
 - Foreign type.
 - Representation.
 - Alignment.
@@ -155,10 +155,10 @@ Foreign values declare ownership:
 
 - Borrowed for call duration.
 - Borrowed until callback returns.
-- Owned by Gravity.
+- Owned by Uniform.
 - Owned by foreign code.
-- Transferred into Gravity.
-- Transferred out of Gravity.
+- Transferred into Uniform.
+- Transferred out of Uniform.
 - Retained by foreign code.
 - Released by named foreign function.
 
@@ -171,7 +171,7 @@ Foreign failure must be translated:
 
 - Return codes to `Result`.
 - `errno` or thread-local error state to typed errors.
-- Host exceptions to Gravity errors or panics.
+- Host exceptions to Uniform errors or panics.
 - JavaScript promise rejection to typed async error.
 - Python exceptions to typed interop errors.
 - Signals or process failures to declared unsafe or process-boundary errors.
@@ -192,7 +192,7 @@ Callback declarations include:
 - Release or deregistration operation.
 
 Callbacks cannot capture borrowed local values unless the callback lifetime is
-bounded by the borrow. Reentrant callbacks must declare which Gravity operations
+bounded by the borrow. Reentrant callbacks must declare which Uniform operations
 are legal during callback execution.
 
 ## Host Bridges
@@ -249,18 +249,18 @@ present.
 
 ## Rejected Designs
 
-Gravity rejects implicit FFI.
+Uniform rejects implicit FFI.
 
-Gravity rejects raw foreign pointers as safe references.
+Uniform rejects raw foreign pointers as safe references.
 
-Gravity rejects foreign exceptions or error codes crossing into safe Gravity
+Uniform rejects foreign exceptions or error codes crossing into safe Uniform
 without translation.
 
-Gravity rejects callbacks with unbounded borrowed captures.
+Uniform rejects callbacks with unbounded borrowed captures.
 
-Gravity rejects hosted bridges as portable core semantics.
+Uniform rejects hosted bridges as portable core semantics.
 
-Gravity rejects generated bindings without provenance and unsafe audit records.
+Uniform rejects generated bindings without provenance and unsafe audit records.
 
 ## Conformance Criteria
 

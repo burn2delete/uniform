@@ -5,7 +5,7 @@
 D1, D2, D3, D8, D9, L10, SAFE2, SAFE3, SAFE4, SAFE5, C1, C6-C11, C15,
 BOOT8 and TEST2 govern this increment. The base is main
 3a4d5ea11c946bd374dfdfa09feaa1d78aa6c582. Nine existing native seed algorithms
-move from components 00684, 00685 and 00694 into gravity.ownership:
+move from components 00684, 00685 and 00694 into uniform.ownership:
 persistent-ownership, forwarded-value-node-ids, propagate-managed-ownership,
 shared-owner-domain-id, canonical-owner-id, persistent-aliasing-valid?,
 persistent-ownership-expected-keys, persistent-ownership-schema-valid? and
@@ -35,13 +35,13 @@ before final registration/tests/documentation. These are development source
 observations, not committed-head production or authority bookends.
 
 Both actual SH-10 accepted and rejected fixture spellings compile. The current
-Gravity C9 engine executes their normalized requests: many immutable borrows
+Uniform C9 engine executes their normalized requests: many immutable borrows
 are accepted and use after move is rejected with C9-USE-AFTER-MOVE. No genuine
-source/Core/C8 admission or native execution is attempted. The Gravity engine
+source/Core/C8 admission or native execution is attempted. The Uniform engine
 continues to own those transition semantics; the extracted native predicates
 do not acquire them through this test.
 
-A separately identified retained SH-12 Gravity fixture record supplies five
+A separately identified retained SH-12 Uniform fixture record supplies five
 node/source records for the native data exercise. An explicit view adds the
 existing persistent-ownership construction and operation-specific fields.
 The view is data, not accepted Core or an authenticated ownership artifact.
@@ -69,23 +69,23 @@ components is conserved. Runtime identity encoding is unchanged.
 
 ## Tests and retained nonpasses
 
-gravity.ownership.pipeline-test covers actual paired normalized Gravity
+uniform.ownership.pipeline-test covers actual paired normalized Uniform
 ownership execution, declared plan identity, persistent construction, direct
 and transitive managed forwarding, order dependence, schema/alias tampering,
 owner-domain digest/fallback precedence, extra-field precedence, late Var
 interposition, one-to-two arity dispatch and host lookup order. Explicit native
 test data and mocks confer no authority. Exact EDN/JSON registration associates
-gravity.ownership/sh-ownership/SH-10 with its actual Bootstrap consumer and
+uniform.ownership/sh-ownership/SH-10 with its actual Bootstrap consumer and
 standalone test. Existing primary component counts and leaf catalog remain
 unchanged. Ownership tests reject forged/missing registration records.
 
 Temporary tooling nonpasses remain retained. The first producer assertion read
-the diagnostic id field instead of the existing rule field; the actual Gravity
+the diagnostic id field instead of the existing rule field; the actual Uniform
 negative result was rejected. An extraction helper's String.indexOf call failed
 before project writes; an inadvertently continued observation still used the
 unmodified source and is labeled unmodified-after, not credited as extraction
 evidence. A missing require caused compiler startup failure before any changed
-Gravity program ran. A registration script delimiter error had written only
+Uniform program ran. A registration script delimiter error had written only
 contract formatting and the EDN association; the remaining forms were parsed
 before execution and completed without replaying the already applied mutation.
 The first conservation comparison failed on reader-generated anonymous symbol
@@ -124,7 +124,7 @@ authority pin or diagnostic policy changes.
 
 Fresh working-composition tests pass both stage suites together: 10 / 215.
 Registration passes 24 / 871 and language passes 6 / 11. These execute the
-current Gravity normalized ownership kernel through the integrated runtime
+current Uniform normalized ownership kernel through the integrated runtime
 wrappers without authenticated source/Core composition. Original paired
 evidence keeps its earlier production context. The final composition requires
 its own independent review, contextual lint against actual main, successful CI
@@ -166,10 +166,10 @@ The complete C9 engine plan is separately captured: 101 functions, source SHA
 717358b45c98dcb5d8c86afea58a3c0a85a34ea66bb9e2dc72c2fd5b8c77de43,
 plan ID sha256:367d262bb4d51904c26ebabee1151155e8f8ef750147ab8c99c8f079d3b40496.
 Execution uses the existing fixed Stage2 compiler seed
-bootstrap/gravity/p15_s23/compiler.gravity, SHA
+bootstrap/uniform/p15_s23/compiler.uform, SHA
 57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527,
-and native Clojure gravity.runtime plus component 00593. This does not execute
-main's changed Gravity emitter.gravity or runtime.gravity, authenticate
+and native Clojure uniform.runtime plus component 00593. This does not execute
+main's changed Uniform emitter.uform or runtime.uform, authenticate
 source/Core inputs, renew migration evidence or claim full C9 conformance.
 Captured compiler provenance records their actual hashes and the inherited
 compiler stamps; no stamp or identity is fabricated.
@@ -219,5 +219,5 @@ generations, linear resources, task/FFI transfer, runtime borrow checks,
 provider grants, public input/callback authentication, full safety or MIR
 admission, native/backend execution, performance certification, migration,
 release, self-hosting and seed retirement are not supplied by this namespace.
-Gravity remains the semantic owner. Existing compiler legality remains a
+Uniform remains the semantic owner. Existing compiler legality remains a
 compile-time requirement, independent of runtime/provider behavior.

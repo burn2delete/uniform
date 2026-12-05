@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe6-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity"
- :artifact-kind :gravity/stage0-unsafe-audit-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/unsafe-audit.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe6-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/unsafe-audit.uform"
+ :artifact-kind :uniform/stage0-unsafe-audit-artifact
  :capability-proof {:module safety.unsafe
                     :profile :native
                     :safety-mode :audited-unsafe
@@ -46,11 +46,11 @@
                         "SAFE6-CAPABILITY"
                         "SAFE6-DEPENDENCY"
                         "SAFE6-CERTIFICATE"]
- :validation [{:command "clojure -M:gravity unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity"
-               :result "emitted :gravity/stage0-unsafe-audit-artifact"}
+ :validation [{:command "clojure -M:uniform unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.uform"
+               :result "emitted :uniform/stage0-unsafe-audit-artifact"}
               {:command "clojure -M -e unsafe-audit-artifact-summary"
-               :result ":gravity/stage0-unsafe-audit-artifact safety.unsafe :complete 1 1 1 1"}
+               :result ":uniform/stage0-unsafe-audit-artifact safety.unsafe :complete 1 1 1 1"}
               {:command "clojure -M:test"
                :result "27 tests, 1351 assertions, 300 rejected fixtures"}]
  :residual-risks ["This is the stage0 SAFE6 artifact boundary; production package policy integration, release signing, and downstream publication gates remain later-phase work."
-                  "The Clojure seed remains temporary until Phase 15 replaces the bootstrap with Gravity-owned compiler stages."]}
+                  "The Clojure seed remains temporary until Phase 15 replaces the bootstrap with Uniform-owned compiler stages."]}

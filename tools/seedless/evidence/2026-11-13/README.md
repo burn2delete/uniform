@@ -97,10 +97,10 @@ The fresh full-route subprocess instead used the already installed Clojure tools
 ```sh
 timeout --signal=TERM 7200 java -Xmx2g \
   -cp /workspace/scratch/0ca27623ede8/toolchains/clojure-1.12.0.1530/runtime/libexec/clojure-tools-1.12.0.1530.jar:bootstrap/clojure/src:tools:bootstrap/clojure/test \
-  clojure.main -m gravity.compiler-probe
+  clojure.main -m uniform.compiler-probe
 ```
 
-This runs the original complete `gravity.compiler-probe` entrypoint on the full local 49eb compiler source. It uses a fresh JVM, Clojure 1.12.0, Java 21.0.13, 2 GiB heap and 7200-second watchdog. The Java launcher differs from the configured CLI command. It is a foreground source execution, not a normal Seedless campaign/check adoption.
+This runs the original complete `uniform.compiler-probe` entrypoint on the full local 49eb compiler source. It uses a fresh JVM, Clojure 1.12.0, Java 21.0.13, 2 GiB heap and 7200-second watchdog. The Java launcher differs from the configured CLI command. It is a foreground source execution, not a normal Seedless campaign/check adoption.
 
 The subprocess completed naturally with exit 1, from 2026-11-13T21:16:31Z through 2026-11-13T21:46:45Z (1814 seconds), with a clean checkout before and after. All 14 declared input identities remain current. It used the unchanged six-owner closure and declared LLVM target/triple; the earliest rejection remains component 0, `:authenticated-envelope`, stage `:function-types`, `C7-VERIFY / :map-keys-finite-keyword-map-type-required`.
 
@@ -128,19 +128,19 @@ It replayed the exact complete original C7 request from `/workspace/scratch/0ca2
 
 The complete retained request parsed at the original 2 GiB heap. No request/context fields, type facts, callback results or delegated call arguments were changed. Its upstream source is unchanged between 0de and 49eb; the compiler-source difference is the C7 optimization. This is an actual current-C7 execution on authentic retained data. It does not rerun the frontend, establish new full-route acceptance, or establish compiler progress.
 
-A scratch observer delegated `gravity.runtime/execute-function-scoped` unchanged. Its exact C7 source-hash/module filter was verified first on a cheap delegated call. It recorded 42 Map-key header rejections. All 12 matching the final failing call had receiver type **`:gravity.type/unknown`**:
+A scratch observer delegated `uniform.runtime/execute-function-scoped` unchanged. Its exact C7 source-hash/module filter was verified first on a cheap delegated call. It recorded 42 Map-key header rejections. All 12 matching the final failing call had receiver type **`:uniform.type/unknown`**:
 
 | Actual failing source fact | Value |
 | --- | --- |
-| Function |`ae-exact-keys?`, authenticated_envelope.gravity lines 116-119 |
+| Function |`ae-exact-keys?`, authenticated_envelope.uform lines 116-119 |
 | Expression |`(keys value)` inside the selected `map?` then-branch |
-| Operator |Resolved public `gravity.core/keys` binding |
+| Operator |Resolved public `uniform.core/keys` binding |
 | Call Core node |`sha256:22967db63913c2943a663442470599e52424c0bef0c67a8999eef75830b7e094` |
 | Receiver Core node |`sha256:44ff718dac106c90eae75bc22d797cceafd2b18bd3b2a419c96a023378d8f729` |
 | Receiver lexical binding |`sha256:0df083c43e79228fb2f9e73eb75cd8b6c615ede29aa52c8774f75027cb351d4f` |
 | Inference type-table entries | 4574 |
 
-Source-grounded implication: `sh08-mkeys-header` reads this receiver from the inferred type table and first passes it to `sh08-lc-validate-types`. That validator does not accept Unknown; the header maps rejection to the observed finite-keyword-map diagnostic. The separate private Map-key entry route requires exactly `:gravity.type/map`, so Unknown does not select it. The accepted ordinary shape requires a finite literal Map descriptor with alternating Keyword key types. The source's `map?` guard has not supplied that evidence at this occurrence. This does not justify weakening the Map-key rule or treating arbitrary Maps as finite Keyword-keyed Maps.
+Source-grounded implication: `sh08-mkeys-header` reads this receiver from the inferred type table and first passes it to `sh08-lc-validate-types`. That validator does not accept Unknown; the header maps rejection to the observed finite-keyword-map diagnostic. The separate private Map-key entry route requires exactly `:uniform.type/map`, so Unknown does not select it. The accepted ordinary shape requires a finite literal Map descriptor with alternating Keyword key types. The source's `map?` guard has not supplied that evidence at this occurrence. This does not justify weakening the Map-key rule or treating arbitrary Maps as finite Keyword-keyed Maps.
 
 The owning current source declaration is SH-08 / SH-08.2; source-level applicability and the precise repair/prerequisite still need the ordinary source investigation and independent review. No compiler repair was made or authorized by this supplemental observation.
 

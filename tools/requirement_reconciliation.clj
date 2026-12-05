@@ -2,7 +2,7 @@
   "Read-only source conservation and requirement projection. Never executes compiler proofs."
   (:require [clojure.edn :as edn] [clojure.java.io :as io]
             [clojure.set :as set]
-            [clojure.string :as str] [gravity.tooling.strict-json :as json]))
+            [clojure.string :as str] [uniform.tooling.strict-json :as json]))
 
 (load-file "tools/requirement_evidence.clj")
 (load-file "tools/requirement_facets.clj")

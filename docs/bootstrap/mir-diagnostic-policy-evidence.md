@@ -5,7 +5,7 @@ extraction. Its source parent is 89223f8446357cfba629701f57d2305976f2da0b,
 tree d3e6da109b937846d522ea2f74882e86c049a40d, integrated through PR834.
 Parent acceptance and checks do not transfer to this increment.
 
-Three existing bodies move from Bootstrap into gravity.mir:
+Three existing bodies move from Bootstrap into uniform.mir:
 diagnostic-rule-contract, diagnostic-message and throw-record!. Explicit data
 inputs supply the original rule-contract catalog and local diagnostic ids;
 live owner Vars supply the message operations. Wrappers preserve signatures,
@@ -21,8 +21,8 @@ lookup and display/throw policy. Callers retain record and identity binding,
 class/callback admission, redaction, privacy and publication policy. The stage
 imports nothing and is consumed by Bootstrap.
 
-Before extraction, the ordinary fixed seed executes current Gravity C11 and
-emits MIR for both normalized Gravity fixtures. Native operation checks accept
+Before extraction, the ordinary fixed seed executes current Uniform C11 and
+emits MIR for both normalized Uniform fixtures. Native operation checks accept
 each. A real emitted opcode changed to :llvm/add rejects C11-TARGET-LEAK,
 missing checked-core-operation-parity. Rethrowing the resulting native record
 preserves complete exception data and display. Changing only the message

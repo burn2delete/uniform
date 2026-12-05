@@ -7,15 +7,15 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines the source-level AI programming model for Gravity.
+This specification defines the source-level AI programming model for Uniform.
 AI is treated as a typed, effectful programming domain inside the language, not
-as an untyped SDK convention. A Gravity AI program is made from models,
+as an untyped SDK convention. A Uniform AI program is made from models,
 prompts, tools, agents, memory stores, workflows, policies, evaluations, and
 human-review points. Each construct is represented as data, checked by the
 compiler, emitted as an artifact, and constrained by profiles and capabilities.
 
 The model exists to make agentic programs auditable and replayable while
-preserving the central Gravity rule: generated behavior must pass the same
+preserving the central Uniform rule: generated behavior must pass the same
 type, effect, safety, capability, and artifact checks as handwritten behavior.
 
 ## Programming Units
@@ -43,7 +43,7 @@ not pure even when the same prompt is repeated. A tool call is not authorized
 because a model requested it. A memory retrieval is not trusted simply because
 it came from a project-owned store.
 
-Gravity classifies AI effects as:
+Uniform classifies AI effects as:
 
 - `:ai/model-call` for provider inference.
 - `:ai/embedding` for vectorization or representation generation.

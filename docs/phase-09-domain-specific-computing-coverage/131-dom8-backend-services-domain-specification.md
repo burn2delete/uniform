@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover backend service slices normally written
+This domain proves that Uniform can cover backend service slices normally written
 in Java, Kotlin, Go, Rust, C#, TypeScript, Python, Ruby, Clojure, or framework
 DSLs.
 
@@ -67,7 +67,7 @@ observability, and deployment capability manifests.
 
 ## Replacement Scope
 
-Gravity should replace service slices for:
+Uniform should replace service slices for:
 
 - HTTP/RPC routes,
 - API clients and servers,
@@ -84,7 +84,7 @@ Cloud runtime providers and infrastructure remain deployment boundaries.
 
 The first complete slice is a CRUD route:
 
-- Gravity source declares request/response schemas, auth/capability policy,
+- Uniform source declares request/response schemas, auth/capability policy,
   database transaction, and error mapping.
 - Query backend emits SQL/prepared bindings.
 - Service backend emits API spec and service artifact.
@@ -112,15 +112,15 @@ capability, config/secret id when relevant, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects schema-less public service boundaries.
+Uniform rejects schema-less public service boundaries.
 
-Gravity rejects ambient deployment authority.
+Uniform rejects ambient deployment authority.
 
-Gravity rejects config and secret access without schemas and grants.
+Uniform rejects config and secret access without schemas and grants.
 
-Gravity rejects background jobs without retry and idempotency policy.
+Uniform rejects background jobs without retry and idempotency policy.
 
-Gravity rejects observability that leaks secrets or drops capability decisions.
+Uniform rejects observability that leaks secrets or drops capability decisions.
 
 ## Conformance Criteria
 

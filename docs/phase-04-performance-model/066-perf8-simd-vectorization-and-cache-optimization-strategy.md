@@ -149,15 +149,15 @@ missing proof, intrinsic, and target feature.
 
 ## Rejected Designs
 
-Gravity rejects vectorization by assuming no aliasing without proof.
+Uniform rejects vectorization by assuming no aliasing without proof.
 
-Gravity rejects floating-point reassociation under strict numeric modes.
+Uniform rejects floating-point reassociation under strict numeric modes.
 
-Gravity rejects moving volatile or MMIO operations for cache locality.
+Uniform rejects moving volatile or MMIO operations for cache locality.
 
-Gravity rejects target intrinsics without feature guards.
+Uniform rejects target intrinsics without feature guards.
 
-Gravity rejects vector elementary functions without accuracy evidence.
+Uniform rejects vector elementary functions without accuracy evidence.
 
 ## Conformance Criteria
 

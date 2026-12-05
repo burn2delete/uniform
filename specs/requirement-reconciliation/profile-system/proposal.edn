@@ -19902,12 +19902,12 @@
    "937ed9cf0a8a7272559564344141fff0f1e3db34c9deef4106ab3ca958354f9e",
    :insertion :record-tail,
    :after
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/gravity/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels.",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/uniform/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels.",
    :status :open,
    :id
    "legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks",
    :before
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/gravity/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/uniform/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering",
    :collection :task-source-records}
   {:path "specs/legality-workflow/tasks.md",
    :before-present? true,
@@ -19920,17 +19920,17 @@
    "937ed9cf0a8a7272559564344141fff0f1e3db34c9deef4106ab3ca958354f9e",
    :insertion :record-tail,
    :after
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries` Complete safe-code classification and taint/unsafe boundaries\n\nStatus: Open\n\nEvidence baseline: [Safety contract](../../bootstrap/clojure/src/gravity/c10_safety_analysis/contract.clj)\n\nClosing evidence: Every dangerous operation classified and unclassified operations rejected P12: proof consumers check theorem/source/certificate/hash-chain/trusted-kernel/assumption/profile/target agreement; unverified imports are ignored or rejected only as policy states. Proof production and symbolic lowering are separate Math producer interfaces; a profile check alone cannot close them.",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries` Complete safe-code classification and taint/unsafe boundaries\n\nStatus: Open\n\nEvidence baseline: [Safety contract](../../bootstrap/clojure/src/uniform/c10_safety_analysis/contract.clj)\n\nClosing evidence: Every dangerous operation classified and unclassified operations rejected P12: proof consumers check theorem/source/certificate/hash-chain/trusted-kernel/assumption/profile/target agreement; unverified imports are ignored or rejected only as policy states. Proof production and symbolic lowering are separate Math producer interfaces; a profile check alone cannot close them.",
    :status :open,
    :id
    "legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries",
    :before
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries` Complete safe-code classification and taint/unsafe boundaries\n\nStatus: Open\n\nEvidence baseline: [Safety contract](../../bootstrap/clojure/src/gravity/c10_safety_analysis/contract.clj)\n\nClosing evidence: Every dangerous operation classified and unclassified operations rejected",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries` Complete safe-code classification and taint/unsafe boundaries\n\nStatus: Open\n\nEvidence baseline: [Safety contract](../../bootstrap/clojure/src/uniform/c10_safety_analysis/contract.clj)\n\nClosing evidence: Every dangerous operation classified and unclassified operations rejected",
    :collection :task-source-records}
   {:path "specs/runtime-workflow/tasks.md",
    :before-present? true,
    :addition
-   " P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Gravity failure channel with source/generated origins.",
+   " P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Uniform failure channel with source/generated origins.",
    :field-path [:text],
    :marker "runtime-implementation-tasks",
    :authority :proposed-interface-amendment,
@@ -19938,17 +19938,17 @@
    "acf984517dbb6370c640a8d1fced94ddbc6799b86041746791959246da90c972",
    :insertion :record-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/gravity/src/gravity/runtime.gravity) and [native manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Gravity failure channel with source/generated origins.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/uniform/src/uniform/runtime.uform) and [native manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Uniform failure channel with source/generated origins.",
    :status :open,
    :id
    "runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup",
    :before
-   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/gravity/src/gravity/runtime.gravity) and [native manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement",
+   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/uniform/src/uniform/runtime.uform) and [native manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement",
    :collection :task-source-records}
   {:path "specs/runtime-workflow/tasks.md",
    :before-present? true,
    :addition
-   " P4/P5: host-object/native FFI records bind runtime/version/symbol, Gravity and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
+   " P4/P5: host-object/native FFI records bind runtime/version/symbol, Uniform and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
    :field-path [:text],
    :marker "runtime-implementation-tasks",
    :authority :proposed-interface-amendment,
@@ -19956,7 +19956,7 @@
    "acf984517dbb6370c640a8d1fced94ddbc6799b86041746791959246da90c972",
    :insertion :record-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers P4/P5: host-object/native FFI records bind runtime/version/symbol, Gravity and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers P4/P5: host-object/native FFI records bind runtime/version/symbol, Uniform and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
    :status :open,
    :id
    "runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries",
@@ -19966,7 +19966,7 @@
   {:path "specs/runtime-workflow/tasks.md",
    :before-present? true,
    :addition
-   " P4: map actual lowered/generated host failures to Gravity source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
+   " P4: map actual lowered/generated host failures to Uniform source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
    :field-path [:text],
    :marker "runtime-implementation-tasks",
    :authority :proposed-interface-amendment,
@@ -19974,7 +19974,7 @@
    "acf984517dbb6370c640a8d1fced94ddbc6799b86041746791959246da90c972",
    :insertion :record-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation P4: map actual lowered/generated host failures to Gravity source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation P4: map actual lowered/generated host failures to Uniform source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
    :status :open,
    :id
    "runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration",
@@ -20136,7 +20136,7 @@
    :before
    "- [ ] `resolve/current-evidence-and-remaining-work/resolve3-check-graph-legality` resolve/3: Check graph legality\n\nCurrent evidence/status: Open; partial source evidence above is not closure\n\nDone when (yes/no): Record dependency versions and initialization edges; reject unapproved cycles and illegal cross-profile imports, preserving effect/capability metadata.",
    :collection :task-source-records}],
- :kind :gravity/noncanonical-requirement-proposal,
+ :kind :uniform/noncanonical-requirement-proposal,
  :source-occurrences
  [{:start-line 1,
    :raw-sha256
@@ -52606,7 +52606,7 @@
      :end-line 175,
      :start-byte 6339}],
    :obligation
-   "Preserve Gravity linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
+   "Preserve Uniform linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
    :source-facet-ids
    ["facet/p4/1febff7aa2b2b8de07a1"
     "facet/p4/bb5c62d8554ca1d5a630"
@@ -52750,7 +52750,7 @@
      :end-line 176,
      :start-byte 6377}],
    :obligation
-   "Map required host runtime failures back to Gravity source and generated origins where supported or required.",
+   "Map required host runtime failures back to Uniform source and generated origins where supported or required.",
    :source-facet-ids
    ["facet/p4/4cbbb3e08c9c6fdeb945"
     "facet/p4/b7bece0d8151285d01a7"
@@ -52790,7 +52790,7 @@
      :outcomes
      [{:id "hosted/failure-source-mapping",
        :scope
-       "Map required/supported host failures to Gravity source and generated origins; expose unsupported cases honestly.",
+       "Map required/supported host failures to Uniform source and generated origins; expose unsupported cases honestly.",
        :relationship :distinct,
        :target "compiler/c15/generated-diagnostic-origins",
        :atomicity :pass,
@@ -53606,7 +53606,7 @@
        :scope
        "Publish schema/protocol/foreign-handle, lifecycle/version/rooting/affinity/provider metadata.",
        :relationship :refinement,
-       :target "gravity/interop-boundary-manifest",
+       :target "uniform/interop-boundary-manifest",
        :atomicity :pass,
        :nonoverlap :pass,
        :comparison-rule
@@ -55858,7 +55858,7 @@
        :scope
        "Keep compiler-owned internal allocation unobservable in generated-program semantics while preserving meta artifact/build rules.",
        :relationship :distinct,
-       :target "gravity/explicit-runtime-service-dependencies",
+       :target "uniform/explicit-runtime-service-dependencies",
        :atomicity :pass,
        :nonoverlap :pass,
        :comparison-rule
@@ -56922,7 +56922,7 @@
        :current-target-is-compound false}
       {:id "native/foreign-failure",
        :scope
-       "Normalize declared foreign status/error behavior before safe Gravity observes it.",
+       "Normalize declared foreign status/error behavior before safe Uniform observes it.",
        :relationship :alias,
        :target "language/errors/normalize-foreign-failure",
        :atomicity :pass,
@@ -57606,7 +57606,7 @@
        :scope
        "Emit the portable profile contract and selected-context manifest with legal/rejected/delegated/checked behavior and evidence.",
        :relationship :refinement,
-       :target "gravity/profile-contract-declaration",
+       :target "uniform/profile-contract-declaration",
        :atomicity :pass,
        :nonoverlap :pass,
        :comparison-rule
@@ -60260,7 +60260,7 @@
      :end-line 174,
      :start-byte 6309}],
    :obligation
-   "Normalize a foreign/host call's error, exception, null and failure-resource behavior into an explicit typed Gravity boundary contract before entering safe/non-null source semantics.",
+   "Normalize a foreign/host call's error, exception, null and failure-resource behavior into an explicit typed Uniform boundary contract before entering safe/non-null source semantics.",
    :source-facet-ids
    ["facet/p4/1febff7aa2b2b8de07a1"
     "facet/p4/db16e0f10a786b167758"
@@ -60322,7 +60322,7 @@
        :relationship :alias,
        :target "runtime/managed-failure-translation",
        :scope
-       "Translate foreign/host errors, codes, exceptions and declared process boundaries into the explicit Gravity failure channel, preserving origins.",
+       "Translate foreign/host errors, codes, exceptions and declared process boundaries into the explicit Uniform failure channel, preserving origins.",
        :resolved-proposed-owners
        ["runtime/managed-failure-translation"],
        :implementation-acceptance :unassessed,
@@ -62526,7 +62526,7 @@
    :input-sha256
    "0dd214cf9e0a3d7c75e4221781b0971fae2b053e7a99246895736b480fc0a6eb",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "79203b763c9cd8f1bcac2fcd44a91d1e575e0c409ccd2354ca72dfffc5b95758",
@@ -62544,7 +62544,7 @@
    :input-sha256
    "c519adc371a605c5d590a60680cb19800aa15f17313e15db7d059bcd4bb6f1d9",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
@@ -62557,13 +62557,13 @@
   {:id "hosted/exception-translation",
    :target "language/errors/normalize-foreign-failure",
    :reason
-   "Translate foreign/host failures into explicit typed Gravity errors before safe source observes them.",
+   "Translate foreign/host failures into explicit typed Uniform errors before safe source observes them.",
    :qualification
    "Host runtime/class/error variants are acceptance contexts of the existing normalizer; do not create another generic normalizer for P4.",
    :input-sha256
    "c519adc371a605c5d590a60680cb19800aa15f17313e15db7d059bcd4bb6f1d9",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
@@ -62580,7 +62580,7 @@
    :input-sha256
    "de3bbef6e6ebf885e879b88947d7e1f58332a54c47285a0e559d3bfb968b603c",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "4d4b071b9081ba4c20d6ce755a5b845178750e025fc5b3dd18fc7b5480ec1af0",
@@ -62598,7 +62598,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62616,7 +62616,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62634,7 +62634,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62652,7 +62652,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62670,7 +62670,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62688,7 +62688,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62706,7 +62706,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62724,7 +62724,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62742,7 +62742,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62760,7 +62760,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62778,7 +62778,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62796,7 +62796,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -62814,7 +62814,7 @@
    :input-sha256
    "261d0b92b635f9b92c826434769892b7a3d7a00f9756ef5e0205b4e215e3904e",
    :review-state :reviewed,
-   :scope-version "gravity-project-1-draft",
+   :scope-version "uniform-project-1-draft",
    :review-reference
    {:artifact-sha256
     "d22867e0ebb94b425dcd5e491f59233c49a0469fa1a095cdd1167b7a13ae8919",
@@ -63837,7 +63837,7 @@
     :outcomes
     [{:id "hosted/failure-source-mapping",
       :scope
-      "Map required/supported host failures to Gravity source and generated origins; expose unsupported cases honestly.",
+      "Map required/supported host failures to Uniform source and generated origins; expose unsupported cases honestly.",
       :relationship :distinct,
       :target "compiler/c15/generated-diagnostic-origins",
       :atomicity :pass,
@@ -63921,7 +63921,7 @@
       :scope
       "Publish schema/protocol/foreign-handle, lifecycle/version/rooting/affinity/provider metadata.",
       :relationship :refinement,
-      :target "gravity/interop-boundary-manifest",
+      :target "uniform/interop-boundary-manifest",
       :atomicity :pass,
       :nonoverlap :pass,
       :comparison-rule
@@ -64218,7 +64218,7 @@
       :scope
       "Keep compiler-owned internal allocation unobservable in generated-program semantics while preserving meta artifact/build rules.",
       :relationship :distinct,
-      :target "gravity/explicit-runtime-service-dependencies",
+      :target "uniform/explicit-runtime-service-dependencies",
       :atomicity :pass,
       :nonoverlap :pass,
       :comparison-rule
@@ -64400,7 +64400,7 @@
       :current-target-is-compound false}
      {:id "native/foreign-failure",
       :scope
-      "Normalize declared foreign status/error behavior before safe Gravity observes it.",
+      "Normalize declared foreign status/error behavior before safe Uniform observes it.",
       :relationship :alias,
       :target "language/errors/normalize-foreign-failure",
       :atomicity :pass,
@@ -64484,7 +64484,7 @@
       :scope
       "Emit the portable profile contract and selected-context manifest with legal/rejected/delegated/checked behavior and evidence.",
       :relationship :refinement,
-      :target "gravity/profile-contract-declaration",
+      :target "uniform/profile-contract-declaration",
       :atomicity :pass,
       :nonoverlap :pass,
       :comparison-rule
@@ -64910,7 +64910,7 @@
       :relationship :alias,
       :target "runtime/managed-failure-translation",
       :scope
-      "Translate foreign/host errors, codes, exceptions and declared process boundaries into the explicit Gravity failure channel, preserving origins.",
+      "Translate foreign/host errors, codes, exceptions and declared process boundaries into the explicit Uniform failure channel, preserving origins.",
       :resolved-proposed-owners
       ["runtime/managed-failure-translation"],
       :implementation-acceptance :unassessed,

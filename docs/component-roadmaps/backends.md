@@ -53,7 +53,7 @@ Outcome: verified IR becomes disciplined C source/headers and a reproducible
 build manifest without importing C undefined behavior. Inputs: verified IR,
 declared dialect, pointer/lifetime facts and ABI/helper policy. Outputs: C
 translation units, headers, helpers, source/proof maps and compiled conformance
-artifacts. Non-goal: replacing Gravity semantics with C rules.
+artifacts. Non-goal: replacing Uniform semantics with C rules.
 
 Task criteria, statuses, history and closing evidence live in the [sole editable task ledger](../../specs/backends-workflow/tasks.md#implementation-tasks).
 
@@ -85,7 +85,7 @@ Task criteria, statuses, history and closing evidence live in the [sole editable
 
 Key `backend-jvm`; owner role: JVM backend maintainer. Contract:
 [JVM backend](../phase-07-backend-architecture/102-b5-jvm-backend-design.md).
-Outcome: class/JAR/module artifacts preserve Gravity null/error/resource/authority
+Outcome: class/JAR/module artifacts preserve Uniform null/error/resource/authority
 semantics on a declared JVM range. Inputs: verified IR, classfile/JVM policy,
 interop descriptors and managed services. Outputs: classes, JAR/module descriptors,
 null/exception maps, reflection manifest and debug/provenance records.

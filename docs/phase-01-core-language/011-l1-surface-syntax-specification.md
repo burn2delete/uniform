@@ -7,15 +7,15 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L1 defines the source syntax accepted by the Gravity reader before macro expansion and core lowering. The syntax is Lisp data with enough structure to support macros, profiles, effects, capabilities, types, diagnostics, and target-independent compiler artifacts.
+L1 defines the source syntax accepted by the Uniform reader before macro expansion and core lowering. The syntax is Lisp data with enough structure to support macros, profiles, effects, capabilities, types, diagnostics, and target-independent compiler artifacts.
 
 L1 owns surface syntax only. It does not define core semantics for every form; `L2` does that. L1 does define which source shapes the reader accepts, how source is represented as syntax objects, and which syntax annotations must survive into later phases.
 
 ## Source Units
 
-A Gravity source file contains zero or more top-level forms. A normal compilation unit begins with an `ns` form.
+A Uniform source file contains zero or more top-level forms. A normal compilation unit begins with an `ns` form.
 
-The co-canonical source extensions are `.qst` and `.gravity`. Both are
+The co-canonical source extensions are `.qst` and `.uform`. Both are
 first-class source kinds. Source-unit provenance preserves the actual supplied
 path and extension, while stable source identity uses the declared project-root
 id and the source path relative to that root. Other source extensions are
@@ -25,7 +25,7 @@ rejected before reading forms.
 (ns example.http
   (:profile :hosted)
   (:target :jvm)
-  (:requires [gravity.net.http :as http])
+  (:requires [uniform.net.http :as http])
   (:effects #{:network/http :io/write})
   (:capabilities #{:http/client :io/stdout})
   (:safety :safe))
@@ -47,7 +47,7 @@ Symbols name vars, locals, types, protocols, macros, namespaces, and special for
 
 ```clojure
 value
-gravity.core/map
+uniform.core/map
 http/get
 ```
 
@@ -288,7 +288,7 @@ Syntax-valid but semantically illegal forms are not reader errors. They continue
 - `L1-NS-SHAPE`: namespace clause has invalid syntax shape.
 - `L1-READER-EXTENSION`: reader extension is unknown, disallowed, or requires ungranted build effect.
 - `L1-SOURCE-ENCODING`: source bytes cannot be decoded according to project policy.
-- `L1-SOURCE-EXTENSION`: source path does not use the co-canonical `.qst` or `.gravity` extension policy.
+- `L1-SOURCE-EXTENSION`: source path does not use the co-canonical `.qst` or `.uform` extension policy.
 
 Each diagnostic includes source span, raw text excerpt when safe, reader state, and remediation.
 When the compiler C2 reader contains `L1-NS-SHAPE`, it reports the public

@@ -1,7 +1,7 @@
 (require '[clojure.java.io :as io]
          '[clojure.java.shell :as shell]
          '[clojure.string :as str]
-         '[gravity.tooling.strict-json :as json])
+         '[uniform.tooling.strict-json :as json])
 
 ;; Read-only documentation check, run from the repository root. No agents,
 ;; compiler execution, generated results, network calls or semantic acceptance.

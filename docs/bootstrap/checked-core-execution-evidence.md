@@ -1,7 +1,7 @@
 # Checked-core request preflight and test execution
 
 This increment moves the existing request preflight and two explicitly test-only
-execution runners into `gravity.checked-core`. D1, D2, D3, D9, L1, L2, C1-C6,
+execution runners into `uniform.checked-core`. D1, D2, D3, D9, L1, L2, C1-C6,
 C15, BOOT8 and TEST2 govern this boundary. Inputs are native Core request data,
 verified C5 parent/context inputs, explicit Reader invocation and current Core
 source/plan operations. Outputs are preflight acceptance or C6 rejection and
@@ -21,7 +21,7 @@ the dynamic Var; the stage must receive an explicit scoped-binding operation,
 without requiring Bootstrap or copying lifetime authority.
 
 Acceptance requires actual paired current-development Reader/C5 requests and
-Gravity execution/replay bundles, real preflight and membership rejection,
+Uniform execution/replay bundles, real preflight and membership rejection,
 complete before/after output/diagnostic comparisons, binding lifetime and
 revision-drift adversarial tests, proportionate regressions, independent review,
 exact-head CI and clean integration preflight. No quota/accounting, renewed pins
@@ -56,8 +56,8 @@ unwinding on exception and unchanged rejected-result diagnostic propagation.
 The scoped callback owns only dynamic lifetime; it cannot confer C5 or Core
 admission. Model operation tests are separate from actual paired source runs.
 
-Actual current-development Reader/C5 requests for source-occurrences.gravity
-and source-occurrences.qst execute the current Gravity Core plan through the
+Actual current-development Reader/C5 requests for source-occurrences.uform
+and source-occurrences.qst execute the current Uniform Core plan through the
 public test runner. Each emits 43 nodes and 46 resolved digests with passing
 template and resolved replays. The candidate identity remains
 `sha256:462f37046c92a22b5f519155432752c7bbc068a015e9389f12ed09ada07777cf`.

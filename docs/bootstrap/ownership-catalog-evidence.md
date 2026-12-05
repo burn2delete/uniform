@@ -9,7 +9,7 @@ TEST2 govern this increment. The immutable predecessor is
 That unmerged dependency is not current main.
 
 Move four literal C9 catalog data Vars and the existing ownership-message
-function into gravity.ownership. Added public names are native-diagnostic-ids,
+function into uniform.ownership. Added public names are native-diagnostic-ids,
 native-governing-document, native-rejected-designs, native-override-diagnostics
 and native-ownership-message. Preserve helper alias initialization positions,
 snapshot identity, facade interposition, diagnostic order, fixture paths,
@@ -27,7 +27,7 @@ stage function bodies remain unchanged. No verified IR fact is invalidated.
 
 Capture clean original and committed candidate behavior, including every
 catalog value, all twelve messages and unknown/nil inputs. Compare raw bytes
-and parsed values. Exercise actual paired Gravity normalized-transition
+and parsed values. Exercise actual paired Uniform normalized-transition
 compilation and accepted/rejected execution with current source provenance and
 recomputed identities. Those fixtures provide no source/Core/C8 admission.
 
@@ -57,7 +57,7 @@ It retains all four catalog values and fifteen message views, thirteen
 validation-callback cases, two diagnostic-order/source-span cases, seven
 linear and four proof-label views, eleven native profiles (four accepted and
 seven refused), six altered-record refusals and eight opaque-module failures.
-Separately actual paired normalized Gravity plans and the current engine
+Separately actual paired normalized Uniform plans and the current engine
 execute eight accepted and twenty-eight rejected requests. Actual new-checkout
 source paths/bytes/hashes and recomputed plan identities remain retained.
 Committed capture/lint, independent source acceptance, own CI/artifact audit

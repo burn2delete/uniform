@@ -13,7 +13,7 @@ All four complete historical bodies from PR502
 inside their source-version-specific native-map and validation guards. Argument
 lists are unchanged, and both failure branches are nil. Complete function/body,
 file, source commit/tree, original-unit, guard and governing-contract pins are
-recorded in the companion EDN. No Gravity source terms are normalized.
+recorded in the companion EDN. No Uniform source terms are normalized.
 
 The C7 constructor in PR623 permits exactly `{:status :accepted}` after its
 native guard. At current main its one additional inner predicate is

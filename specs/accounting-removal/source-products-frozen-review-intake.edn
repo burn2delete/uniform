@@ -88,13 +88,13 @@
   :one-unused-forms-destructuring-removed-input-retained],
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :base-sha256
    "43fec6998510d94ec3686f77b9cf4358234be9e59660b40c5cbe86958e9bcc7e",
    :candidate-sha256
    "09a629263ee6c654534b66c7d7031ea722adfa9bbfe329001a2ed42c69632303"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-sha256
    "e3592dcde07b806f1bc76caf253d60bba11c3f62beb5c9359a3a877787201854",
    :candidate-sha256
@@ -103,9 +103,9 @@
  :all-parent-production-definitions :unchanged,
  :fixtures
  [{:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-minimum.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-minimum.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.uform",
    :sha256
    "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b",
    :executed false}
@@ -117,9 +117,9 @@
    "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b",
    :executed false}
   {:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.uform",
    :sha256
    "b73cb794e6ef937a8fa786c6a6d5ae91afced2457d34367e07ce50f72306ccec",
    :executed false}
@@ -136,13 +136,13 @@
  :kind :source-products-frozen-source-review-intake,
  :historical-definition-count 45,
  :changed-paths
- ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+ ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "specs/accounting-removal/source-products-census.edn"
   "specs/accounting-removal/source-products.md"
-  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.gravity"
+  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.uform"
   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.qst"
-  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.gravity"
+  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.uform"
   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.qst"],
  :genuine-GIS3-native-comparison-source-authentication-compiler-runtime
  :UNRUN,

@@ -1,7 +1,7 @@
 {
   "kind": "safe15-certificate-safety-input",
   "source_span": {
-    "source": "fixtures/safe15/check-erasure.gravity",
+    "source": "fixtures/safe15/check-erasure.uform",
     "line": 14,
     "column": 11
   },
@@ -16,7 +16,7 @@
       "id": "proof-bounds-buffer-read",
       "claim": "bounds-safe",
       "source_span": {
-        "source": "fixtures/safe15/check-erasure.gravity",
+        "source": "fixtures/safe15/check-erasure.uform",
         "line": 14,
         "column": 11
       },
@@ -29,7 +29,7 @@
         "no-overflow"
       ],
       "method": "range-analysis",
-      "provider": "gravity.compiler/range",
+      "provider": "uniform.compiler/range",
       "inputs": [
         "typed-core-22",
         "loop-invariant-8"
@@ -45,12 +45,12 @@
   "certificates": [
     {
       "id": "cert-bounds-buffer-read",
-      "package_id": "gravity.safety.demo",
-      "compiler_id": "gravity-proof-demo",
-      "provider_id": "gravity.compiler/range",
+      "package_id": "uniform.safety.demo",
+      "compiler_id": "uniform-proof-demo",
+      "provider_id": "uniform.compiler/range",
       "claim": "bounds-safe",
       "source_span": {
-        "source": "fixtures/safe15/check-erasure.gravity",
+        "source": "fixtures/safe15/check-erasure.uform",
         "line": 14,
         "column": 11
       },
@@ -72,7 +72,7 @@
         "integer-mode-change",
         "target-width-change"
       ],
-      "trust_root": "gravity-local-demo",
+      "trust_root": "uniform-local-demo",
       "signature": "sha256:7aa24e1f6a6a5a970d5c97bdba2af4f4b1e20647b272c187af5f9095e8a3ef57",
       "verification_status": ":accepted"
     }
@@ -89,7 +89,7 @@
   "certificate_trust_records": [
     {
       "certificate_id": "cert-bounds-buffer-read",
-      "trust_root": "gravity-local-demo",
+      "trust_root": "uniform-local-demo",
       "status": ":accepted"
     }
   ],
@@ -112,7 +112,7 @@
   ],
   "proof_provider_records": [
     {
-      "provider": "gravity.compiler/range",
+      "provider": "uniform.compiler/range",
       "version": "0.1.0",
       "policy": ":accepted"
     }

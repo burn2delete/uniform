@@ -170,15 +170,15 @@ span, generated-origin chain, budget, effect, capability, and missing proof.
 
 ## Rejected Designs
 
-Gravity rejects hidden runtime services in firmware.
+Uniform rejects hidden runtime services in firmware.
 
-Gravity rejects unbounded allocation and unbounded recursion by default.
+Uniform rejects unbounded allocation and unbounded recursion by default.
 
-Gravity rejects raw MMIO as safe code.
+Uniform rejects raw MMIO as safe code.
 
-Gravity rejects interrupt handlers whose shared-state behavior is undocumented.
+Uniform rejects interrupt handlers whose shared-state behavior is undocumented.
 
-Gravity rejects backend linker behavior as the only memory-budget evidence.
+Uniform rejects backend linker behavior as the only memory-budget evidence.
 
 ## Conformance Criteria
 

@@ -5,7 +5,7 @@
 D1/D2/D3/D8/D9, L2, C1/C15, R1/R4/R11/R12, BOOT8 and TEST2 govern
 this temporary seed extraction. Move the existing binder, non-tail value,
 argument-vector, map-entry and instruction-sequence evaluation bodies from
-component00590 into gravity.runtime. Preserve input-instruction/entry order,
+component00590 into uniform.runtime. Preserve input-instruction/entry order,
 vector/list paths, persistent results, recurrence checks, exception identity
 and opaque invocation-scope forwarding. No algorithm or authority changes.
 
@@ -17,11 +17,11 @@ values, persistent collections, sequence results or existing refusals. Runtime
 owns carrier traversal and check placement. Existing owners retain instruction
 semantics, recurrence class/token and diagnostics, compiler-internal dispatch,
 source throw, native scopes and all admission. Dependency direction is
-clojure.core to gravity.runtime to Bootstrap; no reverse import is allowed.
+clojure.core to uniform.runtime to Bootstrap; no reverse import is allowed.
 
 ## Evidence obligations
 
-Compile and execute paired real .gravity/.qst collection, binding, sequence and
+Compile and execute paired real .uform/.qst collection, binding, sequence and
 recurrence fixtures; reject real operand failures at evaluation boundaries.
 Compare complete source/plan/result/refusal records and public current Core
 products in this same physical worktree, with original serialization and
@@ -40,7 +40,7 @@ or integration credit. Maintain this early draft as evidence develops.
 
 ## Unsupported boundaries
 
-No portable Gravity collection/numeric/error semantics, full L2/R4/R12/C15 or
+No portable Uniform collection/numeric/error semantics, full L2/R4/R12/C15 or
 runtime-family conformance, untrusted carrier/operation ingress, new authority,
 native/backend execution, performance claim, migration, release, self-hosting
 or seed retirement. Preserve historical restricted routes, pins and guards.
@@ -74,7 +74,7 @@ corrected; source/compiler behavior was unchanged. Direct host tests separately
 prove last-key-wins in supplied entry order. Direct list instruction traversal
 also retains its existing stop at nil/false, unlike vector traversal; canonical
 instruction admission is outside this API. No host behavior is promoted to a
-Gravity contract. The original failed oracle and a temporary extractor syntax
+Uniform contract. The original failed oracle and a temporary extractor syntax
 failure before product writes remain recorded.
 
 Initial focused checks pass31 tests/1629 assertions. Coupled Reader/CLI/diagnostics/

@@ -1,6 +1,6 @@
 # SH-16 MIR Optimization Leaf Fixtures
 
-This directory contains co-canonical accepted and rejected Gravity source
+This directory contains co-canonical accepted and rejected Uniform source
 fixtures for the bounded SH-16 optimization leaf.
 
 The accepted fixtures cover deterministic constant folding under exact integer

@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The memory runtime provides selected allocation, lifetime, ownership, region,
 arena, GC, reference-counting, linear resource, raw-memory, pinned-memory, and
-device-memory services behind Gravity's safety contracts.
+device-memory services behind Uniform's safety contracts.
 
 Memory runtime providers are profile-selected services. They do not weaken the
 compiler's ownership, lifetime, region, resource, aliasing, initialization, and
@@ -59,7 +59,7 @@ unsafe checks.
 ## Provider Manifest
 
 ```clojure
-{:artifact :gravity/memory-provider
+{:artifact :uniform/memory-provider
  :provider :region-arena
  :profiles #{:native :firmware}
  :effects #{:memory/allocate}
@@ -142,15 +142,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects one global allocation model for every profile.
+Uniform rejects one global allocation model for every profile.
 
-Gravity rejects raw memory as a safe default.
+Uniform rejects raw memory as a safe default.
 
-Gravity rejects region and arena values escaping their valid lifetime.
+Uniform rejects region and arena values escaping their valid lifetime.
 
-Gravity rejects GC finalization as deterministic cleanup for linear resources.
+Uniform rejects GC finalization as deterministic cleanup for linear resources.
 
-Gravity rejects runtime check elision that is not tied to proof artifacts.
+Uniform rejects runtime check elision that is not tied to proof artifacts.
 
 ## Conformance Criteria
 

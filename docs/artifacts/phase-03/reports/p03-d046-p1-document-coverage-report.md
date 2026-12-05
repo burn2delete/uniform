@@ -22,9 +22,9 @@ Status: complete for the Clojure stage0 P1 shared profile-system boundary
 ## Evidence
 
 - `docs/artifacts/phase-03/profile-manifest/stage0-p1-document-coverage-proof.edn`
-- `bootstrap/clojure/fixtures/accepted/profile-manifest.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-accepted-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/profile-*.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-manifest.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-accepted-*.uform`
+- `bootstrap/clojure/fixtures/rejected/profile-*.uform`
 
 ## Validation
 

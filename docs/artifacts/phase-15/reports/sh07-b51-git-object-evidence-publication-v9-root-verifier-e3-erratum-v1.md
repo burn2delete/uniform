@@ -9,7 +9,7 @@ SH-07 B51 Git-object evidence-publication V9 architecture and its three
 integrated errata. The fixture-cycle erratum requires checker A and checker B
 to construct the literal V9 certificate: exactly 19 top-level keys including
 `:semantic-witness`, with exactly 13 certificate-input keys including
-`:lowering-product-id`. The current Gravity Root1 and Root6 compact verifiers
+`:lowering-product-id`. The current Uniform Root1 and Root6 compact verifiers
 still recognize only the legacy Attempt30 certificate: 18 top-level keys, 12
 input keys, no witness, no lowering-product join, and the stale report digest
 `sha256:b105b395ba03a29e5bbd75ded681f21cdbb0375e4df73df9f9fbccf9aafa78db`.
@@ -23,7 +23,7 @@ fixture and both direct compact-verifier suites also construct or expect the
 legacy shape. The already-owned 00947 carrier validator currently declares
 the same legacy certificate and input key sets.
 
-This correction makes the two Gravity compact verifiers and the three direct
+This correction makes the two Uniform compact verifiers and the three direct
 test/fixture paths part of I9 ownership. It requires one strict V9-only
 certificate contract at every compact boundary. It does not introduce a new
 certificate schema, witness schema, digest domain, profile limit, source
@@ -31,9 +31,9 @@ descriptor, source event, Git observation, publication step, or G9 operation.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-git-object-evidence-publication-v9-root-verifier-e3-erratum-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-pin-free-publication-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-v9-root-verifier-e3-erratum-v1.md",
@@ -90,10 +90,10 @@ Its complete `:inputs` key set is:
 ```
 
 At this report's base, Root1 in
-`bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity` instead requires
+`bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform` instead requires
 the same sets with `:semantic-witness` and `:lowering-product-id` omitted. Its
 certificate preimage also omits the witness. Root6 in
-`bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity` repeats those three
+`bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform` repeats those three
 legacy choices. Both sources require the stale Attempt30 report digest rather
 than the raw SHA-256 of the integrated V9 architecture report:
 
@@ -106,11 +106,11 @@ compact validation, validating only their digest syntax, or preserving two
 accepted schemas. Those alternatives allow a legacy certificate to cross a
 boundary that V9 requires to prove a complete checker-local lowering product
 and semantic witness before certificate identity construction. They also
-make 00947 and the Gravity roots disagree about which object is authoritative.
+make 00947 and the Uniform roots disagree about which object is authoritative.
 
 The Root6 failure is not a speculative stale assertion. Root6 owns the actual
 checker-B certificate predicate and its certificate identity equation. The
-delegating `root6_b.gravity` source adds no second certificate schema and need
+delegating `root6_b.uform` source adds no second certificate schema and need
 not become writable. Root6 A and its direct compact test are therefore the
 minimal independent-verifier correction.
 
@@ -137,10 +137,10 @@ constant. Root1, Root6, 00947, the shared host fixture, and both direct test
 suites must use that one value.
 
 For certificate A, Root1 requires role `:producer-census`, domain
-`:gravity/sh07-b51-producer-census-certificate-v1`, and checker algorithm role
+`:uniform/sh07-b51-producer-census-certificate-v1`, and checker algorithm role
 `:source-first-exhaustive`. For certificate B, Root6 requires role
 `:independent-verifier-census`, domain
-`:gravity/sh07-b51-independent-verifier-census-certificate-v1`, and checker
+`:uniform/sh07-b51-independent-verifier-census-certificate-v1`, and checker
 algorithm role `:m2-first-independent-exhaustive`. The opposite certificate
 remains opaque at each compact root except for the already-normative ordered
 certificate-ID joins in the carrier. E4 does not merge the two checker
@@ -178,7 +178,7 @@ like a digest. Its top-level key set is exactly:
   :fuel-receipts :l1 :l2 :c2 :c6 :boot2 :boot3 :boot4 :witness-id}
 ```
 
-Schema is exactly `:gravity/sh07-b51-authentic-lowering-witness-v1` and content
+Schema is exactly `:uniform/sh07-b51-authentic-lowering-witness-v1` and content
 is the certificate C/T pair. The complete map with only `:witness-id` omitted
 must rehash under that schema domain to `:witness-id`.
 
@@ -245,7 +245,7 @@ Applying both sets to the entire combined value is also rejected.
 ## Shared fixture and direct verifier tests
 
 The shared test fixture at
-`bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj`
+`bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj`
 must construct deterministic literal V9 certificate values, including the
 checker-local lowering-product ID and complete semantic witness, before it
 constructs the linked carrier. It may invoke the existing authenticated pure
@@ -256,10 +256,10 @@ semantic manifest, carrier root, and all downstream identities must derive
 from the resulting complete values.
 
 The Root1 direct suite at
-`bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj`
+`bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj`
 and the Root6 direct suite at
-`bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj`
-must execute their real Gravity predicates against the shared V9 fixture.
+`bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj`
+must execute their real Uniform predicates against the shared V9 fixture.
 Each suite must prove:
 
 - its role-specific exact V9 certificate is accepted and the legacy 18/12-key
@@ -286,14 +286,14 @@ is not positive evidence.
 These five paths are added to I9 ownership:
 
 ```clojure
-["bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"]
+["bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"]
 ```
 
-No other path changes allocation. `root6_b.gravity` remains source-only and
+No other path changes allocation. `root6_b.uform` remains source-only and
 read-only because it delegates the checker-B certificate decision to Root6 A
 and contains no competing certificate key set or identity equation.
 
@@ -301,64 +301,64 @@ and contains no competing certificate key set or identity equation.
 vector:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_independent_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_producer_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"]
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_independent_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_producer_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"]
 ```
 
 `SOURCE-ONLY-PATHS-E4` is exactly:
 
 ```clojure
-["bootstrap/gravity/p15_s23/compiler.gravity"
- "bootstrap/gravity/p15_s23/emitter.gravity"
- "bootstrap/gravity/src/gravity/resolution.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root8.gravity"]
+["bootstrap/uniform/p15_s23/compiler.uform"
+ "bootstrap/uniform/p15_s23/emitter.uform"
+ "bootstrap/uniform/src/uniform/resolution.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root8.uform"]
 ```
 
-The two moved Gravity sources retain their existing source-spec ordinals,
+The two moved Uniform sources retain their existing source-spec ordinals,
 descriptor acquisition, and source-event participation. Moving them from
 source-only to owned-C changes only allocation and strict PRE decoding; it does
 not remove or duplicate their raw source descriptors. The three direct test
@@ -366,7 +366,7 @@ paths were absent from every E3 PRE category and are newly allocated; they do
 not move from source-only.
 
 `READ-ONLY-PATHS-E4` is exactly `READ-ONLY-PATHS-E3` with
-`producer_a.gravity` and `root6_a.gravity` removed. The three test paths were
+`producer_a.uform` and `root6_a.uform` removed. The three test paths were
 not E3 read-only members. No other read-only path changes.
 
 `I9-LIFECYCLE-PATHS-E4` is the exact 42 strings above followed by the unchanged
@@ -378,11 +378,11 @@ content-addressed I9 terminal-record path spec, in that order.
 `V9-OWNERSHIP-PLAN-E4` replaces the E3 ownership plan. It retains the exact E3
 key set and every unchanged value except:
 
-- schema is `:gravity/sh07-b51-v9-ownership-plan-e4-v1`;
+- schema is `:uniform/sh07-b51-v9-ownership-plan-e4-v1`;
 - I9 allocation paths are `I9-LIFECYCLE-PATHS-E4`;
 - read-only paths are `READ-ONLY-PATHS-E4`; and
 - plan ID is
-  `H([:gravity/sh07-b51-v9-ownership-plan-e4-v1
+  `H([:uniform/sh07-b51-v9-ownership-plan-e4-v1
   PLAN-E4-WITHOUT-PLAN-ID])`.
 
 The E3 ownership-plan tag/domain is removed from `V9-TAG-REGISTRY` and
@@ -443,7 +443,7 @@ remains exactly 24 operations.
 ## Strict 00947 convergence
 
 The already-owned
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj`
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj`
 must converge on the same E4 rules. Its certificate key set is exactly the
 19-key V9 set, its input key set is exactly the 13-key V9 set, and its report
 SHA is the exact V9 raw report SHA above. Its validator must perform the same
@@ -459,7 +459,7 @@ and test namespace identity, but they do not authorize the Attempt30 schema.
 ## Identity rederivation
 
 The five newly owned files change their Git object descriptors when their
-final bytes change. Moving the two Gravity source descriptors into owned-C and
+final bytes change. Moving the two Uniform source descriptors into owned-C and
 adding the three test descriptors also changes the ownership plan even if one
 file's bytes happen to remain equal. The implementation must rederive, never
 copy or predict:
@@ -470,7 +470,7 @@ copy or predict:
 - `V9-OWNERSHIP-PLAN-E4`, its plan ID, tag/H registries, and every registry
   root or downstream value that includes the replaced E3 tag/domain;
 - source descriptor/event roots and products affected by changed
-  `producer_a.gravity` or `root6_a.gravity` bytes;
+  `producer_a.uform` or `root6_a.uform` bytes;
 - both checker-local lowering products, operations, receipts, witnesses,
   certificate inputs, certificate IDs, execution-bundle joins, semantic root,
   carrier ID, runtime discharge, E9 objects, lifecycle discharges, and every
@@ -502,9 +502,9 @@ remains authority.
 | Certificate profile applied to the complete witness-bearing certificate | Existing certificate ceilings over `(dissoc certificate :semantic-witness)` plus existing carrier ceilings over the complete witness |
 | Any optional legacy/E3 union in 00947 | Strict V9-only 19-key/13-key schema and full witness/lowering-product validation |
 | Shared direct fixture constructing legacy certificate values | Deterministic authentic V9 certificates with complete checker-local lowering-product IDs and witnesses constructed before the linked carrier |
-| E3 `OWNED-C-PATHS-E3` with both Gravity roots source-only and three direct tests unallocated | Exact 42-path `OWNED-C-PATHS-E4`; move `producer_a.gravity` and `root6_a.gravity` from source-only and add all three tests |
+| E3 `OWNED-C-PATHS-E3` with both Uniform roots source-only and three direct tests unallocated | Exact 42-path `OWNED-C-PATHS-E4`; move `producer_a.uform` and `root6_a.uform` from source-only and add all three tests |
 | E3 `SOURCE-ONLY-PATHS-E3` count 10 | Exact eight-path `SOURCE-ONLY-PATHS-E4`; source descriptor/event plan remains unchanged |
-| E3 ownership-plan tag/domain and plan ID | Exact `:gravity/sh07-b51-v9-ownership-plan-e4-v1` tag/domain and `V9-OWNERSHIP-PLAN-E4`; registry counts unchanged |
+| E3 ownership-plan tag/domain and plan ID | Exact `:uniform/sh07-b51-v9-ownership-plan-e4-v1` tag/domain and `V9-OWNERSHIP-PLAN-E4`; registry counts unchanged |
 | E3 37/83/88/73 owned/PRE-path/PRE-operation/static-decode counts | Exact E4 42/86/91/78 counts |
 | E3 aggregate eligibility values 352 PRE operations, 372 total operations, 292 static decodes, and 148 owned artifacts | Exact E4 364 PRE operations, 384 total operations, 312 static decodes, and 168 owned artifacts |
 
@@ -584,9 +584,9 @@ This correction is acceptable only if fresh independent review confirms:
 5. the existing 17 numeric limits are unchanged and the split profiles apply
    the compact certificate ceilings to the witness-free shell and carrier
    ceilings to the witness;
-6. the only newly owned paths are the two actual Gravity verifier sources,
+6. the only newly owned paths are the two actual Uniform verifier sources,
    their shared host fixture, and their two direct compact-verifier tests;
-7. `root6_b.gravity` remains read-only because it introduces no competing
+7. `root6_b.uform` remains read-only because it introduces no competing
    certificate validator;
 8. exact E4 counts are 42 owned-C paths, eight source-only paths, 86 PRE
    paths, 91 PRE operations and 78 static decodes per participant, with

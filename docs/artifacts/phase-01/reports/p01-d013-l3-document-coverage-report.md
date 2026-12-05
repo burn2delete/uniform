@@ -10,21 +10,21 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/namespace-module.gravity`
-- `bootstrap/clojure/fixtures/rejected/multiple-profile.gravity`
-- `bootstrap/clojure/fixtures/rejected/unknown-alias.gravity`
-- `bootstrap/clojure/fixtures/rejected/ambiguous-alias.gravity`
-- `bootstrap/clojure/fixtures/rejected/private-import.gravity`
-- `bootstrap/clojure/fixtures/rejected/cross-profile.gravity`
-- `bootstrap/clojure/fixtures/rejected/effect-widen.gravity`
-- `bootstrap/clojure/fixtures/rejected/module-missing-capability.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/namespace-module.uform`
+- `bootstrap/clojure/fixtures/rejected/multiple-profile.uform`
+- `bootstrap/clojure/fixtures/rejected/unknown-alias.uform`
+- `bootstrap/clojure/fixtures/rejected/ambiguous-alias.uform`
+- `bootstrap/clojure/fixtures/rejected/private-import.uform`
+- `bootstrap/clojure/fixtures/rejected/cross-profile.uform`
+- `bootstrap/clojure/fixtures/rejected/effect-widen.uform`
+- `bootstrap/clojure/fixtures/rejected/module-missing-capability.uform`
 - `docs/artifacts/phase-01/namespace/stage0-module-capability-proof.edn`
 
 ## Accepted Evidence
 
-`namespace-module.gravity` proves a namespace can declare profile, target,
+`namespace-module.uform` proves a namespace can declare profile, target,
 requires, imports, exports, effects, capabilities, safety mode, providers,
 metadata, public definitions, private definitions, and profile boundaries. The
 stage0 analyzer emits namespace, alias, import/export, dependency graph,

@@ -8,9 +8,9 @@
                   "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md"
                   "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"
                   "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/pattern-match.gravity"
- :command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/pattern-match.gravity"
- :expected-artifact-kind :gravity/stage0-typed-core-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/pattern-match.uform"
+ :command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/pattern-match.uform"
+ :expected-artifact-kind :uniform/stage0-typed-core-artifact
  :artifact-facts [:match-decision-tree-artifact
                   :exhaustiveness-report
                   :branch-type-narrowing-table
@@ -32,13 +32,13 @@
                                         :resource/open :resource/close}}
  :covered-pattern-families [:literal :record :map :vector :constructor :enum
                             :guard :default :schema :linear]
- :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-pattern-nonexhaustive.gravity" "L7-NONEXHAUSTIVE"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-unreachable.gravity" "L7-UNREACHABLE"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-duplicate-binding.gravity" "L7-DUP-BINDING"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-type.gravity" "L7-PATTERN-TYPE"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-guard-effect.gravity" "L7-GUARD-EFFECT"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-unvalidated-shape.gravity" "L7-UNVALIDATED-SHAPE"
-                    "bootstrap/clojure/fixtures/rejected/typed-pattern-linear-move.gravity" "L7-LINEAR-MOVE"}
+ :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-pattern-nonexhaustive.uform" "L7-NONEXHAUSTIVE"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-unreachable.uform" "L7-UNREACHABLE"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-duplicate-binding.uform" "L7-DUP-BINDING"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-type.uform" "L7-PATTERN-TYPE"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-guard-effect.uform" "L7-GUARD-EFFECT"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-unvalidated-shape.uform" "L7-UNVALIDATED-SHAPE"
+                    "bootstrap/clojure/fixtures/rejected/typed-pattern-linear-move.uform" "L7-LINEAR-MOVE"}
  :validation {:command "clojure -M:test"
               :output "Ran 14 tests containing 530 assertions. 0 failures, 0 errors. clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core artifacts, L3 module artifacts, L4 macro artifacts, L5 typed/effected artifacts, L6 effect-system artifacts, L7 pattern-match artifacts, L8 dispatch artifacts, L9 error-handling artifacts, L10 memory-model artifacts, L11 concurrency artifacts, and 92 rejected fixtures"}
  :scope-note "This completes the stage0 L7 document task by proving match decision-tree records, exhaustiveness records, branch type narrowing, guard effect summaries, schema validation links, ownership facts, and stable L7 diagnostics. It does not claim backend decision-tree lowering, workflow replay branch semantics, formal proof generation, or self-hosting."}

@@ -5,9 +5,9 @@
             [clojure.test :as test :refer [deftest is run-tests]]))
 
 (binding [*command-line-args* nil]
-  (load-file "bootstrap/clojure/test/gravity/development_test_runner.clj")
+  (load-file "bootstrap/clojure/test/uniform/development_test_runner.clj")
   (load-file "tools/ci/run.clj"))
-(require '[gravity.development-test-runner :as runner] '[ci.run :as ci])
+(require '[uniform.development-test-runner :as runner] '[ci.run :as ci])
 
 (defn- writer [fail?]
   (let [text (StringBuilder.) calls (atom 0)]
@@ -58,7 +58,7 @@
   [{:keys [progress? timing? writer once-fixture each-fixture fail-fast?
            fail-first? load-error]
     :or {once-fixture (fn [f] (f)) each-fixture (fn [f] (f))}}]
-  (let [name 'gravity.progress-fixture-test
+  (let [name 'uniform.progress-fixture-test
         fixture (create-ns name) events (atom []) records (atom []) timings (atom 0)
         out (java.io.StringWriter.)
         args (cond-> ["--namespace" (str name)]
@@ -96,7 +96,7 @@
                   :or {once-fixture (fn [f] (f))
                        each-fixture (fn [f] (f))
                        body (fn [] nil)}}]
-  (let [name 'gravity.progress-fixture-test
+  (let [name 'uniform.progress-fixture-test
         fixture (create-ns name)
         events (atom [])
         output (writer false)
@@ -132,7 +132,7 @@
     (is (= 12 (count (:rows progress))))
     (is (= #{:namespace-load :namespace-fixture :each-fixture :test-var}
            (set (map :phase (:rows progress)))))
-    (is (every? #(= :gravity/development-test-progress-v2 (:schema %))
+    (is (every? #(= :uniform/development-test-progress-v2 (:schema %))
                 (:rows progress)))
     (is (= 0 (:elapsed-ns (first (:rows progress)))))
     (is (every? #(and (integer? (:elapsed-ns %))
@@ -170,13 +170,13 @@
           #(do
              (is (= :value
                     (#'runner/observe-progress!
-                     :test-var "gravity.synthetic"
-                     "gravity.synthetic/return"
+                     :test-var "uniform.synthetic"
+                     "uniform.synthetic/return"
                      (fn [] (swap! calls conj :return) :value))))
              (let [result (try
                             (#'runner/observe-progress!
-                             :test-var "gravity.synthetic"
-                             "gravity.synthetic/throw"
+                             :test-var "uniform.synthetic"
+                             "uniform.synthetic/throw"
                              (fn [] (swap! calls conj :throw) (throw original)))
                             (catch Throwable error error))]
                (is (identical? original result)))))))
@@ -203,8 +203,8 @@
         (with-redefs-fn {#'runner/progress-clock-ns clock}
           #(is (= :value
                   (#'runner/observe-progress!
-                   :test-var "gravity.synthetic"
-                   "gravity.synthetic/wrap"
+                   :test-var "uniform.synthetic"
+                   "uniform.synthetic/wrap"
                    (constantly :value)))))))
     (is (= [0 1]
            (mapv :elapsed-ns
@@ -226,8 +226,8 @@
                        state
                        (fn []
                          (#'runner/observe-progress!
-                          :test-var "gravity.synthetic"
-                          "gravity.synthetic/backwards"
+                          :test-var "uniform.synthetic"
+                          "uniform.synthetic/backwards"
                           (fn [] (swap! calls inc) :value))))
                       ::returned
                       (catch Throwable error error))))]
@@ -252,8 +252,8 @@
                              value-state
                              (fn []
                                (#'runner/observe-progress!
-                                :test-var "gravity.synthetic"
-                                "gravity.synthetic/value"
+                                :test-var "uniform.synthetic"
+                                "uniform.synthetic/value"
                                 (fn [] (swap! value-calls inc) :value))))
                             ::returned
                             (catch Throwable error error))))
@@ -268,8 +268,8 @@
                              error-state
                              (fn []
                                (#'runner/observe-progress!
-                                :test-var "gravity.synthetic"
-                                "gravity.synthetic/error"
+                                :test-var "uniform.synthetic"
+                                "uniform.synthetic/error"
                                 (fn []
                                   (swap! error-calls inc)
                                   (throw body-error)))))
@@ -288,7 +288,7 @@
 
 (deftest diagnostic-write-failure-is-sticky-after-body
   (let [output (writer true)
-        name 'gravity.progress-failure-test
+        name 'uniform.progress-failure-test
         fixture (create-ns name)
         events (atom [])
         v (intern fixture 'a nil)]
@@ -326,7 +326,7 @@
                         ["bootstrap" "checked-core-runtime" "static"]))))
 
 (deftest composition-preserves-timing-and-single-result-delivery
-  (let [name 'gravity.progress-composition-test
+  (let [name 'uniform.progress-composition-test
         fixture (create-ns name)
         events (atom [])
         directory (.toFile (java.nio.file.Files/createTempDirectory
@@ -471,8 +471,8 @@
         sink (writer-fixture nil nil nil)
         r (with-redefs [pr-str
                         (fn [& args]
-                          (if (contains? #{:gravity/development-test-progress-v1
-                                           :gravity/development-test-progress-v2}
+                          (if (contains? #{:uniform/development-test-progress-v1
+                                           :uniform/development-test-progress-v2}
                                          (:schema (first args)))
                             (throw error)
                             (apply original-pr args)))]

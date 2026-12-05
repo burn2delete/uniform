@@ -10,8 +10,8 @@ are unchanged. Legacy public constructor/verifier arities are untouched.
 
 ## Source and interfaces
 
-`gravity.source-interface-header/source-interface-version!` and
-`gravity.c11-mir.source-interface/interface-version!` select explicit native
+`uniform.source-interface-header/source-interface-version!` and
+`uniform.c11-mir.source-interface/interface-version!` select explicit native
 v2/v3 headers. The generic `interface-version!` retains its v2-only contract.
 Metadata, duplicate header storage, foreign classes, wrong interface names,
 extra keys, non-Long versions and mixed artifact versions remain invalid.
@@ -37,7 +37,7 @@ remain unaccepted; OWN06 and the existing runtime holds remain unchanged.
 `tools/c11_source_api_test.clj` evaluates only the named pure helper definitions
 in an isolated namespace with synthetic legacy constants. It checks fixed v2/v3
 identities, changed-identity projection, legacy fields, invalid headers and
-mixed versions. It does not load Bootstrap or execute Gravity.
+mixed versions. It does not load Bootstrap or execute Uniform.
 
 The paired header component registration is reused from PR453; it is unrelated
 to PR446's unknown hosted-DATA registration submission. No PR446 registration
@@ -97,13 +97,13 @@ Current focused checks passed: reporting conservation and negative controls
 4 / 594; leaf catalog checks 3 / 25; language boundary 6 / 11; governance and
 document/roadmap validation. An initial added-test parenthesis error was
 corrected before these passing results. Accepted synthetic API controls were
-not rerun. No Bootstrap, Gravity compiler, source authentication or genuine
+not rerun. No Bootstrap, Uniform compiler, source authentication or genuine
 Core/C11 product was executed.
 
 The private candidate-bound source closure records every tracked mode/blob
 and every source/test classpath-root file, actual resource multiplicity,
 namespace declarations, classpath dependencies and load-manifest units. It
-must include exactly one `gravity.reader` resource from this worktree. Static
+must include exactly one `uniform.reader` resource from this worktree. Static
 closure inspection does not establish equivalence to PR453's historical
 physical runtime inputs or execute that closure. Source-contract DATA pins
 are unchanged; no latest-source or v3 product acceptance is inferred.

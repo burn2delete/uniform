@@ -1,6 +1,6 @@
 {:findings [],
  :verified-source-properties
- {:gravity-callers :one-derive-one-step,
+ {:uniform-callers :one-derive-one-step,
   :later-native-and-exact-validation-guards :preserved,
   :production-definitions 6,
   :defined-negative-controls
@@ -34,17 +34,17 @@
   :independently-observed
   :inert-reader-and-source-guard-controls-only},
  :verified-file-inputs
- {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+ {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   "2bccc04debd00b13d4cc4fd472f3923440fac378c6f30503b24f289209b05774",
-  "bootstrap/gravity/src/gravity/effects.gravity"
+  "bootstrap/uniform/src/uniform/effects.uform"
   "b1fbd10e61b2ed8e66e813be69ccbe7ad4808a4c62aa71d9fd0269ac03f95529",
-  "bootstrap/gravity/p15_s23/emitter.gravity"
+  "bootstrap/uniform/p15_s23/emitter.uform"
   "f12fd8cbcf91e35a2d9cf531875be228b809249630238c5c79bc5f7da145aeb4",
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "41d3a7b48aad61d75d5c7b64a34cc06ba5dfac30e175263301631fdeed31bfda",
-  "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
   "a9a59981190ebb7e6b38ae325abe7165d4fff38e1debb11265207d0cb9ee0713",
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
   "5d9baca24e019084f5f6bfc84f8e01eb03b82c650949d1365c40f8cfd9fa24fc",
   "specs/accounting-removal/list-construction-admission-census.edn"
   "515e72db4a453766af7b8576cab5982c596799576c36b1fc6979eaa37d0b7fac"},

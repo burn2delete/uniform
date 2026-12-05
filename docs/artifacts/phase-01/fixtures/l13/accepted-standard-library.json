@@ -4,7 +4,7 @@
       "active_profile": ":core",
       "capability_context": [],
       "caller_effects": [],
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "symbol": "vector/of",
       "target": "portable-core"
     },
@@ -16,7 +16,7 @@
       "caller_effects": [
         ":filesystem/read"
       ],
-      "namespace": "gravity.fs",
+      "namespace": "uniform.fs",
       "symbol": "read-text",
       "target": "hosted-fixture"
     },
@@ -24,7 +24,7 @@
       "active_profile": ":native",
       "capability_context": [],
       "caller_effects": [],
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "resource_flow": {
         "released": true
       },
@@ -38,14 +38,14 @@
         "vector/of"
       ],
       "migration_record": "docs/artifacts/phase-01/standard-library/compatibility-vector-0.1.json",
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "semver_level": ":minor",
       "version_from": "0.1.0",
       "version_to": "0.2.0"
     }
   ],
   "kind": "standard-library-contract-set",
-  "module": "gravity.stdlib",
+  "module": "uniform.stdlib",
   "namespaces": [
     {
       "allocation": {
@@ -96,7 +96,7 @@
       ],
       "capabilities": [],
       "dependencies": [
-        "gravity.core"
+        "uniform.core"
       ],
       "effects": [],
       "examples": [
@@ -122,7 +122,7 @@
         }
       ],
       "layer": 1,
-      "name": "gravity.collections.vector",
+      "name": "uniform.collections.vector",
       "profiles": [
         ":core",
         ":hosted",
@@ -165,8 +165,8 @@
         ":fs/read"
       ],
       "dependencies": [
-        "gravity.resource",
-        "gravity.result"
+        "uniform.resource",
+        "uniform.result"
       ],
       "effects": [
         ":filesystem/read"
@@ -184,7 +184,7 @@
         }
       ],
       "layer": 3,
-      "name": "gravity.fs",
+      "name": "uniform.fs",
       "profiles": [
         ":hosted",
         ":native"
@@ -223,7 +223,7 @@
       ],
       "capabilities": [],
       "dependencies": [
-        "gravity.resource"
+        "uniform.resource"
       ],
       "effects": [],
       "examples": [
@@ -239,7 +239,7 @@
         }
       ],
       "layer": 2,
-      "name": "gravity.memory",
+      "name": "uniform.memory",
       "profiles": [
         ":native",
         ":firmware"
@@ -286,7 +286,7 @@
       ],
       "capabilities": [],
       "dependencies": [
-        "gravity.core"
+        "uniform.core"
       ],
       "effects": [],
       "examples": [
@@ -312,7 +312,7 @@
         }
       ],
       "layer": 0,
-      "name": "gravity.math.core",
+      "name": "uniform.math.core",
       "profiles": [
         ":core",
         ":hosted",
@@ -327,14 +327,14 @@
     {
       "audit_artifact": "docs/artifacts/phase-01/standard-library/audits/borrowed-slice-audit.json",
       "invariant": "range bounds are checked before constructing the borrowed slice",
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "profiles": [
         ":native",
         ":firmware"
       ],
       "proof_artifact": "docs/artifacts/phase-01/standard-library/proofs/borrowed-slice-bounds.json",
       "symbol": "with-borrowed-slice",
-      "unsafe_namespace": "gravity.memory.unsafe"
+      "unsafe_namespace": "uniform.memory.unsafe"
     }
   ]
 }

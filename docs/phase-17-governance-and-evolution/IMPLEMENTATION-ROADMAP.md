@@ -9,7 +9,7 @@ Capability audit: Phase 17 is complete for the stage0 Clojure bootstrap surface.
 
 Phase 17 remains complete for its stated stage0 governance/evolution surface.
 Do not reopen Phase 17 tasks because release governance has not yet been
-applied to a public seedless `gravity` binary. Phase 18 owns release governance
+applied to a public seedless `uniform` binary. Phase 18 owns release governance
 for the executable, including target claims, reproducible binary evidence,
 provenance, SBOM, signing records, compatibility, security review, and release
 blocker diagnostics.
@@ -23,7 +23,7 @@ Implement governance processes for language evolution, compatibility, standard l
 - `AGENTS.md`
 - `docs/implementation-roadmap.md`
 - `docs/phase-17-governance-and-evolution/README.md`
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
@@ -337,7 +337,7 @@ Subtasks:
 
 | Date | Agent | Task ID | Evidence | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-06-29 | Codex | Phase 17 complete | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/governance-evolution.gravity`; `bootstrap/clojure/fixtures/rejected/governance-gov*.gravity`; `docs/artifacts/phase-17/governance/stage0-p17-governance-evolution-proof.edn`; `docs/artifacts/phase-17/reports/phase-17-proof-report.md`; `docs/artifacts/phase-17/reports/p17-t01-t06-governance-evolution-report.md`; `docs/artifacts/phase-17/reports/p17-document-coverage-report.md` | `governance-evolution` emits `:gravity/stage0-governance-evolution-artifact` with artifact id `sha256:84932b76c6f4b5dfeae71917a1aa73ea514c4a1b659c4355e2b9d255d7e3817d`, 10 document contracts, 10 governance records, 10 accepted fixture records, 10 rejected fixture records, 10 artifact families, 84 stable diagnostics, and capability-based proof for all 16 Phase 17 tasks. `clojure -M:test` passed 117 tests and 7805 assertions with 1543 rejected fixtures. |
+| 2026-06-29 | Codex | Phase 17 complete | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `bootstrap/clojure/fixtures/accepted/governance-evolution.uform`; `bootstrap/clojure/fixtures/rejected/governance-gov*.uform`; `docs/artifacts/phase-17/governance/stage0-p17-governance-evolution-proof.edn`; `docs/artifacts/phase-17/reports/phase-17-proof-report.md`; `docs/artifacts/phase-17/reports/p17-t01-t06-governance-evolution-report.md`; `docs/artifacts/phase-17/reports/p17-document-coverage-report.md` | `governance-evolution` emits `:uniform/stage0-governance-evolution-artifact` with artifact id `sha256:84932b76c6f4b5dfeae71917a1aa73ea514c4a1b659c4355e2b9d255d7e3817d`, 10 document contracts, 10 governance records, 10 accepted fixture records, 10 rejected fixture records, 10 artifact families, 84 stable diagnostics, and capability-based proof for all 16 Phase 17 tasks. `clojure -M:test` passed 117 tests and 7805 assertions with 1543 rejected fixtures. |
 
 ## Completion Criteria
 

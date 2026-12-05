@@ -24,7 +24,7 @@ The companion EDN pins both historical functions and their bodies, calls and
 source paths, the complete enclosing subtree, outer bindings, complete files
 and callers, original-inventory membership and directly named dependencies.
 Dependency source differences remain explicit; no transitive equivalence is
-inferred from a same-named call. Gravity identifiers, numeric literals and
+inferred from a same-named call. Uniform identifiers, numeric literals and
 source terms are not normalized in these equations.
 
 ## Proposed decision and limits
@@ -48,7 +48,7 @@ Both original memberships, complete function/body hashes, exact calls and
 body occurrences, the complete enclosing `let` equation and all five outer
 binding vectors pass inert source checks. Six effective corruptions refuse
 either lost inline body or changed context, budget, edge and argument sources.
-No Gravity helper, Bootstrap, compiler, native provider or runtime executes.
+No Uniform helper, Bootstrap, compiler, native provider or runtime executes.
 
 L2, C14, D9 and current accounting-removal policy govern independent review.
 Independent receipt

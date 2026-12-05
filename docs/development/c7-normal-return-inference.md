@@ -43,7 +43,7 @@ arguments.
 ## Implementation scope
 
 The owning function is `sh08-ft-normal-return-type` in
-`language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity`.
+`language/compiler/src/uniform/compiler/c7_type_checker_engine.uform`.
 The eager child scan now defers a normal result when a child is unresolved.
 It continues scanning because an established Never child anywhere in an eager
 evaluation proves that the enclosing operation has no normal result. A nominal
@@ -64,8 +64,8 @@ function-return and declared-return mismatch checks are unchanged.
 - The isolated baseline at the exact base completed the current Reader/C5/SH07
   path and passed SH07 verification. C7 then rejected the valid example with
   `C7-TYPE-MISMATCH` / `:function-result-type-mismatch`, expecting
-  `{:kind :gravity.type/nil-or :value-type :gravity.type/keyword}` and observing
-  `:gravity.type/keyword`. The diagnostic retained the actual `choose` source.
+  `{:kind :uniform.type/nil-or :value-type :uniform.type/keyword}` and observing
+  `:uniform.type/keyword`. The diagnostic retained the actual `choose` source.
 - Existing bottom/loop/throw regressions passed: 4 tests, 58 assertions.
 - Existing nil-join and monotone-return regressions passed: 2 tests,
   114 assertions.
@@ -80,7 +80,7 @@ All passing test groups above report zero failures/errors. The reviewed and
 tested C7 source SHA-256 is
 `6e820c5a2de17d1b7bc8ef0bfc35233e63146139c84cce56a147e8911059b3a6`.
 
-The source suite checks paired `.gravity` and `.qst` accepted source through
+The source suite checks paired `.uform` and `.qst` accepted source through
 the current Reader/C5/SH07/C7 verifier and C8 body-effect consumer/verifier.
 It checks eager `do`, `let` and call arguments, a two-hop nonreturning helper,
 and an ordinary returning predecessor. The rejected source fixture checks the
@@ -109,11 +109,11 @@ outcome or duplicate changing CI state.
 ## Reproduction and continuation
 
 ```bash
-clojure -J-Xmx2g -M:language-test --namespace gravity.self-hosting.sh08-normal-return-inference-kernel-test --fail-fast
-clojure -J-Xmx2g -M:compiler-composition-test --namespace gravity.self-hosting.sh08-normal-return-inference-test --progress --fail-fast
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx2g -M:language-test --namespace uniform.self-hosting.sh08-normal-return-inference-kernel-test --fail-fast
+clojure -J-Xmx2g -M:compiler-composition-test --namespace uniform.self-hosting.sh08-normal-return-inference-test --progress --fail-fast
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 clojure -M tools/ci/run_test.clj
-clojure -J-Xmx2g -M:dev-test --namespace gravity.project-tests.test-scope-runner-test --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.project-tests.test-scope-runner-test --fail-fast
 git diff --check
 ```
 

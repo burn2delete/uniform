@@ -40,7 +40,7 @@ use the explicit CLI route for focused execution.
 | resolution-pipeline, resolution-unmetered, and resolution-invocation-selection | Stage selection | Always | Three independent Resolution matrix jobs may overlap and retain separate logs and receipts. `resolution-pipeline` runs two sequential fresh children (cohort and fresh replay), each with a 600-second command watchdog. The other two modes run one fresh child each. |
 | fresh-leaf-regressions / portable and / darwin | The reviewed source/test require closure selects affected catalog entries. Unknown, cross-cutting, structural, or closure-discovery changes use the full platform catalog. Reviewed explanatory docs, JVM backend changes and Stage2 module test-only changes omit both jobs. | Full fresh catalog | 52 portable namespaces on Ubuntu and one Darwin publication namespace on ARM macOS with its exact JDK 26.0.1 contract. Each selected namespace gets a fresh JVM. |
 | darwin-unsupported-host | Reviewed explanatory docs, JVM backend changes and Stage2 module test-only changes omit this job. Other PRs run the refusal probe. | Always | The actual macOS 15 kernel must reject required confinement features before any publication open. |
-| source-Core-readiness | Omitted | Omitted | No source-Core readiness job is enabled: the former constant-failure placeholder did not execute a genuine compiler route. The real public `gravity self-host verify` boundary remains fail-closed with `P18T04007` while the seed boundary is active; no CI check or source-only snapshot substitutes for that release/self-hosting admission. |
+| source-Core-readiness | Omitted | Omitted | No source-Core readiness job is enabled: the former constant-failure placeholder did not execute a genuine compiler route. The real public `uniform self-host verify` boundary remains fail-closed with `P18T04007` while the seed boundary is active; no CI check or source-only snapshot substitutes for that release/self-hosting admission. |
 | experimental-source-snapshot | Omitted | Manual dispatch on `main` only | Exact SHA source tarball, one Git archive, SHA-256 manifest, capability notes/changelog and provenance. No compiler binary. |
 | experimental-prerelease | Never | Manual dispatch on `main` only, after routine checks and packaging pass | Separate contents-write job publishes the same-run source bundle as a prerelease; Core readiness is explicitly outside this source-only claim. |
 | public-release assessment | Never | Explicit dispatch of `public-release.yml` only | Existing P18 public subset proof with authentic public commands and pinned source checks. Read-only repository permissions; no publication. A failed proof remains a failed assessment. |
@@ -56,9 +56,9 @@ Reader, Macro, Resolution, or checked-Core path, `tools/ci/run.clj` runs that
 stage and every downstream stage, while retaining `static` and `contracts`.
 Changes spanning multiple known stages select the union of those downstream
 closures. This is an execution selection only; it does not change ownership or
-the portable leaf catalog. The C7 Gravity type-checker source selects the
+the portable leaf catalog. The C7 Uniform type-checker source selects the
 checked-Core stage with the current-source SH08 consumer tests. The B6
-JavaScript backend source selects the checked-Core stage with its Gravity
+JavaScript backend source selects the checked-Core stage with its Uniform
 source check and the checked JavaScript owner execution. The owner test also
 runs for full, unknown, and push CI selections, but is omitted for unrelated
 stage-selected changes. Edits to the B6 guard test or its lightweight seed
@@ -109,7 +109,7 @@ The JVM route applies when an authenticated PR diff contains only regular
 additions or modifications to the enumerated JVM owner, its two dedicated
 Bootstrap adapters, or its pipeline tests. The required `static` check runs
 Git whitespace and changed-file Clojure lint. The required `contracts` check
-runs the language boundary and the full `gravity.backend.jvm.pipeline-test`
+runs the language boundary and the full `uniform.backend.jvm.pipeline-test`
 namespace on the pinned JDK. That suite compiles both source spellings with
 `javac`, builds and runs deterministic Java 21 JARs, and checks toolchain,
 lowering, and artifact refusals. Only the selector, `static`, and `contracts`
@@ -146,7 +146,7 @@ static job.
 ### Explicit public release assessment
 
 The separate `public-release.yml` workflow runs the existing
-`gravity.bootstrap-test/p18-public-test-command-runs-current-public-subset`
+`uniform.bootstrap-test/p18-public-test-command-runs-current-public-subset`
 test in a fresh child process. Its existing setup builds the packaged JVM CLI;
 the test exercises five accepted programs through public check/run/compile and
 emitted execution, 32 rejected cases with stable diagnostics, source path and
@@ -267,7 +267,7 @@ receive a fabricated receipt. The reader checks only logical status/exit and
 positive watchdog values and imposes no project or input quota.
 
 Only log lines carrying the
-:gravity/development-test-progress-v1 schema are parsed as EDN. Other JVM and
+:uniform/development-test-progress-v1 schema are parsed as EDN. Other JVM and
 test output remains ignored. Recognized frames retain their artifact path and
 one-based line number, in log order, after schema, non-authoritative authority,
 keyword phase/edge, and optional namespace, test-var, and error-class checks.
@@ -394,7 +394,7 @@ Both complete diagnostic sets, base source bytes, Git hunks, process receipts
 and the classification report remain in the CI artifact. Existing warnings
 remain visible debt; a passing comparison does not claim the file is lint-clean.
 
-Bootstrap manifest fragments are loaded into `gravity.bootstrap`, rather than
+Bootstrap manifest fragments are loaded into `uniform.bootstrap`, rather than
 as independent namespaces. For a changed fragment, lint reads the immutable
 base and current manifest closures without evaluation, restores that namespace
 before each resource as the loader does, and sends the assembled text to
@@ -477,7 +477,7 @@ Unknown files, metadata drift and missing ownership still fail closed. These
 hosted helper tests grant no Reader authentication or compiler execution credit.
 
 The broader ownership inventory exposed the existing unregistered
-`bootstrap/clojure/src/gravity/macro_run_storage.clj` production helper. Its
+`bootstrap/clojure/src/uniform/macro_run_storage.clj` production helper. Its
 explicit SH-05 registration joins the real early consumer and existing
 standalone test. All original 202 owner bindings remain, with one added helper
 binding. The original 54 paired components still account for 108 direct paths;
@@ -498,7 +498,7 @@ initial names are `static`, `projections`, `bootstrap`,
 Include `darwin-unsupported-host` after its stable real runs are observed.
 Do not add a green `source-Core-readiness` substitute: the former job had no
 genuine compiler execution and is intentionally absent. Keep the actual
-public `gravity self-host verify` route fail-closed until its release proof is
+public `uniform self-host verify` route fail-closed until its release proof is
 complete. Main tests check the push SHA, not a cherry-picked candidate or
 synthetic source fixture.
 

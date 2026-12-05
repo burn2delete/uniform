@@ -1,17 +1,17 @@
 ;; Explicit bounded development profile. Never used by default test execution.
 (require '[clojure.test :as t]
-         '[gravity.pass-execution :as execution]
-         '[gravity.pass-execution.canonical :as canonical]
-         '[gravity.pass-execution-test :as fixture]
-         '[gravity.self-hosting.sh01-host-resource-broker :as broker]
+         '[uniform.pass-execution :as execution]
+         '[uniform.pass-execution.canonical :as canonical]
+         '[uniform.pass-execution-test :as fixture]
+         '[uniform.self-hosting.sh01-host-resource-broker :as broker]
          '[clojure.java.shell :as shell])
 (when (seq *command-line-args*)
   (throw (ex-info "This profile has a fixed workload and accepts no options" {})))
 (defn file-id [path]
-  (str "sha256:" (gravity.digest/sha256-bytes-hex
+  (str "sha256:" (uniform.digest/sha256-bytes-hex
                   (java.nio.file.Files/readAllBytes
                    (.toPath (clojure.java.io/file path))))))
-(defn fixture-fn [name] (var-get (ns-resolve 'gravity.pass-execution-test name)))
+(defn fixture-fn [name] (var-get (ns-resolve 'uniform.pass-execution-test name)))
 (def contract ((fixture-fn 'pass-contract) :parse 10))
 (def request ((fixture-fn 'request) contract [(:input-a fixture/ids)] #{}))
 (def profiler-bean (java.lang.management.ManagementFactory/getThreadMXBean))
@@ -26,7 +26,7 @@
   (execution/execute-pass! request ((fixture-fn 'operations) (:output-a fixture/ids) calls)))
 (def timeout (doto (Thread. #(do (Thread/sleep 120000) (println "PROFILE-TIMEOUT") (System/exit 124))) (.setDaemon true) (.start)))
 (def result
-  (broker/with-lease {:coordination-root "/private/tmp/gravity-sh01-resource-broker-v1" :timeout-ms 10000} :normal
+  (broker/with-lease {:coordination-root "/private/tmp/uniform-sh01-resource-broker-v1" :timeout-ms 10000} :normal
     (fn []
       (let [load-end (.getUptime (java.lang.management.ManagementFactory/getRuntimeMXBean))]
         (mapv
@@ -44,12 +44,12 @@
                :operation-calls @calls :serialization-calls @printed
                :instrumented (dissoc instrumented :value) :instrumented-equal? (= baseline (:value instrumented))
                :startup-and-require-ms load-end :iterations-per-round 20 :rounds rounds})) [0 64])))))
-(prn {:schema :gravity/pass-sort-profile-v1 :authority :non-authoritative
+(prn {:schema :uniform/pass-sort-profile-v1 :authority :non-authoritative
       :source-commit (clojure.string/trim (:out (shell/sh "git" "rev-parse" "HEAD")))
       :source-tree (clojure.string/trim (:out (shell/sh "git" "rev-parse" "HEAD^{tree}")))
       :worktree-status (clojure.string/trim (:out (shell/sh "git" "status" "--short")))
-      :canonical-source-id (file-id "bootstrap/clojure/src/gravity/pass_execution/canonical.clj")
-      :fixture-source-id (file-id "bootstrap/clojure/test/gravity/pass_execution_test.clj")
+      :canonical-source-id (file-id "bootstrap/clojure/src/uniform/pass_execution/canonical.clj")
+      :fixture-source-id (file-id "bootstrap/clojure/test/uniform/pass_execution_test.clj")
       :harness-id (file-id *file*)
       :java (System/getProperty "java.version") :clojure (clojure-version)
       :os (System/getProperty "os.name") :arch (System/getProperty "os.arch")

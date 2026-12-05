@@ -40,18 +40,18 @@ construction input tuple additionally includes reader-options alongside source
 path, text and project context. Existing constructor arities and their fixed
 standard-options forwarding are unchanged.
 
-The Gravity handler, producer, whole-result fresh verifier, invocation digest,
+The Uniform handler, producer, whole-result fresh verifier, invocation digest,
 adapter projections, C2 reconstruction comparison, sealed source schema and
 unrun genuine integration definition are unchanged from 3ba. The capability
 implementation remains present; this successor changes ingress ordering only.
 
 ## Focused checks
 
-`gravity.reader.native-admission-test` reads exact native validator and host
+`uniform.reader.native-admission-test` reads exact native validator and host
 ingress definitions as source. It installs only the named Clojure definitions
 and fixed native-field reflection helpers, excluding the surrounding authority
 closure and Bootstrap load order. Fresh construction, source binding, opaque
-verification and envelope operations are explicit synthetic ports. No Gravity
+verification and envelope operations are explicit synthetic ports. No Uniform
 form, handler, parser, compiler or genuine producer/verifier is executed.
 
 The hostile carrier implements ILookup, Seqable, IMeta, IHashEq, equals and
@@ -73,7 +73,7 @@ artifact with no invocation refuses without source/constructor/envelope calls.
 These are port-order and DATA models, not authentic sealed acceptance.
 
 ```sh
-clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.reader.native-admission-test) (quote gravity.self-hosting.sh01-language-boundary-test)) (let [r (clojure.test/run-tests (quote gravity.reader.native-admission-test) (quote gravity.self-hosting.sh01-language-boundary-test))] (println (pr-str {:bootstrap-loaded? (boolean (find-ns (quote gravity.bootstrap))) :syntax-loaded? (boolean (find-ns (quote gravity.syntax))) :evidence :source-modeled-native-ingress})) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.reader.native-admission-test) (quote uniform.self-hosting.sh01-language-boundary-test)) (let [r (clojure.test/run-tests (quote uniform.reader.native-admission-test) (quote uniform.self-hosting.sh01-language-boundary-test))] (println (pr-str {:bootstrap-loaded? (boolean (find-ns (quote uniform.bootstrap))) :syntax-loaded? (boolean (find-ns (quote uniform.syntax))) :evidence :source-modeled-native-ingress})) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
 ```
 
 Result: 9 tests / 132 assertions, zero failures/errors, exit 0. The new affected
@@ -87,16 +87,16 @@ rerun: `removing-view-guard-demonstrates-silent-drop-regression`,
 `standard-authority-and-existing-guards-are-retained`. Result: 3 tests /
 25 assertions, zero failures/errors, exit 0. Their selectors now locate the
 unchanged companion guard after the new native-validation prefix. The larger
-Gravity producer/plan/model population and prior independent audits were not
+Uniform producer/plan/model population and prior independent audits were not
 repeated.
 
 Both compiler-free document validators passed with exit 0:
-`clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` (240 documents,
+`clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` (240 documents,
 19 phase indexes) and `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj`.
 `git diff --check` also passed.
 
 New implementation naming is `marker-at?` and
-`gravity.reader.native-admission-test`; existing compatibility names remain.
+`uniform.reader.native-admission-test`; existing compatibility names remain.
 There is no new callback/authentication protocol, generic validator framework,
 quota, registry or service. Existing native validation retains its authority.
 
@@ -104,13 +104,13 @@ quota, registry or service. Existing native validation retains its authority.
 
 The owned delta is exactly these eight paths:
 
-- `bootstrap/clojure/src/gravity/reader/pure_text.clj`
-- `bootstrap/clojure/src/gravity/syntax.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00850-sh03-c3-precomputed-c2-verify.clj`
-- `bootstrap/clojure/test/gravity/reader/native_admission_test.clj`
-- `bootstrap/clojure/test/gravity/reader/composition_test.clj`
-- `bootstrap/clojure/test/gravity/reader/product_admission_test.clj`
+- `bootstrap/clojure/src/uniform/reader/pure_text.clj`
+- `bootstrap/clojure/src/uniform/syntax.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00850-sh03-c3-precomputed-c2-verify.clj`
+- `bootstrap/clojure/test/uniform/reader/native_admission_test.clj`
+- `bootstrap/clojure/test/uniform/reader/composition_test.clj`
+- `bootstrap/clojure/test/uniform/reader/product_admission_test.clj`
 - `specs/reader-workflow/pure-native-admission-evidence.md`
 
 Request one affected independent rereview through OWN for this exact successor,
@@ -118,7 +118,7 @@ covering both findings and the retained producer/admission joins. No reviewer
 was dispatched by the author. No lifecycle ledger, resource/root helper or
 unrelated worktree was edited. No publication or integration was performed.
 
-The original native goal remains blocked. Genuine Reader/Gravity/Bootstrap,
+The original native goal remains blocked. Genuine Reader/Uniform/Bootstrap,
 paired integration, provider, lease, probe and shared-6343 execution remain
 unrun under the existing hold. This correction does not supply runtime
 clearance or confer broad extension-policy completion, release or seed credit.

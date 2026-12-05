@@ -10,13 +10,13 @@ new admission or self-hosting authority.
 
 ## Interface and source joins
 
-`gravity.bootstrap/sh07-core-verification-session` retains its one-argument
+`uniform.bootstrap/sh07-core-verification-session` retains its one-argument
 entry and adds `[resolution-artifact invocation]`. An explicit invocation map is
 forwarded as the same original object to both existing ports:
 
 - `sh07-core-from-resolution-artifact resolution-artifact invocation`;
 - `sh06-resolution-artifact-verification resolution-artifact
-  :gravity.bootstrap/legacy invocation`.
+  :uniform.bootstrap/legacy invocation`.
 
 The existing ports validate the invocation carrier and exact options, selected
 Reader path, current source/plan binding and authenticated artifact joins.
@@ -50,10 +50,10 @@ its tests and does not authorize fixture adoption or another selector run.
 
 ## Focused evidence
 
-`gravity.reader.core-session-invocation-test` reads the selected session and
+`uniform.reader.core-session-invocation-test` reads the selected session and
 integrity helper definitions as source data, then evaluates only those bodies
 in disposable fixture namespaces with strict injected ports. It never loads
-Bootstrap, Reader, Core operations or a Gravity plan. Fixture digests and
+Bootstrap, Reader, Core operations or a Uniform plan. Fixture digests and
 reports have no semantic or authentication authority.
 
 The five tests passed 52 assertions. They check identical invocation delivery

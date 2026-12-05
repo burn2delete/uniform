@@ -63,7 +63,7 @@ diagnostics, and artifacts.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/repl-runtime
+{:artifact :uniform/repl-runtime
  :family :interactive
  :profile :meta
  :services #{:incremental-eval :macro-inspection :hot-reload :debugger}
@@ -132,16 +132,16 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects REPL evaluation that bypasses compiler safety checks.
+Uniform rejects REPL evaluation that bypasses compiler safety checks.
 
-Gravity rejects interactive runtime availability in no-runtime, firmware,
+Uniform rejects interactive runtime availability in no-runtime, firmware,
 kernel, and hardware profiles.
 
-Gravity rejects session state that silently affects release builds.
+Uniform rejects session state that silently affects release builds.
 
-Gravity rejects hot reload that keeps stale MIR or backend artifacts.
+Uniform rejects hot reload that keeps stale MIR or backend artifacts.
 
-Gravity rejects debugger access that bypasses capability and secret policy.
+Uniform rejects debugger access that bypasses capability and secret policy.
 
 ## Conformance Criteria
 

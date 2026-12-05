@@ -11,7 +11,7 @@ inputs; it does not implement that interface or establish task completion.
 
 ## Exact current call boundary
 
-In `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/`:
+In `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/`:
 
 - `00812-sh03-reader-input-source-unit.clj`, `sh03-reader-input-policy
   [reader-options]`, produces exactly `:artifact`, `:schema-version`,
@@ -26,7 +26,7 @@ In `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh
   preflights every tag using `validate-standard-tags!`, then calls
   `dispatch-standard-tag source-unit standard-reader-policy tag form payload`.
 
-In `bootstrap/clojure/src/gravity/reader/dispatch.clj`, `standard-policy!`
+In `bootstrap/clojure/src/uniform/reader/dispatch.clj`, `standard-policy!`
 requires the exact standard policy, with `inst` and `uuid` and ambient
 authority denied. `dispatch-standard-tag` calls `(dispatch policy tag seed nil)`.
 The generic `dispatch [policy tag seed provider]` is a separate leaf: it
@@ -65,9 +65,9 @@ H(P) = source-unit.extension-policy
      = source-unit.identity-inputs.extension-policy
      = source-unit.identity-inputs.reader-options.extension-policy
 seed = {source-id, form-id, span, datum}
-input-hash = H({:domain :gravity/reader-extension-input-v1,
+input-hash = H({:domain :uniform/reader-extension-input-v1,
                 :policy-id H(P), :tag tag, :seed seed})
-result-hash = H({:domain :gravity/reader-extension-result-v1,
+result-hash = H({:domain :uniform/reader-extension-result-v1,
                  :input-hash input-hash, :value returned-seed})
 implementation.effects <= entry.build-effects <= policy.build-effects
 implementation.capabilities <= entry.capabilities <= policy.capabilities
@@ -85,7 +85,7 @@ wire format. PR549's standard handlers and observation authority remain intact.
 ## Fixture definitions and acceptance criteria
 
 [extension-binding-fixtures.json](extension-binding-fixtures.json) defines five
-paired `.qst`/`.gravity` source inputs and declarative policy variations using
+paired `.qst`/`.uform` source inputs and declarative policy variations using
 the existing `read-text` and `read-input` handler identities. The JSON is test
 planning data, not a new runtime policy/provider API. The granted case refers
 to the existing input file and exact grant fields; no callable is supplied.
@@ -116,7 +116,7 @@ handler selections. `cmp` passed for all five source pairs; `find` confirmed
 exactly ten source files. `test -f` confirmed the declared input exists.
 `LC_ALL=C rg -n '[^\x00-\x7F]'` found no non-ASCII bytes in the new
 artifacts. `git diff --check` passed after staging the complete supplement.
-These are data/whitespace checks only; no Gravity source was parsed or run.
+These are data/whitespace checks only; no Uniform source was parsed or run.
 The executable language-boundary gate and other Clojure validators were not
 run under the current source/data-only instruction.
 
@@ -127,7 +127,7 @@ Inspected source SHA256 values, in the call order above:
 | `00812-sh03-reader-input-source-unit.clj` | `00e3c2306e3acb646d9d066f5bc91256c6097dbd941ed9910680a2ecd00e9380` |
 | `00813-sh03-reader-canonical-identity.clj` | `3736db819b4bb80c1ca6cfb423495d72a2623e268e469d137730a5c43b62c63f` |
 | `00815-sh03-reader-normalization-deferred.clj` | `21b226b2714ebaa39b1743c248f87a8423f69ad212726d2964a61bad8038ddbc` |
-| `gravity/reader/dispatch.clj` | `1397962426fbb1f323f58b4a3d7262b05a5f0c1303772da6c8c8fe62afe059b6` |
+| `uniform/reader/dispatch.clj` | `1397962426fbb1f323f58b4a3d7262b05a5f0c1303772da6c8c8fe62afe059b6` |
 
 Definition packet SHA256:
 `499cbf2d2683481055fd0dbd18f83daa1f06e87fccf196dd2d6374c8cd7c4b3e`.

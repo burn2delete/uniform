@@ -5,7 +5,7 @@ Status: draft architecture candidate; report only; no implementation authority
 ## Purpose
 
 Integrated Attempt 24 correctly replaces the impossible monolithic B51 source
-with seven bounded Gravity modules and authenticates their cross-plan calls
+with seven bounded Uniform modules and authenticates their cross-plan calls
 through M0-M3. Rejected Attempt 25 established the need for a linked carrier
 but sent a wide function vector through C11 and misstated the raw-field count.
 Rejected Attempt 26 corrected those defects but remained incomplete in three
@@ -25,9 +25,9 @@ P27 value become a digest preimage.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-carrier-topology-architecture-v18-attempt-27",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-topology-erratum-v18-attempt-27.md",
@@ -104,7 +104,7 @@ The B47 predecessor remains a separate leaf and is never merged into a B51
 module, plan, manifest, execution bundle, S27 category, or digest leaf:
 
 ```text
-source path                    bootstrap/gravity/src/gravity/checked_core.gravity
+source path                    bootstrap/uniform/src/uniform/checked_core.uform
 source bytes                   444325
 source SHA-256                 sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092
 plan semantic identity         sha256:5bc9aeebb830350031c42814a3b47495205bd6108a617fcea977f8c0b918aebd
@@ -117,7 +117,7 @@ executable descriptor identity sha256:f473d088e1528275582dd5ce9194ee20773b7d5015
 
 The predecessor descriptor still selects the 298-function B47 executable
 closure, three roots, three source contract forms, and exact six-export
-`gravity.checked-core` module contract. The compact S27 manifest carries the
+`uniform.checked-core` module contract. The compact S27 manifest carries the
 literal f473 identity and the preserved value hashes:
 
 ```text
@@ -138,13 +138,13 @@ that complete cross-join is insufficient.
 The carrier admits exactly these module rows in this order:
 
 ```text
-0 gravity.sh07-b51.producer-a bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity :r1-producer
-1 gravity.sh07-b51.producer-b bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity :r1-producer
-2 gravity.sh07-b51.producer-c bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity :r1-producer
-3 gravity.sh07-b51.producer-d bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity :r1-producer
-4 gravity.sh07-b51.root6-a    bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity    :r6-independent-verifier
-5 gravity.sh07-b51.root6-b    bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity    :r6-independent-verifier
-6 gravity.sh07-b51.root8      bootstrap/gravity/src/gravity/sh07_b51/root8.gravity      :r8-finalizer
+0 uniform.sh07-b51.producer-a bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform :r1-producer
+1 uniform.sh07-b51.producer-b bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform :r1-producer
+2 uniform.sh07-b51.producer-c bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform :r1-producer
+3 uniform.sh07-b51.producer-d bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform :r1-producer
+4 uniform.sh07-b51.root6-a    bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform    :r6-independent-verifier
+5 uniform.sh07-b51.root6-b    bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform    :r6-independent-verifier
+6 uniform.sh07-b51.root8      bootstrap/uniform/src/uniform/sh07_b51/root8.uform      :r8-finalizer
 ```
 
 Every module remains `:profile :meta`, `:target :jvm`, `:effects #{}`,
@@ -291,7 +291,7 @@ is terminal. Thus identical calls at distinct paths remain distinct rows and
 map/set insertion order cannot alter the census.
 
 The builtin boolean is copied from exact M0. A true row must join the existing
-`:gravity/sh07-compiler-internal-call-provenance-v2` occurrence in exact M2;
+`:uniform/sh07-compiler-internal-call-provenance-v2` occurrence in exact M2;
 a false row must have no compiler-internal provenance object. This does not
 invent an ordinary-builtin provenance version. All 47 physical V2 internal
 calls remain M0/M2 product-gated. The three compiler-internal builtins remain
@@ -312,7 +312,7 @@ Partition each category independently into consecutive groups of at most 16
 rows. An empty category has one zero-row leaf. Every leaf preimage is:
 
 ```clojure
-{:domain :gravity/sh07-b51-linked-closure-leaf-v2
+{:domain :uniform/sh07-b51-linked-closure-leaf-v2
  :schema-version 2
  :category category
  :shard-ordinal n
@@ -326,7 +326,7 @@ Hash every leaf. Then group consecutive child records at fanout 16. Every fold
 preimage is:
 
 ```clojure
-{:domain :gravity/sh07-b51-linked-closure-fold-v2
+{:domain :uniform/sh07-b51-linked-closure-fold-v2
  :schema-version 2
  :category category
  :level n
@@ -444,7 +444,7 @@ The compact semantic manifest is the exact closed value:
 
 ```clojure
 S27 :=
-{:domain :gravity/sh07-b51-v18-linked-semantic-manifest-v3
+{:domain :uniform/sh07-b51-v18-linked-semantic-manifest-v3
  :schema-version 3
  :predecessor-executable-descriptor-id exact-f473-id
  :module-source-ids [<seven exact M0 ids in module order>]
@@ -475,7 +475,7 @@ S27 :=
  :total-row-count 30370}
 
 h27 := sh07-declared-digest-hash
- {:domain :gravity/sh07-b51-v18-linked-semantic-root-v3
+ {:domain :uniform/sh07-b51-v18-linked-semantic-root-v3
   :schema-version 3
   :semantic-manifest S27}
 ```
@@ -492,7 +492,7 @@ The physical carrier is exactly:
 
 ```clojure
 P27 :=
-{:domain :gravity/sh07-b51-v18-linked-executable-closure-carrier-v3
+{:domain :uniform/sh07-b51-v18-linked-executable-closure-carrier-v3
  :schema-version 3
  :predecessor-executable-descriptor-id exact-f473-id
  :semantic-manifest S27
@@ -544,8 +544,8 @@ The exact rows independently reproduced from snapshot
 
 ```clojure
 [{:module-ordinal 0
-  :module gravity.sh07-b51.producer-a
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
+  :module uniform.sh07-b51.producer-a
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
   :owner :r1-producer
   :source-byte-count 391130
   :source-sha256 "sha256:b796ea07d82eb323a707bc4c047d4e2fce1e953e65e06c58e61785de9dbd304d"
@@ -564,8 +564,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 0
   :aggregate-binding-count 2088}
  {:module-ordinal 1
-  :module gravity.sh07-b51.producer-b
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity"
+  :module uniform.sh07-b51.producer-b
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform"
   :owner :r1-producer
   :source-byte-count 304384
   :source-sha256 "sha256:d856b27df5c3d7c86c46c28ee9bce64408336b89af37ca22b5d7446e07756886"
@@ -584,8 +584,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 57
   :aggregate-binding-count 2144}
  {:module-ordinal 2
-  :module gravity.sh07-b51.producer-c
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity"
+  :module uniform.sh07-b51.producer-c
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform"
   :owner :r1-producer
   :source-byte-count 343871
   :source-sha256 "sha256:2f7419f9c94214187a8dd6c2013d9c1b745f662bb66b3af90b04d3512e5967a7"
@@ -604,8 +604,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 84
   :aggregate-binding-count 2171}
  {:module-ordinal 3
-  :module gravity.sh07-b51.producer-d
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity"
+  :module uniform.sh07-b51.producer-d
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform"
   :owner :r1-producer
   :source-byte-count 326935
   :source-sha256 "sha256:037b0147f122cfb922678cf316957888243ba65e11a9ffde4bb0a5aa68ea671d"
@@ -624,8 +624,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 123
   :aggregate-binding-count 2215}
  {:module-ordinal 4
-  :module gravity.sh07-b51.root6-a
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"
+  :module uniform.sh07-b51.root6-a
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"
   :owner :r6-independent-verifier
   :source-byte-count 232446
   :source-sha256 "sha256:2025334edb73894b70f715f2eaca7986b455f33a974c263b58b36139e4fe2754"
@@ -644,8 +644,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 3
   :aggregate-binding-count 1776}
  {:module-ordinal 5
-  :module gravity.sh07-b51.root6-b
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity"
+  :module uniform.sh07-b51.root6-b
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform"
   :owner :r6-independent-verifier
   :source-byte-count 268501
   :source-sha256 "sha256:a5e281d37f9eea6b7355b626dad7ef351aeb16052e37eaad8c1a710da2aa461e"
@@ -664,8 +664,8 @@ The exact rows independently reproduced from snapshot
   :external-binding-count 46
   :aggregate-binding-count 1829}
  {:module-ordinal 6
-  :module gravity.sh07-b51.root8
-  :logical-source-path "bootstrap/gravity/src/gravity/sh07_b51/root8.gravity"
+  :module uniform.sh07-b51.root8
+  :logical-source-path "bootstrap/uniform/src/uniform/sh07_b51/root8.uform"
   :owner :r8-finalizer
   :source-byte-count 88074
   :source-sha256 "sha256:31c156362f7ca790745412968e1bda747f41d88ebb2469d05756b1eab519d26b"
@@ -702,7 +702,7 @@ rehash around an unpinned product can authorize P27.
 The raw adapter request is the exact eleven-key domain:
 
 ```clojure
-{:artifact :gravity/sh07-b51-raw-adapter-request-linked-v3
+{:artifact :uniform/sh07-b51-raw-adapter-request-linked-v3
  :schema-version 3
  :authenticated-sh06-request schema15-request
  :authenticated-sh06-verification-report fresh-schema15-report
@@ -774,7 +774,7 @@ joins must succeed.
 ## Host routing and failure boundary
 
 The host coordinator may authenticate immutable B47 and one pinned P27, select
-an entry only through exact M3, and route ordinary Gravity values unchanged.
+an entry only through exact M3, and route ordinary Uniform values unchanged.
 It may not merge plans, rewrite instructions, interpret outcomes, select
 source ownership, fabricate resolution, manufacture closure rows, or choose a
 producer/R6 result.
@@ -794,7 +794,7 @@ An unlisted or unauthenticated link or P27/M0-M3 mismatch is
 
 ## Required mutation and evidence matrix
 
-Positive evidence must rebuild P27 from seven real Gravity sources and the
+Positive evidence must rebuild P27 from seven real Uniform sources and the
 current pinned emitter, execute all eight roots through the public coordinator
 and pinned M3 dispatcher, and prove full physical authentication plus both
 independent semantic replays. It covers 47 V2 internal calls, 1,347 physical

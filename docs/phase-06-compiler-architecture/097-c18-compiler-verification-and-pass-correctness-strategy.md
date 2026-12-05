@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Compiler verification defines how Gravity earns trust in its reader, macro
+Compiler verification defines how Uniform earns trust in its reader, macro
 expander, analyzer, type and effect checkers, safety pipeline, MIR, optimizers,
 domain IRs, plugins, and target lowerers. It assigns evidence requirements to
 compiler stages based on risk and profile impact.
@@ -56,7 +56,7 @@ auditable and improve over time.
 ## Pass Risk Classification
 
 ```clojure
-{:artifact :gravity/pass-risk
+{:artifact :uniform/pass-risk
  :pass :bounds-check-elide
  :risk :high
  :reason #{:removes-runtime-checks :depends-on-proof}
@@ -94,7 +94,7 @@ Risk levels:
 A translation-validation artifact contains:
 
 ```clojure
-{:artifact :gravity/translation-validation
+{:artifact :uniform/translation-validation
  :pass :loop-invariant-code-motion
  :input input-mir-hash
  :output output-mir-hash
@@ -111,7 +111,7 @@ Validation failures reject the transformation and retain the prior artifact.
 ## Trust Report
 
 ```clojure
-{:artifact :gravity/compiler-trust-report
+{:artifact :uniform/compiler-trust-report
  :compiler compiler-id
  :passes [{:pass :reader :risk :critical :evidence [:fuzz :golden]}
           {:pass :bounds-check-elide :risk :high :evidence [:translation-validation]}]
@@ -173,15 +173,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects unverifiable optimization as a release-quality claim.
+Uniform rejects unverifiable optimization as a release-quality claim.
 
-Gravity rejects check-eliding passes without translation validation or proof.
+Uniform rejects check-eliding passes without translation validation or proof.
 
-Gravity rejects target lowerers whose conformance is only documented in prose.
+Uniform rejects target lowerers whose conformance is only documented in prose.
 
-Gravity rejects plugin passes outside the trust report.
+Uniform rejects plugin passes outside the trust report.
 
-Gravity rejects release artifacts with hidden experimental compiler passes.
+Uniform rejects release artifacts with hidden experimental compiler passes.
 
 ## Conformance Criteria
 

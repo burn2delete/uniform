@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines the Gravity project file. The project file is a
+This specification defines the Uniform project file. The project file is a
 source artifact consumed before package resolution, source analysis, target
 selection, and build execution. It is the authoritative declaration of package
 identity, profiles, targets, entrypoints, dependencies, capabilities,
 permissions, artifact kinds, safety policy, and reproducibility requirements.
 
-The file prevents build tools from discovering policy implicitly. A Gravity
+The file prevents build tools from discovering policy implicitly. A Uniform
 project must say what it is allowed to build and which authorities it may need
 before the compiler or package manager performs work.
 
@@ -33,7 +33,7 @@ A project file contains:
 - artifact list and signing policy;
 - reproducibility and provenance policy.
 
-The file is EDN-like Gravity data, parseable by the reader without running
+The file is EDN-like Uniform data, parseable by the reader without running
 project code.
 
 ## Requirements
@@ -90,8 +90,8 @@ that depends on project configuration.
    :targets [:jvm-21 :workflow-graph]
    :entrypoints {:service support.main/serve
                  :workflow support.workflow/triage}
-   :dependencies {gravity/core "1.0.0"
-                  gravity/ai "1.2.0"}
+   :dependencies {uniform/core "1.0.0"
+                  uniform/ai "1.2.0"}
    :effects {:request [:network/http :database/read :ai/model-call]
              :deny [:shell/exec :secrets/read]}
    :capabilities {:request [:http/client :db/query :model/call]

@@ -11,7 +11,7 @@ reviewed main composition is 4faa8de843522ffd66b4e48aef4d280e4f7cd5a0, tree
 8f39736e06d20ad854fd4a58cde2a974add67d36, tree
 d3caf23cbbcf48049ff644c02aa41a0c5aad96b8, whose parent is 3524ebe6. A normal
 merge combines the 82-file Reader delta without conflicts. The Core stage,
-stage test, Gravity Core source and SH-07 components 885-909 are byte-conserved
+stage test, Uniform Core source and SH-07 components 885-909 are byte-conserved
 from the retained candidate. No shared CI path changes in this composition.
 
 ## Dependency boundary
@@ -32,7 +32,7 @@ old authenticated hashes after the Reader implementation changes.
 
 ## Actual products and identity delta
 
-Actual paired current Reader/C5 products for source-occurrences.gravity and
+Actual paired current Reader/C5 products for source-occurrences.uform and
 source-occurrences.qst each emit a 66-form Core request. The source forms,
 module, fragments and semantic lineage remain unchanged. New authenticated C5
 owner identity is

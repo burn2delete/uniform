@@ -7,16 +7,16 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity is intended to replace many language roles over time, but it cannot
+Uniform is intended to replace many language roles over time, but it cannot
 pretend existing ecosystems disappear. It must interoperate with C, C++, Rust,
 JVM languages, JavaScript, TypeScript, Python, WebAssembly, SQL systems,
 GraphQL, OpenAPI services, operating systems, hardware interfaces, model
 providers, tools, and incumbent package formats.
 
 This specification defines interop boundaries and migration paths that preserve
-Gravity's type, effect, capability, memory, safety, profile, and artifact model.
+Uniform's type, effect, capability, memory, safety, profile, and artifact model.
 Interop is a controlled boundary, not an excuse to smuggle host semantics into
-safe Gravity.
+safe Uniform.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ safe Gravity.
 
 ## Boundary Kinds
 
-Gravity defines these interop boundary families:
+Uniform defines these interop boundary families:
 
 - Native ABI boundary for C, C++, Rust, Swift, Zig, and platform libraries.
 - Managed-host boundary for JVM, CLR, BEAM, Python, Ruby, and similar runtimes.
@@ -130,7 +130,7 @@ Unsafe boundaries become safe only through wrappers that state their invariants:
                   :ensures #{:result/within-buffer}})
   (unsafe
     {:reason "call foreign strlen through checked CString wrapper"
-     :source-span "interop/string.gravity:24:3"
+     :source-span "interop/string.uform:24:3"
      :profiles [:native :hosted]
      :effects [:ffi/call]
      :capabilities [:ffi/c]
@@ -170,10 +170,10 @@ returns `Result` or raises a declared boundary error according to `L9`.
 
 Interop must state ownership:
 
-- Gravity owns the value and foreign code borrows it.
-- Foreign code owns the value and Gravity borrows it.
-- Ownership transfers from Gravity to foreign code.
-- Ownership transfers from foreign code to Gravity.
+- Uniform owns the value and foreign code borrows it.
+- Foreign code owns the value and Uniform borrows it.
+- Ownership transfers from Uniform to foreign code.
+- Ownership transfers from foreign code to Uniform.
 - Both sides share immutable data.
 - Both sides share mutable data through synchronized or atomic access.
 - A handle must be released by a named foreign release function.
@@ -184,7 +184,7 @@ metadata. If those facts cannot be represented, the boundary is unsafe.
 
 ## Error and Exception Translation
 
-Foreign errors map to Gravity errors:
+Foreign errors map to Uniform errors:
 
 ```clojure
 (extern db/query
@@ -199,12 +199,12 @@ Foreign errors map to Gravity errors:
 ```
 
 Foreign exceptions, panics, error codes, rejected promises, signals, and process
-exit statuses must not cross into safe Gravity without translation. Untranslated
+exit statuses must not cross into safe Uniform without translation. Untranslated
 foreign failure is an unsafe boundary.
 
 ## Schema-Generated Bindings
 
-Schema boundaries generate Gravity types and functions:
+Schema boundaries generate Uniform types and functions:
 
 ```clojure
 (import-schema :graphql
@@ -231,7 +231,7 @@ Schema generation is a compile-time effect and follows `L12`.
 ## Host Bridges
 
 Hosted profiles may expose bridge APIs for JVM, JavaScript, Python, or similar
-hosts. A bridge API must not make the host runtime part of portable Gravity.
+hosts. A bridge API must not make the host runtime part of portable Uniform.
 
 Hosted bridge declarations must state:
 
@@ -252,7 +252,7 @@ Migration shims let existing systems move in slices:
 
 - A C header can generate unsafe extern declarations and initial safe wrapper declarations.
 - A Java package can expose selected classes through hosted bridge declarations.
-- A TypeScript type file can generate schemas and Gravity codecs.
+- A TypeScript type file can generate schemas and Uniform codecs.
 - A Python model pipeline can become a provider-backed tool boundary.
 - A SQL schema can generate query types and migration checks.
 - A GraphQL schema can generate typed operations and response validators.
@@ -261,7 +261,7 @@ Migration shims let existing systems move in slices:
 Each shim declares:
 
 - Incumbent source.
-- Gravity target namespace.
+- Uniform target namespace.
 - Preserved behavior.
 - Behavior intentionally rejected.
 - Required effects and capabilities.
@@ -276,7 +276,7 @@ Migration shims are temporary unless promoted to stable interop packages.
 
 Interop and migration require evidence:
 
-- Golden tests comparing incumbent behavior to Gravity wrappers.
+- Golden tests comparing incumbent behavior to Uniform wrappers.
 - Type-mapping round-trip tests.
 - Error translation tests.
 - Ownership transfer tests.
@@ -333,18 +333,18 @@ capabilities, and suggested safe wrapper or migration step.
 
 ## Rejected Designs
 
-Gravity rejects implicit FFI. Foreign calls must be declared.
+Uniform rejects implicit FFI. Foreign calls must be declared.
 
-Gravity rejects treating host exceptions, nulls, panics, or error codes as safe
-Gravity values without translation.
+Uniform rejects treating host exceptions, nulls, panics, or error codes as safe
+Uniform values without translation.
 
-Gravity rejects pretending generated bindings are handwritten source without
+Uniform rejects pretending generated bindings are handwritten source without
 schema provenance.
 
-Gravity rejects migration shims that obscure which behavior is preserved and
+Uniform rejects migration shims that obscure which behavior is preserved and
 which behavior is dropped.
 
-Gravity rejects hosted bridge behavior in profiles that cannot implement or
+Uniform rejects hosted bridge behavior in profiles that cannot implement or
 model the host runtime.
 
 ## Conformance Criteria

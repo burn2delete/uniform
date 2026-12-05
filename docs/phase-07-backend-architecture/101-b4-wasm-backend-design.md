@@ -12,7 +12,7 @@ WIT-like interface bindings, and sandbox integration manifests for browser,
 plugin, edge, server-side sandbox, embedded, WASI 0.3 async-component, and
 native-Wasm deployments.
 
-Wasm is a capability boundary for Gravity. Host authority enters only through
+Wasm is a capability boundary for Uniform. Host authority enters only through
 declared imports with effect, capability, schema, replay, and provenance
 metadata. A Wasm module must not gain ambient access because the host happens to
 provide a function, global, memory, table, clock, network stack, DOM, filesystem,
@@ -45,7 +45,7 @@ or model provider.
 - Threads, atomics, SIMD, GC, exceptions, tail calls, relaxed SIMD, multiple
   memories, and reference types require feature records and fallbacks or
   rejection rules.
-- Bounds checks may be elided only when Wasm memory semantics and Gravity proof
+- Bounds checks may be elided only when Wasm memory semantics and Uniform proof
   together justify the elision.
 - Workflow, plugin, and AI replay profiles must record nondeterministic imports.
 
@@ -84,8 +84,8 @@ or model provider.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/wasm-backend-manifest
- :backend :gravity.backend/wasm
+{:artifact :uniform/wasm-backend-manifest
+ :backend :uniform.backend/wasm
  :target {:kind :component
           :memory :wasm32
           :component-model :wasi-0.3
@@ -136,7 +136,7 @@ The manifest records WIT-like packages, interfaces, worlds, functions, records,
 variants, flags, lists, options, results, streams, futures, and resources. These
 names are schema identifiers, not host authority by themselves.
 
-Every interface item maps back to a Gravity type, effect, capability, and source
+Every interface item maps back to a Uniform type, effect, capability, and source
 or generated-origin anchor. The mapping records whether the item is imported,
 exported, re-exported through a composed component, or adapted through a host
 binding stub.
@@ -152,7 +152,7 @@ Worlds are the unit of host boundary eligibility. A world record includes:
 - cancellation, completion, and backpressure policy,
 - version and compatibility constraints.
 
-Resources are linear unless the Gravity type and host boundary schema prove a
+Resources are linear unless the Uniform type and host boundary schema prove a
 safe sharing rule. Resource handles crossing the canonical ABI must have an
 owner, borrow scope, destructor or close operation, and leak diagnostic policy.
 
@@ -178,7 +178,7 @@ part of the component contract rather than an untyped host callback convention.
 
 The backend must map:
 
-- WIT-like `async func` items to Gravity functions with explicit scheduling,
+- WIT-like `async func` items to Uniform functions with explicit scheduling,
   cancellation, trap, error, and effect metadata;
 - `future<T>` to a single-completion typed value with owner, await/cancel/drop
   rules, result schema, and replay policy;
@@ -234,7 +234,7 @@ Every import record contains:
 
 - host namespace and symbol,
 - WIT-like interface, world, and item name when component-targeted,
-- Gravity effect,
+- Uniform effect,
 - capability grant,
 - schema for parameters and returns,
 - determinism and replay policy,
@@ -256,13 +256,13 @@ effect, schema, replay, and resource ownership records that the host will rely o
 when composing or embedding the component.
 
 Host boundary schemas are emitted for every import and export. They include the
-Gravity schema id, WIT-like item id, canonical ABI record id, validation rule,
+Uniform schema id, WIT-like item id, canonical ABI record id, validation rule,
 taint policy, version constraint, and fallback or rejection rule for embedders
 that cannot implement the contract.
 
 ## Control Flow, Traps, and Errors
 
-Gravity panic, trap, result, and exception semantics are lowered according to
+Uniform panic, trap, result, and exception semantics are lowered according to
 profile policy. Wasm traps are allowed only for declared panic/trap paths or
 checked operations whose policy is trap-on-failure. Host exceptions and rejected
 promises are translated at binding stubs rather than leaking as untyped host
@@ -273,7 +273,7 @@ host failures and recorded external events.
 
 ## Numeric, SIMD, and Atomics
 
-Integer and floating lowering follows Gravity numeric manifests. Wasm wrapping
+Integer and floating lowering follows Uniform numeric manifests. Wasm wrapping
 integer operations may implement wrapping modes, but checked and saturating
 modes require checks, helpers, or target instructions. Floating behavior must
 preserve `MATH8` mode and `MATH5` certificate references.
@@ -332,24 +332,24 @@ missing evidence, fallback status, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient host imports.
+Uniform rejects ambient host imports.
 
-Gravity rejects exporting raw linear-memory offsets as stable safe APIs.
+Uniform rejects exporting raw linear-memory offsets as stable safe APIs.
 
-Gravity rejects treating Wasm sandboxing as a substitute for capability
+Uniform rejects treating Wasm sandboxing as a substitute for capability
 checking.
 
-Gravity rejects nondeterministic host calls in replay-required artifacts unless
+Uniform rejects nondeterministic host calls in replay-required artifacts unless
 the effect is recorded.
 
-Gravity rejects feature probing at runtime when the profile requires compile-time
+Uniform rejects feature probing at runtime when the profile requires compile-time
 artifact eligibility.
 
-Gravity rejects composing components when the composition would hide an imported
+Uniform rejects composing components when the composition would hide an imported
 capability, weaken a host boundary schema, drop replay metadata, or erase a
 resource ownership rule.
 
-Gravity rejects WASI/component async lowering that treats `async func`,
+Uniform rejects WASI/component async lowering that treats `async func`,
 `stream<T>`, or `future<T>` as opaque host promises without typed ownership,
 completion, cancellation, backpressure, and replay records.
 

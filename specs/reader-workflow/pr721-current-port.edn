@@ -1,4 +1,4 @@
-{:schema :gravity/pr721-current-port-v2
+{:schema :uniform/pr721-current-port-v2
  :pr 721
  :kind :bounded-current-source-port
  :historical-candidate
@@ -38,25 +38,25 @@
   :worktree-status :clean-before-current-receipt
   :role :current-source-composition-not-independent-acceptance
   :path-accounting
-  [{:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
+  [{:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
     :current-blob "9c554004e5adf07037cbd0cf5b47aad11f6752da"
     :current-sha256 "352feb1af8de7500594f16bb1cd2d709e261e20a183db1da16ae4dd51a8b425b"}
-   {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
+   {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
     :current-blob "a6245b27af39d973079eb220b5a7f7d5be0b6e39"
     :current-sha256 "b92924334557b1ee371fee4b771524e4c0a55c15f93d9a510c4d8a4c582e435f"}
-   {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
+   {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
     :current-blob "99b19bf320b9fb7f73835dbcaa0305d2d038893a"
     :current-sha256 "f85093054ec85fae612bbc558ec81bb2c19af1b272d077aefa8621aeb234f587"}
-   {:path "bootstrap/clojure/test/gravity/reader/core_construction_binding_test.clj"
+   {:path "bootstrap/clojure/test/uniform/reader/core_construction_binding_test.clj"
     :current-blob "92d4bc41ec03507455e8b0fdd82fe60779573604"
     :current-sha256 "53b26dc9d6e625a674ce8f6bf2c8f13e9a3fe0b9ca0ae3678b40104c6e5c24a3"}
-   {:path "bootstrap/clojure/test/gravity/reader/core_session_invocation_test.clj"
+   {:path "bootstrap/clojure/test/uniform/reader/core_session_invocation_test.clj"
     :current-blob "9f94edd4ca88507db1f3490b5759dbaee45a1242"
     :current-sha256 "bac87ee1e16f2e18ca15cb2923f0ce696d12bfa85c35da095989cabd620e0b5a"}
-   {:path "bootstrap/clojure/test/gravity/self_hosting/module_census_test.clj"
+   {:path "bootstrap/clojure/test/uniform/self_hosting/module_census_test.clj"
     :current-blob "e2f1159795ae42767e371627294e46d1ea4ee0e2"
     :current-sha256 "e9fc4499e28d2652dfbba152127dae7459fde4eed6a4f41c6f0ddd5d272a6f62"}
-   {:path "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+   {:path "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
     :current-blob "45532ab85086f8350beb5a7c085b0c8cb7229452"
     :current-sha256 "334db9dac3e19bd38e2ad219c4543367a423aa698df7377f3c25e42ee7f92ce5"}
    {:path "specs/reader-workflow/core-construction-root-binding.md"
@@ -104,35 +104,35 @@
   ["specs/reader-workflow/pr721-current-port.edn"
    "specs/reader-workflow/pr721-current-port.md"]
   :inputs
-  [{:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
+  [{:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
     :current-blob "9c554004e5adf07037cbd0cf5b47aad11f6752da"
     :byte-count 23689
     :current-sha256 "352feb1af8de7500594f16bb1cd2d709e261e20a183db1da16ae4dd51a8b425b"}
-   {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
+   {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
     :current-blob "a6245b27af39d973079eb220b5a7f7d5be0b6e39"
     :byte-count 5645
     :current-sha256 "b92924334557b1ee371fee4b771524e4c0a55c15f93d9a510c4d8a4c582e435f"}
-   {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
+   {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
     :current-blob "99b19bf320b9fb7f73835dbcaa0305d2d038893a"
     :byte-count 13245
     :current-sha256 "f85093054ec85fae612bbc558ec81bb2c19af1b272d077aefa8621aeb234f587"}
-   {:path "bootstrap/clojure/test/gravity/reader/core_construction_binding_test.clj"
+   {:path "bootstrap/clojure/test/uniform/reader/core_construction_binding_test.clj"
     :current-blob "92d4bc41ec03507455e8b0fdd82fe60779573604"
     :byte-count 11286
     :current-sha256 "53b26dc9d6e625a674ce8f6bf2c8f13e9a3fe0b9ca0ae3678b40104c6e5c24a3"}
-   {:path "bootstrap/clojure/test/gravity/reader/core_session_invocation_test.clj"
+   {:path "bootstrap/clojure/test/uniform/reader/core_session_invocation_test.clj"
     :current-blob "9f94edd4ca88507db1f3490b5759dbaee45a1242"
     :byte-count 28395
     :current-sha256 "bac87ee1e16f2e18ca15cb2923f0ce696d12bfa85c35da095989cabd620e0b5a"}
-   {:path "bootstrap/clojure/test/gravity/self_hosting/hosted_native_data_preflight_test.clj"
+   {:path "bootstrap/clojure/test/uniform/self_hosting/hosted_native_data_preflight_test.clj"
     :current-blob "930cfb606e8fd98c22804bb631953a0dc59c3b1e"
     :byte-count 7599
     :current-sha256 "b219a95189275c7fbd4437b05ce48195433b3945bd4c23ddc7869193b4c8e96f"}
-   {:path "bootstrap/clojure/test/gravity/self_hosting/module_census_test.clj"
+   {:path "bootstrap/clojure/test/uniform/self_hosting/module_census_test.clj"
     :current-blob "a3fa7d9f58997e5e0648f071b80712d9b72842bb"
     :byte-count 24927
     :current-sha256 "5a36ec0e2fb3f50181f90072c354c88fd05b36e020a9aba49c39664490aef96b"}
-   {:path "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+   {:path "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
     :current-blob "631e773f53940be723969dbc394cb1c94c21ad51"
     :byte-count 3047408
     :current-sha256 "a3e40a39e4c7bac0a9cb62c1a5908c055c3998df687b9d7856a155cc904e4d79"}
@@ -194,56 +194,56 @@
   :archived-artifacts
   ["/tmp/uniform-pr721-post885-target-ci"]}
  :path-accounting
- [{:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
+ [{:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00897-sh07-core-construction-upstream-guard.clj"
    :original-blob "deade6360a98dcc8480685e78746d29c3f23d793"
    :original-sha256 "679deccbeff2911e00185d9fe9d36ccaed0c2488e3010b5299fcc852711fa52e"
    :current-blob "9c554004e5adf07037cbd0cf5b47aad11f6752da"
    :current-sha256 "352feb1af8de7500594f16bb1cd2d709e261e20a183db1da16ae4dd51a8b425b"
    :disposition :current-port
    :reason :raw-root-and-effective-execution-binding-control}
-  {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
+  {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00898-sh07-core-from-authenticated-request.clj"
    :original-blob "cb0c988dcf3a27264ceb8c51473fb2c23609be30"
    :original-sha256 "62201e58302fb0e07f5a01dd6f1dfff740442d44b4e0322013abc32f9baa2cb6"
    :current-blob "a6245b27af39d973079eb220b5a7f7d5be0b6e39"
    :current-sha256 "b92924334557b1ee371fee4b771524e4c0a55c15f93d9a510c4d8a4c582e435f"
    :disposition :current-port
    :reason :private-selected-execution-binding-fact}
-  {:path "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
+  {:path "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00899-sh07-core-verification-session.clj"
    :original-blob "fce1f3632a857edc37c18399f26413da9deae7f0"
    :original-sha256 "1d00cfb1132313e5ebb3506ad6476f6c19fd9112e1ee4e33b18800598494fed8"
    :current-blob "99b19bf320b9fb7f73835dbcaa0305d2d038893a"
    :current-sha256 "f85093054ec85fae612bbc558ec81bb2c19af1b272d077aefa8621aeb234f587"
    :disposition :current-port
    :reason :Throwable-cause-cycle-and-closed-diagnostic-control}
-  {:path "bootstrap/clojure/test/gravity/reader/core_construction_binding_test.clj"
+  {:path "bootstrap/clojure/test/uniform/reader/core_construction_binding_test.clj"
    :original-blob "612a7aa375a58656d1604ee3fc6eb51e38c98f1d"
    :original-sha256 "2128c36ebdb4208510b1dd8f1814aa4ca1dbce364f6a7926c0deec320bcbdc2e"
    :current-blob "92d4bc41ec03507455e8b0fdd82fe60779573604"
    :current-sha256 "53b26dc9d6e625a674ce8f6bf2c8f13e9a3fe0b9ca0ae3678b40104c6e5c24a3"
    :disposition :current-port
    :reason :binding-identity-and-source-control}
-  {:path "bootstrap/clojure/test/gravity/reader/core_session_invocation_test.clj"
+  {:path "bootstrap/clojure/test/uniform/reader/core_session_invocation_test.clj"
    :original-blob "f672e8fc7374591f6256cb3788241b8038a6cd53"
    :original-sha256 "9d52ec6bb75de1e7725bcd7243f6345d6f27be568356dad0b4d624017f00cdc5"
    :current-blob "9f94edd4ca88507db1f3490b5759dbaee45a1242"
    :current-sha256 "bac87ee1e16f2e18ca15cb2923f0ce696d12bfa85c35da095989cabd620e0b5a"
    :disposition :current-port
    :reason :current-invocation-forwarding-and-failure-projection}
-  {:path "bootstrap/clojure/test/gravity/self_hosting/hosted_native_data_preflight_test.clj"
+  {:path "bootstrap/clojure/test/uniform/self_hosting/hosted_native_data_preflight_test.clj"
    :original-blob "930cfb606e8fd98c22804bb631953a0dc59c3b1e"
    :original-sha256 "b219a95189275c7fbd4437b05ce48195433b3945bd4c23ddc7869193b4c8e96f"
    :current-blob "930cfb606e8fd98c22804bb631953a0dc59c3b1e"
    :current-sha256 "b219a95189275c7fbd4437b05ce48195433b3945bd4c23ddc7869193b4c8e96f"
    :disposition :current-equivalent-byte-identical
    :reason :already-present-on-current-main}
-  {:path "bootstrap/clojure/test/gravity/self_hosting/module_census_test.clj"
+  {:path "bootstrap/clojure/test/uniform/self_hosting/module_census_test.clj"
    :original-blob "fb17db7963815d98cfb1702377e77c3d3e534407"
    :original-sha256 "d28659a94990bff68d9faadd9542ec8df4d0994c6dfc6c8e8b624e6c97078959"
    :current-blob "e2f1159795ae42767e371627294e46d1ea4ee0e2"
    :current-sha256 "e9fc4499e28d2652dfbba152127dae7459fde4eed6a4f41c6f0ddd5d272a6f62"
    :disposition :current-port
    :reason :foreign-seqable-and-no-partial-accounting-result}
-  {:path "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+  {:path "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
    :original-blob "2d5929b9473c7260f2b52160f4633e263b78b56a"
    :original-sha256 "32144ed245cc7fb708d17f61230ece6fa2601197ce3e7368a66e13ac2a3db513"
    :current-blob "1b8162eb7308cf7150c64dc039e2dc051f64b4d8"
@@ -319,7 +319,7 @@
   :current-path-count 17
   :dropped-paths []
   :byte-identical-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/hosted_native_data_preflight_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/hosted_native_data_preflight_test.clj"
    "docs/hosted-native-data-preflight.md"]
   :adapted-current-paths
   ["tools/ci/lint_context_test.clj"]
@@ -355,15 +355,15 @@
   {:name :sh01-scalar-set-helper-arity
    :result "1 test, 47 assertions, 0 failures, 0 errors"
    :log "/tmp/pr721-three-controls-timing-v2.edn"
-   :test-var "gravity.self-hosting.sh01-stage2-runtime-iteration-test/current-gravity-scalar-set-helper-arity-development-kernel"}
+   :test-var "uniform.self-hosting.sh01-stage2-runtime-iteration-test/current-uniform-scalar-set-helper-arity-development-kernel"}
   {:name :sh01-scalar-set-native-view
    :result "1 test, 261 assertions, 0 failures, 0 errors"
    :log "/tmp/pr721-three-controls-timing-v2.edn"
-   :test-var "gravity.self-hosting.sh01-stage2-runtime-iteration-test/current-gravity-scalar-set-native-view-development-kernel"}
+   :test-var "uniform.self-hosting.sh01-stage2-runtime-iteration-test/current-uniform-scalar-set-native-view-development-kernel"}
   {:name :sh01-scalar-set-construction-observation
    :result "1 test, 75 assertions, 0 failures, 0 errors"
    :log "/tmp/pr721-three-controls-timing-v2.edn"
-   :test-var "gravity.self-hosting.sh01-stage2-runtime-iteration-test/current-gravity-scalar-set-construction-observation-development-kernel"}
+   :test-var "uniform.self-hosting.sh01-stage2-runtime-iteration-test/current-uniform-scalar-set-construction-observation-development-kernel"}
   {:name :pinned-clj-kondo
    :result "0 errors, 0 warnings"
    :log "/tmp/uniform-pr721-kondo-archival-final.log"}
@@ -412,7 +412,7 @@
  {:kind :additional-global-test-repair
   :scope :macro-public-receipt-adoption
   :source-frame
-  {:path "bootstrap/clojure/test/gravity/macro/pipeline_test.clj"
+  {:path "bootstrap/clojure/test/uniform/macro/pipeline_test.clj"
    :original-blob "c1e961617a2e0795516091a25e1a338f54004b78"
    :patched-blob "2670c12834328613a0f72ba025ec9fc42c383181"
    :patch-sha256 "91d7f9e8b039728e674ea97259915774781f5f760aa35d5a9c633fa30795ce78"

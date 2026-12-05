@@ -10,18 +10,18 @@ Status: complete (stage0 C13 MIR optimization document coverage)
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-optimization-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-optimization-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d092-c13-optimization-proof.edn`
 
 The `compiler-c13-optimization` command emits
-`:gravity/stage0-c13-mir-optimization-artifact` from the current C12 domain IR
+`:uniform/stage0-c13-mir-optimization-artifact` from the current C12 domain IR
 architecture artifact. It records MIR optimization pass contracts,
 deterministic pipeline manifest, decision log, invalidated-fact ledger,
 analysis cache records, proof and certificate usage, residual cost report,
@@ -32,13 +32,13 @@ diagnostic catalog, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity
+clojure -M:uniform compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c13-mir-optimization-artifact,
+{:kind :uniform/stage0-c13-mir-optimization-artifact,
  :task "P06-D092",
  :status :complete,
  :pass-contracts 6,

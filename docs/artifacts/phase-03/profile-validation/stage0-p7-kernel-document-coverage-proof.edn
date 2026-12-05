@@ -4,8 +4,8 @@
  :document "P7"
  :profile :kernel
  :status :passed
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-validation-kernel.gravity"
- :artifact-kind :gravity/stage0-constrained-profile-validation-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-validation-kernel.uform"
+ :artifact-kind :uniform/stage0-constrained-profile-validation-artifact
  :effective-effects #{:memory/raw :memory/mmio :interrupt/register}
  :effective-capabilities #{:memory/raw :hardware/mmio :hardware/interrupt}
  :required-artifacts
@@ -14,14 +14,14 @@
   :unsafe-island-audit-report :driver-abi-manifest
   :no-hidden-allocation-proof]
  :diagnostic-fixtures
- {"P7-HIDDEN-ALLOC" "bootstrap/clojure/fixtures/rejected/profile-kernel-hidden-alloc.gravity"
-  "P7-GC" "bootstrap/clojure/fixtures/rejected/profile-kernel-gc.gravity"
-  "P7-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-kernel-raw-memory.gravity"
-  "P7-MMIO" "bootstrap/clojure/fixtures/rejected/profile-kernel-mmio.gravity"
-  "P7-INTERRUPT" "bootstrap/clojure/fixtures/rejected/profile-kernel-interrupt.gravity"
-  "P7-SCHEDULER" "bootstrap/clojure/fixtures/rejected/profile-kernel-scheduler.gravity"
-  "P7-ATOMIC" "bootstrap/clojure/fixtures/rejected/profile-kernel-atomic.gravity"
-  "P7-EXCEPTION" "bootstrap/clojure/fixtures/rejected/profile-kernel-exception.gravity"
-  "P7-ABI" "bootstrap/clojure/fixtures/rejected/profile-kernel-abi.gravity"
-  "P7-AUTHORITY" "bootstrap/clojure/fixtures/rejected/profile-kernel-authority.gravity"}
+ {"P7-HIDDEN-ALLOC" "bootstrap/clojure/fixtures/rejected/profile-kernel-hidden-alloc.uform"
+  "P7-GC" "bootstrap/clojure/fixtures/rejected/profile-kernel-gc.uform"
+  "P7-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-kernel-raw-memory.uform"
+  "P7-MMIO" "bootstrap/clojure/fixtures/rejected/profile-kernel-mmio.uform"
+  "P7-INTERRUPT" "bootstrap/clojure/fixtures/rejected/profile-kernel-interrupt.uform"
+  "P7-SCHEDULER" "bootstrap/clojure/fixtures/rejected/profile-kernel-scheduler.uform"
+  "P7-ATOMIC" "bootstrap/clojure/fixtures/rejected/profile-kernel-atomic.uform"
+  "P7-EXCEPTION" "bootstrap/clojure/fixtures/rejected/profile-kernel-exception.uform"
+  "P7-ABI" "bootstrap/clojure/fixtures/rejected/profile-kernel-abi.uform"
+  "P7-AUTHORITY" "bootstrap/clojure/fixtures/rejected/profile-kernel-authority.uform"}
  :validation "clojure -M:test passed 35 tests, 1848 assertions, 479 rejected fixtures"}

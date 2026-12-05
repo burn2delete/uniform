@@ -14,14 +14,14 @@ Status: complete (stage0 C18 compiler verification/pass-correctness document cov
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c18-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c18-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d097-c18-verification-proof.edn`
 
 The `compiler-c18-verification` command emits
-`:gravity/stage0-c18-compiler-verification-artifact` from the current C17
+`:uniform/stage0-c18-compiler-verification-artifact` from the current C17
 compiler plugin/pass API artifact. It records a compiler verification plan,
 pass risk classification, pass evidence records, stage verifier reports,
 translation validation logs, proof and certificate references, differential and
@@ -33,13 +33,13 @@ diagnostics, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity
+clojure -M:uniform compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c18-compiler-verification-artifact,
+{:kind :uniform/stage0-c18-compiler-verification-artifact,
  :task "P06-D097",
  :status :complete,
  :risk-records 8,

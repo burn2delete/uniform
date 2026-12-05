@@ -40,13 +40,13 @@ The exact V1 and V2 terminal records, reviews, report/evidence digests, and
 rejected states were independently checked. Neither rejected attempt supplies
 authority to this candidate.
 
-V3 repairs V1 by preserving the complete Gravity-owned Root-1 outer gate:
+V3 repairs V1 by preserving the complete Uniform-owned Root-1 outer gate:
 exact outer coordinates, authenticated request, fresh SH-06 binding,
 predecessor descriptor and contract, raw observation, and physical invocation
 remain live predicates. Only the nested executable-carrier predicate is
 replaced by the private receipt result. Root 6 similarly replaces only its
 independently authored nested C30 authority predicate. In particular, a
-map-shaped `:physical-invocation {}` remains a mandatory Gravity rejection;
+map-shaped `:physical-invocation {}` remains a mandatory Uniform rejection;
 object identity to a host-admitted raw value cannot authenticate unchecked
 outer fields.
 
@@ -156,13 +156,13 @@ clojure -M tools/validate_workstream_governance.clj
 validation passed: 152 workstreams; accepted=3, held=9, integrated=87,
 rejected=48, review-pending=2, superseded=3
 
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
 clojure -M tools/validate_full_language_roadmap.clj
 full-language roadmap validation passed
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 6 tests, 11 assertions, 0 failures, 0 errors
 
 git diff --check \

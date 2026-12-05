@@ -94,11 +94,11 @@
   :complete-source-and-evidence-audit {:command "clojure -M tools/requirement_reconciliation.clj --check"
                                        :exit 1
                                        :error "Task/evidence source drift: specs/reader-workflow/tasks.md"}
-  :canonical-documents {:command "clojure -M tools/validate_gravity_docs.clj"
+  :canonical-documents {:command "clojure -M tools/validate_uniform_docs.clj"
                         :exit 0 :documents 240 :phase-indexes 19}
   :full-language-roadmap {:command "clojure -M tools/validate_full_language_roadmap.clj"
                           :exit 0}
-  :language-boundary {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test"
+  :language-boundary {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test"
                       :exit 0 :tests 6 :assertions 11}
   :workstream-governance {:command "clojure -M tools/validate_workstream_governance.clj"
                           :exit 0 :workstreams 185}

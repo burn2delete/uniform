@@ -37,8 +37,8 @@ integration prerequisites; artifact schemas, reference interpreters, fixtures
 and target contracts can develop in parallel. Build packages outputs later and
 is not an implementation prerequisite.
 
-The existing [schema report](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00566-stage0-compiled-plan-schema-report.clj)
-and [workflow backend source](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
+The existing [schema report](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00566-stage0-compiled-plan-schema-report.clj)
+and [workflow backend source](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
 are source evidence to reconcile, not proof that all domain operations execute.
 No compiler tests or domain execution were performed for this document.
 

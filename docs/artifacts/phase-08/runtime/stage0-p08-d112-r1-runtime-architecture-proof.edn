@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r1-runtime-architecture-document-proof
+{:artifact :uniform/stage0-r1-runtime-architecture-document-proof
  :task "P08-D112"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity"
- :artifact-kind :gravity/stage0-r1-runtime-architecture-document-artifact
+ :command "clojure -M:uniform runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
+ :artifact-kind :uniform/stage0-r1-runtime-architecture-document-artifact
  :artifact-id "sha256:9ba93f88f918448e58cc16b635864330ac00b02c50fd04f94b3ab7b9df6e4986"
  :input-artifact "sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8"
- :input-artifact-kind :gravity/stage0-runtime-selection-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity"
+ :input-artifact-kind :uniform/stage0-runtime-selection-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r1-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r1-*.uform"]
  :required-diagnostic-ids
  ["R1-SELECTION" "R1-SERVICE" "R1-FORBIDDEN" "R1-CAPABILITY"
   "R1-HOST" "R1-REPLAY" "R1-STARTUP" "R1-FAILURE" "R1-MANIFEST"]

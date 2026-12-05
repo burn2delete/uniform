@@ -15,33 +15,33 @@
   :explicitly-different 5,
   :retired-payment-assertions 4,
   :differences
-  [{:path "bootstrap/gravity/src/gravity/effects.gravity",
+  [{:path "bootstrap/uniform/src/uniform/effects.uform",
     :name body-lset-header,
     :base-form-sha256
     "1c5dd4de19df9b2f254ada967f81b4c3f1e81ddaac95c72b0ea861573efd77ba",
     :historical-form-sha256
     "89d88711caaf56d16251cdf6e469a7cdaafc429c9ec20548f6b1a51cfad55c1f"}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :name body-lq-context,
     :base-form-sha256
     "9208914fbaec9bd178ff5c4969d6a6e68f6a09f637408f99ccf8b3391aa411ad",
     :historical-form-sha256
     "5546a707b494aee820ae4da85adcb35e795f6e2dc56aa59b4419a35ef8fad9fe"}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :name body-mkeys-header,
     :base-form-sha256
     "83ecdecc3751c903ad1817efe520bfa2d01c8d17f4f996063049d67eeafa8e97",
     :historical-form-sha256
     "e7a34e9b2e110fef582db990435324287055fd99743c8619ac9e3b89b99852cc"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :name sh08-lq-derive,
     :base-form-sha256
     "de1734096d2276bd9a185418202ebe4a38454fe0cf4f422c413aff2bcf106428",
     :historical-form-sha256
     "0791b278e035e53b3fc440bb7834c020b213cb8a1a965cb1fff6deea59a49305"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :name sh08-ft-call-constraints-with-context,
     :base-form-sha256
     "0e3b7281b4b642070c0f693e80a4370d811e6a9fac2fc259d612e6f9146cd795",

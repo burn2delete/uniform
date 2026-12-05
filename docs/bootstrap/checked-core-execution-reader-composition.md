@@ -10,7 +10,7 @@ e39830dbe6de0f28f42d6b26172388b6927a2f2f, whose main ancestor is 253773ea.
 The data prerequisite's final integration remains a separate condition.
 
 The normal merge adds the actual Reader delta and prerequisite reports without
-conflicts. Core stage/test, Gravity Core source, SH-07 components 885-909 and
+conflicts. Core stage/test, Uniform Core source, SH-07 components 885-909 and
 shared CI paths are byte-conserved from the retained execution source. There
 is no implementation correction, source-pin change or expanded authority.
 The stage remains 53 public APIs and four private helpers, all admission:none.
@@ -24,7 +24,7 @@ does not authenticate C5 membership; neither runner grants Core owner admission,
 publication or migration authority. Bootstrap retains the dynamic Var/cache,
 scoped lifetime and production owner boundary.
 
-For both source-occurrences.gravity and source-occurrences.qst, the actual
+For both source-occurrences.uform and source-occurrences.qst, the actual
 runner emits 43 nodes and 46 resolved digests, with template and resolved replay
 reports passing. Current Core source is
 `sha256:455f2d496e410ba8c5f4d17b2e4e558c6fb62306b614a6b9643107c8e1c82770`;

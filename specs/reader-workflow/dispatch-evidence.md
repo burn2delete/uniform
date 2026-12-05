@@ -7,15 +7,15 @@ results do not establish authenticated Reader execution.
 Task: `reader/finite-remaining-work/extension-policy-closure` (open).
 Base: `abc4ed1c8bdb944c7aed949a0215f14579864311`.
 
-The first bootstrap increment is `gravity.reader.dispatch/dispatch`. It runs
+The first bootstrap increment is `uniform.reader.dispatch/dispatch`. It runs
 reviewed, implementation-owned handlers on an already-validated text seed.
 The policy registers a tag to a handler symbol and selects the allowed profile,
 effects and capabilities. Policy cannot supply executable code or assert purity.
 The implementation table supplies the executable functions and their required
 effects independently of registry declarations.
 
-`gravity.reader/read-text` returns the supplied seed without a provider call.
-`gravity.reader/read-input` invokes a separately supplied trusted host provider
+`uniform.reader/read-text` returns the supplied seed without a provider call.
+`uniform.reader/read-input` invokes a separately supplied trusted host provider
 and returns a seed containing its actual text result. The build grant must bind
 the handler principal, provider, exact input, capability, build phase and
 invocation lifetime before either the handler or provider executes. Unknown and
@@ -30,9 +30,9 @@ exceptions propagate as execution failures; they are not successful invocations.
 
 ## Focused checks
 
-- `clojure -J-Xmx512m -M:dev-test --namespace gravity.reader.dispatch-test`:
+- `clojure -J-Xmx512m -M:dev-test --namespace uniform.reader.dispatch-test`:
   6 tests, 70 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`:
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`:
   6 tests, 11 assertions, zero failures/errors.
 - `git diff --check`: passed.
 

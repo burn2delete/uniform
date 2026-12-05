@@ -11,15 +11,15 @@
   "disposition": "Integrated bounded SH-01 repository snapshot incrementality only; clean supported repositories avoid rehashing unchanged worktree bytes while unsupported index, mode, checkout-transform, attribute, encoding, and race cases fail closed or use the complete content-plus-index fallback, with no benchmark, roadmap, release, self-hosting, or seed-retirement authority.",
   "evidence": {
     "accepted_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-is-stable-and-complete-before-launch",
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-detects-content-and-inventory-without-metadata-help",
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-for-index-flags",
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-when-git-ignores-file-mode",
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-for-clean-checkout-transforms"
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-is-stable-and-complete-before-launch",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-detects-content-and-inventory-without-metadata-help",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-for-index-flags",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-when-git-ignores-file-mode",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-falls-back-for-clean-checkout-transforms"
     ],
     "rejected_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-rejects-invalid-git-path-encoding-and-early-limit",
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-wraps-git-input-failures"
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-rejects-invalid-git-path-encoding-and-early-limit",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj#repository-snapshot-wraps-git-input-failures"
     ],
     "stable_diagnostics": [
       "SH01-DEVELOPMENT-LOOP-GIT",
@@ -30,27 +30,27 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-development-loop-wiring-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-development-loop-wiring-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-development-test-cache-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-development-test-cache-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-parallel-test-runner-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-parallel-test-runner-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -144,8 +144,8 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj",
     "docs/development-verification.md"
   ],
   "owner": "development-verification",

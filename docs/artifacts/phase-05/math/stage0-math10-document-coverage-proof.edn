@@ -2,8 +2,8 @@
  :task "P05-D078"
  :document "MATH10"
  :document-path "docs/phase-05-mathematical-and-elementary-function-system/078-math10-elementary-function-optimization-strategy.md"
- :artifact-kind :gravity/stage0-math-conformance-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.gravity"
+ :artifact-kind :uniform/stage0-math-conformance-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.uform"
  :covered-artifact-fields
  [:elementary-subgraph-detection-report
   :fused-efir-graph
@@ -28,21 +28,21 @@
   "MATH10-SIMD" "MATH10-GPU" "MATH10-AUTOTUNE"
   "MATH10-FALLBACK"]
  :rejected-fixtures
- [{:fixture "math-opt-detect.gravity" :diagnostic "MATH10-DETECT"}
-  {:fixture "math-opt-efir.gravity" :diagnostic "MATH10-EFIR"}
-  {:fixture "math-opt-candidate.gravity" :diagnostic "MATH10-CANDIDATE"}
-  {:fixture "math-opt-proof.gravity" :diagnostic "MATH10-PROOF"}
-  {:fixture "math-opt-certificate.gravity" :diagnostic "MATH10-CERTIFICATE"}
-  {:fixture "math-opt-rounding-target.gravity" :diagnostic "MATH10-ROUNDING-TARGET"}
-  {:fixture "math-opt-rounding-interval.gravity" :diagnostic "MATH10-ROUNDING-INTERVAL"}
-  {:fixture "math-opt-synthesis.gravity" :diagnostic "MATH10-SYNTHESIS"}
-  {:fixture "math-opt-fusion.gravity" :diagnostic "MATH10-FUSION"}
-  {:fixture "math-opt-provider.gravity" :diagnostic "MATH10-PROVIDER"}
-  {:fixture "math-opt-provider-compare.gravity" :diagnostic "MATH10-PROVIDER-COMPARE"}
-  {:fixture "math-opt-simd.gravity" :diagnostic "MATH10-SIMD"}
-  {:fixture "math-opt-gpu.gravity" :diagnostic "MATH10-GPU"}
-  {:fixture "math-opt-autotune.gravity" :diagnostic "MATH10-AUTOTUNE"}
-  {:fixture "math-opt-fallback.gravity" :diagnostic "MATH10-FALLBACK"}]
+ [{:fixture "math-opt-detect.uform" :diagnostic "MATH10-DETECT"}
+  {:fixture "math-opt-efir.uform" :diagnostic "MATH10-EFIR"}
+  {:fixture "math-opt-candidate.uform" :diagnostic "MATH10-CANDIDATE"}
+  {:fixture "math-opt-proof.uform" :diagnostic "MATH10-PROOF"}
+  {:fixture "math-opt-certificate.uform" :diagnostic "MATH10-CERTIFICATE"}
+  {:fixture "math-opt-rounding-target.uform" :diagnostic "MATH10-ROUNDING-TARGET"}
+  {:fixture "math-opt-rounding-interval.uform" :diagnostic "MATH10-ROUNDING-INTERVAL"}
+  {:fixture "math-opt-synthesis.uform" :diagnostic "MATH10-SYNTHESIS"}
+  {:fixture "math-opt-fusion.uform" :diagnostic "MATH10-FUSION"}
+  {:fixture "math-opt-provider.uform" :diagnostic "MATH10-PROVIDER"}
+  {:fixture "math-opt-provider-compare.uform" :diagnostic "MATH10-PROVIDER-COMPARE"}
+  {:fixture "math-opt-simd.uform" :diagnostic "MATH10-SIMD"}
+  {:fixture "math-opt-gpu.uform" :diagnostic "MATH10-GPU"}
+  {:fixture "math-opt-autotune.uform" :diagnostic "MATH10-AUTOTUNE"}
+  {:fixture "math-opt-fallback.uform" :diagnostic "MATH10-FALLBACK"}]
  :capability-based-proof
  {:elementary-detection-preserves-anchors? true
   :optimization-starts-from-verified-efir? true

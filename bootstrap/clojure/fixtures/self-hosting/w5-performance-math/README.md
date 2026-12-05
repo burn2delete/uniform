@@ -40,11 +40,11 @@ numeric, EFIR, EML, certificate, check-elision proof, safety mode, domain,
 layout, effects, capabilities, erased checks, proof-obligation
 substitution/duplicate/order drift, lineage, provenance, evidence, authority,
 and result substitution with stable diagnostics. Dedicated provenance mutators
-swap the actual `.gravity`/`.qst` suffix while leaving the declared extension
+swap the actual `.uform`/`.qst` suffix while leaving the declared extension
 and source kind untouched, yielding the stable `W5-PM-PROVENANCE` diagnostic.
 Both canonical request constructors require the actual source path, extension,
-and source kind; `.gravity` and `.qst` are invoked independently.
+and source kind; `.uform` and `.qst` are invoked independently.
 
 Later focused validation command (not run by this static-only slice):
 
-`clojure -M:test --namespace gravity.self-hosting.w5-performance-math-executor-test`
+`clojure -M:test --namespace uniform.self-hosting.w5-performance-math-executor-test`

@@ -8,7 +8,7 @@ completed by this pilot.
 
 - `gh pr view 356 --repo burn2delete/uniform --json title,body,url,state,headRefName,headRefOid,files` returned open PR356, branch `codex/sh07-c13-integration`, head
   `700e2929c6d5aeb394f4fe342108a86dfb54f58e`, one test file with 199 additions.
-- `git show 700e2929c6d5aeb394f4fe342108a86dfb54f58e:bootstrap/clojure/test/gravity/self_hosting/sh07_current_public_closure_integration_test.clj`
+- `git show 700e2929c6d5aeb394f4fe342108a86dfb54f58e:bootstrap/clojure/test/uniform/self_hosting/sh07_current_public_closure_integration_test.clj`
   was read directly. `paired-original-two-slot-source-preserves-core-products`
   covers R1/R3 and deterministic repeat; `paired-original-reader-quote-remains-inert`
   covers R2; `paired-malformed-source-is-rejected-at-the-owning-stage` covers R4.

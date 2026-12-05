@@ -7,12 +7,12 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity's reference memory model is specified by `L10`. This document defines
+Uniform's reference memory model is specified by `L10`. This document defines
 the contract for alternative memory systems that implement allocation, lifetime,
 resource management, pointer rules, device memory, or raw memory boundaries
-without weakening safe Gravity.
+without weakening safe Uniform.
 
-Gravity must be able to target managed hosted runtimes, native heaps, arenas,
+Uniform must be able to target managed hosted runtimes, native heaps, arenas,
 regions, static memory, kernel allocators, firmware memory maps, hardware
 registers, GPU memory, and foreign heaps. Those systems can differ radically in
 implementation. They cannot differ on the safe-code guarantee: a safe program
@@ -67,10 +67,10 @@ Alternative memory systems are selected as providers:
    :implements #{:memory/arena :memory/region}
    :profiles #{:native :firmware}
    :allocation {:hidden false :bounded true}
-   :contracts [gravity.contracts/MemorySafety
-               gravity.contracts/RegionSafety]
+   :contracts [uniform.contracts/MemorySafety
+               uniform.contracts/RegionSafety]
    :proof-artifacts ["arena-safety.gproof"]
-   :conformance :gravity.conformance/memory-arena})
+   :conformance :uniform.conformance/memory-arena})
 ```
 
 The declaration must state:
@@ -91,7 +91,7 @@ The declaration must state:
 
 ## Supported Memory Families
 
-Gravity recognizes these memory families:
+Uniform recognizes these memory families:
 
 - Managed garbage-collected heap.
 - Reference-counted heap.
@@ -319,18 +319,18 @@ capability scope, and required proof or check.
 
 ## Rejected Designs
 
-Gravity rejects memory providers that make safe code depend on undefined
+Uniform rejects memory providers that make safe code depend on undefined
 behavior.
 
-Gravity rejects hidden GC or hosted runtime dependencies in constrained profiles.
+Uniform rejects hidden GC or hosted runtime dependencies in constrained profiles.
 
-Gravity rejects raw memory operations presented as safe without wrapper
+Uniform rejects raw memory operations presented as safe without wrapper
 invariants and audit evidence.
 
-Gravity rejects FFI bindings that cannot state ownership, lifetime, nullability,
+Uniform rejects FFI bindings that cannot state ownership, lifetime, nullability,
 and allocator identity.
 
-Gravity rejects optimizations that rely on memory facts not emitted into
+Uniform rejects optimizations that rely on memory facts not emitted into
 artifacts.
 
 ## Conformance Criteria

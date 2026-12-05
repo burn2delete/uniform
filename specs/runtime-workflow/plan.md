@@ -3,7 +3,7 @@
 Select one unresolved [existing task](tasks.md#implementation-tasks), preserving
 the historical transfer plan below. Read [spec.md](spec.md), the complete
 selected R1-R12 family rules and relevant profile/safety/provider/ABI contracts.
-Locate actual Gravity runtime semantics and temporary service adapters through
+Locate actual Uniform runtime semantics and temporary service adapters through
 [development verification](../../docs/development-verification.md) and the
 [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md).
 
@@ -85,10 +85,10 @@ now refine two existing Open tasks; their IDs and complete predicates stay in
 
 | Existing requirement | Canonical conditions and existing outcome |
 | --- | --- |
-| `gravity/explicit-runtime-service-dependencies` | Under [D1 runtime selection](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#runtime-architecture), [R1 service classification](../../docs/phase-08-runtime-architecture/112-r1-runtime-architecture-overview.md#service-classification) and [R2 generated support](../../docs/phase-08-runtime-architecture/113-r2-no-runtime-execution-model.md#generated-support), family selection records actual linked/generated/delegated/external/forbidden services with provider/version, effects/grants and source dependency. Exercise real use and reject hidden services. |
-| `gravity/runtime-manifest-closure` | The same task closes that manifest transitively over real link/load/helper use and compares it with produced artifacts. Reject undeclared allocator/IO/reflection/dispatch/thread dependencies and unavailable no-runtime support. Generated or statically linked target support remains allowed only under its explicit R2 contract; `:runtime :none` is not an empty-service assertion. |
-| `gravity/interop-boundary-manifest` | The existing memory/concurrency/FFI task produces and consumes applicable ABI/layout/alignment/calling-convention/symbol, ownership/lifetime/transfer, null/error/callback/thread, schema/provider, effects/grants and provenance obligations under [D5 interop](../../docs/phase-00-foundation-and-thesis/006-d5-language-replacement-strategy.md#interop-rules) and [R10 bindings](../../docs/phase-08-runtime-architecture/121-r10-ffi-runtime-design.md#binding-and-adapter-model). Actual conversion/invocation, release and callback re-entry remain required where claimed. |
-| `gravity/interop-is-not-host-semantics` | The same FFI task normalizes admitted values, failures and callbacks through audited typed Gravity boundaries. [R4](../../docs/phase-08-runtime-architecture/115-r4-managed-runtime-design.md#requirements) preserves null/undefined, exception/promise, collection/equality/hash, resource, reflection/loading and source-map contracts. Reject unadapted host semantics, invalid ownership, wrong ABI/provider/schema or missing authority. |
+| `uniform/explicit-runtime-service-dependencies` | Under [D1 runtime selection](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#runtime-architecture), [R1 service classification](../../docs/phase-08-runtime-architecture/112-r1-runtime-architecture-overview.md#service-classification) and [R2 generated support](../../docs/phase-08-runtime-architecture/113-r2-no-runtime-execution-model.md#generated-support), family selection records actual linked/generated/delegated/external/forbidden services with provider/version, effects/grants and source dependency. Exercise real use and reject hidden services. |
+| `uniform/runtime-manifest-closure` | The same task closes that manifest transitively over real link/load/helper use and compares it with produced artifacts. Reject undeclared allocator/IO/reflection/dispatch/thread dependencies and unavailable no-runtime support. Generated or statically linked target support remains allowed only under its explicit R2 contract; `:runtime :none` is not an empty-service assertion. |
+| `uniform/interop-boundary-manifest` | The existing memory/concurrency/FFI task produces and consumes applicable ABI/layout/alignment/calling-convention/symbol, ownership/lifetime/transfer, null/error/callback/thread, schema/provider, effects/grants and provenance obligations under [D5 interop](../../docs/phase-00-foundation-and-thesis/006-d5-language-replacement-strategy.md#interop-rules) and [R10 bindings](../../docs/phase-08-runtime-architecture/121-r10-ffi-runtime-design.md#binding-and-adapter-model). Actual conversion/invocation, release and callback re-entry remain required where claimed. |
+| `uniform/interop-is-not-host-semantics` | The same FFI task normalizes admitted values, failures and callbacks through audited typed Uniform boundaries. [R4](../../docs/phase-08-runtime-architecture/115-r4-managed-runtime-design.md#requirements) preserves null/undefined, exception/promise, collection/equality/hash, resource, reflection/loading and source-map contracts. Reject unadapted host semantics, invalid ownership, wrong ABI/provider/schema or missing authority. |
 
 The FFI task owns the reusable foreign-boundary conversion and callback
 adapters. The managed/native execution task consumes those adapters and owns
@@ -279,7 +279,7 @@ Incomplete declarations in safe namespaces reject. Resolving a symbol/import or
 loading a schema is not invoking a provider, issuing a grant or proving safety.
 The strlen and db/query examples illustrate contracts rather than install a
 library or supply capabilities. Foreign support never changes the repository's
-Clojure-only temporary bootstrap/tooling and Gravity/Uniform destination boundary.
+Clojure-only temporary bootstrap/tooling and Uniform/Uniform destination boundary.
 
 ### Directional values, wrappers, ownership and real failures
 
@@ -296,8 +296,8 @@ Types owns actual mapping/type/dataflow facts; Runtime owns actual conversion,
 normalization, calls and cleanup. Default bidirectionality or assigned round-trip
 status is not their evidence.
 
-Retain seven ownership modes: Gravity-owned/foreign-borrowed; foreign-owned/
-Gravity-borrowed; transfers in both directions; shared immutable; synchronized/
+Retain seven ownership modes: Uniform-owned/foreign-borrowed; foreign-owned/
+Uniform-borrowed; transfers in both directions; shared immutable; synchronized/
 atomic shared mutable; named foreign-release handles. Foreign pointers carry
 nullability, initialization, lifetime, allocator identity, aliasing and thread
 affinity; they are not ordinary safe references. Unrepresentable facts keep the
@@ -311,11 +311,11 @@ pre/postconditions, no-retain/ownership/layout assumptions, safe boundary, owner
 audit/evidence and re-review trigger. The safe-strlen example needs actual
 non-null/null-termination/within-buffer/no-retention obligations, not copied
 INTEROP-STRLEN or passed-audit labels. Target-specific layouts remain explicit
-and changed ABI/CString layout invalidates affected evidence. Safe Gravity keeps
+and changed ABI/CString layout invalidates affected evidence. Safe Uniform keeps
 its governing safety outcomes; explicit unsafe is no safe proof.
 
 Foreign exceptions, panics, error codes/errno, rejected promises, signals and
-process exit statuses translate into declared typed Gravity errors before safe
+process exit statuses translate into declared typed Uniform errors before safe
 entry. Unexpected or undeclared null cannot enter a non-null type; declared
 absence is separate. Preserve eight L9 FFI error fields and actual failure
 resource behavior. An untranslated foreign failure remains unsafe. Host runtime
@@ -336,7 +336,7 @@ reproducibility contract; flags establish neither equality nor drift checks.
 Hosted bridges retain runtime version, reflection/dynamic use, object lifetime/
 rooting, threading, exception translation, performance/allocation and non-hosted
 missing-feature behavior. Their measured boundary artifacts permit incremental
-replacement; they do not make the host runtime portable Gravity. Actual roots,
+replacement; they do not make the host runtime portable Uniform. Actual roots,
 null/error translation, supported runtime and deterministic resource behavior
 require genuine service results. A fixed JVM/JS/Wasm adapter map implements none
 of those operations on its own.
@@ -383,7 +383,7 @@ Changed source/schema/ABI/layout/runtime inputs invalidate affected binding,
 wrapper/fact/proof/error/origin/parity products before actual regeneration/reuse.
 
 Current bounded source inspection covers the selected
-[interop recorder](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00086-record-interop-call.clj),
+[interop recorder](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00086-record-interop-call.clj),
 its ordinary call checker and thirteen compatibility specifications, the
 interop conformance collector and its typed-artifact emission caller, and the
 selected fixed host-adapter manifest with its managed-artifact construction
@@ -392,13 +392,13 @@ caller. Inspected files at the author base are byte-identical to actual main
 argument nodes and declared outer effects/capabilities before projection.
 The recorder projects supplied arguments/defaults and assigns complete/passed/
 reproducible/translation/enforcement flags. The
-[collector](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00105-l17-required-alternative-type-families.clj)
+[collector](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00105-l17-required-alternative-type-families.clj)
 counts nineteen tokens from record/status presence; the
-[typed-artifact caller](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/12567-typed-artifact-phase-10.clj)
+[typed-artifact caller](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/12567-typed-artifact-phase-10.clj)
 places that result in the artifact and its emission catalogue lists the field.
-The [host manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00291-host-interop-adapter-manifest.clj)
+The [host manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00291-host-interop-adapter-manifest.clj)
 emits four fixed adapter maps and complete status; the
-[managed-artifact constructor](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00292-managed-runtime-source-artifact.clj)
+[managed-artifact constructor](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00292-managed-runtime-source-artifact.clj)
 calls that helper, nests its result, and invokes structural validation and
 capability-summary construction. These bounded carrier/collection paths do not
 establish actual foreign conversion, ABI call, wrapper proof, resource release,
@@ -449,7 +449,7 @@ Use the [platform and hardware library source criteria](../stdlib-workflow/plan.
 
 ## Crypto UI and stability library source interface
 
-Use the [crypto UI and stability library source criteria](../stdlib-workflow/plan.md#complete-crypto-ui-and-stability-library-source-criteria). Implement actual permitted typed crypto-provider/UI adapter boundaries, before-action enforcement, lifetime/cleanup, redaction and Gravity error/source mapping. Fakes and static acceptance are no live operation or mounted UI result. Preserve existing task statuses, historical scopes, actual holds and pending current acceptance.
+Use the [crypto UI and stability library source criteria](../stdlib-workflow/plan.md#complete-crypto-ui-and-stability-library-source-criteria). Implement actual permitted typed crypto-provider/UI adapter boundaries, before-action enforcement, lifetime/cleanup, redaction and Uniform error/source mapping. Fakes and static acceptance are no live operation or mounted UI result. Preserve existing task statuses, historical scopes, actual holds and pending current acceptance.
 
 ## Command and source service interface
 
@@ -523,7 +523,7 @@ these scoped dependencies. They add navigation and evidence obligations, not
 implementation tasks, accepted outcomes or new semantic authority. Existing
 task IDs, statuses, acceptance text and historical receipts retain their scope.
 
-- [L9](../../docs/phase-01-core-language/019-l9-error-handling-specification.md#requirements): Normalize host/FFI failures, cleanup and target error representations without leaking foreign exceptions into safe Gravity.
+- [L9](../../docs/phase-01-core-language/019-l9-error-handling-specification.md#requirements): Normalize host/FFI failures, cleanup and target error representations without leaking foreign exceptions into safe Uniform.
 - [L11](../../docs/phase-01-core-language/021-l11-concurrency-model-specification.md#requirements): Implement the declared scheduler/task/channel/cancellation behavior with profile-specific service manifests and observable concurrency traces.
 - [L19](../../docs/phase-01-core-language/029-l19-language-interoperability-and-migration-specification.md#requirements): Implement declared host/FFI ABI, ownership, callback, cleanup and error-translation boundaries; host behavior cannot define portable semantics.
 - [TEST3](../../docs/phase-14-testing-verification-and-conformance/192-test3-runtime-test-strategy.md#requirements): Exercise each claimed runtime family with explicit artifact/profile/target/grants and accepted/rejected cleanup, replay, ABI and redaction evidence. Selected compiler services do not close all families.

@@ -14,7 +14,7 @@ retains actual main's entire map with exactly the retained types row substituted
 Both accepted responsibilities survive; there is no own implementation change.
 
 Type builders, compatibility wrappers, C7 leaf tests, other C7 implementation,
-Gravity Core/compiler/emitter inputs and shared CI are byte-conserved from
+Uniform Core/compiler/emitter inputs and shared CI are byte-conserved from
 retained type source. The incoming Core helper relocation does not change
 this pure native-data API's explicit inputs or algorithms. All seven bodies,
 arities, callbacks and data-only/admission:none status remain unchanged.

@@ -28,14 +28,14 @@ audit, closure population or real handler run is repeated.
 
 ## Actual ordinary API and phase contract
 
-Use `gravity.self-hosting.sh01-parallel-test-runner/run-namespace-process`
+Use `uniform.self-hosting.sh01-parallel-test-runner/run-namespace-process`
 with its existing two arguments. The job explicitly chooses `:exclusive` for
 the proposed 2 GiB child; this is an owner choice, not planner classification
 or proof of currently available resources. The existing namespace guard stays
 in place. No protected RV route, canonical L requirement, catalog modification,
 private worker or namespace-policy bypass is introduced.
 
-The command prefix ends at `clojure.main -m gravity.development-test-runner`.
+The command prefix ends at `clojure.main -m uniform.development-test-runner`.
 The library appends the namespace and exact selector, followed by its fresh
 `--machine-result` delivery. Child fail-fast is false. There is no supplied
 launcher, completion-delivery object, inside-lease callback or child-cache
@@ -104,7 +104,7 @@ assessment must bind that actual context and the runner-generated arguments.
 ## Source/DATA checks only
 
 The file-only checker parses source and metadata without evaluating application
-bodies or loading any gravity namespace. It checks the real public arity,
+bodies or loading any uniform namespace. It checks the real public arity,
 owner guard, owned call and exact result/report field sets, four accepted source
 pins, conserved test bytes, and proposed consumer tuple. Thirteen negative
 tuples cover wrong source pin/ordered classpath/namespace/class/selector,
@@ -112,7 +112,7 @@ fail-fast, outer double acquire, selector placement, reserved delivery, and
 completion/report fields or limits. These are consumer-data refusal controls,
 not reimplementation tests of accepted resource engineering.
 
-The same source inspection resolves 297 required gravity modules on the ordered
+The same source inspection resolves 297 required uniform modules on the ordered
 classpath and checks all 1,579 load-order resource files. Together with the
 complete file hash manifest this covers explicit source/resource inputs; it is
 not a complete initializer/no-spawn proof. The first checker lookup accidentally

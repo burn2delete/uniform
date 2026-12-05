@@ -9,7 +9,7 @@
       "capabilities": [],
       "id": ":pkg.facet.schema-alt",
       "lowers_to": [
-        ":gravity.ir.schema-alt"
+        ":uniform.ir.schema-alt"
       ],
       "profiles": [
         ":distributed"

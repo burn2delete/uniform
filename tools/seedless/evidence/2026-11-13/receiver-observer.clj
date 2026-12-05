@@ -2,16 +2,16 @@
 ;; request. This does not rerun the frontend or establish compiler acceptance.
 (require '[clojure.edn :as edn] '[clojure.java.io :as io]
          '[clojure.java.shell :as shell] '[clojure.string :as str]
-         '[gravity.bootstrap :as bootstrap] '[gravity.compiler-probe :as probe]
-         '[gravity.runtime :as runtime]
-         '[gravity.self-hosting.sh08-function-call-kernel-support :as support])
+         '[uniform.bootstrap :as bootstrap] '[uniform.compiler-probe :as probe]
+         '[uniform.runtime :as runtime]
+         '[uniform.self-hosting.sh08-function-call-kernel-support :as support])
 (import '[java.io PushbackReader BufferedInputStream]
         '[java.security MessageDigest DigestInputStream]
         '[java.util HexFormat])
 
 (def output-directory "/workspace/scratch/bb81fa003696/foreground-frontier/receiver-retained-request")
 (def root (.getCanonicalPath (io/file ".")))
-(def c7-source "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
+(def c7-source "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
 (def c7-hash (str "sha256:" (probe/input-sha256 root c7-source)))
 (def input "/workspace/scratch/0ca27623ede8/next-c7-diagnostic-20261112/producer-arguments.edn")
 (def expected-request-sha "1d311b33c3cdd8024c3ad992617ae54a6b28299cb78130d467884ac880e3eda3")
@@ -50,14 +50,14 @@
          :max-heap-bytes (.maxMemory (Runtime/getRuntime))})
 
 (let [emitter (bootstrap/p15-s23-stage2-current-expression-development-binding!
-               (.getCanonicalPath (io/file root "bootstrap/gravity/p15_s23/emitter.gravity")))
+               (.getCanonicalPath (io/file root "bootstrap/uniform/p15_s23/emitter.uform")))
       original runtime/execute-function-scoped]
   (binding [bootstrap/*p15-s23-stage2-compiler-artifact-binding* emitter]
     (with-redefs
       [runtime/execute-function-scoped
        (fn [context plan callee arguments scope operations]
          (let [matched (and (= c7-hash (get-in plan [:source :sha256]))
-                            (= 'gravity.compiler.c7-type-checker-engine (get-in plan [:module :module])))
+                            (= 'uniform.compiler.c7-type-checker-engine (get-in plan [:module :module])))
                result (original context plan callee arguments scope operations)]
            (when (and matched (= :observer-check @phase) (= 'sh08-mkeys-type? callee))
              (swap! seen inc)
@@ -79,7 +79,7 @@
                         :argument-count (count arguments) :unchanged-delegation true})))
            result))]
       (let [result (support/invoke-c7 'sh08-mkeys-type?
-                                     [{:kind :gravity.type/map :shape :literal :member-types []}])]
+                                     [{:kind :uniform.type/map :shape :literal :member-types []}])]
         (when-not (and (= true result) (= 1 @seen))
           (throw (ex-info "Delegating observer did not match exact current C7 plan" {:result result :seen @seen}))))
       (let [actual-sha (sha-file input)]
@@ -98,7 +98,7 @@
                  :core-function-count (count (:function-records core))
                  :verified-source-path (get-in request [:coordinator-verification :verified-source-path])
                  :original-verification-status (get-in request [:coordinator-verification :report :status])
-                 :envelope-source-sha256 (probe/input-sha256 root "language/compiler/src/gravity/compiler/authenticated_envelope.gravity")})
+                 :envelope-source-sha256 (probe/input-sha256 root "language/compiler/src/uniform/compiler/authenticated_envelope.uform")})
         (reset! phase :retained-request)
         (let [result (support/invoke-c7 'sh08-function-type-core-artifact arguments)]
           (spit (io/file output-directory "type-result.edn") (pr-str result))

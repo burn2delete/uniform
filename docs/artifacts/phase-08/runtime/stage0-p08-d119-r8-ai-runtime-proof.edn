@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r8-ai-runtime-document-proof
+{:artifact :uniform/stage0-r8-ai-runtime-document-proof
  :task "P08-D119"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
- :artifact-kind :gravity/stage0-r8-ai-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
+ :artifact-kind :uniform/stage0-r8-ai-runtime-document-artifact
  :artifact-id "sha256:756e18dd53acf260f032307b6adfa2d93257de7d8902ff19ded5779fdd02b5ec"
  :input-artifact "sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9"
- :input-artifact-kind :gravity/stage0-ai-repl-ffi-capability-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
+ :input-artifact-kind :uniform/stage0-ai-repl-ffi-capability-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r8-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r8-*.uform"]
  :required-diagnostic-ids
  ["R8-MODEL" "R8-PROMPT" "R8-TOOL" "R8-TAINT" "R8-SECRET"
   "R8-MEMORY" "R8-HUMAN-REVIEW" "R8-REPLAY" "R8-BUDGET"

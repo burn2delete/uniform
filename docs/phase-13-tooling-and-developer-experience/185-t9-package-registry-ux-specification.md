@@ -71,9 +71,9 @@ Registry UX emits:
 ## Example
 
 ```bash
-gravity registry inspect gravity/http --show-capabilities --show-sbom --format json
-gravity registry diff gravity/http 2.0.0 2.1.0 --show-policy-impact
-gravity registry search --profile hosted --target wasm32-wasi --deny-capability shell/exec
+uniform registry inspect uniform/http --show-capabilities --show-sbom --format json
+uniform registry diff uniform/http 2.0.0 2.1.0 --show-policy-impact
+uniform registry search --profile hosted --target wasm32-wasi --deny-capability shell/exec
 ```
 
 ## Rejection Rules

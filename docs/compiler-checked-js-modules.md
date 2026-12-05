@@ -13,11 +13,11 @@ local bindings, Boolean branches, fixed-arity nonrecursive direct calls,
 declared numeric-error effects, actual exports and private helpers. Runtime
 I64 arguments and results use JavaScript BigInt with signed 64-bit checks.
 
-Use `bin/gravity compile <source> --target js -o <fresh-directory>`, or the
-explicit current-source launcher `clojure -J-Xmx2g -M:gravity compile` with
+Use `bin/uniform compile <source> --target js -o <fresh-directory>`, or the
+explicit current-source launcher `clojure -J-Xmx2g -M:uniform compile` with
 the same arguments. The CLI derives source policy from the actual source during
 the first authoritative Reader/Syntax and module ingress, then calls
-`gravity.compiler.application/current-source-to-js-module`. Users supply no
+`uniform.compiler.application/current-source-to-js-module`. Users supply no
 Clojure API expression, policy map, intermediate IR or compilation harness.
 The constructor replays those inputs before verification; policy extraction
 alone does not accept the program. The producer accepts no supplied Core, MIR,
@@ -28,15 +28,15 @@ verifier report, construction token or target eligibility certificate.
 The recorded toolchain for this example is OpenJDK 21.0.13, Clojure CLI
 1.12.0.1530, Clojure 1.12.0 and Node 20.20.2. Put Node 20 on `PATH` for both
 compilation and execution. From the repository root, prepare the compiler
-dependencies with `clojure -P -M:gravity`. The example declares its profile,
-target, effects and exports in [acceptance.gravity](../examples/checked-js/acceptance.gravity).
+dependencies with `clojure -P -M:uniform`. The example declares its profile,
+target, effects and exports in [acceptance.uform](../examples/checked-js/acceptance.uform).
 
 ```bash
-bin/gravity compile examples/checked-js/acceptance.gravity \
+bin/uniform compile examples/checked-js/acceptance.uform \
   --target js -o target/acceptance-js
 
-clojure -J-Xmx2g -M:gravity compile \
-  examples/checked-js/acceptance.gravity \
+clojure -J-Xmx2g -M:uniform compile \
+  examples/checked-js/acceptance.uform \
   --target js-ts -o target/acceptance-js-explicit
 ```
 
@@ -111,9 +111,9 @@ Compiler callers can exercise the producer directly with a source path,
 source policy, and emission options. Use a fresh directory for the output.
 
 ```clojure
-(require '[gravity.compiler.application :as compiler])
+(require '[uniform.compiler.application :as compiler])
 (compiler/current-source-to-js-module
-  "examples/checked-js/acceptance.gravity"
+  "examples/checked-js/acceptance.uform"
   {:profile :hosted :target :js-ts :effects #{:error/raise}
    :capabilities #{} :safety :safe}
   {:output-path "target/acceptance-js-api" :target :js-ts
@@ -268,10 +268,10 @@ repository root with Node 20 on `PATH` for tests that execute the target.
 
 | Change | Focused command |
 | --- | --- |
-| Checked addition and its original overflow guard in B6 lowering | `clojure -J-Xmx2g -M:dev-test --namespace gravity.backend.js-checked-guard-test --exact checked-add-requires-original-guard` |
-| Public CLI dispatch through module execution | `clojure -J-Xmx2g -M:dev-test --namespace gravity.compiler.public-js-smoke-test --exact public-js-compiler-smoke` |
-| Backend artifact, reference execution and standalone module guarantees | `clojure -J-Xmx2g -M:dev-test --namespace gravity.backend.js-checked-mir-test --exact scalar-module-target-execution` |
-| Full public command acceptance, including alias, diagnostic and publication behavior | `clojure -J-Xmx2g -M:dev-test --namespace gravity.compiler.application-test --exact public-js-compiler-acceptance` |
+| Checked addition and its original overflow guard in B6 lowering | `clojure -J-Xmx2g -M:dev-test --namespace uniform.backend.js-checked-guard-test --exact checked-add-requires-original-guard` |
+| Public CLI dispatch through module execution | `clojure -J-Xmx2g -M:dev-test --namespace uniform.compiler.public-js-smoke-test --exact public-js-compiler-smoke` |
+| Backend artifact, reference execution and standalone module guarantees | `clojure -J-Xmx2g -M:dev-test --namespace uniform.backend.js-checked-mir-test --exact scalar-module-target-execution` |
+| Full public command acceptance, including alias, diagnostic and publication behavior | `clojure -J-Xmx2g -M:dev-test --namespace uniform.compiler.application-test --exact public-js-compiler-acceptance` |
 
 The focused guard test loads the Stage2 seed components needed to execute the
 current B6 lowering rule. CI also runs the same fixtures through the full
@@ -279,10 +279,10 @@ bootstrap and executes the emitted scalar module in Node 20.
 
 When changing the wrapper help, regenerate its two resources from the Clojure
 CLI presentation and run `checked-in-shell-help-is-rendered-by-the-cli-presentation`
-in `gravity.cli-test`.
+in `uniform.cli-test`.
 
 ```bash
-clojure -M -e '(require (quote gravity.cli)) (doseq [[path launcher] [["bootstrap/clojure/resources/gravity/cli/help-source.txt" :source] ["bootstrap/clojure/resources/gravity/cli/help-archived-packaged-jvm.txt" :archived-packaged-jvm-cli]]] (spit path (gravity.cli/p18-cli-help-resource-text launcher)))'
+clojure -M -e '(require (quote uniform.cli)) (doseq [[path launcher] [["bootstrap/clojure/resources/uniform/cli/help-source.txt" :source] ["bootstrap/clojure/resources/uniform/cli/help-archived-packaged-jvm.txt" :archived-packaged-jvm-cli]]] (spit path (uniform.cli/p18-cli-help-resource-text launcher)))'
 ```
 
 For historical results, see the [producer acceptance record](compiler-checked-js-modules-receipt.edn)

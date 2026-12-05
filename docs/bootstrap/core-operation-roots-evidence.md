@@ -31,8 +31,8 @@ Reader paths were not run.
 
 After the two source observation changes, the documented public
 development-current-reader API emits accepted Core artifacts from both complete
-`compiler-exact-keys.gravity` and `.qst` files. Each contains 25 nodes, reads its
-target once, and passes actual template and resolved Gravity verification. The
+`compiler-exact-keys.uform` and `.qst` files. Each contains 25 nodes, reads its
+target once, and passes actual template and resolved Uniform verification. The
 actual source hash is
 `sha256:8e63ea9e37ab40a8e66975b3e58dc8eb5b9b74aa339d2625d5bd67070802758d`;
 the recomputed Core id in both spellings is

@@ -3,13 +3,13 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/capability-provider.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-capability-missing.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-provider-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-provider.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/capability-provider.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-capability-missing.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-provider-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-provider.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'capability.providers
                     :conformance-status :complete
                     :missing-families []
@@ -50,27 +50,27 @@
                     :capability-attenuation-records 1
                     :capability-revocation-records 1
                     :capability-basis :declared-provider-contracts-grants-and-selection-records}
- :rejected-diagnostics [{:fixture "typed-capability-missing.gravity"
+ :rejected-diagnostics [{:fixture "typed-capability-missing.uform"
                          :diagnostic "L15-CAPABILITY-MISSING"}
-                        {:fixture "typed-provider-missing.gravity"
+                        {:fixture "typed-provider-missing.uform"
                          :diagnostic "L15-PROVIDER-MISSING"}
-                        {:fixture "typed-provider-ambiguous.gravity"
+                        {:fixture "typed-provider-ambiguous.uform"
                          :diagnostic "L15-PROVIDER-AMBIGUOUS"}
-                        {:fixture "typed-provider-profile.gravity"
+                        {:fixture "typed-provider-profile.uform"
                          :diagnostic "L15-PROFILE"}
-                        {:fixture "typed-provider-scope.gravity"
+                        {:fixture "typed-provider-scope.uform"
                          :diagnostic "L15-SCOPE"}
-                        {:fixture "typed-provider-phase.gravity"
+                        {:fixture "typed-provider-phase.uform"
                          :diagnostic "L15-PHASE"}
-                        {:fixture "typed-provider-trust.gravity"
+                        {:fixture "typed-provider-trust.uform"
                          :diagnostic "L15-TRUST"}
-                        {:fixture "typed-provider-replay.gravity"
+                        {:fixture "typed-provider-replay.uform"
                          :diagnostic "L15-REPLAY"}
-                        {:fixture "typed-provider-secret.gravity"
+                        {:fixture "typed-provider-secret.uform"
                          :diagnostic "L15-SECRET"}
-                        {:fixture "typed-provider-contract.gravity"
+                        {:fixture "typed-provider-contract.uform"
                          :diagnostic "L15-CONTRACT"}
-                        {:fixture "typed-provider-revocation.gravity"
+                        {:fixture "typed-provider-revocation.uform"
                          :diagnostic "L15-REVOCATION"}]
  :validation [{:command "clojure -M:test"
                :result "19 tests, 771 assertions, 142 rejected fixtures"}

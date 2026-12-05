@@ -44,7 +44,7 @@
     },
     {
       "artifact_hash": "sha256:d5b9477f5423f4de1022872e1c323df5ebaecfdc83defa2811d3f2864ae2927d",
-      "artifact_id": "package-operation:add-gravity-http",
+      "artifact_id": "package-operation:add-uniform-http",
       "artifact_kind": "package-artifacts-artifact",
       "coverage": [
         "package operation record captures effects, lockfile diff, verification report, capability diff, safety diff, provenance diff, and machine-readable output",
@@ -53,7 +53,7 @@
       "document": "PKG4",
       "fixture": "docs/artifacts/phase-12/fixtures/package/accepted-package-artifacts.json",
       "governing_doc": "docs/phase-12-build-package-and-artifact-system/168-pkg4-package-manager-specification.md",
-      "package_id": "gravity/http",
+      "package_id": "uniform/http",
       "task_id": "P12-D168"
     },
     {
@@ -114,7 +114,7 @@
     },
     {
       "artifact_hash": "sha256:da32cb017039531c7e8d762c6ff9fafb77e3b2b60d671040f509d4adf57c0922",
-      "artifact_id": "registry:gravity-public:support-agent",
+      "artifact_id": "registry:uniform-public:support-agent",
       "artifact_kind": "package-artifacts-artifact",
       "coverage": [
         "registry record tracks access policy, index signatures, latent states, publish review, yank or revocation history, mirror attestation, and registry source lock entries",

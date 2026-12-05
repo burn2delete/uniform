@@ -1,14 +1,14 @@
 {:task-id :P02-D030
- :document "docs/phase-02-safety/030-safe1-safe-gravity-semantics.md"
+ :document "docs/phase-02-safety/030-safe1-safe-uniform-semantics.md"
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe1-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity"
- :artifact-kind :gravity/stage0-safety-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/safety-outcomes.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe1-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-outcomes.uform"
+ :artifact-kind :uniform/stage0-safety-artifact
  :document-coverage {:required-outcomes [:proven-safe
                                          :runtime-checked
                                          :rejected
@@ -34,28 +34,28 @@
                      "An unsafe island records owner, reason, invariant, review policy, effects, capabilities, and safe wrapper boundary."
                      "Generated-code provenance and optimization check-erasure proof records survive the safety artifact boundary."
                      "Dependency safety mode records reject weaker or unaudited dependencies."]
- :rejected-diagnostics [{:fixture "typed-safe1-no-outcome.gravity"
+ :rejected-diagnostics [{:fixture "typed-safe1-no-outcome.uform"
                          :diagnostic "SAFE1-NO-OUTCOME"}
-                        {:fixture "typed-safe1-proof-missing.gravity"
+                        {:fixture "typed-safe1-proof-missing.uform"
                          :diagnostic "SAFE1-PROOF-MISSING"}
-                        {:fixture "typed-safe1-check-missing.gravity"
+                        {:fixture "typed-safe1-check-missing.uform"
                          :diagnostic "SAFE1-CHECK-MISSING"}
-                        {:fixture "typed-safe1-check-illegal.gravity"
+                        {:fixture "typed-safe1-check-illegal.uform"
                          :diagnostic "SAFE1-CHECK-ILLEGAL"}
-                        {:fixture "typed-safe1-unsafe-policy.gravity"
+                        {:fixture "typed-safe1-unsafe-policy.uform"
                          :diagnostic "SAFE1-UNSAFE-POLICY"}
-                        {:fixture "typed-safe1-unsafe-metadata.gravity"
+                        {:fixture "typed-safe1-unsafe-metadata.uform"
                          :diagnostic "SAFE1-UNSAFE-METADATA"}
-                        {:fixture "typed-safe1-generated-provenance.gravity"
+                        {:fixture "typed-safe1-generated-provenance.uform"
                          :diagnostic "SAFE1-GENERATED-PROVENANCE"}
-                        {:fixture "typed-safe1-optimization-proof.gravity"
+                        {:fixture "typed-safe1-optimization-proof.uform"
                          :diagnostic "SAFE1-OPTIMIZATION-PROOF"}
-                        {:fixture "typed-safe1-dependency-mode.gravity"
+                        {:fixture "typed-safe1-dependency-mode.uform"
                          :diagnostic "SAFE1-DEPENDENCY-MODE"}]
- :validation [{:command "clojure -M:gravity safety bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity"
-               :result "emitted :gravity/stage0-safety-artifact covering SAFE1 required outputs"}
+ :validation [{:command "clojure -M:uniform safety bootstrap/clojure/fixtures/accepted/safety-outcomes.uform"
+               :result "emitted :uniform/stage0-safety-artifact covering SAFE1 required outputs"}
               {:command "clojure -M -e safety-artifact-summary"
-               :result ":gravity/stage0-safety-artifact safety.outcomes :complete 4 1 1"}
+               :result ":uniform/stage0-safety-artifact safety.outcomes :complete 4 1 1"}
               {:command "clojure -M:test"
                :result "27 tests, 1351 assertions, 300 rejected fixtures"}]
  :residual-risks ["SAFE1 document coverage is complete only for the stage0 safety artifact boundary."

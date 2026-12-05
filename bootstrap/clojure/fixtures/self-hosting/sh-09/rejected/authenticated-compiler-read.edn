@@ -1,4 +1,4 @@
-{:schema :gravity/sh09-authenticated-compiler-read-rejections-v1
+{:schema :uniform/sh09-authenticated-compiler-read-rejections-v1
  :cases
  [{:id :undeclared-effect
    :module-effects []

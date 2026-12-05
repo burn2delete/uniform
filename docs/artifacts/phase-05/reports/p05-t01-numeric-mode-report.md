@@ -17,7 +17,7 @@ Status: complete (stage0 numeric mode capability)
 - `docs/phase-02-safety/044-safe15-safety-proof-and-certificate-model.md`
 - `docs/phase-01-core-language/015-l5-type-system-specification.md`
 - `docs/phase-01-core-language/016-l6-effect-system-specification.md`
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`
 - `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`
@@ -28,13 +28,13 @@ Status: complete (stage0 numeric mode capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity`
-- rejected `math-numeric-*.gravity`, `math-mode-*.gravity`, and
-  `math-float-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform`
+- rejected `math-numeric-*.uform`, `math-mode-*.uform`, and
+  `math-float-*.uform` fixtures
 
-The `numeric-modes` command emits `:gravity/stage0-numeric-mode-artifact`.
+The `numeric-modes` command emits `:uniform/stage0-numeric-mode-artifact`.
 The artifact includes a numeric kind lattice, conversion rule table, profile
 support matrix, numeric mode environment, precision contract table, mode
 inheritance trace, provider eligibility report, floating manifests, target
@@ -44,13 +44,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity
+clojure -M:uniform numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-numeric-mode-artifact,
+{:kind :uniform/stage0-numeric-mode-artifact,
  :pass :numeric-mode-validation,
  :output :numeric-mode-table,
  :status :complete,

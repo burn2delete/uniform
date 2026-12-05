@@ -66,14 +66,14 @@
  {:paths 10055,
   :blob-and-mode-identities :all-unchanged,
   :only-added-paths
-  ["bootstrap/clojure/test/gravity/types/set_equality_joins_test.clj"
+  ["bootstrap/clojure/test/uniform/types/set_equality_joins_test.clj"
    "specs/accounting-removal/set-equality-joins-census.edn"
    "specs/accounting-removal/set-equality-joins.md"],
   :PR631-tests-and-source-records :unchanged,
   :production-existing-tests-models-fixtures-and-denied-selector
   :unchanged},
  :verified-artifacts
- {"bootstrap/clojure/test/gravity/types/set_equality_joins_test.clj"
+ {"bootstrap/clojure/test/uniform/types/set_equality_joins_test.clj"
   "23a463a32be97259b910756cc1b47fec29719156f24c76be853c532258237af4",
   "specs/accounting-removal/set-equality-joins-census.edn"
   "91061d74b87e20ac8e12f982164b7117078c2fa3b7bd9787251250df665b4830",
@@ -129,8 +129,8 @@
   "60b196ef9ef6b0d65555327b049c4232d71cd8e003a97793b15401157a64efc0",
   :raw-adaptations
   [{:before
-    "gravity.self-hosting.sh01-checked-bare-set-equality-mixed-ledger-test",
-    :after "gravity.types.set-equality-joins-test",
+    "uniform.self-hosting.sh01-checked-bare-set-equality-mixed-ledger-test",
+    :after "uniform.types.set-equality-joins-test",
     :occurrences 1,
     :assessment :semantic-namespace-rename}
    {:before "sh08-dse-derive",
@@ -208,7 +208,7 @@
   :all-file-hashes-arguments-and-form-hashes-verified true,
   :details
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :sha256
     "901b55390c957c2eadeb68332a20647c8f12246dbf2a54f36e445897c03b4472",
     :definitions
@@ -233,7 +233,7 @@
       :arguments [calls edges nodes type-table function-types module],
       :form-sha256
       "a60cb7ae54ec93c7e8df10f6350f8e27a0eaf212b662a7ec45405588f00577b2"}]}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :sha256
     "0f507467aec793394827bc0fcc5a4b86de2b3662e8d3aac3898262df79b142a5",
     :definitions
@@ -255,7 +255,7 @@
       :form-sha256
       "0468a445f18caf43e7521028afa3247ec25998aa84e69d97d6d07ca821d5fcf1"}]}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :sha256
     "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
     :definitions

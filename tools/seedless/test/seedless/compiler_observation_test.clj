@@ -3,7 +3,7 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is use-fixtures]]
-            [gravity.compiler-probe :as probe]
+            [uniform.compiler-probe :as probe]
             [seedless.compiler-observation :as compiler]
             [seedless.github :as gh]
             [seedless.workflow :as w]
@@ -17,7 +17,7 @@
     (with-redefs [rt/event! (fn [& _])
                   probe/input-paths ["module.clj"]
                   probe/frontend-support-input-paths []]
-      (with-redefs-fn {(ns-resolve 'gravity.compiler-probe 'frontend-host-namespaces) []}
+      (with-redefs-fn {(ns-resolve 'uniform.compiler-probe 'frontend-host-namespaces) []}
         test))))
 
 (defn context []
@@ -27,10 +27,10 @@
 (deftest type-replay-uses-current-c7-and-refuses-stale-core
   (let [root (get-in (context) [:config :repo-dir])
         c7 (io/file root probe/c7-source-path)
-        upstream (io/file (.getParentFile c7) "core.gravity")
-        snapshot (ns-resolve 'gravity.compiler-probe 'replay-inputs)
-        rerun (ns-resolve 'gravity.compiler-probe 'rerun-types)
-        api (ns-resolve 'gravity.compiler-probe 'api)
+        upstream (io/file (.getParentFile c7) "core.uform")
+        snapshot (ns-resolve 'uniform.compiler-probe 'replay-inputs)
+        rerun (ns-resolve 'uniform.compiler-probe 'rerun-types)
+        api (ns-resolve 'uniform.compiler-probe 'api)
         request {:canonical-core-artifact {:artifact-id "verified-core"}
                  :module-type-inputs {:module-requests [{:imported "verified-core"}]}}
         checkpoint {:subject {:core-artifact-id "verified-core" :core-verification :passed}
@@ -203,7 +203,7 @@
                        (assoc-in raw [:failure :diagnostic :reason] :another-cause)
                        (assoc-in raw [:failure :id] "P18T04007")
                        (assoc-in raw [:failure :kind] :environment)
-                       (assoc-in raw [:failure :source] "different.gravity")
+                       (assoc-in raw [:failure :source] "different.uform")
                        (assoc-in raw [:terminal :status] :timeout)
                        (assoc-in raw [:route :closure] [(first (get-in raw [:route :closure]))])]]
         (is (= :blocked (:status (compiler/classify-observation cwd invalid)))))
@@ -1009,37 +1009,37 @@
 (deftest frontend-host-inputs-follow-owner-relative-and-multi-resource-loads
   (let [ctx (context) cwd (get-in ctx [:config :repo-dir])
         source-root "bootstrap/clojure/src"
-        fixture-file (io/file cwd source-root "gravity/fixture.clj")
-        outer-file (io/file cwd source-root "gravity/host_fixture/outer.clj")
-        nested-file (io/file cwd source-root "gravity/host_fixture/nested.clj")
-        sibling-file (io/file cwd source-root "gravity/host_fixture/sibling.clj")]
+        fixture-file (io/file cwd source-root "uniform/fixture.clj")
+        outer-file (io/file cwd source-root "uniform/host_fixture/outer.clj")
+        nested-file (io/file cwd source-root "uniform/host_fixture/nested.clj")
+        sibling-file (io/file cwd source-root "uniform/host_fixture/sibling.clj")]
     (try
       (doseq [[file source] [[fixture-file
-                              (str "(ns gravity.fixture)\n"
-                                   "(load \"/gravity/host_fixture/outer\" "
-                                   "\"/gravity/host_fixture/sibling\")\n")]
+                              (str "(ns uniform.fixture)\n"
+                                   "(load \"/uniform/host_fixture/outer\" "
+                                   "\"/uniform/host_fixture/sibling\")\n")]
                              [outer-file "(load \"nested\")\n"]
                              [nested-file "(def nested-value :before)\n"]
                              [sibling-file "(def sibling-value true)\n"]]]
         (io/make-parents file)
         (spit file source))
-      (with-redefs-fn {(ns-resolve 'gravity.compiler-probe 'frontend-host-namespaces)
-                       ['gravity.fixture]
-                       (ns-resolve 'gravity.compiler-probe 'frontend-host-source-roots)
+      (with-redefs-fn {(ns-resolve 'uniform.compiler-probe 'frontend-host-namespaces)
+                       ['uniform.fixture]
+                       (ns-resolve 'uniform.compiler-probe 'frontend-host-source-roots)
                        [source-root]}
         (fn []
           (let [paths (probe/frontend-host-input-paths cwd)
                 before (probe/frontend-host-input-id cwd)]
-            (is (every? (set paths) ["bootstrap/clojure/src/gravity/fixture.clj"
-                                     "bootstrap/clojure/src/gravity/host_fixture/outer.clj"
-                                     "bootstrap/clojure/src/gravity/host_fixture/nested.clj"
-                                     "bootstrap/clojure/src/gravity/host_fixture/sibling.clj"]))
+            (is (every? (set paths) ["bootstrap/clojure/src/uniform/fixture.clj"
+                                     "bootstrap/clojure/src/uniform/host_fixture/outer.clj"
+                                     "bootstrap/clojure/src/uniform/host_fixture/nested.clj"
+                                     "bootstrap/clojure/src/uniform/host_fixture/sibling.clj"]))
             (spit nested-file "(def nested-value :after)\n")
             (is (not= before (probe/frontend-host-input-id cwd)))
-            (spit fixture-file "(ns gravity.fixture)\n")
+            (spit fixture-file "(ns uniform.fixture)\n")
             (let [after-removal (probe/frontend-host-input-paths cwd)]
-              (is (not (some #{"bootstrap/clojure/src/gravity/host_fixture/outer.clj"
-                               "bootstrap/clojure/src/gravity/host_fixture/nested.clj"}
+              (is (not (some #{"bootstrap/clojure/src/uniform/host_fixture/outer.clj"
+                               "bootstrap/clojure/src/uniform/host_fixture/nested.clj"}
                              after-removal)))
               (is (not= before (probe/frontend-host-input-id cwd)))))))
       (finally (fixture/delete-tree! (:root ctx))))))
@@ -1317,18 +1317,18 @@
   ;; Transport coverage with supplied headers, not compiler acceptance evidence.
   (let [roots (mapv (fn [index id]
                       {:component-id id
-                       :source-path (str "language/compiler/src/gravity/cohort_" index ".gravity")
+                       :source-path (str "language/compiler/src/uniform/cohort_" index ".uform")
                        :dependencies []})
                     (range) probe/cohort)
         imported {:component-id :required-import
-                  :source-path "language/compiler/src/gravity/required.gravity" :dependencies []}
+                  :source-path "language/compiler/src/uniform/required.uform" :dependencies []}
         optional {:component-id :optional-broken
-                  :source-path "language/compiler/src/gravity/optional_broken.gravity" :dependencies []}
-        headers (into {:required-import {:module 'gravity.required :requires []}}
+                  :source-path "language/compiler/src/uniform/optional_broken.uform" :dependencies []}
+        headers (into {:required-import {:module 'uniform.required :requires []}}
                       (map-indexed (fn [index component]
                                      [(:component-id component)
-                                      {:module (symbol (str "gravity.cohort-" index))
-                                       :requires (if (zero? index) [{:module 'gravity.required}] [])}]) roots))
+                                      {:module (symbol (str "uniform.cohort-" index))
+                                       :requires (if (zero? index) [{:module 'uniform.required}] [])}]) roots))
         visited (atom [])]
     (with-redefs-fn {#'probe/module-header
                      (fn [_ component]
@@ -1337,23 +1337,23 @@
                            (throw (ex-info "Unselected optional source must not be parsed" {}))))}
       #(let [closure (#'probe/source-closure "/transport-fixture" (conj roots imported optional))]
          (is (= (into [:required-import] probe/cohort) (mapv :component-id closure)))
-         (is (= ['gravity.required] (:source-imports (second closure))))
+         (is (= ['uniform.required] (:source-imports (second closure))))
          (let [paths (probe/frontend-input-paths "/transport-fixture" closure)]
-           (is (some #{"language/compiler/src/gravity/required.gravity"} paths))
-           (is (not (some #{"language/compiler/src/gravity/optional_broken.gravity"} paths))))
+           (is (some #{"language/compiler/src/uniform/required.uform"} paths))
+           (is (not (some #{"language/compiler/src/uniform/optional_broken.uform"} paths))))
          (is (not (some #{:optional-broken} @visited)))))
     (with-redefs-fn {#'probe/module-header
                      (fn [_ component]
                        (cond-> (get headers (:component-id component))
                          (= :required-import (:component-id component))
-                         (assoc :module 'gravity.different)))}
+                         (assoc :module 'uniform.different)))}
       #(is (thrown-with-msg? Exception #"different namespace"
                              (#'probe/source-closure "/transport-fixture" (conj roots imported optional)))))))
 
 (deftest frontend-inputs-follow-the-selected-import-closure
   (let [ctx (context) cwd (get-in ctx [:config :repo-dir])
-        consumer "language/compiler/src/gravity/consumer.gravity"
-        imported "language/compiler/src/gravity/required.gravity"
+        consumer "language/compiler/src/uniform/consumer.uform"
+        imported "language/compiler/src/uniform/required.uform"
         closure [{:component-id :consumer :source-path consumer}
                  {:component-id :required :source-path imported}]]
     (try
@@ -1377,7 +1377,7 @@
 (deftest probe-forwards-the-existing-import-products-without-substituting-facts
   ;; Supplied products exercise transport identity; the real probe must produce
   ;; and verify them through the full source route before this handoff.
-  (let [component {:component-id :consumer :source-imports ['gravity.required]}
+  (let [component {:component-id :consumer :source-imports ['uniform.required]}
         resolution {:status :accepted :artifact :supplied-c5-product}
         imported-request {:canonical-core-artifact :supplied-verified-producer-wrapper}
         core {:status :accepted :artifact :supplied-consumer-core}
@@ -1386,12 +1386,12 @@
         context {:canonical-core-artifact :supplied-authenticated-wrapper}
         calls (atom [])]
     (is (identical? resolution (first (:module-artifacts
-                                       (probe/module-inputs component {'gravity.required resolution})))))
+                                       (probe/module-inputs component {'uniform.required resolution})))))
     (with-redefs-fn {#'probe/type-api
                      (fn [function & args]
                        (swap! calls conj [function args])
                        (case function coordinator-verification coordinator b47-context context))}
-      #(let [request (#'probe/type-request component core report {'gravity.required imported-request})]
+      #(let [request (#'probe/type-request component core report {'uniform.required imported-request})]
          (is (identical? imported-request (first (get-in request [:module-type-inputs :module-requests]))))
          (is (= :supplied-authenticated-wrapper (:canonical-core-artifact request)))
          (is (identical? context (:b47-context request)))
@@ -1400,7 +1400,7 @@
                 (mapv (fn [[function args]] [function (vec args)]) @calls)))))))
 
 (deftest probe-blocks-imports-without-their-required-produced-results
-  (let [component {:component-id :consumer :source-imports ['gravity.required]}]
+  (let [component {:component-id :consumer :source-imports ['uniform.required]}]
     (is (= :missing-module-product
            (try (probe/module-inputs component {}) nil
                 (catch Exception exception (:reason (ex-data exception))))))

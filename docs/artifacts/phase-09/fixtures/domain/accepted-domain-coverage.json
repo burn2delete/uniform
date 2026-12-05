@@ -1,6 +1,6 @@
 {
   "kind": "domain-coverage-input",
-  "package": "gravity.phase09.domain",
+  "package": "uniform.phase09.domain",
   "module": "domain-coverage-smoke",
   "domain_slice_manifest": {
     "packet": "domain-slice-v1",
@@ -29,7 +29,7 @@
     ],
     "incumbent_comparison": [
       "records incumbent language or DSL family",
-      "records supported Gravity slice",
+      "records supported Uniform slice",
       "records provider boundaries that remain external"
     ],
     "profile_matrix": {
@@ -645,7 +645,7 @@
         "schema": "component, route, API, and form schemas recorded",
         "package": "web bundle artifact records dependencies and source map",
         "numeric": "web numeric behavior records target differences",
-        "sourcemap": "diagnostics map to Gravity source",
+        "sourcemap": "diagnostics map to Uniform source",
         "conformance": "accepted form flow and taint rejection fixture exist"
       }
     },
@@ -2212,7 +2212,7 @@
         "capability": "tool, model, and service nodes require grants",
         "human_review": "human-review node and policy graph recorded",
         "replay": "nondeterminism and decisions recorded for replay",
-        "generated": "generated Gravity source or MIR passes compiler checks",
+        "generated": "generated Uniform source or MIR passes compiler checks",
         "mapping": "diagnostics map back to visual nodes and edges",
         "migration": "graph/schema changes require compatibility record"
       }

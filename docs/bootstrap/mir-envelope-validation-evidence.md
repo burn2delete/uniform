@@ -6,7 +6,7 @@ bounded extraction. Its source parent is reviewed pending candidate
 d95ac45fe2f52ebf11cdb0a0ecb5f0dd909b8108, in draft PR821. Parent
 review, checks and CI do not transfer acceptance to this increment.
 
-The native validate-module-envelope! body moves from Bootstrap into gravity.mir,
+The native validate-module-envelope! body moves from Bootstrap into uniform.mir,
 along with its two module/function key-schema sets. Four live owner Vars
 provide parameter lookup, require, type-sensitive structure comparison and pass
 contract records. The two schema data values are read at each wrapper call;
@@ -24,12 +24,12 @@ runtime-check, source authentication and admission decisions.
 
 These are the seed's native schemas and relative rules, not canonical C11
 schemas or authentication. Fields and diagnostic names containing
-authenticated, gravity-owned, pending or constructed are supplied native data.
+authenticated, uniform-owned, pending or constructed are supplied native data.
 Matching them confers no certificate or admission. Existing single-function,
 single-conditional scope records and their fields remain unchanged; this
 extraction adds no input quota, work accounting or new supported family.
 
-The real paired normalized Gravity fixtures and current Gravity C11 builder
+The real paired normalized Uniform fixtures and current Uniform C11 builder
 execute through the ordinary fixed seed and emit MIR. Native envelope parity
 accepts each extension and returns sh12:branch-join:if as the return id.
 Changing the emitted source-Core link rejects C11-MODULE, missing

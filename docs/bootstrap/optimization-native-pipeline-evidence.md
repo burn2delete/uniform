@@ -5,7 +5,7 @@
 D1/D2/D3/D6/D8/D9, C1/C11/C12/C13/C15, SAFE15, PERF10, BOOT8 and
 TEST2 govern this extraction. Move the complete existing native C13 source
 and file artifact assembly, artifact projection, override views, diagnostic
-catalog, ordered validation and capability projection into gravity.optimization.
+catalog, ordered validation and capability projection into uniform.optimization.
 Keep all existing predicate, record, serialization, diagnostic, callback and
 function-root evaluation behavior. Existing facade and leaf entry points remain
 compatibility APIs; their operations context and policy remain unchanged.
@@ -30,7 +30,7 @@ Suppliers are trusted seed implementation dependencies, not proof providers.
 
 The clean baseline is 4bf83407647813cbef54573571e0f31a2d7062b4, tree
 ab5c919736425314245e4810ca632cf14fb8ec84. Before source edits, the original
-public C13 fixture constructor reads two actual files (.gravity and .qst),
+public C13 fixture constructor reads two actual files (.uform and .qst),
 emits complete native artifacts and rejects fourteen altered artifacts per
 spelling. Full source/module/parent/artifact/projection/refusal records and
 recomputed identities are retained. Parent verification labels are the existing
@@ -40,7 +40,7 @@ Prove complete serialized and parsed before/after equality and exact clean
 source identities. Reconstruct every moved whole body and old wrapper; preserve
 ordered calls, private and public late roots, original returns and exceptions.
 Add focused native pipeline and adversarial refusal tests. Retain actual current
-Gravity equality-fold execution and C13-VERIFY output-drift rejection in the
+Uniform equality-fold execution and C13-VERIFY output-drift rejection in the
 existing Optimization pipeline suite. Run affected composition, boundary,
 lint and contract checks, independent exact-source review, own CI/artifact
 verification and immediate exact clean current-main preflight.
@@ -57,7 +57,7 @@ The native C13 contract declares its new Optimization dependency; its public
 facade and dynamic operations context remain unchanged.
 
 The original C13 tests pass 4 tests/71 assertions. Added callback-root and
-refusal-order controls bring that suite to 8/115. The unchanged real Gravity
+refusal-order controls bring that suite to 8/115. The unchanged real Uniform
 fold/output-drift tests and updated API contract pass 5/158. Language and
 ownership checks pass 48/1190 with no skipped namespace. Independent original
 observations execute in clean D066 source whose complete native C13 sources

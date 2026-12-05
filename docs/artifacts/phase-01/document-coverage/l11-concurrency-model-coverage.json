@@ -7,7 +7,7 @@
         "task scope graph",
         "scheduler capability facts"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.uform"
     }
   ],
   "document": "L11",
@@ -15,31 +15,31 @@
   "rejected": [
     {
       "diagnostic": "L11-DATA-RACE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-data-race.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-data-race.uform"
     },
     {
       "diagnostic": "L11-BORROW-TASK",
-      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-borrow-task.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-borrow-task.uform"
     },
     {
       "diagnostic": "L11-TASK-SCOPE",
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-task-scope.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-task-scope.uform"
     },
     {
       "diagnostic": "L11-SCHEDULER",
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-scheduler-profile.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-scheduler-profile.uform"
     },
     {
       "diagnostic": "L11-ATOMIC-ORDER",
-      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-atomic-order.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-atomic-order.uform"
     },
     {
       "diagnostic": "L11-REPLAY-RACE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-replay-race.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-replay-race.uform"
     },
     {
       "diagnostic": "L11-GPU-BARRIER",
-      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-gpu-barrier.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l11/rejected-gpu-barrier.uform"
     }
   ]
 }

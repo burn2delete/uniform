@@ -102,8 +102,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Explicit B51 digest-algorithm migration
 
@@ -131,7 +131,7 @@ C11 printing is forbidden as the B51 declared-digest algorithm.
 The exact B51 hash input remains:
 
 ```text
-{:domain :gravity/sh07-declared-digest-v1
+{:domain :uniform/sh07-declared-digest-v1
  :purpose request.purpose
  :preimage request.preimage}
 ```
@@ -148,7 +148,7 @@ name          sh07-declared-digest-hash
 arity         1
 effects       #{}
 capabilities  #{}
-input         one admitted bounded canonical Gravity value
+input         one admitted bounded canonical Uniform value
 output        canonical sha256: digest-id
 semantics     reader-canonical-hash(input)
 ```
@@ -403,8 +403,8 @@ not invoke itself.
 The exact Root-8 boundary is:
 
 ```text
-{:artifact :gravity/sh07-b51-entrypoint-result-v18
- :domain :gravity/sh07-b51-entrypoint-abi-v18
+{:artifact :uniform/sh07-b51-entrypoint-result-v18
+ :domain :uniform/sh07-b51-entrypoint-abi-v18
  :schema-version 18
  :status :boundary-rejected
  :tag :rejection-finalizer-boundary-rejected
@@ -466,8 +466,8 @@ Each row expands to this exact six-key envelope and exact four-key inner value,
 substituting only the row's literal root, tag, and closed reason union:
 
 ```text
-{:artifact :gravity/sh07-b51-entrypoint-result-v18
- :domain :gravity/sh07-b51-entrypoint-abi-v18
+{:artifact :uniform/sh07-b51-entrypoint-result-v18
+ :domain :uniform/sh07-b51-entrypoint-abi-v18
  :schema-version 18
  :status :boundary-rejected
  :tag exact-row-tag
@@ -487,7 +487,7 @@ inner schemas and reason vocabularies.
 
 ## Host sequence and compatibility delta
 
-The success host sequence is unchanged except for mandatory Gravity digest
+The success host sequence is unchanged except for mandatory Uniform digest
 recomputation:
 
 ```text
@@ -574,7 +574,7 @@ failure even if its diagnostic is well shaped.
 
 ### Digest and Root-4/Root-5 authority evidence
 
-Host-versus-Gravity parity covers fixed scalar, number, text, collection,
+Host-versus-Uniform parity covers fixed scalar, number, text, collection,
 ordering, internal-reference, all-purpose/all-outcome, failure, and exact-bound
 vectors. At least one admitted witness proves C11-print and
 `reader-canonical-hash` differ and B51 selects only the latter.
@@ -652,7 +652,7 @@ proof-contract, or pin edit belongs in this candidate.
 
 The host remains source reader, strict decoder, SH-06/B47 host, Stage2
 executor, runtime-check host, digest transport, and observer. Host
-`reader-canonical-hash` is parity/transport evidence, never Gravity authority
+`reader-canonical-hash` is parity/transport evidence, never Uniform authority
 without root recomputation.
 
 The builtin is not general cryptography, signatures, keys, entropy, receipts,

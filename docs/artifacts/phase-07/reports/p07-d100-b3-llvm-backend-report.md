@@ -10,14 +10,14 @@ Status: complete (stage0 B3 LLVM backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b3-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b3-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d100-b3-llvm-backend-proof.edn`
 
 The `backend-b3-llvm-document` command emits
-`:gravity/stage0-b3-llvm-backend-document-artifact` from the current P07-T02
+`:uniform/stage0-b3-llvm-backend-document-artifact` from the current P07-T02
 native lowering artifact. It records B3 target/data-layout pinning, LLVM IR
 records, proof-gated metadata policy, pointer/ownership/memory preservation,
 numeric/floating lowering, atomic/volatile ordering, runtime/ABI helper
@@ -28,13 +28,13 @@ proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b3-llvm-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b3-llvm-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b3-llvm-backend-document-artifact,
+{:kind :uniform/stage0-b3-llvm-backend-document-artifact,
  :task "P07-D100",
  :artifact-id "sha256:95a7aa1c57d6f2b15f0f651b8f6c59a0c029106f878ba370d2b631142b855b96",
  :document-set ["B3"],
@@ -51,7 +51,7 @@ sha256:aac51a9351372d2c7778105ed7feb9905510e76186b472d106d2c9b88be67020
 ```
 
 ```text
-clang -target x86_64-unknown-linux-gnu -x ir -S -o /tmp/gravity-p07-b3.s /tmp/gravity-p07-b3.ll
+clang -target x86_64-unknown-linux-gnu -x ir -S -o /tmp/uniform-p07-b3.s /tmp/uniform-p07-b3.ll
 passed
 ```
 

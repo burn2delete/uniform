@@ -13,7 +13,7 @@ Task: `P00-T05` - Change-control workflow
 - `docs/source-concepts.md`
 - `docs/document-sequence.md`
 - `docs/phase-00-foundation-and-thesis/README.md`
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`
 - `docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md`

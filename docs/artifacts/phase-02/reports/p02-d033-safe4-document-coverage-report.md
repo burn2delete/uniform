@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D033`
 Status: complete (stage0 SAFE4 capability)
 
-SAFE4 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.gravity`
+SAFE4 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.uform`
 and `docs/artifacts/phase-02/memory-safety/stage0-safe4-document-coverage-proof.edn`.
 The stage0 artifact records region lifetime, arena generation, reset
 invalidation, provider declaration, and cleanup evidence.

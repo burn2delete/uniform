@@ -1,3 +1,0 @@
-(ns self-hosting.sh08.function-quoted-data-decimal
-  (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn invalid [] '1.25)

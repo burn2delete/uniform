@@ -20,8 +20,8 @@ compiler-free controls. Commit
 `6c275b7aa8e3ba62b150d601c5a8ad6aa4682e10` preserves the original PR head as
 an ancestry-only second parent; it does not replay the stale PR tree.
 
-The changed Gravity source is
-`bootstrap/gravity/src/gravity/bootstrap/syntax.gravity`. Its resulting
+The changed Uniform source is
+`bootstrap/uniform/src/uniform/bootstrap/syntax.uform`. Its resulting
 SHA-256 is
 `a5554ba54b53fc0b75eabd115eb2cc703bb6acaa6e3c7e3fd5ea33fc44973710`.
 Relative to the current base, the source diff is exactly two deleted lines:
@@ -39,13 +39,13 @@ separate downstream obligations.
 ## Compiler-free controls
 
 The new test
-`bootstrap/clojure/test/gravity/syntax/reader_revision_test.clj` reads only
+`bootstrap/clojure/test/uniform/syntax/reader_revision_test.clj` reads only
 the seven pure current-source predicates with read-eval disabled in a
 temporary namespace. It does not load Bootstrap or construct a source Reader
 result.
 
 ```text
-clojure -J-Xmx256m -M:dev-test --namespace gravity.syntax.reader-revision-test
+clojure -J-Xmx256m -M:dev-test --namespace uniform.syntax.reader-revision-test
 ```
 
 Natural exit 0: 3 tests / 58 assertions, 0 failures, 0 errors. The controls
@@ -60,7 +60,7 @@ The test source SHA-256 is
 The required language-boundary gate was also run:
 
 ```text
-clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Natural exit 0: 6 tests / 11 assertions; boundary validation reported 0

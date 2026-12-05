@@ -1,5 +1,5 @@
-PASS accepted bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity :: gravity stage0 check passed: backend.artifact-emission
-PASS accepted bootstrap/clojure/fixtures/accepted/backend-artifact-emission.qst :: gravity stage0 check passed: backend.artifact-emission
+PASS accepted bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform :: uniform stage0 check passed: backend.artifact-emission
+PASS accepted bootstrap/clojure/fixtures/accepted/backend-artifact-emission.qst :: uniform stage0 check passed: backend.artifact-emission
 PASS rejected backend-b13-conformance B13-CONFORMANCE
 PASS rejected backend-b13-evidence B13-EVIDENCE
 PASS rejected backend-b13-graph B13-GRAPH

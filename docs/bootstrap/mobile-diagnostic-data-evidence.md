@@ -3,10 +3,10 @@
 ## Contract boundary
 
 D1, D2, D3, D8, D9, C1, C15, B1, B12, B13, B14, BOOT8 and TEST2 govern
-this extraction. Three existing native functions move to gravity.backend.mobile:
+this extraction. Three existing native functions move to uniform.backend.mobile:
 source-overrides, missing-policy and domain-anchor. Native module metadata and
 diagnostic ids produce borrowed overrides, missing-policy labels and domain
-anchors. The backend id remains :gravity.backend/mobile, distinct from the
+anchors. The backend id remains :uniform.backend/mobile, distinct from the
 hosted profile and iOS target. The stage imports only clojure.core; Bootstrap
 consumes it through wrappers that preserve late Var interposition.
 
@@ -29,7 +29,7 @@ deterministic serialization and stage/wrapper interposition remain observable.
 Frozen-parent/candidate captures compare six complete original serialized
 records, recompute source/input digests and retain ten actual override
 refusals. The baseline completed at the clean Query source parent before any
-Mobile edit. No Gravity source, compiler mode, source pin, callback policy or
+Mobile edit. No Uniform source, compiler mode, source pin, callback policy or
 admission fact changed to obtain this evidence.
 
 ## Unsupported boundaries

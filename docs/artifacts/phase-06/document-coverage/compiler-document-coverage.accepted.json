@@ -140,7 +140,7 @@
       ],
       "document": "C11",
       "fixture": "docs/artifacts/phase-06/fixtures/compiler/accepted-compiler-architecture.json",
-      "governing_doc": "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md",
+      "governing_doc": "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md",
       "task_id": "P06-D090"
     },
     {
@@ -298,7 +298,7 @@
       "diagnostic": "C5-UNRESOLVED",
       "document": "C5",
       "fixture": "docs/artifacts/phase-06/fixtures/compiler/rejected-c5-unresolved.json",
-      "missing_fact": "gravity.user/missing",
+      "missing_fact": "uniform.user/missing",
       "task_id": "P06-D084"
     },
     {

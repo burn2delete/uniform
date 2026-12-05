@@ -15,13 +15,13 @@ authenticates the required source population. The existing public development
 ingress tests already cover genuine paired Core products and coherently
 rehashed Core substitutions. Those fixtures and controls are unchanged.
 
-The existing `gravity.self-hosting.authenticated-artifact-pipeline-test`
+The existing `uniform.self-hosting.authenticated-artifact-pipeline-test`
 namespace now has separate exact selectors for each original
-`sh-07/compiler-exact-keys.gravity` and `.qst` subject:
+`sh-07/compiler-exact-keys.uform` and `.qst` subject:
 
 | Subject | Exact test vars |
 | --- | --- |
-| `.gravity` | `real-owner-gravity-prefix-passes-fresh-replay`, `real-owner-gravity-missing-parent-is-rejected`, `real-owner-gravity-wrong-stage-parent-is-rejected`, `real-owner-gravity-facade-domain-parent-is-rejected`, `real-owner-gravity-foreign-parent-cache-is-rebuilt` |
+| `.uform` | `real-owner-uniform-prefix-passes-fresh-replay`, `real-owner-uniform-missing-parent-is-rejected`, `real-owner-uniform-wrong-stage-parent-is-rejected`, `real-owner-uniform-facade-domain-parent-is-rejected`, `real-owner-uniform-foreign-parent-cache-is-rebuilt` |
 | `.qst` | `real-owner-qst-prefix-passes-fresh-replay`, `real-owner-qst-missing-parent-is-rejected`, `real-owner-qst-wrong-stage-parent-is-rejected`, `real-owner-qst-facade-domain-parent-is-rejected`, `real-owner-qst-foreign-parent-cache-is-rebuilt` |
 
 Each selector constructs its own real prefix. No saved report, artifact, prior
@@ -59,7 +59,7 @@ fixture or Reader file is modified.
 
 ## Actual handoff and dependency closure
 
-All paths below are under `bootstrap/clojure/src/gravity/` unless stated:
+All paths below are under `bootstrap/clojure/src/uniform/` unless stated:
 
 | Boundary | Existing entrypoint and actual selected arguments |
 | --- | --- |
@@ -72,13 +72,13 @@ All paths below are under `bootstrap/clojure/src/gravity/` unless stated:
 | Replay/cache | C2 validator, C3 invocation-aware validator, Macro public verifier, Resolve public verifier with its existing legacy boundary plus invocation, Core public verifier, and actual facade envelope/parent/key/cache functions |
 
 The invocation uses the existing
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity` and exactly
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform` and exactly
 `{:authenticated-envelope-options {:source :development-current}}` alongside
 its `:reader-source-path`. It does not select a new language/profile/fact.
 Dynamic owner plans, their lexically captured helpers, AE source/emitter and
 transitive runtime dispatch remain real dependencies. Before future execution,
 freeze the complete tracked candidate tree, bootstrap load manifest, all
-Clojure/Gravity source/resources, contracts and the four existing subject files;
+Clojure/Uniform source/resources, contracts and the four existing subject files;
 record the Clojure/JDK and actual host execution boundary separately. A short
 constructor-root list is not a complete runtime dependency proof. The private
 source receipt conservatively inventories the entire tracked tree; no sampled
@@ -102,10 +102,10 @@ new selectors unless they are explicitly selected and actually executed.
 
 The next admission operation is independent source review of the frozen patch
 and complete input closure, followed by separately authorized execution of
-`real-owner-gravity-prefix-passes-fresh-replay` alone. Its future command shape
+`real-owner-uniform-prefix-passes-fresh-replay` alone. Its future command shape
 is the existing `clojure -J-Xmx2g -M:dev-test --namespace
-gravity.self-hosting.authenticated-artifact-pipeline-test --exact
-real-owner-gravity-prefix-passes-fresh-replay --fail-fast`, under the unchanged
+uniform.self-hosting.authenticated-artifact-pipeline-test --exact
+real-owner-uniform-prefix-passes-fresh-replay --fail-fast`, under the unchanged
 1,200-second host watchdog used by the paired pilot. This command is NOT RUN.
 The companion positive and each negative require distinct exact selections,
 separate receipts and restoration evidence. No aggregate namespace discovery,

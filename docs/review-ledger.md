@@ -1,12 +1,12 @@
-# Gravity Documentation Review Ledger
+# Uniform Documentation Review Ledger
 
-This ledger tracks the second-pass review requested after the initial 240-document set was written. The review standard is stricter than generation: each document must be read directly, checked against `Gravity Lisp Design.pdf`, improved where needed, and left with enough detail to guide implementation of its slice of the language.
+This ledger tracks the second-pass review requested after the initial 240-document set was written. The review standard is stricter than generation: each document must be read directly, checked against `Uniform Lisp Design.pdf`, improved where needed, and left with enough detail to guide implementation of its slice of the language.
 
 ## Source Anchors
 
 - PDF pages 1-33: language/platform thesis, profiles, syntax, semantics, types, effects, memory, compiler, targets, AI, build/package, capabilities, runtime, self-hosting, standard library, interop, concurrency, examples, macros, compile-time execution, schemas, artifacts, errors, tests, MVP sequence, and final design statement.
 - PDF pages 73-89: elementary-function system, EFIR, EML as proof/search substrate, certified approximations, math modes, interval proof engine, EML search, elementary capability providers, optimization strategy, compiler passes, and verification caution.
-- PDF pages 89-113: safety pillar, safe Gravity contract, profile-aware safety, no undefined behavior, memory providers, borrowing, immutability, initialization, bounds, numeric safety, data-race safety, capabilities, FFI safety, unsafe islands, safety modes, proof-carrying libraries, replaceable built-ins, macro safety, AI tool safety, security effects, taint tracking, supply-chain safety, and safety-preserving optimization.
+- PDF pages 89-113: safety pillar, safe Uniform contract, profile-aware safety, no undefined behavior, memory providers, borrowing, immutability, initialization, bounds, numeric safety, data-race safety, capabilities, FFI safety, unsafe islands, safety modes, proof-carrying libraries, replaceable built-ins, macro safety, AI tool safety, security effects, taint tracking, supply-chain safety, and safety-preserving optimization.
 - PDF pages 114-130: final 240-document sequence, critical first 30, and core dependency chain.
 
 ## Review Criteria
@@ -40,7 +40,7 @@ For a document to be marked verified:
 | 12 - Build, Package and Artifact System | 12 | Verified | Read all 12 docs directly; replaced generic project examples and manifest facts with concrete contracts for project files, build pipelines, artifact identity, package operations, dependency solving, capability manifests, reproducibility, safety audit metadata, private registries, provenance, target matrices, and signing/SBOM verification. |
 | 13 - Tooling and Developer Experience | 13 | Verified | Read all 13 docs directly; replaced repeated generic tooling commands with concrete contracts for CLI, REPL, formatter, linter, LSP, debugger, docs, dev server, registry UX, IR inspector, profiler, safety audit explorer, and AI-assisted development workflows. |
 | 14 - Testing, Verification and Conformance | 13 | Verified | Read all 13 docs directly; replaced generic conformance examples and evidence bundles with concrete fixture families for language, compiler, runtime, profiles, safety, backends, standard library, AI/workflow replay, fuzzing, differential testing, formal verification, performance, and self-hosting. |
-| 15 - Bootstrap and Self-Hosting | 8 | Verified | Read all 8 docs directly; replaced repeated self-hosting stage records with concrete contracts for bootstrap stages, seed compiler scope, self-hosted compiler handoff, compiler-in-Gravity standards, stage compatibility, trusting-trust rebuilds, equivalence checks, and provenance manifests. |
+| 15 - Bootstrap and Self-Hosting | 8 | Verified | Read all 8 docs directly; replaced repeated self-hosting stage records with concrete contracts for bootstrap stages, seed compiler scope, self-hosted compiler handoff, compiler-in-Uniform standards, stage compatibility, trusting-trust rebuilds, equivalence checks, and provenance manifests. |
 | 16 - Standard Library | 20 | Verified | Replaced copied generic library baselines with profile-aware module APIs, effects, capabilities, artifacts, and rejection rules. |
 | 17 - Governance and Evolution | 10 | Verified | Replaced generic RFC records with policy-specific governance artifacts, evidence gates, compatibility surfaces, unsafe audits, and package provenance rules. |
 

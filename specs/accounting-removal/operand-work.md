@@ -29,7 +29,7 @@ All three complete source bodies agree under the census's explicit helper-name
 correspondences. This does not infer helper equivalence or actual cross-stage
 execution. The C7 inferred-call, Effects call-validity and emitter typed-compile
 consumers are unchanged and retain their complete reconstructed descriptor
-comparisons. The scan of tracked Gravity and Clojure implementation sources
+comparisons. The scan of tracked Uniform and Clojure implementation sources
 finds no remaining literal `operand-type-work` reference; this is a literal
 reference observation, not a general proof about generated code or call graphs.
 
@@ -77,7 +77,7 @@ invocation remain local, with the digest in the census.
 The language boundary passed 6 tests / 11 assertions. Contextual lint across the
 two changed Clojure files reports zero errors / 147 warnings, exactly the base
 finding multiset. Canonical docs, full-language roadmap and whitespace checks
-passed. No Bootstrap, Gravity/compiler, authenticated pipeline, C12,
+passed. No Bootstrap, Uniform/compiler, authenticated pipeline, C12,
 Effects/emitter execution, runtime, broker or held selector ran locally.
 
 Keep draft pending coordinator-routed independent source/result disposition and

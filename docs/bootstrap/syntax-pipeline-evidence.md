@@ -3,8 +3,8 @@
 ## Boundary and governing contracts
 
 This increment moves the existing C3 source artifact construction and complete
-reader-to-syntax association verification bodies out of `gravity.bootstrap`
-into `gravity.syntax`. The public stage API is `build [request operations]`,
+reader-to-syntax association verification bodies out of `uniform.bootstrap`
+into `uniform.syntax`. The public stage API is `build [request operations]`,
 `verify [source-path artifact operations]`, and
 `reader-products-authentic? [stream reader boundary invocation operations]`.
 The old bootstrap entry points retain their arities and supply explicit seed
@@ -12,14 +12,14 @@ dependencies. Callable Vars preserve the bootstrap's late interposition.
 
 D1, D2, D3, D9, L1, C1, C2, C3, C15 and TEST2 govern this slice. C3 owns
 syntax construction, spans, origin links, hygiene, metadata, fact invalidation,
-serialization and verifier ordering. The existing Gravity syntax program and
+serialization and verifier ordering. The existing Uniform syntax program and
 reader authentication adapters retain their authority. Supplied operations are
 trusted seed composition dependencies and cannot confer proof authority.
 
 Inputs are decoded source, the explicit source/project context, reader
 selection and invocation, authenticated reader products when internally
 provided, and the existing owning operations. Outputs are the unchanged
-`:gravity/stage0-c3-syntax-object-artifact`, syntax records, ledgers, verifier
+`:uniform/stage0-c3-syntax-object-artifact`, syntax records, ledgers, verifier
 report and serialization records. Stable C2/C3 diagnostic ids and source spans
 remain with the existing diagnostic producers. The stage never loads or
 resolves bootstrap vars; the bootstrap wrapper supplies every dependency.
@@ -31,7 +31,7 @@ text `1` produced two syntax records, a passed syntax verifier, a complete
 capability report and artifact identity
 `sha256:c1e2b235f9efb1087cb1c8ddf2df2f53873853f0cd419b3034d466d11b643859`.
 The full product was captured before editing and compared equal after the
-extraction, not merely by its id. A fresh JVM loads `gravity.syntax` without
+extraction, not merely by its id. A fresh JVM loads `uniform.syntax` without
 loading bootstrap. The direct stage tests construct genuine selected-current
 products for both source extensions, compare compatibility products, and
 recompute verification. They reject actual lexical and C3 shape fixtures and
@@ -57,17 +57,17 @@ Executed development checks:
 
 | Command | Result |
 | --- | --- |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.syntax.pipeline-test --fail-fast` | Five small-product tests passed with 61 assertions; the added full-source case is checked in the combined CI command below |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.bootstrap-compatibility.c3-test --fail-fast` | 9 tests, 99 assertions; passed |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.syntax.pipeline-test --namespace gravity.bootstrap-compatibility.c3-test --fail-fast` | 15 tests, 174 assertions; passed, including six stage tests with 75 assertions |
-| `clojure -J-Xmx512m -M:dev-test --namespace gravity.c3-syntax-verification-test --namespace gravity.c3-syntax-construction-test --namespace gravity.c3-artifact-identity-test` | 12 tests, 163 assertions; passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-ownership-test` | 18 tests, 762 assertions; passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-stage0-leaf-test-runner-test` | 26 tests, 252 assertions; passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions; passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.syntax.pipeline-test --fail-fast` | Five small-product tests passed with 61 assertions; the added full-source case is checked in the combined CI command below |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.bootstrap-compatibility.c3-test --fail-fast` | 9 tests, 99 assertions; passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.syntax.pipeline-test --namespace uniform.bootstrap-compatibility.c3-test --fail-fast` | 15 tests, 174 assertions; passed, including six stage tests with 75 assertions |
+| `clojure -J-Xmx512m -M:dev-test --namespace uniform.c3-syntax-verification-test --namespace uniform.c3-syntax-construction-test --namespace uniform.c3-artifact-identity-test` | 12 tests, 163 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-ownership-test` | 18 tests, 762 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-stage0-leaf-test-runner-test` | 26 tests, 252 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions; passed |
 | `clojure -J-Xmx512m -M tools/ci/run_test.clj` | 11 tests, 101 assertions; passed with CI-pinned clj-kondo |
 | `clojure -J-Xmx512m -M tools/sh_crosswalk_test.clj` | 13 tests, 171 assertions; passed |
 | `clojure -J-Xmx512m -M tools/acceptance_dependencies_test.clj` | 14 tests, 402 assertions; passed |
-| `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj` | 240 documents, 19 phase indexes; passed |
+| `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj` | 240 documents, 19 phase indexes; passed |
 | `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj` | Passed |
 | `clojure -J-Xmx512m -M tools/validate_workstream_governance.clj` | Passed; existing dispositions unchanged |
 | Changed-file lint and `git diff --check` | Passed; no new lint findings |
@@ -90,7 +90,7 @@ rewritten by this reporting update.
 
 This is an incremental stage extraction, not completion of every syntax
 implementation boundary. At this increment, existing syntax helper namespaces
-and SH04 Gravity plan execution, digest/envelope binding and host adaptation
+and SH04 Uniform plan execution, digest/envelope binding and host adaptation
 remained. The [runtime successor](syntax-runtime-evidence.md) moves plan
 execution and digest resolution into the stage. The other
 remaining bootstrap-owned implementation must be accounted for before the

@@ -23,12 +23,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-runtime-image-artifact`
+- artifact kind: `:uniform/stage1-reader-runtime-image-artifact`
 - artifact id: `sha256:64ac61cc75110479f83338aa68eccae7852f9c904bb9c8d2946362444504f736`
 - runtime image artifact id: `sha256:00845bb29fa56663733b750bff275e73bf739ac881c64c299fa39a4a309c7e90`
 - runtime image id: `sha256:48f1b93ed00075759a23a16a4874c6b5af94b0ea93a1800fc11ccd686168ade1`
@@ -43,8 +43,8 @@ clojure -M:gravity stage1-reader-runtime-image bootstrap/clojure/fixtures/accept
 - replaced OS boundaries: `[:os-process-launch :os-filesystem-read :stdout-stream]`
 - machine boundaries: `[:machine-instruction-dispatch :kernel-process-scheduler :artifact-loader]`
 - image fallbacks: `[]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -74,7 +74,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 
 The command proves that runtime image loading, runtime entrypoint installation,
 source mounting, runtime-entrypoint execution, stdout routing, runtime artifact
-emission, and machine-boundary recording are described by the Gravity-authored
+emission, and machine-boundary recording are described by the Uniform-authored
 `stage1-reader-runtime-image` record. The bridge preserves source spans, token
 coverage, form coverage, artifact provenance, runtime-entrypoint routing,
 compiler-driver routing, core-bootstrap builtin coverage, and stage0 form
@@ -108,8 +108,8 @@ $ clojure -M:test
 Ran 174 tests containing 9313 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-runtime-image-artifact
+$ clojure -M:uniform stage1-reader-runtime-image bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-runtime-image-artifact
 ```
 
 ## Artifacts

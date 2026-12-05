@@ -42,9 +42,9 @@ A/B construction executable.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-git-object-evidence-publication-v9-fixture-cycle-erratum-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-pin-free-publication-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-v9-fixture-cycle-erratum-v1.md",
@@ -98,11 +98,11 @@ PLAN-AUTHORITY(C,T) includes:
   :content-object-proof {:oid C :raw-bytes raw-commit-bytes(C)}
 
 EVENT-39(C,T) includes:
-  :product-id H([:gravity/sh07-b51-source-event-product-id-v1
+  :product-id H([:uniform/sh07-b51-source-event-product-id-v1
                  {:ordinal 39
                   :domain :sh06-resolution-binding
                   :consumer
-                  gravity.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding
+                  uniform.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding
                   :source-raw-sha256 DESCRIPTOR-12[:raw-sha256]
                   :product PLAN-AUTHORITY(C,T)}])
 
@@ -137,7 +137,7 @@ ancestor that their identities depend on.
 The accepted fixture remains at the exact existing E2 path:
 
 ```text
-bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn
+bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn
 ```
 
 It remains one strict canonical EDN form plus EOF and remains authenticated by
@@ -146,16 +146,16 @@ schema:
 
 ```clojure
 ACCEPTED-FIXTURE-V2 =
-{:schema :gravity/sh07-b51-contract-predicate-fixture-v2
+{:schema :uniform/sh07-b51-contract-predicate-fixture-v2
  :row-plan-id ROW-PLAN-ID
  :source-specs SOURCE-SPECS-E2
  :source-event-plan SOURCE-EVENT-PLAN-E2
  :predicate-specs PREDICATE-SPECS
  :predicate-spec-id
- H([:gravity/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])
+ H([:uniform/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])
  :self-id-omits [[:fixture-id]]
  :fixture-id
- H([:gravity/sh07-b51-contract-predicate-fixture-v2
+ H([:uniform/sh07-b51-contract-predicate-fixture-v2
     ACCEPTED-FIXTURE-V2-WITHOUT-FIXTURE-ID])}
 ```
 
@@ -180,7 +180,7 @@ The V2 fixture must contain none of the following:
 `ROW-PLAN-ID`, `PREDICATE-SPECS`, and `PREDICATE-SPEC-ID` retain their exact
 V9 definitions. The predicate constructor and its 19 test Vars remain
 mandatory. The old tag and H domain
-`:gravity/sh07-b51-contract-predicate-fixture-v1` are removed from
+`:uniform/sh07-b51-contract-predicate-fixture-v1` are removed from
 `V9-TAG-REGISTRY` and `H-DOMAIN-REGISTRY`; the V2 tag/domain is added in the
 same positions. Registry counts do not change. The fixture ID, registry roots,
 owned-C root, PRE discharge, eligibility receipt, runtime discharge, and every
@@ -255,7 +255,7 @@ create an unnecessary authority surface.
 
 The rejected fixture remains at its exact E2 path and retains its exact
 two-key top-level schema `:accepted-schema :cases`. `:accepted-schema` becomes
-`:gravity/sh07-b51-contract-predicate-fixture-v2`. Every case retains exactly
+`:uniform/sh07-b51-contract-predicate-fixture-v2`. Every case retains exactly
 `:expected-reason :family :id :operation :target :value`; a case is only a
 mutation recipe and never an expected dynamic result.
 
@@ -432,18 +432,18 @@ witness construction, the exact role-neutral algorithm source vector becomes:
 
 ```clojure
 SEMANTIC-ALGORITHM-SOURCE-PATHS-E3 =
-["bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_independent_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_producer_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"]
+["bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_independent_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_producer_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"]
 ```
 
 `SEMANTIC-ALGORITHM-SOURCE-DESCRIPTORS-E3` is the exact projection of
 `OWNED-C-DESCRIPTORS-E3` at those paths in that order. The existing
-`:gravity/sh07-b51-semantic-algorithm-source-root-v1` equation is applied to
+`:uniform/sh07-b51-semantic-algorithm-source-root-v1` equation is applied to
 that seven-row vector. Both children and M authenticate all seven descriptors
 from C objects without loading the forbidden checker namespace. This changes
 the root and every dependent product, operation, receipt, witness, certificate,
@@ -456,10 +456,10 @@ These four existing paths move from read-only prerequisite status into I9
 ownership:
 
 ```text
-bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_independent_census.clj
-bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_producer_census.clj
-bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_independent_census_test.clj
-bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_census_test.clj
+bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_independent_census.clj
+bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_producer_census.clj
+bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_independent_census_test.clj
+bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_census_test.clj
 ```
 
 No other implementation, test, fixture, load-order, runner, governance, or
@@ -467,43 +467,43 @@ evidence path becomes writable. `OWNED-C-PATHS-E3` is this exact 37-string
 unsigned-UTF-8-sorted vector:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_independent_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_producer_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj"]
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_independent_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_producer_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj"]
 ```
 
 `I9-LIFECYCLE-PATHS-E3` is the exact 37 strings above followed by the unchanged
@@ -513,10 +513,10 @@ content-addressed I9 terminal-record path spec, in that order.
 removed; no other read-only path changes.
 
 `V9-OWNERSHIP-PLAN-E3` replaces the E2 plan. It has the exact E2 key set and
-values except schema is `:gravity/sh07-b51-v9-ownership-plan-e3-v1`, I9
+values except schema is `:uniform/sh07-b51-v9-ownership-plan-e3-v1`, I9
 allocation paths are `I9-LIFECYCLE-PATHS-E3`, read-only paths are
 `READ-ONLY-PATHS-E3`, and plan ID is
-`H([:gravity/sh07-b51-v9-ownership-plan-e3-v1
+`H([:uniform/sh07-b51-v9-ownership-plan-e3-v1
 PLAN-E3-WITHOUT-PLAN-ID])`. Allocation owner, ordinal, stage, every other
 allocation, semantic-review owner, reservation/handoff/read-only stage sets,
 open exit gates, aggregate `:partial` state, and self-ID omission remain
@@ -592,7 +592,7 @@ schema, registry, root, fixture, test, or acceptance paragraph.
 | Prior authority | Exact E3 replacement |
 | --- | --- |
 | V9 `accepted.edn` V1 schema containing complete realized source descriptors and events | Exact static `ACCEPTED-FIXTURE-V2` containing `SOURCE-SPECS-E2`, `SOURCE-EVENT-PLAN-E2`, and the unchanged predicate plan/specification values |
-| V9 fixture schema tag/H domain | Replace V1 with `:gravity/sh07-b51-contract-predicate-fixture-v2` in both registries without changing registry counts |
+| V9 fixture schema tag/H domain | Replace V1 with `:uniform/sh07-b51-contract-predicate-fixture-v2` in both registries without changing registry counts |
 | E2 statement that accepted/rejected fixture source vectors contain complete 13-descriptor/40-event realized vectors | Static fixtures contain exact 13-row/40-row derivation plans; complete realized vectors and roots are authenticated after C/T through Q, A/B/M, runtime discharge, E9, and fresh review |
 | Any accepted-fixture expected descriptor, blob, object proof, C/T, source root, realized event product, product ID, or event root | Forbidden from both static fixtures; reconstruct it from exact C/T and validate it in the existing post-C evidence channels |
 | First six rejected source/event cases against accepted fixture realized vectors | Apply them to `:source-specs` and `:source-event-plan` in the static V2 fixture |
@@ -600,7 +600,7 @@ schema, registry, root, fixture, test, or acceptance paragraph.
 | V9 statement that the contract-discharge test starts complete replay from an accepted source-closure value fixture | Start from the authenticated static plans, construct immutable test C/T, derive the realized closure from those Git objects, then perform the unchanged PRE-to-post-P9 replay |
 | Fixture identity transitively dependent on E2 realized source/event roots or product IDs | Fixture identity depends only on the static V2 plan and predicate fields; dynamic roots and IDs retain their existing Q/runtime/E9 identities |
 | E2 `OWNED-C-PATHS-E2`, I9 allocation, and read-only checker paths | Exact 37-path `OWNED-C-PATHS-E3`, `I9-LIFECYCLE-PATHS-E3`, and `READ-ONLY-PATHS-E3`; only the two selected checker sources and two direct tests move into ownership |
-| E2 ownership-plan tag/domain and plan ID | Exact `:gravity/sh07-b51-v9-ownership-plan-e3-v1` tag/domain and `V9-OWNERSHIP-PLAN-E3`; registry counts are unchanged |
+| E2 ownership-plan tag/domain and plan ID | Exact `:uniform/sh07-b51-v9-ownership-plan-e3-v1` tag/domain and `V9-OWNERSHIP-PLAN-E3`; registry counts are unchanged |
 | 33 owned-C paths, 79 PRE paths, 84 PRE operations, and 69 PRE static decodes | Exactly 37 owned-C paths, 83 PRE paths, 88 PRE operations, and 73 PRE static decodes |
 | E2 eligibility counters based on four 84-row PRE reconstructions | Exact `ELIGIBILITY-COUNTERS-E3`: 352 PRE operations, 372 total operations, 292 static decodes, and 148 owned-C artifacts; all unchanged fields retain their E2 values |
 | E2 nine-key receipted builder return | Exact ten-key `RECEIPTED-BUNDLE-CORE-PRODUCTS-E3`, adding the complete receipt-free `:source-semantic-carrier` constructed from the same private 13-descriptor/40-event session before its sole finalization |

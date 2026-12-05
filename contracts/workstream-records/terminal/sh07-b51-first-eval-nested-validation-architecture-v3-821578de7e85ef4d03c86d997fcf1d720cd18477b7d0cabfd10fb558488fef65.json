@@ -57,7 +57,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -67,7 +67,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -169,7 +169,7 @@
   "owner": "sh07-b51-runtime-validation-architecture",
   "residual_host_boundaries": [
     "Clojure and the JVM remain the bounded-preflight, source-reader, checker, digest, local-authority, pin, private identity registry, runtime-machine, external-authorizer, and observation host",
-    "the architecture shares only already-established nested authority at two private source cutpoints and grants no outer semantic fact or Gravity result",
+    "the architecture shares only already-established nested authority at two private source cutpoints and grants no outer semantic fact or Uniform result",
     "the report and provisional evidence contain no implementation, rebuilt identity cascade, authentic fixed-fuel completion, benchmark, or independent acceptance",
     "SH-07 completion, roadmap credit, self-hosting, seed retirement, release readiness, and performance remain unclaimed"
   ],

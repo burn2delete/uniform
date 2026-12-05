@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Numeric modes tell Gravity what result quality, rounding behavior, proof
+Numeric modes tell Uniform what result quality, rounding behavior, proof
 evidence, and runtime latitude are allowed for a numeric expression. Precision
 contracts make those choices artifact-visible so type checking, EFIR lowering,
 provider selection, optimization, diagnostics, and conformance tests all use the
@@ -75,7 +75,7 @@ accept the recorded consequences.
  :optimization {:reassociate false
                 :contract-fma :only-if-proven}
  :certificate {:required true
-               :accepted-checkers #{:gravity-interval-checker}}}
+               :accepted-checkers #{:uniform-interval-checker}}}
 ```
 
 Implementations may store mode records compactly, but diagnostics and artifacts
@@ -198,15 +198,15 @@ required remediation.
 
 ## Rejected Designs
 
-Gravity rejects target-default numeric semantics as a portable language mode.
+Uniform rejects target-default numeric semantics as a portable language mode.
 
-Gravity rejects silent fast math.
+Uniform rejects silent fast math.
 
-Gravity rejects approximate results without a domain and error policy.
+Uniform rejects approximate results without a domain and error policy.
 
-Gravity rejects unrecorded mode downgrades.
+Uniform rejects unrecorded mode downgrades.
 
-Gravity rejects provider selection by performance when the provider does not
+Uniform rejects provider selection by performance when the provider does not
 satisfy the active mode.
 
 ## Conformance Criteria

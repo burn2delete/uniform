@@ -14,15 +14,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/error-handling.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-error-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/error-handling.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-error-*.uform`
 - `docs/artifacts/phase-01/errors/stage0-l9-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `error-handling.gravity` fixture is checked through the Clojure
+The accepted `error-handling.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. Its artifact records:
 
 - Option and Result error type declarations;
@@ -55,13 +55,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/error-handling.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/error-handling.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash

@@ -6,7 +6,7 @@ Task: `P02-D039`
 Status: complete (stage0 SAFE10 capability)
 
 SAFE10 is covered by
-`bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity` and
+`bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform` and
 `docs/artifacts/phase-02/capability-supply-chain/stage0-safe10-document-coverage-proof.edn`.
 The stage0 artifact records capability requirements across eleven authority
 families, grant intersection, provider selection, scope checks, attenuation,

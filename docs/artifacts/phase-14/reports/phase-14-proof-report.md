@@ -18,10 +18,10 @@ The implementation read the Phase 14 roadmap and README, all Phase 14 TEST sourc
 The Clojure bootstrap now exposes:
 
 ```text
-clojure -M:gravity conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.gravity
+clojure -M:uniform conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.uform
 ```
 
-That command emits a `:gravity/stage0-conformance-system-artifact` with:
+That command emits a `:uniform/stage0-conformance-system-artifact` with:
 
 - artifact id `sha256:2022cb836bef36b57e282bb88d9af39d71745f3513154e6156ddaf989ac0a983`
 - 13 governed TEST documents
@@ -34,37 +34,37 @@ That command emits a `:gravity/stage0-conformance-system-artifact` with:
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/conformance-system.gravity`
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/conformance-system.uform`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 ## Rejected Fixtures And Diagnostics
 
-- `conformance-test1-metadata.gravity` -> `TEST1001`
-- `conformance-test2-preserved-fact.gravity` -> `TEST2002`
-- `conformance-test3-capability.gravity` -> `TEST3002`
-- `conformance-test4-profile-target.gravity` -> `TEST4001`
-- `conformance-test5-unsafe-audit.gravity` -> `TEST5002`
-- `conformance-test6-artifact-manifest.gravity` -> `TEST6004`
-- `conformance-test7-untested-api.gravity` -> `TEST7001`
-- `conformance-test8-replay-trace.gravity` -> `TEST8003`
-- `conformance-test9-seed.gravity` -> `TEST9001`
-- `conformance-test10-divergence.gravity` -> `TEST10002`
-- `conformance-test11-proof.gravity` -> `TEST11003`
-- `conformance-test12-semantic-gate.gravity` -> `TEST12003`
-- `conformance-test13-provenance.gravity` -> `TEST13002`
-- `core-app-conformance-fixture-metadata.gravity` -> `TEST1001`
-- `core-app-conformance-preservation.gravity` -> `TEST2002`
-- `core-app-conformance-runtime-capability.gravity` -> `TEST3002`
-- `core-app-conformance-profile-target.gravity` -> `TEST4001`
-- `core-app-conformance-safety-audit.gravity` -> `TEST5002`
-- `core-app-conformance-backend-artifact.gravity` -> `TEST6004`
-- `core-app-conformance-stdlib-api.gravity` -> `TEST7001`
-- `core-app-conformance-ai-replay.gravity` -> `TEST8003`
-- `core-app-conformance-fuzz-seed.gravity` -> `TEST9001`
-- `core-app-conformance-differential-divergence.gravity` -> `TEST10002`
-- `core-app-conformance-formal-proof.gravity` -> `TEST11003`
-- `core-app-conformance-performance-gate.gravity` -> `TEST12003`
-- `core-app-conformance-bootstrap-provenance.gravity` -> `TEST13002`
+- `conformance-test1-metadata.uform` -> `TEST1001`
+- `conformance-test2-preserved-fact.uform` -> `TEST2002`
+- `conformance-test3-capability.uform` -> `TEST3002`
+- `conformance-test4-profile-target.uform` -> `TEST4001`
+- `conformance-test5-unsafe-audit.uform` -> `TEST5002`
+- `conformance-test6-artifact-manifest.uform` -> `TEST6004`
+- `conformance-test7-untested-api.uform` -> `TEST7001`
+- `conformance-test8-replay-trace.uform` -> `TEST8003`
+- `conformance-test9-seed.uform` -> `TEST9001`
+- `conformance-test10-divergence.uform` -> `TEST10002`
+- `conformance-test11-proof.uform` -> `TEST11003`
+- `conformance-test12-semantic-gate.uform` -> `TEST12003`
+- `conformance-test13-provenance.uform` -> `TEST13002`
+- `core-app-conformance-fixture-metadata.uform` -> `TEST1001`
+- `core-app-conformance-preservation.uform` -> `TEST2002`
+- `core-app-conformance-runtime-capability.uform` -> `TEST3002`
+- `core-app-conformance-profile-target.uform` -> `TEST4001`
+- `core-app-conformance-safety-audit.uform` -> `TEST5002`
+- `core-app-conformance-backend-artifact.uform` -> `TEST6004`
+- `core-app-conformance-stdlib-api.uform` -> `TEST7001`
+- `core-app-conformance-ai-replay.uform` -> `TEST8003`
+- `core-app-conformance-fuzz-seed.uform` -> `TEST9001`
+- `core-app-conformance-differential-divergence.uform` -> `TEST10002`
+- `core-app-conformance-formal-proof.uform` -> `TEST11003`
+- `core-app-conformance-performance-gate.uform` -> `TEST12003`
+- `core-app-conformance-bootstrap-provenance.uform` -> `TEST13002`
 
 ## Artifacts
 
@@ -81,19 +81,19 @@ $ clojure -M:test
 Ran 164 tests containing 8960 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.gravity > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
+$ clojure -M:uniform conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.uform > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
 
 $ clojure -M -e '(require (quote clojure.edn)) (let [artifact (clojure.edn/read-string (slurp "docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn"))] (println (:kind artifact)) (println (:artifact-id artifact)) (println (count (:document-set artifact))) (println (count (get-in artifact [:conformance-diagnostic-stream :diagnostics]))) (println (:status (:capability-based-proof artifact))))'
-:gravity/stage0-conformance-system-artifact
+:uniform/stage0-conformance-system-artifact
 sha256:2022cb836bef36b57e282bb88d9af39d71745f3513154e6156ddaf989ac0a983
 13
 87
 :complete
 
-$ clojure -M:gravity hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.gravity > docs/artifacts/phase-14/conformance/stage0-hosted-core-compiled-conformance-proof.edn
+$ clojure -M:uniform hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.uform > docs/artifacts/phase-14/conformance/stage0-hosted-core-compiled-conformance-proof.edn
 
 $ clojure -M -e '(require (quote clojure.edn)) ...'
-:gravity/stage0-hosted-core-compiled-conformance-proof
+:uniform/stage0-hosted-core-compiled-conformance-proof
 sha256:14a5218c9afe6d4a3c4d81132f769268c344b08bdecf85940013a85c13983c42
 sha256:2d12d3da5077f1366cabcf54ccdcdf2a6bb9eecf0bd5b24ef806be70de722217
 13
@@ -107,7 +107,7 @@ Phase 14 is complete for the stage0 Clojure bootstrap surface. The accepted arti
 The rejected fixtures prove the phase fails closed for missing fixture metadata, lost compiler preservation facts, missing runtime capability enforcement, missing profile or target identity, unsafe code without audit artifacts, backend artifacts without manifests, untested standard-library APIs, missing workflow replay traces, missing fuzz seeds, unexplained divergences, uncheckable proofs, failed semantic performance gates, and missing bootstrap provenance.
 
 The `hosted-core-compiled-conformance` command extends this evidence to the
-compiled hosted core app path. It compiles `core-app.gravity` into the stage0
+compiled hosted core app path. It compiles `core-app.uform` into the stage0
 instruction plan, executes it, records the Phase 14 conformance metadata
 manifest, and rejects compiled app conformance metadata violations with the
 same `TEST1` through `TEST13` diagnostic families before instruction-plan
@@ -118,5 +118,5 @@ execution.
 This proof establishes the stage0 conformance-system artifact, the compiled app
 metadata gate, and their fail-closed diagnostics. It does not claim the complete
 future production conformance harness, external backend validation, live
-fuzzing service, formal checker implementation, benchmark lab, Gravity
+fuzzing service, formal checker implementation, benchmark lab, Uniform
 self-hosting runtime, self-hosted compiler, or self-hosted conformance runner.

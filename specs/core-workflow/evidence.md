@@ -19,7 +19,7 @@ was copied or replaced.
 Observed 2026-10-26 against the prepared five-package documentation slice:
 
 - Local Clojure link/artifact check: 20 ASCII artifacts and 131 relative file/heading links passed. Missing file, missing heading and absent required artifact controls rejected (3 negative controls).
-- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_gravity_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
+- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_uniform_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
 - `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_full_language_roadmap.clj`: exit 0.
 - `git diff --check`: exit 0.
 
@@ -107,8 +107,8 @@ Observed locally on 2026-10-26 from repository root:
 
 - `clojure -J-Xmx512m -M tools/core_task_projection.clj --write` and `--check`: passed after the punctuation correction.
 - `clojure -J-Xmx512m -M tools/core_task_projection_test.clj`: 4 tests, 42 assertions, zero failures/errors. Positive controls cover preserved `set!` text, deterministic/idempotent projection, changes confined to the generated region, historical-checkbox exclusion, structural checkbox/status consistency and absolute HTTPS receipt links. Negative controls cover missing/duplicate/unknown IDs, missing records, malformed fields, identity/title mismatch, checkbox/status disagreement, stale projections, absent/duplicate/reversed markers, images and context-dependent/unsupported links.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents and 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents and 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 - A local Clojure comparison harness passed baseline/current table byte equality, all five phase/title IDs, complete historical migration-ledger bytes, five affected Markdown ASCII/local file/heading checks and missing-file/missing-heading rejection controls.
 

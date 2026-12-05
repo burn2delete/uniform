@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines the `gravity` command line. The CLI is the stable
+This specification defines the `uniform` command line. The CLI is the stable
 automation surface for local development, CI, package workflows, release
 verification, and self-hosting. It must expose compiler truth instead of hiding
 profile violations, effect errors, capability denials, unsafe islands, or
@@ -20,22 +20,22 @@ mode suitable for tests and CI.
 
 The CLI includes:
 
-- `gravity check`;
-- `gravity build`;
-- `gravity test`;
-- `gravity run`;
-- `gravity repl`;
-- `gravity fmt`;
-- `gravity lint`;
-- `gravity doc`;
-- `gravity package`;
-- `gravity registry`;
-- `gravity audit`;
-- `gravity verify`;
-- `gravity inspect-ir`;
-- `gravity profile`;
-- `gravity ai`;
-- `gravity explain`.
+- `uniform check`;
+- `uniform build`;
+- `uniform test`;
+- `uniform run`;
+- `uniform repl`;
+- `uniform fmt`;
+- `uniform lint`;
+- `uniform doc`;
+- `uniform package`;
+- `uniform registry`;
+- `uniform audit`;
+- `uniform verify`;
+- `uniform inspect-ir`;
+- `uniform profile`;
+- `uniform ai`;
+- `uniform explain`.
 
 Command families may delegate to other tools, but the CLI owns argument
 normalization, output contracts, exit codes, diagnostic routing, and artifact
@@ -50,7 +50,7 @@ locations.
 - Build and package commands MUST emit artifact paths and manifest hashes.
 - Commands that request capabilities MUST show grants and denials.
 - Unsafe, AI, network, shell, secrets, and package-publish operations MUST not run silently.
-- `gravity explain` MUST resolve diagnostic codes and artifact ids to source and policy context.
+- `uniform explain` MUST resolve diagnostic codes and artifact ids to source and policy context.
 - CLI output MUST redact secrets.
 - CLI behavior MUST be testable through golden fixtures.
 
@@ -91,10 +91,10 @@ The CLI emits:
 ## Example
 
 ```bash
-gravity check --project gravity.edn --profile hosted --target jvm-21 --format json
-gravity build --target workflow-graph --emit artifact-manifest --emit diagnostics
-gravity explain diagnostic PKG5002 --source-span gravity.edn:18:5
-gravity audit safety --format json --fail-on unreviewed-unsafe
+uniform check --project uniform.edn --profile hosted --target jvm-21 --format json
+uniform build --target workflow-graph --emit artifact-manifest --emit diagnostics
+uniform explain diagnostic PKG5002 --source-span uniform.edn:18:5
+uniform audit safety --format json --fail-on unreviewed-unsafe
 ```
 
 ## Rejection Rules
@@ -126,4 +126,4 @@ gravity audit safety --format json --fail-on unreviewed-unsafe
 - Secret values are redacted from text and JSON output.
 - Artifact-producing commands print and emit artifact manifest paths.
 - CI can run `check`, `test`, `build`, `audit`, and `verify` without parsing human prose.
-- `gravity explain` resolves known diagnostic codes to actionable context.
+- `uniform explain` resolves known diagnostic codes to actionable context.

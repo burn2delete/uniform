@@ -4,7 +4,7 @@
 
 D1/D2/D3/D8/D9, SAFE1/SAFE15, C1/C9/C10/C11/C15, BOOT8 and TEST2 govern
 this extraction. Move the three existing C10 native report bodies from
-c10_safety_analysis/verification.clj into gravity.safety. Preserve predicates,
+c10_safety_analysis/verification.clj into uniform.safety. Preserve predicates,
 legacy truthy/sequence values, evaluation order, callbacks, diagnostic ids,
 source forwarding and return values. Keep the compatibility entry points and
 interposable C10 facade.
@@ -18,8 +18,8 @@ complete marker or ordered C10 missing-field refusal. The stage owns these
 native predicates and refusal selection. Existing callers own source spans,
 diagnostic construction, transport and all input admission.
 
-Dependency direction is core to gravity.safety to the native C10 compatibility
-leaf and facade. The stage must not import Bootstrap or C10. Existing Gravity
+Dependency direction is core to uniform.safety to the native C10 compatibility
+leaf and facade. The stage must not import Bootstrap or C10. Existing Uniform
 classification and checked-core verification remain the semantic owners.
 
 ## Evidence obligations
@@ -32,7 +32,7 @@ all eleven actual ordered missing-field refusals without Bootstrap loaded.
 Compare complete serialized and parsed records and recompute hashes after
 extraction; record clean exact source identity on both sides.
 
-Retain paired Gravity/qst numeric-safety plans, real accepted outcomes and
+Retain paired Uniform/qst numeric-safety plans, real accepted outcomes and
 C10-NUMERIC rejection in the existing Safety pipeline tests. These programs
 exercise the existing normalized-request classifier, not genuine source/Core
 admission. Add focused native predicate, ordering, truthiness, provenance,
@@ -43,15 +43,15 @@ CI/artifact verification and current-main preflight remain integration gates.
 
 ## Implemented extraction and local checks
 
-The three original whole bodies now live in gravity.safety under the declared
+The three original whole bodies now live in uniform.safety under the declared
 names. Exact text checks reconstruct the original bodies and compatibility
 wrappers; no native predicate is strengthened. The stage contract declares
 all twelve APIs, trusted input/output data, the seven retained refusal ids,
 diagnostic ownership and dependency direction. The C10 facade, policy,
-catalogs, assembly and Gravity classifier remain unchanged.
+catalogs, assembly and Uniform classifier remain unchanged.
 
 Focused C10/native tests pass 7 tests/224 assertions. The retained paired
-Gravity/qst Safety pipeline passes 5/147, including actual normalized-request
+Uniform/qst Safety pipeline passes 5/147, including actual normalized-request
 classification, deterministic plan identities and C10-NUMERIC rejection.
 Language/ownership checks pass 48/1197 with no skipped namespace. Documents,
 roadmap and governance validators pass. Fresh clean candidate capture,

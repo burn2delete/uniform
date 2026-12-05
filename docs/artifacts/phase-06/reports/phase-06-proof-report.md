@@ -18,7 +18,7 @@ Progress: 24/24 tasks complete
 - `docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md`
 - `docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md`
 - `docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
 - `docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md`
 - `docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md`
@@ -62,30 +62,30 @@ No Phase 06 tasks remain open at the Clojure stage0 boundary.
 
 ## Accepted Fixtures and Artifacts
 
-- `bootstrap/clojure/fixtures/accepted/compiler-passes.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-mir.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-domain-ir.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-verification.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity`
-- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-passes.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-mir.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-domain-ir.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-verification.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform`
+- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-t01-pass-contract-proof.edn`
 - `docs/artifacts/phase-06/compiler/stage0-p06-t02-checked-core-proof.edn`
 - `docs/artifacts/phase-06/compiler/stage0-p06-t03-mir-proof.edn`
@@ -135,7 +135,7 @@ No Phase 06 tasks remain open at the Clojure stage0 boundary.
 - `docs/artifacts/phase-06/reports/p06-d096-c17-plugin-report.md`
 - `docs/artifacts/phase-06/reports/p06-d097-c18-verification-report.md`
 
-The `compiler-passes` fixture emits `:gravity/stage0-pass-contract-manifest-artifact`
+The `compiler-passes` fixture emits `:uniform/stage0-pass-contract-manifest-artifact`
 with canonical pipeline stage order, 19 pass contracts, pipeline manifest,
 diagnostic registry, diagnostic schema, diagnostic fixtures, incremental cache
 key records, cache entry manifest, proof reuse records, speculative reuse
@@ -144,21 +144,21 @@ risk classifications, compiler trust report, release-gate report, conformance
 results, and capability-based proof.
 
 The `compiler-checked-core` fixture emits
-`:gravity/stage0-checked-core-pipeline-artifact` with 11 pre-MIR stage records,
+`:uniform/stage0-checked-core-pipeline-artifact` with 11 pre-MIR stage records,
 source-unit identity, syntax object stream, macro expansion trace, namespace
 binding table, verified core lowering records, typed/effected facts, capability
 proof records, profile validation report, ownership facts, safety outcome
 records, stage output identities, conformance results, and capability-based
 proof.
 
-The `compiler-mir` fixture emits `:gravity/stage0-mir-artifact` with a
+The `compiler-mir` fixture emits `:uniform/stage0-mir-artifact` with a
 target-independent MIR module, operation records, control-flow graph,
 data-flow graph, type/effect/ownership tables, capability proof table, safety
 outcome table, runtime check table, source-origin map, domain-anchor table,
 target-lowering input readiness, MIR verifier report, conformance results, and
 capability-based proof.
 
-The `compiler-domain-ir` fixture emits `:gravity/stage0-domain-ir-artifact`
+The `compiler-domain-ir` fixture emits `:uniform/stage0-domain-ir-artifact`
 with a domain IR registry, domain IR artifact schema, semantic anchor map,
 entry and exit pass records, domain verifier report, proof and certificate
 references, lowering eligibility matrix, fallback records, plugin registration
@@ -167,7 +167,7 @@ workflow IR, AI agent IR, query IR, HDL/state-machine IR, UI IR, GPU IR, FFI
 boundary IR, and package/artifact graph IR.
 
 The `compiler-optimization-lowering` fixture emits
-`:gravity/stage0-optimization-lowering-artifact` with optimization pass
+`:uniform/stage0-optimization-lowering-artifact` with optimization pass
 contracts, deterministic pipeline manifest, decision log, invalidation ledger,
 analysis cache records, proof/certificate usage, residual cost report,
 post-pass verifier reports, lowering request, target eligibility, ABI and
@@ -176,35 +176,35 @@ map, unsupported feature report, target artifact manifest, conformance results,
 and capability-based proof.
 
 The `compiler-verification` fixture emits
-`:gravity/stage0-compiler-verification-artifact` with diagnostic schema and
+`:uniform/stage0-compiler-verification-artifact` with diagnostic schema and
 streams, incremental graph/cache/revalidation records, plugin
 manifest/API/sandbox/execution records, verification plan, pass risk records,
 translation validation logs, trust report, release gate report, counterexample
 records, conformance results, and capability-based proof.
 
 The `compiler-c1-architecture` fixture emits
-`:gravity/stage0-c1-compiler-architecture-artifact` with the canonical
+`:uniform/stage0-c1-compiler-architecture-artifact` with the canonical
 pipeline manifest, pass contract registry, stage artifact records, evidence
 log, IR snapshot bundle, diagnostic stream, artifact provenance graph,
 verifier gate reports, self-hosting comparison inputs, conformance results, and
 capability-based proof.
 
 The `compiler-c2-reader` fixture emits
-`:gravity/stage0-c2-reader-document-artifact` with source-unit identity, token
+`:uniform/stage0-c2-reader-document-artifact` with source-unit identity, token
 stream records, form tree records, syntax seed stream, reader source map,
 literal decoding records, comment/trivia retention records, reader extension
 policy and invocation records, semantic-error deferment record, incremental
 reader hashes, conformance results, and capability-based proof.
 
 The `compiler-c3-syntax` fixture emits
-`:gravity/stage0-c3-syntax-object-artifact` with a syntax object schema, stable
+`:uniform/stage0-c3-syntax-object-artifact` with a syntax object schema, stable
 syntax object stream, exposed hygiene context map, origin-chain graph, metadata
 ledger, generated syntax report, fact invalidation ledger, syntax verification
 report, serialization fixture, conformance results, and capability-based
 proof.
 
 The `compiler-c4-macro` fixture emits
-`:gravity/stage0-c4-macro-expansion-artifact` with expansion input, macro
+`:uniform/stage0-c4-macro-expansion-artifact` with expansion input, macro
 environment, expanded syntax stream, deterministic expansion trace,
 hygiene/capture records, build-effect log, macro safety declarations,
 generated-origin source map, expansion cache key, trace replay report, macro
@@ -212,40 +212,40 @@ safety report, self-hosting comparison inputs, conformance results, and
 capability-based proof.
 
 The `compiler-c5-resolution` fixture emits
-`:gravity/stage0-c5-name-resolution-artifact` with namespace analysis, binding
+`:uniform/stage0-c5-name-resolution-artifact` with namespace analysis, binding
 table, alias table, import/export table, lexical scope graph, dependency graph,
 cross-profile edge report, resolution diagnostics, incremental invalidation
 keys, conformance results, and capability-based proof.
 
 The `compiler-c6-lowering` fixture emits
-`:gravity/stage0-c6-core-lowering-artifact` with a core AST module, core-node
+`:uniform/stage0-c6-core-lowering-artifact` with a core AST module, core-node
 table, surface-to-core map, desugaring trace, evaluation-order records,
 domain-boundary records, core verifier report, versioned lowering-rule
 invalidation record, conformance results, and capability-based proof.
 
 The `compiler-c7-type-check` fixture emits
-`:gravity/stage0-c7-type-checker-artifact` with a typed-core module, type
+`:uniform/stage0-c7-type-checker-artifact` with a typed-core module, type
 environment, type facts, constraint ledger, function type table, generic
 instantiation table, protocol dispatch type table, dynamic boundary records,
 cast and conversion records, schema type links, layout facts, typed-core
 verifier report, conformance results, and capability-based proof.
 
 The `compiler-c8-effect-check` fixture emits
-`:gravity/stage0-c8-effect-checker-artifact` with an effect graph, function
+`:uniform/stage0-c8-effect-checker-artifact` with an effect graph, function
 latent effect table, namespace effect summary, effect legality report,
 capability proof records, build-effect log, replay requirements, ordering
 constraints, residual effect report, verifier report, conformance results, and
 capability-based proof.
 
 The `compiler-c9-ownership-check` fixture emits
-`:gravity/stage0-c9-ownership-checker-artifact` with an ownership graph, borrow
+`:uniform/stage0-c9-ownership-checker-artifact` with an ownership graph, borrow
 graph, lifetime interval map, move and consume records, escape-analysis report,
 region lifetime graph, arena generation graph, linear resource flow graph,
 transfer records, runtime check records, unsafe audit references, verifier
 report, conformance results, and capability-based proof.
 
 The `compiler-c10-safety-analysis` fixture emits
-`:gravity/stage0-c10-safety-analysis-artifact` with a safety operation
+`:uniform/stage0-c10-safety-analysis-artifact` with a safety operation
 inventory, safety outcome records, runtime check list, proof obligation list,
 proof certificate references, unsafe island audit manifest, taint and
 capability safety report, generated-code safety provenance, optimization safety
@@ -253,14 +253,14 @@ preservation records, verifier report, conformance results, and
 capability-based proof.
 
 The `compiler-c11-mir-spec` fixture emits
-`:gravity/stage0-c11-mir-spec-artifact` with a target-independent MIR module,
+`:uniform/stage0-c11-mir-spec-artifact` with a target-independent MIR module,
 20 operation records covering all 20 C11 operation families, control-flow and
 data-flow graphs, type and effect tables, source-origin map, domain-anchor
 table, runtime-check and safety-outcome tables, MIR diagnostic stream,
 verifier report, conformance results, and capability-based proof.
 
 The `compiler-c12-domain-ir` fixture emits
-`:gravity/stage0-c12-domain-ir-architecture-artifact` from the C11 MIR
+`:uniform/stage0-c12-domain-ir-architecture-artifact` from the C11 MIR
 specification artifact. It records the domain IR registry, domain artifact
 schema, semantic anchor map, entry and exit pass records, domain verifier
 report, proof and certificate references, lowering eligibility matrix,
@@ -268,7 +268,7 @@ fallback records, plugin registration policy, domain diagnostic catalog,
 conformance results, and capability-based proof.
 
 The `compiler-c13-optimization` fixture emits
-`:gravity/stage0-c13-mir-optimization-artifact` from the C12 domain IR
+`:uniform/stage0-c13-mir-optimization-artifact` from the C12 domain IR
 architecture artifact. It records MIR optimization pass contracts,
 deterministic pipeline manifest, decision log, invalidated-fact ledger,
 analysis cache records, proof and certificate usage, residual cost report,
@@ -277,7 +277,7 @@ records, replay record, post-pass verifier reports, optimized MIR artifact,
 diagnostic catalog, conformance results, and capability-based proof.
 
 The `compiler-c14-lowering` fixture emits
-`:gravity/stage0-c14-target-lowering-artifact` from the C13 MIR optimization
+`:uniform/stage0-c14-target-lowering-artifact` from the C13 MIR optimization
 artifact. It records lowering request verification, target eligibility, ABI and
 runtime/provider manifests, provider selection records, layout decisions,
 proof-to-target metadata, source/generated-origin mapping, capability
@@ -285,14 +285,14 @@ preservation, unsupported-feature handling, target artifact manifest, diagnostic
 catalog, conformance results, and capability-based proof.
 
 The `compiler-c15-diagnostics` fixture emits
-`:gravity/stage0-c15-compiler-diagnostics-artifact` from the C14 target lowering
+`:uniform/stage0-c15-compiler-diagnostics-artifact` from the C14 target lowering
 artifact. It records a diagnostic schema, deterministic diagnostic stream,
 diagnostic catalog, related-span map, remediation and quick-fix records,
 redaction report, CLI/IDE/CI/safety/package rendering records, golden diagnostic
 fixtures, conformance results, and capability-based proof.
 
 The `compiler-c16-incremental` fixture emits
-`:gravity/stage0-c16-incremental-compilation-artifact` from the C15 diagnostics
+`:uniform/stage0-c16-incremental-compilation-artifact` from the C15 diagnostics
 artifact. It records an incremental dependency graph, cache key schema, stage
 cache keys, cache entry manifest, invalidation trace, artifact reuse and
 revalidation reports, stale-proof and stale-diagnostic rejection, build-effect
@@ -300,7 +300,7 @@ replay, speculative reuse boundaries, reproducible release rebuild evidence,
 diagnostics, conformance results, and capability-based proof.
 
 The `compiler-c17-plugin` fixture emits
-`:gravity/stage0-c17-compiler-plugin-artifact` from the C16 incremental
+`:uniform/stage0-c17-compiler-plugin-artifact` from the C16 incremental
 compilation artifact. It records a plugin manifest, API compatibility report,
 sandbox and trusted-package grants, hermetic build-effect denial, plugin pass
 registration records, domain and facet registration records, plugin cache keys,
@@ -308,7 +308,7 @@ plugin output artifacts, plugin execution traces, diagnostics, conformance
 results, and capability-based proof.
 
 The `compiler-c18-verification` fixture emits
-`:gravity/stage0-c18-compiler-verification-artifact` from the C17 compiler
+`:uniform/stage0-c18-compiler-verification-artifact` from the C17 compiler
 plugin/pass API artifact. It records a compiler verification plan, pass risk
 classification, pass evidence records, stage verifier reports, translation
 validation logs, proof and certificate references, differential and property
@@ -625,13 +625,13 @@ document coverage rejected fixtures:
 ## Validation Commands
 
 ```text
-clojure -M:gravity compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.gravity
+clojure -M:uniform compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-pass-contract-manifest-artifact,
+{:kind :uniform/stage0-pass-contract-manifest-artifact,
  :pass :compiler-pass-contract-manifest,
  :output :pass-contract-manifest,
  :status :complete,
@@ -657,13 +657,13 @@ Ran 70 tests containing 3829 assertions.
 ```
 
 ```text
-clojure -M:gravity checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity
+clojure -M:uniform checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-checked-core-pipeline-artifact,
+{:kind :uniform/stage0-checked-core-pipeline-artifact,
  :pass :reader-through-checked-core-integration,
  :output :checked-core,
  :status :complete,
@@ -687,15 +687,15 @@ sha256:19ba8a51e68721a8b50d0389f53ce1fe48790a6d0750b45ee94a387fd2712cb1
 ```
 
 ```text
-clojure -M:gravity mir bootstrap/clojure/fixtures/accepted/compiler-mir.gravity
+clojure -M:uniform mir bootstrap/clojure/fixtures/accepted/compiler-mir.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-mir-artifact,
+{:kind :uniform/stage0-mir-artifact,
  :pass :mir-construction-and-verifier,
- :output :gravity/mir,
+ :output :uniform/mir,
  :status :complete,
  :ops 23,
  :families 20,
@@ -714,13 +714,13 @@ sha256:6b27b18f6e09472c8714536bcd7d65fed947243f548aa30c99a5d7cc4517ea53
 ```
 
 ```text
-clojure -M:gravity domain-ir bootstrap/clojure/fixtures/accepted/compiler-domain-ir.gravity
+clojure -M:uniform domain-ir bootstrap/clojure/fixtures/accepted/compiler-domain-ir.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-domain-ir-artifact,
+{:kind :uniform/stage0-domain-ir-artifact,
  :pass :domain-ir-registry-and-artifacts,
  :output :domain-ir-registry,
  :status :complete,
@@ -740,13 +740,13 @@ sha256:34df63f8862f793d88f2d910f2b24f5cc13e5d10e12907107297848099f94dd4
 ```
 
 ```text
-clojure -M:gravity optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.gravity
+clojure -M:uniform optimize-lower bootstrap/clojure/fixtures/accepted/compiler-optimization-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-optimization-lowering-artifact,
+{:kind :uniform/stage0-optimization-lowering-artifact,
  :pass :optimization-and-target-lowering-api,
  :output :optimization-lowering-manifest,
  :status :complete,
@@ -767,13 +767,13 @@ sha256:07ed66f3a131e02a57abf31989a7d63e72ebaef7a26d28c1432756c62d68d98e
 ```
 
 ```text
-clojure -M:gravity compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.gravity
+clojure -M:uniform compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-compiler-verification-artifact,
+{:kind :uniform/stage0-compiler-verification-artifact,
  :pass :compiler-diagnostics-and-verification,
  :output :compiler-verification-report,
  :status :complete,
@@ -794,13 +794,13 @@ sha256:6ac6868e7993a284c37d2d0527355c974981017354557be5eaa08c79b4694a8f
 ```
 
 ```text
-clojure -M:gravity compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity
+clojure -M:uniform compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c1-compiler-architecture-artifact,
+{:kind :uniform/stage0-c1-compiler-architecture-artifact,
  :task "P06-D080",
  :status :complete,
  :pipeline-stages 19,
@@ -819,13 +819,13 @@ sha256:626fda5148cf8db9ce7ab5dac84d6758cabc8abc74708b69a6cb002f5b0ad30a
 ```
 
 ```text
-clojure -M:gravity compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity
+clojure -M:uniform compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c2-reader-document-artifact,
+{:kind :uniform/stage0-c2-reader-document-artifact,
  :task "P06-D081",
  :status :complete,
  :source-units 1,
@@ -845,13 +845,13 @@ sha256:10cabc6359fc884e72f45bc2e7918d41391f63be18e5865da6becde0cbaeea9f
 ```
 
 ```text
-clojure -M:gravity compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity
+clojure -M:uniform compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c3-syntax-object-artifact,
+{:kind :uniform/stage0-c3-syntax-object-artifact,
  :task "P06-D082",
  :status :complete,
  :syntax-objects 6,
@@ -870,13 +870,13 @@ sha256:8015efb36d657957b1ea0405fb51b3efd213465c726e46f75830b77e44fbe34b
 ```
 
 ```text
-clojure -M:gravity compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity
+clojure -M:uniform compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c4-macro-expansion-artifact,
+{:kind :uniform/stage0-c4-macro-expansion-artifact,
  :task "P06-D083",
  :status :complete,
  :expanded-syntax-records 6,
@@ -896,13 +896,13 @@ sha256:2430d0c2eb94c2f43a11dc468ca27f5bb32186efdf6e697824d2fe6ed4f7c82b
 ```
 
 ```text
-clojure -M:gravity compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity
+clojure -M:uniform compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c5-name-resolution-artifact,
+{:kind :uniform/stage0-c5-name-resolution-artifact,
  :task "P06-D084",
  :status :complete,
  :binding-records 45,
@@ -921,13 +921,13 @@ sha256:9b94f6b87dabeb53716f20d452d70a8726f94a6861a81e051bf38612a4a8da94
 ```
 
 ```text
-clojure -M:gravity compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity
+clojure -M:uniform compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c6-core-lowering-artifact,
+{:kind :uniform/stage0-c6-core-lowering-artifact,
  :task "P06-D085",
  :status :complete,
  :core-nodes 53,
@@ -946,13 +946,13 @@ sha256:baee4e97293095597550832e56e1a67db8a2f06428fe5bf4ae17cdfbf05a554f
 ```
 
 ```text
-clojure -M:gravity compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity
+clojure -M:uniform compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c7-type-checker-artifact,
+{:kind :uniform/stage0-c7-type-checker-artifact,
  :task "P06-D086",
  :status :complete,
  :type-facts 76,
@@ -975,13 +975,13 @@ sha256:02a8d8e1f9cb1ec17d39cb3a3cd6183facb6002588d2376025099378239f6b94
 ```
 
 ```text
-clojure -M:gravity compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity
+clojure -M:uniform compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c8-effect-checker-artifact,
+{:kind :uniform/stage0-c8-effect-checker-artifact,
  :task "P06-D087",
  :status :complete,
  :effect-nodes 76,
@@ -1004,13 +1004,13 @@ sha256:7b85db9e074425bc276dc6b7e8e6cd6147902c3c1a2b368dd20710ae13022755
 ```
 
 ```text
-clojure -M:gravity compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity
+clojure -M:uniform compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c9-ownership-checker-artifact,
+{:kind :uniform/stage0-c9-ownership-checker-artifact,
  :task "P06-D088",
  :status :complete,
  :owners 76,
@@ -1035,13 +1035,13 @@ sha256:936e57abb689b6b5645a77aee462071c2de9d61ba2c13ae9612a54179fb438d8
 ```
 
 ```text
-clojure -M:gravity compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity
+clojure -M:uniform compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c10-safety-analysis-artifact,
+{:kind :uniform/stage0-c10-safety-analysis-artifact,
  :task "P06-D089",
  :status :complete,
  :operations 12,
@@ -1065,13 +1065,13 @@ sha256:88fa7c62fbbab1f2cc01e2898a5964f1466c23345ca76de39e35e89d8600d2d4
 ```
 
 ```text
-clojure -M:gravity compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity
+clojure -M:uniform compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c11-mir-spec-artifact,
+{:kind :uniform/stage0-c11-mir-spec-artifact,
  :task "P06-D090",
  :status :complete,
  :operations 20,
@@ -1095,13 +1095,13 @@ sha256:39867f721bbe5b520ec8218af20782eacee2699a5c45874d3ad1a9d89f2d3ee6
 ```
 
 ```text
-clojure -M:gravity compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity
+clojure -M:uniform compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c12-domain-ir-architecture-artifact,
+{:kind :uniform/stage0-c12-domain-ir-architecture-artifact,
  :task "P06-D091",
  :status :complete,
  :domain-registrations 10,
@@ -1121,13 +1121,13 @@ sha256:49095f63f6003d82ae9e43826e1eaa6cdc482995b39dfd78999b359ceffb85ec
 ```
 
 ```text
-clojure -M:gravity compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity
+clojure -M:uniform compiler-c13-optimization bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c13-mir-optimization-artifact,
+{:kind :uniform/stage0-c13-mir-optimization-artifact,
  :task "P06-D092",
  :status :complete,
  :pass-contracts 6,
@@ -1147,13 +1147,13 @@ sha256:dcd53778692db446e3bf54caf889bf66b47765a54abd73c00e6773552a0c2ce9
 ```
 
 ```text
-clojure -M:gravity compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity
+clojure -M:uniform compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c14-target-lowering-artifact,
+{:kind :uniform/stage0-c14-target-lowering-artifact,
  :task "P06-D093",
  :status :complete,
  :provider-records 3,
@@ -1171,13 +1171,13 @@ sha256:c641c11d84d3c059d602c365f16cf8055317a197e943d28d85b74d427a25a7b8
 ```
 
 ```text
-clojure -M:gravity compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity
+clojure -M:uniform compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c15-compiler-diagnostics-artifact,
+{:kind :uniform/stage0-c15-compiler-diagnostics-artifact,
  :task "P06-D094",
  :status :complete,
  :structured-diagnostics 4,
@@ -1196,13 +1196,13 @@ sha256:a0815c5ae472679476b6c6879fb9e749ec64015b99bc4eedc7edce52becab401
 ```
 
 ```text
-clojure -M:gravity compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity
+clojure -M:uniform compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c16-incremental-compilation-artifact,
+{:kind :uniform/stage0-c16-incremental-compilation-artifact,
  :task "P06-D095",
  :status :complete,
  :graph-nodes 15,
@@ -1221,13 +1221,13 @@ sha256:a479b07d535ad8dd46edf96ec5a06ad26d8c1c722ee1805d69eddbaee17c3d99
 ```
 
 ```text
-clojure -M:gravity compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity
+clojure -M:uniform compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c17-compiler-plugin-artifact,
+{:kind :uniform/stage0-c17-compiler-plugin-artifact,
  :task "P06-D096",
  :status :complete,
  :trust-grants 2,
@@ -1246,13 +1246,13 @@ sha256:db2917d2f7edf975c9d563a5f81a4154906c86a73d90b40a26406f18cdcdb89a
 ```
 
 ```text
-clojure -M:gravity compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity
+clojure -M:uniform compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c18-compiler-verification-artifact,
+{:kind :uniform/stage0-c18-compiler-verification-artifact,
  :task "P06-D097",
  :status :complete,
  :risk-records 8,

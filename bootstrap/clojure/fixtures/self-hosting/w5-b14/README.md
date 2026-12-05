@@ -1,13 +1,13 @@
 # W5 B14 backend conformance verifier leaf
 
 This directory owns the bounded W5 Wave2 B14 backend-conformance verifier. It
-is a stage-owned `:meta` Gravity leaf, compiled and invoked through the existing
+is a stage-owned `:meta` Uniform leaf, compiled and invoked through the existing
 stage2 compiler-artifact plan after the owning integration clears it. The leaf
 is static-only: it validates supplied suite, fixture, availability, lowering,
 diagnostic, semantic-comparison, metadata, artifact, replay, skip, risk, and
 evidence records. It does not execute a backend or infer a target from the host.
 
-The current stage2 compiler-plan parser requires Gravity namespace declarations
+The current stage2 compiler-plan parser requires Uniform namespace declarations
 to use `(:target :jvm)` as its harness boundary. That declaration is not
 candidate backend evidence and is not a JVM fallback: all B14 policy,
 availability, lowering, artifact, and result records remain bounded to the
@@ -15,8 +15,8 @@ exact `:llvm-x86_64-linux` candidate target, with JVM/Darwin/cross-target
 inference rejected.
 
 The engine is
-`bootstrap/gravity/src/gravity/backend/w5_b14_backend_conformance_verifier.gravity`.
-The accepted and rejected requests are co-canonical byte-identical `.gravity`
+`bootstrap/uniform/src/uniform/backend/w5_b14_backend_conformance_verifier.uform`.
+The accepted and rejected requests are co-canonical byte-identical `.uform`
 and `.qst` sources.
 
 The required named Phase 7 backend matrix is recorded as
@@ -50,7 +50,7 @@ must therefore have equal identity and different provenance.
 The rejected fixture exports one total mutator for each diagnostic family plus
 direct substitutions for suite/identity, positive/negative/differential,
 artifact, and provenance cross-links.  The canonical constructor accepts the
-actual source path, compiler path, and logical source so `.gravity` and `.qst`
+actual source path, compiler path, and logical source so `.uform` and `.qst`
 provenance cannot be silently conflated:
 
 - `B14-COVERAGE` - incomplete or malformed suite/fixture coverage;
@@ -74,8 +74,8 @@ target evidence, and independent backend execution.
 The later exact command, after integration clearance, is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-b14-backend-conformance-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-b14-backend-conformance-verifier-test
 ```
 
 This worktree intentionally performs only static ASCII, bracket, diff, and
-`.gravity`/`.qst` parity checks; it does not run that command.
+`.uform`/`.qst` parity checks; it does not run that command.

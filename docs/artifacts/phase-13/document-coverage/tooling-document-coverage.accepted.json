@@ -2,7 +2,7 @@
   "accepted": [
     {
       "artifact_hash": "sha256:68e154b7deb7cec33f61a556b9204f24f130708c3aae5bb800a402627efef8ff",
-      "artifact_id": "cli-contract:gravity",
+      "artifact_id": "cli-contract:uniform",
       "artifact_kind": "tooling-experience-artifact",
       "coverage": [
         "CLI command set includes stable exit codes, JSON output, diagnostics, artifact outputs, capability prompts, secret redaction, and golden fixtures",
@@ -12,7 +12,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/177-t1-cli-specification.md",
       "task_id": "P13-D177",
-      "tool_id": "gravity-cli"
+      "tool_id": "uniform-cli"
     },
     {
       "artifact_hash": "sha256:5bbb1c48a30e792c5443e27f87b9fec4ccf885714d97997dd3f475d420705887",
@@ -40,7 +40,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/179-t3-formatter-specification.md",
       "task_id": "P13-D179",
-      "tool_id": "gravity-fmt"
+      "tool_id": "uniform-fmt"
     },
     {
       "artifact_hash": "sha256:c44bdb177b84e2ebdc0ff09023df56834be8d28b8fd29ade63a2b11572a551f0",
@@ -54,7 +54,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/180-t4-linter-specification.md",
       "task_id": "P13-D180",
-      "tool_id": "gravity-lint"
+      "tool_id": "uniform-lint"
     },
     {
       "artifact_hash": "sha256:d94d64e2fb7530c54d89da09a4510cc34c7ecad451c3aefecfd8fed200c73322",
@@ -68,7 +68,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/181-t5-language-server-protocol-design.md",
       "task_id": "P13-D181",
-      "tool_id": "gravity-lsp"
+      "tool_id": "uniform-lsp"
     },
     {
       "artifact_hash": "sha256:fed0946dab4e09e4bfe7bd15b4bd46a41875b54a8bf1da8e241c51430bef779e",
@@ -82,7 +82,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/182-t6-debugger-design.md",
       "task_id": "P13-D182",
-      "tool_id": "gravity-debug"
+      "tool_id": "uniform-debug"
     },
     {
       "artifact_hash": "sha256:ef0d9fea49e187882bdba6a55c6b9809e1faee7c9ac0d676ddba5be7b063de8b",
@@ -96,7 +96,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/183-t7-documentation-generator-design.md",
       "task_id": "P13-D183",
-      "tool_id": "gravity-doc"
+      "tool_id": "uniform-doc"
     },
     {
       "artifact_hash": "sha256:d4bf9608a4c76e19e43567d5f66ffaca815bb4e679013c1f593b4522f644ebb4",
@@ -110,11 +110,11 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/184-t8-dev-server-design.md",
       "task_id": "P13-D184",
-      "tool_id": "gravity-dev"
+      "tool_id": "uniform-dev"
     },
     {
       "artifact_hash": "sha256:a7e02bed9e5bd91f032d8eb014a9f7adc1ffb175de51aba157455fea28ebecfd",
-      "artifact_id": "registry-ux:gravity-http",
+      "artifact_id": "registry-ux:uniform-http",
       "artifact_kind": "tooling-experience-artifact",
       "coverage": [
         "Registry UX record aligns human and JSON views, update diffs, verification reports, search filters, access denials, and policy compatibility reports",
@@ -124,7 +124,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/185-t9-package-registry-ux-specification.md",
       "task_id": "P13-D185",
-      "tool_id": "gravity-registry"
+      "tool_id": "uniform-registry"
     },
     {
       "artifact_hash": "sha256:56471528abf6aa61ed7ef772de8f7e42f235c1797bd58bfb5e5a55c36faa8d1a",
@@ -138,7 +138,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/186-t10-compiler-explorer-and-ir-inspector-design.md",
       "task_id": "P13-D186",
-      "tool_id": "gravity-inspect-ir"
+      "tool_id": "uniform-inspect-ir"
     },
     {
       "artifact_hash": "sha256:3f5e43cf3d00bd2c510bdd9cb6e96895acff5926deedef5a08ea693c71e7a552",
@@ -152,7 +152,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/187-t11-profiler-and-performance-inspector-design.md",
       "task_id": "P13-D187",
-      "tool_id": "gravity-profile"
+      "tool_id": "uniform-profile"
     },
     {
       "artifact_hash": "sha256:80d140bf3a11031119c650bc99eb7f70ec40fea10caef0048e5b95bab9bc4e08",
@@ -166,7 +166,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/188-t12-safety-audit-explorer-design.md",
       "task_id": "P13-D188",
-      "tool_id": "gravity-audit"
+      "tool_id": "uniform-audit"
     },
     {
       "artifact_hash": "sha256:697678686136968088f647a9f23cdf543595018d655b1b6edfe16fddb7749e4e",
@@ -180,7 +180,7 @@
       "fixture": "docs/artifacts/phase-13/fixtures/tooling/accepted-tooling-experience.json",
       "governing_doc": "docs/phase-13-tooling-and-developer-experience/189-t13-ai-assisted-development-tooling-specification.md",
       "task_id": "P13-D189",
-      "tool_id": "gravity-ai-assist"
+      "tool_id": "uniform-ai-assist"
     }
   ],
   "coverage_summary": {

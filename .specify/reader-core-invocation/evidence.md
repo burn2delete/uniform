@@ -38,7 +38,7 @@ test explicitly uses a mocked product boundary and claims no artifact acceptance
 - Independent code review accepted the narrow two-file correction. This is not
   independent acceptance of the remaining public pipeline.
 - Actual Resolver construction accepted the unchanged
-  `sh-06/current-cohort-unmetered.gravity` fixture, with complete embedded proof,
+  `sh-06/current-cohort-unmetered.uform` fixture, with complete embedded proof,
   schema-2 descriptor and development-unadmitted AE source. Artifact identity:
   `sha256:291746d8304a9e21a92e3fbd16fd269dae0bc607a11570e8feb0edece7837791`.
 - Fresh Resolver verification passed with no failed checks. Serialization read
@@ -69,7 +69,7 @@ No stored report or artifact field supplied authority to a later phase.
 ## Actual paired public Core results
 
 Both actual public CLI commands used the unchanged
-`sh-07/compiler-exact-keys.gravity` / `.qst` fixtures and the explicit
+`sh-07/compiler-exact-keys.uform` / `.qst` fixtures and the explicit
 `--development-current-reader` option. They exited 0 in 181.014 and 146.878
 seconds respectively and returned accepted Core products with complete proofs.
 Their shared artifact identity is
@@ -127,7 +127,7 @@ the public Core API does not depend on the legacy Native ingress repair.
 
 - Actual original Core construction, fresh replay and three literal mutations:
   1 test / 11 assertions passed, with the MIR plan never executed.
-- Actual original Core to Gravity C11 construction/fresh verification and eight
+- Actual original Core to Uniform C11 construction/fresh verification and eight
   malformed metadata, lineage and type variants: 1 test / 31 assertions passed.
   These two receipts precede addition of the Native test file; production code
   is byte-identical to the final candidate.

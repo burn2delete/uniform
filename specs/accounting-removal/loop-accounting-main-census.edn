@@ -27,7 +27,7 @@
  :clean-worktree-claimed false,
  :source
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :remaining-loop-family
   [{:name sh08-lsi-compatible?,
     :main-reviewed-child-candidate-form-sha256

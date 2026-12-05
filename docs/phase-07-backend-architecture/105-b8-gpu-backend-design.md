@@ -67,8 +67,8 @@ the semantic contract.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/gpu-backend-manifest
- :backend :gravity.backend/gpu
+{:artifact :uniform/gpu-backend-manifest
+ :backend :uniform.backend/gpu
  :target {:api :spir-v
           :device-class :gpu
           :features #{:subgroups :fp16 :shared-memory}}
@@ -195,17 +195,17 @@ feature, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating GPU kernels as ordinary host functions.
+Uniform rejects treating GPU kernels as ordinary host functions.
 
-Gravity rejects implicit host/device transfers.
+Uniform rejects implicit host/device transfers.
 
-Gravity rejects host effects, blocking IO, dynamic eval, and host allocation in
+Uniform rejects host effects, blocking IO, dynamic eval, and host allocation in
 kernels.
 
-Gravity rejects unchecked device aliasing and shared mutable state without
+Uniform rejects unchecked device aliasing and shared mutable state without
 synchronization evidence.
 
-Gravity rejects backend-specific approximate math without source-level numeric
+Uniform rejects backend-specific approximate math without source-level numeric
 mode and certificate records.
 
 ## Conformance Criteria

@@ -51,7 +51,7 @@ Twenty-four header corruption controls refuse restored accounting, changed
 arguments, lost semantic diagnostics and substituted source owners. Twenty-four
 helper controls refuse introduced work-limit reasons, returned work counts,
 unknown tail calls and unknown loop return values. These are source/data
-checks; no Bootstrap, Gravity helper, compiler, native provider or runtime is
+checks; no Bootstrap, Uniform helper, compiler, native provider or runtime is
 executed. The author checker's initial parenthesis error is corrected and
 retained as history, not credited as a passing run.
 
@@ -67,7 +67,7 @@ rehashes both independent analyzers, binds the frozen tree and inputs,
 reconstructs all six source equations and checks helper, support and policy
 pins against unchanged current main. No reviewer checker rerun is claimed.
 
-The hold requires an existing Gravity finite-List `vec` conversion contract or
+The hold requires an existing Uniform finite-List `vec` conversion contract or
 a pinned qualified source correspondence for ordered values. The String
 overload does not establish that List case. This is not an accounting rejection
 or a requirement for allocation, physical sharing or runtime List-storage

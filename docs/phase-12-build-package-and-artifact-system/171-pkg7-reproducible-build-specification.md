@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines reproducible builds for Gravity packages and
+This specification defines reproducible builds for Uniform packages and
 artifacts. A reproducible build is one where the same declared inputs produce
-the same declared outputs under the same build recipe. Gravity does not assume
+the same declared outputs under the same build recipe. Uniform does not assume
 the host environment is harmless; it records and controls all inputs that can
 affect artifacts.
 
@@ -95,7 +95,7 @@ The build emits:
    :inputs {:source "blake3:source"
             :project "blake3:project"
             :lockfile "blake3:lock"
-            :compiler "gravityc:0.1.0"}
+            :compiler "uniformc:0.1.0"}
    :environment {:time :fixed
                  :locale "C"
                  :network :disabled}

@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity's reference type system is specified by `L5`. This document defines how
-an alternative or extended type system can participate in Gravity without
+Uniform's reference type system is specified by `L5`. This document defines how
+an alternative or extended type system can participate in Uniform without
 splitting the language or weakening safety. Alternative type systems may support
 dependent fragments, refinement types, gradual checking, ownership proofs,
 effect-polymorphic inference, region systems, linear capabilities, schema-first
@@ -102,11 +102,11 @@ Alternative type systems are selected as providers:
    :profiles #{:hosted :native :kernel}
    :build-effects #{:compiler/read-ir :compiler/write-ir}
    :capabilities #{:compiler/ir-transform}
-   :contracts [gravity.contracts/TypedCore
-               gravity.contracts/ProfileSoundness]
-   :fact-schema :gravity.types/facts-v1
-   :proof-schema :gravity.proof/refinement-v1
-   :conformance :gravity.conformance/types-l5})
+   :contracts [uniform.contracts/TypedCore
+               uniform.contracts/ProfileSoundness]
+   :fact-schema :uniform.types/facts-v1
+   :proof-schema :uniform.proof/refinement-v1
+   :conformance :uniform.conformance/types-l5})
 ```
 
 The provider declaration must name supported profiles, language facets, type
@@ -154,7 +154,7 @@ proof, test suite, or audit artifact supports that claim.
 
 ## Effects and Capabilities
 
-Types and effects are inseparable in Gravity. A function type includes its
+Types and effects are inseparable in Uniform. A function type includes its
 effect set and capability requirements:
 
 ```clojure
@@ -265,19 +265,19 @@ relevant proof id, and the core rule that failed.
 
 ## Rejected Designs
 
-Gravity rejects alternative type systems that erase effect or capability
+Uniform rejects alternative type systems that erase effect or capability
 information.
 
-Gravity rejects unchecked casts in safe code.
+Uniform rejects unchecked casts in safe code.
 
-Gravity rejects nullable references hidden behind ordinary non-null types.
+Uniform rejects nullable references hidden behind ordinary non-null types.
 
-Gravity rejects checker output that cannot be consumed by ordinary compiler
+Uniform rejects checker output that cannot be consumed by ordinary compiler
 passes.
 
-Gravity rejects domain type systems whose facts disappear at facet boundaries.
+Uniform rejects domain type systems whose facts disappear at facet boundaries.
 
-Gravity rejects profile claims without soundness evidence.
+Uniform rejects profile claims without soundness evidence.
 
 ## Conformance Criteria
 

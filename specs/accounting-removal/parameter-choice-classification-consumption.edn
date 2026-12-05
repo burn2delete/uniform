@@ -40,7 +40,7 @@
   :current-expression
   (if
    (if
-    (= argument :gravity.type/never)
+    (= argument :uniform.type/never)
     false
     (sh08-ft-known? argument))
    (if (sh08-ft-known? prior) prior argument)
@@ -49,7 +49,7 @@
   {parameter (first ps),
    argument (first as),
    prior
-   (get result (get parameter :binding-id) :gravity.type/unknown)}},
+   (get result (get parameter :binding-id) :uniform.type/unknown)}},
  :parent "487192ef059f4c1efe8bd61ceb5f76d4d93e5a6e",
  :candidate "2577f25317a5d66f6d8624f0d6efeb99d6cb862f",
  :reviewer-thread "01a18528-c7af-75c1-a399-5eb23dbbe8e4",

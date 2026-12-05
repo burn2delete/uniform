@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-T06
  :date "2026-06-25"
  :status :complete
  :capability :compiler-diagnostics-and-verification
- :command "clojure -M:gravity compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.gravity"
- :artifact-kind :gravity/stage0-compiler-verification-artifact
+ :command "clojure -M:uniform compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.uform"
+ :artifact-kind :uniform/stage0-compiler-verification-artifact
  :artifact-hash "sha256:6ac6868e7993a284c37d2d0527355c974981017354557be5eaa08c79b4694a8f"
  :summary {:diagnostics 1
            :incremental-nodes 9
@@ -25,11 +25,11 @@
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"
                        "docs/phase-14-testing-verification-and-conformance/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-15-bootstrap-and-self-hosting/IMPLEMENTATION-ROADMAP.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-verification.gravity"]
- :rejected-fixtures ["compiler-verify-c15-*.gravity"
-                     "compiler-verify-c16-*.gravity"
-                     "compiler-verify-c17-*.gravity"
-                     "compiler-verify-c18-*.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-verification.uform"]
+ :rejected-fixtures ["compiler-verify-c15-*.uform"
+                     "compiler-verify-c16-*.uform"
+                     "compiler-verify-c17-*.uform"
+                     "compiler-verify-c18-*.uform"]
  :diagnostic-ids ["C15-SCHEMA"
                   "C15-ID"
                   "C15-SPAN"
@@ -80,11 +80,11 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 56 tests containing 2952 assertions. 0 failures, 0 errors."
                :rejected-fixtures 791}
-              {:command "clojure -M:gravity compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.gravity"
+              {:command "clojure -M:uniform compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.uform"
                :result :accepted}
               {:command "clojure -M -e '(doseq [path (sort (map str (file-seq (clojure.java.io/file \"docs/artifacts/phase-06/compiler\"))))] (when (.endsWith path \".edn\") (read-string (slurp path))))'"
                :result "parsed 10 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

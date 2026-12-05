@@ -5,7 +5,7 @@
     "documentInventorySha256": "sha256:2c8d1fb60b7306c10f3e67ba2014ad7a8b6d876bdce8c47a79015f725f0638dc"
   },
   "inventoryCount": 240,
-  "kind": "gravity/full-language-completion-attestations",
+  "kind": "uniform/full-language-completion-attestations",
   "producer": {
     "authority": "none",
     "owner": "master-coordinator",

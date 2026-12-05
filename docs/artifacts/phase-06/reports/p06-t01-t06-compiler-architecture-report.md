@@ -18,7 +18,7 @@ Status: superseded historical scaffold evidence
 - `docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md`
 - `docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md`
 - `docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
 - `docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md`
 - `docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md`

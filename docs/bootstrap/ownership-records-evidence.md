@@ -8,7 +8,7 @@ TEST2 govern this increment. Its immutable predecessor is
 b95b300b49af2498e2ce50358469e745bcb8a038, retained in draft PR926.
 That unmerged dependency is not current main. Move only eight existing
 native record bodies from the C9 lifecycles and resources helpers into
-gravity.ownership. Keep helper names/arities, facade interposition,
+uniform.ownership. Keep helper names/arities, facade interposition,
 validation, diagnostics, artifact assembly and source intake unchanged.
 
 The added APIs are native-lifetime-interval-map, native-escape-analysis-report,
@@ -26,7 +26,7 @@ insert or execute a check. No verified IR fact is consumed or invalidated.
 The stage imports only clojure.set; the C9 helpers consume it, and it must
 not import the facade, Bootstrap, CLI or release. All eleven earlier stage
 function bodies remain unchanged. Owning tests are
-gravity.ownership.pipeline-test and the separate cold C9 regression.
+uniform.ownership.pipeline-test and the separate cold C9 regression.
 
 ## Original observations and acceptance
 
@@ -39,8 +39,8 @@ structural diagnostic refusals, and eight opaque-module lookup failures
 retain their original data. Upstream complete/proof labels in these views
 are explicitly supplied test data, not authentic C8 or certificates.
 
-Separately, four actual paired .gravity/.qst normalized-transition fixture
-plans and the current Gravity ownership engine compile with recomputed
+Separately, four actual paired .uform/.qst normalized-transition fixture
+plans and the current Uniform ownership engine compile with recomputed
 identities. Actual execution accepts eight requests and rejects twenty-eight
 with their original rules. Full source paths/bytes/hashes, plans, requests,
 results and declared fixture spans are retained. The new checkout's actual
@@ -50,7 +50,7 @@ No source-to-C9 entrypoint is called. The prior C2-HASH pinned-Reader refusal
 recorded by PR926 remains historical, uncredited and untouched. No retry,
 repin, source-admission replacement, callback bypass of source intake or
 transfer of that refused operation is part of this increment. Native record
-validation and the existing normalized Gravity fixture boundary establish
+validation and the existing normalized Uniform fixture boundary establish
 no source/Core/C8 admission.
 
 Acceptance requires exact eight-body/helper conservation, eleven unchanged
@@ -66,7 +66,7 @@ check all eight APIs through their direct, compatibility-helper and facade
 entrypoints, preserve module/profile lookup order and original exception
 identity, verify lifetime/region/arena/linear/transfer/review record links,
 retain all eleven runtime-profile classifications and prove interposition
-before default module observation. Existing real normalized Gravity
+before default module observation. Existing real normalized Uniform
 programs and graph/persistent data controls remain covered. Pinned
 stage/helpers/test lint reports zero errors or warnings. Exact source checks
 preserve eight moved bodies, eleven prior stage functions, helper arities
@@ -84,7 +84,7 @@ region, arena, linear-resource, provider or runtime-check authorization.
 The existing exactly-one terminal count is linear-state data, not a work
 allowance, and remains unchanged.
 
-The current Gravity normalized-transition engine retains its existing
+The current Uniform normalized-transition engine retains its existing
 semantic ownership and fixture boundary. No source/Core/C8 authentication,
 grant/proof/provider trust, target execution, performance, publication,
 authoritative migration, release, self-hosting or seed retirement is

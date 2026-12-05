@@ -9,10 +9,10 @@ Tasks: P09-D124 through P09-D144
 Document coverage for P09-D124 through P09-D144 is now represented in the
 Clojure-backed Phase 09 artifact:
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
-- `bootstrap/clojure/fixtures/rejected/domain-dom*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
+- `bootstrap/clojure/fixtures/rejected/domain-dom*.uform`
 - `docs/artifacts/phase-09/domain/stage0-p09-domain-coverage-proof.edn`
 
 The artifact records all 21 DOM documents, all 21 document tasks, one accepted
@@ -29,8 +29,8 @@ All 21 Phase 09 source documents were read directly:
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
 - `docs/artifacts/phase-09/fixtures/document-coverage/accepted-domain-document-coverage.json`
 - `docs/artifacts/phase-09/document-coverage/domain-document-coverage.accepted.json`
 

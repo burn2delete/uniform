@@ -58,7 +58,7 @@ has authority to perform them.
 ## Effect Graph
 
 ```clojure
-{:artifact :gravity/effect-graph
+{:artifact :uniform/effect-graph
  :module module-id
  :nodes {core-node-id {:direct #{:network/http}
                        :latent #{}
@@ -106,14 +106,14 @@ was absent from source, package, or deployment policy.
 Capability proof records connect effect use to grants:
 
 ```clojure
-{:artifact :gravity/capability-proof
+{:artifact :uniform/capability-proof
  :effect :filesystem/read
  :source core-node-id
  :capability :fs/read
  :grant {:scope ["config/*.edn"]
          :principal 'app.server
          :phase :runtime}
- :provider :gravity.runtime/filesystem
+ :provider :uniform.runtime/filesystem
  :status :accepted}
 ```
 
@@ -192,17 +192,17 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating type checking as sufficient legality.
+Uniform rejects treating type checking as sufficient legality.
 
-Gravity rejects effects inferred only by backend or runtime behavior.
+Uniform rejects effects inferred only by backend or runtime behavior.
 
-Gravity rejects macros that hide runtime effects.
+Uniform rejects macros that hide runtime effects.
 
-Gravity rejects capability grants inferred from effect names.
+Uniform rejects capability grants inferred from effect names.
 
-Gravity rejects replay-sensitive effects without replay or audit artifacts.
+Uniform rejects replay-sensitive effects without replay or audit artifacts.
 
-Gravity rejects optimizations that reorder effects without effect evidence.
+Uniform rejects optimizations that reorder effects without effect evidence.
 
 ## Conformance Criteria
 

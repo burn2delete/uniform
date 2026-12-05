@@ -11,15 +11,15 @@
     "rejected_fixtures": ["unknown, duplicate, unsorted, or more-than-64 historical route declarations", "unknown route or invalid migration policy", "unknown label policy, oversized prefix, and prefix mismatch", "absent exact test var and unknown legacy shard"],
     "stable_diagnostics": ["UEP-CATALOG-LEGACY-MECHANISMS", "UEP-CATALOG-LEGACY-MECHANISM-KEYS", "UEP-CATALOG-LEGACY-MEMBERSHIP", "UEP-CATALOG-LEGACY-ROUTES", "UEP-CATALOG-LEGACY-ROUTE", "UEP-CATALOG-LEGACY-POLICY", "UEP-CATALOG-LEGACY-LABEL", "SH07-PARALLEL-SHARD", "SH07-PARALLEL-SHARD-TEST"],
     "validation_commands": [
-      {"command": "clojure -J-Xmx1g -M:test --namespace gravity.self-hosting.unified-execution-plan-test --namespace gravity.self-hosting.unified-execution-cli-test --namespace gravity.self-hosting.sh07-parallel-shard-manifest-test on candidate; 67 tests, 633 assertions", "exit_code": 0, "result": "passed"},
-      {"command": "clojure -J-Xmx1g -M:test --namespace gravity.self-hosting.sh01-language-boundary-test on candidate; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -J-Xmx1g -M:test --namespace uniform.self-hosting.unified-execution-plan-test --namespace uniform.self-hosting.unified-execution-cli-test --namespace uniform.self-hosting.sh07-parallel-shard-manifest-test on candidate; 67 tests, 633 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -J-Xmx1g -M:test --namespace uniform.self-hosting.sh01-language-boundary-test on candidate; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/validate_workstream_governance.clj on candidate; 143 workstreams", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/validate_full_language_roadmap.clj on candidate", "exit_code": 0, "result": "passed"},
       {"command": "git diff --check dc64e886fed1e941e2fe041a28ccb7a68f47f959..69a0e6e67ca85960a0d08fe8cd15940dbc6fefef", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/check_worktree_preflight.clj --mode integration --base-ref main --candidate-base dc64e886fed1e941e2fe041a28ccb7a68f47f959 --candidate-commit 69a0e6e67ca85960a0d08fe8cd15940dbc6fefef --candidate-tree c772da2def406ba633b06ebcdc0960b24f58049e", "exit_code": 0, "result": "passed"},
       {"command": "direct unified CLI legacy list and check on candidate; exact nine labels and sorted counts, no test execution", "exit_code": 0, "result": "passed"},
-      {"command": "clojure -J-Xmx1g -M:test --namespace gravity.self-hosting.unified-execution-plan-test --namespace gravity.self-hosting.unified-execution-cli-test --namespace gravity.self-hosting.sh07-parallel-shard-manifest-test after merge 5d4b2102f597f988639ccdab49525e70260e53b4; 67 tests, 633 assertions", "exit_code": 0, "result": "passed"},
-      {"command": "clojure -J-Xmx1g -M:test --namespace gravity.self-hosting.sh01-language-boundary-test after merge; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -J-Xmx1g -M:test --namespace uniform.self-hosting.unified-execution-plan-test --namespace uniform.self-hosting.unified-execution-cli-test --namespace uniform.self-hosting.sh07-parallel-shard-manifest-test after merge 5d4b2102f597f988639ccdab49525e70260e53b4; 67 tests, 633 assertions", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -J-Xmx1g -M:test --namespace uniform.self-hosting.sh01-language-boundary-test after merge; 6 tests, 11 assertions", "exit_code": 0, "result": "passed"},
       {"command": "git merge-base --is-ancestor 69a0e6e67ca85960a0d08fe8cd15940dbc6fefef 5d4b2102f597f988639ccdab49525e70260e53b4", "exit_code": 0, "result": "passed"}
     ]
   },
@@ -35,7 +35,7 @@
   "id": "sh07-parallel-compatibility-projection-v1",
   "invariant_family": "tooling/sh07-manifest-routing",
   "no_overclaim_authority": {"integration_only": true, "release": false, "seed_retirement": false, "self_hosting": false},
-  "owned_paths": ["contracts/verification-catalog.edn", "bootstrap/clojure/test/gravity/self_hosting/unified_execution_plan.clj", "bootstrap/clojure/test/gravity/self_hosting/unified_execution_plan_test.clj", "bootstrap/clojure/test/gravity/self_hosting/unified_execution_cli.clj", "bootstrap/clojure/test/gravity/self_hosting/unified_execution_cli_test.clj", "bootstrap/clojure/test/gravity/self_hosting/sh07_parallel_shard_runner.clj"],
+  "owned_paths": ["contracts/verification-catalog.edn", "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan.clj", "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan_test.clj", "bootstrap/clojure/test/uniform/self_hosting/unified_execution_cli.clj", "bootstrap/clojure/test/uniform/self_hosting/unified_execution_cli_test.clj", "bootstrap/clojure/test/uniform/self_hosting/sh07_parallel_shard_runner.clj"],
   "owner": "uniform-coordinator",
   "residual_host_boundaries": ["Clojure and the JVM remain the temporary manifest, CLI, namespace resolution, and legacy runner boundary", "the compatibility adapter preserves list and check only; raw or real shard execution remains in the legacy runner", "broad replacement responsibility is migration accounting and does not define exact historical runner membership", "fresh acceptance remains isolated, cache-free, authoritative, and independently replayable but was not executed", "no runner, helper, route, test, or contract is retired", "the fast lane confers no integration, proof, release, self-hosting, seed-retirement, safety, or performance authority", "tooling simplification does not complete any architecture objective by itself"],
   "reviews": [{"kind": "independent", "result": "accepted", "reviewer": "exact_conformance_migration_analysis"}],

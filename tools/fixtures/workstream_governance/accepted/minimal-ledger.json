@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "contract_id": "gravity/workstream-ledger-v1",
+  "contract_id": "uniform/workstream-ledger-v1",
   "governance_contract": "contracts/workstream-governance.json",
   "workstreams": [
     {

@@ -92,7 +92,7 @@ workflow, scheduler, credential, service or global agent setting is enabled.
 | `specs/001-paired-source-core/` | Dated PR356 spec -> plan -> tasks -> evidence reference pilot |
 
 Current [repository language policy](../docs/tooling-language-migration.md)
-permits only Clojure tooling and Gravity/Uniform successors. Therefore executable
+permits only Clojure tooling and Uniform/Uniform successors. Therefore executable
 upstream helpers are deliberately **not vendored**. The shared ownership manifest is narrowed
 to the copied text assets, retaining their upstream baseline hashes. This is an
 explicit packaging adaptation, not a claim of full upstream initialization.
@@ -166,8 +166,8 @@ Reproducible checks from the repository root:
 clojure -J-Xmx256m -M .specify/validation/verify.clj
 # Optional: repeat actual official scratch initialization/preset regeneration.
 clojure -J-Xmx256m -M .specify/validation/verify.clj /tmp/uniform-spec-kit-venv/bin/specify
-clojure -J-Xmx256m -M tools/validate_gravity_docs.clj
-clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx256m -M tools/validate_uniform_docs.clj
+clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 The optional verifier runs actual `init --integration codex

@@ -16,7 +16,7 @@ telemetry or adding unbounded sentinels does not satisfy this contract.
 
 Preserve the [C7 type contract](../../docs/phase-06-compiler-architecture/086-c7-type-checker-design.md),
 [C8 effect authority](../../docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md),
-[MIR invariants](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md),
+[MIR invariants](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md),
 [optimization safety](../../docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md),
 and [runtime semantics](../../docs/phase-08-runtime-architecture/README.md).
 D1, D3, D6, D8 and D9 govern interfaces, safety and evidence. Effect/capability
@@ -43,7 +43,7 @@ permission sets are real authority, not work allowances.
    remaining acceptance boundaries. Keep unfinished work draft.
 
 100% means all five conditions hold with no unresolved in-scope removal item.
-It does not mean completion of Gravity. Unknown owners, restricted acceptance
+It does not mean completion of Uniform. Unknown owners, restricted acceptance
 paths and incomplete independent review prevent that claim. No percentage is
 inferred from search hits, tests, PRs or historical estimates.
 

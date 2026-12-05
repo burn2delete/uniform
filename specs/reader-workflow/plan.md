@@ -56,24 +56,24 @@ Follow the [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.m
 then the selected-current call graph. These are existing locations to inspect,
 not a transfer of ownership or a claim that a declaration executes:
 
-- [Reader source](../../bootstrap/gravity/src/gravity/bootstrap/reader.gravity)
-  and the [surface reader](../../bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity)
-  contain Gravity definitions. Trace the invoked construction/verification
+- [Reader source](../../bootstrap/uniform/src/uniform/bootstrap/reader.uform)
+  and the [surface reader](../../bootstrap/uniform/src/uniform/compiler/l1_c2_surface_syntax_reader.uform)
+  contain Uniform definitions. Trace the invoked construction/verification
   entrypoints; an initial quoted package descriptor is not an executable parse.
-- [Native intake and assembly](../../bootstrap/clojure/src/gravity/reader.clj),
-  [source identity](../../bootstrap/clojure/src/gravity/c2_source_identity.clj),
-  [namespace shape](../../bootstrap/clojure/src/gravity/reader_namespace.clj),
-  [lexical validation](../../bootstrap/clojure/src/gravity/c2_lexical_validation.clj),
-  [product projection](../../bootstrap/clojure/src/gravity/c2_reader_product_projection.clj)
-  and [extension dispatch](../../bootstrap/clojure/src/gravity/reader/dispatch.clj)
+- [Native intake and assembly](../../bootstrap/clojure/src/uniform/reader.clj),
+  [source identity](../../bootstrap/clojure/src/uniform/c2_source_identity.clj),
+  [namespace shape](../../bootstrap/clojure/src/uniform/reader_namespace.clj),
+  [lexical validation](../../bootstrap/clojure/src/uniform/c2_lexical_validation.clj),
+  [product projection](../../bootstrap/clojure/src/uniform/c2_reader_product_projection.clj)
+  and [extension dispatch](../../bootstrap/clojure/src/uniform/reader/dispatch.clj)
   remain seed/adapter boundaries with their declared limits. Projection of an
   injected graph does not establish production or fresh reconstruction.
-- Reuse the paired [complete surface corpus](../../bootstrap/clojure/fixtures/self-hosting/sh-03/accepted/complete-reader-surface.gravity),
+- Reuse the paired [complete surface corpus](../../bootstrap/clojure/fixtures/self-hosting/sh-03/accepted/complete-reader-surface.uform),
   its [.qst counterpart](../../bootstrap/clojure/fixtures/self-hosting/sh-03/accepted/complete-reader-surface.qst),
-  and [mixed decoding corpus](../../bootstrap/clojure/fixtures/self-hosting/sh-03/accepted/current-decode-mixed.gravity).
-  Inspect the actual [lexical/product assertions](../../bootstrap/clojure/test/gravity/self_hosting/sh03_current_lexical_products_test.clj),
-  [Reader adapter cases](../../bootstrap/clojure/test/gravity/self_hosting/sh03_reader_adapter_test.clj)
-  and [intake/assembly cases](../../bootstrap/clojure/test/gravity/reader/artifact_test.clj)
+  and [mixed decoding corpus](../../bootstrap/clojure/fixtures/self-hosting/sh-03/accepted/current-decode-mixed.uform).
+  Inspect the actual [lexical/product assertions](../../bootstrap/clojure/test/uniform/self_hosting/sh03_current_lexical_products_test.clj),
+  [Reader adapter cases](../../bootstrap/clojure/test/uniform/self_hosting/sh03_reader_adapter_test.clj)
+  and [intake/assembly cases](../../bootstrap/clojure/test/uniform/reader/artifact_test.clj)
   before choosing a focused selector. Their historical names do not grant a
   current pass, and importing the namespace may itself start held execution.
 
@@ -114,7 +114,7 @@ No new implementation file, namespace or API name is introduced by this plan.
 
 The [native integration hold](pure-native-admission-evidence.md#handoff-and-remaining-gate)
 and [normal dispatch limits](normal-dispatch-evidence.md#remaining-gates) remain
-binding. Source inspection and case design can proceed; genuine Reader/Gravity/
+binding. Source inspection and case design can proceed; genuine Reader/Uniform/
 Bootstrap, paired integration, provider, lease, probe and shared-6343 execution
 remain unrun here. Do not dispatch those tests, reassign their owned paths or
 retry the held transaction under this selected task. The independent review
@@ -177,8 +177,8 @@ independent machine-readable status ledger is added.
 Run from repository root:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -M tools/validate_gravity_docs.clj
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 ```
 

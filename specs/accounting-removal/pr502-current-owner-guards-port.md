@@ -4,8 +4,8 @@ This candidate ports the bounded quota-free mixed collection owner source,
 producer/fact guards, preserved fixture pair, and PR641 complete-product
 comparisons onto exact current main. The post-relocation adoption composes the
 port with current main after the Effects source moved to its canonical
-`language/compiler/src/gravity/effects.gravity` path; the emitter remains at
-`bootstrap/gravity/p15_s23/emitter.gravity`. It is ordinary current-owner
+`language/compiler/src/uniform/effects.uform` path; the emitter remains at
+`bootstrap/uniform/p15_s23/emitter.uform`. It is ordinary current-owner
 development evidence only. It does not close PR502 or PR598 and does not claim
 public C8, L5, source admission, native/runtime, migration, release, or
 self-hosting authority.
@@ -32,14 +32,14 @@ and emitter paths directly.
 
 ## Ported paths and semantics
 
-- `emitter.gravity`: raw native-record preflight, explicit absence versus
+- `emitter.uform`: raw native-record preflight, explicit absence versus
   malformed producer/dispatch, known/foreign provenance, mixed List-Set,
   Map-Keys and bare-Set census composition, application and higher-order edge
   guards.
-- `language/compiler/src/gravity/effects.gravity`: matching body-level
+- `language/compiler/src/uniform/effects.uform`: matching body-level
   carrier/provenance and mixed-consumer guards; the prior
-  `bootstrap/gravity/src/gravity/effects.gravity` path is historical only.
-- `bootstrap/gravity/p15_s23/emitter.gravity`: matching emitter-level
+  `bootstrap/uniform/src/uniform/effects.uform` path is historical only.
+- `bootstrap/uniform/p15_s23/emitter.uform`: matching emitter-level
   carrier/provenance and mixed-consumer guards.
 - Four current-owner Clojure test namespaces, including PR641's six exact
   comparisons across two families, two ledger orders, and row/fact/compiler
@@ -131,7 +131,7 @@ The exact current base is `77027c72003b636d0c475092fb01309848df9923`
 `13b671550ebf5921461e266beec3422535effb08` and parent
 `cb8b6f04a316906e1a88f34c9669d54a51883fc7`.
 
-Only `bootstrap/clojure/test/gravity/macro/pipeline_test.clj` was adopted. Its
+Only `bootstrap/clojure/test/uniform/macro/pipeline_test.clj` was adopted. Its
 source blob was `c1e961617a2e0795516091a25e1a338f54004b78`; the result blob is
 `2670c12834328613a0f72ba025ec9fc42c383181`. The supplied patch was
 `/tmp/uniform-macro-public-receipt-2516.patch`, SHA-256

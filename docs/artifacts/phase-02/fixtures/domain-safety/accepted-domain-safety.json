@@ -6,7 +6,7 @@
     "SAFE9",
     "SAFE11"
   ],
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "module": "safety.domain",
   "profile": ":native",
   "target": ":llvm",
@@ -15,7 +15,7 @@
       "id": "ffi-safe-strlen",
       "domain": "ffi",
       "source_span": {
-        "source": "interop/string.gravity",
+        "source": "interop/string.uform",
         "line": 24,
         "column": 3
       },
@@ -34,7 +34,7 @@
       "ffi": {
         "boundary_id": "extern/strlen",
         "foreign_source": "string.h:strlen",
-        "provider_id": "gravity.ffi/c-provider",
+        "provider_id": "uniform.ffi/c-provider",
         "abi_or_protocol": ":c",
         "type_mapping": {
           "complete": true,
@@ -45,7 +45,7 @@
         "ownership": {
           "complete": true,
           "arg0": ":borrowed",
-          "allocator_identity": "gravity.ffi/c"
+          "allocator_identity": "uniform.ffi/c"
         },
         "lifetime": {
           "valid": true,
@@ -72,7 +72,7 @@
         "audit_record": "FFI-STRLEN",
         "generated": true,
         "generated_provenance": {
-          "generator": "gravity.bindgen/c-header",
+          "generator": "uniform.bindgen/c-header",
           "source_digest": "sha256:string-h-fixture"
         }
       },
@@ -80,7 +80,7 @@
         {
           "boundary_id": "extern/strlen",
           "foreign_source": "string.h:strlen",
-          "provider_id": "gravity.ffi/c-provider"
+          "provider_id": "uniform.ffi/c-provider"
         }
       ],
       "abi_protocol_records": [
@@ -116,7 +116,7 @@
       "error_translation_maps": [
         {
           "foreign_failure": ":none",
-          "gravity_behavior": "(Result USize FfiError)"
+          "uniform_behavior": "(Result USize FfiError)"
         }
       ],
       "callback_safety_records": [
@@ -127,7 +127,7 @@
       ],
       "generated_binding_provenance": [
         {
-          "generator": "gravity.bindgen/c-header",
+          "generator": "uniform.bindgen/c-header",
           "source_digest": "sha256:string-h-fixture"
         }
       ],
@@ -142,7 +142,7 @@
       "id": "concurrency-safe-transfer",
       "domain": "concurrency",
       "source_span": {
-        "source": "src/concurrency_demo.gravity",
+        "source": "src/concurrency_demo.uform",
         "line": 18,
         "column": 5
       },
@@ -232,7 +232,7 @@
       "id": "numeric-checked-arithmetic",
       "domain": "numeric",
       "source_span": {
-        "source": "src/numeric_demo.gravity",
+        "source": "src/numeric_demo.uform",
         "line": 22,
         "column": 9
       },
@@ -314,7 +314,7 @@
       "id": "taint-validated-user-id",
       "domain": "taint",
       "source_span": {
-        "source": "src/taint_demo.gravity",
+        "source": "src/taint_demo.uform",
         "line": 14,
         "column": 7
       },

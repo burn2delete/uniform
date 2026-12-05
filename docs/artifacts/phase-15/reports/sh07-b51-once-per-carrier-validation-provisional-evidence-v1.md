@@ -28,7 +28,7 @@ whose final relevant commits are:
 | Role | Commit | Tree | Parent | Subject |
 | --- | --- | --- | --- | --- |
 | one-time admission authority | `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `77dd63955eb215aaf1f0d2d4c39c49cae0470b9a` | `c198708b648002f6b57086dbd171d081d6898f02` | `sh07: bind runtime authority once at admission` |
-| indexed Gravity joins | `45556a3f447a1262cd5f01afe5630571ee759d18` | `e3f917afc6c2d81e805bfc86e3a185f078ff73e2` | `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `sh07: index governed edge joins within fixed fuel` |
+| indexed Uniform joins | `45556a3f447a1262cd5f01afe5630571ee759d18` | `e3f917afc6c2d81e805bfc86e3a185f078ff73e2` | `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `sh07: index governed edge joins within fixed fuel` |
 
 At evidence authoring time that implementation worktree was clean at
 `45556a3f447a1262cd5f01afe5630571ee759d18`. Git establishes the committed
@@ -46,16 +46,16 @@ bytes.
 
 | Commit | Repository path | Bytes | SHA-256 | Git blob |
 | --- | --- | ---: | --- | --- |
-| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj` | 12,157 | `d238a85f04b31d654bf2be8e43d41cf1e2d8c1b97e06a920efd41fa191a8ab9d` | `8719cad76818b3e6815a4a3470ec4ad62462990d` |
-| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj` | 73,732 | `a6a475dff060e7bf8c6b8b623e54db569e907ceb5dca5fcb64d348a9267e3acf` | `454fba609faa91fb4e2bad714c352e2d2cf2c3af` |
-| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj` | 61,716 | `e327145e5d40e2a20a5bf365d2f3264878a591023d8a0c7a82ff1599cd9f77d0` | `0b475a122c25b7978cba1583e0c29070cde174bf` |
-| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj` | 8,674 | `1280b8df984b80974f4cbd13e276a29b809431eb3f9acf3fe2df731d839afbe4` | `6b9e598b1f9566ffab58cdb58242d7565cbe126b` |
-| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity` | 450,047 | `94388c90571225c55a1e846044564bd4a84471ab62a5b806db9ee5f2fabbd647` | `dd7a580d3bb3a7c1a401882d758652a9c481e4c2` |
-| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity` | 332,193 | `830a6b75112b1b26affe6e106321c722dc3ade833eb3e1068ef3a05f2dacb7c4` | `70928d55c6e7c71213c15d59cbef60932e6ac497` |
-| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_indexed_join_test.clj` | 5,594 | `0cac7b359e0b95c7a908da69b8f22249f40a07f00844aabe95b513a2b64eee05` | `a705e6036c14fd9e85360a9ddf434c68738d997c` |
+| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj` | 12,157 | `d238a85f04b31d654bf2be8e43d41cf1e2d8c1b97e06a920efd41fa191a8ab9d` | `8719cad76818b3e6815a4a3470ec4ad62462990d` |
+| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj` | 73,732 | `a6a475dff060e7bf8c6b8b623e54db569e907ceb5dca5fcb64d348a9267e3acf` | `454fba609faa91fb4e2bad714c352e2d2cf2c3af` |
+| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj` | 61,716 | `e327145e5d40e2a20a5bf365d2f3264878a591023d8a0c7a82ff1599cd9f77d0` | `0b475a122c25b7978cba1583e0c29070cde174bf` |
+| `5bb3e6ea48507cfc528d824dd41087f3f21aa3ee` | `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj` | 8,674 | `1280b8df984b80974f4cbd13e276a29b809431eb3f9acf3fe2df731d839afbe4` | `6b9e598b1f9566ffab58cdb58242d7565cbe126b` |
+| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform` | 450,047 | `94388c90571225c55a1e846044564bd4a84471ab62a5b806db9ee5f2fabbd647` | `dd7a580d3bb3a7c1a401882d758652a9c481e4c2` |
+| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform` | 332,193 | `830a6b75112b1b26affe6e106321c722dc3ade833eb3e1068ef3a05f2dacb7c4` | `70928d55c6e7c71213c15d59cbef60932e6ac497` |
+| `45556a3f447a1262cd5f01afe5630571ee759d18` | `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_indexed_join_test.clj` | 5,594 | `0cac7b359e0b95c7a908da69b8f22249f40a07f00844aabe95b513a2b64eee05` | `a705e6036c14fd9e85360a9ddf434c68738d997c` |
 
 The three host source blobs from `5bb3e6ea` are inherited byte-identically by
-`45556a3f`. The second commit changes only the two Gravity sources and the new
+`45556a3f`. The second commit changes only the two Uniform sources and the new
 indexed-join test.
 
 ## Clean focused test observations
@@ -64,10 +64,10 @@ The following commands were rerun on the clean implementation worktree at
 `45556a3f447a1262cd5f01afe5630571ee759d18`:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh07-b51-attempt32-runtime-admission-test
+clojure -M:test --namespace uniform.self-hosting.sh07-b51-attempt32-runtime-admission-test
 PASS: 3 tests, 120 assertions, 0 failures, 0 errors
 
-clojure -M:test --namespace gravity.self-hosting.sh07-b51-attempt32-indexed-join-test
+clojure -M:test --namespace uniform.self-hosting.sh07-b51-attempt32-indexed-join-test
 PASS: 2 tests, 28 assertions, 0 failures, 0 errors
 ```
 
@@ -100,7 +100,7 @@ Runtime-machine eval and continuation seams were wrapped only to count and
 localize evaluation. The governed maximum remained exactly 8,388,608. The
 request passed authentic admission, entered Root 1, and then threw structured
 `ExceptionInfo` with reason `:runtime-machine-bound`. The failure record named
-`producer_c.gravity` as its current source, the machine reached exactly
+`producer_c.uform` as its current source, the machine reached exactly
 8,388,608 steps by the runtime guard, and no result or output was committed.
 Elapsed wall time was approximately seven minutes.
 
@@ -121,7 +121,7 @@ or accounting overhead and must not be reported as machine steps.
 The last retained state was:
 
 ```text
-source       producer_a.gravity
+source       producer_a.uform
 function     sh07-b51-lowercase-hex?
 operation    :local
 frame depth  32
@@ -152,7 +152,7 @@ following counters:
 - runtime receipt mint, successful lookup, rejected lookup, and consumption;
 - exact machine transitions, maximum frame depth, authenticated external-call
   count, result/output commit state, wall time, and peak RSS; and
-- legacy Gravity carrier/digest/certificate validation calls, which must be
+- legacy Uniform carrier/digest/certificate validation calls, which must be
   zero at the two authorized receipt call sites and unchanged elsewhere.
 
 The clean bundle must include accepted, pending, malformed, mutation, exact

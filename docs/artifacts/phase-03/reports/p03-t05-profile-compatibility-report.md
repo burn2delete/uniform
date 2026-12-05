@@ -6,8 +6,8 @@ Status: complete for the Clojure stage0 profile-compatibility boundary
 
 ## Capability
 
-`clojure -M:gravity profile-compatibility` emits
-`:gravity/stage0-profile-compatibility-artifact`.
+`clojure -M:uniform profile-compatibility` emits
+`:uniform/stage0-profile-compatibility-artifact`.
 
 The artifact carries the P1 manifest forward and adds the P13 compatibility
 matrix, cross-profile dependency graph, facade manifest, artifact boundary
@@ -15,7 +15,7 @@ manifest, evidence records, conformance results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-compatibility-matrix.uform`
 
 This fixture covers legal direct imports, a `:kernel` to `:native`
 facade-required edge with no-GC/no-hidden-allocation/no-throw evidence, an

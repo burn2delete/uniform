@@ -56,7 +56,7 @@
       "profiles": [
         ":core"
       ],
-      "provider": "gravity.host/python",
+      "provider": "uniform.host/python",
       "safety": ":unsafe",
       "threading": ":host-gil",
       "type_mapping": {

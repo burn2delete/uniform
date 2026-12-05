@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-C1 defines Gravity's compiler spine. Source forms become syntax objects,
+C1 defines Uniform's compiler spine. Source forms become syntax objects,
 expanded syntax, resolved core, typed and effected core, profile-valid checked
-core, Gravity MIR, optimized MIR, optional domain IRs, backend IR, and emitted
+core, Uniform MIR, optimized MIR, optional domain IRs, backend IR, and emitted
 artifacts.
 
 The compiler is itself a data pipeline. Each stage consumes explicit artifacts,
@@ -30,7 +30,7 @@ incremental compilation, target lowering, safety proofs, and self-hosting.
 - Backends may consume only checked IR or verified domain IR, never raw source or
   unchecked expansion results.
 - Domain IRs must preserve semantic anchors to typed core or MIR.
-- Compiler components written in Gravity must obey the same type, effect,
+- Compiler components written in Uniform must obey the same type, effect,
   capability, profile, safety, and artifact rules as user programs.
 - The compiler must emit a pipeline manifest for diagnostics, reproducibility,
   incremental builds, package metadata, and self-hosting comparison.
@@ -115,7 +115,7 @@ Compiler passes are declared with a contract:
 ```clojure
 (defpass build-mir
   {:input :checked-core
-   :output :gravity/mir
+   :output :uniform/mir
    :requires #{:types :effects :profile-valid :safety-outcomes}
    :preserves #{:source-spans :types :effects :ownership :capabilities}
    :invalidates #{:core-control-shape}
@@ -153,7 +153,7 @@ transformation.
 Every build emits a pipeline manifest:
 
 ```clojure
-{:artifact :gravity/compiler-pipeline
+{:artifact :uniform/compiler-pipeline
  :pipeline-id pipeline-hash
  :compiler compiler-id
  :source-root source-hash
@@ -189,8 +189,8 @@ diagnostic-only mode. Diagnostic-only mode cannot emit runnable target artifacts
 
 ## Self-Hosting Requirements
 
-Self-hosting requires compiler data structures to be representable as Gravity
-values, compiler passes to be ordinary Gravity modules where possible, pass
+Self-hosting requires compiler data structures to be representable as Uniform
+values, compiler passes to be ordinary Uniform modules where possible, pass
 contracts to be loadable by the package system, and stage outputs to be
 comparable across seed and self-hosted compilers.
 
@@ -214,16 +214,16 @@ source span when available, profile, target, missing fact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects compiler stages that depend on hidden global compiler state.
+Uniform rejects compiler stages that depend on hidden global compiler state.
 
-Gravity rejects backend lowering directly from source or macro-expanded syntax.
+Uniform rejects backend lowering directly from source or macro-expanded syntax.
 
-Gravity rejects passes that silently drop source, type, effect, safety, or proof
+Uniform rejects passes that silently drop source, type, effect, safety, or proof
 metadata.
 
-Gravity rejects domain IRs that become unanchored alternate semantics.
+Uniform rejects domain IRs that become unanchored alternate semantics.
 
-Gravity rejects self-hosting claims without comparable stage artifacts.
+Uniform rejects self-hosting claims without comparable stage artifacts.
 
 ## Conformance Criteria
 

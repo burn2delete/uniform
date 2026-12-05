@@ -9,13 +9,13 @@ Date: 2026-08-30
 This decision corrects one digest-authentication contradiction in the
 independently accepted and integrated attempt-5 architecture as narrowly
 corrected by integrated attempt 6. Attempt 5 makes the host the sole executor
-of the declared digest algorithm and forbids Gravity from recomputing the
+of the declared digest algorithm and forbids Uniform from recomputing the
 result. The same architecture gives public roots 4 through 8 only ordinary
 digest-id values, not an authority-bearing receipt, yet requires those roots
 to authenticate resolved identities, independent verification, final
 materialization, and the terminal diagnostic id. A well-shaped substituted
 digest can therefore be made internally consistent with transported resolved
-data without any Gravity-visible fact that distinguishes it from the declared
+data without any Uniform-visible fact that distinguishes it from the declared
 digest of the admitted root-3 hash input.
 
 This correction authorizes one pure, pinned Stage2 builtin,
@@ -60,7 +60,7 @@ them by reference and supersedes only clauses that:
 
 1. make the host the sole authority allowed to execute the declared digest
    algorithm;
-2. state that Gravity, the producer, the independent verifier, roots 4 through
+2. state that Uniform, the producer, the independent verifier, roots 4 through
    8, or the rejection finalizer do not recompute a supplied digest; or
 3. permit a root to establish digest authenticity from shape, position,
    prefix, transported consistency, or host provenance without recomputing the
@@ -75,8 +75,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Reproduced contradiction
 
@@ -88,7 +88,7 @@ the complete request plan, and the already-resolved dense prefix, then emits:
  :request exact-request
  :digest-requests exact-request-plan
  :resolved-prefix exact-dense-prefix
- :hash-input {:domain :gravity/sh07-declared-digest-v1
+ :hash-input {:domain :uniform/sh07-declared-digest-v1
               :purpose request.purpose
               :preimage request.preimage}}
 ```
@@ -101,7 +101,7 @@ prove where a digest is used, not that its bytes equal the declared digest of
 the admitted hash input.
 
 Consequently all of the following substitutions are indistinguishable under
-the old Gravity-visible contract:
+the old Uniform-visible contract:
 
 - an arbitrary SHA-shaped value at an ordinal whose preimage has no earlier
   generated reference;
@@ -114,7 +114,7 @@ A plain receipt map would not correct this defect because callers could
 construct the same map. Changing the eight public arities would also violate
 the fixed schema-18 ABI. Positional trust would preserve the contradiction and
 weaken the independent-verification claim. The bounded correction is therefore
-to give the Gravity closure exact authority to execute the already-declared
+to give the Uniform closure exact authority to execute the already-declared
 algorithm and compare the result.
 
 ## Exact declared-digest builtin
@@ -126,7 +126,7 @@ name       sh07-declared-digest-hash
 arity      1
 effects    #{}
 capabilities #{}
-input      one closed Gravity value
+input      one closed Uniform value
 output     canonical SHA-256 digest id
 semantics  reader-canonical-hash(input)
 ```
@@ -145,7 +145,7 @@ printer spelling differs from `reader-canonical-hash`, the
 `reader-canonical-hash` result governs and the implementation is rejected.
 There is no second accepted digest representation.
 
-The builtin is pure and total only over the already admitted bounded Gravity
+The builtin is pure and total only over the already admitted bounded Uniform
 value algebra. A root must finish the existing closed-schema, resource,
 request-plan, path-registry, and root-3 admission checks before invoking it.
 The builtin does not authenticate an arbitrary preimage, legalize an opaque
@@ -174,7 +174,7 @@ for ordinal i from 0 through count(requests)-1:
   require resolution.value.digest-requests == requests
   require resolution.value.resolved-prefix == prefix
   require resolution.value.hash-input ==
-          {:domain :gravity/sh07-declared-digest-v1
+          {:domain :uniform/sh07-declared-digest-v1
            :purpose request.purpose
            :preimage request.preimage}
   expected := sh07-declared-digest-hash(resolution.value.hash-input)
@@ -319,10 +319,10 @@ reviewable evidence bundle.
   builtin belongs only to the disjoint B51 closure and shared Stage2 runtime
   substrate.
 
-### Host-versus-Gravity parity vectors
+### Host-versus-Uniform parity vectors
 
 A fixed vector table must run each input through both the existing host
-`reader-canonical-hash` and the Gravity-callable builtin and require exact
+`reader-canonical-hash` and the Uniform-callable builtin and require exact
 string equality. It must include at least:
 
 - nil, booleans, signed integers, noninteger numbers, strings, keywords, and
@@ -337,7 +337,7 @@ string equality. It must include at least:
 Negative vectors must reject an unsupported host object, over-depth value,
 over-count value, malformed internal reference, noncanonical request preimage,
 and any attempt to call a different hash operator. The evidence must record
-the input's canonical encoding, host digest, Gravity digest, equality result,
+the input's canonical encoding, host digest, Uniform digest, equality result,
 and the exact pinned implementation identity.
 
 ### Root and mutation evidence
@@ -423,7 +423,7 @@ this architecture candidate.
 This correction is schema-18 compatible because it changes no public value,
 field, request, purpose, path, edge, or artifact schema. It strengthens the
 admission of values already carried by the fixed ABI. A conforming host may
-continue to execute root 3 followed by `reader-canonical-hash`; Gravity now
+continue to execute root 3 followed by `reader-canonical-hash`; Uniform now
 repeats that deterministic operation at roots 4 through 8 and requires parity.
 The host remains the source reader, strict decoder, SH-06/B47 host, Stage2 plan
 executor, runtime-check host, and observer. It is no longer the sole
@@ -448,7 +448,7 @@ An independent reviewer of a later exact frozen attempt-7 tuple must confirm:
    in this report.
 2. The reviewer reproduces the contradiction from root 3's hash-input-only
    result, roots 4 through 8's fixed digest-id arguments, and attempt 5's
-   prohibition on Gravity recomputation. Shape, prefix, and transported
+   prohibition on Uniform recomputation. Shape, prefix, and transported
    consistency are confirmed insufficient.
 3. `sh07-declared-digest-hash` is exactly unary, pure, capability-free, and
    byte-identical to existing `reader-canonical-hash`; no second algorithm,
@@ -466,7 +466,7 @@ An independent reviewer of a later exact frozen attempt-7 tuple must confirm:
 7. Root 6's digest reconstruction is disjoint from roots 1 through 5 and all
    producer preimage, request, digest, and materialization helpers; the static
    zero-call and differential evidence are complete.
-8. Host-versus-Gravity parity covers the fixed scalar, collection, purpose,
+8. Host-versus-Uniform parity covers the fixed scalar, collection, purpose,
    branch, internal-reference, failure, and boundary vectors, and records exact
    canonical encodings and implementation identities.
 9. The complete mutation set rejects reversed, arbitrary, cross-request, and

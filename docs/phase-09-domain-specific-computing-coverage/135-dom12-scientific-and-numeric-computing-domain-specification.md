@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover scientific and numeric slices normally
+This domain proves that Uniform can cover scientific and numeric slices normally
 written in Python/NumPy, Julia, MATLAB, R, Fortran, C/C++, CUDA, Mathematica, or
 symbolic math systems.
 
@@ -69,7 +69,7 @@ conformance against reference numeric implementations.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - elementary function kernels,
 - simulation update steps,
@@ -79,14 +79,14 @@ Gravity should replace:
 - native/GPU numeric kernels,
 - reproducible benchmark/accuracy reports.
 
-Large external numeric libraries remain provider boundaries until Gravity
+Large external numeric libraries remain provider boundaries until Uniform
 implements equivalent certified kernels.
 
 ## Minimum End-to-End Slice
 
 The first complete slice is a certified sine approximation:
 
-- Gravity source declares input domain and max error.
+- Uniform source declares input domain and max error.
 - EFIR captures semantic function with branch/domain metadata.
 - Approximation system emits certificate.
 - LLVM/GPU backend emits kernel without unauthorized fast-math flags.
@@ -111,15 +111,15 @@ target, certificate/proof id, missing evidence, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects fast approximations without declared domain and error.
+Uniform rejects fast approximations without declared domain and error.
 
-Gravity rejects backend fast-math as a silent optimization.
+Uniform rejects backend fast-math as a silent optimization.
 
-Gravity rejects symbolic rewrites without semantic proof.
+Uniform rejects symbolic rewrites without semantic proof.
 
-Gravity rejects numeric provider calls without mode and boundary manifests.
+Uniform rejects numeric provider calls without mode and boundary manifests.
 
-Gravity rejects accuracy claims without reference evidence.
+Uniform rejects accuracy claims without reference evidence.
 
 ## Conformance Criteria
 

@@ -7,14 +7,14 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The Gravity standard library is the portable surface that makes one language
+The Uniform standard library is the portable surface that makes one language
 usable across hosted applications, native systems, firmware, kernels, hardware,
 distributed workflows, AI systems, and self-hosting compiler tools. It is not a
 single monolithic runtime. It is a profile-aware set of namespaces whose APIs
 declare their semantic requirements, effects, memory behavior, capabilities, and
 artifact obligations.
 
-The standard library must let programmers write ordinary Lisp-shaped Gravity
+The standard library must let programmers write ordinary Lisp-shaped Uniform
 code while still making target constraints explicit. A function available in
 `:hosted` may not silently imply garbage collection, reflection, threads,
 filesystem access, or dynamic loading in `:kernel` or `:firmware`. A function
@@ -79,81 +79,81 @@ Standard library namespaces are grouped by portability layer.
 Layer 0 contains forms and functions required by the compiler itself:
 
 ```text
-gravity.core
-gravity.syntax
-gravity.meta
-gravity.types
-gravity.effects
-gravity.result
-gravity.option
-gravity.bool
-gravity.order
-gravity.math.core
+uniform.core
+uniform.syntax
+uniform.meta
+uniform.types
+uniform.effects
+uniform.result
+uniform.option
+uniform.bool
+uniform.order
+uniform.math.core
 ```
 
 Layer 1 contains portable data and algorithms:
 
 ```text
-gravity.collections.seq
-gravity.collections.vector
-gravity.collections.map
-gravity.collections.set
-gravity.collections.bytes
-gravity.collections.string
-gravity.iter
-gravity.transduce
-gravity.hash
-gravity.compare
-gravity.parse
-gravity.format
+uniform.collections.seq
+uniform.collections.vector
+uniform.collections.map
+uniform.collections.set
+uniform.collections.bytes
+uniform.collections.string
+uniform.iter
+uniform.transduce
+uniform.hash
+uniform.compare
+uniform.parse
+uniform.format
 ```
 
 Layer 2 contains explicit memory, resource, and concurrency APIs:
 
 ```text
-gravity.memory
-gravity.region
-gravity.arena
-gravity.resource
-gravity.concurrent.task
-gravity.concurrent.channel
-gravity.concurrent.atomic
-gravity.async
-gravity.time
+uniform.memory
+uniform.region
+uniform.arena
+uniform.resource
+uniform.concurrent.task
+uniform.concurrent.channel
+uniform.concurrent.atomic
+uniform.async
+uniform.time
 ```
 
 Layer 3 contains capability-backed host and platform APIs:
 
 ```text
-gravity.io
-gravity.fs
-gravity.net
-gravity.http
-gravity.process
-gravity.env
-gravity.crypto
-gravity.sql
-gravity.graphql
-gravity.workflow
+uniform.io
+uniform.fs
+uniform.net
+uniform.http
+uniform.process
+uniform.env
+uniform.crypto
+uniform.sql
+uniform.graphql
+uniform.workflow
 ```
 
 Layer 4 contains domain and compiler-facing libraries:
 
 ```text
-gravity.build
-gravity.package
-gravity.test
-gravity.spec
-gravity.property
-gravity.compiler.ir
-gravity.compiler.pass
-gravity.ffi
-gravity.hardware
-gravity.gpu
-gravity.agent
-gravity.model
-gravity.prompt
-gravity.tool
+uniform.build
+uniform.package
+uniform.test
+uniform.spec
+uniform.property
+uniform.compiler.ir
+uniform.compiler.pass
+uniform.ffi
+uniform.hardware
+uniform.gpu
+uniform.agent
+uniform.model
+uniform.prompt
+uniform.tool
 ```
 
 Higher layers may depend on lower layers. Lower layers must not depend on higher
@@ -165,7 +165,7 @@ namespace availability in its profile manifest.
 A standard library namespace declares its contract in namespace metadata:
 
 ```clojure
-(ns gravity.collections.vector
+(ns uniform.collections.vector
   (:profiles #{:core :hosted :native :firmware})
   (:effects #{})
   (:allocation {:core :none
@@ -202,7 +202,7 @@ also controls lints, profile checks, and conformance fixtures.
 
 ## Core Data Structures
 
-Gravity defines a small set of portable data contracts before implementation
+Uniform defines a small set of portable data contracts before implementation
 choices:
 
 - Lists preserve Lisp source structure and support efficient head/tail access.
@@ -294,7 +294,7 @@ static scheduling, bounded queues, or explicit interrupt rules.
 
 ## Compiler and Metaprogramming APIs
 
-`gravity.syntax`, `gravity.meta`, and `gravity.compiler.*` expose syntax and IR
+`uniform.syntax`, `uniform.meta`, and `uniform.compiler.*` expose syntax and IR
 manipulation for macros, build tools, and self-hosting. These APIs must preserve:
 
 - Source spans.
@@ -306,7 +306,7 @@ manipulation for macros, build tools, and self-hosting. These APIs must preserve
 - Artifact ids.
 
 Compiler APIs are powerful but not privileged. A library that emits code must
-produce ordinary Gravity forms that pass the same validation as handwritten
+produce ordinary Uniform forms that pass the same validation as handwritten
 forms. A library that inspects IR must declare `:compiler/read-ir` and the
 `:compiler/ir-transform` capability.
 
@@ -379,21 +379,21 @@ one exists.
 
 ## Rejected Designs
 
-Gravity rejects a hosted-only standard library that treats lower-level targets
+Uniform rejects a hosted-only standard library that treats lower-level targets
 as afterthoughts. The library must be stratified from the start.
 
-Gravity rejects hidden ambient authority in convenience APIs. IO, network,
+Uniform rejects hidden ambient authority in convenience APIs. IO, network,
 environment, process, time, randomness, model, and tool access must remain
 visible.
 
-Gravity rejects APIs whose behavior is "whatever the backend does." Target
+Uniform rejects APIs whose behavior is "whatever the backend does." Target
 variation must be modeled in the type, effect, profile, target manifest, or
 artifact record.
 
-Gravity rejects unsafe implementations without safe-surface invariants and audit
+Uniform rejects unsafe implementations without safe-surface invariants and audit
 evidence.
 
-Gravity rejects documentation that is not executable or that only demonstrates
+Uniform rejects documentation that is not executable or that only demonstrates
 the hosted profile for APIs claiming portable support.
 
 ## Conformance Criteria

@@ -7,7 +7,7 @@ c708c556e8e6af244d4651783f6f42a61174c0a4. That source tree was integrated
 through PR821's squash 10aa681a502e65e5138bbe81ea971fa98420726c;
 parent review, checks and CI do not transfer acceptance to this increment.
 
-Seven existing native bodies move from Bootstrap into gravity.mir:
+Seven existing native bodies move from Bootstrap into uniform.mir:
 node-opcode, node-facts, node-operands, runtime-check-operation-id,
 runtime-check-token-id, runtime-check-source and runtime-check-fact-id.
 Node-operands receives the original live token-id Var explicitly. Other bodies
@@ -25,7 +25,7 @@ unsupported-operation sentinel. Existing callers retain operation legality,
 unknown-kind failure handling, input authentication, diagnostics and admission.
 The helpers do not mint proof or capability authority.
 
-The original paired normalized Gravity fixtures and current Gravity C11
+The original paired normalized Uniform fixtures and current Uniform C11
 builder execute through the ordinary fixed seed and emit real MIR. Native
 operation validation accepts both. Each produces five node records. Altering
 an emitted opcode to :llvm/add rejects C11-TARGET-LEAK, missing

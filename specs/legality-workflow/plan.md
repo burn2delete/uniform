@@ -210,7 +210,7 @@ Static inspection finds hosted records with actual profile/form checks alongside
 supplied race-free, capture-valid, synchronization and conformance assertions.
 The R6 builder assembles manifests/task trees/policies; these do not establish
 actual scheduling, atomics, message execution or cancellation release. Later
-Gravity ownership/safety kernels have meaningful partial behavior and explicitly
+Uniform ownership/safety kernels have meaningful partial behavior and explicitly
 leave concurrency pending. Backend synchronization contract data does not itself
 emit target operations. No compiler/provider/native/device/replay execution occurs
 in this proposal, and no old receipt gains wider acceptance.
@@ -519,7 +519,7 @@ global entailment and implementation acceptance remain pending/unassessed.
 
 ## Root safety and unsafe-audit source criteria
 
-Use the complete [SAFE1 root semantics](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md)
+Use the complete [SAFE1 root semantics](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md)
 and [SAFE6 unsafe/audit contract](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md)
 with the four existing profile, classification, handoff and conformance tasks.
 The all-240 census supplies 71 SAFE1 and 62 SAFE6 facet identities, 123 source
@@ -540,10 +540,10 @@ require their own review; no old receipt accepts the new source conjunctions.
 | Existing task | Required source products and decisive cases |
 | --- | --- |
 | Profile restrictions | Restore the exact SAFE1 profile criterion and require the real available proof/check/provider/runtime and profile-safety report. Portable Core, declared Hosted/Native services and constrained/hardware/distributed/AI policies determine actual accept/reject/narrow results, before lowering. Unavailable machinery refuses. |
-| Safety classification | Restore mode-policy plus four SAFE6 criteria. Enforce all [seven safety modes](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#safety-modes), four operation outcomes, weaker-dependency API eligibility, [all unsafe families](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#unsafe-operations), complete metadata, safe-wrapper precondition/failure/cleanup and raw-authority protection. Audits remain visible even when permitted. Generated code binds requesting source and generator; safe and internal-only boundaries stay distinct. |
+| Safety classification | Restore mode-policy plus four SAFE6 criteria. Enforce all [seven safety modes](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#safety-modes), four operation outcomes, weaker-dependency API eligibility, [all unsafe families](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#unsafe-operations), complete metadata, safe-wrapper precondition/failure/cleanup and raw-authority protection. Audits remain visible even when permitted. Generated code binds requesting source and generator; safe and internal-only boundaries stay distinct. |
 | Safety classification: review and dependency decisions | Apply [forbidden/local/domain/certificate/audit-only policy](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#review-policy) with actual source/island/reviewer/date/evidence/expiry and affected-source invalidation. Audit-only cannot establish safe eligibility. Inspect dependency counts/families/reviews/wrappers/profiles/authority/certificates and reject hidden exports or invalid caller policy. Auth, Build and reviewers retain their actual roles. |
 | MIR/runtime handoff | Preserve outcomes/checks/proofs/audits, mode/profile, dependency and generated-origin identities through real compiler, linked artifact, runtime, package, release and tooling consumers. Changed assumptions require valid preservation or invalidation/rechecking; no check erasure by assertion. Supply stable safety/audit/wrapper/review/dependency/certificate inputs and actual consumer/refusal evidence. |
-| Profile conformance | Exercise [SAFE1](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#conformance-criteria) and [SAFE6](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#conformance-criteria) positives, failures and artifact inspections, all nineteen diagnostic meanings, generated-source context and mode/profile/dependency exceptions. Feed the existing SAFE15/SAFE16/Release consumers; a fixture verdict is distinct from an operation outcome and a source review is distinct from implementation acceptance. |
+| Profile conformance | Exercise [SAFE1](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#conformance-criteria) and [SAFE6](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#conformance-criteria) positives, failures and artifact inspections, all nineteen diagnostic meanings, generated-source context and mode/profile/dependency exceptions. Feed the existing SAFE15/SAFE16/Release consumers; a fixture verdict is distinct from an operation outcome and a source review is distinct from implementation acceptance. |
 
 The thirteen preserved allocations keep their actual tasks: profile-legality
 uses profile validation; preservation uses handoff; all other root outcome,
@@ -632,7 +632,7 @@ semantic review is supplied by this proposal.
 | Existing task / criterion | Implementation boundary and decisive cases |
 | --- | --- |
 | Safety classification / inventory | Derive all [operation families](../../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#operation-inventory) from actual typed/effected Core, with profile, target, grants, ownership and origins. Run specialized analyses before the affected MIR construction. Reject missing inventory/facts, duplicate/conflicting/missing outcomes and unknown operations. Set equality alone cannot establish exactly one outcome. |
-| Safety classification / decisions | Apply [SAFE1](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#safety-outcome-model) per operation. Bind every check to its real condition, guarding location, facts/effects, profile-legal failure and invalidation. Emit every applicable [proof obligation](../../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#proof-obligations), full unsafe audit, taint/capability report and generated-source diagnostics. Refuse missing or stale proof, illegal checks, forbidden unsafe and unsupported imports/foreign/numeric/tool claims. |
+| Safety classification / decisions | Apply [SAFE1](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#safety-outcome-model) per operation. Bind every check to its real condition, guarding location, facts/effects, profile-legal failure and invalidation. Emit every applicable [proof obligation](../../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#proof-obligations), full unsafe audit, taint/capability report and generated-source diagnostics. Refuse missing or stale proof, illegal checks, forbidden unsafe and unsupported imports/foreign/numeric/tool claims. |
 | MIR/runtime handoff / preservation | Preserve the exact analysis products through actual consumers. [SAFE15](../../docs/phase-02-safety/044-safe15-safety-proof-and-certificate-model.md#check-erasure) and [PERF10](../../docs/phase-04-performance-model/068-perf10-performance-safety-check-elision-rules.md#dominance-and-invalidation) govern proof validity, dominance, residual checks and restoration/rejection. Policy checks require equivalent policy evidence. Opt owns transformations; this task composes their surviving safety evidence with MIR, lowering, runtime and diagnostics. |
 | Profile conformance / cases and artifacts | Exercise all [C10 conformance cases](../../docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md#conformance-criteria), ten diagnostic meanings and complete context. Inspect actual checks/proofs/audits/origins and optimization/backend preservation. Supply family fixtures/results to existing [SAFE16](../../docs/phase-02-safety/045-safe16-safety-conformance-test-plan.md#fixture-format)/Release consumers, keeping fixture verdicts distinct from per-operation safety outcomes. |
 
@@ -666,7 +666,7 @@ publication hold. Ordinary source/plan review does not authorize those actions.
 
 The hosted adapter emits fixed inventory/outcome/proof/audit examples and checks
 set equality, field presence and assigned states. It is a partial compatibility
-surface, not complete analysis. Later Gravity code contains normalized numeric
+surface, not complete analysis. Later Uniform code contains normalized numeric
 classification and scoped authenticated persistent-read and numeric adapters;
 assess those exact kernels and their retained seed/digest/operation-identity
 boundaries separately. Structural input quotas remain removed requirements;
@@ -763,7 +763,7 @@ real input facts; Auth supplies grants; profile validation owns support rules;
 Runtime/Backends implement actual checks, cleanup and transfer behavior. Actual
 composed acceptance needs those products and surviving failures, not complete
 component releases or fresh migration evidence before ordinary editing. C9's
-hosted adapter is partial; later Gravity state/identity/runtime-borrow kernels
+hosted adapter is partial; later Uniform state/identity/runtime-borrow kernels
 must be assessed at their exact scope rather than discarded or promoted into
 whole ownership support. Keep physical/provider/alignment/type/index validity
 distinct from removed project accounting. Preserve all C7/C12/provider/native/
@@ -817,9 +817,9 @@ source/facet conjunctions and implementation acceptance remain unassessed.
 
 | Existing requirement | Canonical conditions and existing outcome |
 | --- | --- |
-| `gravity/profile-contract-declaration` | Profile checking publishes permitted/rejected/checked/delegated behavior and exact runtime/provider/backend dependencies, then enforces expanded caller code under [D0 profiles](../../docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md#profile-thesis) and [P1 validation order](../../docs/phase-03-profile-system/046-p1-profile-system-specification.md#validation-order). Keep effects and capabilities distinct and apply the narrowest source/profile/package/provider/deployment policy; backend/runtime availability cannot legalize rejected source. |
-| `gravity/safety-family-conformance` | Safe-code classification exercises each claimed family with proven-safe and runtime-checked positives, actual failure and rejected cases, and audited unsafe cases only where mode/profile/policy permits them under [D8](../../docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md#conformance-criteria) and [SAFE1](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md#safety-outcome-model). Exactly one outcome applies per dangerous operation; a fixture's overall verdict cannot substitute for its operation records. |
-| `gravity/unsafe-island-safe-api-eligibility` | The same safe-code task checks each safe wrapper's full preconditions, invariant, failure and cleanup obligations with actual tests/proofs and source-bound audits under [D8 islands](../../docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md#unsafe-islands) and [SAFE6 wrappers](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#safe-wrappers). Reject leaked invalid states/raw authority and stale/missing evidence; explicit internal-only unsafe code remains distinct from a safe public API. |
+| `uniform/profile-contract-declaration` | Profile checking publishes permitted/rejected/checked/delegated behavior and exact runtime/provider/backend dependencies, then enforces expanded caller code under [D0 profiles](../../docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md#profile-thesis) and [P1 validation order](../../docs/phase-03-profile-system/046-p1-profile-system-specification.md#validation-order). Keep effects and capabilities distinct and apply the narrowest source/profile/package/provider/deployment policy; backend/runtime availability cannot legalize rejected source. |
+| `uniform/safety-family-conformance` | Safe-code classification exercises each claimed family with proven-safe and runtime-checked positives, actual failure and rejected cases, and audited unsafe cases only where mode/profile/policy permits them under [D8](../../docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md#conformance-criteria) and [SAFE1](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md#safety-outcome-model). Exactly one outcome applies per dangerous operation; a fixture's overall verdict cannot substitute for its operation records. |
+| `uniform/unsafe-island-safe-api-eligibility` | The same safe-code task checks each safe wrapper's full preconditions, invariant, failure and cleanup obligations with actual tests/proofs and source-bound audits under [D8 islands](../../docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md#unsafe-islands) and [SAFE6 wrappers](../../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md#safe-wrappers). Reject leaked invalid states/raw authority and stale/missing evidence; explicit internal-only unsafe code remains distinct from a safe public API. |
 
 Actual Types/Effects/source origins, Auth grants, Runtime service/check execution
 and Compiler API pass-evidence products supply the listed dependencies. Local
@@ -1014,7 +1014,7 @@ exclusive ownership or semantic conformance acceptance.
 - [D8: Safety Philosophy & Charter](../../docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md)
 - [L10: Memory Model Specification](../../docs/phase-01-core-language/020-l10-memory-model-specification.md)
 - [L18: Alternative Memory Model Contract](../../docs/phase-01-core-language/028-l18-alternative-memory-model-contract.md)
-- [SAFE1: Safe Gravity Semantics](../../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md)
+- [SAFE1: Safe Uniform Semantics](../../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md)
 - [SAFE2: Memory Safety Model](../../docs/phase-02-safety/031-safe2-memory-safety-model.md)
 - [SAFE3: Ownership, Borrowing & Lifetimes](../../docs/phase-02-safety/032-safe3-ownership-borrowing-and-lifetimes.md)
 - [SAFE4: Region and Arena Safety](../../docs/phase-02-safety/033-safe4-region-and-arena-safety.md)
@@ -1077,8 +1077,8 @@ of those dependencies and introduces no whole-component completion cycle.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

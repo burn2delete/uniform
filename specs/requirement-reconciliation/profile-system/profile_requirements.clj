@@ -640,7 +640,7 @@
     {:rows (count rows) :families (frequencies (map :family rows))}))
 
 (defn validate-current-view! [v proposal manifest-old manifest-current]
-  (require! (= :gravity/noncanonical-profile-current-source-view (:kind v))
+  (require! (= :uniform/noncanonical-profile-current-source-view (:kind v))
             "Wrong profile current-source-view kind")
   (require! (= 1 (:version v)) "Unsupported profile current-source-view version")
   (require! (= :proposal-only (:authority v)) "Profile source-view is not proposal-only")

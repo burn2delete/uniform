@@ -4,7 +4,7 @@
 
 This maintenance amendment permits the scoped Clojure source extraction needed
 to enforce the 250-line boundary. It extends the namespace-only source evidence
-in the SH-07 V9 implementation without changing Gravity program behavior. It
+in the SH-07 V9 implementation without changing Uniform program behavior. It
 governs source layout and receipt construction only.
 
 ## Dependencies and preserved contracts
@@ -31,7 +31,7 @@ or filesystem fallbacks into identity construction.
 Checker semantic identities use the expanded forms. Facade artifact identities
 continue to describe the facade blob. Dependency closures bind every fragment.
 Bootstrap component sources remain selected through the authenticated load
-order manifest and retain their actual enclosing `gravity.bootstrap` namespace.
+order manifest and retain their actual enclosing `uniform.bootstrap` namespace.
 
 Namespace source records keep their original fields. Add a distinct
 `:source-fragments` vector to both SOURCE-CLOSURE and LOADED-NAMESPACES. Each
@@ -42,8 +42,8 @@ authority as the root. Deduplicate by owner and path; sort by owner name and
 path. Reconstruct records from authenticated objects rather than trusting a
 supplied receipt. Include them in both receipt preimages.
 
-The amended root domains are `:gravity/sh07-b51-source-closure-root-v2` and
-`:gravity/sh07-b51-loaded-namespace-root-v2`. Register both domains and retain
+The amended root domains are `:uniform/sh07-b51-source-closure-root-v2` and
+`:uniform/sh07-b51-loaded-namespace-root-v2`. Register both domains and retain
 the historical V1 domains. Do not relabel a V1 receipt as V2. The declared host
 surface includes `require` and `load`; literal source loading adds no ambient
 source authority.

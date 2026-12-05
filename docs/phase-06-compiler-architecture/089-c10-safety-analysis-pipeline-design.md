@@ -81,7 +81,7 @@ ownership facts, profile, target, and generated-origin chain.
 ## Outcome Record
 
 ```clojure
-{:artifact :gravity/safety-outcome
+{:artifact :uniform/safety-outcome
  :operation op-id
  :kind :buffer-read
  :source {:core-node core-node-id
@@ -146,7 +146,7 @@ conformance fixture, or accepted unsafe audit according to policy.
 Unsafe island records include:
 
 ```clojure
-{:artifact :gravity/unsafe-island
+{:artifact :uniform/unsafe-island
  :audit-id audit-hash
  :operation :mmio-read32
  :owner "kernel-mmio"
@@ -208,15 +208,15 @@ id when present, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects safety as a lint pass after optimization.
+Uniform rejects safety as a lint pass after optimization.
 
-Gravity rejects check erasure before proof evidence is attached.
+Uniform rejects check erasure before proof evidence is attached.
 
-Gravity rejects unsafe operations hidden by macro or generated-code provenance.
+Uniform rejects unsafe operations hidden by macro or generated-code provenance.
 
-Gravity rejects runtime checks with undefined failure behavior.
+Uniform rejects runtime checks with undefined failure behavior.
 
-Gravity rejects imported dependency safety claims without artifacts.
+Uniform rejects imported dependency safety claims without artifacts.
 
 ## Conformance Criteria
 

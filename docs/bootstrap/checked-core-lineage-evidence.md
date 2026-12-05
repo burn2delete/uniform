@@ -2,7 +2,7 @@
 
 This increment moves the existing C6 lineage, projection binding, fragment
 selection, binding order, coverage and module assembly record helpers into
-`gravity.checked-core`. D1, D2, D3, D9, L2, C1, C3-C6, C15, B13, BOOT8 and TEST2
+`uniform.checked-core`. D1, D2, D3, D9, L2, C1, C3-C6, C15, B13, BOOT8 and TEST2
 govern the boundary. The B13-derived records are Core request data, not complete
 backend artifact manifests or release evidence.
 

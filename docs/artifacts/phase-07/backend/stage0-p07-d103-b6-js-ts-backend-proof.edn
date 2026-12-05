@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-D103
  :date "2026-06-29"
  :status :complete
  :capability :b6-js-ts-backend-document-coverage
- :command "clojure -M:gravity backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity"
- :artifact-kind :gravity/stage0-b6-js-ts-backend-document-artifact
+ :command "clojure -M:uniform backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform"
+ :artifact-kind :uniform/stage0-b6-js-ts-backend-document-artifact
  :artifact-hash "sha256:7e92739c88869742e3ab926322236eeb154a9263489d05e3f91d5e42fbf2c0fb"
  :summary {:diagnostics 11
            :rejected-designs 5
@@ -25,18 +25,18 @@
            :proof :complete
            :status :complete}
  :governing-documents ["docs/phase-07-backend-architecture/103-b6-javascript-typescript-backend-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b6-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-global.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-import.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-nullish.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-exception.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-numeric.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-eval.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-prototype.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-async.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-ui.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b6-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b6-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-global.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-import.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-nullish.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-exception.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-numeric.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-eval.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-prototype.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-async.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-ui.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b6-manifest.uform"]
  :diagnostics ["B6-TARGET"
                "B6-GLOBAL"
                "B6-IMPORT"
@@ -73,18 +73,18 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 82 tests containing 4705 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1116}
-              {:command "clojure -M:gravity backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity"
+              {:command "clojure -M:uniform backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:7e92739c88869742e3ab926322236eeb154a9263489d05e3f91d5e42fbf2c0fb"}
               {:command "clojure -M -e <extract B6 JS/TS/package/source-map files>"
-               :result {:dir "/tmp/gravity-p07-b6-js-ts"
-                        :files ["gravity-stage0.d.ts"
-                                "gravity-stage0.mjs"
-                                "gravity-stage0.mjs.map"
+               :result {:dir "/tmp/uniform-p07-b6-js-ts"
+                        :files ["uniform-stage0.d.ts"
+                                "uniform-stage0.mjs"
+                                "uniform-stage0.mjs.map"
                                 "package.json"]
                         :javascript-structural true
                         :typescript-structural true}}
-              {:command "node --check /tmp/gravity-p07-b6-js-ts/gravity-stage0.mjs"
+              {:command "node --check /tmp/uniform-p07-b6-js-ts/uniform-stage0.mjs"
                :result :passed}
               {:command "node -e <dynamic import B6 module and execute boundary functions>"
                :result {:entry "7"
@@ -94,7 +94,7 @@
                         :packed "1,2,3"}}
               {:command "node -e <parse B6 package.json and source map JSON>"
                :result ["package.json:module"
-                        "gravity-stage0.mjs.map:gravity-stage0.mjs"]}
+                        "uniform-stage0.mjs.map:uniform-stage0.mjs"]}
               {:command "tsc --version"
                :result :not-available-in-current-environment
                :stderr "zsh:1: command not found: tsc"}
@@ -102,7 +102,7 @@
                :result "parsed 12 phase-07 backend EDN proof files"
                :tasks [:P07-D098 :P07-D099 :P07-D100 :P07-D101 :P07-D102 :P07-D103 :P07-T01 :P07-T02 :P07-T03 :P07-T04 :P07-T05 :P07-T06]
                :statuses [:complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete]}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

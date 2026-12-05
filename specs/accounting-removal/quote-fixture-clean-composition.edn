@@ -10,7 +10,7 @@
  :same-complete-files-as-reviewed,
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :sha256
    "03207474a0e691a2ba235ac8aefa0132abf0af4b81f7ae8554cac32ab3becd71",
    :entry "100644 blob 751acad0b76bb79ae71acaa5293b47e3d4510be6"}

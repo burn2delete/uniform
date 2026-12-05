@@ -47,11 +47,11 @@
 
 (deftest timeout-and-writer-holds-use-observed-evidence
   (let [frame (fn [name edge elapsed]
-                (pr-str (array-map :schema :gravity/development-test-progress-v2 :authority :non-authoritative
+                (pr-str (array-map :schema :uniform/development-test-progress-v2 :authority :non-authoritative
                                    :phase :test-var :test-var name :edge edge :elapsed-ns elapsed)))
         result {:exitCode 124 :elapsed-ms 20000 :capture-truncated true
                 :stderr (str/join "\n" [(frame "suite/one" :return 12) (frame "suite/two" :enter 18)
-                                        "{:schema :gravity/development-test-progress-v2, :unfinished"])}
+                                        "{:schema :uniform/development-test-progress-v2, :unfinished"])}
         failure (try (codex/validate-command-result! {} ["fixture"] result)
                      (catch Exception e (ex-data e)))
         task {:status :attention :key "held" :paths ["src"] :error {:details {:output {:blocking-paths ["test/a"]}}}

@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/macro_expansion.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/macro_expansion.clj).
 The current namespace describes a small hosted macro/template engine and compatibility projection, not canonical macro or self-hosting authority. It retains a max-expansion-depth setting requiring review under current accounting-removal policy. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

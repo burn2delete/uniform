@@ -71,7 +71,7 @@ or cover every source/type/arity/argument-order/Never obligation of the caller.
 ## Positive, negative and historical evidence
 
 The reader-only source checker verifies complete forms and exact listed
-transformations without evaluating Gravity or loading Bootstrap. It neither
+transformations without evaluating Uniform or loading Bootstrap. It neither
 changes production/tests nor adapts DSE's model. The initial fallback comparison
 failed because it exposed the additional `body-ae-call-valid?` selector
 change. That difference is now explicitly recorded. A later caller-decomposition

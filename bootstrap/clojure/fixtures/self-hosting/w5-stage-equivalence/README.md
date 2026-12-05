@@ -2,8 +2,8 @@
 
 This fixture pair is the static stage-equivalence leaf for Wave3.  The
 verifier source is
-`bootstrap/gravity/src/gravity/self_hosting/w5_stage_equivalence_verifier.gravity`.
-The `.gravity` and `.qst` requests are co-canonical; they must remain byte
+`bootstrap/uniform/src/uniform/self_hosting/w5_stage_equivalence_verifier.uform`.
+The `.uform` and `.qst` requests are co-canonical; they must remain byte
 identical.
 
 The request describes stage A, stage B, and stage C, two explicit transitions,
@@ -31,7 +31,7 @@ are equivalent.  It is deliberately not a completion claim: the result is
 `:authority :non-authority`.  Stage executions, independent Sol/native
 evidence, native runtime/library linkage, and seed retirement remain pending.
 The stage2 compiler-plan harness may use `(:target :jvm)` only to compile this
-Gravity leaf.  Candidate evidence is exactly
+Uniform leaf.  Candidate evidence is exactly
 `:llvm-x86_64-linux` / Linux / x86_64 / LLVM / ELF / `:sysv-amd64`.  The
 unsupported target vector is exactly `[:darwin :darwin-arm64
 :darwin-x86_64 :windows]`; every entry explicitly has `:fallback? false`,
@@ -56,7 +56,7 @@ comparison path in provenance.
 The later exact test command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-stage-equivalence-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-stage-equivalence-verifier-test
 ```
 
 No JVM, Clojure, native, Sol, or Docker execution is evidence for this static

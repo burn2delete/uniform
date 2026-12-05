@@ -38,7 +38,7 @@ of Build or seed retirement is not required to implement runtime services.
 
 Task criteria, statuses, history and closing evidence live in the [sole editable task ledger](../../specs/runtime-workflow/tasks.md#implementation-tasks).
 
-The Gravity evaluator explicitly describes a development control representation,
+The Uniform evaluator explicitly describes a development control representation,
 not a target error ABI. It does not establish seedless execution or all runtime
 families. Proposed ABI decision: runtime maintainer should retain typed service
 interfaces and explicit target adapters, rather than promote the evaluator's

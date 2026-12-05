@@ -60,13 +60,13 @@
   :transaction
   {:full-tree-entries 10073,
    :intervening-paths-preserved
-   ("bootstrap/clojure/test/gravity/build/parent_producer_observation.clj"
-    "bootstrap/clojure/test/gravity/build/producer_evidence_test.clj"
-    "bootstrap/clojure/test/gravity/build/producer_git_observation.clj"
-    "bootstrap/clojure/test/gravity/build/producer_git_observation_test.clj"
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring.clj"
-    "bootstrap/clojure/test/gravity/self_hosting_test_runner.clj"
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ("bootstrap/clojure/test/uniform/build/parent_producer_observation.clj"
+    "bootstrap/clojure/test/uniform/build/producer_evidence_test.clj"
+    "bootstrap/clojure/test/uniform/build/producer_git_observation.clj"
+    "bootstrap/clojure/test/uniform/build/producer_git_observation_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring.clj"
+    "bootstrap/clojure/test/uniform/self_hosting_test_runner.clj"
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     "docs/verification-reuse.md"
     "specs/accounting-removal/loop-accounting-main-census.edn"
     "specs/accounting-removal/loop-accounting-main.md"),
@@ -79,27 +79,27 @@
    :unmodified-paths 10065,
    :three-definition-byte-substitutions :exact,
    :paths
-   {"bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+   {"bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
     {:mode-blob "100644 blob 082c35dea01aca7ed992a2aea185eb181d0205f1",
      :sha256
      "f334b4d2e292456c5cd7586286e875d34bdc354729fcd030303d22dcf4bfda52"},
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
     {:mode-blob "100644 blob f9b292c86be54f83c3ee57b0ce0fdb69382937ef",
      :sha256
      "7c13569f22fe04f66ad3080b1ad57c738a2d56b41f869fe3a9ff6627dc764d6f"},
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
     {:mode-blob "100644 blob d3b04e184730a8fd132db86959f321370eeaccc3",
      :sha256
      "7b0797fcb989c3bdbe73433a4e1339336e5f6663f7f0849e44fce29ca85a2b94"},
-    "bootstrap/gravity/p15_s23/emitter.gravity"
+    "bootstrap/uniform/p15_s23/emitter.uform"
     {:mode-blob "100644 blob 5485494614d04f4b894296c18bb83f6de31d9092",
      :sha256
      "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae"},
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     {:mode-blob "100644 blob 83c44ba431b26bf1e5647a735452867bf1c3c49d",
      :sha256
      "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64"},
-    "bootstrap/gravity/src/gravity/effects.gravity"
+    "bootstrap/uniform/src/uniform/effects.uform"
     {:mode-blob "100644 blob 10b64fb3b3b3340f9ea6f22b5e7f2bf630fd8367",
      :sha256
      "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5"},
@@ -172,12 +172,12 @@
   :reachable-from-origin-main true,
   :tree-identical-to-reviewed-candidate true,
   :changed-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
-   "bootstrap/gravity/p15_s23/emitter.gravity"
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-   "bootstrap/gravity/src/gravity/effects.gravity"
+  ["bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
+   "bootstrap/uniform/p15_s23/emitter.uform"
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+   "bootstrap/uniform/src/uniform/effects.uform"
    "specs/accounting-removal/cold-quote-main-census.edn"
    "specs/accounting-removal/cold-quote-main.md"]},
  :base "a6f5b2f99e0076e2a790a9f99494c0312c896af1",

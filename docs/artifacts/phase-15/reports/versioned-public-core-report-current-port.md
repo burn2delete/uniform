@@ -34,7 +34,7 @@ native-carrier refusal before fresh construction, forged verifier-report
 refusal, legacy report routing, the single-argument predicate's false result,
 and interruption propagation with its thread flag restored.
 
-Source construction, public context and Gravity invocation are declared
+Source construction, public context and Uniform invocation are declared
 oracles. Header parsing, native carrier checks, canonical encoding, digest
 rehydration, typed comparison, policy projection and report validation use the
 current implementation. The tiny candidate payload is synthetic Core data;
@@ -67,7 +67,7 @@ passed.
 
 ## Evidence limits
 
-No Gravity execution, genuine Core authentication, public v3 construction,
+No Uniform execution, genuine Core authentication, public v3 construction,
 C11 admission, compiler migration, backend, release, self-hosting or
 seed-retirement credit follows from this synthetic mechanism test. Separate
 real C6/C11 evidence remains separately recorded. Independent acceptance and

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-MIR optimization improves Gravity programs while preserving checked semantics,
+MIR optimization improves Uniform programs while preserving checked semantics,
 effects, capabilities, ownership, safety outcomes, source maps, profiles, and
 proof obligations. Optimization is a verified transformation pipeline, not a
 place where backend assumptions or undefined behavior enter the language.
@@ -57,10 +57,10 @@ ordering, invalidation, verifier gates, and proof requirements.
 ## Pass Contract
 
 ```clojure
-{:artifact :gravity/mir-pass-contract
+{:artifact :uniform/mir-pass-contract
  :pass :bounds-check-elide
- :input :gravity/mir
- :output :gravity/mir
+ :input :uniform/mir
+ :output :uniform/mir
  :requires #{:dominator-tree :range-analysis :safety-outcomes}
  :preserves #{:types :effects :source-origins :profile}
  :invalidates #{:dominator-tree :data-flow-cache}
@@ -103,7 +103,7 @@ to target lowering.
 ## Decision Record
 
 ```clojure
-{:artifact :gravity/optimization-decision
+{:artifact :uniform/optimization-decision
  :pass :inline-small-fn
  :decision-id decision-hash
  :input-mir input-hash
@@ -191,15 +191,15 @@ and remediation.
 
 ## Rejected Designs
 
-Gravity rejects optimization based on undefined behavior.
+Uniform rejects optimization based on undefined behavior.
 
-Gravity rejects pass pipelines with hidden or nondeterministic ordering.
+Uniform rejects pass pipelines with hidden or nondeterministic ordering.
 
-Gravity rejects check erasure without proof records.
+Uniform rejects check erasure without proof records.
 
-Gravity rejects effect reordering without effect evidence.
+Uniform rejects effect reordering without effect evidence.
 
-Gravity rejects optimization logs that cannot explain source-visible changes.
+Uniform rejects optimization logs that cannot explain source-visible changes.
 
 ## Conformance Criteria
 

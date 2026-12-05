@@ -157,7 +157,7 @@ guards.
 | --- | --- |
 | Repair base | `1a3ea15c0ccb140e6420f6d447b82bcf826c05f9` / tree `ae84d7d87404d5949e0c805853a8c589349e7b0c` |
 | Code-only checkpoint | `d0f2049c6754b45d2d139efadb4d5d95be9bdb31` / tree `624e5f528ece12e9e1929c6e339627a92dbd6a6e` |
-| Changed path | `bootstrap/clojure/test/gravity/macro/pipeline_test.clj` |
+| Changed path | `bootstrap/clojure/test/uniform/macro/pipeline_test.clj` |
 | Original file blob | `c1e961617a2e0795516091a25e1a338f54004b78` |
 | Repaired file blob | `2670c12834328613a0f72ba025ec9fc42c383181` |
 | Accepted patch SHA-256 | `91d7f9e8b039728e674ea97259915774781f5f760aa35d5a9c633fa30795ce78` |

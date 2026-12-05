@@ -18,14 +18,14 @@ Status: complete (stage0 C4 macro expansion document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c4-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c4-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d083-c4-macro-expansion-proof.edn`
 
 The `compiler-c4-macro` command emits
-`:gravity/stage0-c4-macro-expansion-artifact` from C3 syntax objects and the
+`:uniform/stage0-c4-macro-expansion-artifact` from C3 syntax objects and the
 stage0 macro expander. It contains expansion input, macro environment,
 expanded syntax stream, deterministic expansion trace, hygiene and capture
 records, build-effect log, macro safety declarations, generated-origin source
@@ -36,13 +36,13 @@ proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity
+clojure -M:uniform compiler-c4-macro bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c4-macro-expansion-artifact,
+{:kind :uniform/stage0-c4-macro-expansion-artifact,
  :task "P06-D083",
  :status :complete,
  :expanded-syntax-records 6,

@@ -56,7 +56,7 @@ added test/helper definitions and four fixture copies. The nine tests are the si
 preserved GIS3 source/index/entry/product tests and the three native DATA,
 comparison and callback/cycle tests. Test names and body hashes are recorded.
 
-The original interval/minimum `.gravity` and `.qst` fixtures are copied byte for
+The original interval/minimum `.uform` and `.qst` fixtures are copied byte for
 byte under `bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/`. Original
 accepted paths and bytes at PR502 remain historical inputs. Both pairs have equal
 bytes; no reader, typed, emitted or runtime fixture acceptance follows. Test
@@ -83,18 +83,18 @@ DATA and late source mutations remain in the test definitions. They are UNRUN.
   parent definitions, four historical fixture byte copies and pair equality
   passed. Reader evaluation is disabled and duplicate definitions reject.
   The generator is retained locally and its digest is in the census.
-- `clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`:
+- `clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`:
   6 tests / 11 assertions passed, with no failures or errors.
 - Contextual clj-kondo using `tools/ci/kondo`: zero errors / 71 warnings for SH08,
   exactly the parent finding multiset. The initial check found one new unused
   binding; its local removal above resolved that finding without suppressing lint.
 - Whitespace, canonical document and full-language roadmap validators passed.
-  These do not execute or accept the new Gravity semantics.
+  These do not execute or accept the new Uniform semantics.
 
 An exploratory source inventory initially appended a Git read after shutting
 down its Clojure agent pool, producing RejectedExecutionException. The corrected
 read-only inventory passed; no compiler or target process was launched by it.
-No Bootstrap, Gravity interpreter/compiler, broker, authenticated pipeline,
+No Bootstrap, Uniform interpreter/compiler, broker, authenticated pipeline,
 Effects/emitter, runtime, held selector or unknown historical operation ran locally.
 Original passing and failing receipts retain their original scopes.
 

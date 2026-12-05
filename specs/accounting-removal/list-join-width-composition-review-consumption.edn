@@ -47,7 +47,7 @@
   :lowering-definition-population 697,
   :author-inert-refusals 12},
  :owners
- [{:path "bootstrap/gravity/src/gravity/effects.gravity",
+ [{:path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-donor-and-candidate-form-sha256
    "28ab018a8b86a0a05ced2809eafc38fce7ba989b7e16b05f586dc40a9a0c5aac",
    :caller body-ij-type-work,
@@ -63,7 +63,7 @@
    :full-parent-file-equation true,
    :all-other-definitions-and-caller :conserved,
    :definition-count 813}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-donor-and-candidate-form-sha256
    "9af62f61419ee70d917b9a28551263cd13ba8d3c00f2a25ea7c27df724d4028a",
    :caller p15-s23-ij-type-work,
@@ -165,11 +165,11 @@
    :sha256
    "126db1e7251cf461c11622e677dc14d4757cb227b8ce14884d0397d3e7b6a514"},
   :four-changed-paths
-  [{:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  [{:path "bootstrap/uniform/p15_s23/emitter.uform",
     :entry "100644 blob b6644e63f1731d3ff6901471bd34fefd2b8cf5df",
     :sha256
     "a6a1cfe27d592993623cff3783b851b6ac8cda4b065ea2dc9399dd77270e73b2"}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :entry "100644 blob 4de05ad6016b0b5126275ded3650d9f3425759f4",
     :sha256
     "54d8ff0cb2425e632d63cc4ac0f200cf6acbee7409e6e15da83cfccc7c9898ca"}

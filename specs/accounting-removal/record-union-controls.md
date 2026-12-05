@@ -42,7 +42,7 @@ production behavior and does not resolve other accounting fields.
 - Source integrity: PASS, two exact original controls, prior bytes preserved,
   production unchanged, 31 dependencies pinned.
 - Language boundary: `clojure -M:test --namespace
-  gravity.self-hosting.sh01-language-boundary-test`, PASS: 6 tests, 11 assertions.
+  uniform.self-hosting.sh01-language-boundary-test`, PASS: 6 tests, 11 assertions.
 - clj-kondo 2025.10.23 with repository config and cache disabled: zero errors,
   71 warnings exactly matching the unchanged base finding multiset.
 - Structural documentation and full-language roadmap validators: PASS.

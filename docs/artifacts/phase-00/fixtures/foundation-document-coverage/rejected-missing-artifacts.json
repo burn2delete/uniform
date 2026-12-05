@@ -5,7 +5,7 @@
   "documents": [
     {
       "id": "D0",
-      "path": "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md",
+      "path": "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md",
       "implementation_surface": "Invalid fixture implementation surface for D0 coverage.",
       "accepted_behavior": ["Profiles are compile-time contracts."],
       "rejected_behavior": ["Unsafe behavior invisible to the artifact graph."],

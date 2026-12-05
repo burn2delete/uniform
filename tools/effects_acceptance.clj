@@ -8,10 +8,10 @@
             [clojure.java.shell :as shell]
             [clojure.string :as str]))
 
-(def test-namespace "gravity.self-hosting.sh09-body-effect-test")
-(def test-path "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj")
-(def effects-path "language/compiler/src/gravity/effects.gravity")
-(def consumer-path "language/compiler/src/gravity/compiler/c8_effect_checker_engine.gravity")
+(def test-namespace "uniform.self-hosting.sh09-body-effect-test")
+(def test-path "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj")
+(def effects-path "language/compiler/src/uniform/effects.uform")
+(def consumer-path "language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform")
 (def selectors
   ["body-private-map-keys-authenticated-builder-composition"
    "body-module-vectors-have-no-cumulative-quota"
@@ -26,16 +26,16 @@
 
 (def resource-paths
   [effects-path test-path consumer-path
-   "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity"
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-   "bootstrap/clojure/test/gravity/development_test_runner.clj"
-   "bootstrap/clojure/src/gravity/bootstrap_impl/load_order.edn"
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.gravity"
+   "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform"
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+   "bootstrap/clojure/test/uniform/development_test_runner.clj"
+   "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.uform"
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.qst"
    "deps.edn"])
 (def dependency-roots
   ["bootstrap/clojure/src" "bootstrap/clojure/test" "bootstrap/clojure/fixtures"
-   "bootstrap/gravity" "contracts" "tools"])
+   "bootstrap/uniform" "contracts" "tools"])
 
 (defn reject! [reason]
   (throw (ex-info "Effects current acceptance binding rejected" {:reason reason})))
@@ -226,7 +226,7 @@
   (validate-identity! (:identity plan))
   (require! (= (:identity plan) before after) :source-identity)
   (require! (some? result) :missing-runner-result)
-  (require! (= :gravity/development-test-result-v1 (:schema result)) :runner-result)
+  (require! (= :uniform/development-test-result-v1 (:schema result)) :runner-result)
   (require! (= [:non-authoritative false]
                ((juxt :authority :authoritative?) result))
             :runner-result)

@@ -28,7 +28,7 @@ no resource-equivalence or termination claim is made.
 ## Outputs and artifacts
 
 The implementation is in
-`bootstrap/clojure/test/gravity/development_test_runner.clj` and the CI command
+`bootstrap/clojure/test/uniform/development_test_runner.clj` and the CI command
 selection is in `tools/ci/run.clj`. Synthetic controls are in
 `tools/ci/progress_test.clj` and `tools/ci/progress_isolation_test.clj`.
 The exact source checkpoint, Git blob identities, focused commands, logs, and

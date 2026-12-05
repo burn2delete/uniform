@@ -4,7 +4,7 @@
 
 D1/D2/D3/D8/D9, B13, C15, PKG3/PKG7/PKG10/PKG12, BOOT8 and
 TEST2 govern this slice. Move the existing p18-file-bytes, p18-bytes-sha256
-and p18-file-sha256 bodies into gravity.release. The API consumes a caller-owned
+and p18-file-sha256 bodies into uniform.release. The API consumes a caller-owned
 path or byte array and two explicit late owner Vars, returning observed file
 bytes, a hexadecimal digest, the existing prefixed digest or original host
 failure. Directory creation remains existing seed orchestration.
@@ -13,14 +13,14 @@ The stage propagates host file errors unchanged and retains the historical
 sha256:missing sentinel. That sentinel is not artifact verification. The caller
 retains input admission, provenance, diagnostics, release policy, proof,
 packaging, signing and publication. Dependency direction is JDK/clojure.string
-to gravity.release to Bootstrap. No stage imports Bootstrap or discovers Vars.
+to uniform.release to Bootstrap. No stage imports Bootstrap or discovers Vars.
 
 ## Baseline and acceptance obligations
 
 Initial base is e766928c0ef6bb5c5b70b7e8feeae11e7b9814be, tree
 54144b7b739ea81f8b029b3aec22f360720b1840. Before tracked edits a fresh
 process executes exact clean main in the physical Analysis checkout and exits
-before this document is written. Existing paired .gravity/.qst source compiles
+before this document is written. Existing paired .uform/.qst source compiles
 through the permitted ordinary fixed seed to actual executable plan data.
 The plans are written as real EDN files, read back and hashed by original
 helpers. Both source spellings produce plan
@@ -187,7 +187,7 @@ preflight remain required. Earlier source/base acceptance and CI do not transfer
 
 Main 67a7261c9ba941d20e31cc003b3b1271bfbea49f, tree
 b2cd6e8fe7befab893d5d5bc5f6448666e12fc0a, replaces atom-wrapped inventory
-suppliers with direct suppliers. The merge conflict in gravity.release is
+suppliers with direct suppliers. The merge conflict in uniform.release is
 resolved by reconstructing the complete stage from that main plus this slice's
 three file helpers. Main's supplier arglists, direct invocation, wrapper behavior
 and new refusal tests are preserved. Component00906 is byte-identical to main.

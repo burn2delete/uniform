@@ -7,14 +7,14 @@
         "tagged syntax object",
         "payload span preservation"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/l1/accepted-reader-extension.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l1/accepted-reader-extension.uform"
     },
     {
       "artifact_kind": "syntax-object-stream",
       "coverage": [
         "syntax-valid semantic rejection forwarded to later phases"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/l1/accepted-later-semantic-rejection.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l1/accepted-later-semantic-rejection.uform"
     }
   ],
   "document": "L1",
@@ -23,7 +23,7 @@
     {
       "coverage": "ungranted reader extension build effect",
       "diagnostic": "L1-READER-EXTENSION",
-      "fixture": "docs/artifacts/phase-01/fixtures/l1/rejected-reader-extension-build-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l1/rejected-reader-extension-build-effect.uform"
     },
     {
       "coverage": "source encoding policy",

@@ -15,7 +15,7 @@ acceptance. Original outcome and integration boundaries remain in the roadmap.
 
 Status: Open
 
-Evidence baseline: [Package report](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00569-stage0-compiled-plan-package-report.clj)
+Evidence baseline: [Package report](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00569-stage0-compiled-plan-package-report.clj)
 
 Closing evidence: Real dependency resolution with conflict, profile and capability rejection. Apply declared yank/revocation policy to selection and installation; retain signature/revocation status in locked records and explain each policy decision without silently replacing or erasing locked history. Reject revoked packages unless policy explicitly permits historical rebuild, and report revoked/yanked rejection with PKG5006. For [SAFE14](../../docs/phase-02-safety/043-safe14-supply-chain-safety.md), reject conflicting package safety manifests before compiling dependents; require safe/release locks and validate native source/digest/ABI/target/link/license/wrapper/capability metadata. Compute and present transitive authority diffs including build/runtime, unsafe, plugins, model/tool/secret and generated artifacts; dependency updates cannot silently expand grants. Caller policy checks unsafe summaries, expired reviews and safe exported wrappers/certificates.
 
@@ -116,7 +116,7 @@ Complete L12 phase-artifact criterion (Open): Schedule and record actual reading
 
 Status: Open
 
-Evidence baseline: [Pass cache](../../bootstrap/clojure/src/gravity/pass_cache.clj)
+Evidence baseline: [Pass cache](../../bootstrap/clojure/src/uniform/pass_cache.clj)
 
 Closing evidence: Reuse on equal inputs; rebuild on source, compiler, grant, policy or target changes
 
@@ -257,7 +257,7 @@ Closing evidence: Repeated locked builds with matching identities and explicit f
 <!-- build-foundation-reproducibility:start -->
 Apply the [foundation source criteria](plan.md#foundation-source-criteria) within this existing task. Status remains Open; implementation acceptance is unassessed.
 
-Foundation requirement gravity/artifact-graph-reproducibility: Rebuild the declared artifact graph from recorded source/compiler/pass/policy/provider/target and dependency identities; compare canonical graph edges and outputs under an explicit accepted-delta policy. Refusals: Reject omitted inputs or edges, substituted provider/compiler identities and unexplained output drift; preserve the failed comparison and any policy-reviewed exception. Evidence: retain the exact source/compiler/profile/target and applicable provider/checker identities, actual positive products and negative diagnostics for this criterion. Consume these actual dependency artifacts (not whole-component completion): pipeline - Versioned stage contracts and actual compiler stage/fact/origin products; runtime/remaining-tasks-and-evidence/implement-explicit-family-selection-and-no-runtime-rejection - Selected runtime/provider service contracts and actual link/load/service-use evidence.
+Foundation requirement uniform/artifact-graph-reproducibility: Rebuild the declared artifact graph from recorded source/compiler/pass/policy/provider/target and dependency identities; compare canonical graph edges and outputs under an explicit accepted-delta policy. Refusals: Reject omitted inputs or edges, substituted provider/compiler identities and unexplained output drift; preserve the failed comparison and any policy-reviewed exception. Evidence: retain the exact source/compiler/profile/target and applicable provider/checker identities, actual positive products and negative diagnostics for this criterion. Consume these actual dependency artifacts (not whole-component completion): pipeline - Versioned stage contracts and actual compiler stage/fact/origin products; runtime/remaining-tasks-and-evidence/implement-explicit-family-selection-and-no-runtime-rejection - Selected runtime/provider service contracts and actual link/load/service-use evidence.
 <!-- build-foundation-reproducibility:end -->
 
 

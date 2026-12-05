@@ -13,7 +13,7 @@ checkout overlay. No later fence/authority branch is imported.
 
 ## Compatible public call forms
 
-`gravity.development-test-runner/result-delivery-sink [delivery inherited]`
+`uniform.development-test-runner/result-delivery-sink [delivery inherited]`
 delegates to one private machine-result-file-sink. Both missing definitions are
 transplanted byte-identically from the accepted donor. There is one framing
 implementation: closed delivery/request DATA, exact selection, one-shot UTF8
@@ -23,7 +23,7 @@ catalog, CLI parser, run-cli! result and default sink behavior retain their
 original bytes. The frozen RV b6 child consumes --machine-result itself and
 calls this sink; adding an unrelated CLI framing parser is not needed here.
 
-`gravity.self-hosting.sh01-parallel-test-runner/run-resolution-parent-mutation-process
+`uniform.self-hosting.sh01-parallel-test-runner/run-resolution-parent-mutation-process
 [selected-operation selected-owner-options]` is the dedicated exact route for
 the input-syntax second-id selector. It retains the donor's closed contract and
 validates operation/namespace/Var, explicit source/selection/capture options,

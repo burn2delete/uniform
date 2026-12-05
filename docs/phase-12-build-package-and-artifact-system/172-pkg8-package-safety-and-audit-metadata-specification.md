@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines safety and audit metadata for Gravity packages.
+This specification defines safety and audit metadata for Uniform packages.
 Packages can contain unsafe islands, FFI boundaries, privileged effects,
 generated source, taint sinks, proof claims, cryptographic code, runtime
 adapters, and AI tools. The package metadata records those facts so dependency
@@ -88,7 +88,7 @@ The package tool emits:
 
 ```clojure
 (package-safety
-  {:package gravity/ffi
+  {:package uniform/ffi
    :unsafe-islands [ffi.call/raw-pointer]
    :safe-wrappers [ffi.call/checked]
    :effects [:ffi/call :filesystem/read]

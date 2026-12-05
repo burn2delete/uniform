@@ -3,8 +3,8 @@
   (:require [clojure.string :as str]
             [ci.lint-context :as context]))
 
-(def source "bootstrap/clojure/src/gravity/c2_artifact_identity.clj")
-(def module-source "bootstrap/clojure/src/gravity/module_analysis.clj")
+(def source "bootstrap/clojure/src/uniform/c2_artifact_identity.clj")
+(def module-source "bootstrap/clojure/src/uniform/module_analysis.clj")
 (def config-directory "tools/ci/kondo")
 (def recipe-sha256 "c5086b2467e5b6940b9c8ad3d81eb94bcc5b460373e3f9bcc2fabb800dd0db20")
 (def module-recipe-sha256 "fcd5f69578dc20a0bd3646712bba05de823e65e3da8bcf6d64f5e4c4eb596ea8")
@@ -18,9 +18,9 @@
       (concat
        (when (and (seq? form)
                   (or (#{'def 'defonce 'defn 'defn- 'defmacro 'defmulti 'definterposable} (core-name (first form)))
-                      (= 'gravity.c2-artifact-identity/definterposable (first form)))
+                      (= 'uniform.c2-artifact-identity/definterposable (first form)))
                   (symbol? (second form))
-                  (contains? #{nil "gravity.c2-artifact-identity"} (namespace (second form))))
+                  (contains? #{nil "uniform.c2-artifact-identity"} (namespace (second form))))
          [(symbol (name (second form)))])
        (when (coll? form) (mapcat guarded-declarations form)))))
 
@@ -43,7 +43,7 @@
                                 (= name (second (:form %)))) observations))
         bindings (frequencies (mapcat #(guarded-declarations (:form %)) observations))
         {:keys [start end]} (first declarations)]
-    (when-not (and (= '(ns gravity.c2-artifact-identity) (take 2 (:form (first observations))))
+    (when-not (and (= '(ns uniform.c2-artifact-identity) (take 2 (:form (first observations))))
                    (= 1 (count declarations))
                    (not-any? #(and (seq? (:form %))
                                    (#{'ns 'clojure.core/ns 'in-ns 'clojure.core/in-ns} (first (:form %))))
@@ -114,7 +114,7 @@
                         (.getBytes (str/join "\n"
                                              (subvec lines (dec start) (:end second-macro)))
                                    "UTF-8")))]
-    (when-not (and (= 'gravity.module-analysis ns-name)
+    (when-not (and (= 'uniform.module-analysis ns-name)
                    (= 2 (count macro-forms))
                    (= '[definterposable definterposable-private] macro-names)
                    (every? #(and (true? (:private (meta (second (:form %)))))

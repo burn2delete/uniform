@@ -8,9 +8,9 @@ its supported-operation and target matrices, remains open.
 
 ## Supported case and dependency route
 
-The selected case is the original `true` zero-argument Bool diamond in `.gravity`,
+The selected case is the original `true` zero-argument Bool diamond in `.uform`,
 hosted profile and JVM target. The exact selector is
-`gravity.self-hosting.sh17-literal-bool-input-boundary-test/sh17-contextual-module-validates-original-and-rejects-substitution`.
+`uniform.self-hosting.sh17-literal-bool-input-boundary-test/sh17-contextual-module-validates-original-and-rejects-substitution`.
 It constructs actual source products, original/fresh Core evidence, original MIR,
 the C13 rewrite and its independently checked translation relation.
 
@@ -52,10 +52,10 @@ source inputs are:
 
 | Source | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `bootstrap/gravity/src/gravity/bootstrap/reader.gravity` | 246369 | `eec041127cb2785f92e7e2c79d14350d869a0ea8a0194ea3da55f75d52099205` |
-| `bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity` | 563129 | `3dea275512a70ca63b9da6ed8d79e540ca4c776d6e05d21f1dc44e39e62b504b` |
-| `bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity` | 175365 | `7bf71720a67d665206259fc06de9eb1c87086f7712f98664fbfa2ca9d597c75a` |
-| `bootstrap/gravity/src/gravity/compiler/c14_literal_bool_contextual_lowering.gravity` | 5406 | `99453ac8c4711892673b60dd7948ddbb4432dce511a218181968a85731138ba1` |
+| `bootstrap/uniform/src/uniform/bootstrap/reader.uform` | 246369 | `eec041127cb2785f92e7e2c79d14350d869a0ea8a0194ea3da55f75d52099205` |
+| `bootstrap/uniform/src/uniform/compiler/c11_mir_specification.uform` | 563129 | `3dea275512a70ca63b9da6ed8d79e540ca4c776d6e05d21f1dc44e39e62b504b` |
+| `bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform` | 175365 | `7bf71720a67d665206259fc06de9eb1c87086f7712f98664fbfa2ca9d597c75a` |
+| `bootstrap/uniform/src/uniform/compiler/c14_literal_bool_contextual_lowering.uform` | 5406 | `99453ac8c4711892673b60dd7948ddbb4432dce511a218181968a85731138ba1` |
 
 ## Current source-input checkpoint
 
@@ -67,10 +67,10 @@ source inputs are:
 
 | Source | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `bootstrap/gravity/src/gravity/bootstrap/reader.gravity` | 246369 | `eec041127cb2785f92e7e2c79d14350d869a0ea8a0194ea3da55f75d52099205` |
-| `language/compiler/src/gravity/compiler/c11_mir_specification.gravity` | 593009 | `8f5e1949f84e02604919d3fb6acad7721673c53ae9a3aa2d517fdeceac90e9db` |
-| `language/compiler/src/gravity/compiler/c13_mir_optimization_passes.gravity` | 175365 | `7bf71720a67d665206259fc06de9eb1c87086f7712f98664fbfa2ca9d597c75a` |
-| `language/compiler/src/gravity/compiler/c14_literal_bool_contextual_lowering.gravity` | 5406 | `99453ac8c4711892673b60dd7948ddbb4432dce511a218181968a85731138ba1` |
+| `bootstrap/uniform/src/uniform/bootstrap/reader.uform` | 246369 | `eec041127cb2785f92e7e2c79d14350d869a0ea8a0194ea3da55f75d52099205` |
+| `language/compiler/src/uniform/compiler/c11_mir_specification.uform` | 593009 | `8f5e1949f84e02604919d3fb6acad7721673c53ae9a3aa2d517fdeceac90e9db` |
+| `language/compiler/src/uniform/compiler/c13_mir_optimization_passes.uform` | 175365 | `7bf71720a67d665206259fc06de9eb1c87086f7712f98664fbfa2ca9d597c75a` |
+| `language/compiler/src/uniform/compiler/c14_literal_bool_contextual_lowering.uform` | 5406 | `99453ac8c4711892673b60dd7948ddbb4432dce511a218181968a85731138ba1` |
 
 Erratum: earlier versions of this report printed an invalid 69-character
 literal for the C13 SHA-256 in both affected source tables. That invalid record had no
@@ -78,7 +78,7 @@ execution authority, did not establish a migration pin, and did not confer
 acceptance. The 64-character value shown in both tables is the verified hash of
 the recorded C13 bytes; this correction repairs provenance only.
 
-The default `gravity check` / exact C13 source-coverage route retains a
+The default `uniform check` / exact C13 source-coverage route retains a
 NONPASS at the pinned C2 source guard: it expects Reader bytes `231576` and
 observes the current Reader bytes `246369`, yielding `C2-HASH`. This is stale
 pinned-source evidence, not malformed current source. No source hash is
@@ -129,7 +129,7 @@ retains that stronger obligation; it receives no credit without execution.
 The current diagnostic repair follows the C14 catalog: it records the carried
 checked-Core artifact identity as `:input-artifact-id`, the existing literal-Bool
 scope as the MIR anchor, and distinguishes target `:jvm` from backend
-`:gravity.backend/jvm`. Missing-feature, proof and provider expectations are
+`:uniform.backend/jvm`. Missing-feature, proof and provider expectations are
 explicit. Stale C13 and target-substitution errors retain independently verified
 original MIR provenance. A failed specialization retains it only when the
 original C11 check independently passes; malformed or unauthenticated inputs

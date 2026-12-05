@@ -17,17 +17,17 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/interop-migration.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-interop-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/interop-migration.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-interop-*.uform`
 - `docs/artifacts/phase-01/interop/stage0-l19-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `interop-migration.gravity` fixture is checked through the Clojure
+The accepted `interop-migration.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. It records foreign boundary declarations and
-migration records while preserving Gravity type, effect, capability, ownership,
+migration records while preserving Uniform type, effect, capability, ownership,
 memory, safety, profile, and provenance contracts.
 
 The emitted artifact records:
@@ -70,13 +70,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/interop-migration.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/interop-migration.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -86,7 +86,7 @@ clojure -M -e artifact-summary
 Output:
 
 ```text
-:gravity/stage0-typed-core-artifact interop.migration :complete 5 1
+:uniform/stage0-typed-core-artifact interop.migration :complete 5 1
 ```
 
 ```bash
@@ -96,7 +96,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 22 tests containing 974 assertions.
 0 failures, 0 errors.

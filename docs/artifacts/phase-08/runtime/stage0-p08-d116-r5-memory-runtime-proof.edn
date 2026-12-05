@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r5-memory-runtime-document-proof
+{:artifact :uniform/stage0-r5-memory-runtime-document-proof
  :task "P08-D116"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
- :artifact-kind :gravity/stage0-r5-memory-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
+ :artifact-kind :uniform/stage0-r5-memory-runtime-document-artifact
  :artifact-id "sha256:e0b321843d83e69ea408cab9e2609c133583cae260d0222e4243ae1e38844031"
  :input-artifact "sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3"
- :input-artifact-kind :gravity/stage0-minimal-native-memory-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
+ :input-artifact-kind :uniform/stage0-minimal-native-memory-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r5-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r5-*.uform"]
  :required-diagnostic-ids
  ["R5-PROVIDER" "R5-ALLOC" "R5-LIFETIME" "R5-LINEAR" "R5-RAW"
   "R5-DEVICE" "R5-BOUNDS" "R5-PROOF" "R5-DEBUG" "R5-MANIFEST"]

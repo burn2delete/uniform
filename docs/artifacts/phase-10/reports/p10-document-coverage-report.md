@@ -20,10 +20,10 @@ All nine Phase 10 source documents were read directly:
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/schema-interop.gravity`
-- `bootstrap/clojure/fixtures/rejected/schema-s*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/schema-interop.uform`
+- `bootstrap/clojure/fixtures/rejected/schema-s*.uform`
 - `docs/artifacts/phase-10/fixtures/document-coverage/accepted-schema-document-coverage.json`
 - `docs/artifacts/phase-10/document-coverage/schema-document-coverage.accepted.json`
 

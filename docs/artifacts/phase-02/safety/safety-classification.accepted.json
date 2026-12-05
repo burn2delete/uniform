@@ -6,11 +6,11 @@
       "generated_origin": [
         {
           "artifact": "schema:user",
-          "generator": "gravity.schema/defschema",
+          "generator": "uniform.schema/defschema",
           "source_span": {
             "column": 1,
             "line": 7,
-            "source": "src/safety_demo.gravity"
+            "source": "src/safety_demo.uform"
           }
         }
       ],
@@ -21,7 +21,7 @@
         "end_column": 38,
         "end_line": 20,
         "line": 20,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       }
     }
   ],
@@ -37,7 +37,7 @@
           ":memory/allocator"
         ],
         "providers": [
-          "gravity.memory/gc-host"
+          "uniform.memory/gc-host"
         ]
       },
       "danger_dimensions": [
@@ -74,7 +74,7 @@
         "end_column": 31,
         "end_line": 12,
         "line": 12,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       },
       "specialized_rules": [
         "SAFE1",
@@ -109,11 +109,11 @@
       "generated_origin": [
         {
           "artifact": "schema:user",
-          "generator": "gravity.schema/defschema",
+          "generator": "uniform.schema/defschema",
           "source_span": {
             "column": 1,
             "line": 7,
-            "source": "src/safety_demo.gravity"
+            "source": "src/safety_demo.uform"
           }
         }
       ],
@@ -134,7 +134,7 @@
         "end_column": 38,
         "end_line": 20,
         "line": 20,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       },
       "specialized_rules": [
         "SAFE1",
@@ -190,7 +190,7 @@
         "end_column": 26,
         "end_line": 31,
         "line": 31,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       },
       "specialized_rules": [
         "SAFE1",
@@ -211,7 +211,7 @@
           ":hardware/mmio"
         ],
         "providers": [
-          "gravity.kernel/mmio-provider"
+          "uniform.kernel/mmio-provider"
         ]
       },
       "danger_dimensions": [
@@ -246,7 +246,7 @@
         "end_column": 29,
         "end_line": 44,
         "line": 44,
-        "source": "drivers/mmio.gravity"
+        "source": "drivers/mmio.uform"
       },
       "specialized_rules": [
         "SAFE1",
@@ -273,11 +273,11 @@
         "end_column": 31,
         "end_line": 12,
         "line": 12,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       }
     }
   ],
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "profile": ":native",
   "profile_safety_capability_report": {
     "capabilities": [
@@ -306,7 +306,7 @@
       "assumptions": [
         "buffer length is immutable between check and read"
       ],
-      "checker": "gravity.safety.range/check",
+      "checker": "uniform.safety.range/check",
       "claim": "index remains below buffer length on every control path",
       "id": "range-analysis-op-bounds-read",
       "inputs": [
@@ -325,7 +325,7 @@
         "end_column": 31,
         "end_line": 12,
         "line": 12,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       }
     }
   ],
@@ -337,7 +337,7 @@
       "span": {
         "column": 5,
         "line": 31,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       }
     }
   ],
@@ -368,7 +368,7 @@
         "end_column": 38,
         "end_line": 20,
         "line": 20,
-        "source": "src/safety_demo.gravity"
+        "source": "src/safety_demo.uform"
       },
       "type_context": {
         "input": "Maybe[String]",
@@ -378,7 +378,7 @@
   ],
   "safety_certificate_inputs": [
     {
-      "checker": "gravity.safety.range/check",
+      "checker": "uniform.safety.range/check",
       "id": "range-analysis-op-bounds-read",
       "kind": "proof-reference",
       "result": ":accepted"
@@ -397,7 +397,7 @@
     }
   ],
   "safety_mode": ":audited-unsafe",
-  "source": "docs/artifacts/phase-02/fixtures/safety/accepted-safety-classification.gravity",
+  "source": "docs/artifacts/phase-02/fixtures/safety/accepted-safety-classification.uform",
   "target": ":llvm",
   "typed_core_artifact_hash": "sha256:69a4f8c0cd6f20f46a3d9e1863f89c0b708ec2f23d072c24f448ad751c633bc0",
   "unsafe_island_audit_records": [
@@ -434,7 +434,7 @@
       "source_span": {
         "column": 5,
         "line": 44,
-        "source": "drivers/mmio.gravity"
+        "source": "drivers/mmio.uform"
       },
       "target": ":arm64"
     }

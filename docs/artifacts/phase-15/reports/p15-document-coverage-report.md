@@ -9,10 +9,10 @@ This report covers `P15-D203` through `P15-D210`.
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.gravity`
-- `bootstrap/clojure/fixtures/rejected/bootstrap-boot*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.uform`
+- `bootstrap/clojure/fixtures/rejected/bootstrap-boot*.uform`
 - `docs/artifacts/phase-15/bootstrap/stage0-p15-bootstrap-self-hosting-proof.edn`
 
 ## Coverage Summary
@@ -35,10 +35,10 @@ $ clojure -M:test
 Ran 115 tests containing 7571 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity bootstrap-self-hosting bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.gravity > docs/artifacts/phase-15/bootstrap/stage0-p15-bootstrap-self-hosting-proof.edn
+$ clojure -M:uniform bootstrap-self-hosting bootstrap/clojure/fixtures/accepted/bootstrap-self-hosting.uform > docs/artifacts/phase-15/bootstrap/stage0-p15-bootstrap-self-hosting-proof.edn
 ```
 
-The persisted artifact parses as `:gravity/stage0-bootstrap-self-hosting-artifact` with 8 documents, 55 diagnostics, and capability proof status `:complete`.
+The persisted artifact parses as `:uniform/stage0-bootstrap-self-hosting-artifact` with 8 documents, 55 diagnostics, and capability proof status `:complete`.
 
 ## Residual Risks
 

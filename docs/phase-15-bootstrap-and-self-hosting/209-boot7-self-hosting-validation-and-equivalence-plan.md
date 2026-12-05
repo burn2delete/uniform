@@ -65,8 +65,8 @@ Validation emits:
 
 ```clojure
 (self-hosting-equivalence
-  {:compiler-a gravityc-stage2
-   :compiler-b gravityc-stage3
+  {:compiler-a uniformc-stage2
+   :compiler-b uniformc-stage3
    :inputs [:compiler-source :stdlib-source :conformance-suite]
    :compare [:manifest :diagnostics :conformance :artifact-hashes]})
 ```

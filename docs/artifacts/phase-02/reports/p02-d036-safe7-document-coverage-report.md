@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D036`
 Status: complete (stage0 SAFE7 capability)
 
-SAFE7 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.gravity`
+SAFE7 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.uform`
 and `docs/artifacts/phase-02/boundary-safety/stage0-safe7-document-coverage-proof.edn`.
 The stage0 artifact records foreign declarations, ABI/protocol metadata, type
 mappings, ownership/lifetime maps, safe wrapper audits, error translations,

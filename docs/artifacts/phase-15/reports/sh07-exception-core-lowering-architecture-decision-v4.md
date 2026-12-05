@@ -23,7 +23,7 @@ verification-report values.  Their exact authenticated requests and retained
 lineage remain inside those artifacts.  It does not choose forms, invent
 membership, build a semantic projection, build a core result, or decide
 diagnostics.  A versioned
-Gravity C6 entrypoint independently admits those records, derives the bounded
+Uniform C6 entrypoint independently admits those records, derives the bounded
 exception projection, and verifies its own output through a separate verifier
 path.
 
@@ -41,7 +41,7 @@ C6, BOOT7, BOOT8, TEST13, `docs/self-hosting-slice-backlog.md`,
 `contracts/workstream-governance.json`.
 
 It must satisfy the SH-07 backlog gate for one executable exception/error-exit
-slice: authentic `.gravity` and `.qst` bytes, stable positive and negative
+slice: authentic `.uform` and `.qst` bytes, stable positive and negative
 behavior, source and generated provenance, deterministic identities, fail-closed
 malformed-carrier handling, and exact L2 evaluation-order, arity, mutation,
 recursion, exception, and pattern obligations.  It must preserve the current
@@ -75,15 +75,15 @@ post-reader C6 domain.  It does not claim a raw-carrier decoder.
 
 ## Selected carrier and exact call threading
 
-### Carrier schema `gravity/sh07-c6-authenticated-exception-carrier/v1`
+### Carrier schema `uniform/sh07-c6-authenticated-exception-carrier/v1`
 
 The test/evidence wrapper constructs one persistent value with exactly these
 top-level fields:
 
 ```text
-{:artifact :gravity/sh07-c6-authenticated-exception-carrier
+{:artifact :uniform/sh07-c6-authenticated-exception-carrier
  :schema-version 1
- :transport {:adapter-contract :gravity/sh07-c6-c6-entrypoint-v1
+ :transport {:adapter-contract :uniform/sh07-c6-c6-entrypoint-v1
              :entrypoint :c6-sh07-authenticated-exception-entrypoint
              :source-entrypoint :sh07-core-source-artifact
              :target-reread? false}
@@ -97,7 +97,7 @@ top-level fields:
 ```
 
 `source-snapshot` is the only target source snapshot.  It has exactly
-`{:artifact :gravity/sh07-source-snapshot :schema-version 1 :canonical-path
+`{:artifact :uniform/sh07-source-snapshot :schema-version 1 :canonical-path
 :project-root-path :project-relative-path :source-extension :source-kind
 :byte-count :maximum-source-bytes :bytes :bytes-hash :text :encoding
 :single-read? :nofollow-final-component? :bytes-hash-domain
@@ -170,14 +170,14 @@ inside the B47 artifact are opaque cross-check inputs; C6 re-derives the
 closure from the full raw artifacts.  The carrier is converted to persistent
 EDN values before entering C6; unknown host classes are rejected.
 
-### Gravity entrypoint `gravity/sh07-c6-c6-entrypoint/v1`
+### Uniform entrypoint `uniform/sh07-c6-c6-entrypoint/v1`
 
-`bootstrap/gravity/src/gravity/compiler/c6_core_lowering_engine.gravity` may
-add one Gravity-authored function, exposed as
+`bootstrap/uniform/src/uniform/compiler/c6_core_lowering_engine.uform` may
+add one Uniform-authored function, exposed as
 `c6-sh07-authenticated-exception-entrypoint`, with one exact map argument:
 
 ```text
-{:artifact :gravity/sh07-c6-entry-request
+{:artifact :uniform/sh07-c6-entry-request
  :schema-version 1
  :phase :admit | :verify-template | :resolve | :verify-resolved
  :carrier <carrier-v1>
@@ -208,7 +208,7 @@ The four phase calls are the sole C6 transport path:
    those relations without calling the lowerer, template builder, fixture
    helper, or previous verifier.
 
-The entrypoint is pure Gravity behavior.  A malformed or failed phase returns
+The entrypoint is pure Uniform behavior.  A malformed or failed phase returns
 one structured C6 diagnostic rather than a host exception.  No phase accepts a
 caller-supplied `:passed` flag, expected result, core node, projection, or
 identity as authority.
@@ -218,7 +218,7 @@ identity as authority.
 All paths are normalized before construction.  The root and source paths are
 absolute, normalized, and free of unresolved `.` or `..`; the relative path
 uses `/`, is nonempty, and contains no empty, dot, or dot-dot segment.  It ends
-in exactly `.gravity` or `.qst`, and joining the normalized root and relative
+in exactly `.uform` or `.qst`, and joining the normalized root and relative
 path equals the normalized source path beneath that root.  The extension and
 source kind are retained physical facts and are checked against C2.
 
@@ -267,7 +267,7 @@ Two disjoint identity preimages are mandatory:
 A third `provenance-binding-id` binds the semantic id to the membership id and
 the retained origin closure after both have independently passed.  The final
 artifact id is not used to authenticate the input that produced it.  Thus
-byte-identical `.gravity` and `.qst` fixtures, or byte-identical checkouts at
+byte-identical `.uform` and `.qst` fixtures, or byte-identical checkouts at
   different roots, receive the same semantic id while retaining distinct,
   authenticated physical provenance.  A path or extension substitution without
   a fresh source snapshot and fresh complete SH-06/B47 artifacts and reports is
@@ -369,7 +369,7 @@ record.  The node and origin tables close bidirectionally; duplicate, orphaned,
 truncated, substituted, or identifier-cyclic records reject with `C6-ORIGIN`.
 
 The independent verifier is a separately authored function path in the C6
-Gravity file.  It does not call the lowerer, template builder, executor,
+Uniform file.  It does not call the lowerer, template builder, executor,
 fixture helper, expected-result helper, or previous verifier.  It starts from
 the carrier's raw C2/SH-06/B47 facts, reconstructs the selected ids and
 membership preimage, recomputes path-neutral semantic and physical provenance
@@ -419,18 +419,18 @@ nodes, source-to-core map, desugaring trace, six-step evaluation/error records,
 physical membership binding, path-neutral semantic identity preimage, separate
 provenance preimage, C6 verifier report, and independent verifier report.
 
-The existing B8 accepted and rejected `.gravity`/`.qst` fixtures and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_try_catch_test.clj` remain
+The existing B8 accepted and rejected `.uform`/`.qst` fixtures and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_try_catch_test.clj` remain
 unchanged and must pass as regression evidence.  Those B8 paths are present
 on the current main; B50 is not.  After this decision is independently
 accepted and integrated, the successor may add (not assume) a dedicated B50
 fixture family under
 `bootstrap/clojure/fixtures/self-hosting/sh-07/b50-exception-error-exit/`:
-one byte-identical accepted `.gravity`/`.qst` pair whose `try` is nested under
+one byte-identical accepted `.uform`/`.qst` pair whose `try` is nested under
 the authentic top-level `def`/`fn`, and byte-identical rejected pairs for
 shape, unauthorized-edge, provenance, or effect/error-fact drop.  It
 may also add the new dedicated wrapper/test
-`bootstrap/clojure/test/gravity/self_hosting/sh07_exception_error_exit_test.clj`.
+`bootstrap/clojure/test/uniform/self_hosting/sh07_exception_error_exit_test.clj`.
 Focused probes must cover each independent and coordinated mutation,
 substitution, replay, malformed in-domain carrier, identifier closure, origin,
 order, arity, profile/type/effect preservation, and final-identity family.
@@ -445,11 +445,11 @@ This architecture artifact owns no implementation.  After independent
 acceptance and integration, at most one successor may add or change:
 
 - the new dedicated
-  `bootstrap/clojure/test/gravity/self_hosting/sh07_exception_error_exit_test.clj`
+  `bootstrap/clojure/test/uniform/self_hosting/sh07_exception_error_exit_test.clj`
   wrapper/test and its byte-paired B50 fixtures under
   `bootstrap/clojure/fixtures/self-hosting/sh-07/b50-exception-error-exit/`;
-- a strictly necessary C6 source-coverage pin for the changed Gravity file;
-- `bootstrap/gravity/src/gravity/compiler/c6_core_lowering_engine.gravity`.
+- a strictly necessary C6 source-coverage pin for the changed Uniform file;
+- `bootstrap/uniform/src/uniform/compiler/c6_core_lowering_engine.uform`.
 
 The existing B8 test and fixtures are regression-only and cannot be edited by
 that successor.  No other Clojure wrapper is authorized beyond the named new
@@ -491,7 +491,7 @@ evidence for this slice, not a proof of its own correctness.
 This decision does not claim raw-carrier decoding, general core-form coverage,
 general call or recursion semantics, pattern matching, complete exception or
 panic semantics, C7 type completion, C8 effect completion, C9 ownership
-completion, C10 safety completion, public Gravity routing, SH-07 completion,
+completion, C10 safety completion, public Uniform routing, SH-07 completion,
 roadmap credit, performance, self-hosting, release readiness, or Clojure seed
 retirement.
 
@@ -504,7 +504,7 @@ candidate and confirm all of the following:
    transports the exact complete SH-06 artifact nested in the exact complete
    B47 artifact, both unchanged fresh verification reports, their
    authenticated requests/lineage, and one source snapshot into the named
-   Gravity entrypoint without host semantic projection; any redundant SH-06
+   Uniform entrypoint without host semantic projection; any redundant SH-06
    view is equality-checked against the nested value.
 2. Source bytes, count, digest, strict text, project-root evidence, normalized
    path membership, source identity, and no-reread assertion are bound and
@@ -514,7 +514,7 @@ candidate and confirm all of the following:
    `try` from authentic identifier records, allows only authenticated external
    core/catalog/declared bindings, and rejects unauthorized edges.
 4. Physical membership identity and path-neutral semantic/final identity are
-   disjoint, with a separate provenance binding and co-canonical `.gravity`/
+   disjoint, with a separate provenance binding and co-canonical `.uform`/
    `.qst` semantic parity.
 5. The finite post-reader domain, hard bounds, outer-first order, diagnostic
    precedence, C6 effect/unsafe/domain diagnostics, and no-host-leakage rule

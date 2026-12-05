@@ -1,4 +1,4 @@
-(ns gravity.workstream-governance
+(ns uniform.workstream-governance
   "Closed, fail-closed validation for the workstream lifecycle ledger."
   (:require [clojure.java.io :as io]
             [clojure.string :as str])
@@ -103,7 +103,7 @@
    "seed_retirement" false
    "self_hosting" false})
 (def ^:private normative-sources
-  ["docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md"
+  ["docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md"
    "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md"
    "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"
    "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"
@@ -421,7 +421,7 @@
           (when-not (and (integer? (get contract "schema_version"))
                          (= 1 (get contract "schema_version")))
             [(issue "WG002" "contract.schema_version" "must be 1")])
-          (when-not (= "gravity/workstream-governance-v1"
+          (when-not (= "uniform/workstream-governance-v1"
                        (get contract "contract_id"))
             [(issue "WG002" "contract.contract_id" "unsupported contract")])
           (exact-error (get contract "normative_sources") normative-sources
@@ -430,7 +430,7 @@
                          "WG002")
           (when (map? schema)
             (concat
-             (when-not (= "gravity/workstream-ledger-v2"
+             (when-not (= "uniform/workstream-ledger-v2"
                           (get schema "contract_id"))
                [(issue "WG002" "contract.ledger_schema.contract_id"
                        "unsupported ledger contract")])
@@ -816,7 +816,7 @@
               (when-not (and (integer? (get ledger "schema_version"))
                              (= 1 (get ledger "schema_version")))
                 [(issue "WG001" "ledger.schema_version" "must be 1")])
-              (when-not (= "gravity/workstream-ledger-v1"
+              (when-not (= "uniform/workstream-ledger-v1"
                            (get ledger "contract_id"))
                 [(issue "WG001" "ledger.contract_id" "unsupported ledger contract")])
               (when-not (= "contracts/workstream-governance.json"
@@ -900,7 +900,7 @@
        (concat
         (when-not (= 2 (get manifest "schema_version"))
           [(manifest-issue "ledger.schema_version" "must be 2")])
-        (when-not (= "gravity/workstream-ledger-v2" (get manifest "contract_id"))
+        (when-not (= "uniform/workstream-ledger-v2" (get manifest "contract_id"))
           [(manifest-issue "ledger.contract_id" "unsupported sharded ledger contract")])
         (when-not (= "contracts/workstream-governance.json"
                      (get manifest "governance_contract"))
@@ -944,7 +944,7 @@
            (when-not (= 1 (get-in manifest ["migration" "source_schema_version"]))
              [(manifest-issue "ledger.migration.source_schema_version"
                               "must be 1")])
-           (when-not (= "gravity/workstream-ledger-v1"
+           (when-not (= "uniform/workstream-ledger-v1"
                         (get-in manifest ["migration" "source_contract_id"]))
              [(manifest-issue "ledger.migration.source_contract_id"
                               "must name the v1 aggregate contract")])
@@ -1118,7 +1118,7 @@
                                 source-errors source-hash-errors))
             ordered (mapv :value (sort-by #(get-in % [:entry "ordinal"]) loaded))
             aggregate {"schema_version" 1
-                       "contract_id" "gravity/workstream-ledger-v1"
+                       "contract_id" "uniform/workstream-ledger-v1"
                        "governance_contract" "contracts/workstream-governance.json"
                        "workstreams" ordered}
             aggregate-digest (sha256-text (canonical-json (get aggregate "workstreams")))
@@ -1212,5 +1212,5 @@
       (System/exit 2))))
 
 (when-not (= "true" (System/getProperty
-                      "gravity.workstream-governance.library"))
+                      "uniform.workstream-governance.library"))
   (apply -main *command-line-args*))

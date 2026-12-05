@@ -11,12 +11,12 @@ is 25c0a3a6fbfe43a377c5847d679eaf54946b445d, tree
 e93842ccef575eda4c70cd72c3d50072c652d847, with main dependency
 8f39736e06d20ad854fd4a58cde2a974add67d36. A normal merge brings 82 Reader
 files and the request composition evidence without conflicts. Core stage/test,
-Gravity Core source and SH-07 components 885-909 remain byte-conserved from the
+Uniform Core source and SH-07 components 885-909 remain byte-conserved from the
 retained source. There is no shared CI edit or reconcile code correction.
 
 The stage remains 46 public APIs and four private helpers, all admission:none.
 Actual standard current-development Reader/C5 inputs produce the request;
-current Gravity source builds and replays the Core template, then the stage
+current Uniform source builds and replays the Core template, then the stage
 resolves declared digest preimages and reference ordinals. Bootstrap retains
 owner admission, proof lifetime and publication. Pure/custom/effectful Reader
 handlers, providers, native launch and historical migration paths are outside
@@ -24,7 +24,7 @@ the exercised boundary.
 
 ## Actual emission, rejection and identity
 
-Fresh paired source-occurrences.gravity and source-occurrences.qst products
+Fresh paired source-occurrences.uform and source-occurrences.qst products
 execute current Core source
 `sha256:455f2d496e410ba8c5f4d17b2e4e558c6fb62306b614a6b9643107c8e1c82770`.
 Its 390-function plan remains development-unadmitted. Each emits 43 nodes and
@@ -41,7 +41,7 @@ and purposes recompute the emitted identities. Candidate identity remains
 `sha256:462f37046c92a22b5f519155432752c7bbc068a015e9389f12ed09ada07777cf`.
 Provenance bindings remain
 `sha256:c939c6f92d45c160df62adf42d46db60d213b637e88cde2507098a46692eedf3`
-for .gravity and
+for .uform and
 `sha256:3131c4be91e6844086a059d6723d3d6cb19dfaccf06dcab7825bf9e8ea5792e2`
 for .qst. These hashes do not replace fresh upstream-owner verification.
 Raw carriers retain the new authenticated owner joins; whole raw-carrier

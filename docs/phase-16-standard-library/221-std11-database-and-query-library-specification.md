@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.db` defines typed database connections, query construction, prepared statements, transactions, migrations, row schemas, query plans, and provider adapters.
+`uniform.db` defines typed database connections, query construction, prepared statements, transactions, migrations, row schemas, query plans, and provider adapters.
 It gives applications and workflows database access without turning strings into unchecked authority.
 Database behavior is effectful, capability-gated, schema-aware, and taint-aware.
 
@@ -54,7 +54,7 @@ It is a typed boundary that records parameterization, row shape, effects, transa
 
 ```clojure
 (ns sample.db
-  (:require [gravity.db :as db])
+  (:require [uniform.db :as db])
   (:profile :hosted))
 
 (defn user-by-email [cap email]
@@ -108,5 +108,5 @@ The database capability supplies authority.
 - Transaction fixtures exercise commit, rollback, retry, and isolation behavior.
 - Migration fixtures prove accepted upgrade paths and reject unsafe changes.
 - Distributed fixtures isolate or record database side effects.
-- Provider fixtures preserve Gravity diagnostics across host drivers.
+- Provider fixtures preserve Uniform diagnostics across host drivers.
 - Documentation examples compile only with database capabilities and schema artifacts.

@@ -11,7 +11,7 @@
   "disposition": "Integrated the exact independently accepted reconciled whole candidate onto canonical local main at merge commit e1fae42d6452a91a88976b408d8444b97d98ddb5. This binds cached worker requests and responses to locally validated route, plan, catalog, closure, shard, and result-contract identities while preserving lazy generic worker loading and exact/shutdown compatibility. It wires no parent lane, retires no runner, and grants no SH roadmap credit or acceptance authority.",
   "evidence": {
     "accepted_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_exact_tree_warm_worker_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker_test.clj",
       "five locally plan-derived cached requests",
       "closed cached identity response with exact raw result"
     ],
@@ -31,12 +31,12 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure focused gravity.self-hosting.sh01-exact-tree-warm-worker-test namespace",
+        "command": "clojure focused uniform.self-hosting.sh01-exact-tree-warm-worker-test namespace",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure focused gravity.self-hosting.sh01-language-boundary-test namespace",
+        "command": "clojure focused uniform.self-hosting.sh01-language-boundary-test namespace",
         "exit_code": 0,
         "result": "passed"
       },
@@ -140,8 +140,8 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_exact_tree_warm_worker.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_exact_tree_warm_worker_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker_test.clj"
   ],
   "owner": "uniform-coordinator",
   "residual_host_boundaries": [

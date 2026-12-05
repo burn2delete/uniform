@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/interop-migration.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-interop-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/interop-migration.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/interop-migration.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-interop-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/interop-migration.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'interop.migration
                     :conformance-status :complete
                     :missing-families []
@@ -50,32 +50,32 @@
                     :schema-drift-records 1
                     :profile-rejection-records 1
                     :capability-basis :selected-interop-boundaries-preserve-type-effect-capability-memory-safety-profile-and-provenance-contracts}
- :rejected-diagnostics [{:fixture "typed-interop-boundary-incomplete.gravity"
+ :rejected-diagnostics [{:fixture "typed-interop-boundary-incomplete.uform"
                          :diagnostic "L19-BOUNDARY-INCOMPLETE"}
-                        {:fixture "typed-interop-profile.gravity"
+                        {:fixture "typed-interop-profile.uform"
                          :diagnostic "L19-PROFILE"}
-                        {:fixture "typed-interop-type-map.gravity"
+                        {:fixture "typed-interop-type-map.uform"
                          :diagnostic "L19-TYPE-MAP"}
-                        {:fixture "typed-interop-ownership.gravity"
+                        {:fixture "typed-interop-ownership.uform"
                          :diagnostic "L19-OWNERSHIP"}
-                        {:fixture "typed-interop-error-map.gravity"
+                        {:fixture "typed-interop-error-map.uform"
                          :diagnostic "L19-ERROR-MAP"}
-                        {:fixture "typed-interop-capability.gravity"
+                        {:fixture "typed-interop-capability.uform"
                          :diagnostic "L19-CAPABILITY"}
-                        {:fixture "typed-interop-effect.gravity"
+                        {:fixture "typed-interop-effect.uform"
                          :diagnostic "L19-EFFECT"}
-                        {:fixture "typed-interop-safe-wrapper.gravity"
+                        {:fixture "typed-interop-safe-wrapper.uform"
                          :diagnostic "L19-SAFE-WRAPPER"}
-                        {:fixture "typed-interop-schema-drift.gravity"
+                        {:fixture "typed-interop-schema-drift.uform"
                          :diagnostic "L19-SCHEMA-DRIFT"}
-                        {:fixture "typed-interop-migration-parity.gravity"
+                        {:fixture "typed-interop-migration-parity.uform"
                          :diagnostic "L19-MIGRATION-PARITY"}
-                        {:fixture "typed-interop-host-leak.gravity"
+                        {:fixture "typed-interop-host-leak.uform"
                          :diagnostic "L19-HOST-LEAK"}]
- :validation [{:command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/interop-migration.gravity"
-               :result "emitted :gravity/stage0-typed-core-artifact with complete L19 interop conformance"}
+ :validation [{:command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/interop-migration.uform"
+               :result "emitted :uniform/stage0-typed-core-artifact with complete L19 interop conformance"}
               {:command "clojure -M -e artifact-summary"
-               :result ":gravity/stage0-typed-core-artifact interop.migration :complete 5 1"}
+               :result ":uniform/stage0-typed-core-artifact interop.migration :complete 5 1"}
               {:command "clojure -M:test"
                :result "22 tests, 974 assertions, 176 rejected fixtures"}
               {:command "clojure -M -e rejected-diagnostic-check"

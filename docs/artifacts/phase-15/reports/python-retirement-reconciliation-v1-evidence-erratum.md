@@ -13,7 +13,7 @@ The record integrated at
 `492bb9c9db41f0cd6c8b0705fc0130006d2a38c8` claimed exit 0 for:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh01-ownership-test --exact gravity.self-hosting.sh01-ownership-test/coordinator-reservations-and-leaf-conventions-are-explicit
+clojure -M:test --namespace uniform.self-hosting.sh01-ownership-test --exact uniform.self-hosting.sh01-ownership-test/coordinator-reservations-and-leaf-conventions-are-explicit
 ```
 
 Exact replay returned exit 1 with diagnostic `SH01-TEST-USAGE` and message

@@ -5,7 +5,7 @@
             [clojure.java.io :as io]))
 
 (def root
-  "bootstrap/clojure/src/gravity/authenticated_artifact_pipeline/")
+  "bootstrap/clojure/src/uniform/authenticated_artifact_pipeline/")
 
 (def stages
   [:source :reader :syntax :macroexpansion :resolution :checked-core])
@@ -17,12 +17,12 @@
    :checked-core :sh06-resolution-artifact})
 
 (def modules
-  {:artifact :gravity/sh06-module-inputs,
+  {:artifact :uniform/sh06-module-inputs,
    :schema-version 1,
    :module-artifacts []})
 
 (def invocation
-  {:reader-source-path "/fixture/reader.gravity",
+  {:reader-source-path "/fixture/reader.uform",
    :authenticated-envelope-options {:source :development-current}})
 
 (defn forms [file names]
@@ -70,7 +70,7 @@
                    sh06-resolution-module-input-views!
                    (let [inputs (second args)]
                      (when-not (=
-                                :gravity/sh06-module-inputs
+                                :uniform/sh06-module-inputs
                                 (:artifact inputs))
                        (throw
                         (ex-info
@@ -92,7 +92,7 @@
                    sh06-resolution-artifact-from-sh05-artifact
                    {:artifact-id "resolve",
                     :sh05-macro-artifact (second args),
-                    :gravity-resolution-boundary
+                    :uniform-resolution-boundary
                     {:module-inputs
                      (if (= 5 (count args)) (nth args 2) modules)}}
                    sh07-core-from-resolution-artifact
@@ -144,7 +144,7 @@
                             'source-snapshot!
                             (fn [_]
                               {:canonical-path
-                               "/fixture/source.gravity",
+                               "/fixture/source.uform",
                                :bytes "source"}),
                             'require-source-path!
                             (fn [value] (assert (string? value))),
@@ -215,7 +215,7 @@
       (finally (remove-ns (ns-name (:namespace subject)))))))
 
 (defn request [lane]
-  {:source-path "/fixture/source.gravity",
+  {:source-path "/fixture/source.uform",
    :reader :development-current,
    :mode lane})
 
@@ -339,10 +339,10 @@
   (with-subject
     (fn [s]
       (let [operation {:invocation invocation, :module-inputs modules}
-            payload {:gravity-resolution-boundary
+            payload {:uniform-resolution-boundary
                      {:module-inputs modules},
                      :sh06-resolution-artifact
-                     {:gravity-resolution-boundary
+                     {:uniform-resolution-boundary
                       {:module-inputs modules}}}]
         (doseq [stage (rest stages)]
           (is
@@ -367,7 +367,7 @@
           (is (identical? invocation (last args))))
         (is
          (=
-          :gravity.bootstrap/legacy
+          :uniform.bootstrap/legacy
           (second (second (nth @(:calls s) 4)))))
         (reset! (:calls s) [])
         (doseq [stage [:resolution :checked-core]]
@@ -473,10 +473,10 @@
 
 (deftest
   compiler-and-real-operation-namespaces-remain-absent
-  (doseq [namespace '[gravity.bootstrap
-                      gravity.authenticated-artifact-pipeline
-                      gravity.self-hosting.sh01-host-resource-broker
-                      gravity.self-hosting.sh01-parallel-test-runner]]
+  (doseq [namespace '[uniform.bootstrap
+                      uniform.authenticated-artifact-pipeline
+                      uniform.self-hosting.sh01-host-resource-broker
+                      uniform.self-hosting.sh01-parallel-test-runner]]
     (is (nil? (find-ns namespace)))))
 
 (deftest cached-module-substitution-is-evicted-before-rebuild
@@ -484,11 +484,11 @@
     (fn [s]
       ((:call s) 'run-pipeline (request :fast))
       (let [key (first (for [[key value] @(:cache s) :when (= :resolution (:stage value))] key))]
-        (swap! (:cache s) assoc-in [key :payload :gravity-resolution-boundary :module-inputs] {:foreign true})
+        (swap! (:cache s) assoc-in [key :payload :uniform-resolution-boundary :module-inputs] {:foreign true})
         (reset! (:calls s) [])
         ((:call s) 'run-pipeline (request :fast))
         (is (= '[sh06-resolution-artifact-from-sh05-artifact] (mapv first (constructors @(:calls s)))))
-        (is (= modules (get-in @(:cache s) [key :payload :gravity-resolution-boundary :module-inputs])))))))
+        (is (= modules (get-in @(:cache s) [key :payload :uniform-resolution-boundary :module-inputs])))))))
 
 (deftest each-owning-replay-refusal-forces-reconstruction
   (doseq [verifier '[c3-reader-artifact-view c3-syntax-validate! sh05-macro-artifact-verification
@@ -511,7 +511,7 @@
             result ((:call s) 'run-pipeline (assoc (request :fast) :module-inputs inputs))]
         (is (= 5 (count (constructors @(:calls s)))))
         (is (= 2 (count (filter #(= 'sh06-resolution-with-reader-invocation (first %)) @(:calls s)))))
-        (is (= inputs (get-in result [:payload :sh06-resolution-artifact :gravity-resolution-boundary :module-inputs]))))))
+        (is (= inputs (get-in result [:payload :sh06-resolution-artifact :uniform-resolution-boundary :module-inputs]))))))
   (with-subject
     (fn [s]
       (let [error (try ((:call s) 'run-pipeline (assoc (request :fast) :module-inputs {:foreign true})) nil

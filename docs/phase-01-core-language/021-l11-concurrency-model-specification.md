@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L11 defines concurrency in Gravity. Safe Gravity guarantees data-race freedom for safe code. Concurrency constructs are profile-aware and effect-visible.
+L11 defines concurrency in Uniform. Safe Uniform guarantees data-race freedom for safe code. Concurrency constructs are profile-aware and effect-visible.
 
-Gravity supports several concurrency families under one type/effect/capability discipline rather than pretending all profiles have the same scheduler, thread model, or runtime.
+Uniform supports several concurrency families under one type/effect/capability discipline rather than pretending all profiles have the same scheduler, thread model, or runtime.
 
 ## Concurrency Families
 
-Gravity recognizes:
+Uniform recognizes:
 
 - atomics,
 - locks,

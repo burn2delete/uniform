@@ -1,3 +1,0 @@
-(ns self-hosting.sh08.local-runtime-let-self-reference
-  (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn broken [] :- String (let [value value] value))

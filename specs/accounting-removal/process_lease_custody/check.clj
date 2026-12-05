@@ -3,10 +3,10 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is run-tests]]))
 
-(load-file "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj")
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker])
+(load-file "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj")
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker])
 
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (def quarantines (var-get (ns-resolve broker-ns 'quarantined-leases)))
 (def scenario (atom {}))
 (def calls (atom []))
@@ -14,10 +14,10 @@
 
 ;; Evaluate ONLY the actual Clojure process-result definition, with every
 ;; process wait/capture/finalizer dependency replaced by a local model. Never
-;; require the runner, planner, Bootstrap or any Gravity implementation.
+;; require the runner, planner, Bootstrap or any Uniform implementation.
 (def process-result-form
   (with-open [reader (java.io.PushbackReader.
-                     (io/reader "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj"))]
+                     (io/reader "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj"))]
     (binding [*read-eval* false]
       (let [eof (Object.)]
         (loop []
@@ -207,7 +207,7 @@
   (is (empty? @quarantines)))
 
 (let [summary (run-tests 'process-lease-custody.check)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :process-lease-custody/model-controls-v1
         :tests (:test summary) :assertions (:pass summary)
         :failures (:fail summary) :errors (:error summary)

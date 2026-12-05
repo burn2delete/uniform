@@ -8,7 +8,7 @@ ownership move. Predecessor3e4cd59d2927ddd1e711d152ba46ada5e8bced40, tree
 PR1175. That source does not grant main, migration or release authority.
 
 Move only token classification, malformed numeric payload assembly, atom,
-string and character decoding from component00363 into gravity.reader. Keep
+string and character decoding from component00363 into uniform.reader. Keep
 all five Bootstrap public names/arities as explicit owner facades. Table source
 loading/validation and location/span arithmetic remain unchanged in that resource.
 No load-manifest or canonical source pin changes belong to this slice.
@@ -63,11 +63,11 @@ preflight. Maintain an early draft PR and clean verified source commit.
 
 These temporary Clojure seed decoders authenticate neither raw/kind/provenance nor
 supplied callbacks. They do not open source, validate complete identifier or
-numeric grammar, define Gravity numeric families or Unicode character semantics,
+numeric grammar, define Uniform numeric families or Unicode character semantics,
 replace canonical SH03, grant effects/capabilities, impose source/work quotas,
 or establish complete Reader, self-hosting, migration, release or seed retirement.
 Legacy host scalar/read-string behavior remains explicitly bounded seed behavior;
-it is not imported as a normative Gravity language rule. Held operations and prior
+it is not imported as a normative Uniform language rule. Held operations and prior
 authentic-source refusals remain unchanged.
 
 ## Actual ownership and original comparison
@@ -83,7 +83,7 @@ evidence paths. CI namespace wiring remains explicitly deferred pending the
 original owner's known-end/actual absence and a valid claim/handoff.
 
 Original native evidence captures fifty-six literal outcomes across fifty-eight
-retained real .gravity/.qst paths: thirty-eight values and eighteen original
+retained real .uform/.qst paths: thirty-eight values and eighteen original
 refusals, plus four complete token streams with both trivia modes. Source text,
 raw spelling, kind, span, token id, exact value class, deferred data and complete
 diagnostics are retained. Raw SHA-256 is

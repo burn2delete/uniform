@@ -7,7 +7,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
@@ -19,7 +19,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "target_supported": true
     }
@@ -30,7 +30,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "status": ":preserved",
       "target": ":llvm"
@@ -43,7 +43,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       },
       "target": ":llvm"
     }
@@ -57,7 +57,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       }
     }
   ],
@@ -69,7 +69,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
@@ -80,7 +80,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "synchronization": ":ownership-transfer",
       "task_id": "task/process-buffer"
@@ -102,19 +102,19 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
   "error_translation_maps": [
     {
       "foreign_failure": ":none",
-      "gravity_behavior": "(Result USize FfiError)",
+      "uniform_behavior": "(Result USize FfiError)",
       "operation_id": "ffi-safe-strlen",
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
@@ -124,7 +124,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       },
       "status": ":passed",
       "suite": "ffi-string"
@@ -139,7 +139,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
@@ -152,7 +152,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
@@ -161,23 +161,23 @@
       "boundary_id": "extern/strlen",
       "foreign_source": "string.h:strlen",
       "operation_id": "ffi-safe-strlen",
-      "provider_id": "gravity.ffi/c-provider",
+      "provider_id": "uniform.ffi/c-provider",
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
   "generated_binding_provenance": [
     {
-      "generator": "gravity.bindgen/c-header",
+      "generator": "uniform.bindgen/c-header",
       "operation_id": "ffi-safe-strlen",
       "source_digest": "sha256:string-h-fixture",
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       }
     }
   ],
@@ -189,7 +189,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       }
     }
   ],
@@ -205,7 +205,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
@@ -217,7 +217,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
@@ -230,7 +230,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
@@ -241,13 +241,13 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "to": "task/process-buffer",
       "value": "buffer-owner-1"
     }
   ],
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "profile": ":native",
   "range_interval_proof_records": [
     {
@@ -257,7 +257,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       }
     }
   ],
@@ -268,7 +268,7 @@
       "source_span": {
         "column": 9,
         "line": 22,
-        "source": "src/numeric_demo.gravity"
+        "source": "src/numeric_demo.uform"
       },
       "status": ":not-used"
     }
@@ -282,7 +282,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       },
       "value": "UserId"
     }
@@ -297,7 +297,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       },
       "unsafe_island": "FFI-STRLEN",
       "wrapper": "safe-strlen"
@@ -311,7 +311,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       }
     }
   ],
@@ -323,7 +323,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "type": "Atomic[U64]"
     }
@@ -336,7 +336,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       }
     }
   ],
@@ -348,7 +348,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       }
     }
   ],
@@ -358,7 +358,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       },
       "status": ":passed",
       "suite": "taint-user-id"
@@ -371,7 +371,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       },
       "to": "db.query.params.id",
       "validator": "validate-user-id"
@@ -385,7 +385,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       },
       "trust_boundary": "http-request"
     }
@@ -398,7 +398,7 @@
       "source_span": {
         "column": 5,
         "line": 18,
-        "source": "src/concurrency_demo.gravity"
+        "source": "src/concurrency_demo.uform"
       },
       "status": ":moved",
       "task_id": "task/process-buffer"
@@ -412,7 +412,7 @@
       "source_span": {
         "column": 3,
         "line": 24,
-        "source": "interop/string.gravity"
+        "source": "interop/string.uform"
       },
       "source_type": "CString"
     }
@@ -429,7 +429,7 @@
       "source_span": {
         "column": 7,
         "line": 14,
-        "source": "src/taint_demo.gravity"
+        "source": "src/taint_demo.uform"
       },
       "validator": "validate-user-id"
     }

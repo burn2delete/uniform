@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D093
  :date "2026-06-25"
  :status :complete
  :capability :c14-target-lowering-document-coverage
- :command "clojure -M:gravity compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity"
- :artifact-kind :gravity/stage0-c14-target-lowering-artifact
+ :command "clojure -M:uniform compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform"
+ :artifact-kind :uniform/stage0-c14-target-lowering-artifact
  :artifact-hash "sha256:c641c11d84d3c059d602c365f16cf8055317a197e943d28d85b74d427a25a7b8"
  :summary {:provider-records 3
            :target-metadata 3
@@ -19,17 +19,17 @@
                        "docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"
                        "docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-lowering-input.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-profile.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-abi.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-runtime.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-provider.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-proof-metadata.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-capability.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-unsupported.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-lowering-input.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-profile.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-abi.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-runtime.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-provider.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-proof-metadata.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-capability.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-unsupported.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-lowering-manifest.uform"]
  :diagnostic-ids ["C14-INPUT"
                   "C14-PROFILE"
                   "C14-TARGET"
@@ -56,12 +56,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 66 tests containing 3554 assertions. 0 failures, 0 errors."
                :rejected-fixtures 869}
-              {:command "clojure -M:gravity compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity"
+              {:command "clojure -M:uniform compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:c641c11d84d3c059d602c365f16cf8055317a197e943d28d85b74d427a25a7b8"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 20 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -1,14 +1,14 @@
 ;; New current-main composition controls. No target/child/C/L is executed.
 (require '[clojure.test :refer [deftest is run-tests]] '[clojure.java.io :as io]
          '[clojure.edn :as edn] '[clojure.string :as str] '[clojure.walk :as walk]
-         '[gravity.development-test-runner :as dev]
-         '[gravity.self-hosting.sh01-host-resource-broker :as broker])
+         '[uniform.development-test-runner :as dev]
+         '[uniform.self-hosting.sh01-host-resource-broker :as broker])
 (import '[java.nio.file Files StandardOpenOption LinkOption Path]
         '[java.nio.file.attribute FileAttribute])
 (def prefix "/Users/matt/Documents/Codex/2026-10-26/task-23/ci-evidence/")
-(def paths [(or (System/getProperty "gravity.ports.dev-source") "bootstrap/clojure/test/gravity/development_test_runner.clj")
-            (or (System/getProperty "gravity.ports.broker-source") "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj")
-            (or (System/getProperty "gravity.ports.runner-source") "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj")])
+(def paths [(or (System/getProperty "uniform.ports.dev-source") "bootstrap/clojure/test/uniform/development_test_runner.clj")
+            (or (System/getProperty "uniform.ports.broker-source") "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj")
+            (or (System/getProperty "uniform.ports.runner-source") "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj")])
 (defn form-records [text]
   (with-open [r (clojure.lang.LineNumberingPushbackReader. (java.io.StringReader. text))]
     (binding [*read-eval* false]
@@ -24,7 +24,7 @@
                [(:name r) (str/join "\n" (subvec lines (dec (:line r)) (:end r)))]))))
 (defn forms [path] (into {} (keep #(when (:name %) [(:name %) (:form %)]) (form-records (slurp path)))))
 (def actual (mapv forms paths))
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (defn bv [n] (ns-resolve broker-ns n))
 (def root (Files/createTempDirectory "current-main-ports-DATA-" (make-array FileAttribute 0)))
 (defn newfile [name] (str (.resolve root (str (java.util.UUID/randomUUID) "-" name))))
@@ -52,19 +52,19 @@
   (is (= (get (actual 0) 'run-cli!) (get (forms (str prefix "ports-base-0.clj.edn")) 'run-cli!))
       "normal CLI body remains current, custom RV child owns machine flag consumption"))
 
-(def selected-ns 'gravity.self-hosting.resolution-parent-mutation-test)
+(def selected-ns 'uniform.self-hosting.resolution-parent-mutation-test)
 (def selected "actual-macro-trace-input-syntax-id-mutation-at-second-id")
 (def source {:source-commit (apply str (repeat 40 "a")) :source-tree (apply str (repeat 40 "b"))
              :configuration-sha256 (apply str (repeat 64 "c"))})
 (def selection {:namespaces [(str selected-ns)] :test-vars [(str selected-ns "/" selected)] :fail-fast? false})
 (def request {:id "MODEL-one-request" :source source :selection selection})
-(def machine {:schema :gravity/development-test-result-v1 :authority :non-authoritative :authoritative? false
+(def machine {:schema :uniform/development-test-result-v1 :authority :non-authoritative :authoritative? false
               :selection selection :summary {:test 1 :pass 2 :fail 0 :error 0} :outcome :passed :exit-code 0})
 (defn delivery [] {:file (newfile "completion.edn") :limit-bytes 65536 :request request})
 (deftest actual-thin-writer-private-DATAIO-and-refusals
   (let [d (delivery) events (atom []) sink (dev/result-delivery-sink d #(swap! events conj %))]
     (sink machine)
-    (is (= [{:schema :gravity/development-test-result-delivery-v1 :request request :result machine}]
+    (is (= [{:schema :uniform/development-test-result-delivery-v1 :request request :result machine}]
            [(edn/read-string (slurp (:file d)))]))
     (is (= [machine] @events))
     (is (= "DEV-RESULT-DUPLICATE" (:id (failure #(sink machine)))))
@@ -90,7 +90,7 @@
 ;; operations are replaced before any method is invoked. No full runner load.
 (def model (create-ns 'current-main-ports.model))
 (def plan-model (create-ns 'current-main-ports.planner))
-(def planner-path "bootstrap/clojure/test/gravity/self_hosting/sh01_impact_test_planner.clj")
+(def planner-path "bootstrap/clojure/test/uniform/self_hosting/sh01_impact_test_planner.clj")
 (binding [*ns* plan-model]
   (clojure.core/refer 'clojure.core)
   (eval (get (forms planner-path) 'unsupported-execution)))
@@ -169,7 +169,7 @@
 (def operation {:id :RV1-trace-input-syntax-second-id :selector (symbol (str selected-ns "/" selected))
                 :reuse-held-operation false :genuine-execution false})
 (defn options [] {:resource-broker {:coordination-root "/MODEL-C"}
-                 :command ["/MODEL-java" "-cp" "MODEL" "clojure.main" "-m" "gravity.build.trace-selected-caller"]
+                 :command ["/MODEL-java" "-cp" "MODEL" "clojure.main" "-m" "uniform.build.trace-selected-caller"]
                  :working-directory "/MODEL-cwd" :exact-test-vars [selected] :child-fail-fast? false
                  :timeout-ms 100 :max-capture-bytes 4096 :max-capture-chars 4096 :capture-wait-ms 10
                  :development-result (assoc source :limit-bytes 65536)
@@ -179,7 +179,7 @@
   (reset! events []) (reset! settings changes)
   (with-redefs [broker/acquire! (fn [_ class] (is (= :exclusive class)) (note :C-acquire) {:released? (atom false)})
                 broker/release! (fn [_] (note :C-release)
-                                  {:schema :gravity/sh01-host-resource-non-authoritative-receipt-v1
+                                  {:schema :uniform/sh01-host-resource-non-authoritative-receipt-v1
                                    :resource-class :exclusive :capacity 1 :outcome :released})]
     (f)))
 
@@ -192,15 +192,15 @@
   (run-model {} #(is (= "SH01-IMPACT-EXTERNAL-WRAPPER"
                          (:id (failure (fn [] (call 'run-namespace-process {:namespace selected-ns} {})))))))
   (is (empty? @events))
-  (is (= ["java" "--namespace" "gravity.example-test"]
-         (call 'namespace-command 'gravity.example-test {:command ["java"]})))
-  (is (= ["java" "--namespace" "gravity.example-test" "--exact" "one" "--fail-fast"]
-         (call 'namespace-command 'gravity.example-test {:command ["java"] :exact-test-vars ["one"] :child-fail-fast? true}))))
+  (is (= ["java" "--namespace" "uniform.example-test"]
+         (call 'namespace-command 'uniform.example-test {:command ["java"]})))
+  (is (= ["java" "--namespace" "uniform.example-test" "--exact" "one" "--fail-fast"]
+         (call 'namespace-command 'uniform.example-test {:command ["java"] :exact-test-vars ["one"] :child-fail-fast? true}))))
 
 (deftest actual-current-unowned-call-body-conservation
   (let [current-var (ns-resolve model 'run-namespace-process) adopted (var-get current-var)
         baseline (get (forms (str prefix "ports-base-2.clj.edn")) 'run-namespace-process)
-        job {:namespace 'gravity.example-test :resource-class :normal}
+        job {:namespace 'uniform.example-test :resource-class :normal}
         opts {:command ["java"] :working-directory "/MODEL-cwd"
               :process-launcher (fn [& _] {:status :passed :exit-code 0 :elapsed-ms 7 :stdout "current"})}
         actual (call 'run-namespace-process job opts)]
@@ -305,14 +305,14 @@
         result (run-model {} #(call 'run-resolution-parent-mutation-process operation opts))
         observation (get-in result [:parent-report :observation])
         publication (actual-publish {:namespace selected-ns :resource-class :exclusive} opts "MODEL-parent-id" observation)]
-    (is (= :gravity/development-parent-report-v2 (get-in publication [:report :schema])))
+    (is (= :uniform/development-parent-report-v2 (get-in publication [:report :schema])))
     (is (= :released (get-in publication [:report :resource :state])))
     (is (= :released (get-in publication [:report :resource :owned-resource :state])))
     (is (= (:report publication) (edn/read-string (slurp (:file publication))))))
   (is (= java.nio.channels.FileChannel
          (.getDeclaringClass (.getMethod java.nio.channels.FileChannel "open"
                                         (into-array Class [Path java.util.Set (class (make-array FileAttribute 0))])))))
-  (is (nil? (find-ns 'gravity.bootstrap))))
+  (is (nil? (find-ns 'uniform.bootstrap))))
 
 (deftest explicit-owned-no-report-cannot-fall-back-to-legacy-three-arity
   (doseq [unknown? [false true]]
@@ -320,7 +320,7 @@
     (let [releases (atom 0)
           out (with-redefs [broker/acquire! (fn [_ class] (is (= :normal class)) {:released? (atom false)})
                             broker/release! (fn [_] (swap! releases inc) {:outcome :released})]
-                (call 'run-namespace-process {:namespace 'gravity.example-test :resource-class :normal}
+                (call 'run-namespace-process {:namespace 'uniform.example-test :resource-class :normal}
                       {:command ["MODEL-java"] :working-directory "/MODEL-cwd"
                        :resource-broker {:coordination-root "/MODEL-C"}}))]
       (is (= (not unknown?) (:tracked-owned-processes-terminal? out)))
@@ -342,9 +342,9 @@
       (is (= 1 @closes))
       (when (instance? InterruptedException original) (is interrupted?)))))
 
-(when-not (System/getProperty "gravity.ports.controls.load-only")
+(when-not (System/getProperty "uniform.ports.controls.load-only")
   (let [r (run-tests)]
     (prn {:scope :current-main-composition-SOURCE-injected-MODEL-privateDATAIO :summary r
           :fixture-root (str root) :actual-process-C-L-lease-probes 0
-          :Bootstrap-loaded (boolean (find-ns 'gravity.bootstrap)) :runtime-admission false})
+          :Bootstrap-loaded (boolean (find-ns 'uniform.bootstrap)) :runtime-admission false})
     (when (pos? (+ (:fail r) (:error r))) (System/exit 1))))

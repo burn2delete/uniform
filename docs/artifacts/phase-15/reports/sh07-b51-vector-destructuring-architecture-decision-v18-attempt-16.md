@@ -50,8 +50,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Incorporated Attempt-15 authority
 
@@ -61,7 +61,7 @@ selection, which this report supersedes. The exact new primitive remains:
 ```text
 sh07-canonical-text-compare(left, right)
 arity         2
-input         two admitted valid bounded Gravity strings
+input         two admitted valid bounded Uniform strings
 output        exactly -1, 0, or 1
 effects       #{}
 capabilities  #{}

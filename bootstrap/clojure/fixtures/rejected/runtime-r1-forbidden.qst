@@ -1,4 +1,0 @@
-(ns runtime.r1-forbidden
-  (:profile :firmware)
-  (:target :jvm)
-  (:metadata {:runtime {:selection {:fail :r1-forbidden}}}))

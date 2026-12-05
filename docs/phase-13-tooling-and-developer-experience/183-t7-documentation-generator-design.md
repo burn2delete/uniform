@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This design defines generated documentation for Gravity packages and artifacts.
+This design defines generated documentation for Uniform packages and artifacts.
 Documentation generation reads source, syntax metadata, type and effect facts,
 schemas, package manifests, artifact manifests, examples, diagnostics, and
 safety metadata. It produces human-readable and machine-readable documentation
@@ -69,9 +69,9 @@ The generator emits:
 ## Example
 
 ```bash
-gravity doc generate --from-source src --from-artifacts build/artifacts
-gravity doc generate --include-types --include-effects --include-capabilities
-gravity doc check --verify-source-spans --verify-examples
+uniform doc generate --from-source src --from-artifacts build/artifacts
+uniform doc generate --include-types --include-effects --include-capabilities
+uniform doc check --verify-source-spans --verify-examples
 ```
 
 ## Rejection Rules

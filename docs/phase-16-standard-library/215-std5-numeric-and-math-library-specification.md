@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.math` defines checked numeric operations, numeric tower APIs, elementary functions, approximate math, interval math, and EFIR-facing math construction.
+`uniform.math` defines checked numeric operations, numeric tower APIs, elementary functions, approximate math, interval math, and EFIR-facing math construction.
 It gives ordinary code convenient arithmetic while preserving the PDF requirement that safety, precision, domain, target lowering, and proof artifacts remain visible.
 The library does not treat fast math as an implicit compiler switch.
 Every loss of precision, overflow mode, domain restriction, approximation, and target-specific lowering must be selected or proven.
@@ -44,13 +44,13 @@ Certified approximations, interval proofs, rewrite proofs, SIMD lowering, GPU lo
 
 Unary `(integer? value)` returns Bool true exactly when the normally evaluated
 value belongs to an integer family defined by L5, and false for other normally
-evaluated values. It classifies the Gravity value family, not whether a
+evaluated values. It classifies the Uniform value family, not whether a
 conversion could produce an integer. The operand evaluates once under L2;
 its effects remain visible and a control transfer aborts invocation.
 Classification itself is pure and does not convert, allocate, mutate or
 evaluate stored payloads. It establishes no width, range, arithmetic-mode or
-overflow proof. Numeric-family semantics belong to `gravity.math`; an existing
-`gravity.core` compatibility spelling changes neither that ownership nor
+overflow proof. Numeric-family semantics belong to `uniform.math`; an existing
+`uniform.core` compatibility spelling changes neither that ownership nor
 profile and target legality.
 
 In `:meta` compiler-artifact execution on JVM, `nonnegative-integer?` and
@@ -87,7 +87,7 @@ runtime sign and zero-divisor checks and records possible result allocation.
 
 ```clojure
 (ns sample.control
-  (:require [gravity.math :as math])
+  (:require [uniform.math :as math])
   (:profile :formal))
 
 (defn bounded-wave [x]

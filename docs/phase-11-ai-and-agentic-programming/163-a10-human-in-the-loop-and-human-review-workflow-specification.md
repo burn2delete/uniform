@@ -12,7 +12,7 @@ Human-review is not an informal UI checkbox and not a prompt instruction. It is 
 recorded decision over an action payload, actor identity, role, policy reason,
 expiry, and replay rule.
 
-The human-review system lets Gravity agents participate in high-impact workflows
+The human-review system lets Uniform agents participate in high-impact workflows
 while keeping final authority with an authorized human or governance-defined
 emergency process.
 

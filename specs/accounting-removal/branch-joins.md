@@ -73,9 +73,9 @@ Pinned local Clojure source validation passed: complete-form conservation,
 unique definitions, exact historical forms, direct call arities, test bodies,
 restricted dependent edits and absence of retired C7 join APIs. The generator
 and exact invocation are retained locally; its digest is in the census. No
-Gravity form is evaluated by that comparison.
+Uniform form is evaluated by that comparison.
 
-`clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`
+`clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`
 passed 6 tests / 11 assertions. Contextual clj-kondo with `tools/ci/kondo`
 reported zero errors / 223 warnings / one information finding across the three
 changed Clojure files, exactly the parent's finding multiset. Canonical docs,

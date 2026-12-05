@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-validation-gpu.gravity` emits a constrained profile validation artifact
+`profile-validation-gpu.uform` emits a constrained profile validation artifact
 with pure kernel authority and eight required GPU artifacts covering
 host/device boundary metadata, kernel IR, device memory lifetimes, transfer and
 synchronization graphs, target features, launch/occupancy configuration, and

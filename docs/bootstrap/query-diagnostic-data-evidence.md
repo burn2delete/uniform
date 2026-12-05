@@ -3,10 +3,10 @@
 ## Contract boundary
 
 D1, D2, D3, D8, D9, C1, C15, B1, B11, B13, B14, BOOT8 and TEST2 govern
-this extraction. Three existing native functions move to gravity.backend.query:
+this extraction. Three existing native functions move to uniform.backend.query:
 source-overrides, missing-policy and query-id. Native module metadata and
 diagnostic ids produce borrowed overrides, missing-policy labels and query
-labels. The backend id remains :gravity.backend/query-relational, distinct
+labels. The backend id remains :uniform.backend/query-relational, distinct
 from the hosted profile and PostgreSQL target. The stage imports only
 clojure.core; Bootstrap consumes it through existing late-interposition wrappers.
 

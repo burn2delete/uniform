@@ -27,7 +27,7 @@ branch remains untouched.
 ## Current-source scope
 
 The first-parent tree delta is one file:
-`bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj`.
+`bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj`.
 No production source, historical census, historical report, or current-main
 CI/review record was replayed or modified. Current main already carries the
 historical PR636 records from the #534 integration history.
@@ -60,9 +60,9 @@ passed:
 
 | Check | Result |
 | --- | --- |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-list-construction-lowering-development-kernel --fail-fast` | 1 test / 154 assertions, 0 failures, 0 errors |
-| `clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | 6 tests / 11 assertions, 0 failures, 0 errors |
-| `clojure -M tools/validate_gravity_docs.clj` | 240 docs / 19 phase indexes, passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-list-construction-lowering-development-kernel --fail-fast` | 1 test / 154 assertions, 0 failures, 0 errors |
+| `clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | 6 tests / 11 assertions, 0 failures, 0 errors |
+| `clojure -M tools/validate_uniform_docs.clj` | 240 docs / 19 phase indexes, passed |
 | `clojure -M tools/validate_full_language_roadmap.clj` | passed; dated coverage snapshot remains non-authoritative |
 | `git diff --check bfc99d626ca31c9094573e03da751ee34da5084f..94096b849b5c5ce5bb1aabf7bc5943def037d46a` | passed |
 | `clojure -M tools/check_worktree_preflight.clj --mode inspect --base-ref origin/main` | read-only inspect passed; exact base/candidate identities and clean worktree observed; integration mode not run |

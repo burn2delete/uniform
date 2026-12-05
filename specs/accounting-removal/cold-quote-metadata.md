@@ -49,7 +49,7 @@ exact consumer expression changes, unchanged argument/caller lists, unchanged
 quote-product functions with no work output, and every other production form.
 Complete consumer bodies correspond under explicit helper-name aliases; no
 helper semantic equivalence is inferred from those names. The field has no
-remaining production reference in tracked Gravity or host implementation.
+remaining production reference in tracked Uniform or host implementation.
 
 ## Actual-owner control definitions
 

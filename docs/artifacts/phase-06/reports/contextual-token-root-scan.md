@@ -13,7 +13,7 @@ This increment starts from main `4b6436ffc240e8ca9303d6a3e9fc4f33656f9590`,
 tree `4302eebbe95a196b185cc1656eddb1eef4f29426`. C2 lexical facts and C3 source
 authentication remain governed by phase-06 C2/C3; C5 governs dependency products.
 Only the hosted lexical leaf, its new compiler-free tests and this report change.
-The active Reader owner, Gravity sources and Lower task ledger are untouched.
+The active Reader owner, Uniform sources and Lower task ledger are untouched.
 
 ## Callgraph and retained repeated verification
 
@@ -61,7 +61,7 @@ substituted shorter root cannot hide behind the preceding call's length.
 ## Compiler-free evidence
 
 The focused command selects the existing lexical and parent-membership controls
-plus `gravity.reader.token-root-scan-test`. It passes 14 tests / 2,254 assertions.
+plus `uniform.reader.token-root-scan-test`. It passes 14 tests / 2,254 assertions.
 The language-boundary command passes 6 tests / 11 assertions. Bootstrap is absent
 from the focused process. The new controls compare full reports with the original
 search retained, cover empty and Unicode strings, malformed values, opaque lookup
@@ -80,7 +80,7 @@ and compares complete reports on models derived from all C11/C13 source forms:
 All complete reports match, including 20 independent malformed/substitution
 fixture pairs. The source is read as inert Clojure data with reader evaluation
 disabled. Model scalar spellings and collection-root spellings use `pr-str`;
-these are not actual Gravity Reader tokens, source spans or authenticated C5
+these are not actual Uniform Reader tokens, source spans or authenticated C5
 products. Counts are algorithmic controls, not constructor timings or benchmark
 authority. Source bytes are conserved before and after the model control.
 
@@ -99,7 +99,7 @@ C13 source SHA-256:
 
 This demonstrates and corrects one remaining repeated lexical scan. It does not
 establish the cause or resolution of the whole historical timeout. No actual
-Gravity compiler, producer, runtime, broker or process probe is launched, and
+Uniform compiler, producer, runtime, broker or process probe is launched, and
 the unchanged 1,200-second attempt is not retried.
 
 The [original PR374 checklist](https://github.com/burn2delete/uniform/blob/201ff4e49c688b4f7c20931c88b1287f62924192/docs/artifacts/phase-06/reports/c14-contextual-reader-boundary.md)

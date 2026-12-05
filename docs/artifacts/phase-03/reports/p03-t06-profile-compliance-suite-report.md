@@ -6,8 +6,8 @@ Status: complete for the Clojure stage0 profile-compliance boundary
 
 ## Capability
 
-`clojure -M:gravity profile-compliance` emits
-`:gravity/stage0-profile-compliance-suite-artifact`.
+`clojure -M:uniform profile-compliance` emits
+`:uniform/stage0-profile-compliance-suite-artifact`.
 
 The artifact compiles accepted profile namespaces through the owning P1-P13
 artifact commands and compiles rejected profile namespaces through the same
@@ -17,7 +17,7 @@ status.
 
 ## Accepted Fixture Suite
 
-- `bootstrap/clojure/fixtures/accepted/profile-compliance-suite.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-compliance-suite.uform`
 
 The suite records 23 accepted fixture artifacts. They cover all 11 standard
 profiles and all 13 Phase 03 profile documents: P1 through P13.
@@ -37,8 +37,8 @@ Ran 35 tests containing 1848 assertions.
 ```
 
 ```text
-clojure -M:gravity profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.gravity
-:gravity/stage0-profile-compliance-suite-artifact
+clojure -M:uniform profile-compliance bootstrap/clojure/fixtures/accepted/profile-compliance-suite.uform
+:uniform/stage0-profile-compliance-suite-artifact
 ```
 
 Proof record:

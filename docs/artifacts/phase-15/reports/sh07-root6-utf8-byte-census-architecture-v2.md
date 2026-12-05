@@ -68,8 +68,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`,
 `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Normative preservation of V1 technical clauses
 
@@ -95,7 +95,7 @@ The internal pure capability-free seam remains:
 name             sh07-observe-utf8-byte-count
 positional arity 3
 arguments        [text observed-before maximum]
-text             one exact Gravity string
+text             one exact Uniform string
 observed-before  exact integer, 0 <= observed-before <= maximum
 maximum          exact integer, 0 <= maximum <= 1073741824
 effects          #{}
@@ -103,7 +103,7 @@ capabilities     #{}
 ```
 
 It always returns the same exact nine-key
-`:gravity/sh07-utf8-byte-observation-v1` record with keys `:artifact`,
+`:uniform/sh07-utf8-byte-observation-v1` record with keys `:artifact`,
 `:status`, `:reason`, `:maximum`, `:observed-before`, `:observed-after`,
 `:prospective-after`, `:utf16-units-scanned`, and
 `:unicode-scalars-scanned`. Its only record variants remain accepted,

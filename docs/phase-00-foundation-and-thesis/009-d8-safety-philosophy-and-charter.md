@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D8 defines Gravity's top-level safety contract. Safe Gravity has no undefined behavior. Every dangerous operation must be classified as `:proven-safe`, protected by `:runtime-checked`, rejected as `:rejected`, or isolated as `:unsafe-island`.
+D8 defines Uniform's top-level safety contract. Safe Uniform has no undefined behavior. Every dangerous operation must be classified as `:proven-safe`, protected by `:runtime-checked`, rejected as `:rejected`, or isolated as `:unsafe-island`.
 
 Safety is not optional tooling and not a backend preference. It is part of the language, profile, compiler, runtime, package, and artifact model.
 
@@ -23,7 +23,7 @@ No fifth outcome exists. Target-language undefined behavior, hopeful host-runtim
 
 ## Safety Scope
 
-Safe Gravity covers:
+Safe Uniform covers:
 
 - memory safety,
 - initialization safety,
@@ -41,7 +41,7 @@ Safe Gravity covers:
 - supply-chain and package authority safety,
 - safety-preserving optimization.
 
-Safe Gravity does not claim:
+Safe Uniform does not claim:
 
 - logical correctness of application behavior,
 - economic correctness of smart contracts,
@@ -51,7 +51,7 @@ Safe Gravity does not claim:
 - proof of all mathematical statements,
 - performance optimality.
 
-Those properties may be specified elsewhere, but they are not the meaning of "safe" in Gravity.
+Those properties may be specified elsewhere, but they are not the meaning of "safe" in Uniform.
 
 ## Implicit Unsafe Is Forbidden
 
@@ -122,7 +122,7 @@ Unsafe islands are explicit syntax and explicit artifacts.
 ```clojure
 (unsafe
   {:reason "MMIO register read"
-   :source-span "drivers/uart.gravity:42:3"
+   :source-span "drivers/uart.uform:42:3"
    :profiles [:kernel]
    :effects [:memory/mmio]
    :capabilities [:hardware/mmio]
@@ -163,7 +163,7 @@ Unsafe code cannot leak invalid states into safe code. A safe wrapper must check
 
 `:native` safety combines ownership, regions, lifetimes, linear resources, FFI contracts, atomics, and explicit runtime services.
 
-`:hosted` safety normalizes host nulls, exceptions, dynamic loading, reflection, and callbacks into Gravity types, effects, and diagnostics.
+`:hosted` safety normalizes host nulls, exceptions, dynamic loading, reflection, and callbacks into Uniform types, effects, and diagnostics.
 
 `:distributed` safety records replay-relevant nondeterminism, external calls, idempotency, time, retries, persistence, and compensation.
 

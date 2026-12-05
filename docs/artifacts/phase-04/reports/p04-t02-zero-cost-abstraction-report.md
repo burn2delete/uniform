@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 zero-cost abstraction boundary
 
 ## Capability
 
-`clojure -M:gravity zero-cost` emits
-`:gravity/stage0-zero-cost-abstraction-artifact`.
+`clojure -M:uniform zero-cost` emits
+`:uniform/stage0-zero-cost-abstraction-artifact`.
 
 The artifact starts from the PERF1 performance-claim artifact and then emits an
 abstraction erasure report, before/after IR records, residual-cost list,
@@ -17,7 +17,7 @@ erasure report, conformance results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity`
+- `bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform`
 
 The fixture records five zero-cost claims: protocol dispatch erasure, generic
 specialization with boxing audit, iterator pipeline fusion, wrapper
@@ -49,7 +49,7 @@ Ran 36 tests containing 1878 assertions.
 
 ```text
 clojure -M -e '(require ... zero-cost summary)'
-{:kind :gravity/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :diagnostics 9, :proof :complete}
+{:kind :uniform/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :diagnostics 9, :proof :complete}
 ```
 
 Proof records:

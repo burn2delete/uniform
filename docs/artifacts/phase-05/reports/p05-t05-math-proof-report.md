@@ -15,12 +15,12 @@ Status: complete (stage0 interval and symbolic proof capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/math-proof.gravity`
-- rejected `math-proof-*.gravity` and `math-rewrite-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/math-proof.uform`
+- rejected `math-proof-*.uform` and `math-rewrite-*.uform` fixtures
 
-The `math-proof` command emits `:gravity/stage0-math-proof-artifact`.
+The `math-proof` command emits `:uniform/stage0-math-proof-artifact`.
 The artifact includes interval proof claims, exact domain maps, replayable
 partition trees, rational and roundoff bound ledgers, unresolved-cell reports,
 Safe15 proof references, rewrite rule registries, proof artifacts, replayable
@@ -31,13 +31,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity math-proof bootstrap/clojure/fixtures/accepted/math-proof.gravity
+clojure -M:uniform math-proof bootstrap/clojure/fixtures/accepted/math-proof.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-math-proof-artifact,
+{:kind :uniform/stage0-math-proof-artifact,
  :pass :interval-symbolic-proof,
  :output :proof-and-rewrite-record,
  :status :complete,

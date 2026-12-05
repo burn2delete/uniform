@@ -73,7 +73,7 @@ actual bodies and interfaces. The main-specific inert controls pass 3 tests /
 reject omitted guards/equality, fixed index/early termination, premature walk
 placement, ABI6, changed existing budget gate and removal of the new refusal's
 work report. These checks inspect source/DATA with read-eval disabled; they do
-not evaluate any Gravity definition or project model.
+not evaluate any Uniform definition or project model.
 
 [Carrier cases](pmk-carrier-main-data.edn) are fourteen inert DATA records with
 semantic observations explicitly UNRUN, including malformed scalar/container
@@ -96,7 +96,7 @@ Semantic/native/runtime behavior, authentic producer/consumer composition,
 full raw/native admission and global callback safety remain UNRUN/unproven.
 Main can advance independently; the exact frozen base remains the applicability
 scope, not a claim of future integration eligibility. No Bootstrap/compiler/
-Gravity helper, project model, callback, runtime, selector, lease, process
+Uniform helper, project model, callback, runtime, selector, lease, process
 probe, unknown recovery, publication, CI, merge or closure action occurred.
 All frozen ae/04ce/7b and prior receipts remain unchanged. The original ACC04
 goal remains open/BLOCKED and the consumed execution limit CLOSED.

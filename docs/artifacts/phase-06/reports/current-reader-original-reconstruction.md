@@ -50,7 +50,7 @@ identity. Both semantic rejection and native-carrier validation remain active.
 All 19 candidates must differ from the actual original raw result. Each reaches
 fresh Guest reconstruction, returns `C2-HASH` with Reader-state reason
 `reader-result-replay-mismatch`, and is then rejected by the host report
-preflight for `fresh-gravity-sh03-reader-result-replay`, preserving actual path.
+preflight for `fresh-uniform-sh03-reader-result-replay`, preserving actual path.
 These are original-source equality controls, not acceptance based on shape alone.
 
 ## Retained failures and correction

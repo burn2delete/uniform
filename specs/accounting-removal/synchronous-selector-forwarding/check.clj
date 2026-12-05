@@ -2,17 +2,17 @@
 (require '[clojure.java.io :as io]
          '[clojure.test :refer [deftest is run-tests]])
 
-(load-file "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj")
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker])
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(load-file "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj")
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker])
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (def quarantines (var-get (ns-resolve broker-ns 'quarantined-leases)))
 (def custody-var (ns-resolve broker-ns '*process-custody*))
 (def scenario (atom {}))
 (def events (atom []))
 (def model-ns (create-ns 'synchronous-selector-forwarding.runner-model))
 (def source-path
-  (or (System/getProperty "gravity.selector-forwarding-model-source")
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj"))
+  (or (System/getProperty "uniform.selector-forwarding-model-source")
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj"))
 (def forms
   (with-open [r (java.io.PushbackReader. (io/reader source-path))]
     (binding [*read-eval* false]
@@ -99,14 +99,14 @@
 (def run-child (var-get (ns-resolve model-ns 'run-namespace-process)))
 (def broker-options {:coordination-root "/inert/shared-root" :timeout-ms 30000})
 (def prefix ["/inert/java with space" "-Xmx2g" "-cp" "/inert/test:/inert/src:/inert/core.jar"
-             "clojure.main" "-m" "gravity.development-test-runner"])
+             "clojure.main" "-m" "uniform.development-test-runner"])
 (def selectors ["first-selected-var" "second-selected-var" "third-selected-var"])
-(def job {:namespace 'gravity.fixture-test :resource-class :memory-heavy})
+(def job {:namespace 'uniform.fixture-test :resource-class :memory-heavy})
 (def options {:command prefix :exact-test-vars selectors :child-fail-fast? true
               :working-directory "/inert/cwd with space" :resource-broker broker-options
               :timeout-ms 120000 :max-capture-bytes 65536 :max-capture-chars 65536})
 (def expected-command
-  (into prefix ["--namespace" "gravity.fixture-test"
+  (into prefix ["--namespace" "uniform.fixture-test"
                 "--exact" "first-selected-var" "--exact" "second-selected-var"
                 "--exact" "third-selected-var" "--fail-fast"]))
 
@@ -142,11 +142,11 @@
 
 (deftest exact-selector-tail-and-default-prefix-preserve-the-request
   (is (= expected-command (command (:namespace job) options)))
-  (is (= ["clojure" "-M:test" "--namespace" "gravity.fixture-test"]
+  (is (= ["clojure" "-M:test" "--namespace" "uniform.fixture-test"]
          (command (:namespace job))))
-  (is (= (into prefix ["--namespace" "gravity.fixture-test"])
+  (is (= (into prefix ["--namespace" "uniform.fixture-test"])
          (command (:namespace job) {:command prefix})))
-  (is (= (into prefix ["--namespace" "gravity.fixture-test" "--exact" "one"])
+  (is (= (into prefix ["--namespace" "uniform.fixture-test" "--exact" "one"])
          (command (:namespace job) {:command prefix :exact-test-vars ["one"]
                                     :child-fail-fast? false})))
   (doseq [bad [nil [] '("one") [""] [" "] [:one] ["one" nil]]]
@@ -262,8 +262,8 @@
                           (process-result process {} owned)))))
 
 (let [summary (run-tests 'user)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
-  (assert (nil? (find-ns 'gravity.self-hosting.sh01-parallel-test-runner)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
+  (assert (nil? (find-ns 'uniform.self-hosting.sh01-parallel-test-runner)))
   (prn {:schema :synchronous-selector-forwarding/model-v1 :summary summary
         :source source-path :runtime (System/getProperty "java.runtime.version")
         :actual-children 0 :actual-leases 0 :actual-process-probes 0

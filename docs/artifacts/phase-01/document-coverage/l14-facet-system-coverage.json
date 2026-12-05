@@ -5,7 +5,7 @@
       "coverage": [
         "facet manifests",
         "namespace-scoped activation",
-        "generated Gravity validation",
+        "generated Uniform validation",
         "domain IR records",
         "facet composition",
         "privacy-boundary preservation",

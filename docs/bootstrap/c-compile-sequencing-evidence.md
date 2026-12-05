@@ -4,7 +4,7 @@
 
 D1/D2/D3/D6/D8/D9, C1/C14/C15, B1/B2/B13/B14 and TEST2 govern
 this slice. Move only the existing two-arity c-backend-run-cc! body from
-component 00765 into gravity.backend.c. The proposed run-compiler! API owns
+component 00765 into uniform.backend.c. The proposed run-compiler! API owns
 absolute command-path construction, compile/optional-runtime ordering,
 nonzero-result refusal selection, returned result assembly, interruption,
 primary exception identity and cleanup/suppression sequencing.
@@ -14,7 +14,7 @@ execution flag and explicit late self/staging/process/failure/cleanup Vars.
 Outputs are the original owner-supplied compile/runtime records or original
 exceptions/refusals. B2-DIALECT decisions retain their existing messages and
 missing facts; Bootstrap retains diagnostic construction/publication.
-Dependency direction remains core/JDK to gravity.backend.c to Bootstrap.
+Dependency direction remains core/JDK to uniform.backend.c to Bootstrap.
 
 Bootstrap retains input/output admission, the private native broker, secure
 staging handles, process capture/watchdog policy, cleanup implementation,
@@ -29,7 +29,7 @@ native toolchain, historical archive or release probe. Do not replace broker
 guards, manufacture handles/packets, or transfer source-data success into
 native authority. This extraction does not authorize those operations.
 
-Use the already permitted ordinary fixed-seed Gravity B2 source kernels and
+Use the already permitted ordinary fixed-seed Uniform B2 source kernels and
 native emission-data helpers to emit real C/header text, preserve source/plan
 and fixture provenance, and retain real B1 missing-input and B2 exact-data
 refusals. Capture complete serializable products and original serialization
@@ -63,10 +63,10 @@ implementation, acceptance or integration credit. JS PR 774 is independent.
 
 ## Implemented boundary and ordinary source evidence
 
-One two-arity body now lives in gravity.backend.c with five late owner/self
+One two-arity body now lives in uniform.backend.c with five late owner/self
 Var positions. Both compatibility signatures remain unchanged. Immutable
 reconstruction verifies the complete stage and component 00765, including all
-four original Throwable type tags. Other Bootstrap/Gravity source and all
+four original Throwable type tags. Other Bootstrap/Uniform source and all
 private authority/broker/process/staging/cleanup implementations are unchanged.
 
 Before captures run original production at scope commit
@@ -74,17 +74,17 @@ Before captures run original production at scope commit
 82eaa839f5dc3279637d871672d9c8bbfebf1acf. Its process ends before extraction.
 After captures run the extracted working source in this same physical Analysis
 checkout; no execution at a later clean commit is inferred. Four complete data
-and original serialization pairs agree: native data, actual Gravity kernel
+and original serialization pairs agree: native data, actual Uniform kernel
 results, source/plan and actual C/header files. Source/plan identities and both
-file byte hashes recompute. The actual Gravity source spelling exercised is
-bootstrap/gravity/src/gravity/backend/b2_c_backend_design.gravity; no second
+file byte hashes recompute. The actual Uniform source spelling exercised is
+bootstrap/uniform/src/uniform/backend/b2_c_backend_design.uform; no second
 source spelling or native C execution is inferred.
 
 The source hash is
 63811e04d496ca3e0d49f6d4effac2ff892b7510c02708ff14a1ece014d53217 and
 plan ID is sha256:69f7734c63b16fb4f524859ea1b8b6d51f446cf2419f2438cad4dacae4c452f9.
 Twenty-two fixture operations emit real program.c/program.h text through both
-existing native helpers and the ordinary Gravity source kernels. The source
+existing native helpers and the ordinary Uniform source kernels. The source
 kernel rejects nil input with B1-INPUT/:exact-sealed-b1-c-packet; actual data
 mismatch retains B2-MANIFEST. Fixture source/proof/status labels remain copied
 unverified data, not authenticated MIR, safety certificates or native evidence.
@@ -122,7 +122,7 @@ is part of this C diff.
 
 The fresh native-data baseline executes the exact clean main commit/tree above
 in this same Analysis checkout, using the existing C test helpers and the
-ordinary fixed-seed Gravity kernel. No fixtures or admission records are added
+ordinary fixed-seed Uniform kernel. No fixtures or admission records are added
 to the baseline. Its process exits before switching back to the extracted
 composition. Four complete data records and their original serializations
 still agree, with source/plan and both actual file hashes recomputed. Earlier

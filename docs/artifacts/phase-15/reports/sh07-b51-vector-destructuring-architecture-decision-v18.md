@@ -58,10 +58,10 @@ immutable predecessor pin, not a new source of semantic authority.
 ## Authoritative contradiction
 
 The current C6 boundary accepts an exact map with artifact
-`:gravity/sh07-authenticated-sh06-core-request` and schema version `15`. B47
+`:uniform/sh07-authenticated-sh06-core-request` and schema version `15`. B47
 v16 identifies its canonical output as
-`:gravity/sh07-b47-canonical-core-v16` and its adapter as
-`:gravity/sh07-to-c6-core-products-v16`. In the current Gravity source,
+`:uniform/sh07-b47-canonical-core-v16` and its adapter as
+`:uniform/sh07-to-c6-core-products-v16`. In the current Uniform source,
 `sh07-let-binding-shape-failure` rejects a vector binding with reason
 `:let-destructuring-deferred`, and `sh07-loop-binding-descriptors` rejects a
 vector binding with reason `:loop-destructuring-deferred`. Both failures occur
@@ -79,21 +79,21 @@ construct a host-side substitute.
 V18 introduces only new, versioned domains:
 
 ```text
-:gravity/sh07-to-c6-core-products-v18
-:gravity/sh07-b51-predecessor-implementation-v18
-:gravity/sh07-b51-predecessor-contract-v18
-:gravity/sh07-b51-same-request-binding-v18
-:gravity/sh07-b51-predecessor-outcome-v18
-:gravity/sh07-b51-predecessor-authority-v18
-:gravity/sh07-b51-product-node-v18
-:gravity/sh07-b51-slot-id-v18
-:gravity/sh07-b51-extraction-id-v18
-:gravity/sh07-b51-slot-extraction-transcript-v18
-:gravity/sh07-b51-core-identity-v18
-:gravity/sh07-b51-provenance-binding-v18
-:gravity/sh07-b51-independent-verifier-binding-v18
-:gravity/sh07-b51-final-artifact-binding-v18
-:gravity/sh07-b51-c6-diagnostic-v18
+:uniform/sh07-to-c6-core-products-v18
+:uniform/sh07-b51-predecessor-implementation-v18
+:uniform/sh07-b51-predecessor-contract-v18
+:uniform/sh07-b51-same-request-binding-v18
+:uniform/sh07-b51-predecessor-outcome-v18
+:uniform/sh07-b51-predecessor-authority-v18
+:uniform/sh07-b51-product-node-v18
+:uniform/sh07-b51-slot-id-v18
+:uniform/sh07-b51-extraction-id-v18
+:uniform/sh07-b51-slot-extraction-transcript-v18
+:uniform/sh07-b51-core-identity-v18
+:uniform/sh07-b51-provenance-binding-v18
+:uniform/sh07-b51-independent-verifier-binding-v18
+:uniform/sh07-b51-final-artifact-binding-v18
+:uniform/sh07-b51-c6-diagnostic-v18
 ```
 
 The adapter request is schema `18` and has no v17 compatibility alias. A v17
@@ -114,7 +114,7 @@ reconstruct, reorder, or host-project any of those values.
 The V18 carrier has this closed top-level shape:
 
 ```text
-{:artifact :gravity/sh07-b51-adapter-request-v18
+{:artifact :uniform/sh07-b51-adapter-request-v18
  :schema-version 18
  :authenticated-sh06-request <exact schema-15 request>
  :authenticated-sh06-verification-report <exact fresh report>
@@ -143,9 +143,9 @@ below are pinned to authoritative main at the architecture base; any change
 requires a new v18 decision and fresh review:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-implementation-v18
+{:domain :uniform/sh07-b51-predecessor-implementation-v18
  :schema-version 18
- :source-relative-path "bootstrap/gravity/src/gravity/checked_core.gravity"
+ :source-relative-path "bootstrap/uniform/src/uniform/checked_core.uform"
  :source-byte-count 444325
  :source-content-hash
  "sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092"
@@ -171,7 +171,7 @@ requires a new v18 decision and fresh review:
   'sh07-verify-core-resolved
   {:arity 4
    :params '[request resolved-core digest-requests resolved-digests]}}
- :semantic-authority :gravity-source
+ :semantic-authority :uniform-source
  :compiled-by :clojure-stage0-seed
  :executed-by :clojure-stage2-generic-rule-runner}
 ```
@@ -179,14 +179,14 @@ requires a new v18 decision and fresh review:
 The contract identity is a separate closed record:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-contract-v18
+{:domain :uniform/sh07-b51-predecessor-contract-v18
  :schema-version 18
- :adapter-contract :gravity/sh07-to-c6-core-products-v16
- :artifact-domain :gravity/sh07-b47-canonical-core-v16
- :request-artifact :gravity/sh07-authenticated-sh06-core-request
+ :adapter-contract :uniform/sh07-to-c6-core-products-v16
+ :artifact-domain :uniform/sh07-b47-canonical-core-v16
+ :request-artifact :uniform/sh07-authenticated-sh06-core-request
  :request-schema-version 15
  :lowering-rule :sh07-b47-function-call-recursion-products
- :identity-domain :gravity/sh07-b47-core-v16
+ :identity-domain :uniform/sh07-b47-core-v16
  :template-entry 'sh07-build-core-template
  :template-verifier-entry 'sh07-verify-core-template
  :resolved-verifier-entry 'sh07-verify-core-resolved}
@@ -202,9 +202,9 @@ The same-request record proves that both predecessor invocation and V18
 lowering consumed the exact authenticated SH-06 request:
 
 ```text
-{:domain :gravity/sh07-b51-same-request-binding-v18
+{:domain :uniform/sh07-b51-same-request-binding-v18
  :schema-version 18
- :request-artifact :gravity/sh07-authenticated-sh06-core-request
+ :request-artifact :uniform/sh07-authenticated-sh06-core-request
  :request-schema-version 15
  :request-semantic-id digest-id
  :projection-binding digest-id
@@ -224,7 +224,7 @@ artifact, source revision, or projection binding.
 `:predecessor-outcome` has exactly these keys:
 
 ```text
-{:schema :gravity/sh07-b51-predecessor-outcome-v18
+{:schema :uniform/sh07-b51-predecessor-outcome-v18
  :outcome-kind :accepted-artifact | :rejected-vector-frontier
  :status :accepted | :rejected
  :same-request-binding-id digest-id
@@ -232,7 +232,7 @@ artifact, source revision, or projection binding.
  :contract-identity-id digest-id
  :outcome-id digest-id
  :semantic-artifact-id digest-id | nil
- :artifact-domain :gravity/sh07-b47-canonical-core-v16 | nil
+ :artifact-domain :uniform/sh07-b47-canonical-core-v16 | nil
  :artifact-verification-binding-id digest-id | nil
  :rejection-rule string | nil
  :rejection-reason keyword | nil
@@ -278,7 +278,7 @@ The neutral authority record is the only predecessor value that V18 products
 use in semantic preimages:
 
 ```text
-{:schema :gravity/sh07-b51-predecessor-authority-v18
+{:schema :uniform/sh07-b51-predecessor-authority-v18
  :authority-kind :authenticated-b47-v16-outcome
  :schema-version 18
  :same-request-binding-id digest-id
@@ -293,7 +293,7 @@ use in semantic preimages:
 Its closed Tier-0 preimage is:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-authority-v18
+{:domain :uniform/sh07-b51-predecessor-authority-v18
  :schema-version 18
  :same-request-binding-id digest-id
  :implementation-identity-id digest-id
@@ -370,7 +370,7 @@ domain and one additional `:predecessor-authority-id` field; all keys remain
 closed:
 
 ```text
-{:schema :gravity/sh07-b51-binding-slot-v18
+{:schema :uniform/sh07-b51-binding-slot-v18
  :slot-id digest-id
  :predecessor-authority-id digest-id
  :global-slot-ordinal nonnegative-integer
@@ -401,14 +401,14 @@ closed:
 `global-slot-ordinal` is dense across the module in canonical source traversal
 order and `slot-ordinal` is dense within the owner. The extraction range is
 contiguous and reconstructs every count and vector-node id. `slot-id` uses
-domain `:gravity/sh07-b51-slot-id-v18` and an ancestor-only preimage containing
+domain `:uniform/sh07-b51-slot-id-v18` and an ancestor-only preimage containing
 the resolved predecessor-authority id, owner semantic coordinate, slot
 ordinal, authenticated pattern-form digest, and authenticated initializer-form
 digest. It contains no extraction id, transcript, output, provenance,
 verifier, final id, or descendant request/result.
 
 Every pattern node contributes one closed extraction record in domain
-`:gravity/sh07-b51-extraction-id-v18`. Its fields are the V17 fields with the
+`:uniform/sh07-b51-extraction-id-v18`. Its fields are the V17 fields with the
 V18 schema/domain and predecessor-authority id: slot id, four ordinals, parent
 ordinal, kind, path, authenticated form/scope ids, expected width, binding
 facts, and source origin. Preorder, terminal, leaf, path, parent, empty-vector,
@@ -449,26 +449,26 @@ closed slot/extraction records, dense ordinal/count reconstruction, visibility,
 runtime-check order, and recur mappings. It excludes all Tier 2-6
 request/results.
 
-Tier 3 uses `:gravity/sh07-b51-core-identity-v18`. It contains the resolved
+Tier 3 uses `:uniform/sh07-b51-core-identity-v18`. It contains the resolved
 neutral predecessor-authority id, adapter/domain/schema literals, ordered
 resolved Tier-0/1 ids, resolved Tier-2 transcript id, remaining canonical V18
 semantic products, and origins with physical fields removed. It excludes its
 own and all descendant requests/results, physical provenance, verifier facts,
 and final binding.
 
-Tier 4 uses `:gravity/sh07-b51-provenance-binding-v18` and contains the resolved
+Tier 4 uses `:uniform/sh07-b51-provenance-binding-v18` and contains the resolved
 Tier-3 semantic id plus separately authenticated physical project root,
 checkout/source paths, extension, source kind, source bytes identity,
 predecessor authentication/report bindings, and exact observed source spans.
 It excludes verifier and final requests/results.
 
-Tier 5 uses `:gravity/sh07-b51-independent-verifier-binding-v18` and contains
+Tier 5 uses `:uniform/sh07-b51-independent-verifier-binding-v18` and contains
 resolved Tier-3/Tier-4 ids, independently reconstructed Tier-0-2 expected
 preimages, B47 branch/outcome checks, equality results for every closed schema
 and semantic rule, stable diagnostics, and literal `:accepted` only after all
 checks pass. It excludes its own request/result and Tier 6.
 
-Tier 6 uses `:gravity/sh07-b51-final-artifact-binding-v18` and contains only
+Tier 6 uses `:uniform/sh07-b51-final-artifact-binding-v18` and contains only
 schema/domain literals, resolved Tier-3 semantic id, Tier-4 provenance,
 Tier-5 verifier binding, and exact output artifact kind. Nothing refers back to
 Tier 6. Deletion, insertion, reordering, duplication, substitution,
@@ -495,7 +495,7 @@ proof of its result.
 
 ## Independent verifier
 
-The V18 verifier is a separately authored Gravity path. It may share only
+The V18 verifier is a separately authored Uniform path. It may share only
 scalar predicates that do not return or derive a predecessor outcome, slot,
 extraction, ordinal, path, width, visibility, recur mapping, digest preimage,
 or identity. It must not call the V18 lowerer, B47 producer, B47 template
@@ -542,7 +542,7 @@ evidence failure.
 
 ## Required evidence
 
-Evidence must include byte-identical `.gravity`/`.qst` pairs for:
+Evidence must include byte-identical `.uform`/`.qst` pairs for:
 
 - a legacy B47-accepted simple-symbol `let`/`loop` program, dual-run through
   B47 v16 and V18 with an exact empty-delta semantic-equivalence report;
@@ -585,7 +585,7 @@ one stack over unchanged authoritative base `M =
 M -> C (sh-core V18 semantic core) -> H (master-coordinator adapter/final head)
 ```
 
-Commit `C` may change only the Gravity checked-core implementation, the
+Commit `C` may change only the Uniform checked-core implementation, the
 strictly necessary L2 semantic leaf, paired V18 fixtures, dedicated V18
 semantic tests, and the narrow checked-core source-coverage test. C owns
 pattern semantics, slots, extractions, V18 products, and the independent
@@ -594,7 +594,7 @@ reach ledger state `accepted`, but it can never become integration-eligible or
 land alone.
 
 Commit `H` must have first parent exactly `C`. It may add only mechanical V18
-adapter invocation and pins in `bootstrap/clojure/src/gravity/bootstrap.clj`,
+adapter invocation and pins in `bootstrap/clojure/src/uniform/bootstrap.clj`,
 the exact measured source/proof census updates, dedicated coordinator
 evidence, and lifecycle records. H may invoke the frozen B47 producer/verifier
 mechanically and transport the actual result, but may not implement pattern
@@ -614,7 +614,7 @@ requires fresh exact records for both commits.
 verifier. `:master-coordinator` owns only mechanical predecessor invocation,
 carrier transport, opaque digest resolution, source/proof census updates, and
 final assembly. Clojure and the JVM remain the source-byte reader, strict
-decoder, SH-06/B47 producer and verifier host, Gravity plan executor, opaque
+decoder, SH-06/B47 producer and verifier host, Uniform plan executor, opaque
 digest resolver, runtime-check host, and final observer. The independent
 verifier is bounded evidence, not a proof of itself.
 
@@ -657,7 +657,7 @@ candidate and confirm all of the following:
    semantics, and Tier 0-4 preimages without producer/lowerer/template/helper
    reuse or trusted status/expected maps.
 10. Bounds, stable diagnostics, replay mutation matrix, accepted/rejected
-    fixtures, `.gravity`/`.qst` parity, semantic/provenance separation,
+    fixtures, `.uform`/`.qst` parity, semantic/provenance separation,
     cross-fragment authorization, and residual host boundaries are complete.
 11. The implementation stack is M -> C -> H, C is never integration-eligible
     alone, H is an exact child of C, both tuples receive independent review,

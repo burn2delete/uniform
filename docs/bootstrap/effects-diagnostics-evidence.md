@@ -7,7 +7,7 @@ this bounded extraction. Its original control is pending PR801 composition
 The dependency's source or CI acceptance does not transfer to this increment.
 
 Four bodies move unchanged apart from their names from C8 diagnostics into
-gravity.effects: native-source-overrides, native-diagnostic-fail!,
+uniform.effects: native-source-overrides, native-diagnostic-fail!,
 validate-native-overrides! and native-diagnostics. Compatibility entry points
 retain their existing argument lists. Inputs are native module/subject/extra,
 type/source records, diagnostic/catalog data and explicit message, span and

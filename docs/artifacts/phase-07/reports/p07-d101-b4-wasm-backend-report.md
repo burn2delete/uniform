@@ -10,14 +10,14 @@ Status: complete (stage0 B4 Wasm backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b4-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b4-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d101-b4-wasm-backend-proof.edn`
 
 The `backend-b4-wasm-document` command emits
-`:gravity/stage0-b4-wasm-backend-document-artifact` from the current P07-T03
+`:uniform/stage0-b4-wasm-backend-document-artifact` from the current P07-T03
 hosted lowering artifact. It records B4 target feature pinning,
 linear-memory/table planning, WAT and WIT-like component artifacts, component
 contracts, canonical ABI, import/export capability schemas, host boundary
@@ -28,13 +28,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b4-wasm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b4-wasm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b4-wasm-backend-document-artifact,
+{:kind :uniform/stage0-b4-wasm-backend-document-artifact,
  :task "P07-D101",
  :artifact-id "sha256:740fa44225485c19f0e9892397be9677da8b6dd03ff807162220a0d85dd07509",
  :document-set ["B4"],
@@ -60,8 +60,8 @@ sha256:5e608eef1a35d9b2f191e2581d574af21f69dadd734ae36b135c270996de19ac
 
 ```text
 clojure -M -e <extract B4 WAT/WIT and structural validation>
-{:wat "/tmp/gravity-p07-b4.wat",
- :wit "/tmp/gravity-p07-b4.wit",
+{:wat "/tmp/uniform-p07-b4.wat",
+ :wit "/tmp/uniform-p07-b4.wit",
  :wat-structural true}
 ```
 

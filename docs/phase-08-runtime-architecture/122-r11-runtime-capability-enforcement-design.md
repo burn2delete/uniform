@@ -59,7 +59,7 @@ redaction decisions.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/runtime-capabilities
+{:artifact :uniform/runtime-capabilities
  :inputs #{:compiled-effects :package-policy :deployment-policy
            :principal :artifact-manifest}
  :handles #{:filesystem :network :database :secrets :process :shell
@@ -134,15 +134,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient authority at runtime.
+Uniform rejects ambient authority at runtime.
 
-Gravity rejects treating compile-time profile allowance as deployment authority.
+Uniform rejects treating compile-time profile allowance as deployment authority.
 
-Gravity rejects unscoped capability handles.
+Uniform rejects unscoped capability handles.
 
-Gravity rejects tools and plugins performing effects outside their contracts.
+Uniform rejects tools and plugins performing effects outside their contracts.
 
-Gravity rejects decision logs that expose secrets or omit required audit data.
+Uniform rejects decision logs that expose secrets or omit required audit data.
 
 ## Conformance Criteria
 

@@ -38,9 +38,9 @@ claim.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-git-object-evidence-publication-v9-authority-context-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v1.md",
@@ -113,7 +113,7 @@ E2 defines `C5-AUTHORITIES` as the exact vector
 the complete E2 map:
 
 ```clojure
-{:schema :gravity/sh07-b51-c5-external-binding-authority-v1
+{:schema :uniform/sh07-b51-c5-external-binding-authority-v1
  :schema-version 1
  :content {:commit C :tree T}
  :module-ordinal i
@@ -129,7 +129,7 @@ the complete E2 map:
 ```
 
 `BASE-REQUEST-ID_i` retains the E2 tagged equation
-`H([:gravity/sh07-b51-sh06-base-request-v1 BASE_i])`. The complete preimage
+`H([:uniform/sh07-b51-sh06-base-request-v1 BASE_i])`. The complete preimage
 retains its exact E2 closed schema, C/T commit proof, seven source descriptors,
 seven source-object inclusion proofs and raw blob bytes, complete M0 vector,
 and complete M1 manifest. A vector of seven IDs, seven projections, seven
@@ -188,7 +188,7 @@ reconstructs the exact E2 link and carrier identities:
 
 ```clojure
 LINK-AUTHORITY-ID-E2 =
-H([:gravity/sh07-b51-sh06-link-authority-id-e2-v1
+H([:uniform/sh07-b51-sh06-link-authority-id-e2-v1
    {:resolution-artifact-ids SH06-RESOLUTION-ARTIFACT-IDS
     :semantic-projection-ids SH06-SEMANTIC-PROJECTION-IDS
     :event-product-ids (mapv :product-id (subvec SOURCE-EVENTS-E2 17 24))
@@ -197,7 +197,7 @@ H([:gravity/sh07-b51-sh06-link-authority-id-e2-v1
     :external-binding-authorities C5-AUTHORITIES}])
 
 SH06-AUTHORITY-CARRIER-ID-E2 =
-H([:gravity/sh07-b51-sh06-authority-carrier-id-e2-v1
+H([:uniform/sh07-b51-sh06-authority-carrier-id-e2-v1
    SH06-AUTHORITY-CARRIER-BASE-E2])
 ```
 
@@ -302,7 +302,7 @@ owner or edge projection is used:
 - `:bundle-core` is the complete checker-local V9 bundle core and its ID joins
   the sibling builder value and every transaction-derived plan/root input;
 - `:sh06-resolution-plan-authority` fully revalidates its C/T commit and tree
-  inclusion proofs, governed `resolution.gravity` descriptor, plan binding,
+  inclusion proofs, governed `resolution.uform` descriptor, plan binding,
   and authority ID;
 - the equal plan-authority value occurs inside
   `:sh06-authority-carrier`; and
@@ -535,7 +535,7 @@ insufficient.
 
 ### One-shot admitted runtime receipt
 
-The compiler-internal Gravity operation
+The compiler-internal Uniform operation
 `sh07-b51-admitted-executable-carrier-validation?` is not a pure one-argument
 data validator. It is a live, identity-bound capability consumer. Existing
 00945a receipt minting and 00945c receipt consumption require the exact active
@@ -544,7 +544,7 @@ argument vector, invocation, owner, scope, thread, certificate IDs, and
 semantic-root value to be identical to those admitted by 00947. The receipt
 exists only for Root1 or Root6, is private, begins in state `:fresh`, and one
 successful compiler-internal occurrence atomically changes it to
-`:consumed`. Reuse, copying, direct Gravity invocation, a different thread,
+`:consumed`. Reuse, copying, direct Uniform invocation, a different thread,
 root, plan, carrier, raw wrapper, argument vector, or instruction occurrence
 rejects. Cleanup retires and invalidates any unconsumed receipt.
 
@@ -553,12 +553,12 @@ validation before it calls the existing admitted-runtime registration path
 that permits 00945a to mint this receipt. The exact carrier object that passed
 validation is the object bound to the receipt. Thus Root1 and Root6 can consume
 the prior authoritative 00947 decision without serializing
-`AUTHORITY-CONTEXT` into Gravity data or adding a context parameter to a
-public Gravity root. A forged carrier that merely passes the Root1/Root6 shape
+`AUTHORITY-CONTEXT` into Uniform data or adding a context parameter to a
+public Uniform root. A forged carrier that merely passes the Root1/Root6 shape
 predicates cannot acquire the private receipt.
 
 This classification is why
-`bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity` remains source-only
+`bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform` remains source-only
 and read-only. Its apparent `carrier-authoritative?` name does not make its
 pure certificate projections authoritative; its actual production authority
 comes from the compiler-internal receipt call already present in the Root6
@@ -583,7 +583,7 @@ that equality is an outcome, not an input. A cannot call or load B's selected
 checker closure, and B cannot call or load A's.
 
 The terms Root1 and Root6 in the receipt boundary refer to the two compiled
-Gravity public roots. They do not permit checker A and checker B to validate
+Uniform public roots. They do not permit checker A and checker B to validate
 one another. The selected Clojure checker identities, process closure rules,
 source-first versus M2-first role distinction, ordered execution, and opposite
 checker exclusions remain unchanged.
@@ -632,7 +632,7 @@ insufficient.
 
 L remains a narrow host launcher and publication orchestrator. It does not
 construct `AUTHORITY-CONTEXT`, load 00945/00947, load a checker or
-materializer, decode Gravity source, replay Q/RC, or call any one-argument
+materializer, decode Uniform source, replay Q/RC, or call any one-argument
 certificate/carrier predicate as semantic authority. Its production duties
 remain:
 
@@ -710,62 +710,62 @@ byte-for-byte `OWNED-C-PATHS-E4`, the following exact 42-string
 unsigned-UTF-8-sorted vector:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_independent_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt30_producer_census.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"]
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_independent_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt30_producer_census.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_independent_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_linked_carrier_host_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_census_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_producer_compact_verifier_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt30_root6_compact_verifier_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"]
 ```
 
 `SOURCE-ONLY-PATHS-E5` is byte-for-byte the exact eight-path
 `SOURCE-ONLY-PATHS-E4`:
 
 ```clojure
-["bootstrap/gravity/p15_s23/compiler.gravity"
- "bootstrap/gravity/p15_s23/emitter.gravity"
- "bootstrap/gravity/src/gravity/resolution.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root8.gravity"]
+["bootstrap/uniform/p15_s23/compiler.uform"
+ "bootstrap/uniform/p15_s23/emitter.uform"
+ "bootstrap/uniform/src/uniform/resolution.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root8.uform"]
 ```
 
 `READ-ONLY-PATHS-E5` is byte-for-byte `READ-ONLY-PATHS-E4`.
@@ -780,7 +780,7 @@ document paths.
 The receipt seam makes zero path additions safe: already-owned 00947 performs
 context-bearing admission, already-owned 00945 owns the authenticated product
 construction, already-owned checker/materializer paths perform A/B/M rebuilds,
-and the existing read-only 00945a/00945c and `root6_b.gravity` paths already
+and the existing read-only 00945a/00945c and `root6_b.uform` paths already
 mint, consume, and retire the identity-bound receipt. Editing those read-only
 paths would duplicate rather than strengthen the boundary.
 
@@ -888,7 +888,7 @@ tests to prove all of the following from a freshly valid baseline.
   carrier ID rejects.
 - Changing only the sibling plan authority rejects. Changing both sibling and
   carrier plan authorities to the same self-consistent forged value also
-  rejects against source event 39 and the governed `resolution.gravity`
+  rejects against source event 39 and the governed `resolution.uform`
   object proof.
 - Inserting `:sh06-authority-carrier` or `:authority-context` into a
   `MODULE-TRANSACTIONS` row, certificate, certificate-input map, witness,
@@ -1037,7 +1037,7 @@ This report does not claim:
   context-bearing 00947 admission;
 - that `:object-replay-only` is authoritative;
 - that L is a semantic checker;
-- that read-only 00945a, 00945c, or `root6_b.gravity` may be edited under this
+- that read-only 00945a, 00945c, or `root6_b.uform` may be edited under this
   architecture workstream;
 - that the current dead/post-finalization carrier helper becomes authoritative;
 - that an unchanged path count means downstream hashes remain unchanged;

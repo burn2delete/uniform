@@ -26,7 +26,7 @@ Deus owns integration. Record blocked actions and independent next steps.
 ## Names, callers and compatibility
 
 List semantic names for new implementation files, namespaces and application/API
-surfaces, for example `reader/diagnostics.clj` and `gravity.reader.diagnostics`.
+surfaces, for example `reader/diagnostics.clj` and `uniform.reader.diagnostics`.
 Map planning IDs only in traceability metadata. For an owned legacy rename, map
 imports/requires, callers, tests/selectors, load order, docs, manifests/hashes and
 compatibility before editing. Preserve meaningful wire/schema/diagnostic IDs.

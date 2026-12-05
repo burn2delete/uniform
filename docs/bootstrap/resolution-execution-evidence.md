@@ -2,8 +2,8 @@
 
 This increment moves the C5 request execution algorithm and its carrier,
 declared-digest, analysis, rejection and order-projection helpers into
-`gravity.resolution`. D1, D2, D3, D9, L3, C3, C4, C5, C15, BOOT8 and TEST2
-govern the boundary. Existing Gravity functions retain resolution semantics;
+`uniform.resolution`. D1, D2, D3, D9, L3, C3, C4, C5, C15, BOOT8 and TEST2
+govern the boundary. Existing Uniform functions retain resolution semantics;
 the temporary Clojure stage owns explicit seed execution and materialization.
 
 The stage consumes an owner-admitted request and plan binding through explicit
@@ -49,7 +49,7 @@ rejection parity, contextual lint and independent review remain pending.
 
 Focused execution/digest, carrier, phase-order, contract and root-interposition
 checks pass 7 tests / 1584 assertions. The accepted and unresolved-rejection
-execution test runs the actual current Gravity resolver leaf on normalized
+execution test runs the actual current Uniform resolver leaf on normalized
 requests. It is semantic execution evidence, not authenticated source or
 publication admission. Broader regression and paired full-artifact comparisons
 remain in progress.
@@ -57,7 +57,7 @@ remain in progress.
 The full affected resolution regression passes 54 tests / 2293 assertions,
 zero failures and zero errors, on source ee4c01f1 with the final 0db5585d tests.
 All six complete before/after comparisons pass: actual library and consumer
-artifacts plus generated C5-UNRESOLVED rejection payloads in both .gravity and
+artifacts plus generated C5-UNRESOLVED rejection payloads in both .uform and
 .qst spellings. Each consumer retains one freshly verified library premise;
 all four accepted products pass fresh public verification. Library identity is
 sha256:7cee4a4156c5eb1ddd4ed19e94a6ee6938bd19bb594cdc495863eb648f8cf0a4

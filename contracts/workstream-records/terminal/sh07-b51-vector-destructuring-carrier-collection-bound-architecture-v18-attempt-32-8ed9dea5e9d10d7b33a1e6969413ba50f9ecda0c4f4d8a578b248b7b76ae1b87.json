@@ -32,7 +32,7 @@
     ],
     "stable_diagnostics": ["AA001", "AA002", "AA003", "AA004", "AA005", "AA006", "AA007", "AA008", "C6-VERIFY", "L2-UNKNOWN-CORE-FORM", "L2-FUNCTION-ARITY", "L2-BUILTIN-ARITY", "L2-BUILTIN-ERROR"],
     "validation_commands": [
-      {"command": "clojure -M tools/validate_gravity_docs.clj", "exit_code": 0, "result": "passed"},
+      {"command": "clojure -M tools/validate_uniform_docs.clj", "exit_code": 0, "result": "passed"},
       {"command": "clojure -M tools/validate_full_language_roadmap.clj", "exit_code": 0, "result": "passed"},
       {"command": "git diff --check 903ddfb4aaaf67000f437c6c462ab828e29c6f4e..202d92d12fa6c4f6a74571eb4769587c02c0963c", "exit_code": 0, "result": "passed"}
     ]

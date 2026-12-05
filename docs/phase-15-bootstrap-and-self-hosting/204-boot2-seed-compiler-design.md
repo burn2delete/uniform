@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 This design defines the seed compiler. The seed compiler exists to implement a
-minimal, auditable subset of Gravity well enough to compile early Gravity
+minimal, auditable subset of Uniform well enough to compile early Uniform
 compiler modules. It must be small, explicit about exclusions, deterministic,
 and tested against the language subset it claims.
 
@@ -196,7 +196,7 @@ The seed compiler emits:
 ## Example
 
 ```clojure
-(seed-compiler gravityc-seed
+(seed-compiler uniformc-seed
   {:implements [:reader :core-forms :resolver :types :effects :mir :c-backend]
    :excludes [:full-macro-system :ai :gpu :distributed-runtime :formal-profile]
    :tests [:language-subset :compiler-subset :c-backend-subset]})
@@ -227,4 +227,4 @@ The seed compiler emits:
 - Seed artifacts include source, compiler, backend, environment, and dependency hashes.
 - Host dependencies are listed and reproducible.
 - Seed output can be compared with stage1 output.
-- The seed manifest states exactly what remains outside Gravity ownership.
+- The seed manifest states exactly what remains outside Uniform ownership.

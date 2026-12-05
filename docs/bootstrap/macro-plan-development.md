@@ -4,7 +4,7 @@
 
 This slice separates one Uniform-language compiler component from the
 Clojure-powered bootstrap. It builds the current
-language/compiler/src/gravity/macro.gravity SH-05 plan with the existing
+language/compiler/src/uniform/macro.uform SH-05 plan with the existing
 Clojure stage0 builder, persists the plan as EDN data, reloads it in a fresh
 Clojure child, and invokes sh05-expand-macro-template through the existing
 stage2 runtime.
@@ -52,9 +52,9 @@ compiler, a native backend, or a self-hosting proof.
 
 ## Dependencies
 
-The implementation reuses gravity.macro/compute-plan-identities,
-gravity.macro/execute-plan!, gravity.bootstrap/sh05-macro-build-binding!,
-gravity.bootstrap/compiler-c3-syntax-source-artifact, the existing C3
+The implementation reuses uniform.macro/compute-plan-identities,
+uniform.macro/execute-plan!, uniform.bootstrap/sh05-macro-build-binding!,
+uniform.bootstrap/compiler-c3-syntax-source-artifact, the existing C3
 development request factories, and the existing Clojure stage2 runtime.
 No C3 artifact, Reader authority, operation closure, or native authority is
 serialized.
@@ -63,7 +63,7 @@ serialized.
 
 The public entry point is:
 
-    (gravity.bootstrap.rebuild.macro-plan/run-development-macro-plan!
+    (uniform.bootstrap.rebuild.macro-plan/run-development-macro-plan!
       project-root output-root)
 
 It writes:
@@ -90,7 +90,7 @@ registered by that run, including publish-then-fail and ordinary I/O paths.
 ## Conformance and acceptance
 
 The focused test namespace is
-gravity.bootstrap.rebuild.macro-plan-test. It checks plan identity
+uniform.bootstrap.rebuild.macro-plan-test. It checks plan identity
 substitution and canonical plan-ID tampering, exact function-shape rejection,
 lossless UTF-8 fixture snapshots, exact accepted expansion output, child
 observation/summary substitution, full structured diagnostics and C3-bound
@@ -101,7 +101,7 @@ rejected C4-RETURN path.
 
 For a direct development run:
 
-    clojure -Srepro -M -e '(require (quote gravity.bootstrap.rebuild.macro-plan)) (prn (gravity.bootstrap.rebuild.macro-plan/run-development-macro-plan! "." "/tmp/uniform-macro-plan-output"))'
+    clojure -Srepro -M -e '(require (quote uniform.bootstrap.rebuild.macro-plan)) (prn (uniform.bootstrap.rebuild.macro-plan/run-development-macro-plan! "." "/tmp/uniform-macro-plan-output"))'
 
 This evidence remains Clojure-seed-hosted and development-only. It does not
 retire the Clojure bootstrap, authenticate the complete compiler closure,

@@ -294,7 +294,7 @@
       "certificate:math-approximation"
     ],
     "checker_reports": [
-      "checker:gravity-proof-checker:accepted"
+      "checker:uniform-proof-checker:accepted"
     ],
     "counterexamples": [
       "counterexample:proof-negative"
@@ -315,7 +315,7 @@
     "artifact_id": "conformance:performance",
     "benchmark_manifest": {
       "artifact_hash": "sha256:artifact-001",
-      "compiler": "gravityc-seed:0.1.0",
+      "compiler": "uniformc-seed:0.1.0",
       "environment": "linux-x64-ci",
       "metric": "latency-p95-us",
       "profile": ":native",

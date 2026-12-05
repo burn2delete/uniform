@@ -162,7 +162,7 @@
                                       :prior-gap (:task-gap r)
                                       :qualification "Proposed exact task binding plus Package source acceptance interfaces in specs/build-workflow/plan.md; independent semantic review and implementation evidence remain pending."})])) records))]
     (require! (= ids (into (set (keys references)) (keys unresolved))) "Unrouted or invented semantic ID")
-    {:kind :gravity/noncanonical-requirement-family-proposal :version 1
+    {:kind :uniform/noncanonical-requirement-family-proposal :version 1
      :scope-key "requirement-reconciliation/phase-12-build-package-and-artifact-system"
      :authority :proposal-only :source-baseline (:source-commit inputs) :source-tree (:source-tree inputs)
      :source-manifest {:ref manifest-ref :path "contracts/requirement-reconciliation.edn" :sha256 manifest-hash}

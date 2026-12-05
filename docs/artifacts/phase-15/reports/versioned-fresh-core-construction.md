@@ -10,7 +10,7 @@ projection. The port therefore adds only a focused current-v2 regression
 harness and this evidence record.
 
 Public C6 v3 construction remains refused by the existing generic
-gravity.source-interface-header contract. This change does not enable v3,
+uniform.source-interface-header contract. This change does not enable v3,
 renew the historical flat-bool source record, revive the old 00740 source
 policy, or replace the current 00724a owner bridge.
 
@@ -25,7 +25,7 @@ cfe934c95a61241ad337f500a08222f79f047f61, tree
 - 00723: targeted unused-private annotation removal;
 - 00724: versioned constructor and public-header dispatch;
 - 00740: duplicate Bool-family require removal;
-- gravity/c6_c10/source_interface.clj: v2/v3 successor dispatch;
+- uniform/c6_c10/source_interface.clj: v2/v3 successor dispatch;
 - the original versioned-construction report; and
 - tools/c6_fresh_construction_test.clj: six synthetic tests / 61
   assertions.
@@ -71,7 +71,7 @@ result.
 
 Command:
 
-    clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.c6-fresh-construction-current-test
+    clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.c6-fresh-construction-current-test
 
 Observed: 8 tests, 71 assertions, 0 failures, 0 errors. git diff --check
 also passes for the candidate.

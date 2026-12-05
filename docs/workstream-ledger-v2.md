@@ -77,7 +77,7 @@ not exempt metadata from review or permit changes to source or unrelated rows.
 
 ```bash
 clojure -M tools/validate_workstream_governance.clj
-clojure -M:test --namespace gravity.self-hosting.sh01-workstream-ledger-sharding-test
+clojure -M:test --namespace uniform.self-hosting.sh01-workstream-ledger-sharding-test
 ```
 
 Lifecycle publication should append or replace one candidate shard and close

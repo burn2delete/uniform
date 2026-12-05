@@ -212,7 +212,7 @@
     {
       "artifact": null,
       "consumer": {
-        "namespace": "gravity.hosted.ui",
+        "namespace": "uniform.hosted.ui",
         "profile": ":hosted"
       },
       "edge": ":direct",
@@ -221,7 +221,7 @@
       ],
       "facade": null,
       "producer": {
-        "namespace": "gravity.core.algebra",
+        "namespace": "uniform.core.algebra",
         "profile": ":core"
       },
       "status": ":accepted"
@@ -229,7 +229,7 @@
     {
       "artifact": null,
       "consumer": {
-        "namespace": "gravity.kernel.uart",
+        "namespace": "uniform.kernel.uart",
         "profile": ":kernel"
       },
       "edge": ":facade-required",
@@ -249,7 +249,7 @@
           ":no-gc",
           ":no-hidden-allocation"
         ],
-        "name": "gravity.native.ring-buffer/kernel-facade",
+        "name": "uniform.native.ring-buffer/kernel-facade",
         "runtime_assumptions": [
           ":no-host-exceptions"
         ],
@@ -259,7 +259,7 @@
         ]
       },
       "producer": {
-        "namespace": "gravity.native.ring-buffer",
+        "namespace": "uniform.native.ring-buffer",
         "profile": ":native"
       },
       "status": ":accepted"
@@ -271,7 +271,7 @@
         "source_import": false
       },
       "consumer": {
-        "namespace": "gravity.formal.range",
+        "namespace": "uniform.formal.range",
         "profile": ":formal"
       },
       "edge": ":artifact-only",
@@ -280,7 +280,7 @@
       ],
       "facade": null,
       "producer": {
-        "namespace": "gravity.native.engine",
+        "namespace": "uniform.native.engine",
         "profile": ":native"
       },
       "status": ":accepted"
@@ -650,7 +650,7 @@
       "memory_regimes": [
         ":semantic-immutable"
       ],
-      "namespace": "gravity.core.algebra",
+      "namespace": "uniform.core.algebra",
       "runtime_assumptions": [],
       "status": ":accepted",
       "target": ":portable-typed-core"
@@ -669,7 +669,7 @@
       "memory_regimes": [
         ":compiler-owned"
       ],
-      "namespace": "gravity.compiler.inline",
+      "namespace": "uniform.compiler.inline",
       "runtime_assumptions": [
         ":compiler-artifact-store",
         ":hermetic-replay"
@@ -690,7 +690,7 @@
         ":managed",
         ":linear-resource"
       ],
-      "namespace": "gravity.hosted.ui",
+      "namespace": "uniform.hosted.ui",
       "runtime_assumptions": [
         ":host-gc",
         ":host-exceptions",
@@ -718,7 +718,7 @@
         ":region",
         ":foreign"
       ],
-      "namespace": "gravity.native.engine",
+      "namespace": "uniform.native.engine",
       "runtime_assumptions": [
         ":allocator",
         ":scheduler"
@@ -744,7 +744,7 @@
         ":bounded-region",
         ":mmio"
       ],
-      "namespace": "gravity.firmware.sensor",
+      "namespace": "uniform.firmware.sensor",
       "runtime_assumptions": [
         ":startup-vector"
       ],
@@ -769,7 +769,7 @@
         ":kernel-arena",
         ":mmio"
       ],
-      "namespace": "gravity.kernel.uart",
+      "namespace": "uniform.kernel.uart",
       "runtime_assumptions": [
         ":boot-abi",
         ":kernel-scheduler"
@@ -794,7 +794,7 @@
         ":memory-block",
         ":capability-tagged-storage"
       ],
-      "namespace": "gravity.hardware.counter",
+      "namespace": "uniform.hardware.counter",
       "runtime_assumptions": [],
       "status": ":accepted",
       "target": ":capability-hardware"
@@ -816,7 +816,7 @@
         ":event-log",
         ":message-schema"
       ],
-      "namespace": "gravity.workflow.orders",
+      "namespace": "uniform.workflow.orders",
       "runtime_assumptions": [
         ":workflow-runtime",
         ":event-log",
@@ -842,7 +842,7 @@
         ":agent-memory",
         ":retrieval-index"
       ],
-      "namespace": "gravity.agent.support",
+      "namespace": "uniform.agent.support",
       "runtime_assumptions": [
         ":agent-runtime",
         ":tool-runner",
@@ -869,7 +869,7 @@
         ":shared-local",
         ":host-device-boundary"
       ],
-      "namespace": "gravity.gpu.tanh",
+      "namespace": "uniform.gpu.tanh",
       "runtime_assumptions": [
         ":device-runtime",
         ":kernel-launcher"
@@ -890,7 +890,7 @@
       "memory_regimes": [
         ":symbolic"
       ],
-      "namespace": "gravity.formal.range",
+      "namespace": "uniform.formal.range",
       "runtime_assumptions": [
         ":trusted-kernel",
         ":symbolic-ir"
@@ -981,92 +981,92 @@
   ],
   "profile_conformance_fixture_results": [
     {
-      "accepted_fixture": "profiles/core/accepted.gravity",
+      "accepted_fixture": "profiles/core/accepted.uform",
       "diagnostics": [
         "P2-EFFECT"
       ],
       "profile": ":core",
-      "rejected_fixture": "profiles/core/rejected-effect.gravity"
+      "rejected_fixture": "profiles/core/rejected-effect.uform"
     },
     {
-      "accepted_fixture": "profiles/meta/accepted.gravity",
+      "accepted_fixture": "profiles/meta/accepted.uform",
       "diagnostics": [
         "P3-BUILD-EFFECT"
       ],
       "profile": ":meta",
-      "rejected_fixture": "profiles/meta/rejected-build-effect.gravity"
+      "rejected_fixture": "profiles/meta/rejected-build-effect.uform"
     },
     {
-      "accepted_fixture": "profiles/hosted/accepted.gravity",
+      "accepted_fixture": "profiles/hosted/accepted.uform",
       "diagnostics": [
         "P4-RAW-MEMORY"
       ],
       "profile": ":hosted",
-      "rejected_fixture": "profiles/hosted/rejected-raw-memory.gravity"
+      "rejected_fixture": "profiles/hosted/rejected-raw-memory.uform"
     },
     {
-      "accepted_fixture": "profiles/native/accepted.gravity",
+      "accepted_fixture": "profiles/native/accepted.uform",
       "diagnostics": [
         "P5-ALLOC"
       ],
       "profile": ":native",
-      "rejected_fixture": "profiles/native/rejected-hidden-alloc.gravity"
+      "rejected_fixture": "profiles/native/rejected-hidden-alloc.uform"
     },
     {
-      "accepted_fixture": "profiles/firmware/accepted.gravity",
+      "accepted_fixture": "profiles/firmware/accepted.uform",
       "diagnostics": [
         "P6-ALLOC"
       ],
       "profile": ":firmware",
-      "rejected_fixture": "profiles/firmware/rejected-unbounded-alloc.gravity"
+      "rejected_fixture": "profiles/firmware/rejected-unbounded-alloc.uform"
     },
     {
-      "accepted_fixture": "profiles/kernel/accepted.gravity",
+      "accepted_fixture": "profiles/kernel/accepted.uform",
       "diagnostics": [
         "P7-HIDDEN-ALLOC"
       ],
       "profile": ":kernel",
-      "rejected_fixture": "profiles/kernel/rejected-hidden-alloc.gravity"
+      "rejected_fixture": "profiles/kernel/rejected-hidden-alloc.uform"
     },
     {
-      "accepted_fixture": "profiles/hardware/accepted.gravity",
+      "accepted_fixture": "profiles/hardware/accepted.uform",
       "diagnostics": [
         "P8-TAG"
       ],
       "profile": ":hardware",
-      "rejected_fixture": "profiles/hardware/rejected-tag-loss.gravity"
+      "rejected_fixture": "profiles/hardware/rejected-tag-loss.uform"
     },
     {
-      "accepted_fixture": "profiles/distributed/accepted.gravity",
+      "accepted_fixture": "profiles/distributed/accepted.uform",
       "diagnostics": [
         "P9-REPLAY"
       ],
       "profile": ":distributed",
-      "rejected_fixture": "profiles/distributed/rejected-replay.gravity"
+      "rejected_fixture": "profiles/distributed/rejected-replay.uform"
     },
     {
-      "accepted_fixture": "profiles/ai/accepted.gravity",
+      "accepted_fixture": "profiles/ai/accepted.uform",
       "diagnostics": [
         "P10-PROMPT"
       ],
       "profile": ":ai",
-      "rejected_fixture": "profiles/ai/rejected-prompt.gravity"
+      "rejected_fixture": "profiles/ai/rejected-prompt.uform"
     },
     {
-      "accepted_fixture": "profiles/gpu/accepted.gravity",
+      "accepted_fixture": "profiles/gpu/accepted.uform",
       "diagnostics": [
         "P11-HOST-EFFECT"
       ],
       "profile": ":gpu",
-      "rejected_fixture": "profiles/gpu/rejected-host-effect.gravity"
+      "rejected_fixture": "profiles/gpu/rejected-host-effect.uform"
     },
     {
-      "accepted_fixture": "profiles/formal/accepted.gravity",
+      "accepted_fixture": "profiles/formal/accepted.uform",
       "diagnostics": [
         "P12-NONDETERMINISM"
       ],
       "profile": ":formal",
-      "rejected_fixture": "profiles/formal/rejected-nondeterminism.gravity"
+      "rejected_fixture": "profiles/formal/rejected-nondeterminism.uform"
     }
   ],
   "profile_manifests": [

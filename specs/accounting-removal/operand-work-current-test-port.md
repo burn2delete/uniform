@@ -42,7 +42,7 @@ Effects/lowering/runtime development kernels initially had 1 failure in
 452 assertions at the empty-input expectation. With that expectation
 corrected they passed all 7 tests / 452 assertions.
 
-These execute the existing Gravity C7, Effects and lowering helpers and
+These execute the existing Uniform C7, Effects and lowering helpers and
 interpreter-backed runtime controls. They do not establish fresh authenticated
 Reader/Core composition, and the four changed predicate composition selectors
 have not been rerun for this port. No native-C compiler, provider, broker or

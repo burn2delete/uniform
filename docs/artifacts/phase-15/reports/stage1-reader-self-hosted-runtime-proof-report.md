@@ -22,7 +22,7 @@ Task: `P15-S14`
 
 ## Capability
 
-`stage1-reader-self-hosted-runtime` executes the Gravity-authored
+`stage1-reader-self-hosted-runtime` executes the Uniform-authored
 `stage1-reader-self-hosted-runtime` direct runtime record for the
 `stage1-read-source-self-hosted-runtime` entrypoint. The bridge replaces the
 Clojure binary runner and Clojure character-stream implementation in the
@@ -30,14 +30,14 @@ latest stage1 reader path while preserving the explicit Clojure seed builtin
 boundary.
 
 ```bash
-clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Proof Artifact
 
 - Artifact:
   `docs/artifacts/phase-15/bootstrap/stage1-reader-self-hosted-runtime-proof.edn`
-- Kind: `:gravity/stage1-reader-self-hosted-runtime-artifact`
+- Kind: `:uniform/stage1-reader-self-hosted-runtime-artifact`
 - Artifact id:
   `sha256:393b938274d10ad43222a31594d45e219c4c62ffbdff295166abf4e838ecd322`
 - Self-hosted runtime id:
@@ -46,9 +46,9 @@ clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/
   `sha256:a501623f5a7a384b00186584199b53ba5d1bf7b08a63bb27780c39808025d5a4`
 - Entry point: `stage1-read-source-self-hosted-runtime`
 - Host primitives: `[]`
-- Gravity runtimes:
+- Uniform runtimes:
   `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime]`
-- Gravity executors:
+- Uniform executors:
   `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - Character records: 506
 - Token records: 82
@@ -57,11 +57,11 @@ clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/
 
 ## Accepted Fixture Proof
 
-- `bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`
+- `bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`
 
 The accepted fixture proves:
 
-- the self-hosted runtime record is authored in Gravity source;
+- the self-hosted runtime record is authored in Uniform source;
 - the bridge records no reader host primitives;
 - source-character, token-classifier, token-realizer, token-automaton,
   form-builder, executor, token, form, and source-span coverage are preserved;
@@ -75,11 +75,11 @@ The accepted fixture proves:
 
 The bridge preserves malformed-reader diagnostics through the new runtime path:
 
-- `stage1-reader-unexpected-close.gravity` -> `STAGE1READER001`
-- `stage1-reader-unclosed-list.gravity` -> `STAGE1READER002`
-- `stage1-reader-unclosed-string.gravity` -> `STAGE1READER003`
-- `stage1-reader-unsupported-dispatch.gravity` -> `STAGE1READER004`
-- `stage1-reader-odd-map.gravity` -> `STAGE1READER005`
+- `stage1-reader-unexpected-close.uform` -> `STAGE1READER001`
+- `stage1-reader-unclosed-list.uform` -> `STAGE1READER002`
+- `stage1-reader-unclosed-string.uform` -> `STAGE1READER003`
+- `stage1-reader-unsupported-dispatch.uform` -> `STAGE1READER004`
+- `stage1-reader-odd-map.uform` -> `STAGE1READER005`
 
 The artifact also records self-hosted runtime diagnostics for invalid bridge
 definitions:
@@ -93,8 +93,8 @@ definitions:
 ## Validation
 
 ```text
-$ clojure -M:gravity stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-self-hosted-runtime-artifact
+$ clojure -M:uniform stage1-reader-self-hosted-runtime bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-self-hosted-runtime-artifact
 sha256:393b938274d10ad43222a31594d45e219c4c62ffbdff295166abf4e838ecd322
 :complete
 
@@ -107,7 +107,7 @@ Ran 166 tests containing 9016 assertions.
 
 This bridge advances Phase 15 self-hosting by replacing the previously trusted
 Clojure binary runner and Clojure character-stream implementation in the
-stage1 reader path with a Gravity-authored runtime record and direct stage
+stage1 reader path with a Uniform-authored runtime record and direct stage
 plan. It keeps the D9 proof boundary explicit by preserving accepted behavior,
 stable rejection diagnostics, artifact provenance, source identity, and the
 remaining Clojure seed builtin limitation.
@@ -116,4 +116,4 @@ remaining Clojure seed builtin limitation.
 
 This proof does not claim complete self-hosting, a production compiler, or a
 fully retired trusted seed. The next required capability is
-`:replace-clojure-seed-builtins-with-gravity-core-bootstrap`.
+`:replace-clojure-seed-builtins-with-uniform-core-bootstrap`.

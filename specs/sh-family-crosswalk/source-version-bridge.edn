@@ -31,7 +31,7 @@
  "641346a7a70ad5ff97ac678304614875c19d2bc7",
  :source-files
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :before
    {:commit "254a5b50ea5e2825c424248c9216802cc866c0fd",
     :sha256
@@ -126,9 +126,9 @@
   :added-entry
   {:section :standalone-test-owners,
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/private_collection_chain_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_collection_chain_test.clj",
    :value
-   {:namespace gravity.self-hosting.private-collection-chain-test,
+   {:namespace uniform.self-hosting.private-collection-chain-test,
     :slice "SH-08",
     :owner :sh-types}},
   :predecessor-bridge-sha256

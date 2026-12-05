@@ -98,7 +98,7 @@ ABI/layout mappings and reject unrepresentable values; connect runtime/provider
 selection and proof-to-target assumptions; exercise accepted and missing-proof,
 wrong-profile, unsupported-operation and incompatible-ABI handoffs. Yes/no:
 are unchecked inputs rejected, assumptions justified and ABI decisions explicit?
-All must be yes. Evidence: [existing interface artifact](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00225-b1-document-source-artifact.clj).
+All must be yes. Evidence: [existing interface artifact](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00225-b1-document-source-artifact.clj).
 Decision owner: interface maintainer; recommendation: versioned shared envelope
 with target-specific ABI records, not one host-shaped layout. Integration needs
 MIR/Lower facts; envelope fixtures and individual backends proceed in parallel.
@@ -115,8 +115,8 @@ Remaining tasks: lock dialect/compiler/ABI matrix; lower values/control/errors/
 resources with explicit overflow/shift/narrowing behavior; generate helpers and
 freestanding/hosted dependency records; compile/run positive fixtures and reject
 missing provenance, hidden libc/allocator and unsafe assumptions. Yes/no: do
-results and diagnostics agree with Gravity, is safe code free of target UB, and
-are helper dependencies explicit? Evidence: [C manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/140134-c-backend-manifest.clj)
+results and diagnostics agree with Uniform, is safe code free of target UB, and
+are helper dependencies explicit? Evidence: [C manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/140134-c-backend-manifest.clj)
 records source, dialect, plan, execution and provenance inputs, not full C
 conformance. Decision owner: C maintainer; recommendation: preserve the contract's
 explicit freestanding C11 versus hosted C17 distinction. Integrates Lower,
@@ -136,7 +136,7 @@ atomic/error/FFI mappings; admit attributes only from matching proofs; run LLVM
 verification, real native execution and missing-proof/poison/target-mismatch
 rejection; attach reproducibility and debug/provenance evidence. Yes/no: are
 attributes justified, undefined/poison shortcuts absent, target facts pinned
-and emitted artifacts executable? Evidence: [Linux artifact implementation](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_llvm/036-linux-artifact-record.clj).
+and emitted artifacts executable? Evidence: [Linux artifact implementation](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_llvm/036-linux-artifact-record.clj).
 Decision owner: LLVM maintainer; recommendation: retain the adopted Linux
 candidate and treat additional triples as explicit family extensions, not
 silent release-target substitution. Integrates Lower/Emit/Runtime. The selected
@@ -156,7 +156,7 @@ completion/cancellation/backpressure for claimed async targets; generate/import
 bindings; validate and execute modules with bounds, missing-grant, unsupported-
 feature, resource-lifetime and replay rejection fixtures. Yes/no: are exports
 schema-correct, imports authorized, resource lifetimes enforced and selected
-features actually supported? Evidence: [feature mapping](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00231-b4-document-feature-requirement.clj)
+features actually supported? Evidence: [feature mapping](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00231-b4-document-feature-requirement.clj)
 is document coverage, not a working component runtime. Decision owner: Wasm
 maintainer; recommendation: explicit core versus component acceptance tracks and
 pinned embedder versions; do not treat synchronous core support as async-component
@@ -175,7 +175,7 @@ and interop lowering; enforce nullability, exception translation, deterministic
 linear cleanup and dynamic-use grants; execute packaged programs and reject
 ungranted reflection/native access, unchecked null and missing metadata. Yes/no:
 do real class/JAR artifacts execute, do host boundaries preserve semantics, and
-are cleanup/grants enforced? Evidence: [JVM manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/142709-jvm-backend-manifest.clj)
+are cleanup/grants enforced? Evidence: [JVM manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/142709-jvm-backend-manifest.clj)
 consumes class/JAR and execution fields; inspection is not execution proof.
 Decision owner: JVM maintainer; recommendation: a pinned baseline classfile/JVM
 pair plus explicit compatibility matrix. Integrates managed Runtime and Build;
@@ -195,7 +195,7 @@ promise adapters; preserve source maps/package side-effect policy; execute
 programs and reject unauthorized globals, lossy numeric conversions and unsafe
 imports. Yes/no: do exports match declarations, numeric modes survive, host
 values are validated and denied globals stay inaccessible? Evidence:
-[JS manifest assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj)
+[JS manifest assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj)
 explicitly records Node host globals; it does not establish every JS environment.
 Decision owner: JS maintainer; recommendation: separate runtime adapters sharing
 one semantic lowering layer. Parallel to JVM/LLVM; integrates Schema/Runtime/UI.
@@ -213,7 +213,7 @@ types/effects/ownership/proof attributes and verifiers; implement conversions an
 metadata-preservation checks; run actual verification/conversion and reject
 illegal targets or fact loss. Yes/no: do modules verify, conversions preserve
 facts and downstream consumers accept the result? Evidence:
-[MLIR manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00244-b7-document-mlir-manifest.clj)
+[MLIR manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00244-b7-document-mlir-manifest.clj)
 uses `stage0-recorded` version and a narrow operation map; nested complete flags
 are not tool execution. Decision owner: MLIR maintainer; recommendation: explicit
 versioned dialect registry and legal conversion pipeline. Optional MLIR use
@@ -232,7 +232,7 @@ and argument ABI; generate explicit transfer/launch/cleanup stubs; execute real
 or declared simulator kernels and reject host-only effects, invalid barriers,
 implicit transfers and uncertified relaxed math. Yes/no: do kernels run, buffer
 lifetimes hold, synchronization matches IR and numeric results meet mode?
-Evidence: [GPU manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00248-b8-document-gpu-manifest.clj)
+Evidence: [GPU manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00248-b8-document-gpu-manifest.clj)
 records a SPIR-V-shaped fixture, not device execution. Decision owner: GPU
 maintainer; recommendation: one explicit reference API/device pair first with
 named additional target obligations. Integrates GPU domain/Runtime/Emit;
@@ -251,7 +251,7 @@ state/port/memory lowering and explicit width behavior; preserve clock/reset
 crossing proofs; generate testbenches and simulate/synthesize; reject hidden
 runtime, illegal crossings and unrepresentable hardware behavior. Yes/no: does
 HDL synthesize, do cycle traces match source, and are width/reset/crossing rules
-enforced? Evidence: [HDL module fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj)
+enforced? Evidence: [HDL module fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj)
 is a fixed string, not general lowering. Decision owner: hardware emitter
 maintainer; recommendation: explicit SystemVerilog reference flow, subject to
 architecture adoption and tool availability. Hardware IR is prerequisite for
@@ -270,7 +270,7 @@ idempotency policy; encode retry/compensation/review transitions; run emitted
 graphs through a declared runtime including restart/replay; reject unrecorded
 nondeterminism, missing review and repeated external effects. Yes/no: can the
 graph resume/replay correctly, are external effects guarded and origins retained?
-Evidence: [workflow graph fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
+Evidence: [workflow graph fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
 is fixed graph/event text, not general executable lowering. Decision owner:
 graph maintainer; recommendation: provider-neutral graph plus a versioned runtime
 adapter. Parallel to native backends; depends on Workflow/Schema/Auth interfaces.
@@ -289,7 +289,7 @@ execute accepted model/tool fixtures and reject injection, wrong provider,
 missing review and unvalidated output; bind evaluations to emitted identities.
 Yes/no: do artifacts execute only permitted actions, preserve schema/taint and
 review, and retain exact model/prompt/tool provenance? Baseline evidence:
-[workflow graph fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
+[workflow graph fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00255-b10-document-workflow-graph.clj)
 contains model/tool/review nodes but proves no live provider completion.
 Decision owner: AI adapter maintainer; recommendation: provider-neutral artifacts
 with explicit adapters, not a vendor SDK as semantics. Integrates AI domain,
@@ -308,7 +308,7 @@ and null/collation/numeric mappings; generate row/transaction/migration adapters
 execute queries and reject tainted SQL, unauthorized writes, schema drift and
 unapproved data loss. Yes/no: do rows match types, parameterization survive and
 transactions/migrations respect policy? Evidence:
-[query fixtures](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00259-b11-document-validate-source-overrides.clj)
+[query fixtures](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00259-b11-document-validate-source-overrides.clj)
 contain one parameterized select and no-op migration, not general query support.
 Decision owner: relational maintainer; recommendation: one explicit dialect
 adapter with provider/version records, then separate conformance per extension.
@@ -328,7 +328,7 @@ package metadata; run simulator/device apps and reject absent permissions,
 wrong-thread UI, invalid lifecycle use and hidden background work; attach source
 maps/store-audit records. Yes/no: does the bundle launch, do lifecycle and denial
 paths execute correctly, and are host values/errors normalized? Evidence:
-[mobile fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00263-b12-document-app-bundle.clj)
+[mobile fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00263-b12-document-app-bundle.clj)
 is an iOS-shaped string validated by substring checks, not an actual app bundle.
 Decision owner: mobile maintainer; recommendation: independent iOS and Android
 adapters and explicit simulator/device evidence, not one generic mobile claim.
@@ -348,7 +348,7 @@ kinds; bind hashes and provenance to actual bytes and dependencies; enforce
 missing/stale/contradictory evidence rejection; attach per-family conformance
 packs before package/release consumers. Yes/no: do records identify real bytes,
 all required edges exist and tampering/staleness reject? Evidence:
-[emission contract implementation](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj)
+[emission contract implementation](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj)
 assembles required records; existence is not family execution evidence. Decision
 owner: artifact maintainer; recommendation: one versioned envelope with
 kind-specific validation. Independent family fixtures may develop in parallel;
@@ -369,7 +369,7 @@ record unavailable targets explicitly without converting skips to passes;
 publish exact-source family coverage. Yes/no: does each claim have positive and
 negative execution evidence, are metadata checks independent of result equality,
 and are unavailable targets honestly open? Evidence:
-[existing test-matrix artifact](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00224-backend-test-matrix-file-artifact.clj)
+[existing test-matrix artifact](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00224-backend-test-matrix-file-artifact.clj)
 is a starting integration surface, not acceptance. Decision owner: conformance
 maintainer; recommendation: shared fixture semantics plus target-specific runners,
 with explicit availability records. Conformance interface work is parallel;
@@ -1288,7 +1288,7 @@ Status: Open
 
 Done criteria:
 
-Actually invoke the prior Gravity compiler process on the complete declared next-stage compiler/runtime/library/build closure, retain real outputs and logs/lineage, link/package and execute that next compiler on accepted and rejected compiler inputs without Clojure in candidate compilation/runtime/build; then public check/run/compile and output executable demonstrate absent seed boundaries. SH25 component construction, SH27 equivalence and final release acceptance remain distinct; supplied rebuild records or plans do not prove execution.
+Actually invoke the prior Uniform compiler process on the complete declared next-stage compiler/runtime/library/build closure, retain real outputs and logs/lineage, link/package and execute that next compiler on accepted and rejected compiler inputs without Clojure in candidate compilation/runtime/build; then public check/run/compile and output executable demonstrate absent seed boundaries. SH25 component construction, SH27 equivalence and final release acceptance remain distinct; supplied rebuild records or plans do not prove execution.
 
 ### release / `release/remaining-tasks-and-evidence/build-reproducible-signed-distributions-with-provenancesbom`
 

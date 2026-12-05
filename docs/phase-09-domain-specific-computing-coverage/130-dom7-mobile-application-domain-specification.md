@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover mobile application slices normally
+This domain proves that Uniform can cover mobile application slices normally
 written in Swift, Kotlin, Java, Objective-C, TypeScript/React Native, Dart,
 Flutter, or platform-specific UI DSLs.
 
@@ -67,7 +67,7 @@ background tasks, mobile API clients, and device/simulator tests.
 
 ## Replacement Scope
 
-Gravity should replace mobile slices for:
+Uniform should replace mobile slices for:
 
 - screens and components,
 - API clients and offline caches,
@@ -83,7 +83,7 @@ Platform UI runtimes and store signing remain backend/package boundaries.
 
 The first complete slice is an offline ticket screen:
 
-- Gravity source declares ticket schema, screen, local store, network sync, and
+- Uniform source declares ticket schema, screen, local store, network sync, and
   notification permission.
 - Mobile checks validate lifecycle, main-thread UI updates, storage migration,
   and network capability.
@@ -110,15 +110,15 @@ permission, capability, lifecycle state, schema id, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects platform API calls without permission manifests.
+Uniform rejects platform API calls without permission manifests.
 
-Gravity rejects hidden background work.
+Uniform rejects hidden background work.
 
-Gravity rejects UI updates outside platform lifecycle/thread rules.
+Uniform rejects UI updates outside platform lifecycle/thread rules.
 
-Gravity rejects offline storage without schemas and migrations.
+Uniform rejects offline storage without schemas and migrations.
 
-Gravity rejects unchecked platform null/error interop.
+Uniform rejects unchecked platform null/error interop.
 
 ## Conformance Criteria
 

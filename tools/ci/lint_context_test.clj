@@ -10,8 +10,8 @@
 (defn utf8 [text]
   (.getBytes ^String text "UTF-8"))
 
-(def old-path (str context/source-root "gravity/bootstrap_impl/old.clj"))
-(def new-path (str context/source-root "gravity/bootstrap_impl/new.clj"))
+(def old-path (str context/source-root "uniform/bootstrap_impl/old.clj"))
+(def new-path (str context/source-root "uniform/bootstrap_impl/new.clj"))
 (defn manifest-bytes [paths]
   (utf8 (pr-str (mapv #(hash-map :resource (subs % (count context/source-root))) paths))))
 
@@ -103,8 +103,8 @@
         (is (context/whole-context-path? manifest))
         (is (= [context/bootstrap old-path new-path] (:paths plan)))
         (is (not (contains? (:namespace-by-path plan) manifest)))))
-    (doseq [unlisted [(str context/source-root "gravity/bootstrap_impl/unlisted.clj")
-                      (str context/source-root "gravity/bootstrap_impl/unlisted.edn")]]
+    (doseq [unlisted [(str context/source-root "uniform/bootstrap_impl/unlisted.clj")
+                      (str context/source-root "uniform/bootstrap_impl/unlisted.edn")]]
       (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Changed fragment is absent"
                             (context/selected-plan! read-bytes [unlisted] loader-sha))))))
 

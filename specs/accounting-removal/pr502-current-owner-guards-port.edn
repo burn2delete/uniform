@@ -30,61 +30,61 @@
      "6f6cc71be14ecb3dffa18a7566f2205d2ceb5b05"]}}
   :canonical-owner-paths
   [{:owner :effects
-    :historical-path "bootstrap/gravity/src/gravity/effects.gravity"
+    :historical-path "bootstrap/uniform/src/uniform/effects.uform"
     :historical-blob "e9ea23710ea9070da4ecfa142af4b0ba82467327"
-    :current-path "language/compiler/src/gravity/effects.gravity"
+    :current-path "language/compiler/src/uniform/effects.uform"
     :current-blob "e9ea23710ea9070da4ecfa142af4b0ba82467327"
     :historical-path-present false
     :mapping :main-relocation-preserves-source-blob}
    {:owner :emitter
-    :current-path "bootstrap/gravity/p15_s23/emitter.gravity"
+    :current-path "bootstrap/uniform/p15_s23/emitter.uform"
     :current-blob "49265674a8f79b573ed54242d83b1087158eba8c"
     :mapping :canonical-path-unchanged}]
   :current-owner-helper
-  {:path "bootstrap/clojure/test/gravity/types/ordinary_test_support.clj"
+  {:path "bootstrap/clojure/test/uniform/types/ordinary_test_support.clj"
    :blob "57da806b9303c9eb481cd86fd6ee891ec049c5b9"
-   :effects-path "language/compiler/src/gravity/effects.gravity"
-   :emitter-path "bootstrap/gravity/p15_s23/emitter.gravity"}
+   :effects-path "language/compiler/src/uniform/effects.uform"
+   :emitter-path "bootstrap/uniform/p15_s23/emitter.uform"}
   :current-test-inputs
-  [{:path "bootstrap/clojure/test/gravity/types/pr502_mixed_collection_joins_test.clj"
+  [{:path "bootstrap/clojure/test/uniform/types/pr502_mixed_collection_joins_test.clj"
     :blob "e1ac04c6d42ab276acca2b2bd7881ec0e4559601"}
-   {:path "bootstrap/clojure/test/gravity/types/bare_set_equality_mixed_ledger_test.clj"
+   {:path "bootstrap/clojure/test/uniform/types/bare_set_equality_mixed_ledger_test.clj"
     :blob "efd61129392703ae52ed3fd52d8aa59daae5cf8a"}
-   {:path "bootstrap/clojure/test/gravity/types/pr598_mixed_collection_joins_test.clj"
+   {:path "bootstrap/clojure/test/uniform/types/pr598_mixed_collection_joins_test.clj"
     :blob "68c37de5ffa742a6b9aa9e0a9b186b456c2e4b01"}
-   {:path "bootstrap/clojure/test/gravity/types/pr502_preserved_fixtures_test.clj"
+   {:path "bootstrap/clojure/test/uniform/types/pr502_preserved_fixtures_test.clj"
     :blob "81625771f209c3bf8a457c0b78ba225e7ade3b99"}
-   {:path "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.gravity"
+   {:path "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.uform"
     :blob "d86e9f560969d8e04738950c897f495c08516621"}
    {:path "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.qst"
     :blob "d86e9f560969d8e04738950c897f495c08516621"}]
   :checks
   {:c7-list-set-map-keys
-   {:command "clojure -M:dev-test --namespace gravity.types.pr502-mixed-collection-joins-test"
+   {:command "clojure -M:dev-test --namespace uniform.types.pr502-mixed-collection-joins-test"
     :tests 2 :assertions 174 :failures 0 :errors 0 :exit 0}
    :c7-bare-set
-   {:command "clojure -M:dev-test --namespace gravity.types.bare-set-equality-mixed-ledger-test"
+   {:command "clojure -M:dev-test --namespace uniform.types.bare-set-equality-mixed-ledger-test"
     :tests 2 :assertions 83 :failures 0 :errors 0 :exit 0}
    :pr598-mixed-joins
-   {:command "clojure -M:dev-test --namespace gravity.types.pr598-mixed-collection-joins-test"
+   {:command "clojure -M:dev-test --namespace uniform.types.pr598-mixed-collection-joins-test"
     :tests 3 :assertions 216 :failures 0 :errors 0 :exit 0}
    :preserved-fixture-pair
-   {:command "clojure -M:dev-test --namespace gravity.types.pr502-preserved-fixtures-test"
+   {:command "clojure -M:dev-test --namespace uniform.types.pr502-preserved-fixtures-test"
     :tests 1 :assertions 25 :failures 0 :errors 0 :exit 0}
    :effects-three-selectors
-   {:command "clojure -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact body-list-set-development-kernel --exact body-map-keys-development-kernel --exact body-bare-keyword-anchor-set-equality-development-kernel"
+   {:command "clojure -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact body-list-set-development-kernel --exact body-map-keys-development-kernel --exact body-bare-keyword-anchor-set-equality-development-kernel"
     :tests 3 :assertions 778 :failures 0 :errors 0 :exit 0}
    :boundary
-   {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test"
+   {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test"
     :tests 6 :assertions 11 :failures 0 :errors 0 :exit 0}
    :docs
-   {:command "clojure -M tools/validate_gravity_docs.clj"
+   {:command "clojure -M tools/validate_uniform_docs.clj"
     :result :passed :exit 0}
    :roadmap
    {:command "clojure -M tools/validate_full_language_roadmap.clj"
     :result :passed :exit 0}
    :pinned-clojure-lint
-   {:command "PATH=/tmp/acc08-controls-01a183dd/kondo-2025.10.23:$PATH clojure -M tools/ci/lint.clj origin/main bootstrap/clojure/test/gravity/types/bare_set_equality_mixed_ledger_test.clj bootstrap/clojure/test/gravity/types/pr502_mixed_collection_joins_test.clj bootstrap/clojure/test/gravity/types/pr502_preserved_fixtures_test.clj bootstrap/clojure/test/gravity/types/pr598_mixed_collection_joins_test.clj"
+   {:command "PATH=/tmp/acc08-controls-01a183dd/kondo-2025.10.23:$PATH clojure -M tools/ci/lint.clj origin/main bootstrap/clojure/test/uniform/types/bare_set_equality_mixed_ledger_test.clj bootstrap/clojure/test/uniform/types/pr502_mixed_collection_joins_test.clj bootstrap/clojure/test/uniform/types/pr502_preserved_fixtures_test.clj bootstrap/clojure/test/uniform/types/pr598_mixed_collection_joins_test.clj"
     :changed-file-blocking-warnings 0 :changed-file-errors 0 :exit 0}}
   :qualification
   {:ordinary-current-owner-source-and-data :bounded
@@ -128,22 +128,22 @@
   :api-arities {:row-census 8 :fact-census 4 :typed-compile-node 2}
   :budget-arguments :none}
  :changed-paths
- ["bootstrap/gravity/p15_s23/emitter.gravity"
-  "language/compiler/src/gravity/effects.gravity"
-  "bootstrap/clojure/test/gravity/types/pr502_mixed_collection_joins_test.clj"
-  "bootstrap/clojure/test/gravity/types/bare_set_equality_mixed_ledger_test.clj"
-  "bootstrap/clojure/test/gravity/types/pr502_preserved_fixtures_test.clj"
-  "bootstrap/clojure/test/gravity/types/pr598_mixed_collection_joins_test.clj"
-  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.gravity"
+ ["bootstrap/uniform/p15_s23/emitter.uform"
+  "language/compiler/src/uniform/effects.uform"
+  "bootstrap/clojure/test/uniform/types/pr502_mixed_collection_joins_test.clj"
+  "bootstrap/clojure/test/uniform/types/bare_set_equality_mixed_ledger_test.clj"
+  "bootstrap/clojure/test/uniform/types/pr502_preserved_fixtures_test.clj"
+  "bootstrap/clojure/test/uniform/types/pr598_mixed_collection_joins_test.clj"
+  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.uform"
   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.qst"]
  :blobs
- {"bootstrap/gravity/p15_s23/emitter.gravity" "49265674a8f79b573ed54242d83b1087158eba8c"
-  "language/compiler/src/gravity/effects.gravity" "e9ea23710ea9070da4ecfa142af4b0ba82467327"
-  "bootstrap/clojure/test/gravity/types/pr502_mixed_collection_joins_test.clj" "e1ac04c6d42ab276acca2b2bd7881ec0e4559601"
-  "bootstrap/clojure/test/gravity/types/bare_set_equality_mixed_ledger_test.clj" "efd61129392703ae52ed3fd52d8aa59daae5cf8a"
-  "bootstrap/clojure/test/gravity/types/pr502_preserved_fixtures_test.clj" "81625771f209c3bf8a457c0b78ba225e7ade3b99"
-  "bootstrap/clojure/test/gravity/types/pr598_mixed_collection_joins_test.clj" "68c37de5ffa742a6b9aa9e0a9b186b456c2e4b01"
-  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.gravity" "d86e9f560969d8e04738950c897f495c08516621"
+ {"bootstrap/uniform/p15_s23/emitter.uform" "49265674a8f79b573ed54242d83b1087158eba8c"
+  "language/compiler/src/uniform/effects.uform" "e9ea23710ea9070da4ecfa142af4b0ba82467327"
+  "bootstrap/clojure/test/uniform/types/pr502_mixed_collection_joins_test.clj" "e1ac04c6d42ab276acca2b2bd7881ec0e4559601"
+  "bootstrap/clojure/test/uniform/types/bare_set_equality_mixed_ledger_test.clj" "efd61129392703ae52ed3fd52d8aa59daae5cf8a"
+  "bootstrap/clojure/test/uniform/types/pr502_preserved_fixtures_test.clj" "81625771f209c3bf8a457c0b78ba225e7ade3b99"
+  "bootstrap/clojure/test/uniform/types/pr598_mixed_collection_joins_test.clj" "68c37de5ffa742a6b9aa9e0a9b186b456c2e4b01"
+  "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.uform" "d86e9f560969d8e04738950c897f495c08516621"
   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.qst" "d86e9f560969d8e04738950c897f495c08516621"}
  :source-delta
  {:emitter
@@ -164,33 +164,33 @@
  {:preserved-pair
   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality"
   :sha256 "a65f559b1bb75251268783e6addc406a5eea5359f97ea041b008157631f0f373"
-  :gravity-and-qst-byte-identical true}
+  :uniform-and-qst-byte-identical true}
  :evidence
  {:focused-tests
-  [{:namespace "gravity.types.pr502-mixed-collection-joins-test"
+  [{:namespace "uniform.types.pr502-mixed-collection-joins-test"
     :tests 2 :assertions 174 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.types.bare-set-equality-mixed-ledger-test"
+   {:namespace "uniform.types.bare-set-equality-mixed-ledger-test"
     :tests 2 :assertions 83 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.types.pr502-preserved-fixtures-test"
+   {:namespace "uniform.types.pr502-preserved-fixtures-test"
     :tests 1 :assertions 25 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.types.pr598-mixed-collection-joins-test"
+   {:namespace "uniform.types.pr598-mixed-collection-joins-test"
     :tests 3 :assertions 216 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.types.set-equality-joins-test"
+   {:namespace "uniform.types.set-equality-joins-test"
     :tests 2 :assertions 112 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.self-hosting.sh09-body-effect-test"
+   {:namespace "uniform.self-hosting.sh09-body-effect-test"
     :selector "body-list-set-development-kernel"
     :tests 1 :assertions 147 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.self-hosting.sh09-body-effect-test"
+   {:namespace "uniform.self-hosting.sh09-body-effect-test"
     :selector "body-map-keys-development-kernel"
     :tests 1 :assertions 497 :failures 0 :errors 0 :exit 0}
-   {:namespace "gravity.self-hosting.sh09-body-effect-test"
+   {:namespace "uniform.self-hosting.sh09-body-effect-test"
     :selector "body-bare-keyword-anchor-set-equality-development-kernel"
     :tests 1 :assertions 134 :failures 0 :errors 0 :exit 0}]
   :boundary
-  {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test"
+  {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test"
    :tests 6 :assertions 11 :failures 0 :errors 0 :exit 0}
   :docs
-  {:command "clojure -M tools/validate_gravity_docs.clj"
+  {:command "clojure -M tools/validate_uniform_docs.clj"
    :result :passed :exit 0}
   :roadmap
   {:command "clojure -M tools/validate_full_language_roadmap.clj"
@@ -199,7 +199,7 @@
   {:command "clojure -M tools/validate_workstream_governance.clj"
    :result :passed :exit 0}
   :lint
-  {:command "PATH=/tmp/acc08-controls-01a183dd/kondo-2025.10.23:$PATH clojure -M tools/ci/lint.clj origin/main bootstrap/clojure/test/gravity/types/pr502_mixed_collection_joins_test.clj bootstrap/clojure/test/gravity/types/bare_set_equality_mixed_ledger_test.clj bootstrap/clojure/test/gravity/types/pr502_preserved_fixtures_test.clj bootstrap/clojure/test/gravity/types/pr598_mixed_collection_joins_test.clj"
+  {:command "PATH=/tmp/acc08-controls-01a183dd/kondo-2025.10.23:$PATH clojure -M tools/ci/lint.clj origin/main bootstrap/clojure/test/uniform/types/pr502_mixed_collection_joins_test.clj bootstrap/clojure/test/uniform/types/bare_set_equality_mixed_ledger_test.clj bootstrap/clojure/test/uniform/types/pr502_preserved_fixtures_test.clj bootstrap/clojure/test/uniform/types/pr598_mixed_collection_joins_test.clj"
    :result :passed
    :changed-file-blocking-warnings 0
    :changed-file-errors 0
@@ -208,7 +208,7 @@
  :prior-bounded-review
  {:reported-by "independent bounded source review"
   :reported-scope
-  {:compiled-gravity-leaf "1/22"
+  {:compiled-uniform-leaf "1/22"
    :owner-kind-and-edge-guards "12"
    :emitter-panels ["2/83" "2/174"]
    :pair "1/25"
@@ -318,7 +318,7 @@
    :status :clean}
   :accepted-net-repair
   {:evidence-commit "2516b84c1d9e8a3b5653b12cfc7171aa62672ecf"
-   :path "bootstrap/clojure/test/gravity/macro/pipeline_test.clj"
+   :path "bootstrap/clojure/test/uniform/macro/pipeline_test.clj"
    :base-blob "c1e961617a2e0795516091a25e1a338f54004b78"
    :result-blob "2670c12834328613a0f72ba025ec9fc42c383181"
    :patch-path "/tmp/uniform-macro-public-receipt-2516.patch"
@@ -333,7 +333,7 @@
   {:base "77027c72003b636d0c475092fb01309848df9923"
    :code-checkpoint "38769f708e29604cd9a03e74fbcb2fe5a61f992d"
    :final-diff-path-count 13
-   :new-path "bootstrap/clojure/test/gravity/macro/pipeline_test.clj"
+   :new-path "bootstrap/clojure/test/uniform/macro/pipeline_test.clj"
    :preserved-source-test-fixture-blobs 8
    :receipt-paths 2}
   :origin-focused-evidence

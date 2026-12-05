@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.test` defines unit tests, conformance tests, property tests, fuzz tests, fixtures, mocks, golden artifacts, differential tests, benchmark assertions, and test reports.
+`uniform.test` defines unit tests, conformance tests, property tests, fuzz tests, fixtures, mocks, golden artifacts, differential tests, benchmark assertions, and test reports.
 It is the standard library interface to the testing strategy defined in Phase 14.
 Tests must be first-class artifacts that preserve profile, target, seed, capability, fixture, expected diagnostic, and provenance metadata.
 
@@ -53,8 +53,8 @@ Conformance tests must be able to run against seed compilers, self-hosted compil
 
 ```clojure
 (ns sample.test
-  (:require [gravity.test :as t]
-            [gravity.collections :as c])
+  (:require [uniform.test :as t]
+            [uniform.collections :as c])
   (:profile :core))
 
 (t/defproperty assoc-then-get

@@ -22,10 +22,10 @@ All eleven Phase 11 source documents were read directly:
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/ai-agentic.gravity`
-- `bootstrap/clojure/fixtures/rejected/ai-a*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/ai-agentic.uform`
+- `bootstrap/clojure/fixtures/rejected/ai-a*.uform`
 - `docs/artifacts/phase-11/ai/stage0-p11-ai-agentic-proof.edn`
 
 ## Coverage Evidence

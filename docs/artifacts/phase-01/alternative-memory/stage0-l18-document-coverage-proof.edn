@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/alternative-memory.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-altmem-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-memory.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/alternative-memory.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-altmem-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-memory.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'alternative.memory
                     :conformance-status :complete
                     :missing-families []
@@ -42,34 +42,34 @@
                     :conformance-reports 1
                     :safety-classifications 1
                     :capability-basis :selected-memory-provider-preserves-safe-code-outcomes-and-serializes-memory-facts}
- :rejected-diagnostics [{:fixture "typed-altmem-provider.gravity"
+ :rejected-diagnostics [{:fixture "typed-altmem-provider.uform"
                          :diagnostic "L18-PROVIDER"}
-                        {:fixture "typed-altmem-hidden-alloc.gravity"
+                        {:fixture "typed-altmem-hidden-alloc.uform"
                          :diagnostic "L18-HIDDEN-ALLOC"}
-                        {:fixture "typed-altmem-lifetime.gravity"
+                        {:fixture "typed-altmem-lifetime.uform"
                          :diagnostic "L18-LIFETIME"}
-                        {:fixture "typed-altmem-escape.gravity"
+                        {:fixture "typed-altmem-escape.uform"
                          :diagnostic "L18-ESCAPE"}
-                        {:fixture "typed-altmem-alias.gravity"
+                        {:fixture "typed-altmem-alias.uform"
                          :diagnostic "L18-ALIAS"}
-                        {:fixture "typed-altmem-uninit.gravity"
+                        {:fixture "typed-altmem-uninit.uform"
                          :diagnostic "L18-UNINIT"}
-                        {:fixture "typed-altmem-double-release.gravity"
+                        {:fixture "typed-altmem-double-release.uform"
                          :diagnostic "L18-DOUBLE-RELEASE"}
-                        {:fixture "typed-altmem-leak.gravity"
+                        {:fixture "typed-altmem-leak.uform"
                          :diagnostic "L18-LEAK"}
-                        {:fixture "typed-altmem-bounds.gravity"
+                        {:fixture "typed-altmem-bounds.uform"
                          :diagnostic "L18-BOUNDS"}
-                        {:fixture "typed-altmem-device-sync.gravity"
+                        {:fixture "typed-altmem-device-sync.uform"
                          :diagnostic "L18-DEVICE-SYNC"}
-                        {:fixture "typed-altmem-mmio.gravity"
+                        {:fixture "typed-altmem-mmio.uform"
                          :diagnostic "L18-MMIO"}
-                        {:fixture "typed-altmem-ffi-allocator.gravity"
+                        {:fixture "typed-altmem-ffi-allocator.uform"
                          :diagnostic "L18-FFI-ALLOCATOR"}
-                        {:fixture "typed-altmem-unsafe-audit.gravity"
+                        {:fixture "typed-altmem-unsafe-audit.uform"
                          :diagnostic "L18-UNSAFE-AUDIT"}]
- :validation [{:command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-memory.gravity"
-               :result "emitted :gravity/stage0-typed-core-artifact with complete L18 alternative memory conformance"}
+ :validation [{:command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-memory.uform"
+               :result "emitted :uniform/stage0-typed-core-artifact with complete L18 alternative memory conformance"}
               {:command "clojure -M:test"
                :result "21 tests, 904 assertions, 165 rejected fixtures"}
               {:command "clojure -M -e rejected-diagnostic-check"

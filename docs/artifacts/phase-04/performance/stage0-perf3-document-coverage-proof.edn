@@ -7,19 +7,19 @@
  :status :passed
  :implementation-surface
  {:command "specialization"
-  :entrypoint :gravity.bootstrap/specialization-file-artifact
-  :artifact-kind :gravity/stage0-specialization-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity"
+  :entrypoint :uniform.bootstrap/specialization-file-artifact
+  :artifact-kind :uniform/stage0-specialization-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/specialization-key-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-guard-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-effect-ungranted.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-hermetic.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-source-map.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-cache.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-profile-illegal.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-proof-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/specialization-variant-ambiguous.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/specialization-key-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-guard-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-effect-ungranted.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-hermetic.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-source-map.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-cache.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-profile-illegal.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-proof-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/specialization-variant-ambiguous.uform"]}
  :accepted-behavior
  ["specialization keys include behavior-affecting type, const, shape, profile, target, layout, numeric, provider, and proof facts"
   "guard predicates are emitted before variant selection"
@@ -66,7 +66,7 @@
  [{:command "clojure -M:test"
    :output "Ran 37 tests containing 1908 assertions. 0 failures, 0 errors."}
   {:command "clojure -M -e '(require ... specialization summary)'"
-   :output "{:kind :gravity/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This completes PERF3 document coverage only for the Clojure stage0 specialization artifact boundary."
   "It is not release performance, production partial evaluator breadth, backend MIR execution, or self-hosting evidence."]}

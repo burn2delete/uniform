@@ -1,12 +1,12 @@
 {
   "kind": "compiler-architecture-input",
-  "package": "gravity.phase06.compiler",
+  "package": "uniform.phase06.compiler",
   "module": "compiler-architecture-smoke",
   "pipeline_manifest": {
     "artifact_graph": {
       "source": "syntax-object-stream",
       "checked_core": "typed-effected-safe-core",
-      "mir": "gravity-mir",
+      "mir": "uniform-mir",
       "target": "hosted-c-artifact"
     },
     "backend_input": ":verified-mir",
@@ -327,7 +327,7 @@
       {
         "pass": ":build-mir",
         "input": "checked-core",
-        "output": "gravity-mir",
+        "output": "uniform-mir",
         "requires": [
           "type-facts",
           "effect-graph",
@@ -366,7 +366,7 @@
       },
       {
         "pass": ":verify-mir",
-        "input": "gravity-mir",
+        "input": "uniform-mir",
         "output": "verified-mir",
         "requires": [
           "mir-control-flow",
@@ -630,7 +630,7 @@
           "reader"
         ]
       },
-      "namespace": "gravity.user",
+      "namespace": "uniform.user",
       "phase": ":runtime",
       "profile": ":hosted",
       "hygiene": {
@@ -666,25 +666,25 @@
   },
   "namespace_analysis": {
     "binding_table": {
-      "gravity.user/hello": {
+      "uniform.user/hello": {
         "kind": ":function",
         "visibility": ":public",
         "profile": ":hosted"
       }
     },
     "dependency_graph": {
-      "gravity.user/hello": [
-        "gravity.core/+"
+      "uniform.user/hello": [
+        "uniform.core/+"
       ]
     },
     "resolved_symbols": [
-      "gravity.user/hello",
-      "gravity.core/+"
+      "uniform.user/hello",
+      "uniform.core/+"
     ],
     "profile": ":hosted"
   },
   "core_ast": {
-    "module": "gravity.user",
+    "module": "uniform.user",
     "nodes": [
       {
         "id": "core-hello",
@@ -708,9 +708,9 @@
     }
   },
   "typed_core": {
-    "module": "gravity.user",
+    "module": "uniform.user",
     "function_signatures": {
-      "gravity.user/hello": {
+      "uniform.user/hello": {
         "params": [],
         "returns": "String",
         "latent_effects": [],
@@ -805,29 +805,29 @@
     ]
   },
   "mir_module": {
-    "module": "gravity.user",
+    "module": "uniform.user",
     "source_core": "core-hello",
     "profile": ":hosted",
     "target_request": "hosted-c",
     "functions": [
       {
-        "name": "gravity.user/hello",
+        "name": "uniform.user/hello",
         "blocks": [
           "entry"
         ]
       }
     ],
     "types": {
-      "gravity.user/hello": "fn() -> String"
+      "uniform.user/hello": "fn() -> String"
     },
     "effects": {
-      "gravity.user/hello": []
+      "uniform.user/hello": []
     },
     "ownership": {
-      "gravity.user/hello": ":no-linear-state"
+      "uniform.user/hello": ":no-linear-state"
     },
     "safety": {
-      "gravity.user/hello": ":proven-safe"
+      "uniform.user/hello": ":proven-safe"
     },
     "source_origin_map": {
       "mir-op-1": "core-hello"
@@ -859,7 +859,7 @@
       },
       {
         "domain": "workflow-ir",
-        "anchor": "gravity.user/hello",
+        "anchor": "uniform.user/hello",
         "profile": ":hosted"
       }
     ],
@@ -926,7 +926,7 @@
       "profile": ":hosted"
     },
     "abi": {
-      "calling_convention": "gravity-hosted-c"
+      "calling_convention": "uniform-hosted-c"
     },
     "runtime_contracts": [
       "string-runtime"
@@ -981,7 +981,7 @@
     },
     "dependency_graph": {
       "samples/hello.grav": [
-        "gravity.core"
+        "uniform.core"
       ]
     },
     "revalidation_records": [
@@ -1004,7 +1004,7 @@
   "plugin_system": {
     "plugins": [
       {
-        "name": "gravity.phase06.trace-plugin",
+        "name": "uniform.phase06.trace-plugin",
         "manifest": {
           "api": "compiler-pass-api-v1",
           "capabilities": [
@@ -1020,7 +1020,7 @@
     ],
     "execution_traces": [
       {
-        "plugin": "gravity.phase06.trace-plugin",
+        "plugin": "uniform.phase06.trace-plugin",
         "input": "verified-mir",
         "output": "verified-mir",
         "sandbox": ":compiler-plugin-sandbox"

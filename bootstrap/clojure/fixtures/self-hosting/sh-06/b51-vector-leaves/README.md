@@ -1,6 +1,6 @@
 # SH-06 B51 Vector-Leaf Checkpoint Fixtures
 
-Every source has a byte-identical co-canonical `.gravity` / `.qst` peer.
+Every source has a byte-identical co-canonical `.uform` / `.qst` peer.
 These fixtures exercise checkpoint A only: schema-1 lexical scopes and the
 schema-15 SH-07 projection of `let` and `loop` vector binding slots.
 

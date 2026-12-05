@@ -69,8 +69,8 @@ calls.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/workflow-backend-manifest
- :backend :gravity.backend/workflow-graph
+{:artifact :uniform/workflow-backend-manifest
+ :backend :uniform.backend/workflow-graph
  :target {:runtime :durable-workflow
           :replay :event-log}
  :emits #{:workflow-graph :event-log-schema :replay-fixtures
@@ -187,17 +187,17 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects workflow graphs that depend on unrecorded clocks, randomness,
+Uniform rejects workflow graphs that depend on unrecorded clocks, randomness,
 network responses, database state, model output, or tool output.
 
-Gravity rejects schema-less workflow steps and messages.
+Uniform rejects schema-less workflow steps and messages.
 
-Gravity rejects ambient access to tools, services, databases, models, memory, or
+Uniform rejects ambient access to tools, services, databases, models, memory, or
 secrets.
 
-Gravity rejects side-effecting replay without idempotency and event-log records.
+Uniform rejects side-effecting replay without idempotency and event-log records.
 
-Gravity rejects prompt or model output as a source of policy authority.
+Uniform rejects prompt or model output as a source of policy authority.
 
 ## Conformance Criteria
 

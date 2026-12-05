@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity schemas are source-level contracts for data shape, validation,
+Uniform schemas are source-level contracts for data shape, validation,
 serialization, APIs, databases, binary formats, configuration, artifact
 manifests, workflow messages, and AI structured outputs. The source schema is
 authoritative; generated artifacts must not weaken it.
@@ -107,16 +107,16 @@ target, changed field or variant, missing policy, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects generated API or database schemas as the source of truth.
+Uniform rejects generated API or database schemas as the source of truth.
 
-Gravity rejects validators that are weaker than source schemas without a
+Uniform rejects validators that are weaker than source schemas without a
 documented narrowing projection.
 
-Gravity rejects schema evolution without compatibility records.
+Uniform rejects schema evolution without compatibility records.
 
-Gravity rejects AI structured outputs bypassing ordinary validation.
+Uniform rejects AI structured outputs bypassing ordinary validation.
 
-Gravity rejects untracked schema hashes in artifacts.
+Uniform rejects untracked schema hashes in artifacts.
 
 ## Conformance Criteria
 

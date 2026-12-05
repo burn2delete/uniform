@@ -44,7 +44,7 @@ C7, L2, D9 and the repository accounting-removal policy govern that decision.
 Eight effective source corruptions refuse restored arguments, bindings,
 refusals or telemetry, wrong descriptor kind, changed operator identity,
 changed semantic diagnostics and a substituted validator. These are inert
-source checks; no Gravity helper, Bootstrap, compiler, native provider or
+source checks; no Uniform helper, Bootstrap, compiler, native provider or
 runtime executes.
 
 Independent receipt

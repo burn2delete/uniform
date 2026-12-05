@@ -1,4 +1,0 @@
-(ns backend.b3-metadata
-  (:profile :native)
-  (:target :jvm)
-  (:metadata {:backend {:native-lowering {:fail :b3-metadata}}}))

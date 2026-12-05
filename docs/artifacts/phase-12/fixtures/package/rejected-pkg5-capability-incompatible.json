@@ -5,7 +5,7 @@
     "resolution_report": {
       "capability": ":secret/read",
       "capability_incompatible": true,
-      "dependency_id": "gravity/secret"
+      "dependency_id": "uniform/secret"
     }
   }
 }

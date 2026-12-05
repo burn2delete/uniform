@@ -13,8 +13,8 @@ Tasks: `P00-D001` through `P00-D010`
 - `docs/source-concepts.md`
 - `docs/document-sequence.md`
 - `docs/phase-00-foundation-and-thesis/README.md`
-- `tmp/pdfs/gravity-lisp-design.txt`
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `tmp/pdfs/uniform-lisp-design.txt`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`
 - `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`

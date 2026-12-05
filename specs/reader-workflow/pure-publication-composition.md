@@ -45,26 +45,26 @@ findings. Reader-owned corrections remove 24 without changing lint policy:
 explicit declarations for source-installed model functions; explicit dynamic
 alias registration via real namespace Vars; assertions around observable foreign
 callback return values; and flattening a redundant nested C2 `let` while
-retaining the same binding order and result expression. The Gravity producer,
+retaining the same binding order and result expression. The Uniform producer,
 raw verifier, policy, native admission detector, C3 consumer and Syntax source
 are unchanged by these lint corrections. The C2 change is an authored structural
 normalization, not a new independent acceptance claim.
 
 The six corrected source/test paths are:
 
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj`
-- `bootstrap/clojure/test/gravity/reader/composition_test.clj`
-- `bootstrap/clojure/test/gravity/reader/gravity_pure_text_test.clj`
-- `bootstrap/clojure/test/gravity/reader/native_admission_test.clj`
-- `bootstrap/clojure/test/gravity/reader/normal_dispatch_test.clj`
-- `bootstrap/clojure/test/gravity/reader/plan_selection_test.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00829-compiler-c2-reader-source-artifact.clj`
+- `bootstrap/clojure/test/uniform/reader/composition_test.clj`
+- `bootstrap/clojure/test/uniform/reader/uniform_pure_text_test.clj`
+- `bootstrap/clojure/test/uniform/reader/native_admission_test.clj`
+- `bootstrap/clojure/test/uniform/reader/normal_dispatch_test.clj`
+- `bootstrap/clojure/test/uniform/reader/plan_selection_test.clj`
 
 Only the affected hostile-carrier positive controls, dynamic view alias,
 selected-function closure and definition-compilation test vars were run, plus
 the language boundary: 10 tests / 106 assertions, zero failures/errors, exit 0.
 Bootstrap and Syntax namespace load indicators were false. The initial clean
 merge language-boundary check separately passed 6 / 11. No genuine Reader,
-Gravity handler, raw verifier, constructor, provider or held operation ran.
+Uniform handler, raw verifier, constructor, provider or held operation ran.
 
 The post-correction lint diagnostic reports one remaining blocking error:
 

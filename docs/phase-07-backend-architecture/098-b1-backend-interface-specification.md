@@ -7,11 +7,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The backend interface is the stable contract between verified Gravity compiler
+The backend interface is the stable contract between verified Uniform compiler
 artifacts and target emitters. Backends consume verified MIR or verified domain
 IR plus profile, target, ABI, runtime, provider, safety, proof, effect, and
 capability manifests. They emit target artifacts and metadata without changing
-Gravity semantics.
+Uniform semantics.
 
 This document defines the interface every backend implements. Concrete backend
 documents define target-specific details.
@@ -24,8 +24,8 @@ documents define target-specific details.
   bundle, and source/proof maps.
 - Backends must reject unsupported MIR operations, unsupported domain IR,
   unsupported profile behavior, missing proofs, and missing capabilities.
-- Backends must not depend on target undefined behavior for safe Gravity code.
-- Target metadata and assumptions must be justified by Gravity proof artifacts.
+- Backends must not depend on target undefined behavior for safe Uniform code.
+- Target metadata and assumptions must be justified by Uniform proof artifacts.
 - Emitted artifacts must include provenance, source/debug maps where meaningful,
   profile, target, effects, capabilities, safety evidence, unsafe audit ids,
   dependency graph, and conformance metadata.
@@ -58,10 +58,10 @@ documents define target-specific details.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/backend-manifest
- :backend :gravity.backend/interface-v1
+{:artifact :uniform/backend-manifest
+ :backend :uniform.backend/interface-v1
  :version "1"
- :accepts #{:gravity/mir :gravity/domain-ir}
+ :accepts #{:uniform/mir :uniform/domain-ir}
  :emits #{:object :library :bytecode :source :workflow-graph :hdl :query-plan}
  :requires #{:profile :target :abi :runtime :effects :capabilities :safety}
  :supports-profiles #{:core :hosted :native :firmware :kernel :gpu
@@ -78,7 +78,7 @@ kinds and feature matrices.
 A backend input packet contains:
 
 ```clojure
-{:input {:kind :gravity/mir :id optimized-mir-hash}
+{:input {:kind :uniform/mir :id optimized-mir-hash}
  :profile profile-manifest-id
  :target target-manifest-id
  :abi abi-policy-id
@@ -146,7 +146,7 @@ Backends must justify assumptions such as:
 - host exception mapping,
 - GC or no-GC behavior.
 
-The proof-to-target metadata map names the Gravity proof or certificate for each
+The proof-to-target metadata map names the Uniform proof or certificate for each
 assumption.
 
 ## Diagnostics
@@ -168,15 +168,15 @@ source span, profile, target, missing evidence, fallback status, and remediation
 
 ## Rejected Designs
 
-Gravity rejects backends that accept unchecked IR.
+Uniform rejects backends that accept unchecked IR.
 
-Gravity rejects target undefined behavior as an implementation shortcut.
+Uniform rejects target undefined behavior as an implementation shortcut.
 
-Gravity rejects backend metadata not backed by compiler evidence.
+Uniform rejects backend metadata not backed by compiler evidence.
 
-Gravity rejects emitted artifacts without provenance and safety metadata.
+Uniform rejects emitted artifacts without provenance and safety metadata.
 
-Gravity rejects backend support described only in prose.
+Uniform rejects backend support described only in prose.
 
 ## Conformance Criteria
 

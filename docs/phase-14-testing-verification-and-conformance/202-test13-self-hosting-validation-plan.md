@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines validation for the self-hosting transition. Gravity intends
+This plan defines validation for the self-hosting transition. Uniform intends
 to move reader, macroexpander, analyzer, MIR, passes, backends, package tools,
-build tools, and standard library into Gravity over time. Self-hosting is
+build tools, and standard library into Uniform over time. Self-hosting is
 accepted only when staged compilers produce equivalent artifacts, preserve
 conformance, and shrink trusted inputs with recorded provenance.
 
-Self-hosting is not complete because source is written in Gravity; it is
+Self-hosting is not complete because source is written in Uniform; it is
 complete when the staged compiler is reproducible and equivalent enough for the
 declared stage.
 
@@ -22,12 +22,12 @@ declared stage.
 Validation stages include:
 
 - seed compiler;
-- reader and macroexpander in Gravity;
-- analyzer and typed core in Gravity;
-- MIR and optimization passes in Gravity;
-- backend subset in Gravity;
-- package/build subset in Gravity;
-- standard library subset in Gravity;
+- reader and macroexpander in Uniform;
+- analyzer and typed core in Uniform;
+- MIR and optimization passes in Uniform;
+- backend subset in Uniform;
+- package/build subset in Uniform;
+- standard library subset in Uniform;
 - full self-hosted compiler candidate;
 - rebuild and compare stage.
 
@@ -68,7 +68,7 @@ Self-hosting validation emits:
 ```clojure
 (deftest stage2-rebuild-equivalence
   {:stage :stage2
-   :inputs [:gravity-source :stage1-compiler :lockfile]
+   :inputs [:uniform-source :stage1-compiler :lockfile]
    :outputs [:stage2-compiler :stdlib]
    :compare [:artifact-hash :diagnostics :conformance-report]})
 ```

@@ -248,7 +248,7 @@
         context-paths (set (:paths current-plan))
         _ (doseq [path paths :when (and context-requested?
                                         (str/ends-with? path ".clj")
-                                        (str/starts-with? path (str context/source-root "gravity/bootstrap_impl/"))
+                                        (str/starts-with? path (str context/source-root "uniform/bootstrap_impl/"))
                                         (not= context/loader path))]
             (when-not (contains? context-paths path)
               (throw (ex-info "Changed Bootstrap fragment is absent from load manifest" {:path path}))))

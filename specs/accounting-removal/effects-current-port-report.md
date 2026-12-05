@@ -35,19 +35,19 @@ migration, release, self-hosting, or seed-retirement authority.
   `7a3a2345601d2ff079578f82b86569fac84a5650`
 
 The ancestry merge uses the current-main tree and records the original PR as a
-parent only. The PR's old `effects.gravity` production tree is not replayed.
+parent only. The PR's old `effects.uform` production tree is not replayed.
 
 ## Requirements and dependencies
 
 - Effects semantics remain owned by
-  `bootstrap/gravity/src/gravity/effects.gravity`.
+  `bootstrap/uniform/src/uniform/effects.uform`.
 - C8 public forwarding remains owned by
-  `bootstrap/gravity/src/gravity/compiler/c8_effect_checker_engine.gravity`.
+  `bootstrap/uniform/src/uniform/compiler/c8_effect_checker_engine.uform`.
 - Development receipts come from the existing
-  `gravity/development-test-result-v1` runner sink.
+  `uniform/development-test-result-v1` runner sink.
 - Source and Git identity checks remain read-only. Existing SH-01 custody and
   source owners remain responsible for process admission and cleanup.
-- `.gravity` and `.qst` PMK fixtures are paired for reader and identity
+- `.uform` and `.qst` PMK fixtures are paired for reader and identity
   coverage.
 
 ## Current semantic port
@@ -90,7 +90,7 @@ are not relabeled as current evidence.
 The original retained-Git and process-binding files are not copied into the
 Effects semantic port. Their useful behavior remains owned as follows:
 
-- `gravity.resolve.selected-source-harness/prepare-inputs!` and
+- `uniform.resolve.selected-source-harness/prepare-inputs!` and
   `recheck-inputs!` already provide read-only source Git identity and drift
   refusal.
 - SH-01's `run-git-bytes!` and `*producer-git-lifecycle*` in
@@ -146,7 +146,7 @@ therefore no longer the current code-level blocker, but the downstream PMK
 composition remains unevidenced pending a bounded permitted run.
 
 The retained-Git/source-custody behavior is now connected in the actual
-current SH01 owner: `gravity.build.producer-git-observation` and its
+current SH01 owner: `uniform.build.producer-git-observation` and its
 `*producer-git-lifecycle*` bookends use the canonical retained-process APIs,
 preserve raw Process/token identity, recheck source bindings before and after
 the selected C2 observation, and retain only non-authoritative observation

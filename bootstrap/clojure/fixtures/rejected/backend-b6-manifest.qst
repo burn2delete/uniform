@@ -1,4 +1,0 @@
-(ns backend.b6-manifest
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:hosted-lowering {:fail :b6-manifest}}}))

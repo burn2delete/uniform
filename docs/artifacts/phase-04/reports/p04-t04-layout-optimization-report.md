@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 layout optimization boundary
 
 ## Capability
 
-`clojure -M:gravity layout` emits
-`:gravity/stage0-layout-optimization-artifact`.
+`clojure -M:uniform layout` emits
+`:uniform/stage0-layout-optimization-artifact`.
 
 The artifact starts from the PERF1 performance-claim artifact and then emits a
 layout manifest, alignment proof, padding and packing record, alias and
@@ -18,7 +18,7 @@ conformance results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/layout-optimization.gravity`
+- `bootstrap/clojure/fixtures/accepted/layout-optimization.uform`
 
 The fixture records an AoS-to-SoA `:Particle` layout with internal ABI,
 non-observable address identity, alias and ownership proofs, supported
@@ -50,7 +50,7 @@ Ran 38 tests containing 1938 assertions.
 
 ```text
 clojure -M -e '(require ... layout summary)'
-{:kind :gravity/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}
+{:kind :uniform/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}
 ```
 
 Proof records:

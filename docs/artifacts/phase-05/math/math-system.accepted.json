@@ -11,7 +11,7 @@
       "certificate_id": "cert/sigmoid-poly",
       "checker": {
         "independent": true,
-        "name": ":gravity-interval-checker",
+        "name": ":uniform-interval-checker",
         "replayable": true,
         "transcript_hash": "sha256:transcript",
         "version": "1"
@@ -53,7 +53,7 @@
       "source_span": {
         "column": 12,
         "line": 3,
-        "source": "fixtures/math/sigmoid.gravity"
+        "source": "fixtures/math/sigmoid.uform"
       },
       "target_assumptions": {
         "arch": ":x86-64",
@@ -134,7 +134,7 @@
       ":wasm",
       ":gpu"
     ],
-    "verifier": "gravity.math/verify-efir"
+    "verifier": "uniform.math/verify-efir"
   },
   "efir_graphs": [
     {
@@ -206,7 +206,7 @@
       ],
       "runtime_selection": {
         "efir_anchor": "efir/sigmoid",
-        "provider": "gravity.poly"
+        "provider": "uniform.poly"
       },
       "semantic_anchor": {
         "mir_ops": [
@@ -219,13 +219,13 @@
       "source_anchors": [
         {
           "origin": ":source",
-          "span": "fixtures/math/sigmoid.gravity:3:12"
+          "span": "fixtures/math/sigmoid.uform:3:12"
         }
       ],
       "source_span": {
         "column": 12,
         "line": 3,
-        "source": "fixtures/math/sigmoid.gravity"
+        "source": "fixtures/math/sigmoid.uform"
       }
     }
   ],
@@ -259,8 +259,8 @@
         ":exact-real"
       ],
       "providers": [
-        "gravity.poly",
-        "gravity.libm"
+        "uniform.poly",
+        "uniform.libm"
       ],
       "semantic_form": "(/ 1 (+ 1 (exp (- x))))"
     }
@@ -321,7 +321,7 @@
       "rounding_interval_ledger": "ledger/sigmoid-rounding-interval",
       "selected": "poly/sigmoid-degree9",
       "source_spans": [
-        "fixtures/math/sigmoid.gravity:3:12"
+        "fixtures/math/sigmoid.uform:3:12"
       ],
       "target": "llvm-x86_64-linux"
     }
@@ -357,7 +357,7 @@
         {
           "efir": "n2",
           "eml": "e2",
-          "span": "fixtures/math/sigmoid.gravity:3:12"
+          "span": "fixtures/math/sigmoid.uform:3:12"
         }
       ],
       "normalization_trace": [
@@ -391,7 +391,7 @@
       "source_span": {
         "column": 12,
         "line": 3,
-        "source": "fixtures/math/sigmoid.gravity"
+        "source": "fixtures/math/sigmoid.uform"
       },
       "trace_replayable": true
     }
@@ -501,7 +501,7 @@
       "source": {
         "efir": "efir/sigmoid",
         "eml_candidate": "candidate/sigmoid-poly",
-        "span": "fixtures/math/sigmoid.gravity:3:12"
+        "span": "fixtures/math/sigmoid.uform:3:12"
       }
     }
   ],
@@ -667,12 +667,12 @@
     "provider_mode_eligibility": [
       {
         "mode": ":certified-approx",
-        "provider": "gravity.poly",
+        "provider": "uniform.poly",
         "status": ":eligible"
       }
     ]
   },
-  "package": "gravity.math.phase05",
+  "package": "uniform.math.phase05",
   "phase": "05",
   "profile_support_matrix": [
     {
@@ -719,14 +719,14 @@
       "certificate": "cert/sigmoid-poly",
       "function": "sigmoid",
       "profile": ":native",
-      "provider": "gravity.poly",
+      "provider": "uniform.poly",
       "status": ":eligible",
       "target": "llvm-x86_64-linux"
     },
     {
       "function": "sigmoid",
       "profile": ":native",
-      "provider": "gravity.fast",
+      "provider": "uniform.fast",
       "reason": "missing certificate",
       "status": ":rejected",
       "target": "llvm-x86_64-linux"
@@ -755,8 +755,8 @@
       "replacement": "(/ (sin x) (cos x))",
       "rule_id": "rewrite/tan-via-sin-cos",
       "source": {
-        "package": "gravity.math",
-        "span": "stdlib/math/rewrite.gravity:9:1"
+        "package": "uniform.math",
+        "span": "stdlib/math/rewrite.uform:9:1"
       },
       "tree_identity_equality": false,
       "used_for_code": true

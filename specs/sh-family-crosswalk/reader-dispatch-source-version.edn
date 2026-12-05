@@ -32,8 +32,8 @@
   :applying-input-fingerprint
   "98c5fa7283ba55654d8cd4f5bce73bbcd687115d64adbccd0f2cd8fbb7362959",
   :new-standalone-owners
-  {"bootstrap/clojure/test/gravity/reader/normal_dispatch_test.clj"
-   {:namespace gravity.reader.normal-dispatch-test,
+  {"bootstrap/clojure/test/uniform/reader/normal_dispatch_test.clj"
+   {:namespace uniform.reader.normal-dispatch-test,
     :slice "SH-03",
     :owner :sh-reader}},
   :qualification

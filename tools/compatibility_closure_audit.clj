@@ -4,14 +4,14 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]
-            [gravity.digest :as digest])
+            [uniform.digest :as digest])
   (:import [java.nio.file Files LinkOption Path]))
 
-(def selection 'gravity.self-hosting.sh01-compiler-pass-manifest-compatibility-test)
+(def selection 'uniform.self-hosting.sh01-compiler-pass-manifest-compatibility-test)
 (def source-roots ["bootstrap/clojure/src" "bootstrap/clojure/test"])
-(def manifest-resource "gravity/bootstrap_impl/load_order.edn")
-(def loader-path "bootstrap/clojure/src/gravity/bootstrap_impl/loader.clj")
-(def accepted-fixture "bootstrap/clojure/fixtures/accepted/compiler-passes.gravity")
+(def manifest-resource "uniform/bootstrap_impl/load_order.edn")
+(def loader-path "bootstrap/clojure/src/uniform/bootstrap_impl/loader.clj")
+(def accepted-fixture "bootstrap/clojure/fixtures/accepted/compiler-passes.uform")
 (def ^:private no-links (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))
 
 (defn- reject! [reason data]
@@ -123,7 +123,7 @@
   ;; Syntactic literal candidates. Comments/metadata may overapproximate them;
   ;; dynamic resources and arbitrary initialization effects remain unresolved.
   (mapv second
-        (re-seq #"\"(gravity/bootstrap_impl/data/[^\"\r\n]+\.edn)\"" text)))
+        (re-seq #"\"(uniform/bootstrap_impl/data/[^\"\r\n]+\.edn)\"" text)))
 
 (defn- literal-load-inputs [root initial-paths]
   (loop [pending (vec (sort initial-paths)) visited #{} loads #{}]
@@ -189,7 +189,7 @@
                            (str (first source-roots) "/" (relative-path! resource))))
          ns-inputs (namespace-inputs root namespace)
          ;; The loader is an explicit require outside bootstrap's ns form.
-         loader-inputs (namespace-inputs root 'gravity.bootstrap-impl.loader)
+         loader-inputs (namespace-inputs root 'uniform.bootstrap-impl.loader)
          initial-paths (into (set (concat [manifest-path loader] component-paths data-paths fixtures))
                              (concat (:paths ns-inputs) (:paths loader-inputs)))
          loaded-paths (literal-load-inputs root initial-paths)
@@ -199,7 +199,7 @@
          sites (vec (mapcat #(read-sites % (slurp (.toFile (local-path! root %))))
                             (sort source-paths)))
          observations {:inputs inputs :ordered-components (mapv :resource entries)}]
-     {:schema :gravity/compatibility-dependency-observations-v1
+     {:schema :uniform/compatibility-dependency-observations-v1
       :selection namespace :authority :none :cache-narrowing-authorized? false
       :closure-complete? false
       :observation-sha256 (digest/sha256-hex (pr-str observations))
@@ -216,7 +216,7 @@
                    :atomic-read-consistency
                    :classpath-runtime-identity :manifest-backed-closure-representation]
       :representation {:current-kind :bounded-flat-explicit-inputs
-                       :policy-source "bootstrap/clojure/test/gravity/self_hosting/sh01_component_test_dependencies.clj"
+                       :policy-source "bootstrap/clojure/test/uniform/self_hosting/sh01_component_test_dependencies.clj"
                        :observed-input-count (count inputs)
                        :existing-flat-declaration-eligible? false}})))
 

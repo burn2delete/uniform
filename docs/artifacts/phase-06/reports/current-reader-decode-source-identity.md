@@ -7,7 +7,7 @@ The previously accepted fresh Syntax handoff row retains its own evidence.
 
 ## Governing population
 
-The byte-identical `.gravity` and `.qst` fixtures contain LF, CRLF and CR line
+The byte-identical `.uform` and `.qst` fixtures contain LF, CRLF and CR line
 endings, a comment, a string containing lambda and supplementary Unicode, a
 keyword, a vector, an integer and a trailing symbol. Their 48 bytes have SHA-256
 `ea247f21519aa57815624b879d3fdc991f4b85823677461713325c7cd90fe60e`.

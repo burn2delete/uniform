@@ -26,7 +26,7 @@
   ],
   "conformance": {
     "status": ":passed",
-    "suite": ":gravity.conformance/memory-arena"
+    "suite": ":uniform.conformance/memory-arena"
   },
   "device_sync_records": [
     {
@@ -58,7 +58,7 @@
   "generated_origin_chain": [
     {
       "phase": "typed-core",
-      "source": "app/buffer.gravity:14"
+      "source": "app/buffer.uform:14"
     }
   ],
   "initialization_facts": [

@@ -2,8 +2,8 @@
 
 This increment moves the existing lexical-reference/scope collector, its two
 sealed traversal helpers, four pattern-binding helpers and dependency-edge
-normalizer into gravity.resolution. D1, D2, D3, D9, L2, L3, L7, C3, C4, C5,
-C15 and TEST2 govern the boundary. Gravity-authored resolution keeps semantic
+normalizer into uniform.resolution. D1, D2, D3, D9, L2, L3, L7, C3, C4, C5,
+C15 and TEST2 govern the boundary. Uniform-authored resolution keeps semantic
 binding and graph-legality authority.
 
 Public APIs are analysis-inputs, match-pattern-binding-paths,
@@ -16,7 +16,7 @@ points and authenticated-parent/request assembly.
 
 The traversal helpers remain lexically sealed; moving them must not introduce
 replaceable helper Vars. Explicit seed operations preserve existing callback
-behavior. The stage does not require gravity.bootstrap. Receipt qualification
+behavior. The stage does not require uniform.bootstrap. Receipt qualification
 and construction drift checks must include every new stage/seed dependency.
 
 These are normalization algorithms, not complete L7 admission. Pattern typing,

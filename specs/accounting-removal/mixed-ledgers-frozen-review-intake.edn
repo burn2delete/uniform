@@ -37,11 +37,11 @@
  :census-functions 4,
  :kind :mixed-ledgers-frozen-source-review-intake,
  :changed-paths
- ["bootstrap/gravity/p15_s23/emitter.gravity"
+ ["bootstrap/uniform/p15_s23/emitter.uform"
   "specs/accounting-removal/mixed-ledgers-census.edn"
   "specs/accounting-removal/mixed-ledgers.md"
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_list_set_mixed_ledger_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_map_keys_mixed_ledger_test.clj"],
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_list_set_mixed_ledger_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_map_keys_mixed_ledger_test.clj"],
  :retired-payment-test
  :requires-independent-assertion-level-disposition,
  :base "99893151b3d0b7c3c435d5c2e6e90c03255b5951",

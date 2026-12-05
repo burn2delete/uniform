@@ -71,9 +71,9 @@ The inspector emits:
 ## Example
 
 ```bash
-gravity inspect-ir src/main.grav --stage typed-core --format json
-gravity inspect-ir src/main.grav --stage mir --show-effects --show-safety
-gravity inspect-ir --diff before.mir after.mir --verify-preservation
+uniform inspect-ir src/main.grav --stage typed-core --format json
+uniform inspect-ir src/main.grav --stage mir --show-effects --show-safety
+uniform inspect-ir --diff before.mir after.mir --verify-preservation
 ```
 
 ## Rejection Rules

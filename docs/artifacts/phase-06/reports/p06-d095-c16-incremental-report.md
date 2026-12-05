@@ -13,14 +13,14 @@ Status: complete (stage0 C16 incremental compilation document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c16-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c16-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d095-c16-incremental-proof.edn`
 
 The `compiler-c16-incremental` command emits
-`:gravity/stage0-c16-incremental-compilation-artifact` from the current C15
+`:uniform/stage0-c16-incremental-compilation-artifact` from the current C15
 diagnostics artifact. It records an incremental dependency graph, cache key
 schema, stage cache keys, cache entries, invalidation trace, artifact reuse
 report, revalidation report, stale-proof and stale-diagnostic rejection reports,
@@ -31,13 +31,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity
+clojure -M:uniform compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c16-incremental-compilation-artifact,
+{:kind :uniform/stage0-c16-incremental-compilation-artifact,
  :task "P06-D095",
  :status :complete,
  :graph-nodes 15,

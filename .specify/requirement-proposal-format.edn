@@ -1,4 +1,4 @@
-{:kind :gravity/noncanonical-requirement-proposal-format
+{:kind :uniform/noncanonical-requirement-proposal-format
  :version 1
  :authority :discovery-and-semantic-proposal-only
  :source-baseline "a1b991be499d50579a8b4366976c519ae8949224"

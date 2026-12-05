@@ -12,7 +12,7 @@
    :refused-complete-source-equation true}
   {:case :wrong-validator, :refused-complete-source-equation true}],
  :path
- "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+ "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
  :caller
  {:owner sh08-tc-products-with-source-forms,
   :historical-call
@@ -51,7 +51,7 @@
   :no-whole-PR569-ACC01-PR502-closure],
  :execution
  {:reader-eval false,
-  :Gravity-Bootstrap-helper-native-compiler-runtime :UNRUN},
+  :Uniform-Bootstrap-helper-native-compiler-runtime :UNRUN},
  :historical-file-sha256
  "e5970116147c0acc0ee13e6b90d36b27fd9ca5342c658214b5c808d0f024b75e",
  :unit [defn sh08-vf-inferred-call],
@@ -65,7 +65,7 @@
    :work-count used},
   :retained-semantic-predicate
   (if
-   (= :gravity.type/applied-vector-first (get descriptor :kind))
+   (= :uniform.type/applied-vector-first (get descriptor :kind))
    (if
     (= descriptor (get types (get call :operator-node-id)))
     (= (get descriptor :result-type) (get types (get node :node-id)))

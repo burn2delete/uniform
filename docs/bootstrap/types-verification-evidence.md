@@ -6,7 +6,7 @@ increment. The original control is clean main
 2f51295b36528c70bc1a493cbc0cb1825bc09015, in the Analysis checkout.
 
 Three existing function bodies move unchanged from
-gravity.c7-type-checker.verification to gravity.types:
+uniform.c7-type-checker.verification to uniform.types:
 typed-core-verifier-report, type-capability-proof and validate!. The old
 namespace forwards the same arguments. Inputs are explicit native nodes, type
 facts, constraints, function/dynamic/cast/generic/dispatch/schema/layout records,
@@ -24,7 +24,7 @@ source admission, migration, release, self-hosting and seed retirement remain
 outside this increment. No frozen Reader route or previously refused hosted
 source owner is retried.
 
-The before producer compiles the current Gravity C7 source through the ordinary
+The before producer compiles the current Uniform C7 source through the ordinary
 fixed-seed development compiler. It executes the resulting plan against retained
 paired primitive Core products, accepts their type results, passes replay and
 rejects a tampered type table. The retained Core is historical input, not fresh

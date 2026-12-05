@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The compatibility policy defines what Gravity promises not to break once a contract is stable.
+The compatibility policy defines what Uniform promises not to break once a contract is stable.
 Compatibility covers source code, macro expansion, type behavior, effect behavior, capability requirements, diagnostics, artifact schemas, package manifests, profile availability, runtime behavior, and conformance fixtures.
-Gravity cannot treat compatibility as only syntax-level source acceptance because the language is artifact-oriented and profile-aware.
+Uniform cannot treat compatibility as only syntax-level source acceptance because the language is artifact-oriented and profile-aware.
 
 Compatibility is evaluated against a declared baseline release and target/profile matrix.
 A change can be compatible for one profile and breaking for another.
@@ -58,7 +58,7 @@ Those distinctions must be explicit.
 ```clojure
 {:id "COMPAT-0001"
  :change "STD9/request-timeout-required"
- :baseline "gravity-0.8"
+ :baseline "uniform-0.8"
  :profiles #{:hosted :native :distributed}
  :targets #{:jvm :wasm-component :native-elf}
  :surfaces #{:source :effect :diagnostic :artifact}

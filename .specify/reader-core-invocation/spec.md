@@ -26,7 +26,7 @@ D1 pass boundaries and D9 evidence obligations remain unchanged.
 
 The public Core API accepts exactly `{}` or `{:reader :development-current}`.
 The explicit development selection follows host-owned invocation context through
-Reader, Syntax, Macro, Resolver and Core. Real `.gravity` and `.qst` sources
+Reader, Syntax, Macro, Resolver and Core. Real `.uform` and `.qst` sources
 produce Core artifacts accepted by the unchanged fresh verifier. Accepted
 products retain actual reader revision, source identity and provenance; current
 source remains development-unadmitted. Both public CLI products are checked.
@@ -70,6 +70,6 @@ future full-owner replay; no full-owner acceptance is claimed here.
 ## Implementation naming review
 
 New tests, if needed, use semantic names such as `reader_core_invocation_test.clj`
-and `gravity.reader-core-invocation-test`. Existing numbered adapter paths and
+and `uniform.reader-core-invocation-test`. Existing numbered adapter paths and
 compatibility identifiers remain legacy locators, not templates for new names.
 Follow the merged [semantic naming guidance](https://github.com/burn2delete/uniform/blob/77d6e29ee780c6329acf80ae6d6563c05be21cc1/.specify/semantic-names.md).

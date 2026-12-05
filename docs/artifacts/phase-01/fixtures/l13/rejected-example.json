@@ -41,7 +41,7 @@
         }
       ],
       "layer": 0,
-      "name": "gravity.core",
+      "name": "uniform.core",
       "profiles": [
         ":core",
         ":native"

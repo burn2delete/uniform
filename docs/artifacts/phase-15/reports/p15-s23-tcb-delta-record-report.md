@@ -17,9 +17,9 @@ TCB delta record id: `sha256:489107de74ae9c8c9d8a9390378f49d44ae6bd8d094d6339632
 
 ## Capability Proven
 
-`p15-s23-tcb-delta-record` verifies the Gravity-authored
-`:gravity/trusted-computing-base-delta-record` contract in
-`bootstrap/gravity/p15_s23/compiler.gravity`.
+`p15-s23-tcb-delta-record` verifies the Uniform-authored
+`:uniform/trusted-computing-base-delta-record` contract in
+`bootstrap/uniform/p15_s23/compiler.uform`.
 
 The artifact records baseline and current TCB inventories for the current
 Clojure-seed candidate, classifies the delta, links required compiler,
@@ -36,8 +36,8 @@ evidence control count is 7, `:whole-language-tcb-reduced? false`,
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-tcb-delta-record bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:ee0dedc52f9172c43d1c7fa60e733fda72bae856f51b4fc54926779ba4db2d70`, proof id `sha256:91157bc11567bf09bbb60cc1213f66b11af05f76a4532b029f365d1ce5d1b721`, TCB delta record id `sha256:489107de74ae9c8c9d8a9390378f49d44ae6bd8d094d6339632f51f2901dbecc`, five baseline trusted components, five current residual trusted components, seven evidence controls, `:whole-language-tcb-reduced? false`, `:clojure-seed-still-trusted? true`, `:no-unaccounted-trusted-components? true`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records TCB delta evidence for `P15S23012`, records unsafe audit evidence for `P15S23013`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
+- `clojure -M:uniform p15-s23-tcb-delta-record bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:ee0dedc52f9172c43d1c7fa60e733fda72bae856f51b4fc54926779ba4db2d70`, proof id `sha256:91157bc11567bf09bbb60cc1213f66b11af05f76a4532b029f365d1ce5d1b721`, TCB delta record id `sha256:489107de74ae9c8c9d8a9390378f49d44ae6bd8d094d6339632f51f2901dbecc`, five baseline trusted components, five current residual trusted components, seven evidence controls, `:whole-language-tcb-reduced? false`, `:clojure-seed-still-trusted? true`, `:no-unaccounted-trusted-components? true`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records TCB delta evidence for `P15S23012`, records unsafe audit evidence for `P15S23013`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
 
 ## Rejected Proofs
 

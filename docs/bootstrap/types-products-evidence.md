@@ -3,8 +3,8 @@
 ## Scope and contracts
 
 D1, D2, D3, D8, D9, L5, L17, C1, C7, C15, BOOT8 and TEST2 govern this
-extraction. Seven existing implementations in gravity.c7-type-checker.inference
-move to gravity.types: literal-type, node-operator, node-type, type-fact,
+extraction. Seven existing implementations in uniform.c7-type-checker.inference
+move to uniform.types: literal-type, node-operator, node-type, type-fact,
 type-environment, constraint-ledger and function-table. Existing arities and
 compatibility interposition remain intact.
 
@@ -16,7 +16,7 @@ typing proofs. Fixed Dynamic, layout, ownership, throws and status labels do
 not prove the corresponding legality or authority. No semantic expansion or
 accounting requirement is proposed.
 
-Gravity C7 remains the semantic owner. Source acquisition, full hosted artifact
+Uniform C7 remains the semantic owner. Source acquisition, full hosted artifact
 assembly and existing C7 verifier diagnostics remain with their current owners.
 The new stage consumes no Bootstrap, CLI, release or downstream checker API.
 
@@ -32,7 +32,7 @@ execution at a later committed HEAD.
 ## Ownership, API and dependency direction
 
 All seven public builders have exactly their former bodies and arities. The
-old inference namespace now forwards the same arguments into gravity.types.
+old inference namespace now forwards the same arguments into uniform.types.
 The new namespace imports neither Bootstrap nor the C7 facade, and uses no
 dynamic discovery. Classifier callbacks remain explicit existing arguments;
 there are no new operation ports or native-ingress checks. Every API declares
@@ -52,7 +52,7 @@ remain outside this partial API.
 
 ## Refused hosted source control
 
-The attempted hosted compiler-c7-type-checker.gravity source control stops
+The attempted hosted compiler-c7-type-checker.uform source control stops
 before producing its artifact with C2-HASH and missing field
 exact-regular-pinned-sh03-reader-source. It observes the current Reader at
 236870 bytes against the frozen 231576-byte expectation. The failed observation
@@ -107,7 +107,7 @@ seven compatibility entry points and nested interposition checks. It passes
 4 / 82; this is not a fresh source-to-effect composition claim. Language
 boundary passes 6 / 11. Direct lint on all three changed Clojure files has zero
 warnings/errors. Structural conservation checks all seven bodies/arities and
-wrappers; existing C7 assembly, contract, diagnostics, verifier, Gravity sources,
+wrappers; existing C7 assembly, contract, diagnostics, verifier, Uniform sources,
 pins and shared CI remain unchanged.
 
 Temporary evidence scripts had scope/reader-delimiter corrections before their

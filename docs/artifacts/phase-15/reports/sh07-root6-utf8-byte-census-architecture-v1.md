@@ -7,7 +7,7 @@ Date: 2026-08-31
 ## Purpose
 
 This architecture-only decision closes one bounded SH-07/Root-6 replay gap.
-The current Gravity helper `sh07-utf8-byte-count` returns four times the host
+The current Uniform helper `sh07-utf8-byte-count` returns four times the host
 string carrier length because the Stage2 subset lacks exact character-to-code
 point observation. That conservative upper bound can reject legal carriers and
 cannot independently replay exact aggregate scalar-byte census at the governed
@@ -56,8 +56,8 @@ The governing contracts are `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`,
 `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Preserved authority and bounds
 
@@ -100,7 +100,7 @@ The seam is:
 name             sh07-observe-utf8-byte-count
 positional arity 3
 arguments        [text observed-before maximum]
-text             one exact Gravity string
+text             one exact Uniform string
 observed-before  exact integer, 0 <= observed-before <= maximum
 maximum          exact integer, 0 <= maximum <= 1073741824
 effects          #{}
@@ -112,7 +112,7 @@ Its compiler/runtime type is:
 ```clojure
 [:fn [:string :nonnegative-exact-integer :nonnegative-exact-integer]
  [:record
-  {:artifact :gravity/sh07-utf8-byte-observation-v1
+  {:artifact :uniform/sh07-utf8-byte-observation-v1
    :status [:enum :accepted :rejected]
    :reason [:maybe-keyword]
    :maximum :nonnegative-exact-integer
@@ -127,7 +127,7 @@ The result always has exactly those nine keys. Its variants are:
 
 ```clojure
 accepted
-{:artifact :gravity/sh07-utf8-byte-observation-v1
+{:artifact :uniform/sh07-utf8-byte-observation-v1
  :status :accepted
  :reason nil
  :maximum maximum
@@ -138,7 +138,7 @@ accepted
  :unicode-scalars-scanned exact-input-scalar-count}
 
 limit rejection
-{:artifact :gravity/sh07-utf8-byte-observation-v1
+{:artifact :uniform/sh07-utf8-byte-observation-v1
  :status :rejected
  :reason :utf8-byte-limit
  :maximum maximum
@@ -149,7 +149,7 @@ limit rejection
  :unicode-scalars-scanned scalar-count-before-offender}
 
 Unicode rejection
-{:artifact :gravity/sh07-utf8-byte-observation-v1
+{:artifact :uniform/sh07-utf8-byte-observation-v1
  :status :rejected
  :reason :invalid-unicode-scalar-sequence
  :maximum maximum
@@ -182,7 +182,7 @@ carrier path, ordering key, digest, text, encoded bytes, or partial encoding.
 
 ## Strict Unicode and UTF-8 algorithm
 
-The semantic input is a Gravity Unicode-scalar string. A UTF-16-backed runtime
+The semantic input is a Uniform Unicode-scalar string. A UTF-16-backed runtime
 must independently prove that its carrier is a valid encoding of that string.
 The exact prospective scan starts at UTF-16 index zero, scalar count zero, and
 `observed-after = observed-before`.

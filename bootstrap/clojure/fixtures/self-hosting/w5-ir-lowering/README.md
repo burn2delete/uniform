@@ -1,6 +1,6 @@
 # W5 Slice C MIR and lowering execution
 
-This bounded `:meta` leaf consumes supplied C11 Gravity MIR, C12 domain-IR
+This bounded `:meta` leaf consumes supplied C11 Uniform MIR, C12 domain-IR
 anchors, C13 optimization contracts and invalidation records, C14 lowering
 requests, and C15 structured diagnostics. The executable verifier is
 deterministic and data-only: it does not invoke LLVM, native code, a JVM
@@ -22,7 +22,7 @@ optimization proof, target tuple, ABI, Stage10a executable continuity,
 diagnostic schema, artifact/schema/profile identity, and substituted result.
 Diagnostics preserve stable rules, primary and related spans, origins,
 structured facts, and remediation. Request constructors require the actual
-source path, extension, and kind; `.gravity`/`:gravity` and `.qst`/`:qst`
+source path, extension, and kind; `.uform`/`:uniform` and `.qst`/`:qst`
 provenance are checked as separate executable cases. Rejected mutators also
 swap each actual path suffix while leaving its declared extension and kind
 unchanged; this is a stable `C15-ORIGIN` failure.
@@ -32,7 +32,7 @@ fallback. Unsupported targets are the ordered vector
 `[:darwin :darwin-arm64 :darwin-x86_64 :windows]`; each target explicitly has
 `:invokes-clojure? false`, `:links-jvm? false`, and `:fallback? false`. Seed is
 true; public, self-hosted, release, executable-continuity, and full-language
-credit claims are false. The `.gravity` and `.qst` fixture pairs are
+credit claims are false. The `.uform` and `.qst` fixture pairs are
 byte-identical co-canonical inputs.
 
 No full-language or 240-document completion credit is claimed. Static audits

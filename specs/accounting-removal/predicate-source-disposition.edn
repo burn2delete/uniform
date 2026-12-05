@@ -187,7 +187,7 @@
    "c9451f0ad9c42543f540139d57b3304c89049519f8683f7ffec790343a1d4d11"}],
  :method
  {:reader-eval false,
-  :gravity-code-evaluated false,
+  :uniform-code-evaluated false,
   :normalization :explicit-listed-symbol-correspondence,
   :not-normalized
   [:numbers :keywords :argument-lists :descriptor-values],
@@ -195,18 +195,18 @@
  :preserved-head "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637"}],
  :original-test
  {:path
-  "bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj",
   :sha256
   "90c2ccf628933dcedb370f1a8213b5492bd03a9a1455a0a7603e9fb724a0df30",
   :executed false},
@@ -230,7 +230,7 @@
  :decision :awaiting-independent-source-disposition,
  :families
  [{:family "mapp",
-   :descriptor-kind :gravity.type/applied-map-predicate,
+   :descriptor-kind :uniform.type/applied-map-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -279,7 +279,7 @@
      "ec9efe510e9be324a9302b339b675a581193b39b72554dc36e330429349e8279",
      :get-mutation-detected true}]}
   {:family "setp",
-   :descriptor-kind :gravity.type/applied-set-predicate,
+   :descriptor-kind :uniform.type/applied-set-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -328,7 +328,7 @@
      "d59fda9721ec4d518371b1cafd92fc44911f0c8185a6fece5846516d506309e8",
      :get-mutation-detected true}]}
   {:family "listp",
-   :descriptor-kind :gravity.type/applied-list-predicate,
+   :descriptor-kind :uniform.type/applied-list-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -377,7 +377,7 @@
      "2577da672a20735e07e4cc74f9b0774252537bd368aeefcfb6b1bb89fe04bea0",
      :get-mutation-detected true}]}
   {:family "symp",
-   :descriptor-kind :gravity.type/applied-symbol-predicate,
+   :descriptor-kind :uniform.type/applied-symbol-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -426,7 +426,7 @@
      "f85a24ef6e51343e14f788fd4623b296131d224e79e692d724f3c3d090cd7033",
      :get-mutation-detected true}]}
   {:family "boolp",
-   :descriptor-kind :gravity.type/applied-boolean-predicate,
+   :descriptor-kind :uniform.type/applied-boolean-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -475,7 +475,7 @@
      "78e51e8440ffd0a0bcf2e8f66a9a0652687b22425a379802977957550be149c2",
      :get-mutation-detected true}]}
   {:family "chp",
-   :descriptor-kind :gravity.type/applied-character-predicate,
+   :descriptor-kind :uniform.type/applied-character-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -525,7 +525,7 @@
      "e26f85168afb251512d800221c9e89a7bac540c29d6bd15ec92a4e394a76c24c",
      :get-mutation-detected true}]}
   {:family "nilp",
-   :descriptor-kind :gravity.type/applied-nil-predicate,
+   :descriptor-kind :uniform.type/applied-nil-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -575,7 +575,7 @@
      "4a49cc561779127e386c0a77f2ae127c1b0d08d8a20c8e49f149fb06a0cd077a",
      :get-mutation-detected true}]}
   {:family "kp",
-   :descriptor-kind :gravity.type/applied-keyword-predicate,
+   :descriptor-kind :uniform.type/applied-keyword-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -624,7 +624,7 @@
      "efa68cd0c708774fbe3326436a75a8c6a6fad4ab00b1fc75c07fa80ab4be0794",
      :get-mutation-detected true}]}
   {:family "strp",
-   :descriptor-kind :gravity.type/applied-string-predicate,
+   :descriptor-kind :uniform.type/applied-string-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -673,7 +673,7 @@
      "a0d717440649e33419e5d7a22571cee16cb6e6dcf2529d222dbd634191e88474",
      :get-mutation-detected true}]}
   {:family "ip",
-   :descriptor-kind :gravity.type/applied-integer-predicate,
+   :descriptor-kind :uniform.type/applied-integer-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects
@@ -722,7 +722,7 @@
      "f5c4a129085df11a7ff09f7ab670a4378b50d947b405a6f8346e3962f169595d",
      :get-mutation-detected true}]}
   {:family "vp",
-   :descriptor-kind :gravity.type/applied-vector-predicate,
+   :descriptor-kind :uniform.type/applied-vector-predicate,
    :descriptor-keys
    #{:capabilities
      :latent-effects

@@ -8,7 +8,7 @@ Exact base tree: `b692650dea63da1ce1e207008c18f4f12f935676`
 
 ## Purpose
 
-This report freezes the smallest complete architecture for simplifying Gravity
+This report freezes the smallest complete architecture for simplifying Uniform
 development and SH-07 verification. It introduces one closed execution-plan
 engine, two explicit lanes, one authenticated compiler-artifact pipeline, one
 reviewed verification manifest, and a parity-gated retirement process. Existing
@@ -28,7 +28,7 @@ ownership records, `sh07_proof_contract.edn`, and workstream governance.
 ## Current status and measured baseline
 
 At this base, 7 of 30 SH slices are complete, 6 of 30 have executable
-Gravity-owned implementations, 7 of 30 retain Clojure in the claimed execution
+Uniform-owned implementations, 7 of 30 retain Clojure in the claimed execution
 boundary, 4 of 30 are blocked, and the highest continuous completed prefix is
 SH-00 through SH-06. SH-07 remains partial.
 
@@ -39,7 +39,7 @@ worktree. They are observations, not performance evidence:
 | --- | ---: | ---: |
 | Empty Clojure JVM, `-J-Xmx512m` | 1.02 s | 104,742,912 bytes |
 | Repository snapshot | 1.86 s process; 1,091.652 ms call | 389,349,376 bytes; 7,807 paths |
-| C2 artifact for accepted `hello.gravity` | 10.10 s process; 3,590.176 ms construction after require | 1,211,760,640 bytes |
+| C2 artifact for accepted `hello.uform` | 10.10 s process; 3,590.176 ms construction after require | 1,211,760,640 bytes |
 | One exact CLI presentation test through the iteration runner | 6.71 s process; 5 ms test | 1,123,713,024 bytes |
 | One exact bounded-runner receipt test | 6.44 s process; 21 ms test | 1,128,464,384 bytes |
 | Clojure parent launching an empty child JVM | 342.180 ms | exit 0 |

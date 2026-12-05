@@ -1,3 +1,0 @@
-(ns self-hosting.sh08.local-runtime-map-result-type
-  (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn invalid [] :- String {:value "value"})

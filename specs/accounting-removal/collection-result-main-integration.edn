@@ -89,7 +89,7 @@
   "04c6cd3571b49102f954740328b2e011582c7508e31aacb319b35b10fd229ef9",
   :new-execution false,
   :paths
-  {"bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  {"bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
    {:mode-blob "100644 blob fb54a75a6ef0aaab4d8f504f1ee0d748c3af0b0a",
     :sha256
     "48d3fcaa665f273361c098890ab1d326e51fd84eee4f588827cd020f6f698de1"},
@@ -183,7 +183,7 @@
   :reachable-from-origin-main true,
   :tree-identical-to-reviewed-candidate true,
   :changed-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
    "specs/accounting-removal/collection-result-controls-census.edn"
    "specs/accounting-removal/collection-result-controls.md"]},
  :base "ce4f0f42774486ee7e0f8791f51e8f0e9b8898ea",

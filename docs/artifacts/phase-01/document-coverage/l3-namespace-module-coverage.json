@@ -9,7 +9,7 @@
         "public API manifest",
         "content hashes"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/namespace/accepted-server-module.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/namespace/accepted-server-module.uform"
     }
   ],
   "document": "L3",
@@ -17,15 +17,15 @@
   "rejected": [
     {
       "diagnostic": "L3-EFFECT-WIDEN",
-      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-effect-widen.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-effect-widen.uform"
     },
     {
       "diagnostic": "L3-PRIVATE-IMPORT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-private-import.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-private-import.uform"
     },
     {
       "diagnostic": "L3-AMBIGUOUS-NAME",
-      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-ambiguous-name.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l3/rejected-ambiguous-name.uform"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "kind": "unsafe-audit-input",
   "document": "SAFE6",
-  "package": "gravity.runtime",
-  "module": "gravity.runtime.memory",
+  "package": "uniform.runtime",
+  "module": "uniform.runtime.memory",
   "profile": ":native",
   "target": ":generic-native",
   "declared_capabilities": [
@@ -58,12 +58,12 @@
       "id": "island/raw-malloc",
       "operation": ":raw/malloc",
       "source_span": {
-        "source": "runtime/memory.gravity",
+        "source": "runtime/memory.uform",
         "line": 41,
         "column": 3
       },
-      "package": "gravity.runtime",
-      "namespace": "gravity.runtime.memory",
+      "package": "uniform.runtime",
+      "namespace": "uniform.runtime.memory",
       "active_profile": ":native",
       "target": ":generic-native",
       "reason": ":call-audited-c-allocator",
@@ -110,26 +110,26 @@
       "id": "island/generated-simd-load",
       "operation": ":unchecked-simd-load",
       "source_span": {
-        "source": "runtime/simd.gravity",
+        "source": "runtime/simd.uform",
         "line": 55,
         "column": 7
       },
       "generated": true,
-      "generator": "gravity.simd/vectorize",
+      "generator": "uniform.simd/vectorize",
       "source_form": "(simd-load-checked bytes offset)",
       "generated_origin": [
         {
-          "generator": "gravity.simd/vectorize",
+          "generator": "uniform.simd/vectorize",
           "source_span": {
-            "source": "runtime/simd.gravity",
+            "source": "runtime/simd.uform",
             "line": 52,
             "column": 3
           },
           "artifact": "macro-expansion:simd-load"
         }
       ],
-      "package": "gravity.runtime",
-      "namespace": "gravity.runtime.simd",
+      "package": "uniform.runtime",
+      "namespace": "uniform.runtime.simd",
       "active_profile": ":native",
       "target": ":x86_64-avx2",
       "reason": ":vectorized-bounds-checked-load",
@@ -174,7 +174,7 @@
   ],
   "dependency_summaries": [
     {
-      "id": "gravity.memory.provider.c",
+      "id": "uniform.memory.provider.c",
       "unsafe_island_count": 1,
       "operation_families": [
         ":raw/malloc"
@@ -192,7 +192,7 @@
         ":ffi/c"
       ],
       "source_span": {
-        "source": "package.gravity",
+        "source": "package.uform",
         "line": 8,
         "column": 3
       }

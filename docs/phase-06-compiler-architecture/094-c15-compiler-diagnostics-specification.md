@@ -56,7 +56,7 @@ whose compiler output is auditable data.
 ## Diagnostic Shape
 
 ```clojure
-{:artifact :gravity/diagnostic
+{:artifact :uniform/diagnostic
  :diagnostic-id diagnostic-hash
  :rule :C8-CAPABILITY
  :severity :error
@@ -218,15 +218,15 @@ field, artifact id, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects diagnostics as plain strings.
+Uniform rejects diagnostics as plain strings.
 
-Gravity rejects generated-code diagnostics that hide the source producer.
+Uniform rejects generated-code diagnostics that hide the source producer.
 
-Gravity rejects diagnostic ids tied to wording.
+Uniform rejects diagnostic ids tied to wording.
 
-Gravity rejects diagnostics that leak secret values.
+Uniform rejects diagnostics that leak secret values.
 
-Gravity rejects golden tests that depend only on localized prose.
+Uniform rejects golden tests that depend only on localized prose.
 
 ## Conformance Criteria
 

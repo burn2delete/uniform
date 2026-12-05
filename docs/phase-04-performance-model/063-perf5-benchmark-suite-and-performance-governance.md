@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Benchmarks turn performance claims into reviewable evidence. Gravity benchmark
+Benchmarks turn performance claims into reviewable evidence. Uniform benchmark
 suites must capture workload, profile, target, environment, measurement method,
 statistics, correctness gates, safety gates, acceptance thresholds, and baseline
 governance.
@@ -156,15 +156,15 @@ environment fingerprint, sample summary, threshold, and gate state.
 
 ## Rejected Designs
 
-Gravity rejects performance claims without benchmark metadata.
+Uniform rejects performance claims without benchmark metadata.
 
-Gravity rejects accepting speedups before safety and correctness gates.
+Uniform rejects accepting speedups before safety and correctness gates.
 
-Gravity rejects baseline updates without review.
+Uniform rejects baseline updates without review.
 
-Gravity rejects comparing measurements across incompatible target fingerprints.
+Uniform rejects comparing measurements across incompatible target fingerprints.
 
-Gravity rejects using single samples as release gates.
+Uniform rejects using single samples as release gates.
 
 ## Conformance Criteria
 

@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R1 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity`
-- rejected `runtime-r1-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform`
+- rejected `runtime-r1-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d112-r1-runtime-architecture-proof.edn`
 
 The `runtime-r1-document` command emits
-`:gravity/stage0-r1-runtime-architecture-document-artifact` from the current
+`:uniform/stage0-r1-runtime-architecture-document-artifact` from the current
 P08-T01 runtime-selection artifact. It records R1 requirements coverage,
 rejected-design coverage, conformance criteria coverage, an R1 diagnostic
 stream, document-specific results, and capability-based proof.
@@ -26,13 +26,13 @@ stream, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
+clojure -M:uniform runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-r1-runtime-architecture-document-artifact,
+{:kind :uniform/stage0-r1-runtime-architecture-document-artifact,
  :task "P08-D112",
  :diagnostics 9,
  :proof :complete}

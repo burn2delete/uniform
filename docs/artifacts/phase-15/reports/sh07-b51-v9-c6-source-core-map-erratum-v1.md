@@ -15,9 +15,9 @@ The human authorized a separately governed producer prerequisite on
 source maps do not classify every consumed form. The producer must declare
 those dispositions during actual lowering before the consumer can use them.
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-v9-c6-source-core-map-erratum-v1",
   "invariant_family": "architecture/compiler/c6-source-core-mapping-prerequisite",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-v9-c6-source-core-map-erratum-v1.md",
@@ -46,7 +46,7 @@ at commit `71bff162effa4dc11f456aa0c02f786536a95b82`, tree
 `08419374c8255df6b0495a99873bc3532475ff1a`; it is diagnostic history only.
 
 A read-only real C2-C6 probe on unchanged main accepted the existing
-`macro-def-fn-literals.gravity` fixture: 49 request forms, 21 core nodes, 21
+`macro-def-fn-literals.uform` fixture: 49 request forms, 21 core nodes, 21
 source-map records, 28 forms without a source-map record, and two generated
 nodes. Node/source-map origin equality and schema-16 template/resolved replay
 passed. The fixture bytes match its Git blob and source-revision hash
@@ -82,8 +82,8 @@ domain or purpose is authorized by this supersession.
 These are the only V9 supersessions.
 
 Register exactly one new checked-core purpose, `:sh07-source-core-map-id`, and
-its inner sidecar domain `:gravity/sh07-source-core-map-v1`. This is an explicit
-extension of the inherited checked-core `:gravity/sh07-declared-digest-v1`
+its inner sidecar domain `:uniform/sh07-source-core-map-v1`. This is an explicit
+extension of the inherited checked-core `:uniform/sh07-declared-digest-v1`
 equation in V9's identity classification; it is not a new V9 H tag or an
 unregistered inherited-domain exception. The outer algorithm and closed
 payload `{:domain :purpose :preimage}` remain unchanged. Only the specified
@@ -150,9 +150,9 @@ The preimage has exactly these keys:
   :module-assembly-manifest :root-form-ids :core-artifact-id :records}
 ```
 
-Its artifact is `:gravity/sh07-source-core-map`, schema is 1, rule version is
+Its artifact is `:uniform/sh07-source-core-map`, schema is 1, rule version is
 `:sh07-source-core-map-v1`, and domain is
-`:gravity/sh07-source-core-map-v1`. The core ID and row node IDs are
+`:uniform/sh07-source-core-map-v1`. The core ID and row node IDs are
 backward controlled references in D, then real IDs after resolution. The
 resolved artifact adds only `:artifact-id`, exactly Z's sidecar digest. A row
 has exactly these keys:
@@ -251,14 +251,14 @@ its ID exists somewhere in RC.
 The complete raw sidecar remains the final `:sh07-source-core-map-id` preimage
 in `:generated-digest-carrier` / `:module-digest-requests`; its real ID remains
 the corresponding final `:resolved-digests` value. Public boundary slots are
-`:digest-requests` and `:resolved-digests`. The Gravity resolver/validator
+`:digest-requests` and `:resolved-digests`. The Uniform resolver/validator
 reconstructs the closed resolved artifact from these exact slots; transient
 state or a caller-supplied approval flag is not transport.
 
 ## Exact resolver and verifier interfaces
 
 `sh07-resolve-source-core-map-preimage(preimage, resolved-digests)` is a
-Gravity-owned two-argument shape/reference resolver. It returns exactly
+Uniform-owned two-argument shape/reference resolver. It returns exactly
 `{:status :accepted :value BASE}` or `{:status :rejected :reason REASON}`,
 using the existing resolution result grammar. It resolves only the declared
 core and nested row reference slots against the prior-Z prefix. It does not
@@ -272,9 +272,9 @@ consumer must independently recompute the complete D/Z vector and freshly
 verify the exact core and sidecar transcript.
 
 `sh07-verify-source-core-map(request, resolved-core, digest-requests,
-resolved-digests)` is a Gravity-owned four-argument verifier. Its result has
+resolved-digests)` is a Uniform-owned four-argument verifier. Its result has
 exactly `:artifact :schema-version :status :rule :reason :details`, with
-artifact `:gravity/sh07-source-core-map-verification`, schema 1, and either
+artifact `:uniform/sh07-source-core-map-verification`, schema 1, and either
 `:passed`/nil rule/nil reason/empty details or `:rejected`/`"C6-VERIFY"` and a
 stable mapping reason. It freshly rebuilds the producer transcript, verifies
 the complete sidecar and row joins, and enforces digest-request purpose and
@@ -325,7 +325,7 @@ The consumer independently recomputes and compares the complete D/Z vector.
 
 ## Coverage and verification
 
-The actual Gravity mapping verifier must establish all of the following:
+The actual Uniform mapping verifier must establish all of the following:
 
 - disposition row count, order, and source fields equal the authenticated
   request form vector exactly;

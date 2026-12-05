@@ -1,11 +1,11 @@
 (require '[clojure.string :as str] '[clojure.test :as test])
 (import '[java.nio.file Files] '[java.nio.file.attribute FileAttribute])
-(System/setProperty "gravity.ports.controls.load-only" "true")
-(def originals ["bootstrap/clojure/test/gravity/development_test_runner.clj"
-                "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj"
-                "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj"])
+(System/setProperty "uniform.ports.controls.load-only" "true")
+(def originals ["bootstrap/clojure/test/uniform/development_test_runner.clj"
+                "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj"
+                "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj"])
 (def pristine (mapv slurp originals))
-(def props ["gravity.ports.dev-source" "gravity.ports.broker-source" "gravity.ports.runner-source"])
+(def props ["uniform.ports.dev-source" "uniform.ports.broker-source" "uniform.ports.runner-source"])
 (def mutation-root (Files/createTempDirectory "current-main-ports-mutants-" (make-array FileAttribute 0)))
 (def cases
   [{:id :ordinary-guard-bypass :file 2 :from "   (require-supported-namespace! (:namespace job))\n   (run-namespace-process-owned job options)"

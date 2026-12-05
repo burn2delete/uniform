@@ -24,7 +24,7 @@
      "'types-set-equality-constraint"]],
    :all-other-body-bytes :identical}},
  :test-path
- "bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj",
  :test-file-sha256
  "efcfd04821060637c2681b6ad1449fd596b7ddc03e6c743c43109a9a1e4f934e",
  :Bootstrap-loaded false,
@@ -34,7 +34,7 @@
   :all-reader-forms-identical true,
   :final-generator-provenance :verified},
  :all-parent-tracked-paths :unchanged,
- :restored-case [:dse [:gravity.type/set :gravity.type/set]],
+ :restored-case [:dse [:uniform.type/set :uniform.type/set]],
  :initial-static-NONPASS
  {:run 40966217048,
   :prior-file-sha256
@@ -67,7 +67,7 @@
   :tracked-parent-relative-whitespace :pass},
  :base "f4c9fdcd5a3ca24be5b8e24a72ad9d908800796a",
  :only-added-paths
- ["A\tbootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj"
+ ["A\tbootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj"
   "A\tspecs/accounting-removal/descriptor-set-controls-census.edn"
   "A\tspecs/accounting-removal/descriptor-set-controls.md"],
  :pr 631,

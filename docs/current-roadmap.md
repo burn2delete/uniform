@@ -1,4 +1,4 @@
-# Gravity implementation roadmap
+# Uniform implementation roadmap
 
 The Clojure/JVM bootstrap runs hosted source and emits checked scalar
 JavaScript that runs independently in Node 20. Building the full compiler
@@ -15,12 +15,12 @@ exercised with compiler source at `1c2ec05e5`.
 
 | Capability | Command and observable result |
 | --- | --- |
-| Run a hosted hello program | `clojure -M:gravity run examples/hello.gravity` and the same command with `examples/hello.qst` each print `Hello Gravity`. |
-| Run a hosted app with local calls, collections, and a branch | `clojure -M:gravity run examples/core-app.gravity` prints `core-app`, `gravity:19:2`, and `(:ok 19)` on separate lines. `clojure -M:gravity run-compiled examples/core-app.qst` prints the same lines through the bootstrap instruction-plan executor. |
-| Reject an invalid hosted program | `clojure -M:gravity run bootstrap/clojure/fixtures/rejected/core-app-function-arity.gravity` exits 1 with `L2-FUNCTION-ARITY` for a call with too few arguments. |
-| Emit and run a C executable | `clojure -M:gravity compile examples/hello.gravity --target c --lowering runtime-derived -o target/hello-c` uses the host C toolchain. `./target/hello-c` prints `Hello Gravity`. Compiling `examples/core-app.gravity` through the same route with a fresh output path exits 1 with `B2-UNSUPPORTED`. |
-| Emit and run a JVM JAR | `clojure -M:gravity compile examples/hello.qst --target jvm --lowering runtime-derived -o target/hello-jvm` emits `program.jar` with class files, a manifest, a source map, and provenance. `java -jar target/hello-jvm/program.jar` prints `Hello Gravity`. |
-| Compile and call a checked JavaScript export | `bin/gravity compile examples/checked-js/acceptance.gravity --target js -o target/acceptance-js` emits `program.mjs` and five companion files in a fresh directory. The [Node calls in the checked JavaScript guide](compiler-checked-js-modules.md#execute-the-exported-functions) print `10`, `7`, and `18014398509481987`. The [public CLI acceptance record](compiler-public-js-cli-receipt.edn) captured `C7-TYPE-MISMATCH` for a Boolean passed to an I64 parameter and `C8-UNDECLARED` when the source omitted `:error/raise`. |
+| Run a hosted hello program | `clojure -M:uniform run examples/hello.uform` and the same command with `examples/hello.qst` each print `Hello Uniform`. |
+| Run a hosted app with local calls, collections, and a branch | `clojure -M:uniform run examples/core-app.uform` prints `core-app`, `uniform:19:2`, and `(:ok 19)` on separate lines. `clojure -M:uniform run-compiled examples/core-app.qst` prints the same lines through the bootstrap instruction-plan executor. |
+| Reject an invalid hosted program | `clojure -M:uniform run bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform` exits 1 with `L2-FUNCTION-ARITY` for a call with too few arguments. |
+| Emit and run a C executable | `clojure -M:uniform compile examples/hello.uform --target c --lowering runtime-derived -o target/hello-c` uses the host C toolchain. `./target/hello-c` prints `Hello Uniform`. Compiling `examples/core-app.uform` through the same route with a fresh output path exits 1 with `B2-UNSUPPORTED`. |
+| Emit and run a JVM JAR | `clojure -M:uniform compile examples/hello.qst --target jvm --lowering runtime-derived -o target/hello-jvm` emits `program.jar` with class files, a manifest, a source map, and provenance. `java -jar target/hello-jvm/program.jar` prints `Hello Uniform`. |
+| Compile and call a checked JavaScript export | `bin/uniform compile examples/checked-js/acceptance.uform --target js -o target/acceptance-js` emits `program.mjs` and five companion files in a fresh directory. The [Node calls in the checked JavaScript guide](compiler-checked-js-modules.md#execute-the-exported-functions) print `10`, `7`, and `18014398509481987`. The [public CLI acceptance record](compiler-public-js-cli-receipt.edn) captured `C7-TYPE-MISMATCH` for a Boolean passed to an I64 parameter and `C8-UNDECLARED` when the source omitted `:error/raise`. |
 
 The explicit runtime-derived C and JVM routes use the Stage2 plan emitter and
 report `:development-unadmitted` revisions, unchecked runtime effects, and
@@ -46,11 +46,11 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    rebuild the compiler. Then use the emitted compiler to rebuild the next
    stage and compare artifacts, program results, and feature diagnostics with
    reproducible provenance. [Self-hosting completion plan](self-hosting-milestone-completion-plan.md)
-3. **Verify the seedless public release.** `clojure -M:gravity self-host verify`
+3. **Verify the seedless public release.** `clojure -M:uniform self-host verify`
    exits 1 with `P18T04007` and reports `:clojure-seed-boundary? true`. The
    [P15 seed-retirement proof](artifacts/phase-15/bootstrap/p15-s23-final-seed-retirement-proof.edn)
    remains incomplete. The [Phase 18 release requirements](phase-18-binary-distribution-and-seedless-release/README.md#phase-completion-standard)
-   call for the rebuilt `gravity` executable to check, run, and compile the
+   call for the rebuilt `uniform` executable to check, run, and compile the
    core app in both source extensions, reject invalid source with stable
    diagnostics, and carry reproducibility, provenance, SBOM, and signing
    records.

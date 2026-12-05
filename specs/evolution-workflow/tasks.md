@@ -195,9 +195,9 @@ whole-file identity. It follows GOV10 Registry Decisions, Requirements and
 Diagnostics, and PKG4/PKG9 history retention; it does not replace the task's
 publication, enforcement or acceptance criteria.
 
-Implement pure Clojure `gravity.evolution.yank-proposals/propose-yank` at
-`bootstrap/clojure/src/gravity/evolution/yank_proposals.clj`, with fixtures in
-`bootstrap/clojure/test/gravity/evolution/yank_proposals_test.clj`. The three
+Implement pure Clojure `uniform.evolution.yank-proposals/propose-yank` at
+`bootstrap/clojure/src/uniform/evolution/yank_proposals.clj`, with fixtures in
+`bootstrap/clojure/test/uniform/evolution/yank_proposals_test.clj`. The three
 arguments are explicit decoded public data, supplied by a trusted host caller:
 
 - `release`: nonblank string fields `:package`, `:registry`, `:namespace`,
@@ -229,7 +229,7 @@ never a range to resolve or normalize. Authentic registry lookup and any
 registry-specific version grammar remain composition obligations.
 
 Success is `{:status :proposed, :diagnostics [], :artifact ...}`. The artifact
-has `:schema :gravity.evolution/yank-proposal-v1`, `:kind :gravity/yank-proposal`,
+has `:schema :uniform.evolution/yank-proposal-v1`, `:kind :uniform/yank-proposal`,
 `:status :proposed`, `:authority :non-admitting`, the complete `:release`, the
 four selected proposal fields in `:proposal`, and the four selected provenance
 references in `:provenance`. Canonical map/set ordering makes complete products

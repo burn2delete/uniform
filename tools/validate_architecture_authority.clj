@@ -1,4 +1,4 @@
-(ns gravity.architecture-authority
+(ns uniform.architecture-authority
   "Fail-closed pre-freeze checks for architecture-report authority claims.
 
   Architecture reports are intentionally Markdown for human review, but the
@@ -14,7 +14,7 @@
                               StandardCharsets)
            (java.nio.file Files Path Paths)))
 
-(def ^:private authority-schema "gravity/architecture-authority-v1")
+(def ^:private authority-schema "uniform/architecture-authority-v1")
 (def ^:private authority-keys
   #{"schema" "workstream_id" "invariant_family" "report_path" "status"
     "base_commit" "dependencies" "historical_references" "authority"})
@@ -31,7 +31,7 @@
 (def ^:private oid-pattern #"[0-9a-f]{40}")
 (def ^:private identifier-pattern #"[a-z0-9][a-z0-9./-]*")
 (def ^:private block-opening
-  #"^```json gravity-architecture-authority-v1[ \t]*$")
+  #"^```json uniform-architecture-authority-v1[ \t]*$")
 (def ^:private block-closing #"^```[ \t]*$")
 
 (defn- issue [code location message]
@@ -232,7 +232,7 @@
       (empty? openings)
       {:block nil
        :errors [(issue "AA001" "report.authority"
-                       "requires one fenced gravity-architecture-authority-v1 JSON block")]}
+                       "requires one fenced uniform-architecture-authority-v1 JSON block")]}
 
       (> (count openings) 1)
       {:block nil
@@ -614,13 +614,13 @@
                             (load-ledger-value ledger) options)))
 
 (defn- load-governance-namespace []
-  (or (find-ns 'gravity.workstream-governance)
+  (or (find-ns 'uniform.workstream-governance)
       (do
         ;; Governance remains the outer pre-freeze gate.  Loading it as a
         ;; library avoids running its command-line entrypoint.
-        (System/setProperty "gravity.workstream-governance.library" "true")
+        (System/setProperty "uniform.workstream-governance.library" "true")
         (load-file "tools/validate_workstream_governance.clj")
-        (find-ns 'gravity.workstream-governance))))
+        (find-ns 'uniform.workstream-governance))))
 
 (defn validate-pre-freeze
   "Runs the governance contract/ledger checks and the strict report check."
@@ -679,5 +679,5 @@
       (System/exit 2))))
 
 (when-not (= "true" (System/getProperty
-                      "gravity.architecture-authority.library"))
+                      "uniform.architecture-authority.library"))
   (apply -main *command-line-args*))

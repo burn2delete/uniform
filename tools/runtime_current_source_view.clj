@@ -307,7 +307,7 @@
     (validate-proposal-shape! source-view proposal)))
 
 (defn validate-view! [source-view]
-  (require! (= :gravity/noncanonical-runtime-current-source-view (:kind source-view))
+  (require! (= :uniform/noncanonical-runtime-current-source-view (:kind source-view))
             "Wrong Runtime current-source-view kind")
   (require! (= 1 (:version source-view)) "Unsupported Runtime source-view version")
   (require! (= :proposal-only (:authority source-view))

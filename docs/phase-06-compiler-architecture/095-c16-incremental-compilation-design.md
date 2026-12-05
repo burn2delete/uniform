@@ -81,7 +81,7 @@ allowed early in implementation but reduce cache reuse.
 ## Cache Key
 
 ```clojure
-{:artifact :gravity/cache-key
+{:artifact :uniform/cache-key
  :stage :type-check
  :source source-hash
  :reader reader-options-hash
@@ -104,7 +104,7 @@ fields make the key invalid.
 ## Cache Entry Manifest
 
 ```clojure
-{:artifact :gravity/cache-entry
+{:artifact :uniform/cache-entry
  :cache-key cache-key-hash
  :artifact-id artifact-hash
  :producer {:stage :type-check
@@ -187,16 +187,16 @@ source span or manifest entry when available, profile, target, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects timestamp-only incremental compilation.
+Uniform rejects timestamp-only incremental compilation.
 
-Gravity rejects cache reuse that skips changed type, effect, profile, safety, or
+Uniform rejects cache reuse that skips changed type, effect, profile, safety, or
 proof validation.
 
-Gravity rejects reusing diagnostics whose origin spans or facts changed.
+Uniform rejects reusing diagnostics whose origin spans or facts changed.
 
-Gravity rejects release artifacts built from speculative cache entries.
+Uniform rejects release artifacts built from speculative cache entries.
 
-Gravity rejects proof reuse without checking invalidation conditions.
+Uniform rejects proof reuse without checking invalidation conditions.
 
 ## Conformance Criteria
 

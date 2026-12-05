@@ -19,12 +19,12 @@
  [:normalized-authentication-result :normalized-inference-result],
  :source-tree "ea1bce1936f6c2ba60f9a91ea3ebf5c2f1119653",
  :checks
- [{:namespace gravity.self-hosting.native-carrier-record-current-test,
+ [{:namespace uniform.self-hosting.native-carrier-record-current-test,
    :tests 7,
    :assertions 111,
    :exit 0,
    :log "/tmp/uniform-pr613-615-post593-complete.log"}
-  {:namespace gravity.self-hosting.sh07-c7-type-source-coverage-test,
+  {:namespace uniform.self-hosting.sh07-c7-type-source-coverage-test,
    :selectors
    [c7-accounting-removal-source-development-kernel
     sh07-b47-c7-source-control-form-arities-are-exact],
@@ -35,17 +35,17 @@
  :source-commit "bc86db6b485d8091e4a18a9be57392991174eebe",
  :inputs
  [{:path
-   "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform",
    :byte-count 1936277,
    :sha256
    "040e6749f6974aa33448297f9c55a1ad653ab5ab873bae7368c56b0b098d64de"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/native_carrier_record_current_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/native_carrier_record_current_test.clj",
    :byte-count 13640,
    :sha256
    "a116350ef3f3c29516fb015b459a858c355dc01ea943a0dbdccc9705cd036ae6"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh07_c7_type_source_coverage_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh07_c7_type_source_coverage_test.clj",
    :byte-count 39767,
    :sha256
    "dabb2230724fcabeedeec58695a9db490384a2e08afcf4dca80e2ad4ceca1829"}],
@@ -55,23 +55,23 @@
    :base-commit "4d8a085a9b68bb8c349869c574b94ee4cea81406",
    :inputs
    [{:path
-     "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+     "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
      :byte-count 1863407,
      :sha256
      "04f4f2102071802bfb0e7d233d3aaa004a2cfd50cec64fd8d489f9e9b594e5ff"}
     {:path
-     "bootstrap/clojure/test/gravity/self_hosting/native_carrier_record_current_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/native_carrier_record_current_test.clj",
      :byte-count 13640,
      :sha256
      "a116350ef3f3c29516fb015b459a858c355dc01ea943a0dbdccc9705cd036ae6"}],
    :checks
    [{:namespace
-     gravity.self-hosting.native-carrier-record-current-test,
+     uniform.self-hosting.native-carrier-record-current-test,
      :tests 7,
      :assertions 111,
      :exit 0,
      :log "/tmp/uniform-pr613-615-current-complete.log"}
-    {:namespace gravity.self-hosting.sh08-function-call-type-test,
+    {:namespace uniform.self-hosting.sh08-function-call-type-test,
      :selectors
      [sh08-imported-module-validation-development-kernel
       sh08-imported-module-control-routing-development-kernel],

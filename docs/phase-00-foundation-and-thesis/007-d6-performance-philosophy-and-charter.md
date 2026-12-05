@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D6 defines how Gravity pursues C, C++, Fortran, CUDA, and domain-runtime-class performance while preserving the D0 safety and artifact thesis.
+D6 defines how Uniform pursues C, C++, Fortran, CUDA, and domain-runtime-class performance while preserving the D0 safety and artifact thesis.
 
-Gravity performance is evidence-driven. A fast program is acceptable only when the compiler can explain which assumptions made it fast and which checks, proofs, profiles, effects, capabilities, layouts, numeric modes, and target features justify the emitted artifact.
+Uniform performance is evidence-driven. A fast program is acceptable only when the compiler can explain which assumptions made it fast and which checks, proofs, profiles, effects, capabilities, layouts, numeric modes, and target features justify the emitted artifact.
 
 ## Performance Rule
 
@@ -23,7 +23,7 @@ Record every optimization assumption in artifacts.
 Reject transformations that cannot preserve the contract.
 ```
 
-Undefined behavior is not a performance feature in Gravity. If an optimization depends on undefined behavior, ambient authority, untracked aliasing, unchecked overflow, secret-dependent timing, or a hidden runtime service, the optimization is rejected or moved behind an explicit unsafe contract.
+Undefined behavior is not a performance feature in Uniform. If an optimization depends on undefined behavior, ambient authority, untracked aliasing, unchecked overflow, secret-dependent timing, or a hidden runtime service, the optimization is rejected or moved behind an explicit unsafe contract.
 
 ## Performance Claim Record
 

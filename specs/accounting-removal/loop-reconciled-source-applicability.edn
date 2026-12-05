@@ -12,7 +12,7 @@
  :candidate "c5fc3c57c05a4f94e8513ec86ed197818f2ac668",
  :source
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :current-main-sha256
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
   :candidate-and-reviewed-sha256
@@ -48,8 +48,8 @@
   :mode :inspect,
   :result :not-integration-eligible,
   :untracked-relative-paths
-  ["tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
-   "tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh09-body-effect-test.transit.json"
+  ["tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
+   "tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh09-body-effect-test.transit.json"
    "tools/ci/kondo/.cache/v1/lock"],
   :tracked-changes [],
   :read-only true,
@@ -63,7 +63,7 @@
   :preserved-locally true},
  :composition
  {:changed-paths-relative-current-main
-  ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    "specs/accounting-removal/loop-accounting-main-census.edn"
    "specs/accounting-removal/loop-accounting-main.md"],
   :reviewed-evidence-bytes-conserved true,

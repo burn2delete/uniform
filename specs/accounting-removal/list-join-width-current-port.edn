@@ -1,4 +1,4 @@
-{:schema :gravity/list-join-width-current-port-v1,
+{:schema :uniform/list-join-width-current-port-v1,
  :nonclaims
  [:authoritative-source-migration
   :genuine-c7-or-c8-admission
@@ -8,8 +8,8 @@
   :release
   :self-hosting],
  :current-source
- {:effects.gravity "104cdb9b4ca7d9e19e4eec3b46e470d09c6d6f4b",
-  :emitter.gravity "7f5c4678e96dac944417bb6c9a0441afb85f7052"},
+ {:effects.uform "104cdb9b4ca7d9e19e4eec3b46e470d09c6d6f4b",
+  :emitter.uform "7f5c4678e96dac944417bb6c9a0441afb85f7052"},
  :focused-repair-checkpoint
  {:commit "1c3534a3b427e34ef004eb148ad32d52d128854a",
   :tree "6b3e4002f842ff41d41d6963dd37a6e660c3f7d2",
@@ -34,7 +34,7 @@
   :tests 3,
   :docs {:documents 240, :phase-indexes 19, :status :passed},
   :command
-  "clojure -J-Xmx1g -M:dev-test --namespace gravity.self-hosting.list-join-width-current-port-test --fail-fast",
+  "clojure -J-Xmx1g -M:dev-test --namespace uniform.self-hosting.list-join-width-current-port-test --fail-fast",
   :boundary {:tests 6, :assertions 11, :failures 0, :errors 0},
   :roadmap {:status :passed, :authority :non-authoritative},
   :failures 0,
@@ -48,7 +48,7 @@
    :original-pr-history-retained [611 637 638],
    :source-tree "993b8190288c512375021f60194a4c65e61d575f",
    :command
-   "clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.list-join-width-current-port-test --fail-fast",
+   "clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.list-join-width-current-port-test --fail-fast",
    :history-checkpoint "3df7b4f0cd00654071a8b0bc9bd64e866597ba3b",
    :base "a5b6427cab15f40a8e1d61a6562a04b4a0f63efb",
    :failures 0,
@@ -56,7 +56,7 @@
    :assertions 188}],
  :port
  {:path
-  "bootstrap/clojure/test/gravity/self_hosting/list_join_width_current_port_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/list_join_width_current_port_test.clj",
   :behavior
   [:finite-list-widths
    :effects-emitter-result-agreement
@@ -100,7 +100,7 @@
   :original-pr-history-retained [611 637 638],
   :source-tree "a609846ade1b498e21403dd2b5668f22bbfee4de",
   :command
-  "clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.list-join-width-current-port-test --fail-fast",
+  "clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.list-join-width-current-port-test --fail-fast",
   :history-checkpoint "3df7b4f0cd00654071a8b0bc9bd64e866597ba3b",
   :base "0e2b37cd2eefbab2f02e5898b960f9bbc4100fef",
   :failures 0,

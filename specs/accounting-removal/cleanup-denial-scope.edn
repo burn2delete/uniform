@@ -44,8 +44,8 @@
  :current-workspace
  {:tracked-edits-before-this-evidence false,
   :retained-cache-paths
-  ["?? tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
-   "?? tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh09-body-effect-test.transit.json"
+  ["?? tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
+   "?? tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh09-body-effect-test.transit.json"
    "?? tools/ci/kondo/.cache/v1/lock"],
   :active-root :existing-ACC01-managed-root,
   :cache-deleted-moved-excluded false,

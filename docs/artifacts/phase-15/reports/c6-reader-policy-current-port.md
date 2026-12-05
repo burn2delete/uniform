@@ -99,14 +99,14 @@ foreign-callback assertion was restored directly:
 
 - 6 old assertions were the v3 Reader-positive loop and the per-version
   `:admission-status` nonclaim. Current public C6 construction is v2-only;
-  `bootstrap/clojure/test/gravity/self_hosting/pr453_current_source_handoff_test.clj:207-265`
+  `bootstrap/clojure/test/uniform/self_hosting/pr453_current_source_handoff_test.clj:207-265`
   covers the current v2 C6/C11 producer joins, while v3 remains an explicit
   nonclaim.
 - 7 old assertions were exact private-helper unsupported-version diagnostics,
   their source-owner no-callback checks, and the private v1 envelope-arity
   refusal. Current public route diagnostics and no-construction checks are
   covered at
-  `bootstrap/clojure/test/gravity/self_hosting/pr453_current_source_handoff_test.clj:352-380`;
+  `bootstrap/clojure/test/uniform/self_hosting/pr453_current_source_handoff_test.clj:352-380`;
   fixed C6 contract diagnostics and callback refusal are covered at
   `tools/c6_contract_data_test.clj:63-76`. The current public API has no v1
   envelope route to restore.
@@ -122,7 +122,7 @@ foreign-callback assertion was restored directly:
 
 The relative-policy harness required a five-line compatibility repair in
 `tools/c11_relative_policy_test.clj`: current `00727` refers to the actual
-`gravity.mir` namespace and current `00740` resolves the split expression
+`uniform.mir` namespace and current `00740` resolves the split expression
 projection by symbol. The added alias/declarations only make isolated
 mechanism evaluation resolve current owners; they do not change production
 semantics or source authority.

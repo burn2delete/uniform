@@ -15,13 +15,13 @@ Status: complete (stage0 optimization and conformance capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/math-conformance.gravity`
-- rejected `math-opt-*.gravity` and `math-conf-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/math-conformance.uform`
+- rejected `math-opt-*.uform` and `math-conf-*.uform` fixtures
 
 The `math-conformance` command emits
-`:gravity/stage0-math-conformance-artifact`. The artifact chains from
+`:uniform/stage0-math-conformance-artifact`. The artifact chains from
 `math-proof` and includes elementary detection reports, candidate
 implementation sets, correct-rounding target manifests, accepted-result
 interval ledgers, synthesis transcripts, semantic provider comparisons,
@@ -34,13 +34,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.gravity
+clojure -M:uniform math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-math-conformance-artifact,
+{:kind :uniform/stage0-math-conformance-artifact,
  :pass :math-optimization-conformance,
  :output :math-conformance-report,
  :status :complete,

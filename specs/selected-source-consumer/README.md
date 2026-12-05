@@ -12,14 +12,14 @@ and the [selected Syntax source/diagnostic consumer contract](../../docs/end-to-
 
 This integration contains only the portable library, its cheap controls and
 evidence documents. The selected Syntax implementation remains in draft PR544;
-none of its compiler, source-binding, load-order or Gravity source changes are
+none of its compiler, source-binding, load-order or Uniform source changes are
 included. Existing source pins and authentication policies remain those of main.
 `exercise!` is prepared for a future separately accepted implementation/runtime
 tuple; its presence does not make the selected route available or authorize it.
 
 ## Implementation
 
-`gravity.resolve.selected-source-harness` is a test-support library. Requiring
+`uniform.resolve.selected-source-harness` is a test-support library. Requiring
 it does not load Bootstrap, acquire a lease, launch a process or call a source
 constructor. It has no main entry point, parent controller or automatic run.
 
@@ -32,7 +32,7 @@ files and Git state only. Private prepared inputs should remain local.
 
 `exercise!` is a future, explicit consumer function. It accepts an owner lookup
 and prepared inputs. The normal lookup, `loaded-owner`, resolves already-loaded
-`gravity.bootstrap` Vars; it does not load Bootstrap. The caller must supply
+`uniform.bootstrap` Vars; it does not load Bootstrap. The caller must supply
 the reviewed runtime/emitter context and actual admission before invoking it.
 Input files and exact clean source identities are rechecked before and after.
 Local untracked evidence also makes the clean-source check reject.
@@ -70,8 +70,8 @@ From the checkout root:
 
 ```clojure
 ;; Run with the source and test directories on the Clojure classpath.
-(require 'clojure.test 'gravity.resolve.selected-source-harness-test)
-(clojure.test/run-tests 'gravity.resolve.selected-source-harness-test)
+(require 'clojure.test 'uniform.resolve.selected-source-harness-test)
+(clojure.test/run-tests 'uniform.resolve.selected-source-harness-test)
 ```
 
 The focused command uses `clojure -J-Xmx256m -Sdeps
@@ -80,7 +80,7 @@ with a nonzero exit for any failed assertion. Run the repository language gate
 after source changes:
 
 ```bash
-clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Cheap controls use injected source/history fixtures. The causal controls read

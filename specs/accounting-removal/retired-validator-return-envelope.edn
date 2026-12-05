@@ -1,5 +1,5 @@
 {:path
- "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+ "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
  :nonclaims
  [:arithmetic-or-number-object-identity-equivalence
   :exact-runtime-return-schema
@@ -16,7 +16,7 @@
  :execution
  {:reader-eval false,
   :Bootstrap-loaded false,
-  :Gravity-executed false,
+  :Uniform-executed false,
   :genuine-owner-or-native-provider-runtime :UNRUN,
   :host-arithmetic-model :not-executed},
  :file-sha256

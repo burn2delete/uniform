@@ -1,6 +1,6 @@
 {
   "kind": "profile-system-input",
-  "package": "gravity.profile.demo",
+  "package": "uniform.profile.demo",
   "module": "profile.system",
   "profiles": [
     {
@@ -160,10 +160,10 @@
   ],
   "namespaces": [
     {
-      "name": "gravity.core.algebra",
+      "name": "uniform.core.algebra",
       "active_profile": ":core",
       "target": ":portable-typed-core",
-      "source_span": {"source": "fixtures/profiles/core.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/core.uform", "line": 1, "column": 1},
       "requested_effects": [],
       "requested_capabilities": [],
       "memory_regimes": [":semantic-immutable"],
@@ -171,10 +171,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.compiler.inline",
+      "name": "uniform.compiler.inline",
       "active_profile": ":meta",
       "target": ":compiler-host",
-      "source_span": {"source": "fixtures/profiles/meta.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/meta.uform", "line": 1, "column": 1},
       "requested_effects": [":compiler/read-ir", ":compiler/write-ir", ":build/read-file"],
       "requested_capabilities": [":compiler/ir-transform", ":build/read-file"],
       "memory_regimes": [":compiler-owned"],
@@ -183,10 +183,10 @@
       "checks": {"build_effects": [":build/read-file"], "build_grants": [":build/read-file"]}
     },
     {
-      "name": "gravity.hosted.ui",
+      "name": "uniform.hosted.ui",
       "active_profile": ":hosted",
       "target": ":javascript",
-      "source_span": {"source": "fixtures/profiles/hosted.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/hosted.uform", "line": 1, "column": 1},
       "requested_effects": [":host/interop", ":ui/event-loop"],
       "requested_capabilities": [":host/runtime"],
       "memory_regimes": [":managed", ":linear-resource"],
@@ -194,10 +194,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.native.engine",
+      "name": "uniform.native.engine",
       "active_profile": ":native",
       "target": ":llvm",
-      "source_span": {"source": "fixtures/profiles/native.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/native.uform", "line": 1, "column": 1},
       "requested_effects": [":memory/allocate", ":ffi/call", ":thread/spawn", ":target/simd"],
       "requested_capabilities": [":memory/allocator", ":ffi/c", ":thread/scheduler", ":target/simd"],
       "memory_regimes": [":ownership", ":region", ":foreign"],
@@ -206,10 +206,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.firmware.sensor",
+      "name": "uniform.firmware.sensor",
       "active_profile": ":firmware",
       "target": ":cortex-m",
-      "source_span": {"source": "fixtures/profiles/firmware.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/firmware.uform", "line": 1, "column": 1},
       "requested_effects": [":memory/allocate-bounded", ":interrupt/register", ":memory/mmio"],
       "requested_capabilities": [":hardware/mmio", ":interrupt/register", ":memory/static-budget"],
       "memory_regimes": [":stack", ":static", ":bounded-region", ":mmio"],
@@ -217,10 +217,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.kernel.uart",
+      "name": "uniform.kernel.uart",
       "active_profile": ":kernel",
       "target": ":llvm-kernel",
-      "source_span": {"source": "fixtures/profiles/kernel.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/kernel.uform", "line": 1, "column": 1},
       "requested_effects": [":memory/mmio", ":scheduler/operate", ":memory/raw"],
       "requested_capabilities": [":hardware/mmio", ":kernel/scheduler", ":memory/raw"],
       "memory_regimes": [":stack", ":static", ":kernel-arena", ":mmio"],
@@ -229,10 +229,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.hardware.counter",
+      "name": "uniform.hardware.counter",
       "active_profile": ":hardware",
       "target": ":capability-hardware",
-      "source_span": {"source": "fixtures/profiles/hardware.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/hardware.uform", "line": 1, "column": 1},
       "requested_effects": [":hardware/synthesis", ":hardware/clock", ":hardware/reset", ":hardware/capability-target"],
       "requested_capabilities": [":hardware/port", ":hardware/capability-target"],
       "memory_regimes": [":register", ":memory-block", ":capability-tagged-storage"],
@@ -241,10 +241,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.workflow.orders",
+      "name": "uniform.workflow.orders",
       "active_profile": ":distributed",
       "target": ":service-runtime",
-      "source_span": {"source": "fixtures/profiles/distributed.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/distributed.uform", "line": 1, "column": 1},
       "requested_effects": [":workflow/step", ":message/send", ":database/query", ":clock/read"],
       "requested_capabilities": [":db/query", ":workflow/replay"],
       "memory_regimes": [":durable-state", ":event-log", ":message-schema"],
@@ -253,10 +253,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.agent.support",
+      "name": "uniform.agent.support",
       "active_profile": ":ai",
       "target": ":agent-runtime",
-      "source_span": {"source": "fixtures/profiles/ai.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/ai.uform", "line": 1, "column": 1},
       "requested_effects": [":model/call", ":tool/invoke", ":ai/human-review", ":filesystem/write"],
       "requested_capabilities": [":model/call", ":tool/invoke", ":fs/write"],
       "memory_regimes": [":agent-memory", ":retrieval-index"],
@@ -265,10 +265,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.gpu.tanh",
+      "name": "uniform.gpu.tanh",
       "active_profile": ":gpu",
       "target": ":spir-v",
-      "source_span": {"source": "fixtures/profiles/gpu.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/gpu.uform", "line": 1, "column": 1},
       "requested_effects": [":gpu/kernel", ":device/transfer", ":device/sync", ":device/approx-math"],
       "requested_capabilities": [":gpu/device", ":device/memory", ":target/feature"],
       "memory_regimes": [":device", ":shared-local", ":host-device-boundary"],
@@ -277,10 +277,10 @@
       "checks": {}
     },
     {
-      "name": "gravity.formal.range",
+      "name": "uniform.formal.range",
       "active_profile": ":formal",
       "target": ":symbolic-ir",
-      "source_span": {"source": "fixtures/profiles/formal.gravity", "line": 1, "column": 1},
+      "source_span": {"source": "fixtures/profiles/formal.uform", "line": 1, "column": 1},
       "requested_effects": [":proof/check", ":solver/call"],
       "requested_capabilities": [":proof/kernel", ":solver/call"],
       "memory_regimes": [":symbolic"],
@@ -291,19 +291,19 @@
   ],
   "imports": [
     {
-      "consumer": {"namespace": "gravity.hosted.ui", "profile": ":hosted"},
-      "producer": {"namespace": "gravity.core.algebra", "profile": ":core"},
+      "consumer": {"namespace": "uniform.hosted.ui", "profile": ":hosted"},
+      "producer": {"namespace": "uniform.core.algebra", "profile": ":core"},
       "edge": ":direct",
-      "source_span": {"source": "fixtures/profiles/imports.gravity", "line": 3, "column": 5},
+      "source_span": {"source": "fixtures/profiles/imports.uform", "line": 3, "column": 5},
       "evidence": [":core-portable"]
     },
     {
-      "consumer": {"namespace": "gravity.kernel.uart", "profile": ":kernel"},
-      "producer": {"namespace": "gravity.native.ring-buffer", "profile": ":native"},
+      "consumer": {"namespace": "uniform.kernel.uart", "profile": ":kernel"},
+      "producer": {"namespace": "uniform.native.ring-buffer", "profile": ":native"},
       "edge": ":facade-required",
-      "source_span": {"source": "fixtures/profiles/imports.gravity", "line": 7, "column": 5},
+      "source_span": {"source": "fixtures/profiles/imports.uform", "line": 7, "column": 5},
       "facade": {
-        "name": "gravity.native.ring-buffer/kernel-facade",
+        "name": "uniform.native.ring-buffer/kernel-facade",
         "effects": [":memory/allocate"],
         "capabilities": [":memory/allocator"],
         "memory_assumptions": [":no-gc", ":no-hidden-allocation"],
@@ -313,10 +313,10 @@
       "evidence": [":no-gc", ":no-hidden-allocation", ":no-throw"]
     },
     {
-      "consumer": {"namespace": "gravity.formal.range", "profile": ":formal"},
-      "producer": {"namespace": "gravity.native.engine", "profile": ":native"},
+      "consumer": {"namespace": "uniform.formal.range", "profile": ":formal"},
+      "producer": {"namespace": "uniform.native.engine", "profile": ":native"},
       "edge": ":artifact-only",
-      "source_span": {"source": "fixtures/profiles/imports.gravity", "line": 11, "column": 5},
+      "source_span": {"source": "fixtures/profiles/imports.uform", "line": 11, "column": 5},
       "artifact": {"kind": ":proof-object", "schema": "SAFE15", "source_import": false},
       "imports_source": false,
       "evidence": [":certificate-chain"]
@@ -336,16 +336,16 @@
     {"profile": ":formal", "target": ":symbolic-ir", "backend": "proof", "eligible": true, "required_features": [":trusted-kernel"]}
   ],
   "compliance_fixtures": [
-    {"profile": ":core", "accepted_fixture": "profiles/core/accepted.gravity", "rejected_fixture": "profiles/core/rejected-effect.gravity", "diagnostics": ["P2-EFFECT"]},
-    {"profile": ":meta", "accepted_fixture": "profiles/meta/accepted.gravity", "rejected_fixture": "profiles/meta/rejected-build-effect.gravity", "diagnostics": ["P3-BUILD-EFFECT"]},
-    {"profile": ":hosted", "accepted_fixture": "profiles/hosted/accepted.gravity", "rejected_fixture": "profiles/hosted/rejected-raw-memory.gravity", "diagnostics": ["P4-RAW-MEMORY"]},
-    {"profile": ":native", "accepted_fixture": "profiles/native/accepted.gravity", "rejected_fixture": "profiles/native/rejected-hidden-alloc.gravity", "diagnostics": ["P5-ALLOC"]},
-    {"profile": ":firmware", "accepted_fixture": "profiles/firmware/accepted.gravity", "rejected_fixture": "profiles/firmware/rejected-unbounded-alloc.gravity", "diagnostics": ["P6-ALLOC"]},
-    {"profile": ":kernel", "accepted_fixture": "profiles/kernel/accepted.gravity", "rejected_fixture": "profiles/kernel/rejected-hidden-alloc.gravity", "diagnostics": ["P7-HIDDEN-ALLOC"]},
-    {"profile": ":hardware", "accepted_fixture": "profiles/hardware/accepted.gravity", "rejected_fixture": "profiles/hardware/rejected-tag-loss.gravity", "diagnostics": ["P8-TAG"]},
-    {"profile": ":distributed", "accepted_fixture": "profiles/distributed/accepted.gravity", "rejected_fixture": "profiles/distributed/rejected-replay.gravity", "diagnostics": ["P9-REPLAY"]},
-    {"profile": ":ai", "accepted_fixture": "profiles/ai/accepted.gravity", "rejected_fixture": "profiles/ai/rejected-prompt.gravity", "diagnostics": ["P10-PROMPT"]},
-    {"profile": ":gpu", "accepted_fixture": "profiles/gpu/accepted.gravity", "rejected_fixture": "profiles/gpu/rejected-host-effect.gravity", "diagnostics": ["P11-HOST-EFFECT"]},
-    {"profile": ":formal", "accepted_fixture": "profiles/formal/accepted.gravity", "rejected_fixture": "profiles/formal/rejected-nondeterminism.gravity", "diagnostics": ["P12-NONDETERMINISM"]}
+    {"profile": ":core", "accepted_fixture": "profiles/core/accepted.uform", "rejected_fixture": "profiles/core/rejected-effect.uform", "diagnostics": ["P2-EFFECT"]},
+    {"profile": ":meta", "accepted_fixture": "profiles/meta/accepted.uform", "rejected_fixture": "profiles/meta/rejected-build-effect.uform", "diagnostics": ["P3-BUILD-EFFECT"]},
+    {"profile": ":hosted", "accepted_fixture": "profiles/hosted/accepted.uform", "rejected_fixture": "profiles/hosted/rejected-raw-memory.uform", "diagnostics": ["P4-RAW-MEMORY"]},
+    {"profile": ":native", "accepted_fixture": "profiles/native/accepted.uform", "rejected_fixture": "profiles/native/rejected-hidden-alloc.uform", "diagnostics": ["P5-ALLOC"]},
+    {"profile": ":firmware", "accepted_fixture": "profiles/firmware/accepted.uform", "rejected_fixture": "profiles/firmware/rejected-unbounded-alloc.uform", "diagnostics": ["P6-ALLOC"]},
+    {"profile": ":kernel", "accepted_fixture": "profiles/kernel/accepted.uform", "rejected_fixture": "profiles/kernel/rejected-hidden-alloc.uform", "diagnostics": ["P7-HIDDEN-ALLOC"]},
+    {"profile": ":hardware", "accepted_fixture": "profiles/hardware/accepted.uform", "rejected_fixture": "profiles/hardware/rejected-tag-loss.uform", "diagnostics": ["P8-TAG"]},
+    {"profile": ":distributed", "accepted_fixture": "profiles/distributed/accepted.uform", "rejected_fixture": "profiles/distributed/rejected-replay.uform", "diagnostics": ["P9-REPLAY"]},
+    {"profile": ":ai", "accepted_fixture": "profiles/ai/accepted.uform", "rejected_fixture": "profiles/ai/rejected-prompt.uform", "diagnostics": ["P10-PROMPT"]},
+    {"profile": ":gpu", "accepted_fixture": "profiles/gpu/accepted.uform", "rejected_fixture": "profiles/gpu/rejected-host-effect.uform", "diagnostics": ["P11-HOST-EFFECT"]},
+    {"profile": ":formal", "accepted_fixture": "profiles/formal/accepted.uform", "rejected_fixture": "profiles/formal/rejected-nondeterminism.uform", "diagnostics": ["P12-NONDETERMINISM"]}
   ]
 }

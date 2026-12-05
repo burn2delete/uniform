@@ -1,6 +1,6 @@
 {:verified-paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :entry "100644 blob 751acad0b76bb79ae71acaa5293b47e3d4510be6",
    :sha256
    "03207474a0e691a2ba235ac8aefa0132abf0af4b81f7ae8554cac32ab3becd71"}
@@ -15,7 +15,7 @@
  :integration-mode-preflight :UNRUN,
  :C7-API-pins
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :two-historical-differences
   {:sh08-qd-node
    {:historical-form
@@ -218,7 +218,7 @@
   :APPROVE false,
   :target-allocation :none,
   :draft-checker-history
-  "Draft delimiter errors were corrected before the final successful reader/data run; no source test namespace or Gravity function was evaluated.",
+  "Draft delimiter errors were corrected before the final successful reader/data run; no source test namespace or Uniform function was evaluated.",
   :checker-sha256
   "ea1e5a1e0292d4b512eb0d5185e86c2ad6cddac1f27b4293c7b5eb9fa02727a9"},
  :new-genuine-execution false,
@@ -252,7 +252,7 @@
    "specs/accounting-removal/quote-fixture-controls.md"],
   :all-other-definition-forms :unchanged,
   :modified-path
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
   :production :all-unchanged,
   :mode-and-kind-preserved true,
   :base-tracked-paths 10075,
@@ -267,21 +267,21 @@
  :fixture-expression-changes
  {:original-unevaluated-throw-and-nested-quote :preserved,
   :deleted-lines
-  ["-                        ['(throw unresolved-data-name) :gravity.type/list]"
-   "-                        ['(quote (throw unresolved-data-name)) :gravity.type/list]"
-   "-                        [[nil true 1 \\a \"s\" :k 'symbol '(nested data) #{:a :b} {:k []}] :gravity.type/vector]"
-   "-                        [{'symbol [:value] :k '(item)} :gravity.type/map]]]"
+  ["-                        ['(throw unresolved-data-name) :uniform.type/list]"
+   "-                        ['(quote (throw unresolved-data-name)) :uniform.type/list]"
+   "-                        [[nil true 1 \\a \"s\" :k 'symbol '(nested data) #{:a :b} {:k []}] :uniform.type/vector]"
+   "-                        [{'symbol [:value] :k '(item)} :uniform.type/map]]]"
    "-  (let [{:keys [node forms]} (quoted-data-input '(quote (throw unresolved-data-name)))"
-   "-                             ['(throw unresolved) {:kind :gravity.type/list :element-types [:gravity.type/symbol :gravity.type/symbol] :shape :literal}]]]"],
+   "-                             ['(throw unresolved) {:kind :uniform.type/list :element-types [:uniform.type/symbol :uniform.type/symbol] :shape :literal}]]]"],
   :host-constructor-carrier-or-metadata-equivalence :not-assumed,
   :exact-origin-paths :preserved,
   :added-lines
-  ["+                        [(list 'throw 'unresolved-data-name) :gravity.type/list]"
-   "+                        [(list 'quote (list 'throw 'unresolved-data-name)) :gravity.type/list]"
-   "+                        [[nil true 1 \\a \"s\" :k 'symbol (list 'nested 'data) #{:a :b} {:k []}] :gravity.type/vector]"
-   "+                        [{'symbol [:value] :k (list 'item)} :gravity.type/map]]]"
+  ["+                        [(list 'throw 'unresolved-data-name) :uniform.type/list]"
+   "+                        [(list 'quote (list 'throw 'unresolved-data-name)) :uniform.type/list]"
+   "+                        [[nil true 1 \\a \"s\" :k 'symbol (list 'nested 'data) #{:a :b} {:k []}] :uniform.type/vector]"
+   "+                        [{'symbol [:value] :k (list 'item)} :uniform.type/map]]]"
    "+  (let [{:keys [node forms]} (quoted-data-input (list 'quote (list 'throw 'unresolved-data-name)))"
-   "+                             [(list 'throw 'unresolved) {:kind :gravity.type/list :element-types [:gravity.type/symbol :gravity.type/symbol] :shape :literal}]]]"],
+   "+                             [(list 'throw 'unresolved) {:kind :uniform.type/list :element-types [:uniform.type/symbol :uniform.type/symbol] :shape :literal}]]]"],
   :Boolean-positive-nonBoolean-L7-diagnostic-node-and-false-guard-shapes
   :preserved,
   :all-and-only-original-explicit-list-fixtures :restored,
@@ -308,7 +308,7 @@
  :historical "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :owner :ACC-01,
  :artifacts
- {"bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "03207474a0e691a2ba235ac8aefa0132abf0af4b81f7ae8554cac32ab3becd71",
   "specs/accounting-removal/quote-fixture-controls-census.edn"
   "4309b9e2c7829af4898dd791b13c7c023d7bc266bbe68d37ea4e00dfcae2896a",

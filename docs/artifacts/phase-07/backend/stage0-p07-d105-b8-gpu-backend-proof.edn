@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-D105
  :date "2026-06-29"
  :status :complete
  :capability :b8-gpu-backend-document-coverage
- :command "clojure -M:gravity backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
- :artifact-kind :gravity/stage0-b8-gpu-backend-document-artifact
+ :command "clojure -M:uniform backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
+ :artifact-kind :uniform/stage0-b8-gpu-backend-document-artifact
  :artifact-hash "sha256:92258a5fed1a81d9295eb082155911aeb3c79e936e5201e8c0c0f7495e9662b7"
  :summary {:diagnostics 10
            :rejected-designs 5
@@ -18,17 +18,17 @@
            :proof :complete
            :status :complete}
  :governing-documents ["docs/phase-07-backend-architecture/105-b8-gpu-backend-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b8-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-kernel.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-host-effect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-memory.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-transfer.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-sync.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-atomic.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-launch.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-math.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b8-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b8-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-kernel.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-host-effect.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-memory.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-transfer.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-sync.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-atomic.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-launch.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-math.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b8-manifest.uform"]
  :diagnostics ["B8-TARGET"
                "B8-KERNEL"
                "B8-HOST-EFFECT"
@@ -60,18 +60,18 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 84 tests containing 4859 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1136}
-              {:command "clojure -M:gravity backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
+              {:command "clojure -M:uniform backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:92258a5fed1a81d9295eb082155911aeb3c79e936e5201e8c0c0f7495e9662b7"}
               {:command "clojure -M -e <extract B8 GPU kernel and host stub>"
-               :result {:dir "/tmp/gravity-p07-b8-gpu"
-                        :files ["gravity_stage0_gpu.spvasm"
-                                "gravity_stage0_gpu_host.c"]
+               :result {:dir "/tmp/uniform-p07-b8-gpu"
+                        :files ["uniform_stage0_gpu.spvasm"
+                                "uniform_stage0_gpu_host.c"]
                         :kernel-structural true
                         :host-stub-structural true}}
-              {:command "sed -n '1,35p' /tmp/gravity-p07-b8-gpu/gravity_stage0_gpu.spvasm"
+              {:command "sed -n '1,35p' /tmp/uniform-p07-b8-gpu/uniform_stage0_gpu.spvasm"
                :result :passed}
-              {:command "sed -n '1,20p' /tmp/gravity-p07-b8-gpu/gravity_stage0_gpu_host.c"
+              {:command "sed -n '1,20p' /tmp/uniform-p07-b8-gpu/uniform_stage0_gpu_host.c"
                :result :passed}
               {:command "spirv-val --version"
                :result :not-available-in-current-environment
@@ -80,7 +80,7 @@
                :result "parsed 14 phase-07 backend EDN proof files"
                :tasks [:P07-D098 :P07-D099 :P07-D100 :P07-D101 :P07-D102 :P07-D103 :P07-D104 :P07-D105 :P07-T01 :P07-T02 :P07-T03 :P07-T04 :P07-T05 :P07-T06]
                :statuses [:complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete]}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

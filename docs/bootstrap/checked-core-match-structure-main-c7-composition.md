@@ -11,7 +11,7 @@ C1-C7, C15, BOOT8 and TEST2 govern this dependency composition.
 Main supplies the integrated C7/emitter/effect changes and the execution and
 transfer composition reports: twenty incoming paths. The emitter is a real Core
 plan source-key input. The normal merge has no conflict. Core stage/test, SH-07
-components, Gravity Core and shared CI are byte-conserved from retained match
+components, Uniform Core and shared CI are byte-conserved from retained match
 source. No own implementation correction, pin renewal, accounting gate or
 CI/watchdog change is introduced. The stage remains 67 public APIs and four
 private helpers, all admission:none. Bootstrap retains owner admission,
@@ -32,12 +32,12 @@ language boundary passes 6 / 11. Paired current source execution completes for
 both spellings: twelve Core nodes, three branches, seven patterns and two guards,
 with passing template and resolved replay reports. Changing an emitted guard's
 on-false destination to the branch body makes the coherence predicate false and
-the actual Gravity resolved-Core verifier reject the corresponding tampered
+the actual Uniform resolved-Core verifier reject the corresponding tampered
 output with status:rejected and C6-VERIFY.
 
 Candidate identity remains
 sha256:b542c160d71d0b3ae390a7efc49f1c653c89a28bafacbde0ae25b827ad78ac33.
-The .gravity provenance binding remains
+The .uform provenance binding remains
 sha256:1e44639d52a89d4b1cbaa86248b3aa7483c414affa11c886755f43bb2e043806;
 the .qst binding remains
 sha256:35dc92ba3385ccc77cb2e6b85536f8815fcbedf6309cdf6e277eddd7e88d758f.

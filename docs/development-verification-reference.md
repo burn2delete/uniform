@@ -88,47 +88,47 @@ composition when extension handling, reader transport, canonical identity or
 path projection changes, or a concrete cross-extension regression requires it.
 A new primitive alone does not require rebuilding every product twice.
 
-For SH-07, change `bootstrap/gravity/src/gravity/checked_core.gravity` (the
-owning Gravity pass), not only the hosted C6 compatibility facade. The thin
+For SH-07, change `bootstrap/uniform/src/uniform/checked_core.uform` (the
+owning Uniform pass), not only the hosted C6 compatibility facade. The thin
 adapter lives in
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`.
-Tests are in `bootstrap/clojure/test/gravity/self_hosting/sh07_*_test.clj`;
-paired `.gravity`/`.qst` fixtures are under
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`.
+Tests are in `bootstrap/clojure/test/uniform/self_hosting/sh07_*_test.clj`;
+`.uform` fixtures are under
 `bootstrap/clojure/fixtures/self-hosting/`.
 
 Follow the owning boundary when the next change is downstream of SH-07:
 
 | Behavior being changed | Implementation owner | Focused workflow below |
 | --- | --- | --- |
-| Canonical source/Core shape and legality | `bootstrap/gravity/src/gravity/checked_core.gravity` | Default SH-07 commands here. |
-| Namespace/reference binding and core availability | `bootstrap/gravity/src/gravity/resolution.gravity` | SH06 adapter namespace with exact owning resolution selectors; affected source composition when selected bindings or diagnostics change. |
-| Reader literal kind in syntax transport | `bootstrap/clojure/src/gravity/c3_literal_projection.clj` and the `00853-sh04-syntax-reader-binding.clj` consumer | Character occurrence transport checks below. |
-| Retained source occurrences to the temporary C6 request | `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00887-sh07-core-build-form-tree.clj` and its `00890` caller | `gravity.self-hosting.sh07-mutation-test`, exact `sh07-map-source-order-development-kernel`; affected real source composition before accepting a projection change. |
-| Function and expression types | `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | Loop/recur and the matching type-development section. |
-| Body/latent effects and source allowances | `bootstrap/gravity/src/gravity/effects.gravity` | Constructor allocation effects and the matching body-effect kernels. |
-| Typed Core to executable development IR | `bootstrap/gravity/p15_s23/emitter.gravity` | Explicit typed input, then the matching lowering section. |
-| Development IR evaluation and control | `bootstrap/gravity/src/gravity/runtime.gravity` | Runtime namespace boundary, then the matching execution section. |
+| Canonical source/Core shape and legality | `bootstrap/uniform/src/uniform/checked_core.uform` | Default SH-07 commands here. |
+| Namespace/reference binding and core availability | `bootstrap/uniform/src/uniform/resolution.uform` | SH06 adapter namespace with exact owning resolution selectors; affected source composition when selected bindings or diagnostics change. |
+| Reader literal kind in syntax transport | `bootstrap/clojure/src/uniform/c3_literal_projection.clj` and the `00853-sh04-syntax-reader-binding.clj` consumer | Character occurrence transport checks below. |
+| Retained source occurrences to the temporary C6 request | `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00887-sh07-core-build-form-tree.clj` and its `00890` caller | `uniform.self-hosting.sh07-mutation-test`, exact `sh07-map-source-order-development-kernel`; affected real source composition before accepting a projection change. |
+| Function and expression types | `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | Loop/recur and the matching type-development section. |
+| Body/latent effects and source allowances | `bootstrap/uniform/src/uniform/effects.uform` | Constructor allocation effects and the matching body-effect kernels. |
+| Typed Core to executable development IR | `bootstrap/uniform/p15_s23/emitter.uform` | Explicit typed input, then the matching lowering section. |
+| Development IR evaluation and control | `bootstrap/uniform/src/uniform/runtime.uform` | Runtime namespace boundary, then the matching execution section. |
 
-Change the owning Gravity implementation, not only a compatibility adapter or
+Change the owning Uniform implementation, not only a compatibility adapter or
 fixture expectation. Select the relevant exact tests; this table is not a
 requirement to run every upstream/downstream namespace for each edit.
 The temporary request projection is an exception only for transport defects:
 it must preserve source occurrences, bindings and evaluation order for the
-owning Gravity pass. Fixing that bridge does not move language semantics or
+owning Uniform pass. Fixing that bridge does not move language semantics or
 implementation authority into it.
 
 Check `git status --short`, preserve unrelated work, then use existing commands:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-var-reference-test --list
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-var-reference-test --exact sh07-b5-qualified-var-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-var-reference-test --list
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-var-reference-test --exact sh07-b5-qualified-var-development-kernel
 # Affected SH-06 -> SH-07 artifact composition (costlier, not the inner loop):
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-var-reference-test --exact sh07-b5-qualified-current-namespace-preserves-resolution-and-mapping --exact sh07-b5-qualified-var-forged-order-spelling-and-id-fail-authentication
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-var-reference-test --exact sh07-b5-qualified-current-namespace-preserves-resolution-and-mapping --exact sh07-b5-qualified-var-forged-order-spelling-and-id-fail-authentication
 git diff --check
 ```
 
 These commands target the current qualified-var slice: the direct kernel test
-executes the owning Gravity lowerer and validators without constructing the
+executes the owning Uniform lowerer and validators without constructing the
 whole upstream proof product. Its small test inputs are not authoritative
 SH-06 evidence. The separate artifact tests exercise authenticated composition.
 Use the whole B5 namespace only when broader regression coverage is warranted.
@@ -154,19 +154,18 @@ the default APIs still require the historical reader pins and fail closed on
 drift. This does not renew migration authority. Run the existing intake check:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh03-reader-adapter-test --exact sh03-current-source-c3-intake-retains-the-original-reader-revision
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh03-reader-adapter-test --exact sh03-current-source-c3-intake-retains-the-original-reader-revision
 ```
 
 The public SH-07 command also exposes this explicit development selection:
 
 ```bash
-bin/gravity sh07-core /absolute/canonical/path/module.gravity --development-current-reader
-bin/gravity sh07-core /absolute/canonical/path/module.qst --development-current-reader
+bin/uniform sh07-core /absolute/canonical/path/module.uform --development-current-reader
 ```
 
 The flag must follow the single target path. Unknown options, duplicate flags
 and extra paths fail with `SH07-CLI-ARGS` before target reading. The public
-`gravity.bootstrap/sh07-public-core-file-artifact` API accepts either its
+`uniform.bootstrap/sh07-public-core-file-artifact` API accepts either its
 existing one-argument call or a second options map: exactly `{}` or
 `{:reader :development-current}`. Other options fail with `SH07-API-OPTIONS`
 before target reading. The development route resolves the repository reader
@@ -187,14 +186,14 @@ target at that boundary and requires an accepted Core product.
 The explicit CLI flag or API option selects development mode. The result is
 the original Core artifact, with its stored proof and provenance unchanged.
 Inspect the actual reader revision already retained at
-`[:sh06-resolution-artifact :sh05-macro-artifact :gravity-macro-boundary
+`[:sh06-resolution-artifact :sh05-macro-artifact :uniform-macro-boundary
 :authenticated-sh04-artifact :c2-reader-artifact :sh03-reader-authentication
 :reader-source-revision]`. No extra provenance marker or wrapper is added.
 The unchanged fresh generic verifier must accept the genuine Core product and
 reject a coherently rehashed Core substitution. That verification does not
 renew reader migration authority. Core acceptance leaves C7-C10 pending and
 does not establish SH-07 completion, migration, native execution or self-hosting. Use the exact
-tests in `gravity.self-hosting.sh07-public-development-ingress-test` for the
+tests in `uniform.self-hosting.sh07-public-development-ingress-test` for the
 closed options, paired source-policy and retained-input boundaries. Changes to
 this public transport also require actual paired command products and rejected
 Core input checks; parser-only parity is insufficient.
@@ -216,7 +215,7 @@ renaming them does not require replaying an unchanged expensive proof.
 ### Explicit bounded closure and storage escapes (SH-10)
 
 For normalized ownership events, change
-`bootstrap/gravity/src/gravity/compiler/c9_ownership_checker_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c9_ownership_checker_engine.uform`.
 L10, SAFE3 and C9 govern this boundary. The existing `:escape-borrow` operation
 accepts `:function-return`, `:closure-capture` and `:global-or-static-storage`
 only with an active borrow and an explicit finite destination interval no
@@ -230,7 +229,7 @@ same destination restriction. Their acquisition rules remain distinct.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh10-bounded-escape-destination-test \
+  --namespace uniform.self-hosting.sh10-bounded-escape-destination-test \
   --exact sh10-bounded-escape-fixtures-development-kernel \
   --exact sh10-bounded-escape-transitions-development-kernel \
   --exact sh10-bounded-escape-adapter-development-kernel --fail-fast
@@ -238,7 +237,7 @@ clojure -J-Xmx2g -M:dev-test \
 
 The paired fixtures are in `bootstrap/clojure/fixtures/self-hosting/sh-10/`,
 under `accepted/` and `rejected/`, named `bounded-escape-destinations`.
-The Gravity fixture requests and original C9 pass execute; QST receives byte
+The Uniform fixture requests and original C9 pass execute; QST receives byte
 and reader parity checks only. Adapter tests use explicitly supplied records,
 not a fresh C8 producer or authoritative proof. They check original request
 construction, source/origin preservation and result-substitution rejection.
@@ -258,14 +257,14 @@ borrow or any move/escape destination. `:initialize` remains separate.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh10-owner-write-test \
+  --namespace uniform.self-hosting.sh10-owner-write-test \
   --exact sh10-owner-write-fixtures-development-kernel \
   --exact sh10-owner-write-transitions-development-kernel \
   --exact sh10-owner-write-shape-and-adapter-fences-development-kernel --fail-fast
 ```
 
 Paired `owner-write` fixtures under the same SH-10 accepted/rejected directories
-construct lifecycle requests; the original Gravity C9 implementation analyzes
+construct lifecycle requests; the original Uniform C9 implementation analyzes
 them. This tests ownership legality and preserved diagnostics, not physical
 storage mutation. Existing return/escape/borrow/move cases are proportionate
 regressions. Both current pure-C8 adapter families still reject writes: a
@@ -275,9 +274,9 @@ Effectful source integration, C10/MIR propagation and migration remain separate.
 ### C7 inference index construction
 
 For invocation-local source-join index construction, edit
-`c7_type_checker_engine.gravity` and run
+`c7_type_checker_engine.uform` and run
 `sh08-private-entry-get-cold-inference-development-kernel` in
-`gravity.self-hosting.sh08-function-call-type-test` using the direct development
+`uniform.self-hosting.sh08-function-call-type-test` using the direct development
 runner. Include the structural-match, nonconvergence, monotone-return and
 List-if inference controls when changing fixed-point preparation.
 
@@ -305,7 +304,7 @@ self-hosting claim inferred from their accounting totals.
 ### Ordered-Map stored false/Nil: producer-consumer coverage
 
 Run `sh22-ordered-map-lookup-preserves-stored-false-and-nil` in
-`gravity.self-hosting.sh22-standard-library-test`. Real G/Q `:ordered-map-assoc`
+`uniform.self-hosting.sh22-standard-library-test`. Real G/Q `:ordered-map-assoc`
 results feed `:ordered-map-get`: stored false/Nil yield `Some` with an explicit
 `:value`, while an absent key yields `None` without `:value`. Check insertion,
 replacement/order, original-value preservation, replacement in a 256-entry map
@@ -325,7 +324,7 @@ Preserve remaining order, all stored values and the original Map. Empty or
 missing keys produce a value-equivalent Map; false/Nil do not mean absence.
 
 Run `sh22-keyword-map-removal-consumes-real-association-results` in
-`gravity.self-hosting.sh22-standard-library-test`, plus the affected whole
+`uniform.self-hosting.sh22-standard-library-test`, plus the affected whole
 namespace. Real assoc results feed removal and get; original-Map lookup and
 fresh producer/consumer verification remain independent. Keep positive and
 rejected controls for the same original-delegating observer. The opt-in `:meta`
@@ -339,7 +338,7 @@ execution are not established.
 ### Checked i64 subtraction in the bootstrap library
 
 STD1/STD5/D8 govern `:checked-sub-i64` in
-`bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity`. The existing
+`bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform`. The existing
 experimental `:meta` request interface requires opt-in, no effects/capabilities
 and `:none` allocation. It checks binary arity, integer family and i64 range
 before overflow guards and arithmetic. Negative right operands use a guarded
@@ -349,13 +348,13 @@ result-minus-one decomposition, avoiding the seed builtin's negation of MIN.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-checked-i64-subtraction-executes-before-its-result-is-verified \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity \
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform \
   --exact sh22-policy-and-manifest-state-bounded-experimental-surface --fail-fast
 ```
 
-These checks execute paired library fixtures and the original Gravity arithmetic
+These checks execute paired library fixtures and the original Uniform arithmetic
 and verifier. They do not establish compiler linkage, native execution or the
 complete SH-22 API closure. Historical SH07 source/digest pins are not updated;
 their evidence does not authenticate the changed library source revision.
@@ -372,13 +371,13 @@ and `STD1001` retains wrong arity; the owner-local operation surface grows to 15
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-checked-i64-multiplication-guards-actual-seed-quotient-thresholds \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity \
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform \
   --exact sh22-policy-and-manifest-state-bounded-experimental-surface --fail-fast
 ```
 
-The paired cases execute the actual seed quotient thresholds and Gravity product
+The paired cases execute the actual seed quotient thresholds and Uniform product
 in both operand orders, including MIN/zero, signed endpoints and the square
 overflow boundary. They are not compiler linkage, native/provider, complete
 library or migration evidence. Historical SH07 source/digest pins remain
@@ -394,7 +393,7 @@ dividend; query effects/capabilities are empty and value allocation is `:none`.
 `STD1001` retains arity, `STD5001` type/range and `STD5002` domain failures.
 
 Run `sh22-checked-nonnegative-i64-quotient-checks-before-division` in
-`gravity.self-hosting.sh22-standard-library-test`; the whole namespace is the
+`uniform.self-hosting.sh22-standard-library-test`; the whole namespace is the
 affected check for policy, manifest, paired fixtures and fresh recomputation.
 Include zero/boundary inputs, rejected zero/negative divisors, precedence and
 real checked-sub/mul results feeding quotient. The original-delegating observer
@@ -454,9 +453,9 @@ rejects malformed/duplicate/family inputs and `STD1001` rejects wrong arity.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-keyword-set-membership-executes-with-full-family-and-uniqueness-checks \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity \
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform \
   --exact sh22-policy-and-manifest-state-bounded-experimental-surface --fail-fast
 ```
 
@@ -481,9 +480,9 @@ input. The four exports and request/result envelope are unchanged.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-vector-append-executes-with-real-nth-and-assoc-consumers \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity \
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform \
   --exact sh22-policy-and-manifest-state-bounded-experimental-surface --fail-fast
 ```
 
@@ -514,10 +513,10 @@ malformed/duplicate/family inputs and `STD1001` rejects wrong arity.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-symbol-set-membership-consumes-real-insertion-results \
   --exact sh22-keyword-set-membership-executes-with-full-family-and-uniqueness-checks \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity --fail-fast
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform --fail-fast
 ```
 
 The check consumes real existing `:ordered-set-conj` Symbol results and freshly
@@ -545,7 +544,7 @@ the Set and actual malformed-input/arity diagnostic boundaries, without a
 capacity-only refusal.
 
 Run `sh22-integer-set-membership-consumes-real-insertion-results` in
-`gravity.self-hosting.sh22-standard-library-test`; the affected whole namespace
+`uniform.self-hosting.sh22-standard-library-test`; the affected whole namespace
 is a proportionate 512 MiB check for policy, manifest, paired fixtures, routing
 and recomputation. Include real `:ordered-set-conj` results, reader codepoint
 and compiler/runtime arity values as DATA, 256/257, values beyond signed64,
@@ -572,10 +571,10 @@ capabilities and `:none` collection-value allocation remain required.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh22-standard-library-test \
+  --namespace uniform.self-hosting.sh22-standard-library-test \
   --exact sh22-keyword-set-equality-consumes-real-insertion-results \
   --exact sh22-keyword-set-membership-executes-with-full-family-and-uniqueness-checks \
-  --exact sh22-engine-and-co-canonical-fixtures-compile-as-gravity --fail-fast
+  --exact sh22-engine-and-co-canonical-fixtures-compile-as-uniform --fail-fast
 ```
 
 The check consumes real existing Set insertion results and recomputes producer
@@ -597,7 +596,7 @@ separate owning-interface dependency, not permission to weaken String semantics.
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh07-c6-compiled-source-binding-test \
+  --namespace uniform.self-hosting.sh07-c6-compiled-source-binding-test \
   --exact sh07-c6-compiled-source-binding-retains-full-plan-identity --fail-fast
 ```
 
@@ -612,9 +611,9 @@ There is no new C6 subject, C11 acceptance, migration or bootstrap evidence.
 
 ### MIR branch argument carriers
 
-For normalized SH-13 branch transfers, edit `c11_mir_specification.gravity` and
+For normalized SH-13 branch transfers, edit `c11_mir_specification.uform` and
 run `sh13-branch-transfers-require-vector-carriers` in
-`gravity.self-hosting.sh13-control-flow-test` with the direct development runner.
+`uniform.self-hosting.sh13-control-flow-test` with the direct development runner.
 Both conditional arms require Vector argument carriers before count or indexed
 access, even when execution selects the other arm. Preserve missing-target,
 arity/type and dominance precedence; missing/Nil is not an empty Vector.
@@ -665,7 +664,7 @@ arity and return-dominance checks when changing this boundary.
 
 For normalized Bool value boundaries, run
 `sh13-normalized-bool-values-exclude-nil-and-nonbooleans` in the same
-`gravity.self-hosting.sh13-control-flow-test` namespace. Both parameter values
+`uniform.self-hosting.sh13-control-flow-test` namespace. Both parameter values
 and constant payloads must be actual `true` or `false`; Nil is not Bool and
 must not reach execution as a false condition. Check constants in unselected
 blocks too. Preserve earlier module, profile, fact, origin, effect and dominance
@@ -675,7 +674,7 @@ source-language truthiness or fresh upstream admission.
 
 ### MIR integer less-than-or-equal placement
 
-Edit `c11_mir_specification.gravity` for the bounded SH-13 interpreter and
+Edit `c11_mir_specification.uform` for the bounded SH-13 interpreter and
 original SH-12 producer bridge. The normalized operation domain now includes
 `:lte`: two already-defined signed-i64 operands produce Bool. The bridge maps
 original `:integer-lte` to it with the explicit
@@ -691,9 +690,9 @@ No public semantic keys or arities change.
 
 Run `sh13-executes-integer-less-than-or-equal-entry-conditions` and
 `sh13-executes-integer-less-than-or-equal-only-in-the-selected-arm` in
-`gravity.self-hosting.sh13-branch-join-execution-test` and
+`uniform.self-hosting.sh13-branch-join-execution-test` and
 `sh13-normalized-less-than-or-equal-checks-i64-operands` in
-`gravity.self-hosting.sh13-control-flow-test`. Include the existing bridge,
+`uniform.self-hosting.sh13-control-flow-test`. Include the existing bridge,
 normalized control-flow and original SH-12 producer controls when changing the
 shared comparison validators. Nil and other non-i64 operands reject.
 
@@ -731,11 +730,11 @@ variable dataflow, member lookup, arbitrary Integer width or actual helper execu
 
 ### MIR integer greater-than placement
 
-Edit `c11_mir_specification.gravity` and run
+Edit `c11_mir_specification.uform` and run
 `sh13-executes-the-bounded-integer-greater-than-family` in
-`gravity.self-hosting.sh13-branch-join-execution-test`, plus
+`uniform.self-hosting.sh13-branch-join-execution-test`, plus
 `sh13-normalized-greater-than-checks-i64-operands` in
-`gravity.self-hosting.sh13-control-flow-test`. The normalized `:gt` operation
+`uniform.self-hosting.sh13-control-flow-test`. The normalized `:gt` operation
 compares exactly two available signed-i64 operands and returns Bool. The
 original `:integer-gt` bridge preserves the explicit `:integer-greater-than`
 role and original source, facts, CFG/DFG, incoming values and operation IDs.
@@ -757,9 +756,9 @@ whole-helper execution, fresh source/native composition or SH-13 completion.
 
 ### Scalar SSA forwarding in normalized MIR
 
-For a pure scalar copy, edit `c11_mir_specification.gravity` and run
+For a pure scalar copy, edit `c11_mir_specification.uform` and run
 `sh13-forwards-defined-scalar-local-values` in
-`gravity.self-hosting.sh13-control-flow-test`. The additive normalized opcode
+`uniform.self-hosting.sh13-control-flow-test`. The additive normalized opcode
 `:local` forwards exactly one already-defined SSA operand of the same i64,
 Bool or Keyword type. It consumes one existing interpreter step and retains
 the original operation ID in the trace. Missing operands, arity/type mismatches,
@@ -770,14 +769,14 @@ not proof of source lexical binding or fresh upstream adaptation.
 
 ### Execute an original SH-12 diamond
 
-For the bounded original-MIR handoff, edit `c11_mir_specification.gravity` and
+For the bounded original-MIR handoff, edit `c11_mir_specification.uform` and
 run the existing direct development runner against
-`gravity.self-hosting.sh13-branch-join-execution-test`. Its eleven selectors cover
+`uniform.self-hosting.sh13-branch-join-execution-test`. Its eleven selectors cover
 the interface, literal and computed conditions, original MIR tampering and
 subset/result rejection:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh13-branch-join-execution-test --exact sh13-original-branch-join-interface-is-explicit --exact sh13-executes-original-verified-diamonds --exact sh13-rejects-original-mir-tampering-before-execution --exact sh13-execution-subset-and-result-substitution-fail-closed --exact sh13-executes-typed-integer-equality-conditions --exact sh13-executes-typed-integer-less-than-conditions --exact sh13-executes-integer-less-than-only-in-the-selected-arm --exact sh13-executes-integer-equality-only-in-the-selected-arm --exact sh13-composes-entry-and-selected-arm-comparisons --exact sh13-preserves-literal-keyword-return-values --exact sh13-executes-branch-local-scalar-let-with-original-identities --fail-fast
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh13-branch-join-execution-test --exact sh13-original-branch-join-interface-is-explicit --exact sh13-executes-original-verified-diamonds --exact sh13-rejects-original-mir-tampering-before-execution --exact sh13-execution-subset-and-result-substitution-fail-closed --exact sh13-executes-typed-integer-equality-conditions --exact sh13-executes-typed-integer-less-than-conditions --exact sh13-executes-integer-less-than-only-in-the-selected-arm --exact sh13-executes-integer-equality-only-in-the-selected-arm --exact sh13-composes-entry-and-selected-arm-comparisons --exact sh13-preserves-literal-keyword-return-values --exact sh13-executes-branch-local-scalar-let-with-original-identities --fail-fast
 ```
 
 `sh13-run-branch-join-mir` takes the retained checked-Core and original MIR;
@@ -829,8 +828,8 @@ three projection roles (`:lexical-binding`, `:local-reference`, `:lexical-scope`
 and an eight-row domain, not new public keys/arities. It excludes combined
 entry comparisons, two lexical arms, parameters, captures and collections.
 
-These witnesses use supplied SH-12 `:gravity.type/*` scalar facts and retained
-lexical records. Actual C6/C10 emits a different `:gravity/*` type family and
+These witnesses use supplied SH-12 `:uniform.type/*` scalar facts and retained
+lexical records. Actual C6/C10 emits a different `:uniform/*` type family and
 truthiness nodes; a truthful type/truthiness adapter is still a separate source
 integration dependency. A retained source-form ID is not a file/origin anchor.
 Do not relabel supplied checked-Core execution as fresh source provenance.
@@ -901,12 +900,12 @@ adaptation are outside this slice.
 ### Normalized MIR constant-fold result types
 
 For the fixed-i64 C13 fold domain, edit
-`bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity`
+`bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform`
 and run the owning accepted/rejected regression:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh16-mir-optimization-test \
+  --namespace uniform.self-hosting.sh16-mir-optimization-test \
   --exact sh16-constant-folds-only-an-established-i64-result-domain --fail-fast
 ```
 
@@ -1104,7 +1103,7 @@ For the development C13-to-C14 translation, run:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh17-c13-optimized-mir-carrier-test \
+  --namespace uniform.self-hosting.sh17-c13-optimized-mir-carrier-test \
   --exact sh17-development-folds-one-actual-mir-shaped-integer-equality --fail-fast
 ```
 
@@ -1189,7 +1188,7 @@ helper parity, not evidence that a public builder failed or that current
 public source, preflight, pin or native admission has been renewed.
 
 For external cross-target LLVM IR validation, set
-`GRAVITY_SH18_CC=/usr/bin/clang` and run
+`UNIFORM_SH18_CC=/usr/bin/clang` and run
 `sh17-development-folded-bool-llvm-ir-passes-cross-target-clang` in the same
 namespace. Four supplied-DATA/current C13-to-C14-to-B3 outputs (linear and
 Integer-diamond true/false) go unchanged to Clang with
@@ -1217,7 +1216,7 @@ exit code. Preserve the complete process, executable hash, path and arguments.
 
 Run `sh18-native-execution-preserves-output-limit-rejection` and
 `sh18-native-execution-status-records-remain-distinct` in
-`gravity.self-hosting.sh18-native-toolchain-harness-test`. The first uses the
+`uniform.self-hosting.sh18-native-toolchain-harness-test`. The first uses the
 original bounded compiler/executor; the second is explicitly synthetic status
 mapping, not native execution. Keep existing process/output/cleanup limits and
 coordinate the native work through the existing resource policy. An unrelated
@@ -1227,9 +1226,9 @@ quiescence. No new runner, lane or authoritative migration is required.
 ### Normalized target-lowering type consistency
 
 For C14's declared return-type consistency boundary, edit
-`c14_target_lowering_architecture.gravity` and run
+`c14_target_lowering_architecture.uform` and run
 `sh17-return-types-match-the-defined-returned-value` in
-`gravity.self-hosting.sh17-target-lowering-hardening-test`. The terminator's
+`uniform.self-hosting.sh17-target-lowering-hardening-test`. The terminator's
 selected value must have the function's declared return type. Preserve prior
 duplicate-definition and operand/return-defined checks. Include existing
 three-target, normalized-schema, target-substitution and result-substitution
@@ -1262,11 +1261,11 @@ this is not a fresh authenticated C11/C13 packet, native execution or migration.
 ### C11 node-local preflight diagnostics
 
 For source-valid checked-Core nodes rejected by the existing single-diamond
-MIR preflight, edit `c11_mir_specification.gravity` and run the owning regression:
+MIR preflight, edit `c11_mir_specification.uform` and run the owning regression:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh12-branch-join-mir-test \
+  --namespace uniform.self-hosting.sh12-branch-join-mir-test \
   --exact sh12-node-local-preflight-diagnostics-preserve-source --fail-fast
 ```
 
@@ -1306,15 +1305,15 @@ and corresponding nested-List/scalar pairs remain unsupported. Top-level Never
 retains the existing non-invoked route; supported normal domains are still
 validated completely. This subset does not restrict the eventual language law.
 
-Owners are `c7_type_checker_engine.gravity` (`sh08-le-*`), `effects.gravity`
-(`body-le-*`), `emitter.gravity` (`p15-s23-le-*` and typed lowering), and
-`runtime.gravity` (`p15-s23-runtime-list-equality-work`). Start with these exact
+Owners are `c7_type_checker_engine.uform` (`sh08-le-*`), `effects.uform`
+(`body-le-*`), `emitter.uform` (`p15-s23-le-*` and typed lowering), and
+`runtime.uform` (`p15-s23-runtime-list-equality-work`). Start with these exact
 selectors through the direct `-M:dev-test --namespace ... --exact ... --fail-fast`
 interface, using `-J-Xmx2g`:
 
-- `sh08-list-equality-development-kernel` in `gravity.self-hosting.sh08-function-call-type-test`.
-- `current-gravity-list-equality-consumer-development-kernel` in `gravity.self-hosting.sh09-body-effect-test`.
-- `current-gravity-list-equality-lowering-development-kernel` and `current-gravity-list-equality-runtime-development-kernel` in `gravity.self-hosting.sh01-stage2-runtime-iteration-test`.
+- `sh08-list-equality-development-kernel` in `uniform.self-hosting.sh08-function-call-type-test`.
+- `current-uniform-list-equality-consumer-development-kernel` in `uniform.self-hosting.sh09-body-effect-test`.
+- `current-uniform-list-equality-lowering-development-kernel` and `current-uniform-list-equality-runtime-development-kernel` in `uniform.self-hosting.sh01-stage2-runtime-iteration-test`.
 
 Include the owning ID, transfer and old equality-family controls when
 those paths change. Both complete domains and all corresponding pairs must
@@ -1324,7 +1323,7 @@ The current runtime inventory is 56 functions; historical 55-function evidence
 is not rewritten or treated as current.
 
 For affected source composition, the same SH01 namespace contains
-`current-gravity-list-equality-authenticated-composition`: one accepted Gravity
+`current-uniform-list-equality-authenticated-composition`: one accepted Uniform
 source and one typed Map-shaped-Character rejection, with QST parser parity
 separate. Despite its historical naming convention, this is development
 integration using fresh C5 and development C6-session/replay products, not fresh
@@ -1345,9 +1344,9 @@ with false/true branches. It does not emit a runtime builtin `not=`.
 Start with these direct focused selectors, using `-J-Xmx2g -M:dev-test` and
 the namespace/`--exact`/`--fail-fast` interface:
 
-- `sh08-list-inequality-development-kernel` in `gravity.self-hosting.sh08-function-call-type-test`.
-- `current-gravity-list-inequality-consumer-development-kernel` in `gravity.self-hosting.sh09-body-effect-test`.
-- `current-gravity-list-inequality-lowering-runtime-development-kernel` and `current-gravity-list-inequality-transfer-fence-development-kernel` in `gravity.self-hosting.sh01-stage2-runtime-iteration-test`.
+- `sh08-list-inequality-development-kernel` in `uniform.self-hosting.sh08-function-call-type-test`.
+- `current-uniform-list-inequality-consumer-development-kernel` in `uniform.self-hosting.sh09-body-effect-test`.
+- `current-uniform-list-inequality-lowering-runtime-development-kernel` and `current-uniform-list-inequality-transfer-fence-development-kernel` in `uniform.self-hosting.sh01-stage2-runtime-iteration-test`.
 
 Include the domain, ID, throw-consumer and old inequality-family selectors
 when their owning paths change. C8's ANE context prepares type checks and
@@ -1358,8 +1357,8 @@ Callback observations apply to the selected
 malformed fixtures, not arbitrary hostile DATA or provider CPU bounds.
 
 For affected source composition, select
-`current-gravity-list-inequality-authenticated-composition` in the SH01 namespace.
-It exercises one fresh Gravity positive and one numeric-List typing negative;
+`current-uniform-list-inequality-authenticated-composition` in the SH01 namespace.
+It exercises one fresh Uniform positive and one numeric-List typing negative;
 QST parity is parser-only. Fresh C5 plus development C6-session/replay, C7, C8,
 assembly and one closed entry provide development feedback, not fresh public
 C6 verification or migration. Do not repeat this composition for unrelated
@@ -1374,18 +1373,18 @@ transfer. Unknown, dynamic, callable and malformed type carriers remain outside
 this route; the complete existing List-construction type validator still runs.
 Classification supplies no member, length, nonempty or branch-narrowing facts.
 
-The owners are the C7 type engine, `effects.gravity`, the P15 typed emitter and
-the existing closed-plan dispatch in `src/gravity/runtime.gravity`. Start with:
+The owners are the C7 type engine, `effects.uform`, the P15 typed emitter and
+the existing closed-plan dispatch in `src/uniform/runtime.uform`. Start with:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test --fail-fast \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-list-predicate-development-kernel \
-  --exact current-gravity-list-predicate-source-development-kernel \
-  --exact current-gravity-list-predicate-lowering-runtime-development-kernel \
-  --exact current-gravity-list-predicate-closed-runtime-development-kernel
+  --exact current-uniform-list-predicate-source-development-kernel \
+  --exact current-uniform-list-predicate-lowering-runtime-development-kernel \
+  --exact current-uniform-list-predicate-closed-runtime-development-kernel
 ```
 
 Use the companion ID-guard and consumer selectors for source-join changes, and
@@ -1403,11 +1402,11 @@ For a stable change to this composition, run its affected source selector once:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test --fail-fast \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-predicate-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-predicate-authenticated-composition
 ```
 
-It builds one accepted Gravity program and one arity typing negative through
+It builds one accepted Uniform program and one arity typing negative through
 fresh development sessions, C7 and the affected downstream path. Q remains
 parser-only; public fresh C6 admission and a same-IR seed control are separate.
 Keep failed attempts and reuse unaffected focused results after a narrow fix.
@@ -1424,10 +1423,10 @@ entire type, not just its head. Empty, bare and unknown-length Vector types
 remain unsupported by this lowering; this is not a language-level decision
 about the result of `first` on an empty Vector. No flow/count solver is added.
 
-The owners are `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`,
-`bootstrap/gravity/src/gravity/effects.gravity`,
-`bootstrap/gravity/p15_s23/emitter.gravity` and
-`bootstrap/gravity/src/gravity/runtime.gravity`. C7 establishes the result and
+The owners are `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`,
+`bootstrap/uniform/src/uniform/effects.uform`,
+`bootstrap/uniform/p15_s23/emitter.uform` and
+`bootstrap/uniform/src/uniform/runtime.uform`. C7 establishes the result and
 nonempty fact; C8 and lowering reconstruct its provenance independently.
 Runtime evaluates the operand once, retains its guard and returns the stored
 head without evaluating a stored payload. Existing List behavior is separate.
@@ -1435,20 +1434,20 @@ Run these focused checks for changes to that behavior:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-vector-first-development-kernel \
   --exact sh08-vector-first-throw-consumer-development-kernel \
   --exact body-vector-first-development-kernel \
-  --exact current-gravity-vector-first-lowering-development-kernel \
-  --exact current-gravity-vector-first-runtime-development-kernel --fail-fast
+  --exact current-uniform-vector-first-lowering-development-kernel \
+  --exact current-uniform-vector-first-runtime-development-kernel --fail-fast
 ```
 
 When the typed/effect/lowering interface changes, use the affected source
-composition `current-gravity-vector-first-authenticated-composition` in the
+composition `current-uniform-vector-first-authenticated-composition` in the
 same SH01 namespace. Its companion
-`current-gravity-vector-first-fixtures-development-kernel` checks the G/Q
+`current-uniform-vector-first-fixtures-development-kernel` checks the G/Q
 fixtures cheaply; Q has parser coverage only. The source composition is a
 development integration check, not current-closure admission. Do not replay
 unaffected source compositions or require fresh migration proofs before an
@@ -1459,15 +1458,15 @@ ordinary edit. Stable authoritative admission remains a separate decision.
 When ordinary C5 reports an unresolved primitive that the selected seed
 already declares and implements, check the source request's declaration
 catalog in
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00870-sh06-resolution-special-symbols.clj`.
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00870-sh06-resolution-special-symbols.clj`.
 Repair a demonstrated declaration omission there; binding selection remains
-owned by the Gravity resolver described below. Do not use ambient host lookup,
+owned by the Uniform resolver described below. Do not use ambient host lookup,
 bulk-whitelist names or interpret recognition as typed/runtime/target support.
 
 For the `list?` catalog repair, use the direct focused source check:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh06-list-predicate-binding-test --exact sh06-list-predicate-binding-authenticated-source --fail-fast
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh06-list-predicate-binding-test --exact sh06-list-predicate-binding-authenticated-source --fail-fast
 ```
 
 It constructs three tiny source attempts and invokes the original fresh C5
@@ -1481,19 +1480,19 @@ or migration stamp merely to validate this development correction.
 
 ### Qualified core resolution and availability
 
-Edit `bootstrap/gravity/src/gravity/resolution.gravity` for binding selection
+Edit `bootstrap/uniform/src/uniform/resolution.uform` for binding selection
 and its C5 diagnostics, not the core catalog or a host namespace resolver.
 Use the existing direct owning checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
   --exact sh06-qualified-core-var-development-kernel \
   --exact sh06-atomic-signature-type-namespace-development-kernel \
   --exact sh06-ordinary-module-policy-development-kernel
 ```
 
-These execute the current owning Gravity resolver with normalized requests.
+These execute the current owning Uniform resolver with normalized requests.
 They check route ownership, selected identity, privacy/ambiguity precedence,
 core profile/target eligibility and diagnostic facts. They are not fresh
 source composition or authoritative migration. Preserve existing failure
@@ -1501,8 +1500,8 @@ facts unless the new availability check itself rejects; a private or duplicate
 candidate must not disappear through eligibility filtering.
 
 For the emitter's declaration/source-spelling join, use the existing
-`gravity.self-hosting.sh01-stage2-runtime-iteration-test` namespace with exact
-selector `current-gravity-qualified-type-declaration-development-kernel`.
+`uniform.self-hosting.sh01-stage2-runtime-iteration-test` namespace with exact
+selector `current-uniform-qualified-type-declaration-development-kernel`.
 It checks ordinary and qualified List/String declarations and rejects forged
 spellings, bindings and source identities without rebuilding source products.
 
@@ -1511,8 +1510,8 @@ separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-qualified-core-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-qualified-core-authenticated-composition
 ```
 
 This checks paired original sources through C5/C6/C7, public lowering, C8 and
@@ -1531,7 +1530,7 @@ materialized value and is not subjected to evaluated-map restrictions.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-mutation-test \
+  --namespace uniform.self-hosting.sh07-mutation-test \
   --exact sh07-map-source-order-development-kernel \
   --exact sh07-map-quoted-duplicate-source-development-kernel
 ```
@@ -1546,7 +1545,7 @@ Run that affected composition separately, not in the edit loop:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-mutation-test \
+  --namespace uniform.self-hosting.sh07-mutation-test \
   --exact sh07-map-source-order-authenticated-composition
 ```
 
@@ -1564,7 +1563,7 @@ Keep the global host-value classifier unchanged.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-mutation-test \
+  --namespace uniform.self-hosting.sh07-mutation-test \
   --exact sh07-character-c3-occurrence-development-kernel \
   --exact sh07-character-source-occurrence-development-kernel \
   --exact sh07-map-source-order-development-kernel \
@@ -1587,24 +1586,24 @@ migration fingerprints to run this transport check.
 L3/C5 module resolution consumes real callee artifacts. Namespace names,
 `:refer` entries and `:compiler`/`:sh06` metadata do not establish that a
 definition exists or is exported. Change the owning policy in
-`bootstrap/gravity/src/gravity/resolution.gravity`; the existing SH-06 adapter
+`bootstrap/uniform/src/uniform/resolution.uform`; the existing SH-06 adapter
 transports and verifies artifacts rather than selecting imports itself.
 
 Use the ordinary constructor's module-input argument, not a new wrapper or
 authority flag:
 
 ```clojure
-(require '[gravity.bootstrap :as bootstrap])
+(require '[uniform.bootstrap :as bootstrap])
 
 (bootstrap/sh06-resolution-source-artifact caller-path caller-text
-  {:artifact :gravity/sh06-module-inputs
+  {:artifact :uniform/sh06-module-inputs
    :schema-version 1
    :module-artifacts [callee-artifact]})
 ```
 
 Build `callee-artifact` with the same ordinary constructor or file constructor.
 The two-argument source constructor means an empty module-input set; every
-external Gravity `:requires`, including an unused requirement, then needs an
+external Uniform `:requires`, including an unused requirement, then needs an
 explicit callee artifact. Missing inputs fail with `C5-UNRESOLVED`. There is no
 ambient host-namespace lookup or export-all fallback. The existing strict
 SOURCE-context interface is separate and is not a development shortcut.
@@ -1613,7 +1612,7 @@ Start with the existing direct policy checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
   --exact sh06-ordinary-module-policy-development-kernel \
   --exact sh06-ordinary-seed-build-does-not-call-public-frontdoors
 ```
@@ -1626,21 +1625,21 @@ proofs, or establish imported-call typing, execution or self-hosting support.
 ### Loop/recur type development
 
 The existing owning pass is
-`bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`.
 Its internal `sh08-ft-loop-type-step` consumes canonical C6 nodes, bindings,
 targets and transfers plus current type/binding tables. Its semantic DATA
 contains bindings, constraints and issues; remove visit fuel and work counts.
 `sh08-ft-normal-return-type` joins ordered child types with a
 nominal type. C7 retains input authentication, inference orchestration and
 diagnostic rendering; calling an internal kernel does not grant acceptance.
-The optional `gravity.types` extraction is deferred, not a prerequisite for
+The optional `uniform.types` extraction is deferred, not a prerequisite for
 this semantic increment. There is one implementation, in the actual C7 source.
 
 Run those current-source kernels directly for fast feedback:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact normal-return-bottom-development-kernel \
   --exact loop-working-core-retains-authenticated-bindings-development-kernel \
   --exact loop-slot-transfer-development-kernel \
@@ -1662,7 +1661,7 @@ function construction does not execute its body. Function-target recur uses
 the separately declared parameter slots described below; unresolved slots are
 an annotation requirement, not malformed C6 by themselves.
 
-`gravity.effects` owns the corresponding C8 body-effect equations. A recur
+`uniform.effects` owns the corresponding C8 body-effect equations. A recur
 backedge returns to the target's body, not its initializers. Its focused check
 joins the retained C7 slot/transfer premises to C6 control records, starts effect
 summaries at bottom and checks the final equations without a logical work
@@ -1675,7 +1674,7 @@ existing seed interface:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact loop-recur-authenticated-paired-composition
 ```
 
@@ -1688,7 +1687,7 @@ program termination, effect legality, migration or self-hosting completion.
 
 ### Function-target recur development
 
-Use the same C7, `gravity.effects`, and loop-test owners. C7 takes each function
+Use the same C7, `uniform.effects`, and loop-test owners. C7 takes each function
 recur slot from the original parameter declaration, not from a caller's inferred
 argument types. It checks original target, binding order, nearest-function reset
 and transfer shape before deciding whether a type annotation is missing.
@@ -1702,7 +1701,7 @@ Use these exact selectors for local feedback:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact function-recur-node-inference-development-kernel \
   --exact function-recur-slots-development-kernel \
   --exact function-recur-backedge-development-kernel \
@@ -1714,7 +1713,7 @@ analysis. It covers function-only recur, malformed control tables, and parity
 with ordinary acyclic, loop and named-self-call paths. This is not a substitute
 for the complete module joins. When that composition changes, run
 `function-recur-authenticated-paired-composition` in the same namespace. It
-checks actual accepted/rejected annotated `.gravity` and `.qst` source products,
+checks actual accepted/rejected annotated `.uform` and `.qst` source products,
 fresh C7/C8 verifiers and tampered artifacts. Its result must be recorded, not
 inferred from the kernel checks.
 
@@ -1745,7 +1744,7 @@ Run the existing focused header and compatibility checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact seed-function-declaration-headers-development-kernel \
   --exact seed-function-declaration-rejections-development-kernel \
   --exact seed-function-declaration-plan-parity-development-kernel \
@@ -1758,7 +1757,7 @@ For execution of the exact annotated function-recur fixture:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact function-recur-annotated-seed-execution
 ```
 
@@ -1776,8 +1775,8 @@ The bounded source path checks a direct `throw` payload after local type
 inference. A known payload type is retained as a thrown-error fact; the transfer
 expression has type `Never`, so it does not become a normal branch result.
 Unknown payloads require an annotation. The owning files are
-`bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` and
-`bootstrap/gravity/src/gravity/effects.gravity`; paired examples live under
+`bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` and
+`bootstrap/uniform/src/uniform/effects.uform`; paired examples live under
 `bootstrap/clojure/fixtures/self-hosting/sh-08/` as `direct-typed-throw` and the
 three `direct-throw-*` rejected cases.
 
@@ -1785,7 +1784,7 @@ Use the existing direct kernels for edit feedback:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact direct-typed-throw-source-and-type-development-kernel \
   --exact direct-typed-throw-effect-replay-development-kernel \
   --exact direct-typed-throw-nested-and-allowance-development-kernel
@@ -1815,7 +1814,7 @@ error legality and authoritative migration remain separate work.
 
 ### Direct-local thrown-error propagation
 
-Use the same C7, `gravity.effects`, fixture directory and loop-test namespace.
+Use the same C7, `uniform.effects`, fixture directory and loop-test namespace.
 The bounded acyclic component analysis joins original local call edges,
 bindings, arguments and callee bodies. Normal return types and possible thrown
 types are separate: a String-returning function can also throw String. A pure
@@ -1826,7 +1825,7 @@ Start with these exact development checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact local-throw-call-closure-development-kernel \
   --exact local-throw-call-effect-equations-development-kernel \
   --exact local-throw-call-existing-type-guards-development-kernel \
@@ -1847,11 +1846,11 @@ original static call edge and source records remain present. Disconnected
 direct-throw owners retain their prior analysis. Throwing recursion, recur in
 the affected component, imported or indirect throwing calls, handlers and
 cleanup remain unsupported here. These checks do not admit a module revision
-or establish Gravity-emitter/runtime ownership, complete legality or self-hosting.
+or establish Uniform-emitter/runtime ownership, complete legality or self-hosting.
 
 ### Atomic typed catch development
 
-The owning compiler files are the existing C7 engine and `gravity.effects`.
+The owning compiler files are the existing C7 engine and `uniform.effects`.
 Canonical C6 handler records supply the source/type/binder/scope/clause-order
 boundary; C7 consumes authenticated resolved core rather than reconstructing C5
 resolution through a new API. C8 independently checks its full request and the
@@ -1861,7 +1860,7 @@ Start with the direct kernels in the existing loop/type test namespace:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact atomic-typed-handler-partition-development-kernel \
   --exact atomic-typed-handler-source-development-kernel \
   --exact atomic-typed-handler-products-development-kernel \
@@ -1894,26 +1893,26 @@ For a changed handler boundary, run its affected composition explicitly:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact atomic-typed-catch-authenticated-paired-composition --fail-fast
 ```
 
 The initial completed composition passed one test/220 assertions in about
 829 seconds of test execution, plus about eight seconds of startup/loading.
-It constructs fresh accepted `.gravity` and `.qst` products, checks coherent
+It constructs fresh accepted `.uform` and `.qst` products, checks coherent
 typed/effect mutations and semantic rejection cases. This cost belongs to the
 affected product construction and checking, not a requirement before every
 direct-kernel edit. A rejected-diagnostic source-location correction or removal
 of optional test output does not require replaying the unchanged positive proof.
 
-### Explicit typed input to current Gravity lowering
+### Explicit typed input to current Uniform lowering
 
 The existing `p15-s23-stage2-compile-function` and
 `p15-s23-stage2-assemble-plan-products` interfaces have an ordinary four-argument
 form: emitter, module, definition(s), and `{:request request :typed typed
 :verification report}`. These are actual pass products, not an accepted flag.
-The temporary Clojure orchestration component invokes current Gravity C7
-verification once per operation. The Gravity emitter requires an accepted typed
+The temporary Clojure orchestration component invokes current Uniform C7
+verification once per operation. The Uniform emitter requires an accepted typed
 result, the exact fresh expected/candidate result and matching supplied report,
 then joins the original source snapshot, module, declarations, function/body
 identities, parameter bindings and types.
@@ -1926,7 +1925,7 @@ Current-source products expose their actual compiler/source provenance and
 pending effect legality. They do not enter the old pinned `00582` envelope.
 Existing three-argument calls retain their old behavior and bindings.
 
-Edit `bootstrap/gravity/p15_s23/emitter.gravity` for the typed canonical-core
+Edit `bootstrap/uniform/p15_s23/emitter.uform` for the typed canonical-core
 lowerer. Its initial supported body subset is literals with an implemented
 runtime representation, parameter references, `throw`, `if` and `do` in fixed
 named top-level single-body functions. Unelaborated numeric descriptors and unsupported operations
@@ -1938,13 +1937,13 @@ Use the existing runtime-iteration test namespace:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-lowering-input-development-kernel \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-lowering-input-development-kernel \
   --exact typed-lowering-public-orchestration-development-kernel
-# Affected source -> current C7 -> lowering -> Gravity evaluator composition:
+# Affected source -> current C7 -> lowering -> Uniform evaluator composition:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-lowering-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-lowering-authenticated-composition --fail-fast
 ```
 
 The first command uses normalized DATA to check joins, diagnostics and unchanged
@@ -1974,13 +1973,13 @@ quoted-DATA boundary below. General calls are not catch-type evidence.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-catch-lowering-development-kernel \
-  --exact current-gravity-typed-catch-runtime-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-catch-lowering-development-kernel \
+  --exact current-uniform-typed-catch-runtime-development-kernel
 # Run when the catch lowering/runtime composition changes:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-catch-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-catch-authenticated-composition --fail-fast
 ```
 
 The direct checks distinguish normal, thrown and rejected control, preserve
@@ -1995,7 +1994,7 @@ and the small local-runtime pair. It constructs each source product once and
 checks fresh current C7 verification per public lowering operation. Runtime
 execution at that checkpoint used an exact nine-function runtime projection
 with original-source and dependency checks. The current selector now compiles
-the whole actual `gravity.runtime` leaf; the historical 122-assertion result
+the whole actual `uniform.runtime` leaf; the historical 122-assertion result
 below remains attributed to its original test revision, not a rerun of the
 changed loader. Zero seed throw transport must be observed around every actual
 execution, not inferred from an uninstrumented call. This boundary does not
@@ -2020,13 +2019,13 @@ do not mutate the outer lowering context.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-let-lowering-development-kernel \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-let-lowering-development-kernel \
   --exact current-let-container-scope-projection-development-kernel
 # Affected source -> typed lowering -> runtime composition:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-let-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-let-authenticated-composition --fail-fast
 ```
 
 Repeated names in one source binding vector create successive lexical scopes
@@ -2060,7 +2059,7 @@ measure different workloads, not a speedup.
 
 ### Canonical recursive quoted-DATA lowering
 
-Change `bootstrap/gravity/p15_s23/emitter.gravity` for this consumer. The
+Change `bootstrap/uniform/p15_s23/emitter.uform` for this consumer. The
 existing public typed operation first runs the current C7 verifier on the same
 request and candidate, then joins that result to the lowering context. C7 owns
 recursive quote shape, value, type, child order, source identity and work-bound
@@ -2080,14 +2079,14 @@ Evaluated vectors and maps have their own development boundaries below.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-recursive-quote-lowering-development-kernel \
-  --exact current-gravity-typed-lowering-input-development-kernel \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-recursive-quote-lowering-development-kernel \
+  --exact current-uniform-typed-lowering-input-development-kernel \
   --exact typed-lowering-public-orchestration-development-kernel
 # Run separately when this source -> C7 -> lowering -> runtime boundary changes:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-recursive-quote-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-recursive-quote-authenticated-composition
 ```
 
 The direct quote kernel consumes normalized records with an explicit verified
@@ -2099,7 +2098,7 @@ controls test that boundary without claiming those sentinels are accepted
 source DATA.
 
 The affected composition uses the complete `local-runtime-quoted-data`
-`.gravity`/`.qst` pair, not a selected subset of a module containing unsupported
+`.uform`/`.qst` pair, not a selected subset of a module containing unsupported
 bodies. Each original C5/C6/C7 product is constructed once and reused for a
 representative public function compile, whole-module assembly and execution
 through the actual runtime leaf. Deep payload, type and source forgeries are
@@ -2109,7 +2108,7 @@ evidence is not rebuilt merely because this lowerer changed.
 
 ### Canonical evaluated vectors
 
-Edit the same Gravity emitter and `bootstrap/gravity/src/gravity/runtime.gravity`.
+Edit the same Uniform emitter and `bootstrap/uniform/src/uniform/runtime.uform`.
 C6 already supplies ordered constructor children and source coordinates; C7
 supplies positional element types and Never propagation. Lowering compiles
 those verified children into existing `:vector-literal` IR. It does not return
@@ -2127,14 +2126,14 @@ normal element. Fatal host failures remain fatal, not guest throw values.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-evaluated-vector-lowering-development-kernel \
-  --exact current-gravity-evaluated-vector-runtime-development-kernel \
-  --exact current-gravity-evaluated-vector-c8-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-evaluated-vector-lowering-development-kernel \
+  --exact current-uniform-evaluated-vector-runtime-development-kernel \
+  --exact current-uniform-evaluated-vector-c8-development-kernel
 # Affected source/type/lowering/runtime composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-evaluated-vector-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-evaluated-vector-authenticated-composition
 ```
 
 Remove join-unit reservations and remaining-budget plumbing from lowering.
@@ -2159,23 +2158,23 @@ target, authoritative migration or self-hosting acceptance follows.
 
 ### Canonical evaluated maps
 
-Use the same emitter, `gravity.runtime`, and runtime-iteration test namespace.
+Use the same emitter, `uniform.runtime`, and runtime-iteration test namespace.
 The collection lowerer consumes G's ordered C6 children and C7's flat ordered
 member types, sharing the vector source/type joins and child compiler. The
 initial map subset requires distinct literal Keyword keys; computed,
 non-Keyword and duplicate evaluated keys remain unsupported, not newly illegal
-Gravity. Quoted maps remain inert DATA, including existing duplicate-key
+Uniform. Quoted maps remain inert DATA, including existing duplicate-key
 materialization. Neither lowerer reads a source map as the evaluated result.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-evaluated-map-lowering-development-kernel \
-  --exact current-gravity-evaluated-map-runtime-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-evaluated-map-lowering-development-kernel \
+  --exact current-uniform-evaluated-map-runtime-development-kernel
 # Affected source/type/lowering/runtime composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-evaluated-map-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-evaluated-map-authenticated-composition
 ```
 
 The existing `:map-literal` IR contains an ordered vector of closed key/value
@@ -2201,21 +2200,21 @@ backlog, not inferred from these normalized checks.
 ### Literal Keyword map lookup
 
 For `(:key map-expression)`, edit the existing C7 engine for inferred member
-types, the typed emitter for solved-row projection, `gravity.effects` for
-operand effects, and `gravity.runtime` for instruction execution. SH-07's
+types, the typed emitter for solved-row projection, `uniform.effects` for
+operand effects, and `uniform.runtime` for instruction execution. SH-07's
 existing canonical lookup record owns the one-operand shape and evaluation
 order; do not add a second dispatch interface.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-map-lookup-lowering-development-kernel \
-  --exact current-gravity-keyword-map-lookup-runtime-development-kernel \
-  --exact current-gravity-keyword-map-lookup-c8-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-map-lookup-lowering-development-kernel \
+  --exact current-uniform-keyword-map-lookup-runtime-development-kernel \
+  --exact current-uniform-keyword-map-lookup-c8-development-kernel
 # Affected paired-source composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-map-lookup-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-map-lookup-authenticated-composition --fail-fast
 ```
 
 The initial development subset derives map shape from constructors, verified
@@ -2257,9 +2256,9 @@ equal map keys. Do not specialize a callee from caller argument values.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-returned-map-shape-development-kernel \
-  --exact current-gravity-keyword-map-lookup-lowering-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-returned-map-shape-development-kernel \
+  --exact current-uniform-keyword-map-lookup-lowering-development-kernel
 ```
 
 Use these normalized checks while editing the shape path. Affected composition
@@ -2272,8 +2271,8 @@ runtime match lowering.
 ```bash
 # Affected source/type/lowering/runtime composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-returned-map-shape-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-returned-map-shape-authenticated-composition --fail-fast
 ```
 
 Current facts take precedence over prior-round facts within the same fresh
@@ -2286,7 +2285,7 @@ explicit implementation boundaries.
 
 ### Finite Boolean match lowering
 
-Edit the existing Gravity emitter for execution of C7's solved finite Boolean
+Edit the existing Uniform emitter for execution of C7's solved finite Boolean
 matches. Root `true`, `false`, wildcard and lexical binding patterns use the
 existing `if`, `do` and `let` instructions; no runtime match operation or
 generated temporary name is needed. The scrutinee is evaluated once, before
@@ -2295,11 +2294,11 @@ shadow an outer same-named value used by a sibling branch.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-boolean-match-lowering-development-kernel \
-  --exact current-gravity-boolean-match-routes-development-kernel \
-  --exact current-gravity-boolean-match-call-errors-development-kernel \
-  --exact current-gravity-boolean-match-fixtures-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-boolean-match-lowering-development-kernel \
+  --exact current-uniform-boolean-match-routes-development-kernel \
+  --exact current-uniform-boolean-match-call-errors-development-kernel \
+  --exact current-uniform-boolean-match-fixtures-development-kernel
 ```
 
 These normalized checks exercise the emitter and its evidence joins, not a
@@ -2309,11 +2308,11 @@ order, narrowed binder scope, original failure diagnostics and branch tail
 targets. Preserve binder-use traversal without a lowering work allowance.
 
 Throwing local calls through a match also use C7's existing call-error graph and
-the independent verifier in `gravity/effects.gravity`. Their supported-form
+the independent verifier in `uniform/effects.uform`. Their supported-form
 checks must agree with the existing conservative child-error union. This is
 source-error potential, not a claim that every branch executes at runtime.
 When changing interaction with source `let` or its instruction census, also
-select `current-gravity-typed-let-lowering-development-kernel`; it checks the
+select `current-uniform-typed-let-lowering-development-kernel`; it checks the
 existing let-body `do` wrapper directly. An unchanged lookup matrix is not a
 prerequisite for editing match lowering.
 
@@ -2328,8 +2327,8 @@ be total. Normally returning guards retain L7's Bool-only policy.
 ```bash
 # Affected source/type/effect/lowering/runtime composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-boolean-match-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-boolean-match-authenticated-composition --fail-fast
 ```
 
 ### Root Keyword match typing: development implementation
@@ -2340,7 +2339,7 @@ the owning type kernel:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-keyword-match-development-kernel \
   --exact sh08-keyword-call-match-development-kernel \
   --exact sh08-keyword-match-fallback-and-source-development-kernel \
@@ -2383,8 +2382,8 @@ type, source, ordered rows and branch-local binder evidence:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-match-lowering-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-match-lowering-development-kernel
 ```
 
 These kernels provide focused development feedback, not migration or
@@ -2398,8 +2397,8 @@ Run the affected source composition separately once the candidate is stable:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-match-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-match-authenticated-composition --fail-fast
 ```
 
 Its paired fixture connects parameter and local-call scrutinees, exact literal
@@ -2428,7 +2427,7 @@ Positive extraction and accepted/nonempty C8 graph guards prevent trivial
 missing-value rejection credit. Both whole-effect verifications and the three
 coherently resealed effect-graph hostiles passed.
 
-All ten rejected `.gravity` fixtures rejected. The sole failed assertion was
+All ten rejected `.uform` fixtures rejected. The sole failed assertion was
 the outside-guard diagnostic set: an unestablished match binder reaches the
 earlier `C7-ANNOTATION :typed-throw-payload-type-required` prerequisite, rather
 than one of the three anticipated later diagnostics. The expectation now
@@ -2440,7 +2439,7 @@ green. Check unknown throw-payload diagnostic ownership directly:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact direct-typed-throw-source-and-type-development-kernel
 ```
 
@@ -2458,7 +2457,7 @@ development support, not authoritative migration or a target/release claim.
 ### Constructor-linked structural match execution
 
 For unguarded structural matches, edit the existing emitter and stage-owned
-`gravity/runtime.gravity`. C7 owns shape inference, partitioning, narrowing and
+`uniform/runtime.uform`. C7 owns shape inference, partitioning, narrowing and
 exhaustiveness. Lowering consumes its freshly verified pattern tree and joins
 source coordinates, clause order, binding scopes, types and uses; it does not
 solve the shape problem again.
@@ -2467,10 +2466,10 @@ Start with these existing direct checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-structural-match-lowering-development-kernel \
-  --exact current-gravity-structural-match-runtime-development-kernel \
-  --exact current-gravity-structural-integer-pattern-development-kernel \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-structural-match-lowering-development-kernel \
+  --exact current-uniform-structural-match-runtime-development-kernel \
+  --exact current-uniform-structural-integer-pattern-development-kernel \
   --exact compiler-module-whole-runtime-data-development-kernel
 ```
 
@@ -2502,8 +2501,8 @@ pattern families remain separate implementation work, not language prohibitions.
 ```bash
 # Affected real-source composition, outside the edit loop:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-structural-match-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-structural-match-authenticated-composition --fail-fast
 ```
 
 ### Root-map guard completion and execution
@@ -2511,15 +2510,15 @@ clojure -J-Xmx2g -M:dev-test \
 L7 guards that return normally require an established Bool result. `true`
 selects the body, `false` continues, and non-returning `Never` preserves its
 control transfer. There is no truthiness conversion. Change C7 for completion,
-narrowing and result facts; `gravity/effects.gravity` for independent effect
+narrowing and result facts; `uniform/effects.uform` for independent effect
 joins; and the existing emitter/runtime for execution.
 
 Start with the owning producer checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact sh08-root-map-guard-development-kernel \
   --exact sh08-root-map-guard-literal-development-kernel \
   --exact sh08-root-map-guard-completion-development-kernel \
@@ -2528,11 +2527,11 @@ clojure -J-Xmx2g -M:dev-test \
   --exact body-effect-guard-development-kernel
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-root-map-guard-lowering-development-kernel \
-  --exact current-gravity-root-map-guard-runtime-development-kernel \
-  --exact current-gravity-guard-local-loop-parent-development-kernel \
-  --exact current-gravity-guard-recur-diagnostic-envelope-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-root-map-guard-lowering-development-kernel \
+  --exact current-uniform-root-map-guard-runtime-development-kernel \
+  --exact current-uniform-guard-local-loop-parent-development-kernel \
+  --exact current-uniform-guard-recur-diagnostic-envelope-development-kernel
 ```
 
 Keep every body's original type and legality checks. A body that cannot execute
@@ -2564,27 +2563,27 @@ for this development feedback.
 ```bash
 # Affected paired source/type/effect/lowering/runtime composition, separately:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-root-map-guard-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-root-map-guard-authenticated-composition --fail-fast
 ```
 
 ### Constructor allocation effects
 
-Change `bootstrap/gravity/src/gravity/effects.gravity` for evaluated collection
+Change `bootstrap/uniform/src/uniform/effects.uform` for evaluated collection
 allocation inference, latent/caller propagation and source declarations. L6
 already registers `:memory/allocate`; STD3 requires constructor allocation
 behavior to be visible. Start with the current-source kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact body-constructor-allocation-development-kernel \
   --exact body-allocation-fixtures-development-kernel \
   --exact body-effect-operation-development-kernel \
   --exact body-effect-call-metadata-development-kernel \
-  --exact current-gravity-evaluated-vector-c8-development-kernel \
-  --exact current-gravity-keyword-map-lookup-c8-development-kernel
+  --exact current-uniform-evaluated-vector-c8-development-kernel \
+  --exact current-uniform-keyword-map-lookup-c8-development-kernel
 ```
 
 The constructor's own allocation is conditional on normal operand completion.
@@ -2607,7 +2606,7 @@ composition separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-allocation-authenticated-paired-composition --fail-fast
 ```
 
@@ -2629,7 +2628,7 @@ effect-result reconstruction as independent certification of C7 correctness.
 
 ### Bare Map parameters: focused feedback
 
-Change the existing `gravity.checked-core` signature owner, C7 engine, effect
+Change the existing `uniform.checked-core` signature owner, C7 engine, effect
 checker and typed emitter. The new compatibility boundary retains each actual
 argument type and its own declared-parameter premise, including mixed Map,
 bare List, homogeneous List and scalar calls. It must not invent a structural
@@ -2637,7 +2636,7 @@ Map shape or erase other type obligations. Start with the existing runner:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-bare-map-parameter-development-kernel \
   --exact sh08-mixed-map-list-parameter-development-kernel
 ```
@@ -2652,10 +2651,10 @@ For the independent compatibility consumers, select the existing namespaces:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact body-mixed-map-list-parameter-development-kernel \
-  --exact current-gravity-mixed-map-list-parameter-development-kernel
+  --exact current-uniform-mixed-map-list-parameter-development-kernel
 ```
 
 These checks reconstruct mixed parameter premises and whole compatibility rows,
@@ -2666,12 +2665,12 @@ For family-only removal, use these focused selectors:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-map-family-removal-development-kernel \
   --exact body-map-family-removal-development-kernel \
-  --exact current-gravity-map-family-removal-lowering-development-kernel
+  --exact current-uniform-map-family-removal-lowering-development-kernel
 ```
 
 These require bare-family operation evidence, reject invented member shapes and
@@ -2683,11 +2682,11 @@ Once the changed candidate is stable, run the affected source composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-parameters-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-parameters-authenticated-composition
 ```
 
-It selects four fresh inputs: the accepted Gravity/QST pair, a non-Map call
+It selects four fresh inputs: the accepted Uniform/QST pair, a non-Map call
 rejection and an undeclared-allocation rejection. Accepted products are reused
 for compatibility, effect, lowering and runtime checks; other negative fixture
 pairs do not acquire fresh source-rejection credit from header checks.
@@ -2702,7 +2701,7 @@ pure known-shape transition, use the direct selector:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-map-removal-transition-development-kernel \
   --exact sh08-map-removal-source-development-kernel \
   --exact sh08-map-removal-inference-development-kernel
@@ -2727,7 +2726,7 @@ For the independent effect-consumer increment, use:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-map-removal-development-kernel
 ```
 
@@ -2743,9 +2742,9 @@ For the existing typed emitter and stage-owned runtime, select:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-removal-lowering-development-kernel \
-  --exact current-gravity-map-removal-runtime-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-removal-lowering-development-kernel \
+  --exact current-uniform-map-removal-runtime-development-kernel
 ```
 
 These check source-bound descriptor reconstruction, per-call rows, rejected
@@ -2761,11 +2760,11 @@ For the stable changed candidate, the separate source composition is:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-removal-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-removal-authenticated-composition
 ```
 
-It builds the accepted Gravity/QST pair and one quoted-Map missing-allocation
+It builds the accepted Uniform/QST pair and one quoted-Map missing-allocation
 rejection, reusing accepted products for all consumers and mutations. Genuine
 non-returning calls, surviving-source provenance and ordered
 row census belong here, not to the normalized kernels' claims. Other rejected
@@ -2789,20 +2788,20 @@ frontier, not general Map parameters or authoritative module admission.
 ### Persistent map association
 
 The current-source development path for `(assoc map :literal-key value)` uses
-the same C7 engine, effect owner, typed emitter and `gravity.runtime` evaluator.
+the same C7 engine, effect owner, typed emitter and `uniform.runtime` evaluator.
 Change those owning files rather than adding a new lane or wrapper. Start with:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-map-association-development-kernel \
   --exact sh08-map-association-premises-development-kernel \
   --exact body-map-association-development-kernel \
   --exact body-map-association-catch-effects-development-kernel \
-  --exact current-gravity-map-association-lowering-development-kernel \
-  --exact current-gravity-map-association-runtime-development-kernel
+  --exact current-uniform-map-association-lowering-development-kernel \
+  --exact current-uniform-map-association-runtime-development-kernel
 ```
 
 The bounded operation adds or replaces one literal Keyword key in an
@@ -2826,14 +2825,14 @@ revision or establishes authoritative migration, target support or self-hosting.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-association-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-association-authenticated-composition
 ```
 
 This selector shares each fresh paired source/type product across actual
 lowering, guest execution and C8 checks. Deep association-ancestry mutations are
 checked by the public lowerer's genuine C7 verification; effect-graph mutations
-are checked by C8's whole-result reconstruction. The seven rejected `.gravity`
+are checked by C8's whole-result reconstruction. The seven rejected `.uform`
 sources exercise type/key/arity/allocation boundaries; the cheap fixture check
 establishes byte-identical `.qst` counterparts, not separately executed negative
 source coverage.
@@ -2845,13 +2844,13 @@ The same C7 engine, effect owner, typed emitter and runtime own direct
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-collection-count-development-kernel \
   --exact body-collection-count-development-kernel \
-  --exact current-gravity-collection-count-lowering-development-kernel \
-  --exact current-gravity-collection-count-runtime-development-kernel
+  --exact current-uniform-collection-count-lowering-development-kernel \
+  --exact current-uniform-collection-count-runtime-development-kernel
 ```
 
 The query returns `Integer`, not an implicit I64, or Never when its operand
@@ -2874,14 +2873,14 @@ composition separately from the edit loop:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-collection-count-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-collection-count-authenticated-composition
 ```
 
 It reuses the paired current source products for type/effect checks, public
 lowering and execution. The source cases include quoted materialized maps,
 aliases, local returns, association, guards and control transfer. The separate
-rejected `.gravity` cases check operation and type diagnostics; cheap parity
+rejected `.uform` cases check operation and type diagnostics; cheap parity
 checks cover their `.qst` counterparts. This is affected composition, not
 authoritative migration or complete collection/profile/target support.
 
@@ -2899,8 +2898,8 @@ direct command above:
 ```text
 --exact sh08-list-count-development-kernel
 --exact body-list-count-development-kernel
---exact current-gravity-list-count-lowering-development-kernel
---exact current-gravity-list-count-runtime-development-kernel
+--exact current-uniform-list-count-lowering-development-kernel
+--exact current-uniform-list-count-runtime-development-kernel
 ```
 
 Private opaque-member and large-metadata controls check that this query does
@@ -2912,11 +2911,11 @@ aggregate; do not rerun that unchanged aggregate for the List extension:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-count-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-count-authenticated-composition
 ```
 
-The accepted Gravity/QST pair covers bare List parameters, homogeneous tails,
+The accepted Uniform/QST pair covers bare List parameters, homogeneous tails,
 an explicitly typed List-returning producer and an aborting operand. Products
 are constructed once per source and reused for runtime and hostile checks;
 one String source supplies the representative semantic rejection. Qualified
@@ -2927,20 +2926,20 @@ resolution evidence.
 ### Persistent vector append
 
 For the fixed-arity `(conj vector value)` slice, edit the existing C7 engine,
-`gravity/effects.gravity`, typed emitter and stage-owned `gravity/runtime.gravity`.
+`uniform/effects.uform`, typed emitter and stage-owned `uniform/runtime.uform`.
 STD3 owns persistent collection semantics; the core spelling is a compatibility
 resolution, not evidence of a complete standard-library module or provider.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-vector-append-development-kernel \
   --exact sh08-vector-append-projection-development-kernel \
   --exact body-vector-append-development-kernel \
-  --exact current-gravity-vector-append-lowering-development-kernel \
-  --exact current-gravity-vector-append-runtime-development-kernel
+  --exact current-uniform-vector-append-lowering-development-kernel \
+  --exact current-uniform-vector-append-runtime-development-kernel
 ```
 
 An established vector's complete ordered element types are followed by the
@@ -2970,11 +2969,11 @@ For changes to this composition, run the existing source selector separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-append-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-append-authenticated-composition --fail-fast
 ```
 
-The cheap `current-gravity-vector-append-fixtures-development-kernel` checks
+The cheap `current-uniform-vector-append-fixtures-development-kernel` checks
 paired source parity, parsing and test-only diagnostic handling; it does not
 establish semantic acceptance or rerun the oversized source.
 The backlog records the original partial-error composition and its separate
@@ -3018,40 +3017,40 @@ upstream products:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-atomic-equality-development-kernel \
   --exact sh08-character-literal-and-quote-development-kernel \
   --exact body-atomic-equality-development-kernel \
-  --exact current-gravity-atomic-equality-lowering-development-kernel \
-  --exact current-gravity-atomic-equality-runtime-development-kernel --fail-fast
+  --exact current-uniform-atomic-equality-lowering-development-kernel \
+  --exact current-uniform-atomic-equality-runtime-development-kernel --fail-fast
 ```
 
 For a Vector equality change, select its four owning checks instead:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-vector-equality-development-kernel \
   --exact body-vector-equality-development-kernel \
-  --exact current-gravity-vector-equality-lowering-development-kernel \
-  --exact current-gravity-vector-equality-development-kernel --fail-fast
+  --exact current-uniform-vector-equality-lowering-development-kernel \
+  --exact current-uniform-vector-equality-development-kernel --fail-fast
 ```
 
 For an integral equality change, use its corresponding owners:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-integral-equality-development-kernel \
   --exact body-integral-equality-development-kernel \
-  --exact current-gravity-integral-equality-lowering-development-kernel \
-  --exact current-gravity-integral-equality-runtime-development-kernel --fail-fast
+  --exact current-uniform-integral-equality-lowering-development-kernel \
+  --exact current-uniform-integral-equality-runtime-development-kernel --fail-fast
 ```
 
 Its fixed-width type cases are normalized compiler evidence. Runtime checks
@@ -3088,20 +3087,20 @@ the complete executable slice:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-atomic-equality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-atomic-equality-authenticated-composition --fail-fast
 ```
 
 It exercises paired current source through type/effect verification, lowering
 and execution, including supplementary Character occurrences and distinct
 ordinary Map DATA. Keep negative mutations tied to actual Character source
 identities rather than rewriting every equal host-map payload. The cheap
-`current-gravity-atomic-equality-fixtures-development-kernel` checks the fixture
+`current-uniform-atomic-equality-fixtures-development-kernel` checks the fixture
 inputs before that run, not the complete semantic composition. No authoritative
 migration or standard-library completion follows from these development checks.
 
 For a stable changed Vector integration, use
-`current-gravity-vector-value-equality-authenticated-composition` in that same
+`current-uniform-vector-value-equality-authenticated-composition` in that same
 SH01 namespace instead. It preserves W5's original modes definition/getter,
 compares actual stored values, verifies C8 before execution, and reuses accepted
 products for hostile mutations. Run this affected composition once after the
@@ -3110,7 +3109,7 @@ unchanged products. The fixture's explicit allocation allowance does not settle
 the full W5 module's current empty effect declaration.
 
 The corresponding integral selector is
-`current-gravity-integral-value-equality-authenticated-composition`. It checks
+`current-uniform-integral-value-equality-authenticated-composition`. It checks
 real W5-style count and private ordinal comparisons, a typed left-operand
 transfer that suppresses the right operand, and mixed I64/U64 source rejection.
 The accepted I64/U64 function bodies are compiled and checked, not invoked with
@@ -3131,15 +3130,15 @@ Start with the existing direct component selectors:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-list-prepend-development-kernel \
   --exact sh08-vector-append-development-kernel \
   --exact body-list-prepend-development-kernel \
-  --exact current-gravity-list-prepend-lowering-development-kernel \
-  --exact current-gravity-list-prepend-runtime-development-kernel \
-  --exact current-gravity-list-prepend-fixtures-development-kernel
+  --exact current-uniform-list-prepend-lowering-development-kernel \
+  --exact current-uniform-list-prepend-runtime-development-kernel \
+  --exact current-uniform-list-prepend-fixtures-development-kernel
 ```
 
 The new rule preserves a matching homogeneous member type, prepends to finite
@@ -3149,7 +3148,7 @@ an aborted invocation adds no prepend allocation.
 These focused checks include normalized downstream and runtime kernels, not
 fresh source composition or authoritative migration. When the source-to-typed
 interface or affected composition changes, use the existing
-`current-gravity-list-prepend-authenticated-composition` selector in the SH01
+`current-uniform-list-prepend-authenticated-composition` selector in the SH01
 namespace once on the stable candidate. It checks the real reverse-and-join
 source path and semantic rejection cases. Do not rebuild unchanged source
 products to repeat a green aggregate; do not update admission fingerprints for
@@ -3170,15 +3169,15 @@ membership/equality regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-string-set-insertion-development-kernel \
   --exact sh08-string-set-insertion-throw-consumer-development-kernel \
   --exact body-string-set-insertion-development-kernel \
-  --exact current-gravity-string-set-insertion-lowering-development-kernel \
-  --exact current-gravity-string-set-insertion-transfer-fence-development-kernel \
-  --exact current-gravity-string-set-insertion-runtime-development-kernel
+  --exact current-uniform-string-set-insertion-lowering-development-kernel \
+  --exact current-uniform-string-set-insertion-transfer-fence-development-kernel \
+  --exact current-uniform-string-set-insertion-runtime-development-kernel
 ```
 
 Check complete String domains and value-class uniqueness before hit/miss or
@@ -3196,7 +3195,7 @@ failures retain owner, completed-prefix and failed-child identity. Current priva
 helper inventory is a code/closure fact, not an authority-admission prerequisite.
 
 Use the paired fixture selector
-`current-gravity-string-set-insertion-fixtures-development-kernel` for cheap
+`current-uniform-string-set-insertion-fixtures-development-kernel` for cheap
 G/Q parser feedback. A stable affected composition must separately exercise
 `count` of insertion results and a genuine rejected member family. A bare Set
 still does not qualify for String insertion, membership or equality without
@@ -3206,7 +3205,7 @@ B14 recursion. Focused checks are
 development feedback, not current-closure migration or release evidence.
 
 For that affected boundary, run only the existing
-`current-gravity-string-set-insertion-authenticated-composition` selector in
+`current-uniform-string-set-insertion-authenticated-composition` selector in
 the SH01 namespace on the stable revision. It checks empty, absent and present
 insertion through actual C7/C8, lowering and one closed-plan entry, plus a
 Character-member C7 negative. Its fresh C6 development session and same-catalog
@@ -3227,19 +3226,19 @@ Use the direct development runner from the repository root:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-keyword-set-insertion-development-kernel \
   --exact sh08-keyword-set-insertion-throw-consumer-development-kernel \
   --exact sh08-keyword-set-insertion-id-guard-development-kernel \
   --exact body-keyword-set-insertion-development-kernel \
   --exact body-keyword-set-insertion-id-guard-development-kernel \
-  --exact current-gravity-keyword-set-insertion-lowering-development-kernel \
-  --exact current-gravity-keyword-set-insertion-lowering-id-guard-development-kernel \
-  --exact current-gravity-keyword-set-insertion-transfer-fence-development-kernel \
-  --exact current-gravity-keyword-set-insertion-runtime-development-kernel \
-  --exact current-gravity-keyword-set-insertion-fixtures-development-kernel \
+  --exact current-uniform-keyword-set-insertion-lowering-development-kernel \
+  --exact current-uniform-keyword-set-insertion-lowering-id-guard-development-kernel \
+  --exact current-uniform-keyword-set-insertion-transfer-fence-development-kernel \
+  --exact current-uniform-keyword-set-insertion-runtime-development-kernel \
+  --exact current-uniform-keyword-set-insertion-fixtures-development-kernel \
   --fail-fast
 ```
 
@@ -3253,7 +3252,7 @@ membership and fresh reconstruction, opaque-ID fences, original
 source/fact/ledger joins, once-only operands and both transfer positions.
 
 For changed source-to-runtime composition, select only
-`current-gravity-keyword-set-insertion-authenticated-composition` in the SH01
+`current-uniform-keyword-set-insertion-authenticated-composition` in the SH01
 namespace on a stable revision. It checks one positive program through C7/C8,
 assembly and one closed entry, plus one Character-Set typing rejection. This
 uses fresh C5 and a fresh C6 development session with same-catalog replay,
@@ -3274,19 +3273,19 @@ cardinality or presence evidence.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-symbol-set-insertion-development-kernel \
   --exact sh08-symbol-set-insertion-throw-consumer-development-kernel \
   --exact sh08-symbol-set-insertion-id-guard-development-kernel \
   --exact body-symbol-set-insertion-development-kernel \
   --exact body-symbol-set-insertion-id-guard-development-kernel \
-  --exact current-gravity-symbol-set-insertion-lowering-development-kernel \
-  --exact current-gravity-symbol-set-insertion-lowering-id-guard-development-kernel \
-  --exact current-gravity-symbol-set-insertion-transfer-fence-development-kernel \
-  --exact current-gravity-symbol-set-insertion-runtime-development-kernel \
-  --exact current-gravity-symbol-set-insertion-fixtures-development-kernel --fail-fast
+  --exact current-uniform-symbol-set-insertion-lowering-development-kernel \
+  --exact current-uniform-symbol-set-insertion-lowering-id-guard-development-kernel \
+  --exact current-uniform-symbol-set-insertion-transfer-fence-development-kernel \
+  --exact current-uniform-symbol-set-insertion-runtime-development-kernel \
+  --exact current-uniform-symbol-set-insertion-fixtures-development-kernel --fail-fast
 ```
 
 Retain Keyword/String insertion, List/Vector updates and Symbol membership
@@ -3297,7 +3296,7 @@ hit. Preserve the scoped Never routes; selected callback checks do not promise
 universally unchanged provider reads or arbitrary provider CPU containment.
 
 For a changed composition, separately run the exact SH01 selector
-`current-gravity-symbol-set-insertion-authenticated-composition`. It covers
+`current-uniform-symbol-set-insertion-authenticated-composition`. It covers
 empty, absent and present insertion consumed by `count`, plus a Character-Set
 with Symbol value rejection. Fresh C6 development sessions/replay are not
 fresh public C6 verification; QST is parser-only. That original composition
@@ -3310,7 +3309,7 @@ executed whole helper. Reuse valid unchanged evidence without a stamp refresh.
 ### Inferred Symbol-Set carriers: focused feedback
 
 The exact inferred carrier is
-`{:kind :gravity.type/set :shape :homogeneous :element-type :gravity.type/symbol}`.
+`{:kind :uniform.type/set :shape :homogeneous :element-type :uniform.type/symbol}`.
 V2 insertion from an independently finite Symbol Set establishes it; subsequent
 Symbol insertion preserves it. It supports existing `count`, ordinary predicates,
 local bindings, inferred zero-argument returns and bounded List storage. It
@@ -3323,15 +3322,15 @@ owners, not String-only private/signature predicates.
 Use the existing development runner and namespaces above with these exact vars:
 `sh08-symbol-set-carrier-development-kernel`,
 `body-symbol-set-carrier-development-kernel`,
-`current-gravity-symbol-set-carrier-development-kernel` and
-`current-gravity-symbol-set-carrier-fixtures-development-kernel`. Retain affected
+`current-uniform-symbol-set-carrier-development-kernel` and
+`current-uniform-symbol-set-carrier-fixtures-development-kernel`. Retain affected
 insertion, count, List, predicate, String/private and declared-self regressions.
 Remove LC work charges, exact/one-below accounting and depth/width/size quotas.
 Preserve Never and malformed/opaque-value rejection. V1 bare-Set records
 must not stand in for v2 carrier facts.
 
 When this composition changes, separately select the existing SH01 namespace's
-`current-gravity-symbol-set-carrier-authenticated-composition`. It exercises
+`current-uniform-symbol-set-carrier-authenticated-composition`. It exercises
 repeated insertion, `count`, return/local transport, List storage and `set?`/
 `list?`, plus a wrong-needle carrier-membership typing rejection. Its original
 Symbol-needle rejection was superseded by the consumer below; changing that
@@ -3355,8 +3354,8 @@ fields; keep malformed three-key/opaque and zero-callback controls too.
 Use the existing development runner and three namespaces above with exact vars
 `sh08-symbol-set-carrier-contains-development-kernel`,
 `body-symbol-set-carrier-contains-development-kernel`,
-`current-gravity-symbol-set-carrier-contains-development-kernel` and
-`current-gravity-symbol-set-carrier-contains-fixtures-development-kernel`.
+`current-uniform-symbol-set-carrier-contains-development-kernel` and
+`current-uniform-symbol-set-carrier-contains-fixtures-development-kernel`.
 Retain finite Symbol and Keyword/Character/String membership, insertion, carrier
 storage, source-ID and transfer checks; migrate quota-only assertions with their
 enforcing source. Independently reconstruct v2
@@ -3365,7 +3364,7 @@ Ordinary unselected producerless rows remain legal; malformed selected rows do
 not. Reuse valid unchanged evidence, not stale policy identities.
 
 For this changed source boundary, separately select
-`current-gravity-symbol-set-carrier-contains-authenticated-composition` in SH01.
+`current-uniform-symbol-set-carrier-contains-authenticated-composition` in SH01.
 It checks seed/local/repeated-insertion transport, present/absent and qualified
 Symbol queries, pure query effects with operand allocation, and an actual wrong
 Keyword-needle typing rejection. Q is parser-only; development C6 replay is not
@@ -3385,11 +3384,11 @@ general joins, expected-type grounding and function/private signatures remain
 outside this increment. Runtime and protected signature predicates are unchanged.
 
 Edit the existing C7, effects and typed emitter owners. In
-`gravity.self-hosting.sh08-loop-recur-type-test`, select
+`uniform.self-hosting.sh08-loop-recur-type-test`, select
 `symbol-set-loop-invariant-development-kernel` and
 `symbol-set-loop-effect-invariant-development-kernel`. In the SH01 iteration
-namespace, select `current-gravity-symbol-set-loop-invariant-development-kernel`
-and `current-gravity-symbol-set-loop-invariant-fixtures-development-kernel`.
+namespace, select `current-uniform-symbol-set-loop-invariant-development-kernel`
+and `current-uniform-symbol-set-loop-invariant-fixtures-development-kernel`.
 Keep affected carrier, insertion, membership and existing loop/function controls.
 Validate cold grounding independently in C8/lowering, original target coverage,
 normal empty/carrier compatibility, alias paths, exact/one-below work and guarded
@@ -3397,7 +3396,7 @@ quote identities. Pending inference publishes no invariant; existing exact-slot
 checks can still reject an independently known incompatible re-entry.
 
 The separate SH01 selector
-`current-gravity-symbol-set-loop-invariant-authenticated-composition` exercises
+`current-uniform-symbol-set-loop-invariant-authenticated-composition` exercises
 one G alias-loop returning true and one G typing rejection; Q is parser-only.
 Its original run passed the positive composition and rejected the negative, but
 finished 67P/1F because the negative oracle expected an unestablished carrier
@@ -3423,8 +3422,8 @@ In the SH08 loop namespace, run
 `unquoted-empty-symbol-set-loop-development-kernel` and
 `unquoted-empty-symbol-set-loop-effects-development-kernel`. In the SH01
 iteration namespace, run
-`current-gravity-unquoted-empty-symbol-set-loop-development-kernel` and
-`current-gravity-unquoted-empty-symbol-set-loop-fixtures-development-kernel`.
+`current-uniform-unquoted-empty-symbol-set-loop-development-kernel` and
+`current-uniform-unquoted-empty-symbol-set-loop-fixtures-development-kernel`.
 Keep the affected quoted-loop, slot, backedge, function and Set-lowering controls.
 The paired fixtures are `accepted/unquoted-empty-symbol-set-loop` and
 `rejected/nonempty-keyword-symbol-set-loop` under SH08; Q is parser-only.
@@ -3433,8 +3432,8 @@ The separate changed-source composition is:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test --fail-fast \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-unquoted-empty-symbol-set-loop-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-unquoted-empty-symbol-set-loop-authenticated-composition
 ```
 
 It checks one G loop returning true and one nonempty Keyword-Set typing
@@ -3472,7 +3471,7 @@ Map/Vector walk's scalar, depth, pending-child, text and row/equality accounting
 and its work ceiling rather than using it to refuse semantically valid DATA.
 
 The separate genuine SH01 selector is
-`current-gravity-vector-first-symbol-loop-witness-authenticated-composition`.
+`current-uniform-vector-first-symbol-loop-witness-authenticated-composition`.
 Its retained `2677614a` invocation completed all positive execution and negative
 typing observations with 80 passes and one wrong diagnostic-oracle assertion.
 The empty-Vector annotation has a present, nil constraint ID, unlike a type
@@ -3485,7 +3484,7 @@ authoritative migration evidence.
 ### Inferred String-Set carriers: private value feedback
 
 The closed inference carrier
-`{:kind :gravity.type/set :shape :homogeneous :element-type :gravity.type/string}`
+`{:kind :uniform.type/set :shape :homogeneous :element-type :uniform.type/string}`
 records only the String member domain. Independently typed String-Set insertion
 can establish it; further insertion preserves it and membership can consume it.
 It does not record an extent, presence fact, literal origin or comparison
@@ -3505,13 +3504,13 @@ Start with the existing three owner kernels and paired parser check:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-string-set-carrier-private-values-development-kernel \
   --exact body-string-set-carrier-private-values-development-kernel \
-  --exact current-gravity-string-set-carrier-private-values-development-kernel \
-  --exact current-gravity-string-set-carrier-fixtures-development-kernel
+  --exact current-uniform-string-set-carrier-private-values-development-kernel \
+  --exact current-uniform-string-set-carrier-fixtures-development-kernel
 ```
 
 Include affected insertion, membership, count and generic value consumers, plus
@@ -3528,8 +3527,8 @@ Pair it with an untyped empty-entry rejection using the existing source selector
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-carrier-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-carrier-authenticated-composition
 ```
 
 This constructs fresh development products for the changed composition; it is
@@ -3558,14 +3557,14 @@ domains and uniqueness; remove worst-case work accounting.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-string-set-carrier-equality-development-kernel \
   --exact sh08-string-set-carrier-inequality-development-kernel \
   --exact body-string-set-carrier-comparison-development-kernel \
-  --exact current-gravity-string-set-carrier-comparison-lowering-development-kernel \
-  --exact current-gravity-string-set-carrier-equality-fixtures-development-kernel --fail-fast
+  --exact current-uniform-string-set-carrier-comparison-lowering-development-kernel \
+  --exact current-uniform-string-set-carrier-equality-fixtures-development-kernel --fail-fast
 ```
 
 Select the matching source-ID, transfer-fence and mixed-ledger kernels when
@@ -3585,8 +3584,8 @@ execution, whole-B14 support, another target or self-hosting.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-carrier-equality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-carrier-equality-authenticated-composition --fail-fast
 ```
 
 This selects one G positive and one G typing negative. Fresh development C6
@@ -3604,10 +3603,10 @@ generic formatter fallback or change accepted entry/proof records.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-recursive-function-type-test \
-  --exact current-gravity-private-self-entry-diagnostic-source-development-kernel \
-  --exact current-gravity-private-self-entry-values-development-kernel \
-  --exact current-gravity-private-self-proof-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh08-recursive-function-type-test \
+  --exact current-uniform-private-self-entry-diagnostic-source-development-kernel \
+  --exact current-uniform-private-self-entry-values-development-kernel \
+  --exact current-uniform-private-self-proof-development-kernel --fail-fast
 ```
 
 These direct original-helper/renderer checks use normalized source-bearing
@@ -3626,9 +3625,9 @@ existing selectors; their names also cover the earlier parameter boundary:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
-  --namespace gravity.self-hosting.sh07-b47-function-call-recursion-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh07-b47-function-call-recursion-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh06-list-parameter-type-projection-development-kernel \
   --exact sh07-b47-list-parameter-reference-projection-development-kernel \
   --exact seed-function-declaration-headers-development-kernel \
@@ -3647,7 +3646,7 @@ For return compatibility itself, edit the C7 engine and use its direct checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-homogeneous-list-return-development-kernel \
   --exact sh08-homogeneous-list-parameter-development-kernel \
   --exact sh08-bare-list-parameter-development-kernel
@@ -3662,12 +3661,12 @@ For C8 or lowering return-context changes, use the matching existing kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact body-homogeneous-list-return-development-kernel \
   --exact body-homogeneous-list-return-function-joins-development-kernel \
-  --exact current-gravity-homogeneous-list-return-consumer-development-kernel \
-  --exact current-gravity-homogeneous-list-return-definition-development-kernel
+  --exact current-uniform-homogeneous-list-return-consumer-development-kernel \
+  --exact current-uniform-homogeneous-list-return-definition-development-kernel
 ```
 
 These compare independently reconstructed return premises and strict ordered
@@ -3686,11 +3685,11 @@ Run the affected source composition only for a stable changed candidate:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-homogeneous-list-return-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-homogeneous-list-return-authenticated-composition
 ```
 
-It constructs the accepted Gravity/QST pair and representative C7/C8 negatives
+It constructs the accepted Uniform/QST pair and representative C7/C8 negatives
 once each, plus one C5-only rejection. Accepted products are reused across the
 runtime cases and hostile checks. This is development integration evidence,
 not authoritative migration. Preserve a failed run and diagnose its actual
@@ -3706,7 +3705,7 @@ return annotation to invent a missing element type.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-list-if-join-type-development-kernel \
   --exact sh08-list-if-join-source-development-kernel \
   --exact sh08-list-if-join-inference-development-kernel
@@ -3725,10 +3724,10 @@ existing consumer kernels separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact body-list-if-join-development-kernel \
-  --exact current-gravity-list-if-join-lowering-development-kernel
+  --exact current-uniform-list-if-join-lowering-development-kernel
 ```
 
 These check ordered compatibility-row census, source-bound reconstruction,
@@ -3742,11 +3741,11 @@ separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-if-join-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-if-join-authenticated-composition
 ```
 
-It constructs the accepted Gravity/QST pair and one representative C7 rejection,
+It constructs the accepted Uniform/QST pair and one representative C7 rejection,
 then reuses accepted products for public lowering, independent C8 checks,
 runtime cases and hostile mutations. A failed mixed regression batch remains
 failed even when a targeted correction passes; review the retained passing
@@ -3766,28 +3765,28 @@ folding the result from their non-nil types.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-nil-if-join-type-development-kernel \
   --exact sh08-nil-if-join-inference-development-kernel \
   --exact sh08-nil-atomic-equality-development-kernel \
   --exact body-nil-if-join-development-kernel \
   --exact body-nil-atomic-equality-development-kernel \
-  --exact current-gravity-nil-if-and-equality-development-kernel
+  --exact current-uniform-nil-if-and-equality-development-kernel
 ```
 
 These normalized checks cover closed type validation, source-bound premises,
 ordered mixed List/nil join rows, lowering and runtime value equality.
 They are not cold source inference or authoritative migration. The separate
-`current-gravity-nil-if-join-fixtures-development-kernel` checks that the paired
+`current-uniform-nil-if-join-fixtures-development-kernel` checks that the paired
 fixture preserves W5's actual unannotated `w5-se-canonical-form` helper.
 For affected cold source composition, run separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-nil-if-join-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-nil-if-join-authenticated-composition --fail-fast
 ```
 
 It checks the unannotated helper's local callers and declared-non-nil rejection,
@@ -3806,11 +3805,11 @@ typing, independent C8 reconstruction and typed lowering directly:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
-  --namespace gravity.self-hosting.sh07-b47-function-call-recursion-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh07-b47-function-call-recursion-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact sh06-list-parameter-type-projection-development-kernel \
   --exact sh07-b47-atomic-signature-lowering-development-kernel \
   --exact sh07-b47-list-parameter-reference-projection-development-kernel \
@@ -3820,8 +3819,8 @@ clojure -J-Xmx2g -M:dev-test \
   --exact sh08-homogeneous-list-head-development-kernel \
   --exact body-homogeneous-list-parameter-development-kernel \
   --exact body-homogeneous-list-head-development-kernel \
-  --exact current-gravity-homogeneous-list-call-lowering-development-kernel \
-  --exact current-gravity-homogeneous-list-head-lowering-development-kernel
+  --exact current-uniform-homogeneous-list-call-lowering-development-kernel \
+  --exact current-uniform-homogeneous-list-head-lowering-development-kernel
 ```
 
 The temporary adapters preserve compound annotation source and type-position
@@ -3829,7 +3828,7 @@ references; they do not confer constructor or member-type authority. C6 owns
 those checks. Parameter-reference transport has two sides:
 `semantic_late/151848-sh06-resolution-inputs-traversal.clj` records C5 references
 and `semantic_late/154235-sh07-core-resolution-fn.clj` projects them into the C6
-request (both under `bootstrap/clojure/src/gravity/bootstrap_impl/`). Preserve
+request (both under `bootstrap/clojure/src/uniform/bootstrap_impl/`). Preserve
 their reference order, type positions and source coordinates; do not relax the
 request's bijection checks when adding an annotation shape.
 Compound return annotations remain outside this implementation
@@ -3847,8 +3846,8 @@ candidate, rather than replaying old source proofs after every component edit:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-homogeneous-list-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-homogeneous-list-authenticated-composition --fail-fast
 ```
 
 The paired accepted source joins empty, singleton and two-element String Lists
@@ -3865,22 +3864,22 @@ pins merely to make development feedback green.
 
 L5's explicit bare `List` parameter boundary lets a function consume Lists
 without retaining a particular positional length. Change the signature path in
-`checked_core.gravity`, then C7, C8 and the typed emitter for call compatibility;
+`checked_core.uform`, then C7, C8 and the typed emitter for call compatibility;
 the existing runtime owns the List query and recur execution.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-b47-function-call-recursion-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh07-b47-function-call-recursion-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh07-b47-atomic-signature-lowering-development-kernel \
   --exact sh08-bare-list-parameter-development-kernel \
   --exact sh08-list-empty-development-kernel \
   --exact body-bare-list-parameter-development-kernel \
   --exact body-list-query-development-kernel \
-  --exact current-gravity-bare-list-call-lowering-development-kernel \
-  --exact current-gravity-list-empty-traversal-runtime-development-kernel
+  --exact current-uniform-bare-list-call-lowering-development-kernel \
+  --exact current-uniform-list-empty-traversal-runtime-development-kernel
 ```
 
 The actual finite argument type stays in the type table and call facts. A
@@ -3905,8 +3904,8 @@ proportionate regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-traversal-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-traversal-authenticated-composition --fail-fast
 ```
 
 The paired `local-runtime-list-traversal` fixture exercises an annotated tail
@@ -3917,19 +3916,19 @@ not establish C5-to-C8 source composition or authoritative module migration.
 ### Persistent List head and suffix queries
 
 STD3 owns unary `first` and `rest` on persistent Lists. Change C7, C8, the
-typed emitter and the existing Gravity runtime; do not add a seed operation
+typed emitter and the existing Uniform runtime; do not add a seed operation
 or infer executable syntax authority from the stored values.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-list-query-development-kernel \
   --exact body-list-query-development-kernel \
-  --exact current-gravity-list-query-fixtures-development-kernel \
-  --exact current-gravity-list-query-lowering-development-kernel \
-  --exact current-gravity-list-query-runtime-development-kernel
+  --exact current-uniform-list-query-fixtures-development-kernel \
+  --exact current-uniform-list-query-lowering-development-kernel \
+  --exact current-uniform-list-query-runtime-development-kernel
 ```
 
 Finite positional List types establish the first element's type, or Nil for
@@ -3953,8 +3952,8 @@ before accepting its integration:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-query-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-query-authenticated-composition --fail-fast
 ```
 
 Do not replay unchanged constructor or
@@ -3964,19 +3963,19 @@ normalized kernel checks and from authoritative migration.
 ### Evaluated persistent List construction
 
 STD3's `list` constructor builds immutable DATA, not executable forms or syntax
-authority. Change C7, C8, the typed emitter and the existing Gravity runtime.
+authority. Change C7, C8, the typed emitter and the existing Uniform runtime.
 Use the direct development kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-list-construction-development-kernel \
   --exact body-list-construction-development-kernel \
-  --exact current-gravity-list-construction-fixtures-development-kernel \
-  --exact current-gravity-list-construction-lowering-development-kernel \
-  --exact current-gravity-list-construction-runtime-development-kernel
+  --exact current-uniform-list-construction-fixtures-development-kernel \
+  --exact current-uniform-list-construction-lowering-development-kernel \
+  --exact current-uniform-list-construction-runtime-development-kernel
 ```
 
 The call boundary accepts established, lowerable first-order operands without
@@ -3998,8 +3997,8 @@ Run the affected source composition separately after the kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-list-construction-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-list-construction-authenticated-composition --fail-fast
 ```
 
 The cold composition must infer List returns from real bodies and local calls,
@@ -4020,13 +4019,13 @@ permission to format arbitrary values.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-string-concat-development-kernel \
   --exact body-string-concat-development-kernel \
-  --exact current-gravity-string-concat-lowering-development-kernel \
-  --exact current-gravity-string-concat-existing-runtime-development-kernel
+  --exact current-uniform-string-concat-lowering-development-kernel \
+  --exact current-uniform-string-concat-existing-runtime-development-kernel
 ```
 
 Both normally returning operands must have established String types. They
@@ -4043,8 +4042,8 @@ For the affected source composition, run separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-concat-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-concat-authenticated-composition --fail-fast
 ```
 
 It assembles each accepted extension once and checks nested calls, eager Map
@@ -4060,17 +4059,17 @@ is returned even when it is false or nil; only an absent key selects the
 default. Map, key and default evaluate once in that order, including the
 default on a hit. A transfer in any operand prevents invocation.
 
-Edit the existing C7 engine, effect owner, typed emitter and Gravity runtime:
+Edit the existing C7 engine, effect owner, typed emitter and Uniform runtime:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-map-get-development-kernel \
   --exact body-map-get-development-kernel \
-  --exact current-gravity-map-get-lowering-development-kernel \
-  --exact current-gravity-map-get-runtime-development-kernel --fail-fast
+  --exact current-uniform-map-get-lowering-development-kernel \
+  --exact current-uniform-map-get-runtime-development-kernel --fail-fast
 ```
 
 The finite normal-returning route requires an independently established Map
@@ -4094,8 +4093,8 @@ affected source selector is:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-get-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-get-authenticated-composition --fail-fast
 ```
 
 It assembles all functions once per accepted extension, retaining fresh public
@@ -4117,12 +4116,12 @@ a member-type family does not establish key presence. Use the direct kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-map-present-get-development-kernel \
   --exact body-map-present-get-development-kernel \
-  --exact current-gravity-map-present-get-lowering-development-kernel
+  --exact current-uniform-map-present-get-lowering-development-kernel
 ```
 
 These are normalized development inputs, not fresh source products. Keep the
@@ -4140,11 +4139,11 @@ For that stable-candidate composition, select:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-present-get-authenticated-composition
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-present-get-authenticated-composition
 ```
 
-It constructs the accepted Gravity/QST pair and one real missing-key rejection,
+It constructs the accepted Uniform/QST pair and one real missing-key rejection,
 then reuses the accepted products for whole C8, public lowering and runtime
 observations. Keep coherent deep source-shape forgeries at the public C7
 boundary, and test C8's own selection premises with genuine input shape.
@@ -4162,15 +4161,15 @@ coordinate; equal member types do not imply equal keys or a common deep shape.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-private-entry-get-development-kernel \
   --exact sh08-private-entry-get-entry-controls-development-kernel \
   --exact sh08-private-entry-get-nonparameter-fallback-development-kernel \
   --exact sh08-private-entry-get-cold-inference-development-kernel \
   --exact body-private-entry-get-development-kernel \
-  --exact current-gravity-private-entry-get-development-kernel
+  --exact current-uniform-private-entry-get-development-kernel
 ```
 
 These normalized checks are development feedback. The
@@ -4181,13 +4180,13 @@ function-parameter recursion and general deep structural inference remain
 outside this increment. Recursive callers can supply independent literal
 arguments; ordinary nested loops are not function re-entry.
 
-For a stable changed integration, run the accepted Gravity/QST pair and one
+For a stable changed integration, run the accepted Uniform/QST pair and one
 real missing-key rejection through the existing source composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-private-entry-span-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-private-entry-span-authenticated-composition --fail-fast
 ```
 
 It preserves W5's original unannotated span helper, reuses accepted products
@@ -4207,16 +4206,16 @@ Run the owning development kernels for changes to this extension:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-private-entry-vector-get-development-kernel \
   --exact sh08-private-entry-vector-get-rejection-development-kernel \
   --exact sh08-private-entry-vector-get-scoped-consumer-development-kernel \
   --exact sh08-finite-present-result-compatibility-development-kernel \
   --exact body-private-entry-vector-get-development-kernel \
   --exact body-vector-index-get-map-context-compatibility-development-kernel \
-  --exact current-gravity-private-entry-vector-get-development-kernel --fail-fast
+  --exact current-uniform-private-entry-vector-get-development-kernel --fail-fast
 ```
 
 These check recursive validation before comparison, original failure behavior
@@ -4227,12 +4226,12 @@ authority or persisted success cache. A private-leaf test must preserve that
 precondition when mutating public facts.
 
 For affected source integration, select
-`current-gravity-private-entry-vector-get-authenticated-composition` in the
+`current-uniform-private-entry-vector-get-authenticated-composition` in the
 SH01 namespace; its `*-fixtures-development-kernel` companion provides cheap
-G/Q parser feedback. The composition executes the current Gravity runtime.
+G/Q parser feedback. The composition executes the current Uniform runtime.
 The seed does not support emitted `:keyword-map-lookup`, so these entries have
 no same-emitted-IR seed comparisons. Returned Map observations do not establish
-Gravity Map equality. This is not whole-C17 execution or authoritative migration.
+Uniform Map equality. This is not whole-C17 execution or authoritative migration.
 
 ### Private entry: get, first, then an inner literal key
 
@@ -4251,9 +4250,9 @@ Use these direct kernels for the affected owners:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-private-first-entry-composed-development-kernel \
   --exact sh08-private-first-entry-provenance-development-kernel \
   --exact sh08-private-first-entry-local-products-development-kernel \
@@ -4261,13 +4260,13 @@ clojure -J-Xmx2g -M:dev-test \
   --exact body-private-first-entry-composed-development-kernel \
   --exact body-private-first-entry-selector-guards-development-kernel \
   --exact body-private-first-entry-reference-values-development-kernel \
-  --exact current-gravity-private-first-entry-session-wiring-development-kernel \
-  --exact current-gravity-private-first-entry-composed-development-kernel --fail-fast
+  --exact current-uniform-private-first-entry-session-wiring-development-kernel \
+  --exact current-uniform-private-first-entry-composed-development-kernel --fail-fast
 ```
 
 For changed source composition, use the SH01 namespace's
-`current-gravity-private-first-entry-authenticated-composition`; its
-`current-gravity-private-first-entry-fixtures-development-kernel` companion
+`current-uniform-private-first-entry-authenticated-composition`; its
+`current-uniform-private-first-entry-fixtures-development-kernel` companion
 checks paired G/Q bytes and parsing cheaply. The source case is deliberately
 two functions and four calls, not the entire C17 helper. Q typed products and
 seed execution of emitted `:keyword-map-lookup` remain outside this check.
@@ -4305,7 +4304,7 @@ in the backlog, not used as an ordinary-edit admission gate.
 
 ### Module-local literal initialization and reads
 
-Edit the typed emitter and Gravity runtime for this boundary, not the seed's
+Edit the typed emitter and Uniform runtime for this boundary, not the seed's
 literal-data index. A closed execution initializes supported module-local
 literal definitions once, in source root order, before entry execution. Reads
 use that instance's binding-ID pool through calls and `recur`; direct expression
@@ -4324,21 +4323,21 @@ pool; repeated reads do not reconstruct it.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-literal-runtime-development-kernel \
-  --exact current-gravity-module-literal-emitter-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-literal-runtime-development-kernel \
+  --exact current-uniform-module-literal-emitter-development-kernel
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-keyword-set-emitter-development-kernel \
-  --exact current-gravity-module-keyword-set-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-keyword-set-emitter-development-kernel \
+  --exact current-uniform-module-keyword-set-runtime-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-string-set-emitter-development-kernel \
-  --exact current-gravity-module-string-set-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-string-set-emitter-development-kernel \
+  --exact current-uniform-module-string-set-runtime-development-kernel --fail-fast
 ```
 
 For a stable changed integration, select
-`current-gravity-module-literal-modes-authenticated-composition` separately in
+`current-uniform-module-literal-modes-authenticated-composition` separately in
 the same namespace. It preserves W5's literal definition and getter, checks C8
 legality before execution, and reuses accepted products for malformed-input
 checks. Initialization allocation belongs to the original constructor; reads
@@ -4355,11 +4354,11 @@ unchanged generic module source products:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-keyword-set-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-keyword-set-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-keyword-set-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-keyword-set-authenticated-composition --fail-fast
 ```
 
 For the changed String family, use the corresponding tiny B14-definition
@@ -4367,11 +4366,11 @@ fixture, without replaying the unchanged Keyword source composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-string-set-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-string-set-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-module-string-set-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-module-string-set-authenticated-composition --fail-fast
 ```
 
 Constructor-function call tracing and validated constructor occurrences are
@@ -4391,18 +4390,18 @@ This development slice accepts independently established Map types and dynamic
 String or Keyword keys; it does not require a literal constructor, a known key
 set or a deep value-shape proof.
 
-Edit the existing C7 engine, effect owner, typed emitter and Gravity runtime.
+Edit the existing C7 engine, effect owner, typed emitter and Uniform runtime.
 Use the existing focused checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-map-contains-development-kernel \
   --exact body-map-contains-development-kernel \
-  --exact current-gravity-map-contains-lowering-development-kernel \
-  --exact current-gravity-map-contains-runtime-development-kernel --fail-fast
+  --exact current-uniform-map-contains-lowering-development-kernel \
+  --exact current-uniform-map-contains-runtime-development-kernel --fail-fast
 ```
 
 Map and key evaluate once, left-to-right, in non-tail positions. Never transfers
@@ -4419,8 +4418,8 @@ fresh public reconstruction and meaningful altered-fact rejections:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-contains-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-contains-authenticated-composition --fail-fast
 ```
 
 Do not replay unchanged earlier source proofs for this query. Other key domains,
@@ -4440,13 +4439,13 @@ runtime conditional already implements the needed evaluation semantics:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-not-development-kernel \
   --exact body-not-development-kernel \
-  --exact current-gravity-not-lowering-development-kernel \
-  --exact current-gravity-not-existing-if-runtime-development-kernel --fail-fast
+  --exact current-uniform-not-lowering-development-kernel \
+  --exact current-uniform-not-existing-if-runtime-development-kernel --fail-fast
 ```
 
 The operand is evaluated once, in non-tail position. Lowering uses the existing
@@ -4464,8 +4463,8 @@ integration check before accepting the executable slice:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-not-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-not-authenticated-composition --fail-fast
 ```
 
 The paired source uses `(not (= tag :rejected))` in a Bool guard and retains
@@ -4480,15 +4479,15 @@ two-argument `(nth vector index)` implementation. Start with:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-vector-nth-development-kernel \
   --exact sh08-vector-nth-selected-shape-development-kernel \
   --exact sh08-vector-nth-selected-coordinate-development-kernel \
   --exact body-vector-nth-development-kernel \
-  --exact current-gravity-vector-nth-lowering-development-kernel \
-  --exact current-gravity-vector-nth-runtime-development-kernel
+  --exact current-uniform-vector-nth-lowering-development-kernel \
+  --exact current-uniform-vector-nth-runtime-development-kernel
 ```
 
 Normal selection requires an established positional vector type and an Integer
@@ -4523,8 +4522,8 @@ from authoritative migration:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-nth-authenticated-composition \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-nth-authenticated-composition \
   --timing-receipt /tmp/sh01-vector-nth-composition.edn
 ```
 
@@ -4538,17 +4537,17 @@ proof-required Integer `inc` rule. Use the existing direct tests:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-bounded-successor-development-kernel \
   --exact sh08-bounded-successor-multiple-backedges-development-kernel \
   --exact sh08-bounded-successor-extent-bound-development-kernel \
   --exact sh08-bounded-successor-guard-relations-development-kernel \
   --exact body-bounded-successor-development-kernel \
-  --exact current-gravity-bounded-successor-lowering-development-kernel \
-  --exact current-gravity-bounded-successor-runtime-development-kernel \
-  --exact current-gravity-bounded-successor-fixtures-development-kernel
+  --exact current-uniform-bounded-successor-lowering-development-kernel \
+  --exact current-uniform-bounded-successor-runtime-development-kernel \
+  --exact current-uniform-bounded-successor-fixtures-development-kernel
 ```
 
 The supported source relation is a zero-initialized immutable Integer counter,
@@ -4575,8 +4574,8 @@ from these normalized kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-bounded-successor-authenticated-composition \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-bounded-successor-authenticated-composition \
   --timing-receipt /tmp/sh01-bounded-successor-composition.edn
 ```
 
@@ -4593,7 +4592,7 @@ current producer checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-vector-loop-nth-development-kernel \
   --exact sh08-vector-loop-nth-cold-inference-development-kernel \
   --exact sh08-vector-loop-nth-origin-scope-development-kernel \
@@ -4614,13 +4613,13 @@ syntax, use the affected consumer kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact local-throw-call-effect-equations-development-kernel \
   --exact body-vector-loop-nth-development-kernel \
-  --exact current-gravity-vector-loop-nth-lowering-development-kernel \
-  --exact current-gravity-vector-loop-nth-fixtures-development-kernel
+  --exact current-uniform-vector-loop-nth-lowering-development-kernel \
+  --exact current-uniform-vector-loop-nth-fixtures-development-kernel
 ```
 
 These checks include exact source/call/edge joins, malformed bounds evidence
@@ -4637,8 +4636,8 @@ Changes to the producer/consumer relation need its affected composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-loop-nth-authenticated-composition \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-loop-nth-authenticated-composition \
   --timing-receipt /tmp/sh01-vector-loop-nth-composition.edn
 ```
 
@@ -4655,12 +4654,12 @@ unchanged stages:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-vector-loop-nth-throw-control-authenticated-composition \
   --timing-receipt /tmp/sh09-vector-loop-nth-throw-control-composition.edn
 ```
 
-It constructs one fresh unchanged `.gravity` input through the existing type
+It constructs one fresh unchanged `.uform` input through the existing type
 helper, then checks the current C8 graph, original loop/effect equations,
 String propagation and catch residual, and coherently altered graph rejection.
 This affected test passed 24 assertions after the whitelist correction; the
@@ -4684,14 +4683,14 @@ Use the direct component checks while editing:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-vector-loop-get-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-vector-loop-get-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-loop-get-lowering-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-loop-get-lowering-development-kernel --fail-fast
 ```
 
 The source operation, compatibility binding, descriptor, call fact and ledger
@@ -4716,8 +4715,8 @@ When this producer/consumer behavior changes, run the affected composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-loop-get-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-loop-get-authenticated-composition --fail-fast
 ```
 
 This is not the default command for every edit. It checks the paired source,
@@ -4728,20 +4727,20 @@ migration status.
 ### Binary unit steps in bounded loops
 
 For exact `(+ original-counter 1)` inside the bounded strict-loop domain, edit
-the existing C7 engine, `gravity/effects.gravity`, P15 emitter and
-`gravity/runtime.gravity`. Start with the owning component, not a corpus proof:
+the existing C7 engine, `uniform/effects.uform`, P15 emitter and
+`uniform/runtime.uform`. Start with the owning component, not a corpus proof:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-bounded-unit-addition-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-bounded-unit-addition-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-bounded-unit-addition-lowering-development-kernel \
-  --exact current-gravity-bounded-unit-addition-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-bounded-unit-addition-lowering-development-kernel \
+  --exact current-uniform-bounded-unit-addition-runtime-development-kernel --fail-fast
 ```
 
 Use `sh08-bounded-unit-addition-cold-two-loop-development-kernel` for the cold
@@ -4756,26 +4755,26 @@ all-inc v1 and mixed v2 evidence are not interchangeable. Both binary operands
 remain evaluated in order, runtime guards remain, and Never does not establish
 a numeric invariant. This is not general addition or ordinary-call induction.
 When these producer/consumer behaviors change, the existing affected integration
-selector is `current-gravity-bounded-unit-addition-authenticated-composition`.
+selector is `current-uniform-bounded-unit-addition-authenticated-composition`.
 Its recorded result and limitations are in the backlog. Do not replay it for
 unchanged source or to refresh authoritative migration status.
 
 ### Direct integral ordering
 
-The C7 engine, `gravity/effects.gravity` and existing emitter own direct binary
+The C7 engine, `uniform/effects.uform` and existing emitter own direct binary
 `<`, `<=`, `>` and `>=` typing, effect reconstruction and lowering. The runtime
 already evaluates these operations. Start with the current-source kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-integral-ordering-development-kernel \
   --exact body-integral-ordering-development-kernel \
-  --exact current-gravity-integral-ordering-lowering-development-kernel \
-  --exact current-gravity-integral-ordering-runtime-development-kernel \
-  --exact current-gravity-integral-ordering-fixtures-development-kernel
+  --exact current-uniform-integral-ordering-lowering-development-kernel \
+  --exact current-uniform-integral-ordering-runtime-development-kernel \
+  --exact current-uniform-integral-ordering-fixtures-development-kernel
 ```
 
 This finite rule requires exactly two operands with the same established
@@ -4791,10 +4790,10 @@ reconstructs the descriptor, numeric-mode constraint and call fact; effects
 and lowering independently join the actual binding, source, order and types.
 The proof-required safety rule is finite same-integral total ordering without
 conversion, overflow or rounding. Local shadowed functions retain ordinary
-dispatch. Numeric semantics belongs to `gravity.math`; the existing core
+dispatch. Numeric semantics belongs to `uniform.math`; the existing core
 catalog remains compatibility resolution, not a newly implemented math import.
 The actual source composition uses unqualified comparison operators. Current
-C5 does not admit `gravity.core/>` as a qualified variable spelling; do not
+C5 does not admit `uniform.core/>` as a qualified variable spelling; do not
 infer that source support from normalized intrinsic-descriptor tests.
 
 Run one affected paired source composition separately when those facts or
@@ -4802,8 +4801,8 @@ execution interfaces change:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integral-ordering-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integral-ordering-authenticated-composition --fail-fast
 ```
 
 It combines ordering, a computed map guard, shadowing and typed catches. Reuse
@@ -4817,7 +4816,7 @@ established by these development checks.
 
 ### Canonical direct same-module calls
 
-Edit the existing Gravity emitter and runtime for fixed-arity, acyclic calls
+Edit the existing Uniform emitter and runtime for fixed-arity, acyclic calls
 between named functions in one actual module. The lowerer joins canonical C6
 call/edge records, resolved binding and definition/function identities, ordered
 arguments and C7 call facts/constraints. A qualified current-module spelling
@@ -4833,16 +4832,16 @@ missing executable behavior or a reason to reconstruct upstream proofs.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-direct-call-lowering-development-kernel \
-  --exact current-gravity-direct-call-runtime-development-kernel
-# Affected source -> current typed call lowering -> Gravity runtime:
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-direct-call-lowering-development-kernel \
+  --exact current-uniform-direct-call-runtime-development-kernel
+# Affected source -> current typed call lowering -> Uniform runtime:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-direct-call-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-direct-call-authenticated-composition --fail-fast
 ```
 
-The closed plan supplies its existing function table to the private Gravity
+The closed plan supplies its existing function table to the private Uniform
 evaluator context. Legacy evaluator/helper entrypoints use an empty table;
 public plan execution keeps its existing record shape. Validate the target,
 fixed parameter vector and arity before argument effects. Evaluate arguments
@@ -4876,22 +4875,22 @@ overlap and timings describe different workloads, not a speedup comparison.
 
 ### Canonical loop and function-target execution
 
-Edit the existing Gravity emitter and runtime for canonical `loop`/`recur`
+Edit the existing Uniform emitter and runtime for canonical `loop`/`recur`
 lowering and execution. Reuse C6's target, sequential binding and transfer
 records and C7's slot types and constraint rows; do not add an admission input
 or refresh historical migration pins for this work.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-loop-lowering-development-kernel \
-  --exact current-gravity-loop-runtime-development-kernel \
-  --exact current-gravity-function-recur-lowering-development-kernel \
-  --exact current-gravity-function-recur-runtime-development-kernel
-# Affected source -> current typed lowering -> Gravity runtime composition:
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-loop-lowering-development-kernel \
+  --exact current-uniform-loop-runtime-development-kernel \
+  --exact current-uniform-function-recur-lowering-development-kernel \
+  --exact current-uniform-function-recur-runtime-development-kernel
+# Affected source -> current typed lowering -> Uniform runtime composition:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-loop-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-loop-authenticated-composition --fail-fast
 ```
 
 Initializers run once, sequentially. Recur arguments run left-to-right in the
@@ -4913,8 +4912,8 @@ boundary:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-function-recur-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-function-recur-authenticated-composition --fail-fast
 ```
 
 That selector constructs six source products: the existing annotated function
@@ -4941,11 +4940,11 @@ When changing that helper or test schedule, use the cheap preservation checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact fresh-type-products-construction-development-kernel \
   --exact fresh-products-seal-consumer-development-kernel
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact function-recur-composition-work-development-kernel \
   --exact typed-lowering-public-orchestration-development-kernel
 ```
@@ -4992,12 +4991,12 @@ projection and active-target bound do not establish
 termination, total cost, memory bounds or host-stack fit.
 
 If changing C7's source-error composition, edit
-`bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` and run
+`bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` and run
 the existing owning kernels before the affected integration check:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
   --exact loop-lexical-source-error-development-kernel \
   --exact loop-handler-source-error-development-kernel \
   --exact loop-called-source-error-development-kernel
@@ -5012,8 +5011,8 @@ For the typed lowerer's source-definition join, use:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-raw-root-source-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-raw-root-source-development-kernel
 ```
 
 Public definitions retain raw expanded source values; canonical C6 values may
@@ -5031,8 +5030,8 @@ The preceding loop-only source-join candidate passed this bounded composition
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-loop-source-join-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-loop-source-join-authenticated-composition --fail-fast
 ```
 
 It selects one multi-function positive, both decimal boundary cases and three
@@ -5041,9 +5040,9 @@ construction and public verification, not merely scheduling. It is not a full
 language, target, runtime-module or authoritative migration proof. Do not rerun
 this expensive composition for unchanged code or documentation-only edits.
 
-### Current Gravity emitter throw lowering
+### Current Uniform emitter throw lowering
 
-Edit `bootstrap/gravity/p15_s23/emitter.gravity` for the Gravity-owned
+Edit `bootstrap/uniform/p15_s23/emitter.uform` for the Uniform-owned
 instruction lowerer. Its one-operand `throw` becomes `{:op :throw :value ...}`;
 wrong arity rejects before operand compilation. Instruction summaries traverse
 the operand. Products containing throws explicitly leave effect inference
@@ -5052,24 +5051,24 @@ Ordinary products and original declaration records retain their existing shape.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-emitter-throw-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-emitter-throw-development-kernel
 ```
 
-This check compiles and executes the actual current Gravity emitter source
+This check compiles and executes the actual current Uniform emitter source
 through the existing raw three-argument developer interface. It lowers the
 unchanged compiler-accepted paired throw fixture and observes normal return and
 escaping payload through the temporary seed executor. Reuse the unchanged
 fixture's upstream evidence; rerun affected compiler composition only when its
 behavior or interface changes. Do not refresh old admission pins to run this
-development check. Gravity-owned runtime error transfer, handlers, target error
+development check. Uniform-owned runtime error transfer, handlers, target error
 lowering and authoritative migration remain separate gates.
 
-### Current Gravity runtime throw execution
+### Current Uniform runtime throw execution
 
-Edit `bootstrap/gravity/src/gravity/runtime.gravity` for the local closed
-evaluator. The namespace is `gravity.runtime`; the older
-`bootstrap/gravity/p15_s23/runtime.gravity` retains formatting, historical
+Edit `bootstrap/uniform/src/uniform/runtime.uform` for the local closed
+evaluator. The namespace is `uniform.runtime`; the older
+`bootstrap/uniform/p15_s23/runtime.uform` retains formatting, historical
 catalog DATA, B51 machine helpers and four direct compatibility forwarders.
 Its internal result is `[value output control]`, with `:normal`, `:thrown` and
 `:rejected` kept separate from payload DATA. Argument, binding, sequence and
@@ -5079,20 +5078,20 @@ escaping errors and rejected instructions do not publish normal completion.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-runtime-throw-development-kernel \
-  --exact current-gravity-emitter-throw-development-kernel
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-runtime-throw-development-kernel \
+  --exact current-uniform-emitter-throw-development-kernel
 ```
 
-The runtime check freshly compiles the entire current `gravity.runtime` file,
+The runtime check freshly compiles the entire current `uniform.runtime` file,
 checks its 22 function names/arities and call closure, and retains its actual
 source hash separately from the compatibility file's identity. It no longer
 selects or concatenates function forms. No function is spliced into an old plan,
 and no admission pin is refreshed.
 
 The affected composition lowers the unchanged accepted paired throw fixture
-with the current Gravity emitter and evaluates its returned instruction with
-the current Gravity evaluator. The seed's private throw transport must not
+with the current Uniform emitter and evaluates its returned instruction with
+the current Uniform evaluator. The seed's private throw transport must not
 implement guest error transfer. The generic seed interpreter and primitive
 boundary remain. Old admitted packet validation still excludes throw; these
 development checks do not widen it or establish a target exception ABI,
@@ -5100,7 +5099,7 @@ handlers, resource cleanup, complete profile legality or authoritative migration
 
 ### Runtime namespace boundary
 
-`gravity.runtime` owns evaluator traversal, guest activation, typed handler
+`uniform.runtime` owns evaluator traversal, guest activation, typed handler
 selection and loop/function-target transfer. It has no module imports. The
 compatibility module depends on this leaf, never the reverse. L2/L3 control and
 module semantics, C5 origins/privacy, C15 diagnostics, P4/R4 hosted boundaries
@@ -5132,7 +5131,7 @@ two-file composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-runtime-extraction-authenticated-composition
 ```
 
@@ -5183,7 +5182,7 @@ Run the focused transfer checks without constructing upstream proof products:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact seed-throw-lowering-and-arity-development-kernel \
   --exact seed-throw-transport-and-nesting-development-kernel \
   --exact seed-throw-evaluation-order-development-kernel \
@@ -5191,18 +5190,18 @@ clojure -J-Xmx2g -M:dev-test \
 ```
 
 Use `direct-typed-throw-annotated-seed-execution` in the existing
-`gravity.self-hosting.sh08-loop-recur-type-test` namespace to execute both
+`uniform.self-hosting.sh08-loop-recur-type-test` namespace to execute both
 unchanged typed-throw fixtures. It reuses the accepted compiler composition for
 those exact bytes, then observes both the ordinary branch and a real escaping
 throw. It does not rerun the unchanged compiler proof. This is explicit seed
-execution, not Gravity-authored emitter/runtime ownership, imported-error
+execution, not Uniform-authored emitter/runtime ownership, imported-error
 execution, a public JVM exception ABI, deterministic resource cleanup, complete
 profile legality or authoritative migration.
 
 ### Imported-call type development
 
 The owning C7 implementation is
-`bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`.
 Use its existing `sh08-function-type-core-artifact` and
 `sh08-verify-function-type-result` interfaces. Extend the existing authenticated
 caller request with actual callee C7 requests, not copied signatures or stored
@@ -5211,7 +5210,7 @@ verification results:
 ```clojure
 (assoc caller-c7-request
   :module-type-inputs
-  {:artifact :gravity/sh08-module-type-inputs
+  {:artifact :uniform/sh08-module-type-inputs
    :schema-version 1
    :module-requests [callee-c7-request]})
 ```
@@ -5237,7 +5236,7 @@ Start with the existing direct checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-imported-function-types-development-kernel \
   --exact sh08-imported-inferred-signatures-development-kernel
 ```
@@ -5302,8 +5301,8 @@ or general typed-source support and requires no automatic C5/C6/source replay.
 
 ### Body-effect development
 
-The body-analysis owner is `bootstrap/gravity/src/gravity/effects.gravity`.
-The existing `gravity.compiler.c8-effect-checker-engine` module forwards its
+The body-analysis owner is `bootstrap/uniform/src/uniform/effects.uform`.
+The existing `uniform.compiler.c8-effect-checker-engine` module forwards its
 `sh09-build-authenticated-body-effect-result [typed verification binding]` and
 `sh09-verify-authenticated-body-effect-result [typed verification binding candidate]`
 entrypoints to that owner. Its older pure-result and compiler-read interfaces
@@ -5318,11 +5317,11 @@ regions remain conditional. Declared effects remain allowances; unused
 nonempty declarations do not become inferred actions. Thrown-error facts remain
 pending, and this analysis does not establish full effect legality.
 
-Run the direct Gravity kernels first:
+Run the direct Uniform kernels first:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-operation-development-kernel \
   --exact body-effect-coverage-development-kernel \
   --exact body-effect-guard-development-kernel \
@@ -5343,7 +5342,7 @@ The current local-body composition also exercises the real public C8 bundle:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-authenticated-paired-composition --fail-fast
 ```
 
@@ -5366,7 +5365,7 @@ results separately from migration, target support and self-hosting status.
 
 ### Direct imported body analysis
 
-The same `gravity.effects` body interface consumes the existing imported C7
+The same `uniform.effects` body interface consumes the existing imported C7
 result and fresh verification, with the original four-key request retained in
 its binding. Each actual producer request must match the caller's retained C5
 module input and C7 producer identity. Analysis follows the original public
@@ -5391,7 +5390,7 @@ Run affected real producer/consumer composition separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-imported-authenticated-paired-composition --fail-fast
 ```
 
@@ -5422,27 +5421,27 @@ Use the existing focused checks, selecting only the changed component:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-recursive-function-type-test \
-  --exact current-gravity-declared-self-value-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh08-recursive-function-type-test \
+  --exact current-uniform-declared-self-value-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-declared-self-effects-development-kernel \
-  --exact current-gravity-declared-self-prefix-work-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-declared-self-effects-development-kernel \
+  --exact current-uniform-declared-self-prefix-work-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-loop-recur-type-test \
-  --exact current-gravity-declared-self-caller-loop-effects-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh08-loop-recur-type-test \
+  --exact current-uniform-declared-self-caller-loop-effects-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-declared-self-lowering-development-kernel \
-  --exact current-gravity-declared-self-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-declared-self-lowering-development-kernel \
+  --exact current-uniform-declared-self-runtime-development-kernel --fail-fast
 # Only when changing the paired-source comparison:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-typed-function-path-parity-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-typed-function-path-parity-development-kernel --fail-fast
 # Affected source composition, not the ordinary edit/test inner loop:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-declared-self-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-declared-self-authenticated-composition --fail-fast
 ```
 
 The runtime retains target, arity and activation-path checks before argument
@@ -5485,18 +5484,18 @@ Use the existing direct runner and select the changed component:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-recursive-function-type-test \
-  --exact current-gravity-private-self-value-projections-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh08-recursive-function-type-test \
+  --exact current-uniform-private-self-value-projections-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-private-self-effects-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-private-self-effects-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-private-self-lowering-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-private-self-lowering-development-kernel --fail-fast
 # Affected source composition, not a prerequisite for every ordinary edit:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-private-self-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-private-self-authenticated-composition --fail-fast
 ```
 
 The source selector uses the existing paired `private-self-values` fixtures
@@ -5518,8 +5517,8 @@ migration, full W5, target, self-hosting or release status follows from it.
 
 ### Private indexed ordinary recursion
 
-Change the owning C7 pass for type/proof behavior, `effects.gravity` for C8,
-the typed emitter for lowering and `runtime.gravity` for activation semantics.
+Change the owning C7 pass for type/proof behavior, `effects.uform` for C8,
+the typed emitter for lowering and `runtime.uform` for activation semantics.
 Use paired `local-runtime-indexed-private-self` accepted fixtures and the six
 `indexed-private-self-*` rejected pairs. They delimit the private zero-entry,
 same-Vector/same-needle unit-step family; they do not make broader recursion
@@ -5530,18 +5529,18 @@ interface or behavior changes:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh08-recursive-function-type-test \
-  --exact current-gravity-indexed-private-rejection-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh08-recursive-function-type-test \
+  --exact current-uniform-indexed-private-rejection-development-kernel --fail-fast
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-indexed-private-source-context-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-indexed-private-source-context-development-kernel --fail-fast
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-indexed-private-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-indexed-private-lowering-runtime-development-kernel --fail-fast
 # Costly affected source composition, not the ordinary edit-to-test loop:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-indexed-private-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-indexed-private-authenticated-composition --fail-fast
 ```
 
 The source selector constructs fresh products and exercises function-table
@@ -5562,27 +5561,27 @@ result supplies no member, length, index or type-refinement facts.
 
 Edit the owning pass, not an authority-admission adapter:
 
-- C7: `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
-- C8: `bootstrap/gravity/src/gravity/effects.gravity`.
-- Typed lowering: `bootstrap/gravity/p15_s23/emitter.gravity`.
-- Runtime: `bootstrap/gravity/src/gravity/runtime.gravity`.
+- C7: `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`.
+- C8: `bootstrap/uniform/src/uniform/effects.uform`.
+- Typed lowering: `bootstrap/uniform/p15_s23/emitter.uform`.
+- Runtime: `bootstrap/uniform/src/uniform/runtime.uform`.
 
 Use the affected existing direct kernel first:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-vector-predicate-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-vector-predicate-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-vector-predicate-source-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-predicate-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-predicate-lowering-runtime-development-kernel --fail-fast
 # Affected source composition, separate from the normal inner loop:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-predicate-authenticated-composition --fail-fast
 ```
 
 The paired source programs separately exercise the unchanged W5 indexed
@@ -5609,20 +5608,20 @@ existing direct checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-integer-predicate-development-kernel \
   --exact sh08-integer-predicate-throw-consumer-development-kernel \
   --exact sh08-ordering-pending-call-entry-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-integer-predicate-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-integer-predicate-source-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integer-predicate-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integer-predicate-lowering-runtime-development-kernel --fail-fast
 # Affected source composition, separate from the normal inner loop:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integer-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integer-predicate-authenticated-composition --fail-fast
 ```
 
 The throwing-call consumer check exercises the containing pass, not only the
@@ -5652,27 +5651,27 @@ allocation even for an empty input; operand transfers prevent invocation and
 preserve their effects. Set count is a separate outer-family query and is not
 restricted to String members or allowed to evaluate stored payloads.
 
-The owning files remain `c7_type_checker_engine.gravity`, `effects.gravity`,
-`p15_s23/emitter.gravity` and `runtime.gravity`. Their focused checks use the
+The owning files remain `c7_type_checker_engine.uform`, `effects.uform`,
+`p15_s23/emitter.uform` and `runtime.uform`. Their focused checks use the
 existing direct runner:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-set-conversion-development-kernel \
   --exact sh08-set-count-development-kernel \
   --exact sh08-set-conversion-throw-consumer-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-set-conversion-source-development-kernel \
-  --exact current-gravity-set-count-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-set-conversion-source-development-kernel \
+  --exact current-uniform-set-count-source-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-set-conversion-lowering-runtime-development-kernel \
-  --exact current-gravity-set-count-lowering-runtime-development-kernel \
-  --exact current-gravity-set-target-and-association-eligibility-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-set-conversion-lowering-runtime-development-kernel \
+  --exact current-uniform-set-count-lowering-runtime-development-kernel \
+  --exact current-uniform-set-target-and-association-eligibility-development-kernel --fail-fast
 ```
 
 The runtime validates every actual String member before hashing or insertion.
@@ -5686,9 +5685,9 @@ Run the affected composition separately from the edit loop:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-set-conversion-fixtures-development-kernel \
-  --exact current-gravity-set-conversion-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-set-conversion-fixtures-development-kernel \
+  --exact current-uniform-set-conversion-authenticated-composition --fail-fast
 ```
 
 Preserve the distinction between normalized JVM/WASM eligibility checks and
@@ -5705,14 +5704,14 @@ bare Set. Input extent is an allocation upper bound, not post-dedup cardinality
 or a finite-member proof for Set equality/membership consumers.
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-keyword-vector-set-conversion-development-kernel --exact sh08-keyword-vector-set-conversion-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-keyword-vector-set-conversion-source-development-kernel --exact current-gravity-keyword-vector-set-conversion-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-keyword-vector-set-conversion-lowering-development-kernel --exact current-gravity-keyword-vector-set-conversion-id-guards-development-kernel --exact current-gravity-keyword-vector-set-conversion-runtime-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-keyword-vector-set-conversion-development-kernel --exact sh08-keyword-vector-set-conversion-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-keyword-vector-set-conversion-source-development-kernel --exact current-uniform-keyword-vector-set-conversion-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-keyword-vector-set-conversion-lowering-development-kernel --exact current-uniform-keyword-vector-set-conversion-id-guards-development-kernel --exact current-uniform-keyword-vector-set-conversion-runtime-development-kernel
 ```
 
 The complete actual Keyword Vector is validated before printing, comparison,
 hashing or insertion. Remove logical allowances, member-count quotas and
-printed-representation cost units. Gravity Keyword equality chooses
+printed-representation cost units. Uniform Keyword equality chooses
 representatives; spelling is not equality and provider Set storage is not the
 semantic deduplication proof. Preserve duplicate collapse, namespace/name
 distinctions, original input, dominant source/producer ID guards, complete C8
@@ -5722,14 +5721,14 @@ realtime guarantee.
 For the affected composition:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-keyword-vector-set-conversion-fixtures-development-kernel --exact current-gravity-keyword-vector-set-conversion-authenticated-composition --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-keyword-vector-set-conversion-fixtures-development-kernel --exact current-uniform-keyword-vector-set-conversion-authenticated-composition --fail-fast
 ```
 
 The fixture preserves the actual C16 semantic-fields declaration and binary
 conj/conversion expression. Use the existing AP closed module-instance path
 to initialize the declaration, not a nil-pool table wrapper or a replacement
 local helper. Twenty-four input positions produce 23 distinct runtime members;
-this observation does not refine the output type. One Gravity positive and one
+this observation does not refine the output type. One Uniform positive and one
 mixed-family C7 negative run; QST is byte/parser only. Do not claim whole C16,
 variadic conj, keys conversion, new Set consumer domains or migration support.
 The retained source run described in the backlog remains failed at one false
@@ -5739,7 +5738,7 @@ do not reconstruct expensive products solely to change a historical label.
 
 ### Binary nonnumeric atomic inequality
 
-For binary `not=`, edit the C7 engine, `gravity.effects` and the typed emitter.
+For binary `not=`, edit the C7 engine, `uniform.effects` and the typed emitter.
 STD2 owns the complement-of-applicable-equality law. This nonnumeric increment
 supports Nil, Bool, Character, String, Symbol, Keyword, their five existing
 nil-or-atomic carriers, and Never. Both operand domains are checked even when
@@ -5751,9 +5750,9 @@ Start with the owning focused checks, retaining adjacent `=`/nil-equality
 regressions when changing their shared dispatch:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-atomic-inequality-development-kernel --exact sh08-atomic-inequality-throw-consumer-development-kernel --fail-fast
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-atomic-inequality-source-development-kernel --exact current-gravity-atomic-inequality-consumer-development-kernel --fail-fast
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-atomic-inequality-id-guards-development-kernel --exact current-gravity-atomic-inequality-lowering-runtime-development-kernel --exact current-gravity-atomic-inequality-transfer-fence-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-atomic-inequality-development-kernel --exact sh08-atomic-inequality-throw-consumer-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-atomic-inequality-source-development-kernel --exact current-uniform-atomic-inequality-consumer-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-atomic-inequality-id-guards-development-kernel --exact current-uniform-atomic-inequality-lowering-runtime-development-kernel --exact current-uniform-atomic-inequality-transfer-fence-development-kernel --fail-fast
 ```
 
 C7/C8/emitter independently validate the source binding, two operands, versioned
@@ -5768,11 +5767,11 @@ For the affected source boundary, select the cheap fixture check before the
 bounded completion composition:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-atomic-inequality-completion-fixtures-development-kernel --fail-fast
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-atomic-inequality-completion-authenticated-composition --fail-fast
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-atomic-inequality-completion-fixtures-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-atomic-inequality-completion-authenticated-composition --fail-fast
 ```
 
-This executes five Gravity entries, two same-emitted-IR seed controls, genuine
+This executes five Uniform entries, two same-emitted-IR seed controls, genuine
 C7/C8 guards and coherent rejection controls on the smaller completion input.
 QST is byte/parser coverage only. The seed cannot interpret the existing typed
 map-lookup or typed-catch instructions; do not widen it to satisfy a reference
@@ -5796,8 +5795,8 @@ not a change to STD2's complement law.
 
 The versioned numeric record preserves existing Integer equality's original
 values, no conversion/arithmetic/overflow/rounding, `:proof-required` mode and
-`:proven-safe` rule. Numeric semantics remain owned by `gravity.math` and its
-Layer0 owner; the actual source operation remains `gravity.core/not=`. All
+`:proven-safe` rule. Numeric semantics remain owned by `uniform.math` and its
+Layer0 owner; the actual source operation remains `uniform.core/not=`. All
 three passes reconstruct the complete descriptor and constraint solution.
 Lowering still owns its equality/false/true IR and creates no source `=` fact.
 Runtime, seed, public APIs and instruction schemas are unchanged.
@@ -5807,17 +5806,17 @@ integral-equality regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-integer-inequality-development-kernel \
   --exact sh08-integer-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-integer-inequality-source-development-kernel \
-  --exact current-gravity-integer-inequality-consumer-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-integer-inequality-source-development-kernel \
+  --exact current-uniform-integer-inequality-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integer-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-integer-inequality-transfer-fence-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integer-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-integer-inequality-transfer-fence-development-kernel --fail-fast
 ```
 
 Select the affected real composition separately when these producer/consumer
@@ -5825,14 +5824,14 @@ facts or lowering behavior change:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integer-inequality-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integer-inequality-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-integer-inequality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-integer-inequality-authenticated-composition --fail-fast
 ```
 
-That selection uses one changed Gravity positive and one changed Gravity
+That selection uses one changed Uniform positive and one changed Uniform
 negative. Count-produced Integers are concrete supported inputs; this is not
 execution of a whole compiler consumer. Q sources provide byte/parser parity
 only. Type-conforming runtime entries, actual pre-child work, preserved
@@ -5860,17 +5859,17 @@ when their shared rules change:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-fixed-integral-inequality-development-kernel \
   --exact sh08-fixed-integral-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-fixed-integral-inequality-source-development-kernel \
-  --exact current-gravity-fixed-integral-inequality-consumer-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-fixed-integral-inequality-source-development-kernel \
+  --exact current-uniform-fixed-integral-inequality-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-fixed-integral-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-fixed-integral-inequality-transfer-fence-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-fixed-integral-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-fixed-integral-inequality-transfer-fence-development-kernel --fail-fast
 ```
 
 Runtime fixtures independently require Integer representation and the declared
@@ -5884,11 +5883,11 @@ fixtures and affected source composition separately:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-fixed-integral-inequality-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-fixed-integral-inequality-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-fixed-integral-inequality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-fixed-integral-inequality-authenticated-composition --fail-fast
 ```
 
 This uses compiled helpers with explicit fixed-type signatures, not implicitly
@@ -5921,17 +5920,17 @@ Start with these focused checks and affected equality/inequality regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-vector-inequality-development-kernel \
   --exact sh08-vector-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-vector-inequality-source-development-kernel \
-  --exact current-gravity-vector-inequality-consumer-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-vector-inequality-source-development-kernel \
+  --exact current-uniform-vector-inequality-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-vector-inequality-transfer-fence-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-vector-inequality-transfer-fence-development-kernel --fail-fast
 ```
 
 Remove Vector/atomic-inequality work-limit reasons and charged-work fields.
@@ -5943,11 +5942,11 @@ fixture check and one affected source composition:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-inequality-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-inequality-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-vector-inequality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-vector-inequality-authenticated-composition --fail-fast
 ```
 
 This uses the W5 seven-Keyword value with a fresh producer and new inequality
@@ -5976,18 +5975,18 @@ inequality transfer-fence checks when operand control flow changes:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-flat-integer-vector-equality-inequality-development-kernel \
   --exact sh08-flat-integer-vector-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-flat-integer-vector-equality-development-kernel \
-  --exact current-gravity-flat-integer-vector-inequality-source-development-kernel --fail-fast
+  --exact current-uniform-flat-integer-vector-inequality-source-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-integer-vector-equality-lowering-development-kernel \
-  --exact current-gravity-flat-integer-vector-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-flat-integer-vector-equality-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-integer-vector-equality-lowering-development-kernel \
+  --exact current-uniform-flat-integer-vector-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-flat-integer-vector-equality-runtime-development-kernel --fail-fast
 ```
 
 Changed cross-pass behavior needs the affected tiny count-produced Vector
@@ -5995,11 +5994,11 @@ source composition, not an unchanged whole C6 validator:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-integer-vector-comparison-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-integer-vector-comparison-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-integer-vector-comparison-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-integer-vector-comparison-authenticated-composition --fail-fast
 ```
 
 Mixed C6 rows are not covered merely by this Integer extension. The following
@@ -6032,29 +6031,29 @@ operand control flow changes:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-flat-keyword-set-vector-equality-inequality-development-kernel \
   --exact sh08-flat-keyword-set-vector-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-flat-keyword-set-vector-equality-development-kernel \
-  --exact current-gravity-flat-keyword-set-vector-inequality-source-development-kernel --fail-fast
+  --exact current-uniform-flat-keyword-set-vector-inequality-source-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-keyword-set-vector-equality-lowering-development-kernel \
-  --exact current-gravity-flat-keyword-set-vector-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-flat-keyword-set-vector-equality-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-keyword-set-vector-equality-lowering-development-kernel \
+  --exact current-uniform-flat-keyword-set-vector-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-flat-keyword-set-vector-equality-runtime-development-kernel --fail-fast
 ```
 
 Changed composition needs a tiny accepted/rejected source check separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-keyword-set-vector-comparison-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-keyword-set-vector-comparison-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-flat-keyword-set-vector-comparison-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-flat-keyword-set-vector-comparison-authenticated-composition --fail-fast
 ```
 
 Do not replay unchanged Set construction or membership products. Bare, mixed,
@@ -6085,17 +6084,17 @@ Start with focused semantic checks and affected equality/inequality regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-keyword-set-inequality-development-kernel \
   --exact sh08-keyword-set-inequality-throw-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-keyword-set-inequality-source-development-kernel \
-  --exact current-gravity-keyword-set-inequality-consumer-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-keyword-set-inequality-source-development-kernel \
+  --exact current-uniform-keyword-set-inequality-consumer-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-set-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-keyword-set-inequality-transfer-fence-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-set-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-keyword-set-inequality-transfer-fence-development-kernel --fail-fast
 ```
 
 Preserve original child failures and the containing atomic-inequality diagnostic;
@@ -6109,11 +6108,11 @@ check and one affected source composition separately:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-set-inequality-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-set-inequality-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-set-inequality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-set-inequality-authenticated-composition --fail-fast
 ```
 
 The source fixture uses C17's capability-Set value with a fresh producer and
@@ -6133,9 +6132,9 @@ retains the original transfer. Nullable Integer/collections, Unknown/Dynamic,
 malformed types and unsupported callables are not added by this increment.
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-nil-predicate-development-kernel --exact sh08-nil-predicate-id-guard-development-kernel --exact sh08-nil-predicate-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-nil-predicate-source-development-kernel --exact current-gravity-nil-predicate-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-nil-predicate-lowering-runtime-development-kernel --exact current-gravity-nil-predicate-transfer-fence-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-nil-predicate-development-kernel --exact sh08-nil-predicate-id-guard-development-kernel --exact sh08-nil-predicate-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-nil-predicate-source-development-kernel --exact current-uniform-nil-predicate-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-nil-predicate-lowering-runtime-development-kernel --exact current-uniform-nil-predicate-transfer-fence-development-kernel
 ```
 
 Keep the classification/source/type joins, independent C8 reconstruction and
@@ -6149,13 +6148,13 @@ wrong-typed host/FFI arguments. It is not check-elision or migration evidence.
 For affected source composition, run:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-nil-predicate-fixtures-development-kernel --exact current-gravity-nil-predicate-authenticated-composition --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-nil-predicate-fixtures-development-kernel --exact current-uniform-nil-predicate-authenticated-composition --fail-fast
 ```
 
 The fixture compares the copied `w5-se-canonical-form` body with its read-only
 owner, then adds new known/unknown-mode queries on that nullable Keyword
 producer. It does not claim an existing W5 nil-query helper or whole-W5 build.
-One Gravity positive and one C7 arity rejection run; QST is byte/parser only.
+One Uniform positive and one C7 arity rejection run; QST is byte/parser only.
 An allocation-bearing operand checks source effect preservation; observable
 I/O ordering is covered separately by normalized kernels, not this source
 fixture. Seed comparisons interpret the same emitted IR, not raw-source parity.
@@ -6164,15 +6163,15 @@ fixture. Seed comparisons interpret the same emitted IR, not raw-source parity.
 
 Unary `(boolean? value)` returns true for both `true` and `false`, not for
 truthy values generally. Edit the existing C7 engine, effects, typed emitter
-and Gravity runtime owners. Existing valid closed first-order operand types
+and Uniform runtime owners. Existing valid closed first-order operand types
 are accepted; Never preserves control transfer. Unknown/Dynamic, malformed
 carriers and unsupported callable types remain diagnosed. The type grammar,
 unary IR and seed primitive are unchanged.
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-boolean-predicate-development-kernel --exact sh08-boolean-predicate-id-guard-development-kernel --exact sh08-boolean-predicate-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-boolean-predicate-source-development-kernel --exact current-gravity-boolean-predicate-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-boolean-predicate-lowering-runtime-development-kernel --exact current-gravity-boolean-predicate-shallow-runtime-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-boolean-predicate-development-kernel --exact sh08-boolean-predicate-id-guard-development-kernel --exact sh08-boolean-predicate-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-boolean-predicate-source-development-kernel --exact current-uniform-boolean-predicate-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-boolean-predicate-lowering-runtime-development-kernel --exact current-uniform-boolean-predicate-shallow-runtime-development-kernel
 ```
 
 Keep the once-only function-returned-false control: classification must return
@@ -6189,8 +6188,8 @@ For affected compiler-to-runtime composition, run the paired preflight and
 the separate source check:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-boolean-predicate-fixtures-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-boolean-predicate-authenticated-composition
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-boolean-predicate-fixtures-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-boolean-predicate-authenticated-composition
 ```
 
 The preflight compares the copied C6 scalar-helper defn AST with its actual
@@ -6198,22 +6197,22 @@ owner. Only false/true callers supply that helper, giving one inferred Bool
 parameter domain. Its existing nil comparison is `(= value nil)`, not a new
 `nil?` primitive. Other families have separate direct-query functions. This is
 not full C6 execution, polymorphic scalar validation or new parameter grammar.
-One Gravity positive and one C7 arity rejection run; QST has byte/parser coverage
+One Uniform positive and one C7 arity rejection run; QST has byte/parser coverage
 only. Same-emitted-IR seed comparisons are not independent source compilation.
 
 ### Symbol family classification
 
 Unary `(symbol? value)` classifies the normally evaluated value, not source
 identifier spelling. Edit the existing C7 engine, effects, typed emitter and
-Gravity runtime owners. Valid closed first-order types are accepted; Symbol
+Uniform runtime owners. Valid closed first-order types are accepted; Symbol
 values classify true, other families false and Never propagates. Unknown,
 Dynamic, malformed carriers and unsupported callable types remain typing
 failures. The existing type grammar, unary IR and seed primitive are unchanged.
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-symbol-predicate-development-kernel --exact sh08-symbol-predicate-id-guard-development-kernel --exact sh08-symbol-predicate-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-symbol-predicate-source-development-kernel --exact current-gravity-symbol-predicate-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-symbol-predicate-lowering-runtime-development-kernel --exact current-gravity-symbol-predicate-shallow-runtime-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-symbol-predicate-development-kernel --exact sh08-symbol-predicate-id-guard-development-kernel --exact sh08-symbol-predicate-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-symbol-predicate-source-development-kernel --exact current-uniform-symbol-predicate-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-symbol-predicate-lowering-runtime-development-kernel --exact current-uniform-symbol-predicate-shallow-runtime-development-kernel
 ```
 
 The query preserves unary evaluation, operand effects, transfers and original
@@ -6230,15 +6229,15 @@ For affected compiler-to-runtime composition, run the paired preflight and
 the separate source check:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-symbol-predicate-fixtures-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-symbol-predicate-authenticated-composition
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-symbol-predicate-fixtures-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-symbol-predicate-authenticated-composition
 ```
 
 The existing Symbol return annotation is exercised through an ordinary
 identity helper with a monomorphically inferred quoted-Symbol input. Other
 families use separate functions, not fabricated polymorphic inference or new
 parameter annotation syntax. A tagged wrapper is ordinary Map DATA, not proof
-of accepted syntax-object schema. One Gravity positive and one C7 arity
+of accepted syntax-object schema. One Uniform positive and one C7 arity
 rejection run; QST has byte/parser coverage only. Seed interpretation of the
 same emitted IR is not independent source compilation or whole frontend
 module coverage. Pure source operands do not independently observe I/O order.
@@ -6246,16 +6245,16 @@ module coverage. Pure source operands do not independently observe I/O order.
 ### Set family classification
 
 For unary `(set? value)`, edit the existing C7 engine, effects, typed emitter
-and Gravity runtime owners. Existing valid closed first-order operand types
+and Uniform runtime owners. Existing valid closed first-order operand types
 are accepted: bare or finite Set families classify true and other families
 false. Unknown/Dynamic, malformed carriers and unsupported callable types
 remain typing failures, not false classifications. Never propagates normally.
 The existing type grammar, unary builtin IR and seed primitive are unchanged.
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-set-predicate-development-kernel --exact sh08-set-predicate-id-guard-development-kernel --exact sh08-set-predicate-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-set-predicate-source-development-kernel --exact current-gravity-set-predicate-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-set-predicate-lowering-runtime-development-kernel --exact current-gravity-set-predicate-shallow-runtime-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-set-predicate-development-kernel --exact sh08-set-predicate-id-guard-development-kernel --exact sh08-set-predicate-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-set-predicate-source-development-kernel --exact current-uniform-set-predicate-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-set-predicate-lowering-runtime-development-kernel --exact current-uniform-set-predicate-shallow-runtime-development-kernel
 ```
 
 These exercise the owning passes, including the complete C8 analyzer's
@@ -6275,21 +6274,21 @@ For affected compiler-to-runtime composition, run the paired preflight and
 then the separate source check:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-set-predicate-fixtures-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-set-predicate-authenticated-composition
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-set-predicate-fixtures-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-set-predicate-authenticated-composition
 ```
 
 The preflight checks paired bytes/parser shape and unchanged C9 aggregate-helper
 body reuse. That helper is exercised monomorphically on the existing bare Set
 result of String-Vector conversion; it is not a full C9 module build or generic
 polymorphism test. Other finite Set/non-Set cases use separate functions. The
-composition selects one Gravity positive and one Gravity C7 arity rejection,
+composition selects one Uniform positive and one Uniform C7 arity rejection,
 not QST typed products. Same-emitted-IR interpreter comparisons do not establish
 independent raw-source compiler parity. There is no new Set annotation grammar.
 
 ### Finite Keyword-Set membership
 
-Edit the existing C7 engine, effects, typed emitter and Gravity runtime for
+Edit the existing C7 engine, effects, typed emitter and Uniform runtime for
 binary `(contains? items value)`. The development domain is an existing finite
 literal-Keyword Set type and an independently established Keyword needle;
 the normal result is Bool. This frontier is not a language-wide restriction.
@@ -6300,9 +6299,9 @@ their own allocation requirements.
 Run the owning semantic kernels directly:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-keyword-set-contains-development-kernel --exact sh08-keyword-set-contains-dispatch-guard-development-kernel --exact sh08-keyword-set-contains-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact body-keyword-set-contains-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-keyword-set-contains-lowering-development-kernel --exact current-gravity-keyword-set-contains-runtime-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-keyword-set-contains-development-kernel --exact sh08-keyword-set-contains-dispatch-guard-development-kernel --exact sh08-keyword-set-contains-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact body-keyword-set-contains-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-keyword-set-contains-lowering-development-kernel --exact current-uniform-keyword-set-contains-runtime-development-kernel
 ```
 
 These check independent source/type/descriptor joins, actual child failures,
@@ -6310,7 +6309,7 @@ complete producer rows, once-only operand evaluation,
 transfers and original failures. Runtime membership validates all actual Set
 members and their semantic uniqueness before either hit or miss. Remove width
 quotas, logical allowances and prepaid representation work. Membership uses
-actual Gravity Keyword equality, not
+actual Uniform Keyword equality, not
 printed identity, host Set lookup or hashing. This is not a provider CPU bound.
 The query preserves original values and does not execute stored payloads.
 
@@ -6322,12 +6321,12 @@ When membership descriptors, effects, lowering or runtime composition change,
 run the paired fixture preflight, then the affected source composition:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-keyword-set-contains-fixtures-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-keyword-set-contains-authenticated-composition
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-keyword-set-contains-fixtures-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-keyword-set-contains-authenticated-composition
 ```
 
 The preflight checks paired bytes and parser shape. The composition selects
-one Gravity accepted source and one Gravity C7 rejection; it does not run QST
+one Uniform accepted source and one Uniform C7 rejection; it does not run QST
 typed products. Seed interpretation of the same typed-emitted IR is a runtime
 comparison, not independent raw-source compiler parity. Renew affected paired
 composition when reader/extension/identity handling changes, not every edit.
@@ -6340,9 +6339,9 @@ has separate owning checks below; Character-Set equality is not selected.
 Start with the membership kernels:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-character-set-contains-development-kernel --exact sh08-character-set-contains-dispatch-guard-development-kernel --exact sh08-character-set-contains-throw-consumer-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh09-body-effect-test --exact body-character-set-contains-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-character-set-contains-lowering-development-kernel --exact current-gravity-character-set-contains-runtime-development-kernel --exact current-gravity-character-set-contains-transfer-fence-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-character-set-contains-development-kernel --exact sh08-character-set-contains-dispatch-guard-development-kernel --exact sh08-character-set-contains-throw-consumer-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh09-body-effect-test --exact body-character-set-contains-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-character-set-contains-lowering-development-kernel --exact current-uniform-character-set-contains-runtime-development-kernel --exact current-uniform-character-set-contains-transfer-fence-development-kernel
 ```
 
 Check independently reconstructed source/type/descriptor joins, complete
@@ -6362,11 +6361,11 @@ As with Keyword membership, affected source composition is a separate check,
 not a prerequisite authority-admission workflow for ordinary focused edits.
 
 For changes to membership's composed behavior, use the existing paired
-fixture preflight and affected Gravity source selection:
+fixture preflight and affected Uniform source selection:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-character-set-contains-fixtures-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-character-set-contains-authenticated-composition
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-character-set-contains-fixtures-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-character-set-contains-authenticated-composition
 ```
 
 The source subject has seven functions and six membership queries, including
@@ -6384,18 +6383,18 @@ or export is required. Start with the focused checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-string-set-contains-development-kernel \
   --exact sh08-string-set-contains-throw-consumer-development-kernel \
   --exact sh08-string-set-contains-dispatch-guard-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-string-set-contains-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-contains-lowering-development-kernel \
-  --exact current-gravity-string-set-contains-runtime-development-kernel \
-  --exact current-gravity-string-set-contains-transfer-fence-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-contains-lowering-development-kernel \
+  --exact current-uniform-string-set-contains-runtime-development-kernel \
+  --exact current-uniform-string-set-contains-transfer-fence-development-kernel --fail-fast
 ```
 
 Retain source/binding/type/fact/ordered-ledger reconstruction, exact String
@@ -6427,15 +6426,15 @@ the tiny source selection separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-contains-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-contains-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-contains-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-contains-authenticated-composition --fail-fast
 ```
 
 The source selection exercises a String-annotated helper containing the actual
-extension-Set expression, with `.gravity`, `.qst` and `.txt` callers, plus a
+extension-Set expression, with `.uform`, `.qst` and `.txt` callers, plus a
 numeric-Set/String-needle C7 rejection. QST has owning-C2 byte/parser checks
 only. Fresh development C6 sessions and same-catalog replay are not fresh public
 C6 authority verification. This is the compiler predicate subexpression, not
@@ -6444,7 +6443,7 @@ execution of an unchanged full provenance validator or admission of a revision.
 ### Finite Integer-Set membership
 
 The existing C7/effects/emitter/runtime owners support a literal finite Set of
-`:gravity.type/integer` and the same generic Integer needle. Reconstruct the
+`:uniform.type/integer` and the same generic Integer needle. Reconstruct the
 `:sh08-integer-set-contains-v1` descriptor, source, call fact and ledger in each
 consumer. Literal Set construction uses the existing lowerer, runtime
 constructor and IR validator. Preserve once-left-to-right operands, Never
@@ -6455,8 +6454,8 @@ to i64, or add arithmetic/rounding to exact membership.
 Focused selectors are `sh08-integer-set-contains-development-kernel`,
 `sh08-integer-set-contains-throw-consumer-development-kernel`,
 `body-integer-set-contains-development-kernel`, and SH01
-`current-gravity-integer-set-contains-{lowering,runtime,transfer-fence,fixtures}-development-kernel`
-plus `current-gravity-integer-set-construction-development-kernel`.
+`current-uniform-integer-set-contains-{lowering,runtime,transfer-fence,fixtures}-development-kernel`
+plus `current-uniform-integer-set-construction-development-kernel`.
 Retain the affected prior Keyword/String/Character/Symbol and constructor
 controls. Existing finite checks cover work equality/minus-one, large Integer
 values, duplicates, opaque members, malformed constructors and coherent forged
@@ -6466,10 +6465,10 @@ domain RED (43 failures), first integration (eight failures), and narrow
 affected selection (one legacy expectation failure) under their original
 `/tmp/integer-set-membership-*` log/EDN prefixes. Do not recast them as green.
 
-The affected `current-gravity-integer-set-contains-authenticated-composition`
+The affected `current-uniform-integer-set-contains-authenticated-composition`
 passed one test / 144 assertions in one 2 GiB JVM while holding the canonical
 heavy FileLock and existing SH01 memory-heavy lease. It uses the public
-`gravity.development-test-runner/run-cli!` inside `broker/with-lease` and
+`uniform.development-test-runner/run-cli!` inside `broker/with-lease` and
 releases locks before exiting with its real result. G positive typing/effects,
 assembly-required public C7 verification and closed runtime pass; G Decimal
 negative typing rejects. Negative C7 verification was invoked without observing
@@ -6519,7 +6518,7 @@ Earlier literal, C8-routing and analyzer-oracle failures remain under their
 original `/tmp/nonnegative-integer-quotient-*` receipts.
 
 The single affected source selection
-`current-gravity-nonnegative-integer-quotient-authenticated-composition`
+`current-uniform-nonnegative-integer-quotient-authenticated-composition`
 passed 1 / 73 at `1fcfa05c` in one 2 GiB JVM. One G function with two
 quotients and one count reached fresh C7/C8 verification, assembly-required
 public C7 verification and one closed entry, producing `[12 2]` with empty
@@ -6591,7 +6590,7 @@ controls passed 3 / 237; initial C8 passed 1 / 237. Initial lowering ran
 valid results unchanged; the corrected oracle passed 2 / 295. Scoped C7
 passed 1 / 23. The first 50-selector batch stopped at 20 / 1,239, zero
 failures and one error: host `array-map` construction called opaque equality
-before Gravity received the fixture. Direct PersistentArrayMap construction
+before Uniform received the fixture. Direct PersistentArrayMap construction
 corrected that test. The coalesced implementation `52d6db10` passed
 50 / 3,369, including all ten slice selectors and prior controls.
 Boundary passed 6 / 11; LOC passed 2,022 files, zero exceptions, maximum 250.
@@ -6605,10 +6604,10 @@ resource-protocol compliance for that overlap or source-proof credit.
 
 Both independent implementation reviews accepted `52d6db10`.
 The one history-preserving join `1f2cc242` has parents `52d6db10` and
-accepted main `3af20721` (PRs 197/198). It changed only C11 Gravity and the
+accepted main `3af20721` (PRs 197/198). It changed only C11 Uniform and the
 SH12/SH13 tests and preserved all 12 owned slice files. The actual source
-route, entire host source tree, checked_core.gravity, resolution.gravity and
-P15 compiler.gravity were unchanged across the join. C11's path is compiler
+route, entire host source tree, checked_core.uform, resolution.uform and
+P15 compiler.uform were unchanged across the join. C11's path is compiler
 inventory data here; the selected C6 route uses SH07 checked-core build/verify,
 and the C11-named digest helper is host canonical-value hashing.
 No repeated 50-test stamp or blanket proof reuse was claimed.
@@ -6681,7 +6680,7 @@ post-correction evidence. Boundary passed 6 / 11 and LOC passed for 2,022 files,
 zero exceptions, maximum 250 lines at the earlier implementation revision.
 
 The separate source selector
-`current-gravity-ascii-string-vector-authenticated-composition` passed
+`current-uniform-ascii-string-vector-authenticated-composition` passed
 1 / 61 at `e22f9f88`: one G function/call returned the seven Characters in
 `sha256:` with empty stdout after fresh C7/C8 and assembly-required public C7
 verification. The valid non-ASCII G negative reported the unsupported-subset
@@ -6742,7 +6741,7 @@ without a universal hostile-DATA/provider containment claim. Runtime inventory
 remains 56 functions and nine protected carrier predicates are unchanged.
 
 After one main join preserved all 11 reviewed byte sequences, the new
-`current-gravity-count-quotient-scaling-authenticated-composition` passed
+`current-uniform-count-quotient-scaling-authenticated-composition` passed
 1 / 68 at `e5117b9d`. One G function/three calls produced `4` from the
 nine-element receiver with empty stdout. Fresh C7/C8 verification and
 assembly-required public C7 verification passed. The unsupported-factor G
@@ -6764,12 +6763,12 @@ Symbol namespace/name value law applies, not name resolution or display-string
 equality. Edit the existing C7, effects, typed emitter and runtime membership
 owners. Start with `sh08-symbol-set-contains-development-kernel` and the
 throw-consumer, ID-guard and step-guard selectors in
-`gravity.self-hosting.sh08-function-call-type-test`, using the direct
+`uniform.self-hosting.sh08-function-call-type-test`, using the direct
 `-J-Xmx2g -M:dev-test --namespace ... --exact ... --fail-fast` command above.
 Run the two `body-symbol-set-contains-*` selectors in
-`gravity.self-hosting.sh09-body-effect-test` and the lowering, runtime,
+`uniform.self-hosting.sh09-body-effect-test` and the lowering, runtime,
 transfer-fence and lowering-ID-guard selectors named
-`current-gravity-symbol-set-contains-*` in the SH01 runtime namespace.
+`current-uniform-symbol-set-contains-*` in the SH01 runtime namespace.
 
 Preserve the exact policy/constraint/source joins, independent full selected-family
 ledger/census validation, Never transfers and existing family diagnostic priority.
@@ -6786,9 +6785,9 @@ or enclosing result remains visible. Preserve actual provider semantics and
 remove the work allowance; this does not establish hostile-provider CPU safety.
 
 For changed composition, separately select
-`current-gravity-symbol-set-contains-fixtures-development-kernel` and
-`current-gravity-symbol-set-contains-authenticated-composition`. The tiny
-Gravity subject includes one local Symbol-producing call and six membership
+`current-uniform-symbol-set-contains-fixtures-development-kernel` and
+`current-uniform-symbol-set-contains-authenticated-composition`. The tiny
+Uniform subject includes one local Symbol-producing call and six membership
 queries, plus a Character-Set/Symbol typing rejection. QST is parser-only.
 Development C6 sessions/replay do not invoke fresh public C6 verification.
 That finite-membership increment alone does not establish insertion or inferred
@@ -6806,10 +6805,10 @@ Keyword children, not the parent's cached `:source-value`. Start with:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-keyword-set-c8-development-kernel \
-  --exact current-gravity-literal-keyword-set-lowering-development-kernel \
-  --exact current-gravity-literal-keyword-set-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-keyword-set-c8-development-kernel \
+  --exact current-uniform-literal-keyword-set-lowering-development-kernel \
+  --exact current-uniform-literal-keyword-set-runtime-development-kernel --fail-fast
 ```
 
 Check source/child/type joins, malformed IDs before structural equality,
@@ -6835,11 +6834,11 @@ composition, as separate existing-runner selections:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-keyword-set-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-keyword-set-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-keyword-set-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-keyword-set-authenticated-composition --fail-fast
 ```
 
 The composition selects one accepted G program and one upstream-accepted,
@@ -6859,7 +6858,7 @@ including existing supplementary Character carriers; empty construction keeps
 the legacy path. Start with:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-literal-character-set-lowering-development-kernel --exact current-gravity-literal-character-set-runtime-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-literal-character-set-lowering-development-kernel --exact current-uniform-literal-character-set-runtime-development-kernel --fail-fast
 ```
 
 Preserve complete source occurrence, ordered child, parent and type joins;
@@ -6886,12 +6885,12 @@ For changes to the composed constructor, select the existing preflight and
 source checks separately:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-literal-character-set-fixtures-development-kernel --fail-fast
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --exact current-gravity-literal-character-set-authenticated-composition --fail-fast
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-literal-character-set-fixtures-development-kernel --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --exact current-uniform-literal-character-set-authenticated-composition --fail-fast
 ```
 
 Preflight checks the unchanged C17 helper form, paired bytes/C2 values and
-duplicate supplementary-source rejection. The affected Gravity composition
+duplicate supplementary-source rejection. The affected Uniform composition
 requires actual evaluated Set instructions and allocation, including
 supplementary values; the mixed-member negative must pass upstream checks
 before typed lowering rejects it. QST is not a typed-product comparison.
@@ -6907,25 +6906,25 @@ with the two direct checks and the adjacent Keyword/Character constructors:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-string-set-lowering-development-kernel \
-  --exact current-gravity-literal-string-set-runtime-development-kernel \
-  --exact current-gravity-literal-keyword-set-lowering-development-kernel \
-  --exact current-gravity-literal-keyword-set-runtime-development-kernel \
-  --exact current-gravity-literal-character-set-lowering-development-kernel \
-  --exact current-gravity-literal-character-set-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-string-set-lowering-development-kernel \
+  --exact current-uniform-literal-string-set-runtime-development-kernel \
+  --exact current-uniform-literal-keyword-set-lowering-development-kernel \
+  --exact current-uniform-literal-keyword-set-runtime-development-kernel \
+  --exact current-uniform-literal-character-set-lowering-development-kernel \
+  --exact current-uniform-literal-character-set-runtime-development-kernel --fail-fast
 ```
 
 Validate the complete String domain before comparisons. Lowering checks the
 actual source and attribute Strings for equality or member distinctness,
-preserving all source/child/type/evaluation joins. Runtime checks Gravity
+preserving all source/child/type/evaluation joins. Runtime checks Uniform
 String uniqueness before host Set insertion. Remove source/content comparison
 reservations, representation-unit charges and member/work quotas.
 Equal-content distinct objects are duplicate literal values, while
 same-hash distinct Strings remain distinct. Do not reuse Vector-to-Set
 conversion's deduplication semantics.
 
-This constructor boundary enables an evaluated value such as `#{".gravity" ".qst"}`;
+This constructor boundary enables an evaluated value such as `#{".uform" ".qst"}`;
 membership has its own checks, and neither establishes whole compiler-consumer
 execution. Direct String-Set definitions use the separate
 [module initialization boundary](#module-local-literal-initialization-and-reads).
@@ -6936,11 +6935,11 @@ and authoritative migration.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-string-set-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-string-set-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-literal-string-set-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-literal-string-set-authenticated-composition --fail-fast
 ```
 
 Preflight checks paired owning-C2 values and duplicate-literal rejection. The
@@ -6967,15 +6966,15 @@ proof construction:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-keyword-set-equality-development-kernel \
   --exact sh08-keyword-set-equality-dispatch-guard-development-kernel \
   --exact sh08-keyword-set-equality-throw-consumer-development-kernel \
   --exact body-keyword-set-equality-development-kernel \
-  --exact current-gravity-keyword-set-equality-lowering-development-kernel \
-  --exact current-gravity-keyword-set-equality-runtime-development-kernel --fail-fast
+  --exact current-uniform-keyword-set-equality-lowering-development-kernel \
+  --exact current-uniform-keyword-set-equality-runtime-development-kernel --fail-fast
 ```
 
 The implementation must validate both complete typed and actual domains,
@@ -6991,11 +6990,11 @@ separately from the edit loop:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-set-equality-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-set-equality-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-set-equality-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-set-equality-authenticated-composition --fail-fast
 ```
 
 Use genuine quoted Sets and ordinary function returns rather than inventing an
@@ -7020,20 +7019,20 @@ Set and Keyword-Set Vector regressions:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact sh08-string-set-equality-development-kernel \
   --exact sh08-string-set-equality-throw-consumer-development-kernel \
   --exact sh08-string-set-inequality-development-kernel \
   --exact sh08-string-set-inequality-throw-consumer-development-kernel \
   --exact body-string-set-equality-development-kernel \
-  --exact current-gravity-string-set-inequality-source-development-kernel \
-  --exact current-gravity-string-set-equality-lowering-development-kernel \
-  --exact current-gravity-string-set-inequality-lowering-runtime-development-kernel \
-  --exact current-gravity-string-set-inequality-transfer-fence-development-kernel \
-  --exact current-gravity-string-set-equality-transfer-fence-development-kernel \
-  --exact current-gravity-string-set-equality-runtime-development-kernel --fail-fast
+  --exact current-uniform-string-set-inequality-source-development-kernel \
+  --exact current-uniform-string-set-equality-lowering-development-kernel \
+  --exact current-uniform-string-set-inequality-lowering-runtime-development-kernel \
+  --exact current-uniform-string-set-inequality-transfer-fence-development-kernel \
+  --exact current-uniform-string-set-equality-transfer-fence-development-kernel \
+  --exact current-uniform-string-set-equality-runtime-development-kernel --fail-fast
 ```
 
 Validate both full member domains and within-operand value distinctness before
@@ -7058,11 +7057,11 @@ authenticated composition separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-comparison-fixtures-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-comparison-fixtures-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-set-comparison-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-set-comparison-authenticated-composition --fail-fast
 ```
 
 The witness checks exact B14 definition text and its isolated parsed form,
@@ -7084,20 +7083,20 @@ collection queries. Start with the existing direct focused checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-map-predicate-development-kernel \
   --exact sh08-map-predicate-throw-consumer-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-map-predicate-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-map-predicate-source-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-predicate-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-predicate-lowering-runtime-development-kernel --fail-fast
 ```
 
-These exercise owning Gravity implementations using normalized development
+These exercise owning Uniform implementations using normalized development
 inputs, including source-bound reconstruction; they do not construct a fresh
 source composition or admit a module revision. Changes to the public
 typed/effected/lowered composition require its affected accepted and rejected
@@ -7105,9 +7104,9 @@ source checks separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-map-predicate-fixtures-development-kernel \
-  --exact current-gravity-map-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-map-predicate-fixtures-development-kernel \
+  --exact current-uniform-map-predicate-authenticated-composition --fail-fast
 ```
 
 `keys`, collection conversion/equality and unchanged
@@ -7115,7 +7114,7 @@ W5 exact-key validation remain separate slices, not predicate-result facts.
 
 ### Keyword family classification
 
-STD2's `gravity.core` owns unary `keyword?`. The bounded JVM implementation
+STD2's `uniform.core` owns unary `keyword?`. The bounded JVM implementation
 accepts independently established closed operand types: actual Keywords return
 true and other supported values return false, including the actual nil branch
 of a nil-or-Keyword operand. Unknown and Dynamic remain unsupported, not
@@ -7127,17 +7126,17 @@ checks before affected source composition:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-keyword-predicate-development-kernel \
   --exact sh08-keyword-predicate-throw-consumer-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-keyword-predicate-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-keyword-predicate-source-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-predicate-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-predicate-lowering-runtime-development-kernel --fail-fast
 ```
 
 The query preserves once-only non-tail operand evaluation, effects and control
@@ -7149,9 +7148,9 @@ composition when the public typed/effected/lowered boundary changes:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-keyword-predicate-fixtures-development-kernel \
-  --exact current-gravity-keyword-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-keyword-predicate-fixtures-development-kernel \
+  --exact current-uniform-keyword-predicate-authenticated-composition --fail-fast
 ```
 
 Compiling one predicate/projection subexpression is not execution of an unchanged W5
@@ -7159,22 +7158,22 @@ validator, current-closure migration or self-hosting completion.
 
 ### String family classification
 
-STD4's `gravity.text` owns unary `string?` semantics behind the existing core
+STD4's `uniform.text` owns unary `string?` semantics behind the existing core
 compatibility spelling. Edit C7, C8, typed lowering and runtime, then run:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-string-predicate-development-kernel \
   --exact sh08-string-predicate-throw-consumer-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-string-predicate-source-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-string-predicate-source-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-predicate-lowering-runtime-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-predicate-lowering-runtime-development-kernel --fail-fast
 ```
 
 Classification distinguishes actual Strings, including empty Strings, from
@@ -7193,12 +7192,12 @@ changes, and record its actual result separately:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-string-predicate-fixtures-development-kernel \
-  --exact current-gravity-string-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-string-predicate-fixtures-development-kernel \
+  --exact current-uniform-string-predicate-authenticated-composition --fail-fast
 ```
 
-This selector constructs the two positive Gravity programs and one Gravity
+This selector constructs the two positive Uniform programs and one Uniform
 arity rejection. Paired `.qst` fixtures receive byte/parser checks only; no
 fresh paired typed/effect/lowering/result equivalence is claimed. Both positive
 programs retain current C7/C8 verification and execution guards, and both
@@ -7208,18 +7207,18 @@ a compiler revision or completing self-hosting.
 
 ### Character family classification
 
-STD4's `gravity.text` owns unary `char?` semantics behind the existing core
+STD4's `uniform.text` owns unary `char?` semantics behind the existing core
 compatibility spelling. Character values classify true, including supplementary
 characters. Strings, even one-character Strings, and ordinary Maps resembling a
 Character carrier classify false. The authority is the independently established
-Gravity operand type, not host representation or convertibility.
+Uniform operand type, not host representation or convertibility.
 
 The implementation owners are C7's `sh08-chp-*` helpers, C8's `body-chp-*`
 helpers and the emitter's `p15-s23-chp-*` helpers. Start with the focused checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-character-predicate-development-kernel \
   --exact sh08-character-predicate-throw-consumer-development-kernel \
   --exact sh08-character-predicate-id-guard-development-kernel \
@@ -7227,15 +7226,15 @@ clojure -J-Xmx2g -M:dev-test \
   --exact sh08-character-predicate-unknown-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
-  --exact current-gravity-character-predicate-source-development-kernel \
-  --exact current-gravity-character-predicate-consumer-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh09-body-effect-test \
+  --exact current-uniform-character-predicate-source-development-kernel \
+  --exact current-uniform-character-predicate-consumer-development-kernel --fail-fast
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-character-predicate-lowering-runtime-development-kernel \
-  --exact current-gravity-character-predicate-inert-payload-development-kernel \
-  --exact current-gravity-character-predicate-other-producer-id-guard-development-kernel --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-character-predicate-lowering-runtime-development-kernel \
+  --exact current-uniform-character-predicate-inert-payload-development-kernel \
+  --exact current-uniform-character-predicate-other-producer-id-guard-development-kernel --fail-fast
 ```
 
 These checks exercise normalized typed/effected/lowered inputs and the existing
@@ -7251,12 +7250,12 @@ revision or establishes self-hosting completion.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
-  --exact current-gravity-character-predicate-fixtures-development-kernel \
-  --exact current-gravity-character-predicate-authenticated-composition --fail-fast
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
+  --exact current-uniform-character-predicate-fixtures-development-kernel \
+  --exact current-uniform-character-predicate-authenticated-composition --fail-fast
 ```
 
-The source check selects one accepted `.gravity` program and one arity
+The source check selects one accepted `.uform` program and one arity
 rejection. Its fresh development C6 session and same-catalog replay are not a
 fresh public C6 authority verification. The paired `.qst` files have byte/parser
 checks only, not paired typed/effect/runtime equivalence. Keep actual outcomes
@@ -7278,7 +7277,7 @@ Start with the direct checks:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-recursive-proof-development-kernel \
   --exact body-effect-recursive-fixed-point-development-kernel
 ```
@@ -7297,7 +7296,7 @@ Historical test-only reconstruction counters on the unchanged tiny recursive inp
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-recursive-fixed-point-development-kernel --fail-fast
 ```
 
@@ -7309,14 +7308,14 @@ agreed at generous, exact 44 and rejecting 43 budgets in the historical metered
 implementation. Remove those allowance assertions from the operative test; retain
 full least-fixed-point and tamper checks. These old counters establish no
 unmetered correctness or speedup. Production changes belong to the actual
-`effects.gravity` owner and remain subject to its current platform restriction;
+`effects.uform` owner and remain subject to its current platform restriction;
 this historical measurement selects no implementation or alternate writer.
 
 The affected real-source composition is separate from these normalized kernels:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-recursive-authenticated-paired-composition --fail-fast
 ```
 
@@ -7349,7 +7348,7 @@ Run the direct checks first:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh09-body-effect-test \
+  --namespace uniform.self-hosting.sh09-body-effect-test \
   --exact body-effect-callable-proof-development-kernel \
   --exact body-effect-callable-dependency-development-kernel
 ```
@@ -7455,15 +7454,15 @@ checks and then the affected real composition:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-lexical-call-test \
+  --namespace uniform.self-hosting.stage2-module-lexical-call-test \
   --exact stage2-module-let-fixture-parity \
   --exact stage2-module-let-call-path-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-lexical-call-test \
+  --namespace uniform.self-hosting.stage2-module-lexical-call-test \
   --exact stage2-module-let-authenticated-composition --fail-fast
 ```
 
-The second command constructs genuine Gravity caller/callee C5 products and
+The second command constructs genuine Uniform caller/callee C5 products and
 executes the development module bundle. The paired `.qst` fixtures establish
 byte/parser parity only, not a second authenticated execution. Private imports,
 wrong arity and a coherently resealed route substitution reject. This temporary
@@ -7474,12 +7473,12 @@ For loop-call paths and recur diagnostic changes, use:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-loop-call-test \
+  --namespace uniform.self-hosting.stage2-module-loop-call-test \
   --exact stage2-module-loop-fixture-parity \
   --exact stage2-module-loop-call-path-development-kernel \
   --exact stage2-module-loop-recur-diagnostics-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-loop-call-test \
+  --namespace uniform.self-hosting.stage2-module-loop-call-test \
   --exact stage2-module-loop-authenticated-composition --fail-fast
 ```
 
@@ -7497,12 +7496,12 @@ focused selection and one affected three-module composition:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-transitive-call-test \
+  --namespace uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-fixture-parity \
   --exact stage2-module-transitive-closure-development-kernel \
   --exact stage2-module-transitive-routing-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-transitive-call-test \
+  --namespace uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-authenticated-composition --fail-fast
 ```
 
@@ -7517,12 +7516,12 @@ For imported calls inside ordered vector expressions, use:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-vector-call-test \
+  --namespace uniform.self-hosting.stage2-module-vector-call-test \
   --exact stage2-module-vector-fixture-parity \
   --exact stage2-module-vector-call-path-development-kernel \
   --exact stage2-module-vector-recur-diagnostics-development-kernel --fail-fast
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-vector-call-test \
+  --namespace uniform.self-hosting.stage2-module-vector-call-test \
   --exact stage2-module-vector-authenticated-composition --fail-fast
 ```
 
@@ -7544,13 +7543,13 @@ compiler and `00580` reconstruction consumers. Start with:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-map-order-test \
+  --namespace uniform.self-hosting.stage2-module-map-order-test \
   --exact stage2-module-map-order-fixture-parity \
   --exact stage2-module-map-order-development-kernel \
   --exact stage2-module-map-order-diagnostic-kernel --fail-fast
 # Only when this source-order/reconstruction boundary changes:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-map-order-test \
+  --namespace uniform.self-hosting.stage2-module-map-order-test \
   --exact stage2-module-map-order-authenticated-composition --fail-fast
 ```
 
@@ -7566,7 +7565,7 @@ The module subset supports distinct literal String or Keyword keys, including
 mixed Maps, in evaluated function-body Maps. Computed, numeric, Symbol and
 collection keys remain unsupported here, not forbidden by L2. This supersedes
 the initial Keyword-only module restriction; it does not widen the separate
-canonical typed-Gravity Map subset. Quoted Maps remain inert. Remove the
+canonical typed-Uniform Map subset. Quoted Maps remain inert. Remove the
 traversal depth and visit quotas. Raw three-argument/B51 behavior and
 public bundle interfaces remain unchanged. This Map-order-only correction did
 not enable imports inside Maps; the subsequent Map-value increment is below.
@@ -7578,14 +7577,14 @@ owners. Use the dedicated focused checks first:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-map-call-test \
+  --namespace uniform.self-hosting.stage2-module-map-call-test \
   --exact stage2-module-map-fixture-parity \
   --exact stage2-module-map-reference-development-kernel \
   --exact stage2-module-map-context-fences-development-kernel \
   --exact stage2-module-map-wrapped-arity-diagnostic-development-kernel --fail-fast
 # Affected source resolution -> module construction -> runtime boundary:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-map-call-test \
+  --namespace uniform.self-hosting.stage2-module-map-call-test \
   --exact stage2-module-map-authenticated-composition --fail-fast
 ```
 
@@ -7611,17 +7610,17 @@ Use its dedicated paired-fixture, reference and rejection checks first:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-literal-map-key-test \
+  --namespace uniform.self-hosting.stage2-module-literal-map-key-test \
   --exact stage2-module-literal-map-key-fixture-parity \
   --exact stage2-module-literal-map-key-reference-development-kernel \
   --exact stage2-module-literal-map-key-rejections-development-kernel --fail-fast
 # After the authenticated-source/seed layout handoff changes:
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-literal-map-key-test \
+  --namespace uniform.self-hosting.stage2-module-literal-map-key-test \
   --exact stage2-module-literal-map-key-seed-handoff-development-kernel --fail-fast
 # Only for the affected source/composition boundary:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.stage2-module-literal-map-key-test \
+  --namespace uniform.self-hosting.stage2-module-literal-map-key-test \
   --exact stage2-module-literal-map-key-authenticated-composition --fail-fast
 ```
 
@@ -7649,42 +7648,42 @@ Use the existing runtime test namespace, not an admission runner:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-root-private-entry-development-kernel \
   --exact compiler-module-route-development-kernel \
   --exact compiler-module-seed-shape-development-kernel \
   --exact compiler-module-b51-dispatch-development-kernel
 # After literal declaration or local lookup changes:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-literal-data-development-kernel \
   --exact compiler-module-literal-data-existing-source-kernel
 # Whole current runtime source: DATA conservation and real runtime execution:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-whole-runtime-data-development-kernel \
   --exact compiler-module-literal-data-development-kernel
 # Run after module input, compilation or dispatch behavior changes:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-authenticated-source-and-runtime-composition
 # Root-entry behavior, including private root functions and public dependencies:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-root-private-authenticated-paired-composition
 # Affected literal DATA composition and actual C8 compatibility:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-literal-data-authenticated-composition \
   --exact compiler-module-literal-data-actual-c8-composition
 # After the module profile/declaration/origin joins change:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-profile-source-development-kernel \
   --exact compiler-module-profile-origin-development-kernel
 # Affected hosted caller/leaf composition, with one meta/JVM regression:
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test \
+  --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test \
   --exact compiler-module-hosted-authenticated-paired-composition
 ```
 
@@ -7699,7 +7698,7 @@ identity binds unused declarations, while embedded literal instructions bind
 values a function reads. Changing an unused catalog therefore changes module
 identity without changing an otherwise identical function-semantic projection.
 The whole-runtime check parses compatibility catalog DATA and compiles the
-entire actual `gravity.runtime` leaf once, not the older selected-function
+entire actual `uniform.runtime` leaf once, not the older selected-function
 projection. The separate two-file composition validates the compatibility
 module's actual bundle and routes. Explicit catalog quotes preserve symbolic
 DATA without evaluating labels as variable references. Conservation checks are
@@ -7769,8 +7768,8 @@ start with the bounded equation-only kernel, then select the affected real
 consumer separately:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh06-resolution-adapter-test --exact sh06-product-identity-chunks-preserve-old-equations --fail-fast
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh06-resolution-adapter-test --exact sh06-invocation-local-chunks-preserve-fresh-verification --exact sh06-authenticated-resolution-is-the-c6-consumer-boundary --fail-fast
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh06-resolution-adapter-test --exact sh06-product-identity-chunks-preserve-old-equations --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh06-resolution-adapter-test --exact sh06-invocation-local-chunks-preserve-fresh-verification --exact sh06-authenticated-resolution-is-the-c6-consumer-boundary --fail-fast
 ```
 
 The first compares the old chunk/identity/summary equations at bounded chunk
@@ -7836,7 +7835,7 @@ representation mechanism without itself constructing compiler products:
 
 ```bash
 clojure -J-Xmx512m -M:dev-test \
-  --namespace gravity.c6-core-lowering-test --fail-fast
+  --namespace uniform.c6-core-lowering-test --fail-fast
 ```
 
 Its four fixed, guarded DATA chains use the production flattener. For one,
@@ -7909,7 +7908,7 @@ and other source helpers are unchanged; source-run status is recorded in the
 [private first-entry backlog](self-hosting-slice-backlog.md#private-first-entry-inner-key-lookup-development-increment).
 
 Bounded follow-up: observe one existing authentic-composition test on one
-stable revision. Separate upstream/projection, metadata stripping, Gravity
+stable revision. Separate upstream/projection, metadata stripping, Uniform
 build/replay/resolve, canonicalization/hashing, and final fresh verification
 only as needed for the concrete decision. Phase time, allocated/retained bytes,
 DATA occurrences versus unique objects, and canonical byte totals are useful
@@ -7935,10 +7934,10 @@ do not infer a general allocation bound, speedup or semantic pass from the
 identified callsite or a proposed streaming implementation.
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 clojure -M tools/validate_workstream_governance.clj
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 clojure -M:test
 git diff --check
 ```
@@ -8063,9 +8062,9 @@ process-local fixture/artifact cache to be shared:
 
 ```bash
 clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -m gravity.self-hosting.sh07-bounded-development-runner \
+  -M -m uniform.self-hosting.sh07-bounded-development-runner \
   --route b8-regression \
-  --coordination-root "$GRAVITY_SH01_COORDINATION_ROOT"
+  --coordination-root "$UNIFORM_SH01_COORDINATION_ROOT"
 ```
 
 The route is memory-heavy and therefore requires the reviewed SH-01 host
@@ -8101,13 +8100,13 @@ preservation tests, and the ranked remaining bottlenecks. This observation
 does not establish full-suite or SH-07 performance or verification authority.
 
 The fixed P15 stage2 profiling slice is a development-only observation over
-`bootstrap/clojure/fixtures/accepted/core-app.gravity`. It returns an EDN
+`bootstrap/clojure/fixtures/accepted/core-app.uform`. It returns an EDN
 receipt with static stage2 instruction/function-call counts, finite static
 function-frame depth, request-scoped proof-DAG hit/build accounting, phase
 duration observations, and JVM thread-allocation observations when available:
 
 ```bash
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote [gravity.self-hosting.p15-bounded-profile :as p])) (prn (p/run-profile))'
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote [uniform.self-hosting.p15-bounded-profile :as p])) (prn (p/run-profile))'
 ```
 
 The receipt id covers only stable source/accounting fields; duration and
@@ -8126,7 +8125,7 @@ build, not for the ordinary test suite.  Run it only when the requested source
 path and its JVM have been reserved for this diagnostic:
 
 ```bash
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m gravity.self-hosting.sh07-cold-build-phase-telemetry --source PATH
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m uniform.self-hosting.sh07-cold-build-phase-telemetry --source PATH
 ```
 
 The receipt aggregates a fixed set of SH-06, SH-07, and Stage2 plan phases and
@@ -8158,7 +8157,7 @@ observation; default-suite coverage uses only lightweight seams. Run at most
 three fresh emissions of the accepted hosted-core fixture with:
 
 ```bash
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m gravity.self-hosting.sh01-stage2-plan-emitter-benchmark --iterations 1
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m uniform.self-hosting.sh01-stage2-plan-emitter-benchmark --iterations 1
 ```
 
 Each sample retains the existing whole-emission elapsed time and optional
@@ -8190,7 +8189,7 @@ The real runtime-execution profiler is an opt-in, single-iteration observation
 over the accepted hosted-core fixture:
 
 ```bash
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m gravity.self-hosting.sh01-stage2-runtime-execution-profile
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -m uniform.self-hosting.sh01-stage2-runtime-execution-profile
 ```
 
 It attributes the Stage2 runtime calls made during fresh plan emission and one
@@ -8286,9 +8285,9 @@ not semantic cache keys. Selection, fail-fast behavior and timeout remain
 keyed. Effective configuration and consumed inputs are revalidated before
 execution, after execution and before admitting a hit.
 
-`gravity.c11-mir-test` and `gravity.compiler-pass-manifest-test` use re-audited
+`uniform.c11-mir-test` and `uniform.compiler-pass-manifest-test` use re-audited
 explicit production closures, including their six and fifteen nested
-implementation files respectively. `gravity.c2-artifact-identity-test` retains
+implementation files respectively. `uniform.c2-artifact-identity-test` retains
 its expanded input declaration for audit but requires fresh execution until
 real expanded-closure producer evidence permits renewed cache admission.
 The [Reader identity reuse acceptance record](verification-reuse.md)
@@ -8320,7 +8319,7 @@ still not counted as a successful launch.
 
 The shared cache and broker roots are private mode-`0700` directories under
 the repository's Git common directory at
-`gravity-development-loop-v1/{cache,broker}`. Linked worktrees therefore use
+`uniform-development-loop-v1/{cache,broker}`. Linked worktrees therefore use
 the same cooperative same-user state without a daemon. The default incremental
 child timeout is one hour. The direct `clojure -M:test` runner and fresh
 integration verifier do not enable this wiring or observe its cache. The test
@@ -8337,14 +8336,14 @@ blob, or authoritative result store is introduced by this slice.
 ## Host-Wide Development Resource Broker Foundation
 
 The Clojure-only SH-01 host resource broker is available at
-`gravity.self-hosting.sh01-host-resource-broker`. The incremental-check wiring
+`uniform.self-hosting.sh01-host-resource-broker`. The incremental-check wiring
 uses the canonical Git-common root described above. Other callers pass the
 same trusted, existing, absolute host-local `:coordination-root` from every
 participating worktree:
 
 ```clojure
 (broker/with-lease
- {:coordination-root "/private/tmp/gravity-sh01-resource-broker-v1"
+ {:coordination-root "/private/tmp/uniform-sh01-resource-broker-v1"
   :timeout-ms 3600000}
  :memory-heavy
  run-one-development-unit)
@@ -8364,13 +8363,13 @@ Waiting is bounded by `:timeout-ms`. OS file locks release on process death,
 and a queued ticket is reclaimed only after its lock proves that no process
 still owns it. Malformed state and policy mismatches fail closed. Queue,
 admission, timeout, stale-recovery, and release events use
-`:gravity/sh01-host-resource-telemetry-v1` with `:authority
+`:uniform/sh01-host-resource-telemetry-v1` with `:authority
 :non-authoritative`; they are operational observations, not test, proof,
 benchmark, integration, release, self-hosting, or seed-retirement evidence.
 An injected `:on-event` telemetry callback runs synchronously and must be
 nonblocking; callback work is outside the broker's bounded lock-wait claim.
 Each acquisition outcome also has a deterministic semantic receipt with schema
-`:gravity/sh01-host-resource-non-authoritative-receipt-v1`. The closed receipt
+`:uniform/sh01-host-resource-non-authoritative-receipt-v1`. The closed receipt
 fields are only `:schema`, `:resource-class`, `:capacity`, `:outcome`, and
 `:diagnostic-id`; successful release returns the same receipt shape. Absolute
 coordination roots, ticket names and sequences, queue positions and lengths,
@@ -8428,7 +8427,7 @@ clojure -M:dev-test \
   --timing-receipt target/validation/development-test-timing.edn
 ```
 
-The `gravity/development-verification-timing-v1` receipt separates each
+The `uniform/development-verification-timing-v1` receipt separates each
 selected namespace's observable require interval from its fixture-wrapped test
 execution, and records per-test-var elapsed time, outcome, assertion counts,
 selection, and bounded JVM/OS metadata. The JVM-start-to-runner-load interval
@@ -8488,7 +8487,7 @@ directly:
 
 ```bash
 clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -m gravity.self-hosting.sh07-iteration-cache-runner --help
+  -M -m uniform.self-hosting.sh07-iteration-cache-runner --help
 ```
 
 Only the exact four-variable C10 source-coverage batch enables path-neutral
@@ -8503,7 +8502,7 @@ concurrently, and the process-local FIFO is bounded by four entries and 512
 MiB of canonical carrier bytes. Failed, interrupted, stale, mutated, malformed,
 or oversized values are not published and may be retried.
 
-Carrier hits still execute the two exact bounded Gravity digest-resolver leaves
+Carrier hits still execute the two exact bounded Uniform digest-resolver leaves
 needed to rebind artifact and provenance identities. They do not construct a
 fresh SH-07 template or cache a final artifact, diagnostic, or verification
 report. Result fields `:semantic-cache-enabled?` and `:cache` are operational
@@ -8517,9 +8516,9 @@ fast development lane because it performs ordinary full SH-07 construction.
 Run that exact evidence only when admission review requires it:
 
 ```bash
-GRAVITY_SH07_SEMANTIC_CACHE_AUTHENTIC=1 \
+UNIFORM_SH07_SEMANTIC_CACHE_AUTHENTIC=1 \
   clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -e "(require 'clojure.test 'gravity.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'gravity.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))"
+  -M -e "(require 'clojure.test 'uniform.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'uniform.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))"
 ```
 
 Without the environment variable, the added carrier evidence variable skips
@@ -8532,7 +8531,7 @@ runner:
 
 ```bash
 clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -m gravity.self-hosting.sh07-bounded-development-runner \
+  -M -m uniform.self-hosting.sh07-bounded-development-runner \
   --route c6-contract --timeout-ms 900000
 ```
 
@@ -8549,7 +8548,7 @@ For a fresh reviewed SH-07 transaction:
 
 ```bash
 clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -m gravity.self-hosting.sh07-authoritative-runner --fresh all
+  -M -m uniform.self-hosting.sh07-authoritative-runner --fresh all
 ```
 
 Workstream lifecycle and integration eligibility are governed by:

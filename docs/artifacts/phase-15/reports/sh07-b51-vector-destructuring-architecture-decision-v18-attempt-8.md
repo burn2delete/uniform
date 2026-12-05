@@ -88,8 +88,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Explicit B51 digest-algorithm correction
 
@@ -120,7 +120,7 @@ decision.
 The B51 hash input remains exactly:
 
 ```text
-{:domain :gravity/sh07-declared-digest-v1
+{:domain :uniform/sh07-declared-digest-v1
  :purpose request.purpose
  :preimage request.preimage}
 ```
@@ -138,7 +138,7 @@ name          sh07-declared-digest-hash
 arity         1
 effects       #{}
 capabilities  #{}
-input         one admitted bounded canonical Gravity value
+input         one admitted bounded canonical Uniform value
 output        canonical sha256: digest-id
 semantics     reader-canonical-hash(input)
 ```
@@ -283,8 +283,8 @@ If replay reaches Root 7 success, Root 8 returns this exact six-key boundary
 envelope:
 
 ```text
-{:artifact :gravity/sh07-b51-entrypoint-result-v18
- :domain :gravity/sh07-b51-entrypoint-abi-v18
+{:artifact :uniform/sh07-b51-entrypoint-result-v18
+ :domain :uniform/sh07-b51-entrypoint-abi-v18
  :schema-version 18
  :status :boundary-rejected
  :tag :rejection-finalizer-boundary-rejected
@@ -362,8 +362,8 @@ public-detector-boundary-abi :=
 [{root sh07-b51-build-template
   reason-priority [:malformed-invocation]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :template-boundary-rejected
@@ -374,8 +374,8 @@ public-detector-boundary-abi :=
  {root sh07-b51-verify-template
   reason-priority [:malformed-invocation :invocation-mismatch]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :template-verification-boundary-rejected
@@ -387,8 +387,8 @@ public-detector-boundary-abi :=
   reason-priority [:malformed-invocation :invocation-mismatch
                    :digest-mismatch]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :template-resolution-boundary-rejected
@@ -401,8 +401,8 @@ public-detector-boundary-abi :=
   reason-priority [:malformed-invocation :invocation-mismatch
                    :digest-mismatch]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :resolved-verification-boundary-rejected
@@ -415,8 +415,8 @@ public-detector-boundary-abi :=
   reason-priority [:malformed-invocation :invocation-mismatch
                    :digest-mismatch]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :independent-verifier-boundary-rejected
@@ -429,8 +429,8 @@ public-detector-boundary-abi :=
   reason-priority [:malformed-invocation :invocation-mismatch
                    :digest-mismatch]
   envelope
-  {:artifact :gravity/sh07-b51-entrypoint-result-v18
-   :domain :gravity/sh07-b51-entrypoint-abi-v18
+  {:artifact :uniform/sh07-b51-entrypoint-result-v18
+   :domain :uniform/sh07-b51-entrypoint-abi-v18
    :schema-version 18
    :status :boundary-rejected
    :tag :final-artifact-boundary-rejected
@@ -488,7 +488,7 @@ show that B51 selects only the latter. The evidence records the canonical
 input, C11 bytes and digest, reader-canonical bytes and digest, and the exact
 selected B51 result. It must not label the algorithms equivalent.
 
-Host and Gravity parity must cover scalars, exact numbers, strings, symbols,
+Host and Uniform parity must cover scalars, exact numbers, strings, symbols,
 keywords, empty/nonempty nested collections, canonically equal reordered maps
 and sets, internal digest references, all applicable 19-purpose hash inputs,
 all four outcome branches, and the failure diagnostic hash input. Boundary
@@ -497,7 +497,7 @@ Unsupported host objects, over-bound values, malformed references, and a call
 to any other hash operator reject.
 
 The evidence binds the builtin catalog row, source binding, lowerer,
-dispatcher, emitted plan, host algorithm, Gravity algorithm, exact closure,
+dispatcher, emitted plan, host algorithm, Uniform algorithm, exact closure,
 and eventual stabilized pins. Frozen B47 C11 identities remain byte-identical.
 
 ### Roots 4 through 7 mutations
@@ -595,7 +595,7 @@ fixture, proof-contract, or pin edit belongs in this candidate.
 The host remains the source reader, strict decoder, SH-06/B47 host, Stage2
 executor, runtime-check host, and observer. It may compute
 `reader-canonical-hash` for parity and transport, but its digest is never
-accepted as authority without Gravity recomputation.
+accepted as authority without Uniform recomputation.
 
 The builtin is not a general cryptography, signature, key, entropy, receipt,
 or capability facility. Unary Root 8 proves deterministic semantic replay for
@@ -640,7 +640,7 @@ An independent reviewer of a later frozen attempt-8 tuple must confirm:
     detector/invocation mutations held against one raw carrier cannot affect
     unary Root 8.
 11. Independent implementation evidence covers builtin identity,
-    host-versus-Gravity parity, the algorithm-difference witness, closure
+    host-versus-Uniform parity, the algorithm-difference witness, closure
     disjointness, root replay, boundary classification, pins, and no EOF blank.
 12. The candidate contains only this report and its draft governance history;
     no implementation, test, fixture, proof contract, or pin changes occur.

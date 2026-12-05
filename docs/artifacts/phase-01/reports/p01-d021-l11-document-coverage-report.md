@@ -16,17 +16,17 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/concurrency-model.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-concurrency-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-scheduler-profile.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-task-scope.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/concurrency-model.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-concurrency-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-scheduler-profile.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-task-scope.uform`
 - `docs/artifacts/phase-01/concurrency/stage0-l11-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `concurrency-model.gravity` fixture is checked through the
+The accepted `concurrency-model.uform` fixture is checked through the
 Clojure stage0 typed/effected core pass. Its artifact records:
 
 - concurrency effect records;
@@ -61,13 +61,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/concurrency-model.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/concurrency-model.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash

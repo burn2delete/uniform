@@ -24,12 +24,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-diverse-bootstrap-verification-artifact`
+- artifact kind: `:uniform/stage1-reader-diverse-bootstrap-verification-artifact`
 - artifact id: `sha256:beb7e151aecfcbbb46f55ab188842540417bf1313b6ebedd2d0015c5210abcdc`
 - diverse bootstrap verification id: `sha256:489b067157bf4368c0681230b6112340ad19980f318de881946375866f2b69f6`
 - verified boot-chain id: `sha256:89513b69a44a03ae95a3f029d22618022d87327ebf812fe71e2570daa95ab9ea`
@@ -46,8 +46,8 @@ clojure -M:gravity stage1-reader-diverse-bootstrap-verification bootstrap/clojur
 - diverse verification fallbacks: `[]`
 - replaced trust-anchor boundaries: `[:hardware-reset-vector :firmware-root-of-trust :external-auditor-key]`
 - residual trust boundaries: `[:physical-device-manufacturing :supply-chain-custody :independent-diversity-review]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -84,7 +84,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 The command proves that seed-built rebuild, self-built rebuild, clean-environment
 rebuild, diverse-toolchain rebuild, bootstrap trace comparison, provenance
 verification, and independent audit recording are described by the
-Gravity-authored `stage1-reader-diverse-bootstrap-verification` record. The
+Uniform-authored `stage1-reader-diverse-bootstrap-verification` record. The
 bridge preserves source spans, token coverage, form coverage, artifact
 provenance, verified-boot-chain routing, runtime-image routing,
 runtime-entrypoint routing, compiler-driver routing, core-bootstrap builtin
@@ -119,8 +119,8 @@ $ clojure -M:test
 Ran 178 tests containing 9494 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-diverse-bootstrap-verification-artifact
+$ clojure -M:uniform stage1-reader-diverse-bootstrap-verification bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-diverse-bootstrap-verification-artifact
 ```
 
 ## Artifacts

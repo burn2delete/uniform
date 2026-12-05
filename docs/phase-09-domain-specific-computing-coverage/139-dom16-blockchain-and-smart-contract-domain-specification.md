@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover blockchain and smart-contract slices
+This domain proves that Uniform can cover blockchain and smart-contract slices
 normally written in Solidity, Vyper, Move, Rust, Go, TypeScript, or chain SDK
 DSLs.
 
@@ -102,7 +102,7 @@ selected protocol requires them; they are not development task allowances.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - token and escrow contracts,
 - deterministic state transitions,
@@ -118,13 +118,13 @@ Gravity should replace:
 - migration and upgrade manifests.
 
 Chain validators, consensus clients, and remote nodes remain provider
-boundaries unless implemented as separate Gravity domains.
+boundaries unless implemented as separate Uniform domains.
 
 ## Minimum End-to-End Slice
 
 The first complete slice is a token transfer contract:
 
-- Gravity source declares balances schema, transfer message, authorization,
+- Uniform source declares balances schema, transfer message, authorization,
   checked arithmetic, and gas/resource policy.
 - Compiler rejects clock/random/network effects.
 - Wasm or chain backend emits contract artifact and ABI.
@@ -133,7 +133,7 @@ The first complete slice is a token transfer contract:
 
 ## Account Abstraction and Programmable Accounts
 
-Gravity models account abstraction as part of the contract and client boundary,
+Uniform models account abstraction as part of the contract and client boundary,
 not as an implicit wallet convention.
 
 Programmable accounts must declare:
@@ -165,13 +165,13 @@ capability was exercised, which bundler or simulation assumptions were trusted,
 and which wallet/client binding produced the user-visible signing artifact.
 
 Paymasters, bundlers, relayers, aggregators, wallet clients, and account
-plugins are provider boundaries unless implemented as Gravity components. A
+plugins are provider boundaries unless implemented as Uniform components. A
 contract or account that trusts those parties must name the trust assumption and
 provide conformance evidence for the selected deployment profile.
 
 ### Named Ethereum Account-Abstraction Profiles
 
-Gravity may target Ethereum account-abstraction standards through named profile
+Uniform may target Ethereum account-abstraction standards through named profile
 records. A profile record is not just a label; it pins the chain, standard,
 version, contract addresses or discovery mechanism, schema hashes, and provider
 assumptions used by generated account, wallet, and client artifacts.
@@ -225,7 +225,7 @@ required profile manifest is rejected.
 
 ## Transaction Ordering and MEV Effects
 
-Gravity models transaction-order dependence as a contract effect, not as an
+Uniform models transaction-order dependence as a contract effect, not as an
 implicit property of the host chain.
 
 Order-sensitive entrypoints must declare:
@@ -250,7 +250,7 @@ parties can observe or reorder transactions, and which mitigation proves the
 contract remains safe under the declared chain model.
 
 Private relays, builders, sequencers, and off-chain batchers are provider
-boundaries unless implemented as Gravity components. Contracts that trust those
+boundaries unless implemented as Uniform components. Contracts that trust those
 parties must name the trust assumption and provide conformance evidence for the
 selected deployment profile.
 
@@ -305,36 +305,36 @@ missing proof/artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects nondeterministic smart-contract execution.
+Uniform rejects nondeterministic smart-contract execution.
 
-Gravity rejects unchecked contract arithmetic.
+Uniform rejects unchecked contract arithmetic.
 
-Gravity rejects ABI/state upgrades without migration evidence.
+Uniform rejects ABI/state upgrades without migration evidence.
 
-Gravity rejects state mutation without declared authorization.
+Uniform rejects state mutation without declared authorization.
 
-Gravity rejects contracts without schemas and invariant tests.
+Uniform rejects contracts without schemas and invariant tests.
 
-Gravity rejects programmable accounts without declared validation logic,
+Uniform rejects programmable accounts without declared validation logic,
 authorization schemas, replay domains, nonce semantics, and wallet/client
 binding artifacts.
 
-Gravity rejects user-operation flows that omit authorization schema, expiry,
+Uniform rejects user-operation flows that omit authorization schema, expiry,
 replay domain, fee policy, bundler/simulation assumptions, or inclusion-failure
 behavior.
 
-Gravity rejects claims of ERC-4337, EIP-7702, or ERC-7579 compatibility without
+Uniform rejects claims of ERC-4337, EIP-7702, or ERC-7579 compatibility without
 the corresponding standard profile manifest, schema fixtures, and rejection
 fixtures for incompatible chains or wallet/client bindings.
 
-Gravity rejects unscoped session keys, unbounded sponsorship, delegated
+Uniform rejects unscoped session keys, unbounded sponsorship, delegated
 execution without revocation, and paymasters without quota, anti-drain, and
 post-operation accounting rules.
 
-Gravity rejects order-sensitive contracts that omit transaction-ordering,
+Uniform rejects order-sensitive contracts that omit transaction-ordering,
 mempool-visibility, sequencer/builder, or private-order-flow assumptions.
 
-Gravity rejects slippage-sensitive contracts without max-loss, deadline,
+Uniform rejects slippage-sensitive contracts without max-loss, deadline,
 commit-reveal, fair-ordering, batch-auction, or equivalent mitigation evidence.
 
 ## Conformance Criteria

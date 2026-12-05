@@ -9,8 +9,8 @@ PKG12, BOOT8 and TEST2 govern this change. Initial base is actual main
 implementation and supplies no completion or admission credit.
 
 The existing native exact-version selector and supplied yank/revocation policy
-will move from gravity.build.package-selection and gravity.build.package-policy
-into gravity.package. The old entry points remain compatibility callers.
+will move from uniform.build.package-selection and uniform.build.package-policy
+into uniform.package. The old entry points remain compatibility callers.
 Package policy and selection belong to the package stage, with build consuming
 their results. The new stage must not import build, Bootstrap, CLI or release.
 Explicit policy interposition must retain late Var behavior at the old API.
@@ -49,7 +49,7 @@ are required before integration. A maintained draft PR begins at this declaratio
 
 Draft PR724 begins at scopefa4a174c6194e393aa9bcb20e03d9e8750b7417e.
 Before controls run to completion with that clean source, before implementation.
-The complete status-policy and selection bodies now live in gravity.package.
+The complete status-policy and selection bodies now live in uniform.package.
 One private package-record predicate is renamed to avoid the two existing
 predicates colliding. Selection takes an explicit policy operation; its default
 uses the stage Var, and the old build selector passes the old policy Var. Both
@@ -141,7 +141,7 @@ docs240/19 and roadmap/governance. All sixteen complete/text original Package
 captures, both actual source-file hashes, full lock history, native refusals,
 bodies and arglists remain equal. The private-binding suite exercises the fixed
 Stage2 compiler seed and native Clojure invocation layer in this checkout. It
-does not execute the changed Gravity emitter or runtime modules and does not
+does not execute the changed Uniform emitter or runtime modules and does not
 retry the historical Reader-pin path. New committed lint, exact independent
 acceptance, own CI and clean
 current-main preflight remain required.

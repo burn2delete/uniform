@@ -1,6 +1,6 @@
 {:verified-file-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :tree-entry "100644 blob c5daa95712a2c8e30333fc250fe3108c3aea0432",
    :sha256
    "8ab474154d0d87ab2414296d19badf3539e77b58a5f16ca60574803d92d10cca"}

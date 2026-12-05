@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L4 defines Gravity macros as compile-time transformations from syntax objects to syntax objects. Macros extend surface syntax without adding hidden semantics, hidden authority, or unchecked generated code.
+L4 defines Uniform macros as compile-time transformations from syntax objects to syntax objects. Macros extend surface syntax without adding hidden semantics, hidden authority, or unchecked generated code.
 
-The macro system exists because Gravity code is data. It remains safe because generated code is checked under the caller's profile, effects, capabilities, memory rules, and safety mode.
+The macro system exists because Uniform code is data. It remains safe because generated code is checked under the caller's profile, effects, capabilities, memory rules, and safety mode.
 
 ## Macro Model
 
@@ -66,7 +66,7 @@ Hermetic builds deny network, shell, environment, model, and tool effects unless
 
 ## Hygiene
 
-Gravity macros are hygienic by default. Introduced bindings do not capture user bindings and user bindings do not accidentally capture introduced names.
+Uniform macros are hygienic by default. Introduced bindings do not capture user bindings and user bindings do not accidentally capture introduced names.
 
 Intentional capture must be explicit:
 
@@ -103,7 +103,7 @@ Each expansion step records:
 
 Macro expansion must preserve metadata unless the macro explicitly documents a metadata transformation.
 
-Macro output must be ordinary Gravity syntax that lowers to core forms or declared domain IR boundaries.
+Macro output must be ordinary Uniform syntax that lowers to core forms or declared domain IR boundaries.
 
 ## Profile and Safety Rules
 
@@ -163,12 +163,12 @@ Each compiled module emits a macro expansion trace:
 
 ```clojure
 {:module app.main
- :expansions [{:macro gravity.core/when
-               :call-span "src/app/main.gravity:12:3"
+ :expansions [{:macro uniform.core/when
+               :call-span "src/app/main.uform:12:3"
                :input-hash "sha256:..."
                :output-hash "sha256:..."
                :build-effects []
-               :generated-spans ["generated:gravity.core/when:1"]}]
+               :generated-spans ["generated:uniform.core/when:1"]}]
  :diagnostics []}
 ```
 
@@ -239,7 +239,7 @@ L4 rejects:
 - Profile fixtures show the same macro accepted in `:hosted` and rejected in `:kernel` when generated code is illegal.
 - Unsafe macro fixtures produce unsafe audit artifacts or rejection diagnostics.
 - Expansion traces are deterministic for the same inputs.
-- Self-hosting fixtures compare seed and Gravity macro expansion traces.
+- Self-hosting fixtures compare seed and Uniform macro expansion traces.
 
 ## Change Control
 

@@ -84,7 +84,7 @@ Coordinate any later actual writer or incompatible invariant change.
 
 The initial scope-only commit has no implementation/test/CI credit. This correction
 does not complete Syntax migration, prove every other port use, establish
-canonical C2/C3 authentication, execute Gravity source, renew source pins or
+canonical C2/C3 authentication, execute Uniform source, renew source pins or
 grant self-hosting, seed retirement, release or whole-language conformance.
 Held SH03/SH04, private compiler/authentication and retained dirty-patch routes
 remain untouched. Runtime test execution ports are explicit unit controls,
@@ -96,7 +96,7 @@ The correction resolves 17 callable uses in the five scoped functions through
 one private owner-function helper. Each use dereferences a Var before argument
 evaluation and retains a non-Var callable unchanged. It adds no public API,
 entry snapshot, admission guard, fallback owner or exception remapping. The
-existing Syntax CI regression command now includes gravity.syntax.owner-calls-test.
+existing Syntax CI regression command now includes uniform.syntax.owner-calls-test.
 
 The corrected prepatch regression ran eight tests and 42 assertions with five
 failures and no errors: the three diagnostic constructors, nested runtime

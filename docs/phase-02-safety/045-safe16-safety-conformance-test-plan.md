@@ -60,10 +60,10 @@ Each fixture has a manifest:
  :document SAFE2
  :profile :native
  :target :generic
- :source "fixtures/safe2/use-after-release.gravity"
+ :source "fixtures/safe2/use-after-release.uform"
  :expected {:verdict :reject
             :diagnostic :SAFE2-USE-AFTER-RELEASE
-            :span "use-after-release.gravity:9:5"}
+            :span "use-after-release.uform:9:5"}
  :artifacts []}
 ```
 
@@ -229,15 +229,15 @@ outcome, actual outcome, and missing artifact or diagnostic.
 
 ## Rejected Designs
 
-Gravity rejects conformance suites that only test successful programs.
+Uniform rejects conformance suites that only test successful programs.
 
-Gravity rejects diagnostics matched only by prose.
+Uniform rejects diagnostics matched only by prose.
 
-Gravity rejects safety conformance without artifact inspection.
+Uniform rejects safety conformance without artifact inspection.
 
-Gravity rejects profile-agnostic safety tests for profile-specific behavior.
+Uniform rejects profile-agnostic safety tests for profile-specific behavior.
 
-Gravity rejects optimization tests that do not verify proof records for erased
+Uniform rejects optimization tests that do not verify proof records for erased
 checks.
 
 ## Conformance Criteria

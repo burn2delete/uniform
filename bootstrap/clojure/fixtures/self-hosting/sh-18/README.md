@@ -5,10 +5,10 @@ This directory contains two deliberately separate SH-18 leaf boundaries.
 The pre-existing C fixtures test the external process boundary for a native
 compiler target. They exercise C compilation, executable launch, bounded output
 capture, timeout cleanup, and negative compiler/runtime outcomes. They are not
-Gravity language fixtures.
+Uniform language fixtures.
 
-`native_c_emitter.gravity` and the paired `.gravity`/`.qst` request fixtures are
-a provisional Gravity-authored emitter for one bounded `:native` program shape.
+`native_c_emitter.uform` and the paired `.uform`/`.qst` request fixtures are
+a provisional Uniform-authored emitter for one bounded `:native` program shape.
 They follow the SH-18 backlog gate and the B1, B2, P5, and R3 contracts. The
 emitter validates an explicitly verifier-shaped input descriptor, constructs a
 strict hosted-C11 translation unit, records its generated helpers, runtime and
@@ -40,6 +40,6 @@ The dedicated tests generate output-flood and descendant-process programs
 inside temporary directories; those programs are not persistent fixtures.
 
 The emitter test distinguishes an unavailable external compiler from a passed
-execution. Set `GRAVITY_SH18_REQUIRE_NATIVE_TOOLCHAIN=1` for the authoritative
+execution. Set `UNIFORM_SH18_REQUIRE_NATIVE_TOOLCHAIN=1` for the authoritative
 gate; in that mode an unavailable compiler is a test failure rather than a
 skipped external execution.

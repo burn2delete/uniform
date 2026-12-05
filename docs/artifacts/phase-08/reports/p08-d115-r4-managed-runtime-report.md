@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R4 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity`
-- rejected `runtime-r4-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform`
+- rejected `runtime-r4-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d115-r4-managed-runtime-proof.edn`
 
 The `runtime-r4-document` command emits
-`:gravity/stage0-r4-managed-runtime-document-artifact` from the current P08-T03
+`:uniform/stage0-r4-managed-runtime-document-artifact` from the current P08-T03
 managed runtime artifact. It records R4 requirements coverage, rejected-design
 coverage, conformance criteria coverage, an R4 diagnostic stream,
 document-specific results, and capability-based proof.
@@ -26,13 +26,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity
+clojure -M:uniform runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-r4-managed-runtime-document-artifact,
+{:kind :uniform/stage0-r4-managed-runtime-document-artifact,
  :task "P08-D115",
  :diagnostics 9,
  :proof :complete}

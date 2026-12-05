@@ -29,7 +29,7 @@
  :artifact-id
  "sha256:e9825b01aec9421587d3fb3f6eb401a59919d42e73a0333211e1ae22d81b95d6",
  :command
- "clojure -M:gravity package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.gravity",
+ "clojure -M:uniform package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.uform",
  :document-set
  ["PKG1"
   "PKG2"
@@ -52,7 +52,7 @@
   :errors 0,
   :banner-rejected-fixtures 1479},
  :source
- "bootstrap/clojure/fixtures/accepted/package-artifacts.gravity",
+ "bootstrap/clojure/fixtures/accepted/package-artifacts.uform",
  :tasks
  {"P12-D170" :complete,
   "P12-D171" :complete,
@@ -81,7 +81,7 @@
   :conformance-records 12,
   :diagnostic-count 114,
   :status :complete},
- :kind :gravity/stage0-phase12-package-artifacts-proof,
+ :kind :uniform/stage0-phase12-package-artifacts-proof,
  :rejected-fixture-diagnostics
  ["PKG1006"
   "PKG2001"
@@ -95,4 +95,4 @@
   "PKG10001"
   "PKG11002"
   "PKG12002"],
- :artifact-kind :gravity/stage0-package-artifacts-artifact}
+ :artifact-kind :uniform/stage0-package-artifacts-artifact}

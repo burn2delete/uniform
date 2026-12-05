@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D095
  :date "2026-06-25"
  :status :complete
  :capability :c16-incremental-compilation-document-coverage
- :command "clojure -M:gravity compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity"
- :artifact-kind :gravity/stage0-c16-incremental-compilation-artifact
+ :command "clojure -M:uniform compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform"
+ :artifact-kind :uniform/stage0-c16-incremental-compilation-artifact
  :artifact-hash "sha256:a479b07d535ad8dd46edf96ec5a06ad26d8c1c722ee1805d69eddbaee17c3d99"
  :summary {:graph-nodes 15
            :graph-edges 10
@@ -20,16 +20,16 @@
                        "docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-06-compiler-architecture/095-c16-incremental-compilation-design.md"
                        "docs/phase-06-compiler-architecture/094-c15-compiler-diagnostics-specification.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-verify-c16-key.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-entry.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-stale.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-proof.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-speculative.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-replay.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-policy.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-diagnostic.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-graph.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-verify-c16-key.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-entry.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-stale.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-proof.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-speculative.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-replay.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-policy.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-diagnostic.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c16-graph.uform"]
  :diagnostic-ids ["C16-KEY"
                   "C16-ENTRY"
                   "C16-STALE"
@@ -55,12 +55,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 68 tests containing 3681 assertions. 0 failures, 0 errors."
                :rejected-fixtures 869}
-              {:command "clojure -M:gravity compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity"
+              {:command "clojure -M:uniform compiler-c16-incremental bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform"
                :result :accepted
                :artifact-hash "sha256:a479b07d535ad8dd46edf96ec5a06ad26d8c1c722ee1805d69eddbaee17c3d99"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 22 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -22,7 +22,7 @@
                 :check-timeout-ms 30000
                 :compiler-observation-command ["clojure" "-J-Xmx2g" "-M:compiler-probe"]
                 :checks [["clojure" "-M:test" "--namespace" "fixture.test"]]
-                :completion-checks [["clojure" "-M:gravity" "self-host" "verify"]]}]
+                :completion-checks [["clojure" "-M:uniform" "self-host" "verify"]]}]
     (merge {:state-dir directory :state-file (str (io/file directory "state.edn"))
             :log-file (str (io/file directory "events.jsonl")) :log-lock (Object.) :processes (atom #{})
             :state (atom {:schema 1 :tasks {} :jobs {} :effects {}}) :config config}
@@ -62,7 +62,7 @@
                   ["clojure" "-M" "-e" "(println :uniform/doctor-ready)"]
                   ["clojure" "-Sforce" "-Spath" "-J-Xmx2g" "-M:compiler-probe"]
                   ["clojure" "-Sforce" "-Spath" "-M:test"]
-                  ["clojure" "-Sforce" "-Spath" "-M:gravity"]]]
+                  ["clojure" "-Sforce" "-Spath" "-M:uniform"]]]
     (is (= :ready (:status report)))
     (is (= expected (mapv #(get-in % [:params :command]) commands)))
     (is (every? #{"initialize" "initialized" "command/exec"} (map :method messages)))

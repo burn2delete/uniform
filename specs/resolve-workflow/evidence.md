@@ -19,7 +19,7 @@ was copied or replaced.
 Observed 2026-10-26 against the prepared five-package documentation slice:
 
 - Local Clojure link/artifact check: 20 ASCII artifacts and 131 relative file/heading links passed. Missing file, missing heading and absent required artifact controls rejected (3 negative controls).
-- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_gravity_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
+- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_uniform_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
 - `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_full_language_roadmap.clj`: exit 0.
 - `git diff --check`: exit 0.
 
@@ -106,8 +106,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/resolve_task_projection.clj --write` and `--check`: passed.
 - `clojure -J-Xmx512m -M tools/resolve_task_projection_test.clj`: 4 tests, 41 assertions, zero failures/errors. Positive controls cover deterministic/idempotent projection, updates confined to the generated region, historical-checkbox exclusion, checkbox/status structural consistency and absolute HTTPS receipt links. Negative controls cover absent/duplicate/unknown IDs, missing records, malformed fields, ID/title mismatch, checkbox/status disagreement, stale tables, missing/duplicate/reversed markers and context-dependent/unsupported links.
 - `clojure -J-Xmx512m -M tools/reader_task_projection.clj --check`: passed.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents and 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents and 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 - A local Clojure comparison harness passed baseline/current table byte equality, all five phase/title IDs, complete historical-ledger byte equality, unchanged frozen verification-package bytes, five affected Markdown ASCII/local file/heading checks and missing-file/missing-heading rejection controls.
 
@@ -138,9 +138,9 @@ import-change portion of C5 incremental invalidation for the open `resolve/4`
 task. [C5 incremental invalidation](../../docs/phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md#incremental-invalidation).
 
 Source inspection confirms that `product-projections` hashes the preimage
-`{:domain :gravity/sh06-invalidation-identity-v2, :inputs <analysis inputs>, :dependency-graph-id <graph digest>}`.
+`{:domain :uniform/sh06-invalidation-identity-v2, :inputs <analysis inputs>, :dependency-graph-id <graph digest>}`.
 Both hosted identity callers use the existing
-`:gravity/sh06-dependency-graph-v1` preimage of ordered nodes and edges with each
+`:uniform/sh06-dependency-graph-v1` preimage of ordered nodes and edges with each
 edge's physical `:source-span` removed. The emitted graph retains complete edges
 and their origins. Fresh verification still compares emitted products and
 independently replays the analysis. The graph producer, legality decisions and
@@ -205,7 +205,7 @@ The controller reported that all five commands below passed for base
 `35cf5773431672285077e94f162ca10bf6a78c39`.
 
 - The projection and graph selection confirmed the v2 preimage and the existing
-  artifact graph identity. For acyclic requests through the Gravity graph
+  artifact graph identity. For acyclic requests through the Uniform graph
   producer and resolved verifier, equal graphs and path/line-only relocation
   preserved the key. Changing an endpoint or boundary changed the key with the
   nodes and prior invalidation inputs held equal. Emitted edges retained the
@@ -213,21 +213,21 @@ The controller reported that all five commands below passed for base
 - The fresh verifier accepted the current artifact. Substituting the derived
   v1 key failed exactly `:invalidation-current?`, `:artifact-identity-current?`
   and `:embedded-capability-proof-current?`. The upstream owner, fresh replay,
-  Gravity verification, resolved analysis, graph and envelope checks passed.
+  Uniform verification, resolved analysis, graph and envelope checks passed.
 - The three structural checks passed for the repository language boundary,
   canonical document structure and full-language roadmap.
 
 ```bash
-clojure -J-Xmx2g -M:language-test --namespace gravity.resolution.pipeline-test \
-  --exact gravity.resolution.pipeline-test/product-projections-retain-analysis-and-compatibility-records \
-  --exact gravity.resolution.pipeline-test/artifact-identities-and-summaries-retain-the-existing-semantic-boundary \
-  --exact gravity.resolution.pipeline-test/stage-execution-emits-real-verified-analysis-and-real-unresolved-rejection \
+clojure -J-Xmx2g -M:language-test --namespace uniform.resolution.pipeline-test \
+  --exact uniform.resolution.pipeline-test/product-projections-retain-analysis-and-compatibility-records \
+  --exact uniform.resolution.pipeline-test/artifact-identities-and-summaries-retain-the-existing-semantic-boundary \
+  --exact uniform.resolution.pipeline-test/stage-execution-emits-real-verified-analysis-and-real-unresolved-rejection \
   --fail-fast
-clojure -J-Xmx2g -M:language-test --namespace gravity.resolution.pipeline-test \
-  --exact gravity.resolution.pipeline-test/verifier-requires-fresh-replay-current-products-and-public-proof \
+clojure -J-Xmx2g -M:language-test --namespace uniform.resolution.pipeline-test \
+  --exact uniform.resolution.pipeline-test/verifier-requires-fresh-replay-current-products-and-public-proof \
   --fail-fast
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -M tools/validate_gravity_docs.clj
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 ```
 
@@ -256,7 +256,7 @@ all six commands passed. These were the five commands above and the full
 Reader identity namespace that exposed the standalone projector defect.
 
 ```bash
-clojure -M:dev-test --namespace gravity.reader.ci-identity-test --fail-fast
+clojure -M:dev-test --namespace uniform.reader.ci-identity-test --fail-fast
 ```
 
 With the other invalidation inputs held equal, changing an edge endpoint or

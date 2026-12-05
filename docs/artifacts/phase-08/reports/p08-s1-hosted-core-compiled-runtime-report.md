@@ -31,41 +31,41 @@ runtime execution are not yet implemented for this compiled app path.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-runtime-proof
+:uniform/stage0-hosted-core-compiled-runtime-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-selection.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-selection.uform`
   rejects implicit or non-managed runtime family selection using `R1-SELECTION`.
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-forbidden-service.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-forbidden-service.uform`
   rejects hidden forbidden runtime service dependencies using `R1-FORBIDDEN`.
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-manifest.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-manifest.uform`
   rejects incomplete managed runtime manifests using `R4-MANIFEST`.
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-null.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-null.uform`
   rejects unchecked managed host null flow using `R4-NULL`.
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-capability-grant.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-capability-grant.uform`
   rejects runtime actions without matching grants using `R11-GRANT`.
-- `bootstrap/clojure/fixtures/rejected/core-app-runtime-observability-sink.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-runtime-observability-sink.uform`
   rejects observability sinks without capability grants using `R12-SINK`.
 
 ## Artifact
@@ -76,7 +76,7 @@ Proof artifact:
 - artifact id: `sha256:31e489ec210860fcb7732e635fcec470cbbd95f386257840a95b1ce0c989fcc9`
 - runtime report id: `sha256:0d82097e7fe640c5a34647aad9f97296c8d78192427a3de3029d8484a2f6a7a4`
 - compiled plan id: `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`
-- runtime: `:gravity.runtime/stage0-clojure-jvm-instruction-runner`
+- runtime: `:uniform.runtime/stage0-clojure-jvm-instruction-runner`
 
 The proof records:
 
@@ -113,20 +113,20 @@ Ran 152 tests containing 8695 assertions.
 Direct accepted probes:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
-clojure -M:gravity run-compiled examples/core-app.gravity
-clojure -M:gravity hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
+clojure -M:uniform run-compiled examples/core-app.uform
+clojure -M:uniform hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-selection.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-forbidden-service.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-manifest.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-null.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-capability-grant.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-observability-sink.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-selection.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-forbidden-service.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-manifest.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-managed-null.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-capability-grant.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-runtime-observability-sink.uform
 ```
 
 The rejected probes emit `R1-SELECTION`, `R1-FORBIDDEN`, `R4-MANIFEST`,
@@ -137,7 +137,7 @@ The rejected probes emit `R1-SELECTION`, `R1-FORBIDDEN`, `R4-MANIFEST`,
 This gate proves that runtime architecture policy is attached to the compiled
 hosted app path and rejects runtime metadata that would overclaim Phase 08
 behavior. It does not replace the Clojure instruction runner with a production
-Gravity runtime library, execute live host adapters, emit external telemetry,
+Uniform runtime library, execute live host adapters, emit external telemetry,
 consume verified MIR runtime metadata, lower to real target artifacts, or
 self-host the runtime. The next required capability is
-`:replace-stage0-instruction-runner-with-gravity-runtime`.
+`:replace-stage0-instruction-runner-with-uniform-runtime`.

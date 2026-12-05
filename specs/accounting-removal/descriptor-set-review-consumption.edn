@@ -46,7 +46,7 @@
   :policy-or-lint-config-changes false,
   :corrected "d1a09c9200de0905fe0288af4571bc49c0e9c373"},
  :verified-artifacts
- {"bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj"
   "efcfd04821060637c2681b6ad1449fd596b7ddc03e6c743c43109a9a1e4f934e",
   "specs/accounting-removal/descriptor-set-controls-census.edn"
   "59f0269ff4cc52c153fbf3ebd6b4be6744c6de6fb9ee60c67ef152d05b4ab613",
@@ -57,7 +57,7 @@
  {:all-prior-tracked-paths 10052,
   :all-prior-blob-and-mode-identities-preserved true,
   :only-added-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj"
    "specs/accounting-removal/descriptor-set-controls-census.edn"
    "specs/accounting-removal/descriptor-set-controls.md"],
   :production-and-existing-tests :byte-identical-to-parent,
@@ -75,7 +75,7 @@
    :Bool-return-and-result],
   :positive-full-raw-bytes :identical,
   :read-forms 11,
-  :restored-case [:dse [:gravity.type/set :gravity.type/set]],
+  :restored-case [:dse [:uniform.type/set :uniform.type/set]],
   :only-case-in-new-file true,
   :negative-full-raw-bytes
   :only-three-declared-substitutions-and-one-final-newline,
@@ -109,7 +109,7 @@
   :all-file-hashes-arguments-and-canonical-form-hashes-verified true,
   :details
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :sha256
     "901b55390c957c2eadeb68332a20647c8f12246dbf2a54f36e445897c03b4472",
     :definitions
@@ -128,7 +128,7 @@
       :form-sha256
       "65178758f38a80aeaf6aebd31d2ba49368f39b090cfa379c5ce6d18dff0a1563",
       :historical-same-form false}]}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :sha256
     "55a290c199a24546fc983d133cd1f7a0f20800f658c6ab97f79dbcb2770ea5b5",
     :definitions
@@ -137,7 +137,7 @@
       :form-sha256
       "43e56e2f485efd37988c5e895bbc2e3dc3c76ab7a326480a660a5fad59e1daf6",
       :historical-same-form false}]}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :sha256
     "0f507467aec793394827bc0fcc5a4b86de2b3662e8d3aac3898262df79b142a5",
     :definitions
@@ -152,7 +152,7 @@
       "6b4abe4ef88ab87ac793e090c0c9843f934eeeb5262e73056d9530d23c334a40",
       :historical-same-form true}]}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :sha256
     "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
     :definitions
@@ -167,7 +167,7 @@
       "2ecb53fe23bf6c98e2c34e4ebd470e470adc8f5d180bb7634fff1acec95c63ac",
       :historical-same-form true}]}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
     :sha256
     "a706799cd44cfa8ddd3539869664012e9df17c421ef8ac7a9a2238d60a51fea9",
     :definitions
@@ -178,7 +178,7 @@
       :historical-same-form true}]}],
   :historical-API-differences
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :current-form-sha256
     "3a162e0429b1755b4b5dbf6ea0055859b981dcb87cdff936bd1360b3a4cc1f94",
     :historical-name sh08-dse-derive,
@@ -192,7 +192,7 @@
     :historical-form-sha256
     "13814681142c94873db7cceae1b80d6baa72414f8056232b40aa591104c963f2"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :current-form-sha256
     "681ebe8d3726a4e733474d1f8c2c81b7d0b02ba49092b91325adf206ca0a7bfb",
     :historical-name sh08-dse-constraint,
@@ -204,7 +204,7 @@
     :historical-form-sha256
     "ed5c99aec6fbec764b7af309c0c0b307d5836053d211420e3e0460c7391cdf3d"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :current-form-sha256
     "65178758f38a80aeaf6aebd31d2ba49368f39b090cfa379c5ce6d18dff0a1563",
     :historical-name sh08-dse-call-fact,
@@ -215,7 +215,7 @@
     :current-name types-set-equality-call-fact,
     :historical-form-sha256
     "999a85a2acd6249dde5c95abed94fdc6b0b80d4d888a15eff21d8cd0f8a09519"}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :current-form-sha256
     "43e56e2f485efd37988c5e895bbc2e3dc3c76ab7a326480a660a5fad59e1daf6",
     :historical-name body-dse-header,
@@ -228,7 +228,7 @@
     :current-name effects-set-equality-header,
     :historical-form-sha256
     "0685c275f1efafcbd22b934a9944ba0de78e164d0c5bfebe9bc8aeaa0907b6df"}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :current-form-sha256
     "0d5f648489af09274fb70de9a8aaeff053ae44f41b5d5b25f54d9586f6f10b86",
     :historical-name p15-s23-dse-header,
@@ -241,7 +241,7 @@
     :current-name emit-set-equality-header,
     :historical-form-sha256
     "7c21c1342a187d1b57a1dd60709e14e650aba4b71c51b328175d99fc2fed17cd"}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :current-form-sha256
     "6b4abe4ef88ab87ac793e090c0c9843f934eeeb5262e73056d9530d23c334a40",
     :historical-name p15-s23-typed-compile-node,
@@ -253,7 +253,7 @@
     :historical-form-sha256
     "6b4abe4ef88ab87ac793e090c0c9843f934eeeb5262e73056d9530d23c334a40"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :current-form-sha256
     "a239a912a4d78b26ce7ddddb823152bddd50d73ce2af1f10890f8f35e6900a17",
     :historical-name invoke-c7,
@@ -265,7 +265,7 @@
     :historical-form-sha256
     "a239a912a4d78b26ce7ddddb823152bddd50d73ce2af1f10890f8f35e6900a17"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :current-form-sha256
     "2ecb53fe23bf6c98e2c34e4ebd470e470adc8f5d180bb7634fff1acec95c63ac",
     :historical-name atomic-equality-input,
@@ -277,7 +277,7 @@
     :historical-form-sha256
     "2ecb53fe23bf6c98e2c34e4ebd470e470adc8f5d180bb7634fff1acec95c63ac"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
     :current-form-sha256
     "654627c47c74e4cd7d3e1f2b0c785f8cd6745ed7214afcd5876d8c9765fe349e",
     :historical-name leaf,

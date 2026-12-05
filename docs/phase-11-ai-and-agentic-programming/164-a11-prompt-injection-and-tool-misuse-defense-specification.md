@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 This specification defines defenses against prompt injection and model-mediated
-tool misuse. Gravity treats user input, web pages, files, packages, retrieved
+tool misuse. Uniform treats user input, web pages, files, packages, retrieved
 memory, tool output, and AI output as data unless a trusted source and policy
 grant instruction authority. The compiler and runtime enforce that separation
 with taint labels, prompt partitions, schemas, capabilities, policy decisions,
@@ -16,7 +16,7 @@ and audit records.
 
 The defense model assumes hostile content may ask the model to ignore policy,
 exfiltrate secrets, call unauthorized tools, modify source, or corrupt memory.
-Gravity must block those paths through semantics, not only through warning text
+Uniform must block those paths through semantics, not only through warning text
 inside prompts.
 
 ## Threat Surfaces
@@ -49,7 +49,7 @@ The defense model covers:
 
 ## Authority Separation
 
-Gravity recognizes these authority levels:
+Uniform recognizes these authority levels:
 
 - `:system-trusted`;
 - `:developer-trusted`;

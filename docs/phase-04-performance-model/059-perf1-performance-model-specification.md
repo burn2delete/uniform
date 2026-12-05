@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity treats performance as an auditable compiler contract. A performance
+Uniform treats performance as an auditable compiler contract. A performance
 claim names the profile, target, input shape, data layout, safety mode, target
 features, benchmark harness, and proof assumptions that make the claim valid.
 Optimizations are accepted only when they preserve source semantics, profile
@@ -144,16 +144,16 @@ profile, target, claim id, missing evidence, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects "fast unless unsafe" as a performance philosophy.
+Uniform rejects "fast unless unsafe" as a performance philosophy.
 
-Gravity rejects benchmark-only justification for semantic or safety changes.
+Uniform rejects benchmark-only justification for semantic or safety changes.
 
-Gravity rejects hidden allocation, synchronization, boxing, dispatch, FFI, or
+Uniform rejects hidden allocation, synchronization, boxing, dispatch, FFI, or
 runtime calls in performance-sensitive APIs.
 
-Gravity rejects target-specific fast paths without guard artifacts.
+Uniform rejects target-specific fast paths without guard artifacts.
 
-Gravity rejects check elision without proof.
+Uniform rejects check elision without proof.
 
 ## Conformance Criteria
 

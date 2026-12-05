@@ -29,7 +29,7 @@ The same documentation candidate was checked as one eight-package transaction:
 | Check | Result |
 | --- | --- |
 | Focused ASCII, file-set, Markdown link/anchor and migration-ledger checks | Passed: 8 packages, 32 files; all local links resolve; exactly four migration tasks per package |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Exit 0 |
 | `git diff --check` | Passed |
 

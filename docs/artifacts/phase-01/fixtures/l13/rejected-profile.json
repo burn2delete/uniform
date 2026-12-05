@@ -8,7 +8,7 @@
       "caller_effects": [
         ":filesystem/read"
       ],
-      "namespace": "gravity.fs",
+      "namespace": "uniform.fs",
       "symbol": "read-text",
       "target": "firmware-fixture"
     }
@@ -57,7 +57,7 @@
         }
       ],
       "layer": 3,
-      "name": "gravity.fs",
+      "name": "uniform.fs",
       "profiles": [
         ":hosted"
       ],

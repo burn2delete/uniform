@@ -69,9 +69,9 @@ The explorer emits:
 ## Example
 
 ```bash
-gravity audit safety --unsafe-islands --capabilities --taint --format json
-gravity audit safety --source-span src/ffi.grav:12:1 --explain-proof
-gravity audit safety --fail-on unreviewed-unsafe,ambient-authority
+uniform audit safety --unsafe-islands --capabilities --taint --format json
+uniform audit safety --source-span src/ffi.grav:12:1 --explain-proof
+uniform audit safety --fail-on unreviewed-unsafe,ambient-authority
 ```
 
 ## Rejection Rules

@@ -1,9 +1,9 @@
 (ns c6-contract-data-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.c6-c10.source-contract :as contract]))
+            [uniform.c6-c10.source-contract :as contract]))
 
-(def root "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/")
+(def root "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/")
 (defn forms [path]
   (with-open [r (java.io.PushbackReader. (io/reader path))]
     (binding [*read-eval* false]
@@ -18,7 +18,7 @@
 (def owner (create-ns (gensym "c6-contract-data-owner-")))
 (binding [*ns* owner]
   (clojure.core/refer 'clojure.core)
-  (alias 'c6-source-contract 'gravity.c6-c10.source-contract)
+  (alias 'c6-source-contract 'uniform.c6-c10.source-contract)
   ;; Diagnostic transport is an oracle here; no compiler/owner is loaded.
   (intern owner 'p15-s23-c6c10-host-fail!
           (fn [rule path fact data]
@@ -76,7 +76,7 @@
     (is (zero? @calls))))
 
 (let [result (run-tests 'c6-contract-data-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :fixed-contract-data-only :diagnostic-transport :synthetic
             :bootstrap-loaded false :source-authentication false})
   (when (pos? (+ (:fail result) (:error result))) (System/exit 1)))

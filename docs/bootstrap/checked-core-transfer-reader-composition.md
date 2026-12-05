@@ -10,7 +10,7 @@ C1-C6, C15, BOOT8 and TEST2 govern the boundary. Retained source is
 The execution prerequisite's final integration remains a separate condition.
 
 The normal merge adds the actual Reader delta and prerequisite reports without
-conflicts. Core stage/test, Gravity Core source, SH-07 components 885-909 and
+conflicts. Core stage/test, Uniform Core source, SH-07 components 885-909 and
 shared CI paths are byte-conserved from the retained transfer source. There is
 no implementation correction, source-pin change or expanded authority. The
 stage remains 55 public APIs and four private helpers, all admission:none.
@@ -18,7 +18,7 @@ stage remains 55 public APIs and four private helpers, all admission:none.
 ## Executed boundary
 
 Fresh standard current-development Reader/C5 products build the actual Core
-request for top-level-throw.gravity and top-level-throw.qst. Each execution emits
+request for top-level-throw.uform and top-level-throw.qst. Each execution emits
 three Core nodes and one error transfer, with passing template and resolved
 replay reports. Current Core source remains
 `sha256:455f2d496e410ba8c5f4d17b2e4e558c6fb62306b614a6b9643107c8e1c82770`;
@@ -28,7 +28,7 @@ bytes without claiming execution at a later committed HEAD or migration.
 
 The actual coherence predicate accepts each emitted candidate. Changing the
 emitted throw's evaluation kind to transfer-before-value makes that predicate
-false. Separately, the actual Gravity sh07-verify-core-resolved semantic kernel
+false. Separately, the actual Uniform sh07-verify-core-resolved semantic kernel
 rejects the corresponding tampered resolved Core with status:rejected and rule
 C6-VERIFY. This is a direct current semantic execution, not Core owner admission
 or any historical denied execution path.

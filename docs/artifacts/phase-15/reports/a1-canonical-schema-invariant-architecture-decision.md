@@ -254,7 +254,7 @@ neither may grow. Input owned by the caller is not copied during admission.
 Output is built only after schema success and is charged independently.
 
 The limits are A1 decision values derived from the rejected candidate, not
-universal Gravity limits. Changing any value requires a new reviewed decision
+universal Uniform limits. Changing any value requires a new reviewed decision
 and new boundary fixtures; an implementation may not silently tune them.
 
 ### 5. Reservation and commit

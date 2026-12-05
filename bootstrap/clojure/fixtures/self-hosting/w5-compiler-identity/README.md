@@ -1,13 +1,13 @@
 # W5 Wave4 compiler-identity verifier
 
 This fixture owns the bounded W5 Wave4 compiler-identity leaf.  The engine is
-`bootstrap/gravity/src/gravity/self_hosting/w5_compiler_identity_verifier.gravity`.
+`bootstrap/uniform/src/uniform/self_hosting/w5_compiler_identity_verifier.uform`.
 It is a stage2 `:meta` program whose `(:target :jvm)` declaration is only the
 Clojure stage2 compiler-plan/runtime harness.  The source validates records as
 data; it does not invoke a compiler, verifier, linker, LLVM toolchain, JVM,
 native artifact, Docker/container, filesystem, network, or lock/commit tool.
 
-The accepted `incomplete-compiler-identity.gravity` and `.qst` files are
+The accepted `incomplete-compiler-identity.uform` and `.qst` files are
 co-canonical byte-identical sources.  They inventory compiler, verifier, and
 artifact-constructor source and executable identities; bind exact
 stage1 to stage2 to stage3 lineage; and bind a deterministic recipe, hermetic
@@ -20,16 +20,16 @@ The inventory roles and pending IDs are positionally frozen and must equal the
 constructor and stage records. Stage inputs, outputs, compiler identities, and
 lineage edges are cross-bound rather than independently shape-valid. Source
 spans require nonnegative ordered byte offsets and positive line/column values;
-source, executable, and artifact provenance retain `.gravity` or `.qst`,
+source, executable, and artifact provenance retain `.uform` or `.qst`,
 `.elf`, and `.edn` respectively. The checkout root is derived from the exact
 top accepted-fixture path. The top verifier and artifact-constructor paths,
 every constructor source/executable/artifact path, and every stage
 source/executable/artifact path must then equal that one root plus their exact
 governed repository-relative paths. A valid suffix under `/attacker`, or a
 coherent set of nested paths under a second root, is rejected. The actual
-source extension is passed explicitly for each execution (`.gravity` or
+source extension is passed explicitly for each execution (`.uform` or
 `.qst`) and is cross-bound to constructor and stage provenance; no fixture
-constructor silently defaults to `.gravity`.
+constructor silently defaults to `.uform`.
 A malformed top-level span receives a deterministic valid diagnostic fallback
 span and cannot enter the accepted record.
 
@@ -61,7 +61,7 @@ target, cross-target inference, fallback, conformance, evidence class, and
 authority.  Diagnostics retain a source span and path-bearing provenance, and
 result verification recomputes from the request and rejects substitution with
 `W5-CI-SUBSTITUTION`. Every rejected mutator accepts the explicit positive
-request, so `.gravity` and `.qst` negatives retain their actual path and
+request, so `.uform` and `.qst` negatives retain their actual path and
 extension while crosslink, suffix, and span hostiles remain directly testable.
 The result verifier freezes exact top-level and nested schemas and compares the
 entire recomputed result, including `:artifact`; artifact substitution and
@@ -70,7 +70,7 @@ top-level or nested extra keys are rejected.
 Later, focused verification may be run by the owning integration task with:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-compiler-identity-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-compiler-identity-verifier-test
 ```
 
 That command is intentionally not run as part of this static-only slice.

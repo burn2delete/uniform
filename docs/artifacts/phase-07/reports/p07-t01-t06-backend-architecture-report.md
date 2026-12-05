@@ -22,7 +22,7 @@ Phase: 07 - Backend Architecture
 - `docs/phase-07-backend-architecture/110-b13-artifact-emission-specification.md`
 - `docs/phase-07-backend-architecture/111-b14-backend-conformance-test-plan.md`
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
 - `docs/phase-03-profile-system/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-08-runtime-architecture/IMPLEMENTATION-ROADMAP.md`

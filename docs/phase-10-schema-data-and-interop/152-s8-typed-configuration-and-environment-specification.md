@@ -50,7 +50,7 @@ profile, package, build, runtime, and deployment policy.
 ## Config Manifest
 
 ```clojure
-{:artifact :gravity/config-schema
+{:artifact :uniform/config-schema
  :schema AppConfig/v1
  :sources [:env :secrets :file]
  :effects #{:build/env :secrets/read :filesystem/read}
@@ -84,15 +84,15 @@ edge, effect, capability, secret/redaction state, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient config and environment access.
+Uniform rejects ambient config and environment access.
 
-Gravity rejects secret values in artifacts and diagnostics.
+Uniform rejects secret values in artifacts and diagnostics.
 
-Gravity rejects untracked build-time environment reads in hermetic builds.
+Uniform rejects untracked build-time environment reads in hermetic builds.
 
-Gravity rejects config reload without compatibility and lifecycle policy.
+Uniform rejects config reload without compatibility and lifecycle policy.
 
-Gravity rejects unvalidated external config values.
+Uniform rejects unvalidated external config values.
 
 ## Conformance Criteria
 

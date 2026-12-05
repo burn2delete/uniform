@@ -15,17 +15,17 @@ Status: complete (stage0 SAFE10 and SAFE14 capability)
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe10-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe14-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe10-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe14-*.uform`
 - `docs/artifacts/phase-02/capability-supply-chain/stage0-p02-t05-capability-supply-chain-proof.edn`
 
 ## Accepted Evidence
 
 The accepted fixture emits
-`:gravity/stage0-capability-supply-chain-safety-artifact` with:
+`:uniform/stage0-capability-supply-chain-safety-artifact` with:
 
 - SAFE10 capability requirement records for filesystem, network, environment,
   secret, process, model, tool, memory, FFI, compiler, and hardware authority;
@@ -47,13 +47,13 @@ Rejected fixtures cover all diagnostics in the two governed documents:
 ## Validation
 
 ```bash
-clojure -M:gravity capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity
+clojure -M:uniform capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-capability-supply-chain-safety-artifact
+:uniform/stage0-capability-supply-chain-safety-artifact
 ```
 
 ```bash
@@ -63,7 +63,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

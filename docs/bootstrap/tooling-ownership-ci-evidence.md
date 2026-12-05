@@ -10,7 +10,7 @@ hosted CI remain separate evidence. Run 41952115248 failed before the
 Resolution unmetered tests could execute because Maven Central returned HTTP
 429 while resolving Clojure 1.12.5. Preserve that infrastructure NONPASS.
 
-The native gravity.tooling.pipeline-test and gravity.ownership.pipeline-test
+The native uniform.tooling.pipeline-test and uniform.ownership.pipeline-test
 namespaces are registered as standalone in the component inventory, but are
 not selected by tools/ci/run.clj or the Bootstrap-free leaf catalog. Source
 registration alone does not execute their tests. Existing source-only slices
@@ -34,7 +34,7 @@ existing command ordering and all four prior contract commands unchanged.
 
 Unmodified source-parent execution of both whole namespaces passes 51 tests /
 1495 assertions. Ownership compiles paired normalized SH10 requests and the
-current Gravity C9 engine through the ordinary fixed seed; it accepts valid
+current Uniform C9 engine through the ordinary fixed seed; it accepts valid
 ownership transitions and rejects actual use-after-move. Tooling compiles
 paired W5/source fixtures and exercises native report/artifact construction,
 identity, metadata, refusal, substitution and callback-order controls. These

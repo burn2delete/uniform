@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This design defines AI evaluation as part of the Gravity toolchain. Evaluation
+This design defines AI evaluation as part of the Uniform toolchain. Evaluation
 is not a dashboard outside the language. Datasets, traces, metrics, probes,
 thresholds, model identities, prompt versions, policies, budgets, and release
 decisions are typed artifacts that can be checked by builds and package

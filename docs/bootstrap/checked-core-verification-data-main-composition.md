@@ -8,7 +8,7 @@ Retained source is 291b30d0d816d7e44cc91c640c83187450b5dc76, tree
 
 The normal merge adds exactly three already-integrated execution, transfer
 and handler composition reports, with no conflict. Source, tests,
-configuration, Gravity Core, compiler/emitter inputs and shared CI are
+configuration, Uniform Core, compiler/emitter inputs and shared CI are
 byte-conserved from retained verification-data source. Its control already
 contained the actual C7/emitter/effect changes from 5cf644298b95940b6499c52af1260dfdb609e7e0.
 This composition changes ancestry and documentation only.
@@ -19,7 +19,7 @@ edc41b7e with the extraction staged, in the original checkout paths. It does
 not become execution at a later committed HEAD. That paired run emitted
 43 nodes and 46 declared digests per spelling, passed all 37 check-data
 entries and rejected a changed Core form in both check-data replay and the
-actual Gravity resolved verifier with C6-VERIFY. Thirty-four complete data
+actual Uniform resolved verifier with C6-VERIFY. Thirty-four complete data
 pairs and thirty-four serialized-text pairs matched; declared identity hashes,
 actual C5 parent joins and source-key bookends verified. The explicit decimal
 host view retained unscaled 125 and scale 2. These are development observations.

@@ -1,7 +1,7 @@
 # Exact OWN positive controller binding
 
 Source preparation only. The frozen child is the single
-`real-owner-gravity-prefix-passes-fresh-replay` selector from `05e9f833`, tree
+`real-owner-uniform-prefix-passes-fresh-replay` selector from `05e9f833`, tree
 `3d115ebedfcd23078d3981a43bb1453c10c30095`. Its reviewed ten-selector patch
 and PR579 remain unchanged; all ten genuine selectors remain UNRUN.
 
@@ -22,7 +22,7 @@ ancestry are preserved without importing their superseded trees.
 
 ## Implementation and port boundary
 
-`bootstrap/clojure/test/gravity/artifact_pipeline/parent_controller.clj`
+`bootstrap/clojure/test/uniform/artifact_pipeline/parent_controller.clj`
 implements one outer lifecycle with explicit captured port function values.
 It fixes the selector, child argv, source commit/tree and tracked-input
 inventory. The supplied observation must exactly match the request's CWD,

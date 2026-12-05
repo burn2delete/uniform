@@ -6,8 +6,8 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`clojure -M:gravity profile-distributed-ai` emits
-`:gravity/stage0-distributed-ai-profile-artifact` for `:distributed` and
+`clojure -M:uniform profile-distributed-ai` emits
+`:uniform/stage0-distributed-ai-profile-artifact` for `:distributed` and
 `:ai` fixtures.
 
 The artifact carries the P1 manifest forward and adds an effect/capability
@@ -16,8 +16,8 @@ fixture, replay proof status, and capability-based proof table for P9 and P10.
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-distributed-ai-ai.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-distributed-ai-distributed.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-distributed-ai-ai.uform`
 
 ## Rejected Diagnostics
 

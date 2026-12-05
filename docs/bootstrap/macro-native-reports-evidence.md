@@ -11,10 +11,10 @@ establishes this source's integration eligibility.
 
 Independent ownership review identifies two remaining native macro-stage rule
 bodies: c4-macro-capability-proof in component 00028 and c4-macro-validate! in
-00029. Move their nine predicates and ordered refusal mapping to gravity.macro.
+00029. Move their nine predicates and ordered refusal mapping to uniform.macro.
 The large earlier constructor in 00029 is shadowed by the active 00869 adapter;
-it is not the extraction target. Existing Gravity macro code remains the
-semantic expansion owner, while gravity.macro-expansion and c4-macro-evidence
+it is not the extraction target. Existing Uniform macro code remains the
+semantic expansion owner, while uniform.macro-expansion and c4-macro-evidence
 remain explicit hosted compatibility/projection layers.
 
 ## API, artifacts and dependency direction
@@ -43,7 +43,7 @@ C4-SIZE remains historical catalog data; comparison-ready is a readiness label.
 ## Acceptance and evidence
 
 The accepted compiler-c4-macro-engine fixtures and rejected compiler-c4 corpus
-exist in paired .gravity/.qst forms. This increment must emit real native report
+exist in paired .uform/.qst forms. This increment must emit real native report
 and diagnostic records on actual paired paths and retain full before/after data,
 source text/hash and original identity fields. Native unit inputs do not claim
 that source compilation or authentication took place. Historical committed proof
@@ -74,7 +74,7 @@ patches are not exercised or adopted.
 
 ## Implementation and initial local evidence
 
-The two original rule bodies now live in gravity.macro, with only name/arglist
+The two original rule bodies now live in uniform.macro, with only name/arglist
 changes and explicit diagnostic-catalog, proof and failure Var ports. Catalog
 lookup stays at its original expression position; proof/failure Vars resolve
 their current functions in operator position. The two original Bootstrap names

@@ -51,8 +51,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Incorporated Attempt-14 decision
 
@@ -64,7 +64,7 @@ name             sh07-canonical-text-compare
 positional arity 2
 effects          #{}
 capabilities     #{}
-input            [left right], exactly two admitted Gravity strings
+input            [left right], exactly two admitted Uniform strings
 output           one canonical integer in {-1, 0, 1}
 schema           [:fn [:string :string] [:enum -1 0 1]]
 semantics        unsigned lexicographic comparison of UTF-8(left), UTF-8(right)

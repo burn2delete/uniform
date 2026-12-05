@@ -9,8 +9,8 @@ this increment. The integration base is main
 effects and diagnostics candidates; their CI failures remain separate history.
 
 Four existing bodies move from
-bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj
-into gravity.runtime: execute-function-scoped, execute-function, artifact-invoke
+bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj
+into uniform.runtime: execute-function-scoped, execute-function, artifact-invoke
 and execute-plan. They own function lookup, argument/recur arity control, module
 dispatch, runtime-artifact invocation and the existing stdout/result record.
 The stage imports no namespace. Its contract declares each API's exact operation
@@ -41,9 +41,9 @@ committed head or migration authority bookends.
 
 Both actual hello source spellings compile to Stage2 plans and execute through
 the existing runner. The plan record and direct function call both print
-Hello Gravity followed by newline. Both preserve plan ID
+Hello Uniform followed by newline. Both preserve plan ID
 sha256:34670558f69c8d83bfa8c73dc0d2135f47c29211caaac6dd9ad7c22889837bf9.
-The actual current Gravity runtime source also compiles; its formatting function
+The actual current Uniform runtime source also compiles; its formatting function
 is invoked through the existing runtime-artifact route and returns prefix A B
 followed by newline. This is hosted seed execution, not generated native code,
 backend support or a canonical runtime manifest.
@@ -63,7 +63,7 @@ explicit callback bindings and verifies the remaining kernel suffix byte for
 byte. Initial temporary extraction assertions stopped before project writes:
 the first text splitter also matched a defn example inside a diagnostic string.
 A startup attempt with a missing newly required namespace failed before any
-Gravity compiler or runtime program executed. The logs/reports are retained.
+Uniform compiler or runtime program executed. The logs/reports are retained.
 The corrected top-level extraction produced the reported successful after run;
 no failed semantic execution, denied native action or source-authority pin was
 retried or renewed.
@@ -77,14 +77,14 @@ production context.
 ## Tests and registration
 
 The focused suite covers real paired source execution/plan identity/diagnostics,
-actual Gravity runtime formatting, native denial before hostile plan lookup,
+actual Uniform runtime formatting, native denial before hostile plan lookup,
 registered/module/B51 gate ordering, denial before binding, module dispatch,
 artifact-plan removal with context retention and private/public Var interposition.
 Mock scope markers exercise control flow only; they are not native handles or
 admission proofs. Existing exact binder/recur and artifact-str regressions run
 without invoking historical authenticated compositions.
 
-The exact EDN/JSON association records gravity.runtime / sh-runtime / SH-19,
+The exact EDN/JSON association records uniform.runtime / sh-runtime / SH-19,
 the real Bootstrap consumer and its standalone pipeline test. Ownership tests
 reject missing/forged namespace, owner, consumer, test and registration entries.
 Primary component counts and the existing leaf catalog are unchanged.
@@ -134,7 +134,7 @@ check.
 ## Unsupported boundaries
 
 This is temporary Clojure invocation machinery for existing compiled plans.
-Gravity retains language/runtime semantics; existing native/module/Reader/B51
+Uniform retains language/runtime semantics; existing native/module/Reader/B51
 holders retain authority. The API does not authenticate arbitrary native plans
 or callback maps, classify runtime families/services, supply full R1/R4/R11/R12
 conformance, grant effects/capabilities, sanitize public output, or perform

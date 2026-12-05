@@ -11,10 +11,10 @@ Integrated Attempt 32 requires the host admission boundary to preflight the
 outer request and nested carrier, reconstruct local authority, check immutable
 pins, compare and validate the supplied nested carrier, authenticate both
 independent census certificates and every M0/M1/M2/M3/S30/root join, resolve
-the selected public root, and only then enter Gravity with a private runtime
+the selected public root, and only then enter Uniform with a private runtime
 context.
 
-The authentic Root-1 path reaches Gravity but exhausts its unchanged
+The authentic Root-1 path reaches Uniform but exhausts its unchanged
 8,388,608-transition machine budget while repeating the nested executable-
 carrier, digest, certificate, and join proof that admission already completed.
 This decision permits exactly Root 1 and Root 6 to consume a private,
@@ -28,13 +28,13 @@ checks.
 This is the narrowed successor required by the terminal rejection of version
 1. The candidate changes only this report and its standalone provisional
 evidence artifact. It contains no implementation, test, fixture, certificate,
-carrier, pin, proof-contract, runtime, Gravity source, or roadmap change.
+carrier, pin, proof-contract, runtime, Uniform source, or roadmap change.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-once-per-invocation-nested-validation-architecture-v2",
   "invariant_family": "architecture/self-hosting-sh07-b51-runtime-validation-v2",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-once-per-invocation-nested-validation-architecture-v2.md",
@@ -85,7 +85,7 @@ The governing contracts are `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`, `D9`,
 `BOOT7`, `BOOT8`, `TEST10`, `TEST11`, `TEST13`,
 `docs/self-hosting-slice-backlog.md`, `docs/workstream-governance.md`,
 `docs/workstream-ledger-v2.md`, `contracts/workstream-governance.json`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Exact host admission proof boundary
 
@@ -96,14 +96,14 @@ bound by identity.
 | Host layer | Exact fact established | Fact not established |
 | --- | --- | --- |
 | Attempt-32 preflight | The outer root is a bounded map with bounded root-key scalars; the executable coordinate is located without descending into values; the placeholder outer projection is within 65,536 collections; the complete nested value is within the fixed node, depth, width, scalar, and 524,288 collection bounds; its seven plan buckets and residual each remain within 65,536 and partition the total. | No outer product is semantically authentic. Bounded, map-shaped, or present does not mean valid. |
-| Fixed outer coordinates | The outer key set, artifact, schema version, scope, predecessor executable-closure id, and map type of the seven noncarrier products satisfy `p15-s23-sh07-b51-v4-raw-joins-valid?`. | The authenticated SH-06 request/report/artifact, fresh SH-06 binding, predecessor descriptor body, predecessor contract, raw observation, and physical invocation have not passed their Gravity semantic predicates. |
+| Fixed outer coordinates | The outer key set, artifact, schema version, scope, predecessor executable-closure id, and map type of the seven noncarrier products satisfy `p15-s23-sh07-b51-v4-raw-joins-valid?`. | The authenticated SH-06 request/report/artifact, fresh SH-06 binding, predecessor descriptor body, predecessor contract, raw observation, and physical invocation have not passed their Uniform semantic predicates. |
 | Nested authority | Local products were constructed without consulting supplied authority, matched immutable host pins, and produced one local nested carrier. The supplied nested carrier is byte/value equal to it and passes the complete closed carrier, certificate-pair, M0, M1, seven M2, M3-v2, S30, semantic-root, physical/category census, route, owner, and join validation required by Attempt 32. | The distinct outer raw adapter request is not equal to local nested authority and none of its unvalidated fields becomes authentic. |
 | Selected invocation | The selected root record, owner, public function, plan, and arity match local products. For an eligible receipt, the exact argument vector is bound and argument zero is identical to the supplied raw object; the nested value reached from that raw object is identical to the supplied nested carrier. | Root-specific request semantics, results, diagnostics, digest resolutions, templates, verifier products, and outer product validity are not host answers. |
 
 The private receipt projects only the nested-authority layer plus the selected-
 invocation identity required to prevent replay. Preflight and shallow-coordinate
 facts retain their own limited meanings. The complete outer semantic predicates
-remain Gravity-owned and are not receipt facts.
+remain Uniform-owned and are not receipt facts.
 
 For a nested public Root-1 invocation, the first three layers remain the live
 top-level admission proof. The fourth layer is freshly rebound to the invoked
@@ -154,8 +154,8 @@ Every public invocation retains this fail-closed order:
    identity; then mint exactly one private invocation object and one role-
    specific receipt in the existing fresh runtime-token context. Other
    selected top-level roots mint no validation receipt.
-6. Invoke the selected Gravity root with the exact admitted argument vector.
-   Gravity still performs every outer and request-specific predicate described
+6. Invoke the selected Uniform root with the exact admitted argument vector.
+   Uniform still performs every outer and request-specific predicate described
    below. If execution enters the exact public Root-1 definition through an
    authenticated nested call, the ordinary function-entry boundary creates a
    new Root-1 invocation object and receipt under the separate caller-blind law
@@ -167,7 +167,7 @@ Every public invocation retains this fail-closed order:
 No receipt exists when steps 1 through 4 fail. A host-admissible but
 semantically malformed outer product may pass the shallow coordinate layer and
 therefore reach step 5; this is expected. Such a receipt conveys no validity
-for that outer product, and Gravity must reject it through the same predicate,
+for that outer product, and Uniform must reject it through the same predicate,
 envelope, diagnostic, output state, and external-call state as the reference
 path. Synchronous cleanup still runs whether the receipt was never reached,
 successfully consumed, or rejected at lookup.
@@ -209,7 +209,7 @@ exactly these 21 keys:
 Its fixed header is:
 
 ```text
-:artifact       :gravity/sh07-b51-nested-validation-receipt-v2
+:artifact       :uniform/sh07-b51-nested-validation-receipt-v2
 :schema-version 2
 :role           exactly :root1-producer or :root6-independent-verifier
 :fact-projection exactly one role-specific value defined below
@@ -220,8 +220,8 @@ invoked public root; for a top-level call this is the selected root, and for a
 nested call it is the exact entered public Root-1 definition:
 
 ```text
-Root 1 :gravity/sh07-b51-attempt32-r1-nested-carrier-facts-v2
-Root 6 :gravity/sh07-b51-attempt32-r6-nested-carrier-facts-v2
+Root 1 :uniform/sh07-b51-attempt32-r1-nested-carrier-facts-v2
+Root 6 :uniform/sh07-b51-attempt32-r6-nested-carrier-facts-v2
 ```
 
 `:root-ordinal`, `:root-function`, and `:root-arity` are copied from the exact
@@ -246,7 +246,7 @@ invocation and must be dropped in `finally`; weak cleanup is only a secondary
 defense, and a cleared reference always rejects.
 
 The receipt is never serialized, canonicalized, hashed into a semantic id,
-placed in the carrier or runtime plan, returned to Gravity, written to a public
+placed in the carrier or runtime plan, returned to Uniform, written to a public
 trace, embedded in a diagnostic, or accepted back from a caller. The augmented
 runtime gains no receipt field or general query handle. It retains only its
 existing opaque token/boundary and Attempt-32 runtime products; the private
@@ -351,7 +351,7 @@ entering the public Root-1 body and invalidated and removed in a callee-local
 live. A failed identity or provenance check rejects before Root-1 execution and
 cannot fall back to another implementation.
 
-## Sole Gravity access seam
+## Sole Uniform access seam
 
 The successor may add exactly one compiler-internal builtin:
 
@@ -402,14 +402,14 @@ successful compare-and-set returns literal `true`. Wrong arity remains
 `L2-BUILTIN-ARITY`; missing, stale, consumed, invalid, cross-role, cross-thread,
 cross-invocation, wrong-root, wrong-plan, wrong-runtime, cloned, replaced, or
 unauthenticated state remains `L2-BUILTIN-ERROR`. There is no false result or
-fallback. No host exception becomes a Gravity semantic result.
+fallback. No host exception becomes a Uniform semantic result.
 
 The builtin returns no ids, profiles, certificates, fields, maps, diagnostics,
 branch choices, output values, or semantic answers. `true` means only the
 role-specific nested fact projection was established for this exact public-
 function invocation.
 
-The empty effect and capability sets describe Gravity-visible semantics. The
+The empty effect and capability sets describe Uniform-visible semantics. The
 private registry lookup and compare-and-set are bounded `:trusted-runtime`
 bookkeeping inside the already declared host boundary, must be counted in the
 evidence record, and grant no source effect or capability. This is proof-sharing
@@ -524,7 +524,7 @@ values, digest requests, diagnostics, output, and atomicity remain unchanged.
 ## Outer and request facts Root 1 must still prove
 
 Neither object identity nor the receipt authenticates any of these outer facts;
-the named Gravity predicates remain executable on every Root-1 path:
+the named Uniform predicates remain executable on every Root-1 path:
 
 - the complete authenticated SH-06 request, verification report, resolution
   artifact, analysis, lineage, provenance, module projection, lexical-scope
@@ -540,7 +540,7 @@ the named Gravity predicates remain executable on every Root-1 path:
   through `sh07-b51-physical-invocation-shape?`.
 
 The outer exact keys, artifact, schema, scope, and request header also remain
-checked in Gravity even though the host used their shallow coordinates to admit
+checked in Uniform even though the host used their shallow coordinates to admit
 the invocation. This duplication is intentional: the receipt eliminates only
 the expensive nested digest/certificate/carrier join.
 
@@ -578,7 +578,7 @@ answer for those predicates.
 Independent Root-6 evidence remains structural: checker B is rebuilt and
 replayed from its separate source/dependency closure; its source, semantic,
 executable, transcript, evidence-root, and certificate identities remain
-distinct from A; Root 6 remains separate Gravity source and plan; mutations
+distinct from A; Root 6 remains separate Uniform source and plan; mutations
 must prove B/Root-6 failure without borrowing A or Root 1.
 
 ## Facts no receipt authenticates
@@ -600,7 +600,7 @@ Neither projection authenticates:
 - broad type, effect, capability, ownership, safety, proof, roadmap,
   self-hosting, release, seed-retirement, or performance authority.
 
-The host decides no B51 semantic branch and constructs no Gravity result. It
+The host decides no B51 semantic branch and constructs no Uniform result. It
 attests only the nested authority it already must establish before entering the
 selected root.
 
@@ -689,7 +689,7 @@ The machine still rejects on entry to an iteration when the counter is
 `>= 8,388,608`; 8,388,609 is unreachable. The receipt cannot increase, reset,
 refund, partition, hide, or translate this budget. Every eval, argument,
 continuation, builtin dispatch, identity lookup, and returned-value transition
-inside Gravity is counted normally. Host admission counters remain separate
+inside Uniform is counted normally. Host admission counters remain separate
 and visible; they are not hidden machine fuel.
 
 Exactly 4,096 live frames remain legal and 4,097 rejects. Exactly 65,536
@@ -745,7 +745,7 @@ reference and successor paths:
   consumption, and cleanup counts;
 - Root-1 retained outer/request/fresh-SH06/predecessor/contract/observation/
   physical predicate counts and Root-6 retained independent predicate counts;
-- displaced nested Gravity carrier, digest-shape, canonical-hash, certificate,
+- displaced nested Uniform carrier, digest-shape, canonical-hash, certificate,
   join, route, and census call/transition counts at only the two cutpoints;
 - Root-8 selected-root, exact byte-identical public-Root-1 edge, zero Root-8-
   scoped receipt, caller-blind child Root-1 receipt, retained Root-8 general

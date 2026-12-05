@@ -128,9 +128,9 @@ Each cross-profile edge emits:
 
 ```clojure
 {:consumer {:namespace drivers.uart :profile :kernel}
- :producer {:namespace gravity.collections.vector :profile :native}
+ :producer {:namespace uniform.collections.vector :profile :native}
  :edge :facade-required
- :facade gravity.collections.stack-vector
+ :facade uniform.collections.stack-vector
  :evidence #{:no-gc :no-hidden-allocation :no-throw}
  :status :accepted}
 ```
@@ -159,17 +159,17 @@ facade or artifact boundary.
 
 ## Rejected Designs
 
-Gravity rejects profile compatibility as a linear inheritance hierarchy.
+Uniform rejects profile compatibility as a linear inheritance hierarchy.
 
-Gravity rejects importing richer source code into constrained profiles because
+Uniform rejects importing richer source code into constrained profiles because
 the backend happens to support it.
 
-Gravity rejects facades that do not state effects, capabilities, memory, runtime,
+Uniform rejects facades that do not state effects, capabilities, memory, runtime,
 and safety evidence.
 
-Gravity rejects artifact-only outputs treated as source imports.
+Uniform rejects artifact-only outputs treated as source imports.
 
-Gravity rejects cross-profile edges hidden by macros.
+Uniform rejects cross-profile edges hidden by macros.
 
 ## Conformance Criteria
 

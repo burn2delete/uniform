@@ -10,14 +10,14 @@ Status: complete (stage0 B14 backend conformance document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-matrix-b14-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-matrix-b14-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d111-b14-backend-conformance-proof.edn`
 
 The `backend-b14-conformance-document` command emits
-`:gravity/stage0-b14-backend-conformance-document-artifact` from the current
+`:uniform/stage0-b14-backend-conformance-document-artifact` from the current
 P07-T06 backend test-matrix artifact. It records the backend-test input, suite
 manifest, fixture coverage record, 11 targets, 27 fixture families, target
 availability matrix, 11 positive lowering results, 10 exact negative
@@ -29,13 +29,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b14-conformance-document bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity
+clojure -M:uniform backend-b14-conformance-document bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b14-backend-conformance-document-artifact,
+{:kind :uniform/stage0-b14-backend-conformance-document-artifact,
  :task "P07-D111",
  :artifact-id "sha256:00ec7dd8ef1fcfd1487b473ff1c2389ad0db0781e143cdf8313f83186e055052",
  :document-set ["B14"],
@@ -64,7 +64,7 @@ clojure -M -e <extract B14 artifact summary>
 ```
 
 ```text
-command -v gravity-backend-conformance
+command -v uniform-backend-conformance
 not available in current environment
 ```
 
@@ -113,6 +113,6 @@ suite manifest, fixture coverage, target availability, positive and negative
 results, semantic comparisons, metadata preservation, artifact manifest
 validation, nondeterminism replay, evidence-pack consumption, release-review
 consumption, and stable B14 diagnostics. The current environment does not
-provide `gravity-backend-conformance`, so this does not claim external backend
+provide `uniform-backend-conformance`, so this does not claim external backend
 target execution, production release readiness, signing, packaging, or
 deployment.

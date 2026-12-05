@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/compile-time-evaluation.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-compile-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/compile-time-evaluation.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/compile-time-evaluation.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-compile-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/compile-time-evaluation.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'compile.time
                     :conformance-status :complete
                     :missing-families []
@@ -38,25 +38,25 @@
                                               :build/write-artifact
                                               :build/model-call}
                     :capability-basis :metadata-build-grants}
- :rejected-diagnostics [{:fixture "typed-compile-pure-effect.gravity"
+ :rejected-diagnostics [{:fixture "typed-compile-pure-effect.uform"
                          :diagnostic "L12-PURE-EFFECT"}
-                        {:fixture "typed-compile-build-grant.gravity"
+                        {:fixture "typed-compile-build-grant.uform"
                          :diagnostic "L12-BUILD-GRANT"}
-                        {:fixture "typed-compile-hermetic-input.gravity"
+                        {:fixture "typed-compile-hermetic-input.uform"
                          :diagnostic "L12-HERMETIC-INPUT"}
-                        {:fixture "typed-compile-nondeterminism.gravity"
+                        {:fixture "typed-compile-nondeterminism.uform"
                          :diagnostic "L12-NONDETERMINISM"}
-                        {:fixture "typed-compile-const-representation.gravity"
+                        {:fixture "typed-compile-const-representation.uform"
                          :diagnostic "L12-CONST-REPRESENTATION"}
-                        {:fixture "typed-compile-generated-illegal.gravity"
+                        {:fixture "typed-compile-generated-illegal.uform"
                          :diagnostic "L12-GENERATED-ILLEGAL"}
-                        {:fixture "typed-compile-phase-capture.gravity"
+                        {:fixture "typed-compile-phase-capture.uform"
                          :diagnostic "L12-PHASE-CAPTURE"}
-                        {:fixture "typed-compile-cache-unsafe.gravity"
+                        {:fixture "typed-compile-cache-unsafe.uform"
                          :diagnostic "L12-CACHE-UNSAFE"}
-                        {:fixture "typed-compile-secret-leak.gravity"
+                        {:fixture "typed-compile-secret-leak.uform"
                          :diagnostic "L12-SECRET-LEAK"}
-                        {:fixture "typed-compile-fuel.gravity"
+                        {:fixture "typed-compile-fuel.uform"
                          :diagnostic "L12-FUEL"}]
  :validation [{:command "clojure -M:test"
                :result "19 tests, 771 assertions, 142 rejected fixtures"}

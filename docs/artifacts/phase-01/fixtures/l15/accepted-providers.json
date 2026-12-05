@@ -7,7 +7,7 @@
       "id": "grant.build.schema",
       "phase": ":build",
       "principal": ":package/app",
-      "provider": "gravity.fs/hermetic-input",
+      "provider": "uniform.fs/hermetic-input",
       "scope": {
         "paths": [
           "schemas/*"
@@ -21,7 +21,7 @@
       "id": "grant.runtime.config",
       "phase": ":runtime",
       "principal": ":package/app",
-      "provider": "gravity.fs/posix",
+      "provider": "uniform.fs/posix",
       "scope": {
         "paths": [
           "config/*"
@@ -35,7 +35,7 @@
       "id": "grant.math.sin",
       "phase": ":runtime",
       "principal": ":package/app",
-      "provider": "gravity.math.elementary/default",
+      "provider": "uniform.math.elementary/default",
       "scope": {
         "functions": [
           ":math/sin"
@@ -63,7 +63,7 @@
       "id": "grant.math.cos",
       "phase": ":runtime",
       "principal": ":package/app",
-      "provider": "gravity.math.elementary/default",
+      "provider": "uniform.math.elementary/default",
       "scope": {
         "functions": [
           ":math/cos"
@@ -74,7 +74,7 @@
   "kind": "capability-provider-manifest",
   "providers": [
     {
-      "artifact_schema": ":gravity.provider/fs-build-v1",
+      "artifact_schema": ":uniform.provider/fs-build-v1",
       "blocking": false,
       "build_effects": [
         ":build/read-file"
@@ -82,17 +82,17 @@
       "concurrency": ":single-build-task",
       "conformance": {
         "status": ":passed",
-        "suite": ":gravity.conformance/fs-build"
+        "suite": ":uniform.conformance/fs-build"
       },
       "contracts": [
-        "gravity.contracts/FileInputProvider"
+        "uniform.contracts/FileInputProvider"
       ],
       "determinism": ":content-addressed",
       "failure_types": [
         "ProviderDenied",
         "InputMissing"
       ],
-      "id": "gravity.fs/hermetic-input",
+      "id": "uniform.fs/hermetic-input",
       "implements": [
         ":fs/read"
       ],
@@ -112,23 +112,23 @@
       "version": "1.0.0"
     },
     {
-      "artifact_schema": ":gravity.provider/fs-runtime-v1",
+      "artifact_schema": ":uniform.provider/fs-runtime-v1",
       "blocking": true,
       "build_effects": [],
       "concurrency": ":thread-safe",
       "conformance": {
         "status": ":passed",
-        "suite": ":gravity.conformance/fs-runtime"
+        "suite": ":uniform.conformance/fs-runtime"
       },
       "contracts": [
-        "gravity.contracts/FileSystem"
+        "uniform.contracts/FileSystem"
       ],
       "determinism": ":host-filesystem-state",
       "failure_types": [
         "ProviderDenied",
         "IoError"
       ],
-      "id": "gravity.fs/posix",
+      "id": "uniform.fs/posix",
       "implements": [
         ":fs/read",
         ":fs/write"
@@ -151,22 +151,22 @@
       "version": "1.0.0"
     },
     {
-      "artifact_schema": ":gravity.provider/math-v1",
+      "artifact_schema": ":uniform.provider/math-v1",
       "blocking": false,
       "build_effects": [],
       "concurrency": ":pure",
       "conformance": {
         "status": ":passed",
-        "suite": ":gravity.conformance/elementary-math"
+        "suite": ":uniform.conformance/elementary-math"
       },
       "contracts": [
-        "gravity.contracts/ElementaryMath"
+        "uniform.contracts/ElementaryMath"
       ],
       "determinism": ":declared-numeric-mode",
       "failure_types": [
         "ApproximationError"
       ],
-      "id": "gravity.math.elementary/default",
+      "id": "uniform.math.elementary/default",
       "implements": [
         ":math/sin",
         ":math/cos"
@@ -189,17 +189,17 @@
       "version": "1.0.0"
     },
     {
-      "artifact_schema": ":gravity.provider/memory-v1",
+      "artifact_schema": ":uniform.provider/memory-v1",
       "blocking": false,
       "build_effects": [],
       "concurrency": ":single-owner",
       "conformance": {
         "status": ":passed",
-        "suite": ":gravity.conformance/memory-region"
+        "suite": ":uniform.conformance/memory-region"
       },
       "contracts": [
-        "gravity.contracts/RegionSafety",
-        "gravity.contracts/MemorySafety"
+        "uniform.contracts/RegionSafety",
+        "uniform.contracts/MemorySafety"
       ],
       "determinism": ":scope-lifetime",
       "failure_types": [
@@ -248,7 +248,7 @@
       "scope": {
         "path": "schemas/user.json"
       },
-      "selected_provider": "gravity.fs/hermetic-input",
+      "selected_provider": "uniform.fs/hermetic-input",
       "selection_order": [
         ":source-annotation",
         ":package-manifest",
@@ -279,7 +279,7 @@
       "scope": {
         "path": "config/app.edn"
       },
-      "selected_provider": "gravity.fs/posix",
+      "selected_provider": "uniform.fs/posix",
       "selection_order": [
         ":source-annotation",
         ":package-manifest",
@@ -310,7 +310,7 @@
       "scope": {
         "function": ":math/sin"
       },
-      "selected_provider": "gravity.math.elementary/default",
+      "selected_provider": "uniform.math.elementary/default",
       "selection_order": [
         ":source-annotation",
         ":package-manifest",
@@ -372,7 +372,7 @@
       "scope": {
         "function": ":math/cos"
       },
-      "selected_provider": "gravity.math.elementary/default",
+      "selected_provider": "uniform.math.elementary/default",
       "selection_order": [
         ":source-annotation",
         ":package-manifest",

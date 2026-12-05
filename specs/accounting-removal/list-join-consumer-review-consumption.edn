@@ -55,7 +55,7 @@
  :schema-version 1,
  :helper-history
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name list-if-join-input,
    :historical-present true,
    :historical-form-sha256
@@ -65,7 +65,7 @@
    :historical-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name invoke-c7,
    :historical-present true,
    :historical-form-sha256
@@ -75,7 +75,7 @@
    :historical-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :name sh08-helper,
    :historical-present true,
    :historical-form-sha256
@@ -85,7 +85,7 @@
    :historical-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :name leaf,
    :historical-present true,
    :historical-form-sha256
@@ -95,7 +95,7 @@
    :historical-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :name runtime,
    :historical-present true,
    :historical-form-sha256
@@ -105,7 +105,7 @@
    :historical-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :name typed-catch-runtime-projection,
    :historical-present true,
    :historical-form-sha256
@@ -116,12 +116,12 @@
    :semantic-equivalence :not-inferred}],
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :entry "100644 blob c67c86e786c02c07ab00614acbdce3640e458dfd",
    :sha256
    "d18ebccf0382726fa02bdcea0683b93a348ad8cad3c7cd05b427be770971595f"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :entry "100644 blob 9a456d410b9fbe4b451ea78d5184fcb87ca1fc4a",
    :sha256
    "f15afdef6c91f20e6e228655537117db34dd1b5e28dc103a7c4c5769b17912d5"}
@@ -222,7 +222,7 @@
   :no-held-retry],
  :restorations
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :name body-list-if-join-development-kernel,
    :parent 11,
    :restored 16,
@@ -241,8 +241,8 @@
    :raw-byte-identity true,
    :comments-preserved true}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
-   :name current-gravity-list-if-join-lowering-development-kernel,
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   :name current-uniform-list-if-join-lowering-development-kernel,
    :parent 22,
    :restored 27,
    :restored-assertions

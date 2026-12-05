@@ -10,14 +10,14 @@ Status: complete (stage0 B5 JVM backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b5-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b5-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d102-b5-jvm-backend-proof.edn`
 
 The `backend-b5-jvm-document` command emits
-`:gravity/stage0-b5-jvm-backend-document-artifact` from the current P07-T03
+`:uniform/stage0-b5-jvm-backend-document-artifact` from the current P07-T03
 hosted lowering artifact. It records B5 classfile/JVM target pinning, class and
 module model, Java source and module descriptors, JAR/module artifact records,
 Java interop descriptors, nullability and exception translation, reflection and
@@ -29,13 +29,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b5-jvm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b5-jvm-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b5-jvm-backend-document-artifact,
+{:kind :uniform/stage0-b5-jvm-backend-document-artifact,
  :task "P07-D102",
  :artifact-id "sha256:cd31fb185a1936f408d0ef6f666265c8ee7554ba9c3a9fb27710407f4292ca76",
  :document-set ["B5"],
@@ -61,25 +61,25 @@ sha256:e9637572a955ba204d3722d80ac1deb17863fa7910c0ffc1725fdbc0fedec0c1
 ```
 
 ```text
-javac --release 21 -d /tmp/gravity-p07-b5-classes /tmp/gravity-p07-b5-src/module-info.java /tmp/gravity-p07-b5-src/gravity/stage0/Hosted.java
+javac --release 21 -d /tmp/uniform-p07-b5-classes /tmp/uniform-p07-b5-src/module-info.java /tmp/uniform-p07-b5-src/uniform/stage0/Hosted.java
 passed
 ```
 
 ```text
-jar --create --file /tmp/gravity-p07-b5.jar -C /tmp/gravity-p07-b5-classes .
+jar --create --file /tmp/uniform-p07-b5.jar -C /tmp/uniform-p07-b5-classes .
 passed
 ```
 
 ```text
-jar --list --file /tmp/gravity-p07-b5.jar
+jar --list --file /tmp/uniform-p07-b5.jar
 META-INF/
 META-INF/MANIFEST.MF
 module-info.class
-gravity/
-gravity/stage0/
-gravity/stage0/Hosted$GravityPanic.class
-gravity/stage0/Hosted$Resource.class
-gravity/stage0/Hosted.class
+uniform/
+uniform/stage0/
+uniform/stage0/Hosted$UniformPanic.class
+uniform/stage0/Hosted$Resource.class
+uniform/stage0/Hosted.class
 ```
 
 ```text

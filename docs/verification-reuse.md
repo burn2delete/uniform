@@ -33,11 +33,11 @@ reconciliation for the dashboard collector; this assessment corrects that gap.
 
 | ID | Exact boundary and files | Dependency and acceptance | Current disposition |
 | --- | --- | --- | --- |
-| RV1 | `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/resolution-construction-inputs.clj`; later Resolve construction proof and public verifier | Any additional Macro check elision requires transitive live-plan, dynamic-dispatch and AE identity stability, plus mutation observation across the whole proposed reuse seam. Same logical parent is insufficient. Preserve error order, fallback, invocation/transaction isolation and fresh public/tamper checks. | **Partial.** PR396's construction reuse is present at `d00cc2d5`; PR469/477 cover their named necessity decisions and PR480/483 the structural calculation and load repair. PR493 at `e5d0bacd` closes the concrete after-Resolve parent-mutation control with genuine positive/public verification and rejection evidence. It does not prove whole-report equivalence or every retained repeat necessary. Transitive live-plan, Reader invocation, AE/dispatch and closed-over-state equivalence, or a complete necessity decision, remain open. |
-| RV1-LDR | `sh01_development_loop_wiring.clj` and its test under `bootstrap/clojure/test/gravity/self_hosting/` | Establish a conservative resource-dispatch boundary for context and compiler-bound ClassLoaders before startup lookup or cache admission. Resource mutation, URL addition and unknown-delegation controls must preserve fresh fallback. This is a runtime prerequisite, not Macro check-elision authority. | **Closed for this resource-dispatch prerequisite.** Reviewed fallback and controls integrated through PR452 at `7ae18ee6`. This supplies no in-memory class identity or whole-RV1 proof and is not an additional original outcome counted toward a percentage. |
-| RV2 | `contracts/stage0-incremental-test-dependencies.edn`; `sh01_component_test_dependencies.clj`, `sh01_impact_test_planner.clj`, `sh01_development_loop_wiring.clj` and the latter two test files under `bootstrap/clojure/test/gravity/self_hosting/` | Re-audit the pure Reader artifact-identity facade, five nested files and test; bind existing runners/contracts/classpath/inventories/shadows/runtime. Demonstrate a real test producer, unrelated docs/test-body reuse with original provenance, consumed-input invalidation, and preserved fresh policies. | **Partial.** Corrected Reader closure integrated through PR432 at `6e49d6f8`; PR461 at `e93322ef` supplies the actual supported-leaf miss/hit/invalidation proof. Both bootstrap-dependent compatibility selections still need complete runtime read/effect closure, a reviewed representation and separately attributed producer/reuse/invalidation evidence, or proof that their repeats are necessary. Full-repository fallback and audit inventories do not close that obligation. |
+| RV1 | `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/resolution-construction-inputs.clj`; later Resolve construction proof and public verifier | Any additional Macro check elision requires transitive live-plan, dynamic-dispatch and AE identity stability, plus mutation observation across the whole proposed reuse seam. Same logical parent is insufficient. Preserve error order, fallback, invocation/transaction isolation and fresh public/tamper checks. | **Partial.** PR396's construction reuse is present at `d00cc2d5`; PR469/477 cover their named necessity decisions and PR480/483 the structural calculation and load repair. PR493 at `e5d0bacd` closes the concrete after-Resolve parent-mutation control with genuine positive/public verification and rejection evidence. It does not prove whole-report equivalence or every retained repeat necessary. Transitive live-plan, Reader invocation, AE/dispatch and closed-over-state equivalence, or a complete necessity decision, remain open. |
+| RV1-LDR | `sh01_development_loop_wiring.clj` and its test under `bootstrap/clojure/test/uniform/self_hosting/` | Establish a conservative resource-dispatch boundary for context and compiler-bound ClassLoaders before startup lookup or cache admission. Resource mutation, URL addition and unknown-delegation controls must preserve fresh fallback. This is a runtime prerequisite, not Macro check-elision authority. | **Closed for this resource-dispatch prerequisite.** Reviewed fallback and controls integrated through PR452 at `7ae18ee6`. This supplies no in-memory class identity or whole-RV1 proof and is not an additional original outcome counted toward a percentage. |
+| RV2 | `contracts/stage0-incremental-test-dependencies.edn`; `sh01_component_test_dependencies.clj`, `sh01_impact_test_planner.clj`, `sh01_development_loop_wiring.clj` and the latter two test files under `bootstrap/clojure/test/uniform/self_hosting/` | Re-audit the pure Reader artifact-identity facade, five nested files and test; bind existing runners/contracts/classpath/inventories/shadows/runtime. Demonstrate a real test producer, unrelated docs/test-body reuse with original provenance, consumed-input invalidation, and preserved fresh policies. | **Partial.** Corrected Reader closure integrated through PR432 at `6e49d6f8`; PR461 at `e93322ef` supplies the actual supported-leaf miss/hit/invalidation proof. Both bootstrap-dependent compatibility selections still need complete runtime read/effect closure, a reviewed representation and separately attributed producer/reuse/invalidation evidence, or proof that their repeats are necessary. Full-repository fallback and audit inventories do not close that obligation. |
 | RV2a | Same dependency contract; `docs/self-hosting-slice-ownership.edn`; planner test | Four existing non-slice namespaces block catalog construction on the inventory base. Add exact source-grounded owners and fresh policies for parameter Reader invocation, keyword scalar controls, staged Reader closure and token spelling. Select their existing bodies without running them as cache controls. | **Closed for the four-namespace catalog correction.** Source-grounded owners, freshness and conservative execution dispositions integrated through PR432 at `6e49d6f8`. No residual catalog gate for those four namespaces; their component/source authentication acceptance remains separate. |
-| RV3 | `bootstrap/clojure/test/gravity/self_hosting/sh15_diagnostic_boundary_test.clj` | Reuse one genuine immutable upstream case for the same diagnostic reference tests; preserve independently constructed changed-source/ordinal cases and resolved verification. | **Closed for the scoped reuse change**, integrated at `c3f35fef51a7f729c65689e4d68e5a3adb0c7f44`. Current source retains the representative delay, delayed references and explicit build counter; later accounting-test edits did not change that region. This assessment ran no C12 work and grants no current C12/product admission. |
+| RV3 | `bootstrap/clojure/test/uniform/self_hosting/sh15_diagnostic_boundary_test.clj` | Reuse one genuine immutable upstream case for the same diagnostic reference tests; preserve independently constructed changed-source/ordinal cases and resolved verification. | **Closed for the scoped reuse change**, integrated at `c3f35fef51a7f729c65689e4d68e5a3adb0c7f44`. Current source retains the representative delay, delayed references and explicit build counter; later accounting-test edits did not change that region. This assessment ran no C12 work and grants no current C12/product admission. |
 | RV4 | RV1-RV3 records, exact candidate diff, execution receipts and independent review | Close each inventory row by integrated regression evidence or a source-grounded necessary-check decision. Preserve failed, unrun and stale boundaries. | **Partial.** PR461's supported-leaf three-phase evidence step is closed on its original `9db7e9f3` tuple; finite merged increments have independent reviews and attributed receipts below. Final whole-outcome closure still requires RV1 and RV2's remaining acceptance, regression evidence, independent review and integration. No saved PASS or counts replace those gates. |
 
 Numerical reporting: **50% remains the inherited provisional estimate from
@@ -84,15 +84,15 @@ input declaration is retained for audit and regression checks, but the planner
 does not authorize narrowed cache reuse. The earlier producer and reuse results
 below retain only their original source/input scope.
 
-The opt-in is only `gravity.c2-artifact-identity-test`. Its leaf production closure is
-`bootstrap/clojure/src/gravity/c2_artifact_identity.clj` and
+The opt-in is only `uniform.c2-artifact-identity-test`. Its leaf production closure is
+`bootstrap/clojure/src/uniform/c2_artifact_identity.clj` and
 `c2_artifact_identity/{artifacts,canonical,incremental,operations,projections}.clj`.
 These files use core collection operations and supplied operation callbacks.
 The test supplies deterministic hash/graph/span callbacks and literal carriers;
-it does not load `gravity.bootstrap`, read Gravity source or authenticate C2
+it does not load `uniform.bootstrap`, read Uniform source or authenticate C2
 products. Its existing assertions explicitly reject those authority claims.
 
-The consumed runner dependency `bootstrap/clojure/src/gravity/digest.clj` is
+The consumed runner dependency `bootstrap/clojure/src/uniform/digest.clj` is
 also explicit: both the wiring and cache load it to compute identity hashes.
 Changing its implementation must invalidate reuse even if its hash outputs
 are preserved. All test code, runner code, ownership/backlog/dependency contracts and
@@ -205,7 +205,7 @@ JVM launch, proof, migration, release or self-hosting completion is claimed.
 ### Independent review correction: consumed digest implementation
 
 Subsequent parent review found a blocking omission in `2982760e`: the Reader
-closure alone omitted `gravity/digest.clj`, although both included runner
+closure alone omitted `uniform/digest.clj`, although both included runner
 namespaces require it. The earlier peer reviews and actual child results above
 remain historical evidence on the incomplete closure; they do not establish
 that a digest implementation edit would invalidate those old results.
@@ -225,7 +225,7 @@ for this runner-input correction.
 Main subsequently added `runtime_module_reads_test.clj` without a standalone
 catalog mapping. A one-selector planner control reproduced that catalog error
 without loading or running the Runtime provider. The existing source ownership
-maps `runtime.gravity` to SH-19 / `:sh-runtime`; its owner confirmed that mapping
+maps `runtime.uform` to SH-19 / `:sh-runtime`; its owner confirmed that mapping
 and required freshness. The namespace is now discoverable under that owner.
 
 Its established source execution needs the common host broker, host-exclusive
@@ -273,8 +273,8 @@ completion stay open.
 ## Compatibility loader closure audit
 
 Audit base: `da2d62217aa1e630f69f3bb03e4238fe92be2600`. The declarations for
-`gravity.bootstrap-compatibility.c11-test` and
-`gravity.self-hosting.sh01-compiler-pass-manifest-compatibility-test` each named
+`uniform.bootstrap-compatibility.c11-test` and
+`uniform.self-hosting.sh01-compiler-pass-manifest-compatibility-test` each named
 66 inputs, but omitted `bootstrap_impl/loader.clj`, `load_order.edn` and all
 resources loaded by that manifest. Reading the manifest and literal data-resource
 references without evaluating compiler code found 1,576 distinct component
@@ -317,11 +317,11 @@ compiler acceptance.
 
 The next RV2 unit starts at integrated source
 `688da420ea4e41572a0e7548e1ef7cd19e5b2317`. It targets only
-`gravity.self-hosting.sh01-compiler-pass-manifest-compatibility-test`.
-The test loads the real `gravity.bootstrap` facade. Its interposition of
+`uniform.self-hosting.sh01-compiler-pass-manifest-compatibility-test`.
+The test loads the real `uniform.bootstrap` facade. Its interposition of
 `compiler-pass-source-artifact` does not avoid the fixture read:
 `foundation/00790-compiler-pass-file-artifact.clj` evaluates `(slurp path)`
-before calling that function. The accepted `compiler-passes.gravity` fixture
+before calling that function. The accepted `compiler-passes.uform` fixture
 is therefore a consumed input, rather than path-valued metadata.
 
 `tools/compatibility_closure_audit.clj` records read-only source observations:
@@ -436,11 +436,11 @@ The concrete dynamic seam is the policy initializer's callback map in
 `compiler/00801-c2-artifact-identity-call.clj`. The leaf's operation validator
 and `call-entrypoint-body` check callable shape and establish invocation state;
 they do not certify an I/O-free function body. The observed default hash path
-ends in the canonical leaf and `gravity.digest`, but a static function name or
+ends in the canonical leaf and `uniform.digest`, but a static function name or
 unchanged map is not evidence that the live bindings cannot differ. No callback,
 authentication, class or invocation guard is removed to make this audit close.
 
-The distinct `:gravity/compatibility-initialization-observations-v1` format is
+The distinct `:uniform/compatibility-initialization-observations-v1` format is
 an audit representation only. It carries no cache declaration or acceptance
 token. `:authority :none`, `:closure-complete? false` and
 `:cache-narrowing-authorized? false` cannot be upgraded by caller fields.
@@ -627,7 +627,7 @@ is removed, and no whole-RV1 completion or new bootstrap reuse is admitted.
 The frozen clean source was `9db7e9f30ddf26b1c42138e7abbde04aa2214eb1`, tree
 `f9a573eaf36ff964fac4843273c73f580cea93d1`. Its consumed runner includes the
 integrated startup, manifest and resource-loader guards. The selection was only
-`gravity.c2-artifact-identity-test`, a pure artifact-identity leaf; it does not
+`uniform.c2-artifact-identity-test`, a pure artifact-identity leaf; it does not
 construct or authenticate a current-source Reader product.
 
 The reviewed private supervisor had SHA-256
@@ -710,7 +710,7 @@ the original complete receipt SHA-256 is
 `7ed7ab7a91d9ec553913dc85b6a3453c1cb511b4f8e16a241f79ce2d3a5f5dd8`.
 Its source/control bookends match, measured maximum heap is 268435456 bytes,
 and the original process completed with exit zero in 983.636125 ms. The probe
-did not load `gravity.bootstrap` or authenticate a Reader product. All eleven
+did not load `uniform.bootstrap` or authenticate a Reader product. All eleven
 recorded source/test inputs remain byte-identical in this successor; the receipt
 retains its original source attribution and was not rerun for this decision.
 
@@ -735,7 +735,7 @@ The upstream `sh06-resolution-verify-sh05` call is a separate reuse candidate;
 this local comparison does not establish stability of that call's live inputs.
 
 The current `00881-sh06-resolution-finalize-candidate.clj` already avoids an
-immediate duplicate Gravity replay after installing its freshly generated proof.
+immediate duplicate Uniform replay after installing its freshly generated proof.
 That site is not a remaining duplicate to remove. The construction helper in
 `00880-sh06-resolution-artifact-verification.clj` passes `construction? true`;
 the public contained verifier passes false. In
@@ -796,7 +796,7 @@ domain is one possible design; factoring a pure fragment can be smaller.
 
 The implementation starts with the existing `run-storage-exact?` calculation
 in `semantic_late/150856-sh05-verification-expansion-replay.clj`. Its new helper,
-`gravity/macro_run_storage.clj`, checks the same four key sets without constructing
+`uniform/macro_run_storage.clj`, checks the same four key sets without constructing
 temporary sets for native `PersistentArrayMap` values with keyword keys.
 Distinct key bits preserve set equality, including duplicate keys. It visits
 all keys before deciding even after an extra keyword, preserving later errors.
@@ -818,7 +818,7 @@ short-circuiting, malformed and odd backing arrays, duplicate keys, and actual
 aliased-array mutation. A source-based adapter model executes the actual
 expansion-stage function twice and checks the unchanged collaborator call
 order. Its collaborators are explicitly modeled; no admitted artifact or fresh
-Gravity/Reader/AE execution is claimed. The new namespace remains fresh in the
+Uniform/Reader/AE execution is claimed. The new namespace remains fresh in the
 development catalog under SH05 ownership and receives no cache opt-in.
 
 A separate native fixture allocation control used 32 measured calls with 65
@@ -964,7 +964,7 @@ boundary passed 6 / 11, and the actual receipt-predicate negatives passed
 The single genuine combined child returned NONPASS: natural exit 1, 2 GiB,
 10,315 ms supervisor elapsed, identical clean bookends, complete outer capture
 and completed cleanup with the root dead. It observed exactly one actual
-`gravity/bootstrap_impl/load_order.edn` initialization. All observed Bootstrap,
+`uniform/bootstrap_impl/load_order.edn` initialization. All observed Bootstrap,
 C11 and loader-observer roots were restored. Manifest compatibility passed
 1 test / 48 assertions. C11 compatibility passed seven assertions, then raised
 `C2-HASH` with missing field `:exact-regular-pinned-sh03-reader-source`:
@@ -975,7 +975,7 @@ failure and available diagnostic facts are retained, not promoted to a pass.
 
 The exact guard is
 `components/self-hosting-sh03-sh07/00808-sh03-reader-expected-source-byte-count.clj`
-under `bootstrap/clojure/src/gravity/bootstrap_impl/`. It binds an authenticated
+under `bootstrap/clojure/src/uniform/bootstrap_impl/`. It binds an authenticated
 Reader source identity, not a work allowance to increase for this test. The
 current accepted Reader source and the legacy C11 facade route disagree.
 The existing MIR owner is asked to identify the intended current invocation
@@ -1012,12 +1012,12 @@ construction, cache narrowing or the separately held RV1 correction.
 The legacy entrypoints have only source `[path text]` and file `[path]`
 arities. The newer public checked-Core/C11 interface is a different API; it
 cannot be substituted silently. The MIR owner released only
-`bootstrap/clojure/test/gravity/bootstrap_compatibility/c11_test.clj` for the
+`bootstrap/clojure/test/uniform/bootstrap_compatibility/c11_test.clj` for the
 following explicit facade-only correction, with all production, Reader,
 provider and codec paths retained by their existing owners.
 
 The test keeps the real Bootstrap wrapper, `c11-call`, `c11/with-operations`
-and configuration assembly. Only `gravity.c11-mir.artifact/file-artifact` is
+and configuration assembly. Only `uniform.c11-mir.artifact/file-artifact` is
 replaced by a recording oracle. The oracle captures the actual configuration
 and path, and returns a unique Object sentinel; it fabricates no C11 artifact
 fields or verifier report. Assertions cover call count, unchanged path,
@@ -1165,7 +1165,7 @@ The first actual control run on `c2da65a2`, tree `b7925f8a`, failed: two
 tests, 66 passes, one failure, zero errors, natural exit 1 at 256 MiB with
 Bootstrap absent and clean source bookends. It identified a concrete missing
 dependency: the current Reader identity test requires and calls
-`gravity.c2-lexical-validation`. Its facade and three implementation namespaces
+`uniform.c2-lexical-validation`. Its facade and three implementation namespaces
 were absent from the explicit closure. The correction binds those four files
 and permits only the three exact nested lexical paths for this existing test.
 No production implementation or other namespace admission changes.
@@ -1251,7 +1251,7 @@ Planner controls, injected operations and successful CI do not discharge that
 gate, and earlier smaller-closure evidence cannot be promoted.
 
 The separable correction sets `:freshness-required? true` for only
-`gravity.c2-artifact-identity-test` and marks its planner cache closure
+`uniform.c2-artifact-identity-test` and marks its planner cache closure
 unauthorized. Its four lexical inputs, literal dependency fence, paired owners,
 unknown-path refusals and declared-input validation remain. Parent request
 policy preserves the catalog's fresh flag despite false caller options. Child
@@ -1312,7 +1312,7 @@ created. The current residual for the expanded Reader declaration is:
 
 These are the original RV2 producer/reuse obligations and RV4 evidence
 obligations, not an optional follow-up. The [fresh-only correction](#reader-identity-fresh-only-correction)
-and [merged controls](https://github.com/burn2delete/uniform/blob/9b74ed2cb07465a2f47d2a87f618033fab4f7302/bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring_test.clj)
+and [merged controls](https://github.com/burn2delete/uniform/blob/9b74ed2cb07465a2f47d2a87f618033fab4f7302/bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring_test.clj)
 preserve a non-admitting boundary while they remain open. The broader RV2
 compatibility read/effect/representation or necessity decision, RV1's
 transitive mutation/equivalence or necessity decision, and whole RV4 remain
@@ -1321,7 +1321,7 @@ warm evidence or uncertain operations.
 
 ### RV2/RV4: offline Reader producer evidence driver
 
-`gravity.build.producer-evidence`, under `bootstrap/clojure/test/gravity/build/`,
+`uniform.build.producer-evidence`, under `bootstrap/clojure/test/uniform/build/`,
 checks retained public Reader producer captures without starting a producer,
 loading Bootstrap, acquiring a broker, probing processes, or reading cache
 state. This is the next bounded implementation of the existing RV2/RV4 evidence
@@ -1336,7 +1336,7 @@ recomputing its own hash cannot satisfy the independently pinned method. The
 capture-specific manifest is instantiated after capture; it is not the separate
 pre-execution method review or runtime admission required above.
 
-The closed `:gravity/reader-producer-method-v1` map has `:contract-sha256`,
+The closed `:uniform/reader-producer-method-v1` map has `:contract-sha256`,
 `:capture-sha256` and `:binding`. The binding contains:
 
 - `:source`: exact Git `:commit`, `:tree`, complete `:repository-identity` and
@@ -1352,7 +1352,7 @@ The closed `:gravity/reader-producer-method-v1` map has `:contract-sha256`,
   `:child-runtime-identity`: the actual-child runtime fingerprints, including
   basis, basis file, configuration, JVM arguments, environment and properties.
 
-The `:gravity/reader-producer-capture-v1` envelope repeats the binding in
+The `:uniform/reader-producer-capture-v1` envelope repeats the binding in
 `:binding-before` and `:binding-after`, retains `:producer-provenance` separately
 from `:applying-source`, and holds the complete emitted batch report as
 `:report-edn`. Its `:terminal` requires natural exit zero, no timeout, complete
@@ -1366,7 +1366,7 @@ Invoke only on explicitly supplied unrestricted artifacts:
 
 ```bash
 clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -m gravity.build.producer-evidence \
+  -M -m uniform.build.producer-evidence \
   REVIEWED_METHOD_SHA256 METHOD_EDN CONTRACT_EDN CAPTURE_EDN
 ```
 
@@ -1430,10 +1430,10 @@ exact-map comparison instead required only `:repository-identity`, rejecting
 those source-defined records unless their metadata was removed. The correction
 accepts the existing closed snapshot shapes without changing their encoding:
 
-- `:gravity/sh01-complete-repository-snapshot-v1` / `:full-content-v1`;
-- `:gravity/sh01-incremental-repository-snapshot-v2` /
+- `:uniform/sh01-complete-repository-snapshot-v1` / `:full-content-v1`;
+- `:uniform/sh01-incremental-repository-snapshot-v2` /
   `:git-index-full-content-v2`; and
-- `:gravity/sh01-incremental-repository-snapshot-v2` /
+- `:uniform/sh01-incremental-repository-snapshot-v2` /
   `:git-index-overlay-v2`, including tracked and overlay path counts.
 
 These shapes come directly from `full-repository-snapshot`,
@@ -1494,7 +1494,7 @@ and result/admission evidence remain OPEN; fresh-only policy is unchanged.
 #### Opt-in child observation connected to fresh serialization
 
 The existing child development-cache request can explicitly include
-`:observe-producer? true` for exactly `gravity.c2-artifact-identity-test`.
+`:observe-producer? true` for exactly `uniform.c2-artifact-identity-test`.
 `run-child-unit!` then observes the actual supported child runtime, declared
 input bytes, inventories, shadows, ordered classpath, runtime tools, source
 revision and complete repository snapshot before and after its existing fresh
@@ -1525,7 +1525,7 @@ of this source increment.
 
 #### Parent ownership adapter with unresolved reachability
 
-`gravity.build.parent-producer-observation/observe!` accepts a newly launched
+`uniform.build.parent-producer-observation/observe!` accepts a newly launched
 Process and forwards the caller's exact options to the canonical runner's
 three-argument `process-result`. It retains one raw ownership token and passes
 that same token exactly once. The runner owns wait, capture and finalization,
@@ -1552,7 +1552,7 @@ fresh-policy acceptance obligations remain OPEN.
 #### Fresh workload reachability and startup attribution
 
 The source trace below starts from the `:test` main entrypoint in `deps.edn`,
-with exactly `gravity.c2-artifact-identity-test`, a contained `result.edn`, and
+with exactly `uniform.c2-artifact-identity-test`, a contained `result.edn`, and
 `:observe-producer? true` in the existing development-cache options. It covers
 the observer surrounding execution, rather than treating the test body as the
 whole workload. This is a source assessment, not an observed execution.
@@ -1601,7 +1601,7 @@ real miss/hit, unrelated reuse or per-lexical-input acceptance.
 
 #### Selected observer Git ownership without protocol replacement
 
-`gravity.build.producer-git-observation/run-selected!` is a direct source seam
+`uniform.build.producer-git-observation/run-selected!` is a direct source seam
 for the exact fresh C2 selection. It supplies lifecycle hooks only while each
 `observe-fresh-producer-binding!` bookend executes. The selected test operation
 runs outside that thread binding, and normal callers bind no hooks. The new
@@ -1655,9 +1655,9 @@ producer/reuse/invalidation acceptance criteria remain unchanged and open.
 #### Supported opt-in child entrypoint and retained Git observations
 
 The existing `--development-cache` request now also accepts
-`:producer-git-binding` with schema `:gravity/rv2-git-binding-v1`, together
+`:producer-git-binding` with schema `:uniform/rv2-git-binding-v1`, together
 with `:observe-producer? true`. This route requires exactly
-`gravity.c2-artifact-identity-test`; another or mixed selection, a missing
+`uniform.c2-artifact-identity-test`; another or mixed selection, a missing
 opt-in, malformed root, unknown schema, or extra top-level lifecycle-hook data
 is rejected before dispatch. The actual binding is still revalidated against its explicit
 filesystem inputs before each Git command. Parsing this data is not method
@@ -1748,7 +1748,7 @@ complete transitive dispatch identity.
 
 #### Actual producer and consumer closure
 
-Paths below are relative to `bootstrap/clojure/src/gravity/`.
+Paths below are relative to `bootstrap/clojure/src/uniform/`.
 `components/` means `bootstrap_impl/components/`; `late/` means
 `bootstrap_impl/semantic_late/`. Unqualified numbered `008xx` filenames below
 are inside `components/self-hosting-sh03-sh07/`.
@@ -1793,7 +1793,7 @@ are inside `components/self-hosting-sh03-sh07/`.
    just the public wrapper's Var cannot enumerate those captured functions'
    transitive dependencies or mutable state.
 4. The carrier helper checks explicit Reader options first, executes
-   `sh05-macro-gravity-verifier-report`, reconstructs/verifies the Macro AE,
+   `sh05-macro-uniform-verifier-report`, reconstructs/verifies the Macro AE,
    obtains the current Macro binding and descriptor, then checks Reader
    lineage and C3 proof. `00861-sh05-macro-trace-identity-input.clj` executes
    both `sh05-verify-macro-template` and `sh05-verify-macro-resolved` for every
@@ -1859,7 +1859,7 @@ lookup ahead of invocation/carrier/source legality or suppress its diagnostic.
 #### Exact remaining elision candidates and next mutation controls
 
 These are candidate computations, not approved removals. Use the existing
-`gravity.self-hosting.resolution-parent-mutation-test` positive fixture and
+`uniform.self-hosting.resolution-parent-mutation-test` positive fixture and
 `observe-construction` seam for any genuine next comparison. Its current
 `actual-current-parent-mutation-is-rejected-after-resolve` control must remain
 intact and fresh-only. Add a distinct exact test var per candidate rather than
@@ -1910,7 +1910,7 @@ integration, release, self-hosting or performance acceptance.
 ### RV1: executable Macro fragment mutation preparation
 
 The next source increment adds seven distinct exact test vars to the existing
-`gravity.self-hosting.resolution-parent-mutation-test`. Its preparation base is
+`uniform.self-hosting.resolution-parent-mutation-test`. Its preparation base is
 `149503152d7edab3f7e638c000a553f62c54e679`; this is not a tested runtime tuple.
 The entire earlier file prefix, including
 `actual-current-parent-mutation-is-rejected-after-resolve` and

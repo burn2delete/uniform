@@ -6,14 +6,14 @@ D1, D2, D3, D8, D9, L2, L3, T1-T13, C15, BOOT8 and TEST2 govern
 this increment. Scope begins at main 6dcba8de85797f4f19b865db89e44ef4bd0c5dba;
 the implementation composes actual Ownership main
 a1174ebcaac1a8795f3a9f6f9a139f6fd4e46dda. The existing p13-tooling-proof
-builder moves from component 00349 to gravity.tooling. Its coverage-record API consumes
+builder moves from component 00349 to uniform.tooling. Its coverage-record API consumes
 explicit document/diagnostic Vars, presence and task-status operations, and
 native report data. It returns the existing coverage record without granting
 authority. Bootstrap retains compatibility and diagnostic construction.
 
 The source APIs check-evidence, execute-evidence and verify-evidence
 consume an explicit trusted invocation operation and original request/candidate
-data. The existing complete Gravity W5 tooling-conformance kernel owns static
+data. The existing complete Uniform W5 tooling-conformance kernel owns static
 evidence rules. Fresh source replay must precede exposing a private result;
 failed verification must withhold that result. Compiler and source diagnostics
 propagate unchanged. The stage requires only Clojure set helpers and does not
@@ -31,7 +31,7 @@ L2-UNKNOWN-CORE-FORM. This is nonpassing evidence, not a source execution claim.
 
 The bounded source repair must preserve the duplicate-definition guard and
 fixed compiler seed. Remove the conflicting alias while retaining both public
-predicate names; express the missing-span-key fixture using existing Gravity
+predicate names; express the missing-span-key fixture using existing Uniform
 collection operations while preserving all other keys. Compile the complete
 engine and paired complete fixtures after actual source repairs. No projected
 plan, fabricated accepted artifact, pin refresh or new seed primitive is an
@@ -43,12 +43,12 @@ acceptable substitute. The failed log remains
 The complete source now passes the existing W5 development regression: 11
 tests / 669 assertions, zero failures/errors. The conflicting alias is removed,
 retaining the original predicate and its public delegator. The other fourteen
-function-valued aliases become explicit Gravity function delegators with their
+function-valued aliases become explicit Uniform function delegators with their
 original callable arguments. This supplies named-call behavior; it does not
 claim first-class alias identity or runtime redefinition semantics. The fixed
 seed and module-definition/literal admission checks remain unchanged.
 
-The source now implements boolean negation through a private Gravity if-based
+The source now implements boolean negation through a private Uniform if-based
 helper and expresses the one short-circuit string conjunction through nested
 if forms. Both rejected fixture spellings remove only the line field using
 existing keys/vec/get/assoc/loop operations and retain every other map field.
@@ -59,7 +59,7 @@ existing development route; no source projection or synthetic plan is used.
 Each newly exposed nonpass remains recorded. The first repair still rejected
 unsupported function-valued literal aliases. The explicit-delegator repair
 exposed unsupported not in the engine and nth in the fixture helper. Replacing
-those with Gravity core expressions allowed both whole rejected fixtures to
+those with Uniform core expressions allowed both whole rejected fixtures to
 compile, while the engine then rejected its remaining and form. Replacing that
 single guard produced the successful complete regression. The first two repair
 runs each report 11 / 53 with 43 errors; the next reports 11 / 53 with 41 errors.
@@ -82,7 +82,7 @@ clean committed composition; the after producer runs with the native extraction
 before its final tests and registration. These are ordinary development
 observations, not release, migration or authoritative production bookends.
 
-The complete repaired Gravity engine compiles with 50 functions, both accepted
+The complete repaired Uniform engine compiles with 50 functions, both accepted
 fixtures with 16 and both rejected fixtures with 46. Each spelling executes
 an accepted incomplete record whose verifier gate remains blocked. Actual
 source, narrative and missing-span mutations reject W5-TC-SOURCE or
@@ -112,11 +112,11 @@ The engine source SHA is
 47a023a706d2c4264d5dac02368b3a6187b9ae35d28256fc73870bf8a103d09c;
 its plan ID is
 sha256:7e4e2a94818cea4442e19a74bca2c52943778446f30c8e38dde4892a80e8d11d.
-Execution uses the existing fixed Stage2 compiler.gravity seed, SHA
+Execution uses the existing fixed Stage2 compiler.uform seed, SHA
 57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527,
-and native Clojure gravity.runtime/component 00593. All five seed/native and
-non-executed Gravity input files match actual main a117; the repaired kernel
-matches commit 44b55. The changed Gravity emitter/runtime modules are not
+and native Clojure uniform.runtime/component 00593. All five seed/native and
+non-executed Uniform input files match actual main a117; the repaired kernel
+matches commit 44b55. The changed Uniform emitter/runtime modules are not
 executed. Inherited compiler stamps remain seed metadata, not refreshed
 compiler, migration or authentication evidence.
 
@@ -153,7 +153,7 @@ Fresh Tooling/W5/Standard Library/Ownership/Package/Runtime regressions pass
 The full engine and all four whole fixtures compile again. All nine full/text
 captures, five actual hashes/plan IDs, four native cases, body/arity/Var-read
 positions and single require delta conserve. Actual fixed-seed/native and
-non-executed Gravity inputs now bind to main d84. No failed, cancelled or
+non-executed Uniform inputs now bind to main d84. No failed, cancelled or
 earlier successful run is transferred to this new integration tuple.
 
 This complete composition needs its own exact reviews, contextual lint, own CI
@@ -182,4 +182,4 @@ accepted data does not unblock its verifier gate. This increment supplies no
 formatter, linter, REPL, LSP, debugger, dev server, registry UI, profiler, audit
 explorer, AI executor, capability grant, public CLI command, authenticated
 source/Core admission, native/backend execution, migration, release,
-self-hosting or seed retirement. It does not complete gravity.tooling.
+self-hosting or seed retirement. It does not complete uniform.tooling.

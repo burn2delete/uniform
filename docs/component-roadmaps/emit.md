@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/26010-artifact-emission-contract-and-backend-inputs.clj).
 The inspected stage0 emission contract assembles backend artifacts and lists required hashes, source maps, provenance and conformance references. Listing required records does not demonstrate real executable output. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

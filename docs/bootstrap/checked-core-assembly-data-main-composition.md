@@ -17,7 +17,7 @@ original context: control HEAD 7b3c13cd with the extraction staged in the
 original checkout paths. It is not execution at this later committed HEAD.
 Both spellings produced 43 nodes, 46 digests, 37 passing check-data entries,
 matching complete canonical/provenance preimages and actual C5 joins. A changed
-Core form failed replay data and actual Gravity resolved verification with
+Core form failed replay data and actual Uniform resolved verification with
 C6-VERIFY. Thirty-four complete and thirty-four serialized-text records matched.
 Declared hashes, source-key bookends and exact decimal scale 2 verified.
 

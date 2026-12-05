@@ -21,9 +21,9 @@ Defines concrete target emitters and the backend contract for typed artifacts.
 
 ## Phase Contract
 
-Backends consume typed, effect-annotated Gravity MIR or a declared domain IR and emit target artifacts without inventing new semantics. Every backend must preserve source spans, profile decisions, effects, capabilities, safety evidence, debug metadata, and artifact provenance.
+Backends consume typed, effect-annotated Uniform MIR or a declared domain IR and emit target artifacts without inventing new semantics. Every backend must preserve source spans, profile decisions, effects, capabilities, safety evidence, debug metadata, and artifact provenance.
 
-The phase is successful when a reviewer can answer four questions for each target: what input IR is legal, what artifact is emitted, which Gravity guarantees survive lowering, and which target limitations produce deterministic diagnostics.
+The phase is successful when a reviewer can answer four questions for each target: what input IR is legal, what artifact is emitted, which Uniform guarantees survive lowering, and which target limitations produce deterministic diagnostics.
 
 ## Shared Evidence
 

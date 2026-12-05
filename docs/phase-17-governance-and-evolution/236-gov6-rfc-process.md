@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The RFC process defines the formal review path for nontrivial Gravity changes.
+The RFC process defines the formal review path for nontrivial Uniform changes.
 It is used when a change alters stable or draft language semantics, compiler behavior, profiles, safety rules, standard-library APIs, package rules, targets, runtime services, governance policy, or ecosystem expectations.
 Small editorial changes can use ordinary review, but semantic changes require an RFC record.
 

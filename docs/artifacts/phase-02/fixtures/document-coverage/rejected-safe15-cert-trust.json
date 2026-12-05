@@ -1,7 +1,7 @@
 {
   "kind": "safe15-certificate-safety-input",
   "source_span": {
-    "source": "fixtures/safe15/untrusted-certificate.gravity",
+    "source": "fixtures/safe15/untrusted-certificate.uform",
     "line": 7,
     "column": 5
   },
@@ -16,7 +16,7 @@
       "id": "proof-foreign-bounds",
       "claim": "bounds-safe",
       "source_span": {
-        "source": "fixtures/safe15/untrusted-certificate.gravity",
+        "source": "fixtures/safe15/untrusted-certificate.uform",
         "line": 7,
         "column": 5
       },
@@ -45,7 +45,7 @@
       "provider_id": "unknown.range.provider",
       "claim": "bounds-safe",
       "source_span": {
-        "source": "fixtures/safe15/untrusted-certificate.gravity",
+        "source": "fixtures/safe15/untrusted-certificate.uform",
         "line": 7,
         "column": 5
       },

@@ -12,7 +12,7 @@ IR into backend-specific artifacts: C, LLVM, Wasm, JVM, JavaScript/TypeScript,
 MLIR, GPU kernels, HDL, workflow graphs, query plans, mobile artifacts, and
 package outputs.
 
-Lowering preserves Gravity semantics. It may refine layout, ABI, runtime
+Lowering preserves Uniform semantics. It may refine layout, ABI, runtime
 strategy, and provider calls, but it must not legalize behavior rejected by
 profile validation or safety analysis.
 
@@ -62,8 +62,8 @@ profile validation or safety analysis.
 ## Lowering Request
 
 ```clojure
-{:artifact :gravity/lowering-request
- :input {:kind :gravity/mir
+{:artifact :uniform/lowering-request
+ :input {:kind :uniform/mir
          :id optimized-mir-hash}
  :profile :kernel
  :target {:backend :llvm
@@ -138,7 +138,7 @@ policy. Hidden hosted runtime dependencies are rejected in no-runtime profiles.
 ## Proof-to-Metadata Map
 
 ```clojure
-{:artifact :gravity/proof-target-metadata-map
+{:artifact :uniform/proof-target-metadata-map
  :target :llvm
  :entries [{:target-metadata :nuw
             :operation op-id
@@ -151,12 +151,12 @@ policy. Hidden hosted runtime dependencies are rejected in no-runtime profiles.
             :proof proof/bounds-and-lifetime-4}]}
 ```
 
-Target metadata is rejected when no Gravity proof justifies it.
+Target metadata is rejected when no Uniform proof justifies it.
 
 ## Emitted Artifact Manifest
 
 ```clojure
-{:artifact :gravity/target-artifact-manifest
+{:artifact :uniform/target-artifact-manifest
  :input optimized-mir-hash
  :backend :llvm
  :profile :native
@@ -213,15 +213,15 @@ provider expected, fallback status, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects backend lowering from unchecked IR.
+Uniform rejects backend lowering from unchecked IR.
 
-Gravity rejects hidden runtime services introduced by lowering.
+Uniform rejects hidden runtime services introduced by lowering.
 
-Gravity rejects target undefined behavior as an optimization path.
+Uniform rejects target undefined behavior as an optimization path.
 
-Gravity rejects target metadata without Gravity proof evidence.
+Uniform rejects target metadata without Uniform proof evidence.
 
-Gravity rejects artifacts without provenance, safety, profile, and dependency
+Uniform rejects artifacts without provenance, safety, profile, and dependency
 metadata.
 
 ## Conformance Criteria

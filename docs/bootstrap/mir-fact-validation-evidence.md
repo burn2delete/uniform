@@ -8,7 +8,7 @@ and composed into pending PR815. Parent review, checks and CI do not transfer
 acceptance to this increment.
 
 The first, table-equality portion of Bootstrap's validate-fact-tables! moves
-into gravity.mir. Six explicit live owner Vars supply reconstruction of runtime
+into uniform.mir. Six explicit live owner Vars supply reconstruction of runtime
 facts, id-indexed facts, profile/target facts, capability and safety proof data,
 and the require operation. Native checked-Core and MIR records are the other
 inputs. The unchanged relative rule returns nil after its eight comparisons
@@ -25,7 +25,7 @@ C11-SAFETY or C11-MODULE with the original missing-fact and source data.
 Equality to borrowed records does not authenticate those records, their proof
 labels or supplied callbacks. This API issues no certificates or admission.
 
-The existing paired normalized Gravity fixture and current Gravity C11 builder
+The existing paired normalized Uniform fixture and current Uniform C11 builder
 run through the ordinary fixed seed and emit real MIR. Native table equality
 accepts each extension. Emptying an actual emitted type table rejects C11-TYPE,
 missing id-indexed-c7-type-facts. Complete source and compiler texts/hashes,

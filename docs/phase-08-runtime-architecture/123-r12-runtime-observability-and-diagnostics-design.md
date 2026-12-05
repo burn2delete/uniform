@@ -10,7 +10,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 Runtime observability emits structured facts about execution without creating
 new authority or leaking secrets. It connects runtime failures, safety checks,
 capability decisions, panics, traps, allocations, tasks, actors, workflows,
-model/tool calls, FFI boundaries, and performance events to Gravity source,
+model/tool calls, FFI boundaries, and performance events to Uniform source,
 generated origins, artifacts, profiles, targets, effects, capabilities, and
 replay records.
 
@@ -60,7 +60,7 @@ audit, conformance, incident review, and self-hosting validation.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/runtime-observability
+{:artifact :uniform/runtime-observability
  :events #{:panic :trap :allocation :task :actor :workflow
            :model :tool :ffi :capability :safety-check}
  :requires #{:source-map :artifact-manifest :redaction-policy
@@ -139,16 +139,16 @@ link, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects observability as ambient network authority.
+Uniform rejects observability as ambient network authority.
 
-Gravity rejects logs and traces that leak secrets or unvalidated sensitive data.
+Uniform rejects logs and traces that leak secrets or unvalidated sensitive data.
 
-Gravity rejects diagnostics that cannot point to source, generated origin, or an
+Uniform rejects diagnostics that cannot point to source, generated origin, or an
 artifact edge when such mapping exists.
 
-Gravity rejects sampling that removes mandatory audit events.
+Uniform rejects sampling that removes mandatory audit events.
 
-Gravity rejects observability that changes program semantics or replay behavior.
+Uniform rejects observability that changes program semantics or replay behavior.
 
 ## Conformance Criteria
 

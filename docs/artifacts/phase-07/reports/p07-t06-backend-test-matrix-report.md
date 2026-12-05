@@ -12,14 +12,14 @@ Status: complete (stage0 backend test matrix and conformance evidence capability
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-matrix-b14-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-matrix-b14-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t06-backend-test-matrix-proof.edn`
 
 The `backend-test-matrix` command emits
-`:gravity/stage0-backend-test-matrix-artifact` from the current P07-T05
+`:uniform/stage0-backend-test-matrix-artifact` from the current P07-T05
 artifact emission/provenance artifact. It records a backend conformance suite
 manifest for 11 targets, a 27-family fixture matrix, target availability
 matrix, 11 positive lowering results, 10 exact B14 negative diagnostic results,
@@ -30,13 +30,13 @@ report, conformance evidence pack, diagnostics, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-test-matrix bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity
+clojure -M:uniform backend-test-matrix bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-backend-test-matrix-artifact,
+{:kind :uniform/stage0-backend-test-matrix-artifact,
  :task "P07-T06",
  :targets 11,
  :fixture-families 27,

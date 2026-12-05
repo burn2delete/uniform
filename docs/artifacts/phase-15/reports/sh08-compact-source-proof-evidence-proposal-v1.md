@@ -25,7 +25,7 @@ integrated dependency, or prerequisite authority.
 
 [Workstream governance](../../../workstream-governance.md) separates ordinary
 development discussion from recorded candidate admission. Its closed
-`gravity-architecture-authority-v1` block governs authority-bearing architecture
+`uniform-architecture-authority-v1` block governs authority-bearing architecture
 decisions. None is asserted here. ROOT's authenticated ledger inspection and
 independent planning review found no registered compact/GIS invariant family
 with two rejected admission candidates. JVM failures and review holds do not
@@ -61,10 +61,10 @@ govern any later implementation:
   accepted/rejected fixtures, preservation and composition checks, reproducible
   hostile cases, and separate self-hosting obligations.
 - [BOOT3](../../../phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md),
-  [BOOT4](../../../phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md),
+  [BOOT4](../../../phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md),
   [BOOT7](../../../phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md),
   and [BOOT8](../../../phase-15-bootstrap-and-self-hosting/210-boot8-bootstrap-artifact-provenance-specification.md):
-  deterministic Gravity-owned implementation, explicit trust boundaries,
+  deterministic Uniform-owned implementation, explicit trust boundaries,
   reviewed comparison modes, and reproducible provenance at migration.
 
 [Development verification](../../../development-verification.md), especially
@@ -139,7 +139,7 @@ evidence merely by being prepared or independently reviewed.
 ## Actual shape and consumer inventory
 
 Line anchors for GIS below refer to the held revision, not main. Main C7 source
-is `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
+is `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`.
 
 | Boundary | Actual inspected behavior | Representation pressure or obligation |
 | --- | --- | --- |
@@ -149,10 +149,10 @@ is `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
 | GIS construction, held lines 21371-21516 | `reconstruct` carries full parameter records/forms, outer and inner if nodes, false node, two ordering descriptors, three literal proofs and ancestry in `:range-proof`. The application descriptor also carries source, operator-source, call, edge and binding. Producer validates and pays `[descriptor constraint]` storage. | Several nested paths repeat the same source-derived values. Their physical/canonical output size has not been measured by this note. |
 | GIS consumer, held lines 21527-21567 | Consumer validates the supplied descriptor, freshly derives expected output from current inputs, reserves full output comparison, then compares. Constraint dependencies and call facts embed the descriptor; constraint identity and solution also retain proof data. | Compactness must cover these output copies, not only a temporary construction view. Independent consumption must still reconstruct. |
 | Public result and verifier, main `sh08-ft-finish-function-type-core` and `sh08-verify-function-type-result-with-work-policy` | Operator types, constraint ledger and call facts are repeated in canonical result, identity-input and typed-core projections. Fresh verification rebuilds the whole expected result with its own options. | Host sharing does not shrink printed/canonical output. An in-memory alias, new envelope or small diagnostic printout is not output compaction. |
-| C8/body effects and development lowering | `effects.gravity` owns body numeric descriptors and shared function identity projections; C8 checks exact schema-3 projections. `emitter.gravity` independently reconstructs supported numeric descriptors. Existing quotient/unit-step families carry similar source-rich proofs. | These are compatibility consumers, not existing GIS implementations. Generic call-fact shape/effects acceptance does not validate an unknown numeric proof version. |
+| C8/body effects and development lowering | `effects.uform` owns body numeric descriptors and shared function identity projections; C8 checks exact schema-3 projections. `emitter.uform` independently reconstructs supported numeric descriptors. Existing quotient/unit-step families carry similar source-rich proofs. | These are compatibility consumers, not existing GIS implementations. Generic call-fact shape/effects acceptance does not validate an unknown numeric proof version. |
 
-Current `effects.gravity`, `c8_effect_checker_engine.gravity`, `emitter.gravity`
-and `runtime.gravity` contain no GIS rule. C9/C10/MIR must preserve or invalidate
+Current `effects.uform`, `c8_effect_checker_engine.uform`, `emitter.uform`
+and `runtime.uform` contain no GIS rule. C9/C10/MIR must preserve or invalidate
 evidence according to their contracts; that is not evidence they understand a
 new GIS proof. The source-bearing three-argument C8 body route already receives
 an authenticated binding containing the complete original C7 request at
@@ -181,7 +181,7 @@ Use one rule-specific compact range witness, not a general proof arena,
 certificate service or new pass. Keep the existing authenticated source/Core
 request as the source of actual records. This proposal fixes
 `:sh08-guarded-integer-subtraction-v2` as the application/proof rule version
-and `:gravity/sh08-gis-source-witness-v2` as the nested witness domain.
+and `:uniform/sh08-gis-source-witness-v2` as the nested witness domain.
 These names are proposed contracts, not implemented interfaces.
 Keep schema-3 top-level keys and unrelated proof families unchanged if the
 consumer review confirms that nested versioning is sufficient.
@@ -214,11 +214,11 @@ The Core artifact id retains its existing authenticated artifact-id contract.
 
 | Exact witness key | Closed value/domain |
 | --- | --- |
-| `:kind` | `:gravity.safety/guarded-integer-subtraction` |
+| `:kind` | `:uniform.safety/guarded-integer-subtraction` |
 | `:version` | `:sh08-guarded-integer-subtraction-v2` |
-| `:domain` | `:gravity/sh08-gis-source-witness-v2` |
+| `:domain` | `:uniform/sh08-gis-source-witness-v2` |
 | `:rule` | String `"SAFE9-OVERFLOW"` |
-| `:outcome`, `:numeric-mode`, `:integer-type` | Respectively `:proven-safe`, `:proof-required`, `:gravity.type/integer` |
+| `:outcome`, `:numeric-mode`, `:integer-type` | Respectively `:proven-safe`, `:proof-required`, `:uniform.type/integer` |
 | `:scope` | `:inline-ascii-interval-true-arm` |
 | `:runtime-guards`, `:check-elision` | Respectively `:retained`, `:not-authorized` |
 | `:input` | Map with `:core-artifact-id`, `:owner-function-syntax-id`, `:owner-function-core-node-id`; the latter two are IDs. |
@@ -233,8 +233,8 @@ The Core artifact id retains its existing authenticated artifact-id contract.
 The application descriptor keeps its existing outer keys and semantic header;
 only its version and nested witness change. The constraint producer rule becomes
 `:sh08-guarded-integer-subtraction-v2`; constraint and call-fact identity domains
-become `:gravity/sh08-guarded-integer-subtraction-constraint-v2` and
-`:gravity/sh08-guarded-integer-subtraction-call-type-fact-v2`. The kind,
+become `:uniform/sh08-guarded-integer-subtraction-constraint-v2` and
+`:uniform/sh08-guarded-integer-subtraction-call-type-fact-v2`. The kind,
 dispatch, operation, effects and invalidation meanings remain unchanged.
 All copies must contain the same complete compact value, including these
 version/domain fields. No v1 identity is retained for altered v2 content.
@@ -435,11 +435,11 @@ No person or workstream is assigned by this note.
 
 | Owner boundary | Exact prospective source/test paths | Required work before a claim |
 | --- | --- | --- |
-| C7 rule and fresh verifier | `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`; `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | Reconcile a minimal rule in an allocated implementation slice onto then-current main; implement this closed witness, complete readsets/fees/output copies, diagnostics and full fresh matching. Never merge the held branch wholesale. |
-| C8 body analysis and adapter | `bootstrap/gravity/src/gravity/effects.gravity`; `bootstrap/gravity/src/gravity/compiler/c8_effect_checker_engine.gravity`; `bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj`; `bootstrap/clojure/test/gravity/self_hosting/sh09_c7_effect_adapter_test.clj` | Fence unsupported versions before publication; independently reconstruct on the existing three-argument body route using the validated complete original request. Keep detached two-argument v2 rejection. |
-| Development lowering/runtime | `bootstrap/gravity/p15_s23/emitter.gravity`; `bootstrap/gravity/src/gravity/runtime.gravity`; `bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj` | Lowering rederives proof premises, records retained checks and rejects substitutions; original runtime path only after lowering acceptance. Runtime edits are justified only by an actual affected contract. |
-| Source fixtures | `bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.gravity` and `.qst`; matching `rejected/compact-source-proof-interval-*` pairs | Proposed new paths only. Real inline guarded source with an unannotated parameter called with an Integer; no supplied type/proof annotations or fabricated B47 facts. Canonical files must survive the full reader/C5/Core/request lifetime. |
-| C6/provenance boundary | `bootstrap/gravity/src/gravity/checked_core.gravity`; `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00887-sh07-core-build-form-tree.clj`; `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj` remain unchanged for the proposed first experiment | Reopen ownership only if real source-occurrence transport fails. A proof-format change is not permission to modify input provenance or the reader. |
+| C7 rule and fresh verifier | `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`; `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | Reconcile a minimal rule in an allocated implementation slice onto then-current main; implement this closed witness, complete readsets/fees/output copies, diagnostics and full fresh matching. Never merge the held branch wholesale. |
+| C8 body analysis and adapter | `bootstrap/uniform/src/uniform/effects.uform`; `bootstrap/uniform/src/uniform/compiler/c8_effect_checker_engine.uform`; `bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj`; `bootstrap/clojure/test/uniform/self_hosting/sh09_c7_effect_adapter_test.clj` | Fence unsupported versions before publication; independently reconstruct on the existing three-argument body route using the validated complete original request. Keep detached two-argument v2 rejection. |
+| Development lowering/runtime | `bootstrap/uniform/p15_s23/emitter.uform`; `bootstrap/uniform/src/uniform/runtime.uform`; `bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj` | Lowering rederives proof premises, records retained checks and rejects substitutions; original runtime path only after lowering acceptance. Runtime edits are justified only by an actual affected contract. |
+| Source fixtures | `bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.uform` and `.qst`; matching `rejected/compact-source-proof-interval-*` pairs | Proposed new paths only. Real inline guarded source with an unannotated parameter called with an Integer; no supplied type/proof annotations or fabricated B47 facts. Canonical files must survive the full reader/C5/Core/request lifetime. |
+| C6/provenance boundary | `bootstrap/uniform/src/uniform/checked_core.uform`; `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00887-sh07-core-build-form-tree.clj`; `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj` remain unchanged for the proposed first experiment | Reopen ownership only if real source-occurrence transport fails. A proof-format change is not permission to modify input provenance or the reader. |
 
 | Future case | Producer | Fresh consumer/verifier | Required evidence |
 | --- | --- | --- | --- |
@@ -563,7 +563,7 @@ authority dependency of this report. None of its unmerged compiler code is
 included in this report-only revision, whose base is main
 `c74236906c9a5a970e35602532ae7e1a69c23377`.
 
-On schema-shaped DATA with 71-character IDs, the actual Gravity fee worker
+On schema-shaped DATA with 71-character IDs, the actual Uniform fee worker
 and an independent Clojure physical-tree arithmetic oracle agreed:
 
 | v2 selected payment | Actual result |
@@ -621,7 +621,7 @@ The complete original request must still be available to every consumer.
 The nested `:range-proof` is exactly the following two-key map:
 
 ```clojure
-{:domain :gravity/sh08-gis-source-witness-v3
+{:domain :uniform/sh08-gis-source-witness-v3
  :input-range [L U]}
 ```
 
@@ -635,14 +635,14 @@ are not inferred from the supplied interval. Subtrahend must equal L and
 `0 <= L <= U <= 127` must hold at the original guarded then-arm occurrence.
 
 The application keeps kind
-`:gravity.type/applied-guarded-integer-subtraction` and has exact version
+`:uniform.type/applied-guarded-integer-subtraction` and has exact version
 `:sh08-guarded-integer-subtraction-v3`. That kind/version pair defines the v3
 application identity domain, with Core identity and call occurrence bound by
 its `:core-input` and `:call-core-node-id`; it cannot alias a v1/v2 layout.
 The constraint producer rule is `:sh08-guarded-integer-subtraction-v3`.
 Constraint and call-fact identity requests use respectively
-`:gravity/sh08-guarded-integer-subtraction-constraint-v3` and
-`:gravity/sh08-guarded-integer-subtraction-call-type-fact-v3`, binding the
+`:uniform/sh08-guarded-integer-subtraction-constraint-v3` and
+`:uniform/sh08-guarded-integer-subtraction-call-type-fact-v3`, binding the
 complete v3 application. Every physical application copy must agree.
 
 The constraint solution's small witness is valid only inside its enclosing
@@ -692,7 +692,7 @@ Preserve the existing handling of unrelated/inactive canonical metadata.
 
 An independent read-only planner supplied the following calculation for its
 minimal v3 DATA layout. It is an UNEXECUTED layout calculation, not an actual
-Gravity result, source cost, accepted packet, fee certificate or fit claim.
+Uniform result, source cost, accepted packet, fee certificate or fit claim.
 
 | Static planner component | Unexecuted units |
 | --- | --- |

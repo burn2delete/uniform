@@ -5,16 +5,16 @@
   "documents": [
     {
       "id": "D0",
-      "path": "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md",
+      "path": "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md",
       "implementation_surface": "Phase 00 traceability, milestone, terminology, safety-performance, change-control, and document-coverage validators.",
       "accepted_behavior": [
         "Language, compiler platform, and execution ecosystem remain distinct identities connected by artifacts.",
         "Profiles are compile-time contracts that decide legal forms, effects, capabilities, allocation, unsafe boundaries, and target lowerings before backend emission.",
-        "Safe Gravity dangerous operations use one of the four D8 outcomes and artifacts retain provenance."
+        "Safe Uniform dangerous operations use one of the four D8 outcomes and artifacts retain provenance."
       ],
       "rejected_behavior": [
         "One universal runtime as the language definition.",
-        "Host-language semantics as Gravity semantics.",
+        "Host-language semantics as Uniform semantics.",
         "Unsafe behavior invisible to the artifact graph.",
         "Self-hosting claims without reproducible stage evidence."
       ],
@@ -191,7 +191,7 @@
       "path": "docs/phase-00-foundation-and-thesis/006-d5-language-replacement-strategy.md",
       "implementation_surface": "Document coverage records and change-control ambiguity log for replacement claim discipline.",
       "accepted_behavior": [
-        "Replacement claims specify incumbent family, Gravity profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.",
+        "Replacement claims specify incumbent family, Uniform profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.",
         "Interop preserves types, effects, capabilities, ownership, provenance, and safety boundaries.",
         "Migration replaces unsafe or low-level logic only after audit records and negative fixtures exist."
       ],

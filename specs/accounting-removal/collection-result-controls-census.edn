@@ -1,5 +1,5 @@
 {:path
- "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
  :nonclaims
  [:whole-test-file-incorporation
   :accounting-removal-completion
@@ -14,7 +14,7 @@
  {:genuine-tests :UNRUN, :Bootstrap-loaded false, :reader-eval false},
  :production
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :sha256
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
   :unchanged true,
@@ -65,9 +65,9 @@
    "5b3b43a3dad2127149ac980a7d1e08a4bcca60b224df46064b14a8beb9683dd2",
    :only-replaced-block
    {:before
-    "    (let [nested #(nth (iterate (fn [type] {:kind :gravity.type/vector :shape :literal :element-types [type]}) k) %)]\n      (is (= :accepted (:status (list-prepend-derived (list-prepend-input (positional []) (nested 127))))))\n      (let [value (nested 128) result (list-prepend-derived (list-prepend-input (positional []) value))]\n        (is (= :accepted (:status result)))\n        (is (= (positional [value]) (:type result) (get-in result [:descriptor :result-type])))))\n",
+    "    (let [nested #(nth (iterate (fn [type] {:kind :uniform.type/vector :shape :literal :element-types [type]}) k) %)]\n      (is (= :accepted (:status (list-prepend-derived (list-prepend-input (positional []) (nested 127))))))\n      (let [value (nested 128) result (list-prepend-derived (list-prepend-input (positional []) value))]\n        (is (= :accepted (:status result)))\n        (is (= (positional [value]) (:type result) (get-in result [:descriptor :result-type])))))\n",
     :after
-    "    (let [nested (fn [leaf depth]\n                   (nth (iterate (fn [type] {:kind :gravity.type/vector :shape :literal :element-types [type]}) leaf) depth))]\n      ;; The canonical C7 validator already checks complete finite type DATA\n      ;; without a depth allowance. Consumer helper limits are a separate scope.\n      (doseq [depth [127 128 129]]\n        (let [value (nested k depth)\n              result (list-prepend-derived (list-prepend-input (positional []) value))]\n          (is (= :accepted (:status result)))\n          (is (= (positional [value]) (:type result) (get-in result [:descriptor :return])\n                 (get-in result [:descriptor :result-type]))))\n        (is (= :list-prepend-operand-type-required\n               (:reason (list-prepend-derived (list-prepend-input (positional []) (nested :gravity.type/unknown depth))))))))\n"},
+    "    (let [nested (fn [leaf depth]\n                   (nth (iterate (fn [type] {:kind :uniform.type/vector :shape :literal :element-types [type]}) leaf) depth))]\n      ;; The canonical C7 validator already checks complete finite type DATA\n      ;; without a depth allowance. Consumer helper limits are a separate scope.\n      (doseq [depth [127 128 129]]\n        (let [value (nested k depth)\n              result (list-prepend-derived (list-prepend-input (positional []) value))]\n          (is (= :accepted (:status result)))\n          (is (= (positional [value]) (:type result) (get-in result [:descriptor :return])\n                 (get-in result [:descriptor :result-type]))))\n        (is (= :list-prepend-operand-type-required\n               (:reason (list-prepend-derived (list-prepend-input (positional []) (nested :uniform.type/unknown depth))))))))\n"},
    :original-complete-block :byte-identical,
    :positive-and-invalid-leaf-depths [127 128 129],
    :descriptor-return-and-result-type :both-asserted,

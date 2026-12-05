@@ -17,9 +17,9 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/namespace-module.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/namespace-module.uform`
 - L3 rejected fixtures under `bootstrap/clojure/fixtures/rejected/`
 - `docs/artifacts/phase-01/namespace/stage0-module-capability-proof.edn`
 
@@ -28,10 +28,10 @@ Status: complete by capability proof
 The Clojure stage0 bootstrap now exposes a namespace analyzer command:
 
 ```bash
-clojure -M:gravity module bootstrap/clojure/fixtures/accepted/namespace-module.gravity
+clojure -M:uniform module bootstrap/clojure/fixtures/accepted/namespace-module.uform
 ```
 
-The emitted artifact is `:gravity/stage0-module-artifact` and includes:
+The emitted artifact is `:uniform/stage0-module-artifact` and includes:
 
 - namespace table,
 - alias table,
@@ -65,7 +65,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.
@@ -73,13 +73,13 @@ clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core 
 ```
 
 ```bash
-clojure -M:gravity module bootstrap/clojure/fixtures/accepted/namespace-module.gravity
+clojure -M:uniform module bootstrap/clojure/fixtures/accepted/namespace-module.uform
 ```
 
 Output summary:
 
 ```text
-:kind :gravity/stage0-module-artifact
+:kind :uniform/stage0-module-artifact
 :module-artifact {:module app.server, :profile :hosted, :target :jvm}
 :namespace-effect-summary {:declared #{:io/write}, :inferred #{:io/write}}
 :namespace-capability-summary {:declared #{:io/stdout}, :required #{:io/stdout}}

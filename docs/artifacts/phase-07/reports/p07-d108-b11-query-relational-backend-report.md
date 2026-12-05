@@ -10,14 +10,14 @@ Status: complete (stage0 B11 query/relational backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b11-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b11-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d108-b11-query-relational-backend-proof.edn`
 
 The `backend-b11-query-document` command emits
-`:gravity/stage0-b11-query-relational-backend-document-artifact` from the
+`:uniform/stage0-b11-query-relational-backend-document-artifact` from the
 current P07-T04 specialized lowering artifact. It records B11 relational IR
 handoff, dialect and schema mapping, prepared SQL artifacts, binding manifests,
 query plan metadata, typed result adapters, transaction and isolation records,
@@ -29,13 +29,13 @@ diagnostics, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b11-query-relational-backend-document-artifact,
+{:kind :uniform/stage0-b11-query-relational-backend-document-artifact,
  :task "P07-D108",
  :artifact-id "sha256:e53f3ae56eea661301580c7475081dfa94830463295b9d63627941d8c874e9f3",
  :document-set ["B11"],
@@ -69,8 +69,8 @@ sha256:64f262bdabef73ceb126002e54704f70313c6d1675f40ab1f5b3b0b4f487fd06
 
 ```text
 clojure -M -e <extract B11 SQL, migration, and result adapter>
-{:dir "/tmp/gravity-p07-b11-query",
- :files ("gravity_stage0_migration.sql" "gravity_stage0_query.sql" "gravity_stage0_result_adapter.edn"),
+{:dir "/tmp/uniform-p07-b11-query",
+ :files ("uniform_stage0_migration.sql" "uniform_stage0_query.sql" "uniform_stage0_result_adapter.edn"),
  :sql-structural true,
  :adapter-structural true,
  :migration true,
@@ -78,22 +78,22 @@ clojure -M -e <extract B11 SQL, migration, and result adapter>
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b11-query/gravity_stage0_query.sql
-select $1::bigint as gravity_value
+sed -n '1,20p' /tmp/uniform-p07-b11-query/uniform_stage0_query.sql
+select $1::bigint as uniform_value
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b11-query/gravity_stage0_migration.sql
--- gravity stage0 schema compatibility migration
+sed -n '1,20p' /tmp/uniform-p07-b11-query/uniform_stage0_migration.sql
+-- uniform stage0 schema compatibility migration
 -- no data rewrite; schema id remains stage0-v1
-select 1 as gravity_stage0_migration_noop;
+select 1 as uniform_stage0_migration_noop;
 ```
 
 ```text
-sed -n '1,30p' /tmp/gravity-p07-b11-query/gravity_stage0_result_adapter.edn
-{:adapter :gravity-stage0-value-row
- :columns [{:name :gravity_value
-            :gravity-type :I64
+sed -n '1,30p' /tmp/uniform-p07-b11-query/uniform_stage0_result_adapter.edn
+{:adapter :uniform-stage0-value-row
+ :columns [{:name :uniform_value
+            :uniform-type :I64
             :database-type :bigint
             :nullability :nonnull
             :validation :checked}]
@@ -102,8 +102,8 @@ sed -n '1,30p' /tmp/gravity-p07-b11-query/gravity_stage0_result_adapter.edn
 ```
 
 ```text
-gravity-query-runner --version
-zsh:1: command not found: gravity-query-runner
+uniform-query-runner --version
+zsh:1: command not found: uniform-query-runner
 ```
 
 The SQL, migration, result adapter, bindings, transaction records, taint
@@ -151,6 +151,6 @@ manifests, query plan metadata, typed result adapters, transaction and
 isolation records, migration artifacts, schema compatibility reports,
 capability and taint reports, null/type behavior records, workflow integration,
 source/debug maps, and stable B11 diagnostics. The current environment does
-not provide `gravity-query-runner`, so this does not claim external database
+not provide `uniform-query-runner`, so this does not claim external database
 execution, live provider validation, production migration execution, or full
 Phase 07 completion.

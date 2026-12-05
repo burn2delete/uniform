@@ -32,16 +32,16 @@ or refactoring the scanner cannot satisfy the existing 8,388,608-transition and
 Attempt 29 relocates only negative-space census completeness from repeated
 runtime reconstruction to a governed D9 certificate produced from one immutable
 implementation snapshot by two independent exhaustive checkers. Root 1 and
-Root 6 retain distinct Gravity-owned compact verification paths. All semantic
+Root 6 retain distinct Uniform-owned compact verification paths. All semantic
 lowering, authentic owner selection, governed carrier transport, authenticated
 external binding, public-root routing, predecessor isolation, diagnostics, and
 no-commit laws remain runtime obligations.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-census-certificate-architecture-v18-attempt-29",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-census-certificate-erratum-v18-attempt-29.md",
@@ -234,7 +234,7 @@ request-specific B51 lowering. It must not invoke checker B, Root 6, a host
 semantic census oracle, or the removed exhaustive scanner.
 
 Root 6 must perform the analogous work from certificate B with a disjoint
-Gravity implementation. It must independently rebuild S29 and the compact root,
+Uniform implementation. It must independently rebuild S29 and the compact root,
 verify the request-specific resolved product and provenance, and construct its
 verifier binding. It must not invoke checker A, Root 1, or Root-1 helpers.
 
@@ -261,7 +261,7 @@ result.
 The implementation must preserve the exact failure of the 67,108,864 prototype
 as negative architecture evidence. It must not silently discount transitions,
 reset counters, raise a bound, exempt cross-plan calls, or describe host work as
-Gravity runtime work.
+Uniform runtime work.
 
 ## Architecture and implementation acceptance
 

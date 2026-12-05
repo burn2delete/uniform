@@ -3,7 +3,7 @@
 ## Purpose and governing contracts
 
 Move the existing native packaged-source and whole-JAR inventory report
-algorithms from Bootstrap component00906 into `gravity.release`, correcting the
+algorithms from Bootstrap component00906 into `uniform.release`, correcting the
 expected source-entry order to match the existing sorted archive reader.
 D1/D2/D3/D8/D9,
 C1/C15, PKG3/PKG7/PKG10/PKG12, T1, BOOT8 and TEST2 govern the boundary. Phase18

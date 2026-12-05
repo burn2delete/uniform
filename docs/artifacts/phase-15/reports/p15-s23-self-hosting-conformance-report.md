@@ -14,9 +14,9 @@ Proof id: `sha256:3bd271c7a06ae2d97f7781188ac18eb92e5a6d14767f88670e2148f1033447
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 self-hosting conformance report. The Clojure seed verifier emits
-`:gravity/p15-s23-self-hosting-conformance-report-artifact`, links the current
+`:uniform/p15-s23-self-hosting-conformance-report-artifact`, links the current
 P15-S23 stage comparison report to the Phase 14 hosted-core compiled
 conformance proof, and checks the TEST13 self-hosting validation record for
 the current declared support level.
@@ -42,8 +42,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-self-hosting-conformance-report bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:c55bab14f47566ec8b11106c32431b8cb050df6f1a55e9ca1e70da011803946c`, proof id `sha256:3bd271c7a06ae2d97f7781188ac18eb92e5a6d14767f88670e2148f103344715`, three linked conformance suites, `:stage-support-conformant? true`, `:diagnostics-preserved? true`, diagnostics `P15S23H001` through `P15S23H006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records self-hosting conformance report evidence and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-self-hosting-conformance-report bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:c55bab14f47566ec8b11106c32431b8cb050df6f1a55e9ca1e70da011803946c`, proof id `sha256:3bd271c7a06ae2d97f7781188ac18eb92e5a6d14767f88670e2148f103344715`, three linked conformance suites, `:stage-support-conformant? true`, `:diagnostics-preserved? true`, diagnostics `P15S23H001` through `P15S23H006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records self-hosting conformance report evidence and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

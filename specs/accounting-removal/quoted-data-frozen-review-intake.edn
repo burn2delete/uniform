@@ -64,9 +64,9 @@
  :census-path "specs/accounting-removal/quoted-data-census.edn",
  :kind :quoted-data-frozen-source-review-intake,
  :changed-paths
- ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_recursive_function_type_test.clj"
+ ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_recursive_function_type_test.clj"
   "specs/accounting-removal/quoted-data-census.edn"
   "specs/accounting-removal/quoted-data.md"],
  :base "b7347f6b1b978dbc318e88dfe50e7917f7b1e318",
@@ -80,19 +80,19 @@
  :historical-reader-test-bodies 3,
  :source-file-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :base-sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
    :candidate-sha256
    "43fec6998510d94ec3686f77b9cf4358234be9e59660b40c5cbe86958e9bcc7e"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-sha256
    "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
    :candidate-sha256
    "e3592dcde07b806f1bc76caf253d60bba11c3f62beb5c9359a3a877787201854"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_recursive_function_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_recursive_function_type_test.clj",
    :base-sha256
    "2d8bc000ff5cb28c8fb564d28081eb5a8ccf96a3bdf6212965114a0994fcf0fd",
    :candidate-sha256

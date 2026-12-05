@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Compiler plugins extend the Gravity compiler with passes, facets, domain IRs,
+Compiler plugins extend the Uniform compiler with passes, facets, domain IRs,
 analysis providers, diagnostics, code generators, proof providers, and target
 helpers. They are `:meta` programs with explicit authority, pass contracts,
 versioned APIs, verifier obligations, and artifacts.
@@ -26,7 +26,7 @@ certificates, or registration records.
 - Untrusted plugins must run with sandboxed compiler capabilities and build
   effects.
 - Plugins must not introduce unsafe behavior, capabilities, effects, domain IR,
-  target metadata, or generated code without ordinary Gravity artifacts and
+  target metadata, or generated code without ordinary Uniform artifacts and
   checks.
 - Plugin output must pass the verifier for its declared output artifact.
 - Plugin cache keys must include plugin package, version, manifest, grants,
@@ -59,9 +59,9 @@ certificates, or registration records.
 ## Plugin Manifest
 
 ```clojure
-{:artifact :gravity/compiler-plugin
- :plugin 'gravity.plugins.loop-fuser
- :package {:name 'gravity/loop-fuser :version "0.1.0"}
+{:artifact :uniform/compiler-plugin
+ :plugin 'uniform.plugins.loop-fuser
+ :package {:name 'uniform/loop-fuser :version "0.1.0"}
  :api-version "1"
  :compiler-compatibility {:min "0.1.0" :max-exclusive "0.2.0"}
  :trust :sandboxed
@@ -108,8 +108,8 @@ also has the `:write-mir` scope under `:compiler/ir-transform`.
 
 ```clojure
 (defpass fuse-adjacent-loops
-  {:input :gravity/mir
-   :output :gravity/mir
+  {:input :uniform/mir
+   :output :uniform/mir
    :requires #{:dominators :effect-graph}
    :preserves #{:types :source-origins}
    :invalidates #{:dominators :loop-analysis}
@@ -155,8 +155,8 @@ Opaque payloads without verifiers are rejected.
 ## Execution Trace
 
 ```clojure
-{:artifact :gravity/plugin-execution
- :plugin 'gravity.plugins.loop-fuser
+{:artifact :uniform/plugin-execution
+ :plugin 'uniform.plugins.loop-fuser
  :pass :fuse-adjacent-loops
  :input input-artifact-id
  :output output-artifact-id
@@ -191,15 +191,15 @@ artifact id, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects plugins that mutate hidden compiler state.
+Uniform rejects plugins that mutate hidden compiler state.
 
-Gravity rejects unversioned compiler plugin APIs.
+Uniform rejects unversioned compiler plugin APIs.
 
-Gravity rejects plugin authority inferred from package identity alone.
+Uniform rejects plugin authority inferred from package identity alone.
 
-Gravity rejects plugin output that bypasses normal verifiers.
+Uniform rejects plugin output that bypasses normal verifiers.
 
-Gravity rejects opaque domain IR or facet payloads.
+Uniform rejects opaque domain IR or facet payloads.
 
 ## Conformance Criteria
 

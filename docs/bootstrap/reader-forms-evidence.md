@@ -9,7 +9,7 @@ b3a0376451e76a86cd82c53c42456678f3cb7373, tree
 That source supplies no main, migration or release authority.
 
 Move the actual recursive form construction in semantic_mid/008-013 into
-gravity.reader: native token joins, form ids, collection/delimiter handling,
+uniform.reader: native token joins, form ids, collection/delimiter handling,
 literal set duplicate checks, metadata, abbreviations, tagged literals, parent
 links, root records and parsed values. Preserve stage1-reader-products-from-token-stream
 as the public compatibility facade. Remove only the six retired resources from
@@ -17,7 +17,7 @@ both manifests, retaining the facade's loader metadata and unrelated order.
 
 ## Public API and dependency direction
 
-gravity.reader/build-compatibility-forms takes explicit path, source text,
+uniform.reader/build-compatibility-forms takes explicit path, source text,
 table, token stream and ten late owner Vars: digest, pipeline failure, line
 starts, token index, span, canonical hash, atom decoder, failure, tagged-value
 decoder and form kind. Native context retains these ports privately; no port
@@ -49,7 +49,7 @@ are not invented by this ownership move.
 ## Acceptance and tests
 
 Capture complete original and candidate outputs/refusals over retained real
-.gravity/.qst files, both trivia modes and all moved syntax branches. Preserve
+.uform/.qst files, both trivia modes and all moved syntax branches. Preserve
 actual text/paths/table/options/tokens, parsed metadata, raw slices and diagnostic
 data in comparisons. Reject mismatched/unclosed delimiters, odd maps, duplicate
 literal sets, malformed metadata, unattached abbreviations/tags and bad registered
@@ -86,7 +86,7 @@ an observed native implementation failure, not an authentication or permission
 refusal. Source/log/report remain retained; no source pin or held route changed.
 
 A separate observer captures that exact known host failure instead of claiming
-it was a diagnostic. Across twenty-six retained real .gravity/.qst paths and
+it was a diagnostic. Across twenty-six retained real .uform/.qst paths and
 both trivia modes, the original has four parsed products, forty-four syntax
 refusals and four unbound-helper failures; twenty native join refusals are
 recorded separately. Full metadata is serialized. The raw capture SHA-256 is
@@ -112,7 +112,7 @@ unused-binding warning and changes no public input lookup.
 
 ## Implemented hosted form builder
 
-The sixteen recursive helpers now live privately in gravity.reader, retaining
+The sixteen recursive helpers now live privately in uniform.reader, retaining
 their recursive Var bindings. Ten explicit owner Vars are threaded through a
 private reader-operations context field; that context/port data is never emitted.
 The facade retains its four-argument signature and supplies only those Vars.

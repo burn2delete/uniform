@@ -31,7 +31,7 @@
         ":native",
         ":hosted"
       ],
-      "provider": "gravity.ffi/c",
+      "provider": "uniform.ffi/c",
       "safety": ":wrapped-safe",
       "targets": [
         "linux-x86_64"
@@ -41,7 +41,7 @@
         "thread_affinity": ":none"
       },
       "type_mapping": {
-        "direction": "foreign-to-gravity",
+        "direction": "foreign-to-uniform",
         "mappings": [
           "CString -> borrowed non-null null-terminated bytes",
           "size_t -> USize"
@@ -81,7 +81,7 @@
       "profiles": [
         ":hosted"
       ],
-      "provider": "gravity.host/jvm",
+      "provider": "uniform.host/jvm",
       "safety": ":safe",
       "targets": [
         "jvm"
@@ -124,14 +124,14 @@
       },
       "ownership": {
         "complete": true,
-        "responses": ":gravity-owned"
+        "responses": ":uniform-owned"
       },
       "profiles": [
         ":hosted",
         ":native",
         ":distributed"
       ],
-      "provider": "gravity.schema/graphql",
+      "provider": "uniform.schema/graphql",
       "safety": ":safe",
       "targets": [
         "linux-x86_64"
@@ -141,7 +141,7 @@
         "thread_affinity": ":none"
       },
       "type_mapping": {
-        "direction": "schema-to-gravity",
+        "direction": "schema-to-uniform",
         "mappings": [
           "nullable -> Option",
           "union -> Result/schema union"
@@ -178,7 +178,7 @@
         ":hosted",
         ":native"
       ],
-      "provider": "gravity.process/local",
+      "provider": "uniform.process/local",
       "safety": ":safe",
       "targets": [
         "linux-x86_64"
@@ -190,7 +190,7 @@
       "type_mapping": {
         "direction": "json-protocol",
         "mappings": [
-          "Json -> Gravity data"
+          "Json -> Uniform data"
         ],
         "status": ":checked"
       },
@@ -220,14 +220,14 @@
       "ownership": {
         "complete": true,
         "request": ":borrowed",
-        "response": ":gravity-owned"
+        "response": ":uniform-owned"
       },
       "profiles": [
         ":hosted",
         ":native",
         ":distributed"
       ],
-      "provider": "gravity.http/client",
+      "provider": "uniform.http/client",
       "safety": ":safe",
       "targets": [
         "linux-x86_64"
@@ -237,9 +237,9 @@
         "thread_affinity": ":none"
       },
       "type_mapping": {
-        "direction": "schema-to-gravity",
+        "direction": "schema-to-uniform",
         "mappings": [
-          "OpenAPI schema -> Gravity request/response"
+          "OpenAPI schema -> Uniform request/response"
         ],
         "status": ":checked"
       },
@@ -281,7 +281,7 @@
       "boundary_id": "schema.github.graphql",
       "current_schema_digest": "sha256:graphql-schema-v1",
       "generated_files": [
-        "app/github/generated.gravity"
+        "app/github/generated.uform"
       ],
       "provenance": "import-schema :graphql",
       "source_digest": "sha256:graphql-schema-v1"

@@ -3,7 +3,7 @@
 ## Purpose and governing contracts
 
 This bounded slice moves the existing Clojure compatibility-oracle construction
-body from component00819 into gravity.reader. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
+body from component00819 into uniform.reader. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
 BOOT8 and TEST2 govern stage boundaries, source identity, token/form provenance,
 native host-error containment and development evidence.
 
@@ -53,7 +53,7 @@ seed retirement. Historical failed or restricted operations remain untouched.
 
 ## Implemented source and initial checks
 
-gravity.reader/compatibility-reader-products now owns the original four-argument
+uniform.reader/compatibility-reader-products now owns the original four-argument
 body through eight explicit late Vars. The destination has no imports or
 Bootstrap resolution. The compatibility wrapper retains both arities and
 project-context discovery; canonical c2-reader-products and projection-operation
@@ -82,7 +82,7 @@ independent source/adversarial acceptance remain outstanding at this commit.
 
 The complete four-record after-capture equals the original serialized bytes and
 parsed values, retaining SHA-256311c086ccd3b5e4cc3dfe64b2102b107b4011580ecc99f958733f5b6fa41e55b.
-The four prior gravity.reader function bodies, the canonical c2-reader-products
+The four prior uniform.reader function bodies, the canonical c2-reader-products
 and projection-operation suffix, and the three-argument context-discovery
 arity are exact. No authority/status field is added to the native product map.
 The current source body was recorded at351b27627d6db744af5c3353e8b3f3a621a96434.

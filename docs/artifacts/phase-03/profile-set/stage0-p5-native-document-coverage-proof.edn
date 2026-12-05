@@ -4,19 +4,19 @@
  :document "P5"
  :profile :native
  :status :passed
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-set-native.gravity"
- :artifact-kind :gravity/stage0-profile-set-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-set-native.uform"
+ :artifact-kind :uniform/stage0-profile-set-artifact
  :effective-effects #{:memory/allocate :thread/spawn :time/schedule}
  :effective-capabilities #{:memory/allocator :scheduler/task}
  :diagnostic-fixtures
- {"P5-ALLOC" "bootstrap/clojure/fixtures/rejected/profile-native-alloc.gravity"
-  "P5-MEMORY-PROVIDER" "bootstrap/clojure/fixtures/rejected/profile-native-memory-provider.gravity"
-  "P5-FFI" "bootstrap/clojure/fixtures/rejected/profile-native-ffi.gravity"
-  "P5-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-native-raw-memory.gravity"
-  "P5-THREAD" "bootstrap/clojure/fixtures/rejected/profile-native-thread.gravity"
-  "P5-ATOMIC" "bootstrap/clojure/fixtures/rejected/profile-native-atomic.gravity"
-  "P5-SIMD" "bootstrap/clojure/fixtures/rejected/profile-native-simd.gravity"
-  "P5-NUMERIC" "bootstrap/clojure/fixtures/rejected/profile-native-numeric.gravity"
-  "P5-OPTIMIZATION" "bootstrap/clojure/fixtures/rejected/profile-native-optimization.gravity"
-  "P5-RUNTIME" "bootstrap/clojure/fixtures/rejected/profile-native-runtime.gravity"}
+ {"P5-ALLOC" "bootstrap/clojure/fixtures/rejected/profile-native-alloc.uform"
+  "P5-MEMORY-PROVIDER" "bootstrap/clojure/fixtures/rejected/profile-native-memory-provider.uform"
+  "P5-FFI" "bootstrap/clojure/fixtures/rejected/profile-native-ffi.uform"
+  "P5-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-native-raw-memory.uform"
+  "P5-THREAD" "bootstrap/clojure/fixtures/rejected/profile-native-thread.uform"
+  "P5-ATOMIC" "bootstrap/clojure/fixtures/rejected/profile-native-atomic.uform"
+  "P5-SIMD" "bootstrap/clojure/fixtures/rejected/profile-native-simd.uform"
+  "P5-NUMERIC" "bootstrap/clojure/fixtures/rejected/profile-native-numeric.uform"
+  "P5-OPTIMIZATION" "bootstrap/clojure/fixtures/rejected/profile-native-optimization.uform"
+  "P5-RUNTIME" "bootstrap/clojure/fixtures/rejected/profile-native-runtime.uform"}
  :validation "clojure -M:test passed 35 tests, 1848 assertions, 479 rejected fixtures"}

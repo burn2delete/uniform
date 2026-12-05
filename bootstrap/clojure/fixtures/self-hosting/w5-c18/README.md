@@ -24,7 +24,7 @@ and added backend artifacts are rejected before they can enter the trust
 report, gate, or semantic identity.
 
 The accepted request constructor requires the actual source path; the
-co-canonical `.gravity` and `.qst` peers therefore retain independent suffix
+co-canonical `.uform` and `.qst` peers therefore retain independent suffix
 provenance while sharing semantic identity. The accepted record is intentionally not a release acceptance. Its gate is
 `:blocked` because the Clojure seed boundary, JVM execution boundary, and
 independent review remain explicit residual gaps. Producer booleans are ignored
@@ -42,7 +42,7 @@ inference; stage2 `:jvm` is only the seed-plan boundary.
 The rejected co-canonical pair mutates one independent C18 family at a time:
 `C18-RISK`, `C18-EVIDENCE`, `C18-VALIDATION`, `C18-PROOF`,
 `C18-TRUST-REPORT`, `C18-RELEASE-GATE`, `C18-COUNTEREXAMPLE`, `C18-PLUGIN`,
-and `C18-BACKEND`. `.gravity` and `.qst` files are byte-identical.
+and `C18-BACKEND`. `.uform` and `.qst` files are byte-identical.
 
 This leaf is an interface and executable verifier record, not a global
 completion, public-release, proof-authority, or seed-retirement claim. Stage2

@@ -7,11 +7,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The target support policy defines how Gravity adds, promotes, maintains, deprecates, and removes compilation targets and runtime adapters.
+The target support policy defines how Uniform adds, promotes, maintains, deprecates, and removes compilation targets and runtime adapters.
 Targets are not cosmetic build options.
 They determine lowering, ABI, runtime services, artifact shape, diagnostics, package compatibility, and which profiles can be supported.
 
-Target support must be explicit because Gravity spans hardware, firmware, kernel, native, hosted, distributed, AI, GPU, meta, and formal profiles.
+Target support must be explicit because Uniform spans hardware, firmware, kernel, native, hosted, distributed, AI, GPU, meta, and formal profiles.
 A target may support only a subset of profiles.
 Claiming support requires compiler, runtime, package, test, performance, and security evidence.
 

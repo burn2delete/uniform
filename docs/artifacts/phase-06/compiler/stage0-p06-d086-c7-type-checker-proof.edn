@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D086
  :date "2026-06-25"
  :status :complete
  :capability :c7-type-checker-document-coverage
- :command "clojure -M:gravity compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity"
- :artifact-kind :gravity/stage0-c7-type-checker-artifact
+ :command "clojure -M:uniform compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform"
+ :artifact-kind :uniform/stage0-c7-type-checker-artifact
  :artifact-hash "sha256:02a8d8e1f9cb1ec17d39cb3a3cd6183facb6002588d2376025099378239f6b94"
  :summary {:type-facts 76
            :constraints 76
@@ -27,20 +27,20 @@
                        "docs/phase-01-core-language/019-l9-error-handling-specification.md"
                        "docs/phase-01-core-language/020-l10-memory-model-specification.md"
                        "docs/phase-03-profile-system/046-p1-profile-system-specification.md"
-                       "docs/phase-02-safety/030-safe1-safe-gravity-semantics.md"
+                       "docs/phase-02-safety/030-safe1-safe-uniform-semantics.md"
                        "docs/phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md"
                        "docs/phase-06-compiler-architecture/085-c6-ast-and-core-lowering-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c7-type-mismatch.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-annotation.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-dynamic.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-cast.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-nullability.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-generic.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-protocol.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-layout.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-schema.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c7-verify.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c7-type-mismatch.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-annotation.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-dynamic.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-cast.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-nullability.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-generic.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-protocol.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-layout.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-schema.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c7-verify.uform"]
  :diagnostic-ids ["C7-TYPE-MISMATCH"
                   "C7-ANNOTATION"
                   "C7-DYNAMIC"
@@ -65,12 +65,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 59 tests containing 3122 assertions. 0 failures, 0 errors."
                :rejected-fixtures 838}
-              {:command "clojure -M:gravity compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity"
+              {:command "clojure -M:uniform compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform"
                :result :accepted
                :artifact-hash "sha256:02a8d8e1f9cb1ec17d39cb3a3cd6183facb6002588d2376025099378239f6b94"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 13 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

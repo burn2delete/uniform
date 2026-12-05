@@ -160,16 +160,16 @@ failure mapping.
 
 ## Rejected Designs
 
-Gravity rejects distributed workflows that depend on unrecorded clocks or random
+Uniform rejects distributed workflows that depend on unrecorded clocks or random
 values.
 
-Gravity rejects schema-less messages across service boundaries.
+Uniform rejects schema-less messages across service boundaries.
 
-Gravity rejects unbounded retries as default behavior.
+Uniform rejects unbounded retries as default behavior.
 
-Gravity rejects external calls whose failure mode is not typed.
+Uniform rejects external calls whose failure mode is not typed.
 
-Gravity rejects ambient access to databases, services, models, or tools.
+Uniform rejects ambient access to databases, services, models, or tools.
 
 ## Conformance Criteria
 

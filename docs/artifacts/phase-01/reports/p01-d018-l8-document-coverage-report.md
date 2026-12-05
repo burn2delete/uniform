@@ -14,15 +14,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/dispatch-system.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-dispatch-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/dispatch-system.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-dispatch-*.uform`
 - `docs/artifacts/phase-01/dispatch/stage0-l8-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `dispatch-system.gravity` fixture is checked through the Clojure
+The accepted `dispatch-system.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. Its artifact records:
 
 - protocol table and method signature records;
@@ -53,13 +53,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/dispatch-system.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/dispatch-system.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash

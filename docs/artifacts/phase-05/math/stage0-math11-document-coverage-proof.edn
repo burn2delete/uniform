@@ -2,8 +2,8 @@
  :task "P05-D079"
  :document "MATH11"
  :document-path "docs/phase-05-mathematical-and-elementary-function-system/079-math11-math-verification-and-conformance-test-plan.md"
- :artifact-kind :gravity/stage0-math-conformance-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.gravity"
+ :artifact-kind :uniform/stage0-math-conformance-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.uform"
  :covered-artifact-fields
  [:math-conformance-suite-manifest
   :reference-oracle-manifest
@@ -23,17 +23,17 @@
   "MATH11-INTERVAL" "MATH11-FLOATING" "MATH11-REWRITE"
   "MATH11-OPTIMIZATION" "MATH11-DIAGNOSTIC"]
  :rejected-fixtures
- [{:fixture "math-conf-fixture.gravity" :diagnostic "MATH11-FIXTURE"}
-  {:fixture "math-conf-oracle.gravity" :diagnostic "MATH11-ORACLE"}
-  {:fixture "math-conf-artifact.gravity" :diagnostic "MATH11-ARTIFACT"}
-  {:fixture "math-conf-efir.gravity" :diagnostic "MATH11-EFIR"}
-  {:fixture "math-conf-eml.gravity" :diagnostic "MATH11-EML"}
-  {:fixture "math-conf-certificate.gravity" :diagnostic "MATH11-CERTIFICATE"}
-  {:fixture "math-conf-interval.gravity" :diagnostic "MATH11-INTERVAL"}
-  {:fixture "math-conf-floating.gravity" :diagnostic "MATH11-FLOATING"}
-  {:fixture "math-conf-rewrite.gravity" :diagnostic "MATH11-REWRITE"}
-  {:fixture "math-conf-optimization.gravity" :diagnostic "MATH11-OPTIMIZATION"}
-  {:fixture "math-conf-diagnostic.gravity" :diagnostic "MATH11-DIAGNOSTIC"}]
+ [{:fixture "math-conf-fixture.uform" :diagnostic "MATH11-FIXTURE"}
+  {:fixture "math-conf-oracle.uform" :diagnostic "MATH11-ORACLE"}
+  {:fixture "math-conf-artifact.uform" :diagnostic "MATH11-ARTIFACT"}
+  {:fixture "math-conf-efir.uform" :diagnostic "MATH11-EFIR"}
+  {:fixture "math-conf-eml.uform" :diagnostic "MATH11-EML"}
+  {:fixture "math-conf-certificate.uform" :diagnostic "MATH11-CERTIFICATE"}
+  {:fixture "math-conf-interval.uform" :diagnostic "MATH11-INTERVAL"}
+  {:fixture "math-conf-floating.uform" :diagnostic "MATH11-FLOATING"}
+  {:fixture "math-conf-rewrite.uform" :diagnostic "MATH11-REWRITE"}
+  {:fixture "math-conf-optimization.uform" :diagnostic "MATH11-OPTIMIZATION"}
+  {:fixture "math-conf-diagnostic.uform" :diagnostic "MATH11-DIAGNOSTIC"}]
  :capability-based-proof
  {:suite-manifest-covers-math1-through-math10? true
   :fixtures-shaped-and-provenance-backed? true

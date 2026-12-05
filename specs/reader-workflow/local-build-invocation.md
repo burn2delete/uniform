@@ -10,16 +10,16 @@ SAFE10, PKG2, PKG6 and D9.
 
 ## Actual entry and command authority
 
-The actual bootstrap `-main` delegates to `gravity.cli.entrypoint/run!`, then
-`gravity.cli.dispatch/dispatch!`. The fixed `build` branch now calls
-`gravity.build.invocation/run-declared-input-build!` directly. It does not
+The actual bootstrap `-main` delegates to `uniform.cli.entrypoint/run!`, then
+`uniform.cli.dispatch/dispatch!`. The fixed `build` branch now calls
+`uniform.build.invocation/run-declared-input-build!` directly. It does not
 resolve a caller-selected operation or use the bootstrap resolver as grant
 authority. Help documents the narrow command and its missing Reader bridge.
 
 The command shape is:
 
 ```text
-gravity build --reader-inputs EDN --principal PACKAGE --profile meta --target jvm
+uniform build --reader-inputs EDN --principal PACKAGE --profile meta --target jvm
   --allow-read KEY [--allow-read ANOTHER-KEY]
   --package-policy EDN --workspace-policy EDN --format json
 ```
@@ -39,7 +39,7 @@ from a compatibility projection. Each must contain all fields:
 
 ```clojure
 {:principals #{"package/example"} :profiles #{:meta} :targets #{:jvm}
- :provider gravity.build/hermetic-inputs :provider-version "1"
+ :provider uniform.build/hermetic-inputs :provider-version "1"
  :phase :build :lifetime :invocation :scope #{"schema"}
  :effects #{:build/read-file} :capabilities #{:fs/read}
  :audit :required :replay :recorded}
@@ -60,7 +60,7 @@ it cannot replace an absent policy with a project map.
 The `--reader-inputs` value has exactly these fields:
 
 ```clojure
-{:source {:path "memory/example.gravity" :text "target source text"}
+{:source {:path "memory/example.uform" :text "target source text"}
  :source-requirements policy
  :inputs [{:resource "schema" :content "declared immutable text"}]
  :implementation "sha256:..."
@@ -71,7 +71,7 @@ The two hash strings require the existing complete SHA-256 shape. They state
 requested bindings, not implementation or source authentication. Actual Reader
 source/form/implementation authentication remains the fixed bridge's job before
 any resource lookup. Logical source path/text are retained command data; the
-entry does not open a source path, parse Gravity, evaluate a handler or derive
+entry does not open a source path, parse Uniform, evaluate a handler or derive
 permission from source contents. Text is Unicode validated before policy/data
 lookups. Native copied containers, callback refusal and issuer input rules
 remain in force.
@@ -86,7 +86,7 @@ or returned by the command. Construction and fresh verification must occur in
 that same lexical body; return or exception invalidates it and clears original
 results. The existing same-thread and original-receipt rules remain unchanged.
 
-Trusted Clojure host/private-Var access remains outside the Gravity source
+Trusted Clojure host/private-Var access remains outside the Uniform source
 sandbox. This new host API is not registered as a source builtin or an FFI
 factory. Calling it with attacker-controlled arguments from another host entry
 would be a separate trust-boundary violation, not authority granted by data.
@@ -95,7 +95,7 @@ would be a separate trust-boundary violation, not authority granted by data.
 
 The fixed `reader-build!` link currently refuses with `T1004`, reason
 `:reader-effectful-bridge-unavailable`, exit code 4. It does not call the host
-input provider and label the result as a Gravity handler result. This is an
+input provider and label the result as a Uniform handler result. This is an
 implemented host-entry/issuer lifetime with an explicit missing downstream
 link, not a successful effectful Reader command. There is no production success
 report yet. Command usage failures use T1006/exit 2; missing or denied authority
@@ -122,7 +122,7 @@ Native/Set paths from ACC09 `9e733a37`; all 14 agreement pins then matched
 exact modes/blobs. This is source conservation, not fresh execution or
 acceptance. Other incoming source and the new host entry were preserved.
 
-The new `gravity.build.reader-bridge` implements private lexical identity scope,
+The new `uniform.build.reader-bridge` implements private lexical identity scope,
 whole request/grant preflight, original runtime/plan identity and fresh native
 snapshot checks, approved handler instruction membership, host-selected current
 form and construction/verification mode, original-result capture and private
@@ -139,7 +139,7 @@ privately registered Reader scopes separately from B51, module and nil routes.
 These changes do not treat Native representation validation as grant authority.
 
 The fixed name and String/effect/capability contract are in `00516`.
-Compile-time legality is checked in the Clojure seed `00576` and owning Gravity
+Compile-time legality is checked in the Clojure seed `00576` and owning Uniform
 emitter: `:meta`, `:jvm`, declared `:build/read-file` and `:fs/read` are required.
 The provider also records the service effect `:filesystem/read`. No
 empty-effect compiler-internal route is used, and existing provenance and
@@ -150,15 +150,15 @@ plan and form requests from trusted host integration. It does not authenticate
 an arbitrary plan because its hash or metadata looks correct. That actual
 normal Reader producer/handler/form-to-scope connection is still missing.
 Accordingly the outer command's fixed link still reports
-`:reader-effectful-bridge-unavailable`; no host read is relabeled a Gravity
+`:reader-effectful-bridge-unavailable`; no host read is relabeled a Uniform
 handler result. Compatibility with a genuine complete Reader plan and normal
 integration remains unverified. The injected bridge models are not that result.
 
 The selected Reader connection contract normalizes the executable function key
-to `read-input` inside module `gravity.reader`. Scope creation now requires
+to `read-input` inside module `uniform.reader`. Scope creation now requires
 that exact module and obtains original instruction objects from
 `plan.functions['read-input']`; request/grant handler identity remains
-`gravity.reader/read-input`. Qualified lookalike function keys, other modules
+`uniform.reader/read-input`. Qualified lookalike function keys, other modules
 or callees, and copied/replaced instructions do not satisfy this join. This is
 the narrow amendment to the independently reviewed `aa03d20d` interface; no
 grant API, signature, provider or generalized handler selection is added.
@@ -172,7 +172,7 @@ source-looking permission rejection, provider/profile/phase/scope intersections,
 duplicate/malformed input refusal, original-result lookup without provider
 replay, capability lifetime on return/throw, fixed dispatch routing, and redacted
 JSON/exit behavior. They load neither Bootstrap nor Reader and execute no
-Gravity, actual command process, filesystem/provider IO, lease or probe.
+Uniform, actual command process, filesystem/provider IO, lease or probe.
 
 This source implementation does not constitute independent acceptance,
 integration, authentic effectful Reader execution, release or self-hosting.

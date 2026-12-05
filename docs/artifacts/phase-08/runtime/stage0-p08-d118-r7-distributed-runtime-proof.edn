@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r7-distributed-runtime-document-proof
+{:artifact :uniform/stage0-r7-distributed-runtime-document-proof
  :task "P08-D118"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity"
- :artifact-kind :gravity/stage0-r7-distributed-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform"
+ :artifact-kind :uniform/stage0-r7-distributed-runtime-document-artifact
  :artifact-id "sha256:0b5f68611b5ba634e15d0e42d8d26b773ffd0a1dc45e786b990eda768c3d2a2f"
  :input-artifact "sha256:ddf812b528edaff888298cefc7ca11aec5d4b6374f87765c4172875d287cea94"
- :input-artifact-kind :gravity/stage0-concurrency-distributed-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity"
+ :input-artifact-kind :uniform/stage0-concurrency-distributed-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r7-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r7-*.uform"]
  :required-diagnostic-ids
  ["R7-TOPOLOGY" "R7-SCHEMA" "R7-REPLAY" "R7-IDEMPOTENCY"
   "R7-RETRY" "R7-COMPENSATION" "R7-CAPABILITY" "R7-MIGRATION"

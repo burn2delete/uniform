@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D097
  :date "2026-06-25"
  :status :complete
  :capability :c18-compiler-verification-document-coverage
- :command "clojure -M:gravity compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity"
- :artifact-kind :gravity/stage0-c18-compiler-verification-artifact
+ :command "clojure -M:uniform compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform"
+ :artifact-kind :uniform/stage0-c18-compiler-verification-artifact
  :artifact-hash "sha256:0cd9259ccf67eb4299fb59872730abd61205942e719e740f193485105f65103c"
  :summary {:risk-records 8
            :evidence-records 8
@@ -22,16 +22,16 @@
                        "docs/phase-06-compiler-architecture/097-c18-compiler-verification-and-pass-correctness-strategy.md"
                        "docs/phase-06-compiler-architecture/096-c17-compiler-plugin-and-pass-api-specification.md"
                        "docs/phase-06-compiler-architecture/095-c16-incremental-compilation-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-verify-c18-risk.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-evidence.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-validation.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-proof.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-trust-report.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-release-gate.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-counterexample.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-plugin.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-backend.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-verify-c18-risk.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-evidence.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-validation.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-proof.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-trust-report.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-release-gate.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-counterexample.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-plugin.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-verify-c18-backend.uform"]
  :diagnostic-ids ["C18-RISK"
                   "C18-EVIDENCE"
                   "C18-VALIDATION"
@@ -59,12 +59,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 70 tests containing 3829 assertions. 0 failures, 0 errors."
                :rejected-fixtures 888}
-              {:command "clojure -M:gravity compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity"
+              {:command "clojure -M:uniform compiler-c18-verification bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform"
                :result :accepted
                :artifact-hash "sha256:0cd9259ccf67eb4299fb59872730abd61205942e719e740f193485105f65103c"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 24 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

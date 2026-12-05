@@ -63,17 +63,17 @@ This is a semantic guard, not a general ledger or runtime admission system.
 
 | Path | Disposition |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | current C7 DSE producer and joins added |
-| `bootstrap/gravity/src/gravity/effects.gravity` | current Effects DSE producer and joins added |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | current emitter DSE producer, census and lowering added |
-| `bootstrap/clojure/test/gravity/types/set_equality_test.clj` | three-owner source/data model controls |
-| `bootstrap/clojure/test/gravity/types/set_equality_joins_test.clj` | actual current C7 -> Effects -> emitter mixed-row/fact controls |
-| `bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj` | current descriptor parity and tamper controls |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | removes two stale negatives that are now valid DSE type pairs |
-| `bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.gravity` | original PR568 staging fixture retained only in the historical PR object; not copied because its selector used retired APIs |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | current C7 DSE producer and joins added |
+| `bootstrap/uniform/src/uniform/effects.uform` | current Effects DSE producer and joins added |
+| `bootstrap/uniform/p15_s23/emitter.uform` | current emitter DSE producer, census and lowering added |
+| `bootstrap/clojure/test/uniform/types/set_equality_test.clj` | three-owner source/data model controls |
+| `bootstrap/clojure/test/uniform/types/set_equality_joins_test.clj` | actual current C7 -> Effects -> emitter mixed-row/fact controls |
+| `bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj` | current descriptor parity and tamper controls |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | removes two stale negatives that are now valid DSE type pairs |
+| `bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.uform` | original PR568 staging fixture retained only in the historical PR object; not copied because its selector used retired APIs |
 | `bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.qst` | same historical-only disposition |
-| `bootstrap/clojure/test/gravity/types/set_equality_source_check.clj` | historical preparation selector not replayed; its old 65536/API route is not current evidence |
-| `bootstrap/clojure/test/gravity/types/set_equality_source_check_test.clj` | historical preparation controls replaced by current focused controls above |
+| `bootstrap/clojure/test/uniform/types/set_equality_source_check.clj` | historical preparation selector not replayed; its old 65536/API route is not current evidence |
+| `bootstrap/clojure/test/uniform/types/set_equality_source_check_test.clj` | historical preparation controls replaced by current focused controls above |
 | `specs/accounting-removal/set-equality.md` | historical PR568 source-review record remains at its original immutable commit; this current report is separate |
 
 The PR631 descriptor control was adapted to current C7/Effects/emitter
@@ -86,9 +86,9 @@ those old PRs were merged or that their full original scopes are complete.
 
 | Check | Result |
 | --- | --- |
-| `gravity.types.set-equality-test` | 6 tests / 233 assertions, 0 failures, 0 errors |
-| `gravity.types.set-equality-joins-test` | 2 tests / 112 assertions, 0 failures, 0 errors |
-| `gravity.self-hosting.descriptor-reconstruction-test` | 2 tests / 17 assertions, 0 failures, 0 errors |
+| `uniform.types.set-equality-test` | 6 tests / 233 assertions, 0 failures, 0 errors |
+| `uniform.types.set-equality-joins-test` | 2 tests / 112 assertions, 0 failures, 0 errors |
+| `uniform.self-hosting.descriptor-reconstruction-test` | 2 tests / 17 assertions, 0 failures, 0 errors |
 | BKA compatibility selector | 1 test / 25 assertions, 0 failures, 0 errors |
 | KSE compatibility selector | 1 test / 122 assertions, 0 failures, 0 errors |
 | Effects BKA selector | 1 test / 134 assertions, 0 failures, 0 errors |

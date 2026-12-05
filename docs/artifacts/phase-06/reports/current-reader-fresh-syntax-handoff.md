@@ -29,7 +29,7 @@ is not a new language or a claim of canonical form-kind normalization.
 | Keyword | Standalone and nested keywords in the current paired corpus. |
 | String | Standalone string and supplementary text before nested expansions. |
 | Character | Standalone named character; surrogate-character rejection. |
-| Numeric literal | Ordinary integer and exact decimal; prior PR478 `.gravity` exact/deferred ratios, plus genuine `.qst` ratio construction here. |
+| Numeric literal | Ordinary integer and exact decimal; prior PR478 `.uform` exact/deferred ratios, plus genuine `.qst` ratio construction here. |
 | Boolean | Both true and false in the current paired corpus. |
 | Nil | Standalone nil in the current paired corpus. |
 | Tagged literal | Existing registered `inst` and `uuid` products and descriptors; unknown tag rejection. |

@@ -120,7 +120,7 @@ Task: ACC-12
 
 Source requirement: policy/accounting/closure-evidence-record
 
-Acceptance: Before claiming accounting-removal completion, retain independently reviewed exact base/candidate/commit/tree and current-main integration evidence for the actual tested scope, with passed, failed and unrun stages, required owner acceptance, source/dependency invalidation and remaining host/semantic/restricted boundaries. All in-scope classifications and required removals must be resolved; a search count, helper result, draft PR, historical estimate or mapping witness cannot close the backlog. Accounting closure is not Gravity, release, self-hosting or seed-retirement completion.
+Acceptance: Before claiming accounting-removal completion, retain independently reviewed exact base/candidate/commit/tree and current-main integration evidence for the actual tested scope, with passed, failed and unrun stages, required owner acceptance, source/dependency invalidation and remaining host/semantic/restricted boundaries. All in-scope classifications and required removals must be resolved; a search count, helper result, draft PR, historical estimate or mapping witness cannot close the backlog. Accounting closure is not Uniform, release, self-hosting or seed-retirement completion.
 
 Negative evidence: Reject stale or mismatched source/tree, author self-acceptance, failed/unrun stages relabeled passing, unknown owners hidden from the census, a partial result promoted to whole closure, or an absent independent review/integration receipt.
 
@@ -585,7 +585,7 @@ identity, complete signature/origin joins and the ordinary inference allowance
 remain unchanged. Per-Core capacity limits are still open accounting; they are
 not reclassified as native safety.
 
-Normalized joins and actual Gravity derive control routing are tested, with
+Normalized joins and actual Uniform derive control routing are tested, with
 explicit authentication/inference seams in the routing test. Independent source
 and retained-result review accepted this finite scope. Its normal integration
 outcome is tracked in [PR467](https://github.com/burn2delete/uniform/pull/467).

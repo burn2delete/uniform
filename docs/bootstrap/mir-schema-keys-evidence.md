@@ -5,7 +5,7 @@ extraction. Its source parent is a0b9220f9922f6f415829baba54578800439281e,
 tree 5bb259d3a87bcb2bc8eca0f9ff261a2a91b29325, pending in draft PR832.
 Parent source acceptance and checks do not transfer to this increment.
 
-Three existing native schema sets move from Bootstrap to gravity.mir:
+Three existing native schema sets move from Bootstrap to uniform.mir:
 block-keys, operation-keys and terminator-keys. The literal key sets stay
 unchanged. Legacy Vars remain snapshot aliases, matching the earlier module
 and function schema aliases. Call-time legacy Var interposition still reaches
@@ -19,8 +19,8 @@ retain input authentication, complete semantic legality, diagnostic
 construction and admission. The stage imports nothing and is consumed by
 Bootstrap. Key equality is relative native schema checking, not authority.
 
-Before extraction, the ordinary fixed seed executes current Gravity C11 and
-emits MIR for both normalized Gravity fixtures. Existing native operation and
+Before extraction, the ordinary fixed seed executes current Uniform C11 and
+emits MIR for both normalized Uniform fixtures. Existing native operation and
 CFG validation accept each. Adding an extra field to an emitted block rejects
 C11-BLOCK, missing well-formed-mir-block. Captures retain complete
 source/compiler text and hashes, checked input, MIR, all schema sets,

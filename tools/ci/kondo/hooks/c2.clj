@@ -18,8 +18,8 @@
             call (fn [function & args] (list (cons (token function) args)))
             vector #(with-meta (api/vector-node %) (meta node))
             operation (token (gensym "operation__ci__"))
-            bypass (token 'gravity.c2-artifact-identity/*bypass-next-operation-keys*)
-            active (token 'gravity.c2-artifact-identity/*active-operation-keys*)
+            bypass (token 'uniform.c2-artifact-identity/*bypass-next-operation-keys*)
+            active (token 'uniform.c2-artifact-identity/*active-operation-keys*)
             body-node (list (cons (token 'do) body))]
         {:node
          (call 'clojure.core/defn name arguments
@@ -28,7 +28,7 @@
                      (call 'clojure.core/binding
                            (vector [bypass (call 'clojure.core/disj bypass key)]) body-node)
                      (call 'clojure.core/if-let
-                           (vector [operation (call 'gravity.c2-artifact-identity/current-operation key)])
+                           (vector [operation (call 'uniform.c2-artifact-identity/current-operation key)])
                            (call 'clojure.core/binding
                                  (vector [active (call 'clojure.core/conj active key)])
                                  (list (cons operation (:children arguments))))

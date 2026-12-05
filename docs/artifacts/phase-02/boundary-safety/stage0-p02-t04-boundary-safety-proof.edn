@@ -6,15 +6,15 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/boundary-safety.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe7-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe8-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe9-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe11-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/boundary-safety.gravity"
- :artifact-kind :gravity/stage0-boundary-safety-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/boundary-safety.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe7-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe8-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe9-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe11-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/boundary-safety.uform"
+ :artifact-kind :uniform/stage0-boundary-safety-artifact
  :capability-proof {:module safety.boundary
                     :profile :hosted
                     :safety-mode :audited-unsafe
@@ -121,10 +121,10 @@
                         "SAFE11-GENERATED"
                         "SAFE11-FOREIGN"
                         "SAFE11-UNSAFE-CLEAR"]
- :validation [{:command "clojure -M:gravity boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.gravity"
-               :result "emitted :gravity/stage0-boundary-safety-artifact"}
+ :validation [{:command "clojure -M:uniform boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.uform"
+               :result "emitted :uniform/stage0-boundary-safety-artifact"}
               {:command "clojure -M -e boundary-safety-artifact-summary"
-               :result ":gravity/stage0-boundary-safety-artifact safety.boundary :complete 1 1 1 1"}
+               :result ":uniform/stage0-boundary-safety-artifact safety.boundary :complete 1 1 1 1"}
               {:command "clojure -M:test"
                :result "27 tests, 1351 assertions, 300 rejected fixtures"}]
  :residual-risks ["This is the stage0 P02-T04 boundary; production FFI ABI verification, backend race certification, numeric backend coverage, full taint lattice analysis, and package policy integration remain later work."

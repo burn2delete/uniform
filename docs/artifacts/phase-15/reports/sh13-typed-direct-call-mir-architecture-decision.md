@@ -57,7 +57,7 @@ or domain-IR detour may replace an edge in this chain.
 
 ### 1. Content-derived authenticated typed-core producer
 
-The upstream producer starts from a real executable, byte-paired `.gravity`
+The upstream producer starts from a real executable, byte-paired `.uform`
 and `.qst` source unit and its freshly verified SH-07/B47 core artifact. The
 source shape is exactly:
 
@@ -72,7 +72,7 @@ source shape is exactly:
 
 The producer derives function, parameter, result, definition, binding, call,
 call-edge, evaluation-order, source-span, and origin records from the verified
-B47 products. It invokes the Gravity C7 producer and C7 result verifier on
+B47 products. It invokes the Uniform C7 producer and C7 result verifier on
 those products. It does not accept equivalent-looking records supplied by a
 fixture, a test helper, C11, C12, or the coordinator.
 
@@ -92,7 +92,7 @@ The typed-core semantic preimage includes:
 
 The C7 typed-core artifact id is the canonical digest of that path-neutral
 semantic preimage. A separately bound C7 verification receipt is valid only
-when it is the direct result of executing the frozen Gravity C7 verifier and it
+when it is the direct result of executing the frozen Uniform C7 verifier and it
 matches the exact typed-core candidate and identity. Fixture labels, expected
 hash allowlists, caller-authored `:status :passed` maps, or equality against a
 locally fabricated expected map are not producer authority.
@@ -105,13 +105,13 @@ safety outcome. The SH-13 leaf may not synthesize those downstream facts.
 
 ### 2. Executed C11/SH-12 verifier receipt
 
-The coordinator compiles the frozen C11 Gravity source, invokes the bounded
+The coordinator compiles the frozen C11 Uniform source, invokes the bounded
 direct-call MIR builder on the authenticated SH-12 checked core, and preserves
 the builder's returned MIR value without semantic rewriting. It then:
 
 1. canonically encodes the exact MIR candidate and records its byte hash;
 2. resolves the candidate's canonical semantic identity request;
-3. invokes the frozen Gravity C11/SH-12 direct-call verifier with the exact
+3. invokes the frozen Uniform C11/SH-12 direct-call verifier with the exact
    checked core, exact MIR candidate, byte-hash resolution, and identity
    resolution;
 4. records the verifier's raw return value and its canonical digest; and
@@ -128,7 +128,7 @@ no operation or terminator outside the bounded direct-call shape.
 The raw verifier result is carried in an SH-12 receipt with at least:
 
 ```clojure
-{:artifact :gravity/sh12-authenticated-pure-direct-call-mir-verification
+{:artifact :uniform/sh12-authenticated-pure-direct-call-mir-verification
  :status :passed-or-rejected
  :checked-core-artifact-id checked-core-id
  :typed-core-artifact-id typed-core-id
@@ -147,7 +147,7 @@ An outer execution observation binds that raw return digest to the compiled
 plan identity, SH-12 verifier identity, invocation arguments, implementation
 base commit, candidate commit, candidate tree, and clean-worktree observation.
 The outer observation is temporary Clojure/JVM evidence; it may transport and
-digest the Gravity result but may not replace, edit, or manufacture it.
+digest the Uniform result but may not replace, edit, or manufacture it.
 
 A receipt selected by path, copied from a fixture, assembled by C12, or created
 without invoking the frozen C11/SH-12 verifier is rejected. A passed receipt
@@ -234,18 +234,18 @@ domain anchors.
 
 The successor leaf may change only:
 
-- `bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity`;
+- `bootstrap/uniform/src/uniform/compiler/c11_mir_specification.uform`;
 - new paired fixtures under
   `bootstrap/clojure/fixtures/self-hosting/sh-13/authenticated-pure-direct-call/`;
   and
-- `bootstrap/clojure/test/gravity/self_hosting/sh13_authenticated_pure_direct_call_mir_test.clj`.
+- `bootstrap/clojure/test/uniform/self_hosting/sh13_authenticated_pure_direct_call_mir_test.clj`.
 
 The leaf excludes:
 
 - C7 source or producer implementation, which is a separately governed
   upstream prerequisite rather than SH-13 leaf work;
 - C12 source, domain-IR artifacts, domain anchors, and C12 adapter tests;
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`;
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`;
 - source-coverage, proof-pin, generated-evidence, and other
   coordinator-owned tests or records;
 - central routing, public routing, global test discovery, backlog status, and
@@ -268,7 +268,7 @@ must record a new invariant family such as
 `self-hosting/sh13-authenticated-pure-direct-call-mir-v1` and name the accepted
 C7 producer and authenticated SH-12 checked-core prerequisites.
 
-The candidate must include byte-identical accepted and rejected `.gravity` and
+The candidate must include byte-identical accepted and rejected `.uform` and
 `.qst` fixtures and focused rejection evidence for:
 
 - missing, extra, captured, variadic, or wrong-arity functions;

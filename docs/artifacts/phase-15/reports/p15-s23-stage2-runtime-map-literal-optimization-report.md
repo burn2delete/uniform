@@ -51,7 +51,7 @@ full P15-S23 verifier was run for this candidate.
 ## Nonclaims and residual boundary
 
 The optimization preserves Clojure-seed stage2 execution and does not claim
-Gravity self-hosting, seed retirement, release authority, fresh-proof
+Uniform self-hosting, seed retirement, release authority, fresh-proof
 completion, or cache authority. Artifact identities and diagnostics were not
 rewritten by this change; a fresh authoritative integration run must still
 verify the complete artifact graph and exact identities.

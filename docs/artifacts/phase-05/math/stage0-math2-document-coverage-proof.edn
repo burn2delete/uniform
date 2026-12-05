@@ -2,8 +2,8 @@
  :task "P05-D070"
  :document "MATH2"
  :document-path "docs/phase-05-mathematical-and-elementary-function-system/070-math2-elementary-function-system-specification.md"
- :artifact-kind :gravity/stage0-efir-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-efir.gravity"
+ :artifact-kind :uniform/stage0-efir-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-efir.uform"
  :covered-artifact-fields
  [:elementary-function-registry
   :efir-semantic-anchor
@@ -19,15 +19,15 @@
   "MATH2-PROVIDER" "MATH2-NUMERIC-MODE" "MATH2-CERTIFICATE"
   "MATH2-EQUIVALENCE" "MATH2-EFFECT" "MATH2-TARGET"]
  :rejected-fixtures
- [{:fixture "math-efir-declaration.gravity" :diagnostic "MATH2-DECLARATION"}
-  {:fixture "math-efir-domain.gravity" :diagnostic "MATH2-DOMAIN"}
-  {:fixture "math-efir-branch.gravity" :diagnostic "MATH2-BRANCH"}
-  {:fixture "math-efir-provider.gravity" :diagnostic "MATH2-PROVIDER"}
-  {:fixture "math-efir-numeric-mode.gravity" :diagnostic "MATH2-NUMERIC-MODE"}
-  {:fixture "math-efir-certificate.gravity" :diagnostic "MATH2-CERTIFICATE"}
-  {:fixture "math-efir-equivalence.gravity" :diagnostic "MATH2-EQUIVALENCE"}
-  {:fixture "math-efir-effect.gravity" :diagnostic "MATH2-EFFECT"}
-  {:fixture "math-efir-target.gravity" :diagnostic "MATH2-TARGET"}]
+ [{:fixture "math-efir-declaration.uform" :diagnostic "MATH2-DECLARATION"}
+  {:fixture "math-efir-domain.uform" :diagnostic "MATH2-DOMAIN"}
+  {:fixture "math-efir-branch.uform" :diagnostic "MATH2-BRANCH"}
+  {:fixture "math-efir-provider.uform" :diagnostic "MATH2-PROVIDER"}
+  {:fixture "math-efir-numeric-mode.uform" :diagnostic "MATH2-NUMERIC-MODE"}
+  {:fixture "math-efir-certificate.uform" :diagnostic "MATH2-CERTIFICATE"}
+  {:fixture "math-efir-equivalence.uform" :diagnostic "MATH2-EQUIVALENCE"}
+  {:fixture "math-efir-effect.uform" :diagnostic "MATH2-EFFECT"}
+  {:fixture "math-efir-target.uform" :diagnostic "MATH2-TARGET"}]
  :capability-based-proof
  {:elementary-declarations-complete? true
   :domains-and-branch-policies-explicit? true

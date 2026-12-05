@@ -35,11 +35,11 @@ direct-interruption behavior is unchanged.
 The implementation uses the existing 00899 session, native carrier validator,
 construction ports and upstream verifier. The focused test injects only those
 ports in a disposable namespace. It does not execute Bootstrap, Reader, Core,
-native code or a Gravity target.
+native code or a Uniform target.
 
 ## Outputs and evidence
 
-`gravity.reader.core-session-invocation-test` passes 12 tests and 328
+`uniform.reader.core-session-invocation-test` passes 12 tests and 328
 assertions. It covers exact invocation forwarding, nil/legacy behavior,
 malformed and substituted contexts, failed construction redaction, causal
 fatal/interruption propagation including cycles, strict diagnostic projection,

@@ -2,7 +2,7 @@
 
 This increment moves base-request normalization, ordinary-module request
 projection, generated diagnostic-origin recovery and private candidate product
-assembly into gravity.resolution. D1, D2, D3, D9, L3, C3, C4, C5, C15, BOOT8
+assembly into uniform.resolution. D1, D2, D3, D9, L3, C3, C4, C5, C15, BOOT8
 and TEST2 govern the boundary. The stage consumes existing syntax, verified
 module views and resolver results through explicit inputs and seed operations.
 

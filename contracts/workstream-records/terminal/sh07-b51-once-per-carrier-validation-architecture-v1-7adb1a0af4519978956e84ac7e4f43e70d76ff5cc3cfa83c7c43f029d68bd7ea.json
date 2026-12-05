@@ -7,7 +7,7 @@
   "dependencies": [
     "sh07-b51-vector-destructuring-carrier-collection-bound-architecture-v18-attempt-32"
   ],
-  "disposition": "REJECTED by fresh independent reviewer sh07-runtime-validation-architecture-reviewer-v1 for exact immutable architecture candidate 704ab6fb69ab9cde05193859e74e90cc19722f7d, tree f822b3fd13a4f65123b965bb33c6d79b12fda13f, report SHA-256 6c94064505a7f7397250460a6b6bee80321c46ec830f00e2b0f774b370151537, and provisional-evidence SHA-256 8ed961afa35e44b2c8bb6e9c481eec2501c0c88efffb57f899b0974fb64854e1. The proposed Root-1 receipt replaces the complete raw-carrier validator and grants closed outer/request/fresh-SH06/predecessor/raw-observation/physical facts that host admission does not establish. A successor must retain those Gravity checks and shortcut only the nested executable-carrier validation in a Root-1-specific gate. Root-6 separation, identity/replay closure, fixed limits, D6 evidence obligations, and provisional-evidence honesty otherwise passed. No implementation or integration authority is conferred.",
+  "disposition": "REJECTED by fresh independent reviewer sh07-runtime-validation-architecture-reviewer-v1 for exact immutable architecture candidate 704ab6fb69ab9cde05193859e74e90cc19722f7d, tree f822b3fd13a4f65123b965bb33c6d79b12fda13f, report SHA-256 6c94064505a7f7397250460a6b6bee80321c46ec830f00e2b0f774b370151537, and provisional-evidence SHA-256 8ed961afa35e44b2c8bb6e9c481eec2501c0c88efffb57f899b0974fb64854e1. The proposed Root-1 receipt replaces the complete raw-carrier validator and grants closed outer/request/fresh-SH06/predecessor/raw-observation/physical facts that host admission does not establish. A successor must retain those Uniform checks and shortcut only the nested executable-carrier validation in a Root-1-specific gate. Root-6 separation, identity/replay closure, fixed limits, D6 evidence obligations, and provisional-evidence honesty otherwise passed. No implementation or integration authority is conferred.",
   "evidence": {
     "accepted_fixtures": [
       "docs/artifacts/phase-15/reports/sh07-b51-once-per-carrier-validation-architecture-v1.md",
@@ -42,7 +42,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -52,7 +52,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -99,7 +99,7 @@
     "docs/self-hosting-slice-backlog.md",
     "docs/workstream-governance.md",
     "contracts/workstream-governance.json",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn"
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn"
   ],
   "history": [
     {
@@ -123,7 +123,7 @@
     {
       "actor": "sh07-runtime-validation-architecture-reviewer-v1",
       "at": "2026-09-03T00:45:57Z",
-      "reason": "REJECT exact immutable candidate 704ab6fb69ab9cde05193859e74e90cc19722f7d, tree f822b3fd13a4f65123b965bb33c6d79b12fda13f, report SHA-256 6c94064505a7f7397250460a6b6bee80321c46ec830f00e2b0f774b370151537, and provisional-evidence SHA-256 8ed961afa35e44b2c8bb6e9c481eec2501c0c88efffb57f899b0974fb64854e1 because the Root-1 receipt is authorized to replace the complete raw-carrier shape gate even though host admission deeply authenticates only the nested carrier and leaves fresh-SH06, predecessor, raw-observation, and physical outer facts to Gravity; review artifact d4645c28be47084f0adaa2999faf14a2394117dae5424f1f4a7435239068c4f3",
+      "reason": "REJECT exact immutable candidate 704ab6fb69ab9cde05193859e74e90cc19722f7d, tree f822b3fd13a4f65123b965bb33c6d79b12fda13f, report SHA-256 6c94064505a7f7397250460a6b6bee80321c46ec830f00e2b0f774b370151537, and provisional-evidence SHA-256 8ed961afa35e44b2c8bb6e9c481eec2501c0c88efffb57f899b0974fb64854e1 because the Root-1 receipt is authorized to replace the complete raw-carrier shape gate even though host admission deeply authenticates only the nested carrier and leaves fresh-SH06, predecessor, raw-observation, and physical outer facts to Uniform; review artifact d4645c28be47084f0adaa2999faf14a2394117dae5424f1f4a7435239068c4f3",
       "state": "rejected"
     }
   ],
@@ -142,7 +142,7 @@
   "owner": "sh-core-architecture",
   "residual_host_boundaries": [
     "Clojure and the JVM remain the bounded-preflight host, source reader, checker host, canonical-hash boundary, local authority constructor, immutable-pin boundary, private token and receipt registry, runtime-machine host, external-call authorizer, and observer",
-    "the receipt authenticates only enumerated admission facts for one exact invocation and returns one boolean; all Root-1 and Root-6 request-specific semantics, public results, and diagnostics remain Gravity-owned",
+    "the receipt authenticates only enumerated admission facts for one exact invocation and returns one boolean; all Root-1 and Root-6 request-specific semantics, public results, and diagnostics remain Uniform-owned",
     "the fixed 8388608-step, 4096-frame, and 65536-external-call ceilings remain unchanged and no receipt lookup can reset, refund, hide, or increase them",
     "the observed implementation branch and dirty probes are provisional evidence only and require a clean immutable independently replayable successor bundle",
     "this draft grants no architecture acceptance, implementation, test, fixture, certificate, carrier, pin, roadmap, SH-07 completion, performance, self-hosting, release, or seed-retirement authority"

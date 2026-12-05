@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.ai` is the standard library facade over the AI semantics defined in Phase 11.
+`uniform.ai` is the standard library facade over the AI semantics defined in Phase 11.
 It exposes model providers, prompts, structured outputs, tools, agents, workflows, memory, retrieval, policies, evals, human-review, and audit records as typed library APIs.
 It must not allow ordinary hosted code to bypass the profile, effect, capability, policy, and artifact rules for AI execution.
 
@@ -53,7 +53,7 @@ The library surface is safe only when those effects are declared and the relevan
 
 ```clojure
 (ns sample.agent
-  (:require [gravity.ai :as ai])
+  (:require [uniform.ai :as ai])
   (:profile :ai))
 
 (ai/defagent support-agent

@@ -7,22 +7,22 @@
            [java.util.zip ZipFile]))
 
 (def source-root "bootstrap/clojure/src/")
-(def bootstrap (str source-root "gravity/bootstrap.clj"))
-(def manifest (str source-root "gravity/bootstrap_impl/load_order.edn"))
-(def semantic-mid-manifest (str source-root "gravity/bootstrap_impl/semantic_mid_order.edn"))
-(def semantic-late-manifest (str source-root "gravity/bootstrap_impl/semantic_late_order.edn"))
-(def loader (str source-root "gravity/bootstrap_impl/loader.clj"))
+(def bootstrap (str source-root "uniform/bootstrap.clj"))
+(def manifest (str source-root "uniform/bootstrap_impl/load_order.edn"))
+(def semantic-mid-manifest (str source-root "uniform/bootstrap_impl/semantic_mid_order.edn"))
+(def semantic-late-manifest (str source-root "uniform/bootstrap_impl/semantic_late_order.edn"))
+(def loader (str source-root "uniform/bootstrap_impl/loader.clj"))
 (def loader-sha "3b399b57cc68325ea710d28454261f61ffa466ff7bc15bd37f8c1c1e9c0be56c")
 (def reviewed-loader-shas
   #{"ac79eb7b09a0ad5cef2b67e92e8669e555ec26877caa50e2599a2b6ec200aee7"
     loader-sha})
-(def facade (str source-root "gravity/authenticated_artifact_pipeline.clj"))
-(def facade-prefix (str source-root "gravity/authenticated_artifact_pipeline/"))
+(def facade (str source-root "uniform/authenticated_artifact_pipeline.clj"))
+(def facade-prefix (str source-root "uniform/authenticated_artifact_pipeline/"))
 (def facade-resources
   ["01-pipeline-schema-version" "02-clear-cache" "03-revalidate-payload"
    "04-envelope-valid" "05-run-pipeline"])
-(def git-evidence (str source-root "gravity/tools/sh07_b51_git_evidence.clj"))
-(def git-evidence-prefix (str source-root "gravity/tools/sh07_b51_git_evidence/"))
+(def git-evidence (str source-root "uniform/tools/sh07_b51_git_evidence.clj"))
+(def git-evidence-prefix (str source-root "uniform/tools/sh07_b51_git_evidence/"))
 (def git-evidence-resources
   ["00-owned-source-fragments" "01-git-executable" "02-row-plan-prefix"
    "03-row-plan-suffix" "04-predicate-spec-vector"
@@ -35,11 +35,11 @@
    "18-build-evidence-eligibility" "19-validate-runtime-lifecycle-ref"
    "20-validate-eligibility-object" "21-list-entry-names"
    "22-validate-runtime-identity-receipt" "23-cleanup-unpublished"])
-(def checker (str source-root "gravity/tools/sh07_b51_attempt32_checker_identity.clj"))
-(def checker-prefix (str source-root "gravity/tools/sh07_b51_attempt32_checker_identity/"))
+(def checker (str source-root "uniform/tools/sh07_b51_attempt32_checker_identity.clj"))
+(def checker-prefix (str source-root "uniform/tools/sh07_b51_attempt32_checker_identity/"))
 (def checker-resources ["01-checker-specs" "02-source-product" "03-runtime-fingerprint"])
-(def c2-pass-cache (str source-root "gravity/c2_pass_cache.clj"))
-(def c2-pass-cache-prefix (str source-root "gravity/c2_pass_cache/"))
+(def c2-pass-cache (str source-root "uniform/c2_pass_cache.clj"))
+(def c2-pass-cache-prefix (str source-root "uniform/c2_pass_cache/"))
 (def c2-pass-cache-resources
   ["foundation" "canonical_encode" "canonical_decode" "source_security"
    "source_snapshot" "key" "adapter_request"
@@ -53,7 +53,7 @@
   {"adapter_request" ["capacity_handoff"]})
 
 (defn context-path? [path]
-  (or (= bootstrap path) (str/starts-with? path (str source-root "gravity/bootstrap_impl/"))
+  (or (= bootstrap path) (str/starts-with? path (str source-root "uniform/bootstrap_impl/"))
       (= facade path) (str/starts-with? path facade-prefix)
       (= git-evidence path) (str/starts-with? path git-evidence-prefix)
       (= checker path) (str/starts-with? path checker-prefix)
@@ -238,9 +238,9 @@
 
 (defn bootstrap-shape! [bytes]
   (let [[header & tail :as forms] (source-forms! bootstrap bytes)]
-    (when-not (and (= 3 (count forms)) (= '(ns gravity.bootstrap) (take 2 header))
-                   (= '[(clojure.core/require 'gravity.bootstrap-impl.loader)
-                        (gravity.bootstrap-impl.loader/load-components! "gravity/bootstrap_impl/load_order.edn")]
+    (when-not (and (= 3 (count forms)) (= '(ns uniform.bootstrap) (take 2 header))
+                   (= '[(clojure.core/require 'uniform.bootstrap-impl.loader)
+                        (uniform.bootstrap-impl.loader/load-components! "uniform/bootstrap_impl/load_order.edn")]
                       tail))
       (throw (ex-info "Bootstrap entrypoint changed; unsupported lint assembly recipe" {})))))
 
@@ -250,7 +250,7 @@
 (defn resource-path!
   ([resource] (resource-path! resource false))
   ([resource data-resource?]
-   (when-not (and (string? resource) (str/starts-with? resource "gravity/bootstrap_impl/")
+   (when-not (and (string? resource) (str/starts-with? resource "uniform/bootstrap_impl/")
                   (or (str/ends-with? resource ".clj")
                       (and data-resource? (str/ends-with? resource ".edn")))
                   (every? #(not (#{"" "." ".."} %)) (str/split resource #"/"))
@@ -286,15 +286,15 @@
 (defn facade-plan! [read-bytes]
   (let [entry (read-bytes facade)
         [header load-form :as forms] (source-forms! facade entry)
-        expected (cons 'load (map #(str "/gravity/authenticated_artifact_pipeline/" %)
+        expected (cons 'load (map #(str "/uniform/authenticated_artifact_pipeline/" %)
                                   facade-resources))
         paths (into [facade] (map #(str facade-prefix % ".clj") facade-resources))]
     (when-not (and (= 2 (count forms))
-                   (= '(ns gravity.authenticated-artifact-pipeline) (take 2 header))
+                   (= '(ns uniform.authenticated-artifact-pipeline) (take 2 header))
                    (= expected load-form))
       (throw (ex-info "Facade entrypoint changed; unsupported lint assembly recipe" {})))
     {:paths paths
-     :namespace-by-path (zipmap paths (repeat 'gravity.authenticated-artifact-pipeline))
+     :namespace-by-path (zipmap paths (repeat 'uniform.authenticated-artifact-pipeline))
      :entrypoints #{facade}
      :inputs (into {facade entry}
                    (for [path (rest paths) :let [bytes (read-bytes path)
@@ -309,16 +309,16 @@
 (defn git-evidence-plan! [read-bytes]
   (let [entry (read-bytes git-evidence)
         [header load-form :as forms] (source-forms! git-evidence entry)
-        expected (cons 'load (map #(str "/gravity/tools/sh07_b51_git_evidence/" %)
+        expected (cons 'load (map #(str "/uniform/tools/sh07_b51_git_evidence/" %)
                                   git-evidence-resources))
         paths (into [git-evidence] (map #(str git-evidence-prefix % ".clj")
                                         git-evidence-resources))]
     (when-not (and (= 2 (count forms))
-                   (= '(ns gravity.tools.sh07-b51-git-evidence) (take 2 header))
+                   (= '(ns uniform.tools.sh07-b51-git-evidence) (take 2 header))
                    (= expected load-form))
       (throw (ex-info "Git-evidence entrypoint changed; unsupported lint assembly recipe" {})))
     {:paths paths
-     :namespace-by-path (zipmap paths (repeat 'gravity.tools.sh07-b51-git-evidence))
+     :namespace-by-path (zipmap paths (repeat 'uniform.tools.sh07-b51-git-evidence))
      :entrypoints #{git-evidence}
      :inputs (into {git-evidence entry}
                    (for [path (rest paths) :let [bytes (read-bytes path)
@@ -334,15 +334,15 @@
 (defn checker-plan! [read-bytes]
   (let [entry (read-bytes checker)
         [header load-form :as forms] (source-forms! checker entry)
-        expected (cons 'load (map #(str "/gravity/tools/sh07_b51_attempt32_checker_identity/" %)
+        expected (cons 'load (map #(str "/uniform/tools/sh07_b51_attempt32_checker_identity/" %)
                                   checker-resources))
         paths (into [checker] (map #(str checker-prefix % ".clj") checker-resources))]
     (when-not (and (= 2 (count forms))
-                   (= '(ns gravity.tools.sh07-b51-attempt32-checker-identity) (take 2 header))
+                   (= '(ns uniform.tools.sh07-b51-attempt32-checker-identity) (take 2 header))
                    (= expected load-form))
       (throw (ex-info "Checker entrypoint changed; unsupported lint assembly recipe" {})))
     {:paths paths
-     :namespace-by-path (zipmap paths (repeat 'gravity.tools.sh07-b51-attempt32-checker-identity))
+     :namespace-by-path (zipmap paths (repeat 'uniform.tools.sh07-b51-attempt32-checker-identity))
      :entrypoints #{checker}
      :inputs (into {checker entry}
                    (for [path (rest paths) :let [bytes (read-bytes path)
@@ -358,7 +358,7 @@
   [loads]
   (or (some (fn [resources]
               (when (= loads
-                       (mapv #(list 'load (str "/gravity/c2_pass_cache/" %))
+                       (mapv #(list 'load (str "/uniform/c2_pass_cache/" %))
                              resources))
                 resources))
             [c2-pass-cache-resources c2-pass-cache-historical-resources])
@@ -367,7 +367,7 @@
                        :accepted
                        (mapv #(mapv (fn [resource]
                                       (list 'load
-                                            (str "/gravity/c2_pass_cache/" resource)))
+                                            (str "/uniform/c2_pass_cache/" resource)))
                                     %)
                              [c2-pass-cache-resources
                               c2-pass-cache-historical-resources])}))))
@@ -375,7 +375,7 @@
 (defn c2-pass-cache-plan! [read-bytes]
   (let [entry (read-bytes c2-pass-cache)
         [header & tail] (source-forms! c2-pass-cache entry)
-        _ (when-not (= '(ns gravity.c2-pass-cache) (take 2 header))
+        _ (when-not (= '(ns uniform.c2-pass-cache) (take 2 header))
             (throw (ex-info "C2 pass-cache entrypoint changed; unsupported lint assembly recipe" {})))
         resource-names (c2-pass-cache-resources-for! (vec tail))
         resources (vec (mapcat #(concat (get c2-pass-cache-nested-resources % []) [%])
@@ -384,7 +384,7 @@
                     (map #(str c2-pass-cache-prefix % ".clj") resources))
         resource-paths (zipmap resources (rest paths))]
     {:paths paths
-     :namespace-by-path (zipmap paths (repeat 'gravity.c2-pass-cache))
+     :namespace-by-path (zipmap paths (repeat 'uniform.c2-pass-cache))
      :entrypoints #{c2-pass-cache}
      :inputs (into {c2-pass-cache entry}
                    (for [resource resources
@@ -403,7 +403,7 @@
                                                               (first %)))
                                                        forms-tree)
                                expected-loads (map #(list 'load
-                                                          (str "/gravity/c2_pass_cache/" %))
+                                                          (str "/uniform/c2_pass_cache/" %))
                                                    (get c2-pass-cache-nested-resources resource []))]]
                      (do
                        (when (or namespace-change?
@@ -416,7 +416,7 @@
 (defn selected-plan!
   ([read-bytes selected] (selected-plan! read-bytes selected loader-sha))
   ([read-bytes selected expected-loader-sha]
-   (let [bootstrap? (some #(or (= bootstrap %) (str/starts-with? % (str source-root "gravity/bootstrap_impl/"))) selected)
+   (let [bootstrap? (some #(or (= bootstrap %) (str/starts-with? % (str source-root "uniform/bootstrap_impl/"))) selected)
          facade? (some #(or (= facade %) (str/starts-with? % facade-prefix)) selected)
          git-evidence? (some #(or (= git-evidence %) (str/starts-with? % git-evidence-prefix)) selected)
          checker? (some #(or (= checker %) (str/starts-with? % checker-prefix)) selected)
@@ -438,7 +438,7 @@
      combined)))
 
 (defn assemble! [directory {:keys [paths inputs namespace-by-path entrypoints]}]
-  (let [target (io/file directory "gravity/bootstrap.clj")
+  (let [target (io/file directory "uniform/bootstrap.clj")
         spans (atom [])
         row (atom 1)]
     (io/make-parents target)
@@ -446,7 +446,7 @@
       (doseq [path paths :when (str/ends-with? path ".clj")]
         (when-not (contains? (or entrypoints #{bootstrap}) path)
           ;; load-component! binds *ns* afresh for EVERY resource.
-          (.write writer (str "(in-ns '" (get namespace-by-path path 'gravity.bootstrap) ")\n"))
+          (.write writer (str "(in-ns '" (get namespace-by-path path 'uniform.bootstrap) ")\n"))
           (swap! row inc))
         (let [text (source-text! path (get inputs path))
               lines (str/split text #"\r?\n" -1)
@@ -483,7 +483,7 @@
          selected (vec (distinct
                         (concat
                          (when (some #(or (= bootstrap %)
-                                          (str/starts-with? % (str source-root "gravity/bootstrap_impl/")))
+                                          (str/starts-with? % (str source-root "uniform/bootstrap_impl/")))
                                      selected)
                            [bootstrap])
                          (when (some #(or (= facade %)
@@ -616,7 +616,7 @@
         (doseq [path paths :let [bytes (get inputs path) digest (sha256 bytes)]
                 :when (str/ends-with? path ".clj")]
           (loop [forms (source-forms! path bytes)
-                 current-ns (get namespace-by-path path 'gravity.bootstrap)
+                 current-ns (get namespace-by-path path 'uniform.bootstrap)
                  reader-scope (source-reader-defaults (ns-name *ns*))]
             (when-let [form (first forms)]
               (let [operation (source-declaration-operation reader-scope form)

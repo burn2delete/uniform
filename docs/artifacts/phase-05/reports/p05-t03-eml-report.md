@@ -17,12 +17,12 @@ Status: complete (stage0 EML normalization/search capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/math-eml.gravity`
-- rejected `math-eml-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/math-eml.uform`
+- rejected `math-eml-*.uform` fixtures
 
-The `eml` command emits `:gravity/stage0-eml-artifact`. The artifact includes
+The `eml` command emits `:uniform/stage0-eml-artifact`. The artifact includes
 an EML expression tree, EFIR-to-EML node map, domain environment, branch-policy
 ledger, normalization trace, bounded deterministic search manifest, candidate
 list, proof request table, complex-intermediate ledger, accepted proof
@@ -31,13 +31,13 @@ artifacts, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity eml bootstrap/clojure/fixtures/accepted/math-eml.gravity
+clojure -M:uniform eml bootstrap/clojure/fixtures/accepted/math-eml.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-eml-artifact,
+{:kind :uniform/stage0-eml-artifact,
  :pass :eml-normalization,
  :output :eml-trace,
  :status :complete,

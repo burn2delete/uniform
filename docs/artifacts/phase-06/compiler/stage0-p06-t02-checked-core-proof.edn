@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-T02
  :date "2026-06-25"
  :status :complete
  :capability :reader-through-checked-core-integration
- :command "clojure -M:gravity checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity"
- :artifact-kind :gravity/stage0-checked-core-pipeline-artifact
+ :command "clojure -M:uniform checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform"
+ :artifact-kind :uniform/stage0-checked-core-pipeline-artifact
  :artifact-hash "sha256:19ba8a51e68721a8b50d0389f53ce1fe48790a6d0750b45ee94a387fd2712cb1"
  :summary {:stages 11
            :stage-outputs 11
@@ -34,17 +34,17 @@
                        "docs/phase-01-core-language/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-02-safety/IMPLEMENTATION-ROADMAP.md"
                        "docs/phase-03-profile-system/IMPLEMENTATION-ROADMAP.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity"]
- :rejected-fixtures ["compiler-checked-core-evidence-drop.gravity"
-                     "compiler-checked-core-reader-hash.gravity"
-                     "compiler-checked-core-syntax-origin.gravity"
-                     "compiler-checked-core-macro-trace.gravity"
-                     "compiler-checked-core-unresolved-binding.gravity"
-                     "compiler-checked-core-core-verify.gravity"
-                     "compiler-checked-core-type-verify.gravity"
-                     "compiler-checked-core-capability-proof.gravity"
-                     "compiler-checked-core-linear-flow.gravity"
-                     "compiler-checked-core-safety-outcome.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform"]
+ :rejected-fixtures ["compiler-checked-core-evidence-drop.uform"
+                     "compiler-checked-core-reader-hash.uform"
+                     "compiler-checked-core-syntax-origin.uform"
+                     "compiler-checked-core-macro-trace.uform"
+                     "compiler-checked-core-unresolved-binding.uform"
+                     "compiler-checked-core-core-verify.uform"
+                     "compiler-checked-core-type-verify.uform"
+                     "compiler-checked-core-capability-proof.uform"
+                     "compiler-checked-core-linear-flow.uform"
+                     "compiler-checked-core-safety-outcome.uform"]
  :diagnostic-ids ["C1-EVIDENCE-DROP"
                   "C2-HASH"
                   "C3-ORIGIN"
@@ -70,11 +70,11 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 56 tests containing 2952 assertions. 0 failures, 0 errors."
                :rejected-fixtures 791}
-              {:command "clojure -M:gravity checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity"
+              {:command "clojure -M:uniform checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform"
                :result :accepted}
               {:command "clojure -M -e '(read-string (slurp \"docs/artifacts/phase-06/compiler/stage0-p06-t02-checked-core-proof.edn\"))'"
                :result "parsed 10 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -145,11 +145,11 @@ architecture terminal record also match their recorded SHA-256 identities.
 
 The authentic paired command was not repeated during this independent review;
 its executable form, assertions, input source, result table, and limitations
-were inspected. The checked-in `reader.gravity` input is 257,161 bytes with
+were inspected. The checked-in `reader.uform` input is 257,161 bytes with
 SHA-256
 `bd262c746ad88d9213e4b3160943fecde948c5ceee12a65dfe67ffb29d4e5b77`,
 matching the report. The recorded clean run copied those bytes to temporary
-`.gravity` and `.qst` paths, used the ordinary uncached and cached SH-03/C2
+`.uform` and `.qst` paths, used the ordinary uncached and cached SH-03/C2
 routes under reader-oracle tripwires, measured the complete 8,256,942-node,
 depth-24 census, observed the exact first node excess `524289 > 524288`, and
 checked the actual generic-v2 cache root for zero blobs, receipts, entries, and
@@ -172,19 +172,19 @@ The following commands were run from the clean review-pending worktree:
 Focused requested-hit repair and capacity matrix
 6 tests, 133 assertions, 0 failures, 0 errors
 
-Complete gravity.c2-pass-cache-test namespace
+Complete uniform.c2-pass-cache-test namespace
 16 tests, 231 assertions, 0 failures, 0 errors
 
-Complete gravity.pass-cache-test namespace
+Complete uniform.pass-cache-test namespace
 32 tests, 192 assertions, 0 failures, 0 errors
 
-gravity.self-hosting.sh01-language-boundary-test
+uniform.self-hosting.sh01-language-boundary-test
 6 tests, 11 assertions, 0 failures, 0 errors
 
 validate_architecture_authority.clj
 passed
 
-validate_gravity_docs.clj
+validate_uniform_docs.clj
 passed: 240 documents, 19 phase indexes
 
 validate_full_language_roadmap.clj

@@ -46,7 +46,7 @@ Ran 116 tests containing 7698 assertions.
 0 failures, 0 errors.
 
 $ clojure -M -e '(require (quote clojure.edn)) ...'
-:gravity/stage0-standard-library-artifact
+:uniform/stage0-standard-library-artifact
 sha256:426bd9cbcf07eb0ada39a0e24aa8086f85794fe145820a33242f3969e6bf683d
 20
 168

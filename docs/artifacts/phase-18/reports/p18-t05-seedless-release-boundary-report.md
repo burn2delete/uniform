@@ -18,7 +18,7 @@ for seedless release because P15 final seed retirement is not proven.
 - Next required capability: `:p15-s23-final-seed-retirement`
 
 The release boundary still records active Clojure seed facts for the compiler
-path, runtime path, and release compiler path. `gravity-bootstrap` remains
+path, runtime path, and release compiler path. `uniform-bootstrap` remains
 explicit audit/recovery only.
 
 ## Candidate Command Proof
@@ -27,13 +27,13 @@ The candidate command surface still runs accepted fixtures and rejects the
 invalid release-boundary fixture, but this is command-surface evidence only:
 
 ```bash
-target/phase-18/seedless/gravity --version
-target/phase-18/seedless/gravity check examples/core-app.gravity
-target/phase-18/seedless/gravity run examples/core-app.gravity
-target/phase-18/seedless/gravity compile examples/core-app.gravity -o target/phase-18/seedless/manual-core-app
+target/phase-18/seedless/uniform --version
+target/phase-18/seedless/uniform check examples/core-app.uform
+target/phase-18/seedless/uniform run examples/core-app.uform
+target/phase-18/seedless/uniform compile examples/core-app.uform -o target/phase-18/seedless/manual-core-app
 target/phase-18/seedless/manual-core-app
-target/phase-18/seedless/gravity inspect target/phase-18/seedless/manual-core-app.gravity-artifact.edn
-target/phase-18/seedless/gravity p18-t05-seedless-release-boundary
+target/phase-18/seedless/uniform inspect target/phase-18/seedless/manual-core-app.uniform-artifact.edn
+target/phase-18/seedless/uniform p18-t05-seedless-release-boundary
 ```
 
 ## Validation

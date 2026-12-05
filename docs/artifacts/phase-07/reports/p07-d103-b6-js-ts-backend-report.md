@@ -10,14 +10,14 @@ Status: complete (stage0 B6 JavaScript / TypeScript backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b6-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b6-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d103-b6-js-ts-backend-proof.edn`
 
 The `backend-b6-js-ts-document` command emits
-`:gravity/stage0-b6-js-ts-backend-document-artifact` from the current P07-T03
+`:uniform/stage0-b6-js-ts-backend-document-artifact` from the current P07-T03
 hosted lowering artifact. It records B6 runtime and module target pinning,
 JavaScript ESM output, TypeScript declarations, source maps, package metadata,
 value/type representations, host-global and package capability manifests,
@@ -29,13 +29,13 @@ proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity
+clojure -M:uniform backend-b6-js-ts-document bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b6-js-ts-backend-document-artifact,
+{:kind :uniform/stage0-b6-js-ts-backend-document-artifact,
  :task "P07-D103",
  :artifact-id "sha256:7e92739c88869742e3ab926322236eeb154a9263489d05e3f91d5e42fbf2c0fb",
  :document-set ["B6"],
@@ -77,14 +77,14 @@ sha256:83e85c844a757e1e281d5b44381d370ee2cbd864b0dbdf46a5fafd9ccf7b332b
 
 ```text
 clojure -M -e <extract B6 JS/TS/package/source-map files>
-{:dir "/tmp/gravity-p07-b6-js-ts",
- :files ("gravity-p07-b6-js-ts" "gravity-stage0.d.ts" "gravity-stage0.mjs" "gravity-stage0.mjs.map" "package.json"),
+{:dir "/tmp/uniform-p07-b6-js-ts",
+ :files ("uniform-p07-b6-js-ts" "uniform-stage0.d.ts" "uniform-stage0.mjs" "uniform-stage0.mjs.map" "package.json"),
  :js-structural true,
  :ts-structural true}
 ```
 
 ```text
-node --check /tmp/gravity-p07-b6-js-ts/gravity-stage0.mjs
+node --check /tmp/uniform-p07-b6-js-ts/uniform-stage0.mjs
 passed
 ```
 
@@ -96,7 +96,7 @@ node -e <dynamic import B6 module and execute boundary functions>
 ```text
 node -e <parse B6 package.json and source map JSON>
 package.json:module
-gravity-stage0.mjs.map:gravity-stage0.mjs
+uniform-stage0.mjs.map:uniform-stage0.mjs
 ```
 
 ```text

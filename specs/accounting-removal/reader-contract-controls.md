@@ -3,7 +3,7 @@
 Owner: ACC-01. Base main `e047157d711652a5624012f0da7d6911ce086718`.
 Historical source: PR502 `6a4f87f013d0076b81aba9e0667650e70d28e635`.
 This finite draft restores three original authored reader-test paths. It changes
-no production or preexisting test bytes and executes no Gravity code.
+no production or preexisting test bytes and executes no Uniform code.
 
 ## Restorations and explicit List-query adaptation
 

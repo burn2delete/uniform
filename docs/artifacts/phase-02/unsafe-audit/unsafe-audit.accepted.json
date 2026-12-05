@@ -6,15 +6,15 @@
       "generated_origin": [
         {
           "artifact": "macro-expansion:simd-load",
-          "generator": "gravity.simd/vectorize",
+          "generator": "uniform.simd/vectorize",
           "source_span": {
             "column": 3,
             "line": 52,
-            "source": "runtime/simd.gravity"
+            "source": "runtime/simd.uform"
           }
         }
       ],
-      "generator": "gravity.simd/vectorize",
+      "generator": "uniform.simd/vectorize",
       "safe_boundary": "simd-load-checked",
       "source_form": "(simd-load-checked bytes offset)",
       "unsafe_island_id": "island/generated-simd-load"
@@ -48,12 +48,12 @@
     }
   ],
   "kind": "unsafe-audit-artifact",
-  "module": "gravity.runtime.memory",
-  "package": "gravity.runtime",
+  "module": "uniform.runtime.memory",
+  "package": "uniform.runtime",
   "policy_decision_records": [
     {
       "decision": ":accepted",
-      "package": "gravity.runtime",
+      "package": "uniform.runtime",
       "policy": {
         "dependency_unsafe": ":safe-wrapper-or-certificate",
         "unsafe": ":domain-review"
@@ -136,7 +136,7 @@
       "capabilities": [
         ":ffi/c"
       ],
-      "id": "gravity.memory.provider.c",
+      "id": "uniform.memory.provider.c",
       "operation_families": [
         ":raw/malloc"
       ],
@@ -152,7 +152,7 @@
       "source_span": {
         "column": 3,
         "line": 8,
-        "source": "package.gravity"
+        "source": "package.uform"
       },
       "unsafe_island_count": 1
     }
@@ -177,10 +177,10 @@
         ":non-null-on-success",
         ":freed-by-safe-wrapper"
       ],
-      "namespace": "gravity.runtime.memory",
+      "namespace": "uniform.runtime.memory",
       "operation": ":raw/malloc",
       "owner": "runtime-memory",
-      "package": "gravity.runtime",
+      "package": "uniform.runtime",
       "policy": ":domain-review",
       "postconditions": [
         ":owned-buffer-or-error"
@@ -206,7 +206,7 @@
       "source_span": {
         "column": 3,
         "line": 41,
-        "source": "runtime/memory.gravity"
+        "source": "runtime/memory.uform"
       },
       "source_version": "sha256:runtime-memory-fixture",
       "target": ":generic-native",
@@ -228,11 +228,11 @@
       "generated_origin": [
         {
           "artifact": "macro-expansion:simd-load",
-          "generator": "gravity.simd/vectorize",
+          "generator": "uniform.simd/vectorize",
           "source_span": {
             "column": 3,
             "line": 52,
-            "source": "runtime/simd.gravity"
+            "source": "runtime/simd.uform"
           }
         }
       ],
@@ -240,10 +240,10 @@
         ":bounds-checked-before-load",
         ":alignment-checked"
       ],
-      "namespace": "gravity.runtime.simd",
+      "namespace": "uniform.runtime.simd",
       "operation": ":unchecked-simd-load",
       "owner": "runtime-simd",
-      "package": "gravity.runtime",
+      "package": "uniform.runtime",
       "policy": ":domain-review",
       "postconditions": [
         ":u32-value"
@@ -269,7 +269,7 @@
       "source_span": {
         "column": 7,
         "line": 55,
-        "source": "runtime/simd.gravity"
+        "source": "runtime/simd.uform"
       },
       "source_version": "sha256:runtime-simd-fixture",
       "target": ":x86_64-avx2",

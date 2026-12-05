@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L6 defines effects: the semantic actions a Gravity program may perform. Effects make hidden behavior visible to type checking, profile validation, capability enforcement, package policy, runtime selection, replay, audit, and optimization.
+L6 defines effects: the semantic actions a Uniform program may perform. Effects make hidden behavior visible to type checking, profile validation, capability enforcement, package policy, runtime selection, replay, audit, and optimization.
 
 A program is not legal just because it is well typed. Its effects must also be legal for the active profile, namespace declaration, package manifest, deployment/build grant, runtime/provider contract, and safety mode.
 

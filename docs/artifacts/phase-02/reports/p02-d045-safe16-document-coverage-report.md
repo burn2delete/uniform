@@ -6,7 +6,7 @@ Task: `P02-D045`
 Status: complete (stage0 SAFE16 capability)
 
 SAFE16 is covered by
-`bootstrap/clojure/fixtures/accepted/safety-conformance.gravity` and
+`bootstrap/clojure/fixtures/accepted/safety-conformance.uform` and
 `docs/artifacts/phase-02/safety-conformance/stage0-safe16-document-coverage-proof.edn`.
 The stage0 artifact records the fixture manifest, expected outcomes for SAFE1
 through SAFE15, diagnostic matching, runtime-check inspection, unsafe-audit

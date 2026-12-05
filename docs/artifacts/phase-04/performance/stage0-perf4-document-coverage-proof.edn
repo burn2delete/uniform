@@ -7,19 +7,19 @@
  :status :passed
  :implementation-surface
  {:command "layout"
-  :entrypoint :gravity.bootstrap/layout-file-artifact
-  :artifact-kind :gravity/stage0-layout-optimization-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/layout-optimization.gravity"
+  :entrypoint :uniform.bootstrap/layout-file-artifact
+  :artifact-kind :uniform/stage0-layout-optimization-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/layout-optimization.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/layout-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-abi-boundary.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-address-identity.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-alias-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-align-unsupported.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-packed-unsafe.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-cache-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-device-mismatch.gravity"
-   "bootstrap/clojure/fixtures/rejected/layout-proof-missing.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/layout-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-abi-boundary.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-address-identity.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-alias-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-align-unsupported.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-packed-unsafe.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-cache-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-device-mismatch.uform"
+   "bootstrap/clojure/fixtures/rejected/layout-proof-missing.uform"]}
  :accepted-behavior
  ["optimized layout manifests name type, fields, alignment, ABI, profile, target, transformation, and proofs"
   "AoS-to-SoA layout transformation preserves field behavior and debug mapping"
@@ -64,7 +64,7 @@
  [{:command "clojure -M:test"
    :output "Ran 38 tests containing 1938 assertions. 0 failures, 0 errors."}
   {:command "clojure -M -e '(require ... layout summary)'"
-   :output "{:kind :gravity/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This completes PERF4 document coverage only for the Clojure stage0 layout artifact boundary."
   "It is not PERF8 SIMD/vectorization, backend layout execution, release performance, or self-hosting evidence."]}

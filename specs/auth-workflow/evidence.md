@@ -32,7 +32,7 @@ Locally observed 2026-10-26 on the 16-file checked-IR workflow candidate:
   heading fragments, ASCII/private-path checks, four migration-only checklists
   and four explicit unassessed implementation states passed.
 - Negative link controls: missing file and missing heading rejected.
-- `clojure -M tools/validate_gravity_docs.clj`: passed (240 contracts,
+- `clojure -M tools/validate_uniform_docs.clj`: passed (240 contracts,
   19 phase indexes, ASCII and placeholder checks).
 - `clojure -M tools/validate_full_language_roadmap.clj`: passed.
 - `git diff --check`: passed.
@@ -107,8 +107,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/task_projection_test.clj`: 5 tests / 137 assertions, zero failures/errors.
 - An accepted-Legality before/after comparison passed 22 record/projection cases and five instrumented CLI cases, preserving returned records, full table/project bytes, diagnostic messages/data and fixed-path IO effects. It loaded the accepted implementation from Git baseline before the new implementation.
 - The retained six-wrapper comparison passed 15 record cases and five CLI cases each, preserving complete output bytes, records, diagnostics, link policies and fixed-path IO effects.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents / 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents / 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 - A Clojure comparison checked exact original/current table bytes, five derived IDs/titles/Open statuses/closing criteria and actual link targets, complete historical suffix, 18 contract lines, five Markdown documents' ASCII/file/heading checks, and missing-file/missing-heading negative controls. Table SHA256: `72203b91f3afe43c24ce2f75a8e21fea40f74b43aa9dd4c381eac8f4776e3cfd`.
 
@@ -139,16 +139,16 @@ owned-path changes, not that immutable base alone. No commit was made.
 
 Source identities (Git blob hashes, obtained with read-only `git hash-object`):
 
-- `bootstrap/clojure/src/gravity/providers/declarations.clj`:
+- `bootstrap/clojure/src/uniform/providers/declarations.clj`:
   `5694716165ef1d109d162340a134f3c964842e4f`.
-- `bootstrap/clojure/test/gravity/providers/declarations_test.clj`:
+- `bootstrap/clojure/test/uniform/providers/declarations_test.clj`:
   `fc4a5f41cfc9d3435857820028682d0aaa47826d`.
 
 ### Observed products and rejection behavior
 
 The [planned local format](tasks.md#explicit-provider-declaration-increment)
 is implemented by pure `validate-declaration` and `record-declaration` in
-`gravity.providers.declarations`. The producer validates actual input afresh;
+`uniform.providers.declarations`. The producer validates actual input afresh;
 it emits an internal declaration record only for explicit valid fields. The
 accepted filesystem data fixture preserves every supplied declaration field,
 including unsafe/runtime-check/human-review metadata and distinct runtime/build
@@ -178,18 +178,18 @@ Each following argument vector was executed from repository root and exited 0:
 
 ```clojure
 ["clojure" "-J-Xmx512m" "-M:dev-test" "--namespace"
- "gravity.providers.declarations-test"]
+ "uniform.providers.declarations-test"]
 ;; 8 tests, 387 assertions, 0 failures, 0 errors.
 
 ["clojure" "-J-Xmx512m" "-M:dev-test" "--namespace"
- "gravity.capability-validation-test"]
+ "uniform.capability-validation-test"]
 ;; 6 tests, 56 assertions, 0 failures, 0 errors.
 
 ["clojure" "-J-Xmx512m" "-M:test" "--namespace"
- "gravity.self-hosting.sh01-language-boundary-test"]
+ "uniform.self-hosting.sh01-language-boundary-test"]
 ;; 6 tests, 11 assertions, 0 failures, 0 errors; no skipped namespaces.
 
-["clojure" "-J-Xmx512m" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-J-Xmx512m" "-M" "tools/validate_uniform_docs.clj"]
 ;; Passed: 240 docs, 19 phase indexes, ASCII, no placeholders.
 
 ["clojure" "-J-Xmx512m" "-M" "tools/validate_full_language_roadmap.clj"]
@@ -277,18 +277,18 @@ same dependency vector and are recorded above, not counted as passing evidence.
 ;; 24 tests, 5489 assertions, 0 failures, 0 errors.
 
 ["clojure" "-J-Xmx512m" "-M:dev-test" "--namespace"
- "gravity.providers.declarations-test"]
+ "uniform.providers.declarations-test"]
 ;; 8 tests, 387 assertions, 0 failures, 0 errors.
 
 ["clojure" "-J-Xmx512m" "-M:dev-test" "--namespace"
- "gravity.capability-validation-test"]
+ "uniform.capability-validation-test"]
 ;; 6 tests, 56 assertions, 0 failures, 0 errors.
 
 ["clojure" "-J-Xmx512m" "-M:test" "--namespace"
- "gravity.self-hosting.sh01-language-boundary-test"]
+ "uniform.self-hosting.sh01-language-boundary-test"]
 ;; 6 tests, 11 assertions, 0 failures, 0 errors; no skipped namespaces.
 
-["clojure" "-J-Xmx512m" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-J-Xmx512m" "-M" "tools/validate_uniform_docs.clj"]
 ;; Passed: 240 docs, 19 phase indexes, ASCII, no placeholders.
 
 ["clojure" "-J-Xmx512m" "-M" "tools/validate_full_language_roadmap.clj"]

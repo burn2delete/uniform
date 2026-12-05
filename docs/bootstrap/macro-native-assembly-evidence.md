@@ -8,7 +8,7 @@ increment. Source parent 5e85510e2a9892af9c599fe68768b6598f726e57 has tree
 and its CI are separate evidence, not acceptance of this successor.
 
 Move the native construction suffix of compiler component 00029, after module,
-override, C3 and hosted macro products already exist, into gravity.macro.
+override, C3 and hosted macro products already exist, into uniform.macro.
 The stage owns ordered projection, artifact/pass records, validation before
 proof attachment, conformance compatibility metadata and both identity sites.
 Move the native C4 identity preimage/hash adapter from 00028 with it.

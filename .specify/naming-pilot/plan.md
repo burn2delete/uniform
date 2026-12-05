@@ -7,15 +7,15 @@ renames. Coordinate actual owners through Deus/process bridge before touching th
 
 | Observed legacy surface | Semantic direction | Required transaction |
 | --- | --- | --- |
-| `bootstrap/clojure/src/gravity/c2_reader_diagnostics.clj` and its child namespaces | `reader/diagnostics.clj`, `gravity.reader.diagnostics` | Move facade and child require graph; update bootstrap caller, reader diagnostics test and bootstrap compatibility tests; retain diagnostic IDs and payload behavior |
-| `bootstrap/clojure/src/gravity/c16_incremental.clj` and child namespaces | `build/incremental.clj`, `gravity.build.incremental` | Update facade/subnamespace requires, bootstrap caller, compatibility test and adjacent cache tests; inspect persisted schema/receipt identity before changing any serialized fields |
-| `bootstrap/clojure/src/gravity/c15_c16_pass_cache.clj` and child namespaces | `build/pass_cache.clj`, `gravity.build.pass-cache` | Review existing generic pass-cache boundary to avoid conflating responsibilities; migrate request/contract/orchestration imports and cache tests together; preserve cache format/version compatibility or invalidate explicitly |
+| `bootstrap/clojure/src/uniform/c2_reader_diagnostics.clj` and its child namespaces | `reader/diagnostics.clj`, `uniform.reader.diagnostics` | Move facade and child require graph; update bootstrap caller, reader diagnostics test and bootstrap compatibility tests; retain diagnostic IDs and payload behavior |
+| `bootstrap/clojure/src/uniform/c16_incremental.clj` and child namespaces | `build/incremental.clj`, `uniform.build.incremental` | Update facade/subnamespace requires, bootstrap caller, compatibility test and adjacent cache tests; inspect persisted schema/receipt identity before changing any serialized fields |
+| `bootstrap/clojure/src/uniform/c15_c16_pass_cache.clj` and child namespaces | `build/pass_cache.clj`, `uniform.build.pass-cache` | Review existing generic pass-cache boundary to avoid conflating responsibilities; migrate request/contract/orchestration imports and cache tests together; preserve cache format/version compatibility or invalidate explicitly |
 | `components/self-hosting-sh03-sh07/00887-sh07-core-build-form-tree.clj` and `sh07-core-build-form-tree` | Core source-tree builder and `build-form-tree` behavior | Loader/load-order entry, module assembly consumer, mutation and recursion tests must move coherently; coordinate active Core owner; do not disturb fragment identity/proof records |
-| `bootstrap/clojure/test/gravity/self_hosting/sh07_current_public_closure_integration_test.clj` namespace | Core public-source integration test | Update namespace/path, runner selectors and documented commands together; retain historical PR356 references as history |
+| `bootstrap/clojure/test/uniform/self_hosting/sh07_current_public_closure_integration_test.clj` namespace | Core public-source integration test | Update namespace/path, runner selectors and documented commands together; retain historical PR356 references as history |
 
 This was a bounded audit: files and namespace declarations were read directly;
 `rg -l` located require/caller occurrences in `bootstrap/clojure/src` and `test`.
-For example reader diagnostics is referenced by `gravity/bootstrap.clj`, its leaf
+For example reader diagnostics is referenced by `uniform/bootstrap.clj`, its leaf
 test and `bootstrap_compatibility/c2_test.clj`; incremental compilation is referenced
 by bootstrap, compatibility and adjacent cache tests. Core builder references were
 found in `bootstrap_impl/load_order.edn`, module assembly, mutation and recursion

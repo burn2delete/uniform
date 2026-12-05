@@ -63,22 +63,22 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-workstream-ledger-sharding-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-workstream-ledger-sharding-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-workstream-ledger-transaction-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-workstream-ledger-transaction-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-architecture-authority-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-architecture-authority-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -122,9 +122,9 @@
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-9.md",
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-15.md",
     "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-24.md",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_b16_binding_bound_test.clj",
-    "bootstrap/gravity/p15_s23/compiler.gravity",
-    "bootstrap/gravity/src/gravity/checked_core.gravity"
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_b16_binding_bound_test.clj",
+    "bootstrap/uniform/p15_s23/compiler.uform",
+    "bootstrap/uniform/src/uniform/checked_core.uform"
   ],
   "history": [
     {

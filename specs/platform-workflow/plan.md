@@ -57,9 +57,9 @@ within these existing authorities and the product scope, not new task keys.
 Current role allocation and full source-facet conjunction review remain Open.
 
 Source inspection starts with the existing
-[HDL fixture](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj),
-[HDL manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00252-b9-document-hdl-manifest.clj)
-and [Domain summaries](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/platform-phases/00322-p09-domain-summaries.clj).
+[HDL fixture](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00251-b9-document-hdl-module.clj),
+[HDL manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00252-b9-document-hdl-manifest.clj)
+and [Domain summaries](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/platform-phases/00322-p09-domain-summaries.clj).
 These contain fixed examples and metadata/status checks; the manifest explicitly
 records unavailable external synthesis validation. Trace the selected actual
 caller through the stage ownership map and add meaningful positive/negative

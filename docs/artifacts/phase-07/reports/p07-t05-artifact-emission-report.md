@@ -12,14 +12,14 @@ Status: complete (stage0 backend artifact emission and provenance capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-artifact-b13-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-artifact-b13-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t05-artifact-emission-proof.edn`
 
 The `artifact-emission` command emits
-`:gravity/stage0-artifact-emission-artifact` from the current P07-T01 through
+`:uniform/stage0-artifact-emission-artifact` from the current P07-T01 through
 P07-T04 backend artifacts. It normalizes the backend interface, native, hosted,
 and specialized lowering artifacts into 12 common B13 artifact manifests,
 12 content-hash records, a provenance graph, source/debug map record, compiler
@@ -31,13 +31,13 @@ development-only release gate, diagnostics, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity
+clojure -M:uniform artifact-emission bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-artifact-emission-artifact,
+{:kind :uniform/stage0-artifact-emission-artifact,
  :task "P07-T05",
  :artifact-manifests 12,
  :content-hash-records 12,

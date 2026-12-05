@@ -3,21 +3,21 @@
 This fixture owns a bounded static `:meta` tooling and conformance evidence
 record.  It is an executable data consumer only: accepted means structurally
 valid, incomplete, blocked, and nonauthoritative.  It does not assert a public
-`bin/gravity`, plugin or package authority, backend conformance, self-hosting,
+`bin/uniform`, plugin or package authority, backend conformance, self-hosting,
 release readiness, full-language support, or any 240-document matrix credit.
 
 The engine is
-`bootstrap/gravity/src/gravity/self_hosting/w5_tooling_conformance_verifier.gravity`.
-The accepted and rejected fixtures are co-canonical byte-identical `.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/w5_tooling_conformance_verifier.uform`.
+The accepted and rejected fixtures are co-canonical byte-identical `.uform`
 and `.qst` files.  Source provenance retains the actual path, extension,
 source kind, project-relative path, check artifact path, and replay artifact
 path.  Semantic identity is path-neutral and uses placeholder identities only;
 no final hashes are generated. Canonical request entry points require the actual
-source path, extension, and source kind, so the `.gravity` and `.qst` programs
+source path, extension, and source kind, so the `.uform` and `.qst` programs
 are invoked separately without a hardcoded extension default.
 
-Provenance binds the normalized suffix exactly: `.gravity` requires a
-`.gravity` path and `:gravity`, while `.qst` requires a `.qst` path and `:qst`.
+Provenance binds the normalized suffix exactly: `.uform` requires a
+`.uform` path and `:uniform`, while `.qst` requires a `.qst` path and `:qst`.
 Suffix substitutions reject with stable `W5-TC-PROVENANCE` diagnostics.
 Every tooling span freezes the exact `:source-id`, `:start-byte`, `:end-byte`,
 `:line`, and `:column` keyset and types, with nonnegative byte offsets,
@@ -45,4 +45,4 @@ the Clojure stage0 stage2 compiler-plan and JVM stage2 runtime harness.
 
 Later validation command (intentionally not run for this static-only change):
 
-`clojure -M:test --namespace gravity.self-hosting.w5-tooling-conformance-verifier-test`
+`clojure -M:test --namespace uniform.self-hosting.w5-tooling-conformance-verifier-test`

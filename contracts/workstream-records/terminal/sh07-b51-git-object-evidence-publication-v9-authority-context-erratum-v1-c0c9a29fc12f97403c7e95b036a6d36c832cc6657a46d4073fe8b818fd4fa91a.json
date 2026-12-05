@@ -40,7 +40,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -50,7 +50,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },

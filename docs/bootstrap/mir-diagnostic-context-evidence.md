@@ -5,7 +5,7 @@ extraction. Its source parent is a6064414045a0e0c8ff8a0a4617dc2beafbc3c37,
 tree 3b3cc9034bdaf39a2dab990435b52bf401776814. Parent acceptance and
 validation do not transfer to this increment.
 
-The existing diagnostic-context body moves from Bootstrap into gravity.mir.
+The existing diagnostic-context body moves from Bootstrap into uniform.mir.
 Its inputs are native checked-core, context and artifact data plus one explicit
 scalar-redaction operation. It produces the existing native context map, with
 unchanged field precedence, non-map normalization, fallback labels and scalar
@@ -18,8 +18,8 @@ class/callback admission, containment and publication. Legacy native fallback
 labels are compatibility data, not canonical C15 context availability or
 profile/target validation. The extraction does not make them authoritative.
 
-The ordinary fixed seed executes current Gravity C11 and emits MIR for both
-normalized Gravity fixtures. Native operation checks accept each product;
+The ordinary fixed seed executes current Uniform C11 and emits MIR for both
+normalized Uniform fixtures. Native operation checks accept each product;
 changing a real emitted opcode to :llvm/add rejects C11-TARGET-LEAK with
 checked-core-operation-parity. Complete before/after captures retain full
 fixture/C11/emitter texts and hashes, checked input, MIR, changed MIR, native

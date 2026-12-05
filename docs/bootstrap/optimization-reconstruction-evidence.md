@@ -6,7 +6,7 @@ D1, D2, D3, D6, D8, D9, C1, C11, C13, C15, SAFE15, PERF1, PERF2,
 PERF10, BOOT8 and TEST2 govern this increment. The source base is main
 6d1ed9e58fdcf4c8668c49fc43cbdf26b20184cb. The existing six public algorithms
 and their private helpers move from the Bootstrap C13 comparison component
-into gravity.optimization. Public APIs are selection, rewrite, restore,
+into uniform.optimization. Public APIs are selection, rewrite, restore,
 output-id, extend-evidence and translated-record. Their metadata declares exact
 arguments, artifact inputs/outputs, diagnostics, dependency direction and
 admission:none.
@@ -16,7 +16,7 @@ its operation and use/edge rows, reconstructs the original rows, preserves the
 existing output-identity preimage and assembles the existing translation data.
 It imports no namespace. Explicit digest/path-neutral operations and
 selection/rewrite/restore/identity Vars preserve existing late interposition.
-gravity.bootstrap-c13-comparison remains the compatibility consumer with its
+uniform.bootstrap-c13-comparison remains the compatibility consumer with its
 original namespace, six public arities and load-order resource boundary.
 The stage does not discover Bootstrap Vars or import the orchestrator.
 
@@ -48,15 +48,15 @@ No safety check, proof obligation, runtime check or policy check is elided.
 
 The before producer executes at clean main 6d1ed9e5 in the original imports
 checkout. The after producer executes with working extraction, before final
-registration/tests/docs. The actual current Gravity C13 source compiles and
+registration/tests/docs. The actual current Uniform C13 source compiles and
 executes on the existing development comparison data for equal, unequal,
 signed-i64 endpoint and repeated-operand cases. Each result is accepted and
 equals the native expected record. Altering the output identity makes both
-the actual Gravity program and native record builder reject with C13-VERIFY.
+the actual Uniform program and native record builder reject with C13-VERIFY.
 Each rewritten MIR reconstructs its exact input; source maps remain unchanged.
 
 All 37 complete and captured-text before/after pairs match: inputs, evidence,
-selections, rewritten/reconstructed MIR, actual Gravity results, native expected
+selections, rewritten/reconstructed MIR, actual Uniform results, native expected
 records, both real refusals and the compiled source/plan record. Source text
 hash and declared plan ID recompute through the existing canonical protocol.
 No identity encoding changes. The immutable-base comparison accounts only for
@@ -64,26 +64,26 @@ the explicit callback ports and enumerated quota deletions, and checks the
 entire stage source and compatibility wrappers against that transformation.
 
 The existing development data contains supplied passed labels and an inherited
-/development/comparison.gravity span. That path is fixture data, not an actual
+/development/comparison.uform span. That path is fixture data, not an actual
 source compiler ingress. The actual compiled file is
-bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity.
+bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform.
 No paired .qst compiler source, genuine C11 products, backend output, native
 execution or source authority bookend is claimed. These are working-source
 observations, not execution at a later committed head.
 
 ## Tests and registration
 
-gravity.optimization.pipeline-test covers actual current Gravity/native parity,
+uniform.optimization.pipeline-test covers actual current Uniform/native parity,
 four equality cases, output-identity refusal, exact reconstruction, unchanged
 source/runtime-check maps, invalid effect/type/origin/i64/arity premises,
 forged delta shape and indices, and Var interposition. Explicit native data
 with 260 operations/definitions/values and a 300-character identifier verifies
 removal of the former quotas while retaining exact reconstruction and source
 maps. These larger cases exercise the native data helper only; they establish
-neither general C13 support nor new Gravity source/admission conformance.
+neither general C13 support nor new Uniform source/admission conformance.
 
-EDN/JSON registration associates gravity.optimization/sh-optimization/SH-16
-with the actual gravity.bootstrap-c13-comparison consumer and standalone test.
+EDN/JSON registration associates uniform.optimization/sh-optimization/SH-16
+with the actual uniform.bootstrap-c13-comparison consumer and standalone test.
 The primary component counts and existing leaf catalog remain unchanged.
 Adversarial association checks reject missing or forged source, owner,
 consumer, namespace, test and registration data.
@@ -134,7 +134,7 @@ pass. Initial corrected four-source-path contextual lint reports zero baseline
 warnings and zero blockers, without configuration or waiver changes.
 
 An actual producer with the working alias correction over 1fad again executes
-all four current Gravity cases and their real C13-VERIFY refusals. This is a
+all four current Uniform cases and their real C13-VERIFY refusals. This is a
 working-tree observation, not clean or committed-head execution. All 37
 complete/text pairs, source hash and declared plan ID verify again. The exact
 immutable-base transformation check includes the literal aliases and verifies
@@ -147,6 +147,6 @@ This is partial temporary Clojure data machinery. Canonical optimize/verify,
 general pass registry and arbitrary MIR optimization, public native ingress,
 callback authentication, genuine C11 admission, proof-provider validation,
 safety-check elision, backend/native execution, performance certification,
-migration, release, self-hosting and seed retirement are not provided. Gravity
+migration, release, self-hosting and seed retirement are not provided. Uniform
 retains optimization semantics. Existing accepted/passed/status records confer
 no additional authority, and this extraction is not performance evidence.

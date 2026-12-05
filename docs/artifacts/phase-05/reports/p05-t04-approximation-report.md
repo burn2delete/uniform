@@ -15,13 +15,13 @@ Status: complete (stage0 certified approximation capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/math-approximation.gravity`
-- rejected `math-approx-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/math-approximation.uform`
+- rejected `math-approx-*.uform` fixtures
 
 The `approximation` command emits
-`:gravity/stage0-certified-approximation-artifact`. The artifact includes a
+`:uniform/stage0-certified-approximation-artifact`. The artifact includes a
 candidate approximation set, selected implementation record, approximation
 certificate, checker transcript, target assumption manifest, exceptional-path
 coverage report, runtime implementation anchor, rejection report, conformance
@@ -30,13 +30,13 @@ results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity approximation bootstrap/clojure/fixtures/accepted/math-approximation.gravity
+clojure -M:uniform approximation bootstrap/clojure/fixtures/accepted/math-approximation.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-certified-approximation-artifact,
+{:kind :uniform/stage0-certified-approximation-artifact,
  :pass :certified-approximation,
  :output :approximation-certificate,
  :status :complete,

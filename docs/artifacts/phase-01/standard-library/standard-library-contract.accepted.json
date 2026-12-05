@@ -5,7 +5,7 @@
         "vector/of"
       ],
       "migration_record": "docs/artifacts/phase-01/standard-library/compatibility-vector-0.1.json",
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "semver_level": ":minor",
       "version_from": "0.1.0",
       "version_to": "0.2.0"
@@ -76,7 +76,7 @@
     }
   ],
   "kind": "standard-library-contract-artifact",
-  "module": "gravity.stdlib",
+  "module": "uniform.stdlib",
   "namespace_contract_metadata": [
     {
       "allocation": {
@@ -87,11 +87,11 @@
       },
       "capabilities": [],
       "dependencies": [
-        "gravity.core"
+        "uniform.core"
       ],
       "effects": [],
       "layer": 1,
-      "name": "gravity.collections.vector",
+      "name": "uniform.collections.vector",
       "profiles": [
         ":core",
         ":hosted",
@@ -110,14 +110,14 @@
         ":fs/read"
       ],
       "dependencies": [
-        "gravity.resource",
-        "gravity.result"
+        "uniform.resource",
+        "uniform.result"
       ],
       "effects": [
         ":filesystem/read"
       ],
       "layer": 3,
-      "name": "gravity.fs",
+      "name": "uniform.fs",
       "profiles": [
         ":hosted",
         ":native"
@@ -132,11 +132,11 @@
       },
       "capabilities": [],
       "dependencies": [
-        "gravity.resource"
+        "uniform.resource"
       ],
       "effects": [],
       "layer": 2,
-      "name": "gravity.memory",
+      "name": "uniform.memory",
       "profiles": [
         ":native",
         ":firmware"
@@ -153,11 +153,11 @@
       },
       "capabilities": [],
       "dependencies": [
-        "gravity.core"
+        "uniform.core"
       ],
       "effects": [],
       "layer": 0,
-      "name": "gravity.math.core",
+      "name": "uniform.math.core",
       "profiles": [
         ":core",
         ":hosted",
@@ -171,33 +171,33 @@
   "profile_availability_report": [
     {
       "namespaces": [
-        "gravity.collections.vector",
-        "gravity.math.core"
+        "uniform.collections.vector",
+        "uniform.math.core"
       ],
       "profile": ":core"
     },
     {
       "namespaces": [
-        "gravity.collections.vector",
-        "gravity.math.core",
-        "gravity.memory"
+        "uniform.collections.vector",
+        "uniform.math.core",
+        "uniform.memory"
       ],
       "profile": ":firmware"
     },
     {
       "namespaces": [
-        "gravity.collections.vector",
-        "gravity.fs",
-        "gravity.math.core"
+        "uniform.collections.vector",
+        "uniform.fs",
+        "uniform.math.core"
       ],
       "profile": ":hosted"
     },
     {
       "namespaces": [
-        "gravity.collections.vector",
-        "gravity.fs",
-        "gravity.math.core",
-        "gravity.memory"
+        "uniform.collections.vector",
+        "uniform.fs",
+        "uniform.math.core",
+        "uniform.memory"
       ],
       "profile": ":native"
     }
@@ -215,7 +215,7 @@
       "classification": ":pure",
       "effects": [],
       "failure_modes": [],
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "nondeterminism": ":none",
       "numeric_mode": null,
       "panic": false,
@@ -237,7 +237,7 @@
       "failure_modes": [
         "Option"
       ],
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "nondeterminism": ":none",
       "numeric_mode": null,
       "panic": false,
@@ -261,7 +261,7 @@
       "failure_modes": [
         "Result[String,FsError]"
       ],
-      "namespace": "gravity.fs",
+      "namespace": "uniform.fs",
       "nondeterminism": ":filesystem-state",
       "numeric_mode": null,
       "panic": false,
@@ -281,7 +281,7 @@
       "failure_modes": [
         "Result[BorrowedSlice,BoundsError]"
       ],
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "nondeterminism": ":none",
       "numeric_mode": null,
       "panic": false,
@@ -303,7 +303,7 @@
       "failure_modes": [
         "Result[Int32,Overflow]"
       ],
-      "namespace": "gravity.math.core",
+      "namespace": "uniform.math.core",
       "nondeterminism": ":none",
       "numeric_mode": {
         "floating_point": ":not-applicable",
@@ -323,14 +323,14 @@
     {
       "audit_artifact": "docs/artifacts/phase-01/standard-library/audits/borrowed-slice-audit.json",
       "invariant": "range bounds are checked before constructing the borrowed slice",
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "profiles": [
         ":native",
         ":firmware"
       ],
       "proof_artifact": "docs/artifacts/phase-01/standard-library/proofs/borrowed-slice-bounds.json",
       "symbol": "with-borrowed-slice",
-      "unsafe_namespace": "gravity.memory.unsafe"
+      "unsafe_namespace": "uniform.memory.unsafe"
     }
   ]
 }

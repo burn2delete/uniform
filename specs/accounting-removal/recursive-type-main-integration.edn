@@ -300,34 +300,34 @@
             (if
              (keyword? type)
              (contains?
-              #{:gravity.type/i16
-                :gravity.type/f32
-                :gravity.type/bool
-                :gravity.type/u64
-                :gravity.type/f64
-                :gravity.type/u16
-                :gravity.type/map
-                :gravity.type/set
-                :gravity.type/decimal
-                :gravity.type/integer
-                :gravity.type/symbol
-                :gravity.type/nil
-                :gravity.type/i8
-                :gravity.type/i32
-                :gravity.type/u8
-                :gravity.type/character
-                :gravity.type/i64
-                :gravity.type/list
-                :gravity.type/string
-                :gravity.type/vector
-                :gravity.type/keyword
-                :gravity.type/ratio
-                :gravity.type/u32}
+              #{:uniform.type/i16
+                :uniform.type/f32
+                :uniform.type/bool
+                :uniform.type/u64
+                :uniform.type/f64
+                :uniform.type/u16
+                :uniform.type/map
+                :uniform.type/set
+                :uniform.type/decimal
+                :uniform.type/integer
+                :uniform.type/symbol
+                :uniform.type/nil
+                :uniform.type/i8
+                :uniform.type/i32
+                :uniform.type/u8
+                :uniform.type/character
+                :uniform.type/i64
+                :uniform.type/list
+                :uniform.type/string
+                :uniform.type/vector
+                :uniform.type/keyword
+                :uniform.type/ratio
+                :uniform.type/u32}
               type)
              false)
             (recur tail)
             (if
-             (= :gravity.type/never type)
+             (= :uniform.type/never type)
              (if
               (get frame :operand?)
               (recur tail)
@@ -341,7 +341,7 @@
                 [kind
                  (get type :kind)
                  members?
-                 (= :gravity.type/map kind)
+                 (= :uniform.type/map kind)
                  homogeneous?
                  (if
                   (sh08-ss-type? type)
@@ -379,10 +379,10 @@
                     (if
                      (keyword? kind)
                      (contains?
-                      #{:gravity.type/map
-                        :gravity.type/set
-                        :gravity.type/list
-                        :gravity.type/vector}
+                      #{:uniform.type/map
+                        :uniform.type/set
+                        :uniform.type/list
+                        :uniform.type/vector}
                       kind)
                      false)
                     (if
@@ -464,34 +464,34 @@
            (if
             (keyword? type)
             (contains?
-             #{:gravity.type/i16
-               :gravity.type/f32
-               :gravity.type/bool
-               :gravity.type/u64
-               :gravity.type/f64
-               :gravity.type/u16
-               :gravity.type/map
-               :gravity.type/set
-               :gravity.type/decimal
-               :gravity.type/integer
-               :gravity.type/symbol
-               :gravity.type/nil
-               :gravity.type/i8
-               :gravity.type/i32
-               :gravity.type/u8
-               :gravity.type/character
-               :gravity.type/i64
-               :gravity.type/list
-               :gravity.type/string
-               :gravity.type/vector
-               :gravity.type/keyword
-               :gravity.type/ratio
-               :gravity.type/u32}
+             #{:uniform.type/i16
+               :uniform.type/f32
+               :uniform.type/bool
+               :uniform.type/u64
+               :uniform.type/f64
+               :uniform.type/u16
+               :uniform.type/map
+               :uniform.type/set
+               :uniform.type/decimal
+               :uniform.type/integer
+               :uniform.type/symbol
+               :uniform.type/nil
+               :uniform.type/i8
+               :uniform.type/i32
+               :uniform.type/u8
+               :uniform.type/character
+               :uniform.type/i64
+               :uniform.type/list
+               :uniform.type/string
+               :uniform.type/vector
+               :uniform.type/keyword
+               :uniform.type/ratio
+               :uniform.type/u32}
              type)
             false)
            (recur tail)
            (if
-            (= :gravity.type/never type)
+            (= :uniform.type/never type)
             (if
              (get frame :operand?)
              (recur tail)
@@ -513,7 +513,7 @@
               [kind
                (get type :kind)
                members?
-               (= :gravity.type/map kind)
+               (= :uniform.type/map kind)
                homogeneous?
                (if
                 (sh08-ss-type? type)
@@ -551,10 +551,10 @@
                   (if
                    (keyword? kind)
                    (contains?
-                    #{:gravity.type/map
-                      :gravity.type/set
-                      :gravity.type/list
-                      :gravity.type/vector}
+                    #{:uniform.type/map
+                      :uniform.type/set
+                      :uniform.type/list
+                      :uniform.type/vector}
                     kind)
                    false)
                   (if

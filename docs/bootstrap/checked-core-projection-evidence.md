@@ -1,7 +1,7 @@
 # Checked-core form and source projection
 
 This increment moves the existing C6 form/source projection helpers into
-`gravity.checked-core`: source-path/span/value classification, C2 literal and
+`uniform.checked-core`: source-path/span/value classification, C2 literal and
 occurrence alignment, deterministic projected identities, macro-origin traces,
 form trees, source collection order and parameter binding paths. D1, D2, D3,
 D9, L1, L2, C1, C2, C3, C4, C5, C6, C15, BOOT8 and TEST2 govern this boundary.

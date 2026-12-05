@@ -5,9 +5,9 @@
  :document "PERF4"
  :status :passed
  :capability :memory-layout-optimization-report
- :command "clojure -M:gravity layout bootstrap/clojure/fixtures/accepted/layout-optimization.gravity"
- :artifact-kind :gravity/stage0-layout-optimization-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/layout-optimization.gravity"
+ :command "clojure -M:uniform layout bootstrap/clojure/fixtures/accepted/layout-optimization.uform"
+ :artifact-kind :uniform/stage0-layout-optimization-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/layout-optimization.uform"
  :accepted-results
  {:suite-id :perf4/layout-optimization
   :layout-transformations #{:aos-to-soa}
@@ -25,15 +25,15 @@
   "PERF4-ALIGN" "PERF4-PACKED" "PERF4-CACHE" "PERF4-DEVICE"
   "PERF4-PROOF"]
  :sample-rejection-proof
- {"bootstrap/clojure/fixtures/rejected/layout-missing.gravity" "PERF4-LAYOUT"
-  "bootstrap/clojure/fixtures/rejected/layout-abi-boundary.gravity" "PERF4-ABI"
-  "bootstrap/clojure/fixtures/rejected/layout-address-identity.gravity" "PERF4-ADDRESS"
-  "bootstrap/clojure/fixtures/rejected/layout-alias-missing.gravity" "PERF4-ALIAS"
-  "bootstrap/clojure/fixtures/rejected/layout-align-unsupported.gravity" "PERF4-ALIGN"
-  "bootstrap/clojure/fixtures/rejected/layout-packed-unsafe.gravity" "PERF4-PACKED"
-  "bootstrap/clojure/fixtures/rejected/layout-cache-missing.gravity" "PERF4-CACHE"
-  "bootstrap/clojure/fixtures/rejected/layout-device-mismatch.gravity" "PERF4-DEVICE"
-  "bootstrap/clojure/fixtures/rejected/layout-proof-missing.gravity" "PERF4-PROOF"}
+ {"bootstrap/clojure/fixtures/rejected/layout-missing.uform" "PERF4-LAYOUT"
+  "bootstrap/clojure/fixtures/rejected/layout-abi-boundary.uform" "PERF4-ABI"
+  "bootstrap/clojure/fixtures/rejected/layout-address-identity.uform" "PERF4-ADDRESS"
+  "bootstrap/clojure/fixtures/rejected/layout-alias-missing.uform" "PERF4-ALIAS"
+  "bootstrap/clojure/fixtures/rejected/layout-align-unsupported.uform" "PERF4-ALIGN"
+  "bootstrap/clojure/fixtures/rejected/layout-packed-unsafe.uform" "PERF4-PACKED"
+  "bootstrap/clojure/fixtures/rejected/layout-cache-missing.uform" "PERF4-CACHE"
+  "bootstrap/clojure/fixtures/rejected/layout-device-mismatch.uform" "PERF4-DEVICE"
+  "bootstrap/clojure/fixtures/rejected/layout-proof-missing.uform" "PERF4-PROOF"}
  :capability-based-proof
  {:profile-legality-preserved? true
   :target-request-preserved? true
@@ -48,7 +48,7 @@
  [{:command "clojure -M:test"
    :output "Ran 38 tests containing 1938 assertions. 0 failures, 0 errors. PERF4 layout optimization artifacts, and 506 rejected fixtures"}
   {:command "clojure -M -e '(require ... layout summary)'"
-   :output "{:kind :gravity/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-layout-optimization-artifact, :pass :layout-optimization-validation, :status :complete, :transforms #{:aos-to-soa}, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This proves PERF4 and P04-T04 at the Clojure stage0 performance artifact boundary."
   "It does not complete PERF8 SIMD/vectorization, benchmark governance, PGO, autotuning, realtime latency, check elision, backend execution, runtime services, release performance, or self-hosting."]}

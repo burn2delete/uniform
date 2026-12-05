@@ -2,12 +2,12 @@
   "acquire_terminal_operation_records": [
     {
       "operation_id": "linear-file-flow",
-      "provider_id": "gravity.resource/file-host",
+      "provider_id": "uniform.resource/file-host",
       "resource_id": "file-1",
       "source_span": {
         "column": 3,
         "line": 49,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "terminal_state": ":closed"
     }
@@ -16,13 +16,13 @@
     {
       "allocation_id": "alloc-buffer-1",
       "allocation_site": "core-00017",
-      "allocator_provider": "gravity.memory/owned-buffer",
+      "allocator_provider": "uniform.memory/owned-buffer",
       "operation_id": "mem-owned-load",
       "release_policy": ":owned-by-value",
       "source_span": {
         "column": 9,
         "line": 12,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -36,7 +36,7 @@
       "source_span": {
         "column": 3,
         "line": 35,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -50,7 +50,7 @@
       "source_span": {
         "column": 11,
         "line": 18,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     },
     {
@@ -61,7 +61,7 @@
       "source_span": {
         "column": 5,
         "line": 27,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -73,7 +73,7 @@
       "source_span": {
         "column": 3,
         "line": 49,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "terminal_state": ":closed"
     }
@@ -93,7 +93,7 @@
       "source_span": {
         "column": 3,
         "line": 35,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "status": ":proven-contained"
     }
@@ -106,7 +106,7 @@
       "source_span": {
         "column": 3,
         "line": 49,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "terminal_state": ":closed"
     }
@@ -121,7 +121,7 @@
       "source_span": {
         "column": 11,
         "line": 18,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "starts_at": "line 17",
       "status": ":valid"
@@ -134,7 +134,7 @@
       "source_span": {
         "column": 3,
         "line": 49,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "states": [
         ":owned",
@@ -165,7 +165,7 @@
       "memory_regime": ":ownership",
       "operation_id": "mem-owned-load",
       "operation_kind": ":memory-access",
-      "provider_id": "gravity.memory/owned-buffer",
+      "provider_id": "uniform.memory/owned-buffer",
       "required_facts": [
         "storage_exists",
         "initialized",
@@ -179,7 +179,7 @@
       "source_span": {
         "column": 9,
         "line": 12,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "type_facts": {
         "index_type": "USize",
@@ -204,7 +204,7 @@
       "memory_regime": ":borrowing",
       "operation_id": "mem-slice-runtime-bounds",
       "operation_kind": ":memory-access",
-      "provider_id": "gravity.memory/slice-view",
+      "provider_id": "uniform.memory/slice-view",
       "required_facts": [
         "storage_exists",
         "initialized",
@@ -217,7 +217,7 @@
       "source_span": {
         "column": 11,
         "line": 18,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "type_facts": {
         "index_type": "USize",
@@ -240,7 +240,7 @@
       "memory_regime": ":ownership",
       "operation_id": "owner-borrow-flow",
       "operation_kind": ":ownership",
-      "provider_id": "gravity.memory/owned-buffer",
+      "provider_id": "uniform.memory/owned-buffer",
       "required_facts": [
         "storage_exists",
         "lifetime",
@@ -251,7 +251,7 @@
       "source_span": {
         "column": 5,
         "line": 27,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "type_facts": {
         "borrow_type": "Borrow[Buffer]",
@@ -277,7 +277,7 @@
       "memory_regime": ":region",
       "operation_id": "region-arena-valid",
       "operation_kind": ":region",
-      "provider_id": "gravity.memory/region-provider",
+      "provider_id": "uniform.memory/region-provider",
       "required_facts": [
         "storage_exists",
         "initialized",
@@ -288,7 +288,7 @@
       "source_span": {
         "column": 3,
         "line": 35,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "type_facts": {
         "arena_type": "Arena[a, Node]",
@@ -314,7 +314,7 @@
       "memory_regime": ":linear-resource",
       "operation_id": "linear-file-flow",
       "operation_kind": ":linear-resource",
-      "provider_id": "gravity.resource/file-host",
+      "provider_id": "uniform.resource/file-host",
       "required_facts": [
         "storage_exists",
         "release_state",
@@ -324,7 +324,7 @@
       "source_span": {
         "column": 3,
         "line": 49,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "type_facts": {
         "resource_type": "Linear[FileHandle]"
@@ -349,7 +349,7 @@
       "memory_regime": ":mmio",
       "operation_id": "raw-mmio-audited",
       "operation_kind": ":raw-memory",
-      "provider_id": "gravity.kernel/mmio-provider",
+      "provider_id": "uniform.kernel/mmio-provider",
       "required_facts": [
         "storage_exists",
         "lifetime",
@@ -360,7 +360,7 @@
       "source_span": {
         "column": 5,
         "line": 44,
-        "source": "drivers/mmio.gravity"
+        "source": "drivers/mmio.uform"
       },
       "type_facts": {
         "address_type": "MMIO[U32]",
@@ -376,7 +376,7 @@
       "source_span": {
         "column": 5,
         "line": 27,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "state": ":not-moved"
     }
@@ -389,7 +389,7 @@
       "source_span": {
         "column": 5,
         "line": 27,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "state": ":owned"
     }
@@ -405,16 +405,16 @@
       "source_span": {
         "column": 5,
         "line": 27,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       },
       "transfer_kind": ":task-spawn"
     }
   ],
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "profile": ":native",
   "proof_records": [
     {
-      "checker": "gravity.safety.range/check",
+      "checker": "uniform.safety.range/check",
       "claim": "index is inside buffer length",
       "id": "bounds-proof-mem-owned-load",
       "operation_id": "mem-owned-load",
@@ -423,7 +423,7 @@
       "source_span": {
         "column": 9,
         "line": 12,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -436,7 +436,7 @@
       "source_span": {
         "column": 3,
         "line": 35,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -451,7 +451,7 @@
       "source_span": {
         "column": 11,
         "line": 18,
-        "source": "src/memory_demo.gravity"
+        "source": "src/memory_demo.uform"
       }
     }
   ],
@@ -472,7 +472,7 @@
       "source_span": {
         "column": 5,
         "line": 44,
-        "source": "drivers/mmio.gravity"
+        "source": "drivers/mmio.uform"
       }
     }
   ]

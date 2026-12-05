@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L10 defines Gravity's memory model across hosted, native, firmware, kernel, hardware, GPU, AI, distributed, and compiler contexts. Gravity has multiple memory regimes, but safe code has one contract: no use-after-free, dangling reference, uninitialized read, out-of-bounds access, double free/close, or data race.
+L10 defines Uniform's memory model across hosted, native, firmware, kernel, hardware, GPU, AI, distributed, and compiler contexts. Uniform has multiple memory regimes, but safe code has one contract: no use-after-free, dangling reference, uninitialized read, out-of-bounds access, double free/close, or data race.
 
 The memory model is profile-aware. A hosted UI and a kernel driver can share syntax and semantic artifacts, but they cannot share memory assumptions.
 
 ## Memory Regimes
 
-Gravity supports these regimes:
+Uniform supports these regimes:
 
 - GC-backed memory,
 - ownership-backed memory,
@@ -32,7 +32,7 @@ Each regime is represented in types, effects, profile rules, runtime manifests, 
 
 ## Safe Memory Contract
 
-Safe Gravity code must satisfy:
+Safe Uniform code must satisfy:
 
 - no use after free,
 - no dangling borrow,
@@ -101,7 +101,7 @@ Raw memory is unsafe unless wrapped by a safe abstraction with proof or runtime 
 ```clojure
 (unsafe
   {:reason "read device status register"
-   :source-span "drivers/status.gravity:12:3"
+   :source-span "drivers/status.uform:12:3"
    :profiles [:kernel]
    :effects [:memory/mmio]
    :capabilities [:hardware/mmio]

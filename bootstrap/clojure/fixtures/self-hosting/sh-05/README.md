@@ -1,13 +1,13 @@
 # SH-05 Macroexpander Fixtures
 
-Every source case has a byte-identical co-canonical `.gravity` / `.qst` peer.
+Every source case has a byte-identical co-canonical `.uform` / `.qst` peer.
 The physical path and extension are provenance; neither participates in the
 semantic identity of the expanded syntax or expansion trace.
 
 ## Accepted pair
 
 - `defn-basic`: the smallest bootstrap macro slice. The source form
-  `(defn add-one [x] (+ x 1))` must expand to the ordinary Gravity form
+  `(defn add-one [x] (+ x 1))` must expand to the ordinary Uniform form
   `(def add-one (fn [x] (+ x 1)))`. The expansion must preserve the input
   SH-04 syntax lineage, attach macro call, definition, and generated origins,
   retain metadata, and emit a deterministic trace.
@@ -16,12 +16,12 @@ semantic identity of the expanded syntax or expansion trace.
 - `legacy-external-macro`: a macro call outside the bounded SH-05 `defn`
   subset. Compatibility C4 must retain legacy routing without SH-05 credit.
 - `legacy-local-defmacro`: a local `defmacro` and invocation. Compatibility C4
-  must retain legacy routing without treating the local macro as Gravity-owned
+  must retain legacy routing without treating the local macro as Uniform-owned
   SH-05 behavior.
 
 ## Rejected scenario pairs
 
-Each rejected fixture is executable scenario data read through the Gravity
+Each rejected fixture is executable scenario data read through the Uniform
 reader. The dedicated SH-05 test applies the scenario to the macroexpander and
 requires the listed structured C4 diagnostic with the actual fixture path.
 

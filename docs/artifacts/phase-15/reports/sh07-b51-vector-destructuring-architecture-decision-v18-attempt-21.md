@@ -26,7 +26,7 @@ completion.
 
 This report is governed by D1, D2, D3, D6, D8, D9, L1, L2, L7, L9, C2, C5,
 C6, C11, BOOT7, BOOT8, TEST10, TEST11, TEST13, the self-hosting backlog and
-ownership contracts, the workstream governance contracts, the Gravity SH-03
+ownership contracts, the workstream governance contracts, the Uniform SH-03
 reader, the checked-core source, and the SH-07 proof contract.
 
 Its exact integrated lifecycle dependencies are:
@@ -76,15 +76,15 @@ forward. Retaining the whole raw table is unnecessary.
 ## Exact V3 decimal-occurrence projection
 
 The SH-03-to-C2 adapter contract advances exactly from
-`:gravity/sh03-to-c2-reader-products-v2` to
-`:gravity/sh03-to-c2-reader-products-v3`. Only the verified adapter constructs
+`:uniform/sh03-to-c2-reader-products-v2` to
+`:uniform/sh03-to-c2-reader-products-v3`. Only the verified adapter constructs
 the projection. The adapter products map gains exactly
 `:sh07-decimal-occurrence-projection`.
 
 The value is this closed twelve-key record:
 
 ```clojure
-{:artifact :gravity/sh03-c2-decimal-occurrence-projection
+{:artifact :uniform/sh03-c2-decimal-occurrence-projection
  :schema-version 1
  :projection-id <sha256-id>
  :reader-result-id <sha256-id>
@@ -108,10 +108,10 @@ Each occurrence is exactly this closed four-key record:
 ```
 
 The embedded raw entry is byte-for-byte the reader's closed eight-key
-`:gravity/semantic-value` schema-version-1 entry:
+`:uniform/semantic-value` schema-version-1 entry:
 
 ```clojure
-{:artifact :gravity/semantic-value
+{:artifact :uniform/semantic-value
  :schema-version 1
  :value-id <raw-value-id>
  :form-id <raw-form-id>
@@ -129,7 +129,7 @@ All ids written as `<sha256-id>` above are strings of the exact form
 is the existing canonical reader SHA-256 operation over exactly:
 
 ```clojure
-{:domain :gravity/sh03-c2-decimal-occurrence-projection-v1
+{:domain :uniform/sh03-c2-decimal-occurrence-projection-v1
  :reader-result-id <same-field>
  :semantic-value-table-id <same-field>
  :adapted-source-unit-id <same-field>
@@ -263,13 +263,13 @@ follows:
 
 The pass-cache producer binding advances from schema version 1 to 2. The pass
 contract adds `:sh07-decimal-occurrence-projection` to `:emits`; its identity
-domain advances from `:gravity/c2-pass-cache-pass-contract-v1` to `...-v2`.
+domain advances from `:uniform/c2-pass-cache-pass-contract-v1` to `...-v2`.
 The compiler-binding, boundary-binding, and artifact-boundary-projection
 domains likewise advance from their `...-v1` names to `...-v2`. Unchanged
 semantic-value-table and SH-02 generic envelope contracts keep their existing
 versions.
 
-The final `:gravity-reader-boundary` closed key set gains exactly
+The final `:uniform-reader-boundary` closed key set gains exactly
 `:decimal-occurrence-projection-id`. It must equal the top-level projection id
 and the V3 summary id. The V3 `sh03-reader-adapter-summary` gains exactly
 `:decimal-occurrence-projection-id`; its `:adapter-contract` is V3. The
@@ -310,17 +310,17 @@ SH-04 / C3
 [:c2-reader-artifact :sh07-decimal-occurrence-projection]
 
 SH-05
-[:gravity-macro-boundary :authenticated-sh04-artifact
+[:uniform-macro-boundary :authenticated-sh04-artifact
  :c2-reader-artifact :sh07-decimal-occurrence-projection]
 
 SH-06
-[:sh05-macro-artifact :gravity-macro-boundary
+[:sh05-macro-artifact :uniform-macro-boundary
  :authenticated-sh04-artifact :c2-reader-artifact
  :sh07-decimal-occurrence-projection]
 
 R1/O/R6 raw SH-07 carrier
 [:sh06-resolution-artifact :sh05-macro-artifact
- :gravity-macro-boundary :authenticated-sh04-artifact
+ :uniform-macro-boundary :authenticated-sh04-artifact
  :c2-reader-artifact :sh07-decimal-occurrence-projection]
 ```
 
@@ -337,13 +337,13 @@ exactly:
 
 ```text
 sh04-syntax-adapter-contract                         V1 -> V2
-:gravity/sh04-semantic-sh03-reader-result-v1         -> ...-v2
-:gravity/sh04-semantic-c2-adapter-v1                 -> ...-v2
-:gravity/sh04-semantic-sh03-envelope-v1              -> ...-v2
-:gravity/sh04-reader-semantic-binding schema-version 1 -> 2
-:gravity/sh04-reader-semantic-binding-v1             -> ...-v2
-:gravity/sh03-reader-source-revision schema-version  1 -> 2
-:gravity/sh03-reader-source-revision-v1               -> ...-v2
+:uniform/sh04-semantic-sh03-reader-result-v1         -> ...-v2
+:uniform/sh04-semantic-c2-adapter-v1                 -> ...-v2
+:uniform/sh04-semantic-sh03-envelope-v1              -> ...-v2
+:uniform/sh04-reader-semantic-binding schema-version 1 -> 2
+:uniform/sh04-reader-semantic-binding-v1             -> ...-v2
+:uniform/sh03-reader-source-revision schema-version  1 -> 2
+:uniform/sh03-reader-source-revision-v1               -> ...-v2
 ```
 
 The SH-04 verifier requires equality among the nested projection id, the C2
@@ -354,8 +354,8 @@ recomputed artifact id authenticates the V2 reader binding, which authenticates
 the projection id and the exact C2 path.
 
 SH-05 keeps its existing outer key set and
-`:gravity/sh05-to-c4-macro-products-v1` contract. It already embeds the full C3
-artifact at `[:gravity-macro-boundary :authenticated-sh04-artifact]`; no second
+`:uniform/sh05-to-c4-macro-products-v1` contract. It already embeds the full C3
+artifact at `[:uniform-macro-boundary :authenticated-sh04-artifact]`; no second
 projection field is added. Its verifier must freshly verify SH-03/C2 and SH-04,
 freshly recompute the embedded C3 artifact id, and require exact equality with
 `[:sh04-syntax-artifact :artifact-id]`. The SH-05 semantic payload does not
@@ -365,8 +365,8 @@ That equality is the exact transitive projection-to-SH-05 identity join. The
 SH-05 V2 identity domain and all outer schema/key counts remain unchanged.
 
 SH-06 keeps its existing outer key set,
-`:gravity/sh06-to-c5-resolution-products-v1` contract, and
-`:gravity/sh06-resolution-artifact-v1` identity domain. It embeds the complete
+`:uniform/sh06-to-c5-resolution-products-v1` contract, and
+`:uniform/sh06-resolution-artifact-v1` identity domain. It embeds the complete
 SH-05 artifact at `[:sh05-macro-artifact]`; no second projection field is
 added. Its verifier freshly performs the SH-05 verification above, requires
 the embedded SH-05 `:artifact-id` to equal a fresh SH-05 recomputation, and its

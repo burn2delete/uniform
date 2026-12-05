@@ -56,7 +56,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -66,7 +66,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -86,12 +86,12 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:dev-test --namespace gravity.c2-pass-cache-test --fail-fast",
+        "command": "clojure -M:dev-test --namespace uniform.c2-pass-cache-test --fail-fast",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/check_worktree_preflight.clj --repo /private/tmp/gravity-c2-capacity-preflight.wufd82 --mode integration --base-ref main --candidate-base ca05356877691a8bb3c257d8214ba69a46f20729 --candidate-commit 4874d95d7cb2780568e45cf0a3e0445847da1c80 --candidate-tree 99cbd21789cab83c9e7af31cd6f48cf8761d35ff",
+        "command": "clojure -M tools/check_worktree_preflight.clj --repo /private/tmp/uniform-c2-capacity-preflight.wufd82 --mode integration --base-ref main --candidate-base ca05356877691a8bb3c257d8214ba69a46f20729 --candidate-commit 4874d95d7cb2780568e45cf0a3e0445847da1c80 --candidate-tree 99cbd21789cab83c9e7af31cd6f48cf8761d35ff",
         "exit_code": 0,
         "result": "passed"
       }

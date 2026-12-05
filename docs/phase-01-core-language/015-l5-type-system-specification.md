@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L5 defines Gravity's type system. Gravity is gradually typed at the language identity level, but profile requirements determine how much type information must be static.
+L5 defines Uniform's type system. Uniform is gradually typed at the language identity level, but profile requirements determine how much type information must be static.
 
 Hosted exploratory code may use dynamic values. Native, kernel, firmware, hardware, GPU, formal, and many package/library surfaces require explicit types, ownership facts, layout facts, effects, and capabilities.
 
 ## Type Categories
 
-Gravity type families include:
+Uniform type families include:
 
 - bottom and never-returning computations,
 - nil and unit-like values,
@@ -249,7 +249,7 @@ bounded representation. Establish this result independently of any expected
 return declaration. Local inferred function returns and calls retain it; it
 does not satisfy a declared non-nil `T` by silently discarding nil.
 
-The runtime values are unchanged: explicit Gravity nil or a value of `T`, not
+The runtime values are unchanged: explicit Uniform nil or a value of `T`, not
 an `Option` wrapper, host null, or implicit recovery/absence convention. Equality
 compares those actual values; even different nil-bearing types can both hold
 nil. A nil-or-Bool result is not an established Bool for an L7 guard. This rule
@@ -302,7 +302,7 @@ Each is profile-gated and capability-aware when it reaches host or runtime servi
 ## Scoped Opaque Compiler Datum
 
 Verified compiler-artifact operations for `:meta` on JVM can produce the
-internal type `:gravity.type/compiler-datum`. It denotes a stored value
+internal type `:uniform.type/compiler-datum`. It denotes a stored value
 carried opaquely by the compiler. A producer records its checked operation
 and exact source scope. Storage and transfer follow their own typing rules.
 Arithmetic, equality, dispatch, and further projection each require
@@ -409,7 +409,7 @@ L5 rejects:
 - duplicating linear resources,
 - raw pointer dereference in safe code,
 - schema-derived type weakening,
-- host null entering non-null Gravity type without check,
+- host null entering non-null Uniform type without check,
 - function calls whose latent effects are erased from type artifacts.
 
 ## Diagnostics

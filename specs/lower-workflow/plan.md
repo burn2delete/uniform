@@ -51,9 +51,9 @@ now refine two existing Open tasks; no target selection or task identity changes
 
 | Existing requirement | Canonical conditions and existing outcome |
 | --- | --- |
-| `gravity/target-lowering-operation-contract` | Input validation enumerates the declared MIR/domain input closure and its accept/lower/delegate/reject dispositions under [D1 lowering requirements](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#requirements) and [C14 eligibility](../../docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md#eligibility-checks). The real emitter consumes target/profile/ABI/provider and preservation decisions; reject uncovered operations, stale IR and illegal delegation. |
-| `gravity/multiversion-guard-manifest` | The same input task records and exercises each emitted variant's feature dispatch, profile/numeric/safety guards, legal fallback or rejection and source-bound benchmark identity under [D6 multiversioning](../../docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md#optimization-families). Reject unavailable instructions, widened profiles, unjustified fast paths and mismatched variant/target measurements. Benchmark success cannot supply missing correctness or proof. |
-| `gravity/native-target-artifact-emission` | Target-emission integration consumes verified MIR and actual ABI/runtime/provider inputs to emit the typed native CLI slice and required provenance from [D2 M4](../../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md#milestone-4---mir-and-native-lowering). Inspect and execute the claimed artifact through actual Emit/backend/Runtime consumers, and reject metadata-only output, unsupported operations/targets and absent services/proof. |
+| `uniform/target-lowering-operation-contract` | Input validation enumerates the declared MIR/domain input closure and its accept/lower/delegate/reject dispositions under [D1 lowering requirements](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#requirements) and [C14 eligibility](../../docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md#eligibility-checks). The real emitter consumes target/profile/ABI/provider and preservation decisions; reject uncovered operations, stale IR and illegal delegation. |
+| `uniform/multiversion-guard-manifest` | The same input task records and exercises each emitted variant's feature dispatch, profile/numeric/safety guards, legal fallback or rejection and source-bound benchmark identity under [D6 multiversioning](../../docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md#optimization-families). Reject unavailable instructions, widened profiles, unjustified fast paths and mismatched variant/target measurements. Benchmark success cannot supply missing correctness or proof. |
+| `uniform/native-target-artifact-emission` | Target-emission integration consumes verified MIR and actual ABI/runtime/provider inputs to emit the typed native CLI slice and required provenance from [D2 M4](../../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md#milestone-4---mir-and-native-lowering). Inspect and execute the claimed artifact through actual Emit/backend/Runtime consumers, and reject metadata-only output, unsupported operations/targets and absent services/proof. |
 
 The selected Linux LLVM compiler release path is unchanged; the C/LLVM wording
 in D2 does not adopt a second release target or promote hosted output to native.
@@ -255,8 +255,8 @@ while linking the roadmap directly to the task ledger.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

@@ -79,7 +79,7 @@ outer products. It returned:
 {:host-raw-joins-valid? true, :malformed-physical-invocation {}}
 ```
 
-The baseline Gravity predicate rejects `{}` because physical invocation has a
+The baseline Uniform predicate rejects `{}` because physical invocation has a
 closed six-key schema and typed/hash constraints. In the producer source,
 `:physical-invocation` is otherwise used only by that complete raw-shape gate
 and the shallow exact-key check. Therefore an otherwise authentic raw request
@@ -108,7 +108,7 @@ proved by host admission:
    builtin does not become reachable through the shared general raw validator;
 4. state separately which outer facts come from bounded preflight, which fixed
    coordinates come from host raw joins, and which semantic facts remain
-   Gravity-owned; and
+   Uniform-owned; and
 5. add mutations for every outer product, especially a map-shaped malformed
    `:physical-invocation`, proving byte/value-identical baseline rejection and
    stable diagnostics.
@@ -169,13 +169,13 @@ architecture authority validation passed
 clojure -M tools/validate_workstream_governance.clj
 validation passed: 149 workstreams
 
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
 clojure -M tools/validate_full_language_roadmap.clj
 full-language roadmap validation passed
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 6 tests, 11 assertions, 0 failures, 0 errors
 
 git diff --check \

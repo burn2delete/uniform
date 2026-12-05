@@ -23,13 +23,13 @@ host-model checks as compiler or plan-construction evidence.
 
 ## Exact source/DATA regression
 
-`gravity.reader.plan-selection-test` reads production source with
+`uniform.reader.plan-selection-test` reads production source with
 `*read-eval* false`. From `sh03-reader-build-plan!` in
 `00809-sh03-reader-plan-instruction-summary.clj`, it extracts the actual
 `selected-functions` let-binding expression, including its selection predicate.
 From `00808-sh03-reader-expected-source-byte-count.clj`, it reads the actual
 prefix constant. It evaluates only that collection-selection expression on a
-map of source definition DATA; neither the builder nor Gravity bodies execute.
+map of source definition DATA; neither the builder nor Uniform bodies execute.
 
 It computes the transitive defined-function call edges reachable from
 `sh03-reader-policy-valid?` and requires every target to survive that selection.
@@ -43,8 +43,8 @@ builtin-resolution or runtime correctness proof. No integration fixtures parse.
 ## Observed checks
 
 ```sh
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.reader.plan-selection-test)) (let [r (clojure.test/run-tests (quote gravity.reader.plan-selection-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.reader.plan-selection-test)) (let [r (clojure.test/run-tests (quote uniform.reader.plan-selection-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 git diff --check
 ```
 
@@ -57,7 +57,7 @@ scope remains distinct from the new closure regression.
 
 ## Owned paths and remaining scope
 
-Only the Gravity Reader's two identifier occurrences, the new source/DATA test,
+Only the Uniform Reader's two identifier occurrences, the new source/DATA test,
 and this evidence file differ from F29. All other F29 production, fixture,
 modeled-test and evidence files are conserved. Main/PR652 composition is
 separate and not imported. No publication, reviewer assignment or integration

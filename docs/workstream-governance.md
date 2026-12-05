@@ -4,7 +4,7 @@
 
 This document defines the repository coordination guardrails used to stop
 parallel work from becoming competing, stale, or repeatedly reimplemented
-candidate lineages. It is an operating layer over the normative Gravity
+candidate lineages. It is an operating layer over the normative Uniform
 contracts. It does not replace their semantic, safety, evidence, or release
 requirements.
 
@@ -61,7 +61,7 @@ it a different task name or owner. Historical rejection dispositions and
 architecture decisions remain immutable evidence, not retry allowances.
 
 Architecture decisions also carry a machine-readable authority tuple in one
-fenced `json gravity-architecture-authority-v1` block. New or active reports
+fenced `json uniform-architecture-authority-v1` block. New or active reports
 must use this closed block; it names the exact workstream, base, integrated
 dependencies, terminal history, and integration-only authority ceiling. A
 terminally rejected record may be cited as history, but it can never be an
@@ -237,4 +237,4 @@ The coordination layer conforms when:
 These guardrails reduce coordination churn; they do not prove language
 semantics, compiler correctness, target support, performance, safety,
 self-hosting, seed retirement, or release readiness. Those claims remain owned
-by the relevant Gravity contracts and their required evidence bundles.
+by the relevant Uniform contracts and their required evidence bundles.

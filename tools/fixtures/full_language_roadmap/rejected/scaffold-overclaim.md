@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [x] `FL-P01-T01` Implement the full source-unit and reader surface in Gravity.
+- [x] `FL-P01-T01` Implement the full source-unit and reader surface in Uniform.
 
 ## Evidence Ledger
 

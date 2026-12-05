@@ -11,7 +11,7 @@
   :self-hosting],
  :upstream-fixtures
  {:path
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
   :file-sha256
   "48d3fcaa665f273361c098890ab1d326e51fd84eee4f588827cd020f6f698de1",
   :definition-pins
@@ -35,7 +35,7 @@
     "a239a912a4d78b26ce7ddddb823152bddd50d73ce2af1f10890f8f35e6900a17"}]},
  :genuine-owner-controls :UNRUN,
  :test-path
- "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
  :reader-eval false,
  :all-other-reader-definitions :conserved,
  :integration :UNRUN,
@@ -44,7 +44,7 @@
  {:changed false,
   :files
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :file-sha256
     "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
     :header-pins
@@ -80,7 +80,7 @@
       :historical-form-sha256
       "845deaf0b8b2d038ebb3b84301623c1c66ac0436f11e795ace39028e01621915",
       :historical-identical false}]}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :file-sha256
     "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
     :header-pins
@@ -116,7 +116,7 @@
       :historical-form-sha256
       "2e7404dcd0b95173390ec1a375194e8d318ed00f79a5b76ca09c3c389177e75a",
       :historical-identical false}]}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :file-sha256
     "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
     :header-pins
@@ -163,7 +163,7 @@
   "60f08840f9e1bf14457890c8b98049d35e25c732fd55d7238021d73676f68c14",
   :preserved-locally true},
  :restorations
- [{:name current-gravity-vector-empty-lowering-development-kernel,
+ [{:name current-uniform-vector-empty-lowering-development-kernel,
    :family "vemp",
    :historical-span-sha256
    "069c62b077014dc2c327a6c2979cc5d6269a1a5323bf1f90310a8d0751ea195d",
@@ -178,7 +178,7 @@
      "(assoc descriptor :operand-type-work 1)\n                      (assoc descriptor :operand-type-work nil)"]],
    :all-original-assertions :preserved,
    :all-current-assertions :preserved}
-  {:name current-gravity-list-set-lowering-development-kernel,
+  {:name current-uniform-list-set-lowering-development-kernel,
    :family "lset",
    :historical-span-sha256
    "983c3b8043bbdfa8e3c4470c6bb3148f47c9a51d70e4651a14a9b3d3b37f976c",
@@ -193,7 +193,7 @@
      "(assoc descriptor :operand-type-work 1)\n                      (assoc descriptor :operand-type-work nil)"]],
    :all-original-assertions :preserved,
    :all-current-assertions :preserved}
-  {:name current-gravity-map-keys-lowering-development-kernel,
+  {:name current-uniform-map-keys-lowering-development-kernel,
    :family "mkeys",
    :historical-span-sha256
    "3ae6b57b525ba7e86e7357850c530c9cec33488a897f6bc5f60986ed1aaf82d6",
@@ -208,7 +208,7 @@
      "(assoc descriptor :operand-type-work 1)\n                      (assoc descriptor :operand-type-work nil)"]],
    :all-original-assertions :preserved,
    :all-current-assertions :preserved}
-  {:name current-gravity-vector-rest-lowering-development-kernel,
+  {:name current-uniform-vector-rest-lowering-development-kernel,
    :family "vrest",
    :historical-span-sha256
    "6a4513ac393ea5305b64e155b54b6ec413a21c80f6d74350fbf5848205264fe6",

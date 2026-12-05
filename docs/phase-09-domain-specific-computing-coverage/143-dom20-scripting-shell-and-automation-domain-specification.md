@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover scripting, shell, and automation
+This domain proves that Uniform can cover scripting, shell, and automation
 slices normally written in Bash, Python, Ruby, PowerShell, JavaScript, Make,
 YAML workflows, or CI/CD task DSLs.
 
@@ -62,7 +62,7 @@ dry-run plans, audit logs, and hermetic build actions.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - shell scripts,
 - CI tasks,
@@ -79,7 +79,7 @@ External commands remain process provider boundaries with schemas.
 
 The first complete slice is a file transform script:
 
-- Gravity source declares args, input/output roots, file schema, and write
+- Uniform source declares args, input/output roots, file schema, and write
   capability.
 - Runtime capability system grants only the declared roots.
 - Dry-run artifact records planned writes.
@@ -104,15 +104,15 @@ effect, capability, taint category, human-review requirement, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient shell authority.
+Uniform rejects ambient shell authority.
 
-Gravity rejects string-built commands with tainted input.
+Uniform rejects string-built commands with tainted input.
 
-Gravity rejects filesystem access outside declared roots.
+Uniform rejects filesystem access outside declared roots.
 
-Gravity rejects unhermetic build automation without records.
+Uniform rejects unhermetic build automation without records.
 
-Gravity rejects destructive automation without human-review policy when required.
+Uniform rejects destructive automation without human-review policy when required.
 
 ## Conformance Criteria
 

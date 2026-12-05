@@ -1,4 +1,0 @@
-(ns compiler.verify.c15-golden
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:compiler {:verification {:fail :c15-golden}}}))

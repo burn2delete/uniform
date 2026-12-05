@@ -10,7 +10,7 @@ census snapshots are not silently treated as current authority.
 ## Preserved value
 
 Current main already contains the two production predicate changes from PR611
-and PR638. The current `effects.gravity` and `emitter.gravity` source blobs are
+and PR638. The current `effects.uform` and `emitter.uform` source blobs are
 recorded in the EDN receipt, so this port does not replay or overwrite those
 changes.
 
@@ -31,12 +31,12 @@ three historical proposals:
   emitter, context, and typed-compile consumers.
 - The complete original late-invalid matrix is retained at both widths 1025
   and 2049 for keyword, unknown, nil, and nested List members. Standalone
-  `:gravity.type/list`, missing homogeneous `:element-type`, malformed outer
-  lists, and finite `[:gravity.type/unknown]` retain their exact atomic/list
+  `:uniform.type/list`, missing homogeneous `:element-type`, malformed outer
+  lists, and finite `[:uniform.type/unknown]` retain their exact atomic/list
   diagnostics.
 
 The controls are in
-`bootstrap/clojure/test/gravity/self_hosting/list_join_width_current_port_test.clj`
+`bootstrap/clojure/test/uniform/self_hosting/list_join_width_current_port_test.clj`
 so the active SH09/SH01 test files owned by another workstream remain
 unchanged. The historical PR census and Markdown files remain history-only
 evidence; no stale source hash or work-budget assertion was refreshed.
@@ -44,7 +44,7 @@ evidence; no stale source hash or work-budget assertion was refreshed.
 ## Check
 
 ```text
-clojure -J-Xmx1g -M:dev-test --namespace gravity.self-hosting.list-join-width-current-port-test --fail-fast
+clojure -J-Xmx1g -M:dev-test --namespace uniform.self-hosting.list-join-width-current-port-test --fail-fast
 3 tests, 188 assertions, 0 failures, 0 errors
 ```
 
@@ -71,7 +71,7 @@ is unchanged by this composition; the Effects and emitter blobs still match.
 The complete focused namespace passed again on that source checkpoint:
 
 ```text
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.list-join-width-current-port-test --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.list-join-width-current-port-test --fail-fast
 3 tests, 188 assertions, 0 failures, 0 errors. Exit 0.
 ```
 
@@ -85,7 +85,7 @@ After the component-registry, cache-v1 removal, reference-runtime quota
 removal, and module-lookup changes reached main, this namespace passed again
 at clean source checkpoint `965672b6dd82829b72058b5a76e576b073321dfb`,
 tree `a609846ade1b498e21403dd2b5668f22bbfee4de`, composed over
-`0e2b37cd2eefbab2f02e5898b960f9bbc4100fef`. The test and Gravity owner
+`0e2b37cd2eefbab2f02e5898b960f9bbc4100fef`. The test and Uniform owner
 sources are unchanged. The result remains 3 tests / 188 assertions / zero
 failures or errors, exit 0, in `/tmp/uniform-pr611-current-main-0e.log`.
 The earlier main composition remains historical evidence in the EDN receipt.

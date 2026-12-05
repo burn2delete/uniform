@@ -13,14 +13,14 @@ Status: complete (stage0 C14 target lowering document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-lowering-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-lowering-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d093-c14-lowering-proof.edn`
 
 The `compiler-c14-lowering` command emits
-`:gravity/stage0-c14-target-lowering-artifact` from the current C13 optimized
+`:uniform/stage0-c14-target-lowering-artifact` from the current C13 optimized
 MIR artifact. It records the lowering request, target eligibility report, ABI
 manifest, runtime/provider manifest, provider selections, layout decision,
 proof-to-target metadata map, source/generated-origin map, capability
@@ -30,13 +30,13 @@ manifest, diagnostic catalog, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity
+clojure -M:uniform compiler-c14-lowering bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c14-target-lowering-artifact,
+{:kind :uniform/stage0-c14-target-lowering-artifact,
  :task "P06-D093",
  :status :complete,
  :provider-records 3,

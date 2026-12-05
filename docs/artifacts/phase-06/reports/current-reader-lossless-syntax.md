@@ -58,8 +58,8 @@ Receipt SHA-256:
 `0cc4c868607af4219717e937833296d257ea2b8d4150848428fe6d7db5487ec7`.
 
 The exact selector is
-`gravity.self-hosting.sh04-current-reader-lossless-test/current-reader-lossless-and-deferred-ratios-retain-authenticated-seed-spans`.
-It constructs one actual eight-byte `.gravity` C3 source through the genuine
+`uniform.self-hosting.sh04-current-reader-lossless-test/current-reader-lossless-and-deferred-ratios-retain-authenticated-seed-spans`.
+It constructs one actual eight-byte `.uform` C3 source through the genuine
 seven-argument constructor, with explicit current Reader invocation and nil
 precomputed products/candidate. There is no separately built C2 prefix.
 Fresh owner verification accepts the exact native descriptor and the retained

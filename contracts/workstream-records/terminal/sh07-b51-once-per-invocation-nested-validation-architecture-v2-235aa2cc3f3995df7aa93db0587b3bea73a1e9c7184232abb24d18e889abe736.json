@@ -50,7 +50,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -60,7 +60,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -108,7 +108,7 @@
     "docs/workstream-governance.md",
     "docs/workstream-ledger-v2.md",
     "contracts/workstream-governance.json",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn"
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn"
   ],
   "history": [
     {

@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L9 defines how Gravity represents recoverable errors, absence, unrecoverable failures, exceptions, workflow failures, AI/tool failures, and compiler diagnostics.
+L9 defines how Uniform represents recoverable errors, absence, unrecoverable failures, exceptions, workflow failures, AI/tool failures, and compiler diagnostics.
 
-Gravity supports `try` and `throw` in core semantics, but not every profile lowers them to stackful exceptions. Systems profiles often prefer explicit `Result` values and profile-defined panic paths.
+Uniform supports `try` and `throw` in core semantics, but not every profile lowers them to stackful exceptions. Systems profiles often prefer explicit `Result` values and profile-defined panic paths.
 
 ## Error Families
 
-Gravity distinguishes:
+Uniform distinguishes:
 
 - absence: `Option[T]`,
 - recoverable error: `Result[T, E]`,
@@ -107,9 +107,9 @@ FFI bindings must specify:
 - ownership transfer on failure,
 - resource cleanup,
 - panic/abort behavior,
-- mapping into Gravity error type.
+- mapping into Uniform error type.
 
-Hosted errors must normalize host exceptions and nulls before they enter non-null Gravity types.
+Hosted errors must normalize host exceptions and nulls before they enter non-null Uniform types.
 
 ## Workflow and AI Errors
 
@@ -122,7 +122,7 @@ AI errors include model provider failure, tool failure, schema validation failur
 - Recoverable library APIs should use `Result` or `Option` unless a profile-specific reason justifies `throw`.
 - Functions that throw must expose error effects.
 - Profiles must define how `throw`, `try`, and `panic` lower or reject.
-- Host and FFI errors must be normalized into typed Gravity error contracts.
+- Host and FFI errors must be normalized into typed Uniform error contracts.
 - Safety check failures must be specified, never undefined.
 - Workflow and AI failures must emit replay/audit artifacts.
 - Error diagnostics must preserve source spans and generated-origin chains.
@@ -153,7 +153,7 @@ L9 rejects:
 - implicit null for recoverable absence,
 - untyped thrown values in typed code,
 - exceptions with undeclared error effects,
-- host exceptions crossing into Gravity unchecked,
+- host exceptions crossing into Uniform unchecked,
 - FFI error conventions without mapping,
 - panic used as ordinary control flow in stable APIs,
 - workflow failure without replay record,

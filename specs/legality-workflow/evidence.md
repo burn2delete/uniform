@@ -32,7 +32,7 @@ Locally observed 2026-10-26 on the 16-file checked-IR workflow candidate:
   heading fragments, ASCII/private-path checks, four migration-only checklists
   and four explicit unassessed implementation states passed.
 - Negative link controls: missing file and missing heading rejected.
-- `clojure -M tools/validate_gravity_docs.clj`: passed (240 contracts,
+- `clojure -M tools/validate_uniform_docs.clj`: passed (240 contracts,
   19 phase indexes, ASCII and placeholder checks).
 - `clojure -M tools/validate_full_language_roadmap.clj`: passed.
 - `git diff --check`: passed.
@@ -90,8 +90,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/legality_task_projection_test.clj`: 4 tests / 59 assertions, zero failures/errors. Covers identities, markers, historical exclusion, status/checkbox agreement, later explicit-status rendering, link rebasing, missing/escaping/unsupported links, symlink escapes and subprocess fixed-write boundaries. Read-only checks and rejected writes preserve fixture files; a valid write changes only the designated roadmap.
 - `clojure -J-Xmx512m -M tools/task_projection_test.clj`: 5 tests / 137 assertions, zero failures/errors. The added test covers an explicit evidence field and supplied pure field policy; the existing subprocess controls remain unchanged.
 - Six unchanged component suites: Reader 4/29, Expand 4/41, Resolve 4/41, Core 4/42, Types 4/41, Effects 4/41; zero failures/errors. The retained 15-record/five-CLI-case comparison for each wrapper passed equal records, complete output bytes, diagnostics and fixed-path IO effects.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents / 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents / 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 - A Clojure comparison harness checked original/current table bytes, five IDs/titles/Open statuses/closing criteria, actual link targets, entire historical suffix, all five affected Markdown documents for ASCII and file/heading links, and missing-file/missing-heading negative controls. All 41 contract-navigation lines retain their original bytes.
 

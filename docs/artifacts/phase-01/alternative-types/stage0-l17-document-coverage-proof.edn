@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/alternative-type.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-alttype-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-type.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/alternative-type.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-alttype-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/alternative-type.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'alternative.type
                     :conformance-status :complete
                     :missing-families []
@@ -44,28 +44,28 @@
                     :domain-facts 1
                     :optimization-proofs 1
                     :capability-basis :selected-provider-lowers-to-typed-core-with-preserved-effects-capabilities-facts-and-proof-refs}
- :rejected-diagnostics [{:fixture "typed-alttype-provider.gravity"
+ :rejected-diagnostics [{:fixture "typed-alttype-provider.uform"
                          :diagnostic "L17-PROVIDER"}
-                        {:fixture "typed-alttype-lowering.gravity"
+                        {:fixture "typed-alttype-lowering.uform"
                          :diagnostic "L17-LOWERING"}
-                        {:fixture "typed-alttype-soundness.gravity"
+                        {:fixture "typed-alttype-soundness.uform"
                          :diagnostic "L17-SOUNDNESS"}
-                        {:fixture "typed-alttype-effect-erasure.gravity"
+                        {:fixture "typed-alttype-effect-erasure.uform"
                          :diagnostic "L17-EFFECT-ERASURE"}
-                        {:fixture "typed-alttype-capability-erasure.gravity"
+                        {:fixture "typed-alttype-capability-erasure.uform"
                          :diagnostic "L17-CAPABILITY-ERASURE"}
-                        {:fixture "typed-alttype-ownership-fact.gravity"
+                        {:fixture "typed-alttype-ownership-fact.uform"
                          :diagnostic "L17-OWNERSHIP-FACT"}
-                        {:fixture "typed-alttype-gradual-boundary.gravity"
+                        {:fixture "typed-alttype-gradual-boundary.uform"
                          :diagnostic "L17-GRADUAL-BOUNDARY"}
-                        {:fixture "typed-alttype-unsafe-cast.gravity"
+                        {:fixture "typed-alttype-unsafe-cast.uform"
                          :diagnostic "L17-UNSAFE-CAST"}
-                        {:fixture "typed-alttype-domain-fact.gravity"
+                        {:fixture "typed-alttype-domain-fact.uform"
                          :diagnostic "L17-DOMAIN-FACT"}
-                        {:fixture "typed-alttype-diagnostic-map.gravity"
+                        {:fixture "typed-alttype-diagnostic-map.uform"
                          :diagnostic "L17-DIAGNOSTIC-MAP"}]
- :validation [{:command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-type.gravity"
-               :result "emitted :gravity/stage0-typed-core-artifact with complete L17 alternative type conformance"}
+ :validation [{:command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-type.uform"
+               :result "emitted :uniform/stage0-typed-core-artifact with complete L17 alternative type conformance"}
               {:command "clojure -M:test"
                :result "20 tests, 837 assertions, 152 rejected fixtures"}
               {:command "clojure -M -e rejected-diagnostic-check"

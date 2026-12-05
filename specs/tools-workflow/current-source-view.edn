@@ -1,4 +1,4 @@
-{:kind :gravity/noncanonical-tooling-current-source-view
+{:kind :uniform/noncanonical-tooling-current-source-view
  :version 1
  :authority :proposal-only
  :scope-key "requirement-reconciliation/phase-13-tooling-and-developer-experience"

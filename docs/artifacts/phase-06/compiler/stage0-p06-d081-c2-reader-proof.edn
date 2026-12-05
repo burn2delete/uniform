@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D081
  :date "2026-06-25"
  :status :complete
  :capability :c2-reader-document-coverage
- :command "clojure -M:gravity compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity"
- :artifact-kind :gravity/stage0-c2-reader-document-artifact
+ :command "clojure -M:uniform compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform"
+ :artifact-kind :uniform/stage0-c2-reader-document-artifact
  :artifact-hash "sha256:10cabc6359fc884e72f45bc2e7918d41391f63be18e5865da6becde0cbaeea9f"
  :summary {:source-units 1
            :tokens 10
@@ -24,16 +24,16 @@
                        "docs/phase-01-core-language/025-l15-capability-providers-and-authority-model.md"
                        "docs/phase-06-compiler-architecture/080-c1-compiler-architecture-overview.md"
                        "docs/phase-06-compiler-architecture/082-c3-syntax-object-model.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c2-encoding.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-delimiter.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-string.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-map.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-set.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-metadata.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-abbrev.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-extension.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c2-hash.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c2-encoding.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-delimiter.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-string.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-map.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-set.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-metadata.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-abbrev.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-extension.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c2-hash.uform"]
  :diagnostic-ids ["C2-ENCODING"
                   "C2-DELIMITER"
                   "C2-STRING"
@@ -56,12 +56,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 56 tests containing 2952 assertions. 0 failures, 0 errors."
                :rejected-fixtures 791}
-              {:command "clojure -M:gravity compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity"
+              {:command "clojure -M:uniform compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform"
                :result :accepted
                :artifact-hash "sha256:10cabc6359fc884e72f45bc2e7918d41391f63be18e5865da6becde0cbaeea9f"}
               {:command "clojure -M -e '(doseq [path (sort (map str (file-seq (clojure.java.io/file \"docs/artifacts/phase-06/compiler\"))))] (when (.endsWith path \".edn\") (read-string (slurp path))))'"
                :result "parsed 10 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

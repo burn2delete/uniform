@@ -2,7 +2,7 @@
 
 This increment moves the SH-05 artifact algorithms and their active verification
 implementation into the macro stage. D1, D2, D3, D9, L4, L12, L16, SAFE12,
-C1, C3, C4 and C15 govern the boundary. Existing Gravity macro source remains
+C1, C3, C4 and C15 govern the boundary. Existing Uniform macro source remains
 the semantic authority; Clojure remains the explicit seed adapter.
 
 The stage consumes authenticated C3 products, source snapshots, verified macro
@@ -27,7 +27,7 @@ operation inputs in namespace metadata:
 | Identity | `path-neutral-value`, `identity-chunks`, `run-summary`, `artifact-payload`, `artifact-identity-input`, `artifact-id`, `stream-identity-input`, `stream-id`, `trace-identity-input`, `trace-id` | Semantic projections and ordered runs -> unchanged canonical preimages and digests |
 | Source binding | `source-snapshot!`, `source-stable!`, `accept-syntax-parent!` | Requested path, bytes and C3 records -> checked source/parent identity or C4 rejection |
 | Envelopes | `envelope-descriptor`, `envelope-summary` | Binding and artifact identities -> existing authenticated descriptor/summary records |
-| Verification | `replay-report`, `verify` | Artifact, invocation and seed operations -> fresh Gravity replay and complete C4 check report |
+| Verification | `replay-report`, `verify` | Artifact, invocation and seed operations -> fresh Uniform replay and complete C4 check report |
 | Compatibility | `c4-identity-input`, `c4-artifact-id`, `c4-artifact`, `compiler-source-path?`, `legacy-position?`, `source-eligible?`, `compile-source` | Existing eligibility and legacy adapters -> unchanged C4 dispatch/projection |
 
 Pure structural projections take only their data inputs. Dependent algorithms

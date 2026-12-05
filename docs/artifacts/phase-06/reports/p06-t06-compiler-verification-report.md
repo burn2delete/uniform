@@ -19,15 +19,15 @@ Status: complete (stage0 compiler-verification capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-verification.gravity`
-- rejected `compiler-verify-c15-*.gravity`, `compiler-verify-c16-*.gravity`,
-  `compiler-verify-c17-*.gravity`, and `compiler-verify-c18-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-verification.uform`
+- rejected `compiler-verify-c15-*.uform`, `compiler-verify-c16-*.uform`,
+  `compiler-verify-c17-*.uform`, and `compiler-verify-c18-*.uform`
   fixtures
 
 The `compiler-verify` command emits
-`:gravity/stage0-compiler-verification-artifact`. The artifact consumes the
+`:uniform/stage0-compiler-verification-artifact`. The artifact consumes the
 optimization/lowering manifest and emits the C15 diagnostic schema, diagnostic
 stream, catalog, related spans, remediation/quick-fix records, redaction report,
 rendering records, golden fixtures, C16 incremental graph/cache/revalidation
@@ -40,13 +40,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.gravity
+clojure -M:uniform compiler-verify bootstrap/clojure/fixtures/accepted/compiler-verification.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-compiler-verification-artifact,
+{:kind :uniform/stage0-compiler-verification-artifact,
  :pass :compiler-diagnostics-and-verification,
  :output :compiler-verification-report,
  :status :complete,

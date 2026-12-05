@@ -79,7 +79,7 @@ Supply the syntax schema, object stream, hygiene map, origin graph, metadata led
 
 Actual selected Reader -> Syntax -> Expand/Resolve runs are composition evidence. Pipeline consumes real preserved/invalidated facts; Build consumes actual semantic keys and invalidation decisions; diagnostics/tools consume actual syntax/generated anchors and failures; bootstrap comparison consumes actual serialized subjects. Declared interfaces allow local construction without completed Build, every tool/runtime family, seed retirement or final release. Preserve all source reservations, the Reader/paired/provider/native/probe/replay/migration/private-store/signing/publication holds and the stopped handoff. No restricted operation is run or transferred.
 
-Selected static inspection finds real Gravity construction, generated templates, reference verification and serializer/deserializer operations within the declared SH-04 slice, alongside hosted positional projection, fixed demo metadata/fact ledgers and finite-field verifier checks. The C3 facade disclaims authoritative credit. Existing Gravity source retains project node/depth/width/entry/byte limits as accounting-removal debt. These findings neither erase narrow accepted evidence nor establish general C3 conformance. Current source/task entailment is an author proposal; independent current review, implementation acceptance and global reconciliation remain pending.
+Selected static inspection finds real Uniform construction, generated templates, reference verification and serializer/deserializer operations within the declared SH-04 slice, alongside hosted positional projection, fixed demo metadata/fact ledgers and finite-field verifier checks. The C3 facade disclaims authoritative credit. Existing Uniform source retains project node/depth/width/entry/byte limits as accounting-removal debt. These findings neither erase narrow accepted evidence nor establish general C3 conformance. Current source/task entailment is an author proposal; independent current review, implementation acceptance and global reconciliation remain pending.
 
 ## Syntax producer and consumer order
 
@@ -175,7 +175,7 @@ At that C3 checkpoint, the coarse graph had cycles of 73 and nine tasks. The fir
 | `release/remaining-tasks-and-evidence/execute-language-conformance-fixtures` | `syntax/current-evidence-and-remaining-work/syntax3-invalidate-facts` | early real lifecycle operation then actual invalidate preserve or replace before fact reuse |
 | `release/remaining-tasks-and-evidence/execute-language-conformance-fixtures` | `syntax/current-evidence-and-remaining-work/syntax4-serialize-and-verify` | early real verifier codec then complete selected subject round trip before artifact use |
 | `release/remaining-tasks-and-evidence/complete-stage-compatibilityequivalence-across-the-claimed-compiler` | `syntax/current-evidence-and-remaining-work/syntax3-invalidate-facts` | early real lifecycle operation then actual invalidate preserve or replace before fact reuse |
-| `release/remaining-tasks-and-evidence/complete-stage-compatibilityequivalence-across-the-claimed-compiler` | `syntax/current-evidence-and-remaining-work/syntax4-serialize-and-verify` | actual claimed seed Gravity serialized subjects not seed retirement receipt |
+| `release/remaining-tasks-and-evidence/complete-stage-compatibilityequivalence-across-the-claimed-compiler` | `syntax/current-evidence-and-remaining-work/syntax4-serialize-and-verify` | actual claimed seed Uniform serialized subjects not seed retirement receipt |
 | `schema` | `syntax/current-evidence-and-remaining-work/syntax3-invalidate-facts` | early real lifecycle operation then actual invalidate preserve or replace before fact reuse |
 | `schema` | `syntax/current-evidence-and-remaining-work/syntax4-serialize-and-verify` | later actual complete syntax subject exercises earlier codec |
 | `evolution/change-review` | `syntax/current-evidence-and-remaining-work/syntax3-invalidate-facts` | actual affected fact compatibility only for existing conditional semantic change |
@@ -327,9 +327,9 @@ review, not a formatting check.
 From repository root:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Check the five task IDs, Markdown file/heading links, ASCII and whitespace. No

@@ -1,7 +1,0 @@
-(ns self-hosting.sh08.atomic-inequality-numeric
-  (:profile :meta) (:target :jvm)
-  (:effects #{:error/throw}) (:capabilities #{}) (:safety :safe)
-  (:exports [main]))
-
-;; Nonintegral numeric values remain outside this implementation frontier, even with Never.
-(defn main [] (not= (throw "stop") 7.5))

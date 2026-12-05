@@ -10,14 +10,14 @@ Status: complete (stage0 B13 artifact emission document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-artifact-b13-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-artifact-b13-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d110-b13-artifact-emission-proof.edn`
 
 The `backend-b13-artifact-document` command emits
-`:gravity/stage0-b13-artifact-emission-document-artifact` from the current
+`:uniform/stage0-b13-artifact-emission-document-artifact` from the current
 P07-T05 artifact emission/provenance artifact. It records the artifact-emission
 input, common manifest index, 12 manifests, 12 content-hash records,
 16-node/15-edge artifact graph, source/debug map, compiler and dependency
@@ -30,13 +30,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b13-artifact-document bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity
+clojure -M:uniform backend-b13-artifact-document bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b13-artifact-emission-document-artifact,
+{:kind :uniform/stage0-b13-artifact-emission-document-artifact,
  :task "P07-D110",
  :artifact-id "sha256:f40199601b599c261ead7dbbfe378b002057f3de9d6aaed05a96aff41dc75520",
  :document-set ["B13"],
@@ -65,7 +65,7 @@ clojure -M -e <extract B13 artifact summary>
 ```
 
 ```text
-command -v gravity-artifact-verify
+command -v uniform-artifact-verify
 not available in current environment
 ```
 
@@ -113,6 +113,6 @@ artifact emission specification contract. The emitted artifact records common
 manifests, content hashes, provenance, source/debug maps, evidence bundles,
 target/runtime/ABI metadata, reproducibility, conformance references, release
 gates, and downstream package/tooling/conformance consumption. The current
-environment does not provide `gravity-artifact-verify`, so this does not claim
+environment does not provide `uniform-artifact-verify`, so this does not claim
 external signing, packaging, deployment, release-grade validation, or full
 Phase 07 completion.

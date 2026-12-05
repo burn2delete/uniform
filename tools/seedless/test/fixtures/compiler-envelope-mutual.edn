@@ -10,7 +10,7 @@
   {:id "C7-ANNOTATION",
    :kind :unclassified,
    :source
-   "language/compiler/src/gravity/compiler/authenticated_envelope.gravity",
+   "language/compiler/src/uniform/compiler/authenticated_envelope.uform",
    :producer ":function-types",
    :consumer "Current-source canonical Core",
    :reason
@@ -42,7 +42,7 @@
       :binding-id nil,
       :core-node-id nil,
       :actual-type :mutual-recursion-unsupported,
-      :domain :gravity/sh08-function-type-diagnostic-v1,
+      :domain :uniform/sh08-function-type-diagnostic-v1,
       :target :jvm,
       :profile :meta,
       :generated-origin nil},
@@ -64,7 +64,7 @@
      :severity :error,
      :core-node-id nil,
      :actual-type :mutual-recursion-unsupported,
-     :artifact :gravity/c7-function-type-diagnostic,
+     :artifact :uniform/c7-function-type-diagnostic,
      :target :jvm,
      :profile :meta,
      :generated-origin nil},
@@ -102,46 +102,46 @@
    :remaining-boundary
    :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release,
    :catalog
-   "bootstrap/clojure/fixtures/self-hosting/sh-25/component_build_engine.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-25/component_build_engine.uform",
    :closure
    [{:category :compiler,
      :component-id :authenticated-envelope,
      :dependencies [],
      :source-path
-     "language/compiler/src/gravity/compiler/authenticated_envelope.gravity",
-     :source-module gravity.compiler.authenticated-envelope,
+     "language/compiler/src/uniform/compiler/authenticated_envelope.uform",
+     :source-module uniform.compiler.authenticated-envelope,
      :source-imports []}
     {:category :reader,
      :component-id :bootstrap-reader,
      :dependencies [:surface-reader],
      :source-path
-     "bootstrap/gravity/src/gravity/bootstrap/reader.gravity",
-     :source-module gravity.bootstrap.reader,
+     "bootstrap/uniform/src/uniform/bootstrap/reader.uform",
+     :source-module uniform.bootstrap.reader,
      :source-imports []}
     {:category :syntax,
      :component-id :bootstrap-syntax,
      :dependencies [:syntax-model],
      :source-path
-     "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity",
-     :source-module gravity.bootstrap.syntax,
+     "bootstrap/uniform/src/uniform/bootstrap/syntax.uform",
+     :source-module uniform.bootstrap.syntax,
      :source-imports []}
     {:category :macro,
      :component-id :bootstrap-macro,
      :dependencies [:macro-engine],
-     :source-path "language/compiler/src/gravity/macro.gravity",
-     :source-module gravity.macro,
+     :source-path "language/compiler/src/uniform/macro.uform",
+     :source-module uniform.macro,
      :source-imports []}
     {:category :analyzer,
      :component-id :bootstrap-resolution,
      :dependencies [:resolution-engine],
-     :source-path "language/compiler/src/gravity/resolution.gravity",
-     :source-module gravity.resolution,
+     :source-path "language/compiler/src/uniform/resolution.uform",
+     :source-module uniform.resolution,
      :source-imports []}
     {:category :checked-core,
      :component-id :checked-core,
      :dependencies [:core-lowering :authenticated-envelope],
-     :source-path "language/compiler/src/gravity/checked_core.gravity",
-     :source-module gravity.checked-core,
+     :source-path "language/compiler/src/uniform/checked_core.uform",
+     :source-module uniform.checked-core,
      :source-imports []}]},
   :source-revision "951872cf2ce6a969e7d7b3451c14452d58d820d5",
   :inputs
@@ -154,7 +154,7 @@
    {:path "bootstrap/clojure/src",
     :sha256
     "f76a0b1cea281f5d30cd73edd77b51f893d28f38b3f04f6084e1e85e990e646d"}
-   {:path "bootstrap/gravity",
+   {:path "bootstrap/uniform",
     :sha256
     "0fb1179c5b6d5aedc6416c01b0a563fcb92c70969d658736eaf8f80c99ac620a"}
    {:path "language/compiler/src",
@@ -164,11 +164,11 @@
     :sha256
     "400a45d21591ddc5ca541da1684b1a8747e8575a5e532c76ebd88a50bcddaaa8"}
    {:path
-    "bootstrap/clojure/fixtures/self-hosting/sh-25/component_build_engine.gravity",
+    "bootstrap/clojure/fixtures/self-hosting/sh-25/component_build_engine.uform",
     :sha256
     "44e19927fc459c64b9afce99add624ad6d1c4af8a504a5fb9b9eb1344a853428"}
    {:path
-    "bootstrap/clojure/fixtures/self-hosting/sh-19/minimal_runtime_engine.gravity",
+    "bootstrap/clojure/fixtures/self-hosting/sh-19/minimal_runtime_engine.uform",
     :sha256
     "0b5733f8322ae255324065f57ded23a30d397ef57391239326e304f960469fa7"}
    {:path "contracts",
@@ -184,10 +184,10 @@
     :sha256
     "689b480e2854920d1f24520a590c0aff798307af0ef803591f49ef6421dda9a2"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_kernel_support.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_kernel_support.clj",
     :sha256
     "d469e8846b8ccac1e1d917a530989b898abc0323bf55759e216f8a517e619ec9"}
-   {:path "tools/gravity/compiler_probe.clj",
+   {:path "tools/uniform/compiler_probe.clj",
     :sha256
     "3a3653e59f9624b9b255db6e572481ae479ac3b67b42590af824a9ff79215724"}],
   :status :blocked,
@@ -196,7 +196,7 @@
   "a90007abba50e305d9635d46cc111b3d02a6bfdc4e5e0b918ce9fd09574b02c4",
   :subject
   {:source-path
-   "language/compiler/src/gravity/compiler/authenticated_envelope.gravity",
+   "language/compiler/src/uniform/compiler/authenticated_envelope.uform",
    :source-sha256
    "def0be3cab408079b0520539f2d572905da9c938e0b86017a80c462e8ba63656",
    :core-artifact-id
@@ -683,8 +683,8 @@
   "compiler/SH-08/authenticated-envelope-mutual-recursion/prerequisite/2f70cf54d2a00eae",
   :stage "SH-02",
   :paths
-  ["language/compiler/src/gravity/compiler/authenticated_envelope.gravity"
-   "bootstrap/clojure/test/gravity/self_hosting/sh02_unmetered_envelope_test.clj"],
+  ["language/compiler/src/uniform/compiler/authenticated_envelope.uform"
+   "bootstrap/clojure/test/uniform/self_hosting/sh02_unmetered_envelope_test.clj"],
   :compiler-task "SH-02.3",
   :compiler-role "prerequisite",
   :compiler-failure

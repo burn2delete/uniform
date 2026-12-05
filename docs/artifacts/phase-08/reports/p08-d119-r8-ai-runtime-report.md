@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R8 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity`
-- rejected `runtime-r8-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform`
+- rejected `runtime-r8-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d119-r8-ai-runtime-proof.edn`
 
 The `runtime-r8-document` command emits
-`:gravity/stage0-r8-ai-runtime-document-artifact` from the current P08-T05
+`:uniform/stage0-r8-ai-runtime-document-artifact` from the current P08-T05
 AI/REPL/FFI/capability runtime artifact. It records R8 requirements coverage,
 rejected-design coverage, conformance criteria coverage, an R8 diagnostic
 stream, document-specific results, and capability-based proof.
@@ -26,13 +26,13 @@ stream, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-r8-ai-runtime-document-artifact,
+{:kind :uniform/stage0-r8-ai-runtime-document-artifact,
  :task "P08-D119",
  :diagnostics 11,
  :proof :complete}

@@ -9,10 +9,10 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The macro expansion engine rewrites syntax objects into expanded syntax while
 preserving hygiene, source provenance, build-effect traces, metadata, profile
-context, and safety metadata. It is the bridge between Gravity's homoiconic
+context, and safety metadata. It is the bridge between Uniform's homoiconic
 surface language and the checked core language.
 
-Macros are compile-time Gravity programs. Their authority is declared, checked,
+Macros are compile-time Uniform programs. Their authority is declared, checked,
 recorded, and replayable.
 
 ## Requirements
@@ -54,7 +54,7 @@ recorded, and replayable.
 ## Expansion Input
 
 ```clojure
-{:artifact :gravity/macro-expansion-input
+{:artifact :uniform/macro-expansion-input
  :module module-id
  :syntax-root syntax-id
  :namespace namespace-id
@@ -93,9 +93,9 @@ obvious illegal expansion is caught at the macro boundary.
 ## Expansion Trace
 
 ```clojure
-{:artifact :gravity/macro-expansion-step
+{:artifact :uniform/macro-expansion-step
  :step 12
- :macro 'gravity.core/when
+ :macro 'uniform.core/when
  :macro-version macro-version-hash
  :definition-span macro-definition-span
  :call-site call-site-span
@@ -191,15 +191,15 @@ capabilities, hygiene context, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects raw list macros at the compiler boundary.
+Uniform rejects raw list macros at the compiler boundary.
 
-Gravity rejects expansion that depends on ambient host authority.
+Uniform rejects expansion that depends on ambient host authority.
 
-Gravity rejects macro output that bypasses caller checks.
+Uniform rejects macro output that bypasses caller checks.
 
-Gravity rejects generated unsafe code without unsafe island records.
+Uniform rejects generated unsafe code without unsafe island records.
 
-Gravity rejects nondeterministic expansion without replayable inputs.
+Uniform rejects nondeterministic expansion without replayable inputs.
 
 ## Conformance Criteria
 

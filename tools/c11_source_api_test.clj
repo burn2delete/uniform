@@ -1,11 +1,11 @@
 (ns c11-source-api-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.c11-mir.source-contract :as contract]
-            [gravity.c11-mir.source-interface :as interface]
-            [gravity.source-interface-header :as header]))
+            [uniform.c11-mir.source-contract :as contract]
+            [uniform.c11-mir.source-interface :as interface]
+            [uniform.source-interface-header :as header]))
 
-(def component-root "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/")
+(def component-root "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/")
 (def pure-functions
   '#{p15-s23-c11-mir-contract p15-s23-c11-mir-versioned-record
      p15-s23-c11-mir-selected-builder-function p15-s23-c11-mir-selected-verifier-function
@@ -19,7 +19,7 @@
 (def owner (create-ns (gensym "c11-pure-owner-")))
 (binding [*ns* owner]
   (clojure.core/refer 'clojure.core)
-  (alias 'c11-source-contract 'gravity.c11-mir.source-contract)
+  (alias 'c11-source-contract 'uniform.c11-mir.source-contract)
   ;; Synthetic legacy constants; these tests do not compile or authenticate source.
   (doseq [name '[p15-s23-c11-mir-source-byte-count
                 p15-s23-c11-mir-expected-source-content-hash
@@ -44,7 +44,7 @@
           rule (call 'p15-s23-c11-mir-source-rule-record binding)]
       (is (= (:source-content-hash expected) (:source-content-hash binding) (:source-content-hash rule)))
       (is (= (:required-functions expected) (:function-shapes binding) (:function-shapes rule)))
-      (is (= {:interface :gravity/c11-mir :version version} (:source-interface rule)))
+      (is (= {:interface :uniform/c11-mir :version version} (:source-interface rule)))
       (is (true? (:clojure-seed-boundary? rule)))
       (is (false? (:self-hosted? rule)))
       (is (not= rule (call 'p15-s23-c11-mir-source-rule-record
@@ -82,21 +82,21 @@
   (doseq [bad [nil 0 4 (int 3) 3.0 "3"]]
     (is (thrown? clojure.lang.ExceptionInfo (call 'p15-s23-c11-mir-contract bad))))
   (doseq [version [2 3]]
-    (is (= version (interface/interface-version! {:interface :gravity/c11-mir :version version}))))
-  (doseq [bad [{} nil {:interface :gravity/c6-c10 :version 3}
-               {:interface :gravity/c11-mir :version (int 3)}
-               {:interface :gravity/c11-mir :version 1}
-               {:interface :gravity/c11-mir :version 3 :pins {}}
-               (with-meta {:interface :gravity/c11-mir :version 3} {:caller true})]]
+    (is (= version (interface/interface-version! {:interface :uniform/c11-mir :version version}))))
+  (doseq [bad [{} nil {:interface :uniform/c6-c10 :version 3}
+               {:interface :uniform/c11-mir :version (int 3)}
+               {:interface :uniform/c11-mir :version 1}
+               {:interface :uniform/c11-mir :version 3 :pins {}}
+               (with-meta {:interface :uniform/c11-mir :version 3} {:caller true})]]
     (is (thrown? clojure.lang.ExceptionInfo (interface/interface-version! bad))))
-  (let [artifact {:kind :gravity/p15-s23-c11-authenticated-mir-artifact :schema-version 3}]
+  (let [artifact {:kind :uniform/p15-s23-c11-authenticated-mir-artifact :schema-version 3}]
     (is (nil? (interface/require-matching-artifact-version! artifact 3)))
     (is (thrown? clojure.lang.ExceptionInfo (interface/require-matching-artifact-version! artifact 2))))
   ;; Generic expression/header owners keep their existing explicit-v2 contract.
   (is (thrown? clojure.lang.ExceptionInfo
-        (header/interface-version! {:interface :gravity/c11-mir :version 3}))))
+        (header/interface-version! {:interface :uniform/c11-mir :version 3}))))
 
 (let [result (run-tests 'c11-source-api-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :pure-source-selection-only :authentication false :bootstrap-loaded false})
   (when (pos? (+ (:fail result) (:error result))) (System/exit 1)))

@@ -48,7 +48,7 @@ native guard behavior, callback/exception behavior, termination, mutable var
 behavior, transitive dependencies or the legality of other uses or numeric
 conditions in the native helpers. L2, C7 and D9 govern those separate claims.
 The pinned, unrebound bindings and L2 control/call semantics are assumptions;
-no Gravity or Bootstrap definition is evaluated.
+no Uniform or Bootstrap definition is evaluated.
 
 ## Validation and remaining acceptance
 

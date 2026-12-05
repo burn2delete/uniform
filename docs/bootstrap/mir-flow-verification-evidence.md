@@ -7,7 +7,7 @@ edd4c7ff635779d2416af794aa0d3c9cb055a113, in the Analysis checkout.
 That parent is included in draft PR815 and retains source PR817. Parent
 acceptance, source checks and CI are not transferred to this increment.
 
-Two existing native C11 bodies move from Bootstrap into gravity.mir:
+Two existing native C11 bodies move from Bootstrap into uniform.mir:
 validate-effect-edge-placement! and validate-data-flow!. The first receives
 the owner require operation plus native source, MIR and operation products.
 The second receives eleven explicit owner Vars in an operation map plus native
@@ -29,7 +29,7 @@ or a canonical type/effect/safety proof. Supplied operations and records are
 not authenticated. General CFGs, loops, matches, exceptions, complete C11
 verification and runtime-check legality remain unsupported.
 
-The existing paired normalized Gravity fixture and current Gravity C11 builder
+The existing paired normalized Uniform fixture and current Uniform C11 builder
 execute through the ordinary fixed seed and emit real MIR. Both native rule
 calls accept the original data: four edges, four terminator uses, five
 definitions and five values. Changing an actual edge rejects C11-DOMINANCE,

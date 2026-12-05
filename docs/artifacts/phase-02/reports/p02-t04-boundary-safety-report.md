@@ -16,18 +16,18 @@ Status: complete (stage0 SAFE7, SAFE8, SAFE9, and SAFE11 capability)
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/boundary-safety.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe7-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe8-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe9-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe11-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/boundary-safety.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe7-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe8-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe9-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe11-*.uform`
 - `docs/artifacts/phase-02/boundary-safety/stage0-p02-t04-boundary-safety-proof.edn`
 
 ## Accepted Evidence
 
-The accepted fixture emits `:gravity/stage0-boundary-safety-artifact` with:
+The accepted fixture emits `:uniform/stage0-boundary-safety-artifact` with:
 
 - SAFE7 foreign declaration, ABI/protocol, type mapping, ownership/lifetime,
   safe wrapper, error translation, callback, host bridge, and generated binding
@@ -56,13 +56,13 @@ Rejected fixtures cover all diagnostics in the four governed documents:
 ## Validation
 
 ```bash
-clojure -M:gravity boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.gravity
+clojure -M:uniform boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-boundary-safety-artifact
+:uniform/stage0-boundary-safety-artifact
 ```
 
 ```bash
@@ -72,7 +72,7 @@ clojure -M -e boundary-safety-artifact-summary
 Output:
 
 ```text
-:gravity/stage0-boundary-safety-artifact safety.boundary :complete 1 1 1 1
+:uniform/stage0-boundary-safety-artifact safety.boundary :complete 1 1 1 1
 ```
 
 ```bash
@@ -82,7 +82,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

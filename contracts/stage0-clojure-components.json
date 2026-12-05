@@ -1,5 +1,5 @@
 {
-  "schema": "gravity/stage0-clojure-components-v1",
+  "schema": "uniform/stage0-clojure-components-v1",
   "kind": "stage0-clojure-component-inventory",
   "authority": false,
   "integration_owner": "master-coordinator",
@@ -26,7 +26,7 @@
     "capability-validation",
     "ownership-lifetime",
     "safety-analysis",
-    "gravity-mir",
+    "uniform-mir",
     "domain-ir-lowering",
     "optimization",
     "target-lowering",
@@ -56,7 +56,7 @@
   ],
   "authority_ceiling": "non-authoritative",
   "nonclaims": [
-    "canonical Gravity compiler authority",
+    "canonical Uniform compiler authority",
     "self-hosted compiler authority",
     "release authority",
     "seed-retirement authority",
@@ -71,17 +71,17 @@
       "ordinary_component": false,
       "focused_check_id": "stage0-p15-native-plan-specialization-prerequisite",
       "paths": [
-        "bootstrap/clojure/src/gravity/p15_native_plan_specialization.clj",
-        "bootstrap/clojure/test/gravity/p15_native_plan_specialization_test.clj",
-        "bootstrap/gravity/p15_s23/native_plan_c_emitter.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-bool.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-control.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-nonascii.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-print.gravity",
+        "bootstrap/clojure/src/uniform/p15_native_plan_specialization.clj",
+        "bootstrap/clojure/test/uniform/p15_native_plan_specialization_test.clj",
+        "bootstrap/uniform/p15_s23/native_plan_c_emitter.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-bool.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-control.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-nonascii.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-print.uform",
         "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-print.qst",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-str.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-trigraph.gravity",
-        "bootstrap/clojure/fixtures/p15-native-plan-specialization/unsupported-builtin.gravity"
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-str.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/accepted-trigraph.uform",
+        "bootstrap/clojure/fixtures/p15-native-plan-specialization/unsupported-builtin.uform"
       ]
     },
     {
@@ -90,7 +90,7 @@
       "authority_ceiling": "none",
       "ordinary_component": false,
       "focused_check_id": "stage0-p15-native-runtime-provider-packet-binding-prerequisite",
-      "paths": ["bootstrap/clojure/src/gravity/p15_native_packet_binding.clj"]
+      "paths": ["bootstrap/clojure/src/uniform/p15_native_packet_binding.clj"]
     },
     {
       "id": "p15-public-native-admission",
@@ -99,8 +99,8 @@
       "ordinary_component": false,
       "focused_check_id": "stage0-coordinator-integration-reservations",
       "paths": [
-        "bootstrap/clojure/src/gravity/p15_public_native_admission.clj",
-        "bootstrap/clojure/test/gravity/self_hosting/p15_public_native_admission_test.clj",
+        "bootstrap/clojure/src/uniform/p15_public_native_admission.clj",
+        "bootstrap/clojure/test/uniform/self_hosting/p15_public_native_admission_test.clj",
         "contracts/p15-public-native-admission-v1.edn"
       ]
     },
@@ -111,10 +111,10 @@
       "ordinary_component": false,
       "focused_check_id": "stage0-coordinator-integration-reservations",
       "paths": [
-        "bootstrap/clojure/test/gravity/p15_native_launcher_test.clj",
-        "bootstrap/clojure/test/gravity/p15_native_runtime_driver_test.clj",
-        "bootstrap/clojure/test/gravity/p15_public_native_run_test.clj",
-        "bootstrap/clojure/test/gravity/p15_public_native_run_wrapper_test.clj"
+        "bootstrap/clojure/test/uniform/p15_native_launcher_test.clj",
+        "bootstrap/clojure/test/uniform/p15_native_runtime_driver_test.clj",
+        "bootstrap/clojure/test/uniform/p15_public_native_run_test.clj",
+        "bootstrap/clojure/test/uniform/p15_public_native_run_wrapper_test.clj"
       ]
     },
     {
@@ -124,8 +124,8 @@
       "ordinary_component": false,
       "focused_check_id": "stage0-coordinator-integration-reservations",
       "paths": [
-        "bootstrap/clojure/src/gravity/p15_public_native_admission.clj",
-        "bootstrap/clojure/test/gravity/self_hosting/p15_public_native_admission_test.clj",
+        "bootstrap/clojure/src/uniform/p15_public_native_admission.clj",
+        "bootstrap/clojure/test/uniform/self_hosting/p15_public_native_admission_test.clj",
         "contracts/p15-public-native-admission-v1.edn"
       ]
     },
@@ -135,7 +135,7 @@
       "authority_ceiling": "none",
       "ordinary_component": false,
       "focused_check_id": "stage0-coordinator-integration-reservations",
-      "paths": ["bootstrap/clojure/test/gravity/project_structure_test_runner_test.clj"]
+      "paths": ["bootstrap/clojure/test/uniform/project_structure_test_runner_test.clj"]
     }
   ],
   "production_helpers": [
@@ -143,247 +143,247 @@
       "id": "macro-run-storage",
       "kind": "production-verification-helper",
       "owner": "sh-macro",
-      "source": {"path": "bootstrap/clojure/src/gravity/macro_run_storage.clj", "namespace": "gravity.macro-run-storage"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/macro.clj", "namespace": "gravity.macro", "owner": "sh-macro"},
-      "test": {"path": "bootstrap/clojure/test/gravity/self_hosting/macro_run_storage_test.clj", "namespace": "gravity.self-hosting.macro-run-storage-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/macro_run_storage.clj", "namespace": "uniform.macro-run-storage"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/macro.clj", "namespace": "uniform.macro", "owner": "sh-macro"},
+      "test": {"path": "bootstrap/clojure/test/uniform/self_hosting/macro_run_storage_test.clj", "namespace": "uniform.self-hosting.macro-run-storage-test", "registration": "standalone"}
     },
     {
       "id": "reader-artifact-assembly",
       "kind": "production-stage-helper",
       "owner": "sh-reader",
-      "source": {"path": "bootstrap/clojure/src/gravity/reader.clj", "namespace": "gravity.reader"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00004-max-reader-form-depth.clj", "namespace": "gravity.bootstrap", "owner": "sh-reader"},
-      "test": {"path": "bootstrap/clojure/test/gravity/reader/artifact_test.clj", "namespace": "gravity.reader.artifact-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/reader.clj", "namespace": "uniform.reader"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00004-max-reader-form-depth.clj", "namespace": "uniform.bootstrap", "owner": "sh-reader"},
+      "test": {"path": "bootstrap/clojure/test/uniform/reader/artifact_test.clj", "namespace": "uniform.reader.artifact-test", "registration": "standalone"}
     },
     {
       "id": "syntax-pipeline",
       "kind": "production-stage-helper",
       "owner": "sh-syntax",
-      "source": {"path": "bootstrap/clojure/src/gravity/syntax.clj", "namespace": "gravity.syntax"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00856-compiler-c3-syntax-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-syntax"},
-      "test": {"path": "bootstrap/clojure/test/gravity/syntax/pipeline_test.clj", "namespace": "gravity.syntax.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/syntax.clj", "namespace": "uniform.syntax"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00856-compiler-c3-syntax-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-syntax"},
+      "test": {"path": "bootstrap/clojure/test/uniform/syntax/pipeline_test.clj", "namespace": "uniform.syntax.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "resolution-plan-runtime",
       "kind": "production-stage-helper",
       "owner": "sh-resolution",
-      "source": {"path": "bootstrap/clojure/src/gravity/resolution.clj", "namespace": "gravity.resolution"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges-05.clj", "namespace": "gravity.bootstrap", "owner": "sh-resolution"},
-      "test": {"path": "bootstrap/clojure/test/gravity/resolution/pipeline_test.clj", "namespace": "gravity.resolution.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/resolution.clj", "namespace": "uniform.resolution"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges-05.clj", "namespace": "uniform.bootstrap", "owner": "sh-resolution"},
+      "test": {"path": "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj", "namespace": "uniform.resolution.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "macro-plan-runtime",
       "kind": "production-stage-helper",
       "owner": "sh-macro",
-      "source": {"path": "bootstrap/clojure/src/gravity/macro.clj", "namespace": "gravity.macro"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00857-sh05-macro-source-relative-path.clj", "namespace": "gravity.bootstrap", "owner": "sh-macro"},
-      "test": {"path": "bootstrap/clojure/test/gravity/macro/pipeline_test.clj", "namespace": "gravity.macro.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/macro.clj", "namespace": "uniform.macro"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00857-sh05-macro-source-relative-path.clj", "namespace": "uniform.bootstrap", "owner": "sh-macro"},
+      "test": {"path": "bootstrap/clojure/test/uniform/macro/pipeline_test.clj", "namespace": "uniform.macro.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "checked-core-plan-runtime",
       "kind": "production-stage-helper",
       "owner": "sh-core",
-      "source": {"path": "bootstrap/clojure/src/gravity/checked_core.clj", "namespace": "gravity.checked-core"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj", "namespace": "gravity.bootstrap", "owner": "sh-core"},
-      "test": {"path": "bootstrap/clojure/test/gravity/checked_core/pipeline_test.clj", "namespace": "gravity.checked-core.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/checked_core.clj", "namespace": "uniform.checked-core"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj", "namespace": "uniform.bootstrap", "owner": "sh-core"},
+      "test": {"path": "bootstrap/clojure/test/uniform/checked_core/pipeline_test.clj", "namespace": "uniform.checked-core.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "types-products",
       "kind": "production-stage-helper",
       "owner": "sh-types",
-      "source": {"path": "bootstrap/clojure/src/gravity/types.clj", "namespace": "gravity.types"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/c7_type_checker/inference.clj", "namespace": "gravity.c7-type-checker.inference", "owner": "sh-types"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c7_type_checker_test.clj", "namespace": "gravity.c7-type-checker-test", "registration": "bootstrap-free"}
+      "source": {"path": "bootstrap/clojure/src/uniform/types.clj", "namespace": "uniform.types"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/c7_type_checker/inference.clj", "namespace": "uniform.c7-type-checker.inference", "owner": "sh-types"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c7_type_checker_test.clj", "namespace": "uniform.c7-type-checker-test", "registration": "bootstrap-free"}
     },
     {
       "id": "mir-control-flow",
       "kind": "production-stage-helper",
       "owner": "sh-mir",
-      "source": {"path": "bootstrap/clojure/src/gravity/mir.clj", "namespace": "gravity.mir"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00739-p15-s23-c11-mir-validate-terminator.clj", "namespace": "gravity.bootstrap", "owner": "sh-mir"},
-      "test": {"path": "bootstrap/clojure/test/gravity/mir/pipeline_test.clj", "namespace": "gravity.mir.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/mir.clj", "namespace": "uniform.mir"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00739-p15-s23-c11-mir-validate-terminator.clj", "namespace": "uniform.bootstrap", "owner": "sh-mir"},
+      "test": {"path": "bootstrap/clojure/test/uniform/mir/pipeline_test.clj", "namespace": "uniform.mir.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "runtime-invocation",
       "kind": "production-stage-helper",
       "owner": "sh-runtime",
-      "source": {"path": "bootstrap/clojure/src/gravity/runtime.clj", "namespace": "gravity.runtime"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj", "namespace": "gravity.bootstrap", "owner": "sh-runtime"},
-      "test": {"path": "bootstrap/clojure/test/gravity/runtime/pipeline_test.clj", "namespace": "gravity.runtime.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/runtime.clj", "namespace": "uniform.runtime"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj", "namespace": "uniform.bootstrap", "owner": "sh-runtime"},
+      "test": {"path": "bootstrap/clojure/test/uniform/runtime/pipeline_test.clj", "namespace": "uniform.runtime.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "optimization-reconstruction",
       "kind": "production-stage-helper",
       "owner": "sh-optimization",
-      "source": {"path": "bootstrap/clojure/src/gravity/optimization.clj", "namespace": "gravity.optimization"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-comparison-fold-reconstruction.clj", "namespace": "gravity.bootstrap-c13-comparison", "owner": "sh-optimization"},
-      "test": {"path": "bootstrap/clojure/test/gravity/optimization/pipeline_test.clj", "namespace": "gravity.optimization.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/optimization.clj", "namespace": "uniform.optimization"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-comparison-fold-reconstruction.clj", "namespace": "uniform.bootstrap-c13-comparison", "owner": "sh-optimization"},
+      "test": {"path": "bootstrap/clojure/test/uniform/optimization/pipeline_test.clj", "namespace": "uniform.optimization.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "llvm-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-llvm",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/llvm.clj", "namespace": "gravity.backend.llvm"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/semantic_llvm/005-lowering-reconstruction-and-builder.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-llvm"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/llvm/pipeline_test.clj", "namespace": "gravity.backend.llvm.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/llvm.clj", "namespace": "uniform.backend.llvm"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_llvm/005-lowering-reconstruction-and-builder.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-llvm"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/llvm/pipeline_test.clj", "namespace": "uniform.backend.llvm.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "mlir-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-mlir",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/mlir.clj", "namespace": "gravity.backend.mlir"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00242-b6-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-mlir"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/mlir/pipeline_test.clj", "namespace": "gravity.backend.mlir.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/mlir.clj", "namespace": "uniform.backend.mlir"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00242-b6-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-mlir"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/mlir/pipeline_test.clj", "namespace": "uniform.backend.mlir.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "gpu-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-gpu",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/gpu.clj", "namespace": "gravity.backend.gpu"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00246-b7-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-gpu"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/gpu/pipeline_test.clj", "namespace": "gravity.backend.gpu.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/gpu.clj", "namespace": "uniform.backend.gpu"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00246-b7-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-gpu"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/gpu/pipeline_test.clj", "namespace": "uniform.backend.gpu.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "hdl-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-hdl",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/hdl.clj", "namespace": "gravity.backend.hdl"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00250-b8-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-hdl"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/hdl/pipeline_test.clj", "namespace": "gravity.backend.hdl.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/hdl.clj", "namespace": "uniform.backend.hdl"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00250-b8-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-hdl"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/hdl/pipeline_test.clj", "namespace": "uniform.backend.hdl.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "workflow-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-workflow",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/workflow.clj", "namespace": "gravity.backend.workflow"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00254-b9-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-workflow"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/workflow/pipeline_test.clj", "namespace": "gravity.backend.workflow.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/workflow.clj", "namespace": "uniform.backend.workflow"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00254-b9-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-workflow"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/workflow/pipeline_test.clj", "namespace": "uniform.backend.workflow.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "query-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-query",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/query.clj", "namespace": "gravity.backend.query"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00258-b10-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-query"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/query/pipeline_test.clj", "namespace": "gravity.backend.query.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/query.clj", "namespace": "uniform.backend.query"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00258-b10-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-query"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/query/pipeline_test.clj", "namespace": "uniform.backend.query.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "mobile-diagnostic-data",
       "kind": "production-stage-helper",
       "owner": "sh-target-mobile",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/mobile.clj", "namespace": "gravity.backend.mobile"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00262-b11-document-source-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-mobile"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/mobile/pipeline_test.clj", "namespace": "gravity.backend.mobile.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/mobile.clj", "namespace": "uniform.backend.mobile"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00262-b11-document-source-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-mobile"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/mobile/pipeline_test.clj", "namespace": "uniform.backend.mobile.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "c-emission",
       "kind": "production-stage-helper",
       "owner": "sh-target-c",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/c.clj", "namespace": "gravity.backend.c"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-023-p15-s23-b2-c17-operation-expression-through-p15-s23-b2-c17-discard-cast-records.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-c"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/c/pipeline_test.clj", "namespace": "gravity.backend.c.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/c.clj", "namespace": "uniform.backend.c"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-023-p15-s23-b2-c17-operation-expression-through-p15-s23-b2-c17-discard-cast-records.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-c"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/c/pipeline_test.clj", "namespace": "uniform.backend.c.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "wasm-codec",
       "kind": "production-stage-helper",
       "owner": "sh-target-wasm",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/wasm.clj", "namespace": "gravity.backend.wasm"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00756-p15-s23-b4-wasm-authority-token-002-p15-s23-b4-wasm-operation-bytes-through-p15-s23-b4-wasm-canonical-bounded-octet.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-wasm"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/wasm/pipeline_test.clj", "namespace": "gravity.backend.wasm.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/wasm.clj", "namespace": "uniform.backend.wasm"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00756-p15-s23-b4-wasm-authority-token-002-p15-s23-b4-wasm-operation-bytes-through-p15-s23-b4-wasm-canonical-bounded-octet.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-wasm"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/wasm/pipeline_test.clj", "namespace": "uniform.backend.wasm.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "jvm-source",
       "kind": "production-stage-helper",
       "owner": "sh-target-jvm",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/jvm.clj", "namespace": "gravity.backend.jvm"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-jvm"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/jvm/pipeline_test.clj", "namespace": "gravity.backend.jvm.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/jvm.clj", "namespace": "uniform.backend.jvm"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-jvm"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/jvm/pipeline_test.clj", "namespace": "uniform.backend.jvm.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "js-source",
       "kind": "production-stage-helper",
       "owner": "sh-target-js",
-      "source": {"path": "bootstrap/clojure/src/gravity/backend/js.clj", "namespace": "gravity.backend.js"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00767-c-backend-file-artifact.clj", "namespace": "gravity.bootstrap", "owner": "sh-target-js"},
-      "test": {"path": "bootstrap/clojure/test/gravity/backend/js/pipeline_test.clj", "namespace": "gravity.backend.js.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/backend/js.clj", "namespace": "uniform.backend.js"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00767-c-backend-file-artifact.clj", "namespace": "uniform.bootstrap", "owner": "sh-target-js"},
+      "test": {"path": "bootstrap/clojure/test/uniform/backend/js/pipeline_test.clj", "namespace": "uniform.backend.js.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "lowering-reconstruction",
       "kind": "production-stage-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/lowering.clj", "namespace": "gravity.lowering"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-012-p15-s23-c14-policy-base-through-p15-s23-b2-c17-expected-source-content-hash.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/lowering/pipeline_test.clj", "namespace": "gravity.lowering.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/lowering.clj", "namespace": "uniform.lowering"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-012-p15-s23-c14-policy-base-through-p15-s23-b2-c17-expected-source-content-hash.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/lowering/pipeline_test.clj", "namespace": "uniform.lowering.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "effects-graph-data",
       "kind": "production-stage-helper",
       "owner": "sh-effects",
-      "source": {"path": "bootstrap/clojure/src/gravity/effects.clj", "namespace": "gravity.effects"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/c8_effect_checker/facts.clj", "namespace": "gravity.c8-effect-checker.facts", "owner": "sh-effects"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c8_effect_checker_test.clj", "namespace": "gravity.c8-effect-checker-test", "registration": "bootstrap-free"}
+      "source": {"path": "bootstrap/clojure/src/uniform/effects.clj", "namespace": "uniform.effects"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/c8_effect_checker/facts.clj", "namespace": "uniform.c8-effect-checker.facts", "owner": "sh-effects"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c8_effect_checker_test.clj", "namespace": "uniform.c8-effect-checker-test", "registration": "bootstrap-free"}
     },
     {
       "id": "package-selection",
       "kind": "production-stage-helper",
       "owner": "sh-package-build",
-      "source": {"path": "bootstrap/clojure/src/gravity/package.clj", "namespace": "gravity.package"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/build/package_selection.clj", "namespace": "gravity.build.package-selection", "owner": "sh-package-build"},
-      "test": {"path": "bootstrap/clojure/test/gravity/package/pipeline_test.clj", "namespace": "gravity.package.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/package.clj", "namespace": "uniform.package"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/build/package_selection.clj", "namespace": "uniform.build.package-selection", "owner": "sh-package-build"},
+      "test": {"path": "bootstrap/clojure/test/uniform/package/pipeline_test.clj", "namespace": "uniform.package.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "ownership-data",
       "kind": "production-stage-helper",
       "owner": "sh-ownership",
-      "source": {"path": "bootstrap/clojure/src/gravity/ownership.clj", "namespace": "gravity.ownership"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00694-p15-s23-closed-core-persistent-aliasing-valid.clj", "namespace": "gravity.bootstrap", "owner": "sh-ownership"},
-      "test": {"path": "bootstrap/clojure/test/gravity/ownership/pipeline_test.clj", "namespace": "gravity.ownership.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/ownership.clj", "namespace": "uniform.ownership"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00694-p15-s23-closed-core-persistent-aliasing-valid.clj", "namespace": "uniform.bootstrap", "owner": "sh-ownership"},
+      "test": {"path": "bootstrap/clojure/test/uniform/ownership/pipeline_test.clj", "namespace": "uniform.ownership.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "standard-library-kernel",
       "kind": "production-stage-helper",
       "owner": "sh-standard-library",
-      "source": {"path": "bootstrap/clojure/src/gravity/standard_library.clj", "namespace": "gravity.standard-library"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00081-record-standard-library-call.clj", "namespace": "gravity.bootstrap", "owner": "sh-standard-library"},
-      "test": {"path": "bootstrap/clojure/test/gravity/standard_library/pipeline_test.clj", "namespace": "gravity.standard-library.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/standard_library.clj", "namespace": "uniform.standard-library"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00081-record-standard-library-call.clj", "namespace": "uniform.bootstrap", "owner": "sh-standard-library"},
+      "test": {"path": "bootstrap/clojure/test/uniform/standard_library/pipeline_test.clj", "namespace": "uniform.standard-library.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "tooling-evidence",
       "kind": "production-stage-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/tooling.clj", "namespace": "gravity.tooling"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/platform-phases/00349-p13-tooling-proof.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/tooling/pipeline_test.clj", "namespace": "gravity.tooling.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/tooling.clj", "namespace": "uniform.tooling"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/platform-phases/00349-p13-tooling-proof.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/tooling/pipeline_test.clj", "namespace": "uniform.tooling.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "bootstrap-module-literals",
       "kind": "production-stage-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/bootstrap/module_literals.clj", "namespace": "gravity.bootstrap.module-literals"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-module-source.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/bootstrap/module_literals_test.clj", "namespace": "gravity.bootstrap.module-literals-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/bootstrap/module_literals.clj", "namespace": "uniform.bootstrap.module-literals"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-module-source.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/bootstrap/module_literals_test.clj", "namespace": "uniform.bootstrap.module-literals-test", "registration": "standalone"}
     },
     {
       "id": "build-metadata-validation",
       "kind": "production-stage-helper",
       "owner": "sh-package-build",
-      "source": {"path": "bootstrap/clojure/src/gravity/build.clj", "namespace": "gravity.build"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00537-validate-stage0-compiled-ai-provider.clj", "namespace": "gravity.bootstrap", "owner": "sh-package-build"},
-      "test": {"path": "bootstrap/clojure/test/gravity/build/pipeline_test.clj", "namespace": "gravity.build.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/build.clj", "namespace": "uniform.build"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00537-validate-stage0-compiled-ai-provider.clj", "namespace": "uniform.bootstrap", "owner": "sh-package-build"},
+      "test": {"path": "bootstrap/clojure/test/uniform/build/pipeline_test.clj", "namespace": "uniform.build.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "release-jar-inventory",
       "kind": "production-stage-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/release.clj", "namespace": "gravity.release"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/release-p18/00906-p18-t02-source-material.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/release/pipeline_test.clj", "namespace": "gravity.release.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/release.clj", "namespace": "uniform.release"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/release-p18/00906-p18-t02-source-material.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/release/pipeline_test.clj", "namespace": "uniform.release.pipeline-test", "registration": "standalone"}
     },
     {
       "id": "process-supervision",
       "kind": "production-verification-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/process_supervision.clj", "namespace": "gravity.process-supervision"},
+      "source": {"path": "bootstrap/clojure/src/uniform/process_supervision.clj", "namespace": "uniform.process-supervision"},
       "consumer": {"path": "tools/ci/run.clj", "namespace": "ci.run", "owner": "master-coordinator"},
       "test": {"path": "tools/ci/run_test.clj", "namespace": "ci.run-test", "registration": "standalone"}
     },
@@ -391,25 +391,25 @@
       "id": "packaged-jvm-launcher",
       "kind": "production-verification-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/cli/packaged_launcher.clj", "namespace": "gravity.cli.packaged-launcher"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/release-p18/00909-p18-t02-run-bin-gravity.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/bootstrap_test.clj", "namespace": "gravity.bootstrap-test", "registration": "coordinator"}
+      "source": {"path": "bootstrap/clojure/src/uniform/cli/packaged_launcher.clj", "namespace": "uniform.cli.packaged-launcher"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/release-p18/00909-p18-t02-run-bin-uniform.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/bootstrap_test.clj", "namespace": "uniform.bootstrap-test", "registration": "coordinator"}
     },
     {
       "id": "source-input-products",
       "kind": "production-verification-helper",
       "owner": "master-coordinator",
-      "source": {"path": "bootstrap/clojure/src/gravity/source_input.clj", "namespace": "gravity.source-input"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00004-max-reader-form-depth.clj", "namespace": "gravity.bootstrap", "owner": "master-coordinator"},
-      "test": {"path": "bootstrap/clojure/test/gravity/bootstrap_compatibility/c11_test.clj", "namespace": "gravity.bootstrap-compatibility.c11-test", "registration": "coordinator"}
+      "source": {"path": "bootstrap/clojure/src/uniform/source_input.clj", "namespace": "uniform.source-input"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00004-max-reader-form-depth.clj", "namespace": "uniform.bootstrap", "owner": "master-coordinator"},
+      "test": {"path": "bootstrap/clojure/test/uniform/bootstrap_compatibility/c11_test.clj", "namespace": "uniform.bootstrap-compatibility.c11-test", "registration": "coordinator"}
     },
     {
       "id": "safety-records",
       "kind": "production-stage-helper",
       "owner": "sh-safety",
-      "source": {"path": "bootstrap/clojure/src/gravity/safety.clj", "namespace": "gravity.safety"},
-      "consumer": {"path": "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00684-p15-s23-closed-core-recomputed-node-type.clj", "namespace": "gravity.bootstrap", "owner": "sh-safety"},
-      "test": {"path": "bootstrap/clojure/test/gravity/safety/pipeline_test.clj", "namespace": "gravity.safety.pipeline-test", "registration": "standalone"}
+      "source": {"path": "bootstrap/clojure/src/uniform/safety.clj", "namespace": "uniform.safety"},
+      "consumer": {"path": "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00684-p15-s23-closed-core-recomputed-node-type.clj", "namespace": "uniform.bootstrap", "owner": "sh-safety"},
+      "test": {"path": "bootstrap/clojure/test/uniform/safety/pipeline_test.clj", "namespace": "uniform.safety.pipeline-test", "registration": "standalone"}
     }
   ],
   "auxiliary_bootstrap_free_tests": [
@@ -417,32 +417,32 @@
       "id": "c2-reader-scalar-spans",
       "owner": "sh-reader",
       "kind": "hosted-helper-test-association",
-      "source": {"path": "bootstrap/clojure/src/gravity/c2_reader_product_projection/scalar_spans.clj", "namespace": "gravity.c2-reader-product-projection.scalar-spans"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c2_reader_scalar_spans_test.clj", "namespace": "gravity.c2-reader-scalar-spans-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
+      "source": {"path": "bootstrap/clojure/src/uniform/c2_reader_product_projection/scalar_spans.clj", "namespace": "uniform.c2-reader-product-projection.scalar-spans"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c2_reader_scalar_spans_test.clj", "namespace": "uniform.c2-reader-scalar-spans-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
       "leaf_execution_group": "c2-c3"
     },
     {
       "id": "c3-literal-indexes",
       "owner": "sh-syntax",
       "kind": "hosted-helper-test-association",
-      "source": {"path": "bootstrap/clojure/src/gravity/c3_literal_projection/indexes.clj", "namespace": "gravity.c3-literal-projection.indexes"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c3_literal_indexes_test.clj", "namespace": "gravity.c3-literal-indexes-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
+      "source": {"path": "bootstrap/clojure/src/uniform/c3_literal_projection/indexes.clj", "namespace": "uniform.c3-literal-projection.indexes"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c3_literal_indexes_test.clj", "namespace": "uniform.c3-literal-indexes-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
       "leaf_execution_group": "c2-c3"
     },
     {
       "id": "c3-reader-expansions",
       "owner": "sh-syntax",
       "kind": "hosted-helper-test-association",
-      "source": {"path": "bootstrap/clojure/src/gravity/c3_reader_expansions.clj", "namespace": "gravity.c3-reader-expansions"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c3_reader_expansions_test.clj", "namespace": "gravity.c3-reader-expansions-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
+      "source": {"path": "bootstrap/clojure/src/uniform/c3_reader_expansions.clj", "namespace": "uniform.c3-reader-expansions"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c3_reader_expansions_test.clj", "namespace": "uniform.c3-reader-expansions-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
       "leaf_execution_group": "c2-c3"
     },
     {
       "id": "c3-reader-lossless-span",
       "owner": "sh-syntax",
       "kind": "hosted-helper-test-association",
-      "source": {"path": "bootstrap/clojure/src/gravity/c3_literal_projection/spans.clj", "namespace": "gravity.c3-literal-projection.spans"},
-      "test": {"path": "bootstrap/clojure/test/gravity/c3_reader_lossless_span_test.clj", "namespace": "gravity.c3-reader-lossless-span-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
+      "source": {"path": "bootstrap/clojure/src/uniform/c3_literal_projection/spans.clj", "namespace": "uniform.c3-literal-projection.spans"},
+      "test": {"path": "bootstrap/clojure/test/uniform/c3_reader_lossless_span_test.clj", "namespace": "uniform.c3-reader-lossless-span-test", "lane": "bootstrap-free", "execution_requires_bootstrap": false},
       "leaf_execution_group": "c2-c3"
     }
   ],
@@ -451,12 +451,12 @@
       "id": "bootstrap",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/bootstrap.clj",
-        "namespace": "gravity.bootstrap"
+        "path": "bootstrap/clojure/src/uniform/bootstrap.clj",
+        "namespace": "uniform.bootstrap"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/bootstrap_test.clj",
-        "namespace": "gravity.bootstrap-test",
+        "path": "bootstrap/clojure/test/uniform/bootstrap_test.clj",
+        "namespace": "uniform.bootstrap-test",
         "lane": "coordinator",
         "execution_requires_bootstrap": true
       },
@@ -533,7 +533,7 @@
         "capability-validation",
         "ownership-lifetime",
         "safety-analysis",
-        "gravity-mir",
+        "uniform-mir",
         "domain-ir-lowering",
         "optimization",
         "target-lowering",
@@ -557,12 +557,12 @@
       "id": "c10-safety-analysis",
       "owner": "sh-safety",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c10_safety_analysis.clj",
-        "namespace": "gravity.c10-safety-analysis"
+        "path": "bootstrap/clojure/src/uniform/c10_safety_analysis.clj",
+        "namespace": "uniform.c10-safety-analysis"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c10_safety_analysis_test.clj",
-        "namespace": "gravity.c10-safety-analysis-test",
+        "path": "bootstrap/clojure/test/uniform/c10_safety_analysis_test.clj",
+        "namespace": "uniform.c10-safety-analysis-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -592,12 +592,12 @@
       "id": "c11-mir",
       "owner": "sh-mir",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c11_mir.clj",
-        "namespace": "gravity.c11-mir"
+        "path": "bootstrap/clojure/src/uniform/c11_mir.clj",
+        "namespace": "uniform.c11-mir"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c11_mir_test.clj",
-        "namespace": "gravity.c11-mir-test",
+        "path": "bootstrap/clojure/test/uniform/c11_mir_test.clj",
+        "namespace": "uniform.c11-mir-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -608,7 +608,7 @@
         "c11-mir"
       ],
       "canonical_pass_refs": [
-        "gravity-mir"
+        "uniform-mir"
       ],
       "mapping_kind": "primary",
       "authority": {
@@ -627,12 +627,12 @@
       "id": "c12-domain-ir",
       "owner": "sh-domain-ir",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c12_domain_ir.clj",
-        "namespace": "gravity.c12-domain-ir"
+        "path": "bootstrap/clojure/src/uniform/c12_domain_ir.clj",
+        "namespace": "uniform.c12-domain-ir"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c12_domain_ir_test.clj",
-        "namespace": "gravity.c12-domain-ir-test",
+        "path": "bootstrap/clojure/test/uniform/c12_domain_ir_test.clj",
+        "namespace": "uniform.c12-domain-ir-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -662,12 +662,12 @@
       "id": "c13-optimization",
       "owner": "sh-optimization",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c13_optimization.clj",
-        "namespace": "gravity.c13-optimization"
+        "path": "bootstrap/clojure/src/uniform/c13_optimization.clj",
+        "namespace": "uniform.c13-optimization"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c13_optimization_test.clj",
-        "namespace": "gravity.c13-optimization-test",
+        "path": "bootstrap/clojure/test/uniform/c13_optimization_test.clj",
+        "namespace": "uniform.c13-optimization-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -699,12 +699,12 @@
       "id": "c14-lowering",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c14_lowering.clj",
-        "namespace": "gravity.c14-lowering"
+        "path": "bootstrap/clojure/src/uniform/c14_lowering.clj",
+        "namespace": "uniform.c14-lowering"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c14_lowering_test.clj",
-        "namespace": "gravity.c14-lowering-test",
+        "path": "bootstrap/clojure/test/uniform/c14_lowering_test.clj",
+        "namespace": "uniform.c14-lowering-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -736,12 +736,12 @@
       "id": "c15-c16-pass-cache",
       "owner": "sh-incremental",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c15_c16_pass_cache.clj",
-        "namespace": "gravity.c15-c16-pass-cache"
+        "path": "bootstrap/clojure/src/uniform/c15_c16_pass_cache.clj",
+        "namespace": "uniform.c15-c16-pass-cache"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c15_c16_pass_cache_test.clj",
-        "namespace": "gravity.c15-c16-pass-cache-test",
+        "path": "bootstrap/clojure/test/uniform/c15_c16_pass_cache_test.clj",
+        "namespace": "uniform.c15-c16-pass-cache-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -774,12 +774,12 @@
       "id": "c15-diagnostics",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c15_diagnostics.clj",
-        "namespace": "gravity.c15-diagnostics"
+        "path": "bootstrap/clojure/src/uniform/c15_diagnostics.clj",
+        "namespace": "uniform.c15-diagnostics"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c15_diagnostics_test.clj",
-        "namespace": "gravity.c15-diagnostics-test",
+        "path": "bootstrap/clojure/test/uniform/c15_diagnostics_test.clj",
+        "namespace": "uniform.c15-diagnostics-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -811,12 +811,12 @@
       "id": "c16-incremental",
       "owner": "sh-incremental",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c16_incremental.clj",
-        "namespace": "gravity.c16-incremental"
+        "path": "bootstrap/clojure/src/uniform/c16_incremental.clj",
+        "namespace": "uniform.c16-incremental"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c16_incremental_test.clj",
-        "namespace": "gravity.c16-incremental-test",
+        "path": "bootstrap/clojure/test/uniform/c16_incremental_test.clj",
+        "namespace": "uniform.c16-incremental-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -845,12 +845,12 @@
       "id": "c17-c18-pass-cache",
       "owner": "sh-verification",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c17_c18_pass_cache.clj",
-        "namespace": "gravity.c17-c18-pass-cache"
+        "path": "bootstrap/clojure/src/uniform/c17_c18_pass_cache.clj",
+        "namespace": "uniform.c17-c18-pass-cache"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c17_c18_pass_cache_test.clj",
-        "namespace": "gravity.c17-c18-pass-cache-test",
+        "path": "bootstrap/clojure/test/uniform/c17_c18_pass_cache_test.clj",
+        "namespace": "uniform.c17-c18-pass-cache-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -886,12 +886,12 @@
       "id": "c17-plugin",
       "owner": "sh-pass-api",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c17_plugin.clj",
-        "namespace": "gravity.c17-plugin"
+        "path": "bootstrap/clojure/src/uniform/c17_plugin.clj",
+        "namespace": "uniform.c17-plugin"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c17_plugin_test.clj",
-        "namespace": "gravity.c17-plugin-test",
+        "path": "bootstrap/clojure/test/uniform/c17_plugin_test.clj",
+        "namespace": "uniform.c17-plugin-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -920,12 +920,12 @@
       "id": "c18-verification",
       "owner": "sh-verification",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c18_verification.clj",
-        "namespace": "gravity.c18-verification"
+        "path": "bootstrap/clojure/src/uniform/c18_verification.clj",
+        "namespace": "uniform.c18-verification"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c18_verification_test.clj",
-        "namespace": "gravity.c18-verification-test",
+        "path": "bootstrap/clojure/test/uniform/c18_verification_test.clj",
+        "namespace": "uniform.c18-verification-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -954,12 +954,12 @@
       "id": "c2-artifact-identity",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_artifact_identity.clj",
-        "namespace": "gravity.c2-artifact-identity"
+        "path": "bootstrap/clojure/src/uniform/c2_artifact_identity.clj",
+        "namespace": "uniform.c2-artifact-identity"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_artifact_identity_test.clj",
-        "namespace": "gravity.c2-artifact-identity-test",
+        "path": "bootstrap/clojure/test/uniform/c2_artifact_identity_test.clj",
+        "namespace": "uniform.c2-artifact-identity-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -987,12 +987,12 @@
       "id": "c2-lexical-validation",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_lexical_validation.clj",
-        "namespace": "gravity.c2-lexical-validation"
+        "path": "bootstrap/clojure/src/uniform/c2_lexical_validation.clj",
+        "namespace": "uniform.c2-lexical-validation"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_lexical_validation_test.clj",
-        "namespace": "gravity.c2-lexical-validation-test",
+        "path": "bootstrap/clojure/test/uniform/c2_lexical_validation_test.clj",
+        "namespace": "uniform.c2-lexical-validation-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1020,12 +1020,12 @@
       "id": "c2-pass-cache",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_pass_cache.clj",
-        "namespace": "gravity.c2-pass-cache"
+        "path": "bootstrap/clojure/src/uniform/c2_pass_cache.clj",
+        "namespace": "uniform.c2-pass-cache"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_pass_cache_test.clj",
-        "namespace": "gravity.c2-pass-cache-test",
+        "path": "bootstrap/clojure/test/uniform/c2_pass_cache_test.clj",
+        "namespace": "uniform.c2-pass-cache-test",
         "lane": "compatibility",
         "execution_requires_bootstrap": true
       },
@@ -1056,12 +1056,12 @@
       "id": "c2-reader-diagnostics",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_reader_diagnostics.clj",
-        "namespace": "gravity.c2-reader-diagnostics"
+        "path": "bootstrap/clojure/src/uniform/c2_reader_diagnostics.clj",
+        "namespace": "uniform.c2-reader-diagnostics"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_reader_diagnostics_test.clj",
-        "namespace": "gravity.c2-reader-diagnostics-test",
+        "path": "bootstrap/clojure/test/uniform/c2_reader_diagnostics_test.clj",
+        "namespace": "uniform.c2-reader-diagnostics-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1089,12 +1089,12 @@
       "id": "c2-reader-product-projection",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_reader_product_projection.clj",
-        "namespace": "gravity.c2-reader-product-projection"
+        "path": "bootstrap/clojure/src/uniform/c2_reader_product_projection.clj",
+        "namespace": "uniform.c2-reader-product-projection"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_reader_product_projection_test.clj",
-        "namespace": "gravity.c2-reader-product-projection-test",
+        "path": "bootstrap/clojure/test/uniform/c2_reader_product_projection_test.clj",
+        "namespace": "uniform.c2-reader-product-projection-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1122,12 +1122,12 @@
       "id": "c2-source-identity",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c2_source_identity.clj",
-        "namespace": "gravity.c2-source-identity"
+        "path": "bootstrap/clojure/src/uniform/c2_source_identity.clj",
+        "namespace": "uniform.c2-source-identity"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c2_source_identity_test.clj",
-        "namespace": "gravity.c2-source-identity-test",
+        "path": "bootstrap/clojure/test/uniform/c2_source_identity_test.clj",
+        "namespace": "uniform.c2-source-identity-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1155,12 +1155,12 @@
       "id": "c3-artifact-identity",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_artifact_identity.clj",
-        "namespace": "gravity.c3-artifact-identity"
+        "path": "bootstrap/clojure/src/uniform/c3_artifact_identity.clj",
+        "namespace": "uniform.c3-artifact-identity"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_artifact_identity_test.clj",
-        "namespace": "gravity.c3-artifact-identity-test",
+        "path": "bootstrap/clojure/test/uniform/c3_artifact_identity_test.clj",
+        "namespace": "uniform.c3-artifact-identity-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1188,12 +1188,12 @@
       "id": "c3-literal-projection",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_literal_projection.clj",
-        "namespace": "gravity.c3-literal-projection"
+        "path": "bootstrap/clojure/src/uniform/c3_literal_projection.clj",
+        "namespace": "uniform.c3-literal-projection"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_literal_projection_test.clj",
-        "namespace": "gravity.c3-literal-projection-test",
+        "path": "bootstrap/clojure/test/uniform/c3_literal_projection_test.clj",
+        "namespace": "uniform.c3-literal-projection-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1223,12 +1223,12 @@
       "id": "c3-reader-integrity",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_reader_integrity.clj",
-        "namespace": "gravity.c3-reader-integrity"
+        "path": "bootstrap/clojure/src/uniform/c3_reader_integrity.clj",
+        "namespace": "uniform.c3-reader-integrity"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_reader_integrity_test.clj",
-        "namespace": "gravity.c3-reader-integrity-test",
+        "path": "bootstrap/clojure/test/uniform/c3_reader_integrity_test.clj",
+        "namespace": "uniform.c3-reader-integrity-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1256,12 +1256,12 @@
       "id": "c3-syntax-construction",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_syntax_construction.clj",
-        "namespace": "gravity.c3-syntax-construction"
+        "path": "bootstrap/clojure/src/uniform/c3_syntax_construction.clj",
+        "namespace": "uniform.c3-syntax-construction"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_syntax_construction_test.clj",
-        "namespace": "gravity.c3-syntax-construction-test",
+        "path": "bootstrap/clojure/test/uniform/c3_syntax_construction_test.clj",
+        "namespace": "uniform.c3-syntax-construction-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1292,12 +1292,12 @@
       "id": "c3-syntax-diagnostics",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_syntax_diagnostics.clj",
-        "namespace": "gravity.c3-syntax-diagnostics"
+        "path": "bootstrap/clojure/src/uniform/c3_syntax_diagnostics.clj",
+        "namespace": "uniform.c3-syntax-diagnostics"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_syntax_diagnostics_test.clj",
-        "namespace": "gravity.c3-syntax-diagnostics-test",
+        "path": "bootstrap/clojure/test/uniform/c3_syntax_diagnostics_test.clj",
+        "namespace": "uniform.c3-syntax-diagnostics-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1325,12 +1325,12 @@
       "id": "c3-syntax-evidence",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_syntax_evidence.clj",
-        "namespace": "gravity.c3-syntax-evidence"
+        "path": "bootstrap/clojure/src/uniform/c3_syntax_evidence.clj",
+        "namespace": "uniform.c3-syntax-evidence"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_syntax_evidence_test.clj",
-        "namespace": "gravity.c3-syntax-evidence-test",
+        "path": "bootstrap/clojure/test/uniform/c3_syntax_evidence_test.clj",
+        "namespace": "uniform.c3-syntax-evidence-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1358,12 +1358,12 @@
       "id": "c3-syntax-verification",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c3_syntax_verification.clj",
-        "namespace": "gravity.c3-syntax-verification"
+        "path": "bootstrap/clojure/src/uniform/c3_syntax_verification.clj",
+        "namespace": "uniform.c3-syntax-verification"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c3_syntax_verification_test.clj",
-        "namespace": "gravity.c3-syntax-verification-test",
+        "path": "bootstrap/clojure/test/uniform/c3_syntax_verification_test.clj",
+        "namespace": "uniform.c3-syntax-verification-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1391,12 +1391,12 @@
       "id": "c4-macro-evidence",
       "owner": "sh-macro",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c4_macro_evidence.clj",
-        "namespace": "gravity.c4-macro-evidence"
+        "path": "bootstrap/clojure/src/uniform/c4_macro_evidence.clj",
+        "namespace": "uniform.c4-macro-evidence"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c4_macro_evidence_test.clj",
-        "namespace": "gravity.c4-macro-evidence-test",
+        "path": "bootstrap/clojure/test/uniform/c4_macro_evidence_test.clj",
+        "namespace": "uniform.c4-macro-evidence-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1426,12 +1426,12 @@
       "id": "c5-name-resolution",
       "owner": "sh-resolution",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c5_name_resolution.clj",
-        "namespace": "gravity.c5-name-resolution"
+        "path": "bootstrap/clojure/src/uniform/c5_name_resolution.clj",
+        "namespace": "uniform.c5-name-resolution"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c5_name_resolution_test.clj",
-        "namespace": "gravity.c5-name-resolution-test",
+        "path": "bootstrap/clojure/test/uniform/c5_name_resolution_test.clj",
+        "namespace": "uniform.c5-name-resolution-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1461,12 +1461,12 @@
       "id": "c6-core-lowering",
       "owner": "sh-core",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c6_core_lowering.clj",
-        "namespace": "gravity.c6-core-lowering"
+        "path": "bootstrap/clojure/src/uniform/c6_core_lowering.clj",
+        "namespace": "uniform.c6-core-lowering"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c6_core_lowering_test.clj",
-        "namespace": "gravity.c6-core-lowering-test",
+        "path": "bootstrap/clojure/test/uniform/c6_core_lowering_test.clj",
+        "namespace": "uniform.c6-core-lowering-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1496,12 +1496,12 @@
       "id": "c7-type-checker",
       "owner": "sh-types",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c7_type_checker.clj",
-        "namespace": "gravity.c7-type-checker"
+        "path": "bootstrap/clojure/src/uniform/c7_type_checker.clj",
+        "namespace": "uniform.c7-type-checker"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c7_type_checker_test.clj",
-        "namespace": "gravity.c7-type-checker-test",
+        "path": "bootstrap/clojure/test/uniform/c7_type_checker_test.clj",
+        "namespace": "uniform.c7-type-checker-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1531,12 +1531,12 @@
       "id": "c8-effect-checker",
       "owner": "sh-effects",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c8_effect_checker.clj",
-        "namespace": "gravity.c8-effect-checker"
+        "path": "bootstrap/clojure/src/uniform/c8_effect_checker.clj",
+        "namespace": "uniform.c8-effect-checker"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c8_effect_checker_test.clj",
-        "namespace": "gravity.c8-effect-checker-test",
+        "path": "bootstrap/clojure/test/uniform/c8_effect_checker_test.clj",
+        "namespace": "uniform.c8-effect-checker-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1566,12 +1566,12 @@
       "id": "c9-ownership-checker",
       "owner": "sh-ownership",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/c9_ownership_checker.clj",
-        "namespace": "gravity.c9-ownership-checker"
+        "path": "bootstrap/clojure/src/uniform/c9_ownership_checker.clj",
+        "namespace": "uniform.c9-ownership-checker"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/c9_ownership_checker_test.clj",
-        "namespace": "gravity.c9-ownership-checker-test",
+        "path": "bootstrap/clojure/test/uniform/c9_ownership_checker_test.clj",
+        "namespace": "uniform.c9-ownership-checker-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1601,12 +1601,12 @@
       "id": "capability-validation",
       "owner": "sh-capability",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/capability_validation.clj",
-        "namespace": "gravity.capability-validation"
+        "path": "bootstrap/clojure/src/uniform/capability_validation.clj",
+        "namespace": "uniform.capability-validation"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/capability_validation_test.clj",
-        "namespace": "gravity.capability-validation-test",
+        "path": "bootstrap/clojure/test/uniform/capability_validation_test.clj",
+        "namespace": "uniform.capability-validation-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1634,12 +1634,12 @@
       "id": "cli",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/cli.clj",
-        "namespace": "gravity.cli"
+        "path": "bootstrap/clojure/src/uniform/cli.clj",
+        "namespace": "uniform.cli"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/cli_test.clj",
-        "namespace": "gravity.cli-test",
+        "path": "bootstrap/clojure/test/uniform/cli_test.clj",
+        "namespace": "uniform.cli-test",
         "lane": "compatibility",
         "execution_requires_bootstrap": true
       },
@@ -1666,12 +1666,12 @@
       "id": "compiler-verification-shared",
       "owner": "sh-verification",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/compiler_verification_shared.clj",
-        "namespace": "gravity.compiler-verification-shared"
+        "path": "bootstrap/clojure/src/uniform/compiler_verification_shared.clj",
+        "namespace": "uniform.compiler-verification-shared"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/compiler_verification_shared_test.clj",
-        "namespace": "gravity.compiler-verification-shared-test",
+        "path": "bootstrap/clojure/test/uniform/compiler_verification_shared_test.clj",
+        "namespace": "uniform.compiler-verification-shared-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1697,12 +1697,12 @@
       "id": "compiler-pass-manifest",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/compiler_pass_manifest.clj",
-        "namespace": "gravity.compiler-pass-manifest"
+        "path": "bootstrap/clojure/src/uniform/compiler_pass_manifest.clj",
+        "namespace": "uniform.compiler-pass-manifest"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/compiler_pass_manifest_test.clj",
-        "namespace": "gravity.compiler-pass-manifest-test",
+        "path": "bootstrap/clojure/test/uniform/compiler_pass_manifest_test.clj",
+        "namespace": "uniform.compiler-pass-manifest-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1733,12 +1733,12 @@
       "id": "core-ast-lowering",
       "owner": "sh-core",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/core_ast_lowering.clj",
-        "namespace": "gravity.core-ast-lowering"
+        "path": "bootstrap/clojure/src/uniform/core_ast_lowering.clj",
+        "namespace": "uniform.core-ast-lowering"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/core_ast_lowering_test.clj",
-        "namespace": "gravity.core-ast-lowering-test",
+        "path": "bootstrap/clojure/test/uniform/core_ast_lowering_test.clj",
+        "namespace": "uniform.core-ast-lowering-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1766,12 +1766,12 @@
       "id": "darwin-publication",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/darwin_publication.clj",
-        "namespace": "gravity.darwin-publication"
+        "path": "bootstrap/clojure/src/uniform/darwin_publication.clj",
+        "namespace": "uniform.darwin-publication"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/darwin_publication_test.clj",
-        "namespace": "gravity.darwin-publication-test",
+        "path": "bootstrap/clojure/test/uniform/darwin_publication_test.clj",
+        "namespace": "uniform.darwin-publication-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1797,12 +1797,12 @@
       "id": "diagnostics",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/diagnostics.clj",
-        "namespace": "gravity.diagnostics"
+        "path": "bootstrap/clojure/src/uniform/diagnostics.clj",
+        "namespace": "uniform.diagnostics"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/diagnostics_test.clj",
-        "namespace": "gravity.diagnostics-test",
+        "path": "bootstrap/clojure/test/uniform/diagnostics_test.clj",
+        "namespace": "uniform.diagnostics-test",
         "lane": "compatibility",
         "execution_requires_bootstrap": true
       },
@@ -1830,12 +1830,12 @@
       "id": "digest",
       "owner": "master-coordinator",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/digest.clj",
-        "namespace": "gravity.digest"
+        "path": "bootstrap/clojure/src/uniform/digest.clj",
+        "namespace": "uniform.digest"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/digest_test.clj",
-        "namespace": "gravity.digest-test",
+        "path": "bootstrap/clojure/test/uniform/digest_test.clj",
+        "namespace": "uniform.digest-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1861,12 +1861,12 @@
       "id": "macro-expansion",
       "owner": "sh-macro",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/macro_expansion.clj",
-        "namespace": "gravity.macro-expansion"
+        "path": "bootstrap/clojure/src/uniform/macro_expansion.clj",
+        "namespace": "uniform.macro-expansion"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/macro_expansion_test.clj",
-        "namespace": "gravity.macro-expansion-test",
+        "path": "bootstrap/clojure/test/uniform/macro_expansion_test.clj",
+        "namespace": "uniform.macro-expansion-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1896,12 +1896,12 @@
       "id": "module-analysis",
       "owner": "sh-resolution",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/module_analysis.clj",
-        "namespace": "gravity.module-analysis"
+        "path": "bootstrap/clojure/src/uniform/module_analysis.clj",
+        "namespace": "uniform.module-analysis"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/module_analysis_test.clj",
-        "namespace": "gravity.module-analysis-test",
+        "path": "bootstrap/clojure/test/uniform/module_analysis_test.clj",
+        "namespace": "uniform.module-analysis-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1929,12 +1929,12 @@
       "id": "optimization-lowering",
       "owner": "sh-optimization",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/optimization_lowering.clj",
-        "namespace": "gravity.optimization-lowering"
+        "path": "bootstrap/clojure/src/uniform/optimization_lowering.clj",
+        "namespace": "uniform.optimization-lowering"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/optimization_lowering_test.clj",
-        "namespace": "gravity.optimization-lowering-test",
+        "path": "bootstrap/clojure/test/uniform/optimization_lowering_test.clj",
+        "namespace": "uniform.optimization-lowering-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1965,12 +1965,12 @@
       "id": "pass-cache",
       "owner": "sh-incremental",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/pass_cache.clj",
-        "namespace": "gravity.pass-cache"
+        "path": "bootstrap/clojure/src/uniform/pass_cache.clj",
+        "namespace": "uniform.pass-cache"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/pass_cache_test.clj",
-        "namespace": "gravity.pass-cache-test",
+        "path": "bootstrap/clojure/test/uniform/pass_cache_test.clj",
+        "namespace": "uniform.pass-cache-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -1999,12 +1999,12 @@
       "id": "pass-execution",
       "owner": "sh-verification",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/pass_execution.clj",
-        "namespace": "gravity.pass-execution"
+        "path": "bootstrap/clojure/src/uniform/pass_execution.clj",
+        "namespace": "uniform.pass-execution"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/pass_execution_test.clj",
-        "namespace": "gravity.pass-execution-test",
+        "path": "bootstrap/clojure/test/uniform/pass_execution_test.clj",
+        "namespace": "uniform.pass-execution-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2032,12 +2032,12 @@
       "id": "profile-validation",
       "owner": "sh-profile",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/profile_validation.clj",
-        "namespace": "gravity.profile-validation"
+        "path": "bootstrap/clojure/src/uniform/profile_validation.clj",
+        "namespace": "uniform.profile-validation"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/profile_validation_test.clj",
-        "namespace": "gravity.profile-validation-test",
+        "path": "bootstrap/clojure/test/uniform/profile_validation_test.clj",
+        "namespace": "uniform.profile-validation-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2065,12 +2065,12 @@
       "id": "reader-cursor",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/reader_cursor.clj",
-        "namespace": "gravity.reader-cursor"
+        "path": "bootstrap/clojure/src/uniform/reader_cursor.clj",
+        "namespace": "uniform.reader-cursor"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/reader_cursor_test.clj",
-        "namespace": "gravity.reader-cursor-test",
+        "path": "bootstrap/clojure/test/uniform/reader_cursor_test.clj",
+        "namespace": "uniform.reader-cursor-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2100,12 +2100,12 @@
       "id": "reader-diagnostic-policy",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/reader_diagnostic_policy.clj",
-        "namespace": "gravity.reader-diagnostic-policy"
+        "path": "bootstrap/clojure/src/uniform/reader_diagnostic_policy.clj",
+        "namespace": "uniform.reader-diagnostic-policy"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/reader_diagnostic_policy_test.clj",
-        "namespace": "gravity.reader-diagnostic-policy-test",
+        "path": "bootstrap/clojure/test/uniform/reader_diagnostic_policy_test.clj",
+        "namespace": "uniform.reader-diagnostic-policy-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2133,12 +2133,12 @@
       "id": "reader-host-oracle",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/reader_host_oracle.clj",
-        "namespace": "gravity.reader-host-oracle"
+        "path": "bootstrap/clojure/src/uniform/reader_host_oracle.clj",
+        "namespace": "uniform.reader-host-oracle"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/reader_host_oracle_test.clj",
-        "namespace": "gravity.reader-host-oracle-test",
+        "path": "bootstrap/clojure/test/uniform/reader_host_oracle_test.clj",
+        "namespace": "uniform.reader-host-oracle-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2177,12 +2177,12 @@
       "id": "reader-namespace",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/reader_namespace.clj",
-        "namespace": "gravity.reader-namespace"
+        "path": "bootstrap/clojure/src/uniform/reader_namespace.clj",
+        "namespace": "uniform.reader-namespace"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/reader_namespace_test.clj",
-        "namespace": "gravity.reader-namespace-test",
+        "path": "bootstrap/clojure/test/uniform/reader_namespace_test.clj",
+        "namespace": "uniform.reader-namespace-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2214,12 +2214,12 @@
       "id": "reader-primitives",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/reader_primitives.clj",
-        "namespace": "gravity.reader-primitives"
+        "path": "bootstrap/clojure/src/uniform/reader_primitives.clj",
+        "namespace": "uniform.reader-primitives"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/reader_primitives_test.clj",
-        "namespace": "gravity.reader-primitives-test",
+        "path": "bootstrap/clojure/test/uniform/reader_primitives_test.clj",
+        "namespace": "uniform.reader-primitives-test",
         "lane": "compatibility",
         "execution_requires_bootstrap": true
       },
@@ -2248,12 +2248,12 @@
       "id": "source-span",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/source_span.clj",
-        "namespace": "gravity.source-span"
+        "path": "bootstrap/clojure/src/uniform/source_span.clj",
+        "namespace": "uniform.source-span"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/source_span_test.clj",
-        "namespace": "gravity.source-span-test",
+        "path": "bootstrap/clojure/test/uniform/source_span_test.clj",
+        "namespace": "uniform.source-span-test",
         "lane": "compatibility",
         "execution_requires_bootstrap": true
       },
@@ -2280,18 +2280,18 @@
       "id": "source-interface-header",
       "owner": "sh-core",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/source_interface_header.clj",
-        "namespace": "gravity.source-interface-header"
+        "path": "bootstrap/clojure/src/uniform/source_interface_header.clj",
+        "namespace": "uniform.source-interface-header"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/source_interface_header_test.clj",
-        "namespace": "gravity.source-interface-header-test",
+        "path": "bootstrap/clojure/test/uniform/source_interface_header_test.clj",
+        "namespace": "uniform.source-interface-header-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
       "direct_source_dependencies": [],
       "direct_test_dependencies": ["source-interface-header"],
-      "canonical_pass_refs": ["core-ast", "gravity-mir"],
+      "canonical_pass_refs": ["core-ast", "uniform-mir"],
       "mapping_kind": "primary",
       "authority": {
         "ceiling": "none",
@@ -2309,12 +2309,12 @@
       "id": "source-unit",
       "owner": "sh-reader",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/source_unit.clj",
-        "namespace": "gravity.source-unit"
+        "path": "bootstrap/clojure/src/uniform/source_unit.clj",
+        "namespace": "uniform.source-unit"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/source_unit_test.clj",
-        "namespace": "gravity.source-unit-test",
+        "path": "bootstrap/clojure/test/uniform/source_unit_test.clj",
+        "namespace": "uniform.source-unit-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2342,12 +2342,12 @@
       "id": "syntax-object-stream",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/syntax_object_stream.clj",
-        "namespace": "gravity.syntax-object-stream"
+        "path": "bootstrap/clojure/src/uniform/syntax_object_stream.clj",
+        "namespace": "uniform.syntax-object-stream"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/syntax_object_stream_test.clj",
-        "namespace": "gravity.syntax-object-stream-test",
+        "path": "bootstrap/clojure/test/uniform/syntax_object_stream_test.clj",
+        "namespace": "uniform.syntax-object-stream-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },
@@ -2375,12 +2375,12 @@
       "id": "syntax-origin",
       "owner": "sh-syntax",
       "source": {
-        "path": "bootstrap/clojure/src/gravity/syntax_origin.clj",
-        "namespace": "gravity.syntax-origin"
+        "path": "bootstrap/clojure/src/uniform/syntax_origin.clj",
+        "namespace": "uniform.syntax-origin"
       },
       "test": {
-        "path": "bootstrap/clojure/test/gravity/syntax_origin_test.clj",
-        "namespace": "gravity.syntax-origin-test",
+        "path": "bootstrap/clojure/test/uniform/syntax_origin_test.clj",
+        "namespace": "uniform.syntax-origin-test",
         "lane": "bootstrap-free",
         "execution_requires_bootstrap": false
       },

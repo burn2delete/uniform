@@ -103,7 +103,7 @@ complete-products-verification.log.
 Current C10 provenance records the actual fixed seed and native Clojure
 runtime; the runtime source SHA is
 36f11dda8bfbc8996cf02a6822f94a99a1d492769ea629c9b2119e3768efc5c7,
-exact accepted Runtime59131412. The unchanged Gravity emitter/runtime files
+exact accepted Runtime59131412. The unchanged Uniform emitter/runtime files
 are captured inputs for those C10 controls, without execution claims. Native
 builtin diagnostics retain their legacy nil source; actual source provenance
 remains in the enclosing plan/control records.

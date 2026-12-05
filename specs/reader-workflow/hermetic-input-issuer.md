@@ -17,18 +17,18 @@ Reader route, Stage2 builtins, task completion or integration status.
 
 Choose the fixed hermetic declared-input provider. Auth owns issuance and
 grant validation; Build owns immutable declared text inputs and result capture.
-The provider id is `gravity.build/hermetic-inputs`, version `1`, build-only,
+The provider id is `uniform.build/hermetic-inputs`, version `1`, build-only,
 explicitly supporting `:meta`. `:filesystem/read` describes the Reader service;
 L12 records that service during compilation as `:build/read-file`; both require
 `:fs/read`. This relation grants no runtime effects or filesystem access.
 
 The traced existing interfaces do not supply the required trust root:
 
-- `gravity.capability-validation.contract` explicitly denies grant and provider
+- `uniform.capability-validation.contract` explicitly denies grant and provider
   trust authority. Its projection cannot be used as an issuer.
-- `gravity.build.incremental.artifact/source-artifact` builds records from
+- `uniform.build.incremental.artifact/source-artifact` builds records from
   supplied stage/source inputs. Its replay metadata is not a provider result.
-- `gravity.cli` is presentation only. The actual bootstrap `-main` in
+- `uniform.cli` is presentation only. The actual bootstrap `-main` in
   `components/foundation/00942-print-diagnostic.clj` dispatches commands through
   `cli-entrypoint/run!`; its inspected special Reader selection handles only
   the existing development-current Reader choice. It does not produce this
@@ -39,7 +39,7 @@ The traced existing interfaces do not supply the required trust root:
 Two smallest concrete entry alternatives remain:
 
 1. **Recommended: explicit local host build invocation.** Add an owning
-   `gravity.build.invocation/run-declared-input-build!` entry, reached from the
+   `uniform.build.invocation/run-declared-input-build!` entry, reached from the
    actual bootstrap command dispatcher after explicit local build permission
    is parsed independently of target source. Auth intersects that permission
    with package/workspace/profile/source requirements; Build captures only its
@@ -67,10 +67,10 @@ factory or claim that a private function by itself establishes a trust root.
 
 ## Minimum implemented source boundary
 
-`gravity.build.declared-inputs` implements the separable private
+`uniform.build.declared-inputs` implements the separable private
 `call-with-authorized-inputs` seam, reserved for that trusted host producer.
 Only model tests call it by private Var access. Trusted Clojure host code and
-private-Var/reflection access are outside the Gravity source sandbox; Clojure
+private-Var/reflection access are outside the Uniform source sandbox; Clojure
 privacy is not claimed as isolation against a malicious host.
 
 It validates and copies native inputs, creates an opaque Object capability,
@@ -122,12 +122,12 @@ cut. Neither `00588` nor `00590` is edited here. Proposed closed bridge contract
    implementation identities, source/form joins and grants before the first
    effect. Preflight success is not a reusable source acceptance flag.
 2. One fixed operation, `:build/read-declared-input`, takes one native logical
-   resource String from the selected fixed Gravity handler. The host bridge
+   resource String from the selected fixed Uniform handler. The host bridge
    derives the exact request from its current authenticated form context; it
    does not accept caller callbacks, provider choices or a grant map as proof.
 3. The original bridge invokes `read-input!` once and returns only the text to
-   Gravity. It retains the opaque receipt and original DATA record in the host
-   invocation sidecar. Opaque host objects are NOT added to ordinary Gravity
+   Uniform. It retains the opaque receipt and original DATA record in the host
+   invocation sidecar. Opaque host objects are NOT added to ordinary Uniform
    serializable/native carrier values.
 4. Fresh Reader verification derives the request anew from original inputs,
    obtains the original sidecar receipt, and calls `verify-original-result!`.
@@ -241,7 +241,7 @@ inputs. They check original lookup without provider replay, wrong identity and
 expired lifetime, source/form/implementation/result substitution, full request
 preflight refusal before input access, native callback/carrier/cycle guards,
 backing-array mutation, unwinding and legal empty content. They load neither
-Bootstrap nor Reader, invoke no Gravity runtime and perform no resource or
+Bootstrap nor Reader, invoke no Uniform runtime and perform no resource or
 provider IO. This is issuer/store model evidence, not genuine Reader evidence.
 
 The private issuer and its tests are source implementation only. Production

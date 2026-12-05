@@ -6,7 +6,7 @@
          '[clojure.test :refer [deftest is run-tests]])
 
 (def acceptance-root "bootstrap/clojure/acceptance")
-(def acceptance-path (str acceptance-root "/gravity/reader/declared_input_acceptance_test.clj"))
+(def acceptance-path (str acceptance-root "/uniform/reader/declared_input_acceptance_test.clj"))
 (defn read-forms [path]
   (binding [*read-eval* false]
     (with-open [reader (clojure.lang.LineNumberingPushbackReader. (io/reader path))]
@@ -44,8 +44,8 @@
           (if (= ::end v) result (recur (conj result v))))))))
 
 (deftest loader-and-real-entry-source-contract
-  (is (nil? (find-ns 'gravity.bootstrap)))
-  (is (nil? (find-ns 'gravity.reader.declared-input-acceptance-test)))
+  (is (nil? (find-ns 'uniform.bootstrap)))
+  (is (nil? (find-ns 'uniform.reader.declared-input-acceptance-test)))
   (let [deps (edn/read-string (slurp "deps.edn"))]
     (is (excluded? deps))
     (is (not (excluded? (update deps :paths conj acceptance-root)))))
@@ -59,28 +59,28 @@
            'normal-complete-population-and-policy-refusals
            'normal-cli-json-is-the-real-command-projection}
          (set (map second (filter #(and (seq? %) (= 'deftest (first %))) forms)))))
-  (doseq [path ["bootstrap/clojure/test/gravity/development_test_runner.clj"
-                "bootstrap/clojure/test/gravity/bootstrap_free_leaf_test_runner.clj"
-                "bootstrap/clojure/test/gravity/self_hosting_test_runner.clj"]]
-    (is (not (str/includes? (slurp path) "gravity.reader.declared-input-acceptance-test")))))
+  (doseq [path ["bootstrap/clojure/test/uniform/development_test_runner.clj"
+                "bootstrap/clojure/test/uniform/bootstrap_free_leaf_test_runner.clj"
+                "bootstrap/clojure/test/uniform/self_hosting_test_runner.clj"]]
+    (is (not (str/includes? (slurp path) "uniform.reader.declared-input-acceptance-test")))))
 
 (deftest fixture-pairs-and-whole-population-data
   (doseq [stem ["granted" "disallowed" "undeclared-effect" "unknown" "mixed-effect" "mixed-unknown"
                 "normal-pure" "normal-unknown" "normal-effect"
                 "repeated-granted" "resource-unknown" "resource-outside-grant" "changed-source"]]
     (let [base (str "bootstrap/clojure/fixtures/reader-extension-binding/" stem)
-          qst (slurp (str base ".qst")) gravity (slurp (str base ".gravity"))]
-      (is (= qst gravity))
-      (is (not= qst (str gravity " ")))))
+          uniform (slurp (str base ".uform"))]
+      (is (string? uniform))
+      (is (not= uniform (str uniform " ")))))
   (let [root "bootstrap/clojure/fixtures/reader-extension-binding/"
-        granted (slurp (str root "granted.gravity")) unknown (slurp (str root "unknown.gravity"))
+        granted (slurp (str root "granted.uform")) unknown (slurp (str root "unknown.uform"))
         expected [:resource "bootstrap/clojure/fixtures/accepted/reader-extension-input.txt"]
         mixed (fixture-forms (str granted unknown))]
     (is (= [expected] (fixture-forms granted)))
     (is (= [expected expected] (fixture-forms (str granted granted))))
     (is (= [:resource :unknown] (mapv first mixed)))
     (is (not= mixed (fixture-forms granted))))
-  (doseq [extension [".qst" ".gravity"]]
+  (doseq [extension [".uform"]]
     (let [root "bootstrap/clojure/fixtures/reader-extension-binding/"
           text #(slurp (str root % extension))
           granted (text "granted")]
@@ -90,7 +90,7 @@
              (fixture-forms (text "resource-outside-grant"))))
       (is (not= granted (text "changed-source")))
       (is (= (fixture-forms granted) (fixture-forms (text "changed-source"))))))
-  (let [source (slurp "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00813-sh03-reader-canonical-identity.clj")
+  (let [source (slurp "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00813-sh03-reader-canonical-identity.clj")
         constructor (subs source (.indexOf source "(defn reader-declared-input-build!"))]
     (is (< (.indexOf constructor "prepared (reader-resource-prepare!")
            (.indexOf constructor "requests (reader-resource-requests!")
@@ -122,7 +122,7 @@
          (some #{'(:source-kind expected-unit)} (nodes assertion))
          (some #{'(:project-root-record expected-unit)} (nodes assertion))
          (some #{'(:identity-inputs expected-unit)} (nodes assertion))
-         (some #{'(get-in artifact [:gravity-reader-boundary :plan-binding])}
+         (some #{'(get-in artifact [:uniform-reader-boundary :plan-binding])}
                (nodes assertion))
          (some #{'(:source-content-hash handler-identity)} (nodes assertion))
          (some #{'(:plan-id handler-identity)} (nodes assertion))
@@ -137,15 +137,15 @@
            ['(= "--allow-read" flag) '(= "--unrelated" flag)]
            ['(command source [] requirements) '(command source inputs requirements)]
            ['(assoc artifact :artifact-id "sha256:stale") 'artifact]
-           ['(get-in artifact [:gravity-reader-boundary :plan-binding]) 'artifact]]]
+           ['(get-in artifact [:uniform-reader-boundary :plan-binding]) 'artifact]]]
     (is (not (tamper-and-grant-definitions? (walk/postwalk-replace {original replacement} forms)))))
   ;; Read conserved genuine pure definitions as DATA; never require their ns.
-  (let [pure (read-forms "bootstrap/clojure/test/gravity/reader/sealed_pure_integration_test.clj")
-        positive (definition pure 'normal-gravity-pure-text-pair)
-        negative (definition pure 'normal-gravity-pure-text-mixed-refusals)]
+  (let [pure (read-forms "bootstrap/clojure/test/uniform/reader/sealed_pure_integration_test.clj")
+        positive (definition pure 'normal-uniform-pure-text-pair)
+        negative (definition pure 'normal-uniform-pure-text-mixed-refusals)]
     (is (seq (calls positive 'bootstrap/reader-pure-source-artifact)))
     (is (seq (calls positive 'bootstrap/c3-reader-artifact-view)))
-    (is (some #{'[".qst" ".gravity"]} (nodes positive)))
+    (is (some #{'[".uform"]} (nodes positive)))
     (is (some #{'(:handler record)} (nodes positive)))
     (is (some #{'(pure/policy-id)} (nodes positive)))
     (is (some #{'["normal-unknown" "normal-effect"]} (nodes negative)))

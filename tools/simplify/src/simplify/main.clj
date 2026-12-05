@@ -17,7 +17,7 @@
    :repair-github-review true :wait-for-ci true
    :codex-command ["codex" "app-server" "--listen" "stdio://"]
    :check-executables #{"clojure"}
-   :checks [["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]]})
+   :checks [["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]]})
 
 (defn config!
   ([path] (config! path defaults))

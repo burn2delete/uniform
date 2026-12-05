@@ -8,7 +8,7 @@ b1a17da7e53c71d31b3175e074881436ef97b70c, tree
 d9d9cf139ebe30269774eb6a4392c07573a77bf2, retained in draft PR1156.
 That unmerged dependency is not current main.
 
-Move the five existing C9 verification helper bodies into gravity.ownership:
+Move the five existing C9 verification helper bodies into uniform.ownership:
 native-ownership-diagnostics, native-linear-paths-exact?, native-verifier-report,
 native-ownership-capability-proof and native-validate!. Preserve original
 helper names and argument lists, facade interposition, source intake,
@@ -30,7 +30,7 @@ provider authority is issued. No verified IR fact is invalidated.
 Capture clean original and committed candidate behavior, including original
 callback order, false and empty inputs, all validation fields, diagnostic
 ordering and source spans. Compare raw bytes and parsed values. Exercise the
-existing separate paired Gravity normalized-transition compilation and actual
+existing separate paired Uniform normalized-transition compilation and actual
 accepted/rejected execution with current source provenance and recomputed
 identities. Those fixtures provide no source/Core/C8 admission replacement.
 
@@ -60,7 +60,7 @@ The clean original capture SHA-256 is
 It retains thirteen validation-callback cases, two diagnostic-order/source-span
 cases, seven linear inputs and four proof-label views, as well as eleven native
 profile views (four accepted, seven profile refusals), six altered-record
-refusals and eight opaque-module failures. Separately the actual paired Gravity
+refusals and eight opaque-module failures. Separately the actual paired Uniform
 plans and current engine execute eight accepted and twenty-eight rejected
 normalized requests. Actual new-checkout source paths/bytes/hashes and plan
 identities are retained, not substituted from a predecessor checkout.

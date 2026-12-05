@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Syntax objects are Gravity's compiler values for source and generated syntax.
+Syntax objects are Uniform's compiler values for source and generated syntax.
 They combine a form with identity, source location, namespace context, hygiene
 context, compile phase, profile context, metadata, facts, and provenance.
 
@@ -55,7 +55,7 @@ self-hosting all operate on syntax objects rather than raw lists.
 ## Syntax Object Shape
 
 ```clojure
-{:artifact :gravity/syntax-object
+{:artifact :uniform/syntax-object
  :syntax/id syntax-hash
  :form {:kind :list
         :value [child-id-1 child-id-2]}
@@ -65,7 +65,7 @@ self-hosting all operate on syntax objects rather than raw lists.
           :form-id :form-17
           :token-range [:tok-40 :tok-58]}
  :namespace {:current 'app.main
-             :aliases {'http 'gravity.net.http}
+             :aliases {'http 'uniform.net.http}
              :imports []}
  :phase :read
  :profile :native
@@ -163,10 +163,10 @@ Generated syntax records:
 ```clojure
 {:origin [{:kind :generated
            :producer {:kind :macro
-                      :name 'gravity.core/when
+                      :name 'uniform.core/when
                       :version macro-version}
            :inputs [call-site-syntax-id]
-           :generated-span "generated:gravity.core/when:1"}]
+           :generated-span "generated:uniform.core/when:1"}]
  :hygiene {:marks [macro-mark]
            :captures []}}
 ```
@@ -208,15 +208,15 @@ origin chain, hygiene context summary, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects raw-list macro APIs.
+Uniform rejects raw-list macro APIs.
 
-Gravity rejects syntax values without source or generated origin.
+Uniform rejects syntax values without source or generated origin.
 
-Gravity rejects mutable syntax objects.
+Uniform rejects mutable syntax objects.
 
-Gravity rejects hidden hygiene state unavailable to tools and diagnostics.
+Uniform rejects hidden hygiene state unavailable to tools and diagnostics.
 
-Gravity rejects generated syntax that bypasses caller profile checks.
+Uniform rejects generated syntax that bypasses caller profile checks.
 
 ## Conformance Criteria
 

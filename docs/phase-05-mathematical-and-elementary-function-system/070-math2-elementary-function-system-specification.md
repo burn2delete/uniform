@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity user code calls ordinary functions such as `sin`, `exp`, `log`, `sqrt`,
+Uniform user code calls ordinary functions such as `sin`, `exp`, `log`, `sqrt`,
 `pow`, `tanh`, and user-defined elementary functions. The compiler can detect
 elementary subgraphs, build EFIR semantic artifacts, optionally normalize through
 EML for proof/search, and select or synthesize certified implementations for the
@@ -147,16 +147,16 @@ provider, source span, and missing requirement.
 
 ## Rejected Designs
 
-Gravity rejects binding elementary semantics to a single runtime library.
+Uniform rejects binding elementary semantics to a single runtime library.
 
-Gravity rejects provider selection by fastest implementation without semantic
+Uniform rejects provider selection by fastest implementation without semantic
 eligibility.
 
-Gravity rejects branch-policy drift between EFIR and runtime.
+Uniform rejects branch-policy drift between EFIR and runtime.
 
-Gravity rejects equality by EML tree shape.
+Uniform rejects equality by EML tree shape.
 
-Gravity rejects hidden FFI or allocation in constrained profiles.
+Uniform rejects hidden FFI or allocation in constrained profiles.
 
 ## Conformance Criteria
 

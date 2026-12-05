@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The no-runtime execution model defines Gravity artifacts that execute without a
-linked Gravity runtime: firmware images, kernel objects, freestanding native
+The no-runtime execution model defines Uniform artifacts that execute without a
+linked Uniform runtime: firmware images, kernel objects, freestanding native
 objects, hardware descriptions, boot code, and other constrained targets.
 
 All behavior must be accounted for by generated code, target ABI, static memory,
@@ -59,7 +59,7 @@ dynamic loader, REPL, host exception system, or capability service.
 ## No-Runtime Manifest
 
 ```clojure
-{:artifact :gravity/no-runtime-manifest
+{:artifact :uniform/no-runtime-manifest
  :runtime :none
  :profile :firmware
  :target {:backend :c :platform :bare-metal}
@@ -123,16 +123,16 @@ memory region, missing proof or target record, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects hidden runtime fallbacks for no-runtime artifacts.
+Uniform rejects hidden runtime fallbacks for no-runtime artifacts.
 
-Gravity rejects heap allocation without a declared target provider.
+Uniform rejects heap allocation without a declared target provider.
 
-Gravity rejects managed exceptions, reflection, dynamic eval, classloading, and
+Uniform rejects managed exceptions, reflection, dynamic eval, classloading, and
 schedulers in no-runtime code.
 
-Gravity rejects implicit startup, memory maps, and failure paths.
+Uniform rejects implicit startup, memory maps, and failure paths.
 
-Gravity rejects erased checks without proof just because the target is
+Uniform rejects erased checks without proof just because the target is
 constrained.
 
 ## Conformance Criteria

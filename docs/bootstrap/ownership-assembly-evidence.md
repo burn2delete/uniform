@@ -19,7 +19,7 @@ behavior. The source-path argument is metadata only.
 This API authenticates neither callbacks nor input artifacts. Existing native
 callback behavior remains with its owner and supplies no source authority.
 
-The stage returns a :gravity/native-c9-artifact-projection envelope with
+The stage returns a :uniform/native-c9-artifact-projection envelope with
 :admission :none and :authenticates-inputs? false. The legacy raw map is its
 :artifact value. Existing source/file facade entrypoints keep their entire
 prelude and only unwrap that value after projection; their guarded intake and
@@ -45,7 +45,7 @@ Capture original/raw serialized tail parity and actual candidate identity;
 test source/file sentinels, original callback/exception identity and order,
 duplicate proof calls, envelope exclusion from hashing, missing-field refusal
 before identity, closed operation keys and unchanged source/file prelude bytes.
-Separately compile and execute existing paired Gravity normalized-transition
+Separately compile and execute existing paired Uniform normalized-transition
 fixtures, retaining actual checkout provenance and recomputed identities.
 
 Require focused/adversarial tests, cold C9 regression, language/source ownership
@@ -70,7 +70,7 @@ The clean structural baseline capture SHA-256 is
 It records four native constructions, seven native profile refusals, eleven
 missing-field refusals, two original opaque failures and two unsupported-view
 host refusals. It provides structural comparison only, not source or C9
-acceptance. Separately the actual paired Gravity fixture plans and current
+acceptance. Separately the actual paired Uniform fixture plans and current
 engine execute eight accepted and twenty-eight rejected normalized requests,
 retaining actual checkout source paths/bytes/hashes and recomputed plan IDs.
 

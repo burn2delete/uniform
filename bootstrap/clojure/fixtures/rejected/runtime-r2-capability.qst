@@ -1,4 +1,0 @@
-(ns runtime.r2-capability
-  (:profile :firmware)
-  (:target :jvm)
-  (:metadata {:runtime {:selection {:fail :r2-capability}}}))

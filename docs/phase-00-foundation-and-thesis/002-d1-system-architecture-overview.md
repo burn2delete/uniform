@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 D1 turns the D0 thesis into an architecture. It describes the system boundary between source language, compiler platform, runtime families, package/build system, and artifact graph.
 
-Gravity architecture is intentionally layered. The same source language feeds many profiles and targets, but no target is allowed to invent semantics after the compiler has rejected a form. The compiler must make profile, effect, capability, memory, ownership, safety, and provenance decisions before backend lowering.
+Uniform architecture is intentionally layered. The same source language feeds many profiles and targets, but no target is allowed to invent semantics after the compiler has rejected a form. The compiler must make profile, effect, capability, memory, ownership, safety, and provenance decisions before backend lowering.
 
 ## Architectural Layers
 
@@ -18,7 +18,7 @@ The system is organized into seven layers.
 1. Source layer: files, namespaces, literals, forms, metadata, profile declarations, effect declarations, capability references, schemas, macros, and typed bindings.
 2. Syntax layer: reader output, syntax objects, hygiene marks, source spans, namespace context, profile context, macro phase, and generated-origin chains.
 3. Semantic layer: core AST, name resolution, type checking, effect checking, profile validation, capability validation, ownership/lifetime checking, and safety analysis.
-4. IR layer: Gravity MIR, EFIR, EML proof/search traces, schema IR, query IR, workflow graph IR, AI agent IR, UI IR, HDL/state-machine IR, GPU kernel IR, and target-independent diagnostic metadata.
+4. IR layer: Uniform MIR, EFIR, EML proof/search traces, schema IR, query IR, workflow graph IR, AI agent IR, UI IR, HDL/state-machine IR, GPU kernel IR, and target-independent diagnostic metadata.
 5. Lowering layer: optimization passes, proof-preserving transformations, target lowering, backend-specific ABI/layout decisions, runtime-service selection, and artifact emission.
 6. Execution layer: no-runtime artifacts, minimal native runtime, managed host integration, distributed runtime, AI runtime, REPL/runtime tooling, and platform adapters.
 7. Ecosystem layer: build system, package manager, registries, lockfiles, capability manifests, SBOMs, signatures, conformance suites, governance records, and bootstrap provenance.
@@ -34,7 +34,7 @@ Source Forms
 Reader
 Syntax Objects
 Macro Expansion
-Core Gravity AST
+Core Uniform AST
 Name Resolution
 Type Checking
 Effect Checking
@@ -42,7 +42,7 @@ Profile Validation
 Capability Validation
 Ownership and Lifetime Analysis
 Safety Analysis
-Gravity MIR
+Uniform MIR
 Domain IR Lowering
 Optimization
 Target Lowering
@@ -75,7 +75,7 @@ Every artifact has an artifact record:
 {:artifact-id sha256
  :kind :native-library
  :source-root sha256
- :compiler "gravity-seed-0.1"
+ :compiler "uniform-seed-0.1"
  :profile :native
  :target :llvm-x86_64-linux
  :effects [:filesystem/read :network/http]
@@ -88,13 +88,13 @@ Artifacts are not interchangeable merely because they came from the same source.
 
 ## Runtime Architecture
 
-Gravity has multiple runtime families.
+Uniform has multiple runtime families.
 
 No-runtime artifacts are valid for hardware, firmware, selected kernel code, some GPU kernels, and fully lowered computations. They cannot call allocation, reflection, dynamic eval, host IO, threads, or runtime dispatch unless the active profile explicitly provides a checked boundary.
 
 Minimal native runtime provides startup, panic, optional allocator, atomics, debug stack metadata, limited scheduler hooks, FFI trampoline support, and capability enforcement only when those services are declared.
 
-Managed runtime integration maps Gravity artifacts onto JVM, JavaScript, Wasm, or similar hosts. Host exceptions, nulls, reflection, dynamic loading, GC, and host APIs must be normalized through Gravity error, type, effect, and capability contracts before they cross the language boundary.
+Managed runtime integration maps Uniform artifacts onto JVM, JavaScript, Wasm, or similar hosts. Host exceptions, nulls, reflection, dynamic loading, GC, and host APIs must be normalized through Uniform error, type, effect, and capability contracts before they cross the language boundary.
 
 Distributed runtime records event logs, deterministic replay data, retries, compensation, idempotency keys, durable timers, external-call results, and schema versions.
 
@@ -104,7 +104,7 @@ REPL runtime supports incremental loading, inspection, and hot evaluation, but i
 
 ## Build and Package Architecture
 
-The build system is part of Gravity, not an external shell convention. A project file declares profiles, targets, entrypoints, dependencies, capabilities, artifact kinds, build policies, and allowed build effects.
+The build system is part of Uniform, not an external shell convention. A project file declares profiles, targets, entrypoints, dependencies, capabilities, artifact kinds, build policies, and allowed build effects.
 
 Hermetic build mode denies filesystem reads outside declared roots, environment reads, network access, shell execution, package fetching, model calls, and tool calls unless the project manifest grants those build effects.
 
@@ -112,7 +112,7 @@ The package manager resolves source packages and binary artifacts under profile,
 
 ## Domain IR and Proof/Search Architecture
 
-Gravity uses domain IRs and adjacent proof/search representations to specialize semantics without creating separate languages.
+Uniform uses domain IRs and adjacent proof/search representations to specialize semantics without creating separate languages.
 
 - EFIR represents elementary math expressions with domains, branch policy, numeric modes, and approximation proof hooks.
 - EML is an adjacent proof, normalization, synthesis, and search representation attached to math artifacts; it is not the ordinary runtime representation, not a domain IR in the same sense as EFIR, and not an equality oracle by itself.

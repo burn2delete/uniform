@@ -10,19 +10,19 @@ Status: complete with Clojure stage0 capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/typed-core.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-type-mismatch.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-dynamic-forbidden.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-annotation-required.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-cast-unsafe.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-implicit-cast.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-host-null.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-uninit-read.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-linear-dup.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-schema-weaken.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-latent-effect-missing.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/typed-core.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-type-mismatch.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-dynamic-forbidden.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-annotation-required.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-cast-unsafe.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-implicit-cast.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-host-null.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-uninit-read.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-linear-dup.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-schema-weaken.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-latent-effect-missing.uform`
 - `docs/artifacts/phase-01/typed/stage0-l5-document-coverage-proof.edn`
 
 ## Accepted Evidence
@@ -54,13 +54,13 @@ The stage0 checker rejects the L5 diagnostic surface implemented in Clojure:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/typed-core.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/typed-core.uform
 ```
 
 Output includes:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 Artifact summary:
@@ -78,7 +78,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.

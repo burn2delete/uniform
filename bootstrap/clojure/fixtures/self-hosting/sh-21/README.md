@@ -1,6 +1,6 @@
 # SH-21 meta-compiler legality
 
-These co-canonical fixtures exercise the Gravity-authored SH-21
+These co-canonical fixtures exercise the Uniform-authored SH-21
 legality leaf. The accepted pair describes a hermetic three-module compiler
 pipeline with explicit effects, exact capabilities, replayable build inputs,
 pass contracts, generated-code rechecking, safety provenance, and an acyclic

@@ -6,19 +6,19 @@
     "stages": ["stage0", "stage1", "stage2", "stage3"],
     "stage_manifests": [
       {"stage": "stage0", "compiler_owner": "seed", "profiles": [":core"], "backends": [":c"], "release_eligible": false},
-      {"stage": "stage1", "compiler_owner": "gravity-reader-macro", "profiles": [":core", ":meta"], "backends": [":c"], "release_eligible": false},
-      {"stage": "stage2", "compiler_owner": "gravity-analyzer-mir", "profiles": [":core", ":meta", ":hosted"], "backends": [":c", ":wasm"], "release_eligible": false},
+      {"stage": "stage1", "compiler_owner": "uniform-reader-macro", "profiles": [":core", ":meta"], "backends": [":c"], "release_eligible": false},
+      {"stage": "stage2", "compiler_owner": "uniform-analyzer-mir", "profiles": [":core", ":meta", ":hosted"], "backends": [":c", ":wasm"], "release_eligible": false},
       {"stage": "stage3", "compiler_owner": "self-hosted-candidate", "profiles": [":core", ":meta", ":hosted"], "backends": [":c", ":wasm", ":llvm"], "release_eligible": true}
     ],
     "trusted_inputs": ["seed-compiler", "locked-package-graph", "bootstrap-runtime"],
-    "produced_artifacts": ["gravityc-stage0", "gravityc-stage1", "gravityc-stage2", "gravityc-stage3"],
+    "produced_artifacts": ["uniformc-stage0", "uniformc-stage1", "uniformc-stage2", "uniformc-stage3"],
     "supported_profiles": [":core", ":meta", ":hosted"],
     "supported_backends": [":c", ":wasm", ":llvm"],
     "conformance_reports": ["phase14-self-hosting-validation", "stage3-language-subset-conformance"],
     "equivalence_reports": ["phase15-stage2-stage3-equivalence"],
     "tcb_deltas": [{"stage": "stage3", "removed_trusted_components": ["reader", "macroexpander", "analyzer", "mir-passes"]}],
-    "locked_dependencies": ["gravity-lock:stage3"],
-    "compiler_lineage": [{"artifact": "gravityc-stage3", "compiled_by": "gravityc-stage2"}],
+    "locked_dependencies": ["uniform-lock:stage3"],
+    "compiler_lineage": [{"artifact": "uniformc-stage3", "compiled_by": "uniformc-stage2"}],
     "stage_gaps": [{"stage": "stage3", "gap": "full GPU backend migration", "status": "deferred-with-owner"}],
     "release_gates": [":conformance", ":equivalence", ":reproducible", ":provenance"],
     "unsafe_audit_records": ["compiler-unsafe-audit-stage3"]
@@ -33,7 +33,7 @@
     "provenance_record": "seed-provenance-stage0",
     "host_dependencies": ["python:3.12.0", "c-toolchain:bootstrap"],
     "runtime_assumptions": ["deterministic-filesystem-order", "disabled-network-after-fetch"],
-    "bootstrap_backend_artifact": "gravityc-seed-c-backend",
+    "bootstrap_backend_artifact": "uniformc-seed-c-backend",
     "conformance_report": "seed-language-compiler-backend-subset",
     "metadata_for_stage_comparison": ["source-hash", "compiler-hash", "backend-id", "diagnostic-json"]
   },
@@ -79,15 +79,15 @@
     "stage_gap_report": [{"stage": "stage3", "gap": "full GPU backend migration", "owner": "backend-roadmap", "reviewed": true}],
     "support_level_report": {"stage3": "release-candidate-subset"},
     "release_readiness_summary": {"stage3": "eligible-after-policy-review"},
-    "matrix_change_record": {"version": "2026-06-24.phase15", "linked_artifact": "gravityc-stage3"}
+    "matrix_change_record": {"version": "2026-06-24.phase15", "linked_artifact": "uniformc-stage3"}
   },
   "trusting_trust": {
     "document": "BOOT6",
     "artifact_id": "phase15-trusting-trust-report",
     "build_recipe": "bootstrap-recipe-stage3",
     "environment_manifest": {"time": "fixed", "locale": "C", "filesystem_order": "sorted", "network": "disabled-after-fetch", "toolchain": "diverse-c-bootstrap"},
-    "locked_dependencies": ["gravity-lock:stage3"],
-    "compiler_lineage": [{"artifact": "gravityc-stage3", "compiled_by": "gravityc-stage2"}],
+    "locked_dependencies": ["uniform-lock:stage3"],
+    "compiler_lineage": [{"artifact": "uniformc-stage3", "compiled_by": "uniformc-stage2"}],
     "rebuild_comparison_report": {"manifest_hash": "sha256:manifest", "content_hash": "sha256:content", "status": "matched"},
     "diverse_rebuild_report": {"toolchain": "independent-c-toolchain", "identity": "diverse-toolchain-001", "status": "matched"},
     "accepted_delta_report": [{"field": "provenance.timestamp", "policy": "normalized", "reviewed": true}],
@@ -98,9 +98,9 @@
   "equivalence_validation": {
     "document": "BOOT7",
     "artifact_id": "phase15-stage-equivalence-report",
-    "compiler_a": "gravityc-stage2",
-    "compiler_b": "gravityc-stage3",
-    "compared_artifacts": ["gravityc-stage3", "stdlib-core-stage3", "diagnostic-bundle-stage3"],
+    "compiler_a": "uniformc-stage2",
+    "compiler_b": "uniformc-stage3",
+    "compared_artifacts": ["uniformc-stage3", "stdlib-core-stage3", "diagnostic-bundle-stage3"],
     "comparison_modes": [":manifest", ":diagnostics", ":conformance", ":artifact-hashes", ":ir-modulo-ids", ":accepted-delta"],
     "accepted_deltas": [{"field": "provenance.builder", "review": "BOOT7-reviewed-delta"}],
     "conformance_report": "stage3-supported-feature-conformance",
@@ -115,7 +115,7 @@
     "artifact_id": "phase15-bootstrap-provenance",
     "stage": "stage3",
     "source_graph_hash": "sha256:source-stage3",
-    "compiler_artifact_id": "gravityc-stage2",
+    "compiler_artifact_id": "uniformc-stage2",
     "compiler_hash": "sha256:compiler-stage2",
     "lockfile_hash": "sha256:lock-stage3",
     "build_recipe_hash": "sha256:recipe-stage3",
@@ -129,7 +129,7 @@
     "builder_identity": "bootstrap-builder-001",
     "canonicalization": "canonical-json-v1",
     "revocation_check": {"status": "passed", "revoked_inputs": []},
-    "compiler_lineage_graph": [{"artifact": "gravityc-stage3", "compiled_by": "gravityc-stage2"}, {"artifact": "gravityc-stage2", "compiled_by": "gravityc-stage1"}, {"artifact": "gravityc-stage1", "compiled_by": "gravityc-stage0"}],
-    "auditor_query_index": {"gravityc-stage3": ["gravityc-stage2", "gravityc-stage1", "gravityc-stage0"]}
+    "compiler_lineage_graph": [{"artifact": "uniformc-stage3", "compiled_by": "uniformc-stage2"}, {"artifact": "uniformc-stage2", "compiled_by": "uniformc-stage1"}, {"artifact": "uniformc-stage1", "compiled_by": "uniformc-stage0"}],
+    "auditor_query_index": {"uniformc-stage3": ["uniformc-stage2", "uniformc-stage1", "uniformc-stage0"]}
   }
 }

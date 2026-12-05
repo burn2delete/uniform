@@ -14,7 +14,7 @@ validation snapshot is historical; final PR head was `c3fe9022`. This is a dated
 Model one existing small test increment through spec -> plan -> tasks -> evidence
 without duplicating compiler code or claiming the entire compiler is complete.
 The bounded outcome is paired public-current-reader -> authenticated C5 ->
-Gravity-built Core evidence for selected two-slot and quoted helper occurrences.
+Uniform-built Core evidence for selected two-slot and quoted helper occurrences.
 
 Canonical owners are [L2](../../docs/phase-01-core-language/012-l2-core-language-semantics.md),
 [C5](../../docs/phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md)
@@ -27,11 +27,11 @@ owns evidence/reuse/authority. None is rewritten here.
 
 ### US1 - Preserve paired source construction and Core facts
 
-- R1: `compiler-all-unique.gravity` and `.qst` enter through the existing public
+- R1: `compiler-all-unique.uform` and `.qst` enter through the existing public
   API with `:reader :development-current`; fresh verification passes for each
   two-slot product. Retain origins, source map, conditional child order, loop
   target identity, two recur operands and left-to-right operand order.
-- R2: `compiler-reader-quote.gravity` and `.qst` preserve quoted data as inert,
+- R2: `compiler-reader-quote.uform` and `.qst` preserve quoted data as inert,
   with no child evaluation or calls. Equal semantic identity does not erase
   distinct source provenance. Repeating authentic source construction is stable.
 - R3: Coherently rehashed Boolean substitution is rejected by semantic replay,
@@ -45,7 +45,7 @@ owns evidence/reuse/authority. None is rewritten here.
 ## Scope and compatibility
 
 Implementation path (owned by PR356):
-`bootstrap/clojure/test/gravity/self_hosting/sh07_current_public_closure_integration_test.clj`.
+`bootstrap/clojure/test/uniform/self_hosting/sh07_current_public_closure_integration_test.clj`.
 Existing paired fixtures under `bootstrap/clojure/fixtures/self-hosting/sh-07/`
 and rejected fixtures under `sh-07/rejected/` and `sh-07-b4/rejected/` are reused.
 The source contains three new `paired-` tests; inspect the pinned commit, not a

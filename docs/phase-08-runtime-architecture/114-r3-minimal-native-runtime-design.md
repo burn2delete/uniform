@@ -61,7 +61,7 @@ debug hooks, and capability enforcement for native effects.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/minimal-native-runtime
+{:artifact :uniform/minimal-native-runtime
  :family :minimal-native
  :services {:linked #{:startup :panic :atomics :runtime-checks}
             :delegated #{:allocator/provider}
@@ -128,18 +128,18 @@ provider, profile, effect, capability, selected helper, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects native runtime helpers that silently perform IO or environment
+Uniform rejects native runtime helpers that silently perform IO or environment
 access.
 
-Gravity rejects allocator use in no-allocation regions.
+Uniform rejects allocator use in no-allocation regions.
 
-Gravity rejects assuming managed GC, reflection, dynamic loading, or hosted
+Uniform rejects assuming managed GC, reflection, dynamic loading, or hosted
 exceptions in minimal native artifacts.
 
-Gravity rejects debug-only services in release artifacts unless the release
+Uniform rejects debug-only services in release artifacts unless the release
 policy explicitly allows them.
 
-Gravity rejects panic behavior inferred from platform defaults.
+Uniform rejects panic behavior inferred from platform defaults.
 
 ## Conformance Criteria
 

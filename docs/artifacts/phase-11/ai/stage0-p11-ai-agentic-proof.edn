@@ -14,7 +14,7 @@
  :artifact-id
  "sha256:54c1c6830ee382ee8a62bf5df4c44f355900e7649cd9e350040415421818ebc4",
  :command
- "clojure -M:gravity ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.gravity",
+ "clojure -M:uniform ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.uform",
  :document-set
  ["A1" "A2" "A3" "A4" "A5" "A6" "A7" "A8" "A9" "A10" "A11"],
  :phase "11",
@@ -25,7 +25,7 @@
   :failures 0,
   :errors 0,
   :banner-rejected-fixtures 1467},
- :source "bootstrap/clojure/fixtures/accepted/ai-agentic.gravity",
+ :source "bootstrap/clojure/fixtures/accepted/ai-agentic.uform",
  :tasks
  {"P11-T06" :complete,
   "P11-D164" :complete,
@@ -45,7 +45,7 @@
   "P11-D161" :complete,
   "P11-D154" :complete},
  :status :complete,
- :kind :gravity/stage0-phase11-ai-agentic-proof,
+ :kind :uniform/stage0-phase11-ai-agentic-proof,
  :ai-artifact-families
  [:ai-program-manifest
   :model-manifest
@@ -78,4 +78,4 @@
   "A9001"
   "A10005"
   "A11002"],
- :artifact-kind :gravity/stage0-ai-agentic-artifact}
+ :artifact-kind :uniform/stage0-ai-agentic-artifact}

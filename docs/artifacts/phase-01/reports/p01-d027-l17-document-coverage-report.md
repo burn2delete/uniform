@@ -16,15 +16,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/alternative-type.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-alttype-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/alternative-type.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-alttype-*.uform`
 - `docs/artifacts/phase-01/alternative-types/stage0-l17-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `alternative-type.gravity` fixture is checked through the Clojure
+The accepted `alternative-type.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. It records a selected alternative type-system
 provider and proves that the provider boundary lowers into the common typed core
 without erasing effects, capabilities, ownership facts, domain facts,
@@ -77,13 +77,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-type.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-type.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -93,7 +93,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 20 tests containing 837 assertions.
 0 failures, 0 errors.

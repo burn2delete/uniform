@@ -10,18 +10,18 @@
  :preserved-head "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637"}],
  :scope
  {:clojure-reader-tests-executed true,
-  :gravity-source-executed false,
+  :uniform-source-executed false,
   :bootstrap-loaded-before false,
   :bootstrap-loaded-after false,
   :compiler-runtime-or-authenticated-pipeline-executed false},
@@ -37,10 +37,10 @@
   :preserved-locally true},
  :results
  [{:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
    :original-sha256
    "70d6ba31a1eda4085d522c6c0bf97b3959d74bf7a88cecd9209bed85a8106ced",
-   :namespace gravity.self-hosting.private-map-route-contract-test,
+   :namespace uniform.self-hosting.private-map-route-contract-test,
    :vars
    [{:test actual-private-constraint-and-fact-bodies-match-completely,
      :result {:test 1, :pass 198, :fail 0, :error 0}}
@@ -49,10 +49,10 @@
    :capture-sha256
    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
   {:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
    :original-sha256
    "1e80fb01f61bac427efd01d684c558e7263517315b481939966061aa27407ca5",
-   :namespace gravity.self-hosting.list-construction-contract-test,
+   :namespace uniform.self-hosting.list-construction-contract-test,
    :vars
    [{:test complete-source-comparison-detects-semantic-contract-drift,
      :result {:test 1, :pass 157, :fail 0, :error 0}}
@@ -66,10 +66,10 @@
    :capture-sha256
    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
   {:original-path
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
    :original-sha256
    "a2925092466e5dbd8962275b7eec10acb692cc8854c621acc956f39ceb7f75df",
-   :namespace gravity.self-hosting.list-query-contract-test,
+   :namespace uniform.self-hosting.list-query-contract-test,
    :vars
    [{:test complete-list-query-reconstruction-expressions-agree,
      :result {:test 1, :pass 3, :fail 1, :error 0}}

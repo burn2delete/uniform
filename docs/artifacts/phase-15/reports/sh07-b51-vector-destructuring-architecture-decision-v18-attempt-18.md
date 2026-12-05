@@ -54,10 +54,10 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`,
-`bootstrap/clojure/src/gravity/bootstrap.clj`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`,
+`bootstrap/clojure/src/uniform/bootstrap.clj`,
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Incorporated Attempt-17 authority
 
@@ -118,7 +118,7 @@ The key is already normalized by C2:
 The signed-record alternative has this exact closed shape:
 
 ```clojure
-{:artifact :gravity/signed-decimal-power
+{:artifact :uniform/signed-decimal-power
  :sign one-of-[:negative :positive]
  :digit-codepoints nonempty-normalized-ASCII-decimal-digits}
 ```

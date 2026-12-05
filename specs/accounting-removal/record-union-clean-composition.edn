@@ -9,7 +9,7 @@
  :auxiliary-test-form-serialization-hashes :not-independent-evidence,
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :entry "100644 blob 972998bef1fb1b6b34ab0b81ae14d021513c17d4",
    :sha256
    "d6464313d475da679ff9cf1b723c13a78972c83b42320974e8c698199ee8fb65"}
@@ -30,7 +30,7 @@
   :six-source-corruption-refusals :historical},
  :production
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :original-whole-sha256
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
   :current-whole-sha256

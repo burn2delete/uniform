@@ -31,7 +31,7 @@
    :work-count-output-absent true}],
  :tests
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-file-sha256
    "2c1194e0fc9bf1c92e4f96a4ce9db7ad983edc6c575dcd75c0150c386a8de4c6",
    :candidate-file-sha256
@@ -48,7 +48,7 @@
      :canonical-form-sha256
      "119d6cb47909498684344bea66d0041c2b32c46e3684362e8074a665504c0918"}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :base-file-sha256
    "b45a8bd0cd30be40e9fb5dae0775784fecf8682c5c8367670fcb8ce8be0ffda4",
    :candidate-file-sha256
@@ -59,7 +59,7 @@
      :canonical-form-sha256
      "43c0fd2d59fbf3edb08948fca0adf70e040055c06aded46bf147ad663342d430"}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :base-file-sha256
    "a9e56bf7143d12b7ca33eded85572d6b8aa3bd6ff36ac27316e17d47b3657002",
    :candidate-file-sha256
@@ -85,7 +85,7 @@
   true},
  :source
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :direct-C7-or-owner-source-callers
    [{:name sh08-is-parameter-premise,
      :form-sha256
@@ -107,7 +107,7 @@
    "d035e80489457ab8496d5b1993903b17852feccce636dacc08618adb18beb3d2",
    :base-form-sha256
    "fd2e1d6de2a7ed74d703ddf61d0856bc73794605bc061fd7bbe58ad4c2aedf86"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :direct-C7-or-owner-source-callers
    [{:name body-is-context,
      :form-sha256
@@ -126,7 +126,7 @@
    "779ab79b1ca553c01d14c648923e169927ad7c4739fb017fc7b3ccf2303ede14",
    :base-form-sha256
    "3de4cea3e95ba9e3bc7eff25e7ed053004d8046f0ba508cf9270e82dbe26c670"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :direct-C7-or-owner-source-callers
    [{:name p15-s23-is-context,
      :form-sha256

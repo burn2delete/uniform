@@ -7,7 +7,7 @@ scope, verifier, pass-execution, B1 handoff and final-artifact records. It must
 also check source-family legality, policy identity, typed structure and source
 provenance before accepting those records. C11 and D9 govern these preserved
 facts and their evidence attribution. Relative validation cannot replace fresh
-Core/source authentication or actual Gravity replay.
+Core/source authentication or actual Uniform replay.
 
 This finite ACC10 increment starts from PR588's composed head
 777b9436e45219d3daaeeed66db98ca9bacc0e62. It restores preserved Native
@@ -43,7 +43,7 @@ already authenticated Core, not a Core authenticator.
 This does not add the missing public constructor/report/verify arities.
 Versioned C6 fresh construction and receipt production, the fresh public Core
 owner call, lexical C11 authentication/builder helpers and actual public
-Gravity replay remain necessary. No synthetic fixture, supplied policy or
+Uniform replay remain necessary. No synthetic fixture, supplied policy or
 relative validator result may replace that genuine chain.
 
 ## Conformance evidence and acceptance scope
@@ -55,7 +55,7 @@ Carrier checks, bool grammars, canonical digests, strict zipper, record
 finalization and final-artifact validation are actual. Fixtures, diagnostic
 transport/path and the low-level MIR verifier are declared synthetic controls.
 No compiler, fresh Core owner, source authentication, public constructor,
-public verifier or Gravity runtime replay runs; Bootstrap stays unloaded.
+public verifier or Uniform runtime replay runs; Bootstrap stays unloaded.
 
 Controls cover versions 1/2/3, unchanged legacy helper dispatch, policy binding
 across verifier/pass/B1 records, bool topology refusals, policy/source/scope/

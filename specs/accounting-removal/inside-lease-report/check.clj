@@ -1,18 +1,18 @@
 ;; Inert lifecycle ports, extracted actual caller/helper/publisher, owned DATA IO.
 (require '[clojure.java.io :as io] '[clojure.edn :as edn]
          '[clojure.test :refer [deftest is run-tests]])
-(load-file "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj")
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker])
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(load-file "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj")
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker])
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (def quarantines (var-get (ns-resolve broker-ns 'quarantined-leases)))
 (def settings (atom {})) (def events (atom [])) (def roots (atom []))
 (defn note [label] (swap! events conj [label (.getId (Thread/currentThread))]))
 (def source {:source-commit (apply str (repeat 40 "a")) :source-tree (apply str (repeat 40 "b"))
              :configuration-sha256 (apply str (repeat 64 "c"))})
-(def selection {:namespaces ["gravity.fixture-test"] :test-vars ["gravity.fixture-test/a"] :fail-fast? false})
+(def selection {:namespaces ["uniform.fixture-test"] :test-vars ["uniform.fixture-test/a"] :fail-fast? false})
 (def request {:id "inert-child" :source source :selection selection})
 (def delivery {:request request :file "/inert/child.edn"})
-(def machine {:schema :gravity/development-test-result-v1 :authority :non-authoritative :authoritative? false
+(def machine {:schema :uniform/development-test-result-v1 :authority :non-authoritative :authoritative? false
               :selection selection :summary {:test 1 :pass 1 :fail 0 :error 0} :outcome :passed :exit-code 0})
 (def raw {:status :passed :exit-code 0 :root-exited? true :cleanup-root-alive? false
           :tracked-owned-processes-terminal? true :capture-failed? false
@@ -22,9 +22,9 @@
           :cleanup-complete? nil :descendant-coverage :unknown})
 (def normalized (assoc raw :development-result machine :development-result-request request
                        :development-result-binding-status :supplied-data-matched))
-(def receipt {:schema :gravity/sh01-host-resource-non-authoritative-receipt-v1
+(def receipt {:schema :uniform/sh01-host-resource-non-authoritative-receipt-v1
               :resource-class :exclusive :capacity 1 :outcome :released})
-(def job {:namespace 'gravity.fixture-test :resource-class :exclusive})
+(def job {:namespace 'uniform.fixture-test :resource-class :exclusive})
 (def fake-process (proxy [Process] []
                     (waitFor [] (throw (AssertionError. "No wait")))
                     (exitValue [] (throw (AssertionError. "No probe")))
@@ -37,8 +37,8 @@
           (if (= f ::eof) out
               (recur (if (and (seq? f) (#{'defn 'defn-} (first f)))
                        (assoc out (second f) f) out))))))))
-(def fs (forms (or (System/getProperty "gravity.inside-lease-source")
-                   "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj")))
+(def fs (forms (or (System/getProperty "uniform.inside-lease-source")
+                   "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj")))
 (def model-ns (create-ns 'inside-lease.caller-model))
 (binding [*ns* model-ns]
   (clojure.core/refer 'clojure.core) (alias 'broker broker-ns)
@@ -228,8 +228,8 @@
       (doseq [path (reverse (sort-by #(.getNameCount ^java.nio.file.Path %) (iterator-seq (.iterator paths))))]
         (java.nio.file.Files/deleteIfExists path))))
   (reset! quarantines {})
-  (assert (nil? (find-ns 'gravity.self-hosting.sh01-parallel-test-runner)))
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.self-hosting.sh01-parallel-test-runner)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :inside-lease-report/model-v1 :summary summary :actual-leases 0 :actual-children 0
         :actual-probes 0 :real-semantic-publication :UNRUN :parent-exit-custody :unsupported})
   (when (pos? (+ (:fail summary) (:error summary))) (System/exit 1)))

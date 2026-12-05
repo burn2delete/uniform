@@ -39,7 +39,7 @@
       "profiles": [
         ":native"
       ],
-      "provider": "gravity.ffi/libc"
+      "provider": "uniform.ffi/libc"
     }
   ]
 }

@@ -3,25 +3,25 @@
  :evidence-class :source-definitions
  :execution-status :unrun
  :input-commit "e351cd65589037fe70dacfa3b5f35c0d441b316b"
- :producer-choice :gravity-owned-narrow-pure-variant
- :proposed-policy-selector :gravity/sealed-pure-text-reader
+ :producer-choice :uniform-owned-narrow-pure-variant
+ :proposed-policy-selector :uniform/sealed-pure-text-reader
  :implemented-selector? false
  :source-pairs
  [{:case :text
    :paths ["bootstrap/clojure/fixtures/reader-extension-binding/normal-pure.qst"
-           "bootstrap/clojure/fixtures/reader-extension-binding/normal-pure.gravity"]}
+           "bootstrap/clojure/fixtures/reader-extension-binding/normal-pure.uform"]}
   {:case :mixed-unknown
    :paths ["bootstrap/clojure/fixtures/reader-extension-binding/normal-unknown.qst"
-           "bootstrap/clojure/fixtures/reader-extension-binding/normal-unknown.gravity"]}
+           "bootstrap/clojure/fixtures/reader-extension-binding/normal-unknown.uform"]}
   {:case :mixed-effectful
    :paths ["bootstrap/clojure/fixtures/reader-extension-binding/normal-effect.qst"
-           "bootstrap/clojure/fixtures/reader-extension-binding/normal-effect.gravity"]}]
+           "bootstrap/clojure/fixtures/reader-extension-binding/normal-effect.uform"]}]
  :future-acceptance
  {:entrypoint :normal-c2-constructor-with-fixed-pure-options
   :reader-entrypoint sh03-read-source-unit
   :reader-verifier sh03-verify-reader-result
   :source-selection :explicit-current-reader-source
-  :implementation :private-gravity-pure-text-handler
+  :implementation :private-uniform-pure-text-handler
   :providers []
   :requirements
   [:actual-handler-invocation
@@ -53,7 +53,7 @@
   :mixed-effectful {:diagnostic "C2-EXTENSION" :handler-calls 0 :provider-calls 0}}
  :current-companion-refusal
  {:entrypoint sh03-c3-precomputed-c2-verify!
-  :values [nil [] [{:artifact :gravity/reader-pure-extension-result}]]
+  :values [nil [] [{:artifact :uniform/reader-pure-extension-result}]]
   :diagnostic "C2-HASH"
   :missing-fields [:authenticated-pure-extension-results]
   :before [:source-selection :envelope-verification :registered-literal-projection]}

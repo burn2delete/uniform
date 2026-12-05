@@ -22,17 +22,17 @@ Status: complete for the Clojure stage0 concurrency/distributed runtime boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r6-*.gravity` fixtures
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r7-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r6-*.uform` fixtures
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r7-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-t04-concurrency-distributed-proof.edn`
 
 ## Accepted Capability
 
-`clojure -M:gravity runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity`
-emits `:gravity/stage0-concurrency-distributed-runtime-artifact` for
+`clojure -M:uniform runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform`
+emits `:uniform/stage0-concurrency-distributed-runtime-artifact` for
 `P08-T04`.
 
 The artifact records:

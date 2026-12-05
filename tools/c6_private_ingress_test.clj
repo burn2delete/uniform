@@ -8,7 +8,7 @@
 (defn call [name & args] (apply (ns-resolve owner name) args))
 (defn diagnostic [f] (control 'diagnostic f))
 (binding [*ns* owner]
-  (eval '(declare qst-or-gravity-source? reader-project-context-for-source
+  (eval '(declare uniform-source? reader-project-context-for-source
                   p15-s23-stage2-c2-c3-front-end-products p15-s23-c6c10-authenticate-and-project-front-end
                   validate-ns-syntax! parse-module stage0-function-table
                   p15-s23-c6c10-resolved-parameter p15-s23-c6c10-resolved-scalar-functions
@@ -30,7 +30,7 @@
      'with-envelope-oracle :passed
      #(control
        'redefine
-       {'qst-or-gravity-source? (fn [path] (.endsWith ^String path ".gravity"))
+       {'uniform-source? (fn [path] (.endsWith ^String path ".uform"))
         'sh03-reader-resolve-source-path (constantly reader-path)
         'reader-project-context-for-source (step :project-context :synthetic-project-context)
         'p15-s23-stage2-c2-c3-front-end-products
@@ -74,11 +74,11 @@
       {:arity arity}
       (fn [product]
         (let [result (call 'p15-s23-c6c10-private-ingress-products
-                           "synthetic.gravity" "synthetic source" reader-path version (:binding product))
+                           "synthetic.uform" "synthetic source" reader-path version (:binding product))
               receipt (:source-policy-receipt result)
               front (filter #(and (vector? %) (= :front-end (first %))) @events)]
           (is (= 1 (count front)))
-          (is (= ["synthetic.gravity" "synthetic source" :synthetic-project-context true reader-path
+          (is (= ["synthetic.uform" "synthetic source" :synthetic-project-context true reader-path
                   {:reader-source-path reader-path
                    :authenticated-envelope-options {:source :development-current}}]
                  (second (first front))))
@@ -101,11 +101,11 @@
         (let [invocation {:reader-source-path reader-path
                           :authenticated-envelope-options {:source :development-current}
                           :syntax-source-selection
-                          {:schema :gravity/sh04-development-syntax-selection-v1
+                          {:schema :uniform/sh04-development-syntax-selection-v1
                            :source-path (var-get (ns-resolve controls 'syntax-path))}
                           :macro-source-mode :development-current}
               result (call 'p15-s23-c6c10-private-ingress-products
-                           "synthetic.gravity" "synthetic source" reader-path version (:binding product) invocation)
+                           "synthetic.uform" "synthetic source" reader-path version (:binding product) invocation)
               front (filter #(and (vector? %) (= :front-end (first %))) @events)
               parameter (filter #(and (vector? %) (= :parameter-invocation (first %))) @events)]
           (is (= 1 (count front)))
@@ -120,12 +120,12 @@
            [reader-path 4 :explicit-c6-source-contract-version]
            [nil 2 :selected-current-reader-invocation-policy]
            [nil 3 :selected-current-reader-invocation-policy]
-           ["other-reader.gravity" 2 :selected-current-reader-invocation-policy]
-           ["other-reader.gravity" 3 :selected-current-reader-invocation-policy]]]
+           ["other-reader.uform" 2 :selected-current-reader-invocation-policy]
+           ["other-reader.uform" 3 :selected-current-reader-invocation-policy]]]
     (with-ingress {}
       (fn [product]
         (is (= fact (:missing-fact (diagnostic #(call 'p15-s23-c6c10-private-ingress-products
-                                                      "synthetic.gravity" "source" path version (:binding product))))))
+                                                      "synthetic.uform" "source" path version (:binding product))))))
         (is (empty? @events)))))
   (with-ingress {}
     (fn [product]
@@ -143,7 +143,7 @@
           ;; owner still requires its exact canonical selected-program path.
           (is (= :actual-selected-current-reader-products
                  (:missing-fact (diagnostic #(call 'p15-s23-c6c10-private-ingress-products
-                                                  "synthetic.gravity" "source" path version (:binding product))))))
+                                                  "synthetic.uform" "source" path version (:binding product))))))
           (is (= :envelope-owner (last @events)))
           (is (= 1 (count (filter #(and (vector? %) (= :front-end (first %))) @events)))))))))
 
@@ -153,18 +153,18 @@
     (with-ingress options
       (fn [product]
         (is (= rule (:id (diagnostic #(call 'p15-s23-c6c10-private-ingress-products
-                                           "synthetic.gravity" "source" reader-path 3 (:binding product))))))
+                                           "synthetic.uform" "source" reader-path 3 (:binding product))))))
         (is (not-any? #{:envelope-owner} @events)))))
   (with-ingress {}
     (fn [product]
       (is (some? (diagnostic #(call 'p15-s23-c6c10-private-ingress-products
-                                   "synthetic.gravity" "source" reader-path 3
+                                   "synthetic.uform" "source" reader-path 3
                                    (assoc (:binding product) :source-content-hash "forged")))))
       (is (= :envelope-owner (last @events))))))
 
 (deftest legacy-overloads-retain-no-policy-receipt
-  (doseq [args [["synthetic.gravity" "source"]
-                ["synthetic.gravity" "source" reader-path]]]
+  (doseq [args [["synthetic.uform" "source"]
+                ["synthetic.uform" "source" reader-path]]]
     (with-ingress {}
       (fn [_]
         (let [result (apply call 'p15-s23-c6c10-private-ingress-products args)]
@@ -173,7 +173,7 @@
           (is (not-any? #{:envelope-owner} @events)))))))
 
 (let [result (run-tests 'c6-private-ingress-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :private-ingress-routing-and-envelope-policy-mechanism
             :selected-version-and-envelope-policy-helper :actual
             :upstream-products-and-projection-owners :declared-oracles

@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 Memory layout determines allocation size, alignment, cache behavior, vector
 access, ABI compatibility, serialization shape, device transfer, and hardware
-representation. Gravity may optimize layout only when observable semantics,
+representation. Uniform may optimize layout only when observable semantics,
 safety facts, profile rules, and artifact boundaries remain valid.
 
 This document defines layout manifests, layout transformations, alignment and
@@ -161,16 +161,16 @@ layout transform, and missing proof.
 
 ## Rejected Designs
 
-Gravity rejects layout changes hidden from artifacts.
+Uniform rejects layout changes hidden from artifacts.
 
-Gravity rejects ABI-breaking layout optimization.
+Uniform rejects ABI-breaking layout optimization.
 
-Gravity rejects unaligned or packed access without target safety facts.
+Uniform rejects unaligned or packed access without target safety facts.
 
-Gravity rejects changing observable address identity without proof or unsafe
+Uniform rejects changing observable address identity without proof or unsafe
 audit.
 
-Gravity rejects cache claims without target fingerprints.
+Uniform rejects cache claims without target fingerprints.
 
 ## Conformance Criteria
 

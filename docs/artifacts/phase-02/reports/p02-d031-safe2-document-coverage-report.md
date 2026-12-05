@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D031`
 Status: complete (stage0 SAFE2 capability)
 
-SAFE2 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.gravity`
+SAFE2 is covered by `bootstrap/clojure/fixtures/accepted/memory-safety.uform`
 and `docs/artifacts/phase-02/memory-safety/stage0-safe2-document-coverage-proof.edn`.
 The stage0 artifact records memory operation facts, runtime checks,
 allocation/release maps, escape analysis, optimization proof, backend

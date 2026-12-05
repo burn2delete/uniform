@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Gravity/Uniform is a Lisp system. Repository tooling and the temporary seed are
-Clojure; Gravity/Uniform is the only successor implementation language.
+Uniform/Uniform is a Lisp system. Repository tooling and the temporary seed are
+Clojure; Uniform/Uniform is the only successor implementation language.
 
 ## Requirements
 
@@ -11,14 +11,14 @@ Clojure; Gravity/Uniform is the only successor implementation language.
 - New non-Lisp source and extensionless non-Lisp launchers are rejected.
 - Existing Java, C, and shell host-boundary files remain frozen and may only be
   removed behind the evidence required by their governing contracts.
-- Clojure tooling is retired incrementally behind Gravity/Uniform equivalents
+- Clojure tooling is retired incrementally behind Uniform/Uniform equivalents
   with behavioral, diagnostic, and provenance evidence.
 
 The machine-readable policy is `contracts/language-boundary.edn`. Run its gate
 with:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 ## Outputs And Artifacts

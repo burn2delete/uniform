@@ -193,7 +193,7 @@
  :whole-PR569-ACC01-PR502-disposition :incomplete,
  :genuine-compiler-native-runtime :UNRUN,
  :units
- [{:path "bootstrap/gravity/src/gravity/effects.gravity",
+ [{:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-form-sha256
    "b1721e930ddb6d2ecd64aa756caf6df80a89fe40b66041d9f89ff3d501768d79",
    :native-or-runtime-equivalence :not-proved,
@@ -208,7 +208,7 @@
    :input-contract :narrowed-by-current-native-and-exact-cell-guards,
    :historical-form-sha256
    "1695248dd1e24369946dda9922eb3fe4b72e97cbe8fa6dec74cf213ffbd2649b"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-form-sha256
    "65a78fbf0c76c4d6b287ce0b049a35c3d93fa425059857cbfd656ca56c30222c",
    :native-or-runtime-equivalence :not-proved,

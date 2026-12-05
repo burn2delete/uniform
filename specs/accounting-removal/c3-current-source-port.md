@@ -5,7 +5,7 @@
 This port removes the C3 graph and container accounting ceilings while
 preserving shape, arity, reference order, uniqueness, Unicode, metadata,
 provenance, source identity, native-class, callback, cycle, and tamper checks.
-At the historical composed-source tuple recorded below, the two Gravity source
+At the historical composed-source tuple recorded below, the two Uniform source
 files were byte-identical to original PR512. That historical statement is not
 the reviewed immutable PR512 source tuple recorded at the end.
 
@@ -14,7 +14,7 @@ the reviewed immutable PR512 source tuple recorded at the end.
 | Original PR512 | `5b5f0a05efb1453b479d6ab967e42fd30b0663a6` | `0c9b0fa57d98d0d7f9554e5a6cfd06bb91ee1f82` |
 | Original patch parent | `d20c9adb648bf26e3d648e296683fe0203271486` | `ff33b028389fa8f7ab9c066dff73c04dfaff4a3c` |
 | Explicit current-owner handoff | `45bcf5d3e24e5e6e7cb2254e2be8504883ef7891` | `3013d6cd6e7964c37b718c0ef138ea5e483b9ee9` |
-| Gravity source port | `ddd19ef21a7e63d0ddb06206c84aa021149901dd` | `45347de18794dd6da3b961e53f1436f7bcc8848e` |
+| Uniform source port | `ddd19ef21a7e63d0ddb06206c84aa021149901dd` | `45347de18794dd6da3b961e53f1436f7bcc8848e` |
 | Core/C11 affected-consumer repair | `9a04a7afb3fee39a716e3dc5ea375b6a00a4a556` | `34802c4eff7c01dd09fc3ea3f6f81f09011331e1` |
 | Actual current main | `43dbdd419c643df42454db42c2cf1b75dea0e292` | `d48baf6d2dfc99ae94f5438a7e6f729d8b8db7b8` |
 | Composed source candidate | `b37bcc6262852ef1ebf797fa6cd13136dcfd9c06` | `9d481cddad407a5e3c0526eeb42c5ef67523767f` |
@@ -26,7 +26,7 @@ Original ancestry is preserved through the ancestry-only merge
 
 ## Explicit development handoff
 
-`gravity.syntax` accepts an explicit current-source selection. It validates
+`uniform.syntax` accepts an explicit current-source selection. It validates
 the owned path and strict source snapshot, builds current program identities,
 and rechecks the source before and after execution. SH03/C3 and resolution
 construction carry the selected binding and authenticity joins. The route is
@@ -53,8 +53,8 @@ observations; they are not the reviewed immutable source identity at the end.
 
 | Source | Bytes | SHA-256 |
 | --- | --- | --- |
-| `bootstrap/gravity/src/gravity/bootstrap/syntax.gravity` | 78739 | `327763641df1c00ceb3d2838e6419a7af77b8bae5c85f5ccdd02200583874184` |
-| `bootstrap/gravity/src/gravity/compiler/c3_syntax_object_model.gravity` | 4062 | `31241b6fafa5ff7ab7eefad272397b6141d9c1166cb12c3529bf6803147cb585` |
+| `bootstrap/uniform/src/uniform/bootstrap/syntax.uform` | 78739 | `327763641df1c00ceb3d2838e6419a7af77b8bae5c85f5ccdd02200583874184` |
+| `bootstrap/uniform/src/uniform/compiler/c3_syntax_object_model.uform` | 4062 | `31241b6fafa5ff7ab7eefad272397b6141d9c1166cb12c3529bf6803147cb585` |
 
 These are development source observations. No canonical admission hash was
 renewed.
@@ -98,7 +98,7 @@ the following affected jobs:
 The scoped repair keeps Syntax selection explicit and independent. Resolution,
 SH06, SH08's C8 fixture helper, Macro paired fixtures, and SH04 fresh-C2
 construction now carry the validated
-`:gravity/sh04-development-syntax-selection-v1` binding for their intended
+`:uniform/sh04-development-syntax-selection-v1` binding for their intended
 current-source routes. The Resolution Macro-isolation case selects Reader and
 Syntax but omits Macro, so it still fails closed at C4 with
 `:exact-pinned-macro-source`; a separate Reader-only case omits both selections
@@ -109,12 +109,12 @@ current mode and no admission hash was refreshed.
 
 On the repaired local candidate, the affected JVM receipts are:
 
-- `gravity.resolution.pipeline-test`: 43 tests / 2203 assertions passed.
-- `gravity.self-hosting.sh06-unmetered-resolution-test`: 9 tests / 78
+- `uniform.resolution.pipeline-test`: 43 tests / 2203 assertions passed.
+- `uniform.self-hosting.sh06-unmetered-resolution-test`: 9 tests / 78
   assertions passed.
-- `gravity.self-hosting.sh04-fresh-c2-construction-test`: 5 tests / 30
+- `uniform.self-hosting.sh04-fresh-c2-construction-test`: 5 tests / 30
   assertions passed.
-- `gravity.macro.pipeline-test`: 22 tests / 307 assertions passed.
+- `uniform.macro.pipeline-test`: 22 tests / 307 assertions passed.
 
 These are focused development checks, not hosted or canonical admission
 authority. The original hosted red result, the exact current-source byte
@@ -163,7 +163,7 @@ of those source/test paths. Worktree identity after composition is clean.
 
 The post-composition caller audit found one remaining owner-boundary omission.
 SH09's current Reader/Macro fixture and the SH07 current Map-guard fixture now
-carry the validated `:gravity/sh04-development-syntax-selection-v1` selection.
+carry the validated `:uniform/sh04-development-syntax-selection-v1` selection.
 The SH07 construction guard correspondingly reads the selected current Syntax
 bytes and binding when that selection is present, and keeps the historical
 pinned Syntax read and binding when it is absent. The Macro mode remains a
@@ -196,7 +196,7 @@ isolated to the three SH04 fixtures: every current-source C3/C5/Core caller
 was checked once and classified by downstream intent.
 
 The minimal owner repair now carries the validated
-`:gravity/sh04-development-syntax-selection-v1` selection through the
+`:uniform/sh04-development-syntax-selection-v1` selection through the
 remaining current paths. It covers SH04 lossless, handoff, and provenance;
 the SH07 current data, loop, quoted-reader, set-order, two-slot, local-callee,
 and construction-verification fixtures; the SH08 primitive source-to-Core
@@ -269,12 +269,12 @@ carrier, provenance and tamper tests remain.
 
 Evidence for this cleanup is bounded and attributable. The first post-cleanup
 namespace run (`clojure -M:test --namespace
-gravity.self-hosting.sh03-reader-adapter-test --fail-fast`) loaded and ran 32
+uniform.self-hosting.sh03-reader-adapter-test --fail-fast`) loaded and ran 32
 tests / 1079 assertions with no errors and one stale expectation failure. After
 the two expectation updates, the exact owner test
 `sh03-current-reader-plan-checks-keep-historical-priority` passed via
-`clojure -M:dev-test --namespace gravity.self-hosting.sh03-reader-adapter-test
---exact gravity.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority
+`clojure -M:dev-test --namespace uniform.self-hosting.sh03-reader-adapter-test
+--exact uniform.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority
 --fail-fast`: 1 test / 27 assertions, 0 failures, 0 errors. The complete
 namespace was not rerun after expectation-only edits; the preceding run is
 the evidence that all remaining forms load and execute. No hosted failure
@@ -294,7 +294,7 @@ conflicts. Before the final owner-witness repair, the merge identity was
 `2d0844f8f7f21321d920b9245341a2b98adc642e`.
 
 The new authenticated owner-prefix witness now carries the explicit
-`:gravity/sh04-development-syntax-selection-v1` selection and
+`:uniform/sh04-development-syntax-selection-v1` selection and
 `:macro-source-mode :development-current` in its full Reader-to-Core
 invocation. SH03's exact Reader invocation contract intentionally receives
 only the Reader plus Syntax selection; SH05 receives the same authenticated
@@ -308,13 +308,13 @@ The corrected real owner-prefix replay passed 1 test / 35 assertions with
 zero failures and errors. The ten other owner selectors were not run.
 
 The requested fresh semantic witness then passed on this composed source:
-`gravity.self-hosting.sh07-current-map-guard-test/current-map-guard-source-to-core-and-branch-substitution-replay`, 1 test / 131 assertions,
+`uniform.self-hosting.sh07-current-map-guard-test/current-map-guard-source-to-core-and-branch-substitution-replay`, 1 test / 131 assertions,
 zero failures and errors, including hostile branch replay rejection.
 Focused negative controls also passed: the two Reader-only source-choice
-refusals in `gravity.resolution.pipeline-test` passed 2 tests / 4 assertions
+refusals in `uniform.resolution.pipeline-test` passed 2 tests / 4 assertions
 (C4 `:exact-pinned-macro-source` and C3
 `:exact-pinned-syntax-source`), and the Syntax pinned/default plus
-selection-mode/source-tamper controls in `gravity.syntax.pipeline-test`
+selection-mode/source-tamper controls in `uniform.syntax.pipeline-test`
 passed 2 tests / 12 assertions. Pinned clj-kondo 2025.10.23 reported zero
 findings on the changed authenticated owner-prefix test. The full hosted
 lanes, native-C, PMK, broker and migration claims remain outside this
@@ -324,13 +324,13 @@ receipt; no restricted route was retried and no admission hash was refreshed.
 
 The reviewed immutable PR512 source tuple is commit
 `c46ddb408e9503e6960fd12ff6daedf403ee895c`, tree
-`e71c1899a3f3c5985f1084895b9204764c4bca07`. At this exact tuple, the Gravity
+`e71c1899a3f3c5985f1084895b9204764c4bca07`. At this exact tuple, the Uniform
 source identities are:
 
 | Source | Bytes | SHA-256 |
 | --- | --- | --- |
-| `bootstrap/gravity/src/gravity/bootstrap/syntax.gravity` | 78643 | `a9252e729c2bf830c157708352b9f760e6cb959bf621eb4d5893fdc968074ffa` |
-| `bootstrap/gravity/src/gravity/compiler/c3_syntax_object_model.gravity` | 4062 | `31241b6fafa5ff7ab7eefad272397b6141d9c1166cb12c3529bf6803147cb585` |
+| `bootstrap/uniform/src/uniform/bootstrap/syntax.uform` | 78643 | `a9252e729c2bf830c157708352b9f760e6cb959bf621eb4d5893fdc968074ffa` |
+| `bootstrap/uniform/src/uniform/compiler/c3_syntax_object_model.uform` | 4062 | `31241b6fafa5ff7ab7eefad272397b6141d9c1166cb12c3529bf6803147cb585` |
 
 At this reviewed source tuple, Syntax removes the
 `source-byte-count <= 1048576` admission check from

@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.platform` defines process arguments, environment access, clocks, monotonic time, randomness providers, process spawning, signals, target facts, host information, terminal integration, and platform capabilities.
-It is the boundary between Gravity programs and operating-system or host-platform services.
+`uniform.platform` defines process arguments, environment access, clocks, monotonic time, randomness providers, process spawning, signals, target facts, host information, terminal integration, and platform capabilities.
+It is the boundary between Uniform programs and operating-system or host-platform services.
 Those services are not ambient.
 
 The platform library must keep target facts separate from host facts.
@@ -24,7 +24,7 @@ Any code that depends on one of those facts must declare it so builds remain rep
 - Clock APIs MUST distinguish wall time, monotonic time, CPU time, compile time, and replay-recorded time.
 - Random APIs MUST distinguish deterministic PRNGs, cryptographic random providers, test seeds, and host randomness.
 - Signal and terminal APIs MUST declare platform support and cleanup behavior.
-- Hosted delegation MUST preserve Gravity diagnostics and provider artifacts.
+- Hosted delegation MUST preserve Uniform diagnostics and provider artifacts.
 - Distributed workflows MUST not read ambient time, randomness, process, or environment during replay.
 - Kernel and firmware platform APIs MUST be target-specific and capability-gated.
 
@@ -53,7 +53,7 @@ Any code that depends on one of those facts must declare it so builds remain rep
 
 ```clojure
 (ns sample.platform
-  (:require [gravity.platform :as platform])
+  (:require [uniform.platform :as platform])
   (:profile :native))
 
 (defn run-tool [cap arg]
@@ -109,6 +109,6 @@ The command is not assembled through unchecked shell text.
 - Process fixtures enforce command, args, environment, stdio, timeout, and redaction policy.
 - Time and random fixtures distinguish deterministic, recorded, wall-clock, monotonic, and cryptographic providers.
 - Distributed fixtures reject replay-unsafe platform reads.
-- Host delegation fixtures preserve Gravity diagnostics and provenance.
+- Host delegation fixtures preserve Uniform diagnostics and provenance.
 - Documentation examples compile only under profiles with the required platform capabilities.
 - Security review can audit all privileged platform adapters from emitted artifacts.

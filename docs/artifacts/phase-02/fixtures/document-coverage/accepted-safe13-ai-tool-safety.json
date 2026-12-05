@@ -1,7 +1,7 @@
 {
   "kind": "safe13-ai-tool-safety-input",
   "source_span": {
-    "source": "fixtures/safe13/agent-tool.gravity",
+    "source": "fixtures/safe13/agent-tool.uform",
     "line": 18,
     "column": 5
   },
@@ -22,7 +22,7 @@
     {
       "role": "system",
       "trusted": true,
-      "source": "agent-policy.gravity"
+      "source": "agent-policy.uform"
     },
     {
       "role": "user",

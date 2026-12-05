@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.hardware` defines standard abstractions for registers, MMIO, volatile access, interrupts, DMA, clocks, timers, memory maps, firmware peripherals, and hardware-oriented state machines.
+`uniform.hardware` defines standard abstractions for registers, MMIO, volatile access, interrupts, DMA, clocks, timers, memory maps, firmware peripherals, and hardware-oriented state machines.
 It is available only where profiles can enforce no-runtime or minimal-runtime constraints.
 The library lets firmware and kernel code describe hardware access as typed, capability-gated, auditable behavior rather than unchecked pointer arithmetic.
 
@@ -51,7 +51,7 @@ Anything that cannot be proven or checked remains inside an explicit unsafe isla
 
 ```clojure
 (ns sample.device
-  (:require [gravity.hardware :as hw])
+  (:require [uniform.hardware :as hw])
   (:profile :firmware))
 
 (def status

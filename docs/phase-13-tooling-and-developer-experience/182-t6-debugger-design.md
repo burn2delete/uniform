@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This design defines Gravity debugging across hosted, native, workflow, AI,
+This design defines Uniform debugging across hosted, native, workflow, AI,
 kernel-like, and no-runtime targets. Debugging maps runtime state back to
 source spans, syntax objects, typed core, MIR, effects, ownership facts,
 capabilities, and artifacts when the target can expose that data.
@@ -19,7 +19,7 @@ state and mutating state are separate operations with separate permissions.
 
 Debug artifacts include:
 
-- source maps from target code to Gravity spans;
+- source maps from target code to Uniform spans;
 - symbol tables;
 - type and layout maps;
 - MIR location maps;
@@ -69,9 +69,9 @@ The debugger emits:
 ## Example
 
 ```bash
-gravity debug --artifact build/app.native --source-map build/app.gmap
-gravity debug --break src/main.grav:42 --show-types --show-effects
-gravity debug --replay workflow-trace.jsonl --node classify-ticket
+uniform debug --artifact build/app.native --source-map build/app.gmap
+uniform debug --break src/main.grav:42 --show-types --show-effects
+uniform debug --replay workflow-trace.jsonl --node classify-ticket
 ```
 
 ## Rejection Rules

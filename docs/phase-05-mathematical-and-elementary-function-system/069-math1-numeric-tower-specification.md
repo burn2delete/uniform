@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The numeric tower defines Gravity's numeric vocabulary across ordinary code,
+The numeric tower defines Uniform's numeric vocabulary across ordinary code,
 proof code, elementary functions, compiler optimization, and target lowering. It
 distinguishes fixed-width integers, arbitrary integers, rationals, proof reals,
 floating values, complex values, intervals, symbolic expressions, and units when
@@ -125,15 +125,15 @@ target, provider, and required proof or explicit operation.
 
 ## Rejected Designs
 
-Gravity rejects a single untyped "number" runtime semantics.
+Uniform rejects a single untyped "number" runtime semantics.
 
-Gravity rejects implicit conversion that loses information.
+Uniform rejects implicit conversion that loses information.
 
-Gravity rejects target-default floating semantics as a portable numeric contract.
+Uniform rejects target-default floating semantics as a portable numeric contract.
 
-Gravity rejects symbolic equality by tree shape.
+Uniform rejects symbolic equality by tree shape.
 
-Gravity rejects profile support that is only documented in prose.
+Uniform rejects profile support that is only documented in prose.
 
 ## Conformance Criteria
 

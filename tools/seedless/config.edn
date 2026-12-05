@@ -22,6 +22,6 @@
  :check-executables #{"clojure"}
  :compiler-observation-command ["clojure" "-J-Xmx2g" "-M:compiler-probe"]
  :compiler-observation-timeout-ms 7200000
- :checks [["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]]
+ :checks [["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]]
  ;; Ordinary development does not run this release gate. An empty work audit does.
- :completion-checks [["clojure" "-M:gravity" "self-host" "verify"]]}
+ :completion-checks [["clojure" "-M:uniform" "self-host" "verify"]]}

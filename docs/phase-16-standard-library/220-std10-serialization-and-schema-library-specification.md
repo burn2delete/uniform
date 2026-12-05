@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.schema` defines schemas, validators, encoders, decoders, canonical data, migrations, and schema-derived artifacts.
+`uniform.schema` defines schemas, validators, encoders, decoders, canonical data, migrations, and schema-derived artifacts.
 It gives packages, workflows, AI tools, databases, HTTP routes, test fixtures, and compiler artifacts a common contract for structured data.
 Serialization is not just a convenience API; it is a boundary where untrusted data, versioning, provenance, and replay correctness are decided.
 
@@ -50,7 +50,7 @@ Encoding must state whether the output is canonical, deterministic, stable, loss
 
 ```clojure
 (ns sample.schema
-  (:require [gravity.schema :as s])
+  (:require [uniform.schema :as s])
   (:profile :core))
 
 (s/defschema User

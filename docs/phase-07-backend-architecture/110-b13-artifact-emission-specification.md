@@ -51,7 +51,7 @@ providers, dependencies, safety decisions, and diagnostics.
 
 ## Outputs and Artifacts
 
-- Gravity artifact manifest.
+- Uniform artifact manifest.
 - Artifact graph.
 - Content hash record.
 - Source/debug map.
@@ -68,10 +68,10 @@ providers, dependencies, safety decisions, and diagnostics.
 ## Artifact Manifest
 
 ```clojure
-{:artifact :gravity/artifact-manifest
+{:artifact :uniform/artifact-manifest
  :schema-version 1
  :kind :llvm-ir
- :backend :gravity.backend/llvm
+ :backend :uniform.backend/llvm
  :profile :native
  :target target-fingerprint
  :content-hash "sha256:..."
@@ -182,18 +182,18 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects emitted bytes without typed manifests.
+Uniform rejects emitted bytes without typed manifests.
 
-Gravity rejects release artifacts without content hashes, provenance, safety
+Uniform rejects release artifacts without content hashes, provenance, safety
 evidence, and conformance references required by policy.
 
-Gravity rejects source maps that stop before macro expansion, MIR, or backend
+Uniform rejects source maps that stop before macro expansion, MIR, or backend
 emission.
 
-Gravity rejects generated artifacts whose generator identity and input digests
+Uniform rejects generated artifacts whose generator identity and input digests
 are not recorded.
 
-Gravity rejects treating backend-specific manifests as replacements for the
+Uniform rejects treating backend-specific manifests as replacements for the
 common artifact graph.
 
 ## Conformance Criteria

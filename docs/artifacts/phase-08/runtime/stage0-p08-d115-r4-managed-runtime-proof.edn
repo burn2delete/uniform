@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r4-managed-runtime-document-proof
+{:artifact :uniform/stage0-r4-managed-runtime-document-proof
  :task "P08-D115"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity"
- :artifact-kind :gravity/stage0-r4-managed-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
+ :artifact-kind :uniform/stage0-r4-managed-runtime-document-artifact
  :artifact-id "sha256:0d3aac91203ae5e0fdc9904459ee651670dbe10d81c5d452ae40cdae5c72ad3e"
  :input-artifact "sha256:77e43188411edfac7a56f48d81a8e7ccbdf12f855fa814638a1d02cf51729bd6"
- :input-artifact-kind :gravity/stage0-managed-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity"
+ :input-artifact-kind :uniform/stage0-managed-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r4-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r4-*.uform"]
  :required-diagnostic-ids
  ["R4-HOST" "R4-NULL" "R4-EXCEPTION" "R4-REFLECTION"
   "R4-COLLECTION" "R4-RESOURCE" "R4-SOURCEMAP" "R4-PROFILE"

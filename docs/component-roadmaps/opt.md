@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c13_optimization/projection.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c13_optimization/projection.clj).
 The inspected projection creates post-pass verifier records with status passed from decision data. That metadata is not a substitute for executing a verifier on each transformed result. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

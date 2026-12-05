@@ -1,4 +1,0 @@
-(ns backend.b13-target
-  (:profile :native)
-  (:target :jvm)
-  (:metadata {:backend {:artifact-emission {:fail :b13-target}}}))

@@ -20,7 +20,7 @@
           "claim": "loop index remains within vector length",
           "domain": {"n": ["range", 0, 1024]},
           "assumptions": ["vector-length-stable"],
-          "checker": "gravity.mir.range/check",
+          "checker": "uniform.mir.range/check",
           "inputs": ["typed-core", "mir", "range-facts"],
           "result": "accepted"
         }
@@ -30,7 +30,7 @@
         "baseline": "c-o3",
         "samples": 50,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:preserve-source",
         "optimization_manifest": "optimization-manifest-preserve.fixture.json"
       },
@@ -55,7 +55,7 @@
           "claim": "addition cannot overflow i64 for fixture domain",
           "domain": {"x": ["range", 0, 100], "y": ["range", 0, 100]},
           "assumptions": ["i64-range"],
-          "checker": "gravity.numeric.range/check",
+          "checker": "uniform.numeric.range/check",
           "inputs": ["typed-core", "numeric-mode-record"],
           "result": "accepted"
         }
@@ -65,7 +65,7 @@
         "baseline": "c-o3",
         "samples": 30,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:regenerate-source",
         "optimization_manifest": "optimization-manifest-regenerate.fixture.json"
       },
@@ -90,7 +90,7 @@
           "claim": "runtime taint check remains in workflow graph",
           "domain": {"payload": "untrusted-json"},
           "assumptions": ["schema-validator-present"],
-          "checker": "gravity.workflow.taint/check",
+          "checker": "uniform.workflow.taint/check",
           "inputs": ["workflow-ir", "runtime-check-manifest"],
           "result": "accepted"
         }
@@ -100,7 +100,7 @@
         "baseline": "unoptimized-workflow",
         "samples": 20,
         "target_fingerprint": "workflow-runtime-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:runtime-check-source",
         "optimization_manifest": "optimization-manifest-retain.fixture.json"
       },
@@ -125,7 +125,7 @@
           "claim": "capability check cannot be elided for dynamic grant",
           "domain": {"request": "network-call"},
           "assumptions": ["dynamic-deployment-policy"],
-          "checker": "gravity.capability/check",
+          "checker": "uniform.capability/check",
           "inputs": ["typed-core", "capability-manifest"],
           "result": "rejected"
         }
@@ -135,7 +135,7 @@
         "baseline": "unoptimized-hosted",
         "samples": 20,
         "target_fingerprint": "jvm-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:reject-source",
         "optimization_manifest": "optimization-manifest-reject.fixture.json"
       },
@@ -161,7 +161,7 @@
           "claim": "safe wrapper checks alignment before unsafe MMIO read",
           "domain": {"addr": "aligned-u32-mmio"},
           "assumptions": ["volatile-region"],
-          "checker": "gravity.kernel.mmio/check",
+          "checker": "uniform.kernel.mmio/check",
           "inputs": ["unsafe-island-audit", "safe-wrapper-test-report"],
           "result": "accepted"
         }
@@ -171,7 +171,7 @@
         "baseline": "checked-mmio-read",
         "samples": 25,
         "target_fingerprint": "kernel-llvm-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:mmio-source",
         "optimization_manifest": "optimization-manifest-mmio.fixture.json"
       },
@@ -180,7 +180,7 @@
       "optimization_choice": "preserve-fact",
       "unsafe_island": {
         "reason": "MMIO register read",
-        "source_span": "drivers/uart.gravity:42:3",
+        "source_span": "drivers/uart.uform:42:3",
         "profiles": [":kernel"],
         "effects": [":memory/raw"],
         "capabilities": [":memory/unsafe"],

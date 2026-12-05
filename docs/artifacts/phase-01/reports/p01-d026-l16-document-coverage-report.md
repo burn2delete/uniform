@@ -17,15 +17,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/alternative-macro.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-altmacro-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/alternative-macro.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-altmacro-*.uform`
 - `docs/artifacts/phase-01/alternative-macros/stage0-l16-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `alternative-macro.gravity` fixture is checked through the Clojure
+The accepted `alternative-macro.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. It records an alternative macro provider
 contract and compatibility proof surface without claiming a second production
 macro expander.
@@ -45,7 +45,7 @@ The emitted artifact records:
 - incremental cache decision with invalidation inputs;
 - reference-equivalence report tied to an L4 rule;
 - facet-aware dispatch record preserving the L14 boundary;
-- generated-code validation record through normal Gravity checks;
+- generated-code validation record through normal Uniform checks;
 - complete L16 alternative macro conformance.
 
 The current artifact summary is 1 provider declaration, 1 expansion trace, 1
@@ -71,13 +71,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/alternative-macro.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/alternative-macro.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -87,7 +87,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 19 tests containing 771 assertions.
 0 failures, 0 errors.

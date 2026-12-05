@@ -1,8 +1,8 @@
 # W5 Wave3 Stage-Rebuild Orchestrator
 
-This fixture is the executable Gravity-owned W5 Wave3 leaf for an exact
+This fixture is the executable Uniform-owned W5 Wave3 leaf for an exact
 stage1 to stage2 to stage3 rebuild record.  The engine is
-`bootstrap/gravity/src/gravity/self_hosting/w5_stage_rebuild_orchestrator.gravity`.
+`bootstrap/uniform/src/uniform/self_hosting/w5_stage_rebuild_orchestrator.uform`.
 It validates a compiler source inventory, compiler/verifier/artifact executable
 identities, complete per-stage artifact sets, parent-child `compiled-by`
 lineage, and the exact build recipe, environment, dependency lock, LLVM
@@ -29,7 +29,7 @@ as required by BOOT7. Substituting the seed compiler or stage1 artifact set in
 both the input and report is rejected even though the local pair stays
 internally coherent.
 
-The accepted `.gravity` and `.qst` files are co-canonical.  They contain real
+The accepted `.uform` and `.qst` files are co-canonical.  They contain real
 positive records for all three stages and all executable identities, while
 actual candidate execution and independent evidence remain `:pending`.  The
 orchestrator returns `:accepted` only for the bounded structural record;
@@ -69,5 +69,5 @@ toolchain, native artifact, JVM fallback, or Docker/container command.  The
 later focused test command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-stage-rebuild-orchestrator-test
+clojure -M:test --namespace uniform.self-hosting.w5-stage-rebuild-orchestrator-test
 ```

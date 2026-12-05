@@ -6,7 +6,7 @@ Task: `P02-D042`
 Status: complete (stage0 SAFE13 capability)
 
 SAFE13 is covered by
-`bootstrap/clojure/fixtures/accepted/safety-conformance.gravity` and
+`bootstrap/clojure/fixtures/accepted/safety-conformance.uform` and
 `docs/artifacts/phase-02/safety-conformance/stage0-safe13-document-coverage-proof.edn`.
 The stage0 artifact records model call traces, tool call traces, prompt
 provenance, tool schema validation, human review, replay, model-output taint,

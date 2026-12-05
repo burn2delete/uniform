@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D088
  :date "2026-06-25"
  :status :complete
  :capability :c9-ownership-lifetime-region-document-coverage
- :command "clojure -M:gravity compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity"
- :artifact-kind :gravity/stage0-c9-ownership-checker-artifact
+ :command "clojure -M:uniform compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform"
+ :artifact-kind :uniform/stage0-c9-ownership-checker-artifact
  :artifact-hash "sha256:936e57abb689b6b5645a77aee462071c2de9d61ba2c13ae9612a54179fb438d8"
  :summary {:owners 76
            :borrow-edges 5
@@ -31,19 +31,19 @@
                        "docs/phase-02-safety/034-safe5-linear-resource-safety.md"
                        "docs/phase-02-safety/037-safe8-concurrency-and-data-race-safety.md"
                        "docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c9-use-after-move.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-use-after-consume.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-borrow-escape.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-mut-alias.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-move-while-borrowed.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-region-escape.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-arena-generation.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-linear-leak.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-linear-double.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-transfer.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-runtime-check.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c9-unsafe.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c9-use-after-move.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-use-after-consume.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-borrow-escape.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-mut-alias.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-move-while-borrowed.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-region-escape.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-arena-generation.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-linear-leak.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-linear-double.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-transfer.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-runtime-check.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c9-unsafe.uform"]
  :diagnostic-ids ["C9-USE-AFTER-MOVE"
                   "C9-USE-AFTER-CONSUME"
                   "C9-BORROW-ESCAPE"
@@ -71,12 +71,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 61 tests containing 3239 assertions. 0 failures, 0 errors."
                :rejected-fixtures 859}
-              {:command "clojure -M:gravity compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity"
+              {:command "clojure -M:uniform compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform"
                :result :accepted
                :artifact-hash "sha256:936e57abb689b6b5645a77aee462071c2de9d61ba2c13ae9612a54179fb438d8"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 15 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Floating-point operations in Gravity have defined semantics. The compiler,
+Floating-point operations in Uniform have defined semantics. The compiler,
 standard library, math providers, optimizers, and backends must agree on format,
 rounding, NaN behavior, infinity behavior, signed zero, denormals, exception
 status, FMA contraction, reassociation, and reproducibility.
@@ -56,7 +56,7 @@ and backend lowering.
 ## Floating Manifest
 
 ```clojure
-{:artifact :gravity/floating-manifest
+{:artifact :uniform/floating-manifest
  :operation :dot-f64
  :format :binary64
  :rounding :nearest-ties-to-even
@@ -85,7 +85,7 @@ records for ordinary arithmetic.
 
 ## Formats
 
-Gravity implementations may support binary16, bfloat16, binary32, binary64,
+Uniform implementations may support binary16, bfloat16, binary32, binary64,
 binary128, decimal formats, and target-specific accelerator formats. Each
 supported format declares:
 
@@ -151,7 +151,7 @@ SIMD eligibility, GPU eligibility, and reproducibility claims.
 
 ## FMA and Reassociation
 
-FMA contraction and reassociation can change results. Gravity permits them only
+FMA contraction and reassociation can change results. Uniform permits them only
 under one of these conditions:
 
 - the active mode explicitly allows the transform,
@@ -229,16 +229,16 @@ or certificate required.
 
 ## Rejected Designs
 
-Gravity rejects C-style implicit floating assumptions for portable code.
+Uniform rejects C-style implicit floating assumptions for portable code.
 
-Gravity rejects hidden fast-math flags.
+Uniform rejects hidden fast-math flags.
 
-Gravity rejects FMA contraction and reassociation under strict modes without
+Uniform rejects FMA contraction and reassociation under strict modes without
 proof.
 
-Gravity rejects provider substitution that changes exceptional-value behavior.
+Uniform rejects provider substitution that changes exceptional-value behavior.
 
-Gravity rejects backend lowering that silently changes denormal behavior.
+Uniform rejects backend lowering that silently changes denormal behavior.
 
 ## Conformance Criteria
 

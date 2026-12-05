@@ -9,10 +9,10 @@ This report covers `P13-D177` through `P13-D189` through the Clojure-backed `too
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/tooling-experience.gravity`
-- `bootstrap/clojure/fixtures/rejected/tooling-t*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/tooling-experience.uform`
+- `bootstrap/clojure/fixtures/rejected/tooling-t*.uform`
 - `docs/artifacts/phase-13/tooling/stage0-p13-tooling-experience-proof.edn`
 
 ## Coverage Summary
@@ -40,7 +40,7 @@ $ clojure -M:test
 Ran 113 tests containing 7355 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity tooling-experience bootstrap/clojure/fixtures/accepted/tooling-experience.gravity > docs/artifacts/phase-13/tooling/stage0-p13-tooling-experience-proof.edn
+$ clojure -M:uniform tooling-experience bootstrap/clojure/fixtures/accepted/tooling-experience.uform > docs/artifacts/phase-13/tooling/stage0-p13-tooling-experience-proof.edn
 ```
 
 ## Residual Risks

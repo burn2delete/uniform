@@ -39,7 +39,7 @@ or completion authority.
 
 ## Observed failures
 
-The deep successor suite reached Gravity admission but produced exactly two
+The deep successor suite reached Uniform admission but produced exactly two
 fixed-limit failures relevant to this decision:
 
 1. selected Root 8 making its required byte-identical public Root-1 call;

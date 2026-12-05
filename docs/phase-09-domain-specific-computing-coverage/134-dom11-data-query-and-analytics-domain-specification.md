@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover data, query, and analytics slices
+This domain proves that Uniform can cover data, query, and analytics slices
 normally written in SQL, Python, R, Spark, Pandas, Polars, Scala, Java, dbt, or
 workflow DSLs.
 
@@ -66,7 +66,7 @@ analytics kernels, privacy/taint labels, and batch/distributed execution plans.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - typed dataframe and table transformations,
 - SQL and query-builder slices,
@@ -82,7 +82,7 @@ External warehouses, lakehouses, and streaming brokers remain providers.
 
 The first complete slice is a revenue aggregate:
 
-- Gravity source declares input schema, database read capability, decimal
+- Uniform source declares input schema, database read capability, decimal
   numeric mode, grouping semantics, and output schema.
 - Query backend emits SQL or native plan.
 - Runtime validates taint and capability.
@@ -109,15 +109,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects schema-less analytics boundaries.
+Uniform rejects schema-less analytics boundaries.
 
-Gravity rejects data access through ambient provider credentials.
+Uniform rejects data access through ambient provider credentials.
 
-Gravity rejects lineage loss where downstream policy needs provenance.
+Uniform rejects lineage loss where downstream policy needs provenance.
 
-Gravity rejects nondeterministic or approximate aggregates without policy.
+Uniform rejects nondeterministic or approximate aggregates without policy.
 
-Gravity rejects unbounded materialization in constrained runtimes.
+Uniform rejects unbounded materialization in constrained runtimes.
 
 ## Conformance Criteria
 

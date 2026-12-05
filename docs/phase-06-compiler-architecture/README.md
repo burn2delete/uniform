@@ -1,15 +1,15 @@
 # Phase 06 - Compiler Architecture
 
-Phase 6 defines the compiler implementation spine from source forms through syntax objects, macro expansion, typed core, safety analysis, Gravity MIR, domain IRs, optimization, diagnostics, and target lowering.
+Phase 6 defines the compiler implementation spine from source forms through syntax objects, macro expansion, typed core, safety analysis, Uniform MIR, domain IRs, optimization, diagnostics, and target lowering.
 
 ## Phase Decisions
 
-- The compiler pipeline is data all the way down: source forms -> syntax objects -> expanded syntax -> core AST -> typed/effected core -> checked core -> Gravity MIR -> optimized MIR -> domain IRs -> target artifacts.
+- The compiler pipeline is data all the way down: source forms -> syntax objects -> expanded syntax -> core AST -> typed/effected core -> checked core -> Uniform MIR -> optimized MIR -> domain IRs -> target artifacts.
 - Every pass declares input IR, output IR, preserved facts, invalidated facts, required capabilities, profile constraints, and emitted artifact records.
 - Source spans, syntax identity, hygiene context, namespace, compile phase, type facts, effect facts, ownership facts, capability facts, and diagnostics survive until they are intentionally replaced by equivalent evidence.
-- Gravity MIR is target-independent, typed, effect-annotated, profile-validated, and small enough for verification and optimization.
+- Uniform MIR is target-independent, typed, effect-annotated, profile-validated, and small enough for verification and optimization.
 - Domain IRs such as EFIR, workflow graph IR, HDL state-machine IR, schema IR, query IR, and GPU kernel IR must keep a semantic anchor back to typed core or MIR.
-- The compiler is designed to become self-hosted: compiler passes are normal Gravity programs that transform syntax and IR data under the same profile and safety rules as user code.
+- The compiler is designed to become self-hosted: compiler passes are normal Uniform programs that transform syntax and IR data under the same profile and safety rules as user code.
 
 ## Documents
 
@@ -23,7 +23,7 @@ Phase 6 defines the compiler implementation spine from source forms through synt
 - `C8` - [Effect Checker Design](087-c8-effect-checker-design.md)
 - `C9` - [Ownership, Lifetime and Region Checker Design](088-c9-ownership-lifetime-and-region-checker-design.md)
 - `C10` - [Safety Analysis Pipeline Design](089-c10-safety-analysis-pipeline-design.md)
-- `C11` - [Gravity MIR Specification](090-c11-gravity-mir-specification.md)
+- `C11` - [Uniform MIR Specification](090-c11-uniform-mir-specification.md)
 - `C12` - [Domain IR Architecture](091-c12-domain-ir-architecture.md)
 - `C13` - [MIR Optimization Passes Design](092-c13-mir-optimization-passes-design.md)
 - `C14` - [Target Lowering Architecture](093-c14-target-lowering-architecture.md)

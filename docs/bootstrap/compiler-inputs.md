@@ -7,7 +7,7 @@ from the Uniform language contract. The declaration at
 `contracts/bootstrap-inputs.edn` names the stage0 compiler source revision,
 seed/runtime identity, load order, classpath, locked inputs, fixture bytes, and
 the deliberately narrow conformance scope. It is consumed by
-`gravity.bootstrap.rebuild.inputs`; it is not a self-hosting certificate or a
+`uniform.bootstrap.rebuild.inputs`; it is not a self-hosting certificate or a
 release claim.
 
 ## Requirements
@@ -46,14 +46,14 @@ snapshot. Run the focused check with:
 
 ```bash
 clojure -Srepro -M:dev-test \
-  --namespace gravity.bootstrap.rebuild.inputs-test \
+  --namespace uniform.bootstrap.rebuild.inputs-test \
   --fail-fast
 ```
 
 The first producer boundary is a separate development component, exposed by
-`gravity.bootstrap.rebuild.component/run-seed-built-component!`. It materializes
-the same authenticated snapshot, compiles the fixed Gravity
-`native_plan_c_emitter.gravity` source with the pinned stage0 seed, persists the
+`uniform.bootstrap.rebuild.component/run-seed-built-component!`. It materializes
+the same authenticated snapshot, compiles the fixed Uniform
+`native_plan_c_emitter.uform` source with the pinned stage0 seed, persists the
 resulting executable plan, and starts a fresh child to reload that plan. The
 child invokes the reloaded exported function for both an accepted hosted/JVM
 `println` source fixture and a rejected vector-output fixture. Run its focused
@@ -61,7 +61,7 @@ check with:
 
 ```bash
 clojure -Srepro -M:dev-test \
-  --namespace gravity.bootstrap.rebuild.component-test \
+  --namespace uniform.bootstrap.rebuild.component-test \
   --fail-fast
 ```
 
@@ -87,9 +87,9 @@ declared dependency-jars vector. The parent JVM classpath is not used as the
 seed identity.
 
 The development build invokes the existing stage0 command
-`clojure -Srepro -M:gravity core <fixture>` from that snapshot. The accepted
+`clojure -Srepro -M:uniform core <fixture>` from that snapshot. The accepted
 fixture must exit successfully and parse as the expected
-`:gravity/stage0-core-artifact` with the core-lowering pass, module, expanded
+`:uniform/stage0-core-artifact` with the core-lowering pass, module, expanded
 syntax/core records, source map, trace, and diagnostics fields. The rejected
 fixture must exit non-zero and contain the declared `L2-UNKNOWN-CORE-FORM`
 diagnostic. The returned evidence records

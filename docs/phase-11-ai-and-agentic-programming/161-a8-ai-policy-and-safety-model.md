@@ -7,14 +7,14 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines the policy layer for Gravity AI programs. AI policy
+This specification defines the policy layer for Uniform AI programs. AI policy
 is an enforceable program artifact that governs model use, tool use, memory
 access, data handling, human-review, budgets, provider fallback, generated code,
 and deployment promotion. Policy is checked by the compiler where possible and
 by the runtime for dynamic facts.
 
 The policy model exists because AI programs combine untrusted input,
-nondeterministic output, external providers, and high-impact tools. Gravity
+nondeterministic output, external providers, and high-impact tools. Uniform
 must reject unsafe authority paths instead of relying on prompt wording.
 
 ## Policy Domains

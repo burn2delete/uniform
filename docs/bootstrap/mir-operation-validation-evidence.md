@@ -6,7 +6,7 @@ fbbc1613114d89823a56285c5642f56ce5de5a58, tree
 ebbcf39e6406d9cbd04ce0a2adebb23a7c1daef8. Parent integration, review
 and checks do not transfer acceptance to this increment.
 
-The existing validate-operations! body moves from Bootstrap into gravity.mir.
+The existing validate-operations! body moves from Bootstrap into uniform.mir.
 Fourteen explicit owner ports supply operation traversal, parameter and runtime
 check ids, expected placement, node facts/opcodes/operands, runtime-check
 reference records, diagnostic construction, four schema sets and set union.
@@ -24,7 +24,7 @@ safety reference and source parity decisions. The owner require operation
 constructs and throws C11-MODULE, C11-DOMINANCE, C11-BLOCK, C11-TARGET-LEAK,
 C11-TYPE, C11-SAFETY, C11-EFFECT and C11-ORIGIN diagnostics.
 
-The paired normalized Gravity fixture and current Gravity C11 builder execute
+The paired normalized Uniform fixture and current Uniform C11 builder execute
 through the ordinary fixed seed and emit real MIR. Native operation parity
 accepts five operations for each extension; changing one emitted opcode to
 :llvm/add rejects C11-TARGET-LEAK, missing checked-core-operation-parity.

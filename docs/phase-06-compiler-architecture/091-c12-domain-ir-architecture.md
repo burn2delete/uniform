@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Domain IRs let Gravity specialize important domains without fragmenting the
+Domain IRs let Uniform specialize important domains without fragmenting the
 language. EFIR, schema IR, workflow graph IR, HDL/state-machine IR, query IR,
 GPU kernel IR, AI agent manifests, and similar representations are compiler
 artifacts with semantic anchors, verifiers, pass contracts, and target-lowering
@@ -58,14 +58,14 @@ emission.
 ## Registration Record
 
 ```clojure
-{:artifact :gravity/domain-ir-registration
+{:artifact :uniform/domain-ir-registration
  :domain :efir
  :owner-doc :MATH3
  :schema schema-hash
  :semantic-anchor #{:typed-core-node :mir-op}
  :entry-passes [:elementary-detect :efir-build]
  :exit-passes [:efir-to-mir :efir-to-target-provider]
- :verifier :gravity.math/verify-efir
+ :verifier :uniform.math/verify-efir
  :supported-profiles #{:core :native :gpu :formal}
  :target-lowerings #{:llvm :wasm :gpu}
  :proof-obligations #{:domain :branch-policy :numeric-mode :roundoff}
@@ -78,7 +78,7 @@ new domain IRs.
 ## Domain Artifact Shape
 
 ```clojure
-{:artifact :gravity/domain-ir
+{:artifact :uniform/domain-ir
  :domain :workflow
  :artifact-id workflow-ir-hash
  :source {:syntax-id syntax-id
@@ -92,7 +92,7 @@ new domain IRs.
          :effects effect-table-id
          :capabilities capability-table-id
          :safety safety-table-id}
- :verifier {:name :gravity.workflow/verify
+ :verifier {:name :uniform.workflow/verify
             :result :accepted}
  :proofs []
  :lowering-status :eligible}
@@ -195,16 +195,16 @@ document, profile, target, verifier, missing fact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects domain IRs as separate untyped languages.
+Uniform rejects domain IRs as separate untyped languages.
 
-Gravity rejects domain artifacts without typed-core or MIR anchors.
+Uniform rejects domain artifacts without typed-core or MIR anchors.
 
-Gravity rejects backend consumption of unverified domain IR.
+Uniform rejects backend consumption of unverified domain IR.
 
-Gravity rejects domain-specific optimization without proof, certificate, or
+Uniform rejects domain-specific optimization without proof, certificate, or
 translation validation.
 
-Gravity rejects plugins that introduce opaque domain payloads with no verifier.
+Uniform rejects plugins that introduce opaque domain payloads with no verifier.
 
 ## Conformance Criteria
 

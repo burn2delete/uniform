@@ -8,7 +8,7 @@ Status: complete for the stage0 compiled hosted core compiler gate
 
 - `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`
 - `docs/phase-06-compiler-architecture/080-c1-compiler-architecture-overview.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md`
 - `docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md`
 - `docs/phase-06-compiler-architecture/094-c15-compiler-diagnostics-specification.md`
@@ -32,41 +32,41 @@ and self-hosting are not yet implemented for this compiled app path.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-compiler-proof
+:uniform/stage0-hosted-core-compiled-compiler-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-pass-contract.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-pass-contract.uform`
   rejects incomplete compiled pass contracts using `C1-PASS-CONTRACT`.
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-evidence-drop.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-evidence-drop.uform`
   rejects durable evidence drops without replacement using `C1-EVIDENCE-DROP`.
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-mir-target-leak.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-mir-target-leak.uform`
   rejects target-specific operations in generic MIR using `C11-TARGET-LEAK`.
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-lowering-input.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-lowering-input.uform`
   rejects target lowering from unverified input using `C14-INPUT`.
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-proof-metadata.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-proof-metadata.uform`
   rejects target metadata without proof using `C14-PROOF-METADATA`.
-- `bootstrap/clojure/fixtures/rejected/core-app-compiler-verification-evidence.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-compiler-verification-evidence.uform`
   rejects high-risk passes without required evidence using `C18-EVIDENCE`.
 
 ## Artifact
@@ -113,20 +113,20 @@ Ran 148 tests containing 8602 assertions.
 Direct accepted probes:
 
 ```bash
-clojure -M:gravity run examples/core-app.gravity
-clojure -M:gravity run-compiled examples/core-app.gravity
-clojure -M:gravity hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform run examples/core-app.uform
+clojure -M:uniform run-compiled examples/core-app.uform
+clojure -M:uniform hosted-core-compiled-compiler bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-pass-contract.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-evidence-drop.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-mir-target-leak.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-lowering-input.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-proof-metadata.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-verification-evidence.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-pass-contract.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-evidence-drop.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-mir-target-leak.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-lowering-input.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-proof-metadata.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-compiler-verification-evidence.uform
 ```
 
 The rejected probes emit `C1-PASS-CONTRACT`, `C1-EVIDENCE-DROP`,

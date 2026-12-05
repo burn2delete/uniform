@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines formal semantics and verification work for Gravity. Formal
+This plan defines formal semantics and verification work for Uniform. Formal
 artifacts do not replace executable tests, but they provide checked evidence
 for core semantics, type soundness, effect preservation, safety properties,
 MIR/pass correctness, math approximations, and profile-specific total or
@@ -72,7 +72,7 @@ Formal verification emits:
    :pass :inline-small-functions
    :input "blake3:mir-before"
    :output "blake3:mir-after"
-   :checker :gravity-proof-checker})
+   :checker :uniform-proof-checker})
 ```
 
 ## Rejection Rules

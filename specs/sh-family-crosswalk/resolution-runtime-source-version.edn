@@ -13,10 +13,10 @@
    "b7e54552cb35ab2f13374d3751f510c194e5558b6c99a4a102cb1e6e1c1c1d85"}},
  :added-entries
  {:production-helper-associations
-  "bootstrap/clojure/src/gravity/resolution.clj",
-  :module-owners "bootstrap/clojure/src/gravity/resolution.clj",
+  "bootstrap/clojure/src/uniform/resolution.clj",
+  :module-owners "bootstrap/clojure/src/uniform/resolution.clj",
   :standalone-test-owners
-  "bootstrap/clojure/test/gravity/resolution/pipeline_test.clj"},
+  "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj"},
  :predecessor-input-fingerprint
  "42a769c041b8bfdeda4ad7713877221c0a270c98d8b2b7a9986dfdf538197b86",
  :qualification

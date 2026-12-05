@@ -6,8 +6,8 @@ CI run 41203046906 tests source head
 814a2844ba59c3fc94cad274c450f31e6785e97f, with that exact candidate tree.
 The Macro job 124542512769 failed: macro-regression timed out after 600 seconds
 and exited 124. The receipt names PID 2471 and descendant [2479]. Captured
-output starts gravity.bootstrap-compatibility.c4-test and
-gravity.macro.pipeline-test but has no completed test summary. No passing
+output starts uniform.bootstrap-compatibility.c4-test and
+uniform.macro.pipeline-test but has no completed test summary. No passing
 test/assertion count, timeout cause or successful descendant cleanup is inferred.
 
 The original CI run and receipts are retained without retry, waiver, CI edits,

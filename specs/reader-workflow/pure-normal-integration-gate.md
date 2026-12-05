@@ -15,10 +15,10 @@ blocked goal are unchanged. No normal acceptance is inferred from the review.
 ## Concrete existing test seam
 
 No existing test performs this exact normal pure integration. Reuse the
-existing `normal-pure`, `normal-unknown` and `normal-effect` `.qst`/`.gravity`
+existing `normal-pure`, `normal-unknown` and `normal-effect` `.qst`/`.uform`
 pairs, with their full namespace declarations; no fixture duplication occurs.
-The new `gravity.reader.pure-integration-test/normal-pure-current-source`
-definition uses the existing five-argument `gravity.bootstrap/c2-reader-products`.
+The new `uniform.reader.pure-integration-test/normal-pure-current-source`
+definition uses the existing five-argument `uniform.bootstrap/c2-reader-products`.
 It supplies explicit paths, original UTF8 text, project identity and current
 Reader source, with the existing pure-policy hash in reader options.
 
@@ -48,7 +48,7 @@ Do not run `--list`: that runner loads selected namespaces before listing.
 
 ## Precise runtime eligibility gate
 
-The first runtime phase is requiring `gravity.bootstrap` in the new test
+The first runtime phase is requiring `uniform.bootstrap` in the new test
 namespace. The five-argument constructor then enters
 `sh03-reader-current-binding!`'s explicit-source arity, which calls
 `sh03-reader-build-plan!`; `sh03-reader-execute-plan!` subsequently invokes the
@@ -59,8 +59,8 @@ private pure-leaf operation.
 The applicable execution method and shared-hold scope for this exact selected
 operation have not been assessed. OWN routes that decision before namespace
 load. Existing resource-method code includes
-`gravity.self-hosting.sh01-host-resource-broker/with-lease` and
-`gravity.self-hosting.sh01-parallel-test-runner/run-namespace-process`; naming
+`uniform.self-hosting.sh01-host-resource-broker/with-lease` and
+`uniform.self-hosting.sh01-parallel-test-runner/run-namespace-process`; naming
 them is not admission to run this child or reuse the old controller. Accounting
 owns the existing resource pipelines. This preparation neither implements a
 new controller nor assumes that any pending resource change is a universal
@@ -73,7 +73,7 @@ operation/method assessment remains unresolved, not an invented platform gate.
 The old request remains byte-identical at SHA256
 `b24f9a5e4ac61f2e863d1c154448e1596343eb9a23e526eb3beb3dedaec61e55`,
 source `a9d43c5b3e4b19c0a7e2630ddc242d77c6e33532`. Its selector is
-`gravity.reader.genuine-dispatch-request/genuine-standard-dispatch-and-returned-products`:
+`uniform.reader.genuine-dispatch-request/genuine-standard-dispatch-and-returned-products`:
 actual inst/uuid handlers through `compiler-c2-reader-source-artifact`, with
 private precomputed-product consumer and controlled emitter participation.
 

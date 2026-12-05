@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The ecosystem package governance policy defines how Gravity package registries, namespaces, releases, yanks, advisories, provenance, capability manifests, safety metadata, and conformance claims are governed.
-Packages are part of Gravity's artifact system.
+The ecosystem package governance policy defines how Uniform package registries, namespaces, releases, yanks, advisories, provenance, capability manifests, safety metadata, and conformance claims are governed.
+Packages are part of Uniform's artifact system.
 They can introduce effects, capabilities, unsafe code, target assumptions, generated code, AI tools, and supply-chain risk.
 
 The policy protects package users without freezing ecosystem growth.
@@ -50,7 +50,7 @@ It requires identity, provenance, reproducibility, capabilities, safety metadata
 ## Package Governance Record
 
 ```clojure
-{:package "gravity/http"
+{:package "uniform/http"
  :version "1.2.0"
  :owners ["net-working-group"]
  :profiles #{:hosted :native :distributed}

@@ -17,8 +17,8 @@
 (def git-evidence-actual (context/git-evidence-plan! context/local-bytes!))
 (defn utf8 [text] (.getBytes ^String text "UTF-8"))
 (defn c2-entry [resources]
-  (utf8 (str "(ns gravity.c2-pass-cache)\n"
-             (apply str (map #(str "(load \"/gravity/c2_pass_cache/" % "\")\n")
+  (utf8 (str "(ns uniform.c2-pass-cache)\n"
+             (apply str (map #(str "(load \"/uniform/c2_pass_cache/" % "\")\n")
                              resources)))))
 (def historical-c2-inputs
   (let [current (:inputs c2-actual)]
@@ -51,8 +51,8 @@
     (is (not-any? #(= :error (:level %)) findings) (pr-str findings))
     (is (empty? (filter #(and (= fragment (:filename %))
                               (#{:warning :error} (:level %))) findings)) (pr-str findings)))
-  (is (nil? (find-ns 'gravity.bootstrap)))
-  (is (nil? (find-ns 'gravity.authenticated-artifact-pipeline))))
+  (is (nil? (find-ns 'uniform.bootstrap)))
+  (is (nil? (find-ns 'uniform.authenticated-artifact-pipeline))))
 
 (deftest actual-c2-facade-resolves-the-selected-fragment
   (is (= 11 (count (:paths c2-actual))))
@@ -61,8 +61,8 @@
     (is (not-any? #(= :error (:level %)) findings) (pr-str findings))
     (is (empty? (filter #(and (= c2-fragment (:filename %))
                               (#{:warning :error} (:level %))) findings)) (pr-str findings)))
-  (is (nil? (find-ns 'gravity.bootstrap)))
-  (is (nil? (find-ns 'gravity.c2-pass-cache))))
+  (is (nil? (find-ns 'uniform.bootstrap)))
+  (is (nil? (find-ns 'uniform.c2-pass-cache))))
 
 (deftest actual-git-evidence-facade-resolves-the-selected-fragment
   (is (= 25 (count (:paths git-evidence-actual))))
@@ -77,8 +77,8 @@
     (is (empty? (filter #(and (= git-evidence-fragment (:filename %))
                               (#{:warning :error} (:level %))) findings))
         (pr-str findings)))
-  (is (nil? (find-ns 'gravity.bootstrap)))
-  (is (nil? (find-ns 'gravity.tools.sh07-b51-git-evidence))))
+  (is (nil? (find-ns 'uniform.bootstrap)))
+  (is (nil? (find-ns 'uniform.tools.sh07-b51-git-evidence))))
 
 (deftest historical-c2-facade-recipe-remains-readable
   (let [read-inputs (fn [path] (or (get historical-c2-inputs path)
@@ -94,14 +94,14 @@
                  (context/c2-pass-cache-plan!
                   (fn [path]
                     (if (= path context/c2-pass-cache)
-                      (utf8 (str/replace entry "/gravity/c2_pass_cache/lookup\""
-                                         "/gravity/c2_pass_cache/unreviewed\""))
+                      (utf8 (str/replace entry "/uniform/c2_pass_cache/lookup\""
+                                         "/uniform/c2_pass_cache/unreviewed\""))
                       (read-inputs path))))))
     (is (thrown? Exception
                  (context/c2-pass-cache-plan!
                   (fn [path]
                     (if (= path context/c2-pass-cache)
-                      (utf8 (str entry "(load \"/gravity/c2_pass_cache/unreviewed\")\n"))
+                      (utf8 (str entry "(load \"/uniform/c2_pass_cache/unreviewed\")\n"))
                       (read-inputs path))))))))
 
 (deftest introduced-symbol-and-changed-context-still-block
@@ -119,12 +119,12 @@
   (let [entry (String. ^bytes (get-in actual [:inputs context/facade]) "UTF-8")
         inputs (:inputs actual)
         read-inputs (fn [data] (fn [path] (or (get data path) (throw (ex-info "Missing resource" {:path path})))))]
-    (doseq [changed [(str/replace entry "gravity.authenticated-artifact-pipeline" "gravity.wrong-facade")
+    (doseq [changed [(str/replace entry "uniform.authenticated-artifact-pipeline" "uniform.wrong-facade")
                      (str/replace entry "04-envelope-valid" "04-different-resource")
                      (str entry "\n(load \"/unreviewed\")")]]
       (is (thrown? Exception (context/facade-plan! (read-inputs (assoc inputs context/facade (utf8 changed)))))))
     (is (thrown? Exception (context/facade-plan! (read-inputs (dissoc inputs fragment)))))
-    (doseq [body ["(def broken [" "(in-ns 'gravity.other)" "(load \"/other\")"]]
+    (doseq [body ["(def broken [" "(in-ns 'uniform.other)" "(load \"/other\")"]]
       (is (thrown? Exception (context/facade-plan! (read-inputs (assoc inputs fragment (utf8 body)))))))
     (is (thrown? Exception (context/selected-plan! (read-inputs inputs)
                                                    [(str context/facade-prefix "unregistered.clj")])))))
@@ -133,18 +133,18 @@
   (let [entry (String. ^bytes (get-in c2-actual [:inputs context/c2-pass-cache]) "UTF-8")
         inputs (:inputs c2-actual)
         read-inputs (fn [data] (fn [path] (or (get data path) (throw (ex-info "Missing resource" {:path path})))))]
-    (doseq [changed [(str/replace entry "gravity.c2-pass-cache" "gravity.wrong-c2")
+    (doseq [changed [(str/replace entry "uniform.c2-pass-cache" "uniform.wrong-c2")
                      (str/replace entry "source_snapshot" "different-resource")
-                     (str entry "\n(load \"/gravity/c2_pass_cache/unreviewed\")")]]
+                     (str entry "\n(load \"/uniform/c2_pass_cache/unreviewed\")")]]
       (is (thrown? Exception (context/c2-pass-cache-plan!
                               (read-inputs (assoc inputs context/c2-pass-cache (utf8 changed)))))))
     (is (thrown? Exception (context/c2-pass-cache-plan!
                             (read-inputs (dissoc inputs c2-fragment)))))
-    (doseq [body ["(def broken [" "(in-ns 'gravity.other)"
-                  "(load \"/gravity/c2_pass_cache/unreviewed\")"
-                  "(clojure.core/load \"/gravity/c2_pass_cache/unreviewed\")"
-                  "(load-file \"/gravity/c2_pass_cache/unreviewed\")"
-                  "(clojure.core/load-file \"/gravity/c2_pass_cache/unreviewed\")"]]
+    (doseq [body ["(def broken [" "(in-ns 'uniform.other)"
+                  "(load \"/uniform/c2_pass_cache/unreviewed\")"
+                  "(clojure.core/load \"/uniform/c2_pass_cache/unreviewed\")"
+                  "(load-file \"/uniform/c2_pass_cache/unreviewed\")"
+                  "(clojure.core/load-file \"/uniform/c2_pass_cache/unreviewed\")"]]
       (is (thrown? Exception (context/c2-pass-cache-plan!
                               (read-inputs (assoc inputs c2-fragment (utf8 body)))))))
     (let [adapter-request (str context/c2-pass-cache-prefix "adapter_request.clj")
@@ -153,8 +153,8 @@
                    (context/c2-pass-cache-plan!
                     (read-inputs (assoc inputs adapter-request
                                         (utf8 (str/replace body
-                                                           "/gravity/c2_pass_cache/capacity_handoff"
-                                                           "/gravity/c2_pass_cache/unreviewed"))))))))
+                                                           "/uniform/c2_pass_cache/capacity_handoff"
+                                                           "/uniform/c2_pass_cache/unreviewed"))))))))
     (is (thrown? Exception (context/selected-plan! (read-inputs inputs)
                                                    [(str context/c2-pass-cache-prefix
                                                          "unregistered.clj")])))))
@@ -166,11 +166,11 @@
                       (fn [path]
                         (or (get data path)
                             (throw (ex-info "Missing resource" {:path path})))))]
-    (doseq [changed [(str/replace entry "gravity.tools.sh07-b51-git-evidence"
-                                  "gravity.wrong-git-evidence")
+    (doseq [changed [(str/replace entry "uniform.tools.sh07-b51-git-evidence"
+                                  "uniform.wrong-git-evidence")
                      (str/replace entry "04-predicate-spec-vector"
                                   "04-different-resource")
-                     (str entry "\n(load \"/gravity/tools/sh07_b51_git_evidence/unreviewed\")")]]
+                     (str entry "\n(load \"/uniform/tools/sh07_b51_git_evidence/unreviewed\")")]]
       (is (thrown? Exception
                    (context/git-evidence-plan!
                     (read-inputs (assoc inputs context/git-evidence (utf8 changed)))))))
@@ -178,8 +178,8 @@
                  (context/git-evidence-plan!
                   (read-inputs (dissoc inputs git-evidence-fragment)))))
     (doseq [body ["(def broken ["
-                  "(in-ns 'gravity.other)"
-                  "(load \"/gravity/tools/sh07_b51_git_evidence/unreviewed\")"]]
+                  "(in-ns 'uniform.other)"
+                  "(load \"/uniform/tools/sh07_b51_git_evidence/unreviewed\")"]]
       (is (thrown? Exception
                    (context/git-evidence-plan!
                     (read-inputs (assoc inputs git-evidence-fragment (utf8 body)))))))
@@ -223,9 +223,9 @@
    (let [directory (.toFile (java.nio.file.Files/createTempDirectory
                              "uniform-added-fragment-" (make-array java.nio.file.attribute.FileAttribute 0)))
          output (io/file directory "observations")
-         existing (str context/source-root "gravity/bootstrap_impl/components/lint-fixture/existing.clj")
-         added (str context/source-root "gravity/bootstrap_impl/components/lint-fixture/added.clj")
-         ordinary "bootstrap/clojure/src/gravity/reader_diagnostic_policy.clj"
+         existing (str context/source-root "uniform/bootstrap_impl/components/lint-fixture/existing.clj")
+         added (str context/source-root "uniform/bootstrap_impl/components/lint-fixture/added.clj")
+         ordinary "bootstrap/clojure/src/uniform/reader_diagnostic_policy.clj"
          marker (io/file directory "source-must-not-execute")
          read-local context/local-bytes!
          entry #(hash-map :resource (subs % (count context/source-root)))
@@ -303,7 +303,7 @@
                    (is (empty? (:blocking report))))
                  (reset! result {:base base :commands @commands :exit exit :report report}))))))
        (is (not (.exists marker)))
-       (is (nil? (find-ns 'gravity.bootstrap)))
+       (is (nil? (find-ns 'uniform.bootstrap)))
        @result
        (finally (doseq [file (reverse (file-seq directory))] (.delete file)))))))
 
@@ -323,10 +323,10 @@
                                       (select-keys [:context-selection :baseline-warnings :blocking])))]
     (is (= (contextual-observations (:report context-only))
            (contextual-observations (:report with-ordinary))))
-    (is (some #(= "bootstrap/clojure/src/gravity/reader_diagnostic_policy.clj" (:filename %))
+    (is (some #(= "bootstrap/clojure/src/uniform/reader_diagnostic_policy.clj" (:filename %))
               (get-in with-ordinary [:report :baseline-warnings])))
     (is (= 1 (count source-commands)) (pr-str commands))
-    (is (= ["git" "show" (str (:base with-ordinary) ":bootstrap/clojure/src/gravity/reader_diagnostic_policy.clj")]
+    (is (= ["git" "show" (str (:base with-ordinary) ":bootstrap/clojure/src/uniform/reader_diagnostic_policy.clj")]
            (second (first source-commands))) (pr-str source-commands))
     (is (= 1 (count (filter #(= "lint-context-base-archive" (first %)) commands)))
         (pr-str commands))
@@ -485,8 +485,8 @@
   (let [needed? (var-get (ns-resolve 'ci.lint 'macro-admission-needed?))]
     (is (needed? [] false))
     (is (not (needed? ["deps.edn"] false)))
-    (is (needed? ["source.gravity"] false))
-    (is (needed? ["data.edn" "source.gravity"] false))
+    (is (needed? ["source.uform"] false))
+    (is (needed? ["data.edn" "source.uform"] false))
     (is (needed? [nil] false))
     (is (needed? [".clj-kondo"] false))
     (is (needed? [context/manifest] true))
@@ -522,7 +522,7 @@
                                   (fn [path]
                                     (swap! local-reads conj path)
                                     (if (= path macros/source)
-                                      (utf8 "(ns gravity.c2-artifact-identity)\n")
+                                      (utf8 "(ns uniform.c2-artifact-identity)\n")
                                       (read-local path)))]
                       (lint/run-comparison! execute! output "fixture-base" [context/manifest]))
                     nil
@@ -754,9 +754,9 @@
       (let [target (io/file directory macros/source)]
         (io/make-parents target)
         (io/copy (io/file macros/source) target))
-      (let [target (io/file directory "src/gravity/process_supervision.clj")]
+      (let [target (io/file directory "src/uniform/process_supervision.clj")]
         (io/make-parents target)
-        (io/copy (io/file "bootstrap/clojure/src/gravity/process_supervision.clj") target))
+        (io/copy (io/file "bootstrap/clojure/src/uniform/process_supervision.clj") target))
       (io/make-parents owner-path)
       (spit owner-path (owner private-before?))
       (spit caller-path (caller "(#'h/hidden x)"))
@@ -1105,7 +1105,7 @@
                    #(parse actual))))))
 
 (deftest actual-C13-compatibility-source-is-inert-and-keeps-late-Vars
-  (let [path (str context/source-root "gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-comparison-fold-reconstruction.clj")
+  (let [path (str context/source-root "uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-comparison-fold-reconstruction.clj")
         base (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510^:" path))
         pinned (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510:" path))
         current (context/local-bytes! path) before (set (map ns-name (all-ns)))
@@ -1115,17 +1115,17 @@
     (is (zero? (:exit pinned)))
     (is (= (:out pinned) (String. ^bytes current "UTF-8")))
     (is (seq (context/source-forms! path (utf8 (:out base)))))
-    (is (= '(alias (quote bootstrap) (quote gravity.bootstrap)) (second forms)))
+    (is (= '(alias (quote bootstrap) (quote uniform.bootstrap)) (second forms)))
     (is (= '(optimization/output-id (var bootstrap/p15-s23-c11-mir-digest)
                                     (var bootstrap/p15-s23-c11-mir-path-neutral-value) output)
            (last output)))
-    (is (= :gravity.bootstrap/value
+    (is (= :uniform.bootstrap/value
            (last (context/source-forms! path (utf8 (str (String. ^bytes current "UTF-8") "\n::bootstrap/value"))))))
     (is (some #{path} (:paths (context/plan! context/local-bytes!))))
     (is (= before (set (map ns-name (all-ns)))))
-    (is (nil? (find-ns 'gravity.bootstrap-c13-comparison)))
-    (is (nil? (find-ns 'gravity.bootstrap)))
-    (is (nil? (find-ns 'gravity.optimization)))))
+    (is (nil? (find-ns 'uniform.bootstrap-c13-comparison)))
+    (is (nil? (find-ns 'uniform.bootstrap)))
+    (is (nil? (find-ns 'uniform.optimization)))))
 
 (let [result (run-tests)]
   (System/exit (if (zero? (+ (:fail result) (:error result))) 0 1)))

@@ -1,15 +1,15 @@
 {:verified-file-pins
- {"bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
   "f334b4d2e292456c5cd7586286e875d34bdc354729fcd030303d22dcf4bfda52",
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "7c13569f22fe04f66ad3080b1ad57c738a2d56b41f869fe3a9ff6627dc764d6f",
-  "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
   "7b0797fcb989c3bdbe73433a4e1339336e5f6663f7f0849e44fce29ca85a2b94",
-  "bootstrap/gravity/p15_s23/emitter.gravity"
+  "bootstrap/uniform/p15_s23/emitter.uform"
   "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   "86a759cc5733e029bd7ee1938bb8c248ccf612e9e4bc88aeac0c7ff515cb63f8",
-  "bootstrap/gravity/src/gravity/effects.gravity"
+  "bootstrap/uniform/src/uniform/effects.uform"
   "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
   "specs/accounting-removal/cold-quote-main-census.edn"
   "2ee1f50f45d9eb460ee816bd473c0541a4b4f381847f0b0c92ff00b1af7ccafc",

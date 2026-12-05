@@ -3,8 +3,8 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/boundary-safety.gravity"
- :artifact-kind :gravity/stage0-boundary-safety-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/boundary-safety.uform"
+ :artifact-kind :uniform/stage0-boundary-safety-artifact
  :document-coverage {:numeric-mode-records 1
                      :runtime-check-records 1
                      :range-proof-records 1

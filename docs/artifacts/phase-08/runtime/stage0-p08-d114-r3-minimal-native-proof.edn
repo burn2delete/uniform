@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r3-minimal-native-document-proof
+{:artifact :uniform/stage0-r3-minimal-native-document-proof
  :task "P08-D114"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
- :artifact-kind :gravity/stage0-r3-minimal-native-document-artifact
+ :command "clojure -M:uniform runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
+ :artifact-kind :uniform/stage0-r3-minimal-native-document-artifact
  :artifact-id "sha256:7bacbb4d496c38be31291e20dac92b41ff64f8052a644b39ec71767621ae2528"
  :input-artifact "sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3"
- :input-artifact-kind :gravity/stage0-minimal-native-memory-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity"
+ :input-artifact-kind :uniform/stage0-minimal-native-memory-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r3-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r3-*.uform"]
  :required-diagnostic-ids
  ["R3-SERVICE" "R3-ALLOCATOR" "R3-PANIC" "R3-ATOMICS"
   "R3-FFI" "R3-CAPABILITY" "R3-DEBUG" "R3-MANAGED"

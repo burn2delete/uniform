@@ -24,7 +24,7 @@
         "compiler-version"
       ],
       "generated_origin_chain": [
-        "gravity.core/when:fixture-1"
+        "uniform.core/when:fixture-1"
       ],
       "generated_validation": [
         "macro-trace",
@@ -35,13 +35,13 @@
         {
           "effect": ":build/read-file",
           "grant_id": "grant.macro.templates",
-          "provider": "gravity.build/hermetic-inputs",
+          "provider": "uniform.build/hermetic-inputs",
           "replayable": true
         },
         {
           "effect": ":compiler/read-ir",
           "grant_id": "grant.macro.ir-read",
-          "provider": "gravity.compiler/ir-readonly",
+          "provider": "uniform.compiler/ir-readonly",
           "replayable": true
         }
       ],
@@ -86,7 +86,7 @@
         "linear-resource",
         "dynamic-boundary-records"
       ],
-      "fact_schema": ":gravity.types/facts-v1",
+      "fact_schema": ":uniform.types/facts-v1",
       "gradual": true,
       "id": "research.types/refinement",
       "kind": ":type-system",
@@ -164,7 +164,7 @@
         ":native",
         ":hosted"
       ],
-      "provider": "gravity.ffi/libc",
+      "provider": "uniform.ffi/libc",
       "safety": ":unsafe",
       "threading": ":blocking-safe",
       "type_mapping": {

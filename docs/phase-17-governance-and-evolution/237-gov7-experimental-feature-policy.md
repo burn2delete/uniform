@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The experimental feature policy defines how Gravity exposes unfinished language, compiler, runtime, target, standard-library, AI, package, or tooling behavior without making stable promises.
+The experimental feature policy defines how Uniform exposes unfinished language, compiler, runtime, target, standard-library, AI, package, or tooling behavior without making stable promises.
 Experiments let the project learn from implementation and users while keeping stable consumers protected.
 They must be explicit, owned, scoped, reversible, and measurable.
 

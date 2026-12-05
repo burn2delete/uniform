@@ -6,8 +6,8 @@ Status: draft architecture only. Base is main
 implementation, acceptance, integration, release, self-hosting,
 seed-retirement, hostile-host, or SH-07 completion claim.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-git-object-evidence-publication-architecture-v9","invariant_family":"architecture/self-hosting-sh07-b51-pin-free-publication-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-architecture-v9.md","status":"draft","base_commit":"09c795f0c0854d2d8ab542c92b2116515e096406","dependencies":[{"id":"sh07-b51-vector-destructuring-carrier-collection-bound-architecture-v18-attempt-32","required_state":"integrated"},{"id":"sh07-b51-first-eval-nested-validation-architecture-v3","required_state":"integrated"},{"id":"sh07-b51-binding-replay-index-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-binding-replay-index-implementation-review-erratum-v1","required_state":"integrated"},{"id":"c2-pass-cache-capacity-withholding-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-git-object-evidence-publication-architecture-v9","invariant_family":"architecture/self-hosting-sh07-b51-pin-free-publication-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-architecture-v9.md","status":"draft","base_commit":"09c795f0c0854d2d8ab542c92b2116515e096406","dependencies":[{"id":"sh07-b51-vector-destructuring-carrier-collection-bound-architecture-v18-attempt-32","required_state":"integrated"},{"id":"sh07-b51-first-eval-nested-validation-architecture-v3","required_state":"integrated"},{"id":"sh07-b51-binding-replay-index-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-binding-replay-index-implementation-review-erratum-v1","required_state":"integrated"},{"id":"c2-pass-cache-capacity-withholding-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 ## Purpose and lifecycle
@@ -51,9 +51,9 @@ therefore cannot create a commit/tree self-reference:
   has exactly `:artifact :schema-version :content :freeze :source-descriptors
   :source-descriptors-root :masked-root :pre-evidence-contract-discharge :review :state
   :self-id-omits :nonclaims :receipt-id`. Artifact is
-  `:gravity/sh07-b51-evidence-eligibility-receipt-v2`, version is 2, content is
+  `:uniform/sh07-b51-evidence-eligibility-receipt-v2`, version is 2, content is
   `{:commit C :tree T}`, state is `:evidence-eligible`, and receipt ID is
-  `H([:gravity/sh07-b51-evidence-eligibility-receipt-v2 RECEIPT-WITHOUT-ID])`;
+  `H([:uniform/sh07-b51-evidence-eligibility-receipt-v2 RECEIPT-WITHOUT-ID])`;
   self-id-omits is exactly `[[:receipt-id]]`. Freeze has exactly `:state
   :candidate-commit :candidate-tree :active-record-ref :frozen-at`; state is
   `:frozen`, candidate is C/T, active-record-ref is the immutable governance
@@ -86,7 +86,7 @@ therefore cannot create a commit/tree self-reference:
   record ID.
   Source descriptors are the exact closed twelve-DESCRIPTOR vector later
   embedded in E9; source root is
-  `H([:gravity/sh07-b51-source-descriptors-root-v1 SOURCE-DESCRIPTORS])`;
+  `H([:uniform/sh07-b51-source-descriptors-root-v1 SOURCE-DESCRIPTORS])`;
   masked root is the complete MASKED-ROOT map; and pre-evidence contract
   discharge is the complete PRE-EVIDENCE-CONTRACT-DISCHARGE map. Every nested
   C/T equals content C/T, and E9 must reproduce the descriptors, roots, and
@@ -98,7 +98,7 @@ therefore cannot create a commit/tree self-reference:
   TQ, with exact parents `[C]`; Q is a sibling-lineage child of C and is not
   E9. `ELIGIBILITY-COORDINATE` has exactly `:schema :commit :tree :parents :path
   :mode :type :blob-oid :byte-count :raw-sha256 :receipt-id` and equals
-  schema `:gravity/sh07-b51-external-review-object-v1`, Q/TQ/[C], the literal
+  schema `:uniform/sh07-b51-external-review-object-v1`, Q/TQ/[C], the literal
   receipt path, `"100644"`, `"blob"`, OQ, its exact byte
   count, R of its W bytes, and its recomputed H receipt ID. Q's diff from C is
   exactly that one added path and C has no entry there.
@@ -141,15 +141,15 @@ therefore cannot create a commit/tree self-reference:
   `SOURCE-ONLY-PATHS` is exactly the following unsigned-UTF-8-sorted vector:
 
   ```clojure
-  ["bootstrap/gravity/p15_s23/compiler.gravity"
-   "bootstrap/gravity/p15_s23/emitter.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity"
-   "bootstrap/gravity/src/gravity/sh07_b51/root8.gravity"]
+  ["bootstrap/uniform/p15_s23/compiler.uform"
+   "bootstrap/uniform/p15_s23/emitter.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform"
+   "bootstrap/uniform/src/uniform/sh07_b51/root8.uform"]
   ```
 
   Source ordinals 0, 1, and 2 reuse document ordinals 8, 9, and 28. The exact
@@ -174,7 +174,7 @@ therefore cannot create a commit/tree self-reference:
   :content-is-ancestor :evidence-is-ancestor-of-base :owned-c-paths :preserved-blobs :preservation-root
   :absent-paths-at-base :evidence-paths-absent-at-base :evidence-eligibility-id :review
   :state :self-id-omits :receipt-id`.
-  Artifact is `:gravity/sh07-b51-i9-integration-receipt-v1`, version is 1,
+  Artifact is `:uniform/sh07-b51-i9-integration-receipt-v1`, version is 1,
   content is `{:commit C :tree T}`, evidence is
   `{:commit E :tree TE :parents [C]}`, publication base is
   `{:commit B :tree TB :parents BASE-PARENTS}`. `:content-is-ancestor` is the
@@ -193,7 +193,7 @@ therefore cannot create a commit/tree self-reference:
   :raw-sha256`, mode is `"100644"`, type is `"blob"`, OID is the Git SHA-1,
   raw SHA is `R(blob-bytes)`, and
   every content/base field is equal. `preservation-root` is
-  `H([:gravity/sh07-b51-i9-preservation-root-v1 PRESERVED-BLOBS])`. The receipt also proves C is an ancestor of B and every E9
+  `H([:uniform/sh07-b51-i9-preservation-root-v1 PRESERVED-BLOBS])`. The receipt also proves C is an ancestor of B and every E9
   and G9 evidence path is absent at B. `absent-paths-at-base` is the exact
   seven E9 paths followed by the G9 tuple path; each row has exactly `:path
   :commit :present :mode :type :oid`, equals path/B/false/nil/nil/nil, and is
@@ -261,7 +261,7 @@ A9 and P9 also have closed external lifecycle receipts:
   content-is-ancestor is the architecture-content/integration true
   ANCESTRY-RESULT AC/AI/true/0 and reconciled is true. Integration commit/tree
   are exactly AI/TAI. Artifact is
-  `:gravity/sh07-b51-a9-lifecycle-receipt-v1`, version 1, review is REVIEW,
+  `:uniform/sh07-b51-a9-lifecycle-receipt-v1`, version 1, review is REVIEW,
   self-id-omits is `[[:receipt-id]]`, nonclaims are NONCLAIMS, and receipt ID H-hashes the exact map
   with only itself omitted. Both report blobs at integration must equal their
   frozen bytes. Ownership has exactly `:reservation-id :reserved-paths
@@ -275,7 +275,7 @@ A9 and P9 also have closed external lifecycle receipts:
   has exactly `:artifact :schema-version :publication-base :pin-publication
   :replacements :masked-root :joins :review :acceptance :admission
   :integration :self-id-omits :nonclaims :receipt-id`. Artifact is
-  `:gravity/sh07-b51-p9-pin-publication-receipt-v1`, version is 1;
+  `:uniform/sh07-b51-p9-pin-publication-receipt-v1`, version is 1;
   base is `{:commit G :tree TG :parents [B]}`; pin publication is
   `{:commit P :tree TP :parents [G] :base-is-ancestor ANCESTRY-RESULT}`, where
   the result is G/P/true/0. Replacements is the exact
@@ -283,7 +283,7 @@ A9 and P9 also have closed external lifecycle receipts:
   :form-ordinal :owner :rhs-kind :pre-value :post-value :pre-raw-sha256
   :post-raw-sha256`. Both raw fields are R of the exact RHS byte span. Four post-values are strict H identities and the fifth is
   the exact quoted carrier; all pre-values are
-  `:gravity/provisional-no-authority`. Masked root is exactly the G9
+  `:uniform/provisional-no-authority`. Masked root is exactly the G9
   `MASKED-ROOT` schema and recomputes the identical five coordinates, ten span
   observations, two preimage file descriptors, two postimage file descriptors,
   and H domain/payload; it cannot merely copy G9's root strings. Joins has exactly `:g9-lifecycle-id :e9-identity-receipt-id
@@ -352,12 +352,12 @@ backward from Q or E9:
   `:resolved-root`.
 
 Each external discharge uses artifact/schema version respectively
-`:gravity/sh07-b51-i9-integration-discharge-v1`,
-`:gravity/sh07-b51-g9-publication-discharge-v1`, and
-`:gravity/sh07-b51-p9-final-discharge-v1`, version 1. `self-id-omits` is always
+`:uniform/sh07-b51-i9-integration-discharge-v1`,
+`:uniform/sh07-b51-g9-publication-discharge-v1`, and
+`:uniform/sh07-b51-p9-final-discharge-v1`, version 1. `self-id-omits` is always
 `[[:discharge-id]]`; discharge ID is H under the matching artifact domain of
 the whole map without itself. `PHASE-EVIDENCE` has exactly `:schema :phase
-:row-plan-id :carriers`; schema is `:gravity/sh07-b51-phase-evidence-v1`, phase
+:row-plan-id :carriers`; schema is `:uniform/sh07-b51-phase-evidence-v1`, phase
 and row-plan ID equal the enclosing discharge, and carriers are the exact
 phase-specific map above. PHASE-EVIDENCE contains no enclosing discharge,
 enclosing discharge ID, or later object. `PRIOR-REF` has exactly `:phase
@@ -462,12 +462,12 @@ preservation receipt; both booleans are true.
 `TEST10-POST-I9-RESULT` has exactly `:schema :content :integration
 :runtime-discharge-id :i9-integration-receipt-id :oracles :preservation-root
 :replay-id :status :self-id-omits :result-id`. Schema is
-`:gravity/sh07-b51-test10-post-i9-result-v1`; content is C/T, integration is
+`:uniform/sh07-b51-test10-post-i9-result-v1`; content is C/T, integration is
 B/TB/BASE-PARENTS, and oracles are exactly two maps for `:main` then `:i9`
 with keys `:ordinal :role :oracle-id :applicability :basis :observation-id`.
 Applicability is `:preservation-replay`; bases are the frozen main baseline and
 C/T candidate. For oracle ordinal N, observation ID is
-`H([:gravity/sh07-b51-test10-preservation-observation-id-v1
+`H([:uniform/sh07-b51-test10-preservation-observation-id-v1
 {:ordinal N :role ROLE :basis BASIS :preserved-blobs PRESERVED-BLOBS}])`, where
 PRESERVED-BLOBS is the exact I9 integration receipt vector; no free observation
 ID is admitted. Status is
@@ -480,7 +480,7 @@ map without itself under its schema domain.
 :observed-deltas :unexpected-deltas :identity-receipt-object
 :generated-artifact-value-ids :tcb-delta :diagnostics-preserved
 :artifact-schemas-preserved :stage-advanced :self-id-omits :result-id`. Schema
-is `:gravity/sh07-b51-test13-post-i9-result-v1`; content is C/T; integration is
+is `:uniform/sh07-b51-test13-post-i9-result-v1`; content is C/T; integration is
 B/TB/BASE-PARENTS; expected and observed preserved paths are OWNED-C-PATHS;
 preserved blobs are the exact I9 receipt rows; observed and unexpected deltas
 are empty; the identity-receipt object is the exact E descriptor; the six
@@ -491,7 +491,7 @@ domain.
 
 `PHASE-PROVENANCE` has exactly `:phase :input-ids :output-ids :receipt-refs
 :provenance-root`; all vectors are ordered and nonempty and root is
-`H([:gravity/sh07-b51-phase-provenance-root-v1 MAP-WITHOUT-ROOT])`.
+`H([:uniform/sh07-b51-phase-provenance-root-v1 MAP-WITHOUT-ROOT])`.
 `OWNERSHIP-RESULT` has exactly `:stage :plan-id
 :owner :path-specs :paths :reservation :handoff :changed-paths :equal-to-plan`
 and binds the exact V9-OWNERSHIP-PLAN allocation; plan ID equals the plan's
@@ -516,7 +516,7 @@ are the exact resolved phase-owned path vector, descriptors are dense maps with
 exactly `:path :before :after :equal` whose before/after values have exactly
 `:commit :tree :mode :type :blob-oid :byte-count :raw-sha256`, every equality is
 true, and preservation root is
-`H([:gravity/sh07-b51-governance-preservation-root-v1
+`H([:uniform/sh07-b51-governance-preservation-root-v1
 {:paths PRESERVATION-PATHS :descriptors PRESERVATION-DESCRIPTORS}])`.
 Cleanup has exactly `:reservation-released :worktree-removed :branch-removed
 :finally-entered`; an earlier phase records only facts actually attained, and
@@ -571,8 +571,8 @@ and C11; BOOT1 through BOOT8; TEST10, TEST11, and TEST13;
 `docs/workstream-ledger-v2.md`;
 `contracts/workstream-ledger.json`;
 `contracts/verification-catalog.edn`;
-`bootstrap/gravity/src/gravity/checked_core.gravity`; and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`; and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 The lifecycle record must list every one of those inputs; aliases such as D1
 or BOOT7 mean their owning inventory documents, not this report.
 
@@ -588,31 +588,31 @@ unlisted row, blank binding, invented section, or disposition outside
 | Exact governing path(s) | Applicable sections and disposition | Mandatory V9 binding | Rejection |
 | --- | --- | --- | --- |
 | `AGENTS.md` | Source Language Boundary, Start Here, Source Of Truth, Implementation Principles, Agent Guardrails: Preventing Over-Engineering, Documentation Work, Validation, Working Discipline, Workstream Lifecycle And Integration; `:applies` | normative-document priority, Clojure-only bootstrap boundary, ownership, evidence, validation, and no-overclaim rules | `SH07-B51-CONTRACT-DISCHARGE` |
-| `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`; `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`; `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`; `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`; `docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md`; `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`; `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md` | Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | C/T/B/TB lineage, canonical-pipeline pass/fact/provenance records, safe-semantics nonclaims, evidence-kind labels, replay and invalidation IDs | `SH07-B51-CONTRACT-DISCHARGE` |
-| `docs/phase-01-core-language/011-l1-surface-syntax-specification.md` | Source Units, Requirements, Outputs and Artifacts, Diagnostics, Conformance Criteria; `:preserved` | root-relative `.gravity` paths, UTF-8 bytes, source IDs, syntax/spans/origins/metadata; no grammar change | `SH07-B51-GIT-INPUT-BLOB` |
+| `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`; `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md`; `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md`; `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`; `docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md`; `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`; `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md` | Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | C/T/B/TB lineage, canonical-pipeline pass/fact/provenance records, safe-semantics nonclaims, evidence-kind labels, replay and invalidation IDs | `SH07-B51-CONTRACT-DISCHARGE` |
+| `docs/phase-01-core-language/011-l1-surface-syntax-specification.md` | Source Units, Requirements, Outputs and Artifacts, Diagnostics, Conformance Criteria; `:preserved` | root-relative `.uform` paths, UTF-8 bytes, source IDs, syntax/spans/origins/metadata; no grammar change | `SH07-B51-GIT-INPUT-BLOB` |
 | `docs/phase-01-core-language/012-l2-core-language-semantics.md` | Core Forms, Evaluation Model, Requirements, Outputs and Artifacts, Diagnostics, Conformance Criteria; `:applies` | core semantics, left-to-right order, effects/capabilities/profile facts, core diagnostics and negative fixtures | `SH07-B51-EDGE-AUTHORITY` |
 | `docs/phase-06-compiler-architecture/081-c2-reader-implementation-design.md` | Requirements, Outputs and Artifacts, Source Unit Record, Incremental Hashing, Diagnostics, Conformance Criteria; `:applies` | source bytes/encoding/root ID/relative path/options/features; source/token/form/syntax hashes, source map and diagnostics | `SH07-B51-GIT-SNAPSHOT` |
 | `docs/phase-06-compiler-architecture/085-c6-ast-and-core-lowering-design.md` | Requirements, Outputs and Artifacts, Core Node Shape, Desugaring Trace, Evaluation Order, Core Verification, Diagnostics, Conformance Criteria; `:applies` | core AST, syntax-to-core map, trace, origins/facts/order, verifier report and mutations | `SH07-B51-EDGE-AUTHORITY` |
-| `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md` | Requirements, Outputs and Artifacts, Module Shape, Operation Schema, Metadata Tables, MIR Verification, Diagnostics, Conformance Criteria; `:not-applicable` | B5.1 ends at verified core; receipt proves no MIR, backend, or stage-support claim or artifact changed | `SH07-B51-CONTRACT-DISCHARGE` |
+| `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md` | Requirements, Outputs and Artifacts, Module Shape, Operation Schema, Metadata Tables, MIR Verification, Diagnostics, Conformance Criteria; `:not-applicable` | B5.1 ends at verified core; receipt proves no MIR, backend, or stage-support claim or artifact changed | `SH07-B51-CONTRACT-DISCHARGE` |
 | `docs/phase-15-bootstrap-and-self-hosting/203-boot1-bootstrap-strategy.md` | Stage Outline, Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | exact stage, trusted inputs, compiler lineage, environment and conformance | `SH07-B51-TRUSTED-TCB` |
 | `docs/phase-15-bootstrap-and-self-hosting/204-boot2-seed-compiler-design.md` | Implemented Subset, Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | implemented/excluded documents, host dependencies, runtime assumptions, source/compiler/backend/dependency hashes | `SH07-B51-TRUSTED-TCB` |
 | `docs/phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md` | Migration Order, Requirements, Outputs and Artifacts, Conformance Criteria; `:preserved` | module inputs/outputs/effects/facts/tests, `:meta` profile, diagnostic compatibility; no stage advance | `SH07-B51-CONTRACT-DISCHARGE` |
-| `docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md` | Module Rules, Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | closed module manifest, effects/capabilities, deterministic output, fact/provenance preservation, positive/negative/preservation tests | `SH07-B51-FORBIDDEN-VAR` |
+| `docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md` | Module Rules, Requirements, Outputs and Artifacts, Conformance Criteria; `:applies` | closed module manifest, effects/capabilities, deterministic output, fact/provenance preservation, positive/negative/preservation tests | `SH07-B51-FORBIDDEN-VAR` |
 | `docs/phase-15-bootstrap-and-self-hosting/207-boot5-stage-compatibility-matrix.md` | Matrix Columns, Requirements, Outputs and Artifacts, Conformance Criteria; `:preserved` | exact compatibility row and digest remain unchanged; no implied support or stage advancement | `SH07-B51-CONTRACT-DISCHARGE` |
 | `docs/phase-15-bootstrap-and-self-hosting/208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md`; `docs/phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md`; `docs/phase-15-bootstrap-and-self-hosting/210-boot8-bootstrap-artifact-provenance-specification.md` | Requirements, Outputs and Artifacts, Rejection Rules, Conformance Criteria; `:applies` | bound already-loaded launcher L plus fresh M/A/B topology, stage comparison, TCB delta, immutable provenance receipts, cleanup and replay | `SH07-B51-CHECKER-PROCESS` |
 | `docs/phase-14-testing-verification-and-conformance/199-test10-differential-testing-strategy.md` | Oracles, Requirements, Outputs and Artifacts, Rejection Rules, Conformance Criteria; `:applies` | A/B/main/I9 oracle identity/applicability, profile/target/backend/runtime/numeric mode, compared observables, diagnostics, permitted divergence and reproducers | `SH07-B51-NORMALIZE-DIVERGENCE` |
 | `docs/phase-14-testing-verification-and-conformance/200-test11-formal-semantics-and-verification-plan.md` | Requirements, Outputs and Artifacts, Rejection Rules, Conformance Criteria; `:applies` | assumptions, trusted basis, checker/version/input/claim IDs, invalidation and counterexamples; E9 labels these validation receipts, not formal proof | `SH07-B51-PROOF-SCOPE` |
 | `docs/phase-14-testing-verification-and-conformance/202-test13-self-hosting-validation-plan.md` | Stages, Requirements, Outputs and Artifacts, Rejection Rules, Conformance Criteria; `:preserved` | exact stage/trusted inputs/generated artifacts/source/compiler/lock/target/output identities, expected deltas and TCB delta; no stage advancement | `SH07-B51-PROOF-SCOPE` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn` | whole document with no Markdown headings; `:applies` only within its declared B47/B15 scope | active status, fresh authoritative process, nonauthoritative iteration cache, source/checked-core rechecks, verifier/catalog IDs, immutable receipts, bounds/cache key and cleanup | `SH07-B51-PROOF-SCOPE` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn` | whole document with no Markdown headings; `:applies` only within its declared B47/B15 scope | active status, fresh authoritative process, nonauthoritative iteration cache, source/checked-core rechecks, verifier/catalog IDs, immutable receipts, bounds/cache key and cleanup | `SH07-B51-PROOF-SCOPE` |
 | `docs/self-hosting-slice-backlog.md`; `docs/self-hosting-slice-ownership.edn` | Countable Backlog, Dependency Waves and Parallel Ownership, Progress Accounting, Outputs and Artifacts, Conformance Criteria for the Markdown document; whole ownership EDN document with no Markdown headings; `:applies` | SH-07 remains partial; exact I9/E9/G9/P9 owner/path/reservation/handoff; core/evaluation/arity/mutation/recursion/exception/pattern exit gate remains open | `SH07-B51-OWNER` |
-| `contracts/verification-catalog.edn`; `bootstrap/gravity/src/gravity/checked_core.gravity`; `docs/workstream-governance.md`; `contracts/workstream-governance.json`; `docs/workstream-ledger-v2.md`; `contracts/workstream-ledger.json` | whole catalog EDN, checked-core Gravity, governance JSON, and ledger manifest documents with no Markdown headings; `## Lifecycle` and `## Admission` for governance Markdown; the ledger-v2 manifest-linkage requirements for ledger Markdown; `:applies` | exact C object identities, catalog schema/version/authority, literal `sh07-checked-core` module and applicable route records, checked-core revision, lifecycle/ledger state transitions, review/admission receipts and final cleanup | `SH07-B51-VERIFY-CATALOG` |
+| `contracts/verification-catalog.edn`; `bootstrap/uniform/src/uniform/checked_core.uform`; `docs/workstream-governance.md`; `contracts/workstream-governance.json`; `docs/workstream-ledger-v2.md`; `contracts/workstream-ledger.json` | whole catalog EDN, checked-core Uniform, governance JSON, and ledger manifest documents with no Markdown headings; `## Lifecycle` and `## Admission` for governance Markdown; the ledger-v2 manifest-linkage requirements for ledger Markdown; `:applies` | exact C object identities, catalog schema/version/authority, literal `sh07-checked-core` module and applicable route records, checked-core revision, lifecycle/ledger state transitions, review/admission receipts and final cleanup | `SH07-B51-VERIFY-CATALOG` |
 
 The following obligations apply and cannot be discharged by a Git hash alone:
 
 - L1/L2 and C6 require the original source order, authentic owning
   top-level definition/root, checked-core revision, core/error-exit shape,
   origin, and diagnostic semantics to survive lowering. V9 binds the exact C
-  blobs for L1/L2, `checked_core.gravity`, the seven B5.1 modules, and compiler
+  blobs for L1/L2, `checked_core.uform`, the seven B5.1 modules, and compiler
   emitter, and carries their source IDs, spans, owners, roots, and fact digests
   through both independent checker products.
 - C11 is explicitly not applicable because B5.1 ends at verified core. E9
@@ -622,10 +622,10 @@ The following obligations apply and cannot be discharged by a Git hash alone:
   snapshots. Every authoritative acquisition has exact C/T prechecks and
   postchecks, blob OID, byte count, raw SHA-256, strict UTF-8 decode, and one
   governed event; no live-worktree source byte is accepted at runtime.
-- BOOT1-BOOT5 require the seed boundary, stage direction, Gravity coding
+- BOOT1-BOOT5 require the seed boundary, stage direction, Uniform coding
   surface, compiler-stage compatibility, and checked-core revision to be
   explicit. The trusted-runtime manifest binds the exact seed/JVM/classpath
-  surface; no Clojure helper becomes Gravity semantic authority.
+  surface; no Clojure helper becomes Uniform semantic authority.
 - BOOT6-BOOT8 require fresh authoritative processes, reproducible stage
   comparison, trusting-trust boundaries, immutable receipts, and artifact
   provenance. Launcher L, coordinator M, checker A, and checker B are bound by
@@ -640,10 +640,10 @@ The following obligations apply and cannot be discharged by a Git hash alone:
 
 At each precheck and postcheck the verifier reads the C blob for
 `contracts/verification-catalog.edn`, the C blob for
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`, and the
-C blob for `bootstrap/gravity/src/gravity/checked_core.gravity`. It records
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`, and the
+C blob for `bootstrap/uniform/src/uniform/checked_core.uform`. It records
 their path, mode `100644`, blob OID, byte count, and raw SHA-256. Catalog
-validation binds schema `:gravity/verification-catalog-v1`, version 1, its
+validation binds schema `:uniform/verification-catalog-v1`, version 1, its
 declared authority flags, the literal `sh07-checked-core` module record, and
 the exact applicable route records; V9 does not invent a catalog verifier-root
 field. The three postcheck rows must equal the
@@ -669,16 +669,16 @@ governed projection has exactly twelve blobs, in this order:
 | ---: | --- | ---: | --- |
 | 0 | `:l1-contract` | absent | `docs/phase-01-core-language/011-l1-surface-syntax-specification.md` |
 | 1 | `:l2-contract` | absent | `docs/phase-01-core-language/012-l2-core-language-semantics.md` |
-| 2 | `:checked-core` | absent | `bootstrap/gravity/src/gravity/checked_core.gravity` |
-| 3 | `:module` | 0 | `bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity` |
-| 4 | `:module` | 1 | `bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity` |
-| 5 | `:module` | 2 | `bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity` |
-| 6 | `:module` | 3 | `bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity` |
-| 7 | `:module` | 4 | `bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity` |
-| 8 | `:module` | 5 | `bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity` |
-| 9 | `:module` | 6 | `bootstrap/gravity/src/gravity/sh07_b51/root8.gravity` |
-| 10 | `:compiler` | absent | `bootstrap/gravity/p15_s23/compiler.gravity` |
-| 11 | `:emitter` | absent | `bootstrap/gravity/p15_s23/emitter.gravity` |
+| 2 | `:checked-core` | absent | `bootstrap/uniform/src/uniform/checked_core.uform` |
+| 3 | `:module` | 0 | `bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform` |
+| 4 | `:module` | 1 | `bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform` |
+| 5 | `:module` | 2 | `bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform` |
+| 6 | `:module` | 3 | `bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform` |
+| 7 | `:module` | 4 | `bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform` |
+| 8 | `:module` | 5 | `bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform` |
+| 9 | `:module` | 6 | `bootstrap/uniform/src/uniform/sh07_b51/root8.uform` |
+| 10 | `:compiler` | absent | `bootstrap/uniform/p15_s23/compiler.uform` |
+| 11 | `:emitter` | absent | `bootstrap/uniform/p15_s23/emitter.uform` |
 
 The plan-linker component is zero-based load ordinal 808, physical line 810.
 Forms 13-16 define exactly these literal holes:
@@ -694,7 +694,7 @@ zero-based load ordinal 812, physical line 814. Form 59 defines the fifth hole,
 `p15-s23-sh07-b51-authoritative-linked-carrier-value-v4`.
 
 The only valid C preimage has the exact keyword
-`:gravity/provisional-no-authority` as all five RHS values. The only valid P9
+`:uniform/provisional-no-authority` as all five RHS values. The only valid P9
 postimage has four `sha256:` strings with 64 lowercase hex digits and exactly
 `(quote <carrier>)`, where `<carrier>` is strict plain EDN accepted by
 `p15-s23-sh07-b51-linked-carrier-v4-valid?` and its values equal
@@ -706,7 +706,7 @@ reader form, or a carrier not reconstructed by the named builder reject.
 ## Governed source session
 
 I9 makes
-`gravity.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products` the
+`uniform.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products` the
 only new public bootstrap Var. Its session token, event dispatcher, object
 reader, and checked-product cache are private and dynamically scoped by the
 wrapper; a caller cannot install, replace, or reuse them. Its exact public
@@ -722,7 +722,7 @@ argument exists.
 
 ```clojure
 RECEIPTED-BUNDLE-CORE-PRODUCTS =
-  gravity.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products(C,T)
+  uniform.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products(C,T)
 ```
 
 One session prefetches the exact twelve C blobs above, in order, and strictly
@@ -774,9 +774,9 @@ state, no untracked files, and full projection: exactly 12 prechecks, 12
 postchecks, and zero runtime-object checks. Runtime derives equal C/T from the
 E9 certificate/carrier and performs exactly 12 object prechecks and 12 object
 postchecks, with zero evidence-worktree checks. It ignores current main HEAD,
-index, worktree, ref, and all live `.gravity` source bytes. Its Clojure/JVM/JAR
+index, worktree, ref, and all live `.uform` source bytes. Its Clojure/JVM/JAR
 executable substrate is the separately bound trusted-runtime TCB below, not
-Gravity evidence authority. Arbitrary wrapper output grants no
+Uniform evidence authority. Arbitrary wrapper output grants no
 authority; a private 00947 load-local gate validates carrier, pins, receipt,
 and session identity. G9 is static publication proof, never runtime input.
 The clean C source worktree is never the evidence publication worktree. In
@@ -797,14 +797,14 @@ exactly 1480.
 ## Independent checker processes
 
 L is the narrow already-loaded host launcher in
-`gravity.tools.sh07-b51-git-evidence`. L may locate `/usr/bin/git`, validate the
+`uniform.tools.sh07-b51-git-evidence`. L may locate `/usr/bin/git`, validate the
 clean C worktree, read immutable Git objects, materialize the four-entry
 C-derived classpath, and construct exactly one M `ProcessBuilder`. L may not
 load the M, A, B, bootstrap, checker, or materializer namespaces; its only
 additional project closure is the shared V9 codec plus its exact canonical and
 digest leaves defined below. L validates those three C blobs and its own
 launcher blob before using the codec. It may not decode a
-Gravity source blob, compute a checker product, or author a semantic payload.
+Uniform source blob, compute a checker product, or author a semantic payload.
 It is explicitly authorized to perform only the nonsemantic closure work needed
 after M exits: reconstruct PRE from immutable C objects, validate M's closed
 response and six staged payload descriptors, run the literal contract-discharge
@@ -816,12 +816,12 @@ and fails closed. Its source
 closure, argv, environment, Git observations, classpath
 materialization, process handle, bounded stdout/stderr capture, and cleanup
 are recorded in `LAUNCHER-RECEIPT`. L is a declared local TCB boundary, never
-Gravity semantic or evidence authority.
+Uniform semantic or evidence authority.
 
 M is a fresh coordinator JVM launched by L from the exact C-derived classpath
 through the minimal
-`gravity.tools.sh07-b51-attempt32-coordinator-child` entrypoint at
-`bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj`.
+`uniform.tools.sh07-b51-attempt32-coordinator-child` entrypoint at
+`bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj`.
 That entrypoint has no project namespace in its `ns :require`; it uses only
 `clojure.core`, `clojure.edn`, `clojure.string`, and Java platform classes for
 its entry preflight. Before any dynamic project load it validates actual
@@ -840,25 +840,25 @@ no code may intern, read, resolve, or invoke that string. The current direct req
 This rule covers every helper M loads before or during the run.
 
 The only child entrypoint is
-`gravity.tools.sh07-b51-attempt32-checker-child`, at
-`bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj`.
+`uniform.tools.sh07-b51-attempt32-checker-child`, at
+`bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj`.
 Its `ns` form requires no project namespace. It performs the same two-stage
 literal-CP/pre-manifest-TCB then shared-codec/canonical-manifest preflight as
 M. After strict
 request/process validation it lazily loads the C-bound
-`gravity.bootstrap` product constructor and then exactly one checker mapping:
+`uniform.bootstrap` product constructor and then exactly one checker mapping:
 
 | CLI role | EDN role | Checker namespace |
 | --- | --- | --- |
-| `producer-census` | `:producer-census` | `gravity.tools.sh07-b51-attempt30-producer-census` |
-| `independent-verifier-census` | `:independent-verifier-census` | `gravity.tools.sh07-b51-attempt30-independent-census` |
+| `producer-census` | `:producer-census` | `uniform.tools.sh07-b51-attempt30-producer-census` |
+| `independent-verifier-census` | `:independent-verifier-census` | `uniform.tools.sh07-b51-attempt30-independent-census` |
 
 An A child referencing or loading B, or B referencing or loading A, rejects in
 its loaded-namespace and source-closure receipt.
 
 The request deliberately carries C/T and roots rather than M-built semantic
 products. Each child opens its own twelve-blob governed C/T session, invokes
-`gravity.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products` to
+`uniform.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products` to
 construct its complete `:m0s`, `:m1`, `:m2s`, `:bundle-core`,
 `:source-forms`, and `:module-transactions` envelope, finalizes that session,
 and only then invokes its one
@@ -958,16 +958,16 @@ process receipt construction.
 `PRE-MANIFEST-TCB` has exactly `:entrypoint :codec-tcb`, not a permission to
 load an arbitrary helper. Entrypoint is the M coordinator-child or A/B
 checker-child row. `CODEC-TCB` is the exact three-row vector, in load order,
-for `bootstrap/clojure/src/gravity/c2_artifact_identity/canonical.clj`,
-`bootstrap/clojure/src/gravity/digest.clj`, and
-`bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj`. Each row has
+for `bootstrap/clojure/src/uniform/c2_artifact_identity/canonical.clj`,
+`bootstrap/clojure/src/uniform/digest.clj`, and
+`bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj`. Each row has
 exactly `:ordinal :path :namespace
 :mode :blob-oid :byte-count :raw-sha256 :materialized-raw-sha256
 :requires-project-namespaces`. Mode is `"100644"`; OID/count/raw SHA are read
 from exact C/T Git objects; materialized raw SHA must equal the object raw SHA.
 The entrypoint, canonical, and digest rows have an empty project-require vector.
 The codec row has exactly
-`[gravity.c2-artifact-identity.canonical gravity.digest]`, in that order.
+`[uniform.c2-artifact-identity.canonical uniform.digest]`, in that order.
 
 The already-loaded entrypoint performs this check using only Clojure core/EDN,
 Java NIO, `MessageDigest`, and the already-validated absolute Git executable.
@@ -982,9 +982,9 @@ launcher, codec, canonical, and digest. A hidden transitive namespace, loading
 before row validation, alternate source blob, or disagreement between the
 pre-manifest rows and the full manifest rejects with
 `SH07-B51-TRUSTED-TCB`. `CODEC-TCB` itself has exactly `:schema :load-order
-:members`, schema `:gravity/sh07-b51-codec-tcb-v1`, load order
-`[gravity.c2-artifact-identity.canonical gravity.digest
-gravity.tools.sh07-b51-v9-codec]`, and members equal its three rows.
+:members`, schema `:uniform/sh07-b51-codec-tcb-v1`, load order
+`[uniform.c2-artifact-identity.canonical uniform.digest
+uniform.tools.sh07-b51-v9-codec]`, and members equal its three rows.
 
 L's closed publication input has exactly `:mode :source-worktree
 :publication-worktree :existing-evidence :staging-root
@@ -1009,7 +1009,7 @@ Exact M argv, constructed by L without a shell, is:
  "-Duser.language=en" "-Duser.country=US" "-Duser.timezone=UTC"
  "-Djava.awt.headless=true" "-Dclojure.main.report=stderr"
  "-Duser.home=/nonexistent" "-cp" CP "clojure.main" "-m"
- "gravity.tools.sh07-b51-attempt32-coordinator-child"
+ "uniform.tools.sh07-b51-attempt32-coordinator-child"
  "--snapshot-commit" C "--snapshot-tree" T
  "--completed-at" "1970-01-01T00:00:00Z"
  "--evidence-relative-root" EVIDENCE-ROOT
@@ -1052,7 +1052,7 @@ Exact A argv:
  "-Duser.language=en" "-Duser.country=US" "-Duser.timezone=UTC"
  "-Djava.awt.headless=true" "-Dclojure.main.report=stderr"
  "-Duser.home=/nonexistent" "-cp" CP "clojure.main" "-m"
- "gravity.tools.sh07-b51-attempt32-checker-child"
+ "uniform.tools.sh07-b51-attempt32-checker-child"
  "--role" "producer-census"]
 ```
 
@@ -1081,7 +1081,7 @@ L uses that identical closed environment for M. `LAUNCHER-RECEIPT` has exactly
 :m-process-handle-id :m-process :m-process-join :m-response-transport
 :m-response-byte-count :m-response-raw-sha256 :m-response-preimage-id
 :classpath-postcheck :publication :cleanup :contract-validation :receipt-id`. Schema is
-`:gravity/sh07-b51-launcher-receipt-v1`; launcher source closure is the closed
+`:uniform/sh07-b51-launcher-receipt-v1`; launcher source closure is the closed
 SOURCE-CLOSURE containing only the launcher and the three-member codec TCB;
 pre-manifest-tcb and eligibility-check are the exact closed maps above; publication
 input is L's closed mode/source/publication/existing/staging input; launcher process
@@ -1128,7 +1128,7 @@ same caps and deadline/forced-termination rules used for A and B.
 M's successful stdout is one canonical closed response with exactly `:schema
 :status :content :payload-descriptors :staging-receipt
 :coordinator-receipt :source-read-receipt :counters :transport`. Schema is
-`:gravity/sh07-b51-m-response-v1`, status is `:accepted`, content is exactly
+`:uniform/sh07-b51-m-response-v1`, status is `:accepted`, content is exactly
 `{:commit C :tree T}`, payload descriptors are the six non-receipt E9 rows,
 and `:staging-receipt` binds the private
 symlink-free stage root. It has exactly `:staging-path :evidence-relative-root
@@ -1163,10 +1163,10 @@ The six `PAYLOAD-DESCRIPTOR` rows are ordered exactly as
 [4 "certificate-pair.edn" :certificate-pair]
 [5 "linked-carrier-v4-candidate.edn" :linked-carrier]]`. Each row has exactly
 `:ordinal :name :kind :relative-path :wire-codec :byte-count :raw-sha256
-:value-id`. Wire codec is `:gravity/sh07-b51-edn-wire-v1`; relative path is the
+:value-id`. Wire codec is `:uniform/sh07-b51-edn-wire-v1`; relative path is the
 validated E9 root plus name; byte count is `alength(W(V))`; raw SHA is
 `R(W(V))`; and value ID is
-`H([:gravity/sh07-b51-staged-payload-value-v1 {:ordinal N :name NAME :kind KIND
+`H([:uniform/sh07-b51-staged-payload-value-v1 {:ordinal N :name NAME :kind KIND
 :value V}])`. No blob OID exists before E9. An E9 object descriptor adds
 exactly `:mode "100644" :type "blob" :blob-oid OID` and requires Git blob
 bytes to equal W(V).
@@ -1183,15 +1183,15 @@ the exact schemas above; no open `:counters` or descriptor slot remains.
 :predicate-spec-id :pre-discharge-id :runtime-input-ids :result-count
 :result-root :status`. Validator source is L's C object descriptor;
 predicate-spec ID is
-`H([:gravity/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])`;
+`H([:uniform/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])`;
 runtime input IDs are the six payload value IDs followed by M/A/B receipt IDs
 and `LAUNCHER-VALIDATION-INPUT-ID`. `LAUNCHER-VALIDATION-INPUT` is
 `N-LAUNCHER-VALIDATION-INPUT`, the exact normalized LAUNCHER-RECEIPT projection
 omitting only `:contract-validation` and `:receipt-id`; its ID is
-`H([:gravity/sh07-b51-launcher-validation-input-v1
+`H([:uniform/sh07-b51-launcher-validation-input-v1
 LAUNCHER-VALIDATION-INPUT])`. It is fixed before validation begins and contains
 no test result or discharge. Result count is 19; result root is
-`H([:gravity/sh07-b51-contract-test-result-root-v1 CONTRACT-TEST-RESULTS])`;
+`H([:uniform/sh07-b51-contract-test-result-root-v1 CONTRACT-TEST-RESULTS])`;
 and status is `:passed`. This field is part of the normalized launcher receipt
 and therefore of E9 identity. Missing, extra, reordered, or unexecuted
 predicates reject before RUNTIME-CONTRACT-DISCHARGE can be constructed.
@@ -1229,19 +1229,19 @@ is semantic authority.
 Every phrase in this report of the form "the canonical hash under DOMAIN of
 PAYLOAD" is normative shorthand for the exact function `H([DOMAIN PAYLOAD])`.
 `H`, `W`, and `R` are the three public functions of the new shared leaf
-`gravity.tools.sh07-b51-v9-codec` at
-`bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj`. L, M, A, and B
+`uniform.tools.sh07-b51-v9-codec` at
+`bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj`. L, M, A, and B
 load this same C-bound leaf; no participant defines, copies, wraps, or selects a
 second encoder or digest implementation. The codec statically requires only
-`clojure.core`, `gravity.c2-artifact-identity.canonical`, and
-`gravity.digest`. It is never a hash of PAYLOAD alone and never a caller's
+`clojure.core`, `uniform.c2-artifact-identity.canonical`, and
+`uniform.digest`. It is never a hash of PAYLOAD alone and never a caller's
 choice of serializer. The later full identity manifest is the exact C/T Git
 object closure containing
-`bootstrap/clojure/src/gravity/c2_artifact_identity.clj`,
-`bootstrap/clojure/src/gravity/c2_artifact_identity/canonical.clj`, and
-`bootstrap/clojure/src/gravity/digest.clj`. Their mode, blob OID, byte count,
+`bootstrap/clojure/src/uniform/c2_artifact_identity.clj`,
+`bootstrap/clojure/src/uniform/c2_artifact_identity/canonical.clj`, and
+`bootstrap/clojure/src/uniform/digest.clj`. Their mode, blob OID, byte count,
 and raw SHA-256 are recorded in every A/B/M TCB and verified before and after
-each process. `gravity.c2-artifact-identity` is not a member of
+each process. `uniform.c2-artifact-identity` is not a member of
 `PRE-MANIFEST-TCB` or `CODEC-TCB`; only the canonical leaf and digest are in the
 three-member pre-manifest codec closure, and the facade is admitted later by
 the full identity manifest.
@@ -1250,10 +1250,10 @@ the full identity manifest.
 
 ```clojure
 (letfn [(rcv [x]
-          (gravity.c2-artifact-identity.canonical/reader-canonical-value
+          (uniform.c2-artifact-identity.canonical/reader-canonical-value
            rcv x))]
-  (gravity.c2-artifact-identity.canonical/reader-canonical-hash
-   gravity.digest/sha256-hex rcv v))
+  (uniform.c2-artifact-identity.canonical/reader-canonical-hash
+   uniform.digest/sha256-hex rcv v))
 ```
 
 It recursively projects maps, sets, vectors, and sequences with
@@ -1262,7 +1262,7 @@ entries exactly as the C implementation does; then binds `*print-length*` and
 `*print-level*` to nil and `*print-meta*` to true, applies `pr-str`, hashes the
 resulting UTF-8 bytes with SHA-256, renders 64 lowercase hexadecimal digits,
 and prefixes `sha256:`. `H` and
-`gravity.bootstrap/reader-canonical-hash` must return byte-identical strings
+`uniform.bootstrap/reader-canonical-hash` must return byte-identical strings
 for every admitted identity preimage and every mutation fixture. Maps with an
 extra or omitted key, a non-vector domain wrapper, metadata drift, alternate
 map/set ordering, alternate scalar spelling, platform-default encoding,
@@ -1271,16 +1271,16 @@ unprefixed digest, or a different omission set reject.
 In compact notation, `H(v) = "sha256:" +
 lowercaseHex(SHA256(UTF8(pr-str(RCV(v)))))` under those exact dynamic print
 bindings. The bound C closure also contains and records
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00798-reader-canonical-value.clj`,
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00799-c2-artifact-identity-ops.clj`,
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/compiler/00801-c2-artifact-identity-call.clj`,
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00802-reader-canonical-value.clj`,
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00798-reader-canonical-value.clj`,
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00799-c2-artifact-identity-ops.clj`,
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00801-c2-artifact-identity-call.clj`,
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00802-reader-canonical-value.clj`,
 the corresponding ordered rows in
-`bootstrap/clojure/src/gravity/bootstrap_impl/load_order.edn`, and the SH-07
+`bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn`, and the SH-07
 declarations/runtime in
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj`
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj`
 and
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj`.
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj`.
 Facade interposition, a
 second encoder, reordered load entries, or disagreement among these composed
 paths and the canonical leaf rejects.
@@ -1298,7 +1298,7 @@ reproduces `v`, and reproduces `W(v)`
 byte-for-byte. Every V9 E9 and G9 EDN blob and every IPC request/response is
 exactly `W(v)`; no prose-only "canonical EDN" encoding is permitted. Raw byte
 identity is the codec's `R(b) = "sha256:" +
-gravity.digest/sha256-bytes-hex(b)`. Every field named `:sha256` or
+uniform.digest/sha256-bytes-hex(b)`. Every field named `:sha256` or
 `*-sha256` is explicitly either `R(bytes)` or an `H` identity in its closed
 schema; an untyped SHA field rejects. L and every fresh M/A/B process run the same
 closed parity vector for every H, W, and R identity family before evidence is
@@ -1312,7 +1312,7 @@ encoded values before W or H is evaluated.
 
 Raw blob, stdin, stdout, and stderr SHA-256 fields are deliberately different:
 they hash the literal byte arrays with
-`gravity.digest/sha256-bytes-hex` and add the `sha256:` prefix. They never use
+`uniform.digest/sha256-bytes-hex` and add the `sha256:` prefix. They never use
 the reader-canonical projection. This distinction is part of every receipt and
 mutation fixture.
 
@@ -1323,165 +1323,165 @@ right-hand side of its named H equation in this report.
 
 | Identity | Domain | Payload |
 | --- | --- | --- |
-| classpath manifest root | `:gravity/sh07-b51-classpath-manifest-root-v1` | exact ordered classpath manifest rows |
-| C2 project-root ID | `:gravity/sh07-b51-c2-project-root-id-v1` | exact C/T-bound explicit C2 project scope |
-| loaded namespace root | `:gravity/sh07-b51-loaded-namespace-root-v1` | closed loaded-namespace map with `:root` omitted |
-| host surface root | `:gravity/sh07-b51-host-surface-root-v1` | closed host-surface map with `:root` omitted |
-| source closure root | `:gravity/sh07-b51-source-closure-root-v1` | closed SOURCE-CLOSURE map with `:root` omitted |
-| source descriptor root | `:gravity/sh07-b51-source-descriptors-root-v1` | exact ordered descriptor vector |
-| I9 preservation root | `:gravity/sh07-b51-i9-preservation-root-v1` | exact UTF-8-byte-sorted C/B preserved-blob vector |
-| source event root | `:gravity/sh07-b51-source-event-root-v1` | exact dense event vector |
-| source event product ID | `:gravity/sh07-b51-source-event-product-id-v1` | exact event coordinate plus parsed consumer product |
-| request ID | `:gravity/sh07-b51-checker-request-id-v1` | exact closed request map |
-| argv ID | `:gravity/sh07-b51-process-argv-id-v1` | exact argv string vector |
-| response preimage ID | `:gravity/sh07-b51-response-preimage-id-v1` | exact closed response with only `[:transport :response-preimage-id]` omitted |
-| process handle ID | `:gravity/sh07-b51-process-handle-coordinate-id-v1` | the exact closed coordinate printed below; M has nil request ID |
-| coordinator event ID | `:gravity/sh07-b51-coordinator-event-id-v1` | one event row with only `:event-id` omitted |
-| coordinator event root | `:gravity/sh07-b51-coordinator-event-root-v1` | exact 11-row event vector |
-| source session ID | `:gravity/sh07-b51-governed-source-session-id-v1` | the exact closed session map printed below |
-| TCB manifest ID | `:gravity/sh07-b51-checker-child-tcb-manifest-v1` | closed TCB map with only `:manifest-id` omitted |
-| masked source root | `:gravity/sh07-b51-masked-source-root-v1` | exact ordered path/load/form/owner/delimiter/adjacent-byte projection with only the five RHS values masked |
-| normalized payload semantic root | `:gravity/sh07-b51-payload-semantic-root-v1` | exact ordered six parsed sibling payload projections after receipt-only replacement |
-| launcher receipt ID | `:gravity/sh07-b51-launcher-receipt-id-v1` | normalized launcher receipt with only `:receipt-id` omitted |
-| evidence receipt ID | `:gravity/sh07-b51-checker-process-identity-receipt-id-v1` | normalized whole evidence receipt with only `:receipt-id` omitted |
-| contract document event root | `:gravity/sh07-b51-contract-document-event-root-v1` | exact dense 33-row contract-read event vector |
-| contract row-plan ID | `:gravity/sh07-b51-contract-row-plan-id-v1` | exact literal 19-row plan vector |
-| pre-evidence discharge ID | `:gravity/sh07-b51-pre-evidence-contract-discharge-v1` | exact C/T-only pre-discharge with only `:discharge-id` omitted |
-| runtime discharge ID | `:gravity/sh07-b51-runtime-contract-discharge-v1` | exact post-Q runtime discharge with only `:discharge-id` omitted |
-| post-I9 row root | `:gravity/sh07-b51-post-i9-resolved-row-root-v1` | exact dense post-I9 resolved row vector |
-| post-G9 row root | `:gravity/sh07-b51-post-g9-resolved-row-root-v1` | exact dense post-G9 resolved row vector |
-| post-P9 row root | `:gravity/sh07-b51-post-p9-resolved-row-root-v1` | exact dense post-P9 resolved row vector |
-| post-I9 discharge ID | `:gravity/sh07-b51-i9-integration-discharge-v1` | exact post-I9 discharge with only `:discharge-id` omitted |
-| post-G9 discharge ID | `:gravity/sh07-b51-g9-publication-discharge-v1` | exact post-G9 discharge with only `:discharge-id` omitted |
-| post-P9 discharge ID | `:gravity/sh07-b51-p9-final-discharge-v1` | exact post-P9 discharge with only `:discharge-id` omitted |
-| evidence-eligibility receipt ID | `:gravity/sh07-b51-evidence-eligibility-receipt-v2` | exact external receipt with only `:receipt-id` omitted |
-| I9 integration receipt ID | `:gravity/sh07-b51-i9-integration-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
-| G9 lifecycle receipt ID | `:gravity/sh07-b51-g9-lifecycle-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
-| A9 lifecycle receipt ID | `:gravity/sh07-b51-a9-lifecycle-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
-| P9 publication receipt ID | `:gravity/sh07-b51-p9-pin-publication-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
+| classpath manifest root | `:uniform/sh07-b51-classpath-manifest-root-v1` | exact ordered classpath manifest rows |
+| C2 project-root ID | `:uniform/sh07-b51-c2-project-root-id-v1` | exact C/T-bound explicit C2 project scope |
+| loaded namespace root | `:uniform/sh07-b51-loaded-namespace-root-v1` | closed loaded-namespace map with `:root` omitted |
+| host surface root | `:uniform/sh07-b51-host-surface-root-v1` | closed host-surface map with `:root` omitted |
+| source closure root | `:uniform/sh07-b51-source-closure-root-v1` | closed SOURCE-CLOSURE map with `:root` omitted |
+| source descriptor root | `:uniform/sh07-b51-source-descriptors-root-v1` | exact ordered descriptor vector |
+| I9 preservation root | `:uniform/sh07-b51-i9-preservation-root-v1` | exact UTF-8-byte-sorted C/B preserved-blob vector |
+| source event root | `:uniform/sh07-b51-source-event-root-v1` | exact dense event vector |
+| source event product ID | `:uniform/sh07-b51-source-event-product-id-v1` | exact event coordinate plus parsed consumer product |
+| request ID | `:uniform/sh07-b51-checker-request-id-v1` | exact closed request map |
+| argv ID | `:uniform/sh07-b51-process-argv-id-v1` | exact argv string vector |
+| response preimage ID | `:uniform/sh07-b51-response-preimage-id-v1` | exact closed response with only `[:transport :response-preimage-id]` omitted |
+| process handle ID | `:uniform/sh07-b51-process-handle-coordinate-id-v1` | the exact closed coordinate printed below; M has nil request ID |
+| coordinator event ID | `:uniform/sh07-b51-coordinator-event-id-v1` | one event row with only `:event-id` omitted |
+| coordinator event root | `:uniform/sh07-b51-coordinator-event-root-v1` | exact 11-row event vector |
+| source session ID | `:uniform/sh07-b51-governed-source-session-id-v1` | the exact closed session map printed below |
+| TCB manifest ID | `:uniform/sh07-b51-checker-child-tcb-manifest-v1` | closed TCB map with only `:manifest-id` omitted |
+| masked source root | `:uniform/sh07-b51-masked-source-root-v1` | exact ordered path/load/form/owner/delimiter/adjacent-byte projection with only the five RHS values masked |
+| normalized payload semantic root | `:uniform/sh07-b51-payload-semantic-root-v1` | exact ordered six parsed sibling payload projections after receipt-only replacement |
+| launcher receipt ID | `:uniform/sh07-b51-launcher-receipt-id-v1` | normalized launcher receipt with only `:receipt-id` omitted |
+| evidence receipt ID | `:uniform/sh07-b51-checker-process-identity-receipt-id-v1` | normalized whole evidence receipt with only `:receipt-id` omitted |
+| contract document event root | `:uniform/sh07-b51-contract-document-event-root-v1` | exact dense 33-row contract-read event vector |
+| contract row-plan ID | `:uniform/sh07-b51-contract-row-plan-id-v1` | exact literal 19-row plan vector |
+| pre-evidence discharge ID | `:uniform/sh07-b51-pre-evidence-contract-discharge-v1` | exact C/T-only pre-discharge with only `:discharge-id` omitted |
+| runtime discharge ID | `:uniform/sh07-b51-runtime-contract-discharge-v1` | exact post-Q runtime discharge with only `:discharge-id` omitted |
+| post-I9 row root | `:uniform/sh07-b51-post-i9-resolved-row-root-v1` | exact dense post-I9 resolved row vector |
+| post-G9 row root | `:uniform/sh07-b51-post-g9-resolved-row-root-v1` | exact dense post-G9 resolved row vector |
+| post-P9 row root | `:uniform/sh07-b51-post-p9-resolved-row-root-v1` | exact dense post-P9 resolved row vector |
+| post-I9 discharge ID | `:uniform/sh07-b51-i9-integration-discharge-v1` | exact post-I9 discharge with only `:discharge-id` omitted |
+| post-G9 discharge ID | `:uniform/sh07-b51-g9-publication-discharge-v1` | exact post-G9 discharge with only `:discharge-id` omitted |
+| post-P9 discharge ID | `:uniform/sh07-b51-p9-final-discharge-v1` | exact post-P9 discharge with only `:discharge-id` omitted |
+| evidence-eligibility receipt ID | `:uniform/sh07-b51-evidence-eligibility-receipt-v2` | exact external receipt with only `:receipt-id` omitted |
+| I9 integration receipt ID | `:uniform/sh07-b51-i9-integration-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
+| G9 lifecycle receipt ID | `:uniform/sh07-b51-g9-lifecycle-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
+| A9 lifecycle receipt ID | `:uniform/sh07-b51-a9-lifecycle-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
+| P9 publication receipt ID | `:uniform/sh07-b51-p9-pin-publication-receipt-v1` | exact external receipt with only `:receipt-id` omitted |
 
 `V9-TAG-REGISTRY` is the unsigned-UTF-8-sorted, duplicate-free vector below. It
 contains every V9 H domain plus schema, artifact, codec, and policy tags; mere
 membership does not make a tag an H domain.
 
 ```clojure
-[:gravity/sh07-b51-a9-lifecycle-receipt-v1
- :gravity/sh07-b51-authentic-lowering-witness-v1
- :gravity/sh07-b51-boot2-compiler-id-v1
- :gravity/sh07-b51-boot2-source-id-v1
- :gravity/sh07-b51-boot2-witness-v1
- :gravity/sh07-b51-boot3-witness-v1
- :gravity/sh07-b51-boot4-witness-v1
- :gravity/sh07-b51-boot5-compatibility-row-v1
- :gravity/sh07-b51-bounded-operation-id-v1
- :gravity/sh07-b51-bundle-core-public-roots-id-v1
- :gravity/sh07-b51-c2-project-root-id-v1
- :gravity/sh07-b51-c2-witness-v1
- :gravity/sh07-b51-c6-witness-v1
- :gravity/sh07-b51-checker-child-request-v4
- :gravity/sh07-b51-checker-child-response-v1
- :gravity/sh07-b51-checker-child-tcb-manifest-v1
- :gravity/sh07-b51-checker-process-identity-receipt-id-v1
- :gravity/sh07-b51-checker-process-identity-receipt-v1
- :gravity/sh07-b51-checker-production-v1
- :gravity/sh07-b51-checker-request-id-v1
- :gravity/sh07-b51-checker-result-artifact-id-v1
- :gravity/sh07-b51-checker-result-output-id-v1
- :gravity/sh07-b51-checker-sentinel-v1
- :gravity/sh07-b51-child-process-receipt-v1
- :gravity/sh07-b51-classpath-manifest-root-v1
- :gravity/sh07-b51-codec-tcb-v1
- :gravity/sh07-b51-contract-binding-v2
- :gravity/sh07-b51-contract-document-event-root-v1
- :gravity/sh07-b51-contract-predicate-fixture-v1
- :gravity/sh07-b51-contract-predicate-id-v1
- :gravity/sh07-b51-contract-predicate-spec-id-v1
- :gravity/sh07-b51-contract-read-receipt-v1
- :gravity/sh07-b51-contract-row-plan-id-v1
- :gravity/sh07-b51-contract-test-evidence-v1
- :gravity/sh07-b51-contract-test-result-root-v1
- :gravity/sh07-b51-coordinator-event-id-v1
- :gravity/sh07-b51-coordinator-event-root-v1
- :gravity/sh07-b51-coordinator-receipt-v1
- :gravity/sh07-b51-edge-authority-receipt-v1
- :gravity/sh07-b51-edn-wire-v1
- :gravity/sh07-b51-eligibility-check-root-v1
- :gravity/sh07-b51-evidence-eligibility-receipt-v2
- :gravity/sh07-b51-explicit-semantic-projection-v1
- :gravity/sh07-b51-external-review-object-v1
- :gravity/sh07-b51-fixed-fuel-bounds-v1
- :gravity/sh07-b51-fixed-fuel-carrier-root-v1
- :gravity/sh07-b51-fixed-fuel-receipt-v1
- :gravity/sh07-b51-fixed-fuel-stage-semantic-root-v1
- :gravity/sh07-b51-fixed-fuel-subject-v1
- :gravity/sh07-b51-fixed-fuel-trace-root-v1
- :gravity/sh07-b51-foundation-contract-root-v1
- :gravity/sh07-b51-foundation-fact-root-v1
- :gravity/sh07-b51-foundation-pass-root-v1
- :gravity/sh07-b51-foundation-provenance-root-v1
- :gravity/sh07-b51-g9-lifecycle-receipt-v1
- :gravity/sh07-b51-g9-publication-discharge-v1
- :gravity/sh07-b51-git-object-publication-tuple-v1
- :gravity/sh07-b51-governance-preservation-root-v1
- :gravity/sh07-b51-governed-source-session-id-v1
- :gravity/sh07-b51-host-surface-root-v1
- :gravity/sh07-b51-i9-integration-discharge-v1
- :gravity/sh07-b51-i9-integration-receipt-v1
- :gravity/sh07-b51-i9-preservation-root-v1
- :gravity/sh07-b51-l1-witness-v1
- :gravity/sh07-b51-l2-witness-v1
- :gravity/sh07-b51-launcher-receipt-id-v1
- :gravity/sh07-b51-launcher-receipt-v1
- :gravity/sh07-b51-launcher-validation-input-v1
- :gravity/sh07-b51-loaded-namespace-root-v1
- :gravity/sh07-b51-lowering-product-v1
- :gravity/sh07-b51-m-response-v1
- :gravity/sh07-b51-masked-rhs-v1
- :gravity/sh07-b51-masked-source-root-v1
- :gravity/sh07-b51-no-backend-v1
- :gravity/sh07-b51-operation-schedule-v1
- :gravity/sh07-b51-owned-c-descriptors-root-v1
- :gravity/sh07-b51-ownership-path-root-v1
- :gravity/sh07-b51-p9-final-discharge-v1
- :gravity/sh07-b51-p9-pin-publication-receipt-v1
- :gravity/sh07-b51-payload-semantic-root-v1
- :gravity/sh07-b51-phase-evidence-v1
- :gravity/sh07-b51-phase-provenance-root-v1
- :gravity/sh07-b51-post-g9-resolved-row-root-v1
- :gravity/sh07-b51-post-i9-resolved-row-root-v1
- :gravity/sh07-b51-post-p9-resolved-row-root-v1
- :gravity/sh07-b51-pre-evidence-contract-discharge-v1
- :gravity/sh07-b51-pre-resolved-row-root-v1
- :gravity/sh07-b51-process-argv-id-v1
- :gravity/sh07-b51-process-handle-coordinate-id-v1
- :gravity/sh07-b51-public-root-specs-id-v1
- :gravity/sh07-b51-response-preimage-id-v1
- :gravity/sh07-b51-runtime-contract-discharge-v1
- :gravity/sh07-b51-runtime-invalidation-v1
- :gravity/sh07-b51-runtime-output-root-v1
- :gravity/sh07-b51-runtime-replay-v1
- :gravity/sh07-b51-runtime-resolved-row-root-v1
- :gravity/sh07-b51-runtime-stage-comparison-v1
- :gravity/sh07-b51-runtime-tcb-delta-v1
- :gravity/sh07-b51-semantic-algorithm-source-root-v1
- :gravity/sh07-b51-semantic-witness-member-id-v1
- :gravity/sh07-b51-semantic-witness-member-root-v1
- :gravity/sh07-b51-semantic-witness-runtime-v1
- :gravity/sh07-b51-sh06-authority-carrier-id-v1
- :gravity/sh07-b51-sh06-link-authority-id-v1
- :gravity/sh07-b51-source-closure-root-v1
- :gravity/sh07-b51-source-descriptors-root-v1
- :gravity/sh07-b51-source-event-product-id-v1
- :gravity/sh07-b51-source-event-root-v1
- :gravity/sh07-b51-source-read-receipt-v3
- :gravity/sh07-b51-staged-payload-value-v1
- :gravity/sh07-b51-test10-post-i9-result-v1
- :gravity/sh07-b51-test10-preservation-observation-id-v1
- :gravity/sh07-b51-test13-post-i9-result-v1
- :gravity/sh07-b51-trusted-clojure-host-surface-v1
- :gravity/sh07-b51-v9-ownership-plan-v1
- :gravity/sh07-b51-verification-invalidation-v1
- :gravity/sh07-b51-verified-core-target-id-v1]
+[:uniform/sh07-b51-a9-lifecycle-receipt-v1
+ :uniform/sh07-b51-authentic-lowering-witness-v1
+ :uniform/sh07-b51-boot2-compiler-id-v1
+ :uniform/sh07-b51-boot2-source-id-v1
+ :uniform/sh07-b51-boot2-witness-v1
+ :uniform/sh07-b51-boot3-witness-v1
+ :uniform/sh07-b51-boot4-witness-v1
+ :uniform/sh07-b51-boot5-compatibility-row-v1
+ :uniform/sh07-b51-bounded-operation-id-v1
+ :uniform/sh07-b51-bundle-core-public-roots-id-v1
+ :uniform/sh07-b51-c2-project-root-id-v1
+ :uniform/sh07-b51-c2-witness-v1
+ :uniform/sh07-b51-c6-witness-v1
+ :uniform/sh07-b51-checker-child-request-v4
+ :uniform/sh07-b51-checker-child-response-v1
+ :uniform/sh07-b51-checker-child-tcb-manifest-v1
+ :uniform/sh07-b51-checker-process-identity-receipt-id-v1
+ :uniform/sh07-b51-checker-process-identity-receipt-v1
+ :uniform/sh07-b51-checker-production-v1
+ :uniform/sh07-b51-checker-request-id-v1
+ :uniform/sh07-b51-checker-result-artifact-id-v1
+ :uniform/sh07-b51-checker-result-output-id-v1
+ :uniform/sh07-b51-checker-sentinel-v1
+ :uniform/sh07-b51-child-process-receipt-v1
+ :uniform/sh07-b51-classpath-manifest-root-v1
+ :uniform/sh07-b51-codec-tcb-v1
+ :uniform/sh07-b51-contract-binding-v2
+ :uniform/sh07-b51-contract-document-event-root-v1
+ :uniform/sh07-b51-contract-predicate-fixture-v1
+ :uniform/sh07-b51-contract-predicate-id-v1
+ :uniform/sh07-b51-contract-predicate-spec-id-v1
+ :uniform/sh07-b51-contract-read-receipt-v1
+ :uniform/sh07-b51-contract-row-plan-id-v1
+ :uniform/sh07-b51-contract-test-evidence-v1
+ :uniform/sh07-b51-contract-test-result-root-v1
+ :uniform/sh07-b51-coordinator-event-id-v1
+ :uniform/sh07-b51-coordinator-event-root-v1
+ :uniform/sh07-b51-coordinator-receipt-v1
+ :uniform/sh07-b51-edge-authority-receipt-v1
+ :uniform/sh07-b51-edn-wire-v1
+ :uniform/sh07-b51-eligibility-check-root-v1
+ :uniform/sh07-b51-evidence-eligibility-receipt-v2
+ :uniform/sh07-b51-explicit-semantic-projection-v1
+ :uniform/sh07-b51-external-review-object-v1
+ :uniform/sh07-b51-fixed-fuel-bounds-v1
+ :uniform/sh07-b51-fixed-fuel-carrier-root-v1
+ :uniform/sh07-b51-fixed-fuel-receipt-v1
+ :uniform/sh07-b51-fixed-fuel-stage-semantic-root-v1
+ :uniform/sh07-b51-fixed-fuel-subject-v1
+ :uniform/sh07-b51-fixed-fuel-trace-root-v1
+ :uniform/sh07-b51-foundation-contract-root-v1
+ :uniform/sh07-b51-foundation-fact-root-v1
+ :uniform/sh07-b51-foundation-pass-root-v1
+ :uniform/sh07-b51-foundation-provenance-root-v1
+ :uniform/sh07-b51-g9-lifecycle-receipt-v1
+ :uniform/sh07-b51-g9-publication-discharge-v1
+ :uniform/sh07-b51-git-object-publication-tuple-v1
+ :uniform/sh07-b51-governance-preservation-root-v1
+ :uniform/sh07-b51-governed-source-session-id-v1
+ :uniform/sh07-b51-host-surface-root-v1
+ :uniform/sh07-b51-i9-integration-discharge-v1
+ :uniform/sh07-b51-i9-integration-receipt-v1
+ :uniform/sh07-b51-i9-preservation-root-v1
+ :uniform/sh07-b51-l1-witness-v1
+ :uniform/sh07-b51-l2-witness-v1
+ :uniform/sh07-b51-launcher-receipt-id-v1
+ :uniform/sh07-b51-launcher-receipt-v1
+ :uniform/sh07-b51-launcher-validation-input-v1
+ :uniform/sh07-b51-loaded-namespace-root-v1
+ :uniform/sh07-b51-lowering-product-v1
+ :uniform/sh07-b51-m-response-v1
+ :uniform/sh07-b51-masked-rhs-v1
+ :uniform/sh07-b51-masked-source-root-v1
+ :uniform/sh07-b51-no-backend-v1
+ :uniform/sh07-b51-operation-schedule-v1
+ :uniform/sh07-b51-owned-c-descriptors-root-v1
+ :uniform/sh07-b51-ownership-path-root-v1
+ :uniform/sh07-b51-p9-final-discharge-v1
+ :uniform/sh07-b51-p9-pin-publication-receipt-v1
+ :uniform/sh07-b51-payload-semantic-root-v1
+ :uniform/sh07-b51-phase-evidence-v1
+ :uniform/sh07-b51-phase-provenance-root-v1
+ :uniform/sh07-b51-post-g9-resolved-row-root-v1
+ :uniform/sh07-b51-post-i9-resolved-row-root-v1
+ :uniform/sh07-b51-post-p9-resolved-row-root-v1
+ :uniform/sh07-b51-pre-evidence-contract-discharge-v1
+ :uniform/sh07-b51-pre-resolved-row-root-v1
+ :uniform/sh07-b51-process-argv-id-v1
+ :uniform/sh07-b51-process-handle-coordinate-id-v1
+ :uniform/sh07-b51-public-root-specs-id-v1
+ :uniform/sh07-b51-response-preimage-id-v1
+ :uniform/sh07-b51-runtime-contract-discharge-v1
+ :uniform/sh07-b51-runtime-invalidation-v1
+ :uniform/sh07-b51-runtime-output-root-v1
+ :uniform/sh07-b51-runtime-replay-v1
+ :uniform/sh07-b51-runtime-resolved-row-root-v1
+ :uniform/sh07-b51-runtime-stage-comparison-v1
+ :uniform/sh07-b51-runtime-tcb-delta-v1
+ :uniform/sh07-b51-semantic-algorithm-source-root-v1
+ :uniform/sh07-b51-semantic-witness-member-id-v1
+ :uniform/sh07-b51-semantic-witness-member-root-v1
+ :uniform/sh07-b51-semantic-witness-runtime-v1
+ :uniform/sh07-b51-sh06-authority-carrier-id-v1
+ :uniform/sh07-b51-sh06-link-authority-id-v1
+ :uniform/sh07-b51-source-closure-root-v1
+ :uniform/sh07-b51-source-descriptors-root-v1
+ :uniform/sh07-b51-source-event-product-id-v1
+ :uniform/sh07-b51-source-event-root-v1
+ :uniform/sh07-b51-source-read-receipt-v3
+ :uniform/sh07-b51-staged-payload-value-v1
+ :uniform/sh07-b51-test10-post-i9-result-v1
+ :uniform/sh07-b51-test10-preservation-observation-id-v1
+ :uniform/sh07-b51-test13-post-i9-result-v1
+ :uniform/sh07-b51-trusted-clojure-host-surface-v1
+ :uniform/sh07-b51-v9-ownership-plan-v1
+ :uniform/sh07-b51-verification-invalidation-v1
+ :uniform/sh07-b51-verified-core-target-id-v1]
 ```
 
 `H-DOMAIN-REGISTRY` has exactly `:domains :member-kinds`. Its domains are the
@@ -1496,106 +1496,106 @@ core. Their products are recomputed during V9, but V9 does not define their
 domains or payload grammars.
 
 ```clojure
-[:gravity/sh07-b51-a9-lifecycle-receipt-v1
- :gravity/sh07-b51-authentic-lowering-witness-v1
- :gravity/sh07-b51-boot2-compiler-id-v1
- :gravity/sh07-b51-boot2-source-id-v1
- :gravity/sh07-b51-boot2-witness-v1
- :gravity/sh07-b51-boot3-witness-v1
- :gravity/sh07-b51-boot4-witness-v1
- :gravity/sh07-b51-boot5-compatibility-row-v1
- :gravity/sh07-b51-bounded-operation-id-v1
- :gravity/sh07-b51-bundle-core-public-roots-id-v1
- :gravity/sh07-b51-c2-project-root-id-v1
- :gravity/sh07-b51-c2-witness-v1
- :gravity/sh07-b51-c6-witness-v1
- :gravity/sh07-b51-checker-child-tcb-manifest-v1
- :gravity/sh07-b51-checker-process-identity-receipt-id-v1
- :gravity/sh07-b51-checker-request-id-v1
- :gravity/sh07-b51-checker-result-artifact-id-v1
- :gravity/sh07-b51-checker-result-output-id-v1
- :gravity/sh07-b51-child-process-receipt-v1
- :gravity/sh07-b51-classpath-manifest-root-v1
- :gravity/sh07-b51-contract-binding-v2
- :gravity/sh07-b51-contract-document-event-root-v1
- :gravity/sh07-b51-contract-predicate-fixture-v1
- :gravity/sh07-b51-contract-predicate-id-v1
- :gravity/sh07-b51-contract-predicate-spec-id-v1
- :gravity/sh07-b51-contract-row-plan-id-v1
- :gravity/sh07-b51-contract-test-evidence-v1
- :gravity/sh07-b51-contract-test-result-root-v1
- :gravity/sh07-b51-coordinator-event-id-v1
- :gravity/sh07-b51-coordinator-event-root-v1
- :gravity/sh07-b51-coordinator-receipt-v1
- :gravity/sh07-b51-edge-authority-receipt-v1
- :gravity/sh07-b51-eligibility-check-root-v1
- :gravity/sh07-b51-evidence-eligibility-receipt-v2
- :gravity/sh07-b51-fixed-fuel-bounds-v1
- :gravity/sh07-b51-fixed-fuel-carrier-root-v1
- :gravity/sh07-b51-fixed-fuel-receipt-v1
- :gravity/sh07-b51-fixed-fuel-stage-semantic-root-v1
- :gravity/sh07-b51-fixed-fuel-subject-v1
- :gravity/sh07-b51-fixed-fuel-trace-root-v1
- :gravity/sh07-b51-foundation-contract-root-v1
- :gravity/sh07-b51-foundation-fact-root-v1
- :gravity/sh07-b51-foundation-pass-root-v1
- :gravity/sh07-b51-foundation-provenance-root-v1
- :gravity/sh07-b51-g9-lifecycle-receipt-v1
- :gravity/sh07-b51-g9-publication-discharge-v1
- :gravity/sh07-b51-governance-preservation-root-v1
- :gravity/sh07-b51-governed-source-session-id-v1
- :gravity/sh07-b51-host-surface-root-v1
- :gravity/sh07-b51-i9-integration-discharge-v1
- :gravity/sh07-b51-i9-integration-receipt-v1
- :gravity/sh07-b51-i9-preservation-root-v1
- :gravity/sh07-b51-l1-witness-v1
- :gravity/sh07-b51-l2-witness-v1
- :gravity/sh07-b51-launcher-receipt-id-v1
- :gravity/sh07-b51-launcher-validation-input-v1
- :gravity/sh07-b51-loaded-namespace-root-v1
- :gravity/sh07-b51-lowering-product-v1
- :gravity/sh07-b51-masked-source-root-v1
- :gravity/sh07-b51-no-backend-v1
- :gravity/sh07-b51-operation-schedule-v1
- :gravity/sh07-b51-owned-c-descriptors-root-v1
- :gravity/sh07-b51-ownership-path-root-v1
- :gravity/sh07-b51-p9-final-discharge-v1
- :gravity/sh07-b51-p9-pin-publication-receipt-v1
- :gravity/sh07-b51-payload-semantic-root-v1
- :gravity/sh07-b51-phase-provenance-root-v1
- :gravity/sh07-b51-post-g9-resolved-row-root-v1
- :gravity/sh07-b51-post-i9-resolved-row-root-v1
- :gravity/sh07-b51-post-p9-resolved-row-root-v1
- :gravity/sh07-b51-pre-evidence-contract-discharge-v1
- :gravity/sh07-b51-pre-resolved-row-root-v1
- :gravity/sh07-b51-process-argv-id-v1
- :gravity/sh07-b51-process-handle-coordinate-id-v1
- :gravity/sh07-b51-public-root-specs-id-v1
- :gravity/sh07-b51-response-preimage-id-v1
- :gravity/sh07-b51-runtime-contract-discharge-v1
- :gravity/sh07-b51-runtime-invalidation-v1
- :gravity/sh07-b51-runtime-output-root-v1
- :gravity/sh07-b51-runtime-replay-v1
- :gravity/sh07-b51-runtime-resolved-row-root-v1
- :gravity/sh07-b51-runtime-stage-comparison-v1
- :gravity/sh07-b51-runtime-tcb-delta-v1
- :gravity/sh07-b51-semantic-algorithm-source-root-v1
- :gravity/sh07-b51-semantic-witness-member-id-v1
- :gravity/sh07-b51-semantic-witness-member-root-v1
- :gravity/sh07-b51-semantic-witness-runtime-v1
- :gravity/sh07-b51-sh06-authority-carrier-id-v1
- :gravity/sh07-b51-sh06-link-authority-id-v1
- :gravity/sh07-b51-source-closure-root-v1
- :gravity/sh07-b51-source-descriptors-root-v1
- :gravity/sh07-b51-source-event-product-id-v1
- :gravity/sh07-b51-source-event-root-v1
- :gravity/sh07-b51-staged-payload-value-v1
- :gravity/sh07-b51-test10-post-i9-result-v1
- :gravity/sh07-b51-test10-preservation-observation-id-v1
- :gravity/sh07-b51-test13-post-i9-result-v1
- :gravity/sh07-b51-v9-ownership-plan-v1
- :gravity/sh07-b51-verification-invalidation-v1
- :gravity/sh07-b51-verified-core-target-id-v1]
+[:uniform/sh07-b51-a9-lifecycle-receipt-v1
+ :uniform/sh07-b51-authentic-lowering-witness-v1
+ :uniform/sh07-b51-boot2-compiler-id-v1
+ :uniform/sh07-b51-boot2-source-id-v1
+ :uniform/sh07-b51-boot2-witness-v1
+ :uniform/sh07-b51-boot3-witness-v1
+ :uniform/sh07-b51-boot4-witness-v1
+ :uniform/sh07-b51-boot5-compatibility-row-v1
+ :uniform/sh07-b51-bounded-operation-id-v1
+ :uniform/sh07-b51-bundle-core-public-roots-id-v1
+ :uniform/sh07-b51-c2-project-root-id-v1
+ :uniform/sh07-b51-c2-witness-v1
+ :uniform/sh07-b51-c6-witness-v1
+ :uniform/sh07-b51-checker-child-tcb-manifest-v1
+ :uniform/sh07-b51-checker-process-identity-receipt-id-v1
+ :uniform/sh07-b51-checker-request-id-v1
+ :uniform/sh07-b51-checker-result-artifact-id-v1
+ :uniform/sh07-b51-checker-result-output-id-v1
+ :uniform/sh07-b51-child-process-receipt-v1
+ :uniform/sh07-b51-classpath-manifest-root-v1
+ :uniform/sh07-b51-contract-binding-v2
+ :uniform/sh07-b51-contract-document-event-root-v1
+ :uniform/sh07-b51-contract-predicate-fixture-v1
+ :uniform/sh07-b51-contract-predicate-id-v1
+ :uniform/sh07-b51-contract-predicate-spec-id-v1
+ :uniform/sh07-b51-contract-row-plan-id-v1
+ :uniform/sh07-b51-contract-test-evidence-v1
+ :uniform/sh07-b51-contract-test-result-root-v1
+ :uniform/sh07-b51-coordinator-event-id-v1
+ :uniform/sh07-b51-coordinator-event-root-v1
+ :uniform/sh07-b51-coordinator-receipt-v1
+ :uniform/sh07-b51-edge-authority-receipt-v1
+ :uniform/sh07-b51-eligibility-check-root-v1
+ :uniform/sh07-b51-evidence-eligibility-receipt-v2
+ :uniform/sh07-b51-fixed-fuel-bounds-v1
+ :uniform/sh07-b51-fixed-fuel-carrier-root-v1
+ :uniform/sh07-b51-fixed-fuel-receipt-v1
+ :uniform/sh07-b51-fixed-fuel-stage-semantic-root-v1
+ :uniform/sh07-b51-fixed-fuel-subject-v1
+ :uniform/sh07-b51-fixed-fuel-trace-root-v1
+ :uniform/sh07-b51-foundation-contract-root-v1
+ :uniform/sh07-b51-foundation-fact-root-v1
+ :uniform/sh07-b51-foundation-pass-root-v1
+ :uniform/sh07-b51-foundation-provenance-root-v1
+ :uniform/sh07-b51-g9-lifecycle-receipt-v1
+ :uniform/sh07-b51-g9-publication-discharge-v1
+ :uniform/sh07-b51-governance-preservation-root-v1
+ :uniform/sh07-b51-governed-source-session-id-v1
+ :uniform/sh07-b51-host-surface-root-v1
+ :uniform/sh07-b51-i9-integration-discharge-v1
+ :uniform/sh07-b51-i9-integration-receipt-v1
+ :uniform/sh07-b51-i9-preservation-root-v1
+ :uniform/sh07-b51-l1-witness-v1
+ :uniform/sh07-b51-l2-witness-v1
+ :uniform/sh07-b51-launcher-receipt-id-v1
+ :uniform/sh07-b51-launcher-validation-input-v1
+ :uniform/sh07-b51-loaded-namespace-root-v1
+ :uniform/sh07-b51-lowering-product-v1
+ :uniform/sh07-b51-masked-source-root-v1
+ :uniform/sh07-b51-no-backend-v1
+ :uniform/sh07-b51-operation-schedule-v1
+ :uniform/sh07-b51-owned-c-descriptors-root-v1
+ :uniform/sh07-b51-ownership-path-root-v1
+ :uniform/sh07-b51-p9-final-discharge-v1
+ :uniform/sh07-b51-p9-pin-publication-receipt-v1
+ :uniform/sh07-b51-payload-semantic-root-v1
+ :uniform/sh07-b51-phase-provenance-root-v1
+ :uniform/sh07-b51-post-g9-resolved-row-root-v1
+ :uniform/sh07-b51-post-i9-resolved-row-root-v1
+ :uniform/sh07-b51-post-p9-resolved-row-root-v1
+ :uniform/sh07-b51-pre-evidence-contract-discharge-v1
+ :uniform/sh07-b51-pre-resolved-row-root-v1
+ :uniform/sh07-b51-process-argv-id-v1
+ :uniform/sh07-b51-process-handle-coordinate-id-v1
+ :uniform/sh07-b51-public-root-specs-id-v1
+ :uniform/sh07-b51-response-preimage-id-v1
+ :uniform/sh07-b51-runtime-contract-discharge-v1
+ :uniform/sh07-b51-runtime-invalidation-v1
+ :uniform/sh07-b51-runtime-output-root-v1
+ :uniform/sh07-b51-runtime-replay-v1
+ :uniform/sh07-b51-runtime-resolved-row-root-v1
+ :uniform/sh07-b51-runtime-stage-comparison-v1
+ :uniform/sh07-b51-runtime-tcb-delta-v1
+ :uniform/sh07-b51-semantic-algorithm-source-root-v1
+ :uniform/sh07-b51-semantic-witness-member-id-v1
+ :uniform/sh07-b51-semantic-witness-member-root-v1
+ :uniform/sh07-b51-semantic-witness-runtime-v1
+ :uniform/sh07-b51-sh06-authority-carrier-id-v1
+ :uniform/sh07-b51-sh06-link-authority-id-v1
+ :uniform/sh07-b51-source-closure-root-v1
+ :uniform/sh07-b51-source-descriptors-root-v1
+ :uniform/sh07-b51-source-event-product-id-v1
+ :uniform/sh07-b51-source-event-root-v1
+ :uniform/sh07-b51-staged-payload-value-v1
+ :uniform/sh07-b51-test10-post-i9-result-v1
+ :uniform/sh07-b51-test10-preservation-observation-id-v1
+ :uniform/sh07-b51-test13-post-i9-result-v1
+ :uniform/sh07-b51-v9-ownership-plan-v1
+ :uniform/sh07-b51-verification-invalidation-v1
+ :uniform/sh07-b51-verified-core-target-id-v1]
 ```
 
 Member kinds are exactly
@@ -1616,26 +1616,26 @@ For avoidance of table-only domain inference, these eight root payload
 equations are explicit and exclusive:
 
 - `CLASSPATH-MANIFEST-ROOT =
-  H([:gravity/sh07-b51-classpath-manifest-root-v1 CLASSPATH-MANIFEST-ROWS])`,
+  H([:uniform/sh07-b51-classpath-manifest-root-v1 CLASSPATH-MANIFEST-ROWS])`,
   where rows are the exact ordered entry-0 Git manifest rows.
 - `PROJECT-ROOT-ID =
-  H([:gravity/sh07-b51-c2-project-root-id-v1
+  H([:uniform/sh07-b51-c2-project-root-id-v1
   {:content {:commit C :tree T} :scope :sh07-b51-c2-explicit-project}])`.
 - `LOADED-NAMESPACE-ROOT =
-  H([:gravity/sh07-b51-loaded-namespace-root-v1
+  H([:uniform/sh07-b51-loaded-namespace-root-v1
   LOADED-NAMESPACES-WITHOUT-ROOT])`.
 - `HOST-SURFACE-ROOT =
-  H([:gravity/sh07-b51-host-surface-root-v1 HOST-SURFACE-WITHOUT-ROOT])`.
+  H([:uniform/sh07-b51-host-surface-root-v1 HOST-SURFACE-WITHOUT-ROOT])`.
 - `SOURCE-EVENT-ROOT =
-  H([:gravity/sh07-b51-source-event-root-v1 SOURCE-EVENTS])`.
+  H([:uniform/sh07-b51-source-event-root-v1 SOURCE-EVENTS])`.
 - `COORDINATOR-EVENT-ROOT =
-  H([:gravity/sh07-b51-coordinator-event-root-v1 COORDINATOR-EVENTS])`.
+  H([:uniform/sh07-b51-coordinator-event-root-v1 COORDINATOR-EVENTS])`.
 - `OWNERSHIP-PATH-ROOT(KIND, PATHS) =
-  H([:gravity/sh07-b51-ownership-path-root-v1
+  H([:uniform/sh07-b51-ownership-path-root-v1
   {:kind KIND :paths PATHS}])`, where KIND is exactly `:path-specs` or
   `:actual-paths` and PATHS is the corresponding dense ordered vector.
 - `PAYLOAD-SEMANTIC-ROOT =
-  H([:gravity/sh07-b51-payload-semantic-root-v1
+  H([:uniform/sh07-b51-payload-semantic-root-v1
   NORMALIZED-SIX-PAYLOAD-PROJECTIONS])`, where projections are in the exact
   six-payload artifact order and have every receipt-only field replaced.
 
@@ -1649,13 +1649,13 @@ identity-manifest domains remain the literal role-specific domains in
 domains remain the two literal domains printed in the response schema. No
 domain is inferred from a field name.
 
-The inherited `:gravity/sh07-declared-digest-v1` domain used by `Z_i` is not a
+The inherited `:uniform/sh07-declared-digest-v1` domain used by `Z_i` is not a
 V9-defined domain and therefore is not a V9 tag or H-registry member. It is
 the existing checked-core adapter domain executed only by the exact
 `sh07-core-digest-requests` equation below, whose payload has exactly `:domain
 :purpose :preimage`; changing its domain, purpose, preimage resolver, prior-Z
 prefix, or canonical reader hash rejects. The inherited
-`:gravity/sh07-projected-sh06-binding-v1` domain is likewise not a V9 tag or
+`:uniform/sh07-projected-sh06-binding-v1` domain is likewise not a V9 tag or
 H-registry member. V9 may execute it only while reproducing the authentic SH06
 binding projection, with the sole payload grammar
 `{:source-revision-id Q_i[:lineage :source-revision-id]
@@ -1663,7 +1663,7 @@ binding projection, with the sole payload grammar
                  :upstream-binding-id :definition-artifact-id)}` and
 only after `Q-REPLAY_i = Q_i` byte-for-byte. This classification does not
 permit another unregistered V9 identity domain. The inherited
-`:gravity/sh07-b51-execution-bundle-core-id-v1` domain is the literal `:domain`
+`:uniform/sh07-b51-execution-bundle-core-id-v1` domain is the literal `:domain`
 of the authentic six-key 00945 BUNDLE-CORE. Its sole source-defined payload is
 that complete BUNDLE-CORE value, and its identity is the sibling
 `:execution-bundle-core-id` returned by the object-mode wrapper. V9 recomputes
@@ -1695,10 +1695,10 @@ There is no untyped digest slot and no conversion between these families.
 The request is one strict canonical EDN form plus EOF. `CHECKER-REQUEST` is
 the complete following map after replacing the typed slots, and
 `CHECKER-REQUEST-ID` is exactly
-`H([:gravity/sh07-b51-checker-request-id-v1 CHECKER-REQUEST])`:
+`H([:uniform/sh07-b51-checker-request-id-v1 CHECKER-REQUEST])`:
 
 ```clojure
-{:schema :gravity/sh07-b51-checker-child-request-v4
+{:schema :uniform/sh07-b51-checker-child-request-v4
  :role :producer-census|:independent-verifier-census
  :content {:commit C :tree T}
  :eligibility ELIGIBILITY-COORDINATE
@@ -1742,7 +1742,7 @@ from its own governed session; neither is a caller-supplied request field.
 The response is one strict canonical EDN form plus EOF:
 
 ```clojure
-{:schema :gravity/sh07-b51-checker-child-response-v1
+{:schema :uniform/sh07-b51-checker-child-response-v1
  :role ROLE
  :transport {:argv-id SHA
              :request-id SHA
@@ -1815,19 +1815,19 @@ placeholders. Their exact closed definitions are:
   output succeeds.
 - `SOURCE-READ-RECEIPT` has exactly `:schema :role :commit :tree
   :source-descriptors :source-descriptors-root :events :event-root :counters
-  :finalized`. Schema is `:gravity/sh07-b51-source-read-receipt-v3`; the twelve
+  :finalized`. Schema is `:uniform/sh07-b51-source-read-receipt-v3`; the twelve
   descriptors are closed below; counters equal response source counters;
   `:events` is the exact
   dense 39-row vector below; finalized is true.
 - `PRODUCTION` and `SENTINEL` each have exactly `:schema :role :status
   :artifact-id :output-id :authority`. Schemas are respectively
-  `:gravity/sh07-b51-checker-production-v1` and
-  `:gravity/sh07-b51-checker-sentinel-v1`; status is `:accepted`; authority is
+  `:uniform/sh07-b51-checker-production-v1` and
+  `:uniform/sh07-b51-checker-sentinel-v1`; status is `:accepted`; authority is
   true for production and false for sentinel. For either map, `artifact-id` is
   the canonical hash, under domain
-  `:gravity/sh07-b51-checker-result-artifact-id-v1`, of the map with both
+  `:uniform/sh07-b51-checker-result-artifact-id-v1`, of the map with both
   `:artifact-id` and `:output-id` omitted. `output-id` is the canonical hash,
-  under domain `:gravity/sh07-b51-checker-result-output-id-v1`, of the map with
+  under domain `:uniform/sh07-b51-checker-result-output-id-v1`, of the map with
   only `:output-id` omitted, so it includes the already-derived `artifact-id`.
   This order is mandatory and acyclic.
 - `SELF-PROCESS` is the exact self-report type above. Its role equals ROLE;
@@ -1852,7 +1852,7 @@ placeholders. Their exact closed definitions are:
   Static and dynamic vectors are sorted distinct symbols, source records use
   the closed loaded-namespace source-record schema, forbidden namespaces are
   absent from both vectors, and root is exactly
-  `H([:gravity/sh07-b51-source-closure-root-v1
+  `H([:uniform/sh07-b51-source-closure-root-v1
   SOURCE-CLOSURE-WITHOUT-ROOT])`. For A/B the
   bootstrap constructor precedes exactly the selected checker in the recorded
   dynamic-load event vector. For M, the checker and child symbols are absent
@@ -1868,7 +1868,7 @@ placeholders. Their exact closed definitions are:
   child, but its separately persisted receipt excludes both.
 - `HOST-SURFACE` has exactly `:policy :macro-vars :interop-members
   :state-primitives :dynamic-load-primitives :class-definitions :root`.
-  Policy is `:gravity/sh07-b51-trusted-clojure-host-surface-v1`. The five
+  Policy is `:uniform/sh07-b51-trusted-clojure-host-surface-v1`. The five
   vectors are sorted, distinct, fully qualified symbols or strings extracted
   from the exact entry-0 source manifest after reader expansion. Macro-vars are
   Vars resolved with `:macro true`; interop members are canonical
@@ -1894,7 +1894,7 @@ placeholders. Their exact closed definitions are:
 `CHECKER-IDENTITY.identity-manifest-id` is the canonical hash under the
 role-specific manifest domain of the entire checker-identity map with only
 `:identity-manifest-id` omitted. `TCB.manifest-id` is the canonical hash under
-`:gravity/sh07-b51-checker-child-tcb-manifest-v1` of the entire TCB map with
+`:uniform/sh07-b51-checker-child-tcb-manifest-v1` of the entire TCB map with
 only `:manifest-id` omitted. Those omission paths are fixed and no other field
 is omitted.
 
@@ -1908,24 +1908,24 @@ An event has exactly `:ordinal :domain :source-ordinal :module-ordinal
 :consumer :source-raw-sha256 :product-id`. Events 0, 1, and 2 use source ordinals
 0, 1, and 2, nil module ordinal, domains `:l1-contract`, `:l2-contract`, and
 `:checked-core-revision`, and consumers
-`gravity.bootstrap/p15-s23-sh07-b51-l1-contract`,
-`gravity.bootstrap/p15-s23-sh07-b51-l2-contract`, and
-`gravity.bootstrap/p15-s23-sh07-b51-checked-core-contract`. Events 3-9 use
+`uniform.bootstrap/p15-s23-sh07-b51-l1-contract`,
+`uniform.bootstrap/p15-s23-sh07-b51-l2-contract`, and
+`uniform.bootstrap/p15-s23-sh07-b51-checked-core-contract`. Events 3-9 use
 domain `:module-validation`, source ordinals 3-9, module ordinals 0-6, and
-consumer `gravity.bootstrap/p15-s23-sh07-b51-module-source-valid*`; events
+consumer `uniform.bootstrap/p15-s23-sh07-b51-module-source-valid*`; events
 10-16 use `:callsite-census` with the same source/module ordering and consumer
-`gravity.bootstrap/p15-s23-sh07-b51-derive-callsite-census`; events 17-23 use
+`uniform.bootstrap/p15-s23-sh07-b51-derive-callsite-census`; events 17-23 use
 `:link-authority` with that ordering and consumer
-`gravity.bootstrap/p15-s23-sh07-b51-build-link-authority-from-census`. Event
+`uniform.bootstrap/p15-s23-sh07-b51-build-link-authority-from-census`. Event
 24 uses `:compiler-emitter`, source ordinal 10, nil module ordinal, and consumer
-`gravity.bootstrap/p15-s23-sh07-b51-current-emitter`. Events 25-31 use
+`uniform.bootstrap/p15-s23-sh07-b51-current-emitter`. Events 25-31 use
 `:source-authority`, source ordinals 3-9, module ordinals 0-6, and consumer
-`gravity.bootstrap/p15-s23-sh07-b51-current-module-source-authority`. Events
+`uniform.bootstrap/p15-s23-sh07-b51-current-module-source-authority`. Events
 32-38 use `:compiler-artifact-binding`, source ordinal 11, module ordinals 0-6,
-and consumer `gravity.bootstrap/p15-s23-stage2-compiler-artifact-binding`.
+and consumer `uniform.bootstrap/p15-s23-stage2-compiler-artifact-binding`.
 Within every seven-row group module order is 0-6. Both hashes are strict
 SHA-256. `source-raw-sha256` is R of the descriptor bytes; `product-id` is
-`H([:gravity/sh07-b51-source-event-product-id-v1 {:ordinal N :domain DOMAIN
+`H([:uniform/sh07-b51-source-event-product-id-v1 {:ordinal N :domain DOMAIN
 :consumer CONSUMER :source-raw-sha256 SHA :product PRODUCT}])`. The event root
 hashes this exact dense vector. No descriptor or event
 may be synthesized from a live pathname.
@@ -2190,7 +2190,7 @@ observations. E9 has no other tree changes.
 `identity-receipt.edn` is the durable process-isolation proof. It has exactly:
 
 ```clojure
-{:artifact :gravity/sh07-b51-checker-process-identity-receipt-v1
+{:artifact :uniform/sh07-b51-checker-process-identity-receipt-v1
  :schema-version 1
  :content {:commit C :tree T}
  :semantic-ordinals [0 1 2 3 4 5 6 7 8 9 10]
@@ -2229,18 +2229,18 @@ normative nonclaim vector used everywhere in V9 and is exactly
 
 `PHASES` is exactly `[:pre-evidence :runtime :post-i9 :post-g9 :post-p9]`.
 `ROW-PLAN-ID` is
-`H([:gravity/sh07-b51-contract-row-plan-id-v1 ROW-PLAN])`. The corresponding
+`H([:uniform/sh07-b51-contract-row-plan-id-v1 ROW-PLAN])`. The corresponding
 phase-root domains, in PHASES order, are exactly
-`[:gravity/sh07-b51-pre-resolved-row-root-v1
-:gravity/sh07-b51-runtime-resolved-row-root-v1
-:gravity/sh07-b51-post-i9-resolved-row-root-v1
-:gravity/sh07-b51-post-g9-resolved-row-root-v1
-:gravity/sh07-b51-post-p9-resolved-row-root-v1]`.
+`[:uniform/sh07-b51-pre-resolved-row-root-v1
+:uniform/sh07-b51-runtime-resolved-row-root-v1
+:uniform/sh07-b51-post-i9-resolved-row-root-v1
+:uniform/sh07-b51-post-g9-resolved-row-root-v1
+:uniform/sh07-b51-post-p9-resolved-row-root-v1]`.
 
 `PRE-EVIDENCE-CONTRACT-DISCHARGE` uses the uniform discharge shape and has
 exactly `:artifact :schema-version :phase :row-plan-id :prior-ref :evidence
 :resolved-rows :resolved-root :authority :self-id-omits :discharge-id`.
-Artifact is `:gravity/sh07-b51-pre-evidence-contract-discharge-v1`, version is
+Artifact is `:uniform/sh07-b51-pre-evidence-contract-discharge-v1`, version is
 1, phase is `:pre-evidence`, row-plan-id is ROW-PLAN-ID, and prior-ref is nil.
 Evidence is PHASE-EVIDENCE; its carriers have exactly `:content
 :document-read-receipt :source-descriptors :source-descriptors-root
@@ -2254,13 +2254,13 @@ independently reconstructed Q fields; and a9-lifecycle is the immutable A9
 integration coordinate/result defined below. It is constructed entirely from
 already-immutable C/T and A9 inputs before Q and contains no Q/runtime/future
 value. Resolved rows are the dense pre-evidence vector and resolved root is
-`H([:gravity/sh07-b51-pre-resolved-row-root-v1 RESOLVED-ROWS])`.
+`H([:uniform/sh07-b51-pre-resolved-row-root-v1 RESOLVED-ROWS])`.
 Self-id-omits is `[[:discharge-id]]`; discharge ID is
-`H([:gravity/sh07-b51-pre-evidence-contract-discharge-v1
+`H([:uniform/sh07-b51-pre-evidence-contract-discharge-v1
 DISCHARGE-WITHOUT-ID])`.
 
 `RUNTIME-CONTRACT-DISCHARGE` has that same uniform exact key set. Artifact is
-`:gravity/sh07-b51-runtime-contract-discharge-v1`, version is 1, phase is
+`:uniform/sh07-b51-runtime-contract-discharge-v1`, version is 1, phase is
 `:runtime`, and row-plan-id is ROW-PLAN-ID. Prior-ref authenticates the
 pre-evidence discharge at `[:pre-evidence-contract-discharge]` in Q. Evidence
 is PHASE-EVIDENCE; its carriers have exactly `:content :evidence-eligibility
@@ -2279,14 +2279,14 @@ Evidence eligibility is the complete ELIGIBILITY-COORDINATE plus the decoded
 :source-descriptors-root :masked-root :pre-discharge-id
   :participant-check-roots`; freeze state is `:frozen`, freeze record ID is the
   recomputed immutable active-record receipt ID from Q, participant roots are L/M/A/B order and each is
-`H([:gravity/sh07-b51-eligibility-check-root-v1 ELIGIBILITY-CHECK])` for that
+`H([:uniform/sh07-b51-eligibility-check-root-v1 ELIGIBILITY-CHECK])` for that
 process. Every other field must equal the strictly decoded Q receipt. It is
 constructed only after L/M/A/B have validated Q and completed, resolves
 exactly `:runtime` bindings, and contains no E/B/G/P,
 enclosing identity-receipt ID, or post-phase value. Resolved root is
-`H([:gravity/sh07-b51-runtime-resolved-row-root-v1 RESOLVED-ROWS])`;
+`H([:uniform/sh07-b51-runtime-resolved-row-root-v1 RESOLVED-ROWS])`;
 self-id-omits is `[[:discharge-id]]`; discharge ID is
-`H([:gravity/sh07-b51-runtime-contract-discharge-v1
+`H([:uniform/sh07-b51-runtime-contract-discharge-v1
 DISCHARGE-WITHOUT-ID])`.
 
 The three external discharge objects, separate from the lifecycle receipts
@@ -2299,13 +2299,13 @@ binding value rejects as `SH07-B51-IDENTITY-CYCLE`.
 
 The document-read receipt has exactly `:schema :content :documents :events
 :event-root :counters :finalized`. Schema is
-:gravity/sh07-b51-contract-read-receipt-v1`; it contains the 33 unique
+:uniform/sh07-b51-contract-read-receipt-v1`; it contains the 33 unique
 mode-100644 C objects in this exact ordinal/path vector (no other prose list
 controls the order):
 
 ```clojure
 [[0 "AGENTS.md"]
- [1 "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md"]
+ [1 "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md"]
  [2 "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md"]
  [3 "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"]
  [4 "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"]
@@ -2316,11 +2316,11 @@ controls the order):
  [9 "docs/phase-01-core-language/012-l2-core-language-semantics.md"]
  [10 "docs/phase-06-compiler-architecture/081-c2-reader-implementation-design.md"]
  [11 "docs/phase-06-compiler-architecture/085-c6-ast-and-core-lowering-design.md"]
- [12 "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md"]
+ [12 "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md"]
  [13 "docs/phase-15-bootstrap-and-self-hosting/203-boot1-bootstrap-strategy.md"]
  [14 "docs/phase-15-bootstrap-and-self-hosting/204-boot2-seed-compiler-design.md"]
  [15 "docs/phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md"]
- [16 "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md"]
+ [16 "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md"]
  [17 "docs/phase-15-bootstrap-and-self-hosting/207-boot5-stage-compatibility-matrix.md"]
  [18 "docs/phase-15-bootstrap-and-self-hosting/208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md"]
  [19 "docs/phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md"]
@@ -2328,11 +2328,11 @@ controls the order):
  [21 "docs/phase-14-testing-verification-and-conformance/199-test10-differential-testing-strategy.md"]
  [22 "docs/phase-14-testing-verification-and-conformance/200-test11-formal-semantics-and-verification-plan.md"]
  [23 "docs/phase-14-testing-verification-and-conformance/202-test13-self-hosting-validation-plan.md"]
- [24 "bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn"]
+ [24 "bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn"]
  [25 "docs/self-hosting-slice-backlog.md"]
  [26 "docs/self-hosting-slice-ownership.edn"]
  [27 "contracts/verification-catalog.edn"]
- [28 "bootstrap/gravity/src/gravity/checked_core.gravity"]
+ [28 "bootstrap/uniform/src/uniform/checked_core.uform"]
  [29 "docs/workstream-governance.md"]
  [30 "contracts/workstream-governance.json"]
  [31 "docs/workstream-ledger-v2.md"]
@@ -2351,14 +2351,14 @@ document-ordinal are both N and its path/raw SHA are byte-identical to that
 descriptor. Event binding IDs are exactly the `:id` fields of binding specs, in row
 then binding-spec order, of every literal row below whose document-ordinals contain
 the event ordinal. Event root is exactly
-`H([:gravity/sh07-b51-contract-document-event-root-v1 EVENTS])`. This separate contract session is not folded into the
+`H([:uniform/sh07-b51-contract-document-event-root-v1 EVENTS])`. This separate contract session is not folded into the
 12-source semantic session.
 
 `OWNED-C-DESCRIPTORS` is the exact 27-row vector in OWNED-C-PATHS order. Each
 row has exactly `:ordinal :path :mode :blob-oid :byte-count :raw-sha256`, is
 independently reconstructed by PRE-DISCHARGE-OBSERVATIONS, and binds the C
 blob with mode `"100644"`. `OWNED-C-ROOT` is
-`H([:gravity/sh07-b51-owned-c-descriptors-root-v1 OWNED-C-DESCRIPTORS])`.
+`H([:uniform/sh07-b51-owned-c-descriptors-root-v1 OWNED-C-DESCRIPTORS])`.
 Runtime and post-phase tests may load only these authenticated bytes through
 the bounded materializer; they may not resolve the same paths from a worktree.
 
@@ -2375,7 +2375,7 @@ carrier, not an inference from a missing key.
 :canonical-pipeline-contract-id :safe-semantics :replay-key-fields
 :invalidation-key-fields`. Content is C/T; evidence kind is `:validation`;
 canonical-pipeline contract ID is
-`H([:gravity/sh07-b51-foundation-contract-root-v1 SEVEN-DESCRIPTORS])`;
+`H([:uniform/sh07-b51-foundation-contract-root-v1 SEVEN-DESCRIPTORS])`;
 safe semantics is exactly `{:allowed-outcomes [:proven-safe
 :runtime-checked :rejected :unsafe-island] :claims []}`; replay key fields are
 exactly `[:content-commit :content-tree :source-root :checker-root
@@ -2409,7 +2409,7 @@ The compatibility row has exactly `:stage :compiler-owner :implemented-documents
 ```
 
 Compatibility digest is
-`H([:gravity/sh07-b51-boot5-compatibility-row-v1 COMPATIBILITY-ROW])`;
+`H([:uniform/sh07-b51-boot5-compatibility-row-v1 COMPATIBILITY-ROW])`;
 explicit gaps equal the row's exact `:known-gaps` vector, stage-support claims
 are empty, and stage-advanced is false. Thus row 11 binds a machine-readable
 row and digest, not only equality of the surrounding Markdown bytes.
@@ -2432,7 +2432,7 @@ unrecorded operation. This is the sole PRE carrier allowed to support the
 :semantic-review-owner :reservation-required :handoff-required
 :read-only-paths :open-exit-gates :aggregate-sh07-state :self-id-omits
 :plan-id`. Schema is
-`:gravity/sh07-b51-v9-ownership-plan-v1`; allocations are the dense vector
+`:uniform/sh07-b51-v9-ownership-plan-v1`; allocations are the dense vector
 `[[0 :a9 :master-coordinator A9-PATHS]
 [1 :i9 :master-coordinator I9-LIFECYCLE-PATHS]
 [2 :e9 :master-coordinator E9-PATHS]
@@ -2451,7 +2451,7 @@ both booleans are true; read-only paths are the exact generic source/catalog/
 governance paths named below; open exit gates are exactly `[:core :evaluation
 :arity :mutation :recursion :exception :pattern]`; aggregate state is
 `:partial`; self-id-omits is `[[:plan-id]]`; plan ID is
-`H([:gravity/sh07-b51-v9-ownership-plan-v1 PLAN-WITHOUT-PLAN-ID])`.
+`H([:uniform/sh07-b51-v9-ownership-plan-v1 PLAN-WITHOUT-PLAN-ID])`.
 
 `GOVERNANCE-RULES` has exactly `:permitted-transitions
 :admission-requirements :external-discharge-order :final-cleanup-required
@@ -2503,7 +2503,7 @@ OBLIGATIONS)` is normative shorthand for exactly `{:id ID :phase PHASE
 :carrier CARRIER :path PATH :obligations OBLIGATIONS}`. Every obligations
 vector is nonempty, sorted by the literal row order rather than at runtime, and
 contains distinct keywords. `RESOLVE(ROW-ORDINAL, B, VALUE)` adds exactly
-`:value-id H([:gravity/sh07-b51-contract-binding-v2 {:row-ordinal ROW-ORDINAL
+`:value-id H([:uniform/sh07-b51-contract-binding-v2 {:row-ordinal ROW-ORDINAL
 :id ID :phase PHASE :carrier CARRIER :path PATH :obligations OBLIGATIONS
 :value VALUE}])`; VALUE is the strict path resolution in that phase's pool.
 The plan never contains VALUE or `:value-id`. `S(N, HEADINGS,
@@ -2863,7 +2863,7 @@ input IDs must equal the corresponding all-obligation binding vector described
 above. A caller-supplied, reordered, omitted, duplicated, or additional subject
 ID rejects before predicate evaluation.
 Evidence ID is
-`H([:gravity/sh07-b51-contract-test-evidence-v1 {:row-plan-id ROW-PLAN-ID
+`H([:uniform/sh07-b51-contract-test-evidence-v1 {:row-plan-id ROW-PLAN-ID
 :row-ordinal ROW-ORDINAL :phase PHASE :test-result
 TEST-RESULT-WITHOUT-EVIDENCE-ID}])`.
 
@@ -2875,7 +2875,7 @@ obligation vector contains the obligation. Each map has exactly `:ordinal
 :required-subject-paths`. Ordinal is the zero-based emitted position; required
 subject paths are the exact binding paths for that triple in binding order.
 Predicate ID is
-`H([:gravity/sh07-b51-contract-predicate-id-v1
+`H([:uniform/sh07-b51-contract-predicate-id-v1
 {:row-plan-id ROW-PLAN-ID :row-ordinal ROW-ORDINAL :phase PHASE
  :obligation OBLIGATION :program PROGRAM}])`. PROGRAM is computed by the exact
 constructor below, never selected by a fixture or implementation.
@@ -2944,7 +2944,7 @@ literally:
  [:equal [:lookup :subjects [J :obligations]] [:literal B-OBLIGATIONS]]
  [:equal [:lookup :subjects [J :value]]
          [:lookup :carriers [B-CARRIER ...B-PATH]]]
- [:h-equal [:literal :gravity/sh07-b51-contract-binding-v2]
+ [:h-equal [:literal :uniform/sh07-b51-contract-binding-v2]
   [:lookup :subjects [J]] [:lookup :subjects [J :value-id]]
   [:literal [[:value-id]]]]]
 ```
@@ -2959,14 +2959,14 @@ carrier validators prove those values' substantive contract relations.
 The accepted fixture is one strict canonical EDN form plus EOF with exactly
 `:schema :row-plan-id :source-descriptors :source-events :predicate-specs
 :predicate-spec-id :self-id-omits :fixture-id`. Schema is
-`:gravity/sh07-b51-contract-predicate-fixture-v1`; row-plan ID is ROW-PLAN-ID;
+`:uniform/sh07-b51-contract-predicate-fixture-v1`; row-plan ID is ROW-PLAN-ID;
 source descriptors equal the complete twelve-DESCRIPTOR vector and source
 events equal the complete 39-row EVENTS vector, byte-for-byte. Predicate specs
 equal the complete freshly
 constructed PREDICATE-SPECS byte-for-byte; predicate-spec ID is
-`H([:gravity/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])`;
+`H([:uniform/sh07-b51-contract-predicate-spec-id-v1 PREDICATE-SPECS])`;
 self-id-omits is `[[:fixture-id]]`; and fixture ID is
-`H([:gravity/sh07-b51-contract-predicate-fixture-v1
+`H([:uniform/sh07-b51-contract-predicate-fixture-v1
 FIXTURE-WITHOUT-FIXTURE-ID])`. Its blob descriptor must equal the PRE
 OWNED-C-DESCRIPTOR for the literal accepted-fixture path. L's authenticated
 launcher contains the same constructor and recomputes the vector, both IDs,
@@ -2997,7 +2997,7 @@ whole-document flag, obligation, binding spec, test ID/result, disposition,
 diagnostic, row order, phase order, or root rejects.
 
 `TEST-ID-MAP` is exact and maps every row test ID above to the common path
-`bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj`
+`bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj`
 and these distinct test Vars, in row order:
 
 ```clojure
@@ -3030,7 +3030,7 @@ Proof scope is exactly `{:evidence-kind :validation :formal-proof false
 :candidate-scope :sh07-b51-git-object-publication :lowering-boundary
 :verified-core :mir-artifacts [] :backend-artifacts [] :stage-support-claims []
 :proof-contract
-{:artifact :gravity/sh07-proof-process-contract :schema-version 2
+{:artifact :uniform/sh07-proof-process-contract :schema-version 2
 :status :active :coverage-milestone "SH-07-B47" :task "SH-07-B47"
 :input-task "SH-07-B15" :scope :sh07-b15-keyword-map-lookup
 :application :preserved-out-of-scope} :verification-catalog
@@ -3154,7 +3154,7 @@ invalidation fields.
 Semantic roots has
 exactly `:modules :passes :facts :provenance`; each is MR of its literal kind
 and exact vector. Product ID is
-`H([:gravity/sh07-b51-lowering-product-v1 PRODUCT-WITHOUT-ID])`. Role-specific
+`H([:uniform/sh07-b51-lowering-product-v1 PRODUCT-WITHOUT-ID])`. Role-specific
 source-session IDs remain only in the enclosing child receipts and join to the
 same source-authority roots. Fuel subjects are the exact seven role-neutral,
 receipt-free intermediate carrier projections defined in the fixed-fuel
@@ -3169,16 +3169,16 @@ exactly `:ordinal :pass-id :input-id :output-id :invalidates :preserves
 :fact-root :provenance-root`. Fact records have exactly `:id :kind :subject-id
 :value-id`; provenance records have exactly `:id :producer-id :input-ids
 :output-id`. Pass, fact, and provenance roots are respectively
-`H([:gravity/sh07-b51-foundation-pass-root-v1 PASS-RECORDS])`,
-`H([:gravity/sh07-b51-foundation-fact-root-v1 FACT-RECORDS])`, and
-`H([:gravity/sh07-b51-foundation-provenance-root-v1 PROVENANCE-RECORDS])`.
+`H([:uniform/sh07-b51-foundation-pass-root-v1 PASS-RECORDS])`,
+`H([:uniform/sh07-b51-foundation-fact-root-v1 FACT-RECORDS])`, and
+`H([:uniform/sh07-b51-foundation-provenance-root-v1 PROVENANCE-RECORDS])`.
 A/B must independently produce byte-equal record vectors and roots before
 certificate construction. No projection from a certificate is permitted.
 Replay has
 exactly `:inputs :replay-id`; invalidation has exactly `:inputs :status
 :invalidation-id`, status `:fresh`. Their IDs are respectively
-`H([:gravity/sh07-b51-runtime-replay-v1 INPUTS])` and
-`H([:gravity/sh07-b51-runtime-invalidation-v1 INPUTS])`; inputs bind C/T,
+`H([:uniform/sh07-b51-runtime-replay-v1 INPUTS])` and
+`H([:uniform/sh07-b51-runtime-invalidation-v1 INPUTS])`; inputs bind C/T,
 source/session roots, architecture SHA, both checker IDs, and document root.
 
 `BOOTSTRAP-RUNTIME` has exactly `:launcher-id :coordinator-id
@@ -3189,12 +3189,12 @@ normalized exact L/M/A/B values. Stage comparison has exactly `:left :right
 oracle and artifact IDs, observables are `[:normalized-census-id :certificate
 :diagnostics :source-session :payload-wire-bytes]`, equal is true, deltas are
 empty, and comparison ID is
-`H([:gravity/sh07-b51-runtime-stage-comparison-v1
+`H([:uniform/sh07-b51-runtime-stage-comparison-v1
 STAGE-COMPARISON-WITHOUT-ID])`. TCB delta has exactly `:before-manifest-ids :after-manifest-ids
 :observed-differences :allowed-differences :unexpected-differences :delta-id`;
 before is L, after is `[M A B]`, observed equals allowed, unexpected is empty,
 and ID hashes the other fields under
-`:gravity/sh07-b51-runtime-tcb-delta-v1`. Provenance receipts are exact
+`:uniform/sh07-b51-runtime-tcb-delta-v1`. Provenance receipts are exact
 normalized L, M, A, B receipt IDs; cleanup is normalized launcher cleanup.
 Replay has exactly `:inputs :status`; inputs equal FOUNDATION-RUNTIME replay
 inputs and status is `:required-post-e9` until the post-I9 phase resolves it.
@@ -3226,7 +3226,7 @@ claim IDs are the exact certificate values. Invalidation has exactly
 `:trigger-ids :status :report-id`; triggers are source root, compiler ID,
 document root, architecture SHA, and A/B checker IDs, status is `:fresh`, and
 report ID is
-`H([:gravity/sh07-b51-verification-invalidation-v1
+`H([:uniform/sh07-b51-verification-invalidation-v1
 INVALIDATION-WITHOUT-REPORT-ID])`. Counterexamples are empty only for the
 accepted run, counterexample status is `:no-formal-proof-claim`, and status is
 `:validated`. Source rechecks are the exact A/B/M descriptor/event roots;
@@ -3245,8 +3245,8 @@ BOOTSTRAP-RUNTIME; generated IDs are the six payload value IDs; containing
 identity-receipt object disposition is `:deferred-post-i9`. Identities have
 exactly `:source-id :compiler-id :dependency-lock-id :target-id :output-id`;
 dependency lock is the classpath manifest root, target ID is
-`H([:gravity/sh07-b51-verified-core-target-id-v1 :verified-core])`, and output
-ID is `H([:gravity/sh07-b51-runtime-output-root-v1
+`H([:uniform/sh07-b51-verified-core-target-id-v1 :verified-core])`, and output
+ID is `H([:uniform/sh07-b51-runtime-output-root-v1
 SIX-PAYLOAD-VALUE-IDS])`. Expected integration preservation has exactly
 `:relation :expected-preserved-c-paths :allowed-integration-changes`; relation
 is `:future-c-to-b`, expected paths are OWNED-C-PATHS, and allowed changes are
@@ -3262,19 +3262,19 @@ own immutable C source session and authentic fixed-fuel lowering products; the
 common certificate embeds that complete witness. M requires byte equality of
 the two witness values before constructing the runtime wrapper. The wrapper
 has exactly `:schema :content :checker-ids :witness :equal
-:runtime-witness-id`; schema is `:gravity/sh07-b51-semantic-witness-runtime-v1`,
+:runtime-witness-id`; schema is `:uniform/sh07-b51-semantic-witness-runtime-v1`,
 content is C/T, checker IDs are `[A-CHECKER-ID B-CHECKER-ID]`, equal is true,
 and runtime witness ID is
-`H([:gravity/sh07-b51-semantic-witness-runtime-v1
+`H([:uniform/sh07-b51-semantic-witness-runtime-v1
 WRAPPER-WITHOUT-RUNTIME-WITNESS-ID])`.
 
 The nested `WITNESS` has exactly `:schema :content :operation-manifest
 :operation-schedule-id
 :fuel-receipts :l1 :l2 :c2 :c6 :boot2 :boot3 :boot4 :witness-id`; schema is
-`:gravity/sh07-b51-authentic-lowering-witness-v1`, content is C/T, and witness
+`:uniform/sh07-b51-authentic-lowering-witness-v1`, content is C/T, and witness
 ID H-hashes the map without itself under that schema domain. Every vector is
 dense and in source/evaluation order. `MR(KIND, ENTRIES)` is normative shorthand
-for exactly `H([:gravity/sh07-b51-semantic-witness-member-root-v1
+for exactly `H([:uniform/sh07-b51-semantic-witness-member-root-v1
 {:kind KIND :entries ENTRIES}])`; every literal KIND used below occurs exactly
 once in H-DOMAIN-REGISTRY's member-kind set. Each nested witness ID H-hashes its complete
 map without that ID under its literal schema domain. A/B must derive the same
@@ -3283,7 +3283,7 @@ top-level scan substituted for the authentic owning defn/root, or unbounded
 execution rejects.
 
 `MID(KIND, ENTRY)` is normative shorthand for exactly
-`H([:gravity/sh07-b51-semantic-witness-member-id-v1
+`H([:uniform/sh07-b51-semantic-witness-member-id-v1
 {:kind KIND :entry ENTRY}])`. Every semantic-witness entry field ending in
 `-id` which identifies that entry equals `MID(KIND, ENTRY-WITH-THAT-ID-OMITTED)`,
 where KIND is the literal member kind of the enclosing entries vector. Every
@@ -3373,11 +3373,11 @@ entry rejects before any subject or operation is constructed.
 `SEMANTIC-ALGORITHM-SOURCE-PATHS` is the exact ordered vector:
 
 ```clojure
-["bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"]
+["bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"]
 ```
 
 `SEMANTIC-ALGORITHM-SOURCE-DESCRIPTORS` is the exact projection of
@@ -3385,7 +3385,7 @@ OWNED-C-DESCRIPTORS at those paths, preserving this order; each descriptor and
 blob is independently revalidated by A and B from C through their 77-row PRE
 object plan. The role-neutral authority root is
 `SEMANTIC-ALGORITHM-SOURCE-ROOT =
-H([:gravity/sh07-b51-semantic-algorithm-source-root-v1
+H([:uniform/sh07-b51-semantic-algorithm-source-root-v1
 SEMANTIC-ALGORITHM-SOURCE-DESCRIPTORS])`. It contains no role, loaded-namespace
 set, A/B checker identity, process receipt, host path, or role-specific source
 closure. Both children derive it from common C objects rather than accepting
@@ -3504,7 +3504,7 @@ U bytes hash must equal D raw SHA; project root must equal PROJECT-ROOT-ID.
 `:from` span. `PN-SEED(S)` applies PN-SPAN to `:span` and, when present, to
 each generated-origin `:from`. `PN-LITERAL(L)` applies PN-SPAN only to
 `:span`. `PN-EXTENSION(E)` is the exact
-`gravity.c2-artifact-identity/extension-hash-input` row projection: it removes
+`uniform.c2-artifact-identity/extension-hash-input` row projection: it removes
 `:source-path`, removes `:source` and `:file` only from its direct or nested
 invocation spans, and changes nothing else. `PN-DIAGNOSTIC(D)` is the exact
 `diagnostic-hash-input` row projection: it applies PN-SPAN to `:source-span`,
@@ -3753,13 +3753,13 @@ common value.
 
 `BOOT2-SOURCE` is exactly `{:descriptors SOURCE-DESCRIPTORS
 :descriptor-root SOURCE-DESCRIPTORS-ROOT
-:source-id H([:gravity/sh07-b51-boot2-source-id-v1
+:source-id H([:uniform/sh07-b51-boot2-source-id-v1
 SOURCE-DESCRIPTORS-ROOT])}`. `BOOT2-COMPILER` is exactly
 `{:descriptor (nth SOURCE-DESCRIPTORS 10)
-:compiler-id H([:gravity/sh07-b51-boot2-compiler-id-v1
+:compiler-id H([:uniform/sh07-b51-boot2-compiler-id-v1
 (nth SOURCE-DESCRIPTORS 10)])}` and `BOOT2-BACKEND` is exactly
 `{:status :not-applicable
-:identity H([:gravity/sh07-b51-no-backend-v1 :verified-core])}`.
+:identity H([:uniform/sh07-b51-no-backend-v1 :verified-core])}`.
 `BOOT2-JVM-ID = MID(:boot2-jvm, RUNTIME-BASIS[:java-semantic])` and
 `BOOT2-CLOJURE-SEED-ID = MR(:boot2-dependencies,
 RUNTIME-BASIS[:classpath-semantic-rows])`. `BOOT2-DEPENDENCIES` is exactly
@@ -3770,7 +3770,7 @@ RUNTIME-BASIS[:classpath-semantic-rows])`. `BOOT2-DEPENDENCIES` is exactly
 {:jvm-id BOOT2-JVM-ID
  :clojure-seed-id BOOT2-CLOJURE-SEED-ID
  :git-object-format "sha1"
- :fixed-fuel-bounds-id H([:gravity/sh07-b51-fixed-fuel-bounds-v1 FIXED-FUEL])
+ :fixed-fuel-bounds-id H([:uniform/sh07-b51-fixed-fuel-bounds-v1 FIXED-FUEL])
  :network :forbidden}
 ```
 
@@ -3903,7 +3903,7 @@ For row J, `PRE-STAGE-SEMANTIC(J)` is
 `STAGE-SEMANTIC-ROOT(J)` is exactly:
 
 ```clojure
-H([:gravity/sh07-b51-fixed-fuel-stage-semantic-root-v1
+H([:uniform/sh07-b51-fixed-fuel-stage-semantic-root-v1
    {:ordinal (:ordinal J)
     :owner (:owner J)
     :stage-key (:stage-key J)
@@ -3982,7 +3982,7 @@ Each subject has exactly `:ordinal :owner :kind :source-roots :collections
 :collection-roots :stage-semantic-root :subject-id`. Its collection-roots map
 has exactly the same keys as collections. For collection key K and value V in
 subject S, the K root
-equals `H([:gravity/sh07-b51-fixed-fuel-carrier-root-v1
+equals `H([:uniform/sh07-b51-fixed-fuel-carrier-root-v1
 {:owner (:owner S) :kind (:kind S) :collection K :value V}])`. This is the sole
 payload grammar of that H domain. `FUEL-CARRIER-ROOTS(OWNER, KIND,
 COLLECTIONS)` constructs the complete canonical map by applying this equation
@@ -3990,7 +3990,7 @@ to those three arguments only; it cannot read a subject, subject ID, operation,
 receipt, or later value. The seven named `*-FUEL-CARRIER-ROOTS` values are
 computed from their printed owner, kind, and collection map before the subject
 row is assembled. For subject S, `:subject-id` equals
-`H([:gravity/sh07-b51-fixed-fuel-subject-v1 (dissoc S :subject-id)])`.
+`H([:uniform/sh07-b51-fixed-fuel-subject-v1 (dissoc S :subject-id)])`.
 The seven named subject IDs in FIXED-FUEL-OPERATION-SPECS equal the respective
 values above, and LOWERING-PRODUCT `:fuel-subjects` equals this complete vector.
 Each `:stage-semantic-root` equals the corresponding ordinal's named root
@@ -4016,7 +4016,7 @@ exact seven-row vector in module-ordinal order; every row has exactly `:module-o
   `sh06-resolution-artifact-verification`; no checked-out, absolute, or host
   path is supplied and no later path normalization is permitted;
 - C2 reader artifact is exactly
-  `R_i[:sh05-macro-artifact :gravity-macro-boundary
+  `R_i[:sh05-macro-artifact :uniform-macro-boundary
   :authenticated-sh04-artifact :c2-reader-artifact]`;
 - authenticated core request `Q_i` is exactly the receipt-free value returned
   by `sh07-core-authenticated-request(R_i)`; its
@@ -4038,7 +4038,7 @@ require sh07-verify-core-template(Q_i, T_i, D_i)[:status] = :passed
 
 Z_i = sh07-core-digest-requests(PATH_i, D_i)
 Z_i[j] = reader-canonical-hash(
-  {:domain :gravity/sh07-declared-digest-v1
+  {:domain :uniform/sh07-declared-digest-v1
    :purpose D_i[j][:purpose]
    :preimage sh07-core-resolve-digest-preimage!(
      PATH_i, D_i[j][:purpose], D_i[j][:preimage], subvec(Z_i, 0, j))})
@@ -4047,13 +4047,13 @@ RESOLUTION_i = sh07-resolve-core-template(T_i, Z_i)
 require RESOLUTION_i[:status] = :accepted
 RC_i = RESOLUTION_i[:value]
 PASS-EXPECTED =
-  {:artifact :gravity/sh07-core-resolved-verification
+  {:artifact :uniform/sh07-core-resolved-verification
    :schema-version 16 :status :passed :rule nil}
 REJECT-EXPECTED =
-  {:artifact :gravity/sh07-core-resolved-verification
+  {:artifact :uniform/sh07-core-resolved-verification
    :schema-version 16 :status :rejected :rule "C6-VERIFY"}
-require RC_i[:module :namespace] != 'gravity.altered
-BAD-RC_i = assoc-in(RC_i, [:module :namespace], 'gravity.altered)
+require RC_i[:module :namespace] != 'uniform.altered
+BAD-RC_i = assoc-in(RC_i, [:module :namespace], 'uniform.altered)
 PASS-ACTUAL_i = sh07-verify-core-resolved(Q_i, RC_i, D_i, Z_i)
 REJECT-ACTUAL_i = sh07-verify-core-resolved(Q_i, BAD-RC_i, D_i, Z_i)
 require PASS-ACTUAL_i = PASS-EXPECTED
@@ -4548,9 +4548,9 @@ LOWERING-PRODUCT[:product-id]`, and `:operation-id`. Each final operation row
 therefore has exactly `:ordinal :owner :kind :subject-id :counter-keys
 :algorithm-source-root :lowering-product-id :operation-id`. No caller may
 supply or replace the subject ID or lowering-product ID. Operation ID is
-`H([:gravity/sh07-b51-bounded-operation-id-v1
+`H([:uniform/sh07-b51-bounded-operation-id-v1
 ROW-WITHOUT-OPERATION-ID])`. Operation schedule ID is
-`H([:gravity/sh07-b51-operation-schedule-v1 OPERATION-MANIFEST])` and equals
+`H([:uniform/sh07-b51-operation-schedule-v1 OPERATION-MANIFEST])` and equals
 WITNESS `:operation-schedule-id`. Reusing an otherwise identical operation row
 with a different lowering product therefore changes the operation ID and
 rejects at the schedule and receipt joins.
@@ -4584,15 +4584,15 @@ Derivation is exactly one of `:maximum-row-cardinality :maximum-row-value
 :maximum-row-carrier-node-count :maximum-row-carrier-depth
 :maximum-row-carrier-width :maximum-row-executable-scalar-cost` and must match the literal
 MEASUREMENT-SPECS row. Trace root is
-`H([:gravity/sh07-b51-fixed-fuel-trace-root-v1 TRACE])`.
+`H([:uniform/sh07-b51-fixed-fuel-trace-root-v1 TRACE])`.
 
 `FUEL-RECEIPT` has exactly `:operation-id :bounds-id :trace :trace-root
 :operation-counts :within-bounds :receipt-id`. Bounds ID is
-`H([:gravity/sh07-b51-fixed-fuel-bounds-v1 FIXED-FUEL])`. Operation counts are
+`H([:uniform/sh07-b51-fixed-fuel-bounds-v1 FIXED-FUEL])`. Operation counts are
 the exact map from each trace counter key to its observed value; keys equal the
 operation counter keys and every value is no greater than FIXED-FUEL at that
 key. Within-bounds is true. Receipt ID is
-`H([:gravity/sh07-b51-fixed-fuel-receipt-v1
+`H([:uniform/sh07-b51-fixed-fuel-receipt-v1
 RECEIPT-WITHOUT-RECEIPT-ID])`. A and B independently reconstruct identical
 manifests, traces, roots, counts, and resulting witness bytes.
 
@@ -4630,7 +4630,7 @@ governed by their exact post-receipt schemas and roots below.
 
 The L1 witness has exactly `:schema :fuel-subject-id :document :source-units
 :grammar-change :operation-ids :witness-id`; schema is
-`:gravity/sh07-b51-l1-witness-v1`;
+`:uniform/sh07-b51-l1-witness-v1`;
 document is SOURCE-DESCRIPTORS ordinal 0. DOCUMENT-DESCRIPTORS ordinal 8 from
 the separate contract-document session must have the same path/mode/OID/count/
 raw SHA byte-for-byte; neither value is SOURCE-DESCRIPTORS ordinal 8. Each
@@ -4639,9 +4639,9 @@ descriptor has exactly
 `:path :extension :project-relative-path :encoding :source-id :bytes-hash
 :project-root :reader-options :features :source-kind`, with encoding `:utf-8`,
 bytes hash equal the descriptor raw SHA, and all other values derived from the
-strict C snapshot. Source units enumerate exactly GRAVITY-SOURCE-ORDINALS
+strict C snapshot. Source units enumerate exactly UNIFORM-SOURCE-ORDINALS
 `[2 3 4 5 6 7 8 9 10 11]`; descriptors 0 and 1 remain contract-document
-authority and are not misclassified as Gravity source units. Source order and
+authority and are not misclassified as Uniform source units. Source order and
 syntax are exactly the PN-SEED projection and MR equation above; the syntax
 entries retain the actual `:form :form-id :span :metadata :reader-origin
 :generated-origin` fields and invent no span, origin, metadata, or syntax ID.
@@ -4658,7 +4658,7 @@ R value rather than a free semantic ID.
 The C2 witness has exactly `:schema :fuel-subject-id :snapshot :units
 :source-map :diagnostics :literal-records :reader-extensions :operation-ids
 :witness-id`; schema is
-`:gravity/sh07-b51-c2-witness-v1`; snapshot has exactly
+`:uniform/sh07-b51-c2-witness-v1`; snapshot has exactly
 `:commit :tree :source-descriptors-root :event-root`. Each unit has exactly
 `:ordinal :path :extension :project-relative-path :encoding :source-id
 :bytes-hash :project-root :reader-options :features :source-kind :tokens :forms
@@ -4671,7 +4671,7 @@ PN-LITERAL and PN-EXTENSION vectors. The outer source-map/diagnostics maps and
 literal/extension vectors are the exact dense per-unit concatenations above;
 they are not independently supplied summaries. Snapshot roots equal the
 authenticated source-session descriptor and event roots; units enumerate
-exactly GRAVITY-SOURCE-ORDINALS once, in ordinal order. No invented token,
+exactly UNIFORM-SOURCE-ORDINALS once, in ordinal order. No invented token,
 syntax, span, origin, literal, extension, handler, or diagnostic identity is
 admitted.
 
@@ -4679,7 +4679,7 @@ The L2 witness has exactly `:schema :fuel-subject-id :owner-selection :core-form
 :evaluation-order-root
 :effects-root :capabilities-root :external-bindings :edge-authority
 :diagnostics :negative-fixtures :operation-ids :witness-id`;
-schema is `:gravity/sh07-b51-l2-witness-v1`. Each core form has exactly
+schema is `:uniform/sh07-b51-l2-witness-v1`. Each core form has exactly
 `:ordinal :source-id :top-level-form-ordinal :owning-defn-id :form-id
 :owning-root-id :evaluation-index :effects :capabilities :profile
 :semantic-id`; profile is `:meta`, and effect/capability vectors remain
@@ -4735,7 +4735,7 @@ Every row has exactly `:root-ordinal :function :arity :module-ordinal`.
 `SOURCE-ROOT-SPECS` is the value obtained by strictly reading
 `p15-s23-sh07-b51-public-root-specs` from the authenticated 00945 C object;
 it must equal ROOT-SPECS byte-for-byte. Root-specs source ID is
-`H([:gravity/sh07-b51-public-root-specs-id-v1 SOURCE-ROOT-SPECS])`.
+`H([:uniform/sh07-b51-public-root-specs-id-v1 SOURCE-ROOT-SPECS])`.
 
 `BUNDLE-ROOT-SPECS` is computed from `BUNDLE-CORE[:public-roots]` in root-ordinal
 order. Each bundle root has exactly `:root-ordinal :function :arity :plan-id`.
@@ -4747,7 +4747,7 @@ matches reject. The projection is exactly
 :module-ordinal (:module-ordinal UNIQUE-MODULE-PLAN)})
 BUNDLE-CORE[:public-roots])` and must equal ROOT-SPECS byte-for-byte.
 Bundle-core public-roots ID is
-`H([:gravity/sh07-b51-bundle-core-public-roots-id-v1
+`H([:uniform/sh07-b51-bundle-core-public-roots-id-v1
 BUNDLE-ROOT-SPECS])`. Owner selection stores that complete projection at
 `:bundle-core-public-roots-projection`. These IDs and ROOT-SPECS enter
 MR(:l2-owner-registry, ...); a different eight-row vector cannot satisfy owner
@@ -4778,9 +4778,9 @@ For each `(Q_i,G,R,B)`, `LOCAL-COUNT` and `EXTERNAL-COUNT` are the exact
 membership counts of B `:binding-id` in G `:local-binding-ids` and
 `:external-binding-ids`. Let `R_i` be the same module transaction's complete
 `:resolution-artifact`, `RAW_i` the complete value at
-`R_i[:gravity-resolution-boundary :authenticated-resolution-request]`, and
+`R_i[:uniform-resolution-boundary :authenticated-resolution-request]`, and
 `AN_i` the complete value at
-`R_i[:gravity-resolution-boundary :resolved-analysis]`. The fresh SH06 verifier
+`R_i[:uniform-resolution-boundary :resolved-analysis]`. The fresh SH06 verifier
 must accept R_i, and `AN_i[:module-contract]` must equal `RAW_i[:module]`
 byte-for-byte. Define
 `Q-REPLAY_i = sh07-core-authenticated-request(R_i)` and require
@@ -4812,7 +4812,7 @@ SEM(A,R_i,Q_i) =
    :binding-class A[:binding-class]}
 B-EXPECTED(A,R_i,Q_i) =
   (assoc SEM(A,R_i,Q_i) :binding-id
-    H([:gravity/sh07-projected-sh06-binding-v1
+    H([:uniform/sh07-projected-sh06-binding-v1
        {:source-revision-id Q_i[:lineage :source-revision-id]
         :binding (dissoc SEM(A,R_i,Q_i)
                          :upstream-binding-id :definition-artifact-id)}]))
@@ -4856,10 +4856,10 @@ exact equations already printed. Its only successful branches are:
 EXTERNAL-CLASSIFICATION([M Q G fragment-resolution-ordinal R B F]) =
   (let [R_i (:resolution-artifact M)
         RAW_i (get-in R_i
-                      [:gravity-resolution-boundary
+                      [:uniform-resolution-boundary
                        :authenticated-resolution-request])
         AN_i (get-in R_i
-                     [:gravity-resolution-boundary :resolved-analysis])
+                     [:uniform-resolution-boundary :resolved-analysis])
         Q-REPLAY_i (sh07-core-authenticated-request R_i)
         CHECKED-INDEXES (sh07-index-request Q-REPLAY_i)
         AUTHORITY-INDEXES (sh07-b51-index-request Q-REPLAY_i)
@@ -4971,7 +4971,7 @@ EXTERNAL-CLASSIFICATION([M Q G fragment-resolution-ordinal R B F]) =
   (and (= :profile-allowed-core-binding (:resolution-order R))
        (= :core (:binding-class A) (:binding-class B))
        (= :public (:visibility A))
-       (= 'gravity.core (:namespace A))
+       (= 'uniform.core (:namespace A))
        (= 0 DEFINITION-COUNT IMPORT-COUNT)
        (= 1 CORE-COUNT)
        (= 0 (count LOCAL-PROVIDERS)))
@@ -5108,7 +5108,7 @@ BUNDLE-CORE-ID =
 require (set (keys BUNDLE-CORE)) =
   #{:domain :schema-version :manifest-id :module-plans :routes :public-roots}
 require BUNDLE-CORE[:domain] =
-  :gravity/sh07-b51-execution-bundle-core-id-v1
+  :uniform/sh07-b51-execution-bundle-core-id-v1
 require BUNDLE-CORE-ID =
   p15-s23-sh07-b51-canonical-id(BUNDLE-CORE) = H(BUNDLE-CORE)
 require (mapv :source-sha256 AUTHENTIC-M0) =
@@ -5127,7 +5127,7 @@ keyset is exact. `:source-forms` is a semantic envelope member and the session's
 host-only source handles are not returned; neither enters an identity preimage
 except through the separately specified normalized transcript. AUTHENTIC-M0 is the seven complete freshly recomputed
 module-source descriptors and AUTHENTIC-M1 is the complete freshly recomputed
-`:gravity/sh07-b51-link-manifest-v1`. M1 has exactly `:artifact :schema-version :manifest-id
+`:uniform/sh07-b51-link-manifest-v1`. M1 has exactly `:artifact :schema-version :manifest-id
 :module-source-ids :edges`; its edge rows have exactly `:ordinal
 :caller-module-source-id :caller-function :caller-function-source-hash
 :callsite-path :callee-module-source-id :callee-function
@@ -5156,7 +5156,7 @@ SEMANTIC-PROJECTION-PATHS =
 LINK-AUTHORITY-EVENT-PRODUCT-IDS =
   (mapv :product-id (subvec SOURCE-EVENTS 17 24))
 LINK-AUTHORITY-ID =
-  H([:gravity/sh07-b51-sh06-link-authority-id-v1
+  H([:uniform/sh07-b51-sh06-link-authority-id-v1
      {:resolution-artifact-ids SH06-RESOLUTION-ARTIFACT-IDS
       :semantic-projection-ids SH06-SEMANTIC-PROJECTION-IDS
       :event-product-ids LINK-AUTHORITY-EVENT-PRODUCT-IDS
@@ -5176,7 +5176,7 @@ SH06-AUTHORITY-CARRIER-BASE =
    :link-authority-id LINK-AUTHORITY-ID
    :expected-edge-census AUTHENTIC-M1[:edges]}
 SH06-AUTHORITY-CARRIER-ID =
-  H([:gravity/sh07-b51-sh06-authority-carrier-id-v1
+  H([:uniform/sh07-b51-sh06-authority-carrier-id-v1
      SH06-AUTHORITY-CARRIER-BASE])
 SH06-AUTHORITY-CARRIER =
   (assoc SH06-AUTHORITY-CARRIER-BASE
@@ -5195,7 +5195,7 @@ CARRIER-VALID? =
        (= (:carrier-id SH06-AUTHORITY-CARRIER)
           SH06-AUTHORITY-CARRIER-ID)
        (= SH06-AUTHORITY-CARRIER-ID
-          H([:gravity/sh07-b51-sh06-authority-carrier-id-v1
+          H([:uniform/sh07-b51-sh06-authority-carrier-id-v1
              SH06-AUTHORITY-CARRIER-BASE]))
        (= 7 (count SH06-RESOLUTION-ARTIFACTS)
           (count SH06-RESOLUTION-VERIFICATIONS)
@@ -5776,7 +5776,7 @@ The authority receipt has exactly `:schema :content :source-descriptors
 :authenticated-sh06-artifact-ids :sh06-semantic-projection-ids
 :link-authority-id :owner-registry-root :q-external-root :expected-edge-root
 :expected-edge-census :accepted-edge-ids :rejected-edge-ids :self-id-omits
-`:receipt-id`; schema is `:gravity/sh07-b51-edge-authority-receipt-v1`. The
+`:receipt-id`; schema is `:uniform/sh07-b51-edge-authority-receipt-v1`. The
 exact receipt construction is:
 
 ```clojure
@@ -5787,7 +5787,7 @@ RECEIPT-KEYSET =
     :expected-edge-root :expected-edge-census :accepted-edge-ids
     :rejected-edge-ids :self-id-omits :receipt-id}
 RECEIPT-BASE =
-  {:schema :gravity/sh07-b51-edge-authority-receipt-v1
+  {:schema :uniform/sh07-b51-edge-authority-receipt-v1
    :content C/T
    :source-descriptors
    SH06-AUTHORITY-CARRIER[:source-descriptors]
@@ -5804,7 +5804,7 @@ RECEIPT-BASE =
    :rejected-edge-ids []
    :self-id-omits [[:receipt-id]]}
 RECEIPT-ID =
-  H([:gravity/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE])
+  H([:uniform/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE])
 RECEIPT = (assoc RECEIPT-BASE :receipt-id RECEIPT-ID)
 ```
 
@@ -5815,7 +5815,7 @@ module order. Q external root is Q-EXTERNAL-ROOT, expected values are
 EXPECTED-ROOT and EXPECTED, accepted IDs are exactly ACCEPTED-EDGE-IDS,
 rejected IDs are exactly empty, and `:self-id-omits` is exactly
 `[[:receipt-id]]`. Thus
-`RECEIPT-ID = H([:gravity/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE])`.
+`RECEIPT-ID = H([:uniform/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE])`.
 The receipt is the base associated with that ID and is independently derived by
 A and B from immutable source sessions before WITNESS or either certificate.
 It contains no final external-binding row, diagnostic ID, fuel receipt, edge
@@ -5844,11 +5844,11 @@ value literally:
 RECEIPT-VALID? =
   (and (= (set (keys RECEIPT)) RECEIPT-KEYSET)
        (= (:schema RECEIPT)
-          :gravity/sh07-b51-edge-authority-receipt-v1)
+          :uniform/sh07-b51-edge-authority-receipt-v1)
        (= (dissoc RECEIPT :receipt-id) RECEIPT-BASE)
        (= (:receipt-id RECEIPT) RECEIPT-ID)
        (= RECEIPT-ID
-          H([:gravity/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE]))
+          H([:uniform/sh07-b51-edge-authority-receipt-v1 RECEIPT-BASE]))
        (= (:source-descriptors RECEIPT)
           (:source-descriptors SH06-AUTHORITY-CARRIER))
        (= (:authenticated-sh06-artifact-ids RECEIPT)
@@ -5952,7 +5952,7 @@ internal verifier observation rather than a witness member or identity domain.
 
 The C6 witness has exactly `:schema :fuel-subject-id :ast :syntax-core-map :desugaring-trace
 :origins-facts-order :verification :mutations :operation-ids :witness-id`; schema is
-`:gravity/sh07-b51-c6-witness-v1`. AST, syntax-core map, and desugaring trace
+`:uniform/sh07-b51-c6-witness-v1`. AST, syntax-core map, and desugaring trace
 each have exactly `:entries :root`; AST entries have exactly `:ordinal :node-id
  :kind :children :source-span :origin-chain :generated-origin
 :evaluation-index :binding-context :profile :metadata :fact-ids :generated`;
@@ -5973,14 +5973,14 @@ status is `:rejected-as-expected`.
 
 The BOOT2 witness has exactly `:schema :fuel-subject-id :source :compiler :backend
 :dependencies :runtime-assumptions :operation-ids :witness-id`; schema is
-`:gravity/sh07-b51-boot2-witness-v1`. Source has exactly `:descriptors
+`:uniform/sh07-b51-boot2-witness-v1`. Source has exactly `:descriptors
 :descriptor-root :source-id`; descriptors equal the 12 source-session rows,
 descriptor root equals the source session root, and source ID is
-`H([:gravity/sh07-b51-boot2-source-id-v1 DESCRIPTOR-ROOT])`. Compiler has
+`H([:uniform/sh07-b51-boot2-source-id-v1 DESCRIPTOR-ROOT])`. Compiler has
 exactly `:descriptor :compiler-id`; descriptor is source ordinal 10 and compiler
-ID is `H([:gravity/sh07-b51-boot2-compiler-id-v1 DESCRIPTOR])`. Backend is
+ID is `H([:uniform/sh07-b51-boot2-compiler-id-v1 DESCRIPTOR])`. Backend is
 exactly `{:status :not-applicable
-:identity H([:gravity/sh07-b51-no-backend-v1 :verified-core])}`; dependencies
+:identity H([:uniform/sh07-b51-no-backend-v1 :verified-core])}`; dependencies
 has exactly `:entries :root`; entries are the four path-free CP-SEM rows and
 root is `MR(:boot2-dependencies, ENTRIES)`. Only entry zero's `:sha256` equals
 the classpath manifest root; absolute canonical paths and file keys are not
@@ -5992,7 +5992,7 @@ uses the exact recomputed RUNTIME-BASIS equations above, and network is
 The BOOT3 witness has exactly `:schema :fuel-subject-id :modules :profile :tests
 :diagnostic-compatibility :stage-comparison :operation-ids :stage-advanced
 :witness-id`; schema is
-`:gravity/sh07-b51-boot3-witness-v1`, profile is `:meta`, stage-advanced is
+`:uniform/sh07-b51-boot3-witness-v1`, profile is `:meta`, stage-advanced is
 false. Let `BOOT3-FUEL-RECEIPT` be the unique fuel receipt joined to the
 operation whose owner is `:boot3`; its receipt ID is recomputed before any
 BOOT3 final-stage value is constructed. The exact accepted source-coverage
@@ -6047,7 +6047,7 @@ NEG-BASE_i =
  :mutation {:operation :assoc-in
             :path [:module :namespace]
             :before RC_i[:module :namespace]
-            :after 'gravity.altered}
+            :after 'uniform.altered}
  :expected REJECT-EXPECTED
  :actual REJECT-ACTUAL_i
  :diagnostic-id DIAG_i[:diagnostic-id]
@@ -6093,7 +6093,7 @@ equal is true, and equivalence root is
 
 The BOOT4 witness has exactly `:schema :fuel-subject-id :module-manifest :effects
 :capabilities :deterministic-output :fact-provenance :preservation-tests
-:operation-ids :witness-id`; schema is `:gravity/sh07-b51-boot4-witness-v1`.
+:operation-ids :witness-id`; schema is `:uniform/sh07-b51-boot4-witness-v1`.
 Module manifest has exactly `:entries :root`; each of seven entries has exactly
 `:ordinal :module-id :source-id :input-artifact-ids :output-artifact-ids
 :profile`, profile `:meta`, and root is MR of `:boot4-module-manifest` and the
@@ -6156,7 +6156,7 @@ any post-receipt row; reversing any edge rejects.
 Each M-authored child receipt has exactly `:schema :role :ordinal-triple :argv
 :argv-id :request :response :process :process-join :counters :tcb
 :self-id-omits :receipt-id`. Schema is
-`:gravity/sh07-b51-child-process-receipt-v1`; A's triple is `[2 3 4]` and B's
+`:uniform/sh07-b51-child-process-receipt-v1`; A's triple is `[2 3 4]` and B's
 is `[6 7 8]`. Request has exactly `:value :request-id :byte-count
 :raw-sha256`, where value is `CHECKER-REQUEST`, bytes are W(value), raw SHA is
 R(bytes), and request ID equals `CHECKER-REQUEST-ID`. Response has exactly
@@ -6172,7 +6172,7 @@ fields are the literal response values. Substituting the two referenced E9
 payload values and the child receipt's counters/TCB into the closed response
 schema must reproduce W(response) byte-for-byte and therefore its byte count,
 raw SHA, and `response-preimage-id`. Self-id-omits is `[[:receipt-id]]`;
-receipt ID is `H([:gravity/sh07-b51-child-process-receipt-v1
+receipt ID is `H([:uniform/sh07-b51-child-process-receipt-v1
 NORMALIZED-CHILD-RECEIPT-WITHOUT-ID])`.
 
 `COORDINATOR-EVENTS` is exactly 11 maps with exactly `:ordinal :event :role
@@ -6186,10 +6186,10 @@ nil. A builder row joins its normalized argv ID; a start/exit row joins the
 retained process-handle ID; a validation row joins request and response-preimage
 IDs; an M-session row joins M's source-session ID. `prior-event-root` is nil at
 ordinal 0 and otherwise the previous row's `event-id`. Each `event-id` is the
-canonical hash under `:gravity/sh07-b51-coordinator-event-id-v1` of its row with
+canonical hash under `:uniform/sh07-b51-coordinator-event-id-v1` of its row with
 only `:event-id` omitted. `coordinator-event-root` hashes the exact vector.
 Process-handle ID is durable, not Java object identity. It is the canonical
-hash under `:gravity/sh07-b51-process-handle-coordinate-id-v1` of exactly
+hash under `:uniform/sh07-b51-process-handle-coordinate-id-v1` of exactly
 `{:role ROLE :child-sequence :m|:a|:b :normalized-argv-id SHA
 :request-id SHA-OR-NIL}`. M uses `:role :m`, `:child-sequence :m`, and nil
 request ID; A and B use their role, matching child sequence, and nonnil request
@@ -6203,7 +6203,7 @@ machine owns the vector; skipped, preconstructed, reordered, overwritten, or
 overlapping events reject.
 
 `source-session-id` is the canonical hash under
-`:gravity/sh07-b51-governed-source-session-id-v1` of exactly `{:role ROLE
+`:uniform/sh07-b51-governed-source-session-id-v1` of exactly `{:role ROLE
 :commit C :tree T :source-descriptors-root SHA :event-root SHA
 :counters {:acquire-count 12 :decode-count 12 :event-count 39
 :finalize-count 1}}`. Every child ID is recomputed from its embedded
@@ -6218,7 +6218,7 @@ Coordinator receipt has exactly `:schema :process :runtime-mxbean :java :git
 :coordinator-event-root :counters :a-validated-before-b-builder
 :b-validated-before-m-session :launcher-process-handle-id
 :launcher-argv-id :self-id-omits :receipt-id`. Schema is
-`:gravity/sh07-b51-coordinator-receipt-v1`;
+`:uniform/sh07-b51-coordinator-receipt-v1`;
 pre-manifest-tcb and eligibility-check are the exact closed maps independently
 reconstructed before A construction; process is `SELF-PROCESS`; the two child receipts are exact A then B; process
 joins contains the exact pid vector, pairwise-distinct flag, parent edges, and
@@ -6234,15 +6234,15 @@ flag is true. Its launcher IDs equal the independently recomputed
 namespaces and represents the child entrypoint only as the opaque argv string,
 not a loaded namespace. Its process counters and source receipt join the G9
 aggregates and semantic ordinals. Self-id-omits is `[[:receipt-id]]`; receipt
-ID is `H([:gravity/sh07-b51-coordinator-receipt-v1
+ID is `H([:uniform/sh07-b51-coordinator-receipt-v1
 NORMALIZED-COORDINATOR-RECEIPT-WITHOUT-ID])`.
 
 PAYLOAD-JOINS has exactly `:checker-identity-raw-sha256s
 :checker-output-raw-sha256s :certificate-pair-raw-sha256
 :linked-carrier-raw-sha256`. The vectors are ordered A then B and every digest
 equals a fresh raw hash of the named sibling blob. NORMALIZATION is exactly
-`{:algorithm :gravity/sh07-b51-explicit-semantic-projection-v1
-:receipt-only :gravity/receipt-only
+`{:algorithm :uniform/sh07-b51-explicit-semantic-projection-v1
+:receipt-only :uniform/receipt-only
 :child-indexes [0 1] :classpath-indexes [0 1 2 3]
 :coordinator-classpath-phases [:m-entry :pre-a :post-a :pre-b :post-b
 :pre-source-session :post-source-session :m-exit]
@@ -6258,8 +6258,8 @@ global map-key walk. It constructs a new normalized receipt from the closed
 role-specific functions below, so a same-named key at any unlisted path is
 untouched and an unrecognized path rejects.
 
-Let `RO` be `:gravity/receipt-only`. `N-ARGV` replaces argv index 0 with
-`:gravity/java-executable` and index 11 with `:gravity/classpath`; for M's
+Let `RO` be `:uniform/receipt-only`. `N-ARGV` replaces argv index 0 with
+`:uniform/java-executable` and index 11 with `:uniform/classpath`; for M's
 exact 39-string argv it additionally replaces index 24, the value following
 `--staging-root`, with RO. A/B argv have no staging index. No other argv value
 is normalized.
@@ -6295,7 +6295,7 @@ j]`, `:environment`, `:working-directory`, `:m-process`,
 `:m-response-transport`, `:m-argv`, `:m-argv-id`, `:publication-input`,
 `:publication`, and `:cleanup`. Launcher `:m-argv` is replaced by `N-ARGV`;
 `:m-argv-id` is never copied and is recomputed as
-`H([:gravity/sh07-b51-process-argv-id-v1 N-ARGV-VALUE])`. The coordinator's
+`H([:uniform/sh07-b51-process-argv-id-v1 N-ARGV-VALUE])`. The coordinator's
 `:launcher-argv-id` is recomputed from that same normalized vector and must
 equal the launcher's recomputed `:m-argv-id`.
 The M response staging receipt also uses `N-STAGING`. Here i is 0 or 1, j is 0-3, and k is
@@ -6330,7 +6330,7 @@ All checker envelopes and provenance use the exact semantic
 string `"1970-01-01T00:00:00Z"` for `:completed-at` before any invocation,
 reproduction, certificate, evidence, carrier, output, or pin ID is computed.
 No wall-clock value enters a payload or payload-derived identity. Receipt ID is
-`H([:gravity/sh07-b51-checker-process-identity-receipt-id-v1
+`H([:uniform/sh07-b51-checker-process-identity-receipt-id-v1
 NORMALIZED-RECEIPT-WITHOUT-RECEIPT-ID])`. E/TE, own blob OID/raw SHA, G9,
 refs, branches, paths outside the seven payloads, wall-clock timestamps, PIDs, host names,
 file keys, and absolute host paths therefore do not enter the identity
@@ -6348,7 +6348,7 @@ G9 adds exactly
 It is strict canonical plain EDN with exactly:
 
 ```clojure
-{:artifact :gravity/sh07-b51-git-object-publication-tuple-v1
+{:artifact :uniform/sh07-b51-git-object-publication-tuple-v1
  :schema-version 1
  :object-format "sha1"
  :content CONTENT
@@ -6394,25 +6394,25 @@ Nested schemas are closed:
   :preimage-files :postimage-files :preimage-root :postimage-root :equal`.
   The five coordinates retain the exact paths, load ordinals, form ordinals,
   owners, and RHS kinds in this literal vector:
-  `[[00945-PATH 808 13 gravity.bootstrap/p15-s23-sh07-b51-expected-m3-id
+  `[[00945-PATH 808 13 uniform.bootstrap/p15-s23-sh07-b51-expected-m3-id
   :digest-pin] [00945-PATH 808 14
-  gravity.bootstrap/p15-s23-sh07-b51-expected-certificate-a-id :digest-pin]
+  uniform.bootstrap/p15-s23-sh07-b51-expected-certificate-a-id :digest-pin]
   [00945-PATH 808 15
-  gravity.bootstrap/p15-s23-sh07-b51-expected-certificate-b-id :digest-pin]
+  uniform.bootstrap/p15-s23-sh07-b51-expected-certificate-b-id :digest-pin]
   [00945-PATH 808 16
-  gravity.bootstrap/p15-s23-sh07-b51-expected-semantic-root :digest-pin]
+  uniform.bootstrap/p15-s23-sh07-b51-expected-semantic-root :digest-pin]
   [00947-PATH 812 59
-  gravity.bootstrap/p15-s23-sh07-b51-authoritative-linked-carrier-value-v4
+  uniform.bootstrap/p15-s23-sh07-b51-authoritative-linked-carrier-value-v4
   :quoted-carrier-v4]]`, where 00945-PATH is exactly
-  `"bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"`
+  `"bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"`
   and 00947-PATH is exactly
-  `"bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"`.
+  `"bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"`.
   Each coordinate adds exactly `:left-delimiter
   :right-delimiter :preceding-byte :following-byte :masked-rhs-byte-count`.
   For owner O, left delimiter is the literal string
   `"(def ^:private " + str(O) + "\n  "`, right delimiter is `")"`, preceding
   and following bytes are both decimal 10, and the mask is UTF-8
-  `:gravity/sh07-b51-masked-rhs-v1`. Each coordinate must have exactly one full
+  `:uniform/sh07-b51-masked-rhs-v1`. Each coordinate must have exactly one full
   byte occurrence `LF || LEFT(O) || RHS || ")" || LF` at the declared top-level
   form ordinal.
 
@@ -6420,12 +6420,12 @@ Nested schemas are closed:
   :rhs-start-byte :rhs-end-byte :form-end-byte :rhs-byte-count
   :rhs-raw-sha256`. Offsets are observational and excluded from the stable
   root. Preimage RHS is exactly UTF-8
-  `:gravity/provisional-no-authority`; postimage digest RHS is exactly UTF-8
+  `:uniform/provisional-no-authority`; postimage digest RHS is exactly UTF-8
   `pr-str(SHA)` and carrier RHS is `drop-final-LF(W((quote CARRIER)))`.
   The five RHS spans are replaced in descending byte-offset order. Each of the
   two file descriptors has exactly `:path :masked-byte-count
   :masked-raw-sha256`. Pre/post roots are each
-  `H([:gravity/sh07-b51-masked-source-root-v1 {:coordinates
+  `H([:uniform/sh07-b51-masked-source-root-v1 {:coordinates
   FIVE-CLOSED-COORDINATES :files ORDERED-TWO-MASKED-FILE-DESCRIPTORS}])` and
   must be equal. Spans are excluded, but paths, load/form ordinals, owners,
   kinds, delimiters, adjacent bytes, mask byte count, and masked file
@@ -6534,7 +6534,7 @@ may be missing or added. These are the tuple's pre-G9 C/E observations. The
 post-G9 lifecycle observation receipt separately has exactly 24 operations and
 cannot be folded into, omitted from, or preseeded in this counter.
 
-`gravity.tools.sh07-b51-git-evidence --mode g9-lifecycle-join` reads the tuple
+`uniform.tools.sh07-b51-git-evidence --mode g9-lifecycle-join` reads the tuple
 from exact G9, the external evidence-eligibility receipt, and the external I9
 integration receipt. The static C fixture contains only the closed derivation
 grammar and literal paths; it contains no E/B/G commit, tree, OID, count, or
@@ -6545,7 +6545,7 @@ That receipt has exactly `:artifact :schema-version :content :evidence
 :eligibility-coordinate :eligibility-observations
 :joins :review :acceptance :admission :integration :self-id-omits :nonclaims
 :receipt-id`. Artifact is
-`:gravity/sh07-b51-g9-lifecycle-receipt-v1`, version is 1, content is
+`:uniform/sh07-b51-g9-lifecycle-receipt-v1`, version is 1, content is
 `{:commit C :tree T}`, evidence is `{:commit E :tree TE :parents [C]}`, base is
 `{:commit B :tree TB :parents BASE-PARENTS}`, and publication is
 `{:commit G :tree TG :parents [B]}`. Tuple has exactly `:path :mode :type :oid
@@ -6558,7 +6558,7 @@ acceptance is exactly `{:state :accepted}`; admission is exactly
 B/G true ANCESTRY-RESULT;
 self-id-omits is exactly `[[:receipt-id]]`; nonclaims are NONCLAIMS; and
 pre-post-equal is true. Receipt ID is
-`H([:gravity/sh07-b51-g9-lifecycle-receipt-v1 RECEIPT-WITHOUT-ID])`; its Git
+`H([:uniform/sh07-b51-g9-lifecycle-receipt-v1 RECEIPT-WITHOUT-ID])`; its Git
 blob OID/raw hash and the review/lifecycle commits are external and never enter
 that preimage.
 
@@ -6665,11 +6665,11 @@ proof rejects with `SH07-B51-CHECKER-PROCESS`.
 ## Owned implementation and tests
 
 Ownership is closed for the entire lifecycle. `:master-coordinator` owns A9
-reports, the two `gravity.bootstrap` integration components, all
-`gravity.tools` launcher/coordinator/checker-process files, generated E9/G9
+reports, the two `uniform.bootstrap` integration components, all
+`uniform.tools` launcher/coordinator/checker-process files, generated E9/G9
 artifacts, workstream records, reconciliation, and P9 pin publication.
 `:sh-core` owns the SH-07 semantic review and the dedicated SH-07 tests and
-fixtures below. The seven Gravity B5.1 modules, `checked_core.gravity`, generic
+fixtures below. The seven Uniform B5.1 modules, `checked_core.uform`, generic
 load order, central runners, backlog, ownership file, generic governance, and
 verification catalog are read-only inputs. Crossing this allocation requires a
 separate recorded reservation and owner handoff before edit; otherwise
@@ -6685,20 +6685,20 @@ I9's allowed path set is the exact union of the implementation, test, and
 fixture paths listed in this section. It may change no other path. The
 implementation subset is:
 
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj`
 
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj`
 
 I9 implements the exact pure `VERIFY-UNAUTHORIZED-CROSS-FRAGMENT` equation in
 the already-owned `sh07_b51_attempt32_materialize.clj`. The already-owned
@@ -6712,23 +6712,23 @@ domain, operation, counter, or witness member.
 
 Exact tests:
 
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj`
 
 Fixtures are exactly
-`bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn`
+`bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn`
 and
-`bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn`.
+`bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn`.
 The accepted fixture contains the exact twelve descriptors, 39 events, and the
 complete literal PREDICATE-SPECS program vector. The
 rejected fixture contains one case for every omitted/extra/reordered source or
@@ -6756,33 +6756,33 @@ Load order and generic governance schema/validator bytes are unchanged.
 `OWNED-C-PATHS` is the following exact 27-string unsigned-UTF-8-sorted vector:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj"]
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj"]
 ```
 
 The four governance path specs are literal maps differing only in workstream
@@ -6850,8 +6850,8 @@ The exact I9 suffix is:
 `P9-LIFECYCLE-PATHS` is exactly:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
  "docs/artifacts/phase-15/reviews/sh07-b51-git-object-v9/p9-pin-publication-receipt.edn"
  "docs/artifacts/phase-15/reviews/sh07-b51-git-object-v9/p9-formal-review.md"
  "docs/artifacts/phase-15/reviews/sh07-b51-git-object-v9/p9-final-discharge.edn"
@@ -6878,15 +6878,15 @@ paths.
 
 The exact final owner set is:
 
-- `gravity.bootstrap/p15-s23-sh07-b51-module-specs`
-- `gravity.bootstrap/read-forms`
-- `gravity.bootstrap/p15-s23-sh07-b51-attempt32-architecture-report-sha256`
-- `gravity.bootstrap/p15-s23-sh07-b51-compile-census-certificate-pair-v1-valid?`
-- `gravity.bootstrap/p15-s23-sh07-b51-current-bundle-core-products`
-- `gravity.bootstrap/p15-s23-sh07-b51-build-linked-carrier-v4-candidate`
-- `gravity.bootstrap/p15-s23-sh07-b51-linked-carrier-v4-valid?`
-- `gravity.bootstrap/p15-s23-sh07-b51-v4-candidate-pin-map`
-- `gravity.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products`
+- `uniform.bootstrap/p15-s23-sh07-b51-module-specs`
+- `uniform.bootstrap/read-forms`
+- `uniform.bootstrap/p15-s23-sh07-b51-attempt32-architecture-report-sha256`
+- `uniform.bootstrap/p15-s23-sh07-b51-compile-census-certificate-pair-v1-valid?`
+- `uniform.bootstrap/p15-s23-sh07-b51-current-bundle-core-products`
+- `uniform.bootstrap/p15-s23-sh07-b51-build-linked-carrier-v4-candidate`
+- `uniform.bootstrap/p15-s23-sh07-b51-linked-carrier-v4-valid?`
+- `uniform.bootstrap/p15-s23-sh07-b51-v4-candidate-pin-map`
+- `uniform.bootstrap/p15-s23-sh07-b51-build-receipted-bundle-core-products`
 
 Former direct-reader, caller-session, checker-in-M, worktree/ref authority,
 unreceipted external binding, and unauthorized cross-fragment families reject.

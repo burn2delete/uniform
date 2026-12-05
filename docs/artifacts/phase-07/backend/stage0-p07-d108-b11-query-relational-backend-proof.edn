@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-D108
  :date "2026-06-29"
  :status :complete
  :capability :b11-query-relational-backend-document-coverage
- :command "clojure -M:gravity backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
- :artifact-kind :gravity/stage0-b11-query-relational-backend-document-artifact
+ :command "clojure -M:uniform backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
+ :artifact-kind :uniform/stage0-b11-query-relational-backend-document-artifact
  :artifact-hash "sha256:e53f3ae56eea661301580c7475081dfa94830463295b9d63627941d8c874e9f3"
  :summary {:diagnostics 11
            :rejected-designs 5
@@ -20,18 +20,18 @@
            :proof :complete
            :status :complete}
  :governing-documents ["docs/phase-07-backend-architecture/108-b11-query-relational-backend-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b11-dialect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-schema.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-taint.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-parameter.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-capability.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-transaction.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-null.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-migration.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-result.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-plan.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b11-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b11-dialect.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-schema.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-taint.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-parameter.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-capability.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-transaction.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-null.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-migration.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-result.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-plan.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b11-manifest.uform"]
  :diagnostics ["B11-DIALECT"
                "B11-SCHEMA"
                "B11-TAINT"
@@ -65,34 +65,34 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 87 tests containing 5133 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1167}
-              {:command "clojure -M:gravity backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
+              {:command "clojure -M:uniform backend-b11-query-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:e53f3ae56eea661301580c7475081dfa94830463295b9d63627941d8c874e9f3"}
               {:command "clojure -M -e <extract B11 SQL, migration, and result adapter>"
-               :result {:dir "/tmp/gravity-p07-b11-query"
-                        :files ["gravity_stage0_migration.sql"
-                                "gravity_stage0_query.sql"
-                                "gravity_stage0_result_adapter.edn"]
+               :result {:dir "/tmp/uniform-p07-b11-query"
+                        :files ["uniform_stage0_migration.sql"
+                                "uniform_stage0_query.sql"
+                                "uniform_stage0_result_adapter.edn"]
                         :sql-structural true
                         :adapter-structural true
                         :migration-compatible true}}
-              {:command "sed -n '1,20p' /tmp/gravity-p07-b11-query/gravity_stage0_query.sql"
+              {:command "sed -n '1,20p' /tmp/uniform-p07-b11-query/uniform_stage0_query.sql"
                :result :passed}
-              {:command "sed -n '1,20p' /tmp/gravity-p07-b11-query/gravity_stage0_migration.sql"
+              {:command "sed -n '1,20p' /tmp/uniform-p07-b11-query/uniform_stage0_migration.sql"
                :result :passed}
-              {:command "sed -n '1,30p' /tmp/gravity-p07-b11-query/gravity_stage0_result_adapter.edn"
+              {:command "sed -n '1,30p' /tmp/uniform-p07-b11-query/uniform_stage0_result_adapter.edn"
                :result :passed}
-              {:command "gravity-query-runner --version"
+              {:command "uniform-query-runner --version"
                :result :not-available-in-current-environment
-               :stderr "zsh:1: command not found: gravity-query-runner"}
+               :stderr "zsh:1: command not found: uniform-query-runner"}
               {:command "clojure -M -e <phase-07 backend proof EDN parse>"
                :result "parsed 17 phase-07 backend EDN proof files"
                :tasks [:P07-D098 :P07-D099 :P07-D100 :P07-D101 :P07-D102 :P07-D103 :P07-D104 :P07-D105 :P07-D106 :P07-D107 :P07-D108 :P07-T01 :P07-T02 :P07-T03 :P07-T04 :P07-T05 :P07-T06]
                :statuses [:complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete]}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]
  :residual-risk ["This completes P07-D108 for deterministic Clojure stage0 coverage of the B11 query/relational backend design document contract."
                  "The emitted query manifest includes relational IR handoff, dialect and schema mapping, prepared SQL, binding manifests, query plan metadata, typed result adapters, transaction and isolation records, migration artifacts, schema compatibility reports, capability and taint reports, null/type behavior records, workflow integration, source/debug maps, and stable B11 diagnostics."
-                 "The current environment does not provide gravity-query-runner, so external database execution, live provider validation, production migration execution, and full Phase 07 completion remain unclaimed."]}
+                 "The current environment does not provide uniform-query-runner, so external database execution, live provider validation, production migration execution, and full Phase 07 completion remain unclaimed."]}

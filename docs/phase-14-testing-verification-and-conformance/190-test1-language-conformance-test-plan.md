@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines the language conformance suite for Gravity source and typed
+This plan defines the language conformance suite for Uniform source and typed
 core semantics. It proves that conforming implementations agree on reader
 behavior, syntax objects, namespaces, macros, core forms, types, effects,
 pattern matching, dispatch, errors, memory model, concurrency model, compile
@@ -52,7 +52,7 @@ The suite contains:
 - `C2` through `C8` define reader, macro, resolution, AST, type, and effect checking.
 - `C15` defines diagnostics.
 - `P1` through `P13` define profile legality.
-- `SAFE1` defines safe Gravity semantics.
+- `SAFE1` defines safe Uniform semantics.
 
 ## Outputs and Artifacts
 

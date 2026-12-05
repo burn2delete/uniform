@@ -13,14 +13,14 @@ Status: complete (stage0 C15 compiler diagnostics document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c15-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c15-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d094-c15-diagnostics-proof.edn`
 
 The `compiler-c15-diagnostics` command emits
-`:gravity/stage0-c15-compiler-diagnostics-artifact` from the current C14 target
+`:uniform/stage0-c15-compiler-diagnostics-artifact` from the current C14 target
 lowering artifact. It records a diagnostic schema, deterministic diagnostic
 stream, diagnostic catalog, related-span map, remediation and quick-fix records,
 redaction report, CLI/IDE/CI/safety/package rendering records, golden diagnostic
@@ -29,13 +29,13 @@ fixtures, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity
+clojure -M:uniform compiler-c15-diagnostics bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c15-compiler-diagnostics-artifact,
+{:kind :uniform/stage0-c15-compiler-diagnostics-artifact,
  :task "P06-D094",
  :status :complete,
  :structured-diagnostics 4,

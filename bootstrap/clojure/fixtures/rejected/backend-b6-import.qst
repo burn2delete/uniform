@@ -1,4 +1,0 @@
-(ns backend.b6-import
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:hosted-lowering {:fail :b6-import}}}))

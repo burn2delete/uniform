@@ -1,0 +1,79 @@
+(ns uniform.self-hosting.a1-canonical-schema.validation
+  "Value validation against admitted A1 schemas."
+  (:require [uniform.self-hosting.a1-canonical-schema.config :as config]
+            [uniform.self-hosting.a1-canonical-schema.ordering :as ordering]
+            [uniform.self-hosting.a1-canonical-schema.schema :as schema]))
+
+(declare validate-value!)
+
+(defn validate-array! [registry definition value path]
+  (when-not (config/canonical-vector? value) (config/fail! "E-TYPE" path))
+  (let [n (count value)]
+    (when-not (<= (get definition "min-items") n
+                  (get definition "max-items"))
+      (config/fail! "E-SCHEMA" path))
+    (when (get definition "unique")
+      (schema/ensure-unique! value path))
+    (doseq [[index item] (map-indexed vector value)]
+      (validate-value! registry (get definition "item") item
+                       (config/path-child path index)))))
+
+(defn validate-object! [registry definition value path]
+  (when-not (config/canonical-map? value) (config/fail! "E-TYPE" path))
+  (let [required (get definition "required")
+        optional (get definition "optional")]
+    (when (or (not (every? #(contains? value %) (keys required)))
+              (not (every? #(or (contains? required %)
+                                (contains? optional %))
+                           (keys value))))
+      (config/fail! "E-KEYSET" path))
+    (ordering/ordered-entries
+      value path
+      (fn [entries]
+        (doseq [[field item] entries]
+          (validate-value! registry
+                           (or (get required field) (get optional field))
+                           item (config/path-child path field)))))))
+
+(defn validate-tagged! [registry definition value path]
+  (when-not (config/canonical-map? value) (config/fail! "E-TYPE" path))
+  (let [tag-key (get definition "tag-key")]
+    (when-not (and (= 2 (count value))
+                   (contains? value tag-key) (contains? value "value"))
+      (config/fail! "E-KEYSET" path))
+    (let [tag (get value tag-key)]
+      (when-not (config/exact-class? tag String)
+        (config/fail! "E-TYPE" (config/path-child path tag-key)))
+      (let [selected (get (get definition "variants") tag)]
+        (when-not selected
+          (config/fail! "E-SCHEMA" (config/path-child path tag-key)))
+        (validate-value! registry selected (get value "value")
+                         (config/path-child path "value"))))))
+
+(defn validate-value! [registry schema-id value path]
+  (let [definition (get registry schema-id)]
+    (when-not definition (config/fail! "E-UNKNOWN-ID" path))
+    (case (get definition "kind")
+      "null" (when-not (nil? value) (config/fail! "E-TYPE" path))
+      "boolean" (when-not (config/exact-class? value Boolean)
+                  (config/fail! "E-TYPE" path))
+      "uint64" (when-not (config/uint64? value) (config/fail! "E-TYPE" path))
+      "string" (do
+                  (when-not (config/exact-class? value String)
+                    (config/fail! "E-TYPE" path))
+                  (when-not (config/scalar-string? value)
+                    (config/fail! "E-TYPE" path))
+                  (let [byte-count (config/utf8-length value)]
+                    (when (> byte-count (get definition "max-bytes"))
+                      (config/fail! "E-SCHEMA" path))
+                    (when (and (get definition "ascii-only")
+                               (some #(> (int %) 0x7f) value))
+                      (config/fail! "E-SCHEMA" path))))
+      "enum" (do
+               (when-not (config/exact-class? value String)
+                 (config/fail! "E-TYPE" path))
+               (when-not (some #(= value %) (get definition "values"))
+                 (config/fail! "E-SCHEMA" path)))
+      "array" (validate-array! registry definition value path)
+      "object" (validate-object! registry definition value path)
+      "tagged-union" (validate-tagged! registry definition value path))))

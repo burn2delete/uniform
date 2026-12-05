@@ -1,7 +1,7 @@
 # Resolution envelope descriptor and boundary keys
 
 This increment moves the existing resolution envelope descriptor constructor
-and boundary-key selection into gravity.resolution. D1, D2, D3, D9, C5, C15,
+and boundary-key selection into uniform.resolution. D1, D2, D3, D9, C5, C15,
 BOOT8 and TEST2 govern the boundary. Descriptor data is a construction input;
 the existing authenticated-envelope owner retains admission authority.
 

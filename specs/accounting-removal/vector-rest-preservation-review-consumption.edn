@@ -57,7 +57,7 @@
   :review :new-source-preservation-subject,
   :denied-actions :not-retried-or-rerouted},
  :inputs
- {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+ {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   {:base-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :candidate-sha256
@@ -94,57 +94,57 @@
     :form-sha256
     "be322f0f1ef1b398314b8e8c9d05e651e739d2b86cd1988e453f7c4e6bef5fea",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
    {:name sh08-vector-rest-cold-and-budget-development-kernel,
     :form-sha256
     "94a3dccc11ee646df6f944938dfbc2ad91193cf001c6108ec945f239ba6bff7f",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
    {:name sh08-vector-rest-current-source-composition,
     :form-sha256
     "44e4fe09d9274b40ba33b348405f4005bda47c23504a68b130398647c36553a7",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
    {:name sh08-vector-rest-physical-preflight-development-kernel,
     :form-sha256
     "2693fc4ae507973bc2c91d9b2622a6c65fa96db4c460f1baeb6ba32f11446459",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
    {:name body-vector-rest-development-kernel,
     :form-sha256
     "59ba06f5a3a988289d4a4a7da048592b4d3c1732f1b319555fe9be9c26aecba9",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
    {:name
-    current-gravity-vector-rest-fixtures-file-parity-development-kernel,
+    current-uniform-vector-rest-fixtures-file-parity-development-kernel,
     :form-sha256
     "e173ffc668dfe81e326a0a2284e59db458c3ebe1d1862c419074318af3a576c1",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
-   {:name current-gravity-vector-rest-lowering-development-kernel,
+   {:name current-uniform-vector-rest-lowering-development-kernel,
     :form-sha256
     "1d2b86ec74facdd303734fae53e4040b6bd9d0dba95e0f2f6b32cef604cbfbb1",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}
-   {:name current-gravity-vector-rest-runtime-development-kernel,
+   {:name current-uniform-vector-rest-runtime-development-kernel,
     :form-sha256
     "ff8b8681d9a9061cba4a4bef6fee0775b5d6ed6bf79f0a24f057cb6858db7f1a",
     :path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :scope :unchanged-source-only,
     :execution :UNRUN}]},
  :kind :vector-rest-preservation-independent-source-review-consumption,

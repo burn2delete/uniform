@@ -1,4 +1,0 @@
-(ns backend.b9-target
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:specialized-lowering {:fail :b9-target}}}))

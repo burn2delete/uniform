@@ -1,16 +1,16 @@
 {:file-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :historical-sha256
    "e5970116147c0acc0ee13e6b90d36b27fd9ca5342c658214b5c808d0f024b75e",
    :assessed-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-sha256
    "b2180d1ebe3e2df23bbd45ead8749b37e3405220ece0e3bb51a38ad9388c0802",
    :assessed-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-sha256
    "06f790a4c708d366acd6497256b57a0cafd3ff724d200f170962ca6e1a403eea",
    :assessed-sha256
@@ -124,139 +124,139 @@
    "9defd108707c5359377d11e95d18f751f2de72d8981a3789d905118419c2d56b"}],
  :helper-corruption-controls
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-native-arguments,
    :case :introduced-work-limit,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-native-arguments,
    :case :returned-work-count,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-native-arguments,
    :case :unknown-tail-call,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-native-arguments,
    :case :unknown-loop-value,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-validate-types,
    :case :introduced-work-limit,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-validate-types,
    :case :returned-work-count,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-validate-types,
    :case :unknown-tail-call,
    :refused true}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :helper sh08-lc-validate-types,
    :case :unknown-loop-value,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-native-arguments,
    :case :introduced-work-limit,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-native-arguments,
    :case :returned-work-count,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-native-arguments,
    :case :unknown-tail-call,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-native-arguments,
    :case :unknown-loop-value,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-validate-types,
    :case :introduced-work-limit,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-validate-types,
    :case :returned-work-count,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-validate-types,
    :case :unknown-tail-call,
    :refused true}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :helper body-lc-validate-types,
    :case :unknown-loop-value,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-native-arguments,
    :case :introduced-work-limit,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-native-arguments,
    :case :returned-work-count,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-native-arguments,
    :case :unknown-tail-call,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-native-arguments,
    :case :unknown-loop-value,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-validate-types,
    :case :introduced-work-limit,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-validate-types,
    :case :returned-work-count,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-validate-types,
    :case :unknown-tail-call,
    :refused true}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :helper p15-s23-lc-validate-types,
    :case :unknown-loop-value,
    :refused true}],
  :support-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-lc-native-view?,
    :form-sha256
    "ba60d895455ca8d1c14ab46eaf0816f852f21fce5566ea70012ff6b17035829a"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vrest-type?,
    :form-sha256
    "9936cf3cfab9584dc26d919f0755da78d2ea39e9838c9916929179e882432d3d"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-lc-native-view?,
    :form-sha256
    "7e7f0d089cfe4262974f2e53623f490b95f6d93d3a310c6cddad73dc09879545"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-vrest-type?,
    :form-sha256
    "e0c047ea17a7ca7bc8a5d085bfde0e654472aa42ed260598da9c6d7669fa7392"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-lc-native-view?,
    :form-sha256
    "28d306c26f9aeb92293c8ce934ae20304047d57a119b1726f3baec6d869e9f6a"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-vrest-type?,
    :form-sha256
    "f62d3c27bdbbdaa027136148f368c4d8b4d26f75d77423386b71d742b4ad44a1"}],
  :rows
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-form-sha256
    "d0b4e505f1b8137394621b04db6c345134ce478bb302b5dd7d1ac5e2d6d252bd",
    :family "vector-empty",
@@ -282,7 +282,7 @@
    :historical-form-sha256
    "5b60a0d677b354a073a4117b49d914fbbd34abc9e744290c18007b353b4f3a9b"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-form-sha256
    "951b312a2377f09a37089c13ff3e1c034f06c36c7268c62ba8ab203dddc55690",
    :family "vector-rest",
@@ -312,7 +312,7 @@
    :reject-restoration-of-enumerated-accounting-only,
    :historical-form-sha256
    "845deaf0b8b2d038ebb3b84301623c1c66ac0436f11e795ace39028e01621915"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-form-sha256
    "071b9895c23182751414a2b34dd6dc9aa7c9ccd7584932d5b107315996c62532",
    :family "vector-empty",
@@ -341,7 +341,7 @@
    :reject-restoration-of-enumerated-accounting-only,
    :historical-form-sha256
    "41543bebfad951af392edbba06b234088127cfadddc34e45028479acd69c726f"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-form-sha256
    "1e9392ba724607b34dd2262d8e90937fb0b45129a05398aaa847373489c7ceb8",
    :family "vector-rest",
@@ -370,7 +370,7 @@
    :reject-restoration-of-enumerated-accounting-only,
    :historical-form-sha256
    "2e7404dcd0b95173390ec1a375194e8d318ed00f79a5b76ca09c3c389177e75a"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-form-sha256
    "e68a3fdaf4ea8d25d8f9fd48eaf87d342e948925f5c4bd2ea2bcf8c35f8803ea",
    :family "vector-empty",
@@ -399,7 +399,7 @@
    :reject-restoration-of-enumerated-accounting-only,
    :historical-form-sha256
    "0901288de85ac71a410e5f61937e3dec8e9b6c920e18b195aa2bdc7c4e1f45b6"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-form-sha256
    "338a8df57a2281bddeaf66a42e956b158ae6d4e9d8dadc4d5892df27558467f1",
    :family "vector-rest",
@@ -449,7 +449,7 @@
   :no-release-or-selfhosting-credit],
  :helpers
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-lc-native-arguments,
    :arguments [arguments],
    :form-sha256
@@ -469,7 +469,7 @@
       :reason :cyclic-arguments}},
    :reason-envelope #{:cyclic-arguments :unsupported-arguments}}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-lc-validate-types,
    :arguments [arguments],
    :form-sha256
@@ -514,7 +514,7 @@
      :cyclic-type
      :unsupported-arguments
      :unsupported-type}}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-lc-native-arguments,
    :arguments [arguments],
    :form-sha256
@@ -533,7 +533,7 @@
       :reason-present true,
       :reason :cyclic-arguments}},
    :reason-envelope #{:cyclic-arguments :unsupported-arguments}}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-lc-validate-types,
    :arguments [arguments],
    :form-sha256
@@ -578,7 +578,7 @@
      :cyclic-type
      :unsupported-arguments
      :unsupported-type}}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-lc-native-arguments,
    :arguments [arguments],
    :form-sha256
@@ -597,7 +597,7 @@
       :reason-present true,
       :reason :cyclic-arguments}},
    :reason-envelope #{:cyclic-arguments :unsupported-arguments}}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-lc-validate-types,
    :arguments [arguments],
    :form-sha256

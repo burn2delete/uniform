@@ -94,7 +94,7 @@ Adopt a four-artifact Spec Kit workflow around the [canonical component roadmap]
 
 [Inventory](../../docs/document-inventory.json) entries routed for this component are listed below as reviewable navigation, not proof of semantic conformance or exclusive ownership. The routing proposal must be reconciled centrally; cross-component links are legitimate.
 
-- [D0 - Gravity Vision & Design Thesis](../../docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md)
+- [D0 - Uniform Vision & Design Thesis](../../docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md)
 - [D1 - System Architecture Overview](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md)
 - [D2 - Implementation Roadmap & Milestones](../../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md)
 - [D3 - Terminology & Concept Model](../../docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md)

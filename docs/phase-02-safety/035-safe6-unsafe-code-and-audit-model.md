@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 Unsafe code is sometimes necessary for FFI, raw memory, hardware, optimized
 runtime internals, lock-free algorithms, compiler bootstrapping, and provider
-implementations. Gravity permits unsafe code only as an explicit, auditable
+implementations. Uniform permits unsafe code only as an explicit, auditable
 boundary. Unsafe code is not outside the language; it is inside the artifact and
 policy model.
 
@@ -201,8 +201,8 @@ The audit artifact is structured:
 
 ```clojure
 {:unsafe/island :island/raw-malloc
- :package "gravity.runtime"
- :namespace gravity.runtime.memory
+ :package "uniform.runtime"
+ :namespace uniform.runtime.memory
  :span "runtime/memory.g:41:3"
  :operation :raw/malloc
  :owner "runtime-memory"
@@ -245,17 +245,17 @@ missing evidence.
 
 ## Rejected Designs
 
-Gravity rejects unmarked unsafe code.
+Uniform rejects unmarked unsafe code.
 
-Gravity rejects "trusted" unsafe code without artifacts.
+Uniform rejects "trusted" unsafe code without artifacts.
 
-Gravity rejects safe wrappers that expose raw authority to callers.
+Uniform rejects safe wrappers that expose raw authority to callers.
 
-Gravity rejects generated unsafe code without generator provenance.
+Uniform rejects generated unsafe code without generator provenance.
 
-Gravity rejects dependency unsafe behavior hidden from package policy.
+Uniform rejects dependency unsafe behavior hidden from package policy.
 
-Gravity rejects review records that are not tied to source version and unsafe
+Uniform rejects review records that are not tied to source version and unsafe
 island identity.
 
 ## Conformance Criteria

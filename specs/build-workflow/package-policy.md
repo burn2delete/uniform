@@ -32,8 +32,8 @@ it does not expose a general package candidate selection interface. Its
 Neither surface is promoted or modified here. Held compiler/runtime execution
 is not needed to test this pure Clojure seam.
 
-[Implementation](../../bootstrap/clojure/src/gravity/build/package_policy.clj)
-exports `gravity.build.package-policy/decide`. It consumes the existing P12
+[Implementation](../../bootstrap/clojure/src/uniform/build/package_policy.clj)
+exports `uniform.build.package-policy/decide`. It consumes the existing P12
 lock-record fields `:package`, `:version`, `:registry`, `:content-hash` and
 `:provenance`, preserving all other fields. Four supplied status enums add
 `:yank-status`, `:revocation-status`, `:signature-status`, `:provenance-status`.
@@ -69,7 +69,7 @@ only this yank/revocation predicate; they cannot authorize artifact consumption.
 
 ## Observed controls
 
-[Synthetic tests](../../bootstrap/clojure/test/gravity/build/package_policy_test.clj)
+[Synthetic tests](../../bootstrap/clojure/test/uniform/build/package_policy_test.clj)
 exercise default yank/revocation refusal, revoked signature/provenance refusal,
 explicit historical exceptions, wrong mode/policy/locked identity, malformed
 statuses and context, exact private grants, metadata suppression before policy
@@ -80,11 +80,11 @@ Commands run from the candidate checkout on 2026-10-28:
 
 | Command | Observed result |
 | --- | --- |
-| `clojure -J-Xmx256m -M:dev-test --namespace gravity.build.package-policy-test` | Exit 0; 7 tests, 148 assertions, zero failures/errors |
-| `clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions |
+| `clojure -J-Xmx256m -M:dev-test --namespace uniform.build.package-policy-test` | Exit 0; 7 tests, 148 assertions, zero failures/errors |
+| `clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions |
 | `clojure -J-Xmx256m -M tools/build_task_projection.clj --check` | Exit 0; no implementation acceptance inferred |
 | `clojure -J-Xmx256m -M tools/build_task_projection_test.clj` | Exit 0; 5 tests, 78 assertions |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0; 240 docs, 19 phase indexes, ASCII, no placeholders |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0; 240 docs, 19 phase indexes, ASCII, no placeholders |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Exit 0 |
 
 ## Remaining evidence

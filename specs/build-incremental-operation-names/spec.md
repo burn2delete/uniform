@@ -15,11 +15,11 @@ and [development workflow](../../docs/development-verification.md) remain canoni
 
 ## Acceptance and compatibility
 
-- `gravity.build.incremental.operations` replaces the internal legacy helper;
+- `uniform.build.incremental.operations` replaces the internal legacy helper;
   its complete facade caller graph loads without the old namespace.
 - Partial/nested operation overrides, recursive fallback, exception unwinding
   and subsequent independent calls retain their behavior.
-- The public `gravity.c16-incremental` facade, operation keys, diagnostics,
+- The public `uniform.c16-incremental` facade, operation keys, diagnostics,
   schemas, artifact fields, test selectors and historical evidence stay unchanged.
 - No compiler semantics, real cache, self-hosting or release completion is claimed.
 

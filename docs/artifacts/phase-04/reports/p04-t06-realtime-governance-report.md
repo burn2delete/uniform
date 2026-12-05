@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 realtime governance boundary
 
 ## Capability
 
-`clojure -M:gravity realtime-governance` emits
-`:gravity/stage0-realtime-governance-artifact`.
+`clojure -M:uniform realtime-governance` emits
+`:uniform/stage0-realtime-governance-artifact`.
 
 The artifact starts from the PERF1 performance-claim artifact and then emits
 SIMD/cache legality proofs, lane independence, alias/bounds/alignment reports,
@@ -22,7 +22,7 @@ results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/realtime-governance.gravity`
+- `bootstrap/clojure/fixtures/accepted/realtime-governance.uform`
 
 The fixture records one valid SIMD/cache transformation, one deterministic
 latency contract, and twelve check-elision records covering bounds, integer
@@ -48,7 +48,7 @@ Ran 40 tests containing 2053 assertions.
 
 ```text
 clojure -M -e '(require ... realtime-governance summary)'
-{:diagnostics 28, :vectors 1, :proof :complete, :checks 12, :output :realtime-governance-report, :status :complete, :kind :gravity/stage0-realtime-governance-artifact, :latency 1, :pass :realtime-governance-validation}
+{:diagnostics 28, :vectors 1, :proof :complete, :checks 12, :output :realtime-governance-report, :status :complete, :kind :uniform/stage0-realtime-governance-artifact, :latency 1, :pass :realtime-governance-validation}
 ```
 
 Proof records:

@@ -236,7 +236,7 @@
     true))
 
 (defn validate-family! [family view]
-  (require! (= :gravity/bounded-family-requirement-proposal (:kind family))
+  (require! (= :uniform/bounded-family-requirement-proposal (:kind family))
             "Wrong domain family proposal kind")
   (require! (= 1 (:version family)) "Unsupported domain family proposal version")
   (require! (= "requirement-reconciliation/phase-09-domain-specific-computing-coverage"
@@ -576,7 +576,7 @@
     true))
 
 (defn validate-view! [view family gap]
-  (require! (= :gravity/noncanonical-domain-current-source-view (:kind view))
+  (require! (= :uniform/noncanonical-domain-current-source-view (:kind view))
             "Wrong domain current-source-view kind")
   (require! (= 1 (:version view)) "Unsupported domain current-source-view version")
   (require! (= :proposal-only (:authority view)) "Domain current-source-view gained authority")

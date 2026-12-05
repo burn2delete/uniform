@@ -25,13 +25,13 @@ Status: complete (stage0 checked-core pipeline capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity`
-- rejected `compiler-checked-core-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform`
+- rejected `compiler-checked-core-*.uform` fixtures
 
 The `checked-core` command emits
-`:gravity/stage0-checked-core-pipeline-artifact`. The artifact composes the
+`:uniform/stage0-checked-core-pipeline-artifact`. The artifact composes the
 existing reader, syntax object, macro expansion, namespace analysis, core
 lowering, typed/effected core, profile validation, capability/provider,
 ownership, and safety analysis evidence into one pre-MIR pipeline record with
@@ -40,13 +40,13 @@ stage output identities and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.gravity
+clojure -M:uniform checked-core bootstrap/clojure/fixtures/accepted/compiler-checked-core.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-checked-core-pipeline-artifact,
+{:kind :uniform/stage0-checked-core-pipeline-artifact,
  :pass :reader-through-checked-core-integration,
  :output :checked-core,
  :status :complete,

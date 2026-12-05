@@ -20,8 +20,8 @@ the SH-07 B51 producer/root files are outside this increment.
 The current semantic sources are:
 
 ```text
-language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity
-language/compiler/src/gravity/compiler/c6_core_lowering_engine.gravity
+language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform
+language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform
 ```
 
 Their namespaces and public function shapes are unchanged. Clojure remains
@@ -40,14 +40,14 @@ Current consumers updated by this increment include:
 - the two default stage1 plural source-root vectors, which explicitly list the
   moved files while retaining the singular bootstrap root and accepted fixture;
 - the current C6 rows in `docs/self-hosting-slice-ownership.edn` and
-  `bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+  `bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Dependencies and evidence boundaries
 
 The increment is stacked on the checked-core relocation. It depends on the
 existing Clojure stage0 seed, P15 bridge, and current CI selector contract.
 The historical `current-compiler-program` and `flat-bool-compiler-program`
-records in `bootstrap/clojure/src/gravity/c6_c10/source_contract.clj` retain
+records in `bootstrap/clojure/src/uniform/c6_c10/source_contract.clj` retain
 their original bootstrap path and recorded identity. Historical fields in
 `sh07_proof_contract.edn`, workstream ledgers and terminal records, archived
 reports, and other historical artifacts are not rewritten or renewed; only
@@ -73,12 +73,12 @@ The following checks are the focused evidence for this slice:
 
 ```text
 git diff --check
-clojure -M:dev-test --namespace gravity.self-hosting.sh07-c6-c10-checked-core-pipeline-source-coverage-test --fail-fast
-clojure -M:dev-test --namespace gravity.self-hosting.sh07-core-lowering-source-coverage-test --fail-fast
-clojure -M:dev-test --namespace gravity.self-hosting.sh07-c6-native-report-join-test --fail-fast
-clojure -M:dev-test --namespace gravity.bootstrap-test --exact stage1-bootstrap-source-artifact-preserves-self-hosting-bridge --fail-fast
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -M tools/validate_gravity_docs.clj
+clojure -M:dev-test --namespace uniform.self-hosting.sh07-c6-c10-checked-core-pipeline-source-coverage-test --fail-fast
+clojure -M:dev-test --namespace uniform.self-hosting.sh07-core-lowering-source-coverage-test --fail-fast
+clojure -M:dev-test --namespace uniform.self-hosting.sh07-c6-native-report-join-test --fail-fast
+clojure -M:dev-test --namespace uniform.bootstrap-test --exact stage1-bootstrap-source-artifact-preserves-self-hosting-bridge --fail-fast
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 ```
 
@@ -90,11 +90,11 @@ not alter those historical pins. Full-suite, authoritative migration, and
 release validation remain unrun and unclaimed here. The C6 core-lowering
 coverage and native-report-join tests also reach the relocated source but stop
 at the existing P15 stage2 emitter pin (`P15S23Q001`) because the current
-`bootstrap/gravity/p15_s23/compiler.gravity` inventory path update changes its
+`bootstrap/uniform/p15_s23/compiler.uform` inventory path update changes its
 observed source hash; dependent generated artifacts are intentionally not
 regenerated in this source relocation. The focused stage1 bootstrap bridge
 test is independently blocked by the pre-existing `STAGE1001` owner omission
-in `bootstrap/gravity/src/gravity/backend/w5_b13_artifact_emitter.gravity`.
+in `bootstrap/uniform/src/uniform/backend/w5_b13_artifact_emitter.uform`.
 
 This increment accepts the physical ownership move and current path wiring;
 it does not claim a complete compiler, self-hosting, Clojure seed retirement,

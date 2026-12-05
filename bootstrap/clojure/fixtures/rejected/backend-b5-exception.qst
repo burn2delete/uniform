@@ -1,4 +1,0 @@
-(ns backend.b5-exception
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:hosted-lowering {:fail :b5-exception}}}))

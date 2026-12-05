@@ -7,20 +7,20 @@
  :status :passed
  :implementation-surface
  {:command "realtime-governance"
-  :entrypoint :gravity.bootstrap/realtime-governance-file-artifact
-  :artifact-kind :gravity/stage0-realtime-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.gravity"
+  :entrypoint :uniform.bootstrap/realtime-governance-file-artifact
+  :artifact-kind :uniform/stage0-realtime-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/realtime-vector-lane.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-alias.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-bounds.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-align.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-tail.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-numeric.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-math.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-volatile.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-intrinsic.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-vector-cache.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/realtime-vector-lane.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-alias.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-bounds.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-align.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-tail.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-numeric.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-math.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-volatile.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-intrinsic.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-vector-cache.uform"]}
  :accepted-behavior
  ["vector legality records require lane, alias, bounds, alignment, tail, numeric, intrinsic, math, volatile, and cache evidence"
   "target intrinsic use records feature guards and fallbacks"

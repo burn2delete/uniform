@@ -7,7 +7,7 @@
         "ownership-backed allocation",
         "linear resource consumption"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.uform"
     }
   ],
   "document": "L10",
@@ -15,35 +15,35 @@
   "rejected": [
     {
       "diagnostic": "L10-HIDDEN-ALLOC",
-      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-hidden-alloc.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-hidden-alloc.uform"
     },
     {
       "diagnostic": "L10-USE-AFTER-MOVE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-use-after-move.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-use-after-move.uform"
     },
     {
       "diagnostic": "L10-BORROW-ESCAPE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-borrow-escape.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-borrow-escape.uform"
     },
     {
       "diagnostic": "L5-UNINIT-READ",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-uninit-read.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-uninit-read.uform"
     },
     {
       "diagnostic": "L10-BOUNDS",
-      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-bounds.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-bounds.uform"
     },
     {
       "diagnostic": "L10-RAW-SAFE",
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-raw-safe.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-raw-safe.uform"
     },
     {
       "diagnostic": "L10-MMIO-CAP",
-      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-mmio-cap.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l10/rejected-mmio-cap.uform"
     },
     {
       "diagnostic": "L10-LINEAR-RESOURCE",
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-linear-resource.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-linear-resource.uform"
     }
   ]
 }

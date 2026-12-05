@@ -18,7 +18,7 @@ Proof id:
 
 ## Capability Proven
 
-`p15-s23-stage3-equivalence-bundle` records a Gravity-authored proof that the
+`p15-s23-stage3-equivalence-bundle` records a Uniform-authored proof that the
 stage3 seedless compiler candidate is equivalent to the current stage for the
 claimed implementation subset. It links the accepted application output,
 rejected application diagnostics, reproducible rebuild log, stage comparison,
@@ -35,7 +35,7 @@ The proof records `:stage3-equivalence-bundle-complete? true`,
 ## Evidence
 
 - Accepted application output:
-  `core-app\ngravity:19:2\n(:ok 19)\n`.
+  `core-app\nuniform:19:2\n(:ok 19)\n`.
 - Rejected application diagnostics:
   `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`.
 - Equivalence diagnostics covered:
@@ -53,8 +53,8 @@ The proof records `:stage3-equivalence-bundle-complete? true`,
 
 ## Verification
 
-- `clojure -M:gravity p15-s23-stage3-equivalence-bundle
-  bootstrap/gravity/p15_s23/compiler.gravity`: emitted status `:complete`,
+- `clojure -M:uniform p15-s23-stage3-equivalence-bundle
+  bootstrap/uniform/p15_s23/compiler.uform`: emitted status `:complete`,
   accepted output equivalence, rejected diagnostic equivalence, rebuild and
   conformance evidence, provenance/TCB/unsafe links, and fail-closed
   equivalence diagnostics.
@@ -62,6 +62,6 @@ The proof records `:stage3-equivalence-bundle-complete? true`,
 
 ## Remaining Work
 
-Do not mark `P15-S23` complete until Gravity emits the final seed-retirement
+Do not mark `P15-S23` complete until Uniform emits the final seed-retirement
 proof artifact with both
 `:full-language-compiler-self-hosted? true` and `:clojure-seed-retired? true`.

@@ -29,7 +29,7 @@ The same documentation candidate was checked as one eight-package transaction:
 | Check | Result |
 | --- | --- |
 | Focused ASCII, file-set, Markdown link/anchor and migration-ledger checks | Passed: 8 packages, 32 files; all local links resolve; exactly four migration tasks per package |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Exit 0 |
 | `git diff --check` | Passed |
 
@@ -105,8 +105,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/opt_task_projection.clj --check`: passed, original table bytes retained.
 - `clojure -J-Xmx512m -M tools/opt_task_projection_test.clj`: 6 tests / 68 assertions, zero failures/errors. Covers projection/identity/history/markers, explicit acceptance consistency, stale views, HTTPS receipts, unsupported links, literal arrow retention and the unchanged shared rejection policy. Negative cases include bare angles, malformed arrows, HTML, images, HTTP/userinfo and malformed link targets. Subprocess controls prove read-only checks, fixed-roadmap writes, rejected extra paths, non-dispatching helper loads and an unchanged outside sentinel.
 - A Clojure comparison passed exact table/cells, five derived IDs, complete historical suffix, reconstruction of the original roadmap, prior spec/plan navigation, five Markdown ASCII/file/heading checks and missing-file/missing-heading controls. It independently read reviewed plan blob797a3147 and passed full appendix byte equality, including PERF10.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents / 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents / 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 
 ### Review, integration and limits

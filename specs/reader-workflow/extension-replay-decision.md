@@ -40,7 +40,7 @@ No namespace guard or standard policy rule is weakened by this decision.
 ## Actual result boundary and minimum required producer/consumer
 
 The concrete current source is
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`:
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`:
 
 - `sh03-reader-policy-valid?` (line 1537 at the inspected base) requires the
   four-field schema. `sh03-registered-tag?` recognizes only inst/uuid.
@@ -79,7 +79,7 @@ again with the same verified original-byte seed. Fresh verification must
 derive its own evidence, compare returned seed and all identities, and never
 reuse a prior invocation's acceptance as authority.
 
-For `gravity.reader/read-input`, fail closed before the FIRST provider call
+For `uniform.reader/read-input`, fail closed before the FIRST provider call
 until an implementation-owned build result producer and verifier bind the
 grant and recorded result. A valid original grant alone does not authorize a
 fresh verification operation. Do not execute an original effect and only then
@@ -90,7 +90,7 @@ provider id/version, determinism/replay behavior and artifact schema, plus
 grant principal/capability/provider/scope/phase/lifetime/audit policy. The
 existing leaf's exact seven-field grant subset and trusted `:invoke` function
 are not that recorded-result protocol. A source search of the Reader dispatch
-directory and Gravity Reader found no consumer for recorded provider results.
+directory and Uniform Reader found no consumer for recorded provider results.
 This does not assert that no other project subsystem has such a product.
 
 The minimum required effectful product must identify the provider and version,
@@ -175,12 +175,12 @@ These checks test definition consistency, not implementation semantics.
 
 `rg -Fq` confirmed the existing verifier reconstruction call, producer argument
 vector and unsealed observation marker. `git diff --exit-code e46fa2e1 --
-bootstrap/clojure/src bootstrap/gravity/src contracts
+bootstrap/clojure/src bootstrap/uniform/src contracts
 specs/reader-workflow/tasks.md` passed. Staged `git diff --cached --check`
 passed before the local freeze.
 
 Assertion packet SHA256:
 `1285b77727b9e4127c3afaad5f07914993f7058cc907489ff51c4fb008dc188b`.
-Inspected Gravity Reader SHA256:
+Inspected Uniform Reader SHA256:
 `a74e3d1d3bc3d7627493586c78367844b6ba41980cb65b2bee1638fe3273928a`.
 The other inspected source hashes remain those pinned in the predecessor.

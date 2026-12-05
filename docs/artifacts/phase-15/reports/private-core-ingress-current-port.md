@@ -55,7 +55,7 @@ are synthetic. The commands are:
 
 ```bash
 clojure -J-Xmx256m -M tools/c6_private_ingress_test.clj
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 The initial composition test exposed an unbound Syntax-path resolver in the

@@ -11,13 +11,13 @@
   "evidence": {
     "accepted_fixtures": [
       "docs/artifacts/phase-15/reports/sh07-c10-development-artifact-reuse-attempt-2-evidence-erratum.md",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_carrier_test.clj",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_iteration_cache_runner_test.clj",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_try_catch_test.clj#sh07-b8-semantic-carrier-authentic-acceptance-evidence"
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_carrier_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_iteration_cache_runner_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_try_catch_test.clj#sh07-b8-semantic-carrier-authentic-acceptance-evidence"
     ],
     "rejected_fixtures": [
       "contracts/workstream-records/terminal/sh07-c10-development-artifact-reuse-attempt-2-0f3648878a8cc926093861160e7d54e046fcbca3cf8b5ef201e8e82249c9a80a.json",
-      "bootstrap/clojure/test/gravity/self_hosting_test_runner.clj"
+      "bootstrap/clojure/test/uniform/self_hosting_test_runner.clj"
     ],
     "stable_diagnostics": [
       "SH01-TEST-NAMESPACE",
@@ -26,27 +26,27 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh07-semantic-carrier-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh07-semantic-carrier-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh07-iteration-cache-runner-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh07-iteration-cache-runner-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "GRAVITY_SH07_SEMANTIC_CACHE_AUTHENTIC=1 clojure -Sdeps '{:paths [\"bootstrap/clojure/src\" \"bootstrap/clojure/test\"]}' -M -e \"(require 'clojure.test 'gravity.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'gravity.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))\"",
+        "command": "UNIFORM_SH07_SEMANTIC_CACHE_AUTHENTIC=1 clojure -Sdeps '{:paths [\"bootstrap/clojure/src\" \"bootstrap/clojure/test\"]}' -M -e \"(require 'clojure.test 'uniform.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'uniform.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))\"",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },

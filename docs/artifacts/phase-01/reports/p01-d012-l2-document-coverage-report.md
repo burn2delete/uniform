@@ -10,21 +10,21 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/core-semantics.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-unknown-form.gravity`
-- `bootstrap/clojure/fixtures/rejected/eval-order.gravity`
-- `bootstrap/clojure/fixtures/rejected/recur-target.gravity`
-- `bootstrap/clojure/fixtures/rejected/set-illegal.gravity`
-- `bootstrap/clojure/fixtures/rejected/throw-illegal.gravity`
-- `bootstrap/clojure/fixtures/rejected/host-semantics.gravity`
-- `bootstrap/clojure/fixtures/rejected/lowering-gap.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/core-semantics.uform`
+- `bootstrap/clojure/fixtures/rejected/core-unknown-form.uform`
+- `bootstrap/clojure/fixtures/rejected/eval-order.uform`
+- `bootstrap/clojure/fixtures/rejected/recur-target.uform`
+- `bootstrap/clojure/fixtures/rejected/set-illegal.uform`
+- `bootstrap/clojure/fixtures/rejected/throw-illegal.uform`
+- `bootstrap/clojure/fixtures/rejected/host-semantics.uform`
+- `bootstrap/clojure/fixtures/rejected/lowering-gap.uform`
 - `docs/artifacts/phase-01/core/stage0-core-capability-proof.edn`
 
 ## Accepted Evidence
 
-`core-semantics.gravity` proves the current stage0 compiler can lower source
+`core-semantics.uform` proves the current stage0 compiler can lower source
 forms into a serializable L2 core artifact. The artifact records source spans,
 generated-origin chains, profile facts, effect facts, evaluation order, latent
 function effects, and call records for the initial core forms.

@@ -81,10 +81,10 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D6`, `D8`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`,
-`bootstrap/clojure/src/gravity/bootstrap.clj`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`,
+`bootstrap/clojure/src/uniform/bootstrap.clj`,
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 Attempt 20 incorporates integrated Attempts 17 and 19 and G20 in full except
 for two infeasible clauses: Attempt 19's assumption that adapted C2 already
@@ -99,12 +99,12 @@ evidence-independence rule.
 
 The later atomic implementation must advance the exact internal
 SH-03-to-C2 adapter contract from
-`:gravity/sh03-to-c2-reader-products-v2` to
-`:gravity/sh03-to-c2-reader-products-v3` and add exactly one product field:
+`:uniform/sh03-to-c2-reader-products-v2` to
+`:uniform/sh03-to-c2-reader-products-v3` and add exactly one product field:
 
 ```clojure
 :sh07-decimal-occurrence-projection
-{:artifact :gravity/sh03-c2-decimal-occurrence-projection
+{:artifact :uniform/sh03-c2-decimal-occurrence-projection
  :schema-version 1
  :projection-id projection-id
  :reader-result-id reader-result-id
@@ -132,7 +132,7 @@ records:
 
 `decimal-ordinal` starts at zero and is contiguous. The embedded
 `semantic-value-entry` is byte-identical to the raw reader's existing closed
-eight-key `:gravity/semantic-value` record, including `:value-id`, raw
+eight-key `:uniform/semantic-value` record, including `:value-id`, raw
 `:form-id`, raw `:token-id`, `:kind :decimal`, descriptor, and semantic key. No
 host decimal object, adapted literal row, or deferred row replaces that raw
 entry. Non-decimal semantic-value entries are not copied into this projection.
@@ -143,7 +143,7 @@ The projection id is exactly:
 
 ```clojure
 reader-canonical-hash
-{:domain :gravity/sh03-c2-decimal-occurrence-projection-v1
+{:domain :uniform/sh03-c2-decimal-occurrence-projection-v1
  :reader-result-id reader-result-id
  :semantic-value-table-id semantic-value-table-id
  :adapted-source-unit-id adapted-source-unit-id

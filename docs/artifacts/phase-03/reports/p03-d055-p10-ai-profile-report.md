@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-distributed-ai-ai.gravity` emits a distributed/AI profile validation
+`profile-distributed-ai-ai.uform` emits a distributed/AI profile validation
 artifact with model, tool, embedding, memory, and human-review effects; model,
 tool, memory, and human-review capabilities; and ten required AI artifacts
 covering agent manifest, model trace schema, prompt provenance, tool capability

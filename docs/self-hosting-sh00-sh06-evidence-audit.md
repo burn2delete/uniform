@@ -78,15 +78,15 @@ and is not substituted for E00-T.
 ## All 42 requirement mappings
 
 Test stems below are under
-`bootstrap/clojure/test/gravity/self_hosting/`, except explicitly central
-checks in `bootstrap/clojure/test/gravity/bootstrap_test.clj`. These are
+`bootstrap/clojure/test/uniform/self_hosting/`, except explicitly central
+checks in `bootstrap/clojure/test/uniform/bootstrap_test.clj`. These are
 entrypoints for evidence inspection, not instructions to rerun every namespace.
 S does not mean a current full-suite or migration pass.
 
 | Requirement | Implementation/check evidence | Historical corroboration | Score |
 | --- | --- | --- | --- |
-| SH-00.1 | Central `authenticated-binary-integer-comparisons-reach-gravity-b4-wasm`, typed MIR/op joins | E00-R/T | S |
-| SH-00.2 | Same check, Gravity B4 emission and actual byte map | E00-R/T | S |
+| SH-00.1 | Central `authenticated-binary-integer-comparisons-reach-uniform-b4-wasm`, typed MIR/op joins | E00-R/T | S |
+| SH-00.2 | Same check, Uniform B4 emission and actual byte map | E00-R/T | S |
 | SH-00.3 | Central `authenticated-binary-integer-comparisons-run-real-wasm` | E00-T/R | S |
 | SH-00.4 | Central `authenticated-binary-integer-comparisons-fail-closed-at-b4` | E00-R/T | S |
 | SH-00.5 | Exact independent review/tool locators above | E00-R/T | S |
@@ -108,14 +108,14 @@ S does not mean a current full-suite or migration pass.
 | SH-03.3 | Registered extension, abbreviation and metadata cases | E03-T/R | S |
 | SH-03.4 | `sh03-co-canonical-fixtures-have-accepted-and-rejected-parity` | E03-T/R | S |
 | SH-03.5 | Public C2/C3/P15 form and source-occurrence routing tests | E03-T/R | S |
-| SH-03.6 | `sh03-public-reader-accepts-its-own-gravity-source`, bridge regressions | E03-T/R | S for original subset |
+| SH-03.6 | `sh03-public-reader-accepts-its-own-uniform-source`, bridge regressions | E03-T/R | S for original subset |
 | SH-04.1 | `sh04-public-c3-preserves-exact-spans-metadata-and-pair-identity` | E04-T/R | S |
 | SH-04.2 | `sh04-generated-syntax-preserves-hygiene-capture-and-origins` | E04-T/R | S |
 | SH-04.3 | Generated-origin graph and paired-lineage mutation checks | E04-T/R | S |
 | SH-04.4 | `sh04-complete-stream-products-roundtrip-and-mutations-fail-closed` | E04-T/R | S |
 | SH-04.5 | `sh04-graph-validation-is-bounded-and-fails-closed` | E04-T/R | S |
 | SH-04.6 | Public C3/P15 freshness checks and later SH-05 consumption | E04-T/R, E05 | S for declared revisions |
-| SH-05.1 | Gravity `defn` expansion and complete-corpus selector | E05-C1/C2/C3 | P for current cohort |
+| SH-05.1 | Uniform `defn` expansion and complete-corpus selector | E05-C1/C2/C3 | P for current cohort |
 | SH-05.2 | `sh05-basic-defn-expansion-is-stable-co-canonical-and-origin-linked` | E05-T/R | S |
 | SH-05.3 | Phase/profile/generated-output rejection families | E05-T/R | S |
 | SH-05.4 | Build-effect/capture authority rejection fixtures and facts | E05-T/R | S |
@@ -148,12 +148,12 @@ permission to change pins. Plan/tool/dependency freshness remains unaudited.
 
 ## Ownership projection repair
 
-The baseline had 69 tracked `.gravity` files under `bootstrap/gravity/src/`,
+The baseline had 69 tracked `.uform` files under `bootstrap/uniform/src/`,
 but only 60 in the module-owner projection. This change adds exactly:
 
-- `gravity/effects.gravity` to existing stage owner `:sh-effects`.
-- `gravity/runtime.gravity` to existing stage owner `:sh-runtime`.
-- `gravity/sh07_b51/{producer_a,producer_b,producer_c,producer_d,root6_a,root6_b,root8}.gravity`
+- `uniform/effects.uform` to existing stage owner `:sh-effects`.
+- `uniform/runtime.uform` to existing stage owner `:sh-runtime`.
+- `uniform/sh07_b51/{producer_a,producer_b,producer_c,producer_d,root6_a,root6_b,root8}.uform`
   to existing stage owner `:sh-core`.
 
 These stage-level projections do not transfer governed candidate ownership,
@@ -162,7 +162,7 @@ remains unchanged. Exact source count is 69 and module-owner count is 202.
 
 The initial focused repair check then exposed one existing coordinator helper
 missing from the central reservation:
-`bootstrap/clojure/src/gravity/authenticated_artifact_pipeline.clj`.
+`bootstrap/clojure/src/uniform/authenticated_artifact_pipeline.clj`.
 Its source explicitly describes shared hosted orchestration and non-authority.
 It is now reserved as coordinator support, not misclassified as an unpaired
 Stage0 leaf. The support count changes from 14 to 15; the paired Stage0 path
@@ -187,34 +187,34 @@ development checks of this repair, not independent acceptance or migration.
 
 | Population | Paths | Evidence meaning |
 | --- | ---: | --- |
-| SH-05 commit `bd8384b5`, `bootstrap/gravity/src/` | 36 | Original macro corpus; three passing shards, 1,276 definitions |
+| SH-05 commit `bd8384b5`, `bootstrap/uniform/src/` | 36 | Original macro corpus; three passing shards, 1,276 definitions |
 | SH-06 commit `8f4b91d3`, same root | 37 | Original resolver corpus; two passing shards and exact inventory hash |
 | Later backlog SH-06 coverage statement | 41 | Later SH-07 source-coverage population; E39/E41 corroborate selected source-proof endpoints, not a new whole-corpus SH-06 run |
 | Backlog's additive inventory statement | 42 | Another later inventory, not a fresh execution result |
 | Audited HEAD, same directory enumeration | 69 | Current selector population, not 69 admitted modules |
-| Additional `bootstrap/gravity/p15_s23/` sources | 5 | Important compiler/emitter/runtime/native inputs outside those selectors |
+| Additional `bootstrap/uniform/p15_s23/` sources | 5 | Important compiler/emitter/runtime/native inputs outside those selectors |
 
 Git confirms the original SH-05 cohort is contained in original SH-06; the
-added path is `gravity/resolution.gravity`. All 37 original SH-06 paths remain
+added path is `uniform/resolution.uform`. All 37 original SH-06 paths remain
 present today, with 32 additions. Presence does not prove unchanged bytes.
 
 Exact Git blob comparison from `8f4b91d3` to the audited HEAD found 19 unchanged
 source blobs, 18 changed source blobs, 32 additions and zero removals. The 18
-changed paths, relative to `bootstrap/gravity/src/gravity/`, are:
+changed paths, relative to `bootstrap/uniform/src/uniform/`, are:
 
-- `backend/b1_backend_interface_specification.gravity`,
-  `backend/b2_c_backend_design.gravity`, `backend/b3_llvm_backend_design.gravity`,
-  `backend/b4_wasm_backend_design.gravity`.
-- `bootstrap/reader.gravity`, `resolution.gravity`.
-- `compiler/c10_safety_analysis_pipeline.gravity`,
-  `compiler/c11_mir_specification.gravity`, `compiler/c12_domain_ir_architecture.gravity`,
-  `compiler/c13_mir_optimization_passes.gravity`,
-  `compiler/c14_target_lowering_architecture.gravity`,
-  `compiler/c15_compiler_diagnostics.gravity`, `compiler/c6_core_lowering_engine.gravity`,
-  `compiler/c7_type_checker_engine.gravity`, `compiler/c8_effect_checker_engine.gravity`,
-  `compiler/c9_ownership_checker_engine.gravity`,
-  `compiler/l1_c2_surface_syntax_reader.gravity`,
-  `compiler/l2_core_language_semantics.gravity`.
+- `backend/b1_backend_interface_specification.uform`,
+  `backend/b2_c_backend_design.uform`, `backend/b3_llvm_backend_design.uform`,
+  `backend/b4_wasm_backend_design.uform`.
+- `bootstrap/reader.uform`, `resolution.uform`.
+- `compiler/c10_safety_analysis_pipeline.uform`,
+  `compiler/c11_mir_specification.uform`, `compiler/c12_domain_ir_architecture.uform`,
+  `compiler/c13_mir_optimization_passes.uform`,
+  `compiler/c14_target_lowering_architecture.uform`,
+  `compiler/c15_compiler_diagnostics.uform`, `compiler/c6_core_lowering_engine.uform`,
+  `compiler/c7_type_checker_engine.uform`, `compiler/c8_effect_checker_engine.uform`,
+  `compiler/c9_ownership_checker_engine.uform`,
+  `compiler/l1_c2_surface_syntax_reader.uform`,
+  `compiler/l2_core_language_semantics.uform`.
 
 Thus 50 of the 69 directory inputs have changed or were added since the
 original resolver cohort. These are delta-review candidates, not a directive
@@ -222,30 +222,30 @@ to run 50 expensive proofs. The 19 byte-identical source files are reuse
 candidates only: changed compiler, dependency, runtime or policy inputs can
 still invalidate their old evidence.
 
-The 32 additions, relative to `bootstrap/gravity/src/gravity/`, are:
+The 32 additions, relative to `bootstrap/uniform/src/uniform/`, are:
 
-- Backend: `backend/w5_b13_artifact_emitter.gravity`,
-  `backend/w5_b14_backend_conformance_verifier.gravity`.
-- Core: `checked_core.gravity`, `compiler/c6_call_arity_legality.gravity`.
-- Compiler helpers: `compiler/w5_c16_incremental_executor.gravity`,
-  `compiler/w5_c17_plugin_executor.gravity`, `compiler/w5_c18_pass_verifier.gravity`,
-  `compiler/w5_compiler_pipeline_verifier.gravity`.
-- Stage-owned effects/runtime: `effects.gravity`, `runtime.gravity`.
-- Build/meta: `self_hosting/hermetic_package_build.gravity`,
-  `self_hosting/meta_compiler_legality.gravity`.
-- W5 helpers under `self_hosting/`: `w5_compiler_identity_verifier.gravity`,
-  `w5_domain_schema_ai_executor.gravity`, `w5_full_language_evidence_verifier.gravity`,
-  `w5_ir_lowering_executor.gravity`, `w5_performance_math_executor.gravity`,
-  `w5_reader_module_executor.gravity`, `w5_stage_equivalence_verifier.gravity`,
-  `w5_stage_rebuild_orchestrator.gravity`, `w5_subsystem_closure_verifier.gravity`,
-  `w5_tooling_conformance_verifier.gravity`, `w5_trust_provenance_verifier.gravity`,
-  `w5_typed_effect_safety_executor.gravity`.
+- Backend: `backend/w5_b13_artifact_emitter.uform`,
+  `backend/w5_b14_backend_conformance_verifier.uform`.
+- Core: `checked_core.uform`, `compiler/c6_call_arity_legality.uform`.
+- Compiler helpers: `compiler/w5_c16_incremental_executor.uform`,
+  `compiler/w5_c17_plugin_executor.uform`, `compiler/w5_c18_pass_verifier.uform`,
+  `compiler/w5_compiler_pipeline_verifier.uform`.
+- Stage-owned effects/runtime: `effects.uform`, `runtime.uform`.
+- Build/meta: `self_hosting/hermetic_package_build.uform`,
+  `self_hosting/meta_compiler_legality.uform`.
+- W5 helpers under `self_hosting/`: `w5_compiler_identity_verifier.uform`,
+  `w5_domain_schema_ai_executor.uform`, `w5_full_language_evidence_verifier.uform`,
+  `w5_ir_lowering_executor.uform`, `w5_performance_math_executor.uform`,
+  `w5_reader_module_executor.uform`, `w5_stage_equivalence_verifier.uform`,
+  `w5_stage_rebuild_orchestrator.uform`, `w5_subsystem_closure_verifier.uform`,
+  `w5_tooling_conformance_verifier.uform`, `w5_trust_provenance_verifier.uform`,
+  `w5_typed_effect_safety_executor.uform`.
 - Seven `sh07_b51/` source files listed in the ownership repair above.
-- Library: `stdlib/self_hosting_core.gravity`.
+- Library: `stdlib/self_hosting_core.uform`.
 
-The five additional P15 files are `compiler.gravity`, `emitter.gravity`,
-`native_plan_c_emitter.gravity`, `native_runtime_driver.gravity`, and
-`runtime.gravity`. These 74 tracked Gravity inputs are a concrete current
+The five additional P15 files are `compiler.uform`, `emitter.uform`,
+`native_plan_c_emitter.uform`, `native_runtime_driver.uform`, and
+`runtime.uform`. These 74 tracked Uniform inputs are a concrete current
 candidate inventory, not an accepted complete transitive bootstrap closure.
 Generated code, providers, tools and package inputs still require SH-21-SH-25
 closure accounting. Experimental/held modules must not be silently excluded
@@ -308,13 +308,13 @@ The implementation, analyzed subjects and future release closure are separate:
 
 | Role | Selected inputs and limits |
 | --- | --- |
-| Executed Gravity owners | `compiler/authenticated_envelope.gravity`, `bootstrap/reader.gravity`, `bootstrap/syntax.gravity`, `macro.gravity`, `resolution.gravity`, relative to `bootstrap/gravity/src/gravity/` |
+| Executed Uniform owners | `compiler/authenticated_envelope.uform`, `bootstrap/reader.uform`, `bootstrap/syntax.uform`, `macro.uform`, `resolution.uform`, relative to `bootstrap/uniform/src/uniform/` |
 | Reader execution subset | The selected `sh03-*` function closure, not every entry in the full reader source subject |
-| Required rule DATA | `bootstrap/gravity/p15_s23/compiler.gravity`, whose interpreted emitter rules support the temporary seed compiler |
-| Required freshness input | P15 `emitter.gravity` enters the resolver toolchain key; this is not execution of its Gravity lowering body |
+| Required rule DATA | `bootstrap/uniform/p15_s23/compiler.uform`, whose interpreted emitter rules support the temporary seed compiler |
+| Required freshness input | P15 `emitter.uform` enters the resolver toolchain key; this is not execution of its Uniform lowering body |
 | Temporary implementation/TCB | Clojure source/header projection, expression/function seed compilation, plan construction, generic execution, digest/codecs, SH02-SH06 adapters/verifiers, diagnostics and hosted C6, plus declared Clojure/JDK/filesystem support |
 | Initial analyzed subjects | The five selected owner sources, rule DATA separately labelled, and the actual artifact-backed module fixtures used by C5 import tests |
-| Compatibility subjects | Gravity C3/C4/C5 facades package records; they do not replace the executed owners or gain authentication credit |
+| Compatibility subjects | Uniform C3/C4/C5 facades package records; they do not replace the executed owners or gain authentication credit |
 | Optional for this endpoint | Later passes, backends and runtime/emitter execution; these are not optional for their eventual language/target claims |
 | Experimental/source inventory | Preserve each module's declared status; declarations and record validators are not execution evidence |
 | Held | The seven B51 sources remain outside this ordinary frontend selection with existing restrictions intact |
@@ -323,10 +323,10 @@ The actual leaf plan route includes the existing `00575`/`00576` temporary
 expression/function compiler, `00580` plan construction and `00593` generic
 executor. P15 rule DATA is read by `00644`. Resolver `00874` includes emitter
 freshness. `00042-sh06-c6-lowering-from-resolution-artifact.clj` delegates through
-`00041` to `gravity.c6-core-lowering`, whose configuration explicitly identifies
-hosted Stage0 lowering. It does not execute `gravity.checked-core`. Importing
+`00041` to `uniform.c6-core-lowering`, whose configuration explicitly identifies
+hosted Stage0 lowering. It does not execute `uniform.checked-core`. Importing
 an authenticated namespace description also does not execute its functions.
-No Gravity emitter/runtime, backend, native, target or seedless credit follows.
+No Uniform emitter/runtime, backend, native, target or seedless credit follows.
 
 The subject selection is a next bounded coverage obligation, not a statement
 that all five full sources have already passed at this revision. Its exact
@@ -347,7 +347,7 @@ macro position or required unsupported macro. The actual macro recipe introduces
 `def`/`fn` and reuses bodies without further required macro calls. In particular,
 P15's nested `(defn name params body)` is raw rule DATA, and its sole actual
 function returns quoted DATA. This justifies the defn-only behavior selection,
-not general recursive/user macro support or a Gravity corpus pass. The selected
+not general recursive/user macro support or a Uniform corpus pass. The selected
 leaf plans contain 562 function declarations, including 231 reader functions;
 neither declaration count says that every function executed. New subjects,
 macro positions or rule consumers invalidate this structural coverage decision.
@@ -406,11 +406,11 @@ with its parameter and then uses sequential/nested lexical bindings. The
 rejected variant substitutes an unresolved body reference, not scenario DATA.
 
 The first run completed FAILED: one test, 38 passes, three failures, zero errors.
-It built the accepted Gravity/QST pair and the Gravity negative; negative QST
+It built the accepted Uniform/QST pair and the Uniform negative; negative QST
 has byte-parity coverage only. Positive reference expansion equality, three
 distinct selected local binding IDs, current C5 verification, generated Core
 mapping and authenticated hosted-C6 consumption without source rereading all
-passed. It does not establish canonical Gravity C6 execution or type checking.
+passed. It does not establish canonical Uniform C6 execution or type checking.
 
 Two failed expectations incorrectly assumed a direct `:source` field inside
 the macro call-site span. The test now compares that span directly with the
@@ -443,7 +443,7 @@ The changed `sh06-generated-unresolved-origin-composition` and new
 the actual rejected generated body now carries exactly its authenticated
 expanded owner's origin. The 19 cycle checks establish genuine accepted and
 verified A0/B artifacts, retained dependency/source/binding identity and the
-candidate A1 rejection described below. This exercises four Gravity-source
+candidate A1 rejection described below. This exercises four Uniform-source
 cases; QST has byte parity only. The earlier accepted shadowing pair was not
 rebuilt. Its original 38-pass/three-fail aggregate remains failed; the corrected
 span expectations have no new execution credit. Language boundary passed 6/11.
@@ -458,7 +458,7 @@ Use the existing direct runner for this affected composition, not a full corpus:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
   --exact sh06-generated-unresolved-origin-composition \
   --exact sh06-source-module-cycle-composition --fail-fast
 ```
@@ -484,7 +484,7 @@ references alone do not prove physical copying.
 
 At the next already-needed changed-candidate composition, measure bounded
 scalar time/call counts at existing stage boundaries, separating cleaning,
-Gravity execution and canonical/digest work. Record successful/rejected paths
+Uniform execution and canonical/digest work. Record successful/rejected paths
 separately and allocation only if available without broadening the task. Do not
 rerun unchanged products for this measurement. Only if the observations justify
 it, investigate preserving unchanged immutable collection structure inside that
@@ -524,11 +524,11 @@ stage-construction costs or a performance claim.
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh06-resolution-adapter-test \
+  --namespace uniform.self-hosting.sh06-resolution-adapter-test \
   --exact sh06-b-source-referred-ambiguity-composition
 ```
 
-The three `.gravity` subjects were processed through the ordinary C5 source
+The three `.uform` subjects were processed through the ordinary C5 source
 frontdoor; their function bodies were not guest-executed. Their `.qst` partners
 have byte parity only. No downstream artifact is attached to the C5 rejection; this is not an
 instrumented C6 execution claim. The check adds source/header/import ambiguity
@@ -546,7 +546,7 @@ and origins, and independent Stage0 reference expansion. It checks source
 reference/binding joins, fresh C5 verification, then authenticated hosted C6
 consumption with complete top-level source mapping and no source-form reread.
 This analyzes the module's bodies; it does not execute all 46 functions or
-establish Gravity C6, typing, effect legality or compiler migration.
+establish Uniform C6, typing, effect legality or compiler migration.
 
 The first five-subject attempt remains failed: five assertions passed before
 one test projection assertion failed on the first macro subject. It incorrectly
@@ -555,11 +555,11 @@ four other subjects were unrun. The corrected harness uses the owning
 registered-literal projection and wrapped spans. Its separate non-authoritative
 schema probe passed 15 assertions, including malformed source joins.
 
-Use exact selectors in `gravity.self-hosting.sh06-resolution-adapter-test`:
+Use exact selectors in `uniform.self-hosting.sh06-resolution-adapter-test`:
 
 ```bash
-clojure -J-Xmx512m -M:dev-test --namespace gravity.self-hosting.sh06-resolution-adapter-test --exact sh06-b-frontend-source-schema-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh06-resolution-adapter-test --exact sh06-b-frontend-macro-development-coverage
+clojure -J-Xmx512m -M:dev-test --namespace uniform.self-hosting.sh06-resolution-adapter-test --exact sh06-b-frontend-source-schema-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh06-resolution-adapter-test --exact sh06-b-frontend-macro-development-coverage
 ```
 
 At that checkpoint, separate envelope, syntax, resolver and reader selectors
@@ -581,7 +581,7 @@ historical corpus/migration pins were increased or repinned.
 
 ### Envelope frontend composition: failed development check
 
-The next selected subject, `compiler/authenticated_envelope.gravity`, ran once
+The next selected subject, `compiler/authenticated_envelope.uform`, ran once
 at accepted development revision `512ecc51`. The existing direct selector
 `sh06-b-frontend-envelope-development-coverage` completed with exit 1:
 one test, 13 passing assertions, zero failures and one error. The independent
@@ -648,7 +648,7 @@ The selected work took 384.109 seconds after 6.701 seconds of loading at 2 GiB.
 The normalized and source checks are different workloads, not a speed comparison.
 
 No production compiler semantics changed in this correction. It does not
-execute every envelope function body, establish Gravity C6 execution, close
+execute every envelope function body, establish Uniform C6 execution, close
 the remaining syntax/resolver/reader subjects or negative criteria, or renew
 authoritative migration. SH-05.1, SH-05.6 and SH-06.6 remain partial and the
 resolver remains development-unadmitted. Failed V1 remains failed; no other
@@ -720,7 +720,7 @@ The otherwise equivalent caller with two `duplicate` qualifiers rejects with
 `C5-ALIAS` / `duplicate-namespace-alias`, both actual library artifact IDs and
 namespace import records. Neither an accepted caller nor a Core result is
 returned for the negative. Paired QST fixtures receive byte/parser parity only;
-the three accepted artifact constructions and the rejected caller use Gravity.
+the three accepted artifact constructions and the rejected caller use Uniform.
 
 The actual development run at `c4bf0039` completed with exit 1: one test,
 42 passing assertions, three failures and no errors. All 45 assertions ran.
@@ -758,7 +758,7 @@ follows from this composition.
 
 The existing `sh06-b-frontend-syntax-development-coverage` selector ran once
 at clean development revision `e61b4fd9` and passed one test/19 assertions.
-It constructed the distinct `bootstrap/syntax.gravity` subject: 102
+It constructed the distinct `bootstrap/syntax.uform` subject: 102
 source-derived `defn` expansions, 105 C5 definitions, 2,846 references and a
 2,943-node hosted Core result. These are analyzed/expanded population counts,
 not a count of executed function bodies.
@@ -779,14 +779,14 @@ below supersedes that status for its distinct positive composition only.
 The selected closure's other explicit
 negative criteria are not replaced by this positive composition. SH-05.1,
 SH-05.6 and SH-06.6 remain open; the resolver remains development-unadmitted.
-This does not execute the Gravity C6 implementation, admit the current compiler
+This does not execute the Uniform C6 implementation, admit the current compiler
 closure, or establish self-hosting, seedless or release support.
 
 ### Resolver frontend composition
 
 The existing `sh06-b-frontend-resolver-development-coverage` selector ran once
 at clean development revision `4db0dc57` and passed one test/19 assertions.
-It constructed the distinct `resolution.gravity` subject: 111 source-derived
+It constructed the distinct `resolution.uform` subject: 111 source-derived
 `defn` expansions, 114 C5 definitions, 4,349 references and a 4,823-node hosted
 Core result. These are analyzed/expanded population counts, not execution of
 all 111 function bodies. The selected resolver source and test harness remained
@@ -810,7 +810,7 @@ This result supersedes earlier resolver-unrun statements only for the selected
 positive frontend composition. The reader subject remains unrun, and the
 selected closure's other explicit negative criteria remain outstanding.
 SH-05.1, SH-05.6 and SH-06.6 remain open; the resolver remains
-development-unadmitted. No Gravity-C6 body execution, current-closure migration,
+development-unadmitted. No Uniform-C6 body execution, current-closure migration,
 self-hosting, seedless or release support follows from these checks.
 
 ### Same-target profile-edge source rejection
@@ -842,7 +842,7 @@ development-unadmitted.
 The distinct `sh06-b-source-capability-boundary-composition` check ran at
 development revision `df73bc8d` plus its exact test/fixture changes and passed
 one test/40 assertions. It constructed a genuine accepted/verified hosted/JVM
-`gravity.io` library and a hosted/JVM caller declaring the required
+`uniform.io` library and a hosted/JVM caller declaring the required
 `:io/write` effect and `:io/stdout` capability. The accepted caller's imported
 binding, reference, origin and enriched dependency metadata join the actual
 verified library artifact through the ordinary module-input API.
@@ -895,7 +895,7 @@ decision makes that composition reachable. All three partial groups stay open.
 The existing
 `sh05-expanded-syntax-and-coherent-outer-trace-substitutions-reject` test was
 extended at development revision `88f9eb18` to exercise the public C5 consumer,
-not only the macro owner's verifier. One genuine tiny `defn-multiple` Gravity
+not only the macro owner's verifier. One genuine tiny `defn-multiple` Uniform
 parent is reused for the original five verifier mutations and an accepted,
 freshly verified C5/hosted-Stage0-C6 control. No parent is reconstructed for
 each mutation and no compiler implementation changed.
@@ -913,8 +913,8 @@ No accepted C5 or Core output is credited to the hostile candidate.
 
 The selected test passed one test/32 assertions in 63.057 seconds after
 6.714 seconds of namespace loading with a 2 GiB heap. The control consumes
-genuine generated code through hosted C6; it does not execute the Gravity C6
-implementation or a user function body. Only the Gravity fixture was
+genuine generated code through hosted C6; it does not execute the Uniform C6
+implementation or a user function body. Only the Uniform fixture was
 constructed in this selection; no QST construction is claimed. The reader
 subject remains unrun, all three partial groups remain open, and the resolver
 remains development-unadmitted. No current-closure migration, self-hosting,
@@ -948,7 +948,7 @@ this is not zero filesystem I/O across construction or verification.
 The selected test passed one test/46 assertions in 61.008 seconds after
 6.787 seconds of namespace loading with a 2 GiB heap. No fixture, compiler,
 wrapper or verifier override was added. This establishes bounded hosted-C6
-consumer rejection, not Gravity-C6 implementation execution, current-closure
+consumer rejection, not Uniform-C6 implementation execution, current-closure
 migration or milestone completion. The reader subject remains unrun, all three
 partial groups remain open, and the resolver remains development-unadmitted.
 
@@ -995,27 +995,27 @@ or seedless completion follows.
 ### Next compiler input: actual build graph, not directory counts
 
 The existing ordinary pipeline reaches a stage named `:checked-core` through
-`gravity/authenticated_artifact_pipeline/01-pipeline-schema-version.clj` and
+`uniform/authenticated_artifact_pipeline/01-pipeline-schema-version.clj` and
 `04-envelope-valid.clj`. Its original `sh07-core-from-resolution-artifact`
 route in component `00898` uses `00885-sh07-core-source-relative-path.clj` to
-compile `bootstrap/gravity/src/gravity/checked_core.gravity` with the existing
+compile `bootstrap/uniform/src/uniform/checked_core.uform` with the existing
 raw3 seed and authenticate its source, exports and header. Component `00894`
 then executes `sh07-build-core-template` and the owning verifiers. That makes
-`checked_core.gravity` a genuinely required additional analyzed subject when
-extending this endpoint to Gravity-owned Core lowering, not every file in the
+`checked_core.uform` a genuinely required additional analyzed subject when
+extending this endpoint to Uniform-owned Core lowering, not every file in the
 69+5 inventory. Analyzing that source is distinct from executing it on accepted
 and rejected Core requests. The facade's stage name is not C1's fully checked
 MIR input: `00898` still records C7 through C10 as pending.
 
 | Population | Actual endpoint and classification |
 | --- | --- |
-| `checked_core.gravity` | Required for the selected ordinary Gravity-owned Core endpoint; one next source-composition question, with exact census and bounds determined before execution. |
-| `compiler/c6_call_arity_legality.gravity` | Separately executable B48/test and SH25 subject, not imported by that ordinary root; its header makes no public-routing claim. |
-| C7 engine, `effects.gravity` and the C8 compatibility module | Required when the endpoint asks for typed/effect-checked facts; actual C8 wrapping requires `gravity.effects`. Not automatically executed by hosted C6. |
-| P15 emitter, `gravity/runtime.gravity` and P15 runtime compatibility source | Required for their actual lowering/execution endpoint; frontend emitter freshness alone does not execute them. |
+| `checked_core.uform` | Required for the selected ordinary Uniform-owned Core endpoint; one next source-composition question, with exact census and bounds determined before execution. |
+| `compiler/c6_call_arity_legality.uform` | Separately executable B48/test and SH25 subject, not imported by that ordinary root; its header makes no public-routing claim. |
+| C7 engine, `effects.uform` and the C8 compatibility module | Required when the endpoint asks for typed/effect-checked facts; actual C8 wrapping requires `uniform.effects`. Not automatically executed by hosted C6. |
+| P15 emitter, `uniform/runtime.uform` and P15 runtime compatibility source | Required for their actual lowering/execution endpoint; frontend emitter freshness alone does not execute them. |
 | C6-C10, MIR and later backend owners | Separate explicit routes: `00701` selects the C6-C10 bridge; `00726` contains the C11/MIR source declaration at line 149 as well as earlier verification code; `00733` binds MIR and `00743` consumes it. Later C13/C14/B1 bindings use `00748`/`00750`. Select the real route, not a filename or declared module record. |
 | W5, build and meta additions | Conditional standalone executors/record validators, not imports into the inspected ordinary roots. Their own claims require their actual inputs; supplied records do not establish compiler builds, rebuilds or execution. |
-| `stdlib/self_hosting_core.gravity` | Explicitly experimental; runtime-provider/full-library integration remains pending. |
+| `stdlib/self_hosting_core.uform` | Explicitly experimental; runtime-provider/full-library integration remains pending. |
 | Seven B51 sources | Held outside this endpoint under the existing scoped ownership, not silently excluded to manufacture acceptance. |
 | Other targets and P15 native sources | Optional only relative to the present JVM endpoint; required for their own future target/native claims. Native plan emission and runtime-driver DATA/contract paths are separate, not current all-target execution. |
 
@@ -1032,22 +1032,22 @@ does not wait for that admission decision.
 
 A single reader-only Clojure query at clean commit
 `2efd518b4f4482ce3fce2752e2f30d26bfb20f17` inspected the unchanged
-537,749-byte `checked_core.gravity` source (SHA256
+537,749-byte `checked_core.uform` source (SHA256
 `511e715e66f12cc3945e177ef667d073ec6294166e1140d548f3152d933e7337`).
 It used `*read-eval* false`, empty custom readers and inert tagged-literal
-preservation, without loading a Gravity namespace. The actual query exited 0
+preservation, without loading a Uniform namespace. The actual query exited 0
 at 512 MiB and observed 405 top-level forms: one namespace, three `def`s and
 401 `defn`s. There is no namespace `:requires` clause. All observed executable
 sequence heads were in function bodies; the three initializers contain DATA.
 The census separated 64 quote boundaries from executable positions and found
 no newly required unsupported macro head. This is host-reader inventory, not
-Gravity-reader agreement, accepted C2/C3 products or execution of 401 bodies.
+Uniform-reader agreement, accepted C2/C3 products or execution of 401 bodies.
 
 Source bytes fit the existing 1 MiB source gate, but do not establish recursive
 form, expansion, reference, carrier or owner-specific bound fit. The next
 concrete question is whether this one source composes through the existing
 C2/C3/macro/C5/hosted-C6 path with original-source joins and reference
-equivalence. That question is separate from executing the Gravity-owned Core
+equivalence. That question is separate from executing the Uniform-owned Core
 builder on accepted and rejected requests. Select its existing direct helper
 and bounded cost before running it; neither this census nor a directory count
 authorizes a larger corpus, bound growth or an unchanged proof replay. All
@@ -1133,7 +1133,7 @@ Its separate source composition did not pass: one test returned six
 passes and one error, with no assertion failures. Genuine C7 construction and
 fresh verification completed for eight function returns and four call facts.
 During subsequent C8 module construction, the original C2 reader rejected the
-tested `effects.gravity` dependency with `C2-HASH` / `STAGE1READER006`,
+tested `effects.uform` dependency with `C2-HASH` / `STAGE1READER006`,
 `:token-count-limit`, at the existing 131072-token ceiling. No C8 public
 analysis or C9 source construction/verification ran.
 
@@ -1169,7 +1169,7 @@ changes invalidate affected traces and binding/source maps; macro recipe or
 policy changes invalidate expansion consumers; resolver catalog/import/export
 changes invalidate binding graphs and their consumers. Seed compiler, rule DATA
 or generic executor changes can invalidate execution even with unchanged
-Gravity owners. Unrelated target implementation changes outside this selected
+Uniform owners. Unrelated target implementation changes outside this selected
 closure do not automatically require frontend replay.
 
 SH-07 development revisions can change the P15 emitter, which is a selected

@@ -1,7 +1,7 @@
 # W5 Wave4 runtime, standard-library, and package-build subsystem closure
 
-This fixture pair drives the Gravity-authored static verifier at
-`bootstrap/gravity/src/gravity/self_hosting/w5_subsystem_closure_verifier.gravity`.
+This fixture pair drives the Uniform-authored static verifier at
+`bootstrap/uniform/src/uniform/self_hosting/w5_subsystem_closure_verifier.uform`.
 It consumes an exact request for the runtime, standard-library, and
 package-build subsystems.  Each subsystem carries source, executable,
 conformance, compiler, and provenance identities.  The request also carries
@@ -17,7 +17,7 @@ owning subsystem records; locally well-formed substitutions therefore fail
 closed. Source spans use nonnegative ordered bytes and positive line/column
 coordinates. Every span uses the exact fixture source identity, binds its
 actual path to the owning source path, and the top request declares whether
-the fixture is `.gravity` or `.qst`; mismatched legal suffixes fail closed.
+the fixture is `.uform` or `.qst`; mismatched legal suffixes fail closed.
 
 The linkage record has one exact verification identity,
 `:subsystem-linkage-verification`. The singleton environment, lock, and
@@ -61,10 +61,10 @@ path-bearing provenance.
 
 Semantic identity is path-neutral.  Checkout roots and actual artifact paths
 appear only in `:provenance`; `:identity-input` contains the canonical
-identity fields.  The `.gravity` and `.qst` files are co-canonical and must be
+identity fields.  The `.uform` and `.qst` files are co-canonical and must be
 byte identical. Their constructor records the actual fixture extension;
 source spans are cross-bound to source paths, compiler/subsystem sources end
-in `.gravity`, provenance records cross-bind their owning paths, descriptor
+in `.uform`, provenance records cross-bind their owning paths, descriptor
 evidence ends in `.edn`, and forged suffixes fail closed before an incomplete
 record is accepted.
 
@@ -73,5 +73,5 @@ network, signing, or release command is run while authoring it.  The later
 focused command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-subsystem-closure-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-subsystem-closure-verifier-test
 ```

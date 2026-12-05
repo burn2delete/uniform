@@ -10,7 +10,7 @@ The public and authoritative entrypoints remain unchanged.
 
 ## Empirical basis
 
-An authentic B8 `top-level-typed-catch.gravity` build was compared with a
+An authentic B8 `top-level-typed-catch.uform` build was compared with a
 structural replay whose only changed authenticated-request field was
 `[:provenance :actual-source-path]`. Both runs produced SH-07 artifact id
 `sha256:9833aee0bd75425b57eca0651483a4d8fcff5433710ceefefcc667c67b36e008`.
@@ -23,7 +23,7 @@ artifact. Neither is an independent supplied-product verifier.
 ## Canonical path-slot vocabulary
 
 The only neutral sentinel is the keyword
-`:gravity/sh07-semantic-carrier-path-slot-v2`. The following eleven vectors are
+`:uniform/sh07-semantic-carrier-path-slot-v2`. The following eleven vectors are
 the complete slot-address vocabulary, in this order:
 
 ~~~clojure
@@ -59,15 +59,15 @@ The carrier is an immutable, fully realized Clojure value with exactly these
 top-level keys. `closed-map` below means that extra keys are rejected.
 
 ~~~clojure
-{:artifact :gravity/sh07-semantic-run-product-carrier-v2
+{:artifact :uniform/sh07-semantic-run-product-carrier-v2
  :schema-version 2
  :status :accepted
  :authority :non-authoritative
  :semantic-key
  {:source-byte-count non-negative-integer
   :source-bytes-sha256 "sha256:<64 lowercase hex>"
-  :source-extension one-of #{".gravity" ".qst"}
-  :source-kind :gravity/source
+  :source-extension one-of #{".uform" ".qst"}
+  :source-kind :uniform/source
   :sh06-semantic-projection-id canonical-id
   :pins pins-map}
  :path-slot-addresses the-eleven-vectors-above
@@ -117,7 +117,7 @@ string byte bound is closed. It is included in carrier integrity.
 
 The integrity preimage is the complete carrier with `:integrity-hash` removed.
 Its canonical UTF-8 encoding uses the repository canonical reader encoding and
-domain `:gravity/sh07-semantic-run-product-carrier-v2`. Construction initially
+domain `:uniform/sh07-semantic-run-product-carrier-v2`. Construction initially
 sets `:canonical-byte-count` to zero, encodes, replaces the field with the
 observed encoded length, and repeats until the value is stable; it then hashes
 those exact final bytes. Validation requires the stored count to equal the
@@ -196,7 +196,7 @@ carrier access. `static-envelope-map` is a closed map with these keys:
 
 ~~~clojure
 {:scope :sh07-b15-keyword-map-lookup
- :adapter :gravity/sh07-to-c6-core-products-v16
+ :adapter :uniform/sh07-to-c6-core-products-v16
  :task "SH-07-B47"
  :module-policy
  {:namespace symbol
@@ -248,7 +248,7 @@ bounded source snapshot, a freshly built SH-06 artifact, its passed
 verification, and the freshly reconstructed authenticated request. It returns:
 
 ~~~clojure
-{:artifact :gravity/sh07-semantic-carrier-bind-result-v2
+{:artifact :uniform/sh07-semantic-carrier-bind-result-v2
  :schema-version 2
  :status :accepted
  :authority :non-authoritative
@@ -283,7 +283,7 @@ SH-06 verification, current live pins, and carrier integrity preimage. Its
 closed result is:
 
 ~~~clojure
-{:artifact :gravity/sh07-supplied-run-product-verification-v2
+{:artifact :uniform/sh07-supplied-run-product-verification-v2
  :schema-version 2
  :status one-of #{:passed :failed}
  :authority :non-authoritative
@@ -330,7 +330,7 @@ The fixed check catalog is `[:carrier-integrity :closed-schema :live-pins
   `sh07-resolve-identity-preimage` and `sh07-resolve-provenance-preimage`
   through the pinned SH-07 plan, then applies
   `sh07-core-semantic-identity-preimage` where the ordinary resolver does and
-  hashes `{:domain :gravity/sh07-declared-digest-v1 :purpose purpose
+  hashes `{:domain :uniform/sh07-declared-digest-v1 :purpose purpose
   :preimage resolved-preimage}` with `reader-canonical-hash`. Other ordinals
   use the ordinary non-plan pure preimage resolution rules. No resolved digest
   supplied by the carrier is trusted as the expected value.
@@ -359,10 +359,10 @@ The fixed check catalog is `[:carrier-integrity :closed-schema :live-pins
 The verifier independently checks each predicate and fails if any catalog
 entry is absent or non-boolean. It may call pure schema, census, canonical
 encoding, digest, lineage, provenance, and identity-preimage helpers. Its only
-permitted Gravity-plan executions are the two named path-sensitive resolver
+permitted Uniform-plan executions are the two named path-sensitive resolver
 functions for the `:digest-rebinding` predicate; call count and function symbol
 are asserted by tests. It must not call any of the six full-build/session
-functions forbidden to the binder, execute any other Gravity function, resolve
+functions forbidden to the binder, execute any other Uniform function, resolve
 a fresh template, compare with a cached artifact/report, or trust an already
 passed check. Passing this verifier is required before the binder returns
 accepted.
@@ -373,7 +373,7 @@ One source snapshot is read through `java.nio.file.Files` with no-follow link
 attributes. Before and after the bounded read, the path must exist, be regular,
 not be a symbolic link, and have equal file key, size, and last-modified time.
 The read rejects more than 16 MiB, invalid UTF-8, NUL, a missing extension, or
-an extension outside `.gravity` and `.qst`. The SHA-256 is over exact bytes.
+an extension outside `.uform` and `.qst`. The SHA-256 is over exact bytes.
 Mutation between snapshot, SH-06 construction, lookup, and bind is detected by
 a final attribute/hash recheck. No `slurp` or canonical-path resolution is
 permitted in this lane.
@@ -381,7 +381,7 @@ permitted in this lane.
 Every failure throws `ExceptionInfo` whose `ex-data` is exactly:
 
 ~~~clojure
-{:artifact :gravity/sh07-semantic-cache-diagnostic
+{:artifact :uniform/sh07-semantic-cache-diagnostic
  :rule "SH07-SEMANTIC-CACHE"
  :severity :error
  :stage :development-cache
@@ -434,10 +434,10 @@ Reuse is enabled only when selection mode is exactly `:test-vars` and the
 selection vector, with no duplicate, missing, or extra value, equals this set:
 
 ~~~clojure
-#{gravity.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-source-has-exact-authentic-coverage
-  gravity.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-calls-lookups-and-quotes-are-exact
-  gravity.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-is-deterministic-path-neutral-and-provenanced
-  gravity.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-replay-and-high-value-alterations-are-contained}
+#{uniform.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-source-has-exact-authentic-coverage
+  uniform.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-calls-lookups-and-quotes-are-exact
+  uniform.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-is-deterministic-path-neutral-and-provenanced
+  uniform.self-hosting.sh07-c10-safety-source-coverage-test/sh07-b31-c10-replay-and-high-value-alterations-are-contained}
 ~~~
 
 The current C10 source bytes are snapshotted and hashed live; no committed
@@ -450,7 +450,7 @@ cache. A bypass is not a cache miss and publishes nothing.
 ## Required acceptance evidence
 
 The authentic full-build oracle is isolated from the bounded development lane
-and is enabled only with `GRAVITY_SH07_SEMANTIC_CACHE_AUTHENTIC=1` in
+and is enabled only with `UNIFORM_SH07_SEMANTIC_CACHE_AUTHENTIC=1` in
 `sh07-b8-semantic-carrier-authentic-acceptance-evidence`. The default focused
 carrier and iteration-cache checks must not execute that oracle.
 

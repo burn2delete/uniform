@@ -1,24 +1,24 @@
-{:artifact :gravity/stage0-managed-runtime-proof
+{:artifact :uniform/stage0-managed-runtime-proof
  :task "P08-T03"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity"
- :artifact-kind :gravity/stage0-managed-runtime-artifact
+ :command "clojure -M:uniform runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
+ :artifact-kind :uniform/stage0-managed-runtime-artifact
  :artifact-id "sha256:77e43188411edfac7a56f48d81a8e7ccbdf12f855fa814638a1d02cf51729bd6"
  :input-artifact "sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3"
- :input-artifact-kind :gravity/stage0-minimal-native-memory-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity"
+ :input-artifact-kind :uniform/stage0-minimal-native-memory-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
  :rejected-fixtures
- ["bootstrap/clojure/fixtures/rejected/runtime-r4-host.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-null.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-exception.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-reflection.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-collection.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-resource.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-sourcemap.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-profile.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r4-manifest.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r4-host.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-null.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-exception.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-reflection.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-collection.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-resource.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-sourcemap.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-profile.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r4-manifest.uform"]
  :required-diagnostic-ids
  ["R4-HOST"
   "R4-NULL"
@@ -35,7 +35,7 @@
   :manifest-declares-host-services? true
   :null-and-exception-translation-checked? true
   :reflection-and-dynamic-use-capability-gated? true
-  :collection-semantics-gravity-compatible? true
+  :collection-semantics-uniform-compatible? true
   :linear-resources-deterministic? true
   :hosted_state_does_not_grant_capabilities? true
   :host-adapters-typed-and-mapped? true

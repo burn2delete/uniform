@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-D109
  :date "2026-06-29"
  :status :complete
  :capability :b12-mobile-backend-document-coverage
- :command "clojure -M:gravity backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
- :artifact-kind :gravity/stage0-b12-mobile-backend-document-artifact
+ :command "clojure -M:uniform backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
+ :artifact-kind :uniform/stage0-b12-mobile-backend-document-artifact
  :artifact-hash "sha256:29bf502e68b2de0452f236333a291ee5afde246dc3fa8b28d7ce32d2ba7cb619"
  :summary {:diagnostics 10
            :rejected-designs 5
@@ -20,17 +20,17 @@
            :proof :complete
            :status :complete}
  :governing-documents ["docs/phase-07-backend-architecture/109-b12-mobile-backend-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b12-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-permission.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-lifecycle.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-thread.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-null.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-error.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-background.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-storage.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-resource.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b12-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b12-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-permission.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-lifecycle.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-thread.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-null.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-error.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-background.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-storage.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-resource.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b12-manifest.uform"]
  :diagnostics ["B12-TARGET"
                "B12-PERMISSION"
                "B12-LIFECYCLE"
@@ -63,35 +63,35 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 88 tests containing 5219 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1177}
-              {:command "clojure -M:gravity backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
+              {:command "clojure -M:uniform backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:29bf502e68b2de0452f236333a291ee5afde246dc3fa8b28d7ce32d2ba7cb619"}
               {:command "clojure -M -e <extract B12 app bundle, permission, and store audit>"
-               :result {:dir "/tmp/gravity-p07-b12-mobile"
-                        :files ["GravityStage0.app.manifest.edn"
-                                "gravity_stage0_permissions.edn"
-                                "gravity_stage0_store_audit.edn"]
+               :result {:dir "/tmp/uniform-p07-b12-mobile"
+                        :files ["UniformStage0.app.manifest.edn"
+                                "uniform_stage0_permissions.edn"
+                                "uniform_stage0_store_audit.edn"]
                         :bundle-structural true
                         :permission-structural true
                         :lifecycle-threading true
                         :storage-sync true}}
-              {:command "sed -n '1,20p' /tmp/gravity-p07-b12-mobile/GravityStage0.app.manifest.edn"
+              {:command "sed -n '1,20p' /tmp/uniform-p07-b12-mobile/UniformStage0.app.manifest.edn"
                :result :passed}
-              {:command "sed -n '1,35p' /tmp/gravity-p07-b12-mobile/gravity_stage0_permissions.edn"
+              {:command "sed -n '1,35p' /tmp/uniform-p07-b12-mobile/uniform_stage0_permissions.edn"
                :result :passed}
-              {:command "sed -n '1,20p' /tmp/gravity-p07-b12-mobile/gravity_stage0_store_audit.edn"
+              {:command "sed -n '1,20p' /tmp/uniform-p07-b12-mobile/uniform_stage0_store_audit.edn"
                :result :passed}
-              {:command "gravity-mobile-sim --version"
+              {:command "uniform-mobile-sim --version"
                :result :not-available-in-current-environment
-               :stderr "zsh:1: command not found: gravity-mobile-sim"}
+               :stderr "zsh:1: command not found: uniform-mobile-sim"}
               {:command "clojure -M -e <phase-07 backend proof EDN parse>"
                :result "parsed 18 phase-07 backend EDN proof files"
                :tasks [:P07-D098 :P07-D099 :P07-D100 :P07-D101 :P07-D102 :P07-D103 :P07-D104 :P07-D105 :P07-D106 :P07-D107 :P07-D108 :P07-D109 :P07-T01 :P07-T02 :P07-T03 :P07-T04 :P07-T05 :P07-T06]
                :statuses [:complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete]}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]
  :residual-risk ["This completes P07-D109 for deterministic Clojure stage0 coverage of the B12 mobile backend design document contract."
                  "The emitted mobile manifest includes mobile IR handoff, platform targets, application bundle artifacts, platform binding descriptors, permission manifests, resource manifests, lifecycle/threading maps, UI bridge metadata, null/error/callback adapters, local storage and sync schemas, background task policy, store-audit metadata, source/debug maps, simulator/device record shape, and stable B12 diagnostics."
-                 "The current environment does not provide gravity-mobile-sim, so external simulator execution, physical device execution, signing, store submission, and full Phase 07 completion remain unclaimed."]}
+                 "The current environment does not provide uniform-mobile-sim, so external simulator execution, physical device execution, signing, store submission, and full Phase 07 completion remain unclaimed."]}

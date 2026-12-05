@@ -11,7 +11,7 @@ routine approval gate for development.
 
 The source audit used main `176c4ee65bb3ceb545f51edfaa599902030a0cb7`.
 Paths below are repository-relative; the compiler component directory is
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/`.
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/`.
 
 | Responsibility | Owner and exact consumer | Evidence required; insufficient substitutes |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Paths below are repository-relative; the compiler component directory is
 
 Host process observation is a fifth, operational responsibility. The bounded
 development runner at
-`bootstrap/clojure/test/gravity/self_hosting/sh07_bounded_development_runner.clj`
+`bootstrap/clojure/test/uniform/self_hosting/sh07_bounded_development_runner.clj`
 owns deadline checks, process exit observation and bounded capture. Its child
 owns test execution. Both receipts explicitly remain non-authoritative.
 An observed exit must agree with the child's declared exit, captured terminal
@@ -92,7 +92,7 @@ and tree `ed9d118e18f5f1a3f04138603e282ade9fb70701`, genuine original A
 and B each completed naturally with observed 2 GiB heaps. A completed 13 and B
 19 harness checkpoints, collectively covering the original 24 predicates;
 these are checkpoints, not Clojure test totals. Each performed actual original
-construction and independent fresh C6 replay, real Gravity/Native positives,
+construction and independent fresh C6 replay, real Uniform/Native positives,
 provenance and immutability checks. B additionally checked both substitution
 directions and exact type and retired-quota-field rejection. Both actual domains contained 12
 full-pair and 11 carried classes; neither observed metadata or SubVector.
@@ -151,7 +151,7 @@ presenting the inherited number as a new measurement.
 | AS3 | Genuine public Core construction and fresh contextual verification passed at `cb3701556e9082ae8387c18fa1f6396a9d284617`. Genuine C11 construction, fresh public report/replay and the actual rejection boundaries below passed with that source/CWD and consumer `9c27c3e8856b9659482a3e48238896e1548fce02`. | These are exact candidate results. Reconcile the affected current-main consumer/source closure, run the public route where required by that change, and independently accept it. Do not relabel old source bytes as the latest source. |
 | AS4 | The accepted v2 results and reviewed integration candidate are concrete publication inputs. Candidate `dced564a20c175b95dcb919459c3e673a4ca7ade` is not an ancestor of this assessment's main. Its retained CI run failed projections after the other six jobs passed. | The integration owner must repair the applicable source-derived snapshot/catalog input through its owner, pass required current-head checks, obtain independent review and verify normal main integration. This assessment cannot supply that disposition. |
 
-The original `.gravity` and later `.qst` development replay lanes remain
+The original `.uform` and later `.qst` development replay lanes remain
 separate from public admission. The local `.qst` tuple
 `66f46c53aaa24bfecffca782eb8f2128b85ac1e1` passed original1/7 and fresh1/48;
 it is not current-main public verification. The expression-owner predecessor
@@ -260,9 +260,9 @@ exited naturally within its 60-second watchdog.
 
 | Stage | Exact selection | Result |
 | --- | --- | --- |
-| Runner | `clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'gravity.self-hosting.sh07-bounded-development-runner-test) (let [r (clojure.test/run-tests 'gravity.self-hosting.sh07-bounded-development-runner-test)] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))"` | Natural exit 0, 3778 ms; 12 tests / 71 assertions, zero failures/errors |
-| Docs | `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Natural exit 0, 1391 ms; 240 docs / 19 phase indexes |
-| Language | `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Natural exit 0, 1710 ms; 6 tests / 11 assertions, zero failures/errors; one namespace attempted, none skipped |
+| Runner | `clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'uniform.self-hosting.sh07-bounded-development-runner-test) (let [r (clojure.test/run-tests 'uniform.self-hosting.sh07-bounded-development-runner-test)] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))"` | Natural exit 0, 3778 ms; 12 tests / 71 assertions, zero failures/errors |
+| Docs | `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Natural exit 0, 1391 ms; 240 docs / 19 phase indexes |
+| Language | `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Natural exit 0, 1710 ms; 6 tests / 11 assertions, zero failures/errors; one namespace attempted, none skipped |
 
 The exact runner SHA256 is
 `17721a14e5cca596df91185b49b384df5793fef1175fc9b07abc5c162e2716a7`;

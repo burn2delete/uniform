@@ -3,9 +3,9 @@
 ## Contract and scope
 
 D1, D2, D3, D6, D8, D9, C1, C11, C14, C15, B1, B3, B13, B14 and TEST2
-govern this incremental extraction into `gravity.backend.llvm`. Gravity's
+govern this incremental extraction into `uniform.backend.llvm`. Uniform's
 existing semantic owner remains
-`bootstrap/gravity/src/gravity/backend/b3_llvm_backend_design.gravity`.
+`bootstrap/uniform/src/uniform/backend/b3_llvm_backend_design.uform`.
 
 The bounded change moves scalar operation legality, ordering, LLVM instruction
 rendering, evaluation and unverified module reconstruction from the existing
@@ -28,9 +28,9 @@ Two explicit data fixtures exercise a 21-operation straight-line module and a
 four-block diamond. They contain signed endpoints, booleans, nil, all five
 forwarded forms, truthiness, five comparisons, branches and a phi. The fixture
 inputs are never represented as authenticated C11 or sealed B1 packets. The
-native reconstruction and the current Gravity B3 operation/module kernels emit
+native reconstruction and the current Uniform B3 operation/module kernels emit
 identical LLVM text, operation/block records, semantic results, exit codes and
-pending closure records. Actual .ll files are written locally. The raw Gravity
+pending closure records. Actual .ll files are written locally. The raw Uniform
 kernel returns constructed-unverified data; its record labels do not constitute
 admission. No full input builder or preflight is invoked.
 
@@ -43,7 +43,7 @@ that a supplied proof or manifest label is authentic.
 
 Five original/extracted files match complete EDN data where applicable and
 exact text: two complete capture records, two emitted LLVM files and the current
-Gravity source/plan. Both source hashes and declared plan identities recompute.
+Uniform source/plan. Both source hashes and declared plan identities recompute.
 The existing B3 semantic identity operation gives equal identities for each
 pair of unverified lowering records. This is data identity, not artifact
 admission. Source/core/pass identifiers, source-map/fact counts and operation
@@ -91,15 +91,15 @@ consumer trailing blank lines were normalized before source conservation.
 Reproduction:
 
 ```bash
-clojure -M:dev-test --namespace gravity.backend.llvm.pipeline-test
-clojure -M:test --namespace gravity.self-hosting.sh01-ownership-test
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:dev-test --namespace uniform.backend.llvm.pipeline-test
+clojure -M:test --namespace uniform.self-hosting.sh01-ownership-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Local scripts are `/tmp/uniform-llvm-data-{evidence,extract,verify}.clj` and
 captures are in `/tmp/uniform-llvm-data-evidence/`. The verifier reconstructs
 expected writes in memory and compares full source; it never rewrites the
-checkout. Legacy bridge/Gravity builder accounting remains outside the moved
+checkout. Legacy bridge/Uniform builder accounting remains outside the moved
 data functions and is not adopted as a stage admission requirement.
 
 ## Unsupported boundaries

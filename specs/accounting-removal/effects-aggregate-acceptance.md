@@ -23,14 +23,14 @@ their old composition evidence is not credited to this new dependency tuple.
 
 The existing development runner sorts qualified test names, selects exact vars
 after loading their namespaces, and reports counters through
-`gravity.development-test-runner/*machine-result-sink*`. Its machine result does
+`uniform.development-test-runner/*machine-result-sink*`. Its machine result does
 not bind source revisions, dependency trees or affected consumer APIs. A successful
 result for a different selector, stale resource or failed namespace load could
 therefore be misattributed by a caller which only checked exit status.
 
 `tools/effects_acceptance.clj` prepares a source-bound exact selection without
 requiring any compiler namespace. It checks committed resource bytes, complete
-tracked production/test/fixture/Gravity/contract/tool tree identities and clean
+tracked production/test/fixture/Uniform/contract/tool tree identities and clean
 dependency paths. Resource hashes bind the owning tests, C7, Effects, public C8
 forwarders, development runner, bootstrap load order, PMK fixture pair and deps.
 The tree pins conservatively include tracked transitive source and resources;
@@ -41,7 +41,7 @@ forms. `prepare` returns the exact existing runner command, in its actual sorted
 selector order. `bind-result` requires matching before/after snapshots, exact
 selector and consumer identities, all selected test counters and coherent runner
 outcome/exit status. A missing sink is a driver/load/fixture failure, never a
-Gravity refusal. This is same-user provenance checking, not receipt authentication.
+Uniform refusal. This is same-user provenance checking, not receipt authentication.
 
 The existing PMK kernel calls internal effect joins and checks descriptor,
 entry, key-domain, source/fact and native callback rejection. It does not call
@@ -61,12 +61,12 @@ synthetic controls reject a missing public compiler call or lost negative input.
 
 ## Actual owner selectors and affected consumers
 
-All selectors below belong to `gravity.self-hosting.sh09-body-effect-test`.
+All selectors below belong to `uniform.self-hosting.sh09-body-effect-test`.
 
 | Selector | Actual covered route and negative case | Execution |
 | --- | --- | --- |
-| `body-module-vectors-have-no-cumulative-quota` | Gravity leaf helper; caller and combined producer vectors beyond removed ceilings | Held; Clojure body control previously passed |
-| `body-module-vectors-check-caller-and-every-producer` | Gravity leaf helper; malformed nodes/function vectors in caller and late producer | Held; Clojure body control previously passed |
+| `body-module-vectors-have-no-cumulative-quota` | Uniform leaf helper; caller and combined producer vectors beyond removed ceilings | Held; Clojure body control previously passed |
+| `body-module-vectors-check-caller-and-every-producer` | Uniform leaf helper; malformed nodes/function vectors in caller and late producer | Held; Clojure body control previously passed |
 | `body-private-map-keys-development-kernel` | C7 PMK typed input -> Effects LP/LQ context, call joins, node allocation; forged family, type/fact/source, missing/duplicated entries and native callback negatives | Held |
 | `body-private-map-keys-authenticated-builder-composition` | Actual PMK source -> C5/C6/C7 -> Effects builder/verifier -> compiled public C8 builder/verifier; mismatched request binding refusal at both boundaries | Held; public composition added |
 | `body-effect-public-forwarding-source-boundary` | Reader checks exact public C8 build/verify forwarding forms and exports | Source-only; not public compiled module composition |

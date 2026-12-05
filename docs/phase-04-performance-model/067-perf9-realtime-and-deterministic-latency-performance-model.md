@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 Realtime and deterministic-latency code needs bounded execution behavior, not
-just high average throughput. Gravity represents latency budgets, allocation
+just high average throughput. Uniform represents latency budgets, allocation
 policy, blocking behavior, loop bounds, recursion, interrupts, preemption, locks,
 runtime services, and worst-case path evidence as part of the program contract.
 
@@ -139,17 +139,17 @@ source span, proof id, and failure mode.
 
 ## Rejected Designs
 
-Gravity rejects average-case throughput as a realtime proof.
+Uniform rejects average-case throughput as a realtime proof.
 
-Gravity rejects hidden runtime services in deterministic paths.
+Uniform rejects hidden runtime services in deterministic paths.
 
-Gravity rejects unbounded loops, allocation, locks, and retries in realtime
+Uniform rejects unbounded loops, allocation, locks, and retries in realtime
 contracts.
 
-Gravity rejects empirical latency claims without target and workload
+Uniform rejects empirical latency claims without target and workload
 fingerprints.
 
-Gravity rejects optimizations that improve average speed while increasing
+Uniform rejects optimizations that improve average speed while increasing
 unbounded tail latency.
 
 ## Conformance Criteria

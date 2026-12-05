@@ -55,7 +55,7 @@
   :cool :shade},
  :complete-seven-path-mode-blob-overlay
  [{:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.uform",
    :entry "100644 blob 9abc2eea40964b7cdbe83d2ea5bd4ab19e2b9c04",
    :sha256
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33"}
@@ -65,7 +65,7 @@
    :sha256
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33"}
   {:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.uform",
    :entry "100644 blob fccd0505a11a7b5dd4eff7276c0e314206efd035",
    :sha256
    "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5"}
@@ -75,7 +75,7 @@
    :sha256
    "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :entry "100644 blob e996525c6d3b4f69b57f372cba408b44a3be4897",
    :sha256
    "93155220901390db8102f99813fdc69c1c94360d852ba68602a13876dbe7bb09"}
@@ -113,9 +113,9 @@
  :six-retired-complete-result-comparisons-require-independent-disposition,
  :fixtures
  [{:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.uform",
    :sha256
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33",
    :executed false}
@@ -127,9 +127,9 @@
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33",
    :executed false}
   {:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.uform",
    :sha256
    "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5",
    :executed false}

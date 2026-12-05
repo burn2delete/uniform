@@ -13,23 +13,23 @@ The four moved source files are:
 
 | Module | Language-owned path | SHA-256 |
 | --- | --- | --- |
-| `gravity.macro` | `language/compiler/src/gravity/macro.gravity` | `0a6e58a8134c6f9dbd139617fda376cd8978223820562c1f5b214b658f1d8db1` |
-| C4 compatibility facade | `language/compiler/src/gravity/compiler/c4_macro_expansion_engine.gravity` | `61314a0d94bace963758efb740859fdf7bb8214b22e1c69fe6de5478386cc574` |
-| `gravity.resolution` | `language/compiler/src/gravity/resolution.gravity` | `6243c361dc86902e40965c1fcbeabaadea7d898b587d8ba987842b3c8c28b408` |
-| C5 compatibility facade | `language/compiler/src/gravity/compiler/c5_name_resolution_namespace_analyzer.gravity` | `250ab4129a499bdd85b15b00abadfa095b786a2ccd728c223ea700a3f6473377` |
+| `uniform.macro` | `language/compiler/src/uniform/macro.uform` | `0a6e58a8134c6f9dbd139617fda376cd8978223820562c1f5b214b658f1d8db1` |
+| C4 compatibility facade | `language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform` | `61314a0d94bace963758efb740859fdf7bb8214b22e1c69fe6de5478386cc574` |
+| `uniform.resolution` | `language/compiler/src/uniform/resolution.uform` | `6243c361dc86902e40965c1fcbeabaadea7d898b587d8ba987842b3c8c28b408` |
+| C5 compatibility facade | `language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform` | `250ab4129a499bdd85b15b00abadfa095b786a2ccd728c223ea700a3f6473377` |
 
 The module namespaces and exported names remain the legacy
-`gravity.macro`, `gravity.resolution`,
-`gravity.compiler.c4-macro-expansion-engine`, and
-`gravity.compiler.c5-name-resolution-namespace-analyzer` forms. This is a
+`uniform.macro`, `uniform.resolution`,
+`uniform.compiler.c4-macro-expansion-engine`, and
+`uniform.compiler.c5-name-resolution-namespace-analyzer` forms. This is a
 repository ownership change, not a semantic or API rename.
 
 The source roots deliberately remain mixed while the compiler is extracted:
 reader, syntax, diagnostics, C6 and later compiler modules, backends, and
-P15 source remain under `bootstrap/gravity/src`. The Clojure adapters and
+P15 source remain under `bootstrap/uniform/src`. The Clojure adapters and
 bootstrap runner remain in `bootstrap/clojure`; they execute or inspect the
 language-owned files without becoming their owners.
-The stage1 source lists append `checked_core.gravity` and these four moved files
+The stage1 source lists append `checked_core.uform` and these four moved files
 explicitly; they do not recursively treat `language/compiler/src` as a stage1
 root, preserving the existing source population.
 
@@ -37,7 +37,7 @@ root, preserving the existing source population.
 
 Current SH-05/SH-06 adapters, focused source-coverage tests, macro/resolution
 CI selectors, the current P15 candidate records, the live SH-07 ownership and
-proof maps, and the accepted SH-25 `.gravity`/`.qst` component-build fixtures
+proof maps, and the accepted SH-25 `.uform`/`.qst` component-build fixtures
 use the language-owned paths. The P15 source inventory itself remains in its
 bootstrap location. Frozen reports, archived attempts, immutable B51 records,
 and historical roadmap entries retain the paths that were true when they were
@@ -55,15 +55,15 @@ Observed checks on this branch:
 - `git diff --check`: passed.
 - The four Git renames are byte-identical; the destination SHA-256 values above
   match the source blobs at the stacked base.
-- `clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`:
+- `clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`:
   passed, 6 tests and 11 assertions.
-- `clojure -M:dev-test --namespace gravity.self-hosting.sh06-invocation-selection-test`:
+- `clojure -M:dev-test --namespace uniform.self-hosting.sh06-invocation-selection-test`:
   passed, 4 tests and 30 assertions.
 - The exact SH-25 accepted component-build test passed, exercising the paired
-  `.gravity` and `.qst` accepted inputs (1 test, 18 assertions). The exact
+  `.uform` and `.qst` accepted inputs (1 test, 18 assertions). The exact
   rejected-input test passed (1 test, 47 assertions), and the byte-paired
   fixture test passed (1 test, 2 assertions).
-- Direct `bin/gravity check` attempts for the moved C4 source and the accepted
+- Direct `bin/uniform check` attempts for the moved C4 source and the accepted
   SH-25 `.qst` reach the existing C2 reader boundary but are currently
   fail-closed with `C2-HASH`: the pinned reader source expects 231576 bytes
   while the checkout has 246369. The broad SH-05/source-catalog checks retain

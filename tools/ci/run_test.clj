@@ -14,7 +14,7 @@
 (require '[ci.lint :as lint])
 (require '[ci.lint-context :as context])
 (binding [*command-line-args* nil] (load-file "tools/ci/lint_context_test.clj"))
-(load-file "bootstrap/clojure/test/gravity/development_test_runner.clj")
+(load-file "bootstrap/clojure/test/uniform/development_test_runner.clj")
 
 (def ^:private exact-selector "--exact")
 
@@ -411,14 +411,14 @@
                         {:old-mode "100644" :new-mode "100644" :status "M" :path path})]
       (is (ci/docs-only-change? "pull_request" base
                                 (mapv regular-doc ["README.md" "docs/ci.md"])))
-      (doseq [paths [["language/runtime/src/gravity/runtime.gravity"]
+      (doseq [paths [["language/runtime/src/uniform/runtime.uform"]
                      [".github/workflows/ci.yml"]
                      [".github/README.md"]
                      ["tools/ci/README.md"]
                      ["bin/README.md"]
                      ["contracts/policy.md"]
                      ["specs/compiler.md"]
-                     ["docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md"]
+                     ["docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md"]
                      ["docs/acceptance-dependencies.md"]
                      ["docs/artifacts/phase-06/reports/current-reader-decode-source-identity.md"]
                      ["README.md" "docs/guide.md"]
@@ -649,7 +649,7 @@
 
 (defn- stage2-test-edit [name]
   (regular-modification
-   (str "bootstrap/clojure/test/gravity/self_hosting/stage2_module_"
+   (str "bootstrap/clojure/test/uniform/self_hosting/stage2_module_"
         (str/replace name "-" "_") "_test.clj")))
 
 (defn- stage2-test-selection [changes]
@@ -677,7 +677,7 @@
       (is (= (selector-output-map {:kind :full}) (selector-output-map invalid)) invalid))))
 
 (deftest failed-shared-selection-executes-full-checks-with-authenticated-lint-inputs
-  (let [path "bootstrap/clojure/src/gravity/backend/jvm.clj"
+  (let [path "bootstrap/clojure/src/uniform/backend/jvm.clj"
         changes [{:path path :status "M" :old-mode "100644" :new-mode "100644"}]
         selection (assoc (ci/stage-selection changes)
                          :base (apply str (repeat 40 "a")) :clojure-paths [path] :changes changes)
@@ -1181,7 +1181,7 @@
 (defn- dev-test-command-options [argv]
   (let [index (.indexOf ^java.util.List argv "-M:dev-test")
         options (when (pos? index)
-                  ((ns-resolve 'gravity.development-test-runner 'parse-args)
+                  ((ns-resolve 'uniform.development-test-runner 'parse-args)
                    (drop (inc index) argv)))]
     (when (or (nil? options) (some options [:help? :catalog? :list?]))
       (throw (ex-info "Expected a command that executes development tests" {:argv argv})))
@@ -1193,7 +1193,7 @@
        names))
 
 (defn- select-dev-test-vars [records options]
-  ((ns-resolve 'gravity.development-test-runner 'select-test-vars) records options))
+  ((ns-resolve 'uniform.development-test-runner 'select-test-vars) records options))
 
 (defn- selected-names-in-namespace [argv source-vars namespace]
   (let [options (dev-test-command-options argv)]
@@ -1269,7 +1269,7 @@
         tests-required (fn [selection] (get (selector-output-map selection) "stage2-module-tests-required"))]
     (doseq [changes [[known (regular-modification "unknown/new-file.clj")]
                      [known (regular-modification "README.md")]
-                     [known (regular-modification "bootstrap/clojure/src/gravity/reader.clj")]
+                     [known (regular-modification "bootstrap/clojure/src/uniform/reader.clj")]
                      [known (regular-modification "contracts/stage0-incremental-test-dependencies.edn")]
                      [known (assoc (stage2-test-edit "vector-call") :status "D" :new-mode "000000")]
                      [known known]]
@@ -1301,7 +1301,7 @@
     (try
       (with-redefs-fn {contract-var (.getPath catalog-file)}
         (fn []
-          (doseq [path ["tools/ci/lint.clj" "bootstrap/clojure/src/gravity/backend/jvm.clj"]
+          (doseq [path ["tools/ci/lint.clj" "bootstrap/clojure/src/uniform/backend/jvm.clj"]
                   :let [selection (stage2-test-selection [(regular-modification path)])]]
             (is (= :full (:kind selection)) path)
             (is (= (selector-output-map {:kind :full}) (selector-output-map selection)) path)
@@ -1312,8 +1312,8 @@
                                         ["trailing EDN" (str catalog-source "\n{}")]
                                         ["missing test" (str/replace catalog-source ":test-id \"stage2-module-map-order\""
                                                                      ":test-id \"unreviewed-map-order\"")]
-                                        ["foreign namespace" (str/replace catalog-source "gravity.self-hosting.stage2-module-map-order-test"
-                                                                          "gravity.self-hosting.stage2-module-loop-call-test")]
+                                        ["foreign namespace" (str/replace catalog-source "uniform.self-hosting.stage2-module-map-order-test"
+                                                                          "uniform.self-hosting.stage2-module-loop-call-test")]
                                         ["conflicting receipt id" (str/replace catalog-source ":jvm-group \"stage2-module-map-order\""
                                                                                ":jvm-group \"language-boundary\"")]]]
             (when contents (spit catalog-file contents))
@@ -1396,7 +1396,7 @@
 
 (defn- public-adapter-exercising-runner [argv]
   (swap! public-adapter-events conj [:runner (public-adapter-current-artifact-dir) argv])
-  (let [shell (public-adapter-shell-run ["gravity" "test"])
+  (let [shell (public-adapter-shell-run ["uniform" "test"])
         t02 (public-adapter-t02-package {:fixture :package})
         t04 (public-adapter-t04-sweep {:fixture :sweep})
         accepted (public-adapter-accepted-record {:fixture :accepted :command ["ok"]})
@@ -1463,14 +1463,14 @@
 
 (defn- public-adapter-manifest-payload? [{:keys [value]}]
   (and (map? value)
-       (= "gravity/ci-public-release-diagnostic-v1" (:schema value))
+       (= "uniform/ci-public-release-diagnostic-v1" (:schema value))
        (= :diagnostic (:authority value))
        (false? (:authoritative? value))
        (sequential? (:records value))))
 
 (defn- public-adapter-record-payload? [{:keys [value]}]
   (and (map? value)
-       (= "gravity/ci-public-release-diagnostic-v1" (:schema value))
+       (= "uniform/ci-public-release-diagnostic-v1" (:schema value))
        (= :diagnostic (:authority value))
        (false? (:authoritative? value))
        (contains? value :record)))
@@ -1495,7 +1495,7 @@
 
 (defn- public-adapter-diagnostic-payload? [{:keys [value]}]
   (and (map? value)
-       (= "gravity/ci-public-release-diagnostic-v1" (:schema value))
+       (= "uniform/ci-public-release-diagnostic-v1" (:schema value))
        (= :diagnostic (:authority value))
        (false? (:authoritative? value))))
 
@@ -1517,7 +1517,7 @@
         :sweep sweep-result}))))
 
 (def ^:private report-diagnostic-schema
-  "gravity/ci-public-release-diagnostic-v1")
+  "uniform/ci-public-release-diagnostic-v1")
 
 (defn- report-fixture-root! []
   (let [parent (io/file "target/ci")]
@@ -1648,7 +1648,7 @@
          executable-err (str accepted-err "executable stderr \u03b4\n")
          rejected-out (apply str (repeat 96 "rejected stdout \u2713\n"))
          rejected-err (apply str (repeat 96 "rejected stderr \u00e4\n"))
-         accepted (cond-> {:fixture "examples/\u03c0.gravity"
+         accepted (cond-> {:fixture "examples/\u03c0.uform"
                            :expected-stdout "accepted \u2713\n"
                            :check-result {:exit 0 :out accepted-out :err accepted-err}
                            :run-result {:exit 0 :out run-out :err run-err}
@@ -1794,7 +1794,7 @@
    :started-ms 1700000000000
    :finished-ms (if (= :timeout status) 1700000900000 1700000004321)
    :argv ["clojure" "-M:dev-test" "--progress" "--namespace"
-          "gravity.macro.pipeline-test"]
+          "uniform.macro.pipeline-test"]
    :pid 4242
    :run-attempt run-attempt
    :commit commit
@@ -1812,7 +1812,7 @@
 (defn- macro-diagnostic-progress-frame
   [phase edge namespace-name test-var]
   (array-map
-   :schema :gravity/development-test-progress-v1
+   :schema :uniform/development-test-progress-v1
    :authority :non-authoritative
    :phase phase
    :edge edge
@@ -1822,7 +1822,7 @@
 (defn- macro-diagnostic-namespace-progress-frame
   [phase edge namespace-name]
   (array-map
-   :schema :gravity/development-test-progress-v1
+   :schema :uniform/development-test-progress-v1
    :authority :non-authoritative
    :phase phase
    :edge edge
@@ -1831,13 +1831,13 @@
 (defn- macro-diagnostic-progress-v2-frame
   [phase edge namespace-name test-var elapsed-ns]
   (assoc (macro-diagnostic-progress-frame phase edge namespace-name test-var)
-         :schema :gravity/development-test-progress-v2
+         :schema :uniform/development-test-progress-v2
          :elapsed-ns elapsed-ns))
 
 (defn- macro-diagnostic-namespace-progress-v2-frame
   [phase edge namespace-name elapsed-ns]
   (assoc (macro-diagnostic-namespace-progress-frame phase edge namespace-name)
-         :schema :gravity/development-test-progress-v2
+         :schema :uniform/development-test-progress-v2
          :elapsed-ns elapsed-ns))
 
 (defn- macro-diagnostic-progress-frames
@@ -1882,8 +1882,8 @@
          run-url (or (:run-url options)
                      (str "https://github.com/burn2delete/uniform/actions/runs/"
                           run-id))
-         namespace-name "gravity.macro.pipeline-test"
-         test-var "gravity.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
+         namespace-name "uniform.macro.pipeline-test"
+         test-var "uniform.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
          rows (or (:rows options)
                   [(macro-diagnostic-executed-row "macro-pipeline-cohort"
                                                   :timeout 124 commit run-id run-attempt)
@@ -1966,10 +1966,10 @@
            (mapv first commands)))
     (doseq [[command [label namespace path]]
             (map vector (drop 4 commands)
-                 [["tooling-native-validation" "gravity.tooling.pipeline-test"
-                   "bootstrap/clojure/test/gravity/tooling/pipeline_test.clj"]
-                  ["ownership-native-validation" "gravity.ownership.pipeline-test"
-                   "bootstrap/clojure/test/gravity/ownership/pipeline_test.clj"]])]
+                 [["tooling-native-validation" "uniform.tooling.pipeline-test"
+                   "bootstrap/clojure/test/uniform/tooling/pipeline_test.clj"]
+                  ["ownership-native-validation" "uniform.ownership.pipeline-test"
+                   "bootstrap/clojure/test/uniform/ownership/pipeline_test.clj"]])]
       (let [[id timeout argv] command
             source-vars (binding [*read-eval* false] (source-deftest-names path))]
         (is (= label id))
@@ -1979,7 +1979,7 @@
         (is (= source-vars (selected-names-in-namespace argv source-vars namespace)))
         (is (empty? (selected-names-in-namespace (vec (drop-last 2 argv)) source-vars namespace)))
         (is (empty? (selected-names-in-namespace
-                     (assoc argv (dec (count argv)) "gravity.mir.pipeline-test") source-vars namespace)))))))
+                     (assoc argv (dec (count argv)) "uniform.mir.pipeline-test") source-vars namespace)))))))
 
 (deftest public-release-command-is-separate-from-ordinary-contracts
   (let [change (fn [path] {:old-mode "100644" :new-mode "100644"
@@ -1995,10 +1995,10 @@
                                    "tools/advance/src/advance/main.clj"
                                    "tools/advance/test/advance/main_test.clj"]))
                     (ci/stage-selection [(change "tools/ci/lint.clj")])]
-        stage-paths ["bootstrap/clojure/src/gravity/reader.clj"
-                     "language/compiler/src/gravity/macro.gravity"
-                     "bootstrap/clojure/src/gravity/resolution.clj"
-                     "language/compiler/src/gravity/checked_core.gravity"]
+        stage-paths ["bootstrap/clojure/src/uniform/reader.clj"
+                     "language/compiler/src/uniform/macro.uform"
+                     "bootstrap/clojure/src/uniform/resolution.clj"
+                     "language/compiler/src/uniform/checked_core.uform"]
         public-command (fn [selection]
                          (let [commands (vec (ci/commands-for-selection "public-release" selection))]
                            (is (= ["public-release-subset"] (mapv first commands)))
@@ -2069,7 +2069,7 @@
       (is (= :runner-return result))
       (is (= [[:runner "target/ci/p18-public-test-artifacts"
                ["--progress"
-                "--namespace" "gravity.bootstrap-test"
+                "--namespace" "uniform.bootstrap-test"
                 "--exact" "p18-public-test-command-runs-current-public-subset"]]]
              @public-adapter-events)))))
 
@@ -2184,7 +2184,7 @@
                           (apply str (repeat 64 "accepted stderr \u03bb\n")))
         rejected-out (apply str (repeat 64 "rejected stdout \u2713\n"))
         rejected-err (apply str (repeat 64 "rejected stderr \u00e9\n"))
-        accepted {:fixture "examples/\u03c0.gravity"
+        accepted {:fixture "examples/\u03c0.uform"
                   :expected-stdout "h\u00e9llo \u2713\n"
                   :check-result {:exit 0 :out accepted-out :err accepted-err}
                   :run-result {:exit 0 :out accepted-out :err accepted-err}
@@ -2233,7 +2233,7 @@
                                     #'public-adapter-accepted-record
                                     #'public-adapter-rejected-record])))
     (is (= public/public-test-argv
-           ["--progress" "--namespace" "gravity.bootstrap-test"
+           ["--progress" "--namespace" "uniform.bootstrap-test"
             "--exact" "p18-public-test-command-runs-current-public-subset"]))
     (is (= 2 (count @snapshots)))
     (is (= 1 (count first-manifests)))
@@ -2269,7 +2269,7 @@
 
 (deftest public-adapter-uses-fresh-diagnostic-files-for-each-invocation
   (let [run-with-runtime (public-adapter-var "run-with-runtime!")
-        accepted {:fixture "examples/repeat.gravity"
+        accepted {:fixture "examples/repeat.uform"
                   :expected-stdout "repeat \u2713\n"
                   :check-result {:exit 0 :out "check-1\n" :err ""}}
         rejected {:fixture "fixtures/rejected/repeat.qst"
@@ -2321,7 +2321,7 @@
 
 (deftest public-adapter-writes-fresh-prefix-manifests-before-runner-progresses
   (let [run-with-runtime (public-adapter-var "run-with-runtime!")
-        accepted {:fixture "examples/prefix.gravity"
+        accepted {:fixture "examples/prefix.uform"
                   :expected-stdout "prefix \u2713\n"
                   :check-result {:exit 0 :out "check\n" :err ""}}
         rejected {:fixture "fixtures/rejected/prefix.qst"
@@ -2399,7 +2399,7 @@
 (deftest public-adapter-capture-io-failure-is-visible-and-preserves-semantics
   (let [run-with-runtime (public-adapter-var "run-with-runtime!")
         write-bytes-var (public-adapter-var "write-bytes!")
-        accepted {:fixture "examples/io-failure.gravity"
+        accepted {:fixture "examples/io-failure.uform"
                   :expected-stdout "done \u03bb\n"
                   :check-result {:exit 0 :out "ok\n" :err ""}}
         rejected {:fixture "fixtures/rejected/io-failure.qst"
@@ -2478,7 +2478,7 @@
   (let [run-with-runtime (public-adapter-var "run-with-runtime!")
         write-bytes-var (public-adapter-var "write-bytes!")
         original-write (var-get write-bytes-var)
-        accepted {:fixture "examples/manifest-io.gravity"
+        accepted {:fixture "examples/manifest-io.uform"
                   :expected-stdout "manifest \u03bb\n"
                   :check-result {:exit 0 :out "ok\n" :err ""}}
         rejected {:fixture "fixtures/rejected/manifest-io.qst"
@@ -2549,7 +2549,7 @@
     (is (str/includes? (str throw-writer) ":diagnostic-capture-skipped"))
     (is (str/includes? (str throw-writer) "simulated diagnostic manifest I/O failure"))
     (is (= public/public-test-argv
-           ["--progress" "--namespace" "gravity.bootstrap-test"
+           ["--progress" "--namespace" "uniform.bootstrap-test"
             "--exact" "p18-public-test-command-runs-current-public-subset"]))
     (is (= originals
            (mapv var-get [#'public-adapter-shell-run
@@ -2574,7 +2574,7 @@
         manifests (:manifests report)
         observed (:observed report)]
     (is (= before after) "report must not mutate the extracted artifact")
-    (is (= "gravity/ci-public-diagnostic-report-v1" (:schema report)))
+    (is (= "uniform/ci-public-diagnostic-report-v1" (:schema report)))
     (is (= :diagnostic (:authority report)))
     (is (false? (:authoritative? report)))
     (is (= {:commit commit
@@ -2769,7 +2769,7 @@
     (report-fixture-write-edn!
      root
      accepted-relative
-     (assoc envelope :schema "gravity/unsupported-diagnostic-v99"))
+     (assoc envelope :schema "uniform/unsupported-diagnostic-v99"))
     (report-fixture-write-checksums! root)
     (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Unsupported diagnostic record schema"
                           (diagnostic-report/report (str root)))))
@@ -2814,9 +2814,9 @@
 
 (deftest contracts-include-the-complete-native-wasm-namespace
   (let [[label timeout argv] (nth (ci/commands-for-selection "contracts" {:kind :full}) 6)
-        namespace "gravity.backend.wasm.pipeline-test"
+        namespace "uniform.backend.wasm.pipeline-test"
         source-vars (binding [*read-eval* false]
-                      (source-deftest-names "bootstrap/clojure/test/gravity/backend/wasm/pipeline_test.clj"))]
+                      (source-deftest-names "bootstrap/clojure/test/uniform/backend/wasm/pipeline_test.clj"))]
     (is (= "wasm-native-validation" label))
     (is (= 180 timeout))
     (is (= (ci/command "2g" "-M:dev-test" "--progress" "--namespace" namespace) argv))
@@ -2824,13 +2824,13 @@
     (is (= source-vars (selected-names-in-namespace argv source-vars namespace)))
     (is (empty? (selected-names-in-namespace (vec (drop-last 2 argv)) source-vars namespace)))
     (is (empty? (selected-names-in-namespace
-                 (assoc argv (dec (count argv)) "gravity.mir.pipeline-test") source-vars namespace)))))
+                 (assoc argv (dec (count argv)) "uniform.mir.pipeline-test") source-vars namespace)))))
 
 (deftest contracts-include-the-complete-native-c-namespace
   (let [[label timeout argv] (nth (ci/commands-for-selection "contracts" {:kind :full}) 7)
-        namespace "gravity.backend.c.pipeline-test"
+        namespace "uniform.backend.c.pipeline-test"
         source-vars (binding [*read-eval* false]
-                      (source-deftest-names "bootstrap/clojure/test/gravity/backend/c/pipeline_test.clj"))]
+                      (source-deftest-names "bootstrap/clojure/test/uniform/backend/c/pipeline_test.clj"))]
     (is (= "c-native-validation" label))
     (is (= 180 timeout))
     (is (= (ci/command "2g" "-M:dev-test" "--progress" "--namespace" namespace) argv))
@@ -2838,16 +2838,16 @@
     (is (= source-vars (selected-names-in-namespace argv source-vars namespace)))
     (is (empty? (selected-names-in-namespace (vec (drop-last 2 argv)) source-vars namespace)))
     (is (empty? (selected-names-in-namespace
-                 (assoc argv (dec (count argv)) "gravity.mir.pipeline-test") source-vars namespace)))))
+                 (assoc argv (dec (count argv)) "uniform.mir.pipeline-test") source-vars namespace)))))
 
 (deftest contracts-include-the-complete-native-runtime-effects-and-types-namespaces
   (doseq [[index expected-label namespace path]
-          [[8 "runtime-native-validation" "gravity.runtime.pipeline-test"
-            "bootstrap/clojure/test/gravity/runtime/pipeline_test.clj"]
-           [9 "effects-native-validation" "gravity.effects.pipeline-test"
-            "bootstrap/clojure/test/gravity/effects/pipeline_test.clj"]
-           [10 "types-native-validation" "gravity.types.pipeline-test"
-            "bootstrap/clojure/test/gravity/types/pipeline_test.clj"]]]
+          [[8 "runtime-native-validation" "uniform.runtime.pipeline-test"
+            "bootstrap/clojure/test/uniform/runtime/pipeline_test.clj"]
+           [9 "effects-native-validation" "uniform.effects.pipeline-test"
+            "bootstrap/clojure/test/uniform/effects/pipeline_test.clj"]
+           [10 "types-native-validation" "uniform.types.pipeline-test"
+            "bootstrap/clojure/test/uniform/types/pipeline_test.clj"]]]
     (let [[label timeout argv] (nth (ci/commands-for-selection "contracts" {:kind :full}) index)
           source-vars (binding [*read-eval* false]
                         (source-deftest-names path))]
@@ -2858,14 +2858,14 @@
       (is (= source-vars (selected-names-in-namespace argv source-vars namespace)))
       (is (empty? (selected-names-in-namespace (vec (drop-last 2 argv)) source-vars namespace)))
       (is (empty? (selected-names-in-namespace
-                   (assoc argv (dec (count argv)) "gravity.mir.pipeline-test") source-vars namespace))))))
+                   (assoc argv (dec (count argv)) "uniform.mir.pipeline-test") source-vars namespace))))))
 
 (deftest contracts-include-the-complete-c7-set-equality-routing-namespace
   (let [[label timeout argv] (some #(when (= "c7-set-equality-routing" (first %)) %)
                                    (ci/commands-for-selection "contracts" {:kind :full}))
-        namespace "gravity.self-hosting.sh08-set-equality-routing-test"
+        namespace "uniform.self-hosting.sh08-set-equality-routing-test"
         source-vars (binding [*read-eval* false]
-                      (source-deftest-names "bootstrap/clojure/test/gravity/self_hosting/sh08_set_equality_routing_test.clj"))]
+                      (source-deftest-names "bootstrap/clojure/test/uniform/self_hosting/sh08_set_equality_routing_test.clj"))]
     (is (= "c7-set-equality-routing" label))
     (is (= 180 timeout))
     (is (= (ci/command "2g" "-M:dev-test" "--progress" "--namespace" namespace) argv))
@@ -2873,16 +2873,16 @@
     (is (= source-vars (selected-names-in-namespace argv source-vars namespace)))
     (is (empty? (selected-names-in-namespace (vec (drop-last 2 argv)) source-vars namespace)))
     (is (empty? (selected-names-in-namespace
-                 (assoc argv (dec (count argv)) "gravity.types.pipeline-test") source-vars namespace)))))
+                 (assoc argv (dec (count argv)) "uniform.types.pipeline-test") source-vars namespace)))))
 
 (deftest checked-core-cohort-includes-the-complete-native-mir-namespace
   (let [change {:old-mode "100644" :new-mode "100644"
-                :status "M" :path "language/compiler/src/gravity/checked_core.gravity"}
+                :status "M" :path "language/compiler/src/uniform/checked_core.uform"}
         ordinary-selection (ci/stage-selection [change])
         ordinary-commands (ci/commands-for-selection "checked-core-runtime" ordinary-selection)
         mir-command (some #(when (= "mir-native-validation" (first %)) %) ordinary-commands)
         source-vars (into #{} (map :qualified-name)
-                          (dev-test-source-records ['gravity.mir.pipeline-test]))
+                          (dev-test-source-records ['uniform.mir.pipeline-test]))
         selection (dev-test-command-selection (nth mir-command 2))]
     (is (seq source-vars))
     (is (:progress? selection))
@@ -2891,9 +2891,9 @@
 (deftest macro-children-preserve-complete-disjoint-source-selection
   (let [commands (ci/commands-for-selection "macro" {:kind :full})
         selections (mapv (fn [[id _ argv]] (assoc (dev-test-command-selection argv) :id id)) commands)
-        compatibility 'gravity.bootstrap-compatibility.c4-test
-        namespaces ['gravity.macro.pipeline-test 'gravity.macro.native-reports-test
-                    'gravity.macro.owner-calls-test compatibility]
+        compatibility 'uniform.bootstrap-compatibility.c4-test
+        namespaces ['uniform.macro.pipeline-test 'uniform.macro.native-reports-test
+                    'uniform.macro.owner-calls-test compatibility]
         expected (map :qualified-name (dev-test-source-records namespaces))
         compatibility-tests (into #{} (map :qualified-name) (dev-test-source-records [compatibility]))
         receipt-tests (set (:selected (some #(when (= "macro-receipt-controls" (:id %)) %) selections)))]
@@ -2901,10 +2901,10 @@
     (is (every? (comp seq :selected) selections))
     (is (= (zipmap expected (repeat 1))
            (frequencies (mapcat :selected selections))))
-    (is (= (into #{} (map #(str "gravity.macro.pipeline-test/" %)) ci/macro-receipt-test-vars)
+    (is (= (into #{} (map #(str "uniform.macro.pipeline-test/" %)) ci/macro-receipt-test-vars)
            receipt-tests))
     (is (contains? receipt-tests
-                   "gravity.macro.pipeline-test/artifact-forgeries-and-physical-provenance-drift-fail-verification"))
+                   "uniform.macro.pipeline-test/artifact-forgeries-and-physical-provenance-drift-fail-verification"))
     (is (seq compatibility-tests))
     (is (= compatibility-tests
            (into #{} (mapcat :selected) (filter #(= [compatibility] (:namespaces %)) selections))))))
@@ -2942,7 +2942,7 @@
       (let [report (diagnostic-report/macro-report (str root))
             rows (macro-diagnostic-report-rows report)
             frames (macro-diagnostic-report-progress-frames report)]
-        (is (= "gravity/ci-macro-diagnostic-report-v1" (:schema report)))
+        (is (= "uniform/ci-macro-diagnostic-report-v1" (:schema report)))
         (is (= :diagnostic (:authority report)))
         (is (false? (:authoritative? report)))
         (is (= {:commit (:commit fixture)
@@ -2985,8 +2985,8 @@
         (delete-fixture-tree! root)))))
 
 (deftest macro-diagnostic-report-preserves-v2-progress-elapsed-values
-  (let [namespace-name "gravity.macro.pipeline-test"
-        test-var "gravity.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
+  (let [namespace-name "uniform.macro.pipeline-test"
+        test-var "uniform.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
         frames [(macro-diagnostic-namespace-progress-v2-frame
                  :namespace-load :enter namespace-name 0)
                 (macro-diagnostic-namespace-progress-v2-frame
@@ -3003,10 +3003,10 @@
     (try
       (let [report (diagnostic-report/macro-report (str root))
             observed (macro-diagnostic-report-progress-frames report)]
-        (is (= [:gravity/development-test-progress-v2
-                :gravity/development-test-progress-v2
-                :gravity/development-test-progress-v2
-                :gravity/development-test-progress-v2]
+        (is (= [:uniform/development-test-progress-v2
+                :uniform/development-test-progress-v2
+                :uniform/development-test-progress-v2
+                :uniform/development-test-progress-v2]
                (mapv :schema observed)))
         (is (= [0 4 9 17] (mapv :elapsed-ns observed)))
         (is (= [9 17]
@@ -3020,8 +3020,8 @@
         (delete-fixture-tree! root)))))
 
 (deftest macro-diagnostic-report-does-not-invent-v2-missing-return-duration-or-cause
-  (let [namespace-name "gravity.macro.pipeline-test"
-        test-var "gravity.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
+  (let [namespace-name "uniform.macro.pipeline-test"
+        test-var "uniform.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
         frames [(macro-diagnostic-namespace-progress-v2-frame
                  :namespace-load :enter namespace-name 0)
                 (macro-diagnostic-progress-v2-frame
@@ -3075,8 +3075,8 @@
         (delete-fixture-tree! root)))))
 
 (deftest macro-diagnostic-report-retains-timeout-and-later-pass-without-completion-claim
-  (let [namespace-name "gravity.macro.pipeline-test"
-        test-var "gravity.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
+  (let [namespace-name "uniform.macro.pipeline-test"
+        test-var "uniform.macro.pipeline-test/real-paired-macro-expansion-retains-identities-provenance-and-output"
         full-frames (macro-diagnostic-progress-frames namespace-name test-var)
         partial-frames (vec (concat (take 2 full-frames)
                                     (take 17 (drop 2 full-frames))))
@@ -3250,10 +3250,10 @@
          root
          "macro-pipeline-cohort.log"
          (str (slurp log)
-              "{:schema :gravity/development-test-progress-v1, "
+              "{:schema :uniform/development-test-progress-v1, "
               ":authority :non-authoritative, :phase :test-var, "
-              ":edge :bogus, :namespace \"gravity.macro.pipeline-test\", "
-              ":test-var \"gravity.macro.pipeline-test/x\"}\n"))
+              ":edge :bogus, :namespace \"uniform.macro.pipeline-test\", "
+              ":test-var \"uniform.macro.pipeline-test/x\"}\n"))
         (report-fixture-write-checksums! root)
         (is (instance? Throwable
                        (macro-diagnostic-report-call-error
@@ -3314,7 +3314,7 @@
         (delete-fixture-tree! root)))))
 
 (deftest macro-diagnostic-report-rejects-invalid-v2-progress-timing-and-authority
-  (let [namespace-name "gravity.macro.pipeline-test"
+  (let [namespace-name "uniform.macro.pipeline-test"
         valid (macro-diagnostic-namespace-progress-v2-frame
                :namespace-load :enter namespace-name 5)
         legacy (macro-diagnostic-namespace-progress-frame
@@ -3328,10 +3328,10 @@
                ["bare v1 schema is rejected" (assoc legacy :schema :development-test-progress-v1)]
                ["foreign v1 schema is rejected" (assoc legacy :schema :other/development-test-progress-v1)]
                ["unsupported progress schema" (assoc valid
-                                                     :schema :gravity/development-test-progress-v3)]
+                                                     :schema :uniform/development-test-progress-v3)]
                ["missing schema is not accepted" (-> valid
                                                      (dissoc :schema)
-                                                     (assoc :other :gravity/development-test-progress-v1))]]]
+                                                     (assoc :other :uniform/development-test-progress-v1))]]]
     (doseq [[label frame] cases]
       (let [{:keys [root]} (macro-diagnostic-fixture!
                             {:progress-by-id {"macro-pipeline-cohort" [frame]
@@ -3355,9 +3355,9 @@
                            :status "M" :path path})
         all-checked-consumers
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
-          (change "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity")
-          (change "bootstrap/clojure/test/gravity/compiler/public_js_smoke_test.clj")])
+         [(change "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
+          (change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
+          (change "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj")])
         overhead-seconds (* 5 60)]
     (is (= (zipmap ["static" "contracts" "bootstrap" "macro" "checked-core-runtime"] (repeat 1))
            (frequencies (map #(get % "mode") rows))))
@@ -3416,9 +3416,9 @@
                       (nth argv (inc index))))]
     (is (= modes (mapv first commands)))
     (is (= [600 600 600] (mapv second commands)))
-    (is (= ["gravity.resolution.pipeline-test"
-            "gravity.self-hosting.sh06-unmetered-resolution-test"
-            "gravity.self-hosting.sh06-invocation-selection-test"]
+    (is (= ["uniform.resolution.pipeline-test"
+            "uniform.self-hosting.sh06-unmetered-resolution-test"
+            "uniform.self-hosting.sh06-invocation-selection-test"]
            (mapv namespace commands)))
     (is (= 3 (count (set (map #(nth % 2) commands)))))
     (is (every? #(= 1 (count (filter #{"--namespace"} (nth % 2)))) commands))))
@@ -3430,8 +3430,8 @@
         cohort-argv (nth cohort 2)
         final-argv (nth final 2)
         source-vars (source-deftest-names
-                     "bootstrap/clojure/test/gravity/resolution/pipeline_test.clj")
-        namespace "gravity.resolution.pipeline-test"
+                     "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj")
+        namespace "uniform.resolution.pipeline-test"
         qualified (fn [name] (str namespace "/" name))
         cohort-pattern (re-pattern (option-value cohort-argv "--regex"))
         final-name (option-value final-argv "--exact")
@@ -3559,7 +3559,7 @@
                     {:old-mode "100644" :new-mode "120000" :status "M" :path status-path}
                     {:old-mode "100644" :new-mode "100644" :status "T" :path status-path}]]
       (is (= :full (:kind (full-selection [change]))) (pr-str change)))
-    (doseq [outside ["README.md" "docs/status.md" "language/compiler/src/gravity/new.gravity"
+    (doseq [outside ["README.md" "docs/status.md" "language/compiler/src/uniform/new.uform"
                      "tools/ci/run.clj" ".github/workflows/ci.yml" "contracts/ci-policy.edn"
                      "specs/compiler.md" "unknown/new-owner.clj"]]
       (is (= :full (:kind (full-selection [regular (assoc regular :path outside)])))
@@ -3631,14 +3631,14 @@
                   "tools/seedless/deps.edn"
                   "tools/seedless/src/seedless/workflow.clj"
                   "tools/seedless/test/seedless/new_test.clj"
-                  "tools/gravity/compiler_probe.clj"
+                  "tools/uniform/compiler_probe.clj"
                   "tools/simplify/test/simplify/workflow_test.clj"
                   ".github/workflows/seedless-harness.yml"
                   "unknown/seedless-test-owner.clj"]]
       (is (= :full (:kind (ci/stage-selection [(change path)]))) path)
       (is (= :full (:kind (ci/stage-selection [regular (change path)])))
           (str "mixed input remains full: " path)))
-    (let [shared-compiler-path "language/compiler/src/gravity/checked_core.gravity"]
+    (let [shared-compiler-path "language/compiler/src/uniform/checked_core.uform"]
       (is (= :selected (:kind (ci/stage-selection [(change shared-compiler-path)])))
           "ordinary shared-compiler changes retain their existing stage selection")
       (is (= :full (:kind (ci/stage-selection [regular (change shared-compiler-path)])))
@@ -3658,16 +3658,16 @@
 
 (deftest jvm-backend-only-selection-runs-the-owner-regression
   (let [base (apply str (repeat 40 "a"))
-        source "bootstrap/clojure/src/gravity/backend/jvm.clj"
-        pipeline "bootstrap/clojure/test/gravity/backend/jvm/pipeline_test.clj"
-        value-adapter "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj"
-        jar-adapter "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00774-jvm-backend-stored-jar-entry.clj"
+        source "bootstrap/clojure/src/uniform/backend/jvm.clj"
+        pipeline "bootstrap/clojure/test/uniform/backend/jvm/pipeline_test.clj"
+        value-adapter "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj"
+        jar-adapter "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00774-jvm-backend-stored-jar-entry.clj"
         change (fn [path] {:path path :status "M"
                            :old-mode "100644" :new-mode "100644"})
         regression (some #(when (= "jvm-backend-regression" (first %)) %)
                          (ci/commands "contracts"))
         argv (last regression)
-        namespace "gravity.backend.jvm.pipeline-test"
+        namespace "uniform.backend.jvm.pipeline-test"
         source-tests (binding [*read-eval* false] (source-deftest-names pipeline))]
     (doseq [paths [[source] [pipeline] [value-adapter] [jar-adapter] [source pipeline]]
             :let [changes (mapv change paths)
@@ -3697,12 +3697,12 @@
 (deftest jvm-backend-selection-fails-closed-for-mixed-and-structural-diffs
   (let [change (fn [path] {:path path :status "M"
                            :old-mode "100644" :new-mode "100644"})
-        jvm (change "bootstrap/clojure/src/gravity/backend/jvm.clj")
+        jvm (change "bootstrap/clojure/src/uniform/backend/jvm.clj")
         unrelated ["README.md" "docs/ci.md"
-                   "bootstrap/clojure/src/gravity/reader.clj"
-                   "bootstrap/clojure/src/gravity/backend/jvm/unknown.clj"
-                   "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00772-js-ts-backend-file-artifact.clj"
-                   "bootstrap/clojure/fixtures/jvm-toolchain/rejected.gravity"
+                   "bootstrap/clojure/src/uniform/reader.clj"
+                   "bootstrap/clojure/src/uniform/backend/jvm/unknown.clj"
+                   "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00772-js-ts-backend-file-artifact.clj"
+                   "bootstrap/clojure/fixtures/jvm-toolchain/rejected.uform"
                    ".github/workflows/ci.yml" "deps.edn"]]
     (doseq [changes (concat (map #(vector jvm (change %)) unrelated)
                             [[] [jvm jvm] [(dissoc jvm :status)]
@@ -3728,40 +3728,40 @@
                               "checked-core-runtime"}
         expected-checked #{"static" "contracts" "checked-core-runtime"}]
     (is (= expected-all
-           (:modes (ci/stage-selection [(change "bootstrap/clojure/src/gravity/reader.clj")]))))
+           (:modes (ci/stage-selection [(change "bootstrap/clojure/src/uniform/reader.clj")]))))
     (is (= expected-macro
-           (:modes (ci/stage-selection [(change "language/compiler/src/gravity/compiler/c4_macro_expansion_engine.gravity")]))))
+           (:modes (ci/stage-selection [(change "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform")]))))
     (is (= expected-resolution
-           (:modes (ci/stage-selection [(change "bootstrap/clojure/test/gravity/resolution/pipeline_test.clj")]))))
+           (:modes (ci/stage-selection [(change "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj")]))))
     (is (= expected-checked
-           (:modes (ci/stage-selection [(change "language/compiler/src/gravity/checked_core.gravity")]))))
-    (is (= expected-checked
-           (:modes (ci/stage-selection
-                    [(change "language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity")]))))
+           (:modes (ci/stage-selection [(change "language/compiler/src/uniform/checked_core.uform")]))))
     (is (= expected-checked
            (:modes (ci/stage-selection
-                    [(change "language/compiler/src/gravity/compiler/c6_core_lowering_engine.gravity")]))))
+                    [(change "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform")]))))
     (is (= expected-checked
            (:modes (ci/stage-selection
-                    [(change "bootstrap/clojure/test/gravity/self_hosting/sh07_var_reference_test.clj")]))))
-    (doseq [path ["language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity"
-                  "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity"]]
+                    [(change "language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform")]))))
+    (is (= expected-checked
+           (:modes (ci/stage-selection
+                    [(change "bootstrap/clojure/test/uniform/self_hosting/sh07_var_reference_test.clj")]))))
+    (doseq [path ["language/compiler/src/uniform/compiler/c7_type_checker_engine.uform"
+                  "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"]]
       (is (= expected-checked
              (:modes (ci/stage-selection [(change path)])))
           path))
     (is (= expected-all
            (:modes (ci/stage-selection
-                    [(change "bootstrap/clojure/src/gravity/macro.clj")
-                     (change "bootstrap/gravity/src/gravity/reader.gravity")]))))
+                    [(change "bootstrap/clojure/src/uniform/macro.clj")
+                     (change "bootstrap/uniform/src/uniform/reader.uform")]))))
     (let [resolution-selection
-          (ci/stage-selection [(change "bootstrap/clojure/src/gravity/resolution.clj")])]
+          (ci/stage-selection [(change "bootstrap/clojure/src/uniform/resolution.clj")])]
       (is (ci/skip-for-stage-selection? "macro" resolution-selection))
       (is (not (ci/skip-for-stage-selection? "resolution" resolution-selection)))
       (doseq [mode ["resolution-pipeline" "resolution-unmetered"
                     "resolution-invocation-selection"]]
         (is (not (ci/skip-for-stage-selection? mode resolution-selection)) mode))
       (let [checked-selection
-            (ci/stage-selection [(change "language/compiler/src/gravity/checked_core.gravity")])]
+            (ci/stage-selection [(change "language/compiler/src/uniform/checked_core.uform")])]
         (doseq [mode ["resolution-pipeline" "resolution-unmetered"
                       "resolution-invocation-selection"]]
           (is (ci/skip-for-stage-selection? mode checked-selection) mode)))
@@ -3775,35 +3775,35 @@
                      (filterv #(= "reader-plan-hash-regression" (first %))
                               (ci/commands-for-selection "bootstrap" selection)))
         full (regression {:kind :full :reason :non-pull-request})
-        expected ["gravity.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority"]]
+        expected ["uniform.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority"]]
     (is (= 1 (count full)))
     (let [{:keys [exact selected]} (dev-test-command-selection (peek (first full)))]
       (is (= expected exact selected)))
     (is (= full (regression nil)))
     (is (= full (regression {:kind :full :reason :path-discovery-failed})))
-    (doseq [path ["bootstrap/gravity/src/gravity/bootstrap/reader.gravity"
-                  "bootstrap/clojure/src/gravity/reader_primitives.clj"
-                  "bootstrap/clojure/src/gravity/reader_cursor.clj"
-                  "bootstrap/clojure/src/gravity/reader_host_oracle.clj"
-                  "bootstrap/clojure/src/gravity/reader_namespace.clj"
-                  "bootstrap/clojure/src/gravity/c2_reader_diagnostics.clj"
-                  "bootstrap/clojure/src/gravity/c2_reader_diagnostics/payload.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh03_reader_adapter_test.clj"]
+    (doseq [path ["bootstrap/uniform/src/uniform/bootstrap/reader.uform"
+                  "bootstrap/clojure/src/uniform/reader_primitives.clj"
+                  "bootstrap/clojure/src/uniform/reader_cursor.clj"
+                  "bootstrap/clojure/src/uniform/reader_host_oracle.clj"
+                  "bootstrap/clojure/src/uniform/reader_namespace.clj"
+                  "bootstrap/clojure/src/uniform/c2_reader_diagnostics.clj"
+                  "bootstrap/clojure/src/uniform/c2_reader_diagnostics/payload.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh03_reader_adapter_test.clj"]
             :let [selection (select path)]]
       (is (= :selected (:kind selection)) path)
       (is (= "true" (get (selector-output-map selection) "bootstrap")) path)
       (is (= full (regression selection)) path))
-    (doseq [path ["bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00809-sh03-reader-plan-instruction-summary.clj"
-                  "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00811-sh03-reader-plan-validate.clj"
-                  "bootstrap/clojure/src/gravity/c2_artifact_identity.clj"]
+    (doseq [path ["bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00809-sh03-reader-plan-instruction-summary.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00811-sh03-reader-plan-validate.clj"
+                  "bootstrap/clojure/src/uniform/c2_artifact_identity.clj"]
             :let [selection (select path)]]
       (is (= :full (:kind selection)) path)
       (is (= "true" (get (selector-output-map selection) "bootstrap")) path)
       (is (= full (regression selection)) path))
-    (doseq [path ["bootstrap/gravity/src/gravity/reader.gravity"
-                  "bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity"
-                  "bootstrap/clojure/src/gravity/reader.clj"
-                  "bootstrap/clojure/src/gravity/syntax.clj"
+    (doseq [path ["bootstrap/uniform/src/uniform/reader.uform"
+                  "bootstrap/uniform/src/uniform/compiler/l1_c2_surface_syntax_reader.uform"
+                  "bootstrap/clojure/src/uniform/reader.clj"
+                  "bootstrap/clojure/src/uniform/syntax.clj"
                   "tools/advance/README.md"]]
       (is (empty? (regression (select path))) path))
     (is (empty? (regression {:kind :docs-only :paths ["README.md"]})))))
@@ -3813,26 +3813,26 @@
                            :status "M" :path path})
         b6-selection
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity")])
+         [(change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")])
         c7-selection
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")])
+         [(change "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")])
         checked-core-only-selection
-        (ci/stage-selection [(change "language/compiler/src/gravity/checked_core.gravity")])
+        (ci/stage-selection [(change "language/compiler/src/uniform/checked_core.uform")])
         full-b6-selection
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity")
-          (change "bootstrap/clojure/src/gravity/not-in-catalog.clj")])
+         [(change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
+          (change "bootstrap/clojure/src/uniform/not-in-catalog.clj")])
         full-c7-selection
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
-          (change "bootstrap/clojure/src/gravity/not-in-catalog.clj")])
+         [(change "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
+          (change "bootstrap/clojure/src/uniform/not-in-catalog.clj")])
         mixed-b6-markdown-selection
         (ci/stage-selection
-         [(change "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity")
+         [(change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
           (change "README.md")])
-        guard-test-paths ["bootstrap/clojure/test/gravity/backend/js_checked_guard_test.clj"
-                          "bootstrap/clojure/test/gravity/backend/js_guard_seed.clj"]
+        guard-test-paths ["bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+                          "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"]
         full-selection {:kind :full :reason :non-pull-request :paths []}
         checked-ids
         (fn [selection]
@@ -3842,13 +3842,13 @@
              "checked-core-projection-kernel-regression"
              "mir-native-validation"
              "checked-js-b6-owner-regression"
-             "b6-gravity-source-check"}
+             "b6-uniform-source-check"}
            (checked-ids b6-selection)))
     (is (= #{"checked-core-runtime-regression"
              "checked-core-current-binding-regression"
              "checked-core-projection-kernel-regression"
              "mir-native-validation"
-             "c7-gravity-source-consumers"}
+             "c7-uniform-source-consumers"}
            (checked-ids c7-selection)))
     (is (= #{"checked-core-runtime-regression"
              "checked-core-current-binding-regression"
@@ -3864,9 +3864,9 @@
     (is (= :full (:kind full-b6-selection)))
     (is (= :full (:kind full-c7-selection)))
     (is (some #{"checked-js-b6-owner-regression"} (checked-ids full-b6-selection)))
-    (is (some #{"b6-gravity-source-check"} (checked-ids full-b6-selection)))
+    (is (some #{"b6-uniform-source-check"} (checked-ids full-b6-selection)))
     (is (some #{"checked-js-b6-owner-regression"} (checked-ids full-c7-selection)))
-    (is (some #{"c7-gravity-source-consumers"} (checked-ids full-c7-selection)))
+    (is (some #{"c7-uniform-source-consumers"} (checked-ids full-c7-selection)))
     (is (not (some #{"checked-js-b6-owner-regression"}
                    (checked-ids checked-core-only-selection))))
     (is (= expected-contract-command-ids
@@ -3878,13 +3878,13 @@
                                     (when (= "checked-js-b6-owner-regression" id)
                                       (dev-test-command-selection argv)))
                                   (ci/commands-for-selection "checked-core-runtime" selection)))
-          source-command (some #(when (= "b6-gravity-source-check" (first %)) %) b6-commands)
-          c7-command (some #(when (= "c7-gravity-source-consumers" (first %)) %)
+          source-command (some #(when (= "b6-uniform-source-check" (first %)) %) b6-commands)
+          c7-command (some #(when (= "c7-uniform-source-consumers" (first %)) %)
                            (ci/commands-for-selection "checked-core-runtime" c7-selection))
           c7-tests (dev-test-command-selection (nth c7-command 2))
-          required-owner-tests #{"gravity.backend.js-checked-mir-test/scalar-module-target-execution"
-                                 "gravity.backend.js-checked-mir-test/checked-add-requires-original-guard"
-                                 "gravity.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
+          required-owner-tests #{"uniform.backend.js-checked-mir-test/scalar-module-target-execution"
+                                 "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
+                                 "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
       (is (:progress? c7-tests))
       (let [{:keys [progress? selected]} (owner-selection b6-selection)]
         (is progress?)
@@ -3898,10 +3898,10 @@
         (is (= (:modes b6-selection) (:modes selection)) path)
         (is (contains? (set (ci/selection-output-lines selection)) "checked-js-owner-required=true") path)
         (is (set/subset? required-owner-tests (set (:selected (owner-selection selection)))) path))
-      (is (set/subset? #{"gravity.bootstrap-test/public-check-accepts-gravity-authored-b6-javascript-typescript-backend-design"}
+      (is (set/subset? #{"uniform.bootstrap-test/public-check-accepts-uniform-authored-b6-javascript-typescript-backend-design"}
                        (set (:selected (dev-test-command-selection (nth source-command 2))))))
-      (is (set/subset? #{"gravity.self-hosting.sh08-function-call-type-test/sh08-function-arity-current-source-composition"
-                         "gravity.self-hosting.sh08-function-call-type-test/sh08-function-argument-type-current-source-composition"}
+      (is (set/subset? #{"uniform.self-hosting.sh08-function-call-type-test/sh08-function-arity-current-source-composition"
+                         "uniform.self-hosting.sh08-function-call-type-test/sh08-function-argument-type-current-source-composition"}
                        (set (:selected c7-tests))))
       (doseq [selection [b6-selection full-b6-selection full-c7-selection full-selection nil]]
         (is (= "true"
@@ -3923,12 +3923,12 @@
                           (when (= "public-js-compiler-smoke" id)
                             (:selected (dev-test-command-selection argv))))
                         (ci/commands-for-selection "checked-core-runtime" selection)))
-        expected ["gravity.compiler.public-js-smoke-test/public-js-compiler-smoke"]]
-    (doseq [path ["bin/gravity"
-                  "bootstrap/clojure/src/gravity/cli/compile_command.clj"
-                  "bootstrap/clojure/test/gravity/compiler/public_js_smoke_test.clj"
-                  "bootstrap/clojure/test/gravity/compiler/public_js_acceptance.clj"
-                  "examples/checked-js/acceptance.gravity"]
+        expected ["uniform.compiler.public-js-smoke-test/public-js-compiler-smoke"]]
+    (doseq [path ["bin/uniform"
+                  "bootstrap/clojure/src/uniform/cli/compile_command.clj"
+                  "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj"
+                  "bootstrap/clojure/test/uniform/compiler/public_js_acceptance.clj"
+                  "examples/checked-js/acceptance.uform"]
             :let [selection (selection-for path)
                   outputs (set (ci/selection-output-lines selection))]]
       (is (= expected (smoke selection)) path)
@@ -3939,7 +3939,7 @@
       (is (every? (set (ci/selection-output-lines selection))
                   ["checked-core-runtime=true" "checked-js-owner-required=true"])))
     (is (empty? (smoke (selection-for "tools/advance/src/advance/workflow.clj"))))
-    (is (empty? (smoke (selection-for "language/compiler/src/gravity/checked_core.gravity"))))))
+    (is (empty? (smoke (selection-for "language/compiler/src/uniform/checked_core.uform"))))))
 
 (deftest stage-selection-falls-back-for-cross-cutting-and-unknown-inputs
   (let [change (fn [path] {:old-mode "100644" :new-mode "100644"
@@ -3950,17 +3950,17 @@
                   "deps.edn"
                   ".github/workflows/ci.yml"
                   "tools/ci/run.clj"
-                  "bootstrap/clojure/src/gravity/bootstrap.clj"
-                  "bootstrap/clojure/src/gravity/reader.clj/unknown.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh07_l1_c2_surface_reader_source_coverage_test.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh07_macro_source_coverage_test.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh07_resolution_source_coverage_test.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh07_c8_effect_source_coverage_test.clj"
-                  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-                  "bootstrap/clojure/test/gravity/c7_type_checker_test.clj"
-                  "bootstrap/clojure/src/gravity/backend/js.clj"
-                  "bootstrap/clojure/test/gravity/backend/js/pipeline_test.clj"
-                  "src/new-owner.gravity"
+                  "bootstrap/clojure/src/uniform/bootstrap.clj"
+                  "bootstrap/clojure/src/uniform/reader.clj/unknown.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh07_l1_c2_surface_reader_source_coverage_test.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh07_macro_source_coverage_test.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh07_resolution_source_coverage_test.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh07_c8_effect_source_coverage_test.clj"
+                  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+                  "bootstrap/clojure/test/uniform/c7_type_checker_test.clj"
+                  "bootstrap/clojure/src/uniform/backend/js.clj"
+                  "bootstrap/clojure/test/uniform/backend/js/pipeline_test.clj"
+                  "src/new-owner.uform"
                   nil]]
       (is (= :full (:kind (ci/stage-selection [(change path)]))) (pr-str path)))))
 
@@ -4006,18 +4006,18 @@
           path))
     (is (= :full (:kind (ci/stage-selection
                          [(change "tools/ci/lint.clj")
-                          (change "language/compiler/src/gravity/checked_core.gravity")]))))
+                          (change "language/compiler/src/uniform/checked_core.uform")]))))
     (doseq [path ["tools/ci/run.clj" "tools/ci/run_test.clj"
                   "tools/ci/progress_test.clj" "tools/ci/snapshot.clj"
                   "tools/ci/kondo/hooks/new_hook.clj" ".github/workflows/ci.yml"
-                  "deps.edn" "language/runtime/src/gravity/runtime.gravity"
-                  "src/new-owner.gravity"]]
+                  "deps.edn" "language/runtime/src/uniform/runtime.uform"
+                  "src/new-owner.uform"]]
       (is (= :full (:kind (ci/stage-selection [(change path)]))) path))))
 
 (deftest stage-selection-fails-closed-for-deletes-renames-modes-and-types
   (let [regular (fn [path] {:old-mode "100644" :new-mode "100644"
                             :status "M" :path path})
-        reader "bootstrap/clojure/src/gravity/reader.clj"]
+        reader "bootstrap/clojure/src/uniform/reader.clj"]
     (doseq [change [{:old-mode "100644" :new-mode "000000" :status "D" :path reader}
                     {:old-mode "100644" :new-mode "100755" :status "M" :path reader}
                     {:old-mode "100644" :new-mode "120000" :status "M" :path reader}
@@ -4029,7 +4029,7 @@
                              [{:old-mode "000000" :new-mode "100644"
                                :status "A" :path reader}]))))
     (is (= :full (:kind (ci/stage-selection [(regular reader)
-                                             (regular "unknown/owner.gravity")]))))))
+                                             (regular "unknown/owner.uform")]))))))
 
 (deftest static-selection-runs-snapshot-controls-only-for-snapshot-changes
   (let [base (apply str (repeat 40 "a"))
@@ -4037,7 +4037,7 @@
                       (mapv first (ci/commands-for-selection "static" selection)))
         selected {:kind :selected
                   :base base
-                  :clojure-paths ["bootstrap/clojure/src/gravity/reader.clj"]}
+                  :clojure-paths ["bootstrap/clojure/src/uniform/reader.clj"]}
         snapshot-selected {:kind :full
                            :base base
                            :clojure-paths ["tools/ci/snapshot.clj"]}
@@ -4055,7 +4055,7 @@
                                                              (assoc selection :base base))))
         checked-core {:kind :selected
                       :reason :affected-stage
-                      :paths ["language/compiler/src/gravity/checked_core.gravity"]}
+                      :paths ["language/compiler/src/uniform/checked_core.uform"]}
         macro-source {:kind :selected
                       :reason :lint-tooling-only
                       :paths ["tools/ci/lint_macro_test.clj"]}
@@ -4071,7 +4071,7 @@
         full {:kind :full :paths []}
         failed {:kind :full :reason :path-discovery-failed :paths []}
         malformed {:kind :selected :paths [nil]}
-        unknown {:kind :selected :paths ["src/new-owner.gravity"]}]
+        unknown {:kind :selected :paths ["src/new-owner.uform"]}]
     ;; A compiler source change has no dependency on the static control
     ;; fixtures.  Whitespace remains unconditional, while changed-file lint
     ;; remains available for Clojure/EDN inputs below.
@@ -4136,9 +4136,9 @@
                                   (fn [directory]
                                     (write-fixture-file! directory "README.md" "# changed\n"))
                                   true)))
-  (doseq [path ["docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md"
+  (doseq [path ["docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md"
                 "docs/acceptance-dependencies.md"
-                "bootstrap/clojure/test/gravity/reader/unreviewed-fixture.md"
+                "bootstrap/clojure/test/uniform/reader/unreviewed-fixture.md"
                 "docs/unreviewed.md"]]
     (let [changes (assert-git-selection! [["README.md" "# introduction\n"]
                                           [path "# base\n"]]
@@ -4149,14 +4149,14 @@
       (is (= :full (:kind (ci/stage-selection changes))) path)
       (is (= :full (:kind (ci/leaf-selection-for-changes "portable" [] changes))) path)))
   (is (seq (assert-git-selection! [["README.md" "# base\n"]
-                                   ["src/compiler.gravity" "(seed)\n"]]
+                                   ["src/compiler.uform" "(seed)\n"]]
                                   (fn [directory]
-                                    (git-fixture! directory ["rm" "-q" "src/compiler.gravity"])
+                                    (git-fixture! directory ["rm" "-q" "src/compiler.uform"])
                                     (write-fixture-file! directory "README.md" "# changed\n"))
                                   false)))
-  (is (seq (assert-git-selection! [["src/compiler.gravity" "(seed)\n"]]
+  (is (seq (assert-git-selection! [["src/compiler.uform" "(seed)\n"]]
                                   (fn [directory]
-                                    (git-fixture! directory ["rm" "-q" "src/compiler.gravity"])
+                                    (git-fixture! directory ["rm" "-q" "src/compiler.uform"])
                                     (write-fixture-file! directory "notes.md" "# renamed\n"))
                                   false)))
   (is (seq (assert-git-selection! [["README.md" "# base\n"]]
@@ -4244,8 +4244,8 @@
 
 (deftest platform-leaves-partition-the-entire-strict-catalog
   (binding [*command-line-args* nil]
-    (load-file "bootstrap/clojure/test/gravity/bootstrap_free_leaf_test_runner.clj"))
-  (let [catalog (var-get (requiring-resolve 'gravity.bootstrap-free-leaf-test-runner/catalog))
+    (load-file "bootstrap/clojure/test/uniform/bootstrap_free_leaf_test_runner.clj"))
+  (let [catalog (var-get (requiring-resolve 'uniform.bootstrap-free-leaf-test-runner/catalog))
         portable (ci/leaf-selection "portable" catalog)
         darwin (ci/leaf-selection "darwin" catalog)]
     (is (= 52 (count portable)))
@@ -4253,7 +4253,7 @@
     (is (= (set catalog) (set (concat portable darwin))))
     (is (= (count catalog) (count (concat portable darwin))))
     (is (thrown? Exception (ci/leaf-selection "unknown" catalog)))
-    (is (nil? (find-ns 'gravity.bootstrap)))))
+    (is (nil? (find-ns 'uniform.bootstrap)))))
 
 (deftest leaf-jobs-load-the-catalog-once
   (let [directory (.toFile (java.nio.file.Files/createTempDirectory
@@ -4297,31 +4297,31 @@
         source-result (select "portable" [(:source-path scalar)])
         dependent-result
         (select "portable"
-                ["bootstrap/clojure/src/gravity/c2_reader_product_projection/policy.clj"])
+                ["bootstrap/clojure/src/uniform/c2_reader_product_projection/policy.clj"])
         docs-result (select "portable" ["README.md"])
         darwin-result (select "darwin" [(:test-path darwin)])
         portable-darwin-result (select "portable" [(:test-path darwin)])
         checked-owner-result
         (select "portable"
-                ["language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity"])
+                ["language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"])
         c7-owner-result
         (select "portable"
-                ["language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity"])
+                ["language/compiler/src/uniform/compiler/c7_type_checker_engine.uform"])
         checked-owner-mixed-result
         (select "portable"
-                ["language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity"
-                 "bootstrap/clojure/src/gravity/not-in-catalog.clj"])
+                ["language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"
+                 "bootstrap/clojure/src/uniform/not-in-catalog.clj"])
         checked-owner-markdown-result
         (select "portable"
-                ["language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity"
+                ["language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"
                  "README.md"])
         checked-owner-leaf-result
         (select "portable"
-                ["language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity"
+                ["language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"
                  (:test-path (entry "c7-type-checker"))])
         unmapped-stage-owner-result
-        (select "portable" ["language/compiler/src/gravity/checked_core.gravity"])
-        unknown-result (select "portable" ["bootstrap/clojure/src/gravity/not-in-catalog.clj"])
+        (select "portable" ["language/compiler/src/uniform/checked_core.uform"])
+        unknown-result (select "portable" ["bootstrap/clojure/src/uniform/not-in-catalog.clj"])
         mode-result (ci/leaf-selection-for-changes
                      "portable" catalog
                      [{:old-mode "100644" :new-mode "100755" :status "M"
@@ -4377,15 +4377,15 @@
       (is (= 52 (count (:entries result)))))))
 
 (deftest leaf-closure-fails-closed-for-unsupported-dependencies
-  (is (= ['gravity.foo]
+  (is (= ['uniform.foo]
          (vec (ci/leaf-required-namespaces
-               (read-string "(ns demo (:require [gravity.foo :as foo]))")))))
-  (doseq [source ["(ns demo (:use [gravity.foo]))"
-                  "(ns demo (:require (gravity.foo [bar :as bar])))"
+               (read-string "(ns demo (:require [uniform.foo :as foo]))")))))
+  (doseq [source ["(ns demo (:use [uniform.foo]))"
+                  "(ns demo (:require (uniform.foo [bar :as bar])))"
                   "(ns demo (:require [some.dynamic (resolve x)]))"
-                  "(ns demo (:require [gravity.foo (if true :as :refer)]))"
-                  "(ns demo (:require [gravity.foo :as]))"
-                  "(ns demo (:require [gravity.foo :refer :bad]))"]]
+                  "(ns demo (:require [uniform.foo (if true :as :refer)]))"
+                  "(ns demo (:require [uniform.foo :as]))"
+                  "(ns demo (:require [uniform.foo :refer :bad]))"]]
     (is (thrown? Exception
                  (doall (ci/leaf-required-namespaces (read-string source))))
         source))
@@ -4394,8 +4394,8 @@
                             (make-array java.nio.file.attribute.FileAttribute 0)))
         path (.getPath (io/file directory "synthetic.clj"))]
     (try
-      (doseq [dependency-form [":ci.run/eof\n(require 'gravity.hidden)"
-                               ":ci.run/eof\n(load \"gravity/hidden\")"]]
+      (doseq [dependency-form [":ci.run/eof\n(require 'uniform.hidden)"
+                               ":ci.run/eof\n(load \"uniform/hidden\")"]]
         (spit path (str "(ns demo)\n" dependency-form "\n"))
         (with-redefs [ci/leaf-namespace-path (constantly path)]
           (is (thrown? Exception
@@ -4407,7 +4407,7 @@
           (io/delete-file file true)))))
   (let [catalog (ci/load-leaf-catalog)
         change {:old-mode "100644" :new-mode "100644"
-                :status "M" :path "bootstrap/clojure/test/gravity/c2_reader_scalar_spans_test.clj"}]
+                :status "M" :path "bootstrap/clojure/test/uniform/c2_reader_scalar_spans_test.clj"}]
     (with-redefs [ci/leaf-require-closure
                   (fn [_] (throw (ex-info "synthetic closure failure" {})))]
       (let [result (ci/leaf-selection-for-changes "portable" catalog [change])]
@@ -4421,24 +4421,24 @@
                             (make-array java.nio.file.attribute.FileAttribute 0)))
         provider (str (io/file directory "provider.clj"))
         hidden (str (io/file directory "hidden.clj"))
-        catalog [{:id "provider" :namespace 'gravity.provider
+        catalog [{:id "provider" :namespace 'uniform.provider
                   :source-path provider :test-path provider}
-                 {:id "hidden" :namespace 'gravity.hidden
+                 {:id "hidden" :namespace 'uniform.hidden
                   :source-path hidden :test-path hidden}]
         change {:old-mode "100644" :new-mode "100644"
                 :status "M" :path provider}
-        hidden-sources ["(ns gravity.hidden)\n(use 'gravity.digest)\n"
-                        "(ns gravity.hidden)\n(clojure.core/use 'gravity.digest)\n"
-                        "(ns gravity.hidden (:require [clojure.core :as core]))\n(core/require 'gravity.digest)\n"
-                        "(ns gravity.hidden (:require [clojure.core :rename {require core/require}]))\n(core/require 'gravity.digest)\n"
-                        "(ns gravity.hidden (:refer-clojure :rename {require hidden-require}))\n(hidden-require 'gravity.digest)\n"]]
+        hidden-sources ["(ns uniform.hidden)\n(use 'uniform.digest)\n"
+                        "(ns uniform.hidden)\n(clojure.core/use 'uniform.digest)\n"
+                        "(ns uniform.hidden (:require [clojure.core :as core]))\n(core/require 'uniform.digest)\n"
+                        "(ns uniform.hidden (:require [clojure.core :rename {require core/require}]))\n(core/require 'uniform.digest)\n"
+                        "(ns uniform.hidden (:refer-clojure :rename {require hidden-require}))\n(hidden-require 'uniform.digest)\n"]]
     (try
-      (spit provider "(ns gravity.provider)\n")
+      (spit provider "(ns uniform.provider)\n")
       (with-redefs [ci/leaf-namespace-path
                     (fn [namespace-symbol]
                       (case namespace-symbol
-                        gravity.provider provider
-                        gravity.hidden hidden
+                        uniform.provider provider
+                        uniform.hidden hidden
                         (throw (ex-info "Unexpected fixture namespace"
                                         {:namespace namespace-symbol}))))]
         (doseq [source hidden-sources]
@@ -4461,21 +4461,21 @@
         shared-source (path "shared.clj")
         a-test (path "a_test.clj")
         b-test (path "b_test.clj")
-        namespace-paths {'gravity.a a-source
-                         'gravity.b b-source
-                         'gravity.shared shared-source}
-        catalog [{:id "leaf-a" :namespace 'gravity.a
+        namespace-paths {'uniform.a a-source
+                         'uniform.b b-source
+                         'uniform.shared shared-source}
+        catalog [{:id "leaf-a" :namespace 'uniform.a
                   :source-path a-source :test-path a-test}
-                 {:id "leaf-b" :namespace 'gravity.b
+                 {:id "leaf-b" :namespace 'uniform.b
                   :source-path b-source :test-path b-test}]
         change {:old-mode "100644" :new-mode "100644"
                 :status "M" :path a-test}
         read-count (atom 0)
         original-source-forms ci/leaf-source-forms]
     (try
-      (spit a-source "(ns gravity.a (:require [gravity.shared :as shared]))\n")
-      (spit b-source "(ns gravity.b (:require [gravity.shared :as shared]))\n")
-      (spit shared-source "(ns gravity.shared)\n")
+      (spit a-source "(ns uniform.a (:require [uniform.shared :as shared]))\n")
+      (spit b-source "(ns uniform.b (:require [uniform.shared :as shared]))\n")
+      (spit shared-source "(ns uniform.shared)\n")
       (with-redefs [ci/leaf-namespace-path
                     (fn [namespace-symbol]
                       (or (get namespace-paths namespace-symbol)
@@ -4491,7 +4491,7 @@
           (is (= 3 @read-count))
           ;; A second invocation gets a fresh cache and must observe the
           ;; changed dependency instead of reusing the previous parse.
-          (spit shared-source "(ns gravity.shared (:use [gravity.bad]))\n")
+          (spit shared-source "(ns uniform.shared (:use [uniform.bad]))\n")
           (let [second-result (ci/leaf-selection-for-changes
                                "portable" catalog [change])]
             (is (= :full (:kind second-result)))
@@ -4601,7 +4601,7 @@
   (let [process (.start (doto (ProcessBuilder. ^java.util.List
                                ["/bin/sh" "-c" "sleep 30"])))
         fatal (OutOfMemoryError. "injected fatal wait failure")
-        wait-var (ns-resolve 'gravity.process-supervision 'wait-for-process!)]
+        wait-var (ns-resolve 'uniform.process-supervision 'wait-for-process!)]
     (try
       (let [thrown (with-redefs-fn
                      {wait-var (fn [& _] (throw fatal))}
@@ -4619,7 +4619,7 @@
 (deftest wait-error-is-failed-rather-than-timeout
   (let [process (.start (doto (ProcessBuilder. ^java.util.List
                                ["/bin/sh" "-c" "sleep 30"])))
-        wait-var (ns-resolve 'gravity.process-supervision 'wait-for-process!)]
+        wait-var (ns-resolve 'uniform.process-supervision 'wait-for-process!)]
     (try
       (let [result (with-redefs-fn
                      {wait-var (fn [& _]
@@ -4636,7 +4636,7 @@
 (deftest incomplete-tracked-cleanup-cannot-be-reported-as-a-pass
   (let [process (.start (ProcessBuilder. ^java.util.List
                          ["/bin/sh" "-c" "exit 0"]))
-        finalize-var (ns-resolve 'gravity.process-supervision
+        finalize-var (ns-resolve 'uniform.process-supervision
                                  'finalize-owned-process!)]
     (try
       (let [result (with-redefs-fn
@@ -4657,10 +4657,10 @@
 (deftest resource-context-preserves-real-bindings-and-diagnostic-identity
   (let [directory (.toFile (java.nio.file.Files/createTempDirectory
                             "uniform-ci-context-" (make-array java.nio.file.attribute.FileAttribute 0)))
-        holder "bootstrap/clojure/src/gravity/bootstrap_impl/holder.clj"
-        foreign "bootstrap/clojure/src/gravity/bootstrap_impl/foreign.clj"
-        selected "bootstrap/clojure/src/gravity/bootstrap_impl/selected.clj"
-        header "(ns gravity.bootstrap (:require [clojure.string :as str]) (:import [java.io File]))\n"
+        holder "bootstrap/clojure/src/uniform/bootstrap_impl/holder.clj"
+        foreign "bootstrap/clojure/src/uniform/bootstrap_impl/foreign.clj"
+        selected "bootstrap/clojure/src/uniform/bootstrap_impl/selected.clj"
+        header "(ns uniform.bootstrap (:require [clojure.string :as str]) (:import [java.io File]))\n"
         body "(let [token (nth captured 0)]\n(defn selected [] [token (str/join [] [\"ok\"]) (File. \".\")]))\n"
         observe (fn [holder-text selected-text]
                   (let [view (context/assemble!
@@ -4703,19 +4703,19 @@
                        (context/remap! view {:row gap :end-row gap :col 1 :end-col 2})))
           (is (thrown? clojure.lang.ExceptionInfo
                        (context/remap! view {:row 1 :end-row 1000 :col 1 :end-col 2})))))
-      (is (thrown? clojure.lang.ExceptionInfo (context/resource-path! "gravity/bootstrap_impl/../outside.clj")))
+      (is (thrown? clojure.lang.ExceptionInfo (context/resource-path! "uniform/bootstrap_impl/../outside.clj")))
       (is (thrown? clojure.lang.ExceptionInfo (context/plan! (constantly (.getBytes "changed loader" "UTF-8")))))
       (finally
         (doseq [file (reverse (file-seq directory))] (.delete file))))))
 
 (deftest context-recipe-and-resource-boundaries-fail-closed
   (let [bytes #(.getBytes ^String % "UTF-8")
-        entry "(ns gravity.bootstrap)\n(clojure.core/require 'gravity.bootstrap-impl.loader)\n(gravity.bootstrap-impl.loader/load-components! \"gravity/bootstrap_impl/load_order.edn\")\n"
+        entry "(ns uniform.bootstrap)\n(clojure.core/require 'uniform.bootstrap-impl.loader)\n(uniform.bootstrap-impl.loader/load-components! \"uniform/bootstrap_impl/load_order.edn\")\n"
         inputs {context/bootstrap (bytes entry)
                 context/loader (context/local-bytes! context/loader)
-                context/manifest (bytes "[{:resource \"gravity/bootstrap_impl/a.clj\"} {:resource \"gravity/bootstrap_impl/b.clj\"}]")
-                (str context/source-root "gravity/bootstrap_impl/a.clj") (bytes "(def captured [1])\n")
-                (str context/source-root "gravity/bootstrap_impl/b.clj") (bytes "(def value (first captured))\n")}
+                context/manifest (bytes "[{:resource \"uniform/bootstrap_impl/a.clj\"} {:resource \"uniform/bootstrap_impl/b.clj\"}]")
+                (str context/source-root "uniform/bootstrap_impl/a.clj") (bytes "(def captured [1])\n")
+                (str context/source-root "uniform/bootstrap_impl/b.clj") (bytes "(def value (first captured))\n")}
         read-bytes (fn [inputs] (fn [path] (or (get inputs path) (throw (ex-info "Missing fixture" {:path path})))))]
     (is (= 3 (count (:paths (context/plan! (read-bytes inputs))))))
     (is (true? (context/whole-context-path? context/semantic-late-manifest)))
@@ -4723,10 +4723,10 @@
            (:paths (context/selected-plan! (read-bytes inputs) [context/semantic-late-manifest]))))
     (is (thrown? clojure.lang.ExceptionInfo
                  (context/selected-plan! (read-bytes inputs)
-                                         [(str context/source-root "gravity/bootstrap_impl/unregistered.edn")])))
-    (doseq [changed [(str/replace entry "(gravity.bootstrap-impl.loader/load-components! \"gravity/bootstrap_impl/load_order.edn\")" "")
+                                         [(str context/source-root "uniform/bootstrap_impl/unregistered.edn")])))
+    (doseq [changed [(str/replace entry "(uniform.bootstrap-impl.loader/load-components! \"uniform/bootstrap_impl/load_order.edn\")" "")
                      (str/replace entry "load_order.edn" "different.edn")
-                     (str "(gravity.bootstrap-impl.loader/load-components! \"gravity/bootstrap_impl/load_order.edn\")\n" entry)]]
+                     (str "(uniform.bootstrap-impl.loader/load-components! \"uniform/bootstrap_impl/load_order.edn\")\n" entry)]]
       (is (thrown? clojure.lang.ExceptionInfo
                    (context/plan! (read-bytes (assoc inputs context/bootstrap (bytes changed)))))))
     (is (thrown? clojure.lang.ExceptionInfo
@@ -4736,13 +4736,13 @@
     (is (= 1 (count (context/source-forms! "combined" (bytes "(do (def captured [1])\n(def value (first captured)))\n")))))
     (is (thrown? Exception
                  (context/plan! (read-bytes (assoc inputs
-                                                   (str context/source-root "gravity/bootstrap_impl/a.clj") (bytes "(do (def captured [1])\n")
-                                                   (str context/source-root "gravity/bootstrap_impl/b.clj") (bytes "(def value (first captured)))\n"))))))
+                                                   (str context/source-root "uniform/bootstrap_impl/a.clj") (bytes "(do (def captured [1])\n")
+                                                   (str context/source-root "uniform/bootstrap_impl/b.clj") (bytes "(def value (first captured)))\n"))))))
     (is (thrown? Exception (context/source-forms! "reader-eval" (bytes "#=(+ 1 2)"))))
-    (is (nil? (find-ns 'gravity.bootstrap)))))
+    (is (nil? (find-ns 'uniform.bootstrap)))))
 
 (deftest source-reader-resolves-ns-keywords-without-evaluation
-  (let [source-ns 'gravity.ci-lint-reader-regression
+  (let [source-ns 'uniform.ci-lint-reader-regression
         bytes #(.getBytes ^String % "UTF-8")
         source (str "(ns " source-ns " (:require [clojure.test :as test]))\n"
                     "(def test-fixture-key ::test/once-fixtures)\n"
@@ -4750,7 +4750,7 @@
         forms (context/source-forms! "reader-aliases" (bytes source))]
     (is (= :clojure.test/once-fixtures
            (nth (second forms) 2)))
-    (is (= :gravity.ci-lint-reader-regression/local
+    (is (= :uniform.ci-lint-reader-regression/local
            (nth (nth forms 2) 2)))
     (is (thrown? Exception
                  (context/source-forms!
@@ -4766,19 +4766,19 @@
                               (some #{"bootstrap-input-controls"}
                                     (command-ids selection)))
         ordinary-reader {:kind :selected
-                         :paths ["bootstrap/clojure/src/gravity/reader.clj"]}
+                         :paths ["bootstrap/clojure/src/uniform/reader.clj"]}
         boundary-paths ["contracts/bootstrap-inputs.edn"
                         "deps.edn"
                         ".github/workflows/ci.yml"
                         "tools/ci/run.clj"
                         "tools/ci/run_test.clj"
-                        "bootstrap/clojure/src/gravity/bootstrap/rebuild/inputs.clj"
-                        "bootstrap/clojure/test/gravity/bootstrap/rebuild/inputs_test.clj"
-                        "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.gravity"
-                        "bootstrap/clojure/fixtures/rejected/core-unknown-form.gravity"
-                        "bootstrap/clojure/src/gravity/digest.clj"
-                        "bootstrap/clojure/src/gravity/process_supervision.clj"
-                        "bootstrap/clojure/test/gravity/development_test_runner.clj"]
+                        "bootstrap/clojure/src/uniform/bootstrap/rebuild/inputs.clj"
+                        "bootstrap/clojure/test/uniform/bootstrap/rebuild/inputs_test.clj"
+                        "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.uform"
+                        "bootstrap/clojure/fixtures/rejected/core-unknown-form.uform"
+                        "bootstrap/clojure/src/uniform/digest.clj"
+                        "bootstrap/clojure/src/uniform/process_supervision.clj"
+                        "bootstrap/clojure/test/uniform/development_test_runner.clj"]
         selected-boundary (fn [path] {:kind :selected :paths [path]})
         full {:kind :full :reason :path-discovery-failed :paths []}
         unknown {:kind :selected :paths ["src/new-owner.clj"]}
@@ -4793,12 +4793,12 @@
         (is (= "syntax-regression" syntax-id))
         (is (= 600 syntax-timeout))
         (is (= (ci/command "2g" "-M:dev-test"
-                           "--namespace" "gravity.syntax.pipeline-test"
-                           "--namespace" "gravity.syntax.owner-calls-test"
-                           "--namespace" "gravity.bootstrap-compatibility.c3-test"
-                           "--namespace" "gravity.self-hosting.sh04-fresh-c2-construction-test"
-                           "--namespace" "gravity.self-hosting.sh04-form-index-test"
-                           "--namespace" "gravity.self-hosting.sh04-literal-index-test")
+                           "--namespace" "uniform.syntax.pipeline-test"
+                           "--namespace" "uniform.syntax.owner-calls-test"
+                           "--namespace" "uniform.bootstrap-compatibility.c3-test"
+                           "--namespace" "uniform.self-hosting.sh04-fresh-c2-construction-test"
+                           "--namespace" "uniform.self-hosting.sh04-form-index-test"
+                           "--namespace" "uniform.self-hosting.sh04-literal-index-test")
                syntax-argv))))
     (doseq [path boundary-paths]
       (is (ci/bootstrap-input-control-path? path) path)

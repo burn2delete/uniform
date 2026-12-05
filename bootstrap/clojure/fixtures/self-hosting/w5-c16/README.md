@@ -1,17 +1,17 @@
 # W5 C16 incremental-execution leaf
 
 This fixture owns the executable C16 incremental-compilation slice.  It is a
-stage-owned `:meta` Gravity component, compiled and invoked through the existing
+stage-owned `:meta` Uniform component, compiled and invoked through the existing
 stage2 compiler-artifact plan.  It is intentionally not a global completion,
 release, or self-hosting claim.
 
 The engine is
-`bootstrap/gravity/src/gravity/compiler/w5_c16_incremental_executor.gravity`.
-The accepted and rejected requests are co-canonical byte-identical `.gravity`
+`bootstrap/uniform/src/uniform/compiler/w5_c16_incremental_executor.uform`.
+The accepted and rejected requests are co-canonical byte-identical `.uform`
 and `.qst` sources.
 
 The accepted request constructor requires checkout root, source extension, and
-fixture kind; actual `.gravity`/`.qst` paths are retained only in provenance.
+fixture kind; actual `.uform`/`.qst` paths are retained only in provenance.
 It contains a complete `:type-check` cache key, a producer-
 bound cache entry, a dependency graph, replay record, provenance, and all C16
 invalidation causes.  Execution records one real unchanged reuse plus changed-

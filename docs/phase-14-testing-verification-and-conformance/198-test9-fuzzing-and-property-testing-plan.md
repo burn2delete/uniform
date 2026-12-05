@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines fuzzing and property testing for Gravity. Fuzzing explores
+This plan defines fuzzing and property testing for Uniform. Fuzzing explores
 large spaces of source forms, schemas, MIR, math expressions, packages,
 workflows, and runtime traces. Property tests state invariants such as
 round-trip parsing, type preservation, effect preservation, deterministic

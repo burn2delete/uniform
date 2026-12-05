@@ -88,13 +88,13 @@ report. No authored implementation path is silently repinned or discarded.
 
 The focused real-source producer/consumer and negative controls pass:
 
-- `gravity.self-hosting.pr453-current-source-handoff-test`: 10 tests,
+- `uniform.self-hosting.pr453-current-source-handoff-test`: 10 tests,
   52 assertions.
-- `gravity.self-hosting.sh01-native-unmetered-helpers-test`: 25 tests,
+- `uniform.self-hosting.sh01-native-unmetered-helpers-test`: 25 tests,
   304 assertions.
-- `gravity.reader.dispatch-test`: 7 tests, 72 assertions.
-- `gravity.reader.normal-dispatch-test`: 11 tests, 95 assertions.
-- `gravity.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions.
+- `uniform.reader.dispatch-test`: 7 tests, 72 assertions.
+- `uniform.reader.normal-dispatch-test`: 11 tests, 95 assertions.
+- `uniform.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions.
 - `git diff --check`: passed before this report was added.
 
 The focused handoff test covers actual C6, Reader, expression and C11 source
@@ -111,7 +111,7 @@ standard dispatch provenance; the Reader-focused receipts above and the full
 handoff receipt pass with those joins active.
 
 The existing legacy v1 C6 binding test fails closed with
-`C6-VERIFY :pinned-gravity-c6-c10-source-bytes` because the current file is
+`C6-VERIFY :pinned-uniform-c6-c10-source-bytes` because the current file is
 186870 bytes while the unchanged v1 pin is 141562 bytes. This is the intended
 historical/default boundary, not a v1 repin. No large C11/C5 run, native C
 run, fresh authority migration proof or denied operation was attempted.

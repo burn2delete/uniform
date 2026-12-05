@@ -1,6 +1,6 @@
 {
   "cli_command_set": {
-    "artifact_id": "cli-contract:gravity",
+    "artifact_id": "cli-contract:uniform",
     "artifact_outputs": [
       "artifact-manifest",
       "diagnostic-stream",
@@ -35,7 +35,7 @@
       "explain"
     ],
     "diagnostic_routing": {
-      "schema": "GravityDiagnosticStream/v1",
+      "schema": "UniformDiagnosticStream/v1",
       "sources": [
         "compiler",
         "package",
@@ -60,7 +60,7 @@
       "mode": "redact-values",
       "secret_names_visible": true
     },
-    "tool_id": "gravity-cli"
+    "tool_id": "uniform-cli"
   },
   "coverage_summary": {
     "command_count": 16,
@@ -76,7 +76,7 @@
         "source_span": "src/support/main.grav:42:3"
       }
     ],
-    "debug_data_version": "GravityDebug/v1",
+    "debug_data_version": "UniformDebug/v1",
     "document": "T6",
     "policy_denials": [
       {
@@ -96,7 +96,7 @@
       }
     ],
     "target": ":jvm-21",
-    "tool_id": "gravity-debug",
+    "tool_id": "uniform-debug",
     "variable_reports": [
       {
         "name": "request",
@@ -108,7 +108,7 @@
   "diagnostics": [],
   "document_contracts": {
     "T1": {
-      "artifact_id": "cli-contract:gravity",
+      "artifact_id": "cli-contract:uniform",
       "artifact_outputs": [
         "artifact-manifest",
         "diagnostic-stream",
@@ -143,7 +143,7 @@
         "explain"
       ],
       "diagnostic_routing": {
-        "schema": "GravityDiagnosticStream/v1",
+        "schema": "UniformDiagnosticStream/v1",
         "sources": [
           "compiler",
           "package",
@@ -168,11 +168,11 @@
         "mode": "redact-values",
         "secret_names_visible": true
       },
-      "tool_id": "gravity-cli"
+      "tool_id": "uniform-cli"
     },
     "T10": {
       "artifact_id": "ir-inspector:phase13",
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T10",
       "pass_diff_reports": [
         {
@@ -204,7 +204,7 @@
         "artifact-manifest"
       ],
       "target": ":jvm-21",
-      "tool_id": "gravity-inspect-ir"
+      "tool_id": "uniform-inspect-ir"
     },
     "T11": {
       "artifact_id": "artifact:library-001",
@@ -221,7 +221,7 @@
       "comparison_policy": {
         "latency_p95_threshold": "10pct"
       },
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T11",
       "environment": {
         "host": "linux-x64",
@@ -236,7 +236,7 @@
         }
       ],
       "target": ":jvm-21",
-      "tool_id": "gravity-profile"
+      "tool_id": "uniform-profile"
     },
     "T12": {
       "ai_safety": {
@@ -269,7 +269,7 @@
       },
       "proof_index": [
         {
-          "checker": "gravity.safety/check",
+          "checker": "uniform.safety/check",
           "proof_id": "proof:support-agent-capability-summary"
         }
       ],
@@ -282,7 +282,7 @@
           "validator": "schema:triage-input"
         }
       ],
-      "tool_id": "gravity-audit",
+      "tool_id": "uniform-audit",
       "unsafe_islands": []
     },
     "T13": {
@@ -305,11 +305,11 @@
         "package-update-review"
       ],
       "patch_artifact": {
-        "schema": "GravityPatch/v1",
+        "schema": "UniformPatch/v1",
         "validated": true
       },
       "plan_artifact": {
-        "schema": "GravityAIPlan/v1",
+        "schema": "UniformAIPlan/v1",
         "validated": true
       },
       "prompt_model_ledger": [
@@ -326,7 +326,7 @@
           "tool": "search"
         }
       ],
-      "tool_id": "gravity-ai-assist",
+      "tool_id": "uniform-ai-assist",
       "validation_report": {
         "effect": "passed",
         "safety": "passed",
@@ -375,7 +375,7 @@
       "configuration_hash": "sha256:fmt-config-001",
       "diff_output": true,
       "document": "T3",
-      "formatter_version": "gravity-fmt:0.1.0",
+      "formatter_version": "uniform-fmt:0.1.0",
       "json_report": {
         "changed_ranges": [
           "src/support/main.grav:1:1"
@@ -384,7 +384,7 @@
       },
       "metadata_preserved": true,
       "reader_round_trip": true,
-      "tool_id": "gravity-fmt"
+      "tool_id": "uniform-fmt"
     },
     "T4": {
       "artifact_id": "lint-report:phase13",
@@ -429,7 +429,7 @@
         "package",
         "ai"
       ],
-      "tool_id": "gravity-lint"
+      "tool_id": "uniform-lint"
     },
     "T5": {
       "artifact_id": "lsp-matrix:phase13",
@@ -463,8 +463,8 @@
         "namespace",
         "macro-origin"
       ],
-      "server_id": "gravity-lsp:0.1.0",
-      "tool_id": "gravity-lsp",
+      "server_id": "uniform-lsp:0.1.0",
+      "tool_id": "uniform-lsp",
       "trace_redacted": true
     },
     "T6": {
@@ -475,7 +475,7 @@
           "source_span": "src/support/main.grav:42:3"
         }
       ],
-      "debug_data_version": "GravityDebug/v1",
+      "debug_data_version": "UniformDebug/v1",
       "document": "T6",
       "policy_denials": [
         {
@@ -495,7 +495,7 @@
         }
       ],
       "target": ":jvm-21",
-      "tool_id": "gravity-debug",
+      "tool_id": "uniform-debug",
       "variable_reports": [
         {
           "name": "request",
@@ -509,7 +509,7 @@
         "support.main/serve"
       ],
       "artifact_id": "docs:support-agent",
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T7",
       "effect_capability_docs": {
         "support.main/serve": {
@@ -532,7 +532,7 @@
       ],
       "source_hash": "sha256:source-001",
       "structured_docs": true,
-      "tool_id": "gravity-doc"
+      "tool_id": "uniform-doc"
     },
     "T8": {
       "artifact_events": [
@@ -557,11 +557,11 @@
         }
       ],
       "profile": ":hosted",
-      "project": "gravity.edn",
+      "project": "uniform.edn",
       "runtime_log": "runtime-log:dev-001",
       "session_id": "dev:phase13",
       "target": ":jvm-21",
-      "tool_id": "gravity-dev"
+      "tool_id": "uniform-dev"
     },
     "T9": {
       "access_denials": [
@@ -570,7 +570,7 @@
           "package": "acme/private"
         }
       ],
-      "artifact_id": "registry-ux:gravity-http",
+      "artifact_id": "registry-ux:uniform-http",
       "document": "T9",
       "human_view": {
         "matches_json": true
@@ -600,7 +600,7 @@
         ],
         "respected": true
       },
-      "tool_id": "gravity-registry",
+      "tool_id": "uniform-registry",
       "update_diff": {
         "capability_delta": [],
         "provenance_delta": [
@@ -624,7 +624,7 @@
     "configuration_hash": "sha256:fmt-config-001",
     "diff_output": true,
     "document": "T3",
-    "formatter_version": "gravity-fmt:0.1.0",
+    "formatter_version": "uniform-fmt:0.1.0",
     "json_report": {
       "changed_ranges": [
         "src/support/main.grav:1:1"
@@ -633,7 +633,7 @@
     },
     "metadata_preserved": true,
     "reader_round_trip": true,
-    "tool_id": "gravity-fmt"
+    "tool_id": "uniform-fmt"
   },
   "input_hash": "sha256:42630a9fe06246834cf96b8aab2fee84a14cc24fd87657346daf9855446a3152",
   "kind": "tooling-experience-artifact",
@@ -680,7 +680,7 @@
       "package",
       "ai"
     ],
-    "tool_id": "gravity-lint"
+    "tool_id": "uniform-lint"
   },
   "lsp_capability_matrix": {
     "artifact_id": "lsp-matrix:phase13",
@@ -714,8 +714,8 @@
       "namespace",
       "macro-origin"
     ],
-    "server_id": "gravity-lsp:0.1.0",
-    "tool_id": "gravity-lsp",
+    "server_id": "uniform-lsp:0.1.0",
+    "tool_id": "uniform-lsp",
     "trace_redacted": true
   },
   "package": "acme/support-agent",
@@ -773,11 +773,11 @@
         "package-update-review"
       ],
       "patch_artifact": {
-        "schema": "GravityPatch/v1",
+        "schema": "UniformPatch/v1",
         "validated": true
       },
       "plan_artifact": {
-        "schema": "GravityAIPlan/v1",
+        "schema": "UniformAIPlan/v1",
         "validated": true
       },
       "prompt_model_ledger": [
@@ -794,7 +794,7 @@
           "tool": "search"
         }
       ],
-      "tool_id": "gravity-ai-assist",
+      "tool_id": "uniform-ai-assist",
       "validation_report": {
         "effect": "passed",
         "safety": "passed",
@@ -825,18 +825,18 @@
         }
       ],
       "profile": ":hosted",
-      "project": "gravity.edn",
+      "project": "uniform.edn",
       "runtime_log": "runtime-log:dev-001",
       "session_id": "dev:phase13",
       "target": ":jvm-21",
-      "tool_id": "gravity-dev"
+      "tool_id": "uniform-dev"
     },
     "documentation": {
       "api_signature_index": [
         "support.main/serve"
       ],
       "artifact_id": "docs:support-agent",
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T7",
       "effect_capability_docs": {
         "support.main/serve": {
@@ -859,11 +859,11 @@
       ],
       "source_hash": "sha256:source-001",
       "structured_docs": true,
-      "tool_id": "gravity-doc"
+      "tool_id": "uniform-doc"
     },
     "ir_inspector": {
       "artifact_id": "ir-inspector:phase13",
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T10",
       "pass_diff_reports": [
         {
@@ -895,7 +895,7 @@
         "artifact-manifest"
       ],
       "target": ":jvm-21",
-      "tool_id": "gravity-inspect-ir"
+      "tool_id": "uniform-inspect-ir"
     },
     "profiler": {
       "artifact_id": "artifact:library-001",
@@ -912,7 +912,7 @@
       "comparison_policy": {
         "latency_p95_threshold": "10pct"
       },
-      "compiler_version": "gravityc-seed:0.1.0",
+      "compiler_version": "uniformc-seed:0.1.0",
       "document": "T11",
       "environment": {
         "host": "linux-x64",
@@ -927,7 +927,7 @@
         }
       ],
       "target": ":jvm-21",
-      "tool_id": "gravity-profile"
+      "tool_id": "uniform-profile"
     },
     "registry": {
       "access_denials": [
@@ -936,7 +936,7 @@
           "package": "acme/private"
         }
       ],
-      "artifact_id": "registry-ux:gravity-http",
+      "artifact_id": "registry-ux:uniform-http",
       "document": "T9",
       "human_view": {
         "matches_json": true
@@ -966,7 +966,7 @@
         ],
         "respected": true
       },
-      "tool_id": "gravity-registry",
+      "tool_id": "uniform-registry",
       "update_diff": {
         "capability_delta": [],
         "provenance_delta": [
@@ -1011,7 +1011,7 @@
       },
       "proof_index": [
         {
-          "checker": "gravity.safety/check",
+          "checker": "uniform.safety/check",
           "proof_id": "proof:support-agent-capability-summary"
         }
       ],
@@ -1024,7 +1024,7 @@
           "validator": "schema:triage-input"
         }
       ],
-      "tool_id": "gravity-audit",
+      "tool_id": "uniform-audit",
       "unsafe_islands": []
     }
   }

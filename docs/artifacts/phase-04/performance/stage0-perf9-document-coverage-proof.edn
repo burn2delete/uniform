@@ -7,20 +7,20 @@
  :status :passed
  :implementation-surface
  {:command "realtime-governance"
-  :entrypoint :gravity.bootstrap/realtime-governance-file-artifact
-  :artifact-kind :gravity/stage0-realtime-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.gravity"
+  :entrypoint :uniform.bootstrap/realtime-governance-file-artifact
+  :artifact-kind :uniform/stage0-realtime-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/realtime-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/realtime-latency-budget.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-loop.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-recursion.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-alloc.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-gc.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-blocking.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-lock.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-preemption.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-evidence.gravity"
-   "bootstrap/clojure/fixtures/rejected/realtime-latency-optimization.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/realtime-latency-budget.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-loop.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-recursion.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-alloc.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-gc.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-blocking.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-lock.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-preemption.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-evidence.uform"
+   "bootstrap/clojure/fixtures/rejected/realtime-latency-optimization.uform"]}
  :accepted-behavior
  ["latency contracts record budget, jitter, target, workload, allocation, blocking, bounds, preemption, forbidden runtime services, evidence, and failure mode"
   "deterministic paths require bounded loops, recursion, allocation, locks, preemption, and evidence tied to target and workload fingerprints"

@@ -14,24 +14,24 @@
  :checkout "/Users/matt/.codex/worktrees/review-pr-659-recheck/uniform"
  :branch "codex/review-623-current"
  :changed-paths
- ["bootstrap/clojure/test/gravity/self_hosting/list_construction_admission_current_test.clj"
+ ["bootstrap/clojure/test/uniform/self_hosting/list_construction_admission_current_test.clj"
   "specs/accounting-removal/list-construction-admission-current-data-port.md"
   "specs/accounting-removal/list-construction-admission-current-data-port.edn"]
  :production
  {:paths
-  ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-   "bootstrap/gravity/src/gravity/effects.gravity"
-   "bootstrap/gravity/p15_s23/emitter.gravity"]
+  ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+   "bootstrap/uniform/src/uniform/effects.uform"
+   "bootstrap/uniform/p15_s23/emitter.uform"]
   :unchanged-vs-frozen-main true
   :sha256
-  {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    "492a6076887c6c5be2bbd13520b065c1b9af8cf88c7ffa0f773039d4c64ca74f"
-   "bootstrap/gravity/src/gravity/effects.gravity"
+   "bootstrap/uniform/src/uniform/effects.uform"
    "48dc1df3ca7c05f9c9a57eb5b7b0c3350053b6fdbb8e50f658a2a73b777a12cd"
-   "bootstrap/gravity/p15_s23/emitter.gravity"
+   "bootstrap/uniform/p15_s23/emitter.uform"
    "5a28aebe715e65dbaad5a62e041cbf94757d919abd050f492ae0729a71e712c8"}}
  :test
- {:path "bootstrap/clojure/test/gravity/self_hosting/list_construction_admission_current_test.clj"
+ {:path "bootstrap/clojure/test/uniform/self_hosting/list_construction_admission_current_test.clj"
   :sha256 "378deb7ce6bd45734614a36989c338325b899814cd21a1e39fba8951addec54f"
   :lines 149
   :tests 3

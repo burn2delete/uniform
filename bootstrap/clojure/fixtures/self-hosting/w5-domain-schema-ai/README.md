@@ -29,12 +29,12 @@ request-schema/profile, model, diagnostics, keyword/string model references,
 missing/mismatched/duplicate links, and ambient or extra capabilities. Stable
 diagnostics retain source spans, related artifact links, origin chains,
 structured facts, remediation, and redaction markers. Request constructors
-require actual source path, extension, and kind, with `.gravity`/`:gravity` and
-`.qst`/`:qst` provenance checked separately. `.gravity` and `.qst` pairs are
+require actual source path, extension, and kind, with `.uform`/`:uniform` and
+`.qst`/`:qst` provenance checked separately. `.uform` and `.qst` pairs are
 byte-identical.
 
-The provenance binding is suffix-exact: a `.gravity`/`:gravity` declaration
-must end in `.gravity`, and a `.qst`/`:qst` declaration must end in `.qst`.
+The provenance binding is suffix-exact: a `.uform`/`:uniform` declaration
+must end in `.uform`, and a `.qst`/`:qst` declaration must end in `.qst`.
 Forged path suffixes reject with the stable `DOM17-DIAGNOSTIC` provenance
 diagnostic. Source spans use the exact `:source-id`, `:start-byte`,
 `:end-byte`, `:line`, and `:column` keyset; all fields have fixed types,

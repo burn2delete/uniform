@@ -7,8 +7,8 @@ candidate 9b937e40a512876d2a5dbb633ef7747f77f7d668, tree
 That candidate is awaiting integration through PR 777; this follow-on preserves
 its source history and does not confer integration eligibility on it.
 
-Six existing bodies move unchanged from gravity.c7-type-checker.evidence into
-gravity.types: dynamic-boundary-records, cast-records, generic-instantiations,
+Six existing bodies move unchanged from uniform.c7-type-checker.evidence into
+uniform.types: dynamic-boundary-records, cast-records, generic-instantiations,
 protocol-dispatch-table, schema-links and layout-facts. Existing arities and
 explicit classifier callbacks remain. The compatibility namespace forwards
 arguments, and the C7 facade retains its existing interposition policy.
@@ -25,7 +25,7 @@ numeric, ownership, layout, capability or safety legality. Callback/input
 authentication, canonical C7 admission, migration, release, self-hosting and
 seed retirement remain outside this increment.
 
-The before producer freshly compiles current Gravity C7 through the ordinary
+The before producer freshly compiles current Uniform C7 through the ordinary
 fixed seed and accepts/replays retained paired primitive Core, rejecting its
 tampered type table. Retained source/Core records are historical inputs, not new
 source acquisition or renewed authority. The native builders also consume the

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover firmware and embedded slices normally
+This domain proves that Uniform can cover firmware and embedded slices normally
 written in C, C++, Rust, Zig, assembly, vendor SDKs, or RTOS-specific C APIs.
 
 The replacement scope is MCU boot code, interrupt handlers, static drivers,
@@ -68,7 +68,7 @@ firmware images, and simulator or hardware-in-loop fixtures under the
 
 ## Replacement Scope
 
-Gravity should replace C firmware for:
+Uniform should replace C firmware for:
 
 - startup/reset handlers,
 - timer, GPIO, UART, SPI, I2C, and ADC drivers,
@@ -85,7 +85,7 @@ their behavior is declared.
 
 The first complete slice is a timer-driven sensor sampler:
 
-- Gravity source declares memory map, timer interrupt, ADC register schema, and
+- Uniform source declares memory map, timer interrupt, ADC register schema, and
   static buffer.
 - Firmware checks reject heap allocation and unbounded interrupt work.
 - C or LLVM backend emits freestanding object code.
@@ -112,16 +112,16 @@ backend, missing artifact or proof, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects hidden firmware runtime services.
+Uniform rejects hidden firmware runtime services.
 
-Gravity rejects unchecked register access.
+Uniform rejects unchecked register access.
 
-Gravity rejects dynamic allocation unless a bounded allocator is explicitly
+Uniform rejects dynamic allocation unless a bounded allocator is explicitly
 selected and proven compatible.
 
-Gravity rejects interrupt handlers that perform forbidden or unbounded work.
+Uniform rejects interrupt handlers that perform forbidden or unbounded work.
 
-Gravity rejects firmware claims without memory-map and boot evidence.
+Uniform rejects firmware claims without memory-map and boot evidence.
 
 ## Conformance Criteria
 

@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 The backend conformance test plan verifies that every Phase 7 backend preserves
-Gravity semantics, profile constraints, safety evidence, effects, capabilities,
+Uniform semantics, profile constraints, safety evidence, effects, capabilities,
 debug/source metadata, artifact manifests, and expected rejection behavior.
 
 Execution equivalence alone is insufficient. A backend that computes the same
@@ -59,7 +59,7 @@ or profile diagnostics is non-conforming.
 ## Suite Manifest
 
 ```clojure
-{:artifact :gravity/backend-conformance-suite
+{:artifact :uniform/backend-conformance-suite
  :targets #{:c :llvm :wasm :jvm :js-ts :mlir :gpu :hdl
             :workflow-graph :query-relational :mobile}
  :checks #{:lowering :expected-rejection :differential-execution
@@ -183,15 +183,15 @@ actual diagnostic when relevant, missing metadata, artifact id, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects execution-only backend conformance.
+Uniform rejects execution-only backend conformance.
 
-Gravity rejects conformance claims without negative profile and safety fixtures.
+Uniform rejects conformance claims without negative profile and safety fixtures.
 
-Gravity rejects test flakiness caused by unrecorded nondeterminism.
+Uniform rejects test flakiness caused by unrecorded nondeterminism.
 
-Gravity rejects target skips without an availability and coverage record.
+Uniform rejects target skips without an availability and coverage record.
 
-Gravity rejects release evidence packs that omit metadata preservation and
+Uniform rejects release evidence packs that omit metadata preservation and
 artifact-manifest validation.
 
 ## Conformance Criteria

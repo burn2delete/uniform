@@ -32,7 +32,7 @@ Locally observed 2026-10-26 on the 16-file checked-IR workflow candidate:
   heading fragments, ASCII/private-path checks, four migration-only checklists
   and four explicit unassessed implementation states passed.
 - Negative link controls: missing file and missing heading rejected.
-- `clojure -M tools/validate_gravity_docs.clj`: passed (240 contracts,
+- `clojure -M tools/validate_uniform_docs.clj`: passed (240 contracts,
   19 phase indexes, ASCII and placeholder checks).
 - `clojure -M tools/validate_full_language_roadmap.clj`: passed.
 - `git diff --check`: passed.
@@ -99,8 +99,8 @@ Observed locally on 2026-10-26 from repository root:
 
 - `clojure -J-Xmx512m -M tools/effects_task_projection.clj --write` and `--check`: passed.
 - `clojure -J-Xmx512m -M tools/effects_task_projection_test.clj`: 4 tests, 41 assertions, zero failures/errors. Positive controls cover deterministic/idempotent projection, updates confined to the generated region, historical-checkbox exclusion, structural checkbox/status consistency and absolute HTTPS receipt links. Negative controls cover missing/duplicate/unknown IDs, missing records, malformed fields, identity/title mismatch, checkbox/status disagreement, stale projections, absent/duplicate/reversed markers, images and context-dependent/unsupported links.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents and 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests, 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents and 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 - A local Clojure comparison harness passed baseline/current table byte equality, all five phase/title IDs, complete historical migration-ledger bytes, five affected Markdown ASCII/local file/heading checks and missing-file/missing-heading rejection controls.
 

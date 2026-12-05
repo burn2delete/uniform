@@ -36,11 +36,11 @@ catalog, carrier and operation checks remain in place.
 The implementation depends on the existing 00897 protected Var list, 00898
 private builder and current source-selection helpers. The focused test reads
 those source forms as data in a disposable namespace; it does not load
-Bootstrap, a Gravity plan, a Reader, an owner verifier or an operation.
+Bootstrap, a Uniform plan, a Reader, an owner verifier or an operation.
 
 ## Outputs and evidence
 
-`gravity.reader.core-construction-binding-test` passes 7 tests and 89
+`uniform.reader.core-construction-binding-test` passes 7 tests and 89
 assertions. It covers distinct selected bindings, identical bindings, restored
 outer identity, raw-root replacement, masked execution-root tampering, another
 dynamic Var and source-hash/legality controls. It also checks that the private

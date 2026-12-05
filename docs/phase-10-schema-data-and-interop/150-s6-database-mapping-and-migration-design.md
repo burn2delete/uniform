@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Database mapping projects Gravity schemas and relational IR into database tables,
+Database mapping projects Uniform schemas and relational IR into database tables,
 views, constraints, indexes, prepared bindings, typed row adapters, migrations,
 schema diffs, and fixture databases.
 
@@ -53,7 +53,7 @@ capability, deployment, and replay implications.
 ## Migration Manifest
 
 ```clojure
-{:artifact :gravity/database-migration
+{:artifact :uniform/database-migration
  :from TicketClassification/v1
  :to TicketClassification/v2
  :dialect :postgresql
@@ -90,17 +90,17 @@ id, effect, capability, data-loss state, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects migration generation as string concatenation without schema
+Uniform rejects migration generation as string concatenation without schema
 diffs.
 
-Gravity rejects destructive migration without explicit policy and any required
+Uniform rejects destructive migration without explicit policy and any required
 review record.
 
-Gravity rejects database rows trusted without typed adapters.
+Uniform rejects database rows trusted without typed adapters.
 
-Gravity rejects runtime migrations without capabilities.
+Uniform rejects runtime migrations without capabilities.
 
-Gravity rejects generated API compatibility breaks hidden inside database
+Uniform rejects generated API compatibility breaks hidden inside database
 changes.
 
 ## Conformance Criteria

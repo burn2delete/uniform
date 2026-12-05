@@ -7,7 +7,7 @@ does not establish semantic construction, verification or downstream admission.
 ## Behavior and interfaces
 
 Implement [the MIR outcome](../../docs/component-roadmaps/mir.md#release-outcome)
-under [C11](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md).
+under [C11](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md).
 Actual checked Core, current Types/Effects/Legality/Auth facts, source/generated
 origins and profile/target request become typed target-independent modules,
 functions, blocks, operations, data/control-flow graphs and shared fact tables.
@@ -69,7 +69,7 @@ five existing MIR implementation outcomes. The
 outcome, admission requirements, acceptance checklist and direct task-ledger link.
 Retain direct navigation to its [release outcome](../../docs/component-roadmaps/mir.md#release-outcome)
 and [remaining work](../../docs/component-roadmaps/mir.md#current-evidence-and-remaining-work).
-The [C11 contract](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md)
+The [C11 contract](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md)
 remains normative. This transfer changes no compiler or producer/consumer
 admission decision.
 

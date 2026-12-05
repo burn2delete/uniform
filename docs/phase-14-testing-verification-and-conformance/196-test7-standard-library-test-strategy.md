@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This strategy defines tests for the Gravity standard library. The standard
+This strategy defines tests for the Uniform standard library. The standard
 library must work across profiles without smuggling hosted assumptions into
 core, firmware, kernel, hardware, native, distributed, AI, GPU, or formal
 contexts. Tests cover API semantics, profile availability, effects,

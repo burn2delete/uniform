@@ -36,7 +36,7 @@ Ran 117 tests containing 7805 assertions.
 0 failures, 0 errors.
 
 $ clojure -M -e '(require (quote clojure.edn)) ...'
-:gravity/stage0-governance-evolution-artifact
+:uniform/stage0-governance-evolution-artifact
 sha256:84932b76c6f4b5dfeae71917a1aa73ea514c4a1b659c4355e2b9d255d7e3817d
 10
 84

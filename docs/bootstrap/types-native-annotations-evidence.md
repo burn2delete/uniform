@@ -11,7 +11,7 @@ existing source cohort and verified published Main
 their own attribution; this work grants them no new acceptance.
 
 Move the existing typed/assert, typed/value and typed/return native checks
-from language-and-analysis components 00070 and 00072 into gravity.types.
+from language-and-analysis components 00070 and 00072 into uniform.types.
 These three checks already participate in the ordinary Stage0 typed-core
 pipeline. Preserve their original decisions, result values, diagnostic
 messages, source subjects, ordering and compatibility limitations.
@@ -31,7 +31,7 @@ Bootstrap keeps the original two-argument compatibility adapters and retains
 type keyword/compatibility policy, inference, node/fact construction, profile,
 effect, ownership and safety decisions, source authentication and diagnostic
 publication. Existing hosted C7 data/report/runtime APIs retain their separate
-contracts. gravity.types imports neither Bootstrap nor a consumer.
+contracts. uniform.types imports neither Bootstrap nor a consumer.
 
 ## Artifact inputs, outputs and diagnostics
 
@@ -49,9 +49,9 @@ no backend or runtime permission and cannot repair later legality.
 
 ## Tests and acceptance
 
-The separate cold gravity.c7-type-checker-test baseline passes 17 tests /
+The separate cold uniform.c7-type-checker-test baseline passes 17 tests /
 473 assertions under the existing 2g/180-second child. Retain its Bootstrap-free
-API/metadata checks and add a separate gravity.types.pipeline-test for native
+API/metadata checks and add a separate uniform.types.pipeline-test for native
 checks. Register that complete namespace in both standalone dependency maps
 and append its own native CI child without changing existing commands,
 selectors, watchdogs or the workflow.
@@ -85,7 +85,7 @@ of this slice.
 
 ## Implemented extraction and development evidence
 
-Three native checks now live in gravity.types, raising its declared public API
+Three native checks now live in uniform.types, raising its declared public API
 from 29 to 32. Five distinct function/catalog ports preserve per-use Var
 selection through one private selector. Bootstrap retains all three original
 two-argument adapters. Its type keyword and primitive compatibility catalogs,

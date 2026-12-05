@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R6 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity`
-- rejected `runtime-r6-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform`
+- rejected `runtime-r6-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d117-r6-concurrency-runtime-proof.edn`
 
 The `runtime-r6-document` command emits
-`:gravity/stage0-r6-concurrency-runtime-document-artifact` from the current
+`:uniform/stage0-r6-concurrency-runtime-document-artifact` from the current
 P08-T04 concurrency/distributed runtime artifact. It records R6 requirements
 coverage, rejected-design coverage, conformance criteria coverage, an R6
 diagnostic stream, document-specific results, and capability-based proof.
@@ -26,13 +26,13 @@ diagnostic stream, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
+clojure -M:uniform runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-r6-concurrency-runtime-document-artifact,
+{:kind :uniform/stage0-r6-concurrency-runtime-document-artifact,
  :task "P08-D117",
  :diagnostics 10,
  :proof :complete}

@@ -25,7 +25,7 @@
    :historical-and-candidate-sha256
    "181517dc0635e1b707014c9d2c8965a0234c7c6a712ecdbef6d24cb0b164d05b"}],
  :test-path
- "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
  :integration :UNRUN,
  :shared-test-helpers
  [{:name quoted-data-input,
@@ -39,7 +39,7 @@
  :production
  {:changed false,
   :path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :file-sha256
   "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
   :direct-definition-pins

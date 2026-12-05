@@ -4,7 +4,7 @@
 
 D1/D2/D3/D8/D9, L2, C1/C15, R1/R4/R11/R12, BOOT8 and TEST2 govern
 this temporary seed extraction. Move the existing scoped instruction executor
-body from component00592 into gravity.runtime/execute-instruction-scoped.
+body from component00592 into uniform.runtime/execute-instruction-scoped.
 Preserve every arm, fast path, evaluation order, exception boundary, diagnostic
 fact, writer behavior and opaque invocation scope. Bootstrap retains private/
 public compatibility signatures and all supplied operation owners.
@@ -15,8 +15,8 @@ effect, recurrence carrier, source throw or refusal. Runtime owns instruction
 selection, core control flow and the moved L2-UNKNOWN-SYMBOL,
 L2-THROW-ILLEGAL and L2-UNKNOWN-CORE-FORM decisions/facts. Existing operations
 retain failure transport, effect legality, compiler-internal/module/native
-authorization, recurrence representation and Gravity-authored formatting.
-Dependency direction remains clojure.core to gravity.runtime to Bootstrap.
+authorization, recurrence representation and Uniform-authored formatting.
+Dependency direction remains clojure.core to uniform.runtime to Bootstrap.
 No reverse import, new primitive, plan admission or capability is introduced.
 
 ## Evidence obligations
@@ -41,7 +41,7 @@ implementation, acceptance or integration credit.
 
 ## Unsupported boundaries
 
-No canonical Gravity collection/numeric/error/source-order semantics, full
+No canonical Uniform collection/numeric/error/source-order semantics, full
 L2/R4/R12/C15/runtime conformance, untrusted instruction/operation ingress,
 new authority, native/backend execution, performance, migration, release,
 self-hosting or seed retirement. Existing source-map and direct-list gaps

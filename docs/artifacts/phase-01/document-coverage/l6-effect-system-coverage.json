@@ -8,7 +8,7 @@
         "module effect summary",
         "effect legality report"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.uform"
     }
   ],
   "document": "L6",
@@ -16,23 +16,23 @@
   "rejected": [
     {
       "diagnostic": "L6-EFFECT-UNDECLARED",
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-effect-undeclared.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/rejected-effect-undeclared.uform"
     },
     {
       "diagnostic": "L6-EFFECT-PROFILE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-effect-profile.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-effect-profile.uform"
     },
     {
       "diagnostic": "L6-BUILD-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-build-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-build-effect.uform"
     },
     {
       "diagnostic": "L6-REPLAY-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-replay-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-replay-effect.uform"
     },
     {
       "diagnostic": "L6-EFFECT-UNKNOWN",
-      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-effect-unknown.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l6/rejected-effect-unknown.uform"
     }
   ]
 }

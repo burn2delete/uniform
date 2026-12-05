@@ -80,7 +80,7 @@
   :removing-only-this-exact-vector-predicate-reconstructs-COMPLETEexistingPR623function},
  :units
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :source-ref "c5e9fccdad293b34c290859cc3e4716870241dd6",
    :source-form-sha256
    "730d6db2542cbc947207b6306c0a388f5fbe1ca0a7413f3a6d2d714619d1e665",
@@ -98,7 +98,7 @@
    :historical-form-sha256
    "07d5d63f136c1d9f72f6f03eb3299441690324cd85972f398bb672aa42cb7f68"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :source-ref "70dcb2220701529dbb02bd2317a822eb3ac72fed",
    :source-form-sha256
    "f69e0a50fcf44cdbe34d8afade49ee646239f9502b1109f5fa7552f3a2226e12",
@@ -122,7 +122,7 @@
    :head-proof-validity :not-certified,
    :historical-form-sha256
    "9ce10c9518b5a13725b22a1d8c675bad87fcabdf2dcd879ac3ce1d6a16bce726"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :source-ref "70dcb2220701529dbb02bd2317a822eb3ac72fed",
    :source-form-sha256
    "ecfdcc003f320100c0ee48d255f054138d2dbba1e9dc2902af0c743cdfe09ec7",
@@ -146,7 +146,7 @@
    :head-proof-validity :not-certified,
    :historical-form-sha256
    "a66b028468430879300ea7f44d861b55aa8ccdd6cf5e7cf8adc42d2ac8de4384"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :source-ref "70dcb2220701529dbb02bd2317a822eb3ac72fed",
    :source-form-sha256
    "d77e0ac059e4138069b7f7b4fb327fbec72fbf69276ecf348e835adff89ebbea",

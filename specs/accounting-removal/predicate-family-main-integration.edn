@@ -51,7 +51,7 @@
   :base-plus-three-original-byte-identical-additions true,
   :named-host-adapters 8,
   :paths
-  ["bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
    "specs/accounting-removal/predicate-family-controls-census.edn"
    "specs/accounting-removal/predicate-family-controls.md"],
   :original-families 11,
@@ -95,7 +95,7 @@
  :pr 625,
  :whole-file-hash-boundaries
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :historical-sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
    :current-sha256
@@ -103,7 +103,7 @@
    :base-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :whole-file-scope :historical-and-current-distinct}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57",
    :current-sha256
@@ -111,7 +111,7 @@
    :base-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :whole-file-scope :historical-and-current-distinct}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637",
    :current-sha256
@@ -120,7 +120,7 @@
    "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
    :whole-file-scope :historical-and-current-distinct}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :historical-sha256
    "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
    :current-sha256
@@ -132,10 +132,10 @@
  :candidate-tree "84ad6dcb8d889e9ad8973e873545f0f7102a6623",
  :historical-helper-boundaries
  {:selected-owner-differences-by-file
-  {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    22,
-   "bootstrap/gravity/src/gravity/effects.gravity" 24,
-   "bootstrap/gravity/p15_s23/emitter.gravity" 12},
+   "bootstrap/uniform/src/uniform/effects.uform" 24,
+   "bootstrap/uniform/p15_s23/emitter.uform" 12},
   :all22-upstream-helper-forms :historically-identical,
   :new-selected-validator-names
   [body-lc-validate-types p15-s23-lc-validate-types],

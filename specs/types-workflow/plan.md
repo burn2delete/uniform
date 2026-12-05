@@ -6,7 +6,7 @@ L5/C7 rule, including all local-inference premises and exclusions. Preserve the
 original transfer plan below and the existing requirement owner's refinements.
 Use [development verification](../../docs/development-verification.md) and the
 [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md) to locate
-the actual Gravity checker, temporary transport and current focused fixtures.
+the actual Uniform checker, temporary transport and current focused fixtures.
 
 Name the actual resolved Core, declarations, private call/use/re-entry context,
 profile/schema/layout inputs, independent constraint derivation and consumers.
@@ -125,7 +125,7 @@ Every expression has actual inferred/checked declared/profile-admitted Dynamic f
 
 Bare List/Map parameter compatibility forgets parameter refinements only: keep actual argument type/provenance and each boundary premise, including mixed collection/scalar parameters. It grants no member/key/length or general sequence fact and does not alter returns or recur compatibility. Homogeneous List T parameters/returns require independently established atomic member carriers, include empty values and preserve actual body types before return checking. Rest preserves the carrier; first of empty is nil unless this exact value/path proves nonemptiness. A fact from another binding, before taking a tail, or invalidated by mutation cannot narrow the result.
 
-Canonical if List joins require independently matching carriers and at least one T witness: empty positional supplies none, a homogeneous declaration supplies T even for an empty runtime value, and exact/Never rules retain precedence. Nil-bearing joins require independently established nil and one exact non-nil atomic T, preserve actual branch types through inferred returns/calls and value equality, and cannot erase nil at a non-nil return. Nil is Gravity nil, not Option or host null; nil-or-Bool is not Bool for a normally returning L7 guard. Neither rule extends match/try/loop/recur joins or adds general union/coercion/subtyping.
+Canonical if List joins require independently matching carriers and at least one T witness: empty positional supplies none, a homogeneous declaration supplies T even for an empty runtime value, and exact/Never rules retain precedence. Nil-bearing joins require independently established nil and one exact non-nil atomic T, preserve actual branch types through inferred returns/calls and value equality, and cannot erase nil at a non-nil return. Nil is Uniform nil, not Option or host null; nil-or-Bool is not Bool for a normally returning L7 guard. Neither rule extends match/try/loop/recur joins or adds general union/coercion/subtyping.
 
 Private immutable Map member and whole-key-domain proofs are separate complete entry censuses. Account for actual visibility/exports, all resolved uses/calls/entries and function-parameter re-entry. At least one independent normal witness is required; a Never argument in any coordinate makes the entire call non-invoking. Member proofs retain the same selected key/type and each actual argument shape/coordinates. Key-domain proofs validate every key and all stored value types, including ignored values; different shapes/types and an empty normal Map are legal. Public/external entry, escape, mutation, unknown/circular evidence and recursive parameter transfer cannot be silently omitted; nested-loop transfers are not function-parameter re-entry. Retain the bare parameter and homogeneous Keyword List result without inventing a common constructor, key identity/presence, extent, cardinality, flow or specialization. Reconstruct the proof at every consuming stage and invalidate every changed premise.
 
@@ -139,7 +139,7 @@ Emit all nine L5 and nine C7 artifact families, all eight L5 and ten C7 diagnost
 
 ### Scoped implementation observations and current disposition
 
-Selected static inspection finds hosted seed classifiers with Dynamic defaults, assigned solved constraints and generic/dispatch/layout records, and a verifier using set equality, field/status presence and nonempty schema/layout tables. Those do not prove complete constraint solving or source identity. The Gravity primitive route performs real child-before-parent typing and recomputation with explicit coordinator-authentication/digest and wider-feature gaps. Selected function/import routes derive real constraints with pending effect/host-digest boundaries; record/union descriptor validation and the narrow descriptor-backed record/access/match route retain their separate claims. The final generic verify-c7-type-checker body is quoted contract data. No whole 25,894-line engine inspection or new semantic execution is claimed. Existing current-runtime documentation reports narrow dated evidence; it is attributed history, not a fresh run or full C7 acceptance.
+Selected static inspection finds hosted seed classifiers with Dynamic defaults, assigned solved constraints and generic/dispatch/layout records, and a verifier using set equality, field/status presence and nonempty schema/layout tables. Those do not prove complete constraint solving or source identity. The Uniform primitive route performs real child-before-parent typing and recomputation with explicit coordinator-authentication/digest and wider-feature gaps. Selected function/import routes derive real constraints with pending effect/host-digest boundaries; record/union descriptor validation and the narrow descriptor-backed record/access/match route retain their separate claims. The final generic verify-c7-type-checker body is quoted contract data. No whole 25,894-line engine inspection or new semantic execution is claimed. Existing current-runtime documentation reports narrow dated evidence; it is attributed history, not a fresh run or full C7 acceptance.
 
 All task IDs/statuses, earlier finite review hashes/scopes, source reservations, original C7 publication and C12/paired/provider/native/callback/device/probe/replay/migration/private-store/signing/publication restrictions remain. These are already-published source criteria restored for current planning; the stopped original operation is not retried or transferred. No compiler/helper/runtime/authority execution, other-chat message, reviewer wake, aggregate publication or merge occurs. Current source/owner/interface entailment, implementation acceptance and integration remain pending. Reader contract coverage is still the first actual implementation increment.
 
@@ -359,7 +359,7 @@ Eight boundaries remain authoritative: core evaluation, effect legality,
 capability checks, memory safety, profile validation, unsafe rules, artifact
 provenance and backend layout contracts unless actual required facts are
 exported. Alternative machinery may strengthen facts under its declared claim,
-but cannot weaken the same profile or replace Gravity with host type semantics.
+but cannot weaken the same profile or replace Uniform with host type semantics.
 The ordinary reference mode retains its complete L5/C7 rules. A compatible
 delegated analysis need not be reimplemented in a second engine merely to
 satisfy a workflow label.
@@ -418,7 +418,7 @@ linear resources, uniqueness, initialization, pinning and foreign-handle
 lifetimes. Export enough actual facts for memory safety, release, concurrency
 transfer and layout. An unproved required property retains a permitted real
 runtime check, rejection or explicit audited unsafe boundary; no unknown-safe
-outcome exists. Safe Gravity keeps D8 guarantees. Gradual checks require legal
+outcome exists. Safe Uniform keeps D8 guarantees. Gradual checks require legal
 runtime metadata/allocation/representation and five real boundary fields:
 source span, expected type, inserted check, failure type and blame. The
 accept-json/checked-cast example must yield its actual accepted value or declared
@@ -457,19 +457,19 @@ references, unconsumable common output, lost domain facts and unsupported
 soundness/profile claims with actual positive/refused cases.
 
 Current bounded source inspection covers the complete selected
-[alternative-type recorder](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00084-record-alternative-type-call.clj),
+[alternative-type recorder](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00084-record-alternative-type-call.clj),
 its immediate ordinary call checker and thirteen compatibility specifications,
 the selected conformance collector and its typed-artifact emission caller. These
 inspected source files at `f6d26ebfde3f2880ae888b3831e00915e524ea5d` are byte-identical
 to actual main `bf1cb9b60bb719488afadd73680fb30a0fe40ec1`. The
-[call checker](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00099-check-call-node.clj)
+[call checker](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00099-check-call-node.clj)
 checks argument nodes and applies the specification's outer effects/capabilities
 before recording. The recorder then projects argument values and assigns
 deterministic-selection/lock/downstream/soundness/check/proof/profile flags.
-The [selected collector](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00105-l17-required-alternative-type-families.clj)
+The [selected collector](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00105-l17-required-alternative-type-families.clj)
 counts eighteen family tokens from record/status presence and emits
 complete/incomplete; its
-[typed-artifact caller](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/12567-typed-artifact-phase-03.clj)
+[typed-artifact caller](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/12567-typed-artifact-phase-03.clj)
 places that collector result in the artifact, and the emission catalogue includes
 the corresponding field. This is partial outer-call/carrier/collection behavior,
 not an executed alternative solver, selected provider invocation, L5 corpus
@@ -564,8 +564,8 @@ change needs explicit review, not positional renumbering.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

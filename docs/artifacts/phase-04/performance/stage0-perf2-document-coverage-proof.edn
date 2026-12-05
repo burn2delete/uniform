@@ -7,19 +7,19 @@
  :status :passed
  :implementation-surface
  {:command "zero-cost"
-  :entrypoint :gravity.bootstrap/zero-cost-file-artifact
-  :artifact-kind :gravity/stage0-zero-cost-abstraction-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity"
+  :entrypoint :uniform.bootstrap/zero-cost-file-artifact
+  :artifact-kind :uniform/stage0-zero-cost-abstraction-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/zero-cost-claim-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-residual.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-allocation.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-boxing.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-dispatch.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-reflection.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-runtime-check.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-profile-illegal.gravity"
-   "bootstrap/clojure/fixtures/rejected/zero-cost-evidence-missing.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/zero-cost-claim-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-residual.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-allocation.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-boxing.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-dispatch.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-reflection.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-runtime-check.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-profile-illegal.uform"
+   "bootstrap/clojure/fixtures/rejected/zero-cost-evidence-missing.uform"]}
  :accepted-behavior
  ["zero-cost claims identify an equivalent lower-level form"
   "before and after MIR records are emitted for every accepted claim"
@@ -63,7 +63,7 @@
  [{:command "clojure -M:test"
    :output "Ran 36 tests containing 1878 assertions. 0 failures, 0 errors."}
   {:command "clojure -M -e '(require ... zero-cost summary)'"
-   :output "{:kind :gravity/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This completes PERF2 document coverage only for the Clojure stage0 zero-cost artifact boundary."
   "It is not release performance, backend MIR execution, full optimizer implementation, or self-hosting evidence."]}

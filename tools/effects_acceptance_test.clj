@@ -14,7 +14,7 @@
    {acceptance/test-path
     (str "(ns " acceptance/test-namespace ")\n"
          "(deftest body-private-map-keys-authenticated-builder-composition\n"
-         "  (compile-c8-module-bundle (path \"language/compiler/src/gravity/compiler/c8_effect_checker_engine.gravity\"))\n"
+         "  (compile-c8-module-bundle (path \"language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform\"))\n"
          "  (sh09-build-authenticated-body-effect-result typed verification binding)\n"
          "  (sh09-verify-authenticated-body-effect-result typed verification binding actual))\n"
          "(deftest body-module-vectors-have-no-cumulative-quota (is true))\n"
@@ -24,7 +24,7 @@
          "  (body-analyze-producers entries))\n"
          "(defn verify-body-effect-result [typed verification binding candidate] candidate)")
     acceptance/consumer-path
-    (str "(ns consumer (:requires [gravity.effects :as effects])\n"
+    (str "(ns consumer (:requires [uniform.effects :as effects])\n"
          "  (:exports [sh09-build-authenticated-body-effect-result sh09-verify-authenticated-body-effect-result]))\n"
          "(defn sh09-build-authenticated-body-effect-result [typed verification binding]\n"
          "  (effects/build-body-effect-result typed verification binding))\n"
@@ -41,7 +41,7 @@
                     (map (fn [[path text]] [path (acceptance/sha256 text)]) texts))})
 
 (def passed
-  {:schema :gravity/development-test-result-v1
+  {:schema :uniform/development-test-result-v1
    :authority :non-authoritative
    :authoritative? false
    :selection {:namespaces [acceptance/test-namespace]

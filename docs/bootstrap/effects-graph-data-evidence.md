@@ -11,14 +11,14 @@ The clean before control is 455aca1c21ef534d3d2f1a137dc899269798dd79, tree
 3f05834831938b3c0c64684b82c9bf37796a5b15, adding only this scope declaration.
 
 The boundary moves the three existing C8 fact/graph builder bodies
-into gravity.effects. Its explicit inputs are native seed type facts, function
+into uniform.effects. Its explicit inputs are native seed type facts, function
 records, module declarations, replay-sensitive effect names and classification
 callbacks. Outputs are direct-effect sets, the existing lazy effectful-fact view
 and deterministic native graph records. Compatibility wrappers preserve arities
 and callback capture. The stage requires clojure.set and imports no Bootstrap,
 C8 consumer, CLI or release namespace.
 
-This is temporary Clojure seed organization. Gravity's existing effects source
+This is temporary Clojure seed organization. Uniform's existing effects source
 retains semantic ownership. Graph construction supplies no input authentication,
 capability authority, full effect legality or proof. Existing C8 verification
 owns diagnostic decisions. Source links and all original data labels survive.

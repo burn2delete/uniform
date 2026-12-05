@@ -1,7 +1,7 @@
 # W5 B13 artifact-emission leaf
 
 This fixture owns the executable Wave2 B13 artifact-emission slice.  The
-Gravity emitter is a stage2 `:meta` leaf: it validates a supplied static
+Uniform emitter is a stage2 `:meta` leaf: it validates a supplied static
 artifact record, emits inspectable output records, and never claims a release,
 public, or self-hosted compiler authority.
 
@@ -12,7 +12,7 @@ harness boundary.  It does not select the emitted artifact target: every
 policy, request, and result candidate record must remain exact
 `:llvm-x86_64-linux` with Linux `x86_64`, LLVM, ELF, and `:sysv-amd64` coherence.
 
-The accepted and rejected requests are co-canonical byte-identical `.gravity`
+The accepted and rejected requests are co-canonical byte-identical `.uform`
 and `.qst` files.  A valid request contains a common manifest, content-hash
 record, artifact graph, source/debug map, compiler and dependency provenance,
 safety/proof/certificate evidence, effect/capability summary, target/runtime/
@@ -64,8 +64,8 @@ Compiler, dependency, and top-level provenance use exact closed schemas.
 Compiler identity freezes the record artifact, status, version, generator,
 pass pipeline, and pass contract.  Dependency provenance freezes its record
 artifact, status, generator, graph id, toolchain, runtime providers, and the
-ordered unique inventory `gravity/compiler-core-v1` then
-`gravity/llvm-lowering-contract-v1`.  That inventory is cross-bound through
+ordered unique inventory `uniform/compiler-core-v1` then
+`uniform/llvm-lowering-contract-v1`.  That inventory is cross-bound through
 the top provenance record, manifest provenance, dependency record, and
 artifact graph, so even a coherent arbitrary replacement is rejected.  The
 top provenance status is `:structural-complete`: this static check does not
@@ -99,7 +99,7 @@ and for coherent supplied hashes, phase/span/origin metadata, manifest/compiler
 provenance, exact provenance keysets and literals, direct and coherent
 dependency substitution, target-runtime, conformance, evidence, and artifact-graph
 cross-links.  The canonical request constructors accept an actual
-source path so `.gravity` and `.qst` provenance is audited separately.  Stable
+source path so `.uform` and `.qst` provenance is audited separately.  Stable
 diagnostics cover every B13 family:
 
 - `B13-SCHEMA` - unsupported manifest schema;

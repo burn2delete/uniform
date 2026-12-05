@@ -1,6 +1,6 @@
 {
   "kind": "runtime-architecture-input",
-  "package": "gravity.phase08.runtime",
+  "package": "uniform.phase08.runtime",
   "module": "runtime-architecture-smoke",
   "runtime_manifest": {
     "family": "minimal-native",
@@ -29,7 +29,7 @@
       ]
     },
     "capability_checks": true,
-    "diagnostics": "gravity/runtime-diagnostics",
+    "diagnostics": "uniform/runtime-diagnostics",
     "startup_failure_model": {
       "startup": "native-entry",
       "panic": "abort-with-report",
@@ -192,7 +192,7 @@
         "exception-to-effect",
         "host-source-map"
       ],
-      "collection_semantics": "gravity-compatible",
+      "collection_semantics": "uniform-compatible",
       "resource_cleanup": "deterministic-close",
       "reflection_policy": "capability-gated"
     },

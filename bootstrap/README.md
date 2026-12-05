@@ -9,8 +9,8 @@ comparisons, provenance records, and seed-retirement evidence. It must consume
 the language project's compiler interfaces and artifacts rather than define
 language semantics of its own.
 
-Thirty-five byte-identical Gravity modules now have physical homes under
-`language/compiler/src/gravity/` and `language/runtime/src/gravity/`. This
+Thirty-five byte-identical Uniform modules now have physical homes under
+`language/compiler/src/uniform/` and `language/runtime/src/uniform/`. This
 project retains the Clojure seed, transport adapters, rebuild and equivalence
 evidence, and mixed stage material; a path move does not retire the seed or
 transfer bootstrap evidence to language ownership.
@@ -66,7 +66,7 @@ bounded build can print only its key identities:
 
 ```bash
 clojure -Srepro -M -e '
-(require (quote [gravity.bootstrap.rebuild.inputs :as inputs]))
+(require (quote [uniform.bootstrap.rebuild.inputs :as inputs]))
 (prn (select-keys
       (:result (inputs/run-development-build! "." "contracts/bootstrap-inputs.edn"))
       [:artifact-id :manifest-sha256 :source-revision :source-graph-sha256]))'
@@ -80,13 +80,13 @@ remains the authority for its focused namespace and evidence scope.
 The current bootstrap-hosted and fail-closed verification commands are:
 
 ```bash
-clojure -M:gravity self-host verify
-clojure -M:packaged-gravity --version
-clojure -M:packaged-gravity run examples/core-app.gravity
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:uniform self-host verify
+clojure -M:packaged-uniform --version
+clojure -M:packaged-uniform run examples/core-app.uform
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 
 clojure -M:bootstrap-validation-test \
-  --namespace gravity.bootstrap.rebuild.inputs-test \
+  --namespace uniform.bootstrap.rebuild.inputs-test \
   --fail-fast
 ```
 

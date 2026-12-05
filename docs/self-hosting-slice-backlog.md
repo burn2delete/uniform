@@ -5,7 +5,7 @@ the governing phase roadmaps or evidence artifacts.
 
 ## Purpose
 
-This backlog turns Gravity's self-hosting critical path into a finite,
+This backlog turns Uniform's self-hosting critical path into a finite,
 dependency-ordered set of implementation slices. It is a coordination
 projection of `D2`, `BOOT1`, `BOOT3`, `BOOT5`, `BOOT7`, `BOOT8`, `TEST13`, and
 the Phase 15 and Phase 18 implementation roadmaps. It is not an additional
@@ -20,7 +20,7 @@ does not promote any milestone or renew migration evidence.
 ## SH07 finish line and current outcome ownership
 
 SH07 has one canonical endpoint: required bootstrap source forms pass the
-owning source/expansion/resolution and Gravity lowering route to freshly
+owning source/expansion/resolution and Uniform lowering route to freshly
 verified canonical Core, with applicable negative composition, provenance,
 source/binding/order preservation and independently accepted scoped migration
 evidence. Its [completion plan](self-hosting-sh07-completion-plan.md#one-sh07-finish-line)
@@ -61,15 +61,15 @@ original actor. Former coordinator `019f4993-78b9-7573-b154-139d87a127b5`
 is a delegated local executor/integrator only. The supported bridge is
 `01a17017-4dc2-75fd-b4d8-113d3092e01f`. Direct cloud-to-local transport is
 not assumed. The old hourly coordinator automation is PAUSED, no replacement
-is created, and Gravity Progress reporting remains unchanged.
+is created, and Uniform Progress reporting remains unchanged.
 
-Iterate on Gravity through the 30 smallest independently provable vertical
+Iterate on Uniform through the 30 smallest independently provable vertical
 slices in this plan until the language is fully self-hosted, feature-complete
 against its documented contracts, and able to compile to every documented
 target with accepted and rejected behavior, stable diagnostics, reproducible
 artifacts, and seedless public proof.
 
-The first bounded goal is genuine seed retirement at `SH-29`: a public Gravity
+The first bounded goal is genuine seed retirement at `SH-29`: a public Uniform
 compiler must compile its own compiler, runtime subset, standard-library
 subset, and package/build path without the Clojure seed in the release
 boundary. After `SH-29`, repeat the applicable target gates as a countable
@@ -123,38 +123,38 @@ tamper properties; no accounting proof is required before doing that work.
 Gradually replace the monolithic bootstrap implementation with contract-aligned,
 stage-owned namespaces:
 
-- `gravity.reader`
-- `gravity.syntax`
-- `gravity.macro`
-- `gravity.resolution`
-- `gravity.checked-core`
-- `gravity.types`
-- `gravity.effects`
-- `gravity.ownership`
-- `gravity.safety`
-- `gravity.mir`
-- `gravity.optimization`
-- `gravity.lowering`
-- `gravity.diagnostics`
-- `gravity.backend.c`
-- `gravity.backend.llvm`
-- `gravity.backend.wasm`
-- `gravity.backend.jvm`
-- `gravity.backend.js`
-- `gravity.backend.mlir`
-- `gravity.backend.gpu`
-- `gravity.backend.hdl`
-- `gravity.backend.workflow`
-- `gravity.backend.query`
-- `gravity.backend.mobile`
-- `gravity.runtime`
-- `gravity.standard-library`
-- `gravity.package`
-- `gravity.build`
-- `gravity.tooling`
-- `gravity.cli`
-- `gravity.bootstrap`
-- `gravity.release`
+- `uniform.reader`
+- `uniform.syntax`
+- `uniform.macro`
+- `uniform.resolution`
+- `uniform.checked-core`
+- `uniform.types`
+- `uniform.effects`
+- `uniform.ownership`
+- `uniform.safety`
+- `uniform.mir`
+- `uniform.optimization`
+- `uniform.lowering`
+- `uniform.diagnostics`
+- `uniform.backend.c`
+- `uniform.backend.llvm`
+- `uniform.backend.wasm`
+- `uniform.backend.jvm`
+- `uniform.backend.js`
+- `uniform.backend.mlir`
+- `uniform.backend.gpu`
+- `uniform.backend.hdl`
+- `uniform.backend.workflow`
+- `uniform.backend.query`
+- `uniform.backend.mobile`
+- `uniform.runtime`
+- `uniform.standard-library`
+- `uniform.package`
+- `uniform.build`
+- `uniform.tooling`
+- `uniform.cli`
+- `uniform.bootstrap`
+- `uniform.release`
 
 Assign each namespace an explicit contract boundary, public API, artifact
 inputs and outputs, diagnostic ownership, tests, and dependency direction.
@@ -176,7 +176,7 @@ gates pass.
 ## Implementation progress is separate from migration
 
 Use the three-boundary workflow in `docs/development-verification.md` for
-ordinary SH-07 work: edit the Gravity owning pass, add accepted/rejected
+ordinary SH-07 work: edit the Uniform owning pass, add accepted/rejected
 fixtures, run focused semantic tests, and validate affected composition.
 Report the behavior and checks as implementation progress even while the
 slice remains partial. The uniform completion gate below is an admission and
@@ -216,7 +216,7 @@ unknown destinations and malformed endpoints fail closed. Both existing
 scenario validators use the same destination restriction without broadening
 their different acquisition rules.
 
-The Gravity C9 implementation and accepted/rejected request fixtures execute in
+The Uniform C9 implementation and accepted/rejected request fixtures execute in
 three focused tests, passing 257 assertions at development commit `05a0b1f1`.
 Four existing ownership-transition regressions passed 424 assertions; the
 language-boundary checks passed six tests and 11 assertions. The Clojure LOC
@@ -246,7 +246,7 @@ field. Initialization remains an explicit separate operation.
 The first owner-write draft `0f0e4c2f` was unrun. Successor `d7df09e6` uses only
 existing binary nil checks rather than adding an unnecessary variadic-equality
 requirement to this compiler client. Its three focused tests passed 129
-assertions, executing Gravity fixture request constructors and the original
+assertions, executing Uniform fixture request constructors and the original
 C9 analysis and verifier. Seven existing transition/escape regressions passed
 681 assertions; six language-boundary tests passed 11 assertions. The Clojure
 LOC validator passed for 2,021 files with maximum 250 physical lines. These
@@ -338,7 +338,7 @@ SH-07 remains partial and the existing completion counts are unchanged.
 
 ### Qualified current-namespace var objects: development increment
 
-The owning `gravity.checked-core` pass now lowers `(var demo.value/answer)`
+The owning `uniform.checked-core` pass now lowers `(var demo.value/answer)`
 and fully qualified same-namespace function targets to var-object Core nodes.
 L2's reference-without-dereference/execution behavior and L3's qualified
 namespace resolution are preserved, including lexical shadowing, upstream
@@ -349,7 +349,7 @@ semantics, cross-module initialization, type/profile legality or target support.
 
 Paired accepted/rejected fixtures and tests live in the existing SH-07-B5
 fixture directory and `sh07_var_reference_test.clj`. The direct
-`sh07-b5-qualified-var-development-kernel` executes the Gravity lowerer and
+`sh07-b5-qualified-var-development-kernel` executes the Uniform lowerer and
 validators on explicitly non-authoritative normalized inputs. Separate tests
 exercise real SH-06-to-SH-07 construction, source mapping, request membership
 and tampered-product replay. The default commands are in
@@ -374,7 +374,7 @@ completion, self-hosting, seed-retirement or release count changes follow.
 
 ### Qualified current-namespace mutation targets: development increment
 
-`gravity.checked-core` now lowers `(set! demo.value/target value)` for
+`uniform.checked-core` now lowers `(set! demo.value/target value)` for
 authenticated top-level vars/functions in the current namespace. It preserves
 the actual SH-06 resolution order and binding identity, does not evaluate the
 target, evaluates the RHS once before the write, and records the unit result.
@@ -390,7 +390,7 @@ SH-06 resolution feeds the existing C6 Core/mutation/mapping products; later
 type, effect/profile/capability, ownership and safety legality facts remain
 pending. This is Core lowering support, not runtime mutation permission.
 
-Five selected B6 tests passed 231 assertions: the direct Gravity kernel,
+Five selected B6 tests passed 231 assertions: the direct Uniform kernel,
 authentic qualified products/mapping, request and product tampering,
 foreign/alias diagnostics, and the existing unqualified substitution regression.
 The direct kernel executed in 1.199 seconds after 6.961 seconds of namespace
@@ -404,7 +404,7 @@ runner for the inner loop.
 
 ### Quoted-symbol match literals: development increment
 
-`gravity.checked-core` now lowers exact quoted-symbol patterns such as
+`uniform.checked-core` now lowers exact quoted-symbol patterns such as
 `'ready`, `'event/ready` and `'_`, both at the root and inside supported fixed
 vectors. Quoted underscore is a literal, not a wildcard. The normalized symbol
 is preserved in literal pattern records and root branch/node records; existing
@@ -423,8 +423,8 @@ changes are introduced.
 Use `sh07_match_lowering_test.clj` with the existing development runner:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-development-kernel
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-authentic-composition --exact sh07-b10-quoted-symbol-forgeries-fail-authentication-and-mapping --exact sh07-b10-quoted-symbol-rejections
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-authentic-composition --exact sh07-b10-quoted-symbol-forgeries-fail-authentication-and-mapping --exact sh07-b10-quoted-symbol-rejections
 ```
 
 The four selected kernel/composition/negative tests passed 308 assertions. The
@@ -438,7 +438,7 @@ outstanding; this revision is development-unadmitted.
 
 ### Recursive keyword-keyed map patterns: development increment
 
-`gravity.checked-core` now lowers keyword-keyed map-shape patterns recursively
+`uniform.checked-core` now lowers keyword-keyed map-shape patterns recursively
 with existing fixed vectors, scalar/quoted-symbol literals, wildcards and unique
 branch bindings. This includes empty maps, maps in vectors, vectors in maps,
 multiple bindings and branch-tail `recur`. The two formerly rejected map cases
@@ -454,7 +454,7 @@ children; 257 entries reject. Closed producer, resolver, parent/completeness,
 source-map and host-coherence checks include the new `:map` variant without
 changing schema 16's record keys or migration pins.
 
-Six focused tests passed 487 assertions: the compiled-Gravity kernel, fixture
+Six focused tests passed 487 assertions: the compiled-Uniform kernel, fixture
 pair census, authentic recursive products/mapping, coherent and malformed
 forgeries, promoted cases/tail-recur/vector regression, and six source
 rejections. Unsupported keys, guards, other composites and duplicate bindings remain
@@ -464,7 +464,7 @@ seconds after 7.300 seconds of namespace loading; these observations are not
 benchmark or proof claims. An interrupted pre-fix group is not passing evidence.
 
 For the inner loop, select `sh07-b11-keyword-map-development-kernel` in
-`gravity.self-hosting.sh07-vector-pattern-test` through `-M:dev-test`. Separate
+`uniform.self-hosting.sh07-vector-pattern-test` through `-M:dev-test`. Separate
 exact source tests are named `sh07-b11-keyword-map-authentic-composition`,
 `sh07-b11-keyword-map-forgeries-fail-closed`,
 `sh07-b11-keyword-map-promotions-and-vector-regression` and
@@ -477,7 +477,7 @@ no target, self-hosting, seed-retirement or release claims follow.
 
 ### Irrefutable root match clauses: development increment
 
-`gravity.checked-core` rejects a clause after a successfully lowered unguarded
+`uniform.checked-core` rejects a clause after a successfully lowered unguarded
 root wildcard or binding pattern. The structured diagnostic is `C6-VERIFY`
 with semantic rule `L7-UNREACHABLE` and reason
 `:match-clause-after-irrefutable-pattern`. It identifies the offending pattern
@@ -499,7 +499,7 @@ block the later clause before later C6 pattern/body analysis. An unresolved
 name in a dead-looking branch still fails C5 rather than being silently dropped.
 
 Use the exact `sh07-b10-irrefutable-clause-development-kernel` selector in
-`gravity.self-hosting.sh07-match-lowering-test` for the inner loop. The separate
+`uniform.self-hosting.sh07-match-lowering-test` for the inner loop. The separate
 `sh07-b10-irrefutable-authentic-composition-and-regression`,
 `sh07-b10-irrefutable-forgeries-fail-closed` and
 `sh07-b10-irrefutable-source-diagnostics-and-priority` selectors exercise the
@@ -519,7 +519,7 @@ not passing evidence. The full B10 namespace and migration proofs were not run.
 
 ### Root keyword-map guards: development increment
 
-`gravity.checked-core` lowers a root keyword-map pattern's `:when` value as an
+`uniform.checked-core` lowers a root keyword-map pattern's `:when` value as an
 executable expression. Structural pattern bindings are visible in both guard
 and body. C5 resolves guard references before body references in that same
 branch scope, without changing the original flattened map child coordinates.
@@ -557,13 +557,13 @@ Current C7 match typing, runtime matching, exhaustiveness and authoritative
 migration remain incomplete. No SH-07, target or self-hosting completion follows.
 
 Use `sh07-b10-root-map-guard-development-kernel` in the existing
-`gravity.self-hosting.sh07-match-lowering-test` namespace for the inner loop.
+`uniform.self-hosting.sh07-match-lowering-test` namespace for the inner loop.
 The separate `sh07-b10-root-map-guard-authentic-composition` and
 `sh07-b10-root-map-guard-source-rejections` selectors cover affected source
 composition and real rejected programs. They use the existing development runner;
 no new lane, wrapper, authority receipt or admission prerequisite is introduced.
 
-Three guard-specific tests passed 453 assertions: the compiled-Gravity kernel
+Three guard-specific tests passed 453 assertions: the compiled-Uniform kernel
 (337), authentic composition (84), and four rejected source programs (32).
 The source cases reject unresolved guard references and escaped bindings in C5,
 and non-tail guard `recur` and nested structural guards in C6, with structured
@@ -573,7 +573,7 @@ this is a development observation, not a benchmark or proof claim. The earlier
 75-assertion composition result predates the conditional/handler guard-parent
 correction; the final 84-assertion run covers that correction and new source
 cases. An unsupported-operation kernel failure was corrected before these
-passing checks. The selected source runs used `.gravity`; paired `.qst` text
+passing checks. The selected source runs used `.uform`; paired `.qst` text
 equality was checked without claiming a second full composition run. Full
 namespaces, runtime matching and authoritative migration were not run.
 
@@ -592,8 +592,8 @@ coercion: a generic integer literal is not an I64 value merely because a
 parameter or result is declared I64. Composite types, protocols as parameter
 types, generics, dynamic boundaries and casts remain outside this increment.
 
-Owning code is `gravity.resolution`, `gravity.checked-core` and
-`gravity.compiler.c7-type-checker-engine`. The existing Clojure traversal and
+Owning code is `uniform.resolution`, `uniform.checked-core` and
+`uniform.compiler.c7-type-checker-engine`. The existing Clojure traversal and
 projection entrypoints retain the real source coordinates and binding IDs.
 Annotation markers and type leaves are consumed declaration syntax, not
 parameters or executable expressions. Annotated functions carry a closed
@@ -628,7 +628,7 @@ attempts are not counted as passing evidence.
 
 The affected C8 pure-function adapter derives the annotated identity domain from
 the actual declaration-bearing function records, preserving higher-order and
-legacy precedence and exact identity/typed-core equality. Its compiled-Gravity
+legacy precedence and exact identity/typed-core equality. Its compiled-Uniform
 adapter kernel and existing pure-function regression passed 47 assertions;
 the same run repeated the five-assertion language-boundary gate. These are
 normalized adapter inputs, not another authentic C7 source proof. Declaration
@@ -644,7 +644,7 @@ development-unadmitted. Private cache keys are not transported as semantic
 artifact fields. Complete historical SOURCE/migration pins remain enforced at
 their explicit boundary. The existing seed compiles one module function table;
 general imported stage-function composition remains a separate implementation
-task, not a reason to add a facade-only `gravity.types` namespace. No native,
+task, not a reason to add a facade-only `uniform.types` namespace. No native,
 target-completion, self-hosting or seed-retirement claim is made here.
 
 ### Boolean match typing: development increment
@@ -683,7 +683,7 @@ request annotations; a branch conflicting with an actual declared result is
 `C7-TYPE-MISMATCH`. Upstream scope and irrefutable-pattern diagnostics remain
 owned by C5/C6. Malformed C6-product joins are `C7-VERIFY`.
 
-Owning implementation is `gravity.compiler.c7-type-checker-engine`, with the
+Owning implementation is `uniform.compiler.c7-type-checker-engine`, with the
 existing `sh08-function-call-type-test` development selectors. C7 compares the
 raw match families with C6's actual canonical preimage and checks source
 classification, child order, global ordinals, pattern coordinates, binding
@@ -763,12 +763,12 @@ established branch types. A declared return expectation reaches a nested match
 only through validated final `let` result links, not through initializers or
 arbitrary expressions.
 
-The owner remains `gravity.compiler.c7-type-checker-engine`; focused selectors
-remain in `gravity.self-hosting.sh08-function-call-type-test`:
+The owner remains `uniform.compiler.c7-type-checker-engine`; focused selectors
+remain in `uniform.self-hosting.sh08-function-call-type-test`:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-structural-match-shape-development-kernel \
   --exact sh08-structural-match-inference-development-kernel
 ```
@@ -778,7 +778,7 @@ bundle check, not an inner-loop kernel.
 
 Run `sh08-structural-match-authenticated-source-composition` when changing the
 C5/C6-to-C7 composition or C8 handoff. It uses the existing accepted
-`function-structural-matches` `.gravity`/`.qst` pair, including forwarding and
+`function-structural-matches` `.uform`/`.qst` pair, including forwarding and
 present-nil cases. The public C7 interface and outer artifact fields are
 unchanged. Versioned structural premises, extraction facts, residual shapes,
 source identities, dependencies and invalidation conditions use the existing
@@ -868,12 +868,12 @@ declarations remain declared inputs, not inferred empty-effect proofs. All
 ordinary call facts survive the C8 handoff. No C8 effect policy or production
 adapter, public C7 API, outer artifact schema, or authority pin is changed.
 
-The owner remains `gravity.compiler.c7-type-checker-engine`. Use the existing
+The owner remains `uniform.compiler.c7-type-checker-engine`. Use the existing
 function-call test namespace for fast guard feedback:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-root-map-guard-development-kernel \
   --exact sh08-root-map-guard-literal-development-kernel
 ```
@@ -884,7 +884,7 @@ affected; it constructs the public C8 bundle.
 The source-ready group passed seven tests and 198 assertions, including
 structural, Boolean, atomic-signature and legacy-call regressions. The actual
 `sh08-root-map-guard-authenticated-source-composition` then passed 94 assertions
-on the `function-root-map-guards` `.gravity`/`.qst` pair. It covers two guards
+on the `function-root-map-guards` `.uform`/`.qst` pair. It covers two guards
 in one three-body match, I64/Bool separation, false continuation, a binding
 used in both guard and body, literal-true total coverage, fresh C7 verification,
 and complete C8 ledger/call preservation with rewrite rejection. Its 185.299
@@ -948,7 +948,7 @@ Use the existing function-call test namespace, without an authority refresh:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-pattern-alias-development-kernel \
   --exact sh08-pattern-alias-correlations-development-kernel \
   --exact sh08-pattern-alias-limit-development-kernel
@@ -962,7 +962,7 @@ initial real source pair passed its C7 checks but failed four C8 assertions:
 the fixture had no ordinary call, while the existing C8 function-call adapter
 requires nonempty call facts. This remains failed evidence. The corrected
 fixture adds a real typed forwarding call; the C8 production adapter and its
-acceptance policy are not weakened. That changed `.gravity`/`.qst` pair passed
+acceptance policy are not weakened. That changed `.uform`/`.qst` pair passed
 124 assertions through actual C5/C6 products, fresh C7 verification and C8
 preservation. It covers vector/map extraction, repeated immutable forwarding,
 guard/body use, literal-false body typing, whole residual cases and correlated
@@ -1010,7 +1010,7 @@ operator, two source children, payload parent/form/syntax/kind/value joins,
 recursive child order and cardinality, and zero executable children/bindings
 with `:no-evaluation`. A source-form collision with an executable node is
 rejected. Quoted list types use the existing collection representation style:
-`{:kind :gravity.type/list :element-types [...] :shape :literal}`. Types retain
+`{:kind :uniform.type/list :element-types [...] :shape :literal}`. Types retain
 heterogeneous members rather than widening them or inserting coercions.
 
 Quoted map/vector shapes carry an explicit DATA-origin variant: the real quote
@@ -1035,7 +1035,7 @@ Use the existing focused runner and namespace:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh08-function-call-type-test \
+  --namespace uniform.self-hosting.sh08-function-call-type-test \
   --exact sh08-quoted-data-recursive-development-kernel \
   --exact sh08-quoted-data-authentication-development-kernel \
   --exact sh08-quoted-data-structural-development-kernel \
@@ -1048,7 +1048,7 @@ it is not a cheap quoted-data kernel.
 The stable focused group passed 17 tests and 399 assertions, including selected
 atomic, structural, alias, guard, Boolean and call-chain regressions. Independent
 static review closed the failed-traversal accounting finding. The actual
-`function-recursive-quoted-data` `.gravity`/`.qst` pair then passed 144 assertions:
+`function-recursive-quoted-data` `.uform`/`.qst` pair then passed 144 assertions:
 nine functions, ten quote nodes, all supported data families and empty
 containers, inert throw/unresolved-name data, real DATA-origin links, Symbol
 extraction, immutable/pattern aliases, quoted-false guard and nonkeyword map
@@ -1083,7 +1083,7 @@ full SH-08, self-hosting, target, seed-retirement or release claim follows.
 
 ### Canonical recursive quoted-DATA lowering: development implementation
 
-The current Gravity emitter now consumes C7's existing recursive quoted-DATA
+The current Uniform emitter now consumes C7's existing recursive quoted-DATA
 producer for all eleven supported kinds, rather than only Symbol. Nil, Bool,
 represented exact integer, character, String, Keyword, Symbol, list, vector,
 map and set lower to the existing `:quote` instruction. Empty and mixed nested
@@ -1136,9 +1136,9 @@ affected commands are in `docs/development-verification.md`.
 
 ### Canonical evaluated vectors: development implementation
 
-The existing Gravity emitter lowers C6 vector-constructor children with C7's
+The existing Uniform emitter lowers C6 vector-constructor children with C7's
 known positional types into `:vector-literal` instructions. The actual
-`gravity.runtime` evaluator now supports those instructions by reusing its
+`uniform.runtime` evaluator now supports those instructions by reusing its
 ordered argument traversal. Empty, mixed and nested vectors, typed Bool/String
 parameters, quoted DATA elements, let forwarding and direct same-module returns
 are supported within the compiler-internal `:meta/:jvm` development route.
@@ -1188,7 +1188,7 @@ the exact failed test, deterministic missing-graph checks and terminal counts,
 not a claim that all stdout was retained. Production code was unchanged by the
 subsequent test-only correction. A focused two-test/13-assertion check pins the
 correct facts object and prevents missing-graph cascades. The corrected C8-only
-source check then passed one test/31 assertions on `.gravity` alone, including
+source check then passed one test/31 assertions on `.uform` alone, including
 full body coverage, constructor/operand effects, order rejection and missing
 declaration rejection. It took 126.439 seconds plus 7.397 seconds of loading at
 2 GiB; the failed aggregate took 328.618 seconds plus 7.528 seconds of loading.
@@ -1420,7 +1420,7 @@ Three additional fresh compiler inputs reject an extracted String declared as
 Bool with `C7-TYPE-MISMATCH`, accept an exhaustive constructor-derived structural
 match, and reject the old wildcard fallback with `L7-UNREACHABLE`. The last check
 preserves the second clause's exact syntax/span/origin coordinates. Only the
-`.gravity` structural-match input was type-checked; its `.qst` pair was checked
+`.uform` structural-match input was type-checked; its `.qst` pair was checked
 for byte parity. Structural-match execution remains unsupported. At 2 GiB the
 corrected selected composition took 551.919 seconds, outer execution 551.921
 seconds and namespace loading 7.385 seconds. These costs are separate from
@@ -1435,7 +1435,7 @@ follows. Runtime and emitter APIs and authoritative pins are unchanged.
 
 ### Finite Boolean match execution: development implementation
 
-The existing Gravity emitter consumes C7's solved finite Boolean match rows
+The existing Uniform emitter consumes C7's solved finite Boolean match rows
 and lowers root Boolean literals, wildcard and lexical binding patterns into
 the existing `if`, `do` and `let` instructions. Rows join by match identity and
 clause ordinal, not their branch-body `lhs`. Source, branch, root-pattern,
@@ -1447,7 +1447,7 @@ new seed builtin or public API is introduced.
 
 The affected throwing-local-call composition exposed two existing supported-
 form restrictions: C7's call-error graph and the independent verifier in
-`gravity/effects.gravity` omitted `match`. Both now accept it using their
+`uniform/effects.uform` omitted `match`. Both now accept it using their
 existing conservative child-error unions, source order, call-body equations,
 match-skeleton checks and budgets. This retains source-error potential from
 all branches, not selected-path precision. Existing unsupported-operation,
@@ -1480,7 +1480,7 @@ and an ordinary caller through a match to a normally returning Bool helper
 that may throw. Both independent C8 analyses passed, retaining conditional
 coverage and conservative thrown errors and rejecting an undeclared allowance.
 Seven public operations freshly entered C7 verification, including three
-row/source mutations that rejected. Three additional `.gravity`
+row/source mutations that rejected. Three additional `.uform`
 inputs rejected incompatible patterns, unreachable clauses and branch-result
 mismatch; a fourth rejected binder escape in C5. Rejected `.qst` pairs were
 checked for byte parity, not separately type-checked.
@@ -1505,9 +1505,9 @@ policy. No historical authority pin is refreshed by this development work.
 
 ### Constructor-linked structural match execution: development increment
 
-The Gravity emitter now projects C7's existing unguarded structural pattern
+The Uniform emitter now projects C7's existing unguarded structural pattern
 trees into one closed internal `:structural-match` instruction, evaluated by
-the stage-owned Gravity runtime. Fixed vectors require exact width; literal-
+the stage-owned Uniform runtime. Fixed vectors require exact width; literal-
 Keyword subset maps permit extra keys and distinguish absent keys from present
 nil. Nested wildcard, lexical binding and represented primitive leaves preserve
 source order. Family checks precede literal equality. Represented Integer
@@ -1556,7 +1556,7 @@ four positive compile/assembly operations and four coherent mutations. The
 mutations change extraction paths across their aliases, pattern coordinates,
 binding scopes or remaining-domain evidence and reject with `P15S23Q002`.
 That count excludes the source-product constructor's upstream verification.
-Four additional `.gravity` inputs reject incompatible patterns with
+Four additional `.uform` inputs reject incompatible patterns with
 `L7-PATTERN-TYPE`, known absent-key and wrong-width clauses with
 `L7-UNREACHABLE`, and reachable result mismatch with `C7-TYPE-MISMATCH`.
 A fifth rejects binder escape with `C5-UNRESOLVED`. Their rejected `.qst`
@@ -1697,7 +1697,7 @@ an operand cannot return, while still checking other operands.
 C7 reconstructs an occurrence-specific intrinsic descriptor, call fact and
 numeric-mode constraint from the actual existing core binding. C8 and lowering
 check the finite rule independently without inventing function/body identities
-or changing C6's call and edge shapes. The semantic owner is `gravity.math`;
+or changing C6's call and edge shapes. The semantic owner is `uniform.math`;
 the existing core catalog is compatibility resolution, not a fabricated math
 module artifact. Runtime code is unchanged. Inference reuses per-pass indexes
 instead of rebuilding a node index inside every scope edge; this is not a
@@ -1720,7 +1720,7 @@ execution plus 7.707 seconds loading at 2 GiB); this is separate evidence, not
 a claim that the earlier 720-assertion group was rerun on changed bytes.
 
 The first affected real-source composition failed before numeric checking:
-six assertions passed, then C5 rejected the fixture's `gravity.core/>` variable
+six assertions passed, then C5 rejected the fixture's `uniform.core/>` variable
 spelling with `C5-ALIAS` / `:unknown-namespace-alias`. It took 38.007 seconds
 execution plus 8.047 seconds loading at 2 GiB. This establishes no paired
 numeric, guest execution, C8 or negative-source coverage. Qualified core
@@ -1739,7 +1739,7 @@ The corrected paired source composition passed one test/202 assertions in
 two fresh positive products, executed 36 guest cases, analyzed two C8 body
 graphs and tracked six public-emitter fresh C7 verification entries: four
 positive standalone/assembly calls and two coherent descriptor forgeries.
-Seven actual rejected `.gravity` fixtures checked arity, mixed/nonintegral/
+Seven actual rejected `.uform` fixtures checked arity, mixed/nonintegral/
 unknown types, invalid operands after Never, lexical operator calls and
 escaped operator values; their `.qst` counterparts have focused pair parity,
 not separate actual construction. Each positive retains ten functions, nine
@@ -1845,7 +1845,7 @@ C8 checking. Thirteen functions and fourteen calls retain ten association
 descriptors: eight normal and two not invoked. Seven public operations freshly
 invoke C7: four positive lowering checks and three descriptor-evidence mutation
 rejections. Two positive whole-C8 verifications and three coherently resealed
-effect-graph rejections completed, as did all seven rejected `.gravity` sources.
+effect-graph rejections completed, as did all seven rejected `.uform` sources.
 Their `.qst` counterparts are byte-identical fixture checks, not separately
 executed negative source coverage.
 
@@ -1922,7 +1922,7 @@ accepts that projection, then the genuine public C7 verifier rejects the stale
 ancestry before lowering. This isolates more than P's earlier finite-consistency
 mutants; it is not a comprehensive verifier-correctness proof.
 
-All nine rejected `.gravity` sources passed their exact-reason checks: arity,
+All nine rejected `.uform` sources passed their exact-reason checks: arity,
 nil, String, scalar, unknown, set, list, wrong result annotation and escaping
 the core binding. Their `.qst` counterparts have byte-identical fixture checks,
 not separately executed negative source coverage. Quoted duplicate-key DATA
@@ -1998,7 +1998,7 @@ The stale actual callee-body-source mutation still satisfies the shallow nth
 validator before genuine public C7 rejects it. This is a specific ancestry
 control, not a comprehensive verifier-correctness proof. Two accepted whole-C8
 verifications and three coherently resealed effect-graph rejections passed.
-All eleven negative `.gravity` fixtures passed their exact rule/reason checks;
+All eleven negative `.uform` fixtures passed their exact rule/reason checks;
 the `.qst` negatives have byte-identical parity checks, not separately executed
 negative-source coverage. No compiler, test or fixture edits occurred during
 the run; all 31 source-path hashes remained unchanged.
@@ -2075,7 +2075,7 @@ rejects the full candidate; this is not an isolated callee-body ancestry test
 or a comprehensive verifier-correctness proof.
 
 Two accepted whole-C8 verifications and three coherently resealed graph
-rejections passed. All ten negative `.gravity` fixtures passed exact rule/reason
+rejections passed. All ten negative `.uform` fixtures passed exact rule/reason
 checks; paired `.qst` negatives have byte parity, not separately executed
 negative-source coverage. The mode-named source fixture lacks the required
 range proof; it is not an explicit wrapping-mode syntax test. Descriptor and
@@ -2158,7 +2158,7 @@ to three. Seven fresh public C7 operations covered four positive operations
 and three altered candidates. The unused source-value echo hostile passes the
 finite helper but fails full public reconstruction; it is not a comprehensive
 verifier-correctness or isolated selected-ancestry proof. The nine negative
-`.gravity` fixtures rejected within their explicit allowed diagnostic pairs;
+`.uform` fixtures rejected within their explicit allowed diagnostic pairs;
 the run does not identify which overlapping pair matched each case. The `.qst`
 negative fixtures have byte parity, not separately executed rejection coverage.
 
@@ -2181,7 +2181,7 @@ The batches overlap. Earlier mock identifier formatting, missing body scope,
 and dependent missing-graph/work-bound failures remain recorded; they did not
 justify further production changes.
 
-A single-source C8 follow-up against the unchanged `.gravity` positive passed
+A single-source C8 follow-up against the unchanged `.uform` positive passed
 one test/24 assertions in 114.787 seconds plus 6.935 seconds of namespace
 loading at 2 GiB. All 29 compiler, runtime, test and fixture hashes remained
 unchanged. It requires an accepted nonempty graph before whole-result
@@ -2241,7 +2241,7 @@ Actual extraction guards and accepted/nonempty effect graphs make those
 checks nonvacuous. Both C8 whole-result verifications and three coherently
 resealed graph hostiles passed.
 
-All ten negative `.gravity` fixtures rejected. The single failure omitted the
+All ten negative `.uform` fixtures rejected. The single failure omitted the
 observed outside-guard diagnostic from its allowed set: the unestablished
 binder's throw payload is unknown, so the `C7-ANNOTATION` diagnostic
 `:typed-throw-payload-type-required` precedes later match/index diagnostics.
@@ -2287,7 +2287,7 @@ error, not a passing aggregate. Test-var execution took 980.465 seconds after
 7.905 seconds of loading at 2 GiB. Both positive extensions passed seven
 function types, eighteen call facts, twenty guest outcomes in total, eight
 fresh C7 operations, two accepted/nonempty C8 whole-result checks and four
-resealed graph hostiles. Seven negative `.gravity` fixtures rejected before
+resealed graph hostiles. Seven negative `.uform` fixtures rejected before
 the error. Negative `.qst` coverage is paired parity only.
 
 The oversized source fixture reached C6's fragment bound first:
@@ -2357,7 +2357,7 @@ The Character case changes source-identified quote evidence, not every equal
 host-map payload; it establishes rejection of inconsistent Character evidence,
 not an isolated codepoint/text theorem. Two accepted, nonempty C8 graphs pass
 whole-result verification; four resealed graph mutations reject. All nine
-negative `.gravity` fixtures reject arity, numeric/vector/map/function/unknown
+negative `.uform` fixtures reject arity, numeric/vector/map/function/unknown
 operands, result annotation or invalid operands despite Never. Negative `.qst`
 coverage is paired-source parity only. All 35 compiler/test/fixture inputs and
 the Git base remained unchanged throughout the source run.
@@ -2397,7 +2397,7 @@ Never, rejected member/source/binding mutations, computed-result depth/width,
 exact and one-less work, malformed argument containers and large arity.
 Early shape/budget checks now precede argument-type collection. The first two
 batches stopped at syntax errors in the new test; a third reached an
-unsupported `dissoc` in the new Gravity helper, with zero passing assertions
+unsupported `dissoc` in the new Uniform helper, with zero passing assertions
 and two errors. The helper now carries its result type directly, avoiding the
 unnecessary temporary field without expanding the seed builtin surface.
 Those failures remain separate from the passing batch.
@@ -2411,7 +2411,7 @@ Earlier delimiter errors and a C8 call-join dispatch failure remain recorded as
 failed attempts, not passing evidence.
 
 The single affected source composition passed 1 test / 245 assertions at the
-unchanged 2 GiB heap. Paired Gravity/QST sources exercise eight functions and
+unchanged 2 GiB heap. Paired Uniform/QST sources exercise eight functions and
 24 calls, four prepend descriptors (three normally invoked and one aborted),
 32 guest execution cases, ordered reverse-and-join, old-input preservation and
 original throw identity. It checks fresh public C7 lowering gates, independently
@@ -2430,7 +2430,7 @@ not completion of those broader contracts.
 
 ### Module-local literal initialization: development implementation
 
-The typed emitter and `gravity.runtime` now execute supported module-local
+The typed emitter and `uniform.runtime` now execute supported module-local
 literal definitions once in source root order before the selected entrypoint.
 Each closed-plan execution creates a fresh module instance. Namespace reads
 use its private binding-ID pool through calls and `recur`, independently of
@@ -2621,7 +2621,7 @@ successor preserves left-to-right and low-coordinate traversal order.
 The sole source composition passed 1 test / 316 assertions (310 composition
 checks plus six loader checks), with 452.945 seconds of selected execution
 after 9.214 seconds of namespace loading at 2 GiB. Four fresh source products
-cover accepted Gravity/QST and actual numeric-member and Map-domain Gravity
+cover accepted Uniform/QST and actual numeric-member and Map-domain Uniform
 rejections. Three tracked public C7 assembly/forgery gates are separate from
 upstream verification. Sixteen closed executions follow accepted C8 analysis
 and passed verification, preserving W5's exact modes definition/getter and
@@ -2649,8 +2649,8 @@ operand must be the Integer literal one, and the complete incoming-edge census
 must independently establish every step as authentic `inc` or exact unit
 addition. Extent remains at most 1,024. This proves the specific mathematical
 successor; it does not choose a general Integer representation or overflow
-fallback. The semantic owner is `gravity.math`, distinct from the
-`gravity.math.core` layer-0 owner and `gravity.core/+` compatibility binding.
+fallback. The semantic owner is `uniform.math`, distinct from the
+`uniform.math.core` layer-0 owner and `uniform.core/+` compatibility binding.
 
 All-inc evidence retains its v1 representation. Any addition edge selects the
 new finite v2 unit-step invariant; mixed inc/addition descriptors, constraints,
@@ -2670,7 +2670,7 @@ loader checks. Corrected C7 passed 4 / 244 and consumers/lowering 8 / 657;
 these overlap prior development batches and are not disjoint coverage totals.
 
 The first actual source composition failed: six loader passes, one failure,
-one error; the first Gravity C7 guard stopped all downstream work. An exact raw
+one error; the first Uniform C7 guard stopped all downstream work. An exact raw
 inference prefix then failed 1 pass / six failures, establishing resource-limit
 status in round six with -788 remaining work units. A secondary Unknown throw
 diagnostic had masked that original failure. Neither result was a source pass.
@@ -2688,7 +2688,7 @@ and unknown-selector rejection remain failures, not retroactive passes.
 
 The changed source composition passed 1 / 193: 187 composition assertions plus
 six existing loader assertions. Five fresh products cover the accepted G/Q
-pair and three Gravity negatives; negative QST files have byte parity,
+pair and three Uniform negatives; negative QST files have byte parity,
 not extra compilation. Both accepted products passed fresh C7/C8 hard guards
 before 16 function-table activations (not closed-plan execution). The four
 functions exercise an all-addition loop, both mixed inc/addition branches,
@@ -2735,10 +2735,10 @@ zero errors, comprising 93 passing composition assertions, two first-diagnostic
 label failures and six existing runtime-loader passes. Both accepted source
 extensions passed fresh C7/C8 checks before eight function-table activations:
 normal traversal, a stored Keyword throw, typed catch and the ordinary entry.
-All six physical function paths and complete path-projected Gravity/QST tables
+All six physical function paths and complete path-projected Uniform/QST tables
 matched. Alias/origin, complete backedge, checked lowering, effect/error,
 exact/one-less budget and resealed dependency-forgery rejection checks passed. Six fresh
-source products were constructed: the accepted pair and four Gravity
+source products were constructed: the accepted pair and four Uniform
 negatives; negative QST files have byte-parity coverage, not extra compilation.
 
 All four negative rejected-status assertions passed. Wrong-origin and
@@ -2816,7 +2816,7 @@ replayed.
 
 The sole affected source composition passed 1 test / 263 assertions at 2 GiB:
 257 composition checks and six existing runtime-projection loader checks.
-It constructed five fresh products: the accepted Gravity/QST pair and Gravity
+It constructed five fresh products: the accepted Uniform/QST pair and Uniform
 entry-conflict, return-conflict and missing-effect negatives. The negative QST
 files have exact byte-parity coverage, not additional compilation. The accepted
 eleven-function module contains genuinely unannotated private `join-parts`,
@@ -2832,7 +2832,7 @@ borrowed callee errors on non-invoking calls, exact/one-less C8 work behavior,
 three additionally tracked public C7 assembly/forgery gates, and fresh public C8
 rejection of a coherently inflated equation-valid error graph. That hostile
 case is not a claim of isolated rejection causality. All 22 physical function
-paths and the complete path-projected Gravity/QST function tables passed
+paths and the complete path-projected Uniform/QST function tables passed
 comparison for this AT run. This does not recover missing tables or change the
 failed AS source result recorded below.
 
@@ -2870,7 +2870,7 @@ caller metadata, and restores the caller's private metadata after return or
 throw. Calls retain ordinary three-field call IR, depth 256 and no TCO.
 `count` still executes. Allocation effects remain explicit.
 
-Owning changes are C7, `effects.gravity`, the typed emitter and `runtime.gravity`.
+Owning changes are C7, `effects.uform`, the typed emitter and `runtime.uform`.
 Focused checks cover entry inference, proof/rejection boundaries, C8, lowering,
 actual runtime activation, retained work on failure, malformed metadata and
 legacy recursion. Recorded passing runs include 4 tests/66 assertions for C7,
@@ -2881,9 +2881,9 @@ These runs overlap and must not be summed into a coverage score.
 The affected source composition passed 1 test/163 assertions: 157 composition
 checks plus six runtime-source loader checks. It constructed eight fresh
 products, exercised three additionally tracked C7 assembly/forgery gates and
-ten function-table activations, and compared accepted Gravity/QST identity,
+ten function-table activations, and compared accepted Uniform/QST identity,
 effect graphs, results and complete path-projected function tables. These
-products and tables were not serialized as retained evidence. The six Gravity
+products and tables were not serialized as retained evidence. The six Uniform
 negative vectors each contain exactly one C7 annotation diagnostic: zero entry,
 step, needle and Vector preservation, public visibility, and absent normal
 entry. The public case uses the legacy recursive-shape reason, not a dedicated
@@ -2929,7 +2929,7 @@ The final focused batch passed 3 tests/358 assertions: lowering/runtime 114
 (including six actual runtime-source loader checks), C7 235, and unannotated
 cold-wrapper inference nine. The earlier C7/C8 batch passed 2/276, including
 47 independent C8 checks. These runs overlap; do not sum them into a coverage
-score. A 1/19 fixture preflight parsed all five Gravity/QST pairs and checked
+score. A 1/19 fixture preflight parsed all five Uniform/QST pairs and checked
 both unchanged W5 bodies. Earlier failed runs remain failed: one mechanical
 Never-tag mismatch, then four orphan-row lowering checks. Legacy kernels passed
 within those failed aggregates; they do not make the aggregates pass. The
@@ -2938,7 +2938,7 @@ gap before the final batch.
 
 One affected source composition passed 1 test/239 assertions: 233 composition
 checks plus six runtime-source loader checks. Seven fresh products cover four
-positive chains (two programs in both spellings) and three Gravity negatives.
+positive chains (two programs in both spellings) and three Uniform negatives.
 The pure program preserves `w5-se-member-from?` and `w5-se-member?` unchanged,
 with independently inferred Vector7/Keyword entry facts and a separate Keyword
 false classifier. The second program covers nested-Vector and Never operands
@@ -2977,7 +2977,7 @@ maintenance or fresh authority proof.
 Unary `integer?` now classifies supported independently established closed
 operand types under STD5, with normal Bool results, once-only non-tail operand
 evaluation and preserved effects/transfers. Never prevents invocation. Its
-`gravity.core` compatibility spelling has `gravity.math` semantic ownership,
+`uniform.core` compatibility spelling has `uniform.math` semantic ownership,
 not conversion or numeric-proof authority. The existing nine Integer/fixed-
 integer type facts are normalized typing cases, not native-width execution
 evidence. Unknown remains an implementation frontier, not a language-wide ban.
@@ -2989,13 +2989,13 @@ in the containing throwing-call consumer: integer-predicate exhaustion could
 lose its resource classification, and semantic rejection could lose prepaid
 work. The narrow fix and a separate owning-consumer check passed 1/19 and were
 independently accepted. These are separate results, not a relabeled first run.
-Fixture preflight passed 1/17 for all five Gravity/QST pairs and the unchanged
+Fixture preflight passed 1/17 for all five Uniform/QST pairs and the unchanged
 W5 `w5-se-nonnegative-integer?` body.
 
 The first affected source attempt at development base `e61b4fd9` FAILED with
 one test, eight passes, one failure and one error. Six runtime-source loader
 checks and genuine C5 acceptance/C6 verification passed. At the first pure
-Gravity program, C7 retained Unknown for the unannotated W5 helper parameter
+Uniform program, C7 retained Unknown for the unannotated W5 helper parameter
 and the private Vector classifier. Its complete diagnostics include an
 integral-ordering mismatch `[Unknown, Integer]`, two
 `integer-predicate-operand-type-required` rejections and a secondary
@@ -3044,7 +3044,7 @@ below does not retroactively make the first source attempt pass.
 The changed-C7 source composition subsequently passed one test/269 assertions:
 263 composition checks plus six actual runtime-source loader checks. Seven
 fresh product requests cover four accepted chains (two programs in both
-spellings) and three Gravity negatives. The unchanged W5 helper now receives
+spellings) and three Uniform negatives. The unchanged W5 helper now receives
 independent Integer entry facts for -1/0/7 without an annotation or artificial
 recursive companion. Separate Keyword and inferred Vector1 classifiers return
 false, and the pure program keeps existing `vector?` and `>=` facts alongside
@@ -3094,7 +3094,7 @@ Runtime projection is 52 functions with four unchanged exports.
 All actual input members are validated and frozen before printing or hashing.
 The existing width 1,024 and logical-work 65,536 ceilings reserve
 `1 + 2n + n(n-1)/2 + (n+1)U`, where U is printed JVM UTF-16 units for cost
-only. Existing Gravity Keyword equality collapses duplicates into semantic
+only. Existing Uniform Keyword equality collapses duplicates into semantic
 representatives before provider Set storage. Same-printing distinct Keywords
 remain distinct; original input is preserved. This is not provider CPU evidence.
 Allocation includes empty construction; Vector/conj and Set allocation remain
@@ -3123,7 +3123,7 @@ unnecessary annotations used existing inference without widening grammar.
 Source V3 at `4ed3f6a5` remains FAILED: one test / 178 passes, one failure,
 zero errors, with the cheap fixture selector unrun. The 178 passes include
 172 composition checks and six loader assertions. Its original exit was one.
-Both Gravity products completed. The positive completed accepted and freshly
+Both Uniform products completed. The positive completed accepted and freshly
 verified C7/C8, assembly, all eight AP closed-module-instance entry executions,
 three same-emitted-IR interpreter controls and tracked verification/tamper
 controls; the mixed-family product reached its genuine C7 rejection. The only
@@ -3158,7 +3158,7 @@ status remain unchanged.
 
 The owning C7, C8, typed emitter and runtime support unary `set` on an
 independently established finite String Vector and unary `count` on an
-established Set. The compatibility bindings keep `gravity.collections`
+established Set. The compatibility bindings keep `uniform.collections`
 semantic ownership. Conversion returns a persistent bare Set without inferred
 member, order or cardinality facts; this is a development frontier, not a
 String-only restriction on the language's Set contract. Set count is shallow
@@ -3201,7 +3201,7 @@ Fixture preflight passed one test/20 assertions for all six paired programs
 and the unchanged W5 `w5-se-unique-values?` body. The subsequent changed-source
 composition passed one test/283 assertions (277 composition checks plus six
 runtime-source loader checks). Eight fresh products cover four accepted
-Gravity/QST chains and four Gravity negatives. The unchanged W5 helper takes
+Uniform/QST chains and four Uniform negatives. The unchanged W5 helper takes
 independently inferred same-width String Vector entries; no annotation,
 recursive companion or new polymorphic inference was introduced. All eighteen
 top-level function-table entry invocations completed, including the separate
@@ -3242,8 +3242,8 @@ remains an unsupported implementation frontier, and Never prevents invocation.
 Operand evaluation is once-only and non-tail, with effects and transfers
 preserved. Classification neither evaluates stored keys/values nor allocates
 a collection, and establishes no key/member types, cardinality, presence or
-order facts. `gravity.collections` owns the semantics behind the existing
-`gravity.core` compatibility binding.
+order facts. `uniform.collections` owns the semantics behind the existing
+`uniform.core` compatibility binding.
 
 The C7, C8 and typed-emitter owners independently reconstruct the
 source/operator/binding, operand, descriptor, facts and ordered producer rows.
@@ -3262,11 +3262,11 @@ once/transfer behavior and twelve cross-owner JVM/old-Integer eligibility
 checks are covered. The batch is independently accepted, not authentic source
 composition, other-target execution or authoritative module migration.
 
-Fixture preflight passed one test/15 assertions for the five Gravity/QST
+Fixture preflight passed one test/15 assertions for the five Uniform/QST
 pairs. The changed-source run completed FAILED: one test, 228 passing and two
 failing assertions, zero errors. Of the passes, six are runtime-source loader
 checks and 222 are composition checks. Seven fresh products cover four
-accepted chains and three Gravity negatives. All twelve asserted top-level
+accepted chains and three Uniform negatives. All twelve asserted top-level
 function-table entry invocations returned the expected values, including
 empty/heterogeneous quoted Maps, inert stored call-shaped data, Keyword false
 classification and actual Never/throw/catch behavior. This is not a census of
@@ -3317,7 +3317,7 @@ refactor or a prerequisite for the independent `keyword?` slice.
 ### Keyword family classification: development implementation
 
 Unary `keyword?` now has a bounded JVM path through C7, C8, typed lowering and
-runtime, with STD2 `gravity.core` ownership. Actual Keywords classify true;
+runtime, with STD2 `uniform.core` ownership. Actual Keywords classify true;
 other supported established closed families classify false. Nil-or-Keyword
 operands retain their independent type evidence and classify their actual
 value. Keyword-like String/Symbol spelling does not create a Keyword;
@@ -3351,7 +3351,7 @@ activations. The unannotated private projection preserves independently derived
 key presence and the selected Keyword type; the nullable helper retains its ordinary Bool
 callers. This exercises the exact W5 predicate/projection subexpression, not
 the unchanged validator helper. Five fresh source products include one actual
-zero-arity Gravity rejection; its full diagnostic vector retains the secondary
+zero-arity Uniform rejection; its full diagnostic vector retains the secondary
 unresolved-core-node diagnostic. The paired negative spelling has byte/parser
 parity checks only. Five additionally tracked public C7 verification gates,
 paired typed/effect/result/emitted-function equivalence and descriptor-authority
@@ -3394,11 +3394,11 @@ remain recorded; these epochs are not relabeled as a single green aggregate.
 One actual changed-source composition then passed one test/84 assertions
 (78 composition checks plus six existing runtime-loader checks) in 156.352
 seconds, after 11.732 seconds loading SH01 at 2 GiB. One accepted
-`.gravity` program reached public C7 verification, C8 construction/verification,
+`.uform` program reached public C7 verification, C8 construction/verification,
 typed assembly and one runtime function-table entry invocation, returning
 `[true true false false false true]` for BMP Character, supplementary Character,
 one-character String, supplementary String, carrier-shaped Map and
-Nil-or-Character respectively. One zero-arity `.gravity` program rejected with
+Nil-or-Character respectively. One zero-arity `.uform` program rejected with
 `:character-predicate-arity-mismatch`. The existing runtime still has 54
 functions; no new predicate builtin is used. The `.qst` twins have owning-C2
 parser/byte checks only. Fresh development C6 sessions and same-catalog replay
@@ -3409,7 +3409,7 @@ SH-07, self-hosting and release gates remain outstanding.
 ### String family classification: development implementation
 
 Unary `string?` has a bounded JVM path through C7, C8, typed lowering and
-runtime. STD4's `gravity.text` owns the semantics behind the existing core
+runtime. STD4's `uniform.text` owns the semantics behind the existing core
 compatibility spelling. Actual Strings classify true, including empty, NUL,
 supplementary and combining values; other supported established closed values
 classify false. Nil-or-String operands retain their independent type evidence
@@ -3438,7 +3438,7 @@ review accepted the actual focused results.
 
 The changed-source composition subsequently passed one test/159 assertions
 (153 composition assertions plus six runtime-loader checks) at 2 GiB. It
-constructed two positive `.gravity` products and one arity rejection, invoked
+constructed two positive `.uform` products and one arity rejection, invoked
 seven top-level function-table entries and passed three additionally tracked
 public C7 gates. The zero-arity diagnostic vector contains the primary
 `C7-TYPE-MISMATCH`/`:string-predicate-arity-mismatch` and secondary
@@ -3488,14 +3488,14 @@ distinct coverage. Failed selectors' partial assertions are not added to that
 passing union.
 
 The first sixteen-function source run passed C5/C6 status checks, C7 and C8
-construction/fresh verification, nine Gravity entry results and eight same-IR
+construction/fresh verification, nine Uniform entry results and eight same-IR
 seed controls before the seed rejected an existing `:keyword-map-lookup`
 instruction. Its aggregate remains 30 passes / one error. The original nullable
 `main`, later source census, forgeries and numeric negative were unrun. The seed
 reference frontier was corrected without rebuilding this unchanged source.
 
 A new five-function completion input then passed one test / 91 assertions
-(85 composition plus six loader assertions), with five Gravity entries, two
+(85 composition plus six loader assertions), with five Uniform entries, two
 same-IR seed controls, four owned inequality descriptors/rows/equality IR sites,
 two public C7 assembly gates, a coherent inequality-policy forgery and a resealed
 C8 dependency deletion. The numeric/Never source negative ran for the first
@@ -3551,7 +3551,7 @@ These focused kernels alone do not establish source composition or arbitrary
 host width admission.
 
 The separate paired-fixture check passed one test / six assertions. The first
-genuine changed Gravity composition then passed one test / 535 assertions:
+genuine changed Uniform composition then passed one test / 535 assertions:
 nine compiled functions retain nine not= descriptors, ledger rows and owned
 equality IR sites, eight fixed-family records plus the generic Integer control.
 Twenty-eight actual fixed-helper entries cover signed/unsigned bounds and
@@ -3562,7 +3562,7 @@ route. No source Integer conversion or width-checking activation is invented.
 
 Two public C7 assembly gates include a fully propagated fixed-mode forgery.
 Fresh C8 construction/verification and a resealed dependency-deletion rejection
-pass. The changed I8/U8 Gravity negative passes C5/C6 and rejects at C7 with
+pass. The changed I8/U8 Uniform negative passes C5/C6 and rejects at C7 with
 the expected mixed-domain diagnostic; a secondary unresolved-annotation
 diagnostic is also retained. The oracle matches the required diagnostic rather
 than assuming it is first or sole. Q remains byte/parser parity only.
@@ -3614,8 +3614,8 @@ including adjacent values above 2^53. They are development kernels, not source
 or arbitrary-host-value admission.
 
 The separate fixture check passed one test / six assertions. The genuine
-changed Gravity positive and changed Decimal/Never negative then passed one
-test / 157 assertions. Six Gravity entries and four same-emitted-IR seed
+changed Uniform positive and changed Decimal/Never negative then passed one
+test / 157 assertions. Six Uniform entries and four same-emitted-IR seed
 controls cover literal equality/difference, actual count-produced Integers and
 both transfer positions. Five descriptors, rows and owned equality IR sites
 retain all numeric metadata; no source equality row appears. Two fresh public
@@ -3683,10 +3683,10 @@ did not change for the oracle correction. The paired fixture check then
 passed one test / six assertions, and LOC validation passed 2,021 files, zero
 exceptions, maximum 250 lines. These checks are not source or migration proof.
 
-The sole affected genuine Gravity source composition then passed one test /
+The sole affected genuine Uniform source composition then passed one test /
 108 assertions. Five source functions and five calls contain four source-owned
 Vector inequality descriptors, ledger rows and owned equality IR sites, with
-no fabricated source equality rows. Five Gravity function-table entries and
+no fabricated source equality rows. Five Uniform function-table entries and
 five same-emitted-IR seed controls cover the seven-Keyword W5 value, equal and
 reordered values, nested Vector/atomic differences and empty/unequal widths.
 This is a fresh producer and new inequality expressions, not whole-W5 coverage
@@ -3743,10 +3743,10 @@ ledgers, coherent tamper rejection, owned IR, exact/short work, transfer and
 non-tail restrictions are covered. Focused checks are development feedback,
 not current-source construction or authoritative migration evidence.
 
-The sole affected genuine Gravity source composition passed one test / 107
+The sole affected genuine Uniform source composition passed one test / 107
 assertions on the unchanged joined candidate. Five source functions and five
 calls contain four original inequality descriptors, ledger rows and owned
-equality IR sites. Five Gravity function-table entries and five same-emitted-IR
+equality IR sites. Five Uniform function-table entries and five same-emitted-IR
 seed controls cover a fresh capability-Set producer, equal membership,
 different same-cardinality membership, reordered members and empty versus
 singleton Sets. The C17 basis is its capability-Set value, not activation or
@@ -3860,7 +3860,7 @@ Paired preflight passed 1 test / 7 assertions: six byte/parser/function-count
 checks and an AST comparison with the actual C6 scalar-helper defn. Source V1
 at `facd04aa` passed 1 test / 231 assertions, including six runtime-loader
 assertions, in 248.859418417 seconds selected execution with a 2 GiB heap.
-One Gravity positive and one C7 arity rejection ran; QST typed products did not.
+One Uniform positive and one C7 arity rejection ran; QST typed products did not.
 Sixteen functions, 21 calls and thirteen Boolean-query descriptors (twelve
 normal, one not-invoked) are checked. Fifteen direct runtime table entries
 include fourteen seed-interpreter comparisons on the same emitted IR and one
@@ -3910,7 +3910,7 @@ current-closure groups and resolver development-unadmitted status remain open.
 Paired preflight passed 1 test / 6 assertions (bytes, parser and function
 counts). Source V1 at `2d240a06` passed 1 test / 214 assertions, including six
 runtime-loader assertions, in 220.948593334 seconds selected execution with a
-2 GiB heap. One Gravity positive and one Gravity C7 arity rejection ran; QST
+2 GiB heap. One Uniform positive and one Uniform C7 arity rejection ran; QST
 typed products did not. Fourteen functions, 14 calls and twelve Symbol-query
 descriptors (eleven normal, one not-invoked) are checked. Thirteen direct runtime
 table entries include twelve seed-interpreter comparisons on the same emitted
@@ -3935,7 +3935,7 @@ change the broader completion statuses above.
 ### Set family classification: development implementation
 
 STD3 defines unary Set-family classification under ordinary L2 evaluation.
-The existing C7 engine, effects, typed emitter and Gravity runtime now carry a
+The existing C7 engine, effects, typed emitter and Uniform runtime now carry a
 distinct Set-predicate descriptor, call fact and ledger rule. Valid closed
 first-order operand families are supported: bare and finite Sets classify
 true, other valid families false, and Never transfers. Unknown/Dynamic,
@@ -3972,7 +3972,7 @@ Paired preflight passed 1 test / 7 assertions: six byte/parser/definition-count
 checks and an AST-equality check against the actual C9 aggregate helper.
 Source V1 at `bb505894` passed 1 test / 172 assertions, including six runtime
 loader assertions, in 227.950724334 seconds selected execution with a 2 GiB
-heap. One Gravity accepted fixture and one Gravity arity rejection ran; QST
+heap. One Uniform accepted fixture and one Uniform arity rejection ran; QST
 typed products did not. Twelve functions, 15 calls and nine Set-predicate
 descriptors (eight normal, one not-invoked) are checked. Eleven direct runtime
 table entries include ten seed-interpreter comparisons on the same emitted IR
@@ -4026,8 +4026,8 @@ weakened to close those findings.
 Paired fixture preflight passed 1 test / 6 assertions (bytes, parser and
 definition counts only). Source V1 at `8de847dc` passed 1 test / 159
 assertions, including six runtime-loader assertions, in 214.936999208 seconds
-selected execution with a 2 GiB heap. It ran one Gravity accepted fixture and
-one Gravity rejected fixture; QST typed products were not run. The accepted
+selected execution with a 2 GiB heap. It ran one Uniform accepted fixture and
+one Uniform rejected fixture; QST typed products were not run. The accepted
 module has 11 functions and ten direct runtime table-entry activations, eight
 same-emitted-IR seed interpreter comparisons and two caught-transfer entries.
 These are not independent raw-source compiler/lowerer comparisons or a count
@@ -4054,7 +4054,7 @@ remain open; the resolver remains development-unadmitted.
 
 ### Evaluated literal-Keyword Sets: development implementation
 
-The typed emitter and Gravity runtime have a bounded body-construction path
+The typed emitter and Uniform runtime have a bounded body-construction path
 for finite literal Sets of Keywords, including empty Sets. C7/C8 production
 is unchanged: their existing finite Set types and normal allocation facts feed
 the new lowering and execution path. The lowerer authenticates the actual
@@ -4102,7 +4102,7 @@ not a language-wide prohibition on String-member Sets.
 
 The accepted program has seven functions and five static evaluated Set IR
 instructions, including empty construction, nine literal Keyword children and
-two quotes. Seven top-level Gravity-runtime function-table entries completed,
+two quotes. Seven top-level Uniform-runtime function-table entries completed,
 with seven reference executions through the seed interpreter on the same
 emitted IR, not independent raw-source compilation/lowering. Allocation facts
 include empty construction; quoted payloads remain inert. Source operands are
@@ -4162,7 +4162,7 @@ counts only). Its first attempt failed namespace loading before any selected
 test ran; that is not a compiler/source execution result. The corrected
 source harness compares eight normal entries through the seed interpreter on
 the same typed-emitted IR, not independent source compilation/lowering; all
-ten Gravity-runtime entries retain explicit expectations, including transfers.
+ten Uniform-runtime entries retain explicit expectations, including transfers.
 The first source-composition attempt failed: one test reported eight passes,
 one failure and one error. Positive C5/C6 status assertions passed, but C7
 rejected the fixture's `println` call in `observed-values` with
@@ -4180,9 +4180,9 @@ and the accepted focused kernels were unchanged and were not replayed.
 
 The corrected source composition passed one test/175 assertions at 2 GiB,
 including six runtime-loader checks. It constructed one positive and one
-rejected `.gravity` product, executed ten Gravity function-table entries and
+rejected `.uform` product, executed ten Uniform function-table entries and
 compared eight normal entries through the seed interpreter on the same emitted
-IR. Two transfer entries retain explicit Gravity expectations. Source stdout
+IR. Two transfer entries retain explicit Uniform expectations. Source stdout
 is empty: its pure prefixes are not independent observations of operand order
 or once-only evaluation; those observations belong to the focused runtime
 kernel. Positive C7/C8 acceptance and verification guard execution; two
@@ -4305,7 +4305,7 @@ all 29 distinct focused selectors/3256 passing assertions. This is two retained
 passing partitions, not one green 29-test run. Ten new selectors contribute 918.
 
 One source composition at `70fd49b4` completed naturally: 1 test/96 assertions,
-90 composition plus six loader checks. One Gravity function contains three
+90 composition plus six loader checks. One Uniform function contains three
 insertions, three counts and three inert quoted Sets; one closed entry returns
 `[1 2 1]` with empty output. C7/C8 construction and verification, allocation,
 storage, bare-Set and source joins pass; assembly invokes public C7 verification
@@ -4684,7 +4684,7 @@ self-hosting and release remain separate gates.
 The existing C7, C8 and typed emitter owners retain a closed inference-only
 String-Set member domain through insertion and private inferred ordinary
 self-calls. The representation is exactly
-`{:kind :gravity.type/set :shape :homogeneous :element-type :gravity.type/string}`.
+`{:kind :uniform.type/set :shape :homogeneous :element-type :uniform.type/string}`.
 Independently established insertion derives it, subsequent insertion preserves
 it, and membership and count consume it. It carries no extent, literal ancestry,
 presence fact or equality support. Bare Set and a quoted empty entry do not
@@ -4793,7 +4793,7 @@ The stale test-header clearance instruction now distinguishes this direct
 reader check from the full stage2 plan/record suite.
 
 This repairs an actual hosted-reader obstruction, not a newly selected canonical
-Gravity duplicate-Map-key law. B14 source identity changed; old B14 provenance
+Uniform duplicate-Map-key law. B14 source identity changed; old B14 provenance
 and dependent artifacts are not renewed or interchangeable. The proposed first
 frontend/Core cohort selection and endpoint are unchanged; broader backend-conformance
 admission still requires its selected fresh evidence. Hosted readability is
@@ -4838,7 +4838,7 @@ relabel or erase those results. No unchanged expensive source proof was replayed
 The sole source composition completed with 211 passing assertions, one failure
 and no errors: 205 source checks passed in addition to six loader checks.
 Selected execution took 615.798 seconds after 9.560 seconds of namespace
-loading at 2 GiB. Five fresh products cover the accepted Gravity/QST pair,
+loading at 2 GiB. Five fresh products cover the accepted Uniform/QST pair,
 wrong recursive argument, normally returning Bool body against declared String,
 and absent source effect allowance. Negative QST files have byte-parity checks,
 not additional source constructions. The allowance negative removes both
@@ -4856,7 +4856,7 @@ and one-less C8 work checks, equation-valid phantom-error inflation and fresh
 public verification rejection of that nonleast candidate. Executions compare
 String values, not thrown-object identity.
 
-The failed assertion compared complete lowered Gravity/QST function records,
+The failed assertion compared complete lowered Uniform/QST function records,
 including their legitimately different physical provenance paths. The failed
 output was truncated, and the complete original tables were not persisted;
 there is no claim that every original table difference was independently
@@ -4910,7 +4910,7 @@ not establish fresh source composition or authoritative migration.
 The separate sole source composition passed 1 test / 293 assertions (287
 composition checks plus six loader checks), with 345.616 seconds of selected
 execution after 9.825 seconds of namespace loading at 2 GiB. Three fresh
-products cover the accepted Gravity/QST pair and mixed-I64/U64 Gravity
+products cover the accepted Uniform/QST pair and mixed-I64/U64 Uniform
 rejection. Three tracked public C7 assembly/forgery gates are separate from
 upstream verification. Twelve closed executions follow accepted C8 analysis
 and passed verification: the original W5 modes getter, count equality and
@@ -4992,8 +4992,8 @@ same six-round cold inference with exact/one-below budgets.
 The corrected-candidate source composition passed 1 test / 279 assertions
 (273 composition checks plus six existing runtime-loader checks) in 322.282
 seconds of selected execution, with 9.050 seconds of namespace loading at the
-unchanged 2 GiB heap. It built the accepted Gravity/QST pair and one real
-missing-key Gravity rejection. Four tracked public C7 gates cover the two
+unchanged 2 GiB heap. It built the accepted Uniform/QST pair and one real
+missing-key Uniform rejection. Four tracked public C7 gates cover the two
 assemblies and two coherent entry forgeries, separately from upstream
 verification. Six guest entry evaluations check all five returned fields and
 path removal. Each accepted case retains five private-entry descriptors and
@@ -5036,7 +5036,7 @@ other five passing selectors were retained, not rerun for a green aggregate.
 
 The paired-source composition passed 1 test / 416 assertions, including six
 unchanged runtime-loader assertions, in 424.148 seconds at a 2 GiB heap. It
-constructed exactly the accepted Gravity/QST pair and the existing empty-Map
+constructed exactly the accepted Uniform/QST pair and the existing empty-Map
 missing-key rejection. The accepted products cover 15 functions, 15 calls,
 12 present-key lookups (eight normal and four non-returning), one unchanged
 defaulted lookup and 30 guest executions. Eight caught String identity checks
@@ -5092,7 +5092,7 @@ and retain the actual argument-based call charge plus completed/failing work.
 
 The affected source composition passed 1 test / 452 assertions, including six
 unchanged runtime-loader assertions, in 518.096 seconds with a 2 GiB heap.
-It constructed exactly four fresh inputs: the accepted Gravity/QST pair, a
+It constructed exactly four fresh inputs: the accepted Uniform/QST pair, a
 non-Map argument rejection at C7 and an undeclared-allocation rejection at C8.
 The accepted products cover 15 functions, 19 calls and 48 guest executions,
 including mixed parameter compatibility, exact bare-Map returns, chained
@@ -5113,7 +5113,7 @@ This slice implements binary `dissoc` with one literal Keyword key over an
 independently established Map shape. STD3 specifies persistent removal and
 ordinary operand evaluation without restricting the language to this initial
 implementation frontier. The four existing owners are C7, C8, typed lowering
-and the Gravity development runtime; no new seed operation or test lane is
+and the Uniform development runtime; no new seed operation or test lane is
 needed. Normal present, absent and empty removal must all expose possible
 allocation, while operand control transfer prevents invocation.
 
@@ -5284,7 +5284,7 @@ to replace the failed aggregate with a green one.
 
 Independent component review accepted the three owners and closed the cold
 regression. The actual source composition passed 1 test / 290 assertions,
-constructing three fresh products: the accepted Gravity/QST pair and one real
+constructing three fresh products: the accepted Uniform/QST pair and one real
 bare-List/empty-List rejection lacking independent element evidence. The ten
 accepted functions contain six new joins and two legacy equal/Never cases,
 local caller flow and a separately checked return annotation. Accepted products
@@ -5328,7 +5328,7 @@ helper; runtime cases retain all seven known modes plus an unknown mode. The
 negative retains a real Keyword caller but declares a non-nil Keyword return
 on the same body.
 
-The first source composition attempt failed after its first accepted Gravity
+The first source composition attempt failed after its first accepted Uniform
 product reached C7: 1 test / 7 passing assertions / 1 error. Public lowering
 then rejected the existing whole-context work reservation before assembly;
 the QST and negative products, runtime observations and C8 source checks did
@@ -5349,7 +5349,7 @@ representation is part of this semantic increment.
 The changed nine-function fixture passed the affected source composition:
 1 test / 371 assertions, including six unchanged loader checks, in 386.096
 seconds plus 8.815 seconds of namespace loading at a 2 GiB heap. It built the
-accepted Gravity/QST pair and one representative negative Gravity product
+accepted Uniform/QST pair and one representative negative Uniform product
 once each. Accepted products were reused for 36 guest observations, four
 tracked public C7 verification operations, whole-C8 reconstruction, exact and
 one-below budgets, and coherent join/effect mutations. Upstream construction
@@ -5375,7 +5375,7 @@ W5, numeric/general union support, other targets, self-hosting or release.
 This slice closes the C5 qualified-core frontier found before the List
 count source run. L3 already permits fully qualified namespaces and STD2 makes
 the permitted core surface available; no new language grant is required.
-The owning `gravity.resolution` pass selects literal `gravity.core` vars
+The owning `uniform.resolution` pass selects literal `uniform.core` vars
 from supplied core records, preserving their binding identities and metadata.
 Alias, source-definition and import route ownership remains prior to fallback;
 an owned missing/private member must not silently borrow a core definition.
@@ -5414,7 +5414,7 @@ its typed-module definition census (`P15S23Q002`). Execution, the second
 extension and the later rejection/forgery assertions did not run. This is not
 an accepted source composition. Independent inspection found the inherited
 lowering join compared canonical `List` directly with the authenticated source
-spelling `gravity.core/List`. The owning emitter now accepts either the
+spelling `uniform.core/List`. The owning emitter now accepts either the
 canonical symbol or the exact qualified symbol while retaining binding kind,
 namespace, canonical type, declaration and source-syntax checks. It does not
 relax the module census or rewrite the fixture. Focused ordinary/qualified
@@ -5472,10 +5472,10 @@ Independent component review accepted this scope; migration support is not
 claimed.
 
 Pre-source review caught an existing resolution frontier in the proposed
-fixture: C5's `gravity.core` qualification exception applies to type references,
+fixture: C5's `uniform.core` qualification exception applies to type references,
 not ordinary operators. The paired cardinality fixture uses unqualified
 `count`; normalized qualified-header controls are conditional consumer checks,
-not evidence that `gravity.core/count` resolves from source. Qualified core
+not evidence that `uniform.core/count` resolves from source. Qualified core
 operator resolution remains separately tracked language work. No C5 expansion
 or expensive source run is hidden in this correction.
 
@@ -5557,7 +5557,7 @@ were the same test-oracle error, once per accepted extension: the C5 uniqueness
 assertion read C6's `:reference-syntax-id` field instead of C5's `:syntax-id`,
 reporting 65 rows / one nil identity / 65 C6 rows / 65 distinct C6 identities.
 The original aggregate remains failed. Its other checks reached both accepted
-Gravity/QST programs, 28 runtime cases, four fresh public C7 operations,
+Uniform/QST programs, 28 runtime cases, four fresh public C7 operations,
 independent C8 reconstruction and hostile rejection, the wrong-member C7 and
 missing-allocation C8 cases, and a C5-only unresolved-type rejection. Four full
 fresh source constructions and the C5-only case were performed; none is
@@ -5651,7 +5651,7 @@ self-hosting and release status are unchanged.
 
 ### Typed shrinking-List traversal: development implementation
 
-L5 now states the explicit bare `List` parameter boundary. The owning Gravity
+L5 now states the explicit bare `List` parameter boundary. The owning Uniform
 signature path in C6 recognizes List declarations; C7, C8 and the typed emitter
 keep a finite argument's actual type and reconstruct a distinct, versioned
 parameter-compatibility premise. Unequal types are not labeled equal. An
@@ -5706,7 +5706,7 @@ Direct commands are in `docs/development-verification.md`.
 ### Persistent List head and suffix queries: development implementation
 
 STD3 now defines empty and nonempty persistent List queries explicitly.
-Owning Gravity C7, C8, typed-emitter and runtime changes implement unary
+Owning Uniform C7, C8, typed-emitter and runtime changes implement unary
 `first` and `rest`. Finite positional types establish the head (or Nil when
 empty) and ordered suffix. Bare List knowledge is sufficient for `rest` to
 return bare List; `first` still requires head-type evidence. No constructor or
@@ -5725,7 +5725,7 @@ includes real empty/singleton/heterogeneous List results, tail identity, inert
 payloads, false/nil, single evaluation, transfers, malformed runtime rejection,
 bounded type work, source joins, effect retention and existing recur paths.
 Earlier C7 test compilation and unsupported two-argument `subvec` calls failed;
-the corrected Gravity owners use the seed's existing three-argument form.
+the corrected Uniform owners use the seed's existing three-argument form.
 The consumer test's earlier compile failure and ineffective Bool-to-Bool
 mutation failure are retained as failures, not aggregate passes. Earlier
 281- and 384-assertion checks overlap the final batch and are not additive.
@@ -5741,7 +5741,7 @@ original transfer-payload identity checks.
 
 Six fresh public C7 gates cover two whole assemblies and four coherent binding,
 type, order and storage-policy hostiles. Two guarded, nonempty whole C8 results
-pass verification; two resealed graph hostiles reject. Four actual `.gravity`
+pass verification; two resealed graph hostiles reject. Four actual `.uform`
 negatives cover arity, wrong collection family, unknown type and wrong return
 annotation. A fifth passes C7 and its verifier before C8 rejects missing operand
 allocation allowance with `C8-UNDECLARED` /
@@ -5763,7 +5763,7 @@ Direct commands are in `docs/development-verification.md`.
 
 ### Evaluated persistent List construction: development implementation
 
-STD3's evaluated `list` constructor now has owning Gravity C7, C8, typed-emitter
+STD3's evaluated `list` constructor now has owning Uniform C7, C8, typed-emitter
 and runtime paths. It accepts zero through 1,023 established, lowerable
 first-order operands; the existing 1,024-child call limit includes the operator.
 Known bare collection types do not require invented member facts. Supplied
@@ -5809,7 +5809,7 @@ Strings and four original transfer-payload identity checks.
 Six fresh public C7 checks cover the two whole assemblies and four coherent
 binding, type, order and allocation mutations. Two guarded, nonempty whole C8
 results pass verification; two resealed graph hostiles reject. Three actual
-rejected `.gravity` sources cover unknown operands, unknown operands after a
+rejected `.uform` sources cover unknown operands, unknown operands after a
 transfer and a mismatched return annotation. A fourth source passes C7 and
 its verifier before rejecting in C8 with `C8-UNDECLARED` /
 `function-effect-outside-source-allowance`. Negative `.qst` siblings receive
@@ -5833,7 +5833,7 @@ stable module revision or confer authoritative migration credit.
 ### Binary String concatenation: development implementation
 
 STD4's binary String overload of the compatibility spelling `str` now has
-owning Gravity C7, C8 and typed-emitter paths. Both normally returning operands
+owning Uniform C7, C8 and typed-emitter paths. Both normally returning operands
 must be established Strings. The result preserves their exact scalar sequences
 without normalization, coercion or general formatting. Operands evaluate once,
 left-to-right; a transfer aborts invocation but does not erase operand effects.
@@ -5865,7 +5865,7 @@ concatenation allocation even on a Map hit.
 Six fresh public C7 checks cover two whole assemblies and four coherent
 binding, operand-type, order and latent/direct-allocation mutations. Two ready,
 nonempty C8 results pass whole-result verification, and two resealed graph
-mutations reject allocation/dependency erasure. Four actual rejected `.gravity`
+mutations reject allocation/dependency erasure. Four actual rejected `.uform`
 fixtures cover arity, numeric/unknown operands and a result annotation. A fifth
 source is accepted by C7 and its verifier, then rejects in C8 with
 `C8-UNDECLARED` / `function-effect-outside-source-allowance`. Negative `.qst`
@@ -5891,7 +5891,7 @@ the affected composition selector are in `docs/development-verification.md`.
 STD3 now states the three-argument Map lookup rule explicitly: evaluate Map,
 key and default eagerly in that order, even on a hit; return the associated
 value when present, including false or nil, and otherwise the default. A
-transfer aborts invocation. The existing C7, C8, emitter and Gravity runtime
+transfer aborts invocation. The existing C7, C8, emitter and Uniform runtime
 implement a finite typed route with dynamic String or Keyword keys.
 
 For normal invocation, established bounded Map member types must give every
@@ -5925,7 +5925,7 @@ Five public lowering operations each verified C7 freshly: two whole assemblies
 and three coherent binding/type/order mutations. Two accepted, nonempty C8
 results passed whole verification, and two resealed graph mutations rejected.
 Real allocations in Map, key and default operands remain transitive effects;
-get adds no allocation or effect. Four actual `.gravity` rejections cover arity,
+get adds no allocation or effect. Four actual `.uform` rejections cover arity,
 an incompatible normal value/default join, Symbol keys and result annotation.
 Negative `.qst` evidence is parity only; the broader malformed/unknown/Never
 matrix is focused evidence rather than a claim of authentic source coverage
@@ -5941,7 +5941,7 @@ separate boundaries; no admission or release status changes follow here.
 
 ### Map key membership: development implementation
 
-The existing Gravity C7, C8, typed-emitter and runtime owners implement direct
+The existing Uniform C7, C8, typed-emitter and runtime owners implement direct
 Map `contains?` with dynamic String or Keyword keys under STD3/STD2. An
 independently established Map type suffices; no literal constructor, static
 presence fact or deep value-shape proof is required. Presence is independent
@@ -5976,7 +5976,7 @@ Nine fresh public C7 lowering operations include five coherent altered
 type/fact/constraint cases. Two accepted, nonempty C8 graphs pass whole-result
 verification, and four resealed graph mutations reject. Actual evaluated Map
 operands retain allocation, and both throwing-operand positions retain their
-error effects without adding query allocation. Eleven negative `.gravity`
+error effects without adding query allocation. Eleven negative `.uform`
 families reject arity, operand/key domain, unresolved types and result
 annotations, including an invalid other operand when one operand is Never.
 Negative `.qst` coverage is parity only; unresolved-type oracles permit two
@@ -6029,7 +6029,7 @@ Nine fresh public C7 lowering operations include five altered type/fact/row
 cases. Two accepted, nonempty C8 graphs pass whole-result verification; four
 resealed graph mutations reject. A genuine constructed-vector operand retains
 transitive allocation while `not` has no own allocation, and the throwing
-operand retains its error effect. Five negative `.gravity` cases reject wrong
+operand retains its error effect. Five negative `.uform` cases reject wrong
 arity, unknown type, result annotation or raw non-Bool guards. The separate
 non-tail recur case rejects with the exact C6 core-lowering diagnostic.
 Negative `.qst` coverage is paired-source parity only; the unknown-type oracle
@@ -6045,11 +6045,11 @@ support, not admission of a stable module revision.
 
 ### Artifact-backed ordinary module imports: development increment
 
-Under L3, C5 and C16, `gravity/resolution.gravity` now owns ordinary import
+Under L3, C5 and C16, `uniform/resolution.uform` now owns ordinary import
 selection from explicit, verified callee artifacts. The normal C5 source/file
 frontdoors use SH-06 without a metadata-selected stage0 fallback. Their
 module-input argument is documented in `docs/development-verification.md`;
-the default empty set is sufficient only when there are no external Gravity
+the default empty set is sufficient only when there are no external Uniform
 requirements. Even an unused `:requires` needs its actual module artifact.
 Namespace spelling, `:refer`, header fingerprints and metadata candidates do
 not create an exported definition. Explicit foreign imports remain a separate
@@ -6071,7 +6071,7 @@ artifacts retain their actual module inputs for fresh request reconstruction,
 serialization and verification. Conservative invalidation includes callee
 artifact IDs even when no name is used. No accepted-proof cache, resource-cap
 increase, production fragment, load-order row or authority-pin refresh was
-introduced. Clojure transports and verifies the inputs; Gravity selects and
+introduced. Clojure transports and verifies the inputs; Uniform selects and
 checks the imports.
 
 The existing strict SOURCE request remains v1, separate from the ordinary v2
@@ -6080,7 +6080,7 @@ name the explicit base-request helper. A focused test checks actual base and
 ordinary shapes, contextual delegation and the structural call sites. This is
 adapter-routing evidence, not SOURCE construction, native evidence or admission.
 
-The real `sh-06/modules/{values,consumer}.{gravity,qst}` fixtures define and
+The real `sh-06/modules/{values,consumer}.{uniform,qst}` fixtures define and
 export `identity-i64`, preserve a private sibling, and lower an actual aliased
 call to C6. The original paired run recorded 23 passing assertions and two
 failures: it incorrectly expected a definition-artifact ID directly on C6
@@ -6132,7 +6132,7 @@ seed-retirement, target or release completion.
 
 The current L3/L5/C7 increment derives imported function types from actual
 authenticated callee C7 requests. The owning pass is
-`gravity/compiler/c7_type_checker_engine.gravity`; the request interface and
+`uniform/compiler/c7_type_checker_engine.uform`; the request interface and
 direct test commands are in `docs/development-verification.md`. An exported
 callee is joined through the actual C5 module and original binding to its
 projected C6 function, not selected by spelling or a copied caller signature.
@@ -6245,7 +6245,7 @@ values, composite maps and callable types still return Bool false. Existing
 producer identity, complete signature and annotation consistency checks remain.
 No effects owner, emitter, runtime, primitive, schema or imported API is changed.
 
-Before editing, original Gravity catalog/classifier/complete-signature calls at
+Before editing, original Uniform catalog/classifier/complete-signature calls at
 `0699c86e` confirmed the 24-to-19 mapping, all 19 complete signatures and 20
 ordinary false cases. The final focused batch at `5262d9cd` passed four tests
 and 234 assertions in one invocation: catalog/signature matrix 147, dependency
@@ -6283,7 +6283,7 @@ behavior are unchanged. There is no partial normalization, weakened equality,
 new schema or authority path; the parent closed-shape and lineage gates remain
 byte-identical. Only this function changes production code.
 
-Original Gravity baseline calls confirmed all eight mismatch combinations with
+Original Uniform baseline calls confirmed all eight mismatch combinations with
 three projection values, six sparse/nil cases and rejection by the parent for
 an incomplete preimage. The first test-only `8f589760` run remains
 43P/36F/0E out of 79: its generic observer missed optimized `get`, so 24 empty
@@ -6357,7 +6357,7 @@ effects, bypass C8's type-only rejection, grant SOURCE/B51 authority, establish
 target support or admit an authoritative module revision. Next, source-local
 literal DATA declarations and mixed function/var exports must be supported to
 retain the actual C8 engine's six exported catalogs before its existing API can
-forward body analysis into `gravity.effects`. A second facade pretending to be
+forward body analysis into `uniform.effects`. A second facade pretending to be
 that namespace is not a substitute. Full effects/errors, checked runtime
 linking, migration, self-hosting and seedless release remain outstanding.
 
@@ -6373,7 +6373,7 @@ arguments are unchanged. No public API, compiler IR, type/effect rule or new
 authority channel is introduced. At that revision, imported calls under `loop`,
 nested functions and collection expressions were unsupported; quoted DATA stays inert.
 
-The dedicated cheap checks passed two tests / 25 assertions. The actual Gravity
+The dedicated cheap checks passed two tests / 25 assertions. The actual Uniform
 source composition passed one test / 19 assertions: it executed all five
 qualified call sites, preserved initializer/body order and lexical scope,
 rejected a private import and wrong arity, and rejected one coherently resealed
@@ -6408,7 +6408,7 @@ The dedicated focused selection passed three tests / 33 assertions, including
 fixture parity, bounds and conflicts before source replay, reversed input
 order, exact old two-module identity, per-module path isolation and substituted
 nonleaf-plan rejection. These normalized tests do not establish C5 freshness.
-The separate genuine Gravity composition passed one test / 36 assertions:
+The separate genuine Uniform composition passed one test / 36 assertions:
 three actual C5 modules, independently compiled plans, public reconstruction
 and execution returned the leaf value with argument -> leaf -> middle -> root
 output order. It also rejected an actual private import, a missing transitive
@@ -6463,7 +6463,7 @@ diagnostic assertions are not counted twice, and no single green four-selector
 batch is claimed. The original results and statically rejected code remain in
 history; there was no failed source attempt or source replay.
 
-The actual Gravity composition constructed ordinary C5 leaf/root artifacts,
+The actual Uniform composition constructed ordinary C5 leaf/root artifacts,
 an independent leaf plan and the public module bundle. Both finite loop
 backedges ran, returned `["outer" "inner"]` and preserved initializer/body/
 recur-argument output order and lexical shadowing. Ten actual source routes
@@ -6505,7 +6505,7 @@ Exactly four obsolete vector negatives in those owning tests were replaced
 with still-unsupported map/set cases; the shared SH-01 fn control is unchanged.
 No old source composition was repeated for those oracle updates.
 
-The first genuine Gravity source composition passed one test / 26 assertions.
+The first genuine Uniform source composition passed one test / 26 assertions.
 Six authenticated import routes execute nested vector/let forms and a real
 loop backedge, preserve `first`, `loop`, `left`, `right` output order and
 return ordered nested values while quoted private-call DATA remains inert.
@@ -6561,7 +6561,7 @@ oracle correction. The corrected run passed all three selected tests / 45
 assertions, including source-order diagnostics and paired parser parity.
 Normalized C2 test DATA is not fresh compiler evidence.
 
-The sole affected genuine Gravity source composition passed one test / 15
+The sole affected genuine Uniform source composition passed one test / 15
 assertions. Nine nonalphabetical Map entries exercise exact output order and
 lookup values in leaf let/loop and root local-call contexts. Current no-import
 leaf and root bundles reconstruct, legacy raw dependency plans reject, and a
@@ -6625,12 +6625,12 @@ files, zero exceptions, maximum 250 lines.
 The first source run completed one test / 62 passing assertions / one failure /
 zero errors in 232.745 seconds after 11.187 seconds loading at 2 GiB. It remains
 a failed aggregate. Both G source attempts, fresh public C7 assembly checks,
-C8 construction/verification and four Gravity runtime return observations
+C8 construction/verification and four Uniform runtime return observations
 completed. These include distinct stored Map values and an empty Vector
 lookup. The missing-key fixture's owning rejection assertion passed; the raw
 log does not print its complete diagnostic vector. There are zero same-IR seed
 comparisons: the seed cannot execute emitted `:keyword-map-lookup`. Returned
-Map observations are not a Gravity Map-equality claim.
+Map observations are not a Uniform Map-equality claim.
 
 The sole source failure pinned coordinates to literal pair order. Quoted
 Maps are materialized DATA and promise no such enumeration order; both entries
@@ -6696,7 +6696,7 @@ All failed attempts remain failures. C8 verification, whole-function assembly,
 runtime and the negative G product were not reached by those four source runs.
 
 The latest changed-source run reached all those stages: the positive returned
-`:sha256` through typed lowering and Gravity runtime execution, and the negative
+`:sha256` through typed lowering and Uniform runtime execution, and the negative
 G product rejected the absent inner key. Its aggregate was 35 passes / one
 failure / zero errors, not a passing test: the rejection assertion expected
 `C7-ANNOTATION`, but this run's parent-match presence diagnostic came from
@@ -6814,7 +6814,7 @@ passing source proof. The sole failure expected three ordinary local-call
 facts to carry a dispatch tag which their producer omits; the six intrinsic
 dispatches matched. The run completed both genuine G source attempts,
 C5/C6/C7 checks, fresh public C7 verification, C8 reconstruction and hostile
-consumer controls. Nine Gravity entry invocations completed, including stored
+consumer controls. Nine Uniform entry invocations completed, including stored
 false/Nil, an inert throwing payload and caught operand transfer. Eight normal
 entries also completed same-emitted-IR seed comparisons; the caught-transfer
 entry was excluded. The empty-Vector fixture rejected at C7
@@ -6843,7 +6843,7 @@ maximum 250 lines.
 A deliberately selected real runtime producer-consumer check exposed a
 declaration mismatch, not a passing whole-module composition. The retained
 candidate `536d7395` stopped naturally during dependency C5 construction with
-`C5-UNRESOLVED` for operator `list?` in `gravity.runtime`: one test, zero
+`C5-UNRESOLVED` for operator `list?` in `uniform.runtime`: one test, zero
 passes, zero failed assertions and one error. Execution took 565.702 seconds
 after 8.986 seconds of namespace loading at 2 GiB, before the monitored
 ten-minute bound. No timeout or OOM was observed. Caller C5, both module
@@ -6854,7 +6854,7 @@ that is AST feedback, not accepted dependency construction.
 The ordinary request catalog omitted `list?` even though the existing seed
 builtin declarations, executor and B51 catalog already recognize it. The
 repair adds only that name to `00870` plus a dedicated focused test. It does
-not change the Gravity resolver algorithm, seed or runtime semantics, import
+not change the Uniform resolver algorithm, seed or runtime semantics, import
 policy, public interfaces, profiles or target implementation support.
 
 The new check passed on its first run: one test / 47 assertions at 512 MiB,
@@ -6909,7 +6909,7 @@ parity with the original unannotated C17 hex-character helper, paired C2
 values and original C2 duplicate supplementary-Character rejection for G and
 Q. The changed source composition then passed one test / 146 assertions at
 2 GiB. It executed the unchanged helper form, including its unannotated
-parameter, with present and absent hex Characters. Nine Gravity entries and
+parameter, with present and absent hex Characters. Nine Uniform entries and
 nine same-emitted-IR seed controls also cover reordered, supplementary and
 empty Sets. Four actual evaluated Set instructions contain 20 Character
 children and no quote substitution. C8 records constructor allocation,
@@ -6934,7 +6934,7 @@ files, zero exceptions, maximum 250 lines.
 Empty construction and Keyword paths remain unchanged. Mixed families,
 arbitrary expression-valued members, evaluated Set module initializers,
 Character-Set equality and generic conversion remain outside this bounded
-increment, not newly illegal Gravity. Focused and affected-composition results
+increment, not newly illegal Uniform. Focused and affected-composition results
 do not establish current-closure admission, full SH-07, self-hosting or release.
 
 ### Evaluated literal-String Sets: development increment
@@ -6945,7 +6945,7 @@ C7 finite member types and C8 allocation semantics are unchanged. Lowering
 validates actual source/attribute String values and reserves their content work
 before equality, preserving source, child, type and evaluation joins. Runtime
 validates the complete homogeneous domain, prepays logical content/comparison
-work and rejects duplicate Gravity String values before host Set insertion.
+work and rejects duplicate Uniform String values before host Set insertion.
 There is no new instruction, function, public export or C7/C8 interface.
 The existing 1,024-member/65,536-work bounds remain; selected JVM UTF-16 units
 describe representation work, not String cardinality or provider CPU bounds.
@@ -6973,7 +6973,7 @@ One actual source composition then passed one test/47 assertions (41 composition
 checks plus six existing runtime-loader checks) in 131.732 seconds after 10.996
 seconds loading SH01 at 2 GiB. The accepted one-function program constructed two unquoted Sets
 with four literal String children, retained constructor allocation, and returned
-`[#{".gravity" ".qst"} 2]` through the 54-function runtime. Original
+`[#{".uform" ".qst"} 2]` through the 54-function runtime. Original
 C7 and C8 verification guarded the positive composition. The existing mixed
 Character/String program independently passed fresh upstream checks and C8
 verification, then rejected at `P15S23Q002/:unsupported-typed-set-member`.
@@ -7013,7 +7013,7 @@ including actual C17 sixteen-character value parity and the new producer's
 quoted AST. This is parser feedback, not a typed QST source composition.
 
 The affected source composition then passed one test / 158 assertions at
-2 GiB: seven Gravity function entries, five normal same-emitted-IR seed
+2 GiB: seven Uniform function entries, five normal same-emitted-IR seed
 controls, both genuine caught transfer positions and six membership
 descriptors. Original fresh C7 verification guards assembly and rejects a
 coherently propagated membership-policy forgery; C8 construction/verification
@@ -7104,7 +7104,7 @@ authoritative migration, SH-07, self-hosting or release gates.
 
 The existing C7, C8, typed emitter and local runtime now support ordinary
 `contains?` over independently finite literal Sets of generic
-`:gravity.type/integer` with the same generic Integer needle. This covers the
+`:uniform.type/integer` with the same generic Integer needle. This covers the
 reader's codepoint catalogs and compiler arity catalogs as motivating
 subexpressions; it does not establish execution or typing of those whole
 helpers. L2/L5, STD3/STD5, D8/D9 and R4 govern the slice. Literal Set construction
@@ -7314,7 +7314,7 @@ corrected 54344 passed 2 / 295 without production weakening. Scoped 87969
 passed 1 / 23, measuring scope, owners and already-paid child work before the
 parent's boundary. First aggregate 71013 stopped at 20 / 1,239 with zero
 failures and one host test-construction error: array-map called the opaque
-key's equality before Gravity. Corrected PersistentArrayMap construction
+key's equality before Uniform. Corrected PersistentArrayMap construction
 led to original 85765 passing all 50 selectors / 3,369 assertions at frozen
 `52d6db10`, tree `5e9ce587`. Boundary passed 6 / 11; LOC passed 2,022
 files, zero exceptions, maximum 250 physical lines.
@@ -7329,8 +7329,8 @@ Both independent code/result reviews accepted `52d6db10` before further
 work. The one actual main join `1f2cc242`, tree `a030c1f8`, preserves
 parents `52d6db10` and `3af20721` and all 12 owned files. PRs 197/198
 bring C11 and SH12/SH13 Bool-parameter/explicit-argument work; no slice source
-owner changes. Entire host source, actual checked_core.gravity/resolution.gravity
-and P15 compiler.gravity route bytes are unchanged. Trace is
+owner changes. Entire host source, actual checked_core.uform/resolution.uform
+and P15 compiler.uform route bytes are unchanged. Trace is
 00899 session -> 00898 authenticated/resolution -> 00894 structural request ->
 00885 execution of named SH07 checked-core build/verify functions. The
 C11-named host digest remains canonical-value hashing; compiler inventory data
@@ -7393,7 +7393,7 @@ authoritative admission/migration, self-hosting or release follows.
 
 ### ASCII literal String vector conversion: development increment
 
-The real SHA-prefix client in checked_core.gravity and resolution.gravity uses
+The real SHA-prefix client in checked_core.uform and resolution.uform uses
 `(= (subvec (vec value) 0 7) [\s \h \a \2 \5 \6 \:])`.
 Finite Character-Vector equality was already implemented. Unary String `vec`
 is an earlier missing dependency. STD4 now states its general scalar-sequence
@@ -7468,7 +7468,7 @@ postcheck observations are snapshots, without hard OS/RSS/descendant containment
 Source stayed `e22f9f88` on `b29ae6c8` while main advanced to `6617b67f`.
 The one history-preserving join `990ce8c8` retained all 12 producer/method file
 bytes. Direct trace follows SH07 session/from-resolution/request/structural
-execution to checked_core.gravity and named SH07 build/verify functions, not
+execution to checked_core.uform and named SH07 build/verify functions, not
 the changed private C6-C10 pipeline. Its actual compiler/emitter, source route
 and projection are unchanged. The private C6 old zero-arity constructor is
 byte-identical after its name change and old hosted export precedence survives.
@@ -7585,7 +7585,7 @@ Using supported constant-left `(= nil producer)` at `6dc46dfc` passed all five
 affected selectors/509 assertions. All failed results remain separate.
 
 The changed source composition then naturally passed one test/125 assertions:
-119 composition checks and six runtime-loader checks. One Gravity positive
+119 composition checks and six runtime-loader checks. One Uniform positive
 and one typing negative use fresh C5, development C6 sessions and same-catalog
 replay, then C7 construction/verification. The positive also reaches independent
 C8 construction/verification, an observed public C7 assembly gate and one
@@ -7715,7 +7715,7 @@ the current compiler closure or close SH-07, self-hosting or release gates.
 
 The temporary module constructor now accepts distinct literal String or
 Keyword keys, including mixed evaluated Maps. This removes its incidental
-Keyword-only restriction, not the separate canonical typed-Gravity Map
+Keyword-only restriction, not the separate canonical typed-Uniform Map
 frontier. The concrete subject is the unchanged W5 trust diagnostic catalog
 and its literal diagnostic-ID dependency, retained in a clearly labelled
 fixture namespace. This is not construction of the whole W5 module.
@@ -7737,7 +7737,7 @@ checks. Supplied-record tests cover hash/array/String-sorted representations,
 mixed keys, supplementary values, C2 kind/value mismatches, occurrence loss
 and unsupported key kinds. Decoded-equivalent duplicate rows are supplied
 DATA controls, not claims of a fresh reader execution. Raw UTF-8 supplementary
-Strings in paired Gravity fixtures exercise the existing scalar source path;
+Strings in paired Uniform fixtures exercise the existing scalar source path;
 Clojure tooling uses ASCII escape spellings.
 
 The first source attempt is retained as an error, not a passing composition:
@@ -7784,7 +7784,7 @@ attempt is excluded from these passing totals; no unchanged source matrix was
 rerun for a label refresh.
 
 Computed, numeric, Symbol and collection keys remain unsupported by this
-module subset, not newly illegal Gravity. Quote inertness, nested-function
+module subset, not newly illegal Uniform. Quote inertness, nested-function
 and Set-call fences, local work/depth bounds, raw3/B51, runtime and public
 interfaces remain unchanged. Source composition is a separate affected check;
 neither focused records nor module routing establish checked effects,
@@ -7823,7 +7823,7 @@ reference/coordinate controls and 16 fresh-context fence controls. This uses
 supplied normalized DATA and the actual reference constructor, not a genuine
 C5 acceptance claim. The initial load failure remains separately preserved.
 
-The first genuine source composition completed all six Gravity C5 attempts,
+The first genuine source composition completed all six Uniform C5 attempts,
 one raw leaf plan, four explicit public bundle-construction calls and two
 runtime calls with fresh reconstruction. It retained
 ten distinct original reference routes, exact result and left-to-right output,
@@ -7897,13 +7897,13 @@ edit prerequisite or an isolated measurement of verification phases. No old
 full matrix, migration proof or authority-pin refresh was repeated. The module
 bundle still records unchecked effects, development-unadmitted status and the
 Clojure seed/interpreter boundary. Whole-runtime construction and extraction
-into `gravity.runtime` remain next; checked imported-user legality, full hosted
+into `uniform.runtime` remain next; checked imported-user legality, full hosted
 runtime conformance, target support, authoritative migration and seed retirement
 remain unproved.
 
 ### Whole-runtime source DATA: development increment
 
-The actual `p15_s23/runtime.gravity` can now be constructed through the existing
+The actual `p15_s23/runtime.uform` can now be constructed through the existing
 raw compiler-artifact interface without selecting or rewriting its function
 forms. Eighteen catalog maps now explicitly quote symbolic DATA, as required
 by L2; the five already-literal maps and all 30 function forms are unchanged.
@@ -7926,13 +7926,13 @@ The historical pinned adapter's source-byte and 22-definition fences remain
 unchanged and stale for current source. Catalog representation compatibility
 does not renew provider/grant claims, admit a runtime revision, prove whole
 runtime conformance or retire the Clojure seed. The subsequent stage-owned
-runtime increment below completes the call-closed `gravity.runtime` extraction
+runtime increment below completes the call-closed `uniform.runtime` extraction
 with thin compatibility entrypoints and real module composition.
 
 ### Stage-owned runtime evaluator: development implementation
 
 The complete 22-function evaluator/activation closure now lives in
-`bootstrap/gravity/src/gravity/runtime.gravity`, namespace `gravity.runtime`.
+`bootstrap/uniform/src/uniform/runtime.uform`, namespace `uniform.runtime`.
 At that extraction checkpoint, all function forms and arities were preserved.
 It exports only closed-plan
 execution, closed-instruction evaluation, context evaluation and function
@@ -7981,7 +7981,7 @@ unsupported, not forbidden by the language contract.
 
 Early kernel/namespace compilation errors were corrected before source-backed
 acceptance. The first real batch failed with `B1-METADATA` and
-`:pinned-sh02-gravity-function-identity`, before any assertions; fail-fast left
+`:pinned-sh02-uniform-function-identity`, before any assertions; fail-fast left
 the paired test unexecuted. A redundant literal inventory had been added to the
 raw plan and existing function-semantic projection. The correction keeps the
 table compile-local: actual source hashes and full C5/bundle reconstruction
@@ -8013,7 +8013,7 @@ kernels are not added. JVMs were serialized with a 2 GiB heap.
 
 No new loader resource, test lane, authority flag or raw-plan inventory was
 introduced. The actual C8 namespace can now be the caller for the next
-Gravity-owned body-analysis increment in `gravity.effects`; no parallel facade
+Uniform-owned body-analysis increment in `uniform.effects`; no parallel facade
 was substituted. Effects, thrown-error completion, checked imported-user calls,
 target support, authoritative migration, self-hosting and seedless release
 remain outstanding.
@@ -8021,8 +8021,8 @@ remain outstanding.
 ### Local body-derived effects: development implementation
 
 The C8/L6 increment moves body analysis into
-`bootstrap/gravity/src/gravity/effects.gravity`. The actual existing
-`gravity.compiler.c8-effect-checker-engine` exposes the three-argument
+`bootstrap/uniform/src/uniform/effects.uform`. The actual existing
+`uniform.compiler.c8-effect-checker-engine` exposes the three-argument
 `sh09-build-authenticated-body-effect-result` and four-argument
 `sh09-verify-authenticated-body-effect-result` as qualified forwarders to that
 owner. Existing pure-result and compiler-read interfaces remain separate; no
@@ -8049,12 +8049,12 @@ meaning. This is not the older declaration-based pure adapter's identity scope;
 the older identity path rejects the new body scope rather than claiming a
 partial complete identity. Throws remain `[:pending-sh09]`.
 
-The paired `.gravity`/`.qst` accepted fixture exercises local calls, collections,
+The paired `.uform`/`.qst` accepted fixture exercises local calls, collections,
 inert quoted throw/unresolved DATA, conditionals and guarded matches; the
 rejected pair diagnoses a non-Bool guard in C7. The actual composition passed
 one test and 59 assertions with no failures or errors on the reviewed
 `2ffa5262` effects-source snapshot. It freshly constructs C5/C6 and C7 products,
-checks C7 and the current Gravity leaf, rejects coherent input/result mutations,
+checks C7 and the current Uniform leaf, rejects coherent input/result mutations,
 then constructs the actual C8/effects bundle and invokes the public C8
 constructor and verifier for both source extensions. Selected execution took
 2,496.702 seconds after 6.585 seconds of namespace loading with a 2 GiB heap.
@@ -8084,7 +8084,7 @@ needed.
 
 ### Direct imported body-derived effects: development implementation
 
-The L3/L6/C7/C8 increment extends the same `gravity.effects` constructor and
+The L3/L6/C7/C8 increment extends the same `uniform.effects` constructor and
 fresh verifier to direct imported scalar functions. It consumes the caller's
 actual C7 identity facts and complete original four-key request, including
 `module-type-inputs`, through the existing binding. Each retained producer C5
@@ -8106,7 +8106,7 @@ not a declaration allowance. Aggregate limits remain 65,536 nodes and 256
 functions before graph indexing; one 65,536-attempt deferred-node budget is
 shared across producers and caller. These units are not an all-CPU guarantee.
 
-Eight direct Gravity kernels passed 112 assertions for origin/export/body joins,
+Eight direct Uniform kernels passed 112 assertions for origin/export/body joins,
 local compatibility, derived-versus-declared summaries, scoped graph separation,
 malformed tables, aggregate limits and deferred work. Five boundary tests passed
 48 assertions for unchanged public C8 forwarding, module routes, B51 separation,
@@ -8114,11 +8114,11 @@ historical literal semantic pins and repository language policy. One test-file
 compilation error was corrected before actual composition; the later four-test,
 56-assertion load/recheck overlaps the eight kernels and is not added again.
 
-The existing `inferred-values`/`inferred-consumer` `.gravity`/`.qst` fixtures
+The existing `inferred-values`/`inferred-consumer` `.uform`/`.qst` fixtures
 then passed the actual paired composition on its first attempt: one test and
 69 assertions, no failures or errors. It constructs real producer/caller C5/C6
 products, freshly constructs and verifies caller C7, seals the full request,
-and executes the current Gravity effects constructor and fresh verifier.
+and executes the current Uniform effects constructor and fresh verifier.
 Complete graphs retain the `integer-chain` call to private `integer-base`,
 four imported body dependencies, empty inferred effects and pending throws.
 Malformed import tables, coherent origin/body/coordinate substitutions, missing
@@ -8139,7 +8139,7 @@ and seedless release remain outside this increment.
 
 ### Bounded recursive body effects: development implementation
 
-The L2/L5/L6/C7/C8 increment extends `gravity.effects` to C7's existing one
+The L2/L5/L6/C7/C8 increment extends `uniform.effects` to C7's existing one
 named, capture-free, positive-fixed-arity self-recursive component. The existing
 positional-parameter call, primitive literal base and external parameter evidence
 must join the original component, core, function, definition, call facts and
@@ -8200,11 +8200,11 @@ plus 11 support checks and 11 order checks. General/import call validators are u
 Full observed/unobserved results agree; work remains 44, exact 44 accepts and
 43 rejects unchanged. No large-source attribution, speedup, source proof or
 milestone credit follows. A bounded production proposal must queue with the
-current `effects.gravity` source writer; no implementation is selected here.
+current `effects.uform` source writer; no implementation is selected here.
 
 ### Capture-free callable body effects: development implementation
 
-The L3/L5/L6/C7/C8 increment extends the same `gravity.effects` interface to
+The L3/L5/L6/C7/C8 increment extends the same `uniform.effects` interface to
 C7's existing named identity/apply-one proof. The exact identity definition,
 apply definition, callable parameter, value argument, nested function type,
 outer selection, inner invocation and original call facts must agree. Only
@@ -8284,7 +8284,7 @@ pins and repository language policy. The initial four-test/97-assertion batch
 overlaps and is not extra coverage. Normalized checks are not authentic source
 or migration evidence.
 
-The new `private-root-consumer` `.gravity`/`.qst` pair then passed the affected
+The new `private-root-consumer` `.uform`/`.qst` pair then passed the affected
 composition on its first attempt: one test/33 assertions, no failures or errors.
 It constructs actual ordinary C5 caller/library products and an independent
 library plan. The root's private relay invokes the library's public identity
@@ -8306,7 +8306,7 @@ compiler seed retirement, self-hosting and seedless release remain outstanding.
 ### Loop-target recur typing
 
 The development increment implements loop-slot and normal-return kernels
-in the existing Gravity C7 pass, which retains authentication, inference
+in the existing Uniform C7 pass, which retains authentication, inference
 orchestration and diagnostic ownership. The intended subset uses monomorphic
 loop slots from sequential initializers, exact recur argument types, and `Never` for transfers
 that do not return normally. C8 derives body-only backedges and bottom-initialized
@@ -8377,13 +8377,13 @@ loop selector or evidence of its semantic result. It was cancelled incomplete
 before its limit when this optional extraction was deferred; it produced no
 completed counts or timing receipt and is not a compiler rejection.
 
-The optional, unaccepted `gravity.types` extraction is deferred. It made compiler
+The optional, unaccepted `uniform.types` extraction is deferred. It made compiler
 code compilation require the full multi-module C5 bundle path before this local
 semantic change could be tested. Keeping the single kernel implementation in
-the already stage-owned Gravity C7 namespace uses the existing single-source
+the already stage-owned Uniform C7 namespace uses the existing single-source
 interface instead. This is a real production-source change with local calls,
 not import stripping, a raw-root bypass, duplicated kernels or a new test lane.
-The accepted `gravity.effects` boundary and all user-artifact authentication,
+The accepted `uniform.effects` boundary and all user-artifact authentication,
 fresh result verification and hostile cases remain required. Gradual namespace
 extraction remains planned; it is not a per-increment admission prerequisite.
 
@@ -8395,7 +8395,7 @@ core, request, identity and public schemas remain unchanged. Missing, malformed,
 empty and forged-scope binding tables still reject without a fallback.
 
 The corrected, unreduced paired composition passes one test/53 assertions. It
-authenticates both `.gravity` and `.qst` source products through C5/C6 and current
+authenticates both `.uform` and `.qst` source products through C5/C6 and current
 C7 construction/fresh verification, preserves the complete request binding,
 and constructs/freshly verifies the C8 effect leaf. Both exact source files
 execute through the existing seed interface, return `7`, and observe the recur
@@ -8427,7 +8427,7 @@ argument types. Wrong recur slots and declared result mismatches reject with
 checks still apply. Function construction does not execute its body.
 
 The existing C7 source classifies supported recur as `Never` and retains the
-normal-return join. `gravity.effects` joins the original function signature,
+normal-return join. `uniform.effects` joins the original function signature,
 parameter facts, body identity and ordered transfers. Function-only recur uses
 the existing bounded body-backedge fixed point; the module need not contain a
 `loop` node. Solver selection and graph metadata use the same private decision.
@@ -8441,7 +8441,7 @@ work limits, malformed controls, solver parity and effect regressions. The
 unreduced paired composition passes one test/69 assertions: real C5/C6/C7
 construction and fresh verification, complete request binding, C8 effect-leaf
 construction/fresh verification, paired identities, hostile mutations, and all
-three negative fixture families in both `.gravity` and `.qst` forms. Selected
+three negative fixture families in both `.uform` and `.qst` forms. Selected
 execution took about 706 seconds at 2 GiB; no speedup or allocation bound is
 claimed. Earlier overlapping kernel groups are not additional coverage.
 
@@ -8482,7 +8482,7 @@ test-profile mistakes remain separate failed attempts; production was unchanged
 by the test-only profile correction.
 
 The exact previously compiler-checked function-recur fixture then passes one
-test/14 assertions. Both unchanged `.gravity` and `.qst` files retain their
+test/14 assertions. Both unchanged `.uform` and `.qst` files retain their
 source SHA and declarations, return `"done"`, and observe exactly one transfer
 `[false "done"]`. The completed 69-assertion compiler composition was not
 replayed to renew a receipt. These are ordinary development results, not fresh
@@ -8527,7 +8527,7 @@ uses distinct IDs and rejects wrong projection, authentication and other-field
 changes. The failed result is retained separately from the corrected run.
 
 The corrected actual composition passes one test/62 assertions over both
-unchanged `.gravity` and `.qst` sources: fresh C5/C6/C7 construction and C7
+unchanged `.uform` and `.qst` sources: fresh C5/C6/C7 construction and C7
 verification, the current C8 leaf and fresh result verification, altered typed
 facts and effect graphs, coherently rebound false typed inputs, and all three
 real rejection families. It completed within the unchanged 2 GiB/30-minute
@@ -8557,7 +8557,7 @@ existing diagnostic mapping. This does not complete host-error normalization.
 
 Summary traversal includes the operand. Throw-containing plans explicitly name
 seed ownership and pending effect inference/unchecked legality, rather than
-claiming Gravity-emitter execution or purity. Original source hashes,
+claiming Uniform-emitter execution or purity. Original source hashes,
 declarations and full plan identity are retained; no-throw plans preserve exact
 parity. The existing module-source and instruction-census boundaries reject
 executable throw for the four-argument module route, while quoted DATA remains
@@ -8571,7 +8571,7 @@ extensions. The ordinary branch returns the identical original String payload;
 the throwing branch escapes once with that payload and actual source hash.
 Annotations and logical parameters are preserved. The accepted 62-assertion
 compiler composition is reused only for those unchanged bytes, not replayed to
-renew a receipt. These results do not establish Gravity-authored emitter/runtime
+renew a receipt. These results do not establish Uniform-authored emitter/runtime
 ownership, imported errors, handlers, resource cleanup, a public target exception
 ABI, full profile legality, migration authority, self-hosting or seed retirement.
 
@@ -8613,7 +8613,7 @@ aggregate run remains recorded as failed; correcting that test oracle does not
 retroactively turn it into a passing run or require replaying its successful
 blocks.
 
-That actual composition used `effects.gravity` SHA-256
+That actual composition used `effects.uform` SHA-256
 `4a2b686f680e4aaacf2791947e12bd48c4dc93a971331558b72ebe1d96f5a44b`.
 A subsequent exact-output lookup factor uses the existing validated function
 index rather than scanning every function for each node; its source SHA-256 is
@@ -8638,9 +8638,9 @@ handlers, cleanup and complete error/profile/provider legality remain separate
 work. No authoritative module migration, full target implementation, self-hosting
 or seed-retirement claim follows from this development increment.
 
-### Current Gravity emitter throw lowering
+### Current Uniform emitter throw lowering
 
-The Gravity-owned `p15_s23/emitter.gravity` now lowers exactly one `throw`
+The Uniform-owned `p15_s23/emitter.uform` now lowers exactly one `throw`
 operand, preserving the owning child path and rejecting malformed arity before
 operand compilation. Summaries traverse nested throw operands. Throw-containing
 products mark effect inference pending, legality unchecked and authority
@@ -8648,7 +8648,7 @@ non-authoritative; ordinary products retain the existing println-only inference.
 Original parsed function declarations and logical parameters are preserved.
 
 The current-source focused regression passes nine tests/272 assertions,
-including 62 assertions executing the actual changed Gravity emitter functions
+including 62 assertions executing the actual changed Uniform emitter functions
 through the existing raw developer interface. The unchanged accepted paired
 throw source is lowered and assembled, then its returned instruction is observed
 through the temporary seed executor: normal return and escaping payload/source
@@ -8660,17 +8660,17 @@ Earlier focused results remain failures: the first run had two assertions read
 source provenance from the wrong transport field; an adjacent legacy macro-route
 test correctly rejected the stale admitted emitter identity; an added parity
 oracle initially expected the seed's empty inference instead of the unchanged
-Gravity println inference. Only test expectations and the development selection
+Uniform println inference. Only test expectations and the development selection
 were corrected. These results are not retroactively relabeled as passing.
 
-Gravity-owned runtime error transfer, handlers, complete legality, target error
+Uniform-owned runtime error transfer, handlers, complete legality, target error
 lowering and fresh authoritative migration remain outstanding. The emitter
 development revision does not inherit its old admitted source identity or
 establish full SH-07, self-hosting or seed retirement.
 
-### Current Gravity runtime throw propagation
+### Current Uniform runtime throw propagation
 
-The local Gravity evaluator in `p15_s23/runtime.gravity` now propagates throw
+The local Uniform evaluator in `p15_s23/runtime.uform` now propagates throw
 control through arguments, binding initializers, sequences, conditionals and
 top-level outcomes. Its private three-slot result separates normal values,
 thrown payloads and rejected instructions. Payload maps, vectors, nil, false
@@ -8683,8 +8683,8 @@ from language error values and host failures.
 The focused current-function check passes 147 assertions. The final ordinary
 regression passes ten tests/419 assertions, including that check, current emitter
 lowering and existing raw seed/declaration controls. The same unchanged paired
-throw fixture is lowered by the actual Gravity emitter, then evaluated by the
-actual Gravity evaluator: false returns normally and true propagates the same
+throw fixture is lowered by the actual Uniform emitter, then evaluated by the
+actual Uniform evaluator: false returns normally and true propagates the same
 String payload. The seed's private throw transport is not invoked. Controls
 include nested transfers, each argument/binding/sequence/branch position,
 preserved prior output, inert control-looking DATA, invalid dispatch before child
@@ -8750,15 +8750,15 @@ At that boundary, runtime catch execution, type-authoritative lowering inputs, c
 hierarchy/subtyping, target/profile error lowering, resource unwinding and
 authoritative migration remain open. This increment does not establish full
 SH-07/SH-08, self-hosting, release support or seed retirement. The next executable
-boundary is an explicit current C7 typed input to the existing Gravity lowerer;
+boundary is an explicit current C7 typed input to the existing Uniform lowerer;
 raw type spelling or an old admitted compiler binding is not type authority.
 
-### Explicit current C7 input to Gravity lowering
+### Explicit current C7 input to Uniform lowering
 
 The existing compile-function and assembly interfaces now accept an explicit
 fourth argument containing the original request, typed result and verification
-report. A small temporary Clojure component invokes the actual current Gravity
-C7 verifier once per operation. The Gravity emitter requires an accepted typed
+report. A small temporary Clojure component invokes the actual current Uniform
+C7 verifier once per operation. The Uniform emitter requires an accepted typed
 result and exact fresh report equality, then joins source bytes, expanded forms,
 module metadata, declarations, function/body identities and parameter/type
 bindings. A passed verification of a rejected type result is not acceptance.
@@ -8780,7 +8780,7 @@ emitter/runtime throw controls. After the test-only namespace/body correction,
 the two typed-input selectors passed 74 assertions. The sole affected paired
 composition passed one test/65 assertions: it constructs real upstream products
 once per extension, invokes fresh current C7 verification for each public typed
-operation, compares function and module assembly, and executes current Gravity
+operation, compares function and module assembly, and executes current Uniform
 instructions through the existing exact runtime projection. Both normal and
 escaping String results preserve the original payload; seed throw transport is
 not called. Changed source/module/declaration/body, stale reports and altered
@@ -8802,13 +8802,13 @@ readiness or Clojure seed retirement.
 
 ### Canonical atomic catch lowering and runtime handling
 
-The current Gravity emitter consumes solved C7 handler records and canonical
+The current Uniform emitter consumes solved C7 handler records and canonical
 Bool, String, Symbol and Keyword types. It rejoins handler order, original
 source clauses, binder identities/scopes/types and handler-body ownership.
 Quoted Symbol payloads use the solved inert quoted-DATA record; source spelling
 alone is not authority. Handler binders extend only their own body environment.
 
-The Gravity runtime evaluates the protected instruction once and selects the
+The Uniform runtime evaluates the protected instruction once and selects the
 first matching atomic handler only for thrown control. Normal and rejected
 control bypass handlers. A selected handler's throw bypasses sibling handlers
 and can reach an outer try. False matches Bool; nil does not. Payloads retain
@@ -8841,7 +8841,7 @@ release support or seed retirement.
 
 ### Canonical immutable symbol-let lowering
 
-The Gravity emitter now consumes C6 lexical-binding records and C7 inferred
+The Uniform emitter now consumes C6 lexical-binding records and C7 inferred
 local-binding facts. Each binding joins its source vector/name/initializer,
 ordinal, original scope, prior-visible IDs, immutable binder and type fact.
 Initializers lower under the outer and preceding bindings; a new binder is
@@ -8900,7 +8900,7 @@ support or seed retirement.
 
 ### Canonical direct same-module calls
 
-The Gravity emitter now lowers fixed-arity direct calls between current-C7-
+The Uniform emitter now lowers fixed-arity direct calls between current-C7-
 accepted named functions in one acyclic module. Canonical call/edge records,
 operator binding, declaration/function/body identities, argument order, C7
 constraints and call facts determine the target. Qualified references to the
@@ -8909,7 +8909,7 @@ Arguments with type `Never` make the call non-returning without changing the
 callee's normal return declaration. Existing source and thrown-type facts are
 retained; effect/profile authority stays pending.
 
-The Gravity runtime carries the closed plan's function table and active call
+The Uniform runtime carries the closed plan's function table and active call
 path explicitly through one private evaluator/helper implementation. Legacy
 entrypoints remain thin empty-context compatibility calls. Target shape,
 parameter uniqueness, arity and active cycles reject before argument effects.
@@ -8962,7 +8962,7 @@ The focused batch passed twelve tests/750 assertions. These are ordinary
 development results, not authoritative migration or whole-language completion.
 The failed and interrupted attempts below retain their original status.
 
-The current Gravity lowerer and local runtime implement sequential loop
+The current Uniform lowerer and local runtime implement sequential loop
 initialization, left-to-right recur arguments evaluated in the old environment,
 and simultaneous slot replacement. Canonical C6 target/binding/transfer records
 and C7 slot/constraint rows are consumed without changing the public lowering
@@ -8977,8 +8977,8 @@ was corrected to inspect the raw helper result, with a positive index check.
 These counts overlap earlier batches and are not additive.
 
 The first real composition failed: one test, 25 passed assertions, one failure
-and one error. The unchanged `loop-recur-types.gravity` case completed; the
-new `local-runtime-loop.gravity` input was rejected by C7 before lowering, and
+and one error. The unchanged `loop-recur-types.uform` case completed; the
+new `local-runtime-loop.uform` input was rejected by C7 before lowering, and
 the remaining ten inputs did not run. Its diagnostic was `C7-ANNOTATION`,
 `:unsupported-throwing-body-operation`, with actual operation `:loop`.
 Throws and handlers activate a source-error graph whose operation subset
@@ -8995,8 +8995,8 @@ propagation and independent handler reconstruction negatives. Four affected
 lowering/orchestration tests/170 assertions also pass. These batches overlap
 earlier coverage and are not additive. Independent review accepted the changed
 implementation for composition. That second run completed the unchanged loop
-and new main `.gravity` fixtures, including loop/throw/catch execution, then
-stopped on `local-runtime-loop-decimal.gravity`: `C7-VERIFY` reported
+and new main `.uform` fixtures, including loop/throw/catch execution, then
+stopped on `local-runtime-loop-decimal.uform`: `C7-VERIFY` reported
 `:stale-b47-identity-preimage` before lowering. Its aggregate remains failed
 (99 passed assertions, one failure, one error); paired `.qst` and negative
 inputs were not reached. The mismatch was traced to the host exporter converting
@@ -9008,7 +9008,7 @@ checks are unchanged. The focused actual-helper/C7 kernel passed 27 assertions;
 two affected lowering/orchestration tests passed 67 assertions. These normalized
 controls are not authenticated source evidence. Independent review accepted the
 correction and the remaining-input selector, which constructs the other ten
-inputs freshly without replaying the two successful nondecimal `.gravity`
+inputs freshly without replaying the two successful nondecimal `.uform`
 cases. Those earlier successes retain their pre-correction snapshot attribution;
 they are not final-current authoritative identities. That remaining-input run
 was interrupted: its JVM is gone, its timing receipt is absent, and no final
@@ -9037,7 +9037,7 @@ whole-runtime compilation or authoritative migration.
 
 ### Canonical function-target recur execution
 
-The current Gravity emitter and runtime now lower and execute fixed-arity
+The current Uniform emitter and runtime now lower and execute fixed-arity
 function recur using the original C6 function target, ordered parameter bindings,
 explicit known C7 parameter slots and transfer ledger. Recur arguments run
 left-to-right in the old environment. A matching backedge replaces all parameters
@@ -9158,7 +9158,7 @@ excluded. Verification still compares the complete recomputed result.
 
 ### Checked i64 subtraction in the experimental bootstrap library
 
-The existing SH-22 Gravity library now executes binary `:checked-sub-i64` under
+The existing SH-22 Uniform library now executes binary `:checked-sub-i64` under
 STD1/STD5/D8. Both operands must be integers in i64 range; pre-operation guards
 reject overflow. For negative right operands, the accepted result is computed
 through result-minus-one followed by one, avoiding the seed builtin's internal
@@ -9184,7 +9184,7 @@ library revision and must be renewed only for an actual admission decision.
 
 ### Checked i64 multiplication in the experimental bootstrap library
 
-The same SH-22 Gravity leaf now executes binary `:checked-mul-i64` under
+The same SH-22 Uniform leaf now executes binary `:checked-mul-i64` under
 STD1/STD5/SAFE9/D8. Integer family/range checks precede zero handling and four
 sign-quadrant quotient thresholds; divisors are nonzero and MIN/-1 is never
 formed. Actual multiplication occurs only after the guard. The paired cases
@@ -9458,7 +9458,7 @@ was introduced here.
 
 ## Current Baseline
 
-The repository has a working Clojure stage0, Gravity-authored compiler source
+The repository has a working Clojure stage0, Uniform-authored compiler source
 models, bounded stage2/stage3 application paths, and authenticated operation
 slices through selected C, LLVM, and Wasm paths. The current governing evidence
 still records:
@@ -9470,7 +9470,7 @@ still records:
 Consequently, proof records, source inventories, public `check` bridges, and a
 stage3 application demonstration do not by themselves complete a slice below.
 A slice completes only when its named behavior is executed by the claimed
-Gravity implementation and passes its exit gate.
+Uniform implementation and passes its exit gate.
 
 ## Uniform Slice Gate
 
@@ -9478,9 +9478,9 @@ Every slice from `SH-03` onward must satisfy all applicable items below before
 it changes to `complete`:
 
 1. The governing documents and exact claimed subset are named.
-2. The implementation is executable Gravity behavior, not only a source model,
+2. The implementation is executable Uniform behavior, not only a source model,
    manifest, proof record, fixture classifier, or Clojure implementation.
-3. At least one real accepted `.gravity` input and its co-canonical `.qst`
+3. At least one real accepted `.uform` input and its co-canonical `.qst`
    input traverse the slice.
 4. At least one real rejected input per rejection family produces a stable
    structured diagnostic with the actual source path and no raw host exception.
@@ -9505,10 +9505,10 @@ stage comparison, reproducible rebuild, and compiler-lineage evidence.
 The bounded host-authored Darwin launcher is tracked as a prerequisite for the
 P15-S23 native/runtime boundary, not as completion of a self-hosting slice. Its
 development-verification node is `stage0-p15-native-launcher-prerequisite` and
-runs `clojure -J-Xmx1g -M:test --namespace gravity.p15-native-launcher-test`
+runs `clojure -J-Xmx1g -M:test --namespace uniform.p15-native-launcher-test`
 with Xmx1g, a 600-second timeout, fresh/no-resume execution, and
 `authority: none`. The parent verifier owns the canonical
-`/private/tmp/gravity-sh07-heavy.lock` (`exclusive: true`, `capacity: 1`,
+`/private/tmp/uniform-sh07-heavy.lock` (`exclusive: true`, `capacity: 1`,
 `lock_owner: runner`) and records the observed process-tree resource receipt.
 The node binds the launcher source, exact test, five C fixtures, and
 `docs/artifacts/phase-15/native-launcher/p15-s23-darwin-launcher-primitive.edn`,
@@ -9531,10 +9531,10 @@ The bounded native runtime provider is tracked as a narrow internal
 prerequisite, not as a completed self-hosting slice or general native-target
 support. It has two parallel fixed profiles. The fast
 `stage0-p15-native-runtime-provider-contract-prerequisite` uses the exact
-`gravity.self-hosting.sh07-iteration-cache-runner` command with explicit source
+`uniform.self-hosting.sh07-iteration-cache-runner` command with explicit source
 and test paths, `--fail-fast`, ten ordered vars (artifact preflight first),
 `--max-cache-entries 1`, Xmx1g, and a strict 180-second timeout. It owns the
-four shared C/Gravity/test/artifact inputs and the exact 22 legacy fixtures
+four shared C/Uniform/test/artifact inputs and the exact 22 legacy fixtures
 (26 primary inputs), with an expected 10-test/235-assertion profile.
 
 The authenticated
@@ -9548,11 +9548,11 @@ IDs place contract before packet binding for shared changes. Explicit
 `--check` closes only the selected profile plus the orchestrator; `--all`
 includes both.
 
-Both use `/private/tmp/gravity-sh07-heavy.lock` with `lock_owner: runner`,
+Both use `/private/tmp/uniform-sh07-heavy.lock` with `lock_owner: runner`,
 `exclusive: true`, `capacity: 1`, and the observed process-tree receipt. Their
 exact shared tool closure is `deps.edn`, the iteration-cache runner, the
 self-hosting runner, `bootstrap.clj`, the packet binder, and its six direct
-Gravity dependencies. Shared inputs, the binder, and eager namespace-load
+Uniform dependencies. Shared inputs, the binder, and eager namespace-load
 helpers select both profiles; old fixtures select only contract, and the four
 authenticated fixtures select only packet binding. Existing bootstrap and
 six-helper consumers retain their prior Stage0/Stage3/Stage4 routes in addition
@@ -9561,12 +9561,12 @@ replay without replacing genuine helper ownership. No M0, proof, public,
 self-hosted, release, seedless, or containment authority is implied by either
 provider profile.
 
-The manifest binds exactly `GRAVITY_P15_NATIVE_RUNTIME_REQUIRED=1`. Without the
+The manifest binds exactly `UNIFORM_P15_NATIVE_RUNTIME_REQUIRED=1`. Without the
 marker, a direct namespace run retains its unsupported-platform/no-claim skip;
 the focused verifier supplies the marker and fails if the ARM64 macOS
 Clang/file toolchain is unavailable. Each profile independently performs a
 bounded no-follow, strict-UTF8, single-form artifact read with identity/size
-checks and current C/Gravity/test hashes; packet binding also validates its
+checks and current C/Uniform/test hashes; packet binding also validates its
 adapter and four authenticated fixtures. The artifact's current source-only
 census is 15 tests/305 assertions. The prior ae9f 13-test/303-assertion
 receipt, timings, RSS, hashes, and attempt history are explicitly historical
@@ -9590,33 +9590,33 @@ Status meanings:
 | `SH-00` | Stabilize the current authenticated Wasm comparison work and restore a clean baseline | none | complete | The current bounded C11-C14-B1-B4 comparison path is committed, externally executed, adversarially reviewed, and the worktree is clean. |
 | `SH-01` | Establish parallel-safe module and test ownership boundaries | `SH-00` | complete | Central routing, compiler modules, target modules, fixtures, tests, generated evidence, and coverage accounting have explicit single owners; new tests no longer require unrelated edits to the monolithic bootstrap test file. |
 | `SH-02` | Generalize authenticated pass and artifact envelopes | `SH-00` | complete | One reusable contract verifies source revision, semantic inputs, preserved facts, artifact lineage, deterministic identity, graph bounds, and stale or substituted inputs across at least two different compiler stages. |
-| `SH-03` | Complete the bootstrap reader and literal policy | `SH-01`, `SH-02` | complete | The Gravity reader, rather than a Clojure reread, handles the complete claimed bootstrap syntax and literal subset with Unicode, newline, delimiter, abbreviation, metadata, extension, and malformed-literal diagnostics. |
-| `SH-04` | Complete syntax objects, hygiene, and origin chains | `SH-03` | complete | Gravity constructs and serializes syntax objects with stable identity, scopes, marks, metadata, source spans, generated origins, and adversarial graph validation. |
-| `SH-05` | Implement the bootstrap macroexpander in Gravity | `SH-04` | complete | Gravity expands the macro subset required by all compiler sources, preserves hygiene and origins, rejects phase/profile/capability violations, and matches accepted stage0 diagnostics. |
-| `SH-06` | Implement namespace and binding resolution in Gravity | `SH-05` | complete | Gravity resolves compiler namespaces, aliases, vars, lexical bindings, imports, visibility, cycles, and unresolved references for the complete bootstrap source set. |
-| `SH-07` | Implement core-form semantics and lowering in Gravity | `SH-06` | partial | Every core form required to compile the compiler lowers to a canonical core artifact with stable evaluation order, arity, mutation, recursion, exception, and pattern diagnostics. |
-| `SH-08` | Implement the bootstrap type checker in Gravity | `SH-07` | partial | Compiler sources receive genuine type facts for primitives, functions, collections, control flow, calls, records/unions, and required meta-programming values; ill-typed variants fail closed. |
-| `SH-09` | Implement effect, capability, and profile checking in Gravity | `SH-08` | partial | The compiler's `:meta` and release-target paths reject undeclared effects, missing authority, ambient access, hidden services, and illegal profile/target assumptions before backend lowering. |
-| `SH-10` | Implement ownership, lifetime, initialization, and memory checks in Gravity | `SH-08` | partial | The bootstrap subset has explicit ownership and memory facts, rejects invalid aliasing, use-after-move, uninitialized values, invalid escapes, and unsupported allocation regimes, and preserves facts into MIR. |
-| `SH-11` | Implement the safety and numeric-safety classifier in Gravity | `SH-09`, `SH-10` | partial | Each dangerous operation reaches exactly one D8 outcome; bounds, overflow, division, casts, unsafe islands, and residual checks are represented in checked core and diagnostics. |
-| `SH-12` | Implement MIR construction and verification in Gravity | `SH-11` | partial | Gravity builds verified C11 MIR for the whole bootstrap subset, including blocks, values, calls, branches, loops, errors, effects, ownership, safety facts, and source provenance; malformed MIR is rejected. The fixed Stage7 development lane checks the frozen 253,588-byte C11 source and defines a six-selector C10-to-MIR adapter batch (helper first, authenticated boundary last). The aggregate receipt at `target/validation/stage7-c11-post-native-3/receipt.json` passed non-authoritatively in 490866.529 ms under the canonical command-owned lock: source 3/62 (runner 298 ms, wrapper 6722.023 ms, peak 522,780,672 bytes), public 2/39 (runner 350265 ms, wrapper 359909.526 ms, peak 2,789,851,136 bytes), and the exact combined adapter 6/235 (runner 80730 ms, wrapper 86737.375 ms, peak 1,892,941,824 bytes). All exited 0 with no skipped selectors and `authority: fresh-command-pass-non-authoritative`. These measurements were fresh on the prior 6084-based composition; coordinator changes since then alter the exact Stage7 tool input `bootstrap/clojure/test/gravity/self_hosting_test_runner.clj`, so this is historical non-authoritative planning/performance evidence, not current admission evidence. It is not proof, reviewed attestation, scoped authority, or release evidence; no C11 proof candidate was rerun. The final exact seven-node rerun is pending coordinator C12/SH13 freeze. The earlier separate 1/53 helper and 5/182 suffix receipts are superseded planning evidence. |
+| `SH-03` | Complete the bootstrap reader and literal policy | `SH-01`, `SH-02` | complete | The Uniform reader, rather than a Clojure reread, handles the complete claimed bootstrap syntax and literal subset with Unicode, newline, delimiter, abbreviation, metadata, extension, and malformed-literal diagnostics. |
+| `SH-04` | Complete syntax objects, hygiene, and origin chains | `SH-03` | complete | Uniform constructs and serializes syntax objects with stable identity, scopes, marks, metadata, source spans, generated origins, and adversarial graph validation. |
+| `SH-05` | Implement the bootstrap macroexpander in Uniform | `SH-04` | complete | Uniform expands the macro subset required by all compiler sources, preserves hygiene and origins, rejects phase/profile/capability violations, and matches accepted stage0 diagnostics. |
+| `SH-06` | Implement namespace and binding resolution in Uniform | `SH-05` | complete | Uniform resolves compiler namespaces, aliases, vars, lexical bindings, imports, visibility, cycles, and unresolved references for the complete bootstrap source set. |
+| `SH-07` | Implement core-form semantics and lowering in Uniform | `SH-06` | partial | Every core form required to compile the compiler lowers to a canonical core artifact with stable evaluation order, arity, mutation, recursion, exception, and pattern diagnostics. |
+| `SH-08` | Implement the bootstrap type checker in Uniform | `SH-07` | partial | Compiler sources receive genuine type facts for primitives, functions, collections, control flow, calls, records/unions, and required meta-programming values; ill-typed variants fail closed. |
+| `SH-09` | Implement effect, capability, and profile checking in Uniform | `SH-08` | partial | The compiler's `:meta` and release-target paths reject undeclared effects, missing authority, ambient access, hidden services, and illegal profile/target assumptions before backend lowering. |
+| `SH-10` | Implement ownership, lifetime, initialization, and memory checks in Uniform | `SH-08` | partial | The bootstrap subset has explicit ownership and memory facts, rejects invalid aliasing, use-after-move, uninitialized values, invalid escapes, and unsupported allocation regimes, and preserves facts into MIR. |
+| `SH-11` | Implement the safety and numeric-safety classifier in Uniform | `SH-09`, `SH-10` | partial | Each dangerous operation reaches exactly one D8 outcome; bounds, overflow, division, casts, unsafe islands, and residual checks are represented in checked core and diagnostics. |
+| `SH-12` | Implement MIR construction and verification in Uniform | `SH-11` | partial | Uniform builds verified C11 MIR for the whole bootstrap subset, including blocks, values, calls, branches, loops, errors, effects, ownership, safety facts, and source provenance; malformed MIR is rejected. The fixed Stage7 development lane checks the frozen 253,588-byte C11 source and defines a six-selector C10-to-MIR adapter batch (helper first, authenticated boundary last). The aggregate receipt at `target/validation/stage7-c11-post-native-3/receipt.json` passed non-authoritatively in 490866.529 ms under the canonical command-owned lock: source 3/62 (runner 298 ms, wrapper 6722.023 ms, peak 522,780,672 bytes), public 2/39 (runner 350265 ms, wrapper 359909.526 ms, peak 2,789,851,136 bytes), and the exact combined adapter 6/235 (runner 80730 ms, wrapper 86737.375 ms, peak 1,892,941,824 bytes). All exited 0 with no skipped selectors and `authority: fresh-command-pass-non-authoritative`. These measurements were fresh on the prior 6084-based composition; coordinator changes since then alter the exact Stage7 tool input `bootstrap/clojure/test/uniform/self_hosting_test_runner.clj`, so this is historical non-authoritative planning/performance evidence, not current admission evidence. It is not proof, reviewed attestation, scoped authority, or release evidence; no C11 proof candidate was rerun. The final exact seven-node rerun is pending coordinator C12/SH13 freeze. The earlier separate 1/53 helper and 5/182 suffix receipts are superseded planning evidence. |
 | `SH-13` | Close functions, calls, recursion, and control flow through MIR | `SH-12` | partial | Multiple functions with typed parameters and results, direct and indirect calls required by the compiler, recursion, branches, loops, joins, and error exits execute through verified MIR. The fixed Stage8 development graph adds a 512 MiB C12 source-shape gate, one cache-affine six-selector C11-domain evidence batch at 8 GiB, and one 2 GiB public C12 selector. All are automatic non-authoritative development checks on the canonical capacity-one lock; there is no C12 proof node, and the exact combined graph still requires a fresh post-composition run. |
 | `SH-14` | Close compiler-required data, layout, and allocation through MIR | `SH-12` | queued | The bootstrap subset can construct and access the strings, symbols, keywords, tuples, records, variants, maps, sets, vectors, and bounded mutable storage used by the compiler with explicit layout and allocation facts. |
-| `SH-15` | Complete compiler diagnostics as Gravity data | `SH-13`, `SH-14` | partial | All bootstrap-stage rejection families originate from Gravity diagnostic construction and preserve stable ids, facts, spans, origin chains, severity, and remediation across stage comparison. |
-| `SH-16` | Implement required MIR optimization passes in Gravity | `SH-15` | partial | Gravity executes the passes needed by the bootstrap compiler, verifies declared preserved/invalidated/regenerated facts, and never erases a check without surviving proof or a residual runtime check. The fixed evidence-only Stage9 graph runs the two C13 source-shape selectors at 512 MiB, then four cache-affine C12-to-C13 boundary selectors at 8 GiB. C13/SH16 changes do not force Stage8 production; both nodes are automatic non-authoritative checks with no proof, public, lowering, optimization-credit, self-hosting, or release claim. Historical direct-command measurements are 2/41 in 1.187 seconds at 111,738,880-byte peak RSS and 4/69 in 60.797 seconds at 1,602,322,432-byte peak RSS; they are not current wrapper receipts, and a composed receipt-bearing run remains pending. |
+| `SH-15` | Complete compiler diagnostics as Uniform data | `SH-13`, `SH-14` | partial | All bootstrap-stage rejection families originate from Uniform diagnostic construction and preserve stable ids, facts, spans, origin chains, severity, and remediation across stage comparison. |
+| `SH-16` | Implement required MIR optimization passes in Uniform | `SH-15` | partial | Uniform executes the passes needed by the bootstrap compiler, verifies declared preserved/invalidated/regenerated facts, and never erases a check without surviving proof or a residual runtime check. The fixed evidence-only Stage9 graph runs the two C13 source-shape selectors at 512 MiB, then four cache-affine C12-to-C13 boundary selectors at 8 GiB. C13/SH16 changes do not force Stage8 production; both nodes are automatic non-authoritative checks with no proof, public, lowering, optimization-credit, self-hosting, or release claim. Historical direct-command measurements are 2/41 in 1.187 seconds at 111,738,880-byte peak RSS and 4/69 in 60.797 seconds at 1,602,322,432-byte peak RSS; they are not current wrapper receipts, and a composed receipt-bearing run remains pending. |
 | `SH-17` | Complete the target-lowering and backend interface boundary | `SH-16` | partial | A verified, authenticated, target-independent MIR artifact is accepted by a reusable C14/B1 interface that selects a declared target, ABI, runtime, providers, and artifact policy without source reinterpretation. The fixed Stage10 development graph runs a 22-selector static admission batch, one automatic direct carrier-mutation discriminator, an independent one-selector SH25 inventory node, and a three-selector SH25/SH26 fixture-consumer branch. The costly packet-substitution matrix remains manual and follows direct mutation in one cache-affine JVM. All nodes are non-authoritative; historical W1 measurements guide resource bounds but do not establish current admission, proof, attestation, release, or generalized performance claims. |
 | `SH-18` | Emit and run one complete native compiler target | `SH-17` | queued | A genuine `:native` program containing typed arguments, arithmetic, functions, collections, and explicit stdout lowers through C or LLVM to an independently verified and executed native artifact. |
 | `SH-19` | Implement the minimal self-hosting runtime subset | `SH-11`, `SH-17` | queued | Startup, panic/error reporting, bounded allocation or explicit no-allocation paths, strings/bytes, file reads required by the compiler, stdout/stderr, and process exit are provided through declared effects and capabilities outside Clojure. |
-| `SH-20` | Implement release-grade artifact emission and provenance | `SH-17` | partial | Gravity emits objects/executables, source maps, manifests, compiler identities, dependency graphs, safety summaries, and canonical provenance consumable by independent tools. |
+| `SH-20` | Implement release-grade artifact emission and provenance | `SH-17` | partial | Uniform emits objects/executables, source maps, manifests, compiler identities, dependency graphs, safety summaries, and canonical provenance consumable by independent tools. |
 | `SH-21` | Make the compiler source legal and executable under `:meta` | `SH-15`, `SH-17`, `SH-19` | queued | Every authoritative compiler module compiles under the declared `:meta` contract with no ambient filesystem, network, shell, registry, or undeclared host authority. |
-| `SH-22` | Implement the bootstrap standard-library core | `SH-13`, `SH-14`, `SH-19` | queued | The Gravity implementations of collections, text, numeric helpers, errors, IO wrappers, artifact data, and compiler meta-programming helpers needed by the compiler pass conformance and safe-wrapper gates. |
-| `SH-23` | Implement the bootstrap package and hermetic build subset | `SH-20`, `SH-21`, `SH-22` | queued | Gravity reads the project/lock inputs, resolves the fixed bootstrap dependency graph, enforces build effects and capabilities, and deterministically builds compiler components without Clojure orchestration. |
-| `SH-24` | Implement the self-hosted compiler driver and CLI subset | `SH-18`, `SH-19`, `SH-20`, `SH-23` | queued | A Gravity executable owns source loading, pass orchestration, diagnostics, target selection, artifact writing, `check`, `compile`, and the compiler-internal verification commands needed for bootstrap. |
-| `SH-25` | Compile every authoritative compiler component with Gravity | `SH-21`, `SH-22`, `SH-24` | queued | The Gravity compiler builds the reader, syntax, macro, analyzer, checked-core, MIR, optimizer, lowering, backend, diagnostic, runtime-subset, standard-library-subset, and package/build components from their Gravity sources. |
-| `SH-26` | Rebuild the complete bootstrap compiler with the prior Gravity stage | `SH-25` | blocked | Stage N compiles the complete stage N+1 compiler and its required runtime/library/build components without invoking Clojure in the candidate compiler, runtime, or build path. |
+| `SH-22` | Implement the bootstrap standard-library core | `SH-13`, `SH-14`, `SH-19` | queued | The Uniform implementations of collections, text, numeric helpers, errors, IO wrappers, artifact data, and compiler meta-programming helpers needed by the compiler pass conformance and safe-wrapper gates. |
+| `SH-23` | Implement the bootstrap package and hermetic build subset | `SH-20`, `SH-21`, `SH-22` | queued | Uniform reads the project/lock inputs, resolves the fixed bootstrap dependency graph, enforces build effects and capabilities, and deterministically builds compiler components without Clojure orchestration. |
+| `SH-24` | Implement the self-hosted compiler driver and CLI subset | `SH-18`, `SH-19`, `SH-20`, `SH-23` | queued | A Uniform executable owns source loading, pass orchestration, diagnostics, target selection, artifact writing, `check`, `compile`, and the compiler-internal verification commands needed for bootstrap. |
+| `SH-25` | Compile every authoritative compiler component with Uniform | `SH-21`, `SH-22`, `SH-24` | queued | The Uniform compiler builds the reader, syntax, macro, analyzer, checked-core, MIR, optimizer, lowering, backend, diagnostic, runtime-subset, standard-library-subset, and package/build components from their Uniform sources. |
+| `SH-26` | Rebuild the complete bootstrap compiler with the prior Uniform stage | `SH-25` | blocked | Stage N compiles the complete stage N+1 compiler and its required runtime/library/build components without invoking Clojure in the candidate compiler, runtime, or build path. |
 | `SH-27` | Prove stage equivalence and deterministic fixed-point behavior | `SH-26` | blocked | Two clean rebuilds and the stage N/stage N+1 comparison pass the declared artifact, manifest, diagnostic, conformance, runtime-output, IR-modulo-id, and reviewed-delta modes. |
 | `SH-28` | Close trusting-trust, provenance, and TCB evidence | `SH-27` | blocked | Diverse or independently anchored rebuild evidence, acyclic compiler lineage, environment/lock/build identities, SBOM, signatures, revocation checks, unsafe audit, and a TCB delta show the Clojure seed outside the release boundary. |
-| `SH-29` | Emit and verify the public seedless Gravity release | `SH-28` | blocked | The public `gravity` binary builds and verifies the compiler, runtime subset, standard-library subset, package/build path, and release executable; full bootstrap conformance passes; final artifacts record `:full-language-compiler-self-hosted? true`, `:clojure-seed-retired? true`, and `:clojure-seed-boundary? false`. |
+| `SH-29` | Emit and verify the public seedless Uniform release | `SH-28` | blocked | The public `uniform` binary builds and verifies the compiler, runtime subset, standard-library subset, package/build path, and release executable; full bootstrap conformance passes; final artifacts record `:full-language-compiler-self-hosted? true`, `:clojure-seed-retired? true`, and `:clojure-seed-boundary? false`. |
 
 Count: 30 slices (`SH-00` through `SH-29`). The first self-hosting claim is
 permitted only after all 30 are complete. A task may be implemented early, but
@@ -9684,7 +9684,7 @@ truly exhausted goal-wide alternatives require an evidence-backed frontier to
 Deus, naming the exact owner/action/wake event. The denied advisory wake/handoff
 must not be retried, transferred or made a global gate. No daemon, filler
 inventory or new cadence follows. The old coordinator hourly task is PAUSED;
-Gravity Progress reporting is unchanged. Deus decides review/integration and
+Uniform Progress reporting is unchanged. Deus decides review/integration and
 the local executor performs only delegated operations.
 
 At `0067e9418de992900a95cd47d016029af62ff99c`, Core completed the allocated
@@ -9909,7 +9909,7 @@ commit count:
 
 ```text
 complete slices / 30
-executable Gravity-owned slices / 30
+executable Uniform-owned slices / 30
 slices with Clojure in their claimed execution boundary / 30
 blocked slices / 30
 ```
@@ -9922,7 +9922,7 @@ Retained reviewed accounting after `SH-06` (not renewed by these increments):
 
 ```text
 complete slices: 7 / 30
-executable Gravity-owned slices: 6 / 30
+executable Uniform-owned slices: 6 / 30
 slices with Clojure in their claimed execution boundary: 7 / 30
 blocked slices: 4 / 30
 highest continuous completed prefix: SH-00 through SH-06
@@ -9930,7 +9930,7 @@ highest continuous completed prefix: SH-00 through SH-06
 
 `SH-02` credit is intentionally bounded to envelopes whose explicit reference
 closure has at most 128 nodes, 128 edges, and shortest-discovery depth 64. The
-Gravity module owns descriptor validation, semantic template construction, and
+Uniform module owns descriptor validation, semantic template construction, and
 fresh template replay for both C13 and B1. Canonical encoding, SHA-256 request
 resolution, identity equality enforcement, source reads, and final contextual
 reconstruction remain in the declared Clojure stage0 boundary; `SH-02` does not
@@ -9938,11 +9938,11 @@ retire that seed or claim release-signature or verifier-correctness proof.
 
 `SH-03` credit is bounded to the bootstrap reader and literal subset exercised
 by its co-canonical fixture matrix and authoritative reader-source proof. The
-Gravity reader owns Unicode-scalar decoding, newline and delimiter structure,
+Uniform reader owns Unicode-scalar decoding, newline and delimiter structure,
 the ordered token stream, recursive form graph, bootstrap literals,
 abbreviations, metadata, registered `inst` and `uuid` extensions, bounded
 semantic-value reconstruction, and structured rejection. The public read, C2,
-C3, P15, and check ingress consumes the authenticated Gravity result without a
+C3, P15, and check ingress consumes the authenticated Uniform result without a
 second target-source read. The Clojure stage0 boundary still owns the initial
 byte snapshot, compiler-plan execution, canonical digest resolution, the C2
 compatibility adapter, central routing, and final artifact construction. The
@@ -9954,7 +9954,7 @@ readiness.
 
 `SH-04` credit is bounded to the syntax-object, hygiene, metadata, source-span,
 generated-origin, serialization, and graph-validation subset exercised by its
-co-canonical fixture matrix. The Gravity syntax module constructs and verifies
+co-canonical fixture matrix. The Uniform syntax module constructs and verifies
 the claimed products, preserves deferred ratio descriptors and exact SH-03/P15
 reader lineage, and emits checkout-path-neutral syntax and artifact identities
 while retaining actual paths in provenance. The SH-03 descriptor is freshly
@@ -9968,7 +9968,7 @@ self-hosting, seed retirement, package refresh, or release readiness.
 
 `SH-05` credit is bounded to the compiler-required `defn` expansion subset
 executed across the 36 authoritative compiler modules and their measured 1,276
-top-level function definitions. The Gravity macro module owns expansion
+top-level function definitions. The Uniform macro module owns expansion
 recipes, hygiene marks, generated origins, build-effect and capability policy,
 ordered expansion traces, and all ten structured C4 rejection families. Exact
 stage0 body comparison, both source extensions, path-neutral identities,
@@ -9986,12 +9986,12 @@ release readiness remain outside this credit.
 
 `SH-06` credit is bounded to the namespace and binding resolution subset
 executed across the measured 41-path authoritative compiler-source cohort and the
-co-canonical accepted/rejected fixture matrix. The Gravity
-`gravity.resolution` module owns namespace, alias, import, var, lexical
+co-canonical accepted/rejected fixture matrix. The Uniform
+`uniform.resolution` module owns namespace, alias, import, var, lexical
 binding, visibility, shadowing, dependency-cycle, profile, target, capability,
 and foreign-boundary policy; deterministic binding and product identities; and
 all ten structured C5 rejection families. Fresh authenticated SH-05 input,
-exact Gravity replay, complete resolution-product reconstruction,
+exact Uniform replay, complete resolution-product reconstruction,
 checkout-path-neutral identities with actual-path provenance, substitution and
 mutation rejection, public C6 consumption, and bounded serialization passed.
 The largest measured authentic artifact contained 19,445,399 carrier nodes at
@@ -10011,7 +10011,7 @@ packaged CLI refresh, or release readiness.
 
 `SH-07` remains partial. Its source-level authenticated evidence now covers all
 42 authoritative compiler modules, including the complete bootstrap reader
-source. For that reader source's earlier gate, Gravity consumes the authentic
+source. For that reader source's earlier gate, Uniform consumes the authentic
 SH-06 fragment, binding, and resolution products for 22,209 forms in 298
 fragments, lowers 20
 qualified definitions and 30 qualified calls, and preserves 24 quoted forms as
@@ -10029,15 +10029,15 @@ each generated product is checked before downstream recursive hashing,
 verification, or use. Stable path-neutral core identities, actual-path
 provenance, fresh digest resolution, replay, and altered input, graph, binding,
 resolution, template, digest, and resolved-product rejection are required by
-the authoritative proof. The Gravity C6 core-lowering source is also covered
+the authoritative proof. The Uniform C6 core-lowering source is also covered
 directly: its 9,109 source bytes authenticate into 7 fragments containing 348
 forms, 289 bindings including 27 local bindings, and 13 resolutions, then lower
 to 220 canonical core nodes with 7 definitions and no calls, references, or
 keyword lookups. Its cache-free authoritative proof passed with 32,888 carrier
 nodes at depth 8, width 348, and 498,205 UTF-8 scalar bytes; co-canonical
-`.gravity` and `.qst` inputs retain equal semantic identities and distinct
+`.uform` and `.qst` inputs retain equal semantic identities and distinct
 actual-path provenance. This independent zero-lookup source does not broaden
-the existing nine-module, 63-lookup B16 cohort. The Gravity L2 core-language
+the existing nine-module, 63-lookup B16 cohort. The Uniform L2 core-language
 semantics source is covered by the same path: its 17,557 bytes authenticate
 into 9 fragments containing 600 forms, 286 bindings including 24 local
 bindings, and 15 resolutions, then lower to 465 canonical core nodes with 9
@@ -10061,7 +10061,7 @@ are likewise ordinary resolved symbol calls with zero keyword-lookup products.
 The cache-free proof passed with 29,439 request carrier nodes at depth 17,
 width 270, and 432,437 UTF-8 scalar bytes. The source remains explicitly
 compatibility-only: it grants no authentication credit, does not supply the
-authoritative syntax result, and retains the `gravity.bootstrap.syntax` route.
+authoritative syntax result, and retains the `uniform.bootstrap.syntax` route.
 The C5 compatibility source adds 4,154 authenticated bytes with the same
 4-fragment, 232-form, 270-binding, 70-resolution structure as C4. It lowers to
 201 canonical core nodes with 4 definitions, 31 calls, 50 references, 13
@@ -10069,7 +10069,7 @@ conditionals, and 3 functions. Its 11 `get` operators are ordinary resolved
 calls with zero keyword-lookup products. Its cache-free proof passed with
 29,163 request carrier nodes at depth 17, width 270, and 428,299 UTF-8 scalar
 bytes. The source remains compatibility-only, denies authentication and
-authoritative resolution credit, and retains the `gravity.resolution` route.
+authoritative resolution credit, and retains the `uniform.resolution` route.
 The C15 diagnostics source adds 6,580 authenticated bytes in 5 fragments
 containing 218 forms, 279 bindings including 17 local bindings, and 9
 resolutions. It lowers to 122 canonical core nodes with 5 definitions, 2
@@ -10142,12 +10142,12 @@ The bounded first-order function-typing integration then passed 24 tests and
 in 723.332 seconds with 3.627 GB sampled peak resident memory. It consumes
 the host-validated B47 report and digest boundary, reconstructs definitions,
 fixed-arity functions, direct calls, local bindings, and recursion products in
-Gravity, emits path-neutral type identities with retained provenance, and
+Uniform, emits path-neutral type identities with retained provenance, and
 rejects altered lineage and results. That revision proved a first-order
 function, local, and call typing slice, not complete C7 or SH-08: higher-order
 functions, complete
 recursive annotation inference, records, unions, protocols, generics, casts,
-dynamic/layout/schema/ownership legality, public routing, native Gravity digest
+dynamic/layout/schema/ownership legality, public routing, native Uniform digest
 verification, and seed retirement remain pending. The later proof-traversal
 deduplication changed a shared bootstrap fingerprint without changing this C7
 source; a fresh checkpoint-v2 replay is therefore pending before completion or
@@ -10193,8 +10193,8 @@ is node-order independent, recursive and external B47 edges remain distinct
 and identity-bound, and recursive constraints are shared by the typed core,
 top-level result, and semantic identity. The combined cheap gate passed 18
 selected vars and 330 assertions. Separate authenticated boundary vars passed
-the bool higher-order `.gravity` case with 41 assertions and the string
-self-recursive `.gravity` case with 36 assertions, one cold carrier each; the
+the bool higher-order `.uform` case with 41 assertions and the string
+self-recursive `.uform` case with 36 assertions, one cold carrier each; the
 paired `.qst` files were checked only for byte parity. These are current-runtime
 non-authoritative integration results. Zero-arity recursion, transformed or
 literal recursive arguments, nonliteral bases, multiple recursive calls or
@@ -10239,7 +10239,7 @@ adapter preserves
 `[:pending-sh09]` thrown effects, recomputes the existing C8 legality kernel,
 keeps physical path provenance out of semantic identity, and rejects altered
 upstream identities, facts, requests, or results. Four synthetic tests passed
-64 assertions, and one authenticated `.gravity` function-typed boundary passed
+64 assertions, and one authenticated `.uform` function-typed boundary passed
 27 assertions in 65.918 seconds with one cold carrier; its `.qst` twin was not
 built. These are non-authoritative development results. A fresh source-bound
 C8 proof candidate then completed at commit `871cd14` in 877.765 seconds of
@@ -10293,7 +10293,7 @@ colliding digest results, and keeps physical provenance outside semantic
 identity. Coordinator digest resolution remains shape-checked and explicitly
 non-authoritative. Four synthetic adapter tests passed 32 assertions, the
 existing kernel passed 424 assertions, and the combined C9-to-C10 lane passed
-five tests and 147 assertions in 69.470 seconds with one cold `.gravity`
+five tests and 147 assertions in 69.470 seconds with one cold `.uform`
 carrier; its `.qst` twin was byte-parity evidence only. These are
 non-authoritative development results. A historical source-bound-derived proof
 candidate for a preceding source revision completed in 505.045 seconds of
@@ -10341,7 +10341,7 @@ after sequential proof, result, and whole-core digest resolution. The generic
 classifier still rejects load requests, and runtime-checked, unsafe,
 nonpersistent, aggregate, and effectful load families remain pending. Its
 current cross-stage development receipt is the five-test, 147-assertion lane
-above; the final authenticated `.gravity` boundary took 61.220 seconds, used
+above; the final authenticated `.uform` boundary took 61.220 seconds, used
 one cold carrier, and did not build `.qst`. Fresh source-bound-derived proof
 candidates for the three frozen sources completed at commit `e27757e` with
 stable context, checked output contracts, exit zero, no timeout, and empty
@@ -10796,7 +10796,7 @@ request contains 1,015,002 carrier nodes at depth 32, maximum width 15,213,
 executable scalar charge; every unchanged B16 bound
 passes. The isolated authentic acceptance, core, altered-replay, and paired
 rejection proof passed in 2,953.89 seconds with 5,054,251,008 maximum resident
-bytes and no swaps. The independent cross-root `.gravity`/`.qst` parity proof
+bytes and no swaps. The independent cross-root `.uform`/`.qst` parity proof
 passed in 5,391.18 seconds with 5,778,669,568 maximum resident bytes and no
 swaps. The final cache-free authoritative process passed every contract check
 in 4,780.74 seconds with artifact identity
@@ -10825,7 +10825,7 @@ rejection passed in 292.57 seconds with 3,904,782,336 maximum resident bytes
 and no swaps. The authentic source, core, altered-replay, and paired rejection
 proof passed with 2,439.17 CPU seconds, 5,763,072,000 maximum resident bytes,
 and no swaps; its 37,764.43-second wall record includes host suspension. The
-cross-root `.gravity`/`.qst` parity proof passed with 4,019.39 CPU seconds,
+cross-root `.uform`/`.qst` parity proof passed with 4,019.39 CPU seconds,
 5,173,477,376 maximum resident bytes, and no swaps; its 30,169.85-second wall
 record likewise includes host suspension. The final cache-free authoritative
 process passed every contract check in 2,885.68 seconds with artifact identity
@@ -10837,7 +10837,7 @@ runtime, effect, capability, identity, and provenance boundaries, and rejects
 missing or altered packet facts through structured diagnostics. Complete B1
 MIR and domain-IR coverage, production backend execution, object or executable
 emission, external target execution, backend conformance completion, public
-Gravity routing, Clojure seed retirement, SH-07 completion, and SH-17
+Uniform routing, Clojure seed retirement, SH-07 completion, and SH-17
 completion remain pending.
 The B3 LLVM backend source adds 86,185 authenticated bytes in 83 fragments
 containing 7,072 forms, 692 bindings, and 2,762 resolutions. Its calibrated
@@ -10855,7 +10855,7 @@ reconstruction, and altered-MIR/lowering rejection passed in 682.65 seconds
 with 3,973,185,536 maximum resident bytes and no swaps. The authentic source,
 core, altered-replay, and paired rejection proof passed in 1,545.84 seconds
 with 4,406,362,112 maximum resident bytes and no swaps. The independent
-cross-root `.gravity`/`.qst` parity proof passed in 2,411.56 seconds with
+cross-root `.uform`/`.qst` parity proof passed in 2,411.56 seconds with
 4,782,587,904 maximum resident bytes and no swaps. The final cache-free
 authoritative process passed every contract check in 2,189.43 seconds with
 artifact identity
@@ -10870,11 +10870,11 @@ subsequent authenticated internal gate consumes only verified C11 MIR, preserves
 the C13/C14/B1/pass/fact/proof closure, emits an ARM64 Mach-O object and
 executable with the pinned Apple Clang/linker, inspects the result with `file`
 and `otool`, and executes the binary with the expected scalar exit code.
-Standalone accepted `.gravity`/`.qst` fixtures and declared-target rejection
+Standalone accepted `.uform`/`.qst` fixtures and declared-target rejection
 fixtures retain cross-root and extension evidence; target leakage and evidence
 tamper reject before Clang, and hostile publication rejects before the final
 artifact is visible. Complete B3 MIR and domain-IR coverage, a production or
-public LLVM target, backend conformance completion, public Gravity routing,
+public LLVM target, backend conformance completion, public Uniform routing,
 Clojure seed retirement, SH-07 completion, SH-17 completion, and self-hosting
 completion remain pending. The internal gate remains Clojure-seed-bound and
 records no public, release, whole-backend, or self-hosting credit.
@@ -10892,7 +10892,7 @@ charge; every unchanged B16 bound passes. The isolated exact census passed in
 420.52 seconds with 3,705,847,808 maximum resident bytes and no swaps. The
 authentic source, core, altered-replay, and paired rejection proof passed in
 1,731.80 seconds with 4,600,299,520 maximum resident bytes and no swaps. The
-independent cross-root `.gravity`/`.qst` parity proof passed in 2,612.74
+independent cross-root `.uform`/`.qst` parity proof passed in 2,612.74
 seconds with 4,819,746,816 maximum resident bytes and no swaps. Fresh bounded
 B4 construction, contextual verification, and altered-MIR, lowering, and raw
 Wasm rejection passed with 9 tests and 122 assertions; each alteration was
@@ -10919,7 +10919,7 @@ charge; every unchanged B16 bound passes. The isolated exact census passed in
 542.06 seconds with 3,733,536,768 maximum resident bytes and no swaps. The
 authentic source, core, altered-replay, and paired rejection proof passed in
 2,349.54 seconds with 4,543,021,056 maximum resident bytes and no swaps. The
-independent cross-root `.gravity`/`.qst` parity proof passed in 3,801.31 seconds
+independent cross-root `.uform`/`.qst` parity proof passed in 3,801.31 seconds
 with 4,851,482,624 maximum resident bytes and no swaps. The cache-free
 authoritative process passed every contract check in 3,527.56 seconds with
 artifact identity
@@ -10957,7 +10957,7 @@ The isolated census passed 9 tests and 193 assertions in 183.00 seconds with
 4,021,829,632 maximum resident bytes and no swaps. Authentic replay passed 9
 tests and 194 assertions in 545.56 seconds with 4,021,174,272 maximum resident
 bytes and no swaps, preserving the genuine reader products and rejecting an
-altered token stream. Cross-root `.gravity`/`.qst` parity passed 9 tests and
+altered token stream. Cross-root `.uform`/`.qst` parity passed 9 tests and
 191 assertions in 989.77 seconds with 4,023,549,952 maximum resident bytes and
 no swaps; semantic identity stayed path-neutral while actual paths remained in
 provenance. The final cache-free authoritative process passed every contract
@@ -10974,7 +10974,7 @@ The isolated census passed 10 tests and 105 assertions in 204.16 seconds with
 4,076,879,872 maximum resident bytes and no swaps. Authentic replay passed 10
 tests and 106 assertions in 775.98 seconds with 4,549,574,656 maximum resident
 bytes and no swaps, preserving the genuine package-build products and rejecting
-altered core data. Cross-root `.gravity`/`.qst` parity passed 10 tests and 103
+altered core data. Cross-root `.uform`/`.qst` parity passed 10 tests and 103
 assertions in 1,286.10 seconds with 4,366,024,704 maximum resident bytes and no
 swaps. The alternate-checkout proof preserved equal path-neutral identity while
 retaining distinct physical paths in component records, artifact requests,
@@ -10992,7 +10992,7 @@ The isolated census passed 10 tests and 77 assertions in 255.76 seconds with
 4,108,025,856 maximum resident bytes and no swaps. Authentic replay passed 10
 tests and 78 assertions in 811.91 seconds with 4,749,508,608 maximum resident
 bytes and no swaps, preserving all 64 ordered source roots and definitions and
-rejecting altered binding identity. Cross-root `.gravity`/`.qst` parity passed
+rejecting altered binding identity. Cross-root `.uform`/`.qst` parity passed
 10 tests and 75 assertions in 1,684.35 seconds with 4,326,227,968 maximum
 resident bytes and no swaps. The final cache-free authoritative process passed
 every contract check in 1,022.793 seconds with artifact identity
@@ -11009,7 +11009,7 @@ The isolated census passed 10 tests and 101 assertions in 318.15 seconds with
 4,025,204,736 maximum resident bytes and no swaps. Authentic replay passed 10
 tests and 102 assertions in 965.93 seconds with 4,868,505,600 maximum resident
 bytes and no swaps, preserving all 74 ordered source roots and definitions and
-rejecting altered binding identity. Cross-root `.gravity`/`.qst` parity passed
+rejecting altered binding identity. Cross-root `.uform`/`.qst` parity passed
 10 tests and 99 assertions in 1,840.12 seconds with 4,610,244,608 maximum
 resident bytes and no swaps. The final cache-free authoritative process passed
 every contract check in 1,137.379 seconds with artifact identity
@@ -11018,7 +11018,7 @@ every contract check in 1,137.379 seconds with artifact identity
 signature authority, verifier-correctness proof, self-hosted envelope
 execution, whole-language coverage, public routing, Clojure seed retirement,
 SH-07 completion, and self-hosting completion remain pending.
-The Gravity resolution source advances the authenticated compiler inventory to
+The Uniform resolution source advances the authenticated compiler inventory to
 39 of 41 modules. It adds 77,209 authenticated bytes in 97 fragments containing
 8,102 forms and 3,278 resolutions; its source hash is
 `sha256:001ef59741f17b98b37ee5bdb21e698cb1e6e56ce76c5f5fdd5f1fc9a4caeb56`.
@@ -11026,7 +11026,7 @@ The isolated census passed 10 tests and 105 assertions in 583.21 seconds with
 4,082,614,272 maximum resident bytes and no swaps. Authentic replay passed 10
 tests and 106 assertions in 1,578.96 seconds with 5,026,824,192 maximum resident
 bytes and no swaps, preserving all 97 ordered source roots and definitions and
-rejecting altered binding identity. Cross-root `.gravity`/`.qst` parity passed
+rejecting altered binding identity. Cross-root `.uform`/`.qst` parity passed
 10 tests and 103 assertions in 2,874.68 seconds with 5,472,419,840 maximum
 resident bytes and no swaps. The final cache-free authoritative process passed
 every contract check in 1,745.662 seconds with artifact identity
@@ -11043,7 +11043,7 @@ The isolated census passed 10 tests and 91 assertions in 739.56 seconds with
 4,070,670,336 maximum resident bytes and no swaps. Authentic replay passed 10
 tests and 92 assertions in 2,648.54 seconds with 6,381,010,944 maximum resident
 bytes and no swaps, preserving all 144 ordered source roots and definitions and
-rejecting altered binding identity. Cross-root `.gravity`/`.qst` parity passed
+rejecting altered binding identity. Cross-root `.uform`/`.qst` parity passed
 10 tests and 89 assertions in 5,051.26 seconds with 5,924,700,160 maximum
 resident bytes and no swaps. The final cache-free authoritative process passed
 every contract check in 3,137.484 seconds with artifact identity
@@ -11104,7 +11104,7 @@ historical module evidence rather than current-context authority.
 The additive bootstrap-hosted `sh07-core` command exposes the authenticated
 SH-07 artifact through the strict public source boundary without repointing the
 legacy `core` or compiler commands. Its dedicated executable gate passed 4
-tests and 72 assertions for accepted `.gravity` and `.qst` inputs, path-neutral
+tests and 72 assertions for accepted `.uform` and `.qst` inputs, path-neutral
 identity, distinct actual-path provenance, deterministic repeats, unrelated
 working directories, bootstrap-only and default stale-package bypasses,
 structured C6 rejection, extension policy, and malformed UTF-8 containment.
@@ -11240,7 +11240,7 @@ The unchanged engine's regression completed 302 assertions with 122 failures,
 exposing host exceptions, accidental acceptance/execution and failed tamper
 rejection; that failed result is retained. The same regression now passes all
 302 assertions. With existing invalid-MIR, recursion and runtime-bound controls,
-the focused batch passes 4 tests and 512 assertions. These original Gravity/QST
+the focused batch passes 4 tests and 512 assertions. These original Uniform/QST
 fixture constructors and the runtime test the normalized MIR boundary, not
 fresh authenticated SH-12 ingress, broader CFG support, SH-13 completion or
 authoritative migration. Public schemas and resource limits are unchanged.
@@ -11498,7 +11498,7 @@ check at `81ccfee4` passed all eight bridge tests plus the normalized branch
 control: 9 tests/2074 assertions in one invocation. With retained boundary
 6/11, this covers 15 distinct tests/2085 assertions, not additional behavior or
 a sum of repeated epochs. The direct raw-stage0/hosted-interpreter route does
-not execute the changed Gravity `conj` branch; the join alone does not prove
+not execute the changed Uniform `conj` branch; the join alone does not prove
 that the original results were invalid. No source proof was repeated.
 
 ### Original MIR selected-arm integer equality: executable increment
@@ -11716,9 +11716,9 @@ and bridge-test bytes unchanged. Its focused invocation passes all 16 tests/
 zero exceptions, maximum 250. The failed load epoch is not semantic evidence.
 
 These are original G/Q normalized constructors and supplied SH-12 checked-Core
-lexical witnesses, not actual C6/C10 adaptation. C6's `:gravity/*` type family
+lexical witnesses, not actual C6/C10 adaptation. C6's `:uniform/*` type family
 and truthiness nodes still require a separately validated adapter to this
-`:gravity.type/*` interface. Retained lexical attributes/source-form IDs do not
+`:uniform.type/*` interface. Retained lexical attributes/source-form IDs do not
 independently establish real source provenance. Fresh source ingress, native
 execution, whole compiler/helper behavior, SH-13 completion and authoritative
 migration remain outstanding. Consumers must account for the new normalized
@@ -11936,7 +11936,7 @@ fresh C11/C13 authentication, native execution, migration or release evidence.
 
 ### Closed C13-to-C14 integer equality: development increment
 
-The current Gravity C13 builder can translate one closed actual-MIR-shaped
+The current Uniform C13 builder can translate one closed actual-MIR-shaped
 entry `:integer-eq` to a Bool constant when both ordered references independently
 join earlier pure/proven-safe bounded-i64 literal producers. Repeated operands
 retain two occurrences. Source operation, result identity, source/fact tables,
@@ -11969,7 +11969,7 @@ exceptions, maximum 250. The 332 checks include identity fallback, original
 versus output/restored-report controls, malformed ingress and translation
 source/fact/DFG/delta/result tampering.
 
-These are supplied DATA through current Gravity semantic kernels and fresh
+These are supplied DATA through current Uniform semantic kernels and fresh
 independent reconstruction, not a fresh compiler/source build, authenticated
 public C11/C13/C14 packet or native execution. Current public source/pin/packet
 boundaries remain unrun and unchanged; no milestone, admission, migration or
@@ -12046,7 +12046,7 @@ source/pin renewal, LLVM tool/native, admission, migration or milestone claim.
 
 ### Pure host LLVM folded-Bool parity: development repair
 
-The host operation rejection gate now agrees with current Gravity B3 for the
+The host operation rejection gate now agrees with current Uniform B3 for the
 closed derived `:constant`/`:integer-eq` Bool case: actual empty Vector operands,
 exact payload keys, true presence and a Boolean value. Legacy literal and
 implicit-Nil behavior, earlier effects/capability/unsupported diagnostics and
@@ -12124,7 +12124,7 @@ the observed Clang record satisfies both assertions, with no subject change.
 The existing bounds were not increased. The tool identity does not pin the full
 Xcode engine, observed cleanup is not universal process containment, and the
 operational monitor is not a hard OS/RSS/filesystem limit. This is a tooling
-failure-preservation repair using handwritten C, not Gravity source-to-MIR or
+failure-preservation repair using handwritten C, not Uniform source-to-MIR or
 native compiler completion, authoritative migration, self-hosting or release.
 
 ### Typed List family predicate: development increment
@@ -12138,11 +12138,11 @@ carriers remain unsupported by this typed subset. No member, cardinality,
 nonempty or branch-refinement facts are inferred.
 
 Typed lowering emits the ordinary unary builtin call with its operand compiled
-once in non-tail position. The existing Gravity closed-plan evaluator now
+once in non-tail position. The existing Uniform closed-plan evaluator now
 dispatches `list?`, with no new helper/export and the same 55 functions.
 PersistentList and EmptyList values classify true; Cons and vector-sequence
 views classify false. Their admission as compiler DATA does not make them
-Gravity List values. Classification does not evaluate stored payloads or
+Uniform List values. Classification does not evaluate stored payloads or
 construct a collection; operand effects and control transfers are preserved.
 
 The first focused run completed 14 of 23 selected tests: 2,233 passing and five
@@ -12165,7 +12165,7 @@ assertions and two affected variables/715 assertions: 23 variables/3,478
 assertions across three selections. Unaffected green variables were not replayed.
 
 The one affected source invocation passed one test and 151 assertions
-(145 composition plus six loader checks). The accepted Gravity program's
+(145 composition plus six loader checks). The accepted Uniform program's
 three functions and 18 calls include 11 List predicates, three List
 constructors, one rest, one prepend, two local calls and four inert quotes.
 Original C7/C8 construction and verification, assembly's public C7 gate and

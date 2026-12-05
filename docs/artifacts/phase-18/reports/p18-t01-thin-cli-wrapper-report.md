@@ -9,11 +9,11 @@ Date: 2026-07-01
 - Proof artifact:
   `docs/artifacts/phase-18/cli/p18-t01-thin-cli-wrapper-proof.edn`
 - Public wrapper:
-  `bin/gravity`
+  `bin/uniform`
 - Explicit bootstrap recovery wrapper:
-  `bin/gravity-bootstrap`
+  `bin/uniform-bootstrap`
 - Clojure evidence command:
-  `clojure -M:gravity p18-t01-thin-cli-wrapper`
+  `clojure -M:uniform p18-t01-thin-cli-wrapper`
 - Automated validation:
   `clojure -M:test`
 
@@ -22,36 +22,36 @@ The proof artifact id is
 
 ## Command Proof
 
-`bin/gravity --version` reports:
+`bin/uniform --version` reports:
 
 ```text
 :bootstrap-hosted? true
 :seedless-release? false
-:delegates-to "clojure -M:gravity"
+:delegates-to "clojure -M:uniform"
 ```
 
-`bin/gravity help` lists `check`, `run`, `compile`, and artifact command
+`bin/uniform help` lists `check`, `run`, `compile`, and artifact command
 forwarding.
 
-`bin/gravity check examples/hello.gravity` prints:
+`bin/uniform check examples/hello.uform` prints:
 
 ```text
-gravity stage0 check passed: hello.main
+uniform stage0 check passed: hello.main
 ```
 
-`bin/gravity run examples/hello.gravity` prints:
+`bin/uniform run examples/hello.uform` prints:
 
 ```text
-Hello Gravity
+Hello Uniform
 ```
 
-`bin/gravity compile examples/hello.gravity` emits a stage0 hosted artifact
-with kind `:gravity/stage0-hosted-artifact`.
+`bin/uniform compile examples/hello.uform` emits a stage0 hosted artifact
+with kind `:uniform/stage0-hosted-artifact`.
 
-`bin/gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.gravity`
+`bin/uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.uform`
 fails through the wrapper with stable diagnostic `L2-BUILTIN-ARITY`.
 
-`bin/gravity --assert-seedless-release` fails with stable diagnostic
+`bin/uniform --assert-seedless-release` fails with stable diagnostic
 `P18T01001`, proving the thin wrapper cannot be claimed as the final seedless
 release artifact.
 

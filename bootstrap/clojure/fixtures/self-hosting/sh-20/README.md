@@ -1,6 +1,6 @@
 # SH-20 Artifact Bundle Leaf Fixtures
 
-This directory contains an early executable Gravity-owned artifact bundle
+This directory contains an early executable Uniform-owned artifact bundle
 builder plus co-canonical accepted and rejected descriptor fixtures.
 
 The engine validates exact normalized schemas for lowercase SHA-256 digest

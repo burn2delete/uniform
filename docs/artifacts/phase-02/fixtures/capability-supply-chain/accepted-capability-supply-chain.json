@@ -4,21 +4,21 @@
     "SAFE10",
     "SAFE14"
   ],
-  "package": "gravity.app",
+  "package": "uniform.app",
   "module": "app.main",
   "profile": ":hosted",
   "target": ":wasm",
   "capability_checks": [
     {
       "id": "cap-http-client",
-      "package_id": "gravity.app",
+      "package_id": "uniform.app",
       "version": "0.1.0",
       "requested_capability": ":http/client",
-      "provider_id": "gravity.net/fetch",
+      "provider_id": "uniform.net/fetch",
       "grant_id": "grant/http-client",
       "denied_policy_layer": null,
       "dependency_path": [
-        "gravity.app"
+        "uniform.app"
       ],
       "scope": {
         "hosts": [
@@ -31,7 +31,7 @@
       "phase": ":runtime",
       "active_profile": ":hosted",
       "source_span": {
-        "source": "src/app.gravity",
+        "source": "src/app.uform",
         "line": 18,
         "column": 5
       },
@@ -75,7 +75,7 @@
       ],
       "provider_selection_records": [
         {
-          "provider_id": "gravity.net/fetch",
+          "provider_id": "uniform.net/fetch",
           "version": "1.0.0",
           "selection": ":package-manifest"
         }
@@ -103,7 +103,7 @@
       ],
       "runtime_capability_check_records": [
         {
-          "provider_id": "gravity.net/fetch",
+          "provider_id": "uniform.net/fetch",
           "failure_behavior": "(Result Err CapabilityDenied)"
         }
       ],
@@ -120,14 +120,14 @@
   ],
   "package_checks": [
     {
-      "id": "pkg-gravity-app",
-      "package_id": "gravity.app",
+      "id": "pkg-uniform-app",
+      "package_id": "uniform.app",
       "version": "0.1.0",
       "dependency_path": [
-        "gravity.app"
+        "uniform.app"
       ],
       "source_span": {
-        "source": "package.gravity",
+        "source": "package.uform",
         "line": 1,
         "column": 1
       },
@@ -143,7 +143,7 @@
       "postinstall_declared": true,
       "package_safety_manifests": [
         {
-          "package": "gravity.app",
+          "package": "uniform.app",
           "version": "0.1.0",
           "runtime_capabilities": [
             ":http/client"
@@ -156,9 +156,9 @@
       ],
       "lockfile_dependency_graph_records": [
         {
-          "lockfile": "gravity.lock",
+          "lockfile": "uniform.lock",
           "dependencies": [
-            "gravity.net@1.0.0"
+            "uniform.net@1.0.0"
           ],
           "status": ":pinned"
         }
@@ -193,21 +193,21 @@
       "generated_artifact_provenance": [
         {
           "artifact": "schema/user",
-          "generator": "gravity.schema",
+          "generator": "uniform.schema",
           "source_digest": "sha256:user-schema",
           "output_digest": "sha256:user-schema-artifact"
         }
       ],
       "signature_attestation_records": [
         {
-          "package": "gravity.app",
+          "package": "uniform.app",
           "signature": ":verified",
           "attestation": ":accepted"
         }
       ],
       "transitive_authority_diffs": [
         {
-          "update": "gravity.net 1.0.0",
+          "update": "uniform.net 1.0.0",
           "authority_change": ":none",
           "approval": ":not-required"
         }

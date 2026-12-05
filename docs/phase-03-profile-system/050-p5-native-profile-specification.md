@@ -11,7 +11,7 @@ The `:native` profile targets native applications, services, CLIs, engines,
 embedded-hosted runtimes, and high-performance compute on LLVM, C-like, native
 Wasm, or equivalent backends. It exposes explicit memory strategy, FFI, threads,
 atomics, SIMD, target layout, and optimization controls while preserving safe
-Gravity's no-undefined-behavior guarantee.
+Uniform's no-undefined-behavior guarantee.
 
 `:native` is the general systems profile. More constrained profiles such as
 `:firmware`, `:kernel`, and `:hardware` narrow it further.
@@ -170,16 +170,16 @@ chain, effect, capability, and proof id when relevant.
 
 ## Rejected Designs
 
-Gravity rejects making native code "safe C with nicer syntax" while inheriting C
+Uniform rejects making native code "safe C with nicer syntax" while inheriting C
 undefined behavior.
 
-Gravity rejects hidden heap allocation in no-alloc regions.
+Uniform rejects hidden heap allocation in no-alloc regions.
 
-Gravity rejects raw FFI as a safe API.
+Uniform rejects raw FFI as a safe API.
 
-Gravity rejects backend target features as implicit source semantics.
+Uniform rejects backend target features as implicit source semantics.
 
-Gravity rejects optimization without proof artifacts.
+Uniform rejects optimization without proof artifacts.
 
 ## Conformance Criteria
 

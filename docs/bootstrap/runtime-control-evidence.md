@@ -5,7 +5,7 @@
 D1/D2/D3/D8/D9, L2, C1/C15, R1/R4/R11/R12, BOOT8 and TEST2 govern
 this extraction. Move the existing map-entry lookup, recurrence failure facts,
 nontail-value check, generic builtin call sequencing and ordinary call
-sequencing from components00590/00593 into gravity.runtime. Preserve exact
+sequencing from components00590/00593 into uniform.runtime. Preserve exact
 lookup, evaluation, failure and authorization order through explicit late Vars.
 Bootstrap retains the recurrence class, source throw token, compiler-internal
 and external/module authorization, external execution, formatter and error
@@ -18,7 +18,7 @@ invocation scope and late function/data Vars. Outputs are the original map
 entry, value, recurrence refusal or call result. Runtime owns lookup and
 sequencing decisions and L2-RECUR-TARGET facts; supplied owners retain actual
 scope admission, compiler/external execution and diagnostic publication.
-Dependency direction remains clojure.core to gravity.runtime to Bootstrap.
+Dependency direction remains clojure.core to uniform.runtime to Bootstrap.
 
 ## Evidence obligations
 
@@ -40,7 +40,7 @@ integration. Scope publication grants no implementation or acceptance credit.
 
 ## Unsupported boundaries
 
-No canonical Gravity map/error/recurrence semantics, complete runtime or L2/
+No canonical Uniform map/error/recurrence semantics, complete runtime or L2/
 R4/R12/C15 conformance, untrusted operation ingress, plan authentication,
 capability grants, native/backend execution, performance, migration, release,
 self-hosting or seed retirement. Historical restricted routes, pins and guards
@@ -53,7 +53,7 @@ The five bodies now live in Runtime, with15 late function/data Var ports.
 Only public owner names, explicit dependency arguments and corresponding
 Bootstrap compatibility wrappers change. Complete reconstruction checks prove
 both modified components exactly; all31 retained Runtime forms and all other
-Bootstrap/Gravity source remain unchanged. Opaque recurrence representation,
+Bootstrap/Uniform source remain unchanged. Opaque recurrence representation,
 throw tokens, authorization and external execution retain their owners.
 
 Real paired fixtures compile and execute12 accepted cases and reject6 actual

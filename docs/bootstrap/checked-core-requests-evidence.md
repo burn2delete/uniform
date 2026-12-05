@@ -1,7 +1,7 @@
 # Checked-core request and reference boundary
 
 This increment moves the existing authenticated C5-to-Core request producer and
-semantic/digest-reference helpers into `gravity.checked-core`. D1, D2, D3, D9,
+semantic/digest-reference helpers into `uniform.checked-core`. D1, D2, D3, D9,
 L1, L2, C1-C6, C15, BOOT8 and TEST2 govern the boundary. The input is a C5
 artifact plus its lexical verification context and explicit Reader invocation;
 the output is the existing Core request data, identities and reference records.

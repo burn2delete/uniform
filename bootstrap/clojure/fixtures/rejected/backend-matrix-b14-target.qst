@@ -1,4 +1,0 @@
-(ns backend.matrix-b14-target
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:test-matrix {:fail :b14-target}}}))

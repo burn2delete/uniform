@@ -156,7 +156,7 @@ checks, followed by generic `EffectRequest`/`EffectResponse`, abort mode and
 assigned affine/replay statuses. Those checks do not demonstrate actual typed
 six-class interpretation or continuation lifecycle execution. The hosted effect
 graph copies declared function effects and lists granted build effects; its
-complete label is not inference or performed-work evidence. The later Gravity
+complete label is not inference or performed-work evidence. The later Uniform
 normalized effect kernel retains its actual bounded operation/identity checks;
 its source explicitly leaves transitive inference and handler analysis for later
 integration. The dated stage0 L6 receipt is historical and excludes production
@@ -529,8 +529,8 @@ change needs explicit review, not positional renumbering.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

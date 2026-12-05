@@ -3,7 +3,7 @@
 Status: active implementation track
 Date: 2026-08-08
 
-This document is the control point for completing Gravity as the designed
+This document is the control point for completing Uniform as the designed
 language, not only as the current staged proof surface. It supplements
 `docs/implementation-roadmap.md` and `docs/roadmap-capability-audit.md`; it
 does not replace the normative documents under `docs/`.
@@ -44,7 +44,7 @@ fixture counts; `--self-test` remains the focused overclaim guard.
 
 Do not mark any full-language task complete unless all of these are true:
 
-- a user can exercise the claimed capability through `gravity` or an explicitly
+- a user can exercise the claimed capability through `uniform` or an explicitly
   appropriate lower-stage command named by the task,
 - accepted fixtures exist and pass,
 - rejected fixtures exist and fail with stable diagnostics,
@@ -57,7 +57,7 @@ Do not mark any full-language task complete unless all of these are true:
   package, or bootstrap stage.
 
 For final language completion, lower-stage commands are not sufficient. The
-final proof must be produced by the self-hosted public `gravity` executable.
+final proof must be produced by the self-hosted public `uniform` executable.
 An absent command or runner, or a missing, skipped or unexecuted required case,
 means NOT ESTABLISHED. Conditional implementation wording is not a waiver of
 final execution. Build the real runner while feature implementation proceeds;
@@ -72,14 +72,14 @@ complete language, full conformance, or full self-hosting.
 Observed public surface on 2026-08-08 after the P08-T03 public check bridge
 refresh:
 
-- `bin/gravity check examples/core-app.qst` succeeds.
-- `bin/gravity run examples/core-app.gravity` succeeds.
-- `bin/gravity compile examples/core-app.qst -o target/audit-core-app-qst`
+- `bin/uniform check examples/core-app.qst` succeeds.
+- `bin/uniform run examples/core-app.uform` succeeds.
+- `bin/uniform compile examples/core-app.qst -o target/audit-core-app-qst`
   succeeds and emits an executable whose artifact preserves
   `examples/core-app.qst`.
-- Only 74 of 198 accepted `.gravity` or `.qst` fixtures under the current
-  examples, Clojure fixture, and Gravity bootstrap trees pass through
-  `bin/gravity check`.
+- Only 74 of 198 accepted `.uform` or `.qst` fixtures under the current
+  examples, Clojure fixture, and Uniform bootstrap trees pass through
+  `bin/uniform check`.
 - 124 accepted fixtures fail through the public binary.
 - 1720 rejected fixtures produce a rejection through the public binary, but
   1056 of those rejections are generic unsupported-source diagnostics
@@ -87,98 +87,98 @@ refresh:
   language features.
 - Only 664 rejected fixtures currently produce feature-specific public
   diagnostics.
-- `bin/gravity test` is implemented as a bootstrap-hosted current-public-subset
+- `bin/uniform test` is implemented as a bootstrap-hosted current-public-subset
   bridge. It runs 5 accepted public fixtures through `check`, `run`,
   `compile`, and executable execution, runs 32 rejected public fixtures through
-  stable diagnostics, preserves `.qst` and `.gravity` source paths/extensions
-  in artifacts and diagnostics, and rejects `bin/gravity test --full` with
+  stable diagnostics, preserves `.qst` and `.uform` source paths/extensions
+  in artifacts and diagnostics, and rejects `bin/uniform test --full` with
   `P18T04006`. It is not the final full-language conformance runner.
-- `bin/gravity self-host verify` is implemented as a fail-closed public
+- `bin/uniform self-host verify` is implemented as a fail-closed public
   verifier surface. It writes
   `docs/artifacts/phase-18/command/p18-t04-public-self-host-verify-command-proof.edn`,
-  preserves the current Gravity compiler source path and `.gravity` extension,
+  preserves the current Uniform compiler source path and `.uform` extension,
   and exits 1 with stable diagnostic `P18T04007` while P15 final seed
   retirement and P18 final release remain incomplete. It is not a successful
   self-hosting proof.
-- There are 34 Gravity-authored `.gravity` source files in
-  `bootstrap/gravity`: 33 stage1 source modules under `bootstrap/gravity/src`
-  plus the P15 compiler source at `bootstrap/gravity/p15_s23/compiler.gravity`.
+- There are 34 Uniform-authored `.uform` source files in
+  `bootstrap/uniform`: 33 stage1 source modules under `bootstrap/uniform/src`
+  plus the P15 compiler source at `bootstrap/uniform/p15_s23/compiler.uform`.
 - The Clojure bootstrap implementation remains a large seed and audit path.
 
 Current public accepted files:
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
-- `bootstrap/clojure/fixtures/accepted/core-semantics.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
+- `bootstrap/clojure/fixtures/accepted/core-semantics.uform`
 - `bootstrap/clojure/fixtures/accepted/core-semantics.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-interface.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-interface.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-interface.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-hosted-lowering.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-native-lowering.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-artifact-emission.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-conformance-test-plan.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-conformance-test-plan.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-conformance-test-plan.qst`
-- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.gravity`
+- `bootstrap/clojure/fixtures/accepted/backend-test-matrix.uform`
 - `bootstrap/clojure/fixtures/accepted/backend-test-matrix.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c13-optimization.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c14-lowering.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c15-diagnostics.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c16-incremental.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.qst`
-- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.gravity`
+- `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.uform`
 - `bootstrap/clojure/fixtures/accepted/compiler-c18-verification.qst`
-- `bootstrap/clojure/fixtures/accepted/hello.gravity`
-- `bootstrap/clojure/fixtures/accepted/macro-expansion.gravity`
+- `bootstrap/clojure/fixtures/accepted/hello.uform`
+- `bootstrap/clojure/fixtures/accepted/macro-expansion.uform`
 - `bootstrap/clojure/fixtures/accepted/macro-expansion.qst`
-- `bootstrap/clojure/fixtures/accepted/namespace-module.gravity`
+- `bootstrap/clojure/fixtures/accepted/namespace-module.uform`
 - `bootstrap/clojure/fixtures/accepted/namespace-module.qst`
-- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity`
+- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform`
 - `bootstrap/clojure/fixtures/accepted/runtime-managed-host.qst`
-- `bootstrap/clojure/fixtures/accepted/surface-syntax.gravity`
+- `bootstrap/clojure/fixtures/accepted/surface-syntax.uform`
 - `bootstrap/clojure/fixtures/accepted/surface-syntax.qst`
-- `language/compiler/src/gravity/backend/b7_mlir_backend_design.gravity`
-- `language/compiler/src/gravity/backend/b8_gpu_backend_design.gravity`
-- `language/compiler/src/gravity/backend/b9_hdl_backend_design.gravity`
-- `language/compiler/src/gravity/backend/b10_workflow_graph_backend_design.gravity`
-- `language/compiler/src/gravity/backend/b11_query_relational_backend_design.gravity`
-- `language/compiler/src/gravity/backend/b12_mobile_backend_design.gravity`
-- `language/compiler/src/gravity/compiler/l2_core_language_semantics.gravity`
-- `examples/core-app.gravity`
+- `language/compiler/src/uniform/backend/b7_mlir_backend_design.uform`
+- `language/compiler/src/uniform/backend/b8_gpu_backend_design.uform`
+- `language/compiler/src/uniform/backend/b9_hdl_backend_design.uform`
+- `language/compiler/src/uniform/backend/b10_workflow_graph_backend_design.uform`
+- `language/compiler/src/uniform/backend/b11_query_relational_backend_design.uform`
+- `language/compiler/src/uniform/backend/b12_mobile_backend_design.uform`
+- `language/compiler/src/uniform/compiler/l2_core_language_semantics.uform`
+- `examples/core-app.uform`
 - `examples/core-app.qst`
-- `examples/hello.gravity`
+- `examples/hello.uform`
 - `examples/hello.qst`
-- `examples/nontrivial-app.gravity`
+- `examples/nontrivial-app.uform`
 
 The current release surface therefore supports only the accepted executable
 surface listed above plus a small rejected-diagnostic set. It does not prove
@@ -187,7 +187,7 @@ the full designed language described by the 240 normative documents.
 ## Gap Summary
 
 The full-language gap is not a single missing command. It is the absence of a
-complete Gravity-authored compiler, runtime, standard library, package/build
+complete Uniform-authored compiler, runtime, standard library, package/build
 path, tooling-facing compiler surface, conformance harness, and release path
 that can execute the whole designed language and reject invalid programs with
 stable diagnostics.
@@ -199,12 +199,12 @@ The main gaps are:
 - most rejected fixtures do not reach their owning feature diagnostics through
   the public binary,
 - many existing artifacts are scaffold or Clojure-backed proof metadata rather
-  than outputs from an executable Gravity implementation,
-- the public binary exposes only a bootstrap-hosted current-subset `gravity
+  than outputs from an executable Uniform implementation,
+- the public binary exposes only a bootstrap-hosted current-subset `uniform
   test` bridge, not full conformance or self-host verification,
 - the compiler, runtime, standard library, package/build system, tooling
-  surfaces, and release path are not yet proven to be authored in Gravity and
-  built by Gravity across the full designed surface,
+  surfaces, and release path are not yet proven to be authored in Uniform and
+  built by Uniform across the full designed surface,
 - final `:clojure-seed-boundary? false` is not proven for the whole compiler,
   runtime, standard library, package/build path, and release executable through
   the self-hosted public binary.
@@ -266,12 +266,12 @@ not claim full completion before the dependency proof exists.
    artifacts, and proof commands.
 2. Replace generic public-binary unsupported-source outcomes with the real
    compiler path for the next narrow language slice.
-3. Move implementation ownership from Clojure into Gravity-authored compiler,
+3. Move implementation ownership from Clojure into Uniform-authored compiler,
    runtime, and standard-library sources.
 4. Keep the Clojure bootstrap as a shrinking seed and audit path until the
    self-hosted binary proves it is outside product behavior.
 5. After each slice, run `clojure -M:test`,
-   `clojure -M tools/validate_gravity_docs.clj`, `git diff --check`, and the
+   `clojure -M tools/validate_uniform_docs.clj`, `git diff --check`, and the
    capability-specific proof commands.
 6. Record evidence only after the commands pass.
 
@@ -285,8 +285,8 @@ Tasks:
 
 - [x] `FL-P00-T00` Audit the current public surface honestly.
   - Subtasks:
-    - Count accepted fixtures that pass through `bin/gravity check`.
-    - Count accepted fixtures that fail through `bin/gravity check`.
+    - Count accepted fixtures that pass through `bin/uniform check`.
+    - Count accepted fixtures that fail through `bin/uniform check`.
     - Count rejected fixtures that reach feature-specific diagnostics.
     - Count rejected fixtures that only reach generic unsupported-source
       diagnostics.
@@ -303,7 +303,7 @@ Tasks:
     - Mark scaffold-only coverage separately from executable coverage.
     - Add a fail-closed report for any requirement with no executable owner.
   - Proof gate:
-    - `gravity check` or lower-stage coverage command emits the matrix.
+    - `uniform check` or lower-stage coverage command emits the matrix.
     - At least one accepted and one rejected coverage fixture proves missing
       ownership is detected.
     - Tests assert that scaffold-only coverage cannot mark a feature complete.
@@ -330,23 +330,23 @@ Dependencies: `FL-P00-T01`.
 Tasks:
 
 - [ ] `FL-P01-T01` Implement the full source-unit and reader surface in
-  Gravity.
+  Uniform.
   - Subtasks:
-    - Preserve `.qst` and `.gravity` as co-canonical source extensions.
+    - Preserve `.qst` and `.uform` as co-canonical source extensions.
     - Preserve actual input paths and extensions in source units, diagnostics,
       source maps, artifacts, packages, and proof reports.
     - Implement reader legality for all L1 forms described by the phase 01
       documents.
-    - Add accepted `.qst` and `.gravity` parity fixtures for each reader
+    - Add accepted `.qst` and `.uform` parity fixtures for each reader
       family.
     - Add rejected fixtures for malformed source, invalid delimiters, invalid
       literals, and invalid source-unit identity.
   - Proof gate:
-    - `gravity check` accepts all reader accepted fixtures.
-    - `gravity check` rejects all reader negative fixtures with stable L1
+    - `uniform check` accepts all reader accepted fixtures.
+    - `uniform check` rejects all reader negative fixtures with stable L1
       diagnostics.
     - Provenance records preserve original extensions for equivalent `.qst`
-      and `.gravity` inputs.
+      and `.uform` inputs.
 - [ ] `FL-P01-T02` Implement syntax objects, macros, namespaces, modules, and
   core lowering as executable compiler behavior.
   - Subtasks:
@@ -360,8 +360,8 @@ Tasks:
     - Add rejected fixtures for capture, unresolved names, invalid exports,
       invalid macro effects, invalid pattern coverage, and invalid dispatch.
   - Proof gate:
-    - `gravity check` and `gravity run` prove accepted core-language fixtures.
-    - `gravity compile` and generated executables prove representative core
+    - `uniform check` and `uniform run` prove accepted core-language fixtures.
+    - `uniform compile` and generated executables prove representative core
       features.
     - Diagnostics are stable and include related spans where required.
 - [ ] `FL-P01-T03` Implement typed core, effects, memory model, compile-time
@@ -376,7 +376,7 @@ Tasks:
     - Add accepted and rejected conformance fixtures for every L5 through L19
       feature family.
   - Proof gate:
-    - Public `gravity check`, `gravity run`, and `gravity compile` no longer
+    - Public `uniform check`, `uniform run`, and `uniform compile` no longer
       reject accepted phase 01 fixtures with `P18T06004`.
     - Rejected fixtures reach their owning L5 through L19 diagnostics.
 
@@ -407,7 +407,7 @@ Tasks:
     - Add negative fixtures for missing metadata, illicit transfers, stale
       borrows, unauthorized boundary flows, and unsafe wrapper violations.
   - Proof gate:
-    - `gravity compile` preserves safety metadata in generated artifacts.
+    - `uniform compile` preserves safety metadata in generated artifacts.
     - Generated executables preserve residual runtime checks where required.
 
 ## Phase 03 - Profile System
@@ -427,7 +427,7 @@ Tasks:
     - Reject cross-profile edges, missing profile requirements, and target
       incompatibilities.
   - Proof gate:
-    - `gravity check` accepts and rejects the full profile compliance suite.
+    - `uniform check` accepts and rejects the full profile compliance suite.
     - Artifacts record profile identity and compatibility decisions.
 - [ ] `FL-P03-T02` Integrate profile rules with effects, capabilities,
   packages, tooling, and release records.
@@ -463,7 +463,7 @@ Tasks:
     - Add reproducible benchmark inputs and target fingerprints.
     - Block release claims whose performance evidence is missing or stale.
   - Proof gate:
-    - `gravity compile` emits optimization and residual-check records for
+    - `uniform compile` emits optimization and residual-check records for
       representative programs.
 
 ## Phase 05 - Mathematical And Elementary Function System
@@ -481,9 +481,9 @@ Tasks:
       configured numeric modes as required.
     - Reject implicit narrowing, missing numeric modes, and unauthorized
       floating behavior.
-    - Add accepted/rejected `.qst` and `.gravity` parity fixtures.
+    - Add accepted/rejected `.qst` and `.uform` parity fixtures.
   - Proof gate:
-    - `gravity run` and compiled executables match semantic expectations for
+    - `uniform run` and compiled executables match semantic expectations for
       representative numeric programs.
 - [ ] `FL-P05-T02` Implement EFIR, EML, certified approximations, interval
   proofs, symbolic rewriting, and math conformance.
@@ -504,7 +504,7 @@ Dependencies: `FL-P01-T03`, `FL-P02-T02`, `FL-P03-T02`, `FL-P05-T02`.
 
 Tasks:
 
-- [ ] `FL-P06-T01` Implement the canonical D1/C1 pipeline in Gravity.
+- [ ] `FL-P06-T01` Implement the canonical D1/C1 pipeline in Uniform.
   - Subtasks:
     - Implement reader, syntax, macro expansion, core AST, name resolution,
       type checking, effect checking, profile validation, capability
@@ -516,7 +516,7 @@ Tasks:
     - Reject backend attempts to consume raw source or runtime attempts to
       legalize rejected code.
   - Proof gate:
-    - `gravity check` and `gravity compile` drive accepted fixtures through the
+    - `uniform check` and `uniform compile` drive accepted fixtures through the
       real pass pipeline, not a basename whitelist.
 - [ ] `FL-P06-T02` Implement stable diagnostics, incremental compilation,
   plugin/pass APIs, and pass verification.
@@ -537,7 +537,7 @@ Tasks:
     - Lower representative programs to at least the initial release target with
       verified target eligibility.
   - Proof gate:
-    - `gravity compile` emits runnable artifacts and source/debug maps for
+    - `uniform compile` emits runnable artifacts and source/debug maps for
       representative programs from every earlier feature family.
 
 ## Phase 07 - Backend Architecture
@@ -557,7 +557,7 @@ Tasks:
     - Reject incomplete manifests, target leaks, unchecked null flow, and
       missing artifact conformance.
   - Proof gate:
-    - Generated executables from `gravity compile` run successfully.
+    - Generated executables from `uniform compile` run successfully.
 - [ ] `FL-P07-T02` Implement release-target backend coverage.
   - Subtasks:
     - Pick the initial release backend from the normative target policy.
@@ -586,11 +586,11 @@ Tasks:
     - Reject hidden services, missing grants, unchecked FFI, and observability
       sinks without authority.
   - Proof gate:
-    - `gravity run` and generated executables exercise runtime services
+    - `uniform run` and generated executables exercise runtime services
       through real capability checks.
 - [ ] `FL-P08-T02` Replace Clojure instruction-runner product behavior.
   - Subtasks:
-    - Move runtime execution for product code into Gravity-authored runtime
+    - Move runtime execution for product code into Uniform-authored runtime
       modules.
     - Keep Clojure only as a seed/audit path until final retirement.
   - Proof gate:
@@ -613,7 +613,7 @@ Tasks:
     - Require accepted and rejected fixtures for every domain claim.
     - Reject broad replacement claims without evidence.
   - Proof gate:
-    - `gravity compile` emits domain artifacts and fallback records for
+    - `uniform compile` emits domain artifacts and fallback records for
       representative domain programs.
 
 ## Phase 10 - Schema, Data, And Interop
@@ -634,7 +634,7 @@ Tasks:
     - Reject schema weakening, canonical hash omissions, raw ABI pointers,
       config secret exposure, and missing artifact evidence.
   - Proof gate:
-    - `gravity check`, `gravity run`, and `gravity compile` exercise accepted
+    - `uniform check`, `uniform run`, and `uniform compile` exercise accepted
       interop fixtures and stable rejected diagnostics.
 
 ## Phase 11 - AI And Agentic Programming
@@ -655,7 +655,7 @@ Tasks:
       workflows, cross-tenant memory, untrusted AI output, and prompt-injection
       escalation.
   - Proof gate:
-    - The real `gravity test` or conformance runner actually executes and
+    - The real `uniform test` or conformance runner actually executes and
       deterministically replays the required AI/workflow fixtures. An absent
       runner or unexecuted required case means NOT ESTABLISHED.
 
@@ -678,7 +678,7 @@ Tasks:
       network inputs, missing unsafe metadata, missing provenance, implicit
       host targets, and noncanonical signatures.
   - Proof gate:
-    - `gravity compile` and package/build commands emit reproducible artifacts
+    - `uniform compile` and package/build commands emit reproducible artifacts
       with provenance, SBOM, and signatures for representative programs.
 
 ## Phase 13 - Tooling And Developer Experience
@@ -691,14 +691,14 @@ Tasks:
 
 - [ ] `FL-P13-T01` Implement CLI command surfaces over real compiler behavior.
   - Subtasks:
-    - Implement `gravity check`, `gravity run`, `gravity compile`, and
-      `gravity run-compiled` for every released source feature family.
-    - Implement and expose the real Gravity-native conformance runner through
-      `gravity test` or the actual equivalent self-hosted public command;
+    - Implement `uniform check`, `uniform run`, `uniform compile`, and
+      `uniform run-compiled` for every released source feature family.
+    - Implement and expose the real Uniform-native conformance runner through
+      `uniform test` or the actual equivalent self-hosted public command;
       missing runner execution leaves this requirement NOT ESTABLISHED.
-    - Add `gravity self-host verify` or equivalent when self-hosting
+    - Add `uniform self-host verify` or equivalent when self-hosting
       verification exists.
-    - Ensure `.qst` and `.gravity` are accepted everywhere a Gravity source
+    - Ensure `.qst` and `.uform` are accepted everywhere a Uniform source
       file is accepted, with no deprecation or compatibility warnings.
   - Proof gate:
     - Public command contract tests prove accepted, rejected, compile, and
@@ -711,7 +711,7 @@ Tasks:
     - Reject unsafe autofixes, stale docs, redaction leaks, hidden registry
       capability diffs, source-origin loss, and check elision without evidence.
   - Proof gate:
-    - Tooling fixtures use the same compiler outputs as `gravity check`.
+    - Tooling fixtures use the same compiler outputs as `uniform check`.
 
 ## Phase 14 - Testing, Verification, And Conformance
 
@@ -732,9 +732,9 @@ Tasks:
   - Proof gate:
     - The conformance suite fails if any released feature only has scaffold
       coverage.
-- [ ] `FL-P14-T02` Implement Gravity-native test execution.
+- [ ] `FL-P14-T02` Implement Uniform-native test execution.
   - Subtasks:
-    - Provide `gravity test` or equivalent only when it runs real
+    - Provide `uniform test` or equivalent only when it runs real
       conformance tasks.
     - Use the same stable diagnostics and provenance records as public
       `check`, `run`, and `compile`.
@@ -763,18 +763,18 @@ public-binary proof closes them together.
 
 Tasks:
 
-- [ ] `FL-P15-T01` Move compiler sources into Gravity-authored implementation
+- [ ] `FL-P15-T01` Move compiler sources into Uniform-authored implementation
   modules.
   - Subtasks:
-    - Replace Clojure compiler logic slice by slice with Gravity-authored
+    - Replace Clojure compiler logic slice by slice with Uniform-authored
       source.
     - Keep Clojure as a shrinking seed/audit path with explicit provenance.
     - Add stage comparison tests for accepted outputs and rejected diagnostics.
   - Proof gate:
-    - Gravity-authored compiler sources compile the next compiler stage.
+    - Uniform-authored compiler sources compile the next compiler stage.
 - [ ] `FL-P15-T02` Prove reproducible self-host rebuild.
   - Subtasks:
-    - Use the Gravity-built compiler to rebuild itself.
+    - Use the Uniform-built compiler to rebuild itself.
     - Use the rebuilt compiler to rerun the full conformance suite.
     - Compare accepted outputs, rejected diagnostics, artifacts, source maps,
       package metadata, provenance, SBOM, signing records, and release records
@@ -801,16 +801,16 @@ Dependencies: `FL-P01-T03`, `FL-P02-T02`, `FL-P03-T02`, `FL-P08-T01`,
 
 Tasks:
 
-- [ ] `FL-P16-T01` Implement standard-library modules in Gravity.
+- [ ] `FL-P16-T01` Implement standard-library modules in Uniform.
   - Subtasks:
     - Implement library APIs, safe wrappers, profile support, compatibility
       records, versioning, documentation, and conformance fixtures.
     - Add accepted and rejected fixtures for every standard-library API family.
     - Preserve unsafe audit metadata and profile/capability restrictions.
   - Proof gate:
-    - `gravity run` and generated executables exercise representative
+    - `uniform run` and generated executables exercise representative
       standard-library programs.
-    - Standard-library sources are built by Gravity for the self-host path.
+    - Standard-library sources are built by Uniform for the self-host path.
 
 ## Phase 17 - Governance And Evolution
 
@@ -842,33 +842,33 @@ Dependencies: all previous full-language tasks.
 Tasks:
 
 - [ ] `FL-P18-T01` Replace the current narrow public binary with the real
-  self-hosted public `gravity` executable.
+  self-hosted public `uniform` executable.
   - Subtasks:
     - Route public `check`, `run`, `compile`, `run-compiled`, test, and
       self-host verification commands through the real compiler/runtime path.
     - Remove basename-whitelist behavior for language acceptance.
-    - Preserve co-canonical `.qst` and `.gravity` support indefinitely.
+    - Preserve co-canonical `.qst` and `.uform` support indefinitely.
     - Preserve source paths/extensions in diagnostics, source maps, package
       metadata, artifact provenance, proof reports, and release records.
   - Proof gate:
-    - Public `gravity` accepts the full accepted conformance suite.
-    - Public `gravity` rejects the full negative conformance suite with stable
+    - Public `uniform` accepts the full accepted conformance suite.
+    - Public `uniform` rejects the full negative conformance suite with stable
       diagnostics.
 - [ ] `FL-P18-T02` Produce final release evidence from the self-hosted public
   binary.
   - Subtasks:
-    - Run `gravity check` over the full accepted conformance suite.
-    - Run `gravity run` for representative executable programs from every
+    - Run `uniform check` over the full accepted conformance suite.
+    - Run `uniform run` for representative executable programs from every
       implemented feature family.
-    - Run `gravity compile ... -o ...` for representative programs from every
+    - Run `uniform compile ... -o ...` for representative programs from every
       implemented feature family.
     - Run generated executables successfully.
-    - Reject every negative conformance fixture through `gravity check` or
-      `gravity compile` with stable diagnostics.
-    - Actually run required final conformance through `gravity test` or the
+    - Reject every negative conformance fixture through `uniform check` or
+      `uniform compile` with stable diagnostics.
+    - Actually run required final conformance through `uniform test` or the
       equivalent self-hosted public runner. Missing commands/runners and
       skipped or unexecuted required cases mean NOT ESTABLISHED.
-    - Run `gravity self-host verify` or equivalent self-host verification.
+    - Run `uniform self-host verify` or equivalent self-host verification.
     - Record provenance, SBOM, release governance, and seed-boundary evidence.
   - Proof gate:
     - Final release proof records `:clojure-seed-boundary? false` for the
@@ -879,12 +879,12 @@ Tasks:
 
 | Date | Agent | Task | Evidence | Result |
 | --- | --- | --- | --- | --- |
-| 2026-08-23 | Codex | `FL-P00-T00` | Public binary audit; commands: `bin/gravity check bootstrap/clojure/fixtures/accepted/surface-syntax.gravity`; accepted fixture audit; rejected fixture audit; feature-specific public diagnostics | Current public-surface audit remains bounded and records unsupported behavior without overclaiming completion. |
+| 2026-08-23 | Codex | `FL-P00-T00` | Public binary audit; commands: `bin/uniform check bootstrap/clojure/fixtures/accepted/surface-syntax.uform`; accepted fixture audit; rejected fixture audit; feature-specific public diagnostics | Current public-surface audit remains bounded and records unsupported behavior without overclaiming completion. |
 | 2026-08-23 | Codex | `FL-P00-T01` | `docs/artifacts/full-language/coverage/full-language-coverage-matrix.json`; `docs/artifacts/full-language/coverage/full-language-coverage-gaps.json`; `tools/validate_full_language_roadmap.clj`; commands: `clojure -M tools/validate_full_language_roadmap.clj --self-test`, `clojure -M tools/validate_full_language_roadmap.clj`; coverage matrix | The Clojure validator checks the 240-document matrix and gap report and rejects inconsistent completion claims. |
-| 2026-08-23 | Codex | `FL-P00-T02` | `tools/validate_full_language_roadmap.clj`; `tools/validate_gravity_docs.clj`; commands: `clojure -M tools/validate_full_language_roadmap.clj --self-test`, `clojure -M tools/validate_full_language_roadmap.clj`, `clojure -M tools/validate_gravity_docs.clj` | Current Clojure validation rejects scaffold-only overclaim fixtures and accepts the bounded audit fixture. |
-| 2026-07-08 | Codex | `FL-P15-T02` / `FL-P18-T02` public self-host verification fails closed | `bin/gravity`; `target/phase-18/release/gravity`; `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `docs/artifacts/phase-18/command/p18-t04-public-self-host-verify-command-proof.edn`; `docs/artifacts/phase-18/command/p18-t04-public-self-host-verify-diagnostics.edn`; `docs/artifacts/phase-18/command/p18-t04-executable-command-contract-proof.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `target/validation/bin-gravity-self-host-verify.err`; `target/validation/bin-gravity-self-host-verify.exit`; `target/validation/p18-t06-release-self-host-verify.err`; `target/validation/p18-t06-release-self-host-verify.exit`; `target/validation/artifact-ids-public-self-host-verify-final.log`; `target/validation/clojure-M-test-public-self-host-verify.log`; `target/validation/validate-gravity-docs-public-self-host-verify-final.log`; `target/validation/validate-full-language-roadmap-public-self-host-verify-final.log`; `target/validation/coverage-write-audit-public-self-host-verify-final.log`; commands: `bin/gravity self-host verify`, `bin/gravity self-host`, `target/phase-18/release/gravity self-host verify`, `target/phase-18/release/gravity self-host`, `clojure -M:test` | Public `gravity self-host verify` now exists as a fail-closed verifier. Proof `sha256:7a3baa8e0b1421d1ce560941bd1cf0994c90a20baba434c345ff8083b824a65d` records `:incomplete`, `:bootstrap-hosted? true`, `:final-self-host-verification? false`, `:full-language-conformance? false`, and preserves compiler source path `bootstrap/gravity/p15_s23/compiler.gravity` with extension `.gravity`. The public wrapper exits 1 with `P18T04007`; invalid public usage exits 1 with `P18T04008`; the generated release wrapper exits 1 with `P18T04007` and invalid release-wrapper usage exits 2 with `P18T04008`. Current P18-T06 proof `sha256:0e98caa34ae2e9ebb3a255f52811dadd58df3ea41f10e48d8d37fa2f5d52c269` remains incomplete with `:clojure-seed-boundary? true`. `clojure -M:test` passed 285 tests and 12442 assertions with 0 failures and 0 errors before this documentation-ledger update. This does not close `FL-P15-T02`, `FL-P18-T02`, final public binary verification, or self-hosting. |
-| 2026-07-04 | Codex | `FL-P14-T02` / `P18-T04` public bootstrap test bridge | `bin/gravity`; `target/phase-18/release/gravity`; `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `docs/artifacts/phase-18/command/p18-t04-public-test-command-proof.edn`; `docs/artifacts/phase-18/command/p18-t04-public-test-accepted-proofs.edn`; `docs/artifacts/phase-18/command/p18-t04-public-test-rejected-proofs.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `target/validation/bin-gravity-test.out`; `target/validation/bin-gravity-test-full.err`; `target/validation/p18-t06-release-gravity-test.out`; `target/validation/p18-t06-release-gravity-test-full.err`; `target/validation/clojure-M-test-public-test-bridge-final.log`; commands: `bin/gravity test`, `bin/gravity test --full`, `target/phase-18/release/gravity test`, `target/phase-18/release/gravity test --full`, `clojure -M:test` | Public `gravity test` now succeeds for the current bootstrap-hosted public subset only. Proof `sha256:1f452e317b7e9f565c483170137ab7fdde1c21680e13beee8dfaed50cb9e5128` records 5 accepted check/run/compile/execute proofs, 8 rejected stable diagnostic proofs, co-canonical source path/extension preservation, `:bootstrap-hosted? true`, `:full-language-conformance? false`, and `:self-hosted-conformance-runner? false`. Both public and generated release-wrapper `test --full` commands reject with `P18T04006`. Current P18-T06 proof `sha256:0db9e49b98a61b4441c0f46681c20ac03d6b2ddea272d4d73be747163fa75637` remains incomplete with `:clojure-seed-boundary? true`. `clojure -M:test` passed 284 tests and 12408 assertions with 0 failures and 0 errors. This does not close `FL-P14-T02`, full-language conformance, final public binary verification, or self-hosting. |
-| 2026-07-04 | Codex | `FL-P07-T01` / `FL-P15-T01` B12 Gravity-authored mobile backend source-model bridge | `bootstrap/gravity/src/gravity/backend/b12_mobile_backend_design.gravity`; `bootstrap/gravity/p15_s23/compiler.gravity`; `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `docs/artifacts/phase-15/bootstrap/p15-s23-compiler-source-inventory.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-stage2-whole-language-compiler.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-stage3-seedless-compiler-candidate.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-final-seed-retirement-proof.edn`; `docs/artifacts/phase-18/jvm-cli/p18-t02-packaged-jvm-cli-proof.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `docs/artifacts/full-language/coverage/full-language-coverage-matrix.json`; `docs/artifacts/full-language/reports/full-language-coverage-matrix-report.md`; `target/validation/b12-mobile-backend-source-clojure-check.log`; `target/validation/stage1-bootstrap-source-b12-mobile-backend.log`; `target/validation/p15-s23-compiler-source-inventory-b12-mobile-backend.log`; `target/validation/p15-s23-write-current-candidate-artifacts-b12-mobile-backend.log`; `target/validation/p15-s23-stage2-whole-language-b12-mobile-backend.log`; `target/validation/p15-s23-stage3-candidate-b12-mobile-backend.log`; `target/validation/b12-mobile-backend-p18-t02-repackage.log`; `target/validation/b12-mobile-backend-p18-t06-release-artifacts.log`; `target/validation/clojure-targeted-b12-mobile-backend-public-check-test.log`; `target/validation/b12-mobile-backend-public-check-accepted.log`; `target/validation/b12-mobile-backend-release-check-accepted.log`; commands: `clojure -M:gravity check bootstrap/gravity/src/gravity/backend/b12_mobile_backend_design.gravity`, `clojure -M:gravity stage1-bootstrap-source bootstrap/gravity/src`, `clojure -M:gravity p15-s23-compiler-source-inventory bootstrap/gravity/p15_s23/compiler.gravity`, `clojure -M:gravity p15-s23-write-current-candidate-artifacts bootstrap/gravity/p15_s23/compiler.gravity`, `clojure -M:gravity p15-s23-stage2-whole-language-compiler bootstrap/gravity/p15_s23/compiler.gravity`, `clojure -M:gravity p15-s23-stage3-seedless-compiler-candidate bootstrap/gravity/p15_s23/compiler.gravity`, `clojure -M:gravity p18-t02-write-packaged-jvm-cli-artifacts`, `clojure -M:gravity p18-t06-write-final-release-artifacts`, `bin/gravity check bootstrap/gravity/src/gravity/backend/b12_mobile_backend_design.gravity`, `target/phase-18/release/gravity check bootstrap/gravity/src/gravity/backend/b12_mobile_backend_design.gravity` | Added the Gravity-authored B12 mobile backend source-model contract and registered `:mobile-backend` in the stage1 and P15-S23 compiler source inventories. Source hash is `sha256:48b463cf87ecaf33b07b4d7200a8ed0bca535cfb74a9186e56aeed2d9c1cf59e`. Stage1 source proof `sha256:37700c5190c1f89d1b646e477b0420fcb2065b6cc47348d9415116979d33e2b7` records source-set id `sha256:c9324df8131ee6dbd8d9c274c6fc0a2d2fafb950bcc776a3025c64454546a31c`, 32 modules, and 32 components. P15 compiler source inventory artifact `sha256:1eb68d28825c9a9b2aee59dd54a59de58bf110f27ca5bcd2603ad7623f8b2c76` records inventory id `sha256:108543259447cc19d8fe4a8cfe0832cce83b4d67bfbef19f310d7dfed8557f6f` and includes `:mobile-backend` among 33 source components. Stage2 artifact `sha256:aea7f5bd76e4f895359e467ff1e5dd7fa9aad04d4867e001a345c9520a8ca40f` and stage3 artifact `sha256:79d924e3ca558f5cccca8062c20ce96e0aeca72b861cd30e09aa6c09cdb0c833` preserve the source subset with `:source-subset-covered? true` and observed `:mobile-backend`. P18-T02 packaged CLI proof artifact `sha256:47d3e3430569b7ce250aa3ed84868afb51a8757ebbaaa7a75e40caed1029ee96` records jar content hash `sha256:ea294d5e29ae6252ae3ee25cdc9c7bb084e44770857fb505965a818b50d0c88a`; P18-T06 release proof artifact `sha256:5afc651ca7e2a588532e32acf77b7449f3f64a0e40a36cdbad6190d506fce471` remains incomplete with `:clojure-seed-boundary? true`. Public `bin/gravity check` and generated `target/phase-18/release/gravity check` both accept the source module with `gravity stage0 check passed: gravity.backend.b12-mobile-backend-design`. The focused public-check test passed `{:test 1, :pass 9, :fail 0, :error 0}`. Final seed-retirement proof remains artifact `sha256:f3475037fbac3f85baa49d1b1b5c9719f053ab2db8afbf2e5ad798953ebcae7e`, status `:incomplete`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-seed-boundary? true`. This is source-ownership plus check-only public source-module validation; it does not claim a Gravity-authored production mobile app bundle emitter, external simulator/device execution, signing, store submission, public `run`, public `compile`, final release, or self-hosting. |
-| 2026-07-03 | Codex | `FL-P07-T01` B14 validation closure | `target/validation/p07-b14-clojure-test.log`; `target/validation/p07-b14-validate-gravity-docs-final.log`; `target/validation/p07-b14-validate-full-language-roadmap-final.log`; `target/validation/p07-b14-coverage-self-test-final.log`; `target/validation/p07-b14-roadmap-self-test-final.log`; `target/validation/p07-b14-coverage-audit-final2.log`; `target/validation/p07-b14-git-diff-check-final.log` | `clojure -M:test` passed 253 tests and 12032 assertions with 0 failures and 0 errors; docs validation passed with `validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders`; full-language roadmap validation passed with `full-language roadmap validation passed`; coverage self-test passed with `coverage self-test passed: accepted fixtures classify complete and rejected scaffold-only overclaims fail closed`; roadmap self-test passed with `full-language roadmap validation self-test passed: accepted audit claims pass and overclaims fail`; final coverage audit passed with `coverage matrix generated: 240 docs, 0 full-language complete, 7 without executable owner, public accepted 61/148, public rejected-specific 634/1689`; `git diff --check` produced no output. Full language completion remains 0 documents, and this validation does not change the remaining `no-gravity-authored-implementation` B14 gap. |
-| 2026-07-03 | Codex | `FL-P07-T02` B2 source/debug map repair | `bootstrap/clojure/src/gravity/bootstrap.clj`; `bootstrap/clojure/test/gravity/bootstrap_test.clj`; `target/validation/clojure-require-test-ns-b2-sourcemap-fix.log`; `target/validation/clojure-targeted-b2-sourcemap-tests.log`; `target/validation/b2-sourcemap-qst-artifact.log`; `target/validation/b2-sourcemap-public-check-parity.log`; `target/validation/validate-gravity-docs-b2-sourcemap-fix.log`; `target/validation/validate-full-language-roadmap-b2-sourcemap-fix.log`; `target/validation/coverage-self-test-b2-sourcemap-fix.log`; `target/validation/roadmap-self-test-b2-sourcemap-fix.log`; `target/validation/git-diff-check-b2-sourcemap-fix.log`; `target/validation/clojure-test-b2-sourcemap-fix.log` | B2 C backend artifact manifests now preserve the actual input source path and extension in `:source-debug-map`, including C-source, header, build-manifest, ABI/layout, and generated-source-map entries for both `.gravity` and `.qst` source units. Targeted B2 tests passed with `{:test 2, :pass 58, :fail 0, :error 0}`; public accepted/rejected B2 parity passed through `bin/gravity check`; docs validation, full-language roadmap validation, coverage self-test, roadmap self-test, and `git diff --check` passed. This repairs a B2 evidence regression but leaves `FL-P07-T02` open for production C backend execution, external C compilation, public `compile`, public `run`, full native lowering, full backend conformance, and self-hosted product behavior. `clojure -M:test` was retried and interrupted with exit 130 after only `Testing gravity.bootstrap-test` appeared, so the full suite remains uncredited. |
-| 2026-07-03 | Codex | `FL-P07-T01` B13 validation closure | `target/validation/validate-gravity-docs-b13-public-check-bridge.log`; `target/validation/validate-full-language-roadmap-b13-public-check-bridge.log`; `target/validation/coverage-self-test-b13-public-check-bridge.log`; `target/validation/roadmap-self-test-b13-public-check-bridge.log`; `target/validation/git-diff-check-b13-public-check-bridge.log`; `target/validation/clojure-test-b13-public-check-bridge.log` | Docs validation passed with `validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders`; full-language roadmap validation passed with `full-language roadmap validation passed`; coverage self-test passed with `coverage self-test passed: accepted fixtures classify complete and rejected scaffold-only overclaims fail closed`; roadmap self-test passed with `full-language roadmap validation self-test passed: accepted audit claims pass and overclaims fail`; `git diff --check` passed with no output. `clojure -M:test` was attempted, hit `b2-document-artifact-preserves-p07-d099-contract` source-map/prepared-binding failures, and was interrupted with exit 130, so the full suite is not credited. |
+| 2026-08-23 | Codex | `FL-P00-T02` | `tools/validate_full_language_roadmap.clj`; `tools/validate_uniform_docs.clj`; commands: `clojure -M tools/validate_full_language_roadmap.clj --self-test`, `clojure -M tools/validate_full_language_roadmap.clj`, `clojure -M tools/validate_uniform_docs.clj` | Current Clojure validation rejects scaffold-only overclaim fixtures and accepts the bounded audit fixture. |
+| 2026-07-08 | Codex | `FL-P15-T02` / `FL-P18-T02` public self-host verification fails closed | `bin/uniform`; `target/phase-18/release/uniform`; `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `docs/artifacts/phase-18/command/p18-t04-public-self-host-verify-command-proof.edn`; `docs/artifacts/phase-18/command/p18-t04-public-self-host-verify-diagnostics.edn`; `docs/artifacts/phase-18/command/p18-t04-executable-command-contract-proof.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `target/validation/bin-uniform-self-host-verify.err`; `target/validation/bin-uniform-self-host-verify.exit`; `target/validation/p18-t06-release-self-host-verify.err`; `target/validation/p18-t06-release-self-host-verify.exit`; `target/validation/artifact-ids-public-self-host-verify-final.log`; `target/validation/clojure-M-test-public-self-host-verify.log`; `target/validation/validate-uniform-docs-public-self-host-verify-final.log`; `target/validation/validate-full-language-roadmap-public-self-host-verify-final.log`; `target/validation/coverage-write-audit-public-self-host-verify-final.log`; commands: `bin/uniform self-host verify`, `bin/uniform self-host`, `target/phase-18/release/uniform self-host verify`, `target/phase-18/release/uniform self-host`, `clojure -M:test` | Public `uniform self-host verify` now exists as a fail-closed verifier. Proof `sha256:7a3baa8e0b1421d1ce560941bd1cf0994c90a20baba434c345ff8083b824a65d` records `:incomplete`, `:bootstrap-hosted? true`, `:final-self-host-verification? false`, `:full-language-conformance? false`, and preserves compiler source path `bootstrap/uniform/p15_s23/compiler.uform` with extension `.uform`. The public wrapper exits 1 with `P18T04007`; invalid public usage exits 1 with `P18T04008`; the generated release wrapper exits 1 with `P18T04007` and invalid release-wrapper usage exits 2 with `P18T04008`. Current P18-T06 proof `sha256:0e98caa34ae2e9ebb3a255f52811dadd58df3ea41f10e48d8d37fa2f5d52c269` remains incomplete with `:clojure-seed-boundary? true`. `clojure -M:test` passed 285 tests and 12442 assertions with 0 failures and 0 errors before this documentation-ledger update. This does not close `FL-P15-T02`, `FL-P18-T02`, final public binary verification, or self-hosting. |
+| 2026-07-04 | Codex | `FL-P14-T02` / `P18-T04` public bootstrap test bridge | `bin/uniform`; `target/phase-18/release/uniform`; `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `docs/artifacts/phase-18/command/p18-t04-public-test-command-proof.edn`; `docs/artifacts/phase-18/command/p18-t04-public-test-accepted-proofs.edn`; `docs/artifacts/phase-18/command/p18-t04-public-test-rejected-proofs.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `target/validation/bin-uniform-test.out`; `target/validation/bin-uniform-test-full.err`; `target/validation/p18-t06-release-uniform-test.out`; `target/validation/p18-t06-release-uniform-test-full.err`; `target/validation/clojure-M-test-public-test-bridge-final.log`; commands: `bin/uniform test`, `bin/uniform test --full`, `target/phase-18/release/uniform test`, `target/phase-18/release/uniform test --full`, `clojure -M:test` | Public `uniform test` now succeeds for the current bootstrap-hosted public subset only. Proof `sha256:1f452e317b7e9f565c483170137ab7fdde1c21680e13beee8dfaed50cb9e5128` records 5 accepted check/run/compile/execute proofs, 8 rejected stable diagnostic proofs, co-canonical source path/extension preservation, `:bootstrap-hosted? true`, `:full-language-conformance? false`, and `:self-hosted-conformance-runner? false`. Both public and generated release-wrapper `test --full` commands reject with `P18T04006`. Current P18-T06 proof `sha256:0db9e49b98a61b4441c0f46681c20ac03d6b2ddea272d4d73be747163fa75637` remains incomplete with `:clojure-seed-boundary? true`. `clojure -M:test` passed 284 tests and 12408 assertions with 0 failures and 0 errors. This does not close `FL-P14-T02`, full-language conformance, final public binary verification, or self-hosting. |
+| 2026-07-04 | Codex | `FL-P07-T01` / `FL-P15-T01` B12 Uniform-authored mobile backend source-model bridge | `bootstrap/uniform/src/uniform/backend/b12_mobile_backend_design.uform`; `bootstrap/uniform/p15_s23/compiler.uform`; `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `docs/artifacts/phase-15/bootstrap/p15-s23-compiler-source-inventory.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-stage2-whole-language-compiler.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-stage3-seedless-compiler-candidate.edn`; `docs/artifacts/phase-15/bootstrap/p15-s23-final-seed-retirement-proof.edn`; `docs/artifacts/phase-18/jvm-cli/p18-t02-packaged-jvm-cli-proof.edn`; `docs/artifacts/phase-18/release/p18-t06-final-release-proof.edn`; `docs/artifacts/full-language/coverage/full-language-coverage-matrix.json`; `docs/artifacts/full-language/reports/full-language-coverage-matrix-report.md`; `target/validation/b12-mobile-backend-source-clojure-check.log`; `target/validation/stage1-bootstrap-source-b12-mobile-backend.log`; `target/validation/p15-s23-compiler-source-inventory-b12-mobile-backend.log`; `target/validation/p15-s23-write-current-candidate-artifacts-b12-mobile-backend.log`; `target/validation/p15-s23-stage2-whole-language-b12-mobile-backend.log`; `target/validation/p15-s23-stage3-candidate-b12-mobile-backend.log`; `target/validation/b12-mobile-backend-p18-t02-repackage.log`; `target/validation/b12-mobile-backend-p18-t06-release-artifacts.log`; `target/validation/clojure-targeted-b12-mobile-backend-public-check-test.log`; `target/validation/b12-mobile-backend-public-check-accepted.log`; `target/validation/b12-mobile-backend-release-check-accepted.log`; commands: `clojure -M:uniform check bootstrap/uniform/src/uniform/backend/b12_mobile_backend_design.uform`, `clojure -M:uniform stage1-bootstrap-source bootstrap/uniform/src`, `clojure -M:uniform p15-s23-compiler-source-inventory bootstrap/uniform/p15_s23/compiler.uform`, `clojure -M:uniform p15-s23-write-current-candidate-artifacts bootstrap/uniform/p15_s23/compiler.uform`, `clojure -M:uniform p15-s23-stage2-whole-language-compiler bootstrap/uniform/p15_s23/compiler.uform`, `clojure -M:uniform p15-s23-stage3-seedless-compiler-candidate bootstrap/uniform/p15_s23/compiler.uform`, `clojure -M:uniform p18-t02-write-packaged-jvm-cli-artifacts`, `clojure -M:uniform p18-t06-write-final-release-artifacts`, `bin/uniform check bootstrap/uniform/src/uniform/backend/b12_mobile_backend_design.uform`, `target/phase-18/release/uniform check bootstrap/uniform/src/uniform/backend/b12_mobile_backend_design.uform` | Added the Uniform-authored B12 mobile backend source-model contract and registered `:mobile-backend` in the stage1 and P15-S23 compiler source inventories. Source hash is `sha256:48b463cf87ecaf33b07b4d7200a8ed0bca535cfb74a9186e56aeed2d9c1cf59e`. Stage1 source proof `sha256:37700c5190c1f89d1b646e477b0420fcb2065b6cc47348d9415116979d33e2b7` records source-set id `sha256:c9324df8131ee6dbd8d9c274c6fc0a2d2fafb950bcc776a3025c64454546a31c`, 32 modules, and 32 components. P15 compiler source inventory artifact `sha256:1eb68d28825c9a9b2aee59dd54a59de58bf110f27ca5bcd2603ad7623f8b2c76` records inventory id `sha256:108543259447cc19d8fe4a8cfe0832cce83b4d67bfbef19f310d7dfed8557f6f` and includes `:mobile-backend` among 33 source components. Stage2 artifact `sha256:aea7f5bd76e4f895359e467ff1e5dd7fa9aad04d4867e001a345c9520a8ca40f` and stage3 artifact `sha256:79d924e3ca558f5cccca8062c20ce96e0aeca72b861cd30e09aa6c09cdb0c833` preserve the source subset with `:source-subset-covered? true` and observed `:mobile-backend`. P18-T02 packaged CLI proof artifact `sha256:47d3e3430569b7ce250aa3ed84868afb51a8757ebbaaa7a75e40caed1029ee96` records jar content hash `sha256:ea294d5e29ae6252ae3ee25cdc9c7bb084e44770857fb505965a818b50d0c88a`; P18-T06 release proof artifact `sha256:5afc651ca7e2a588532e32acf77b7449f3f64a0e40a36cdbad6190d506fce471` remains incomplete with `:clojure-seed-boundary? true`. Public `bin/uniform check` and generated `target/phase-18/release/uniform check` both accept the source module with `uniform stage0 check passed: uniform.backend.b12-mobile-backend-design`. The focused public-check test passed `{:test 1, :pass 9, :fail 0, :error 0}`. Final seed-retirement proof remains artifact `sha256:f3475037fbac3f85baa49d1b1b5c9719f053ab2db8afbf2e5ad798953ebcae7e`, status `:incomplete`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-seed-boundary? true`. This is source-ownership plus check-only public source-module validation; it does not claim a Uniform-authored production mobile app bundle emitter, external simulator/device execution, signing, store submission, public `run`, public `compile`, final release, or self-hosting. |
+| 2026-07-03 | Codex | `FL-P07-T01` B14 validation closure | `target/validation/p07-b14-clojure-test.log`; `target/validation/p07-b14-validate-uniform-docs-final.log`; `target/validation/p07-b14-validate-full-language-roadmap-final.log`; `target/validation/p07-b14-coverage-self-test-final.log`; `target/validation/p07-b14-roadmap-self-test-final.log`; `target/validation/p07-b14-coverage-audit-final2.log`; `target/validation/p07-b14-git-diff-check-final.log` | `clojure -M:test` passed 253 tests and 12032 assertions with 0 failures and 0 errors; docs validation passed with `validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders`; full-language roadmap validation passed with `full-language roadmap validation passed`; coverage self-test passed with `coverage self-test passed: accepted fixtures classify complete and rejected scaffold-only overclaims fail closed`; roadmap self-test passed with `full-language roadmap validation self-test passed: accepted audit claims pass and overclaims fail`; final coverage audit passed with `coverage matrix generated: 240 docs, 0 full-language complete, 7 without executable owner, public accepted 61/148, public rejected-specific 634/1689`; `git diff --check` produced no output. Full language completion remains 0 documents, and this validation does not change the remaining `no-uniform-authored-implementation` B14 gap. |
+| 2026-07-03 | Codex | `FL-P07-T02` B2 source/debug map repair | `bootstrap/clojure/src/uniform/bootstrap.clj`; `bootstrap/clojure/test/uniform/bootstrap_test.clj`; `target/validation/clojure-require-test-ns-b2-sourcemap-fix.log`; `target/validation/clojure-targeted-b2-sourcemap-tests.log`; `target/validation/b2-sourcemap-qst-artifact.log`; `target/validation/b2-sourcemap-public-check-parity.log`; `target/validation/validate-uniform-docs-b2-sourcemap-fix.log`; `target/validation/validate-full-language-roadmap-b2-sourcemap-fix.log`; `target/validation/coverage-self-test-b2-sourcemap-fix.log`; `target/validation/roadmap-self-test-b2-sourcemap-fix.log`; `target/validation/git-diff-check-b2-sourcemap-fix.log`; `target/validation/clojure-test-b2-sourcemap-fix.log` | B2 C backend artifact manifests now preserve the actual input source path and extension in `:source-debug-map`, including C-source, header, build-manifest, ABI/layout, and generated-source-map entries for both `.uform` and `.qst` source units. Targeted B2 tests passed with `{:test 2, :pass 58, :fail 0, :error 0}`; public accepted/rejected B2 parity passed through `bin/uniform check`; docs validation, full-language roadmap validation, coverage self-test, roadmap self-test, and `git diff --check` passed. This repairs a B2 evidence regression but leaves `FL-P07-T02` open for production C backend execution, external C compilation, public `compile`, public `run`, full native lowering, full backend conformance, and self-hosted product behavior. `clojure -M:test` was retried and interrupted with exit 130 after only `Testing uniform.bootstrap-test` appeared, so the full suite remains uncredited. |
+| 2026-07-03 | Codex | `FL-P07-T01` B13 validation closure | `target/validation/validate-uniform-docs-b13-public-check-bridge.log`; `target/validation/validate-full-language-roadmap-b13-public-check-bridge.log`; `target/validation/coverage-self-test-b13-public-check-bridge.log`; `target/validation/roadmap-self-test-b13-public-check-bridge.log`; `target/validation/git-diff-check-b13-public-check-bridge.log`; `target/validation/clojure-test-b13-public-check-bridge.log` | Docs validation passed with `validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders`; full-language roadmap validation passed with `full-language roadmap validation passed`; coverage self-test passed with `coverage self-test passed: accepted fixtures classify complete and rejected scaffold-only overclaims fail closed`; roadmap self-test passed with `full-language roadmap validation self-test passed: accepted audit claims pass and overclaims fail`; `git diff --check` passed with no output. `clojure -M:test` was attempted, hit `b2-document-artifact-preserves-p07-d099-contract` source-map/prepared-binding failures, and was interrupted with exit 130, so the full suite is not credited. |

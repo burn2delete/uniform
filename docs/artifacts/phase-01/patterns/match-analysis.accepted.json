@@ -65,7 +65,7 @@
             "end_byte": 136,
             "end_column": 15,
             "end_line": 8,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 126,
             "start_column": 5,
             "start_line": 8
@@ -78,7 +78,7 @@
             "end_byte": 158,
             "end_column": 16,
             "end_line": 9,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 147,
             "start_column": 5,
             "start_line": 9
@@ -97,7 +97,7 @@
             "end_byte": 263,
             "end_column": 54,
             "end_line": 13,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 214,
             "start_column": 5,
             "start_line": 13
@@ -110,7 +110,7 @@
             "end_byte": 274,
             "end_column": 6,
             "end_line": 14,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 273,
             "start_column": 5,
             "start_line": 14
@@ -129,7 +129,7 @@
             "end_byte": 371,
             "end_column": 24,
             "end_line": 18,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 352,
             "start_column": 5,
             "start_line": 18
@@ -142,7 +142,7 @@
             "end_byte": 380,
             "end_column": 6,
             "end_line": 19,
-            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform",
             "start_byte": 379,
             "start_column": 5,
             "start_line": 19
@@ -225,5 +225,5 @@
       "schema": "validated-boundary"
     }
   ],
-  "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.gravity"
+  "source": "docs/artifacts/phase-01/fixtures/l7/accepted-pattern-match.uform"
 }

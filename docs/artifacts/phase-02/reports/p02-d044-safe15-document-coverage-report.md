@@ -6,7 +6,7 @@ Task: `P02-D044`
 Status: complete (stage0 SAFE15 capability)
 
 SAFE15 is covered by
-`bootstrap/clojure/fixtures/accepted/safety-conformance.gravity` and
+`bootstrap/clojure/fixtures/accepted/safety-conformance.uform` and
 `docs/artifacts/phase-02/safety-conformance/stage0-safe15-document-coverage-proof.edn`.
 The stage0 artifact records proof records, safety certificates, check erasure,
 certificate trust, invalidation, imported certificate verification, proof

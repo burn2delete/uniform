@@ -9,11 +9,11 @@ Tasks: P10-T01, P10-T02, P10-T03, P10-T04, P10-T05, P10-T06
 The current completion evidence is Clojure-backed:
 
 ```bash
-clojure -M:gravity schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.gravity
+clojure -M:uniform schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.uform
 clojure -M:test
 ```
 
-The command emits `:gravity/stage0-schema-interop-artifact` with artifact id
+The command emits `:uniform/stage0-schema-interop-artifact` with artifact id
 `sha256:f2bbb007a2a78f14ff166b03ba84b39e87cd2c3db5979f6bb62a33765e2f1132`.
 The proof record is
 `docs/artifacts/phase-10/schema/stage0-p10-schema-interop-proof.edn`.
@@ -35,10 +35,10 @@ The proof record is
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/schema-interop.gravity`
-- `bootstrap/clojure/fixtures/rejected/schema-s*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/schema-interop.uform`
+- `bootstrap/clojure/fixtures/rejected/schema-s*.uform`
 - `docs/artifacts/phase-10/fixtures/schema/accepted-schema-interop.json`
 - `docs/artifacts/phase-10/schema/schema-interop.accepted.json`
 

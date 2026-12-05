@@ -7,7 +7,7 @@ increment. Continue from the immutable metadata extraction c054c1fae617fbe695215
 tree a3d5b8fe8d98bf19e7b7ee444569441f705be84b, retained in draft PR 918.
 That unmerged dependency is not current main. This successor moves the existing
 nineteen native P13 record, diagnostic, artifact-validation and report bodies
-into gravity.tooling. Source intake, compilation, execution, admission and
+into uniform.tooling. Source intake, compilation, execution, admission and
 artifact publication retain their existing owners.
 
 The added APIs are native-document-number, native-task-id,
@@ -28,13 +28,13 @@ Bootstrap, CLI, build or release. Catalog and operation selection must remain
 at each original body position. The captured factory merge must retain the
 original two function values and invocation order. The twenty-one existing
 stage function bodies remain unchanged. The owning tests are
-gravity.tooling.pipeline-test and the existing Bootstrap P13 controls.
+uniform.tooling.pipeline-test and the existing Bootstrap P13 controls.
 
 ## Original observations and acceptance
 
 The clean c054 checkpoint emits complete native Tooling experience artifacts
-and compiles/executes actual Core programs in both .gravity and .qst spellings.
-The latter print core-app, gravity:19:2 and (:ok 19), with the original newlines.
+and compiles/executes actual Core programs in both .uform and .qst spellings.
+The latter print core-app, uniform:19:2 and (:ok 19), with the original newlines.
 The native plan report retains the actual compiled plan id; its report id and
 the plan id are independently recomputed. Thirteen existing physical source
 fixtures reject their original P13 diagnostics. These observations execute

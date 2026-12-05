@@ -3,8 +3,8 @@
 ## Contract and scope
 
 D1, D2, D3, D6, D8, D9, C1, C15, B1, B2, B13, B14 and TEST2 govern
-this partial seed extraction into `gravity.backend.c`. The existing Gravity
-owner is `bootstrap/gravity/src/gravity/backend/b2_c_backend_design.gravity`.
+this partial seed extraction into `uniform.backend.c`. The existing Uniform
+owner is `bootstrap/uniform/src/uniform/backend/b2_c_backend_design.uform`.
 The implementation moves C17 expression, source, header and supporting
 artifact-record construction out of Bootstrap. It preserves compatibility
 arities, call ordering, source/proof associations and deterministic text.
@@ -30,7 +30,7 @@ The focused fixture contains 22 explicit scalar operations: signed endpoints,
 booleans, nil, all five forwarded forms, three truthiness cases, all integer
 comparisons and a conditional join. These are data fixtures, not authenticated
 MIR or B1 packets. Emission writes actual program.c and program.h files in the
-local evidence directory. The current Gravity B2 implementation is compiled
+local evidence directory. The current Uniform B2 implementation is compiled
 and its operation, source/header, build, ABI, runtime, debug and proof record
 kernels execute on the same data and compare equal. Its bounded builder
 receives nil and genuinely rejects B1-INPUT/:exact-sealed-b1-c-packet. No
@@ -38,7 +38,7 @@ accepted packet, authority token or preflight result is fabricated.
 
 Original and extracted captures match as full EDN data and exact serialized
 text in four paired files: all native output/diagnostic records, current
-Gravity source/plan, C source and C header. Both source hashes and declared
+Uniform source/plan, C source and C header. Both source hashes and declared
 plan identities recompute through the unchanged canonical identity protocol.
 Read-only reconstruction from main 41ab1c357e4d96a510fae4cf5a46e903fe340510
 matches the entire stage, all three consumer files and the Bootstrap require
@@ -150,9 +150,9 @@ semantic CI, and clean current-main preflight. No prior green is transferred.
 Reproduction:
 
 ```bash
-clojure -M:dev-test --namespace gravity.backend.c.pipeline-test
-clojure -M:test --namespace gravity.self-hosting.sh01-ownership-test
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:dev-test --namespace uniform.backend.c.pipeline-test
+clojure -M:test --namespace uniform.self-hosting.sh01-ownership-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Local producer, verifier and extraction scripts are
@@ -186,5 +186,5 @@ Historical data labels such as proven-safe and proof-authorized are copied
 records whose authority still depends on the unchanged upstream gates.
 The legacy unknown-op expression fallback still returns zero; it is not a
 validator. The native exit-code helper still returns nil for nil, whereas the
-Gravity helper returns zero. That pre-existing difference is outside valid
+Uniform helper returns zero. That pre-existing difference is outside valid
 admitted process results and is preserved explicitly, not claimed as parity.

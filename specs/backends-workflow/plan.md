@@ -75,7 +75,7 @@ Existing task identities/statuses, historical evidence and actual restrictions r
 
 ## Library foundation source interface
 
-Use the [complete library foundation criteria](../stdlib-workflow/plan.md#complete-library-foundation-source-criteria). Preserve real supported text/scalar/numeric/metadata/resource/effect and unsafe/proof contracts through selected artifacts. Host Unicode/float/object/GC defaults and target UB cannot substitute for Gravity; genuine required target comparisons and metadata checks follow actual products with honest availability.
+Use the [complete library foundation criteria](../stdlib-workflow/plan.md#complete-library-foundation-source-criteria). Preserve real supported text/scalar/numeric/metadata/resource/effect and unsafe/proof contracts through selected artifacts. Host Unicode/float/object/GC defaults and target UB cannot substitute for Uniform; genuine required target comparisons and metadata checks follow actual products with honest availability.
 
 Existing task status, historical evidence, actual restrictions and forty future declarations/bindings remain. Current whole-source/interface acceptance is pending; no held operation is enabled.
 
@@ -156,7 +156,7 @@ compiler/version/data-model/ABI/layout and recorded flags. Freestanding C11,
 hosted C17 and a named compiler-extension profile are permitted declarations;
 the old recommendation does not make two examples exhaustive. Fixed-width
 representations, initialized storage, tags, closures, regions, linear resources,
-panic/error paths and FFI preserve Gravity semantics. Pointer arithmetic,
+panic/error paths and FFI preserve Uniform semantics. Pointer arithmetic,
 aliases, casts, alignment, lifetime, MMIO/volatile and atomic order need matching
 facts or explicit audited unsafe boundaries. Checked/wrapping/saturating math,
 MATH8 modes and applicable MATH5 certificates survive compiler flags. Explicit
@@ -167,15 +167,15 @@ flags and compare required observations; merely recording C source is insufficie
 B3 keeps the adopted Linux candidate distinct from explicit family extensions.
 It pins the full target/data-layout/ABI/runtime/pass configuration and implements
 the actual operation/type/control/resource/error/foreign/vector/domain mappings.
-Each LLVM attribute or metadata assumption follows matching Gravity evidence.
+Each LLVM attribute or metadata assumption follows matching Uniform evidence.
 In particular, wrapping behavior cannot justify a no-overflow attribute merely
 by naming the numeric mode. Omit an optional assumption, guard correctly or
 reject when evidence is absent; never introduce undef, poison or target UB for
-safe Gravity. Lifetime metadata must preserve debug/diagnostic/cleanup/audit
+safe Uniform. Lifetime metadata must preserve debug/diagnostic/cleanup/audit
 requirements. Atomics retain full success/failure order and synchronization
 scope; volatile/MMIO cannot be merged, duplicated or reordered across boundaries.
 Explicit helpers, numeric modes and certificates remain part of the manifest.
-Run LLVM verification after emission and configured passes; lost Gravity
+Run LLVM verification after emission and configured passes; lost Uniform
 metadata needs validated repair or a disabled/reconfigured pass before use.
 Verifier success and equal runtime values alone do not prove preservation.
 
@@ -184,7 +184,7 @@ diagnostics with exact source/generated origin, operation/domain anchor, profile
 target, missing evidence/provider/fact, fallback and remediation. Preserve every
 B1/B2/B3 diagnostic meaning and its owning context fields. Bind compiler/pass,
 backend/version, target toolchain, runtime/provider, input/output and applicable
-checker identities. Compare real C and LLVM outputs with Gravity/MIR fixtures
+checker identities. Compare real C and LLVM outputs with Uniform/MIR fixtures
 where required, including independent metadata faults even when values agree.
 Actual conformance, current owner evidence and independent acceptance remain
 necessary; this planning tranche executes no backend or compiler behavior.
@@ -215,10 +215,10 @@ All four tasks stay Open; current source/interface entailment, attached-owner
 conjunctions, implementation and independent acceptance remain unassessed.
 
 No source-language/tooling change is introduced. Keep the Clojure bootstrap and
-Gravity/Uniform destination boundary, accounting removal and meaningful
+Uniform/Uniform destination boundary, accounting removal and meaningful
 representation/Unicode/type/index/arity/authority/provenance checks. No new
 project input/work/attempt quotas or per-run permission gates are introduced.
-Preserve held compiler/Reader/Gravity/bootstrap/provider/native/C12/callback/
+Preserve held compiler/Reader/Uniform/bootstrap/provider/native/C12/callback/
 device/replay/probe/migration/private-store/signing/publication actions and the
 stopped C7 handoff. No target, ISA, device, release choice or review route is
 changed. D1/C1/C5/C6 source ordering remains a separate open decision.
@@ -388,15 +388,15 @@ Wasm memory/platform representability, GPU launch resources and hardware widths/
 finite structures retain their concrete semantic meaning. None creates an input
 form/depth/node/byte/token/work allowance for otherwise valid compiler input.
 
-Safe Gravity retains the four outcomes, real proof/check/audit and owner facts,
+Safe Uniform retains the four outcomes, real proof/check/audit and owner facts,
 separate effects and grants and no target UB. Optional optimization assumptions
 cannot be treated as source truth; check erasure and certificates need the
 surviving required evidence and imported trust policy. Host validation, taint,
 resource release, ABI and replay cannot be replaced by metadata completeness.
-Clojure stays the only temporary bootstrap/tooling language, with Gravity/Uniform
+Clojure stays the only temporary bootstrap/tooling language, with Uniform/Uniform
 the destination; naming foreign hosts never authorizes another seed language.
 
-Preserve actual C12, native/callback, provider/device, Reader/Gravity/bootstrap/
+Preserve actual C12, native/callback, provider/device, Reader/Uniform/bootstrap/
 paired/probe/replay/migration/private-store/signing/publication restrictions and
 the stopped C7 handoff. No held execution, denied reviewer wake, stopped aggregate publication,
 API/device/ISA/product target choice or main integration occurs here. The user
@@ -514,8 +514,8 @@ compiler execution is part of this transfer.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

@@ -6,7 +6,7 @@ edbfa73aa63b13f5120aa5c58fdd774f31a8f869, tree
 85d5e528aa607e9da4a3080202a53d7b828cb598, in the Runtime checkout.
 
 Four native catalog data definitions, message lookup and three diagnostic
-projection bodies move unchanged apart from names into gravity.types. The
+projection bodies move unchanged apart from names into uniform.types. The
 stage now exposes 29 APIs, including four catalog data Vars and four diagnostic
 functions. Explicit owner message, span and failure operations plus native
 subject, extra, catalog and node data produce the original payloads, fixture
@@ -25,7 +25,7 @@ labels remain native data. Canonical C15 schema, diagnostic identity binding,
 redaction and safe publication are unsupported; these APIs authenticate no
 inputs and confer no type proof or authority.
 
-The control freshly compiles the current Gravity C7 source through the ordinary
+The control freshly compiles the current Uniform C7 source through the ordinary
 fixed seed, types and replays retained paired primitive Core, and rejects an
 actual tampered type table. Historical Core provenance remains retained data.
 A separate explicitly unverified native C7 fixture emits the actual hosted

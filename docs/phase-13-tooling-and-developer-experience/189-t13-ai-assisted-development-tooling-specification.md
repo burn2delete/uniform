@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines AI-assisted development tooling for Gravity. AI
+This specification defines AI-assisted development tooling for Uniform. AI
 tools may search code, explain diagnostics, propose patches, generate tests,
-draft documentation, or review artifacts. They must operate as Gravity AI
+draft documentation, or review artifacts. They must operate as Uniform AI
 agents with typed prompts, tools, memory, policy, evaluation, human-review,
 replay, and artifact records.
 
@@ -72,10 +72,10 @@ AI tooling emits:
 ## Example
 
 ```bash
-gravity ai propose --task "add schema validator" --emit plan --emit patch-artifact
-gravity ai review patch.plan --require-checks type,effect,safety,test
-gravity ai apply patch.plan --human-review required
-gravity ai replay trace.jsonl --verify-no-hidden-tool-use
+uniform ai propose --task "add schema validator" --emit plan --emit patch-artifact
+uniform ai review patch.plan --require-checks type,effect,safety,test
+uniform ai apply patch.plan --human-review required
+uniform ai replay trace.jsonl --verify-no-hidden-tool-use
 ```
 
 ## Rejection Rules

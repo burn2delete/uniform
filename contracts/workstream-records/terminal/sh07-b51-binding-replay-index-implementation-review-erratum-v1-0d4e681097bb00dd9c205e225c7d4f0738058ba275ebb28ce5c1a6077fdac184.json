@@ -11,12 +11,12 @@
   "evidence": {
     "accepted_fixtures": [
       "docs/artifacts/phase-15/reports/sh07-b51-binding-replay-index-implementation-review-erratum-v1.md",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj#publication-rechecks-existing-output-and-never-overwrites-a-race"
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj#publication-rechecks-existing-output-and-never-overwrites-a-race"
     ],
     "rejected_fixtures": [
       "contracts/workstream-records/terminal/sh07-b51-binding-replay-index-implementation-v1-6bd310175fc9cbaeeb8975cc5b68949004b3b006bbd5c961ef89032c6c2a8132.json",
-      "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj#publish-files!",
-      "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj#materialize-current"
+      "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj#publish-files!",
+      "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj#materialize-current"
     ],
     "stable_diagnostics": [
       "evidence-output-race",
@@ -31,7 +31,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines dependency resolution for Gravity packages.
+This specification defines dependency resolution for Uniform packages.
 Resolution selects package versions and artifact variants that satisfy version
 constraints, profiles, targets, capability policy, safety policy, registry
 policy, and provenance policy. The solver is deterministic and explainable.
@@ -92,7 +92,7 @@ The resolver emits:
   {:roots {acme/support-agent "0.3.0"}
    :profiles [:hosted :ai]
    :targets [:jvm-21 :workflow-graph]
-   :features {gravity/http #{:client}}
+   :features {uniform/http #{:client}}
    :policy {:capability-expansion :reject
             :allow-prerelease false}
    :mode :locked-or-explain})

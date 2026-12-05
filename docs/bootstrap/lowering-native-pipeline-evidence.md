@@ -5,7 +5,7 @@
 D1/D2/D3/D6/D8/D9, C1/C11/C12/C13/C14/C15, B1/B13/B14,
 SAFE15, PERF10, BOOT8 and TEST2 govern this extraction. Move the eight
 existing native C14 source/file assembly, override/catalog, artifact projection,
-ordered validation and capability projection bodies into gravity.lowering.
+ordered validation and capability projection bodies into uniform.lowering.
 Preserve the existing six LLVM/C/Wasm reconstruction and exact-join APIs,
 the C14 facade, its dynamic operations context and all original predicates.
 
@@ -29,7 +29,7 @@ not authenticated callback or proof-provider interfaces.
 
 Clean baseline 77027c72003b636d0c475092fb01309848df9923, tree
 2be1bf39abd1fd4b290acd0b1f2aa488dbc006b8, emits two native artifacts
-from actual .gravity/.qst files and rejects eleven altered artifacts plus ten
+from actual .uform/.qst files and rejects eleven altered artifacts plus ten
 override requests per spelling. Complete source/module/parent/artifact,
 projection and refusal records, recomputed hashes and exact clean identities
 are retained. The C13 parent is existing unit-fixture data, not authenticated
@@ -38,7 +38,7 @@ ffc61947de407c0c9ecac5fc59c447744a4557b0d4c496fc18c2e6d8145b7159.
 
 Require complete raw and parsed before/after equality, whole-body/wrapper and
 six-original-algorithm conservation, positive and adversarial native tests,
-existing actual current Gravity C14 module compilation and C14-INPUT rejection,
+existing actual current Uniform C14 module compilation and C14-INPUT rejection,
 boundary/ownership, lint and contract checks. Exact independent review, own
 CI/artifact audit and immediate clean current-main preflight remain required.
 
@@ -61,7 +61,7 @@ run in clean bd50bb2ed3fd3c75d225fb4c438253a6a5816039, whose complete native
 C14/Lowering sources are proven identical to the baseline, and confirm the
 original invoke and digest timing with Bootstrap unloaded.
 
-The existing current Gravity C14 module compilation, actual C14-INPUT rejection
+The existing current Uniform C14 module compilation, actual C14-INPUT rejection
 and raw reconstruction/strict-join tests pass 6/127. The supplied native inputs
 remain unbound fixture data; module compilation does not confer upstream
 admission. Language/ownership checks pass 48/1190 with zero skipped namespaces.

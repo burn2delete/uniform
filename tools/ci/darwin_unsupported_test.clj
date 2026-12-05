@@ -1,7 +1,7 @@
 (ns ci.darwin-unsupported-test
   "Actual unsupported-kernel refusal; no publication I/O is permitted."
-  (:require [gravity.darwin-publication :as publication]
-            [gravity.darwin-publication.stat :as stat]))
+  (:require [uniform.darwin-publication :as publication]
+            [uniform.darwin-publication.stat :as stat]))
 
 (let [publication-opens (atom 0)
       result (with-redefs [stat/open-absolute-directory!

@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-r10-ffi-runtime-document-proof
+{:artifact :uniform/stage0-r10-ffi-runtime-document-proof
  :task "P08-D121"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
- :artifact-kind :gravity/stage0-r10-ffi-runtime-document-artifact
+ :command "clojure -M:uniform runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
+ :artifact-kind :uniform/stage0-r10-ffi-runtime-document-artifact
  :artifact-id "sha256:74e1f2350b2038b4693f72f86e9ce476f7efbf27b9ea896094cefb2026c3f58f"
  :input-artifact "sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9"
- :input-artifact-kind :gravity/stage0-ai-repl-ffi-capability-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity"
+ :input-artifact-kind :uniform/stage0-ai-repl-ffi-capability-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r10-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r10-*.uform"]
  :required-diagnostic-ids
  ["R10-BINDING" "R10-ABI" "R10-WRAPPER" "R10-POINTER" "R10-NULL"
   "R10-EFFECT" "R10-CAPABILITY" "R10-CALLBACK" "R10-DYNAMIC"

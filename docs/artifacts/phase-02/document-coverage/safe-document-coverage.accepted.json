@@ -10,7 +10,7 @@
       ],
       "document": "SAFE1",
       "fixture": "docs/artifacts/phase-02/fixtures/safety/accepted-safety-classification.json",
-      "governing_doc": "docs/phase-02-safety/030-safe1-safe-gravity-semantics.md",
+      "governing_doc": "docs/phase-02-safety/030-safe1-safe-uniform-semantics.md",
       "task_id": "P02-D030",
       "validator": "safety-classifier"
     },
@@ -253,7 +253,7 @@
   "input_hash": "sha256:b373eb6f8036c2a9b41799179f9095a8907436e24ef54812a177d878aa4e58db",
   "kind": "phase02-safety-document-coverage-artifact",
   "module": "safety.document.coverage",
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "phase": "02",
   "rejected": [
     {

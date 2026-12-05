@@ -6,8 +6,8 @@
    :evidence
    "Per family, one assertion expanded over row and fact censuses and one compile assertion compared entire result maps at an exact admitted allowance. Those compare semantic products as well as work telemetry. The replacement retains only :complete status; preserved positives still assert exact selected rows/facts and lowered value at65536, but do not assert whole-result invariance at a second admitted allowance.",
    :paths
-   ["bootstrap/clojure/test/gravity/self_hosting/sh01_list_set_mixed_ledger_test.clj"
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_map_keys_mixed_ledger_test.clj"],
+   ["bootstrap/clojure/test/uniform/self_hosting/sh01_list_set_mixed_ledger_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_map_keys_mixed_ledger_test.clj"],
    :runtime-bug :not-established,
    :summary
    "The retired allowance-bound full-result equality assertions are not solely payment arithmetic.",
@@ -60,7 +60,7 @@
  :accounting-removal-accepted false,
  :retired-assertion-dispositions
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_list_set_mixed_ledger_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_list_set_mixed_ledger_test.clj",
    :family "lset",
    :historical-test
    mixed-ledger-preserves-exact-payment-and-local-limit,
@@ -143,7 +143,7 @@
      :semantic-subconjunction nil,
      :coverage-qualification nil}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_map_keys_mixed_ledger_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_map_keys_mixed_ledger_test.clj",
    :family "mkeys",
    :historical-test
    mixed-ledger-preserves-exact-payment-and-local-limit,

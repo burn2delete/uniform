@@ -1,15 +1,15 @@
 # Checked-core source and plan runtime
 
 This increment moves the existing C6 source lookup, plan identities, current
-binding construction and execution runtime into `gravity.checked-core`.
+binding construction and execution runtime into `uniform.checked-core`.
 D1, D2, D3, D9, L2, C1, C3, C4, C5, C6, C15, BOOT2, BOOT8 and TEST2 govern
-the boundary. Gravity source retains core lowering semantics; Clojure remains
+the boundary. Uniform source retains core lowering semantics; Clojure remains
 the explicit temporary seed runtime.
 
 The stage consumes current source/toolchain snapshots, plan records, explicit
 cache and scoped binding inputs, function names and native argument carriers.
 It emits development plan bindings, source/function identities and actual
-Gravity results or existing C6-VERIFY failures. Cache reuse must remain tied to
+Uniform results or existing C6-VERIFY failures. Cache reuse must remain tied to
 input bytes; toolchain drift and source changes must retain their existing
 failures. Runtime carrier checks and host-error/interrupt behavior must remain
 unchanged. Existing compatibility entry points retain their arities.
@@ -21,7 +21,7 @@ operations and configuration roots must qualify construction and receipt reuse;
 changing a stage/operation/configuration root or thread binding cannot preserve
 an old receipt. Legitimate scoped execution bindings must be explicit epochs.
 
-Acceptance requires real current Gravity compilation and emitted/rejected Core
+Acceptance requires real current Uniform compilation and emitted/rejected Core
 kernel results, exact before/after plan/result comparisons, focused source,
 cache, drift, carrier, containment and root-interposition tests, proportionate
 regressions, language/docs validation and independent adversarial review.
@@ -46,7 +46,7 @@ and plan identity
 sha256:b614072c6258aa0d198fef8b217855577110a9fdc47242e6dbf3a38a71e099ce.
 The rejections retain C6-LOWERING-GAP / qualified-var-reference-deferred and
 C6-VERIFY / var-top-level-namespace-binding-required. These are real normalized
-Gravity kernel results; they are not authenticated Core source artifacts.
+Uniform kernel results; they are not authenticated Core source artifacts.
 
 The initial baseline probe assumed :form and a nested diagnostic vector; the
 existing kernel uses :core-form and top-level rejection facts. That probe
@@ -97,7 +97,7 @@ conditionally; final evidence-only review, current-main composition, exact-head
 CI and final clean integration preflight remain required.
 
 The first exact-head CI run at b9fcb4bd exposed an omitted production-helper
-ownership registration for gravity.checked-core. The ownership EDN and stage0
+ownership registration for uniform.checked-core. The ownership EDN and stage0
 component JSON now join its real source, SH-07 owner, Bootstrap consumer and
 standalone stage test. The 55 primary component pairs remain unchanged. The
 ownership suite passes 20 tests / 798 assertions, including rejection of forged

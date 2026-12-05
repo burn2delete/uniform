@@ -36,7 +36,7 @@ than making a self-referential claim.
 1. Focused repair and capacity matrix:
 
    ```text
-   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.c2-pass-cache-test)) (let [c (ref clojure.test/*initial-report-counters*) vars [(var gravity.c2-pass-cache-test/generic-v2-adapter-same-key-concurrency-executes-one-c2-producer) (var gravity.c2-pass-cache-test/c2-semantic-validation-trace-separates-requested-and-recovery-roles) (var gravity.c2-pass-cache-test/requested-hit-binding-rejects-replacement-and-post-validation-mutation) (var gravity.c2-pass-cache-test/c2-envelope-capacity-is-closed-at-node-depth-and-byte-boundaries) (var gravity.c2-pass-cache-test/c2-capacity-retains-rejected-entry-and-direct-store-still-rejects) (var gravity.c2-pass-cache-test/c2-capacity-catches-propagate-unrelated-failures-identically)]] (binding [clojure.test/*report-counters* c] (clojure.test/test-vars vars)) (prn @c) (shutdown-agents) (System/exit (if (zero? (+ (:fail @c) (:error @c))) 0 1)))'
+   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.c2-pass-cache-test)) (let [c (ref clojure.test/*initial-report-counters*) vars [(var uniform.c2-pass-cache-test/generic-v2-adapter-same-key-concurrency-executes-one-c2-producer) (var uniform.c2-pass-cache-test/c2-semantic-validation-trace-separates-requested-and-recovery-roles) (var uniform.c2-pass-cache-test/requested-hit-binding-rejects-replacement-and-post-validation-mutation) (var uniform.c2-pass-cache-test/c2-envelope-capacity-is-closed-at-node-depth-and-byte-boundaries) (var uniform.c2-pass-cache-test/c2-capacity-retains-rejected-entry-and-direct-store-still-rejects) (var uniform.c2-pass-cache-test/c2-capacity-catches-propagate-unrelated-failures-identically)]] (binding [clojure.test/*report-counters* c] (clojure.test/test-vars vars)) (prn @c) (shutdown-agents) (System/exit (if (zero? (+ (:fail @c) (:error @c))) 0 1)))'
    {:test 6, :pass 133, :fail 0, :error 0}
    real 7.22
    user 9.43
@@ -46,7 +46,7 @@ than making a self-referential claim.
 2. Complete C2 cache namespace:
 
    ```text
-   /usr/bin/time -p clojure -M:dev-test --namespace gravity.c2-pass-cache-test
+   /usr/bin/time -p clojure -M:dev-test --namespace uniform.c2-pass-cache-test
    Ran 16 tests containing 231 assertions.
    0 failures, 0 errors.
    real 95.64
@@ -57,7 +57,7 @@ than making a self-referential claim.
 3. Complete generic pass-cache namespace:
 
    ```text
-   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.pass-cache-test)) (let [r (clojure.test/run-tests (quote gravity.pass-cache-test))] (prn r) (shutdown-agents) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.pass-cache-test)) (let [r (clojure.test/run-tests (quote uniform.pass-cache-test))] (prn r) (shutdown-agents) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
    Ran 32 tests containing 192 assertions.
    0 failures, 0 errors.
    real 14.61
@@ -68,7 +68,7 @@ than making a self-referential claim.
 4. Authentic SH-03 own-source smoke:
 
    ```text
-   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.self-hosting.sh03-reader-adapter-test)) (let [c (ref clojure.test/*initial-report-counters*) vars [(var gravity.self-hosting.sh03-reader-adapter-test/sh03-public-reader-accepts-its-own-gravity-source)]] (binding [clojure.test/*report-counters* c] (clojure.test/test-vars vars)) (prn @c) (shutdown-agents) (System/exit (if (zero? (+ (:fail @c) (:error @c))) 0 1)))'
+   /usr/bin/time -p clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.self-hosting.sh03-reader-adapter-test)) (let [c (ref clojure.test/*initial-report-counters*) vars [(var uniform.self-hosting.sh03-reader-adapter-test/sh03-public-reader-accepts-its-own-uniform-source)]] (binding [clojure.test/*report-counters* c] (clojure.test/test-vars vars)) (prn @c) (shutdown-agents) (System/exit (if (zero? (+ (:fail @c) (:error @c))) 0 1)))'
    {:test 1, :pass 8, :fail 0, :error 0}
    real 324.98
    user 393.24
@@ -83,7 +83,7 @@ than making a self-referential claim.
     :source-byte-count 257161,
     :source-sha256 "sha256:bd262c746ad88d9213e4b3160943fecde948c5ceee12a65dfe67ffb29d4e5b77",
     :complete-census {:canonical-nodes 8256942, :canonical-depth 24},
-    :extensions [".gravity" ".qst"]}
+    :extensions [".uform" ".qst"]}
    real 1308.12
    user 1468.60
    sys 116.46
@@ -96,11 +96,11 @@ than making a self-referential claim.
    clojure -M tools/validate_architecture_authority.clj --report docs/artifacts/phase-06/reports/c2-pass-cache-capacity-withholding-architecture-v1.md
    architecture authority validation passed
 
-   clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+   clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
    Ran 6 tests containing 11 assertions.
    0 failures, 0 errors.
 
-   clojure -M tools/validate_gravity_docs.clj
+   clojure -M tools/validate_uniform_docs.clj
    validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
    clojure -M tools/validate_full_language_roadmap.clj
@@ -121,8 +121,8 @@ is rerun after this report is committed. Any
 blocker, not a reason to rewrite this candidate's exact base during freeze or
 review.
 
-The paired form copied `bootstrap/gravity/src/gravity/bootstrap/reader.gravity`
-byte-for-byte to temporary `reader.gravity` and `reader.qst` paths. For each
+The paired form copied `bootstrap/uniform/src/uniform/bootstrap/reader.uform`
+byte-for-byte to temporary `reader.uform` and `reader.qst` paths. For each
 extension it:
 
 - invoked the private ordinary uncached C2 producer under the checked-in
@@ -134,7 +134,7 @@ extension it:
   extension-isolated temporary cache base under the same tripwires;
 - asserted exact direct/withheld artifact equality and artifact-id equality;
 - asserted C2 kind, `P06-D081`, `C2`, accepted SH-03 and authenticated-envelope
-  status, Gravity owner, adapter v2, no target reread, and residual-host flags;
+  status, Uniform owner, adapter v2, no target reread, and residual-host flags;
 - asserted clean-miss capacity evidence, exact node maximum/observation,
   sanitized token absence, withheld/no-disk publication, reader execution, and
   no artifact reuse; and
@@ -152,25 +152,25 @@ claim is newly reproduced for this candidate.
 The normalized executable body of `<paired-route-form>` was:
 
 ```clojure
-(require 'clojure.java.io 'gravity.bootstrap 'gravity.c2-pass-cache
-         'gravity.digest 'gravity.self-hosting.sh03-reader-adapter-test)
+(require 'clojure.java.io 'uniform.bootstrap 'uniform.c2-pass-cache
+         'uniform.digest 'uniform.self-hosting.sh03-reader-adapter-test)
 (import '[java.nio.file Files LinkOption OpenOption StandardOpenOption])
 (let [root (.toPath (clojure.java.io/file "."))
-      relative (var-get (ns-resolve 'gravity.bootstrap
+      relative (var-get (ns-resolve 'uniform.bootstrap
                                     'sh03-reader-source-relative-path))
       bytes (Files/readAllBytes
              (.normalize (.toAbsolutePath (.resolve root relative))))
-      source-hash (str "sha256:" (gravity.digest/sha256-bytes-hex bytes))
+      source-hash (str "sha256:" (uniform.digest/sha256-bytes-hex bytes))
       uncached (var-get (ns-resolve
-                         'gravity.bootstrap
+                         'uniform.bootstrap
                          'compiler-c2-reader-file-artifact-uncached))
-      cached gravity.bootstrap/compiler-c2-reader-file-artifact-cached
+      cached uniform.bootstrap/compiler-c2-reader-file-artifact-cached
       tripwire (var-get
                 (ns-resolve
-                 'gravity.self-hosting.sh03-reader-adapter-test
+                 'uniform.self-hosting.sh03-reader-adapter-test
                  'with-target-reader-tripwires))
       temporary (Files/createTempDirectory
-                 "gravity-c2-capacity-paired-"
+                 "uniform-c2-capacity-paired-"
                  (make-array java.nio.file.attribute.FileAttribute 0))
       file-count (fn [path]
                    (if (Files/exists path (make-array LinkOption 0))
@@ -245,7 +245,7 @@ The normalized executable body of `<paired-route-form>` was:
                             #(cached source-path (str cache-base)))
                    returned (:c2-reader-artifact wrapped)
                    evidence (:cache-evidence wrapped)
-                   boundary (:gravity-reader-boundary direct)
+                   boundary (:uniform-reader-boundary direct)
                    observed
                    {:extension extension
                     :source-byte-count (alength bytes)
@@ -278,7 +278,7 @@ The normalized executable body of `<paired-route-form>` was:
                     :inventory (inventory cache-base)}]
                (assert (= direct returned))
                (assert (= (:artifact-id direct) (:artifact-id returned)))
-               (assert (= :gravity/stage0-c2-reader-document-artifact
+               (assert (= :uniform/stage0-c2-reader-document-artifact
                           (:kind observed)))
                (assert (= "P06-D081" (:task observed)))
                (assert (= ["C2"] (:document-set observed)))
@@ -301,7 +301,7 @@ The normalized executable body of `<paired-route-form>` was:
                           (:inventory observed)))
                (prn observed)
                observed))
-           [".gravity" ".qst"])]
+           [".uform" ".qst"])]
       (assert (apply = (map :source-sha256 results)))
       (assert (apply = (map :complete-census results)))
       (prn {:paired-source-byte-identical true
@@ -316,7 +316,7 @@ The emitted extension receipts were:
 
 | Extension | Direct and returned artifact ID | Complete nodes/depth | Capacity | Candidate files |
 | --- | --- | --- | --- | --- |
-| `.gravity` | `sha256:055f36d44e2a9ac18dba4938d07350413c38a0cb732e28fb3aab70c8ae6a6a66` | `8256942` / `24` | nodes `524289 > 524288` | `0/0/0/0` |
+| `.uform` | `sha256:055f36d44e2a9ac18dba4938d07350413c38a0cb732e28fb3aab70c8ae6a6a66` | `8256942` / `24` | nodes `524289 > 524288` | `0/0/0/0` |
 | `.qst` | `sha256:5164726c5c283402580bea19e0415dd346586a85a6912881b374283a53747af3` | `8256942` / `24` | nodes `524289 > 524288` | `0/0/0/0` |
 
 The artifact and source-unit IDs include actual-path provenance, so the two
@@ -392,7 +392,7 @@ The sanitized contained-capacity record has exactly these keys:
 ```
 
 Its fixed facts are `C16-POLICY`, schema 1, stage `:c2-reader`, artifact
-`:gravity/c2-pass-cache-envelope-capacity-exception`, operation
+`:uniform/c2-pass-cache-envelope-capacity-exception`, operation
 `:lookup-or-compute`, phase `:fresh-envelope-serialization`, resource one of
 `:canonical-nodes`, `:canonical-depth`, or `:canonical-bytes`, and strictly
 `observed > maximum`. The invocation-local `Object` token and exact exception
@@ -411,18 +411,18 @@ schema behavior.
 
 | File | SHA-256 |
 | --- | --- |
-| `gravity/c2_pass_cache.clj` | `1d772b5446ae1500944d18a85044f63ada8f9ec6065d526592dcc65cd0605ea9` |
-| `gravity/c2_pass_cache/adapter_projection.clj` | `67d95a4af8e386c6639c8f4580d58e6923a0ab53d01265a9ee57909bae4cfe7a` |
-| `gravity/c2_pass_cache/adapter_request.clj` | `d79602e7a3150c97142b77e62a45fe105fe698efea11ef745d43ff431a30e588` |
-| `gravity/c2_pass_cache/canonical_decode.clj` | `e86007c14fab1fccdd729fd9afbd5a7567077d9f36aca37584194a6ee82ca96d` |
-| `gravity/c2_pass_cache/canonical_encode.clj` | `591396e29c46c29e442045eea136e6503429666c9fc8c9acd06c5e40addfe0a5` |
-| `gravity/c2_pass_cache/capacity_handoff.clj` | `e26a7467fbb2375296902df60969ca8d061cf4d1afb753ffb52366c2dd9a037d` |
-| `gravity/c2_pass_cache/requested_hit_binding.clj` | `33c47d524399602df3313a5c480558ade4712a2edc1515e0554de4c194f73b32` |
-| `gravity/pass_cache/execution.clj` | `6a29b4f61f0d526003465813f95db550766cb7da591a117dfe10441a4f1e2e7d` |
-| `gravity/pass_cache/publication.clj` | `747e75fe5c86bbd718eca9cc0f70fc536e7c63378f95e5fe9bf8e176c98c12b5` |
-| `gravity/pass_cache/receipt_validation.clj` | `ba382018a9c581a4b7017ea3cfe95f14ed922bd04dfbeea97ef159a32483609f` |
-| `gravity/c2_pass_cache_test.clj` | `a0c9b7ee9a92e63375aacba908b272e35d8f402b81213fde59447d85426de0cb` |
-| `gravity/pass_cache_test.clj` | `ae37573fe4447599ad763d473bf6c203c163f7aa1d448cbc5d36feacab64c2fb` |
+| `uniform/c2_pass_cache.clj` | `1d772b5446ae1500944d18a85044f63ada8f9ec6065d526592dcc65cd0605ea9` |
+| `uniform/c2_pass_cache/adapter_projection.clj` | `67d95a4af8e386c6639c8f4580d58e6923a0ab53d01265a9ee57909bae4cfe7a` |
+| `uniform/c2_pass_cache/adapter_request.clj` | `d79602e7a3150c97142b77e62a45fe105fe698efea11ef745d43ff431a30e588` |
+| `uniform/c2_pass_cache/canonical_decode.clj` | `e86007c14fab1fccdd729fd9afbd5a7567077d9f36aca37584194a6ee82ca96d` |
+| `uniform/c2_pass_cache/canonical_encode.clj` | `591396e29c46c29e442045eea136e6503429666c9fc8c9acd06c5e40addfe0a5` |
+| `uniform/c2_pass_cache/capacity_handoff.clj` | `e26a7467fbb2375296902df60969ca8d061cf4d1afb753ffb52366c2dd9a037d` |
+| `uniform/c2_pass_cache/requested_hit_binding.clj` | `33c47d524399602df3313a5c480558ade4712a2edc1515e0554de4c194f73b32` |
+| `uniform/pass_cache/execution.clj` | `6a29b4f61f0d526003465813f95db550766cb7da591a117dfe10441a4f1e2e7d` |
+| `uniform/pass_cache/publication.clj` | `747e75fe5c86bbd718eca9cc0f70fc536e7c63378f95e5fe9bf8e176c98c12b5` |
+| `uniform/pass_cache/receipt_validation.clj` | `ba382018a9c581a4b7017ea3cfe95f14ed922bd04dfbeea97ef159a32483609f` |
+| `uniform/c2_pass_cache_test.clj` | `a0c9b7ee9a92e63375aacba908b272e35d8f402b81213fde59447d85426de0cb` |
+| `uniform/pass_cache_test.clj` | `ae37573fe4447599ad763d473bf6c203c163f7aa1d448cbc5d36feacab64c2fb` |
 
 Paths in the table are relative to `bootstrap/clojure/src` or
 `bootstrap/clojure/test`. Definition/call-site inspection confirms the facade's

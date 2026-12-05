@@ -1,7 +1,7 @@
 {
   "kind": "safety-conformance-input",
   "document": "SAFE16",
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "module": "safety.conformance",
   "fixture_families": [
     {"document": "SAFE1", "positive": ["safe1/proven", "safe1/runtime-check"], "negative": ["safe1/no-outcome"], "artifact_inspections": ["safety outcome records"]},
@@ -37,7 +37,7 @@
       "document": "SAFE1",
       "profile": ":native",
       "target": ":llvm",
-      "source_span": {"source": "fixtures/safe1/runtime-check.gravity", "line": 8, "column": 5},
+      "source_span": {"source": "fixtures/safe1/runtime-check.uform", "line": 8, "column": 5},
       "expected": {"verdict": ":accept", "artifacts": ["runtime-check"]},
       "actual": {"verdict": ":accept"},
       "artifact_inspection": {"passed": true},
@@ -51,20 +51,20 @@
       "document": "SAFE2",
       "profile": ":native",
       "target": ":llvm",
-      "source_span": {"source": "fixtures/safe2/uninit.gravity", "line": 9, "column": 7},
+      "source_span": {"source": "fixtures/safe2/uninit.uform", "line": 9, "column": 7},
       "expected": {"verdict": ":reject", "diagnostic": "SAFE2-UNINIT"},
       "actual": {"verdict": ":reject"},
       "diagnostic_match": {"id_matches": true, "span_matches": true},
       "profile_matrix": {"status": ":match"},
       "backend_preservation": {"status": ":match"},
-      "diagnostic_matches": [{"diagnostic": "SAFE2-UNINIT", "span": "fixtures/safe2/uninit.gravity:9:7"}]
+      "diagnostic_matches": [{"diagnostic": "SAFE2-UNINIT", "span": "fixtures/safe2/uninit.uform:9:7"}]
     },
     {
       "id": "safe6/reviewed-island",
       "document": "SAFE6",
       "profile": ":kernel",
       "target": ":arm64",
-      "source_span": {"source": "fixtures/safe6/mmio.gravity", "line": 12, "column": 3},
+      "source_span": {"source": "fixtures/safe6/mmio.uform", "line": 12, "column": 3},
       "expected": {"verdict": ":accept", "artifacts": ["unsafe-audit"]},
       "actual": {"verdict": ":accept"},
       "artifact_inspection": {"passed": true},
@@ -77,7 +77,7 @@
       "document": "SAFE15",
       "profile": ":native",
       "target": ":llvm",
-      "source_span": {"source": "fixtures/safe15/check-erasure.gravity", "line": 14, "column": 11},
+      "source_span": {"source": "fixtures/safe15/check-erasure.uform", "line": 14, "column": 11},
       "expected": {"verdict": ":accept", "proof": "SAFE15", "artifacts": ["certificate"]},
       "actual": {"verdict": ":accept"},
       "artifact_inspection": {"passed": true},
@@ -95,7 +95,7 @@
     {"target": ":llvm", "facts": ["memory", "numeric", "atomic", "capability", "ffi"], "status": ":passed"}
   ],
   "summary": {
-    "compiler_id": "gravity-seed-python",
+    "compiler_id": "uniform-seed-python",
     "compiler_version": "fixture",
     "machine_readable": true,
     "status": ":passed",

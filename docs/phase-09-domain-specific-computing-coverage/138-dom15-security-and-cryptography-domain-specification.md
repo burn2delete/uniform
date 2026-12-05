@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover security and cryptography slices
+This domain proves that Uniform can cover security and cryptography slices
 normally written in C, Rust, Go, Java, Python, protocol DSLs, or vendor crypto
 APIs.
 
@@ -103,7 +103,7 @@ annotations, vetted provider bindings, and audit/test-vector artifacts.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - secret-safe application crypto wrappers,
 - password hashing and token signing APIs,
@@ -122,7 +122,7 @@ threshold signing services, and secure-enclave systems remain providers.
 
 ## WebAuthn and Passkey Credential Model
 
-Gravity models WebAuthn and passkeys as capability-gated public-key credential
+Uniform models WebAuthn and passkeys as capability-gated public-key credential
 ceremonies, not as ambient browser or platform authentication.
 
 A WebAuthn/passkey provider manifest must record:
@@ -152,7 +152,7 @@ authenticator data, assertion or attestation verification result, provider
 version, and redaction policy. They must not include private keys, biometric
 data, unrevealed local authenticator state, or raw user secrets.
 
-Gravity distinguishes synced passkeys from device-bound credentials. A synced
+Uniform distinguishes synced passkeys from device-bound credentials. A synced
 passkey may improve recovery and multi-device usability, but it must not be used
 as proof that one physical device or hardware key was present unless the
 attestation and provider policy explicitly establish that property. A
@@ -181,7 +181,7 @@ using attestation as a tracking identifier outside declared policy.
 
 ## Private Computation Model
 
-Gravity must model private computation as typed computation over protected
+Uniform must model private computation as typed computation over protected
 values, not as opaque calls hidden behind a stringly provider API.
 
 Encrypted value types must carry:
@@ -219,7 +219,7 @@ side-channel policy, test vectors, and independent review/audit status.
 
 The first private-computation slice is encrypted aggregation:
 
-- Gravity source declares encrypted input type, FHE or MPC provider capability,
+- Uniform source declares encrypted input type, FHE or MPC provider capability,
   scheme parameters, key custody, participant set, and leakage policy.
 - Type checking proves only approved arithmetic is applied to ciphertexts or
   shares.
@@ -235,7 +235,7 @@ The first private-computation slice is encrypted aggregation:
 
 The first complete slice is token signing:
 
-- Gravity source declares signing key secret, randomness capability when needed,
+- Uniform source declares signing key secret, randomness capability when needed,
   provider algorithm, and redaction policy.
 - Runtime capability checks grant key access only to the signing function.
 - Provider wrapper emits FFI/host boundary manifest and test vectors.
@@ -283,30 +283,30 @@ category, budget/depth state, participant set, missing evidence, and remediation
 
 ## Rejected Designs
 
-Gravity rejects secret leakage into logs, prompts, traces, and diagnostics.
+Uniform rejects secret leakage into logs, prompts, traces, and diagnostics.
 
-Gravity rejects insecure randomness for cryptographic use.
+Uniform rejects insecure randomness for cryptographic use.
 
-Gravity rejects custom crypto by default.
+Uniform rejects custom crypto by default.
 
-Gravity rejects constant-time claims without analysis or audit evidence.
+Uniform rejects constant-time claims without analysis or audit evidence.
 
-Gravity rejects provider bindings without test vectors and boundary metadata.
+Uniform rejects provider bindings without test vectors and boundary metadata.
 
-Gravity rejects WebAuthn/passkey ceremonies that omit origin and relying-party
+Uniform rejects WebAuthn/passkey ceremonies that omit origin and relying-party
 checks, challenge replay protection, signature verification, user-presence and
 user-verification policy, credential lifecycle state, or privacy labels.
 
-Gravity rejects treating synced passkeys as device-bound credentials unless the
+Uniform rejects treating synced passkeys as device-bound credentials unless the
 declared provider and attestation policy prove equivalent custody.
 
-Gravity rejects private-computation providers without scheme parameters, key
+Uniform rejects private-computation providers without scheme parameters, key
 custody, participant/leakage policy, test vectors, and audit evidence.
 
-Gravity rejects implicit decryption, reveal, reconstruction, export, prompt, or
+Uniform rejects implicit decryption, reveal, reconstruction, export, prompt, or
 logging at plaintext/ciphertext boundaries.
 
-Gravity rejects FHE/MPC programs whose declared parameter set cannot support the
+Uniform rejects FHE/MPC programs whose declared parameter set cannot support the
 requested operation depth, precision, participant model, transcript policy, or
 leakage budget.
 

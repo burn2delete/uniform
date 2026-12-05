@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines `gravity lint`. The linter reports policy,
+This specification defines `uniform lint`. The linter reports policy,
 maintainability, portability, safety, package, and domain rules that are not
 necessarily compiler errors. It must use compiler facts instead of text-only
 heuristics whenever type, effect, profile, capability, or artifact data exists.
@@ -45,7 +45,7 @@ Each rule has id, severity, inputs, fixability, and profile applicability.
 - Package and artifact lints MUST operate on manifests as well as source.
 - AI and tool-safety lints MUST use taint, policy, prompt, and capability facts.
 - Lint output MUST support JSON and SARIF-like export.
-- Rule docs MUST be available through `gravity lint --explain-rule`.
+- Rule docs MUST be available through `uniform lint --explain-rule`.
 
 ## Semantic Dependencies
 
@@ -69,9 +69,9 @@ The linter emits:
 ## Example
 
 ```bash
-gravity lint src --rules profile,effects,safety --format json
-gravity lint src --baseline lint-baseline.json --fail-on-new
-gravity lint --explain-rule SAFE_UNREVIEWED_UNSAFE
+uniform lint src --rules profile,effects,safety --format json
+uniform lint src --baseline lint-baseline.json --fail-on-new
+uniform lint --explain-rule SAFE_UNREVIEWED_UNSAFE
 ```
 
 ## Rejection Rules

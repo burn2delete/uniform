@@ -24,12 +24,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-verified-boot-chain-artifact`
+- artifact kind: `:uniform/stage1-reader-verified-boot-chain-artifact`
 - artifact id: `sha256:e67dab6bfac0e81a6171a8ae4704f0f7fe1303f8de6eb1d187744c3c7fedc341`
 - verified boot-chain artifact id: `sha256:89a0c8859fdedff3857e7c82a426791cb75a36cf8663c981cf8cdaf4c08bd450`
 - verified boot-chain id: `sha256:89513b69a44a03ae95a3f029d22618022d87327ebf812fe71e2570daa95ab9ea`
@@ -47,8 +47,8 @@ clojure -M:gravity stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/
 - trust-anchor boundaries: `[:hardware-reset-vector :firmware-root-of-trust :external-auditor-key]`
 - image fallbacks: `[]`
 - boot-chain fallbacks: `[]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -82,7 +82,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 The command proves that boot-chain verification, runtime image loading, runtime
 image activation, machine instruction dispatch, kernel process scheduling,
 artifact loading, and trust-anchor recording are described by the
-Gravity-authored `stage1-reader-verified-boot-chain` record. The bridge
+Uniform-authored `stage1-reader-verified-boot-chain` record. The bridge
 preserves source spans, token coverage, form coverage, artifact provenance,
 runtime-image routing, runtime-entrypoint routing, compiler-driver routing,
 core-bootstrap builtin coverage, and stage0 form parity.
@@ -115,8 +115,8 @@ $ clojure -M:test
 Ran 176 tests containing 9394 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-verified-boot-chain-artifact
+$ clojure -M:uniform stage1-reader-verified-boot-chain bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-verified-boot-chain-artifact
 ```
 
 ## Artifacts

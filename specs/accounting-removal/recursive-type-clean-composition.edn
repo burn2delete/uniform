@@ -10,7 +10,7 @@
  :auxiliary-test-form-serialization-hashes :not-independent-evidence,
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :entry "100644 blob fc773a82456cbaef7228cc86f7c7fe4e9ee7ae54",
    :sha256
    "5209e1ce7a0f900bcb38f4f3da0f6318d0ec312077818c7ed45864cc9de3f8b0"}
@@ -30,7 +30,7 @@
   :current-head-acceptance :not-inherited},
  :production
  {:path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :whole-file-pin-scope :historical-only,
   :semantic-or-transitive-equivalence :unproven,
   :current-whole-sha256

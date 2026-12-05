@@ -1,4 +1,4 @@
-{:kind :gravity/noncanonical-runtime-current-source-view
+{:kind :uniform/noncanonical-runtime-current-source-view
  :version 1
  :authority :proposal-only
  :scope-key "requirement-reconciliation/phase-08-runtime-architecture"

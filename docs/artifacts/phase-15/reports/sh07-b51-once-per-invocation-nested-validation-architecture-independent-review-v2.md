@@ -50,7 +50,7 @@ the external link, evaluates the argument, and calls
 `p15-s23-sh07-b51-runtime-execute-external-machine`.
 
 In
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00946-p15-s23-sh07-b51-runtime-machine.clj`, that external-machine function:
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00946-p15-s23-sh07-b51-runtime-machine.clj`, that external-machine function:
 
 1. records the external call;
 2. calls `p15-s23-sh07-b51-runtime-machine-call-action` to resolve and bind the
@@ -164,13 +164,13 @@ architecture authority validation passed
 clojure -M tools/validate_workstream_governance.clj
 validation passed: 150 workstreams
 
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
 clojure -M tools/validate_full_language_roadmap.clj
 full-language roadmap validation passed
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 6 tests, 11 assertions, 0 failures, 0 errors
 
 git diff --check \

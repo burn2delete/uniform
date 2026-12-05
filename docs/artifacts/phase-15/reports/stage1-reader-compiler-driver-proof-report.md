@@ -23,12 +23,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-compiler-driver-artifact`
+- artifact kind: `:uniform/stage1-reader-compiler-driver-artifact`
 - artifact id: `sha256:06e49afe6c4d4cc4b2757d381919bc4183d7c124934ff569504ded77eb0bb5ed`
 - compiler driver artifact id: `sha256:4032978afcee6a499ed284c886b09a86df7e3ba77b3ef3bab44e3b9c136ca262`
 - compiler driver id: `sha256:f2ca47953c5bee40d670a804f9f87a9406821458c29092ac2b4bf34d3911333a`
@@ -39,8 +39,8 @@ clojure -M:gravity stage1-reader-compiler-driver bootstrap/clojure/fixtures/acce
 - seed builtin fallbacks: `[]`
 - seed orchestration fallbacks: `[]`
 - host command boundaries: `[:host-command-invocation :host-file-read]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -64,7 +64,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 
 The command proves that stage1 source routing, entrypoint resolution, runtime
 execution routing, diagnostic stream routing, proof artifact routing, stage0
-comparison, and provenance recording are now described by the Gravity-authored
+comparison, and provenance recording are now described by the Uniform-authored
 `stage1-reader-compiler-driver` record. The bridge preserves source spans,
 token coverage, form coverage, artifact provenance, core-bootstrap builtin
 coverage, and stage0 form parity.
@@ -72,7 +72,7 @@ coverage, and stage0 form parity.
 The proof does not claim the Clojure seed is retired. The remaining trusted
 boundaries are `:clojure-driver-runner? true`, `:host-command-invocation?
 true`, and `:host-file-read? true`. The next required capability is
-`:replace-clojure-driver-runner-and-host-io-with-gravity-runtime-entrypoint`.
+`:replace-clojure-driver-runner-and-host-io-with-uniform-runtime-entrypoint`.
 
 ## Rejected Behavior
 
@@ -95,8 +95,8 @@ $ clojure -M:test
 Ran 170 tests containing 9161 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-compiler-driver-artifact
+$ clojure -M:uniform stage1-reader-compiler-driver bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-compiler-driver-artifact
 ```
 
 ## Artifacts

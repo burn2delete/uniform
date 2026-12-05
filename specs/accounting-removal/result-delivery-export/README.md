@@ -12,7 +12,7 @@ is the concrete consumer input. RV helper/child/collector files are untouched.
 
 ## Implemented port
 
-gravity.development-test-runner/result-delivery-sink[delivery inherited] is a
+uniform.development-test-runner/result-delivery-sink[delivery inherited] is a
 thin public call to the EXISTING machine-result-file-sink. run-cli! uses that
 same export. The entire existing writer/validator body and other source bytes
 are unchanged. No copied validator, new schema, extra allowance or fallback.
@@ -94,6 +94,6 @@ interface above. No two-port completion claim, review dispatch or publication.
 Native pre-return creation/hard bounds remain UNKNOWN; no hard-start deadline
 is promised. In-JVM custody is not post-parent durable custody. These remain
 conditional nonclaims, not universal development gates. No actual process,
-broker/lock acquisition, probe, selected namespace, Bootstrap/Gravity/project
+broker/lock acquisition, probe, selected namespace, Bootstrap/Uniform/project
 model/genuine/runtime/CI/merge/publication ran. Original7434 publication denial
 and6343/22232/446/Reader-DSE-R4 action-specific history are untouched.

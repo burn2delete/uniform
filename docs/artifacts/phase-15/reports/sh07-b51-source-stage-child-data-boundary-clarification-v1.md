@@ -17,8 +17,8 @@ work. The ordinary builder remains `[C T]` under R140-142. No getter, owner
 publication cell, dynamic lifetime binding, callback, mode, expected-products
 argument, second invocation or extra public operation is introduced.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","status":"draft","workstream_id":"sh07-b51-source-stage-child-data-boundary-clarification-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-stage-child-data-boundary-clarification-v1.md","base_commit":"a66ccb937282eab93c986019eecf8d9eae30debd","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-parent-tcb-witness-ownership-amendment-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"seed_retirement":false,"self_hosting":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","status":"draft","workstream_id":"sh07-b51-source-stage-child-data-boundary-clarification-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-stage-child-data-boundary-clarification-v1.md","base_commit":"a66ccb937282eab93c986019eecf8d9eae30debd","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-parent-tcb-witness-ownership-amendment-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"seed_retirement":false,"self_hosting":false}}
 ```
 
 ## Dependencies and unchanged boundaries
@@ -38,7 +38,7 @@ unchanged. This report allocates no production resource or source load.
 
 ## Exact stage return
 
-The direct return has schema `:gravity/sh07-b51-source-stage-data-v1`, role
+The direct return has schema `:uniform/sh07-b51-source-stage-data-v1`, role
 `:source-product-staging`, authority `:none`, and exactly these eleven keys:
 
 ```clojure

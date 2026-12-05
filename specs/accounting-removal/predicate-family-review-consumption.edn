@@ -16,7 +16,7 @@
   :self-hosting],
  :verified-source-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-mapp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -28,7 +28,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-mapp-finish,
    :arguments [header],
    :form-sha256
@@ -39,7 +39,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-mapp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -50,7 +50,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-mapp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -61,7 +61,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-mapp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -72,7 +72,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-setp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -84,7 +84,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-setp-finish,
    :arguments [header],
    :form-sha256
@@ -95,7 +95,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-setp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -106,7 +106,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-setp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -117,7 +117,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-setp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -128,7 +128,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-listp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -140,7 +140,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-listp-finish,
    :arguments [header],
    :form-sha256
@@ -151,7 +151,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-listp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -162,7 +162,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-listp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -173,7 +173,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-listp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -184,7 +184,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-symp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -196,7 +196,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-symp-finish,
    :arguments [header],
    :form-sha256
@@ -207,7 +207,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-symp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -218,7 +218,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-symp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -229,7 +229,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-symp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -240,7 +240,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-boolp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -252,7 +252,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-boolp-finish,
    :arguments [header],
    :form-sha256
@@ -263,7 +263,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-boolp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -274,7 +274,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-boolp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -285,7 +285,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-boolp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -296,7 +296,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-chp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -308,7 +308,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-chp-finish,
    :arguments [header],
    :form-sha256
@@ -319,7 +319,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-chp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -330,7 +330,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-chp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -341,7 +341,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-chp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -352,7 +352,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-nilp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -364,7 +364,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-nilp-finish,
    :arguments [header],
    :form-sha256
@@ -375,7 +375,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-nilp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -386,7 +386,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-nilp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -397,7 +397,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-nilp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -408,7 +408,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-kp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -420,7 +420,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-kp-finish,
    :arguments [header],
    :form-sha256
@@ -431,7 +431,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-kp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -442,7 +442,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-kp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -453,7 +453,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-kp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -464,7 +464,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-strp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -476,7 +476,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-strp-finish,
    :arguments [header],
    :form-sha256
@@ -487,7 +487,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-strp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -498,7 +498,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-strp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -509,7 +509,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-strp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -520,7 +520,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-ip-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -532,7 +532,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-ip-finish,
    :arguments [header],
    :form-sha256
@@ -543,7 +543,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-ip-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -554,7 +554,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-ip-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -565,7 +565,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-ip-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -576,7 +576,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -588,7 +588,7 @@
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vp-finish,
    :arguments [header],
    :form-sha256
@@ -599,7 +599,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vp-constraint,
    :arguments [descriptor],
    :form-sha256
@@ -610,7 +610,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vp-call-fact,
    :arguments [descriptor module],
    :form-sha256
@@ -621,7 +621,7 @@
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :name sh08-vp-derive,
    :arguments [core node call edge nodes bindings types forms budget],
    :form-sha256
@@ -631,7 +631,7 @@
    "60e4b115500a1f158dc0cbbb24ac1133b76a5b92341b8499079158589586c3e1",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-mapp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -642,7 +642,7 @@
    "e4340625f73df67537a729e72902af032dcc15fc139faebf7ac4353eec0ad611",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-mapp-finish,
    :arguments [header],
    :form-sha256
@@ -652,7 +652,7 @@
    "3ce6fe0070279cb57dbf143fbfa871a92537595a58e8aba3251a8c859c05e0f2",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-mapp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -662,7 +662,7 @@
    "e483c4da0c9ef96bb4d2308f0f9c52f5e7d39e7cd27d21a451615912e925f12d",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-setp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -673,7 +673,7 @@
    "c130d40c5881f63ebbc263ba65e83f848bc6dec08d9bcfba690a16b753f39b4d",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-setp-finish,
    :arguments [header],
    :form-sha256
@@ -683,7 +683,7 @@
    "7b51ad55169febfa19eb09e451e1fc5ef58051940117e1842122a1609b6a02e0",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-setp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -693,7 +693,7 @@
    "d552902dfb003028d7d29c65b952585ecf426398d7a95b4a5562bd5e8bd6321e",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-listp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -704,7 +704,7 @@
    "7d046a8c4c41e16c571f3df052c911a2fd235de076a9fda0c4a7a48f5073530f",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-listp-finish,
    :arguments [header],
    :form-sha256
@@ -714,7 +714,7 @@
    "2a46f8392a9e8d886d45a0e31d7a417985569cb79675d9ec85746089a4108b1c",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-listp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -724,7 +724,7 @@
    "7973fc3ace057449dfe326c36438daadbc97f91d0e9447759d873395d12c00ad",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-symp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -735,7 +735,7 @@
    "381b811a90475f450d202367fd9d698ead90977e8d7e5ad31c6f2ac252c1ab96",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-symp-finish,
    :arguments [header],
    :form-sha256
@@ -745,7 +745,7 @@
    "872ce06f5b2e5f922d742f739781aaf247462174c9e46a99d39d24c834294d2e",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-symp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -755,7 +755,7 @@
    "9d68a94da50be09798c87c8f3c9841f9eb2c9ae79907e50fa8d32811781b8cb4",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-boolp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -766,7 +766,7 @@
    "30942f8ab47e2c5dc37f7e0e96de958d5be52d0e370c6466f8587b45bd00df26",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-boolp-finish,
    :arguments [header],
    :form-sha256
@@ -776,7 +776,7 @@
    "9a46fbff01f475c3c173dc1e209b0b1d825bee7572c243666fa87a6412a5e7ff",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-boolp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -786,7 +786,7 @@
    "27f675ec3d92c42933f180565414cbdc8b67134feefe3e515adb9ee37f537071",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-chp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -797,7 +797,7 @@
    "a2cd0a47932b81e701fb236f19b4434dc77d340ea4c11cef207663e3eb90af0f",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-chp-finish,
    :arguments [header],
    :form-sha256
@@ -807,7 +807,7 @@
    "c0acb987fe78d2ea318aa904bc856747c4bee0d09db8d9f132eba7db0489e2e7",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-chp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -817,7 +817,7 @@
    "45976e031fc2b1f8ba15ebacce34bbb2bffa21985815a13c17ef13189d46312d",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-nilp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -828,7 +828,7 @@
    "efcc3f688e190397472838b503607b0aa69ef9e93842d9e06e1fbbfe84a16827",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-nilp-finish,
    :arguments [header],
    :form-sha256
@@ -838,7 +838,7 @@
    "3e58f1413e9c334428822980cc08db787d884dec8ebf21aada898a650222904b",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-nilp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -848,7 +848,7 @@
    "5223a3f90e3517bbdbd533a94513fe1fb1e499ac2fc98949b12aa12db051b3e3",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-kp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -859,7 +859,7 @@
    "828a4bb6278af5ca74007d2fffd6a760d95fd7aed1acea291ec6cdb43b3b9123",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-kp-finish,
    :arguments [header],
    :form-sha256
@@ -869,7 +869,7 @@
    "6df26326ac6b15f73503b17f71717a18b9abae5d4f9a0f06e9a8876971832b9b",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-kp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -879,7 +879,7 @@
    "98dd5f4e89e0b8f890cbb1d68e1f06b802241321d7efaf1f2ec7f69959d9c2f9",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-strp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -890,7 +890,7 @@
    "24ec03b7aefe28dc4b9ea669f91cf5817a51d6fec37d2e4d65ec64573c4e3741",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-strp-finish,
    :arguments [header],
    :form-sha256
@@ -900,7 +900,7 @@
    "2c97b4437482e260ca778bf1ba154dec204aab815496fcdd86e6bd3a9e1dcea6",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-strp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -910,7 +910,7 @@
    "5480267d867269ead6b7e268dcc4b29e0c2d2a92938be5d52efd17b955fe16e5",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-ip-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -921,7 +921,7 @@
    "3d38569d81ce06729cd1b0f949ad5f0855a38fb3ea51d19af3da3b68b70f21bf",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-ip-finish,
    :arguments [header],
    :form-sha256
@@ -931,7 +931,7 @@
    "2e1cf63ee43282eb530e1e187ae9ddc59b935ea88ce1043baedfded319157f02",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-ip-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -941,7 +941,7 @@
    "3184ffc371a6ee4ba0c1aea1bfe72d537ca942c551c4bb735176a3fa21693332",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-vp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -952,7 +952,7 @@
    "068c349203909b324a8bd161df133b3d3f5be57a61378afff5d79a165019be85",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-vp-finish,
    :arguments [header],
    :form-sha256
@@ -962,7 +962,7 @@
    "0ee3c1ee9f0b951d2db235239654e3e917bca95148483e35ec42aa74e3b966a7",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-vp-context,
    :arguments [request facts bindings budget],
    :form-sha256
@@ -972,7 +972,7 @@
    "2bc488ce07c794cbcdf17ea96032a88bd32035cef9cda79b295ccb7fa2ada89d",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-mapp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -983,7 +983,7 @@
    "f27079cf50c7dc84a15495bcac7860f36f3207a54e412eaeb7d4ae3955fc57f5",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-mapp-finish,
    :arguments [header],
    :form-sha256
@@ -993,7 +993,7 @@
    "fb5fdc9878f1e027f6364ece7db385c847e9fb43417828220b09f22c16a541a9",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-setp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1004,7 +1004,7 @@
    "8e9c925b84336f6b6848b1fb5367382a30214694f2d762537a5495e270042eb9",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-setp-finish,
    :arguments [header],
    :form-sha256
@@ -1014,7 +1014,7 @@
    "e59bc583eb8e7e8900a8070c837c719c70e6a06163b65fded6583f777603e732",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-listp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1025,7 +1025,7 @@
    "f94f8d2248d719886f5053e8d084fc47eb0ad589196cf5618f2e0ee10b58b14f",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-listp-finish,
    :arguments [header],
    :form-sha256
@@ -1035,7 +1035,7 @@
    "f2c31994b1a90a4ced053ea286269aa769a3aaa9cf8070cc24c6749704102aee",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-symp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1046,7 +1046,7 @@
    "3bbfcc4cbb4c0a01e0c6c24f85e282fd1de1db1c251dfb30b565c83024550556",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-symp-finish,
    :arguments [header],
    :form-sha256
@@ -1056,7 +1056,7 @@
    "363d177f8fddf3424945d83af8759e62a0f9313b861f5bbefeee097e5ae85281",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-boolp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1067,7 +1067,7 @@
    "cc8a2bbf5861d83819e4b0b6ff357ace0db2f76ad5b735409e3c382be97b754b",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-boolp-finish,
    :arguments [header],
    :form-sha256
@@ -1077,7 +1077,7 @@
    "ce1273971230e1003c0777456e4eaf92ada0fe6d414f2d705c90ea6ae89f141e",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-chp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1088,7 +1088,7 @@
    "a9c3c863a55816d84aa78276990163bfb8b305280f12da94acdcc8f72b6c3881",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-chp-finish,
    :arguments [header],
    :form-sha256
@@ -1098,7 +1098,7 @@
    "3772994d96023c96481479d3fea5dee6fc4ad32b399bb73212802b014584a917",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-nilp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1109,7 +1109,7 @@
    "3cc8d6e63e7042dea5d93f7d6984b441306add6e3874e88d889feae44b4d8aef",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-nilp-finish,
    :arguments [header],
    :form-sha256
@@ -1119,7 +1119,7 @@
    "bb9dc4d22caee14c1071a02b8a70111bf48eea5f61b9cd52984bc46bc63c6770",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-kp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1130,7 +1130,7 @@
    "d130443701de60e6e7a60d051cd08dc06f0045d63493803b970826cc92844cff",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-kp-finish,
    :arguments [header],
    :form-sha256
@@ -1140,7 +1140,7 @@
    "001b1817c3361a1c87a8673f39d367c2b3ac43adc46722fcd8fb4ca9cb7a8334",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-strp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1151,7 +1151,7 @@
    "83daf6170a498c90ece5b3e2cd1a1cec14b573f2090a805cb903083a118792a1",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-strp-finish,
    :arguments [header],
    :form-sha256
@@ -1161,7 +1161,7 @@
    "1d3e38bcc6909f7b7ce96a384c6e658cd2236c9e61ad2c29fc1a70b65d06af20",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-ip-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1172,7 +1172,7 @@
    "4b6b03092a165e807b270f88b1f389d148132cc1855bd8770843458e295c6750",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-ip-finish,
    :arguments [header],
    :form-sha256
@@ -1182,7 +1182,7 @@
    "9f99e79afed81a8eee01e1bbed9c1378c8d4ae0063d2959437e7a971dadc9c48",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-vp-source,
    :arguments
    [core node call edge nodes bindings types module validation],
@@ -1193,7 +1193,7 @@
    "7b677ac40e52e3124922f13cafd7b776882ab5425adb57f71929147552f899a1",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-vp-finish,
    :arguments [header],
    :form-sha256
@@ -1203,7 +1203,7 @@
    "f3c5b4fa3806859636308a1a21e98db87ed7f33b986db3559d86b45ef2fc28c8",
    :complete-historical-form-identical true,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-lc-validate-types,
    :arguments [arguments],
    :form-sha256
@@ -1212,7 +1212,7 @@
    :historical-form-sha256 nil,
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-lc-validate-types,
    :arguments [arguments],
    :form-sha256
@@ -1221,7 +1221,7 @@
    :historical-form-sha256 nil,
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :name body-call-joins-with-foreign-valid?,
    :arguments [core facts bindings foreign],
    :form-sha256
@@ -1231,7 +1231,7 @@
    "d2f5b0ab66211324b8f3ff1536dd2d5a5eb488e88893644cb7ddd5e08ba79901",
    :complete-historical-form-identical false,
    :semantic-equivalence :not-inferred}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :name p15-s23-typed-compile-node,
    :arguments [context id budget],
    :form-sha256
@@ -1243,7 +1243,7 @@
    :semantic-equivalence :not-inferred}
   {:family "map",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name map-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1254,7 +1254,7 @@
    :complete-historical-form-identical true}
   {:family "map",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name map-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1266,7 +1266,7 @@
    :complete-historical-form-identical true}
   {:family "set",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name set-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1277,7 +1277,7 @@
    :complete-historical-form-identical true}
   {:family "set",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name set-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1289,7 +1289,7 @@
    :complete-historical-form-identical true}
   {:family "list",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name list-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1300,7 +1300,7 @@
    :complete-historical-form-identical true}
   {:family "list",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name list-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1312,7 +1312,7 @@
    :complete-historical-form-identical true}
   {:family "symbol",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name symbol-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1323,7 +1323,7 @@
    :complete-historical-form-identical true}
   {:family "symbol",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name symbol-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1335,7 +1335,7 @@
    :complete-historical-form-identical true}
   {:family "boolean",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name boolean-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1346,7 +1346,7 @@
    :complete-historical-form-identical true}
   {:family "boolean",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name boolean-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1358,7 +1358,7 @@
    :complete-historical-form-identical true}
   {:family "character",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name character-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1369,7 +1369,7 @@
    :complete-historical-form-identical true}
   {:family "character",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name character-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1381,7 +1381,7 @@
    :complete-historical-form-identical true}
   {:family "nil",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name nil-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1392,7 +1392,7 @@
    :complete-historical-form-identical true}
   {:family "nil",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name nil-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1404,7 +1404,7 @@
    :complete-historical-form-identical true}
   {:family "keyword",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name keyword-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1415,7 +1415,7 @@
    :complete-historical-form-identical true}
   {:family "keyword",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name keyword-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1427,7 +1427,7 @@
    :complete-historical-form-identical true}
   {:family "string",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name string-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1438,7 +1438,7 @@
    :complete-historical-form-identical true}
   {:family "string",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name string-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1450,7 +1450,7 @@
    :complete-historical-form-identical true}
   {:family "integer",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name integer-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1461,7 +1461,7 @@
    :complete-historical-form-identical true}
   {:family "integer",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name integer-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1473,7 +1473,7 @@
    :complete-historical-form-identical true}
   {:family "vector",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name vector-predicate-input,
    :arguments [argument-types],
    :form-sha256
@@ -1484,7 +1484,7 @@
    :complete-historical-form-identical true}
   {:family "vector",
    :path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :name vector-predicate-derived,
    :arguments
    [{:keys [core node call edge nodes bindings types forms]} budget],
@@ -1508,7 +1508,7 @@
   :every-blob-and-mode-preserved true,
   :production-and-preexisting-tests :byte-identical-to-parent,
   :only-three-added-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
    "specs/accounting-removal/predicate-family-controls-census.edn"
    "specs/accounting-removal/predicate-family-controls.md"]},
  :verification
@@ -1557,7 +1557,7 @@
   :late-invalid
   {:width 1025,
    :invalid-position 1024,
-   :invalid-type :gravity.type/unknown},
+   :invalid-type :uniform.type/unknown},
   :actual-C7-derive :source-definitions-retained-unexecuted,
   :coherent-lowering
   :operator-descriptor-plus-regenerated-call-fact-and-ledger},
@@ -1590,7 +1590,7 @@
  :receipt-pins
  {:upstream-details-file "upstream-pins.edn",
   :upstream-file
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
   :upstream-input-derive-definitions 22,
   :generator-sha256
   "714f582d71b993d1803f5bb93d2e20b5343fdafc4e9207fe23a683aee3070de4",
@@ -1603,18 +1603,18 @@
   :owner-details-file "owner-pins.edn",
   :production-files
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :sha256
     "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :sha256
     "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57"}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :sha256
     "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637"}],
   :all-defined-and-current-file-form-hashes-verified true,
   :form-hash-boundary
-  "Selected Gravity forms use exact read/pr-str hashes; host anonymous-function local gensyms alone are normalized. Full test restoration independently checked as raw UTF8 bytes.",
+  "Selected Uniform forms use exact read/pr-str hashes; host anonymous-function local gensyms alone are normalized. Full test restoration independently checked as raw UTF8 bytes.",
   :upstream-file-sha256
   "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443"},
  :base-tree "2b2168fe83fc08a7b4a882d75650c5b6e6eac31d",
@@ -1623,7 +1623,7 @@
  :historical "6a4f87f013d0076b81aba9e0667650e70d28e635",
  :owner :ACC-01,
  :artifacts
- {"bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
   "d5ce6ff87e096469dbcf7b3f48a8b217765cded6dcd50ea76ac4c873fe19d5e5",
   "specs/accounting-removal/predicate-family-controls-census.edn"
   "545e7208137721650916c1dcec0fe5a54ca43a01581a60a87283ff74caf004af",
@@ -1636,10 +1636,10 @@
   :deftest complete-predicate-descriptors-cross-actual-owners,
   :read-forms 3,
   :replacements
-  [["(lower 'p15-s23-lc-type-work [:gravity.type/string] 65536)"
-    "(lower 'p15-s23-lc-validate-types [:gravity.type/string])"]
-   ["(body 'body-lc-type-work [:gravity.type/string] 65536)"
-    "(body 'body-lc-validate-types [:gravity.type/string])"]
+  [["(lower 'p15-s23-lc-type-work [:uniform.type/string] 65536)"
+    "(lower 'p15-s23-lc-validate-types [:uniform.type/string])"]
+   ["(body 'body-lc-type-work [:uniform.type/string] 65536)"
+    "(body 'body-lc-validate-types [:uniform.type/string])"]
    ["[[:operand-type-work (:work-count validation)] [::unknown-field true]]"
     "[[:operand-type-work 0] [:operand-type-work 1] [:operand-type-work nil] [::unknown-field true]]"]],
   :family-table :byte-and-form-identical,
@@ -1663,10 +1663,10 @@
    ["vector" "vp"]]},
  :historical-helper-boundaries
  {:selected-owner-differences-by-file
-  {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    22,
-   "bootstrap/gravity/src/gravity/effects.gravity" 24,
-   "bootstrap/gravity/p15_s23/emitter.gravity" 12},
+   "bootstrap/uniform/src/uniform/effects.uform" 24,
+   "bootstrap/uniform/p15_s23/emitter.uform" 12},
   :all22-upstream-helper-forms :historically-identical,
   :new-selected-validator-names
   [body-lc-validate-types p15-s23-lc-validate-types],

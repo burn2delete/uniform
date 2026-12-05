@@ -14,7 +14,7 @@ Status: complete (stage0 safety capability)
 - `P02-T05` capability and supply-chain safety
 - `P02-T06` safety conformance suite
 - `P02-S1` compiled hosted core app safety gate
-- `P02-D030` SAFE1 Safe Gravity Semantics document coverage
+- `P02-D030` SAFE1 Safe Uniform Semantics document coverage
 - `P02-D031` SAFE2 Memory Safety Model document coverage
 - `P02-D032` SAFE3 Ownership, Borrowing & Lifetimes document coverage
 - `P02-D033` SAFE4 Region and Arena Safety document coverage
@@ -34,13 +34,13 @@ Status: complete (stage0 safety capability)
 ## Capability Gates
 
 ```bash
-clojure -M:gravity safety bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity
+clojure -M:uniform safety bootstrap/clojure/fixtures/accepted/safety-outcomes.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-safety-artifact
+:uniform/stage0-safety-artifact
 ```
 
 The safety artifact records SAFE1 outcome classifications, runtime checks,
@@ -49,13 +49,13 @@ check-erasure justifications, dependency safety mode evidence, and certificate
 inputs.
 
 ```bash
-clojure -M:gravity memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.gravity
+clojure -M:uniform memory-safety bootstrap/clojure/fixtures/accepted/memory-safety.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-memory-safety-artifact
+:uniform/stage0-memory-safety-artifact
 ```
 
 The memory-safety artifact records SAFE2 memory/check/proof/backend/audit
@@ -64,13 +64,13 @@ region/arena/provider/cleanup records, SAFE5 linear-resource
 flow/cleanup/generated-flow records, and certificate inputs.
 
 ```bash
-clojure -M:gravity unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity
+clojure -M:uniform unsafe-audit bootstrap/clojure/fixtures/accepted/unsafe-audit.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-unsafe-audit-artifact
+:uniform/stage0-unsafe-audit-artifact
 ```
 
 The unsafe-audit artifact records unsafe-island metadata, safe wrapper linkage,
@@ -79,13 +79,13 @@ provenance, policy decisions, dependency unsafe summaries, release audit
 reports, and certificate inputs.
 
 ```bash
-clojure -M:gravity boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.gravity
+clojure -M:uniform boundary-safety bootstrap/clojure/fixtures/accepted/boundary-safety.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-boundary-safety-artifact
+:uniform/stage0-boundary-safety-artifact
 ```
 
 The boundary-safety artifact records SAFE7 FFI records, SAFE8 concurrency/race
@@ -93,26 +93,26 @@ records, SAFE9 numeric mode/check/proof records, SAFE11 taint/prompt/tool
 records, a safe-wrapper test report, and certificate inputs.
 
 ```bash
-clojure -M:gravity capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity
+clojure -M:uniform capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-capability-supply-chain-safety-artifact
+:uniform/stage0-capability-supply-chain-safety-artifact
 ```
 
 The capability-supply-chain artifact records SAFE10 authority evidence and
 SAFE14 package, build, provenance, signature, and authority-diff evidence.
 
 ```bash
-clojure -M:gravity safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.gravity
+clojure -M:uniform safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-safety-conformance-artifact
+:uniform/stage0-safety-conformance-artifact
 ```
 
 The safety-conformance artifact records SAFE12 macro safety evidence, SAFE13
@@ -120,13 +120,13 @@ AI/tool safety evidence, SAFE15 proof and certificate evidence, and SAFE16
 fixture, diagnostic, profile, backend, certificate, and report evidence.
 
 ```bash
-clojure -M:gravity hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-safety-proof
+:uniform/stage0-hosted-core-compiled-safety-proof
 ```
 
 The compiled safety proof records SAFE1 operation outcomes for the compiled

@@ -4,7 +4,7 @@
 
 This increment establishes the first physical source boundary between the
 Uniform language implementation and the temporary Clojure bootstrap. The
-`gravity.checked-core` module is a language/compiler implementation. Its
+`uniform.checked-core` module is a language/compiler implementation. Its
 execution through the Clojure stage0 seed does not make it bootstrap-owned.
 
 ## Ownership and paths
@@ -12,17 +12,17 @@ execution through the Clojure stage0 seed does not make it bootstrap-owned.
 The current semantic source is:
 
 ```text
-language/compiler/src/gravity/checked_core.gravity
+language/compiler/src/uniform/checked_core.uform
 ```
 
 The old path,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, is retired by this
+`bootstrap/uniform/src/uniform/checked_core.uform`, is retired by this
 increment. Clojure remains the execution host through the explicit adapter at
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`.
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`.
 The adapter supplies a source path and seed operations; it does not own Core
 semantics or grant migration authority.
 
-The module namespace remains `gravity.checked-core` for compatibility with
+The module namespace remains `uniform.checked-core` for compatibility with
 existing source, plan and artifact records. This relocation changes the
 repository ownership path, not the language API, module identity, or semantic
 behavior.
@@ -31,7 +31,7 @@ behavior.
 
 Current development callers and tests that consume the source use the new
 language path. Historical reports, frozen source identities and archived
-attempts retain their original `bootstrap/gravity/...` path and are not
+attempts retain their original `bootstrap/uniform/...` path and are not
 rewritten or renewed by this increment.
 
 The source bytes are preserved exactly across the move. Path-neutral semantic
@@ -42,7 +42,7 @@ workflow; this document does not assert that regeneration.
 
 The stage1 source inventory includes the moved language source location
 explicitly so the module remains present in the Clojure-hosted source artifact
-while the remaining stage1 modules stay under `bootstrap/gravity/src`. The
+while the remaining stage1 modules stay under `bootstrap/uniform/src`. The
 inventory does not claim the rest of `language/compiler/src` is stage1-owned.
 
 ## Acceptance and nonclaims

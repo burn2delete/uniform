@@ -5,7 +5,7 @@ Its independent source base is f43e77992fe86b6dfb55df3516b27cfcdea7fa40,
 tree a0e433f9f185b651f6f5ebc54340a085a5cd6721. It does not import the
 pending MIR diagnostic candidates or use their acceptance or CI as evidence.
 
-Two existing C15 records bodies move into gravity.diagnostics: source-overrides
+Two existing C15 records bodies move into uniform.diagnostics: source-overrides
 and native-catalog. Inputs are native module metadata and the explicit ordered
 diagnostic-id collection. Outputs are the original borrowed override value or
 empty map, and the original native catalog. Wrappers retain configuration and
@@ -20,7 +20,7 @@ redaction, rendering and publication. Native complete/catalog labels describe
 legacy data, not canonical registry conformance or proof authority. Override
 projection does not validate or grant the requested override.
 
-The complete current Gravity C15 source compiles with 108 functions and source
+The complete current Uniform C15 source compiles with 108 functions and source
 SHA-256 4dea49ae632a5d07399ec5db45112103f44c510534b097a1199c7720da86aacf.
 The native validator rejects an actual empty artifact with C15-SCHEMA. Its real
 system facts supply a new private source diagnostic, constructed and freshly

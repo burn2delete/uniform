@@ -6,8 +6,8 @@ Status: complete for the Clojure stage0 profile-set boundary
 
 ## Capability
 
-`clojure -M:gravity profile-set` emits
-`:gravity/stage0-profile-set-artifact` for `:core`, `:meta`, `:hosted`, and
+`clojure -M:uniform profile-set` emits
+`:uniform/stage0-profile-set-artifact` for `:core`, `:meta`, `:hosted`, and
 `:native` fixtures.
 
 The artifact carries the P1 manifest forward and adds an effect/capability
@@ -15,10 +15,10 @@ matrix, profile-specific report, and P2-P5 conformance fixture.
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/profile-set-core.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-set-meta.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-set-hosted.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-set-native.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-set-core.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-set-meta.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-set-hosted.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-set-native.uform`
 
 ## Rejected Diagnostics
 

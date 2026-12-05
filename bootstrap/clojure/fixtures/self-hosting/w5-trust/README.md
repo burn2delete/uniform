@@ -1,6 +1,6 @@
 # W5 Wave3 trust, provenance, and TCB verifier
 
-This leaf owns a bounded Gravity-authored static verifier for bootstrap trust
+This leaf owns a bounded Uniform-authored static verifier for bootstrap trust
 and provenance. It consumes an exact, versioned request and recomputes the
 decision from content identifiers. It does not read files, execute a native
 toolchain, sign an artifact, or promote a release.
@@ -61,13 +61,13 @@ lineage cross-bindings, and replay/TCB subject substitutions:
 Diagnostics carry a stable `W5-TRUST-*` rule, source span, field, severity,
 target/profile, remediation, and non-authority metadata. Semantic identity
 contains only content IDs and logical records; checkout, artifact, toolchain,
-replay, and review paths are retained only in provenance. `.gravity` and `.qst`
+replay, and review paths are retained only in provenance. `.uform` and `.qst`
 fixtures are byte-identical.
 
 The later integration command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-trust-provenance-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-trust-provenance-verifier-test
 ```
 
 This worktree performs static audits only; no JVM, Clojure, native, Docker,

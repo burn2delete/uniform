@@ -1,0 +1,64 @@
+(ns facet.system
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [schema-manifest workflow-manifest activation generated-code
+             domain-ir composition privacy-boundary compatibility-event])
+  (:effects #{:build/write-artifact :compiler/write-ir})
+  (:capabilities #{:compiler/ir})
+  (:safety :safe)
+  (:metadata {:facets #{:uniform.facet.schema
+                        :uniform.facet.workflow
+                        :uniform.facet.zk}
+              :build-grants #{:build/write-artifact}}))
+
+(def schema-manifest
+  (facet/manifest :uniform.facet.schema
+                  "0.1.0"
+                  #{'schema 'decode/json}
+                  #{:hosted :native :meta}
+                  #{}
+                  #{:build/write-artifact}
+                  #{:compiler/ir}
+                  #{:uniform.core :uniform.ir.schema}
+                  #{:schema/artifact :schema/codec}
+                  :experimental))
+
+(def workflow-manifest
+  (facet/manifest :uniform.facet.workflow
+                  "0.1.0"
+                  #{'workflow 'step 'activity}
+                  #{:hosted :distributed :meta}
+                  #{:uniform.facet.schema}
+                  #{:build/write-artifact}
+                  #{:compiler/ir}
+                  #{:uniform.core :uniform.ir.workflow}
+                  #{:workflow/schema :workflow/replay-plan}
+                  :draft))
+
+(def activation
+  (facet/activate #{:uniform.facet.schema
+                    :uniform.facet.workflow
+                    :uniform.facet.zk}))
+
+(def generated-code
+  (facet/generated-code :uniform.facet.schema 'User :validation-code))
+
+(def domain-ir
+  (facet/domain-ir :uniform.facet.schema :schema-ir "0.1.0"))
+
+(def composition
+  (facet/compose :uniform.facet.workflow
+                 :uniform.facet.schema
+                 :payload-validation))
+
+(def privacy-boundary
+  (facet/privacy-record :uniform.facet.zk
+                        :witness/user-email
+                        :public/UserProof
+                        :disclosure-policy))
+
+(def compatibility-event
+  (facet/compat-event :uniform.facet.schema
+                      "0.1.0"
+                      "0.2.0"
+                      :minor-addition))

@@ -29,7 +29,7 @@ The current injected session controls pass 12 tests and 328 assertions. They
 exercise forwarding, nil/false handling, failed-construction redaction,
 Throwable cause cycles, interruption restoration, strict carrier validation and
 closed diagnostic projection. They do not execute Bootstrap, Reader, Core,
-native code or a Gravity target.
+native code or a Uniform target.
 
 This record claims no C5/C6 acceptance, C7/C8 composition, ACC09 authority,
 native execution, migration acceptance, release readiness or self-hosting. The

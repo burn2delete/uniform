@@ -12,7 +12,7 @@ compiler, emitter, runtime, Reader, build, CLI, ownership and lint tooling.
 This is a real dependency composition. The normal merge has no conflicts.
 The Types implementation, inference wrappers, existing C7 test and strict JSON
 helper registration are byte-conserved from c00b60b4. The ownership EDN/test
-auto-merge retains both the types helper and main's Gravity Reader module;
+auto-merge retains both the types helper and main's Uniform Reader module;
 main's module inventory counts remain unchanged. All other incoming paths
 are preserved as committed on main. Shared CI configuration is unchanged.
 

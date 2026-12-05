@@ -1,6 +1,6 @@
 # SH-07 Core Lowering Fixtures
 
-Every source case has a byte-identical co-canonical `.gravity` / `.qst` peer.
+Every source case has a byte-identical co-canonical `.uform` / `.qst` peer.
 The physical path and extension are provenance only and do not participate in
 semantic core identity.
 

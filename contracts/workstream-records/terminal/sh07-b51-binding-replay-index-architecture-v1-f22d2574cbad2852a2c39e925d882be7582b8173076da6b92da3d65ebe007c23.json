@@ -52,7 +52,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -62,7 +62,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -161,7 +161,7 @@
   "owner": "sh07-b51-binding-replay-index-architecture",
   "residual_host_boundaries": [
     "Clojure and the JVM remain the bounded preflight, source reader, checker, digest, local-authority, pin, runtime-machine, external-authorizer, and observation host",
-    "the optimization uses only ephemeral Gravity indexes locally rebuilt from the exact request and accepts no host semantic answer",
+    "the optimization uses only ephemeral Uniform indexes locally rebuilt from the exact request and accepts no host semantic answer",
     "the report and provisional evidence contain no implementation, rebuilt identity cascade, authentic fixed-fuel completion, benchmark, or independent acceptance",
     "SH-07 completion, roadmap credit, self-hosting, seed retirement, release readiness, and performance remain unclaimed"
   ],

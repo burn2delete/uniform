@@ -1,17 +1,17 @@
 # SH-25 Bounded Component-Build Leaf
 
-This fixture root exercises an early Gravity-owned SH-25 component-build
+This fixture root exercises an early Uniform-owned SH-25 component-build
 contract governed by `D1`, `D3`, `D8`, `D9`, `BOOT1`, `BOOT3`, `BOOT5`,
 `BOOT7`, `BOOT8`, and `TEST13`.
 
-The Gravity engine freezes the complete 42-module authoritative source
+The Uniform engine freezes the complete 42-module authoritative source
 inventory in `docs/self-hosting-slice-ownership.edn` and adds the current
 provisional SH-19 runtime leaf, for 43 dependency-ordered component inputs. It
 validates:
 
 - the exact component identifier, category, source path, and dependency order;
 - exact current source byte counts and SHA-256 identities frozen into the
-  Gravity engine;
+  Uniform engine;
 - closed SH-02 envelope descriptors contextually bound to component, source
   revision, compiler identity, semantic root, provenance root, and verifier;
 - closed SH-21 legality records bound to the same component, source, compiler,
@@ -30,7 +30,7 @@ The rejected fixtures alter the catalog, dependency order, source identity,
 authenticated input, output set, meta legality, prerequisite verification, and
 top-level effects. Complete-result alteration is rejected by exact
 recomputation. A paired source/envelope/legality/output substitution is rejected
-against the Gravity-owned source revision catalog.
+against the Uniform-owned source revision catalog.
 
 ## Bounds
 
@@ -72,7 +72,7 @@ marked provisional because it is not present in the authoritative ownership
 inventory. SH-21, SH-22, and SH-24 products are supplied descriptors rather
 than coordinator-routed authenticated artifacts.
 
-This is executable Gravity-owned validation and deterministic construction, not
+This is executable Uniform-owned validation and deterministic construction, not
 SH-25 completion. `sh25-verify-component-build` proves exact reconstruction of
 the bounded supplied records only. The emitted SH-26 projection and every
 component in it remain `:pending`; exact reconstruction does not promote
@@ -82,7 +82,7 @@ the SH-25 policy and complete result. SH-26 must reject this bounded projection
 because its status is `:pending`. A future authoritative adapter may emit a
 passed projection only after it connects genuine prerequisite products, reruns
 their owning verifiers, promotes an authoritative runtime source, executes
-every action through the Gravity driver, independently validates the outputs,
+every action through the Uniform driver, independently validates the outputs,
 and passes the uniform SH-25 gates. This leaf does not claim a self-hosted
 compiler, complete component compilation, seed retirement, target support,
 independent output validation, or release readiness.

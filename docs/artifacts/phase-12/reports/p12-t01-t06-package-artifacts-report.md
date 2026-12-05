@@ -9,10 +9,10 @@ The current completion proof is the Clojure `package-artifacts` stage0
 artifact:
 
 ```bash
-clojure -M:gravity package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.gravity
+clojure -M:uniform package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.uform
 ```
 
-It emits `:gravity/stage0-package-artifacts-artifact` with artifact id
+It emits `:uniform/stage0-package-artifacts-artifact` with artifact id
 `sha256:e9825b01aec9421587d3fb3f6eb401a59919d42e73a0333211e1ae22d81b95d6`.
 
 ## Accepted Behavior

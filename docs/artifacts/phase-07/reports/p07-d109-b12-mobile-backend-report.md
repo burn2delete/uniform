@@ -10,14 +10,14 @@ Status: complete (stage0 B12 mobile backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b12-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b12-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d109-b12-mobile-backend-proof.edn`
 
 The `backend-b12-mobile-document` command emits
-`:gravity/stage0-b12-mobile-backend-document-artifact` from the current P07-T04
+`:uniform/stage0-b12-mobile-backend-document-artifact` from the current P07-T04
 specialized lowering artifact. It records B12 mobile IR handoff, platform
 target records, app bundle artifacts, platform binding descriptors, permission
 manifests, resource and asset manifests, lifecycle/threading maps, UI bridge
@@ -29,13 +29,13 @@ results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b12-mobile-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b12-mobile-backend-document-artifact,
+{:kind :uniform/stage0-b12-mobile-backend-document-artifact,
  :task "P07-D109",
  :artifact-id "sha256:29bf502e68b2de0452f236333a291ee5afde246dc3fa8b28d7ce32d2ba7cb619",
  :document-set ["B12"],
@@ -64,8 +64,8 @@ sha256:ed072181cdbca0f65264d892bd2908fe59fefa9b9a0bd940fc1167c256bacbb0
 
 ```text
 clojure -M -e <extract B12 app bundle, permission, and store audit>
-{:dir "/tmp/gravity-p07-b12-mobile",
- :files ("GravityStage0.app.manifest.edn" "gravity_stage0_permissions.edn" "gravity_stage0_store_audit.edn"),
+{:dir "/tmp/uniform-p07-b12-mobile",
+ :files ("UniformStage0.app.manifest.edn" "uniform_stage0_permissions.edn" "uniform_stage0_store_audit.edn"),
  :bundle-structural true,
  :permission-structural true,
  :lifecycle-threading true,
@@ -74,17 +74,17 @@ clojure -M -e <extract B12 app bundle, permission, and store audit>
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b12-mobile/GravityStage0.app.manifest.edn
-{:bundle-id "org.gravity.stage0"
+sed -n '1,20p' /tmp/uniform-p07-b12-mobile/UniformStage0.app.manifest.edn
+{:bundle-id "org.uform.stage0"
  :platform :ios
  :architecture :arm64
- :entrypoint :GravityStage0App
+ :entrypoint :UniformStage0App
  :ui-bridge :swiftui
  :status :complete}
 ```
 
 ```text
-sed -n '1,35p' /tmp/gravity-p07-b12-mobile/gravity_stage0_permissions.edn
+sed -n '1,35p' /tmp/uniform-p07-b12-mobile/uniform_stage0_permissions.edn
 {:permissions [{:name :network
                 :capability :network/request
                 :runtime-request :declared
@@ -98,13 +98,13 @@ sed -n '1,35p' /tmp/gravity-p07-b12-mobile/gravity_stage0_permissions.edn
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b12-mobile/gravity_stage0_store_audit.edn
+sed -n '1,20p' /tmp/uniform-p07-b12-mobile/uniform_stage0_store_audit.edn
 {:permissions [:network :notifications], :privacy-labels [:network], :background-modes [], :tracking :none, :ai-tool-providers [], :policy-target :app-store, :status :complete}
 ```
 
 ```text
-gravity-mobile-sim --version
-zsh:1: command not found: gravity-mobile-sim
+uniform-mobile-sim --version
+zsh:1: command not found: uniform-mobile-sim
 ```
 
 The app bundle, permission manifest, lifecycle/threading maps, storage/sync
@@ -150,6 +150,6 @@ permission manifests, resource manifests, lifecycle/threading maps, UI bridge
 metadata, null/error/callback adapters, local storage and sync schemas,
 background task policy, store-audit metadata, source/debug maps,
 device/simulator record shape, and stable B12 diagnostics. The current
-environment does not provide `gravity-mobile-sim`, so this does not claim
+environment does not provide `uniform-mobile-sim`, so this does not claim
 external simulator execution, physical device execution, signing, store
 submission, or full Phase 07 completion.

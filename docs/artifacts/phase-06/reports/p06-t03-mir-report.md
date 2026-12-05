@@ -1,4 +1,4 @@
-# P06-T03 Gravity MIR Construction and Verifier Report
+# P06-T03 Uniform MIR Construction and Verifier Report
 
 Date: 2026-06-25
 Phase: 06 - Compiler Architecture
@@ -8,7 +8,7 @@ Status: complete (stage0 MIR compiler capability)
 ## Governing Documents Read
 
 - `docs/phase-06-compiler-architecture/README.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/080-c1-compiler-architecture-overview.md`
 - `docs/phase-06-compiler-architecture/081-c2-reader-implementation-design.md`
 - `docs/phase-06-compiler-architecture/082-c3-syntax-object-model.md`
@@ -26,12 +26,12 @@ Status: complete (stage0 MIR compiler capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-mir.gravity`
-- rejected `compiler-mir-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-mir.uform`
+- rejected `compiler-mir-*.uform` fixtures
 
-The `mir` command emits `:gravity/stage0-mir-artifact`. The artifact consumes
+The `mir` command emits `:uniform/stage0-mir-artifact`. The artifact consumes
 the checked-core pipeline output and produces a target-independent MIR module,
 operation records, control-flow graph, data-flow graph, type/effect/ownership
 tables, capability proof table, safety outcome table, runtime check table,
@@ -41,15 +41,15 @@ verifier report, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity mir bootstrap/clojure/fixtures/accepted/compiler-mir.gravity
+clojure -M:uniform mir bootstrap/clojure/fixtures/accepted/compiler-mir.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-mir-artifact,
+{:kind :uniform/stage0-mir-artifact,
  :pass :mir-construction-and-verifier,
- :output :gravity/mir,
+ :output :uniform/mir,
  :status :complete,
  :ops 23,
  :families 20,

@@ -7,23 +7,23 @@
 
 (def public-test-argv
   ["--progress"
-   "--namespace" "gravity.bootstrap-test"
+   "--namespace" "uniform.bootstrap-test"
    "--exact" "p18-public-test-command-runs-current-public-subset"])
 
 (def ^:private public-artifact-dir
   "target/ci/p18-public-test-artifacts")
 
 (def ^:private diagnostic-schema
-  "gravity/ci-public-release-diagnostic-v1")
+  "uniform/ci-public-release-diagnostic-v1")
 
 (def runtime-symbols
-  {:runner 'gravity.development-test-runner/run-cli!
-   :artifact-dir 'gravity.bootstrap/p18-t04-artifact-dir
-   :t02-package 'gravity.bootstrap/p18-t02-write-packaged-jvm-cli-artifacts!
-   :t04-sweep 'gravity.bootstrap/p18-t04-write-public-test-command-artifacts!
-   :accepted-record 'gravity.bootstrap/p18-t04-public-test-accepted-record
-   :rejected-record 'gravity.bootstrap/p18-t04-public-test-rejected-record
-   :shell-run 'gravity.bootstrap/p18-shell-run})
+  {:runner 'uniform.development-test-runner/run-cli!
+   :artifact-dir 'uniform.bootstrap/p18-t04-artifact-dir
+   :t02-package 'uniform.bootstrap/p18-t02-write-packaged-jvm-cli-artifacts!
+   :t04-sweep 'uniform.bootstrap/p18-t04-write-public-test-command-artifacts!
+   :accepted-record 'uniform.bootstrap/p18-t04-public-test-accepted-record
+   :rejected-record 'uniform.bootstrap/p18-t04-public-test-rejected-record
+   :shell-run 'uniform.bootstrap/p18-shell-run})
 
 (defn exit!
   "Exit only after the temporary runtime redefinitions have unwound."

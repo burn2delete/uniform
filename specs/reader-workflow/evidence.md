@@ -125,7 +125,7 @@ was copied or replaced.
 Observed 2026-10-26 against the prepared five-package documentation slice:
 
 - Local Clojure link/artifact check: 20 ASCII artifacts and 131 relative file/heading links passed. Missing file, missing heading and absent required artifact controls rejected (3 negative controls).
-- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_gravity_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
+- `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_uniform_docs.clj`: exit 0; 240 docs and 19 phase indexes passed.
 - `java -Xmx512m -cp <existing Clojure runtime and repository classpath> clojure.main tools/validate_full_language_roadmap.clj`: exit 0.
 - `git diff --check`: exit 0.
 

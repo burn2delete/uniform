@@ -18,7 +18,7 @@ Status: complete (stage0 pass-contract manifest capability)
 - `docs/phase-06-compiler-architecture/087-c8-effect-checker-design.md`
 - `docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md`
 - `docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
 - `docs/phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md`
 - `docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md`
@@ -33,13 +33,13 @@ Status: complete (stage0 pass-contract manifest capability)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-passes.gravity`
-- rejected `compiler-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-passes.uform`
+- rejected `compiler-*.uform` fixtures
 
 The `compiler-passes` command emits
-`:gravity/stage0-pass-contract-manifest-artifact`. The artifact chains from
+`:uniform/stage0-pass-contract-manifest-artifact`. The artifact chains from
 the prior stage0 capability stack and includes canonical pipeline stage order,
 19 pass contracts, pipeline manifest, diagnostic schema and registry,
 diagnostic fixtures, incremental cache key and cache entry records, proof reuse
@@ -50,13 +50,13 @@ release-gate report, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.gravity
+clojure -M:uniform compiler-passes bootstrap/clojure/fixtures/accepted/compiler-passes.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-pass-contract-manifest-artifact,
+{:kind :uniform/stage0-pass-contract-manifest-artifact,
  :pass :compiler-pass-contract-manifest,
  :output :pass-contract-manifest,
  :status :complete,

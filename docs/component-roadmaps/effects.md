@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c8_effect_checker/facts.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c8_effect_checker/facts.clj).
 The inspected graph sets each node's transitive effects to its direct effects and function inferred effects to declared latent effects. This local projection is not evidence of complete interprocedural inference. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

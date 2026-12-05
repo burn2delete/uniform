@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Ownership, borrowing, and lifetimes give Gravity a safe way to express exclusive
+Ownership, borrowing, and lifetimes give Uniform a safe way to express exclusive
 mutation, sharing, movement, resource transfer, and bounded references across
 profiles that cannot rely on a managed runtime. The model supports Lisp-style
 immutable values and systems-style explicit ownership without making either one
@@ -56,7 +56,7 @@ across calls, tasks, FFI, callbacks, regions, and generated code.
 
 ## Ownership Kinds
 
-Gravity distinguishes:
+Uniform distinguishes:
 
 - Persistent immutable values, shareable without exclusive ownership.
 - Owned mutable values, which have one current owner.
@@ -68,7 +68,7 @@ Gravity distinguishes:
 - Foreign-owned values, whose validity is defined by an interop boundary.
 - Provider-scoped values, whose validity depends on a capability or provider.
 
-Surface syntax may use Gravity's actual type forms, but the artifact model must
+Surface syntax may use Uniform's actual type forms, but the artifact model must
 record these distinctions.
 
 ## Moves and Consumption
@@ -135,7 +135,7 @@ not alias.
 
 ## Lifetimes
 
-A lifetime is an interval during which a reference or handle is valid. Gravity
+A lifetime is an interval during which a reference or handle is valid. Uniform
 tracks lifetimes for:
 
 - Lexical bindings.
@@ -249,16 +249,16 @@ escape path that caused the violation.
 
 ## Rejected Designs
 
-Gravity rejects implicit copying of owned mutable values to avoid move errors.
+Uniform rejects implicit copying of owned mutable values to avoid move errors.
 
-Gravity rejects borrowing rules that depend on backend undefined behavior.
+Uniform rejects borrowing rules that depend on backend undefined behavior.
 
-Gravity rejects detached tasks capturing local borrows without structured
+Uniform rejects detached tasks capturing local borrows without structured
 lifetime proof.
 
-Gravity rejects FFI bindings that omit ownership transfer.
+Uniform rejects FFI bindings that omit ownership transfer.
 
-Gravity rejects unsafe alias recovery in safe code.
+Uniform rejects unsafe alias recovery in safe code.
 
 ## Conformance Criteria
 

@@ -3,9 +3,9 @@
 ## Contract boundary
 
 Move only the existing string, host-error fact and lookup bodies from Bootstrap
-component00587-02 into gravity.runtime. D1/D2/D3/D8/D9, L2, C1/C15,
+component00587-02 into uniform.runtime. D1/D2/D3/D8/D9, L2, C1/C15,
 R1/R4/R11/R12, BOOT8 and TEST2 govern this temporary hosted seed boundary.
-R4 distinguishes managed host delegation from portable Gravity semantics.
+R4 distinguishes managed host delegation from portable Uniform semantics.
 
 The stage APIs are hosted-str [args], fail-builtin-error! with an explicit
 late failure Var plus plan/callee/exception, and hosted-get with an explicit
@@ -16,14 +16,14 @@ lists, compiler authorization, source/admission guards and instruction dispatch.
 Existing callers decide when a failure or arity refusal occurs; the stage owns
 only the moved value operations and existing error-fact construction.
 
-Dependency direction remains clojure.core to gravity.runtime to Bootstrap.
+Dependency direction remains clojure.core to uniform.runtime to Bootstrap.
 Supplied Vars are trusted internal operations, not authentication or authority.
 Preserve failure-operator lookup order, ExceptionInfo identity, lookup/default
 identity, late error selection after lookup failure and all other Runtime bodies.
 
 ## Evidence obligations
 
-Compile and execute real paired .gravity/.qst string and lookup programs.
+Compile and execute real paired .uform/.qst string and lookup programs.
 Reject real host-operation failures through the moved diagnostic constructor.
 Capture complete before/after source, plan, value and refusal records with
 original serialization and recomputed identities. Compile complete public
@@ -39,7 +39,7 @@ implementation, acceptance or integration credit.
 
 ## Unsupported boundaries
 
-No canonical Gravity formatting, collection, error, numeric or runtime-family
+No canonical Uniform formatting, collection, error, numeric or runtime-family
 semantics; full L2/R4/R12/C15 conformance; untrusted host-carrier admission;
 capability grant; native/backend execution; migration; release; self-hosting or
 seed retirement is claimed. Existing legacy builtin source gaps remain honest;
@@ -48,7 +48,7 @@ restricted Reader/H6/native/default-pinned routes and source pins remain intact.
 
 ## Implemented value boundary
 
-The three bodies now live in gravity.runtime. Only owner names/privacy and
+The three bodies now live in uniform.runtime. Only owner names/privacy and
 explicit late operation Var parameters change. Bootstrap keeps its original
 private argument lists and compatibility Vars. The complete component is
 otherwise exact, including compiler-only context/authentication decisions.

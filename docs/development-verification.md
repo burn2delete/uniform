@@ -29,7 +29,7 @@ cache, lane or routing record solely to run a focused test.
 
 ### Read-only self-host verification and explicit export
 
-The current `gravity self-host verify` route is a read-only check: it reads and
+The current `uniform self-host verify` route is a read-only check: it reads and
 authenticates the current P18-T06 proof, leaves tracked files and verifier
 outputs unchanged, and fails closed with `P18T04007` when the evidence is
 missing, stale or incomplete. It does not regenerate proof or diagnostic
@@ -46,24 +46,24 @@ inputs for SH acceptance; they are not edited to describe this checkout's
 development routing. The current packaged JVM development command is explicit:
 
 ```bash
-clojure -M:packaged-gravity --version
-clojure -M:packaged-gravity run examples/core-app.gravity
+clojure -M:packaged-uniform --version
+clojure -M:packaged-uniform run examples/core-app.uform
 ```
 
-`bin/gravity` runs the current bootstrap source by default, even with a JAR
-at the historical `target/phase-18/jvm-cli/gravity-jvm-cli.jar` path.
-`bin/gravity --version` identifies this route with `:packaged-jvm-cli? false`.
-The `:packaged-gravity` alias requires a development package built at
-`target/development-loop-batches/phase-18/jvm-cli/gravity-jvm-cli.jar`.
+`bin/uniform` runs the current bootstrap source by default, even with a JAR
+at the historical `target/phase-18/jvm-cli/uniform-jvm-cli.jar` path.
+`bin/uniform --version` identifies this route with `:packaged-jvm-cli? false`.
+The `:packaged-uniform` alias requires a development package built at
+`target/development-loop-batches/phase-18/jvm-cli/uniform-jvm-cli.jar`.
 
-For historical comparisons, `GRAVITY_PACKAGED_CLI_ONLY=1 bin/gravity` selects
+For historical comparisons, `UNIFORM_PACKAGED_CLI_ONLY=1 bin/uniform` selects
 a JAR installed at the historical path. If that file is missing, the wrapper
-uses current source. `GRAVITY_BOOTSTRAP_ONLY=1`, `sh07-core`, and explicit
+uses current source. `UNIFORM_BOOTSTRAP_ONLY=1`, `sh07-core`, and explicit
 target or lowering arguments to `run` or `compile` also select current source.
 To run the checked-in archive directly from the repository root:
 
 ```bash
-java -cp "target/phase-18/jvm-cli-archive/gravity-jvm-cli.jar:$(clojure -Spath -Sdeps '{:paths []}')" gravity.cli.Main --version
+java -cp "target/phase-18/jvm-cli-archive/uniform-jvm-cli.jar:$(clojure -Spath -Sdeps '{:paths []}')" uniform.cli.Main --version
 ```
 
 Both JVM packages are bootstrap-hosted. The public release handoff requires
@@ -91,35 +91,34 @@ operation.
 
 ## Default SH-07 workflow: three boundaries
 
-For SH-07, edit the owning Gravity implementation
-`language/compiler/src/gravity/checked_core.gravity`. The Clojure adapter at
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`
+For SH-07, edit the owning Uniform implementation
+`language/compiler/src/uniform/checked_core.uform`. The Clojure adapter at
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00885-sh07-core-source-relative-path.clj`
 preserves transport and compatibility; it does not own language semantics.
 
 Use the owning path for the behavior under test:
 
 | Behavior | Owning implementation |
 | --- | --- |
-| Canonical source/Core shape and legality | `language/compiler/src/gravity/checked_core.gravity` |
-| Namespace and reference binding | `language/compiler/src/gravity/resolution.gravity` |
-| Reader literal transport | `bootstrap/clojure/src/gravity/c3_literal_projection.clj` and its SH-04 consumer |
-| Function and expression types | `language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity` |
-| Body and latent effects | `language/compiler/src/gravity/effects.gravity` |
-| Typed Core to executable development IR | `bootstrap/gravity/p15_s23/emitter.gravity` |
-| Development IR evaluation | `language/runtime/src/gravity/runtime.gravity` |
+| Canonical source/Core shape and legality | `language/compiler/src/uniform/checked_core.uform` |
+| Namespace and reference binding | `language/compiler/src/uniform/resolution.uform` |
+| Reader literal transport | `bootstrap/clojure/src/uniform/c3_literal_projection.clj` and its SH-04 consumer |
+| Function and expression types | `language/compiler/src/uniform/compiler/c7_type_checker_engine.uform` |
+| Body and latent effects | `language/compiler/src/uniform/effects.uform` |
+| Typed Core to executable development IR | `bootstrap/uniform/p15_s23/emitter.uform` |
+| Development IR evaluation | `language/runtime/src/uniform/runtime.uform` |
 
 Start with an exact kernel test:
 
 ```bash
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh07-var-reference-test \
+  --namespace uniform.self-hosting.sh07-var-reference-test \
   --exact sh07-b5-qualified-var-development-kernel --fail-fast
 ```
 
-Run affected source composition when the handoff changes. Keep `.gravity` and
-`.qst` paired where extension handling, reader transport, canonical identity or
-source-path projection is part of the change. Parser parity alone does not
-establish typed, effect, lowering or runtime equivalence.
+Run affected source composition when the handoff changes for `.uform` extension
+handling, reader transport, canonical identity or source-path projection.
+Parser behavior alone does not establish typed, effect, lowering or runtime equivalence.
 
 The full historical SH-07 selector matrix and its limits are in the
 [reference archive](development-verification-reference.md#default-sh-07-workflow-three-boundaries).
@@ -172,7 +171,7 @@ clojure -J-Xmx2g -M:compiler-probe --type-replay
 
 The initial run follows the full probe and prints its ordinary observation.
 If it reached C7, wait for the `:ready` message, edit
-`language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity` in the
+`language/compiler/src/uniform/compiler/c7_type_checker_engine.uform` in the
 same checkout, and type `rerun` followed by Enter. Each replay compiles current
 C7 source and runs function typing and, on acceptance, typed-result
 verification on the latest complete module that reached C7. Its original
@@ -191,8 +190,7 @@ The explicit current-reader route is for development and does not renew pinned
 migration authority:
 
 ```bash
-bin/gravity sh07-core /absolute/canonical/path/module.gravity --development-current-reader
-bin/gravity sh07-core /absolute/canonical/path/module.qst --development-current-reader
+bin/uniform sh07-core /absolute/canonical/path/module.uform --development-current-reader
 ```
 
 The option must follow one target path. Unknown options, duplicate flags and
@@ -216,7 +214,7 @@ call validation remains responsible for callee, arity, binding, effect,
 capability and safety legality. Vectors, Maps, Sets, forbidden special forms,
 and other unsupported key shapes remain rejected. The existing source,
 reference, child-link, occurrence, native-class and order checks remain in
-force. This does not widen the canonical typed-Gravity Map subset or establish
+force. This does not widen the canonical typed-Uniform Map subset or establish
 module admission, checked Effects, full C14, native execution, self-hosting,
 migration or release support. Quoted Maps remain inert. The focused repair
 covers the current C11 shape `{(get token :value-id) token}` through a small
@@ -246,7 +244,7 @@ The catalogs are an explicit initial subset, not a claim of full language,
 compiler or bootstrap conformance. Assign a new test by the assertions it
 checks: a file under the historical `self_hosting` path is not bootstrap
 validation merely because of its path. Extend the named scope in
-`tools/gravity/project_tests/scope.clj` when a test's owning
+`tools/uniform/project_tests/scope.clj` when a test's owning
 boundary is clear, and keep its focused positive and rejected cases visible.
 The shared entrypoint is intentionally only a scope binding; the existing
 development runner still applies `--exact`, `--regex`, `--prefix`, `--list` and
@@ -257,23 +255,23 @@ test, and one accepted and one rejected W5 assertion respectively:
 
 ```bash
 clojure -J-Xmx2g -M:language-test \
-  --namespace gravity.reader.normal-dispatch-test \
-  --exact gravity.reader.normal-dispatch-test/actual-path-provenance-does-not-change-semantic-hashes \
+  --namespace uniform.reader.normal-dispatch-test \
+  --exact uniform.reader.normal-dispatch-test/actual-path-provenance-does-not-change-semantic-hashes \
   --fail-fast
 
 clojure -J-Xmx2g -M:compiler-composition-test \
-  --namespace gravity.reader.composition-test \
-  --exact gravity.reader.composition-test/identity-view-conserves-companion-without-conferring-admission \
+  --namespace uniform.reader.composition-test \
+  --exact uniform.reader.composition-test/identity-view-conserves-companion-without-conferring-admission \
   --fail-fast
 
 clojure -J-Xmx2g -M:bootstrap-validation-test \
-  --namespace gravity.self-hosting.w5-stage-equivalence-verifier-test \
-  --exact gravity.self-hosting.w5-stage-equivalence-verifier-test/w5-stage-equivalence-accepts-static-record-but-blocks-completion \
+  --namespace uniform.self-hosting.w5-stage-equivalence-verifier-test \
+  --exact uniform.self-hosting.w5-stage-equivalence-verifier-test/w5-stage-equivalence-accepts-static-record-but-blocks-completion \
   --fail-fast
 
 clojure -J-Xmx2g -M:bootstrap-validation-test \
-  --namespace gravity.self-hosting.w5-stage-equivalence-verifier-test \
-  --exact gravity.self-hosting.w5-stage-equivalence-verifier-test/w5-stage-equivalence-rejected-fixture-covers-every-mode-and-control \
+  --namespace uniform.self-hosting.w5-stage-equivalence-verifier-test \
+  --exact uniform.self-hosting.w5-stage-equivalence-verifier-test/w5-stage-equivalence-rejected-fixture-covers-every-mode-and-control \
   --fail-fast
 ```
 
@@ -294,7 +292,7 @@ kept in the [reference archive](development-verification-reference.md).
 Run checks appropriate to the changed files:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 git diff --check
 ```
@@ -303,7 +301,7 @@ After adding, removing or replacing source or tooling, run the language-boundary
 gate:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 Run the full suite only for a broad integration or release decision. Workstream

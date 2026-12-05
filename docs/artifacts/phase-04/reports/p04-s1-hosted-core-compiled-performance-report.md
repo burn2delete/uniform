@@ -24,35 +24,35 @@ checks were elided.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-performance-proof
+:uniform/stage0-hosted-core-compiled-performance-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-performance-claim.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-performance-claim.uform`
   rejects incomplete performance claims using `PERF1-CLAIM`.
-- `bootstrap/clojure/fixtures/rejected/core-app-performance-target.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-performance-target.uform`
   rejects missing target fingerprint evidence using `PERF1-TARGET`.
-- `bootstrap/clojure/fixtures/rejected/core-app-performance-elision.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-performance-elision.uform`
   rejects erased checks without dominating proof using
   `PERF10-PROOF-MISSING`.
 
@@ -96,9 +96,9 @@ Ran 144 tests containing 8527 assertions.
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-claim.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-target.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-elision.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-claim.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-target.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-performance-elision.uform
 ```
 
 The probes emit `PERF1-CLAIM`, `PERF1-TARGET`, and

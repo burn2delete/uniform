@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Serialization converts typed Gravity values to and from external formats while
+Serialization converts typed Uniform values to and from external formats while
 preserving schema identity, versioning, validation, taint, numeric policy,
 canonicalization claims, and compatibility behavior.
 
@@ -50,7 +50,7 @@ until validated at the intended boundary.
 ## Serializer Manifest
 
 ```clojure
-{:artifact :gravity/serializer
+{:artifact :uniform/serializer
  :schema TicketClassification/v2
  :format :json
  :unknown-fields :reject
@@ -61,7 +61,7 @@ until validated at the intended boundary.
 
 ## Supported Format Classes
 
-Format classes include canonical Gravity data, JSON-like text, EDN-like text,
+Format classes include canonical Uniform data, JSON-like text, EDN-like text,
 binary schema encodings, protobuf-compatible encodings, database row adapters,
 HTTP payloads, artifact manifests, and custom ABI formats. Each format declares
 which schema features are representable and which require adapters.
@@ -91,15 +91,15 @@ or boundary artifact, numeric/string policy, taint state, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects deserialization without schemas.
+Uniform rejects deserialization without schemas.
 
-Gravity rejects lossy conversion unless declared and compatible.
+Uniform rejects lossy conversion unless declared and compatible.
 
-Gravity rejects trusting decoded external data by default.
+Uniform rejects trusting decoded external data by default.
 
-Gravity rejects canonical hash/signature use with noncanonical serialization.
+Uniform rejects canonical hash/signature use with noncanonical serialization.
 
-Gravity rejects serializers without round-trip evidence.
+Uniform rejects serializers without round-trip evidence.
 
 ## Conformance Criteria
 

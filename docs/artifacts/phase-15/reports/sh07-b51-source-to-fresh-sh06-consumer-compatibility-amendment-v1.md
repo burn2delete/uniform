@@ -17,8 +17,8 @@ integration and stage-specific execution. No production writer or path is
 transferred. Architecture integration and subsequent same-owner metadata
 adoption must precede any producer run relying on this new purpose.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1.md","status":"draft","base_commit":"58538774c50c1ba3f461a15a9763d6c2e5855b80","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1.md","status":"draft","base_commit":"58538774c50c1ba3f461a15a9763d6c2e5855b80","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 ## Governing contracts and narrow precedence
@@ -109,7 +109,7 @@ ordinary checkerM/00947/H6/M3/runtime admission or component-only proof is allow
 B6. R is raw-byte identity, H is reader-canonical data identity, and W plus the
 strict reader establishes canonical plain EDN transport. These do not prove
 producer host map class, comparator, collection metadata or object identity.
-Gravity :metadata data fields and host collection metadata are distinct.
+Uniform :metadata data fields and host collection metadata are distinct.
 Relevant lost bits cannot be reconstructed by guessing.
 
 The exact current cohort producer law and consumer-observable type/order/meta
@@ -166,7 +166,7 @@ No failed historical diagnostic is a passing baseline or speedup comparison.
 This amendment changes no production signature, public arity, wire key, SOURCE
 export, ordinary default, parser, diagnostic or reader cap. Existing SOURCE
 resource signatures, sealing, early TCB,250-line limits, counts and ordinary
-negative behavior remain binding. It adds no Gravity profile/target/runtime
+negative behavior remain binding. It adds no Uniform profile/target/runtime
 support, effect, capability, unsafe island, provider or semantic authority.
 Clojure/JVM/Git and host process/filesystem observation remain trusted substrate
 boundaries; architecture prose does not prove their runtime behavior.

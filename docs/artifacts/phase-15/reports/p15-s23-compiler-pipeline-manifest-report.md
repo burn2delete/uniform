@@ -14,9 +14,9 @@ Manifest id: `sha256:a99fde94aee05a3b40907df979d9cdef0cadbf6f882257297bc50623f5d
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 compiler pipeline manifest. The verifier emits
-`:gravity/p15-s23-compiler-pipeline-manifest-artifact`, links it to the
+`:uniform/p15-s23-compiler-pipeline-manifest-artifact`, links it to the
 compiler source inventory artifact, records the C1 canonical pipeline in order,
 and validates 16 pass contracts with explicit inputs, outputs, preserved facts,
 and emitted artifacts.
@@ -39,8 +39,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-compiler-pipeline-manifest bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:7ff203a5b8190aaa7c0f30ffc4331113e48aa8b763bf3c72eeec9e1decc8d6d9`, manifest id `sha256:a99fde94aee05a3b40907df979d9cdef0cadbf6f882257297bc50623f5d64cdd`, 16 pass contracts, diagnostics `P15S23M001` through `P15S23M005`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records compiler pipeline manifest evidence, source/syntax serialization evidence, core lowering/diagnostic preservation evidence, runtime manifest/capability enforcement evidence, accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-compiler-pipeline-manifest bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:7ff203a5b8190aaa7c0f30ffc4331113e48aa8b763bf3c72eeec9e1decc8d6d9`, manifest id `sha256:a99fde94aee05a3b40907df979d9cdef0cadbf6f882257297bc50623f5d64cdd`, 16 pass contracts, diagnostics `P15S23M001` through `P15S23M005`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records compiler pipeline manifest evidence, source/syntax serialization evidence, core lowering/diagnostic preservation evidence, runtime manifest/capability enforcement evidence, accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

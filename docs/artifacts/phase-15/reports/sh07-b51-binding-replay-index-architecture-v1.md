@@ -8,30 +8,30 @@ Date: 2026-09-07
 
 The integrated Attempt-32 carrier architecture and integrated first-eval
 nested-validation V3 architecture admit authentic Root 1, Root 6, and selected
-Root 8 execution without transferring host semantic authority into Gravity.
+Root 8 execution without transferring host semantic authority into Uniform.
 The V3 implementation checkpoint demonstrates one-shot receipt consumption,
 but authentic Root-8-to-Root-1 and declared-external-binding execution still
 exhaust the unchanged 8,388,608-transition machine bound during retained
-Gravity replay.
+Uniform replay.
 
 Bounded localization identifies one redundant operation. In
 `sh07-b51-derived-no-form-failing-binding-ids`, producer B scans the complete
 request `:forms` vector once for every binding to recover the multiplicity of
 `:definition-syntax-id`. The same replay invocation has already constructed a
-closed Gravity index from that exact immutable request and has already rejected
+closed Uniform index from that exact immutable request and has already rejected
 duplicate primary and secondary form and binding keys.
 
 This decision permits exactly that one scan to be replaced by the existing
-Gravity function `sh07-b51-find-form-by-syntax` over the locally constructed
+Uniform function `sh07-b51-find-form-by-syntax` over the locally constructed
 `indexes/:forms/:by-secondary` map. Presence becomes multiplicity one and
 absence becomes multiplicity zero only after the existing duplicate guards and
 binding-index guards succeed. No other lookup, replay, authorizer, Root-6
 function, runtime receipt seam, limit, result, diagnostic, or authority boundary
 may change.
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-binding-replay-index-architecture-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-binding-replay-index-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-binding-replay-index-architecture-v1.md",
@@ -74,7 +74,7 @@ The two authority dependencies remain unchanged:
   one-shot consumption, cleanup, and unchanged per-machine metering.
 
 Neither dependency grants implementation acceptance. This decision acts after
-the V3 nested-proof cutpoint, inside retained Gravity record-shape replay. It
+the V3 nested-proof cutpoint, inside retained Uniform record-shape replay. It
 adds no receipt fact and accepts no host-computed semantic result.
 
 ## Exact source cutpoint
@@ -82,7 +82,7 @@ adds no receipt fact and accepts no host-computed semantic result.
 The only permitted semantic source edit is in:
 
 ```text
-bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity
+bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform
 function sh07-b51-derived-no-form-failing-binding-ids
 ```
 
@@ -117,7 +117,7 @@ implementation is authorized to change under this decision.
 
 ## Index provenance and closed schema
 
-The index is ephemeral Gravity data built by `sh07-b51-index-request` from the
+The index is ephemeral Uniform data built by `sh07-b51-index-request` from the
 exact immutable authenticated request in the same replay invocation. Its closed
 shape is:
 
@@ -235,7 +235,7 @@ linked external edges      1,480
 ```
 
 The successor may remove only transitions attributable to the eliminated
-per-binding full-form scan. Index construction remains real counted Gravity
+per-binding full-form scan. Index construction remains real counted Uniform
 work. No limit increase, reset, refund, negative fuel, hidden transition,
 fused evaluator iteration, independent-machine aggregation, host answer, or
 metering reclassification is permitted.

@@ -24,7 +24,7 @@ P18-T06 is incomplete. The generated release evidence is blocked because the cur
 
 ## Current Public Command
 
-`bin/gravity` must not delegate to `target/phase-18/release/gravity` until the P15 final seed-retirement proof is complete. The current public command falls back to the bootstrap-hosted packaged JVM CLI.
+`bin/uniform` must not delegate to `target/phase-18/release/uniform` until the P15 final seed-retirement proof is complete. The current public command falls back to the bootstrap-hosted packaged JVM CLI.
 
 ## Next Required Capability
 

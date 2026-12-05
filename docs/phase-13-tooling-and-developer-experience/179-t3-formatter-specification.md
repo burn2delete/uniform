@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines `gravity fmt`. The formatter rewrites source layout
+This specification defines `uniform fmt`. The formatter rewrites source layout
 without changing reader output, syntax identity that matters to macros, source
 metadata, comments, or profile semantics. Formatting is deterministic,
 round-trip checked, and suitable for CI.
@@ -82,9 +82,9 @@ The formatter emits:
 ## Example
 
 ```bash
-gravity fmt src --check --format json
-gravity fmt src --write --line-width 100
-gravity fmt --verify-round-trip syntax-fixtures/
+uniform fmt src --check --format json
+uniform fmt src --write --line-width 100
+uniform fmt --verify-round-trip syntax-fixtures/
 ```
 
 ## Rejection Rules

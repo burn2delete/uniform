@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover high-performance native slices
+This domain proves that Uniform can cover high-performance native slices
 normally written in C, C++, Rust, Zig, Fortran, SIMD intrinsics, or vendor
 numeric libraries.
 
@@ -69,7 +69,7 @@ safe FFI wrappers, and performance-critical services under the `:native` and
 
 ## Replacement Scope
 
-Gravity should replace performance slices for:
+Uniform should replace performance slices for:
 
 - binary parsers and serializers,
 - storage-engine inner loops,
@@ -86,7 +86,7 @@ interop boundaries when their contracts are explicit.
 
 The first complete slice is a vectorized sum or SAXPY kernel:
 
-- Gravity source declares numeric mode, data layout, target features, and
+- Uniform source declares numeric mode, data layout, target features, and
   vectorization request.
 - Safety/performance analysis proves bounds, aliasing, alignment, and numeric
   legality.
@@ -113,15 +113,15 @@ feature, proof or benchmark id, missing evidence, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects inheriting C/C++ undefined behavior for speed.
+Uniform rejects inheriting C/C++ undefined behavior for speed.
 
-Gravity rejects benchmark claims without reproducible context.
+Uniform rejects benchmark claims without reproducible context.
 
-Gravity rejects check elision without proof artifacts.
+Uniform rejects check elision without proof artifacts.
 
-Gravity rejects fast math without numeric mode and certificates.
+Uniform rejects fast math without numeric mode and certificates.
 
-Gravity rejects unsafe internals exposed as safe APIs without wrapper contracts.
+Uniform rejects unsafe internals exposed as safe APIs without wrapper contracts.
 
 ## Conformance Criteria
 

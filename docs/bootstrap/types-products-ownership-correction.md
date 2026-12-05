@@ -11,7 +11,7 @@ CI run 41200102977 at that head failed Bootstrap job 124534050947. Its tested
 merge was 76586bb21ec2bccdef0061bbd0180b073f39a0a1 with the exact candidate
 tree above. The ownership child exited 1 after 20 tests / 799 assertions with
 two failures: 117 actual stage0 paths versus 116 declared, and unequal complete
-path sets. The added gravity/types.clj path was not registered. Reader and
+path sets. The added uniform/types.clj path was not registered. Reader and
 syntax regressions, cold Bootstrap load, language and catalog controls passed;
 the printed fail-fast sentinel was an intentional control whose enclosing
 catalog result passed. The cause is not the separate frozen Reader C2-HASH
@@ -25,7 +25,7 @@ eligibility.
 
 ## Concrete correction and validation
 
-Register gravity.types as a production helper owned by sh-types / SH-08, with
+Register uniform.types as a production helper owned by sh-types / SH-08, with
 its actual inference consumer and existing bootstrap-free C7 catalog test.
 The ownership EDN and strict JSON component mirror name the exact source,
 consumer, namespace, test and registration. The C7 primary pair and 53-entry

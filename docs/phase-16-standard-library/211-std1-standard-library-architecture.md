@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The Gravity standard library is the shared library surface for one language with many compilation profiles.
+The Uniform standard library is the shared library surface for one language with many compilation profiles.
 It is not a single runtime package copied across targets.
 It is a set of module contracts that name profiles, effects, capabilities, allocation behavior, safety boundaries, artifact output, and stability level.
 Every standard module must be usable by the compiler, package manager, conformance suite, and downstream runtime without hidden policy.
@@ -32,16 +32,16 @@ Unsafe internals may exist inside systems libraries, but the exported safe surfa
 
 ## Library Layers
 
-- `gravity.core`: pure operations, booleans, equality, option/result values, function helpers, metadata helpers, and error values.
-- `gravity.collections`: persistent values, transients where supported, sequences, folds, builders, associative maps, sets, queues, and iteration protocols.
-- `gravity.text`: Unicode text, encoding, formatting, parsing, normalization, grapheme handling, and locale-explicit operations.
-- `gravity.math`: checked numeric operators, elementary functions, EFIR integration, interval/certificate APIs, and target math modes.
-- `gravity.memory`: ownership helpers, regions, arenas, borrow scopes, linear resources, and explicit allocators.
-- `gravity.concurrent`: structured tasks, futures, channels, atomics, locks, schedulers, and replay-aware concurrency boundaries.
-- `gravity.io`, `gravity.net`, `gravity.db`, and `gravity.platform`: effectful host services behind capabilities.
-- `gravity.workflow` and `gravity.ai`: durable workflows, agents, prompts, tools, memory, human-review, evals, and policy-integrated execution.
-- `gravity.meta`: syntax objects, macro expansion, IR inspection, compiler plugin APIs, and pass construction.
-- `gravity.hardware`, `gravity.crypto`, and `gravity.ui`: specialized domain libraries with profile-specific adapters and evidence.
+- `uniform.core`: pure operations, booleans, equality, option/result values, function helpers, metadata helpers, and error values.
+- `uniform.collections`: persistent values, transients where supported, sequences, folds, builders, associative maps, sets, queues, and iteration protocols.
+- `uniform.text`: Unicode text, encoding, formatting, parsing, normalization, grapheme handling, and locale-explicit operations.
+- `uniform.math`: checked numeric operators, elementary functions, EFIR integration, interval/certificate APIs, and target math modes.
+- `uniform.memory`: ownership helpers, regions, arenas, borrow scopes, linear resources, and explicit allocators.
+- `uniform.concurrent`: structured tasks, futures, channels, atomics, locks, schedulers, and replay-aware concurrency boundaries.
+- `uniform.io`, `uniform.net`, `uniform.db`, and `uniform.platform`: effectful host services behind capabilities.
+- `uniform.workflow` and `uniform.ai`: durable workflows, agents, prompts, tools, memory, human-review, evals, and policy-integrated execution.
+- `uniform.meta`: syntax objects, macro expansion, IR inspection, compiler plugin APIs, and pass construction.
+- `uniform.hardware`, `uniform.crypto`, and `uniform.ui`: specialized domain libraries with profile-specific adapters and evidence.
 
 ## Dependencies
 
@@ -60,7 +60,7 @@ Unsafe internals may exist inside systems libraries, but the exported safe surfa
 Every standard-library module emits a manifest entry:
 
 ```clojure
-{:module gravity.collections
+{:module uniform.collections
  :version "0.1.0"
  :stability :draft
  :profiles #{:core :hosted :native}
@@ -89,7 +89,7 @@ The documentation generator uses it to keep examples tied to compiled exports.
 - `:firmware` accepts bounded allocation only when the allocator is explicit and profile-approved.
 - `:kernel` rejects ambient authority, dynamic evaluation, reflection, hidden blocking, and unmanaged host callbacks.
 - `:native` accepts explicit memory, FFI, threading, platform, filesystem, and network APIs under capabilities.
-- `:hosted` accepts host-backed implementations when host delegation records preserve Gravity diagnostics.
+- `:hosted` accepts host-backed implementations when host delegation records preserve Uniform diagnostics.
 - `:distributed` accepts workflow-safe libraries with replay and idempotency metadata.
 - `:ai` accepts model, tool, prompt, memory, `:ai/human-review`, and eval APIs only under AI policy documents.
 - `:meta` accepts compiler-facing syntax and IR APIs with phase separation.
@@ -99,7 +99,7 @@ The documentation generator uses it to keep examples tied to compiled exports.
 ## Safety Boundary
 
 The standard library may contain unsafe code for allocators, locks, crypto, SIMD, FFI, MMIO, drivers, and optimized collection internals.
-Such code is not exported as ordinary safe Gravity.
+Such code is not exported as ordinary safe Uniform.
 An unsafe island must declare entry points, invariants, proof obligations, audit owner, tests, fuzz coverage, and the safe wrapper that enforces preconditions.
 Safe wrappers must either prove safety statically, check at runtime, reject compilation, or keep the operation inside an explicit unsafe context.
 No standard module may depend on target undefined behavior for optimization.

@@ -41,7 +41,7 @@
    ["clojure"
     "-M:test"
     "--namespace"
-    "gravity.self-hosting.sh01-language-boundary-test"],
+    "uniform.self-hosting.sh01-language-boundary-test"],
    :exit 0,
    :tests 6,
    :assertions 11,

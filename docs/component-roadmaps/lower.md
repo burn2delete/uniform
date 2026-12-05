@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c14_lowering/projection.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c14_lowering/projection.clj).
 The inspected projection hard-codes a hosted JVM target and emits a bytecode-plan hash with eligibility metadata. This is not evidence of executable target coverage or valid proofs for each metadata entry. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

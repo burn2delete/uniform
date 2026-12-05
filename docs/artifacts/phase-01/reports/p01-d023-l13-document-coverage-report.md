@@ -16,15 +16,15 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/standard-library.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-stdlib-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/standard-library.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-stdlib-*.uform`
 - `docs/artifacts/phase-01/standard-library/stage0-l13-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `standard-library.gravity` fixture is checked through the Clojure
+The accepted `standard-library.uform` fixture is checked through the Clojure
 stage0 typed/effected core pass. It records a native audited standard-library
 contract slice, not a Phase 16 production standard library.
 
@@ -62,13 +62,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/standard-library.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/standard-library.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -78,7 +78,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 19 tests containing 771 assertions.
 0 failures, 0 errors.

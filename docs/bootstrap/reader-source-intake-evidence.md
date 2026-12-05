@@ -2,8 +2,8 @@
 
 ## Purpose and governing contracts
 
-Move the existing native `read-gravity-source-text` body from Bootstrap
-component00778 into `gravity.reader`. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
+Move the existing native `read-uniform-source-text` body from Bootstrap
+component00778 into `uniform.reader`. D1/D2/D3/D8/D9, L1, C1/C2/C3/C15,
 BOOT1/BOOT8 and TEST2 govern source bytes, extension/encoding diagnostics,
 provenance, stage boundaries and regression evidence.
 
@@ -16,7 +16,7 @@ capture, the supplied byte-owner operation, exact path transport and UTF-8
 decoding. Bootstrap keeps the public compatibility function and the
 one-argument invalid-extension byte capture. The separately recorded path
 diagnostic slice moves two-argument diagnostic construction and hashing to
-gravity.reader; source intake calls its supplied policy owner in either
+uniform.reader; source intake calls its supplied policy owner in either
 composition. Existing stage decoding and artifact assembly remain exact.
 No source-callable builtin, capability grant or alternate admission path
 is introduced.
@@ -39,7 +39,7 @@ commit carries no implementation credit or new authority.
 
 ## Implemented development evidence
 
-The source-intake body now lives in gravity.reader/read-source-text with
+The source-intake body now lives in uniform.reader/read-source-text with
 four explicit late Var ports after the main byte-owner composition below.
 Bootstrap's compatibility arity remains [path]. The intake extraction
 preserves the supplied path-policy behavior; two-argument refusal/hash
@@ -130,14 +130,14 @@ unchanged.
 The normal composition uses actual main
 da68cb09ca88710a4a57a14b9d14dc612a743c32/tree
 1a46d2728d826f07d0f555fe9fa52e0ecbad1391. Its four incoming paths add
-the lazy CLI launcher and its tests, select it for the :gravity alias, and
+the lazy CLI launcher and its tests, select it for the :uniform alias, and
 register launcher tests in the CI runner. All four remain byte-identical
 to main. Stage algorithms, compatibility components, tests and executed
 compiler/runtime/fixture inputs remain conserved from the Release-main
 composition. No source admission or authority changes are introduced.
 
 Fresh ownership/language checks pass45/1118, and fresh-JVM launcher
-checks pass2/32. The actual new :gravity entrypoint emits complete Core
+checks pass2/32. The actual new :uniform entrypoint emits complete Core
 for both compiler-exact-keys spellings with the explicit
 --development-current-reader flag. A real malformed UTF-8 file exits1,
 emits L1-SOURCE-ENCODING on stderr and emits no artifact on stdout.

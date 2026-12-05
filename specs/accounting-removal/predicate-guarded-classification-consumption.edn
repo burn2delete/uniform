@@ -112,7 +112,7 @@
    :unchanged-from-parent true},
   :family-table
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj",
    :source "6a4f87f013d0076b81aba9e0667650e70d28e635",
    :form-sha256
    "e0c44a1fe91e03ed61d423ed6258ea7ca7c7694fcd955752291cfe25c03966d4"},
@@ -136,71 +136,71 @@
  :complete-reader-pr-str-preserving-numbers-symbols-args-schema-and-guard-terms,
  :conditional-classification
  {:units
-  [["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  [["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-mapp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-setp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-listp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-symp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-boolp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-chp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-nilp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-kp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-strp-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-ip-source]]
-   ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+   ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
     [defn sh08-vp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-mapp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-setp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-listp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-symp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-boolp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-chp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-nilp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-kp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-strp-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-ip-source]]
-   ["bootstrap/gravity/src/gravity/effects.gravity"
+   ["bootstrap/uniform/src/uniform/effects.uform"
     [defn body-vp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-mapp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-setp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-listp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-symp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-boolp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-chp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-nilp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-kp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-strp-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-ip-source]]
-   ["bootstrap/gravity/p15_s23/emitter.gravity"
+   ["bootstrap/uniform/p15_s23/emitter.uform"
     [defn p15-s23-vp-source]]],
   :result
   :original-inner-source-conditionally-incorporated-with-current-guards-retained,
@@ -254,7 +254,7 @@
  :decision :PASS-conditional-source-incorporation,
  :whole-file-version-distinction
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :historical-file-sha256
    "e5970116147c0acc0ee13e6b90d36b27fd9ca5342c658214b5c808d0f024b75e",
    :assessed-file-sha256
@@ -301,7 +301,7 @@
     :historical-present false,
     :historical-form-sha256 nil,
     :native-intrinsic-and-transitive-behavior :unproven}}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :historical-file-sha256
    "b2180d1ebe3e2df23bbd45ead8749b37e3405220ece0e3bb51a38ad9388c0802",
    :assessed-file-sha256
@@ -348,7 +348,7 @@
     :historical-present false,
     :historical-form-sha256 nil,
     :native-intrinsic-and-transitive-behavior :unproven}}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :historical-file-sha256
    "06f790a4c708d366acd6497256b57a0cafd3ff724d200f170962ca6e1a403eea",
    :assessed-file-sha256

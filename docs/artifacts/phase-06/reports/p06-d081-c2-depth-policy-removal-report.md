@@ -39,11 +39,11 @@ leases. They did not load Bootstrap. The composed panel used 2 GiB with a
 Both successful changed runs retained equal clean source/control bookends,
 complete bounded output and actual normal scope returns.
 
-The leaf selectors were gravity.c2-artifact-identity-test and
-gravity.c3-reader-integrity-test. The composed panel selected all seven tests
-in gravity.bootstrap-compatibility.c2-test, only the Reader-integrity wrapper
-test in gravity.bootstrap-compatibility.c3-test, only
-c2-graph-depth-validation-is-iterative-and-stack-safe in gravity.bootstrap-test,
+The leaf selectors were uniform.c2-artifact-identity-test and
+uniform.c3-reader-integrity-test. The composed panel selected all seven tests
+in uniform.bootstrap-compatibility.c2-test, only the Reader-integrity wrapper
+test in uniform.bootstrap-compatibility.c3-test, only
+c2-graph-depth-validation-is-iterative-and-stack-safe in uniform.bootstrap-test,
 and the language-boundary/LOC tests. Other legacy tests were not selected.
 
 Actual hosted graph metrics and hashing accept normalized acyclic graphs across

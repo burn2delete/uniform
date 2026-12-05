@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 This specification defines the package manager. The package manager resolves,
 fetches, verifies, installs, updates, audits, publishes, yanks, and explains
-Gravity packages. It is policy-aware: dependency changes can alter profiles,
+Uniform packages. It is policy-aware: dependency changes can alter profiles,
 targets, capabilities, unsafe code, generated source, and provenance, so every
 operation produces a reviewable diff before mutating project state.
 
@@ -80,9 +80,9 @@ The package manager never hides a policy-relevant diff behind prose-only logs.
 
 ```clojure
 (package/add
-  {:package gravity/http
+  {:package uniform/http
    :version "^2.1.0"
-   :registry :gravity-public
+   :registry :uniform-public
    :policy {:capability-expansion :require-review
             :unsafe-code :reject}
    :write-lockfile true})

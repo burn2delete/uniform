@@ -7,10 +7,10 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The managed runtime supports hosted Gravity programs on JVM, JavaScript,
+The managed runtime supports hosted Uniform programs on JVM, JavaScript,
 WebAssembly hosts, Clojure seed runtimes, mobile managed layers, and similar
 environments. It delegates memory and platform services to a host only through
-typed adapters that preserve Gravity source maps, effects, capabilities, taint,
+typed adapters that preserve Uniform source maps, effects, capabilities, taint,
 errors, and diagnostics.
 
 Managed runtime convenience is not portable core behavior. Host GC, exceptions,
@@ -24,15 +24,15 @@ are available only through declared hosted contracts.
   mapping, reflection policy, and interop policy.
 - Host null or undefined values must be converted through `Option`, `Result`,
   checked wrappers, or opaque foreign values.
-- Host exceptions and rejected promises must be translated into Gravity error,
+- Host exceptions and rejected promises must be translated into Uniform error,
   panic, or effect channels.
 - Host reflection, dynamic loading, eval, package globals, class loading, method
   handles, and dynamic imports require explicit effects and capabilities.
 - Managed GC may own object lifetime, but linear resources still require
   deterministic cleanup.
 - Persistent collections and equality/hashing semantics must be specified and
-  tested against Gravity semantics.
-- Runtime source maps must map host failures back to Gravity source and
+  tested against Uniform semantics.
+- Runtime source maps must map host failures back to Uniform source and
   generated-origin chains when possible.
 - Hosted behavior must not leak into lower-profile modules except through legal
   facades or artifacts.
@@ -62,11 +62,11 @@ are available only through declared hosted contracts.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/managed-runtime
+{:artifact :uniform/managed-runtime
  :family :managed
  :host {:kind :jvm :version "declared-range"}
  :services {:delegated #{:gc :host-exceptions :collections}
-            :linked #{:gravity-adapters :capability-checks}
+            :linked #{:uniform-adapters :capability-checks}
             :forbidden #{:ambient-reflection}}
  :interop {:nulls :option
            :exceptions :effect-throw}
@@ -95,8 +95,8 @@ error mapping, and source-map behavior.
 
 Managed values record host representation, nullability, equality, hashing,
 serialization, mutability, identity, and taint. Persistent collections may be
-implemented by Gravity libraries or host collections, but observable semantics
-must match Gravity contracts.
+implemented by Uniform libraries or host collections, but observable semantics
+must match Uniform contracts.
 
 Dynamic vars, thread-local values, async context, REPL state, namespace loading,
 and hot reload are runtime features with manifests. They are not implicit
@@ -119,28 +119,28 @@ Managed runtime diagnostics use `R4` identifiers:
 - `R4-EXCEPTION` for untranslated host exceptions or rejected promises.
 - `R4-REFLECTION` for reflection, dynamic loading, eval, dynamic import, or
   package global access without policy.
-- `R4-COLLECTION` for collection semantics that diverge from Gravity contracts.
+- `R4-COLLECTION` for collection semantics that diverge from Uniform contracts.
 - `R4-RESOURCE` for GC-only cleanup of linear resources.
-- `R4-SOURCEMAP` for missing host-to-Gravity diagnostic mapping.
+- `R4-SOURCEMAP` for missing host-to-Uniform diagnostic mapping.
 - `R4-PROFILE` for hosted behavior leaking into lower-profile modules.
 - `R4-MANIFEST` for incomplete managed runtime artifacts.
 
 Diagnostics must include source span or artifact edge, host runtime, host symbol
-or package, Gravity type, effect, capability, adapter, missing policy, and
+or package, Uniform type, effect, capability, adapter, missing policy, and
 remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating host GC as a resource cleanup policy.
+Uniform rejects treating host GC as a resource cleanup policy.
 
-Gravity rejects unchecked host nulls and exceptions in safe Gravity.
+Uniform rejects unchecked host nulls and exceptions in safe Uniform.
 
-Gravity rejects ambient reflection, dynamic loading, eval, or host global access.
+Uniform rejects ambient reflection, dynamic loading, eval, or host global access.
 
-Gravity rejects host collection behavior that silently changes Gravity
+Uniform rejects host collection behavior that silently changes Uniform
 semantics.
 
-Gravity rejects hosted runtime assumptions leaking into constrained profiles.
+Uniform rejects hosted runtime assumptions leaking into constrained profiles.
 
 ## Conformance Criteria
 

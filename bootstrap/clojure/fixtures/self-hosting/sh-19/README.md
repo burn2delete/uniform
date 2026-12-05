@@ -1,6 +1,6 @@
 # SH-19 Minimal Runtime Leaf Fixtures
 
-This directory contains an early executable Gravity-owned runtime request
+This directory contains an early executable Uniform-owned runtime request
 engine plus co-canonical accepted and rejected request fixtures.
 
 The engine validates startup, bounded or no-allocation policy, UTF-8 bytes,

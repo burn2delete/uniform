@@ -4,11 +4,11 @@
     "/operations/4/linear_resource/paths/0/terminal_operations": [
       {
         "operation": ":closed",
-        "provider_id": "gravity.resource/file-host"
+        "provider_id": "uniform.resource/file-host"
       },
       {
         "operation": ":closed",
-        "provider_id": "gravity.resource/file-host"
+        "provider_id": "uniform.resource/file-host"
       }
     ]
   }

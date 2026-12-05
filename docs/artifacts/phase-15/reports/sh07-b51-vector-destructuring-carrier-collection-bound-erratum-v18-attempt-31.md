@@ -14,9 +14,9 @@ runtime fuel, ownership, external-edge policy, or any other Attempt-30 law.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-carrier-collection-bound-architecture-v18-attempt-31",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-carrier-collection-bound-erratum-v18-attempt-31.md",
@@ -93,8 +93,8 @@ test -z "$(git status --porcelain)"
 clojure -Srepro \
   -Sdeps '{:aliases {:receipt {:extra-paths ["bootstrap/clojure/test"]}}}' \
   -M:receipt -e '
-(require (quote [gravity.bootstrap :as bootstrap])
-         (quote [gravity.self-hosting.sh07-b51-attempt30-integration-support
+(require (quote [uniform.bootstrap :as bootstrap])
+         (quote [uniform.self-hosting.sh07-b51-attempt30-integration-support
                  :as support]))
 (let [carrier (support/carrier)
       plans (:module-plan-carriers carrier)
@@ -191,7 +191,7 @@ bound the scalar UTF-8 size of every encountered root key, and locate the exact
 `:v18-executable-descriptor` coordinate. It may not descend into any value.
 Only then is the outer request profiled with that coordinate replaced by the
 exact local-only scalar sentinel
-`:gravity/bounded-carrier-preflight-placeholder`. The sentinel counts as one
+`:uniform/bounded-carrier-preflight-placeholder`. The sentinel counts as one
 scalar occurrence and is never caller-supplied, transported, hashed, compared,
 or treated as authority. The outer projection receives the unchanged carrier
 node/depth/width/scalar ceilings and its total collection ceiling remains
@@ -239,7 +239,7 @@ Public admission remains exactly:
    certificate/M0/M1/M2/M3/S30/root joins;
 5. public-root ordinal, authentic owner, route, and arity validation;
 6. private runtime-context token attachment; and
-7. selected Gravity public-root invocation.
+7. selected Uniform public-root invocation.
 
 Failure at any step commits no Root-1 call, external trace, output, or result.
 

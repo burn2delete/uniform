@@ -22,8 +22,8 @@ own completed gates. The same SOURCE owner remains
 01a13b8d-509d-7771-b618-06a24933391b. Coordinator alone integrates eligible
 candidates and authorizes exact finite executions.
 
-```json gravity-architecture-authority-v1
-{"authority":{"integration_only":true,"release":false,"seed_retirement":false,"self_hosting":false},"base_commit":"65e1794aa64b7fb567e46a5cb08090cc1cddd667","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-parent-tcb-witness-ownership-amendment-v1.md","schema":"gravity/architecture-authority-v1","status":"draft","workstream_id":"sh07-b51-source-parent-tcb-witness-ownership-amendment-v1"}
+```json uniform-architecture-authority-v1
+{"authority":{"integration_only":true,"release":false,"seed_retirement":false,"self_hosting":false},"base_commit":"65e1794aa64b7fb567e46a5cb08090cc1cddd667","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-source-resource-lifetime-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-to-fresh-sh06-consumer-compatibility-amendment-v1","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"}],"historical_references":[],"invariant_family":"architecture/self-hosting-sh07-b51-nonadmitting-source-evidence-entrypoint-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-parent-tcb-witness-ownership-amendment-v1.md","schema":"uniform/architecture-authority-v1","status":"draft","workstream_id":"sh07-b51-source-parent-tcb-witness-ownership-amendment-v1"}
 ```
 
 ## Dependencies and allocation
@@ -40,9 +40,9 @@ remain binding.
 
 Only these three existing production resources gain the parent seam:
 
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_source_product_evidence.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_source_product_evidence.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj`
 
 They remain inside the existing twenty-three-path implementation allocation.
 There is no new production file, fragment, manifest row or data resource. The
@@ -54,7 +54,7 @@ implementation. The final code must prove that fit; this design does not.
 
 ## Exact callable boundary and nominal owner
 
-The parent namespace is `gravity.tools.sh07-b51-source-product-evidence`.
+The parent namespace is `uniform.tools.sh07-b51-source-product-evidence`.
 Its new fixed operation is
 `authenticate-source-parent-resource-lifetime! [candidate]`, returning nil or
 throwing the stable SOURCE lifetime diagnostic. One lexical state atom and one
@@ -67,7 +67,7 @@ process/thread owners, stale and retired owners reject before candidate access.
 No public operation returns an owner or its state.
 
 The nominal binary interface is
-`gravity.tools.sh07_b51_source_product_evidence.ParentTcbResourceLifetime`:
+`uniform.tools.sh07_b51_source_product_evidence.ParentTcbResourceLifetime`:
 
 ```clojure
 (definterface ParentTcbResourceLifetime (^void checkpoint []) (^Object reserve [^clojure.lang.Keyword unit ^long maximum]) (^Object git [^clojure.lang.Keyword operation ^clojure.lang.IPersistentVector arguments ^long stdoutMaximum]) (^Object readSource [^java.nio.file.Path path ^long maximum]) (^Object register [^clojure.lang.Keyword kind ^Object resource]) (^void retire [^Object ticket]) (^void close []))
@@ -105,7 +105,7 @@ source residence before helper use.
 
 ## Fixed canonical witness
 
-The checker namespace `gravity.tools.sh07-b51-attempt32-checker-child` adds
+The checker namespace `uniform.tools.sh07-b51-attempt32-checker-child` adds
 `validate-complete-classpath-for-source-parent! [parent-resource-lifetime]`.
 It accepts only the opaque owner. It takes no caller options, codec, method,
 path, mode, callback or authority flag. Its first action is the literal
@@ -211,22 +211,22 @@ Early resource order is exact. Resource paths below are relative to the existing
 
 | Ordinal | Resource | Namespace owner |
 | --- | --- | --- |
-| 0 | `gravity/tools/sh07_b51_source_product_evidence.clj` | `gravity.tools.sh07-b51-source-product-evidence` |
-| 1 | `gravity/tools/sh07_b51_source_product_evidence_child.clj` | `gravity.tools.sh07-b51-source-product-evidence-child` |
-| 2 | `gravity/tools/sh07_b51_attempt32_checker_child.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 3 | `gravity/tools/sh07_b51_attempt32_checker_child/01-transport-limits.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 4 | `gravity/tools/sh07_b51_attempt32_checker_child/02-source-event-plan.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 5 | `gravity/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 6 | `gravity/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 7 | `gravity/tools/sh07_b51_attempt32_checker_child/05-validate-source-read-receipt.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 8 | `gravity/tools/sh07_b51_attempt32_checker_child/06-v9-checker-output-shell.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 9 | `gravity/tools/sh07_b51_attempt32_checker_child/07-build-response.clj` | `gravity.tools.sh07-b51-attempt32-checker-child` |
-| 10 | `gravity/c2_artifact_identity/canonical.clj` | `gravity.c2-artifact-identity.canonical` |
-| 11 | `gravity/digest.clj` | `gravity.digest` |
-| 12 | `gravity/tools/sh07_b51_v9_codec.clj` | `gravity.tools.sh07-b51-v9-codec` |
-| 13 | `gravity/tools/sh07_b51_v9_codec/01-transport-limits.clj` | `gravity.tools.sh07-b51-v9-codec` |
-| 14 | `gravity/tools/sh07_b51_v9_codec/02-read-bounded-bytes.clj` | `gravity.tools.sh07-b51-v9-codec` |
-| 15 | `gravity/tools/sh07_b51_v9_codec/03-unsigned-wire-sort.clj` | `gravity.tools.sh07-b51-v9-codec` |
+| 0 | `uniform/tools/sh07_b51_source_product_evidence.clj` | `uniform.tools.sh07-b51-source-product-evidence` |
+| 1 | `uniform/tools/sh07_b51_source_product_evidence_child.clj` | `uniform.tools.sh07-b51-source-product-evidence-child` |
+| 2 | `uniform/tools/sh07_b51_attempt32_checker_child.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 3 | `uniform/tools/sh07_b51_attempt32_checker_child/01-transport-limits.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 4 | `uniform/tools/sh07_b51_attempt32_checker_child/02-source-event-plan.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 5 | `uniform/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 6 | `uniform/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 7 | `uniform/tools/sh07_b51_attempt32_checker_child/05-validate-source-read-receipt.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 8 | `uniform/tools/sh07_b51_attempt32_checker_child/06-v9-checker-output-shell.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 9 | `uniform/tools/sh07_b51_attempt32_checker_child/07-build-response.clj` | `uniform.tools.sh07-b51-attempt32-checker-child` |
+| 10 | `uniform/c2_artifact_identity/canonical.clj` | `uniform.c2-artifact-identity.canonical` |
+| 11 | `uniform/digest.clj` | `uniform.digest` |
+| 12 | `uniform/tools/sh07_b51_v9_codec.clj` | `uniform.tools.sh07-b51-v9-codec` |
+| 13 | `uniform/tools/sh07_b51_v9_codec/01-transport-limits.clj` | `uniform.tools.sh07-b51-v9-codec` |
+| 14 | `uniform/tools/sh07_b51_v9_codec/02-read-bounded-bytes.clj` | `uniform.tools.sh07-b51-v9-codec` |
+| 15 | `uniform/tools/sh07_b51_v9_codec/03-unsigned-wire-sort.clj` | `uniform.tools.sh07-b51-v9-codec` |
 
 After the first full canonical classpath check, authenticate every existing
 Git-evidence resource below against complete fresh C source authority,
@@ -238,31 +238,31 @@ namespace autocreation, extra source/AOT provider or shadow resource is allowed.
 
 | Ordinal | Resource | Namespace owner |
 | --- | --- | --- |
-| 0 | `gravity/tools/sh07_b51_git_evidence.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 1 | `gravity/tools/sh07_b51_git_evidence/00-owned-source-fragments.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 2 | `gravity/tools/sh07_b51_git_evidence/01-git-executable.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 3 | `gravity/tools/sh07_b51_git_evidence/02-row-plan-prefix.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 4 | `gravity/tools/sh07_b51_git_evidence/03-row-plan-suffix.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 5 | `gravity/tools/sh07_b51_git_evidence/04-predicate-spec-vector.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 6 | `gravity/tools/sh07_b51_git_evidence/05-evaluate-predicate-node.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 7 | `gravity/tools/sh07_b51_git_evidence/06-exact-keys.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 8 | `gravity/tools/sh07_b51_git_evidence/07-run-bounded-process.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 9 | `gravity/tools/sh07_b51_git_evidence/08-cat-file-operation.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 10 | `gravity/tools/sh07_b51_git_evidence/09-validate-source-object-proof.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 11 | `gravity/tools/sh07_b51_git_evidence/10-build-source-descriptors.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 12 | `gravity/tools/sh07_b51_git_evidence/11-build-a9-stage-result-e1.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 13 | `gravity/tools/sh07_b51_git_evidence/12-mask-span-for-rhs.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 14 | `gravity/tools/sh07_b51_git_evidence/13-build-normalized-mask-files.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 15 | `gravity/tools/sh07_b51_git_evidence/14-fenced-edn-after.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 16 | `gravity/tools/sh07_b51_git_evidence/15-reconstruct-pre-object-snapshot.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 17 | `gravity/tools/sh07_b51_git_evidence/16-validate-pre-discharge-envelope.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 18 | `gravity/tools/sh07_b51_git_evidence/17-validate-git-observation.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 19 | `gravity/tools/sh07_b51_git_evidence/18-build-evidence-eligibility.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 20 | `gravity/tools/sh07_b51_git_evidence/19-validate-runtime-lifecycle-ref.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 21 | `gravity/tools/sh07_b51_git_evidence/20-validate-eligibility-object.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 22 | `gravity/tools/sh07_b51_git_evidence/21-list-entry-names.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 23 | `gravity/tools/sh07_b51_git_evidence/22-validate-runtime-identity-receipt.clj` | `gravity.tools.sh07-b51-git-evidence` |
-| 24 | `gravity/tools/sh07_b51_git_evidence/23-cleanup-unpublished.clj` | `gravity.tools.sh07-b51-git-evidence` |
+| 0 | `uniform/tools/sh07_b51_git_evidence.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 1 | `uniform/tools/sh07_b51_git_evidence/00-owned-source-fragments.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 2 | `uniform/tools/sh07_b51_git_evidence/01-git-executable.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 3 | `uniform/tools/sh07_b51_git_evidence/02-row-plan-prefix.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 4 | `uniform/tools/sh07_b51_git_evidence/03-row-plan-suffix.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 5 | `uniform/tools/sh07_b51_git_evidence/04-predicate-spec-vector.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 6 | `uniform/tools/sh07_b51_git_evidence/05-evaluate-predicate-node.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 7 | `uniform/tools/sh07_b51_git_evidence/06-exact-keys.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 8 | `uniform/tools/sh07_b51_git_evidence/07-run-bounded-process.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 9 | `uniform/tools/sh07_b51_git_evidence/08-cat-file-operation.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 10 | `uniform/tools/sh07_b51_git_evidence/09-validate-source-object-proof.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 11 | `uniform/tools/sh07_b51_git_evidence/10-build-source-descriptors.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 12 | `uniform/tools/sh07_b51_git_evidence/11-build-a9-stage-result-e1.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 13 | `uniform/tools/sh07_b51_git_evidence/12-mask-span-for-rhs.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 14 | `uniform/tools/sh07_b51_git_evidence/13-build-normalized-mask-files.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 15 | `uniform/tools/sh07_b51_git_evidence/14-fenced-edn-after.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 16 | `uniform/tools/sh07_b51_git_evidence/15-reconstruct-pre-object-snapshot.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 17 | `uniform/tools/sh07_b51_git_evidence/16-validate-pre-discharge-envelope.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 18 | `uniform/tools/sh07_b51_git_evidence/17-validate-git-observation.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 19 | `uniform/tools/sh07_b51_git_evidence/18-build-evidence-eligibility.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 20 | `uniform/tools/sh07_b51_git_evidence/19-validate-runtime-lifecycle-ref.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 21 | `uniform/tools/sh07_b51_git_evidence/20-validate-eligibility-object.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 22 | `uniform/tools/sh07_b51_git_evidence/21-list-entry-names.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 23 | `uniform/tools/sh07_b51_git_evidence/22-validate-runtime-identity-receipt.clj` | `uniform.tools.sh07-b51-git-evidence` |
+| 24 | `uniform/tools/sh07_b51_git_evidence/23-cleanup-unpublished.clj` | `uniform.tools.sh07-b51-git-evidence` |
 
 The namespace dependency and alias closure is exact:
 
@@ -277,13 +277,13 @@ The namespace dependency and alias closure is exact:
       "clojure.string"
     ],
     "codec": [
-      "gravity.c2-artifact-identity.canonical",
-      "gravity.digest"
+      "uniform.c2-artifact-identity.canonical",
+      "uniform.digest"
     ],
     "git-evidence": [
       "clojure.edn",
       "clojure.string",
-      "gravity.tools.sh07-b51-v9-codec"
+      "uniform.tools.sh07-b51-v9-codec"
     ]
   },
   "source_aliases": {
@@ -294,7 +294,7 @@ The namespace dependency and alias closure is exact:
     "git-evidence": {
       "edn": "clojure.edn",
       "str": "clojure.string",
-      "codec": "gravity.tools.sh07-b51-v9-codec"
+      "codec": "uniform.tools.sh07-b51-v9-codec"
     }
   }
 }
@@ -310,18 +310,18 @@ source providers, literal load vector and generated class provenance.
 
 All seven rows are freshly acquired for each parent check, in this exact order:
 
-1. `bootstrap/gravity/src/gravity/bootstrap/reader.gravity`
-2. `bootstrap/gravity/src/gravity/bootstrap/syntax.gravity`
-3. `bootstrap/gravity/src/gravity/macro.gravity`
-4. `bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity`
-5. `bootstrap/gravity/p15_s23/compiler.gravity`
-6. `bootstrap/gravity/p15_s23/emitter.gravity`
-7. `bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity`
+1. `bootstrap/uniform/src/uniform/bootstrap/reader.uform`
+2. `bootstrap/uniform/src/uniform/bootstrap/syntax.uform`
+3. `bootstrap/uniform/src/uniform/macro.uform`
+4. `bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform`
+5. `bootstrap/uniform/p15_s23/compiler.uform`
+6. `bootstrap/uniform/p15_s23/emitter.uform`
+7. `bootstrap/uniform/src/uniform/compiler/c11_mir_specification.uform`
 
 The private checker04 helper receives only internally derived options, codec,
 sealed owner and authenticated classpath. It acquires raw commit C once per
 witness and uses only the original public pure validators
-`gravity.tools.sh07-b51-git-evidence/validate-content-object-proof! [content proof]`
+`uniform.tools.sh07-b51-git-evidence/validate-content-object-proof! [content proof]`
 and `validate-source-object-proof! [content descriptor proof]`. Resolve exactly
 those already authenticated bound public Vars by literal names. Requiring the
 namespace does not authorize its acquisition, eligibility or orchestration APIs.
@@ -338,7 +338,7 @@ leaf mode is 100644. The next tree OID is the current selected OID. Retain every
 unsigned tree byte and final blob byte, in original path-component order.
 
 A source proof has exactly `:schema :path :root-tree :tree-chain :blob-bytes`,
-with schema `:gravity/sh07-b51-git-tree-inclusion-proof-v1`. The original pure
+with schema `:uniform/sh07-b51-git-tree-inclusion-proof-v1`. The original pure
 validator independently checks full binary tree bytes/order/OIDs/modes,
 components and complete leaf blob OID/count/raw hash against C/T/descriptor.
 There is no new binary tree parser or selected-row summary proof. Reserve all

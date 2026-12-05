@@ -4,7 +4,7 @@
 
 D1, D2, D3, D9, C1, C5, C6, C15, BOOT8 and TEST2 govern this slice.
 The extraction moves the existing boundary and artifact-base data
-construction from sh07-core-build-verified-artifact into gravity.checked-core.
+construction from sh07-core-build-verified-artifact into uniform.checked-core.
 Inputs are native owner-supplied C5/request/run/binding records, the actual
 source path and explicit adapter/document configuration. Output is the same
 unproved artifact-base data. Its legacy accepted status is not admission.
@@ -44,11 +44,11 @@ not validated by this data assembler.
 The original boundary/artifact map expressions transfer intact. The surrounding
 fresh run, execution binding, revision bookends, construction receipt check,
 proof fold and evaluation order are structurally conserved. All unselected
-component and stage definitions, existing ports, historical pins, Gravity Core,
+component and stage definitions, existing ports, historical pins, Uniform Core,
 compiler/emitter sources and shared CI remain conserved. Both construction and
 receipt root inventories now include the stage assembly function, compatibility
 wrapper and two configuration Vars. The stage assembles existing diagnostic
-data and introduces no diagnostic rule. Caller and Gravity C6 decisions retain
+data and introduces no diagnostic rule. Caller and Uniform C6 decisions retain
 ownership and identity.
 
 The output preserves the canonical artifact, raw template, digest request/order,
@@ -70,7 +70,7 @@ the private report data passes and the legacy proof fold returns complete data.
 This is neither owner admission nor a proof certificate.
 
 Changing the first emitted node's Core form fails canonical and authoritative
-product replay data. The actual Gravity resolved verifier also rejects the
+product replay data. The actual Uniform resolved verifier also rejects the
 corresponding tampered result with status:rejected and C6-VERIFY. Complete
 rejection records and all other records compare before/after. The comparison
 process exits zero with seventeen complete data pairs and seventeen serialized
@@ -80,7 +80,7 @@ Canonical identity remains
 sha256:462f37046c92a22b5f519155432752c7bbc068a015e9389f12ed09ada07777cf.
 Provenance bindings remain
 sha256:16f876e0da0679cdf0fed30ac6045209860b8af0ec643f72a8797dade242a8be
-for .gravity and
+for .uform and
 sha256:6668c34c683a708d6b862e377b5983364d3822d1a687b5e76925e8abbed4b4c8
 for .qst. Full canonical/provenance preimages are included in the comparison;
 declared hash domains/purposes recompute the ids. Actual C5 parent joins agree

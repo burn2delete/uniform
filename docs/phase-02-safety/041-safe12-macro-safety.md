@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Macros are powerful because Gravity code is data. That power must not bypass
+Macros are powerful because Uniform code is data. That power must not bypass
 safety. Macro expansion may generate code, introduce bindings, call compile-time
 services, activate facets, or emit unsafe islands, but all generated output must
 preserve source provenance and pass the same safety checks as handwritten code.
@@ -124,7 +124,7 @@ Dropping taint facts during expansion is a safety error.
 
 Facet macros may emit domain IR. Macro safety applies to:
 
-- Generated Gravity forms.
+- Generated Uniform forms.
 - Facet IR.
 - Generated schema validators.
 - Generated FFI bindings.
@@ -163,15 +163,15 @@ capabilities, and missing safety fact.
 
 ## Rejected Designs
 
-Gravity rejects macros as safety escape hatches.
+Uniform rejects macros as safety escape hatches.
 
-Gravity rejects generated unsafe code without unsafe island metadata.
+Uniform rejects generated unsafe code without unsafe island metadata.
 
-Gravity rejects hidden compile-time authority in macros.
+Uniform rejects hidden compile-time authority in macros.
 
-Gravity rejects hygiene failures that capture privileged bindings.
+Uniform rejects hygiene failures that capture privileged bindings.
 
-Gravity rejects macro expansion that discards taint, capability, profile, or
+Uniform rejects macro expansion that discards taint, capability, profile, or
 source provenance.
 
 ## Conformance Criteria

@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-D106
  :date "2026-06-29"
  :status :complete
  :capability :b9-hdl-backend-document-coverage
- :command "clojure -M:gravity backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
- :artifact-kind :gravity/stage0-b9-hdl-backend-document-artifact
+ :command "clojure -M:uniform backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
+ :artifact-kind :uniform/stage0-b9-hdl-backend-document-artifact
  :artifact-hash "sha256:4afd7038d44f6c020c9ddeddedc724fd59a5b6bdcfa902a6a6275170f0ef0314"
  :summary {:diagnostics 10
            :rejected-designs 5
@@ -20,17 +20,17 @@
            :proof :complete
            :status :complete}
  :governing-documents ["docs/phase-07-backend-architecture/106-b9-hdl-backend-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b9-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-width.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-clock.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-reset.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-cdc.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-runtime.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-unbounded.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-interface.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-timing.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b9-manifest.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b9-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-width.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-clock.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-reset.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-cdc.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-runtime.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-unbounded.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-interface.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-timing.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b9-manifest.uform"]
  :diagnostics ["B9-TARGET"
                "B9-WIDTH"
                "B9-CLOCK"
@@ -65,22 +65,22 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 85 tests containing 4946 assertions. 0 failures, 0 errors."
                :rejected-fixtures 1146}
-              {:command "clojure -M:gravity backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity"
+              {:command "clojure -M:uniform backend-b9-hdl-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:4afd7038d44f6c020c9ddeddedc724fd59a5b6bdcfa902a6a6275170f0ef0314"}
               {:command "clojure -M -e <extract B9 HDL, testbench, and timing constraints>"
-               :result {:dir "/tmp/gravity-p07-b9-hdl"
-                        :files ["gravity_stage0.sdc"
-                                "gravity_stage0_hdl.sv"
-                                "gravity_stage0_hdl_tb.sv"]
+               :result {:dir "/tmp/uniform-p07-b9-hdl"
+                        :files ["uniform_stage0.sdc"
+                                "uniform_stage0_hdl.sv"
+                                "uniform_stage0_hdl_tb.sv"]
                         :hdl-structural true
                         :testbench-structural true
                         :timing-structural true}}
-              {:command "sed -n '1,35p' /tmp/gravity-p07-b9-hdl/gravity_stage0_hdl.sv"
+              {:command "sed -n '1,35p' /tmp/uniform-p07-b9-hdl/uniform_stage0_hdl.sv"
                :result :passed}
-              {:command "sed -n '1,30p' /tmp/gravity-p07-b9-hdl/gravity_stage0_hdl_tb.sv"
+              {:command "sed -n '1,30p' /tmp/uniform-p07-b9-hdl/uniform_stage0_hdl_tb.sv"
                :result :passed}
-              {:command "sed -n '1,10p' /tmp/gravity-p07-b9-hdl/gravity_stage0.sdc"
+              {:command "sed -n '1,10p' /tmp/uniform-p07-b9-hdl/uniform_stage0.sdc"
                :result :passed}
               {:command "verilator --version"
                :result :not-available-in-current-environment
@@ -89,7 +89,7 @@
                :result "parsed 15 phase-07 backend EDN proof files"
                :tasks [:P07-D098 :P07-D099 :P07-D100 :P07-D101 :P07-D102 :P07-D103 :P07-D104 :P07-D105 :P07-D106 :P07-T01 :P07-T02 :P07-T03 :P07-T04 :P07-T05 :P07-T06]
                :statuses [:complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete :complete]}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

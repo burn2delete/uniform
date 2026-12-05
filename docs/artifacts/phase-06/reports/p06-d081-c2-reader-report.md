@@ -17,14 +17,14 @@ Status: complete (stage0 C2 reader document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c2-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c2-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d081-c2-reader-proof.edn`
 
 The `compiler-c2-reader` command emits
-`:gravity/stage0-c2-reader-document-artifact` with source-unit identity, token
+`:uniform/stage0-c2-reader-document-artifact` with source-unit identity, token
 stream records, form tree records, syntax seed stream, reader source map,
 literal decoding records, comment/trivia retention records, reader extension
 policy and invocation records, semantic-error deferment record, incremental
@@ -33,13 +33,13 @@ reader hashes, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.gravity
+clojure -M:uniform compiler-c2-reader bootstrap/clojure/fixtures/accepted/compiler-c2-reader.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c2-reader-document-artifact,
+{:kind :uniform/stage0-c2-reader-document-artifact,
  :task "P06-D081",
  :status :complete,
  :source-units 1,

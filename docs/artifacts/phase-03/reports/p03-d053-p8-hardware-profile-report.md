@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-validation-hardware.gravity` emits a constrained profile validation
+`profile-validation-hardware.uform` emits a constrained profile validation
 artifact with effective MMIO and interrupt authority plus twelve required
 hardware artifacts covering typed hardware IR, HDL/source maps, target
 manifest, fixed-width layout, capability pointer layout, tag preservation,

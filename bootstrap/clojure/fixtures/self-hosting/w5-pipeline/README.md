@@ -2,13 +2,13 @@
 
 This directory is the bounded executable W5 leaf for the compiler pipeline
 evidence spine.  Its engine is
-`bootstrap/gravity/src/gravity/compiler/w5_compiler_pipeline_verifier.gravity`.
+`bootstrap/uniform/src/uniform/compiler/w5_compiler_pipeline_verifier.uform`.
 It checks the D1 canonical order, C1 stage/pass contracts and verifier gates,
 C2 reader evidence, C7 typed-core facts, C8 effect and capability legality, C9
 ownership/lifetime facts, and C10 safety operation outcomes before target
 lowering and artifact emission.
 
-The accepted `.gravity` and `.qst` sources are byte-identical.  The accepted
+The accepted `.uform` and `.qst` sources are byte-identical.  The accepted
 record covers every required stage artifact, pass contract, source span and
 generated-origin chain, the exact candidate target
 `:llvm-x86_64-linux` (Linux, x86_64, LLVM, ELF, `:sysv-amd64`), all C7/C8/C9 facts, and
@@ -27,7 +27,7 @@ and neighboring pass.  The stage-artifact and pass-contract vectors each have
 exactly 16 entries in that canonical order; appended records are rejected even
 when each appended record is independently well shaped.
 
-The rejected `.gravity` and `.qst` sources are also byte-identical.  Their
+The rejected `.uform` and `.qst` sources are also byte-identical.  Their
 executable mutators cover the named C1 families (`C1-PIPELINE`,
 `C1-PASS-CONTRACT`, `C1-EVIDENCE-DROP`, `C1-UNCHECKED-BACKEND`,
 `C1-DOMAIN-ANCHOR`, `C1-MANIFEST`, `C1-SELF-HOST`), every C2 reader family,

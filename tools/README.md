@@ -1,6 +1,6 @@
 # Repository Tools
 
-Repository tooling is Clojure. Gravity/Uniform is the successor language for
+Repository tooling is Clojure. Uniform/Uniform is the successor language for
 tooling admitted through the self-hosting contracts.
 
 The standalone [implementation harness](advance/README.md) selects current
@@ -12,7 +12,7 @@ GitHub Projects and campaign state.
 Current commands:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 clojure -M tools/validate_full_language_roadmap.clj --self-test
 clojure -M tools/validate_workstream_governance.clj
@@ -28,7 +28,7 @@ these checks does not establish compiler correctness, self-hosting, seed
 retirement, or release eligibility.
 
 Architecture reports have a closed, strict JSON authority block fenced as
-`json gravity-architecture-authority-v1`. The pre-freeze command runs the
+`json uniform-architecture-authority-v1`. The pre-freeze command runs the
 governance contract and ledger checks, then verifies exact report identity,
 integrated dependency states, terminal-history references, and the
 integration-only authority ceiling. The block is the immutable pre-freeze
@@ -60,7 +60,7 @@ existing command, status, exit-code, identity, or authority semantics.
 The source-language boundary is enforced by:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 It rejects newly introduced non-Lisp source and extensionless non-Lisp

@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 This specification defines AI-callable tools as typed capability boundaries.
-Tools are ordinary Gravity declarations with stricter publication rules because
+Tools are ordinary Uniform declarations with stricter publication rules because
 their callers may include nondeterministic model outputs. A tool declaration
 states its schemas, effects, capabilities, idempotency, timeout, retry policy,
 taint handling, human-review requirements, replay mode, and audit records.

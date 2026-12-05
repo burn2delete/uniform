@@ -3,7 +3,7 @@
 ## Contract boundary
 
 D1, D2, D3, D8, D9, C1, C15, B1, B8, B13, B14, BOOT8 and TEST2 govern
-this extraction. Three existing native functions move to gravity.backend.gpu:
+this extraction. Three existing native functions move to uniform.backend.gpu:
 source-overrides, missing-fact and kernel-id. Inputs are trusted native module
 metadata and diagnostic ids. Outputs are borrowed overrides and existing
 diagnostic context labels. Bootstrap consumes the stage; the stage requires
@@ -34,7 +34,7 @@ before source editing.
 
 ## Unsupported boundaries
 
-This is native diagnostic data extraction. Full Gravity B8 source compilation,
+This is native diagnostic data extraction. Full Uniform B8 source compilation,
 verified MIR/domain ingress, GPU code generation or execution, target feature
 and launch validation, kernel legality, device memory lifetimes, transfers,
 synchronization, atomics, numeric certificates, downstream handoff, source

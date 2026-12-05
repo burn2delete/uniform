@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/facet-system.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-facet-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/facet-system.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/facet-system.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-facet-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/facet-system.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'facet.system
                     :conformance-status :complete
                     :missing-families []
@@ -25,7 +25,7 @@
                                        :source-map]
                     :facet-manifests 2
                     :facet-activations 1
-                    :generated-gravity-records 1
+                    :generated-uniform-records 1
                     :domain-ir-records 1
                     :composition-records 1
                     :privacy-boundary-records 1
@@ -33,27 +33,27 @@
                     :inferred-effects #{:build/write-artifact
                                         :compiler/write-ir}
                     :capability-basis :declared-facet-manifest-and-compiler-ir}
- :rejected-diagnostics [{:fixture "typed-facet-not-active.gravity"
+ :rejected-diagnostics [{:fixture "typed-facet-not-active.uform"
                          :diagnostic "L14-FACET-NOT-ACTIVE"}
-                        {:fixture "typed-facet-ambiguous.gravity"
+                        {:fixture "typed-facet-ambiguous.uform"
                          :diagnostic "L14-FACET-AMBIGUOUS"}
-                        {:fixture "typed-facet-profile.gravity"
+                        {:fixture "typed-facet-profile.uform"
                          :diagnostic "L14-PROFILE"}
-                        {:fixture "typed-facet-build-effect.gravity"
+                        {:fixture "typed-facet-build-effect.uform"
                          :diagnostic "L14-BUILD-EFFECT"}
-                        {:fixture "typed-facet-capability.gravity"
+                        {:fixture "typed-facet-capability.uform"
                          :diagnostic "L14-CAPABILITY"}
-                        {:fixture "typed-facet-lowering.gravity"
+                        {:fixture "typed-facet-lowering.uform"
                          :diagnostic "L14-LOWERING"}
-                        {:fixture "typed-facet-domain-check.gravity"
+                        {:fixture "typed-facet-domain-check.uform"
                          :diagnostic "L14-DOMAIN-CHECK"}
-                        {:fixture "typed-facet-generated-code.gravity"
+                        {:fixture "typed-facet-generated-code.uform"
                          :diagnostic "L14-GENERATED-CODE"}
-                        {:fixture "typed-facet-ir-schema.gravity"
+                        {:fixture "typed-facet-ir-schema.uform"
                          :diagnostic "L14-IR-SCHEMA"}
-                        {:fixture "typed-facet-composition.gravity"
+                        {:fixture "typed-facet-composition.uform"
                          :diagnostic "L14-COMPOSITION"}
-                        {:fixture "typed-facet-privacy-boundary.gravity"
+                        {:fixture "typed-facet-privacy-boundary.uform"
                          :diagnostic "L14-PRIVACY-BOUNDARY"}]
  :validation [{:command "clojure -M:test"
                :result "19 tests, 771 assertions, 142 rejected fixtures"}

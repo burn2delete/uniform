@@ -25,16 +25,16 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/alternative-macro.gravity`
-- `bootstrap/clojure/fixtures/accepted/alternative-type.gravity`
-- `bootstrap/clojure/fixtures/accepted/alternative-memory.gravity`
-- `bootstrap/clojure/fixtures/accepted/interop-migration.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-altmacro-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-alttype-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-altmem-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-interop-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/alternative-macro.uform`
+- `bootstrap/clojure/fixtures/accepted/alternative-type.uform`
+- `bootstrap/clojure/fixtures/accepted/alternative-memory.uform`
+- `bootstrap/clojure/fixtures/accepted/interop-migration.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-altmacro-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-alttype-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-altmem-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-interop-*.uform`
 - `docs/artifacts/phase-01/extensions/stage0-p01-t06-extension-hooks-proof.edn`
 
 ## Accepted Evidence
@@ -42,10 +42,10 @@ Status: complete
 The Clojure stage0 typed/effected core pass now accepts one constrained
 fixture for each extension family:
 
-- alternative macro provider contract through `alternative-macro.gravity`;
-- alternative type provider contract through `alternative-type.gravity`;
-- alternative memory provider contract through `alternative-memory.gravity`;
-- interop and migration boundary contract through `interop-migration.gravity`.
+- alternative macro provider contract through `alternative-macro.uform`;
+- alternative type provider contract through `alternative-type.uform`;
+- alternative memory provider contract through `alternative-memory.uform`;
+- interop and migration boundary contract through `interop-migration.uform`.
 
 Those artifacts stay inside the normal reader, namespace, macro, core, and
 typed/effected pipeline. They preserve source spans, generated-origin chains,
@@ -79,7 +79,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 22 tests containing 974 assertions.
 0 failures, 0 errors.

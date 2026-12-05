@@ -7,12 +7,12 @@ d44273d39d13a0b3a7f3b98c7a3ef9810a0e798e. Retained execution source is
 4c8a236b5be2c228f050a9c22a3b82ddb4eb3eec. D1, D2, D3, D9, L1, L2,
 C1-C7, C15, BOOT8 and TEST2 govern this dependency composition.
 
-Main integrates PR669's C7 accounting removal, including actual Gravity emitter,
+Main integrates PR669's C7 accounting removal, including actual Uniform emitter,
 C7 engine and effect-descriptor changes, two typed compiler adapter updates,
 affected tests/fixtures and STD3 documentation: eighteen changed paths. The
 Core plan source-key includes the compiler and emitter source snapshots, so
 the new emitter is a real compilation input. The normal merge has no conflict.
-The retained Core stage/test, SH-07 components 885-909, Gravity Core source and
+The retained Core stage/test, SH-07 components 885-909, Uniform Core source and
 shared CI paths are byte-conserved. No own implementation correction, source
 pin renewal, new accounting gate or CI/watchdog change is introduced.
 
@@ -20,14 +20,14 @@ The boundary remains 53 public APIs and four private helpers, all admission:none
 Bootstrap retains production owner admission/publication and scoped dynamic Var
 lifetime. The executable test runner authenticates current C5 ownership and
 exact request membership; the structural runner does not authenticate C5.
-Gravity retains lowering semantics. Full type/effect/profile/ownership/safety
+Uniform retains lowering semantics. Full type/effect/profile/ownership/safety
 legality and release/migration authority remain outside this extraction.
 
 Fresh runtime CI mode passes stage 31 tests / 2070 assertions,
 current-binding/kernel 4 / 57 and projection kernels 3 / 286: 38 tests / 2413
 assertions, zero failures/errors, with all three child exits zero. The language
 boundary passes 6 / 11. Fresh current Reader/C5/Core execution completes for
-source-occurrences.gravity and source-occurrences.qst. Each emits 43 nodes and
+source-occurrences.uform and source-occurrences.qst. Each emits 43 nodes and
 46 resolved digests, with passing template/resolved replay reports. Changing
 the actual request projection binding rejects at preflight with C6-VERIFY /
 request-projection-binding-mismatch and at the executable boundary with

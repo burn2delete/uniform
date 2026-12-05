@@ -41,7 +41,7 @@ negative fixture classes where applicable.
 - Lowering MUST preserve observable semantics for supported features.
 - Unsupported MIR operations MUST produce stable diagnostics.
 - ABI, layout, calling convention, and runtime assumptions MUST be recorded.
-- Source maps and diagnostics MUST map back to Gravity spans.
+- Source maps and diagnostics MUST map back to Uniform spans.
 - Backend artifacts MUST include manifests.
 - Runtime-backed tests MUST run with explicit runtime and capability grants.
 - Differential tests SHOULD compare against reference interpreter or another backend when possible.
@@ -83,7 +83,7 @@ Backend tests emit:
 - Reject backend fixtures without backend and target identity.
 - Reject unsupported behavior silently lowered to wrong target behavior.
 - Reject artifacts missing manifests.
-- Reject source maps that cannot map diagnostics to Gravity spans.
+- Reject source maps that cannot map diagnostics to Uniform spans.
 - Reject ABI/layout mismatches.
 - Reject runtime effects without grants.
 - Reject backend pass if only default target is tested while matrix requires more.
@@ -103,7 +103,7 @@ Backend tests emit:
 - Supported fixtures produce expected observable results.
 - Unsupported fixtures produce stable diagnostics.
 - Artifact manifests name backend, target, profile, runtime, and source hash.
-- Source maps map target diagnostics to Gravity spans.
+- Source maps map target diagnostics to Uniform spans.
 - ABI and layout reports match target declarations.
 - Differential comparisons detect backend divergence.
 - Backend release claims are backed by the target matrix results.

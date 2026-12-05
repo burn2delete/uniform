@@ -34,8 +34,8 @@ This decision is governed by `AGENTS.md`, D1, D2, D3, D8, D9, L2, L7, C6,
 BOOT7, BOOT8, TEST13, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 The real verified SH-06 request and B47 v16 product are immutable upstream
 inputs. Their forms, bindings, resolutions, scopes, fragments, origins,
@@ -71,17 +71,17 @@ destructuring exception.
 The successor uses exactly these versioned domains:
 
 ```text
-:gravity/sh07-to-c6-core-products-v17
-:gravity/sh07-b51-canonical-core-v17
-:gravity/sh07-b51-product-node-v17
-:gravity/sh07-b51-slot-id-v17
-:gravity/sh07-b51-extraction-id-v17
-:gravity/sh07-b51-slot-extraction-transcript-v17
-:gravity/sh07-b51-core-identity-v17
-:gravity/sh07-b51-provenance-binding-v17
-:gravity/sh07-b51-independent-verifier-binding-v17
-:gravity/sh07-b51-final-artifact-binding-v17
-:gravity/sh07-b51-c6-diagnostic-v17
+:uniform/sh07-to-c6-core-products-v17
+:uniform/sh07-b51-canonical-core-v17
+:uniform/sh07-b51-product-node-v17
+:uniform/sh07-b51-slot-id-v17
+:uniform/sh07-b51-extraction-id-v17
+:uniform/sh07-b51-slot-extraction-transcript-v17
+:uniform/sh07-b51-core-identity-v17
+:uniform/sh07-b51-provenance-binding-v17
+:uniform/sh07-b51-independent-verifier-binding-v17
+:uniform/sh07-b51-final-artifact-binding-v17
+:uniform/sh07-b51-c6-diagnostic-v17
 ```
 
 The B51 adapter request schema is 17 and embeds the exact upstream v15/v16
@@ -93,7 +93,7 @@ alias is accepted.
 The required `:binding-slots` vector contains maps with exactly these keys:
 
 ```text
-{:schema :gravity/sh07-b51-binding-slot-v17
+{:schema :uniform/sh07-b51-binding-slot-v17
  :slot-id digest-id
  :global-slot-ordinal nonnegative-integer
  :owner-kind :let | :loop
@@ -125,10 +125,10 @@ order. `slot-ordinal` is dense within the owning form. The extraction range is
 contiguous and reconstructs every count and vector-node id.
 
 `slot-id` is resolved only in domain
-`:gravity/sh07-b51-slot-id-v17`. Its closed preimage is:
+`:uniform/sh07-b51-slot-id-v17`. Its closed preimage is:
 
 ```text
-{:domain :gravity/sh07-b51-slot-id-v17
+{:domain :uniform/sh07-b51-slot-id-v17
  :schema-version 17
  :upstream-b47-semantic-id digest-id
  :owner-kind :let | :loop
@@ -159,7 +159,7 @@ Every pattern node contributes one record to required
 `:binding-extractions`. Each map has exactly these keys:
 
 ```text
-{:schema :gravity/sh07-b51-binding-extraction-v17
+{:schema :uniform/sh07-b51-binding-extraction-v17
  :extraction-id digest-id
  :slot-id digest-id
  :global-ordinal nonnegative-integer
@@ -194,10 +194,10 @@ Its expected width is its authenticated child count and all binding fields are
 nil. A wildcard has no width or binding fields. A binding leaf has every
 binding field non-nil and equal to its authenticated SH-06 definition.
 
-`extraction-id` uses domain `:gravity/sh07-b51-extraction-id-v17` and preimage:
+`extraction-id` uses domain `:uniform/sh07-b51-extraction-id-v17` and preimage:
 
 ```text
-{:domain :gravity/sh07-b51-extraction-id-v17
+{:domain :uniform/sh07-b51-extraction-id-v17
  :schema-version 17
  :slot-id digest-id
  :pattern-node-ordinal nonnegative-integer
@@ -282,13 +282,13 @@ preimage above and may refer to the resolved ancestor slot id. Neither includes
 the slot/extraction transcript.
 
 Tier 2 uses domain
-`:gravity/sh07-b51-slot-extraction-transcript-v17`. Its preimage contains schema
+`:uniform/sh07-b51-slot-extraction-transcript-v17`. Its preimage contains schema
 17, ordered resolved Tier 0 product/node ids, the complete closed slot records,
 the complete closed extraction records, dense ordinal/count reconstruction,
 visibility vectors, runtime-check order, and recur mappings. It excludes the
 Tier 2 request/result and all Tiers 3-6 requests/results.
 
-Tier 3 uses domain `:gravity/sh07-b51-core-identity-v17`. Its preimage contains
+Tier 3 uses domain `:uniform/sh07-b51-core-identity-v17`. Its preimage contains
 the upstream B47 semantic id, adapter/domain/schema literals, ordered resolved
 Tier 0 ids, resolved Tier 1 ids, the resolved Tier 2 transcript id, remaining
 canonical v17 semantic products, and origins with physical fields removed. It
@@ -297,34 +297,34 @@ Tiers 0-2 for replay, but excludes the Tier 3 request/result, the complete
 seven-tier request transcript, physical provenance, verifier facts, final
 binding, and every Tier 4-6 request/result.
 
-Tier 4 uses domain `:gravity/sh07-b51-provenance-binding-v17`. Its preimage
+Tier 4 uses domain `:uniform/sh07-b51-provenance-binding-v17`. Its preimage
 contains the resolved Tier 3 semantic id plus the separately authenticated
 physical project root, checkout/source paths, extension, source kind, source
 bytes identity, upstream provenance/report bindings, and exact observed source
 span map. It excludes verifier/final requests and results.
 
 Tier 5 uses domain
-`:gravity/sh07-b51-independent-verifier-binding-v17`. Its preimage contains the
+`:uniform/sh07-b51-independent-verifier-binding-v17`. Its preimage contains the
 resolved Tier 3 semantic id, resolved Tier 4 provenance binding, the verifier's
 independently reconstructed Tier 0-2 expected preimages, equality results for
 all closed schemas and semantics, stable diagnostic catalog identity, and a
 literal `:accepted` result only after every check passes. It excludes its own
 request/result and Tier 6.
 
-Tier 6 uses domain `:gravity/sh07-b51-final-artifact-binding-v17`. Its preimage
+Tier 6 uses domain `:uniform/sh07-b51-final-artifact-binding-v17`. Its preimage
 contains only schema/domain literals, the resolved Tier 3 semantic id, Tier 4
 provenance binding, Tier 5 verifier binding, and exact output artifact kind.
 Nothing refers back to Tier 6. This is the only final artifact id.
 
 The host resolves the exact tiered preimages mechanically and may not construct
-semantic records. Resolution of tier N begins only after Gravity verifies all
+semantic records. Resolution of tier N begins only after Uniform verifies all
 earlier request/preimage/result relations. Deletion, insertion, reordering,
 duplication, substitution, cross-tier reference, or self/descendant reference
 rejects with `C6-VERIFY`.
 
 ## Semantic identity and provenance
 
-Tier 3 is path-neutral. Byte-identical `.gravity` and `.qst` fixtures and fresh
+Tier 3 is path-neutral. Byte-identical `.uform` and `.qst` fixtures and fresh
 byte-identical checkouts have equal semantic ids. Tier 4 retains their distinct
 physical provenance. A stale upstream artifact, path substitution, extension
 substitution, or provenance binding borrowed from another request rejects.
@@ -332,7 +332,7 @@ Diagnostics use actual physical provenance and are not Tier 3 identity inputs.
 
 ## Independent verifier
 
-The independent verifier is a separately authored Gravity path. It may share
+The independent verifier is a separately authored Uniform path. It may share
 only scalar predicates that do not return or derive a slot, extraction,
 ordinal, path, width, visibility, recur mapping, digest preimage, or identity.
 It must not call the lowerer, slot builder, extraction walker, descriptor
@@ -373,7 +373,7 @@ exceptions and `L2-BUILTIN-*` errors are evidence failure.
 
 ## Required evidence
 
-Byte-identical `.gravity`/`.qst` pairs must cover nested vector `let`, nested
+Byte-identical `.uform`/`.qst` pairs must cover nested vector `let`, nested
 vector `loop` with successful recur, wildcards, empty nested vectors, simple
 symbol compatibility, non-vector and wrong-width runtime failures, and
 rejection of maps/lists/sets/rest/duplicates/guards/odd bindings/wrong recur
@@ -403,8 +403,8 @@ M -> C (core commit) -> H (coordinator/final stacked head)
 ```
 
 Commit `C` is owned by `:sh-core` and may change only
-`bootstrap/gravity/src/gravity/checked_core.gravity`, the strictly necessary
-`l2_core_language_semantics.gravity` leaf, dedicated B51 paired fixtures,
+`bootstrap/uniform/src/uniform/checked_core.uform`, the strictly necessary
+`l2_core_language_semantics.uform` leaf, dedicated B51 paired fixtures,
 dedicated semantic tests, and the narrow checked-core source coverage test.
 It must receive an independent exact semantic/schema/DAG review and may reach
 ledger state `accepted`, but it must never become `integration-eligible` or be
@@ -413,7 +413,7 @@ integrated alone.
 Commit `H` must have first parent exactly `C`; it may not rebase, squash,
 replace, or reproduce `C`. It is owned by `:master-coordinator` for final stacked
 admission and may add only the mechanical v17 adapter and pins in
-`bootstrap/clojure/src/gravity/bootstrap.clj`, exact proof/source census updates
+`bootstrap/clojure/src/uniform/bootstrap.clj`, exact proof/source census updates
 required by measured identities, dedicated coordinator evidence, and lifecycle
 records. It may not implement pattern semantics or synthesize expected slots,
 extractions, or digests.

@@ -36,7 +36,7 @@
   :no-PR591-or-heldmetadata-Policy14-fixedwidth-Metadata372-OWN-ACC08-e7-Build68-retry],
  :execution
  {:read-eval false,
-  :target-helper-Gravity-Bootstrap-native-compiler-provider-kernel-runtime
+  :target-helper-Uniform-Bootstrap-native-compiler-provider-kernel-runtime
   :UNRUN},
  :consumer-verification
  :receipt-checker-tree-inputs-function-equation-direct-caller-dependencies-and-policy,
@@ -122,7 +122,7 @@
   "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
   :evidence-C7
   "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"},
- :direct-Gravity-callers 1,
+ :direct-Uniform-callers 1,
  :dependencies
  [{:name sh08-lc-validate-types,
    :form-sha256

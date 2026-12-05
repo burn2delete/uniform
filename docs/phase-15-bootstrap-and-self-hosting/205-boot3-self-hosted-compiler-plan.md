@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines how compiler modules move into Gravity source. A self-hosted
+This plan defines how compiler modules move into Uniform source. A self-hosted
 compiler is accepted module by module, not by a one-time rewrite. Each module
 must meet coding standards, conformance tests, equivalence checks, provenance
 requirements, and safety audit rules before it becomes authoritative.
@@ -50,7 +50,7 @@ Backends can migrate after the MIR and artifact contracts are stable.
 ## Requirements
 
 - Each migrated module MUST declare inputs, outputs, effects, preserved facts, and tests.
-- Gravity compiler modules MUST use `:meta` profile rules.
+- Uniform compiler modules MUST use `:meta` profile rules.
 - Generated compiler code MUST re-enter the normal pipeline.
 - Stage comparisons MUST be run after every authoritative module migration.
 - Compiler modules MUST avoid ambient filesystem, network, shell, or registry access.

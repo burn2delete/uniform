@@ -46,7 +46,7 @@ selected form is unchanged from the prior assessed main and validates the
 consumed record's original body hashes. Ten source mutations are detected:
 unknown-type fallback, first/last selection, append order, incomplete parameter
 mapping, child width, source syntax ID, argument IDs, vector guard, string
-length and ID width equality. It evaluates no Gravity code and leaves Bootstrap
+length and ID width equality. It evaluates no Uniform code and leaves Bootstrap
 unloaded. Generator and file/form hashes are in
 [predicate-helper-correspondence.edn](predicate-helper-correspondence.edn).
 

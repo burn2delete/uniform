@@ -13,10 +13,10 @@ the main commit above. The net main-to-union diff is eighteen Types-owned
 source, test, ownership and evidence paths. No Core, Reader, compiler, emitter,
 runtime or CI implementation path changes relative to that base.
 
-This increment includes all eleven gravity.types APIs: the seven conserved
+This increment includes all eleven uniform.types APIs: the seven conserved
 hosted seed product builders and four explicit current-C7 compilation/replay
 entry points. It includes their actual inference and production consumers,
-strict ownership registration, native-data evidence and real current Gravity
+strict ownership registration, native-data evidence and real current Uniform
 primitive execution evidence. PR696 is the narrower failed historical draft,
 not a prerequisite for admitting this independently validated complete union.
 It must be closed as superseded with no standalone integration or roadmap
@@ -30,9 +30,9 @@ map with only its types row replaced by the accepted current-runtime row.
 
 All five current-runtime source/test files and the original source evidence
 report are byte-conserved from 8c9bce3d. The snapshot of those five files and
-four Gravity inputs still verifies. The incoming assembly builder/guard changes
+four Uniform inputs still verifies. The incoming assembly builder/guard changes
 are real, but the source evidence's direct current Core test runner does not
-enter that final artifact-assembly builder. Gravity C7/Core, compiler/emitter,
+enter that final artifact-assembly builder. Uniform C7/Core, compiler/emitter,
 Reader and runtime source inputs are unchanged by this merge. This is no new
 source-production run at the composed head.
 

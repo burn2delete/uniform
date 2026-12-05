@@ -11,7 +11,7 @@ foreign source, service, controller or execution authority is imported. A
 fresh seven-path source claim covers this increment.
 
 Move the existing native kernel-rule report and diagnostic-record constructor
-from component 00593 into gravity.runtime. Preserve their exact inputs,
+from component 00593 into uniform.runtime. Preserve their exact inputs,
 outputs, native set/sort behavior, missing-rule and primitive facts, exact
 arity/contract comparisons, source spans, diagnostic IDs and messages. Explicit
 live operation and data Vars retain existing observation and selection order.
@@ -41,7 +41,7 @@ and extracted stage on the same live data, complete raw and parsed records,
 source/compiler identities, missing primitives/instructions, changed arities,
 contracts and engine fields, diagnostic facts and source spans. Preserve input
 immutability and late Var/exception behavior. The existing Runtime pipeline
-compiles real paired Gravity programs, emits actual stdout/results and rejects
+compiles real paired Uniform programs, emits actual stdout/results and rejects
 invalid programs and instruction/arity behavior.
 
 Add the complete Runtime pipeline namespace to the existing contracts CI group,
@@ -64,7 +64,7 @@ native-execution boundaries remain explicit.
 
 ## Implemented extraction and local verification
 
-Both existing bodies now live in gravity.runtime. Bootstrap retains its exact
+Both existing bodies now live in uniform.runtime. Bootstrap retains its exact
 old arities and passes seven live rule ports and two live diagnostic ports.
 Cold loading exposes exactly 37 declared public APIs, no aliases and no
 Bootstrap import. Catalogs, failure publication, private source-artifact/proof
@@ -75,7 +75,7 @@ a0cbd290cae29dcd86ed226091eb68aa52fe0b23 and extracted functions consume
 the same live actual compiler-source kernel definition and changed variants.
 Nineteen complete records match as raw serialized and parsed data: ten rule
 records (two complete, eight failed) and nine diagnostic records. Inputs remain
-unchanged. The capture also records two real paired Hello Gravity executions,
+unchanged. The capture also records two real paired Hello Uniform executions,
 equal plan identities, source/compiler hashes and six actual unknown-function,
 arity and missing-entry refusals. Capture SHA256:
 7dec761d035540034cef913abd45592ab46f57d038dba391dc941c607baeaad8.
@@ -97,7 +97,7 @@ function-name replacement also renamed the rule artifact kind. The initial
 facade/stage comparisons passed together and the reverse-rename conservation
 observer masked that literal change. Those initial results do not prove
 identity preservation. Their logs remain preserved. The original
-gravity/p15-s23-stage2-runtime-kernel-rule-record identity is restored, an exact
+uniform/p15-s23-stage2-runtime-kernel-rule-record identity is restored, an exact
 artifact-kind assertion is added, and both generation and independent reverse
 checks now rename only defn headers. Corrected complete-record parity and
 strict reconstruction pass, recovering both original bodies, the entire prior

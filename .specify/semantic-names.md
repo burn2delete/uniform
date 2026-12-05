@@ -91,10 +91,10 @@ CI job or full-tree admission check is added by this increment.
 
 | Proposed introduction | Review outcome |
 | --- | --- |
-| `core/source_map.clj`, `gravity.core.source-map` | Accept: subsystem and behavior |
-| `reader/diagnostics.clj`, `gravity.reader.diagnostics` | Accept: reader diagnostic responsibility |
-| `sh07_core_map.clj`, `gravity.c16-incremental` | Revise: planning identity leaked into an implementation name |
-| `examples/sh07_demo.gravity`, new `src/gravity/c16_incremental.clj` | Revise: source location does not exempt an implementation name |
+| `core/source_map.clj`, `uniform.core.source-map` | Accept: subsystem and behavior |
+| `reader/diagnostics.clj`, `uniform.reader.diagnostics` | Accept: reader diagnostic responsibility |
+| `sh07_core_map.clj`, `uniform.c16-incremental` | Revise: planning identity leaked into an implementation name |
+| `examples/sh07_demo.uform`, new `src/uniform/c16_incremental.clj` | Revise: source location does not exempt an implementation name |
 | Task metadata `planning-ref: SH07/C6` | Accept: traceability, not an implementation name |
 | Existing wire/schema/diagnostic ID | Preserve and inspect its owning compatibility contract |
 

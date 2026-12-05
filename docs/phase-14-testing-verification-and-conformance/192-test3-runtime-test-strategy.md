@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This strategy defines runtime tests for Gravity's runtime families. Runtime
+This strategy defines runtime tests for Uniform's runtime families. Runtime
 behavior varies by profile and target, so tests must separate no-runtime,
 minimal native, managed, memory, concurrency, distributed, AI, REPL, FFI,
 capability enforcement, and observability responsibilities.

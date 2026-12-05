@@ -6,7 +6,7 @@ On 2026-10-26, exact PR #378 head
 `f487d977fd86f7b35bc60a5d76c9240cd9cbc3ba`, ran:
 
 ```sh
-clojure -M:dev-test --namespace gravity.self-hosting.mir-scalar-admission-test --exact scalar-length-admission-preserves-carrier-and-identity-contracts
+clojure -M:dev-test --namespace uniform.self-hosting.mir-scalar-admission-test --exact scalar-length-admission-preserves-carrier-and-identity-contracts
 ```
 
 Natural exit 1: 1 test, 26 assertions, 2 failures, 0 errors. The obsolete checks
@@ -26,9 +26,9 @@ On 2026-10-26, same C11 production source as the baseline, with only this
 package's regression edits, each invocation naturally exited 0:
 
 ```sh
-clojure -M:dev-test --namespace gravity.self-hosting.mir-scalar-admission-test
+clojure -M:dev-test --namespace uniform.self-hosting.mir-scalar-admission-test
 # 2 tests, 44 assertions, 0 failures, 0 errors
-clojure -M:dev-test --namespace gravity.self-hosting.sh12-c10-mir-adapter-test --exact sh12-c10-carrier-preflight-has-no-project-quotas
+clojure -M:dev-test --namespace uniform.self-hosting.sh12-c10-mir-adapter-test --exact sh12-c10-carrier-preflight-has-no-project-quotas
 # 1 test, 10 assertions, 0 failures, 0 errors
 ```
 

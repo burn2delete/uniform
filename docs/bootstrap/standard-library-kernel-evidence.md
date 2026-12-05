@@ -9,13 +9,13 @@ b2f4cbbc598ec1a0e1e3f38743ba2beffa708bd6, tree
 implementation and supplies no completion or admission credit.
 
 The existing native standard-library call metadata builder will move from the
-Bootstrap component into gravity.standard-library with explicit record and
+Bootstrap component into uniform.standard-library with explicit record and
 argument-value operations. The adjacent facet builder remains unchanged.
 Bootstrap keeps checker state and call admission. Legacy compile/proof/safety
 labels remain data, not performed compilation, audit or proof evidence.
 
 The stage will also expose source invocation and replay verification over the
-complete existing gravity.stdlib.self-hosting-core module. Gravity keeps its
+complete existing uniform.stdlib.self-hosting-core module. Uniform keeps its
 collection/numeric checks, typed result/error records, phase restrictions,
 carrier validation, effect/capability declarations and experimental opt-in.
 Native invocation operations remain trusted seed inputs; the stage does not
@@ -44,7 +44,7 @@ SH-13/14/19 integration, full STD/SH-22 conformance, migration, release,
 self-hosting and seed retirement remain open. No historical Reader/H6 or
 authenticated downstream integration path is retried. The existing fixed
 compiler-seed rule reader remains part of ordinary expression-plan compilation;
-it does not renew historical migration authority. Existing Gravity source is
+it does not renew historical migration authority. Existing Uniform source is
 unchanged; integer representability and index legality checks stay in place.
 
 Acceptance requires focused positive/adversarial tests, body/wrapper/facet
@@ -115,10 +115,10 @@ conservation remain equal to the originals.
 
 Inspection explains why plan identities remain equal: the development route
 loads the unchanged fixed compiler seed at
-bootstrap/gravity/p15_s23/compiler.gravity, SHA-256
+bootstrap/uniform/p15_s23/compiler.uform, SHA-256
 57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527,
 and uses the unchanged native Clojure invocation layer. Inherited plan compiler
-stamps remain seed metadata. The changed Gravity emitter and runtime files from
+stamps remain seed metadata. The changed Uniform emitter and runtime files from
 PR725 are retained main inputs, but these kernel tests do not execute those
 modules. No broader compiler, runtime, migration or source-readiness result is
 inferred from equal plans. The actual seed/native file hashes and separate
@@ -180,13 +180,13 @@ isolated native C8/C15 pass 15 / 352, registration 35 / 1046 and language 6 / 11
 The complete library and both whole fixtures compile again. All six full/text
 captures, three actual source hashes, ten native kinds, native body/arity,
 whole component/facet and single require delta conserve. Provenance binds all
-five actual seed/native and non-executed Gravity input files to main a117.
+five actual seed/native and non-executed Uniform input files to main a117.
 
 The first provenance-helper rebind retained an obsolete assertion that the two
-Gravity files differed from its reference parent. With a117 as reference they
+Uniform files differed from its reference parent. With a117 as reference they
 correctly match main. That external helper failure remains recorded. The
 corrected helper requires exact equality of all five files to actual a117 and
-separately labels the two Gravity modules not executed by this route. No plan,
+separately labels the two Uniform modules not executed by this route. No plan,
 source hash, implementation, pin or runtime result changes for this correction.
 
 Earlier exact-head CI 41255883939 completed successfully on source 166f/base

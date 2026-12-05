@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity uses interval arithmetic and real proof checking to validate elementary
+Uniform uses interval arithmetic and real proof checking to validate elementary
 math rewrites, approximations, range reductions, branch conditions, and
 optimization claims. The proof engine is a checker-facing layer: it must be
 able to validate a claim without trusting the optimizer, synthesizer, benchmark,
@@ -63,7 +63,7 @@ The interval proof engine emits:
 ## Claim Model
 
 ```clojure
-{:artifact :gravity/interval-proof
+{:artifact :uniform/interval-proof
  :claim-id claim-hash
  :source {:efir graph-hash
           :eml-candidate candidate-id
@@ -169,7 +169,7 @@ layout, or branch policy, the affected ledger entries are invalid.
 
 Real proof providers may include interval kernels, SMT solvers, theorem provers,
 computer-algebra systems, and certified numeric libraries. A provider result is
-usable only when imported through a Gravity checker that verifies:
+usable only when imported through a Uniform checker that verifies:
 
 - claim identity,
 - input artifact digests,
@@ -216,16 +216,16 @@ provider, source span, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects proof artifacts that depend on trusting an optimizer.
+Uniform rejects proof artifacts that depend on trusting an optimizer.
 
-Gravity rejects target-floating behavior as a real proof unless outward rounding
+Uniform rejects target-floating behavior as a real proof unless outward rounding
 and target assumptions are certified.
 
-Gravity rejects unresolved intervals hidden inside accepted certificates.
+Uniform rejects unresolved intervals hidden inside accepted certificates.
 
-Gravity rejects provider attestations whose assumptions cannot be inspected.
+Uniform rejects provider attestations whose assumptions cannot be inspected.
 
-Gravity rejects domain splitting that cannot be replayed deterministically.
+Uniform rejects domain splitting that cannot be replayed deterministically.
 
 ## Conformance Criteria
 

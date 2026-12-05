@@ -8,7 +8,7 @@
  * mapping names the vnode opened before spawn and that no live, non-zombie
  * member remains in the child's process group before return.  It does not
  * resist same-euid in-place mutation or external SIGCONT, contain setsid/
- * double-fork escapees, verify code signatures, own a public Gravity route,
+ * double-fork escapees, verify code signatures, own a public Uniform route,
  * retire a seed boundary, or prove whole-process-tree reaping.
  */
 
@@ -195,11 +195,11 @@ open_validated_executable(const char *path, struct stat *identity)
     return descriptor;
 }
 
-#ifdef GRAVITY_NATIVE_LAUNCHER_TESTING
+#ifdef UNIFORM_NATIVE_LAUNCHER_TESTING
 static int
 apply_replacement_hook(const char *target)
 {
-    const char *replacement = getenv("GRAVITY_NATIVE_LAUNCHER_TEST_REPLACEMENT");
+    const char *replacement = getenv("UNIFORM_NATIVE_LAUNCHER_TEST_REPLACEMENT");
     char canonical_replacement[PATH_MAX];
     struct stat ignored;
     int descriptor;
@@ -534,7 +534,7 @@ main(int argc, char **argv)
     if (descriptor == -4) {
         return fail("P15NL006", "target must be owned by the current euid with one link");
     }
-#ifdef GRAVITY_NATIVE_LAUNCHER_TESTING
+#ifdef UNIFORM_NATIVE_LAUNCHER_TESTING
     if (apply_replacement_hook(canonical_target) != 0) {
         (void)close(descriptor);
         return fail("P15NL015", "test-only replacement hook failed");

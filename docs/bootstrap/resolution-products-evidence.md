@@ -1,7 +1,7 @@
 # Resolution product projection and identity algorithms
 
 This increment moves the existing C5 product projections, identity chunking,
-artifact identity inputs and envelope summaries into gravity.resolution.
+artifact identity inputs and envelope summaries into uniform.resolution.
 D1, D2, D3, D9, C3, C4, C5, C15 and TEST2 govern the boundary. The algorithms
 project already resolved analysis; they do not confer resolution or upstream
 authentication authority.

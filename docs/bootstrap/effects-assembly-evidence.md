@@ -7,7 +7,7 @@ f83a4f7d04656450290c0cf27b81cdc2ec24e973, tree
 That dependency supplies no transferred acceptance or integration credit.
 
 The unchanged source-artifact body moves from c8-effect-checker.artifact into
-gravity.effects/assemble-source-artifact. It accepts explicit operations and
+uniform.effects/assemble-source-artifact. It accepts explicit operations and
 source path/text, orders source records, namespace/module/override validation,
 C7 production, graph and record construction, diagnostics, native report
 validation, legacy projection and owner identity. The compatibility wrapper

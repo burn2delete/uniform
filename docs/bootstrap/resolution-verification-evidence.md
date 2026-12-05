@@ -1,7 +1,7 @@
 # Resolution verification boundary
 
 This increment moves the current C5 artifact verification algorithm into
-`gravity.resolution`, with explicit operations for fresh upstream validation,
+`uniform.resolution`, with explicit operations for fresh upstream validation,
 request replay, identity calculation and authenticated-envelope verification.
 D1, D2, D3, D9, L3, C3, C4, C5, C15, BOOT8 and TEST2 govern the boundary.
 
@@ -52,7 +52,7 @@ complete regression and six-product comparison are still running; no pending
 check is counted as passing.
 
 All six complete before/after comparisons now pass: library, consumer and
-C5-UNRESOLVED generated-origin rejection in both .gravity and .qst spellings.
+C5-UNRESOLVED generated-origin rejection in both .uform and .qst spellings.
 Each consumer has one premise from a freshly verified library. All four accepted
 products pass fresh public verification. Library products retain 267 bindings /
 10 resolutions and identity

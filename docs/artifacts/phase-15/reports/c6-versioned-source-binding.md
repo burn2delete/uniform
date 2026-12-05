@@ -55,7 +55,7 @@ Input-owner and compiler callbacks in cache controls, fixture source contracts,
 the emitter owner and diagnostic transports are declared oracles. Positive
 fixtures are synthetic. The emitter bookend controls use actual temporary
 files but do not invoke the actual emitter owner. No real compiler, fresh Core
-product, Reader, Gravity replay, source authentication, controller or broker
+product, Reader, Uniform replay, source authentication, controller or broker
 operation runs; Bootstrap stays unloaded.
 
 Affected C11 artifact controls passed 6 tests / 58 assertions plus their
@@ -105,4 +105,4 @@ The C6 controls passed 3/49 and 10/55; affected C11 artifact/policy controls
 passed 6/58 and 4/54. Boundary, docs, roadmap, governance, pinned clj-kondo and
 whitespace checks passed. These controls retain their declared synthetic
 inputs and diagnostic/compiler oracles; genuine source authentication,
-fresh Core, Reader execution and Gravity replay are not established.
+fresh Core, Reader execution and Uniform replay are not established.

@@ -6,7 +6,7 @@ Task: `P02-D041`
 Status: complete (stage0 SAFE12 capability)
 
 SAFE12 is covered by
-`bootstrap/clojure/fixtures/accepted/safety-conformance.gravity` and
+`bootstrap/clojure/fixtures/accepted/safety-conformance.uform` and
 `docs/artifacts/phase-02/safety-conformance/stage0-safe12-document-coverage-proof.edn`.
 The stage0 artifact records macro safety declarations, generated origin chains,
 macro build effects, generated unsafe-island metadata, hygiene capture,

@@ -7,8 +7,8 @@
     "docs/implementation-roadmap.md",
     "docs/phase-00-foundation-and-thesis/README.md",
     "docs/source-concepts.md",
-    "tmp/pdfs/gravity-lisp-design.txt",
-    "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md",
+    "tmp/pdfs/uniform-lisp-design.txt",
+    "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md",
     "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md",
     "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md",
     "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md",
@@ -28,7 +28,7 @@
   "source_documents": [
     {
       "id": "D0",
-      "path": "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md"
+      "path": "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md"
     },
     {
       "id": "D1",
@@ -249,7 +249,7 @@
     {
       "id": "D5-REPLACEMENT-RECORDS",
       "source_doc": "D5",
-      "requirement": "Replacement claims specify incumbent family, Gravity profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.",
+      "requirement": "Replacement claims specify incumbent family, Uniform profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.",
       "downstream_documents": ["DOM5", "DOM6", "DOM10", "DOM18", "GOV1"],
       "diagnostics": ["D5-OVERBROAD-CLAIM", "D5-UNSUPPORTED-UNSTATED"],
       "artifacts": ["replacement-slice-record", "behavior-parity-report", "migration-notes"],

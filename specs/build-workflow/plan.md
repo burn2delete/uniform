@@ -69,7 +69,7 @@ receipts and their source-qualified roles retain their original scope.
 ## Foundation source criteria
 
 The existing reproducibility task now carries the preserved
-`gravity/artifact-graph-reproducibility` clause from the
+`uniform/artifact-graph-reproducibility` clause from the
 [foundation context](https://github.com/burn2delete/uniform/blob/df11890b21f71d3f246cc47e9f63d866239a0d68/specs/requirement-reconciliation/foundation-residual-interfaces.edn).
 [D1's connected reproducible graph](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#outputs-and-artifacts)
 and [PKG7's controlled inputs, manifests and content hashes](../../docs/phase-12-build-package-and-artifact-system/171-pkg7-reproducible-build-specification.md#controlled-inputs)

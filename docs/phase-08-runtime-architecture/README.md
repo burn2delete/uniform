@@ -19,7 +19,7 @@ Defines multiple runtimes rather than one universal runtime.
 
 ## Phase Contract
 
-Gravity deliberately has multiple runtimes. Runtime selection is driven by profile and target: no-runtime, minimal native, managed, distributed, AI, REPL, FFI, capability enforcement, and observability are separate contracts instead of one hidden universal layer.
+Uniform deliberately has multiple runtimes. Runtime selection is driven by profile and target: no-runtime, minimal native, managed, distributed, AI, REPL, FFI, capability enforcement, and observability are separate contracts instead of one hidden universal layer.
 
 The phase is successful when runtime services are explicit enough that hardware, firmware, kernel, native, hosted, distributed, AI, and meta code cannot accidentally rely on services their profile forbids.
 

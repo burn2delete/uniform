@@ -1,15 +1,15 @@
 # Resolution source and plan runtime
 
 This increment moves the current SH-06 source authentication, plan binding and
-execution algorithms into gravity.resolution. D1, D2, D3, D9, L3, C1, C3, C4,
-C5, C15 and TEST2 govern this boundary. Gravity-authored resolution remains the
+execution algorithms into uniform.resolution. D1, D2, D3, D9, L3, C1, C3, C4,
+C5, C15 and TEST2 govern this boundary. Uniform-authored resolution remains the
 semantic authority. Clojure remains the explicit temporary seed.
 Operation maps are trusted implementation dependencies, not an authority or
 sandbox boundary; arbitrary supplied operations cannot establish acceptance.
 
 The stage consumes source paths/bytes, compiler and emitter snapshots, plan
 records and explicit seed operations. It emits source identities, development
-plan bindings, function identities and actual Gravity execution results. The
+plan bindings, function identities and actual Uniform execution results. The
 current-development and frozen pinned-source routes keep their distinct checks
 and authority records. Neither route grants migration or release acceptance.
 
@@ -21,11 +21,11 @@ owns these algorithms; bootstrap retains the source/version configuration,
 process-local cache atom, operation binding and compatibility entry points.
 
 C5 owns plan/source and contained host-failure diagnostics here. Actual binding,
-visibility, profile, target and capability diagnostics remain with the Gravity
+visibility, profile, target and capability diagnostics remain with the Uniform
 resolver and its existing diagnostic catalog. The stage must have no dependency
-on gravity.bootstrap; seed composition supplies host operations explicitly.
+on uniform.bootstrap; seed composition supplies host operations explicitly.
 
-Acceptance requires executing the actual current Gravity resolver, emitting an
+Acceptance requires executing the actual current Uniform resolver, emitting an
 accepted namespace-analysis product and rejecting an actual invalid resolution
 request. Source and plan substitutions, source/toolchain drift, cache lifetime,
 thread/invocation binding, host containment, metadata, deterministic identity and
@@ -40,7 +40,7 @@ seed retirement, performance, authoritative migration or release support from
 this extraction.
 
 The current-cohort-unmetered fixtures emitted accepted artifacts with 265
-bindings and three resolutions in both .gravity and .qst. Their identity is
+bindings and three resolutions in both .uform and .qst. Their identity is
 sha256:49d37a2f0d79fb8902e3be9928cab495e734997f5e3e15bfee186ae5b9ed8bc1.
 Complete before/after artifact values compare equal for each spelling.
 
@@ -64,7 +64,7 @@ Reader source guard: C2-HASH, expected 231576 bytes and observed 231666. That
 nonpass remains recorded; no Reader pin or guard was changed. Current-source
 SH-06 tests use the existing explicit development invocation. The initial
 extraction also exposed an incorrectly auto-resolved legacy context keyword;
-its original gravity.bootstrap identity is restored before the passing paired
+its original uniform.bootstrap identity is restored before the passing paired
 artifact comparison.
 
 Local validation passed the initial current-source CI selection (24 tests,

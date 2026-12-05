@@ -23,10 +23,10 @@ closed policy and receipt keys, native version classes, source and expression
 identities, development-unadmitted status, metadata projection contract, and a
 Core/context-bound digest of the supplied receipt.
 
-The C6 receipt binding uses `:gravity/c6-c10-source-policy-v2` or
-`:gravity/c6-c10-source-policy-v3`. The C11 hash of the complete supplied policy
-uses `:gravity/c11-checked-core-policy-v2` or
-`:gravity/c11-checked-core-policy-v3`. The two identities are distinct. Hashing
+The C6 receipt binding uses `:uniform/c6-c10-source-policy-v2` or
+`:uniform/c6-c10-source-policy-v3`. The C11 hash of the complete supplied policy
+uses `:uniform/c11-checked-core-policy-v2` or
+`:uniform/c11-checked-core-policy-v3`. The two identities are distinct. Hashing
 uses the existing canonical encoder and streaming digest; no encoding or pin
 is replaced. Projection and ingress helpers retain their relative DATA scope.
 
@@ -34,7 +34,7 @@ No existing constructor, public verifier, default execution path or source
 pin changes. In particular, a coherent supplied or projected policy is not
 fresh authentication of a report, checked Core, Reader or C11 product. The
 public verifier must still invoke the actual fresh Core owner and actual
-Gravity replay; those missing versioned public arities remain separate work.
+Uniform replay; those missing versioned public arities remain separate work.
 
 ## Conformance and evidence scope
 

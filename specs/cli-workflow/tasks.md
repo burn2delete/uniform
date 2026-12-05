@@ -15,7 +15,7 @@ acceptance. Original outcome and integration boundaries remain in the roadmap.
 
 Status: Open
 
-Evidence baseline: [Dispatcher](../../bootstrap/clojure/src/gravity/cli/dispatch.clj)
+Evidence baseline: [Dispatcher](../../bootstrap/clojure/src/uniform/cli/dispatch.clj)
 
 Closing evidence: Command matrix that distinguishes implemented, rejected and unavailable operations
 
@@ -34,14 +34,14 @@ Implement the complete normative check/build/test/run/repl/fmt/lint/doc/package/
 
 Status: Open
 
-Evidence baseline: [Compile dispatcher](../../bootstrap/clojure/src/gravity/cli/compile_command.clj)
+Evidence baseline: [Compile dispatcher](../../bootstrap/clojure/src/uniform/cli/compile_command.clj)
 
 Closing evidence: Executed success/failure fixtures and artifact paths at public command boundary
 
 <!-- cli-foundation-hosted-hello:start -->
 Apply the [foundation source criteria](plan.md#foundation-source-criteria) within this existing task. Status remains Open; implementation acceptance is unassessed.
 
-Foundation requirement gravity/hosted-hello-execution: Compile the D2 hosted hello source through actual Reader, Syntax, macro expansion and hosted execution, preserving stage/source identities and recording the declared stdout effect and granted authority with the produced output. Refusals: Reject malformed source and the same program without stdout authority; a static hello manifest, host-language print or supplied output string cannot establish execution. Evidence: retain the exact source/compiler/profile/target and applicable provider/checker identities, actual positive products and negative diagnostics for this criterion. Consume these actual dependency artifacts (not whole-component completion): pipeline - Versioned stage contracts and actual compiler stage/fact/origin products; legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks - Expanded source profile/effect/grant facts and checked/delegated/rejected legality products; runtime/remaining-tasks-and-evidence/implement-explicit-family-selection-and-no-runtime-rejection - Selected runtime/provider service contracts and actual link/load/service-use evidence.
+Foundation requirement uniform/hosted-hello-execution: Compile the D2 hosted hello source through actual Reader, Syntax, macro expansion and hosted execution, preserving stage/source identities and recording the declared stdout effect and granted authority with the produced output. Refusals: Reject malformed source and the same program without stdout authority; a static hello manifest, host-language print or supplied output string cannot establish execution. Evidence: retain the exact source/compiler/profile/target and applicable provider/checker identities, actual positive products and negative diagnostics for this criterion. Consume these actual dependency artifacts (not whole-component completion): pipeline - Versioned stage contracts and actual compiler stage/fact/origin products; legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks - Expanded source profile/effect/grant facts and checked/delegated/rejected legality products; runtime/remaining-tasks-and-evidence/implement-explicit-family-selection-and-no-runtime-rejection - Selected runtime/provider service contracts and actual link/load/service-use evidence.
 <!-- cli-foundation-hosted-hello:end -->
 
 
@@ -79,7 +79,7 @@ Route actual repl/fmt/lint and remaining named specialist families to their exis
 
 Status: Open
 
-Evidence baseline: [Diagnostic presentation](../../bootstrap/clojure/src/gravity/cli/diagnostic_presentation.clj)
+Evidence baseline: [Diagnostic presentation](../../bootstrap/clojure/src/uniform/cli/diagnostic_presentation.clj)
 
 Closing evidence: Golden success/error outputs including source, target, grants and redacted secrets
 
@@ -112,7 +112,7 @@ Apply the [command and source service source criteria](../tools-workflow/plan.md
 
 Command/source service explanation-artifact-and-completion-output criterion (Open). Sources: [T1](../../docs/phase-13-tooling-and-developer-experience/177-t1-cli-specification.md).
 
-Resolve gravity explain diagnostic codes and artifact ids to actual actionable source/policy context. Artifact-producing build/package commands print and emit genuine paths and manifest hashes; preserve diagnostic streams, execution records, requested traces, shell-completion metadata and golden schemas. Exercise known/unknown diagnostic/artifact resolution and missing/stale/wrong-subject manifest, verification and unsupported JSON/plugin output failures. Artifact labels or unrelated hashes are no verified product. Current implementation and independent source/interface acceptance remain unassessed.
+Resolve uniform explain diagnostic codes and artifact ids to actual actionable source/policy context. Artifact-producing build/package commands print and emit genuine paths and manifest hashes; preserve diagnostic streams, execution records, requested traces, shell-completion metadata and golden schemas. Exercise known/unknown diagnostic/artifact resolution and missing/stale/wrong-subject manifest, verification and unsupported JSON/plugin output failures. Artifact labels or unrelated hashes are no verified product. Current implementation and independent source/interface acceptance remain unassessed.
 <!-- tooling-source-services-explanation-artifact-and-completion-output:end -->
 
 
@@ -131,7 +131,7 @@ Apply the [command and source service source criteria](../tools-workflow/plan.md
 
 Command/source service installed-scope-and-wider-tools criterion (Open). Sources: [T1](../../docs/phase-13-tooling-and-developer-experience/177-t1-cli-specification.md).
 
-Verify the actual installed entrypoint, project/option normalization and artifact locations for its claimed surface, preserving selected compiler versus wider command-family scope. Enumerate all commands/options used by the real selected build/release recipe, retain both .qst/.gravity path/extension provenance and actual produced-executable/public verification results when claimed. Refuse unsupported options and missing artifact/seed-retirement evidence rather than printing success. Existing Phase18/Release gates remain distinct; whole REPL/formatter/linter portfolio completion is no blanket prerequisite unless the actual recipe consumes it. Current implementation and independent source/interface acceptance remain unassessed.
+Verify the actual installed entrypoint, project/option normalization and artifact locations for its claimed surface, preserving selected compiler versus wider command-family scope. Enumerate all commands/options used by the real selected build/release recipe, retain both .qst/.uform path/extension provenance and actual produced-executable/public verification results when claimed. Refuse unsupported options and missing artifact/seed-retirement evidence rather than printing success. Existing Phase18/Release gates remain distinct; whole REPL/formatter/linter portfolio completion is no blanket prerequisite unless the actual recipe consumes it. Current implementation and independent source/interface acceptance remain unassessed.
 <!-- tooling-source-services-installed-scope-and-wider-tools:end -->
 
 <!-- cli-implementation-tasks:end -->
@@ -157,7 +157,7 @@ The required public inventory follows the [final phase-18 gate](../../docs/phase
 `check`, `run`, `compile`, execution of the produced binary, final `test` (or
 the explicitly accepted equivalent full-language conformance runner through
 the self-hosted public binary), and `self-host verify` (or its explicitly
-accepted equivalent through that same boundary). Both `.qst` and `.gravity`
+accepted equivalent through that same boundary). Both `.qst` and `.uform`
 must work with actual path/extension provenance. In addition, the exact
 compiler build/release recipe must enumerate every build, package, audit,
 verification or diagnostic-explanation command and option it actually invokes;

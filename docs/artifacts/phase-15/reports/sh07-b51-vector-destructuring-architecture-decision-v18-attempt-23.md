@@ -8,7 +8,7 @@ This decision is the smallest truthful successor to terminally rejected
 Attempt 22. It preserves every coherent Attempt-22 rule and corrects only its
 sole independent review blocker: the compact raw form's `:value` descriptor
 reference and `:semantic-key` reference are exact closed four-key
-`:gravity/semantic-value-reference` records, not five-key records. Their
+`:uniform/semantic-value-reference` records, not five-key records. Their
 existing entry-value-id and field joins remain unchanged.
 
 The V3 occurrence projection, C2/SH-04 identity evolution, exact SH-05/SH-06
@@ -19,9 +19,9 @@ integration, pin, or SH-07 completion authority.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-architecture-v18-attempt-23",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-architecture-decision-v18-attempt-23.md",
@@ -71,7 +71,7 @@ integration, pin, or SH-07 completion authority.
 
 This report is governed by D1, D2, D3, D6, D8, D9, L1, L2, L7, L9, C2, C5,
 C6, C11, BOOT7, BOOT8, TEST10, TEST11, TEST13, the self-hosting backlog and
-ownership contracts, the workstream governance contracts, the Gravity SH-03
+ownership contracts, the workstream governance contracts, the Uniform SH-03
 reader, the checked-core source, and the SH-07 proof contract.
 
 Its exact authority dependencies are the three integrated records in the
@@ -129,13 +129,13 @@ forward. The whole raw table need not survive.
 ## Exact V3 decimal-occurrence projection
 
 The SH-03-to-C2 adapter advances exactly from
-`:gravity/sh03-to-c2-reader-products-v2` to
-`:gravity/sh03-to-c2-reader-products-v3`. Only that verified adapter constructs
+`:uniform/sh03-to-c2-reader-products-v2` to
+`:uniform/sh03-to-c2-reader-products-v3`. Only that verified adapter constructs
 the projection. The products map gains exactly
 `:sh07-decimal-occurrence-projection` with this closed twelve-key value:
 
 ```clojure
-{:artifact :gravity/sh03-c2-decimal-occurrence-projection
+{:artifact :uniform/sh03-c2-decimal-occurrence-projection
  :schema-version 1
  :projection-id <sha256-id>
  :reader-result-id <sha256-id>
@@ -159,10 +159,10 @@ Each occurrence is this closed four-key record:
 ```
 
 The embedded raw entry is byte-for-byte the reader's closed eight-key
-`:gravity/semantic-value` schema-version-1 record:
+`:uniform/semantic-value` schema-version-1 record:
 
 ```clojure
-{:artifact :gravity/semantic-value
+{:artifact :uniform/semantic-value
  :schema-version 1
  :value-id <raw-value-id>
  :form-id <raw-form-id>
@@ -181,7 +181,7 @@ digits. The `:projection-id` is the existing canonical reader SHA-256 operation
 over exactly:
 
 ```clojure
-{:domain :gravity/sh03-c2-decimal-occurrence-projection-v1
+{:domain :uniform/sh03-c2-decimal-occurrence-projection-v1
  :reader-result-id <same-field>
  :semantic-value-table-id <same-field>
  :adapted-source-unit-id <same-field>
@@ -246,7 +246,7 @@ raw-entry semantic key.
 State A's raw descriptor is exactly ten keys:
 
 ```clojure
-{:artifact :gravity/decimal-literal
+{:artifact :uniform/decimal-literal
  :kind :decimal
  :raw <raw-source-slice>
  :integer-spelling <codepoint-vector>
@@ -291,7 +291,7 @@ State B's adapted form value is not the raw descriptor. It is exactly this
 closed nine-key host-range map:
 
 ```clojure
-{:artifact :gravity/decimal-literal
+{:artifact :uniform/decimal-literal
  :kind :decimal
  :raw <host-string>
  :integer-spelling <host-string>
@@ -312,7 +312,7 @@ contain this same nine-key value through `:decoded`/`:value`.
 State C's raw descriptor is exactly twelve keys:
 
 ```clojure
-{:artifact :gravity/decimal-literal
+{:artifact :uniform/decimal-literal
  :kind :decimal
  :raw <raw-source-slice>
  :integer-spelling <codepoint-vector>
@@ -362,7 +362,7 @@ twelve-key raw descriptor. It is exactly this closed eight-key deferred
 envelope:
 
 ```clojure
-{:artifact :gravity/deferred-numeric-literal
+{:artifact :uniform/deferred-numeric-literal
  :kind :decimal
  :raw <host-string>
  :descriptor <adapted-twelve-key-descriptor>
@@ -389,9 +389,9 @@ For every occurrence, the adapter freshly proves:
 - the closed raw entry occurs exactly once in the freshly authenticated table
   whose digest is `:semantic-value-table-id`;
 - its compact raw form's `:value` is exactly the closed four-key reference
-  `{:artifact :gravity/semantic-value-reference :schema-version 1 :value-id
+  `{:artifact :uniform/semantic-value-reference :schema-version 1 :value-id
   <entry-value-id> :field :descriptor}`, and its `:semantic-key` is exactly
-  the closed four-key reference `{:artifact :gravity/semantic-value-reference
+  the closed four-key reference `{:artifact :uniform/semantic-value-reference
   :schema-version 1 :value-id <entry-value-id> :field :semantic-key}`; both
   use the entry's `:value-id`;
 - its raw token descriptor is the descriptor reference, its raw form open token
@@ -433,12 +433,12 @@ does not invent one. Its existing pass-cache compiler contract changes exactly:
 
 The pass-cache producer binding advances schema version 1 to 2. The pass
 contract adds `:sh07-decimal-occurrence-projection` to `:emits` and its domain
-advances from `:gravity/c2-pass-cache-pass-contract-v1` to `...-v2`. Compiler-
+advances from `:uniform/c2-pass-cache-pass-contract-v1` to `...-v2`. Compiler-
 binding, boundary-binding, and artifact-boundary-projection domains advance
 from `...-v1` to `...-v2`. Unchanged semantic-table and generic SH-02 envelope
 contracts retain their versions.
 
-The final `:gravity-reader-boundary` closed key set gains exactly
+The final `:uniform-reader-boundary` closed key set gains exactly
 `:decimal-occurrence-projection-id`, equal to the top-level projection id and
 V3 summary id. The V3 `sh03-reader-adapter-summary` gains exactly that id and
 sets its adapter contract to V3. The existing `sh03-reader-sh02-descriptor`
@@ -473,17 +473,17 @@ SH-04 / C3
 [:c2-reader-artifact :sh07-decimal-occurrence-projection]
 
 SH-05
-[:gravity-macro-boundary :authenticated-sh04-artifact
+[:uniform-macro-boundary :authenticated-sh04-artifact
  :c2-reader-artifact :sh07-decimal-occurrence-projection]
 
 SH-06
-[:sh05-macro-artifact :gravity-macro-boundary
+[:sh05-macro-artifact :uniform-macro-boundary
  :authenticated-sh04-artifact :c2-reader-artifact
  :sh07-decimal-occurrence-projection]
 
 R1/O/R6 raw SH-07 carrier
 [:sh06-resolution-artifact :sh05-macro-artifact
- :gravity-macro-boundary :authenticated-sh04-artifact
+ :uniform-macro-boundary :authenticated-sh04-artifact
  :c2-reader-artifact :sh07-decimal-occurrence-projection]
 ```
 
@@ -498,13 +498,13 @@ following versions/domains advance exactly:
 
 ```text
 sh04-syntax-adapter-contract                         V1 -> V2
-:gravity/sh04-semantic-sh03-reader-result-v1         -> ...-v2
-:gravity/sh04-semantic-c2-adapter-v1                 -> ...-v2
-:gravity/sh04-semantic-sh03-envelope-v1              -> ...-v2
-:gravity/sh04-reader-semantic-binding schema-version 1 -> 2
-:gravity/sh04-reader-semantic-binding-v1             -> ...-v2
-:gravity/sh03-reader-source-revision schema-version  1 -> 2
-:gravity/sh03-reader-source-revision-v1               -> ...-v2
+:uniform/sh04-semantic-sh03-reader-result-v1         -> ...-v2
+:uniform/sh04-semantic-c2-adapter-v1                 -> ...-v2
+:uniform/sh04-semantic-sh03-envelope-v1              -> ...-v2
+:uniform/sh04-reader-semantic-binding schema-version 1 -> 2
+:uniform/sh04-reader-semantic-binding-v1             -> ...-v2
+:uniform/sh03-reader-source-revision schema-version  1 -> 2
+:uniform/sh03-reader-source-revision-v1               -> ...-v2
 ```
 
 SH-04 requires equality among nested projection id, C2 boundary id, V3 summary
@@ -513,8 +513,8 @@ key is added. The fresh C3 id authenticates the V2 binding, projection id, and
 exact C2 path.
 
 SH-05 retains its outer key set and
-`:gravity/sh05-to-c4-macro-products-v1`. It embeds the full C3 at
-`[:gravity-macro-boundary :authenticated-sh04-artifact]`. Its verifier freshly
+`:uniform/sh05-to-c4-macro-products-v1`. It embeds the full C3 at
+`[:uniform-macro-boundary :authenticated-sh04-artifact]`. Its verifier freshly
 verifies SH-03/C2/SH-04, recomputes C3 id, and requires equality with
 `[:sh04-syntax-artifact :artifact-id]`. Its semantic payload does not directly
 hash the nested projection; it hashes the four-key SH-04 view whose id is the
@@ -522,8 +522,8 @@ fresh C3 id. This equality is the exact transitive SH-05 join. SH-05 identity
 domain V2 and outer schema/key counts stay unchanged.
 
 SH-06 retains its outer key set,
-`:gravity/sh06-to-c5-resolution-products-v1`, and
-`:gravity/sh06-resolution-artifact-v1`. It embeds complete SH-05 at
+`:uniform/sh06-to-c5-resolution-products-v1`, and
+`:uniform/sh06-resolution-artifact-v1`. It embeds complete SH-05 at
 `[:sh05-macro-artifact]`, freshly verifies/recomputes the SH-05 id, and binds
 that id as existing `:upstream-artifact-id` with upstream stream/trace ids. This
 is the exact transitive SH-06 join. Neither SH-05 nor SH-06 is falsely claimed

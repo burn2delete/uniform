@@ -5,7 +5,7 @@
             [clojure.set :as set]
             [clojure.edn :as edn]
             [clojure.java.io :as io]
-            [gravity.tooling.strict-json :as json]
+            [uniform.tooling.strict-json :as json]
             [requirement-sources :as requirement-sources]))
 
 (def roadmap-path "docs/full-language-implementation-gap-map.md")

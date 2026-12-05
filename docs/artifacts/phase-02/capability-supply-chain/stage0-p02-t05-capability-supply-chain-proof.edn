@@ -4,13 +4,13 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe10-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe14-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity"
- :artifact-kind :gravity/stage0-capability-supply-chain-safety-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe10-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe14-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform"
+ :artifact-kind :uniform/stage0-capability-supply-chain-safety-artifact
  :capability-proof {:module safety.capability-supply-chain
                     :profile :hosted
                     :safety-mode :safe
@@ -90,8 +90,8 @@
                         "SAFE14-SIGNATURE"
                         "SAFE14-AUTHORITY-DIFF"
                         "SAFE14-POSTINSTALL"]
- :validation [{:command "clojure -M:gravity capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity"
-               :result "emitted :gravity/stage0-capability-supply-chain-safety-artifact"}
+ :validation [{:command "clojure -M:uniform capability-supply-chain bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform"
+               :result "emitted :uniform/stage0-capability-supply-chain-safety-artifact"}
               {:command "clojure -M:test"
                :result "27 tests, 1351 assertions, 300 rejected fixtures"}]
  :residual-risks ["This is the stage0 P02-T05 authority/provenance boundary; production package resolution, registry verification, runtime provider enforcement, and transitive dependency graph solving remain later work."

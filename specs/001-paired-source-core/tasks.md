@@ -13,7 +13,7 @@ Pilot owner: Spec Kit adoption delegate. Input: PR356 `700e2929`.
 
 ## Existing implementation disposition (owned elsewhere)
 
-- [ ] T006 [US1] PR356 owner/reviewer reconciles raw validation evidence for `bootstrap/clojure/test/gravity/self_hosting/sh07_current_public_closure_integration_test.clj`; prior results are reported, not independently validated by this pilot.
+- [ ] T006 [US1] PR356 owner/reviewer reconciles raw validation evidence for `bootstrap/clojure/test/uniform/self_hosting/sh07_current_public_closure_integration_test.clj`; prior results are reported, not independently validated by this pilot.
 - [ ] T007 [US1] Independently reconcile PR356 final-head review/integration evidence (merge observed; historical log not authenticated here) on https://github.com/burn2delete/uniform/pull/356 .
 - [ ] T008 [US1] Deus reviews adoption PR371 and records integration decision for `.specify/README.md` and this pilot; process bridge owns any shared navigation link.
 

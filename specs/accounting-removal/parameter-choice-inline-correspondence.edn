@@ -1,5 +1,5 @@
 {:path
- "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+ "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
  :caller
  {:name sh08-ft-call-constraints-with-context,
   :arguments
@@ -35,7 +35,7 @@
  :execution
  {:read-eval false,
   :Bootstrap-loaded false,
-  :Gravity-executed false,
+  :Uniform-executed false,
   :genuine-owner-or-runtime :UNRUN},
  :witness
  {:historical-chosen-let-path [3 2 3 3 3 3 3 3 2 3 3 3 3 2 2 1 1 2 3],
@@ -44,7 +44,7 @@
   :current-expression
   (if
    (if
-    (= argument :gravity.type/never)
+    (= argument :uniform.type/never)
     false
     (sh08-ft-known? argument))
    (if (sh08-ft-known? prior) prior argument)
@@ -53,7 +53,7 @@
   {parameter (first ps),
    argument (first as),
    prior
-   (get result (get parameter :binding-id) :gravity.type/unknown)}},
+   (get result (get parameter :binding-id) :uniform.type/unknown)}},
  :lexical-source-check
  {:known-name-not-in-parameters-let-or-loop-binders true,
   :nested-fn-or-letfn :absent,
@@ -103,7 +103,7 @@
    [prior argument]
    (if
     (if
-     (= argument :gravity.type/never)
+     (= argument :uniform.type/never)
      false
      (sh08-ft-known? argument))
     (if (sh08-ft-known? prior) prior argument)

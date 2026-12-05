@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L3 defines how Gravity groups definitions, resolves names, declares profile and target constraints, controls imports/exports, and records module-level effects, capabilities, safety mode, and artifact identity.
+L3 defines how Uniform groups definitions, resolves names, declares profile and target constraints, controls imports/exports, and records module-level effects, capabilities, safety mode, and artifact identity.
 
 Namespaces are compilation contracts. They are not merely naming conveniences.
 
@@ -19,7 +19,7 @@ Every normal source file belongs to exactly one namespace declared with `ns`.
 (ns app.server
   (:profile :native)
   (:target :llvm)
-  (:requires [gravity.net.http :as http]
+  (:requires [uniform.net.http :as http]
              [app.schema :as schema])
   (:imports [c.libc :as libc])
   (:exports [main start stop])
@@ -35,7 +35,7 @@ A namespace identity is the tuple:
  :package acme/app
  :profile :native
  :target :llvm
- :source-path "src/app/server.gravity"}
+ :source-path "src/app/server.uform"}
 ```
 
 The namespace name alone is not enough for artifact identity because the same namespace may be built for different targets or package versions.
@@ -48,7 +48,7 @@ The namespace name alone is not enough for artifact identity because the same na
 
 `(:target t)` and `(:targets #{t ...})` declare requested artifact families. A target never legalizes behavior rejected by profile validation.
 
-`(:requires [...])` imports Gravity namespaces.
+`(:requires [...])` imports Uniform namespaces.
 
 `(:imports [...])` imports foreign or host symbols through an interop boundary.
 
@@ -132,7 +132,7 @@ Each namespace emits a module artifact before target lowering:
  :profile :native
  :target :llvm
  :exports [main start stop]
- :requires [{:module gravity.net.http :profile :native :effects [:network/http]}]
+ :requires [{:module uniform.net.http :profile :native :effects [:network/http]}]
  :effects [:network/listen :io/write]
  :capabilities [:network/listener :io/stdout]
  :safety :safe-optimized

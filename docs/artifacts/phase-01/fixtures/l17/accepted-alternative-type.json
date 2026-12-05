@@ -4,11 +4,11 @@
       {
         "macro_symbol": "derive-user",
         "phase": "macro-expansion",
-        "source": "app/user.gravity:6"
+        "source": "app/user.uform:6"
       }
     ],
     "proof_id": "proof:refinement-user-id",
-    "source_span": "app/user.gravity:12",
+    "source_span": "app/user.uform:12",
     "type_expression": "(Fn [Request] (Result Response HttpError))",
     "type_fact_id": "typefact:handler"
   },
@@ -17,7 +17,7 @@
       "crosses_boundary": true,
       "generated_origin_chain": [
         {
-          "facet_id": ":gravity.facet.schema",
+          "facet_id": ":uniform.facet.schema",
           "source": "schema User"
         }
       ],
@@ -27,7 +27,7 @@
   ],
   "fact_export_schema": {
     "format": "json",
-    "schema": ":gravity.types/facts-v1",
+    "schema": ":uniform.types/facts-v1",
     "stable": true
   },
   "fact_exports": {
@@ -53,7 +53,7 @@
       "proof_id": "proof:checked-cast-user",
       "recorded": true,
       "runtime_check": "checked-cast",
-      "source_span": "app/user.gravity:18"
+      "source_span": "app/user.uform:18"
     }
   ],
   "kind": "alternative-type-system-manifest",
@@ -86,12 +86,12 @@
     "capabilities": [
       ":compiler/ir-transform"
     ],
-    "conformance": ":gravity.conformance/types-l5",
+    "conformance": ":uniform.conformance/types-l5",
     "contracts": [
-      "gravity.contracts/TypedCore",
-      "gravity.contracts/ProfileSoundness"
+      "uniform.contracts/TypedCore",
+      "uniform.contracts/ProfileSoundness"
     ],
-    "fact_schema": ":gravity.types/facts-v1",
+    "fact_schema": ":uniform.types/facts-v1",
     "features": [
       "refinements",
       "ownership",
@@ -113,7 +113,7 @@
       ":native",
       ":kernel"
     ],
-    "proof_schema": ":gravity.proof/refinement-v1",
+    "proof_schema": ":uniform.proof/refinement-v1",
     "soundness_claim": ":strict-extension",
     "version": "0.4.0"
   },
@@ -167,7 +167,7 @@
         "generated_origin_chain": [
           {
             "macro_symbol": "derive-user",
-            "source": "app/user.gravity:6"
+            "source": "app/user.uform:6"
           }
         ],
         "required_capabilities": [
@@ -200,7 +200,7 @@
       "proof:erased-bounds-check"
     ],
     "source_span_mapping": {
-      "handler": "app/user.gravity:12"
+      "handler": "app/user.uform:12"
     }
   },
   "typed_core_lowering_rules": [

@@ -14,20 +14,20 @@ Status: complete (stage0 C7 type checker document coverage)
 - `docs/phase-01-core-language/019-l9-error-handling-specification.md`
 - `docs/phase-01-core-language/020-l10-memory-model-specification.md`
 - `docs/phase-03-profile-system/046-p1-profile-system-specification.md`
-- `docs/phase-02-safety/030-safe1-safe-gravity-semantics.md`
+- `docs/phase-02-safety/030-safe1-safe-uniform-semantics.md`
 - `docs/phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md`
 - `docs/phase-06-compiler-architecture/085-c6-ast-and-core-lowering-design.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c7-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c7-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d086-c7-type-checker-proof.edn`
 
 The `compiler-c7-type-check` command emits
-`:gravity/stage0-c7-type-checker-artifact` from the C6 core lowering artifact.
+`:uniform/stage0-c7-type-checker-artifact` from the C6 core lowering artifact.
 It contains a typed-core module, type environment, type facts, constraint
 ledger, function type table, generic instantiation table, protocol dispatch
 type table, dynamic boundary records, cast and conversion records, schema type
@@ -37,13 +37,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.gravity
+clojure -M:uniform compiler-c7-type-check bootstrap/clojure/fixtures/accepted/compiler-c7-type-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c7-type-checker-artifact,
+{:kind :uniform/stage0-c7-type-checker-artifact,
  :task "P06-D086",
  :status :complete,
  :type-facts 76,

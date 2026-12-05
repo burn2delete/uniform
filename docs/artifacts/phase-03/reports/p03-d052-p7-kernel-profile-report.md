@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-validation-kernel.gravity` emits a constrained profile validation
+`profile-validation-kernel.uform` emits a constrained profile validation
 artifact with effective raw memory, MMIO, and interrupt effects, matching
 capabilities, and eight required kernel artifacts covering authority, memory
 maps, allocator policy, interrupt safety, scheduler/atomic support, unsafe

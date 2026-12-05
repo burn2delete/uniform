@@ -135,10 +135,10 @@ C7/Effects/emitter handoff; it does not inherit all these semantic components.
 Accountable join: ownership maintainer coordinates Reader/Syntax and Diagnostics.
 Existing Reader/C14 writer retains its source and private observation harness.
 Contracts: C2/C3/C15. Affected source interfaces:
-`bootstrap/gravity/src/gravity/bootstrap/{reader,syntax}.gravity`,
-`bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity`,
-`bootstrap/clojure/src/gravity/{source_unit,c2_artifact_identity}.clj` and the
-Reader rejection/diagnostic tests under `bootstrap/clojure/test/gravity/self_hosting/`.
+`bootstrap/uniform/src/uniform/bootstrap/{reader,syntax}.uform`,
+`bootstrap/uniform/src/uniform/compiler/l1_c2_surface_syntax_reader.uform`,
+`bootstrap/clojure/src/uniform/{source_unit,c2_artifact_identity}.clj` and the
+Reader rejection/diagnostic tests under `bootstrap/clojure/test/uniform/self_hosting/`.
 
 Dependency: explicit source/options and actual current Reader products. No
 whole Build or release prerequisite. Acceptance: both source extensions preserve
@@ -180,13 +180,13 @@ consumer, not another implementation task or permission to replace its harness:
 | Rejected generated reference -> diagnostic | `sh06-resolution-diagnostic-origin` transports an existing origin only after exact failed-reference, span, namespace/profile/target, parent and source-revision checks, with one uniquely matching source syntax. | Require the original rule and diagnostic fields unchanged except for the justified origin chain. Module/import errors borrowing a reference's display span, ambiguous owners or altered causal fields must not acquire that chain. |
 
 The implementation edges are in the existing SH03-SH07 components:
-[source ID and span](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00852-sh04-syntax-resolve-template.clj),
-[source descriptor](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00853-sh04-syntax-reader-binding.clj),
-[expansion history](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00854-sh04-syntax-rich-object.clj),
-[summary and envelope](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00855-sh04-syntax-resolved-result.clj),
-[Macro request](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00858-sh05-macro-execute.clj),
-[fresh C5 verification](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded-02.clj)
-and [causal diagnostic origin](../bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification-03.clj).
+[source ID and span](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00852-sh04-syntax-resolve-template.clj),
+[source descriptor](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00853-sh04-syntax-reader-binding.clj),
+[expansion history](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00854-sh04-syntax-rich-object.clj),
+[summary and envelope](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00855-sh04-syntax-resolved-result.clj),
+[Macro request](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00858-sh05-macro-execute.clj),
+[fresh C5 verification](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded-02.clj)
+and [causal diagnostic origin](../bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification-03.clj).
 The existing `sh06-generated-diagnostic-origin-transport-development-kernel`
 test covers the bounded transport oracle with interposed authenticated-parent
 and request premises; it does not establish a selected-development execution
@@ -199,8 +199,8 @@ only the exact causal-reference case above permits that transport. The selected
 consumer must exercise these checks through actual owner products and normal
 verifiers, without supplying authoritative reports or replacing owner functions.
 
-The prepared 192-byte `.gravity` fixture is one construction case, not paired
-extension coverage. The logical-stem function strips `.gravity` and `.qst`, but
+The prepared 192-byte `.uform` fixture is one construction case, not paired
+extension coverage. The logical-stem function strips `.uform` and `.qst`, but
 semantic identity also consumes bytes and Reader options. OWN-01's declared
 paired-source criterion therefore remains applicable: record both actual paths,
 spans and origins, and justify any semantic equality from their actual inputs.
@@ -213,11 +213,11 @@ the first new compiler run also awaits resolution of admission safety.
 
 Accountable join: ownership maintainer with Expand/Resolve/Core owners; confirm
 remaining active writer identities before source changes. Contracts: C3-C6.
-Exact interfaces: `bootstrap/clojure/src/gravity/authenticated_artifact_pipeline/01-pipeline-schema-version.clj`
-and `04-envelope-valid.clj`; Gravity `c3_syntax_object_model.gravity`,
-`c4_macro_expansion_engine.gravity`, `c5_name_resolution_namespace_analyzer.gravity`,
-`c6_core_lowering_engine.gravity` under `language/compiler/src/gravity/compiler/`,
-and `bootstrap/gravity/src/gravity/checked_core.gravity`.
+Exact interfaces: `bootstrap/clojure/src/uniform/authenticated_artifact_pipeline/01-pipeline-schema-version.clj`
+and `04-envelope-valid.clj`; Uniform `c3_syntax_object_model.uform`,
+`c4_macro_expansion_engine.uform`, `c5_name_resolution_namespace_analyzer.uform`,
+`c6_core_lowering_engine.uform` under `language/compiler/src/uniform/compiler/`,
+and `bootstrap/uniform/src/uniform/checked_core.uform`.
 
 Dependency: OWN-01 for real source cases. The ordinary authenticated pipeline
 exposes only source/Reader/Syntax/expansion/resolution/checked-Core stages; its
@@ -235,13 +235,13 @@ Remaining population and its source-to-Core results stay open under the
 
 Accountable join: ownership maintainer coordinates Types/Effects/Legality/Auth
 with the existing MIR producer owner. Contracts: C7-C11 and L15.
-Source: `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`,
-`c8_effect_checker_engine.gravity`, `c9_ownership_checker_engine.gravity`,
-`c10_safety_analysis_pipeline.gravity`, and
-`language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity`,
-with `c11_mir_specification.gravity` remaining under
-`bootstrap/gravity/src/gravity/compiler/`. Consumer fixtures include
-`bootstrap/clojure/test/gravity/self_hosting/sh12_c10_mir_adapter_test.clj` and
+Source: `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`,
+`c8_effect_checker_engine.uform`, `c9_ownership_checker_engine.uform`,
+`c10_safety_analysis_pipeline.uform`, and
+`language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform`,
+with `c11_mir_specification.uform` remaining under
+`bootstrap/uniform/src/uniform/compiler/`. Consumer fixtures include
+`bootstrap/clojure/test/uniform/self_hosting/sh12_c10_mir_adapter_test.clj` and
 `sh12_authenticated_mir_integration_test.clj`.
 
 Dependency: OWN-02 plus real independently owned analysis facts; development
@@ -263,12 +263,12 @@ The accepted Bool path has one concrete fused producer, not six independently
 observed public analysis calls. The retained historical acceptance artifact for
 the Native Core owner's C6-v2 constructor and fresh verification
 (`00724a`/`00726`) named the source
-`language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity`.
+`language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform`.
 That historical source artifact has SHA-256
 `0e7e30e15bc68dabdcee3cfea4c91740d82808204c5fe322d67ccd0ffdb76b98`.
 `c6-c10-build-checked-core-template` calls `c6c10-build-fact-tables` and
 `c6c10-build-node-facts` on actual lowered Core nodes. These are executable
-Gravity derivations, not fact tables supplied by an acceptance fixture.
+Uniform derivations, not fact tables supplied by an acceptance fixture.
 
 | Product in the exercised pure Bool path | Actual fused producer basis | Immediate consumer requirement |
 | --- | --- | --- |
@@ -312,20 +312,20 @@ positive-report or owner policy-hash recomputation is claimed from this mapping.
 Accountable join: existing MIR composite owner with Native consumer owner;
 ownership maintainer records compatibility and acceptance, not a second codec.
 Contracts: C6/C11/B1. Producer source is C11 above. Native consumer files are
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00734-p15-s23-c11-mir-runtime-check-fact-record.clj`,
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00734-p15-s23-c11-mir-runtime-check-fact-record.clj`,
 `00735-p15-s23-c11-mir-downstream-ids.clj`,
 `00736-p15-s23-c11-mir-block-keys.clj`,
 `00738-p15-s23-c11-mir-validate-operations.clj`,
 `00739-p15-s23-c11-mir-validate-terminator.clj`,
 `00740-p15-s23-c11-mir-validate-effect-edge-placement.clj` and
 `00741-p15-s23-c11-mir-map-blocks.clj` in that same directory. Native #383 added
-`bootstrap/clojure/test/gravity/self_hosting/sh01_native_original_bool_compatibility_test.clj`;
+`bootstrap/clojure/test/uniform/self_hosting/sh01_native_original_bool_compatibility_test.clj`;
 that fixture is now integrated through #421. Its absence at the original
 inspection baseline is historical, not the current disposition.
 
 Dependency: OWN-03's exact input tuple and one reviewed shared DATA domain.
 Acceptance: genuine original construction, complete typed DATA preservation,
-independent fresh replay and actual Gravity/Native positives and crossed-source,
+independent fresh replay and actual Uniform/Native positives and crossed-source,
 parameter/type/quota negatives on one compatible tuple. The generic SH12 branch
 builder already delegates to the generic C11 builder; another run of that helper
 does not itself exercise a new producer. Native #383 removed stale consumer quota
@@ -347,10 +347,10 @@ retains each producer identity; reconciliation does not reissue its source runs.
 
 | Accepted join | Exact producer and evidence | Remaining boundary |
 | --- | --- | --- |
-| Zero-arity source to C6/MIR and Native | `8b9dd46ea38eafba1d3d7a49d8c6ca6b6488563f`, tree `ed9d118e18f5f1a3f04138603e282ade9fb70701`: genuine true `.gravity` and false `.qst` construction, separate fresh C6 verification, Gravity reconstruction verification, Native positives, both source-substitution directions and exact type/quota negatives. Separate children naturally exited 0 at 2 GiB/120 seconds. | B's DATA was inspected in-process but not retained for a later independent saved-artifact rewalk. No other source or parameter family is inferred. |
-| Composed Native consumer | `38f8f6e0`, tree `5b2f86c3`: retained A passed real seal/provenance, Gravity and Native consumption, with type, retired-scope, source-Core and parameter-impostor negatives; 42 tests / 426 assertions, natural exit 0. | This reconsumes A; it is not a new original source construction. |
-| Single Bool entry parameter, `.gravity` | The same `38f8f6e0` / `5b2f86c3` tuple: genuine c41 `.gravity` original 1/7 and separate independent fresh replay 1/48, natural exit 0 at 2 GiB/120 seconds. Full typed raw-C6 equality, actual C6/Gravity verification, Native acceptance and parameter negatives passed. | These original receipts retain their `.gravity` attribution; other parameter families are not inferred. |
-| Single Bool entry parameter, `.qst` | `66f46c53aaa24bfecffca782eb8f2128b85ac1e1`, tree `bce85a1d8daac945ab26b039f180685cf68990b6`: genuine original 1/7 and separate independent fresh replay 1/48, both natural exit 0 at actual 2 GiB under the unchanged 120-second execution profile. Complete typed raw-C6 equality, fresh C6 verification, Gravity build/verification, Native acceptance and the existing parameter/source/type negatives passed. | This closes the missing `.qst` case for this supported Bool diamond. No other parameter family, final admission or newer-tuple source execution is inferred. |
+| Zero-arity source to C6/MIR and Native | `8b9dd46ea38eafba1d3d7a49d8c6ca6b6488563f`, tree `ed9d118e18f5f1a3f04138603e282ade9fb70701`: genuine true `.uform` and false `.qst` construction, separate fresh C6 verification, Uniform reconstruction verification, Native positives, both source-substitution directions and exact type/quota negatives. Separate children naturally exited 0 at 2 GiB/120 seconds. | B's DATA was inspected in-process but not retained for a later independent saved-artifact rewalk. No other source or parameter family is inferred. |
+| Composed Native consumer | `38f8f6e0`, tree `5b2f86c3`: retained A passed real seal/provenance, Uniform and Native consumption, with type, retired-scope, source-Core and parameter-impostor negatives; 42 tests / 426 assertions, natural exit 0. | This reconsumes A; it is not a new original source construction. |
+| Single Bool entry parameter, `.uform` | The same `38f8f6e0` / `5b2f86c3` tuple: genuine c41 `.uform` original 1/7 and separate independent fresh replay 1/48, natural exit 0 at 2 GiB/120 seconds. Full typed raw-C6 equality, actual C6/Uniform verification, Native acceptance and parameter negatives passed. | These original receipts retain their `.uform` attribution; other parameter families are not inferred. |
+| Single Bool entry parameter, `.qst` | `66f46c53aaa24bfecffca782eb8f2128b85ac1e1`, tree `bce85a1d8daac945ab26b039f180685cf68990b6`: genuine original 1/7 and separate independent fresh replay 1/48, both natural exit 0 at actual 2 GiB under the unchanged 120-second execution profile. Complete typed raw-C6 equality, fresh C6 verification, Uniform build/verification, Native acceptance and the existing parameter/source/type negatives passed. | This closes the missing `.qst` case for this supported Bool diamond. No other parameter family, final admission or newer-tuple source execution is inferred. |
 | Final main reconciliation | `d67406b3` / `6ed68a33`: independent source/contract review conserved the SH04 projection, fallback, descriptors and fresh authentication; fresh focused/boundary/LOC controls 21/94, docs 240/19 and exact integration preflight passed. | Earlier source evidence retains its original tuple. No emitted-code or final-artifact admission is inferred. |
 
 The parameter handoff's strict V3 typed DATA digest is
@@ -362,11 +362,11 @@ The C11 producer in these receipts is 567399 bytes, SHA256
 It must not inherit the full-Reader b9 source receipt or vice versa.
 
 The `.qst` candidate changes only the private source-test helper relative to
-`38f8f6e0`: its existing one-argument `.gravity` default is preserved, with an
-explicit second argument restricted to `.gravity` or `.qst`. Reader released
+`38f8f6e0`: its existing one-argument `.uform` default is preserved, with an
+explicit second argument restricted to `.uform` or `.qst`. Reader released
 that helper to the existing Native C6 owner before the change. Native reused
 the original guarded controller and shared V3 codec, archiving the historical
-`.gravity` controller bytes and receipts. No saved Reader product, accepted Core
+`.uform` controller bytes and receipts. No saved Reader product, accepted Core
 or verification result was injected; only original raw C6 DATA crossed the
 externally gated handoff. Independent source/harness review and compiler-free
 controls passed 6/56 before either source child ran.
@@ -380,14 +380,14 @@ Original/replay terminal SHA256 values are
 `5b87d16342d143871985220e987973bce304998fca149f30f8585f757f06ff7a` and
 `6ad973861c7ca05b740a4d8354e375673afddbd87361e260a1d4e9ebb593d3d7`.
 Retained-result readback checked those hashes, the `.qst` source selection,
-complete typed comparison and actual C6/Gravity/Native verification. Earlier
+complete typed comparison and actual C6/Uniform/Native verification. Earlier
 cheap-control failures remain nonpasses; this adds no original source retry.
 
 Normal main composition retains these receipts at `66f46c53`. Incoming Reader
 index changes from PR442/449 do not receive a new full source-run claim here.
-The source-test helper, fixture pair, consumed Gravity C6/C11/Reader/emitter sources
+The source-test helper, fixture pair, consumed Uniform C6/C11/Reader/emitter sources
 and p15 independent constructed-validator components remain identical to that
-accepted candidate. The separate hosted `gravity/c11_mir/validation.clj` facade
+accepted candidate. The separate hosted `uniform/c11_mir/validation.clj` facade
 changed through PR447/`0968daed`, adding termination/dominance checks to its
 status, proof and diagnostic handling. The frozen source receipts do not accept
 that changed facade or reexecute it on the newer tuple. The helper addition
@@ -402,8 +402,8 @@ criterion; it does not add a language or parameter family.
 
 | Current development-adapter row | Disposition | Accountable boundary |
 | --- | --- | --- |
-| Zero-arity literal-Bool diamond, `.gravity` and `.qst` | Accepted source construction/replay, DATA continuity and Native consumption in PR421, with original identities above. No repeat is needed. | Existing MIR producer and Native consumer |
-| Single-Bool entry-parameter diamond, `.gravity` and `.qst` | Accepted `.gravity` evidence in PR421 and `.qst` evidence integrated through [PR465](https://github.com/burn2delete/uniform/pull/465), merge `82f7e8d62c71b4e5bd895f8b62c2c76363e15d3b`. No additional parameter permutation is identified inside this supported adapter. | Existing Native C6 constructor/controller and MIR verifier owners |
+| Zero-arity literal-Bool diamond, `.uform` and `.qst` | Accepted source construction/replay, DATA continuity and Native consumption in PR421, with original identities above. No repeat is needed. | Existing MIR producer and Native consumer |
+| Single-Bool entry-parameter diamond, `.uform` and `.qst` | Accepted `.uform` evidence in PR421 and `.qst` evidence integrated through [PR465](https://github.com/burn2delete/uniform/pull/465), merge `82f7e8d62c71b4e5bd895f8b62c2c76363e15d3b`. No additional parameter permutation is identified inside this supported adapter. | Existing Native C6 constructor/controller and MIR verifier owners |
 | Other opcode names or carrier classes in generic schema guards | Schema membership is not a claim of an authenticated source family. The reviewed V3 domain and complete actual artifact checks remain accepted; a generic DATA fixture cannot create another source join. | MIR/Native own their existing schemas and guards |
 | Flat zero-arity nil / `:unit` | Outside the current supported/evidence-covered SH12 Bool adapter. No PR421/438/465 source acceptance applies. | Broader MIR construction/fact/verifier/downstream obligations remain open as detailed below |
 
@@ -419,7 +419,7 @@ finite closure, rather than a test-count percentage:
 - Producer/consumer accountability and schema agreement: confirmed by the
   existing MIR and Native owners, including the preserved Reader helper handoff.
 - Original construction, independent fresh replay, typed DATA continuity and
-  actual Gravity/Native positives: accepted in PR421 and PR465 on their exact
+  actual Uniform/Native positives: accepted in PR421 and PR465 on their exact
   tuples. Shared V3 class, metadata and backing/view rules remain unchanged.
 - Crossed source, type, retired quota-field and parameter/fact/safety negatives:
   accepted in those same scoped receipts. PR438's parameter consumer work is
@@ -436,7 +436,7 @@ explicit owners instead of being counted as passing joins.
 
 The nil row is a verifier-route boundary, not a demonstrated producer/consumer
 encoding defect. `c11-build-operation` already derives `:unit` from
-`:gravity/nil`, and `c11-build-linear-mir` uses that builder. Native component
+`:uniform/nil`, and `c11-build-linear-mir` uses that builder. Native component
 00738 expects the same derivation. However, the executable SH12 constructor and
 verifier require the original-C6 family preflight, which lacks flat nil support.
 The generic `verify-c11-mir-module` returns a `:stage1-source-owned` description;
@@ -451,7 +451,7 @@ obligation under the existing
 These tasks are not closed or rescoped by this disposition. If that capability
 is pursued, the MIR producer owns a narrowly reviewed real-family
 preflight/verifier amendment, followed by genuine original/fresh C6 parity and
-actual Gravity/Native verification with type, unit/value, payload, source and
+actual Uniform/Native verification with type, unit/value, payload, source and
 fact negatives. Native repairs only a demonstrated consumer defect; its unit
 rule and Bool successor scope stay intact. No new implementation or source run
 was performed for this disposition.
@@ -463,9 +463,9 @@ follows from this finite acceptance and unsupported-capability record.
 
 Accountable join: Opt #370 owner, Reader/C14 #374 owner and Native/Lower owners.
 Contracts: C11/C13/C14/B1. Source:
-`bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity`,
-`c14_target_lowering_architecture.gravity`,
-`bootstrap/gravity/src/gravity/backend/b1_backend_interface_specification.gravity`;
+`bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform`,
+`c14_target_lowering_architecture.uform`,
+`bootstrap/uniform/src/uniform/backend/b1_backend_interface_specification.uform`;
 fixtures include `sh16_checked_mir_identity_bridge_test.clj` and
 `sh17_c13_optimized_mir_carrier_test.clj` in the self-hosting test directory.
 
@@ -484,9 +484,9 @@ Accountable join: ownership maintainer coordinates Native/Lower/Emit/runtime
 owners and the overall coordinator's final disposition. Contracts: C14/B1,
 PKG3 and the selected backend/runtime contracts. Exact admission surface:
 `contracts/p15-public-native-admission-v1.edn`,
-`bootstrap/clojure/src/gravity/p15_public_native_admission.clj`,
-`bootstrap/gravity/p15_s23/{compiler,emitter,runtime,native_plan_c_emitter}.gravity`
-and `bootstrap/clojure/test/gravity/self_hosting/p15_public_native_admission_test.clj`.
+`bootstrap/clojure/src/uniform/p15_public_native_admission.clj`,
+`bootstrap/uniform/p15_s23/{compiler,emitter,runtime,native_plan_c_emitter}.uform`
+and `bootstrap/clojure/test/uniform/self_hosting/p15_public_native_admission_test.clj`.
 
 Dependency: OWN-01 through OWN-05 for each actually consumed path. Acceptance:
 accepted source/implementation/policy/target inputs bind the actual emitted
@@ -497,7 +497,7 @@ report; saved-report equality demonstrates reproducibility, not rejection of a
 supplied report. The distinct existing final-artifact validator in 00743 accepts
 an artifact-contained report, recomputes it through 00740 and requires ordinary
 and type-sensitive equality. The public C11 verifier in 00744 additionally
-authenticates Core/context and performs independent Gravity builder replay.
+authenticates Core/context and performs independent Uniform builder replay.
 Those APIs do not yet accept the current c41 source through the historical
 330835-byte/cf7 source-rule contract. The MIR producer and Native consumer owners
 are preparing an explicitly versioned successor through these existing APIs;
@@ -516,7 +516,7 @@ is `016db5b4ad2e69dce363edf8eb3da7158f63a5f67d3f4c7769bdae8f3a65876e`.
 This is an attributed owner checkpoint, not a current-main admission result.
 Its `00724a` fresh constructor distinguishes version 3 from the version-2 Bool
 branch join: it selects the versioned Reader ingress, authenticates the source
-binding, invokes the pinned Gravity builder and replay verifier, then requires
+binding, invokes the pinned Uniform builder and replay verifier, then requires
 the trusted flat-Bool sequence family. Static inspection of that route does not
 establish a successful call.
 
@@ -533,7 +533,7 @@ The next semantic completion criterion remains genuine v3 Core construction
 with complete source/runtime bookends and an external zero exit, independent
 positive review, then a separately fresh public Core report using actual policy
 state. Only that accepted product can supply genuine flat C11 construction,
-fresh Native/Gravity verification and actual type-fact, source, target and
+fresh Native/Uniform verification and actual type-fact, source, target and
 policy negatives for the versioned final consumer. Existing producer owners
 retain their source and private harnesses. Historical v2 acceptance does not
 discharge these gates or reopen the accepted OWN-04 Bool development adapter.
@@ -546,20 +546,20 @@ This checkpoint authorizes no execution and confers no OWN-06 closure.
 The following criteria describe the same preserved Native candidate
 `f66d9ff4554815b89ee7d51ee73b7961f0c33a44`, tree
 `1ee9986eb613abe6c0218603d78d5f4279a4ac9d`, not a new main-source admission.
-The source interfaces are `00726-p15-s23-c6c10-gravity-candidate-verification`,
+The source interfaces are `00726-p15-s23-c6c10-uniform-candidate-verification`,
 `00744-opaque-c11-construction-token-helper-02-invoke-checked-core-verifier`,
 `00744-opaque-c11-construction-token-helper-03-authenticate-checked-core-ingress`
 and `00740a-p15-s23-c11-current-core-policy`, all `.clj` components in
-`bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/` at
+`bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/` at
 that exact revision. ACC10 retains genuine Core production and its private
 harness; ACC11 retains the versioned consumer join. OWN records the contract.
 
 | Actual boundary | Required evidence and commitments |
 | --- | --- |
-| ACC10 construction -> separately fresh public Core report (`00726`) | Retain the real artifact/context pair and explicit `{:interface :gravity/c6-c10 :version 3}` invocation. The fresh report must retain `:source-interface`, `:semantic-family :closed-flat-bool-literal-sequence`, actual `:source-binding`, `:source-policy-receipt` and `:source-policy-binding-id`. Its status/semantic authority, typed semantic comparison, target request, physical provenance and sealed-root parity must come from the actual verifier, not supplied report labels. |
+| ACC10 construction -> separately fresh public Core report (`00726`) | Retain the real artifact/context pair and explicit `{:interface :uniform/c6-c10 :version 3}` invocation. The fresh report must retain `:source-interface`, `:semantic-family :closed-flat-bool-literal-sequence`, actual `:source-binding`, `:source-policy-receipt` and `:source-policy-binding-id`. Its status/semantic authority, typed semantic comparison, target request, physical provenance and sealed-root parity must come from the actual verifier, not supplied report labels. |
 | Fresh Core owner -> C11 public ingress (`00744`) | The versioned pure-source route invokes the fresh C6 verifier with that same version before projecting policy. Retain this actual call and result; a saved report, parsed header or standalone final-artifact DATA check cannot replace it. The unversioned overload selects historical version 1, not v3. |
 | Fresh report -> C11 policy projection (`00740a`) | Preserve version 3 in the policy, receipt and compiler-program projection, with the flat-Bool semantic family in all three. Preserve `:development-unadmitted`, `:selected-current-source-host-seed` and the receipt's false `:self-hosted?`. Bind the compiler-program source byte count/hash and plan/functions/builder/verifier hashes to the selected source contract. |
-| Policy -> actual Core/context and C11 artifact | `:source-policy-binding-id` binds the actual Core `:artifact-id`, context and receipt under `:gravity/c6-c10-source-policy-v3`. The distinct C11 `:source-policy-hash` binds the projected policy under `:gravity/c11-checked-core-policy-v3`. Preserve both identities through the actual versioned consumer, rather than copying a matching-looking string into a fixture. |
+| Policy -> actual Core/context and C11 artifact | `:source-policy-binding-id` binds the actual Core `:artifact-id`, context and receipt under `:uniform/c6-c10-source-policy-v3`. The distinct C11 `:source-policy-hash` binds the projected policy under `:uniform/c11-checked-core-policy-v3`. Preserve both identities through the actual versioned consumer, rather than copying a matching-looking string into a fixture. |
 
 The receipt must preserve the actual Reader plan binding, source revision,
 Reader-result identities, authenticated envelope and expression binding, plus
@@ -579,7 +579,7 @@ establish fresh owner authentication. Existing header/class/metadata controls
 are prerequisites, not execution of those genuine artifact substitutions.
 
 Genuine v3 construction, separately fresh public Core verification using actual
-policy state, and actual versioned C11/Native/Gravity positives and negatives
+policy state, and actual versioned C11/Native/Uniform positives and negatives
 remain unaccepted. This field mapping grants no source execution, final
 admission, OWN-06 closure or broader OWN credit; existing runtime holds and
 accepted OWN-04 development evidence remain unchanged.

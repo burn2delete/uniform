@@ -8,19 +8,19 @@ Status: complete (stage0 C11 MIR specification document coverage)
 
 - `docs/phase-06-compiler-architecture/README.md`
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-mir-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-mir-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d090-c11-mir-spec-proof.edn`
 
 The `compiler-c11-mir-spec` command emits
-`:gravity/stage0-c11-mir-spec-artifact` from the C10 safety analysis artifact.
+`:uniform/stage0-c11-mir-spec-artifact` from the C10 safety analysis artifact.
 It contains a target-independent MIR module, MIR operations covering all
 required C11 operation families, control-flow graph, data-flow graph, metadata
 tables, source-origin map, domain anchor table, runtime-check and safety-outcome
@@ -30,13 +30,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.gravity
+clojure -M:uniform compiler-c11-mir-spec bootstrap/clojure/fixtures/accepted/compiler-c11-mir-spec.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c11-mir-spec-artifact,
+{:kind :uniform/stage0-c11-mir-spec-artifact,
  :task "P06-D090",
  :status :complete,
  :operations 20,

@@ -13,21 +13,21 @@ semantic behavior remain unchanged.
 The following current source groups moved byte-for-byte:
 
 - the pure stage1 compiler modules in
-  `language/compiler/src/gravity/compiler/` (authenticated envelope, L2,
+  `language/compiler/src/uniform/compiler/` (authenticated envelope, L2,
   B48 call arity, C7-C14, and C16-C18);
 - backend contracts B1-B12 in
-  `language/compiler/src/gravity/backend/`;
-- `language/compiler/src/gravity/effects.gravity`; and
-- `language/runtime/src/gravity/runtime.gravity`.
+  `language/compiler/src/uniform/backend/`;
+- `language/compiler/src/uniform/effects.uform`; and
+- `language/runtime/src/uniform/runtime.uform`.
 
-The SH-01 ownership inventory scans `bootstrap/gravity/src`,
+The SH-01 ownership inventory scans `bootstrap/uniform/src`,
 `language/compiler/src`, and `language/runtime/src`, and checks ownership,
 profile, and integration metadata across all three roots. The stage1 reader
-source list is intentionally narrower: it keeps `bootstrap/gravity/src` and
+source list is intentionally narrower: it keeps `bootstrap/uniform/src` and
 the explicit checked-core file, then names each of the 28 moved files. The
 accepted stage1 fixture carries the same 30 locations. The singular
 `stage1-reader-bootstrap-source-root` and accepted fixture `:fixture` remain
-the compatibility value `bootstrap/gravity/src`.
+the compatibility value `bootstrap/uniform/src`.
 
 Current compiler/runtime adapters, source contracts, effects acceptance
 tooling, and CI path checks use the new paths. The stage1 source-file adapter
@@ -46,7 +46,7 @@ attempts are not rewritten.
 
 ## Historical path labels
 
-Twenty-four moved Gravity files retain an old bootstrap path in their
+Twenty-four moved Uniform files retain an old bootstrap path in their
 `:metadata :bootstrap :conformance :accepted-fixture` label (C7's declaration
 is the representative case). Those strings are serialized historical
 conformance declarations preserved for byte identity; they are not source
@@ -67,9 +67,9 @@ Verify exact source conservation and the current path graph with:
 
 ```bash
 git diff --find-renames --summary
-clojure -M:dev-test --namespace gravity.self-hosting.sh01-ownership-test
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh25-component-build-test --exact sh25-catalog-covers-the-current-authoritative-inventory --fail-fast
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:dev-test --namespace uniform.self-hosting.sh01-ownership-test
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh25-component-build-test --exact sh25-catalog-covers-the-current-authoritative-inventory --fail-fast
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 The relocation does not claim a self-hosted compiler, Clojure seed retirement,

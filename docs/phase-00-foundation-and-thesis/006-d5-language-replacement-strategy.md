@@ -7,25 +7,25 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D5 defines how Gravity replaces existing language and platform slices without making broad, unearned claims. Replacement is measured by executable parity, artifact parity, safety parity, tooling parity, and migration feasibility.
+D5 defines how Uniform replaces existing language and platform slices without making broad, unearned claims. Replacement is measured by executable parity, artifact parity, safety parity, tooling parity, and migration feasibility.
 
-Gravity does not replace an incumbent by mimicking its surface syntax. It replaces an incumbent slice when Gravity can express the same domain concepts, enforce stronger or comparable safety, emit the needed artifact family, interoperate during migration, and pass conformance checks against realistic examples.
+Uniform does not replace an incumbent by mimicking its surface syntax. It replaces an incumbent slice when Uniform can express the same domain concepts, enforce stronger or comparable safety, emit the needed artifact family, interoperate during migration, and pass conformance checks against realistic examples.
 
 ## Replacement Strategy
 
 Replacement proceeds in five stages.
 
-1. Interop: Gravity calls, generates, or wraps incumbent artifacts while preserving types, effects, capabilities, and provenance.
-2. Facade: Gravity exposes a stable API over incumbent behavior and records the boundary as an artifact.
-3. Native slice: Gravity implements a narrow real slice in its own semantics and emits incumbent-compatible artifacts when needed.
-4. Parity: Gravity matches required behavior, performance, diagnostics, packaging, safety, and tooling for a larger slice.
-5. Supersession: Gravity becomes the source of truth for the slice, with the incumbent reduced to a target, backend, runtime, or compatibility layer.
+1. Interop: Uniform calls, generates, or wraps incumbent artifacts while preserving types, effects, capabilities, and provenance.
+2. Facade: Uniform exposes a stable API over incumbent behavior and records the boundary as an artifact.
+3. Native slice: Uniform implements a narrow real slice in its own semantics and emits incumbent-compatible artifacts when needed.
+4. Parity: Uniform matches required behavior, performance, diagnostics, packaging, safety, and tooling for a larger slice.
+5. Supersession: Uniform becomes the source of truth for the slice, with the incumbent reduced to a target, backend, runtime, or compatibility layer.
 
 No stage may erase D0 commitments. Interop is acceptable; hidden semantics are not.
 
 ## Incumbent Mapping
 
-| Incumbent family | Gravity replacement basis | Required evidence |
+| Incumbent family | Uniform replacement basis | Required evidence |
 | --- | --- | --- |
 | C | `:native`, `:kernel`, layout control, FFI, explicit memory, unsafe audit | ABI fixtures, native artifacts, memory-safety diagnostics, performance baseline |
 | Rust/Zig | ownership, borrowing, regions, linear resources, no hidden allocation | borrow fixtures, region escape checks, unsafe island audits |
@@ -48,14 +48,14 @@ Each replacement effort uses a record:
 ```clojure
 {:replacement-id "native-cli-c-subset"
  :incumbent [:c :posix-cli]
- :gravity-profiles [:native]
+ :uniform-profiles [:native]
  :targets [:llvm-x86_64-linux :c99]
  :supported-slice [:args :stdout :filesystem-read :owned-buffers]
  :interop-boundaries [:libc-stdio]
  :effects [:io/write :filesystem/read :ffi/call]
  :capabilities [:io/stdout :fs/read :ffi/c]
- :accepted-fixtures ["cli-copy.gravity" "owned-buffer.gravity"]
- :rejected-fixtures ["unchecked-ptr.gravity" "undeclared-file-read.gravity"]
+ :accepted-fixtures ["cli-copy.uform" "owned-buffer.uform"]
+ :rejected-fixtures ["unchecked-ptr.uform" "undeclared-file-read.uform"]
  :artifacts [:binary :c-header :abi-manifest :safety-report]
  :exit-gates [:behavior-parity :diagnostics :profile-legality :performance-baseline]}
 ```
@@ -68,7 +68,7 @@ Interop is a migration tool, not a loophole.
 
 FFI interop must declare ABI, ownership transfer, lifetime, nullability, thread behavior, panic/exception behavior, allocation responsibility, and unsafe audit status.
 
-Hosted interop must normalize host nulls, exceptions, reflection, dynamic loading, promises, callbacks, and object identity into Gravity types, effects, and errors.
+Hosted interop must normalize host nulls, exceptions, reflection, dynamic loading, promises, callbacks, and object identity into Uniform types, effects, and errors.
 
 Package interop must record provenance, licenses, signatures, SBOM data, capabilities, target compatibility, and reproducibility limits.
 
@@ -78,10 +78,10 @@ Database interop must record schema identity, migration version, query parameter
 
 ## Migration Path
 
-A migration from an incumbent into Gravity should follow this order:
+A migration from an incumbent into Uniform should follow this order:
 
 1. inventory incumbent effects, capabilities, data schemas, unsafe operations, runtime services, and package dependencies,
-2. define the Gravity profile and target set,
+2. define the Uniform profile and target set,
 3. write source schemas for data boundaries,
 4. wrap incumbent APIs with typed facades,
 5. replace pure logic first,
@@ -89,14 +89,14 @@ A migration from an incumbent into Gravity should follow this order:
 7. replace unsafe or low-level logic only after audit records and negative fixtures exist,
 8. retire interop boundaries only when conformance and performance evidence justify it.
 
-Migration tools must preserve source provenance. Generated Gravity code is not accepted as safe simply because it was generated.
+Migration tools must preserve source provenance. Generated Uniform code is not accepted as safe simply because it was generated.
 
 ## Requirements
 
-- A replacement claim must specify incumbent family, Gravity profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.
+- A replacement claim must specify incumbent family, Uniform profiles, targets, supported slice, unsupported slice, interop boundaries, artifacts, tests, and performance expectations.
 - Replacement cannot depend on hidden host services or ambient authority.
 - Replacement cannot bypass type, effect, profile, capability, memory, safety, package, or artifact checks.
-- Replacement must include negative fixtures for the incumbent behaviors Gravity intentionally rejects.
+- Replacement must include negative fixtures for the incumbent behaviors Uniform intentionally rejects.
 - Replacement must preserve or improve safety evidence relative to the incumbent slice.
 - Replacement must name where the incumbent remains better or remains delegated.
 
@@ -124,12 +124,12 @@ D5 requires:
 
 The following claims are rejected:
 
-- "Gravity replaces C" without naming a C slice, ABI boundary, memory model, and native artifact evidence.
-- "Gravity replaces JavaScript" without browser/host artifact evidence, source maps, and DOM capability policy.
-- "Gravity replaces Python for AI" without provider, tool, memory, schema, eval, and policy artifacts.
-- "Gravity replaces SQL" without schema migration, parameterized queries, typed rows, and database capability records.
-- "Gravity replaces HDL" without bounded state-machine/clock/reset artifacts.
-- "Gravity replaces workflow engines" without replay, retry, compensation, and event log artifacts.
+- "Uniform replaces C" without naming a C slice, ABI boundary, memory model, and native artifact evidence.
+- "Uniform replaces JavaScript" without browser/host artifact evidence, source maps, and DOM capability policy.
+- "Uniform replaces Python for AI" without provider, tool, memory, schema, eval, and policy artifacts.
+- "Uniform replaces SQL" without schema migration, parameterized queries, typed rows, and database capability records.
+- "Uniform replaces HDL" without bounded state-machine/clock/reset artifacts.
+- "Uniform replaces workflow engines" without replay, retry, compensation, and event log artifacts.
 
 ## Diagnostics
 

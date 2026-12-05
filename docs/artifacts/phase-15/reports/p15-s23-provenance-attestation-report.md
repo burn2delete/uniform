@@ -15,9 +15,9 @@ Proof id: `sha256:f75f691df72dac681568a06409613995133eae970398e1456d501e6a61847f
 
 ## Capability Proven
 
-`p15-s23-provenance-attestation` verifies the Gravity-authored
-`:gravity/bootstrap-provenance-attestation` contract in
-`bootstrap/gravity/p15_s23/compiler.gravity`. The proof links the current
+`p15-s23-provenance-attestation` verifies the Uniform-authored
+`:uniform/bootstrap-provenance-attestation` contract in
+`bootstrap/uniform/p15_s23/compiler.uform`. The proof links the current
 compiler source inventory, compiler pipeline manifest, reproducible rebuild
 log, stage comparison report, and self-hosting conformance report.
 
@@ -31,8 +31,8 @@ false.
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-provenance-attestation bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:b01ec777d0a32981fc202cf4fbddab712fe9a6b27567127d65068369f2250163`, proof id `sha256:f75f691df72dac681568a06409613995133eae970398e1456d501e6a61847f64`, provenance record id `sha256:7e3d2dadef4b0cc1d98071e1e442ab089bb71d24e95b339c8d9f4701f591769c`, canonical payload id `sha256:3d763f4224a512d92463c24edec3ee142840117b2b7d155d188c55d95d865be1`, 16 required fields, 5 required evidence links, `:lineage-traversable-to-seed? true`, signature status `:verified`, `:revocation-clear? true`, `:auditor-query-passed? true`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records provenance attestation evidence for `P15S23011`, records TCB delta evidence for `P15S23012`, records unsafe audit evidence for `P15S23013`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
+- `clojure -M:uniform p15-s23-provenance-attestation bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:b01ec777d0a32981fc202cf4fbddab712fe9a6b27567127d65068369f2250163`, proof id `sha256:f75f691df72dac681568a06409613995133eae970398e1456d501e6a61847f64`, provenance record id `sha256:7e3d2dadef4b0cc1d98071e1e442ab089bb71d24e95b339c8d9f4701f591769c`, canonical payload id `sha256:3d763f4224a512d92463c24edec3ee142840117b2b7d155d188c55d95d865be1`, 16 required fields, 5 required evidence links, `:lineage-traversable-to-seed? true`, signature status `:verified`, `:revocation-clear? true`, `:auditor-query-passed? true`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records provenance attestation evidence for `P15S23011`, records TCB delta evidence for `P15S23012`, records unsafe audit evidence for `P15S23013`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
 
 ## Rejected Proofs
 

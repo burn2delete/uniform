@@ -7,7 +7,7 @@ this increment. The CLI owns argument normalization; Core and Reader owners
 retain source decoding, authentication, legality, identity and verification.
 
 The existing `sh07-public-core-cli-input` implementation moves from component
-00942 into `gravity.cli/sh07-core-input`. The public input is an argument
+00942 into `uniform.cli/sh07-core-input`. The public input is an argument
 sequence for the already selected `sh07-core` command. Output is the existing
 `[path options]` value. The helper selects no command, reads no source and
 grants no authority. Preserve exact argument acceptance, failure ex-data and
@@ -40,7 +40,7 @@ Final CLI integration requires Core730 on main and fresh current-main
 composition, review, own CI and clean integration preflight.
 
 The corrected before-control emits real Core artifacts from both complete
-`compiler-exact-keys.gravity` and `.qst` files through the existing private
+`compiler-exact-keys.uform` and `.qst` files through the existing private
 argument helper and public development-current-reader API. Each has25 nodes,
 one API target read, passed template/resolved verification and source hash
 `sha256:8e63ea9e37ab40a8e66975b3e58dc8eb5b9b74aa339d2625d5bd67070802758d`.

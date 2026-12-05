@@ -6,12 +6,12 @@ self-host, release, or full-language implementation.  It grants no FL/240
 credit.
 
 The engine is
-`bootstrap/gravity/src/gravity/self_hosting/w5_reader_module_executor.gravity`.
-The accepted and rejected requests are co-canonical byte-identical `.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/w5_reader_module_executor.uform`.
+The accepted and rejected requests are co-canonical byte-identical `.uform`
 and `.qst` sources.  The source-unit record retains the supplied path,
 extension, source kind, and project-relative path as provenance while the
 identity input is path-neutral.  The source extension policy is exactly
-`.qst` followed by `.gravity`.
+`.qst` followed by `.uform`.
 
 The request carries the C2 reader/source-unit record, C3 syntax-origin stream,
 C4 macro expansion and hygiene trace, C5 namespace/module artifact, and C6
@@ -34,11 +34,11 @@ The rejected fixture exposes total mutators for artifact, schema, verifier,
 profile, status, target, residual seed harness, source span, each C2-C6 record,
 lineage, provenance, evidence, and authority. Each produces one stable family
 diagnostic with a source span, provenance, phase facts, and remediation. The
-explicit request-at entry point carries the actual `.gravity` or `.qst` path,
+explicit request-at entry point carries the actual `.uform` or `.qst` path,
 extension, and source kind; no extension is inferred from the fixture name.
 The result verifier recomputes from the request and rejects substituted
 results with `W5-RM-SUBSTITUTION`.
 
 Later validation command (intentionally not run for this static-only change):
 
-`clojure -M:test --namespace gravity.self-hosting.w5-reader-module-executor-test`
+`clojure -M:test --namespace uniform.self-hosting.w5-reader-module-executor-test`

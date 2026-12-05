@@ -4,8 +4,8 @@
             [clojure.test :refer [deftest is run-tests]]))
 
 (binding [*command-line-args* nil]
-  (load-file "bootstrap/clojure/test/gravity/development_test_runner.clj"))
-(require '[gravity.development-test-runner :as runner])
+  (load-file "bootstrap/clojure/test/uniform/development_test_runner.clj"))
+(require '[uniform.development-test-runner :as runner])
 
 (deftest disabled-inner-run-does-not-use-active-outer-state
   (let [outer (#'runner/progress-state)
@@ -28,12 +28,12 @@
                                      (fn []
                                        (with-bindings {#'runner/*progress-test-context*
                                                        {:state inner
-                                                        :namespace "gravity.self-hosting.sh06-unmetered-resolution-test"
-                                                        :test-var "gravity.self-hosting.sh06-unmetered-resolution-test/digest-count-quota-is-gone-but-complete-ordered-requests-remain-required"}}
+                                                        :namespace "uniform.self-hosting.sh06-unmetered-resolution-test"
+                                                        :test-var "uniform.self-hosting.sh06-unmetered-resolution-test/digest-count-quota-is-gone-but-complete-ordered-requests-remain-required"}}
                                          (runner/observe-resolution-digest-interval! :positive-resolve (fn [] :value)))))))
     (let [rows (mapv edn/read-string (str/split-lines (str output)))]
       (is (= 2 (count rows)))
-      (is (every? #(= :gravity/development-test-progress-v2 (:schema %)) rows))
+      (is (every? #(= :uniform/development-test-progress-v2 (:schema %)) rows))
       (is (= 0 (:elapsed-ns (first rows))))
       (is (apply <= (map :elapsed-ns rows))))
     (is (.isEmpty ^java.util.ArrayList (:errors outer)))
@@ -57,7 +57,7 @@
                    inner
                    (fn []
                      (#'runner/observe-progress!
-                      :test-var "gravity.synthetic" "gravity.synthetic/failure"
+                      :test-var "uniform.synthetic" "uniform.synthetic/failure"
                       (fn [] (throw inner-error)))))
                   nil
                   (catch Throwable error error))))]

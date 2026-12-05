@@ -1,11 +1,11 @@
 (ns c11-source-binding-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.digest :as digest]
-            [gravity.mir]
-            [gravity.c11-mir.source-contract :as contract-data]))
+            [uniform.digest :as digest]
+            [uniform.mir]
+            [uniform.c11-mir.source-contract :as contract-data]))
 
-(def root "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/")
+(def root "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/")
 (defn forms [file]
   (with-open [reader (java.io.PushbackReader. (io/reader (str root file)))]
     (binding [*read-eval* false]
@@ -32,7 +32,7 @@
                 p15-s23-stage2-compiler-artifact-plan
                 p15-s23-stage2-compiler-artifact-semantic-input p15-s23-c11-mir-digest]]
     (intern owner name (fn [& _] (throw (ex-info "Unexpected oracle call" {:function name}))))))
-(doseq [file ["00726-p15-s23-c6c10-gravity-candidate-verification.clj"
+(doseq [file ["00726-p15-s23-c6c10-uniform-candidate-verification.clj"
               "00727-p15-s23-c11-mir-required-functions.clj"]
         form (forms file) :when (and (seq? form) (= 'def (first form)))]
   (binding [*ns* owner] (eval form)))
@@ -53,8 +53,8 @@
   ;; v3 verifier are declared oracles; the test only proves the opaque token
   ;; is checked before exactly one selected-builder invocation for each
   ;; version.
-  (intern owner '__gravity_bootstrap_lexical_values_119416 [construction-token])
-  (intern owner '__gravity_bootstrap_lexical_119416_classify-checked-core-ingress-pair
+  (intern owner '__uniform_bootstrap_lexical_values_119416 [construction-token])
+  (intern owner '__uniform_bootstrap_lexical_119416_classify-checked-core-ingress-pair
           (fn [& _] :synthetic-ingress-classifier))
   (intern owner 'p15-s23-stage2-runtime-execute-function
           (fn [_ _ selected-function arguments]
@@ -84,7 +84,7 @@
 (defn with-fixture [options f]
   (let [directory (java.nio.file.Files/createTempDirectory "c11-binding-control-"
                                                           (make-array java.nio.file.attribute.FileAttribute 0))
-        path (.resolve directory "source.gravity")
+        path (.resolve directory "source.uform")
         bytes (or (:bytes options) (.getBytes text java.nio.charset.StandardCharsets/UTF_8))
         actual-contract (merge contract (:contract options))
         actual-plan (or (:plan options) plan)
@@ -111,11 +111,11 @@
         #(f path))
       (finally
         (doseq [file (reverse (file-seq (.toFile directory)))] (io/delete-file file true))))))
-(defn binding! [version] (call 'p15-s23-c11-mir-source-binding!* "request.gravity" :native version))
+(defn binding! [version] (call 'p15-s23-c11-mir-source-binding!* "request.uform" :native version))
 (defn invoke-token-builder [version token]
-  (call '__gravity_bootstrap_lexical_119416_invoke-pinned-c11-builder
+  (call '__uniform_bootstrap_lexical_119416_invoke-pinned-c11-builder
         {:checked-core true}
-        {:source-path "synthetic.gravity"}
+        {:source-path "synthetic.uform"}
         (cond-> {:plan :synthetic-plan}
           (not= 1 version) (assoc :interface-version version))
         :verification-replay token))
@@ -134,8 +134,8 @@
 
 (deftest actual-filesystem-and-byte-refusals-precede-compile-oracles
   (doseq [[options expected]
-          [[{:bytes (.getBytes "short" "UTF-8")} :pinned-gravity-c11-source-byte-size]
-           [{:contract {:source-content-hash "sha256:changed"}} :pinned-gravity-c11-source-identity]]]
+          [[{:bytes (.getBytes "short" "UTF-8")} :pinned-uniform-c11-source-byte-size]
+           [{:contract {:source-content-hash "sha256:changed"}} :pinned-uniform-c11-source-identity]]]
     (with-fixture options
       (fn [_]
         (is (= expected (:missing-fact (diagnostic #(binding! 3)))))
@@ -144,7 +144,7 @@
                  :contract {:source-byte-count 2}}
     (fn [_]
       (is (= :contained-c11-source-binding-host-failure
-             (:missing-fact (diagnostic #(call 'p15-s23-c11-mir-source-binding! "request.gravity" :native 3)))))
+             (:missing-fact (diagnostic #(call 'p15-s23-c11-mir-source-binding! "request.uform" :native 3)))))
       (is (= [[:contract 3]] @observations)))))
 
 (deftest explicit-versions-propagate-selected-identities
@@ -181,11 +181,11 @@
 (deftest plan-and-function-tampering-is-rejected
   (doseq [[options expected]
           [[{:plan (assoc-in plan [:source :sha256] "changed")} :selected-c11-plan-source-identity]
-           [{:plan (assoc-in plan [:functions builder :arity] 2)} :pinned-gravity-c11-function-shapes]
-           [{:contract {:plan-semantic-hash "changed"}} :pinned-gravity-c11-function-identity]
-           [{:contract {:functions-semantic-hash "changed"}} :pinned-gravity-c11-function-identity]
-           [{:contract {:builder-semantic-hash "changed"}} :pinned-gravity-c11-function-identity]
-           [{:contract {:verifier-semantic-hash "changed"}} :pinned-gravity-c11-function-identity]]]
+           [{:plan (assoc-in plan [:functions builder :arity] 2)} :pinned-uniform-c11-function-shapes]
+           [{:contract {:plan-semantic-hash "changed"}} :pinned-uniform-c11-function-identity]
+           [{:contract {:functions-semantic-hash "changed"}} :pinned-uniform-c11-function-identity]
+           [{:contract {:builder-semantic-hash "changed"}} :pinned-uniform-c11-function-identity]
+           [{:contract {:verifier-semantic-hash "changed"}} :pinned-uniform-c11-function-identity]]]
     (with-fixture options
       (fn [_]
         (is (= expected (:missing-fact (diagnostic #(binding! 3)))))))))
@@ -193,11 +193,11 @@
 (deftest legacy-helper-arities-still-select-version-one
   (with-fixture {}
     (fn [_]
-      (is (not (contains? (call 'p15-s23-c11-mir-source-binding!* "request.gravity" :native)
+      (is (not (contains? (call 'p15-s23-c11-mir-source-binding!* "request.uform" :native)
                           :interface-version)))
       (is (= [:contract 1] (first @observations)))
       (reset! observations [])
-      (is (not (contains? (call 'p15-s23-c11-mir-source-binding! "request.gravity" :native)
+      (is (not (contains? (call 'p15-s23-c11-mir-source-binding! "request.uform" :native)
                           :interface-version)))
       (is (= [:contract 1] (first @observations))))))
 
@@ -212,7 +212,7 @@
                                                              (make-array java.nio.file.OpenOption 0)))}
     (fn [_] (is (= :stable-selected-c11-source (:missing-fact (diagnostic #(binding! 3)))))))
   (with-fixture {:before (fn [path]
-                          (let [target (.resolveSibling path "target.gravity")]
+                          (let [target (.resolveSibling path "target.uform")]
                             (java.nio.file.Files/move path target (make-array java.nio.file.CopyOption 0))
                             (java.nio.file.Files/createSymbolicLink path target
                                                                    (make-array java.nio.file.attribute.FileAttribute 0))))}
@@ -221,7 +221,7 @@
       (is (= [[:contract 3]] @observations)))))
 
 (let [result (run-tests 'c11-source-binding-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :source-binding-mechanism-controls :filesystem-and-utf8 :actual
             :contract-compiler-and-semantic-identity :declared-oracles
             :source-authentication false :bootstrap-loaded false})

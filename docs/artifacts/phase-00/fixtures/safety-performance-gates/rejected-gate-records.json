@@ -21,7 +21,7 @@
         "baseline": "c-o3",
         "samples": 50,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:bad-elision-source",
         "optimization_manifest": "optimization-manifest-bad-elision.fixture.json"
       },
@@ -46,7 +46,7 @@
           "claim": "raw pointer is assumed valid",
           "domain": {"ptr": "raw-pointer"},
           "assumptions": ["caller-provided"],
-          "checker": "gravity.memory/check",
+          "checker": "uniform.memory/check",
           "inputs": ["typed-core"],
           "result": "unchecked"
         }
@@ -56,7 +56,7 @@
         "baseline": "checked-load",
         "samples": 10,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:missing-safety-source",
         "optimization_manifest": "optimization-manifest-missing-safety.fixture.json"
       },
@@ -90,7 +90,7 @@
         "baseline": "c-o3",
         "samples": 30,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:missing-checker-source",
         "optimization_manifest": "optimization-manifest-missing-checker.fixture.json"
       },
@@ -115,7 +115,7 @@
           "claim": "sin approximation selected",
           "domain": {"x": ["range", -1, 1]},
           "assumptions": ["finite-input"],
-          "checker": "gravity.math.interval/check",
+          "checker": "uniform.math.interval/check",
           "inputs": ["efir-graph"],
           "result": "unchecked"
         }
@@ -125,7 +125,7 @@
         "baseline": "libm",
         "samples": 30,
         "target_fingerprint": "llvm-x86_64-linux-fixture",
-        "compiler_identity": "gravity-fixture-compiler",
+        "compiler_identity": "uniform-fixture-compiler",
         "source_hash": "sha256:implicit-fast-math-source",
         "optimization_manifest": "optimization-manifest-fast-math.fixture.json"
       },

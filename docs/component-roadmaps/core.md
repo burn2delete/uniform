@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c6_core_lowering/lowering.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c6_core_lowering/lowering.clj).
 Current construction records source origins and form-specific evaluation order, while initial node facts can contain a pending binding-table marker. Such records are not evidence that resolved typed core is complete. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as

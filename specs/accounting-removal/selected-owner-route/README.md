@@ -9,13 +9,13 @@ edited or imported. No held publication or genuine operation is retried.
 
 ## Public selected call
 
-gravity.self-hosting.sh01-parallel-test-runner/
+uniform.self-hosting.sh01-parallel-test-runner/
 run-resolution-parent-mutation-process[selected-operation options] accepts ONLY
 the exact operation DATA below:
 
 ```clojure
 {:id :RV1-trace-input-syntax-second-id
- :selector gravity.self-hosting.resolution-parent-mutation-test/actual-macro-trace-input-syntax-id-mutation-at-second-id
+ :selector uniform.self-hosting.resolution-parent-mutation-test/actual-macro-trace-input-syntax-id-mutation-at-second-id
  :reuse-held-operation false :genuine-execution false}
 ```
 
@@ -32,14 +32,14 @@ no process-launcher, guard, finalizer, allowed-namespace or release flag is expo
 The existing completion validator is extracted into one private pure helper and
 reused for pre-acquisition shape checks and actual delivery preparation. No
 validator/schema copy is added. Git worktree .git/commondir DATA resolves the
-actual shared Git-common gravity-development-loop-v1/broker path without a Git
+actual shared Git-common uniform-development-loop-v1/broker path without a Git
 subprocess. The supplied broker root must match it; the existing broker then
 enforces its root/lease checks. Metadata must be regular/no-follow files or the
 actual .git directory. This is cooperative repository binding, not configuration
 or source-authentication attestation.
 
 The dedicated route chooses the fixed :exclusive class and the established
-/private/tmp/gravity-sh07-heavy.lock internally. C is acquired first. The library
+/private/tmp/uniform-sh07-heavy.lock internally. C is acquired first. The library
 opens/tries L before delivery preparation, then invokes the SAME common private
 operation for command, actual startup/token, capture, strict child completion,
 normalization and synchronous semantic callback. Ordinary run-namespace-process
@@ -90,8 +90,8 @@ the flag. Observer errors retain the old post-disposition semantics.
 
 ## Closed parent output
 
-The ordinary closed :gravity/development-parent-report-v1 output is unchanged.
-The selected joint route uses :gravity/development-parent-report-v2, with the same
+The ordinary closed :uniform/development-parent-report-v1 output is unchanged.
+The selected joint route uses :uniform/development-parent-report-v2, with the same
 top-level keys and an additional closed :resource/:owned-resource map containing
 state, release-attempted?, pure receipt and encoded error. It contains no raw
 handles or closure. This is a normal resource receipt, not a semantic collector
@@ -139,6 +139,6 @@ The selected contract promises no hard native-start deadline. In-JVM quarantine
 is not post-parent durable custody; callers must not exit unresolved then claim
 reusable capacity. No keepalive/controller/global process proof is added or
 required universally. No actual process, broker/L acquisition, process probe,
-target/Bootstrap/Gravity/project model/genuine/runtime, CI/publication/merge or
+target/Bootstrap/Uniform/project model/genuine/runtime, CI/publication/merge or
 held recovery was executed. Independent affected review is still required; this
 candidate stops before dispatch for Accounting intake.

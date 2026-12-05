@@ -10,21 +10,21 @@ Status: complete (stage0 backend interface and conformance harness capability)
 - `docs/phase-07-backend-architecture/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-07-backend-architecture/098-b1-backend-interface-specification.md`
 - `docs/phase-07-backend-architecture/111-b14-backend-conformance-test-plan.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-interface.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b1-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b14-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-interface.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b1-*.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b14-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-t01-backend-interface-proof.edn`
 
 The `backend-interface` command emits
-`:gravity/stage0-backend-interface-artifact` from the current C18 compiler
+`:uniform/stage0-backend-interface-artifact` from the current C18 compiler
 verification artifact. It records a backend manifest, backend input packet,
 eligibility report, target artifact manifest, ABI/layout record,
 runtime/provider dependency record, proof-to-target metadata map,
@@ -36,13 +36,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-interface bootstrap/clojure/fixtures/accepted/backend-interface.gravity
+clojure -M:uniform backend-interface bootstrap/clojure/fixtures/accepted/backend-interface.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-backend-interface-artifact,
+{:kind :uniform/stage0-backend-interface-artifact,
  :task "P07-T01",
  :status :complete,
  :eligibility-checks 11,

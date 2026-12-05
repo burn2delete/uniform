@@ -48,7 +48,7 @@ byte bounds, line, or column are rejected by the same exact request-span gate
 used by the exported request validator and receive the deterministic fallback
 diagnostic span; they cannot reach accepted execution.
 Both accepted and rejected constructors take the actual fixture extension so
-`.gravity` and `.qst` plans retain their own source path; a mismatched top-level
+`.uform` and `.qst` plans retain their own source path; a mismatched top-level
 fixture path is rejected before the reporting observation can be accepted.
 Rejected mutators cover missing, extra, duplicate, reordered, ID, sequence,
 title, path, phase, phase-name, category, content-ID, and evidence-ID
@@ -70,7 +70,7 @@ release eligible.
 The later static test command is:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.w5-full-language-evidence-verifier-test
+clojure -M:test --namespace uniform.self-hosting.w5-full-language-evidence-verifier-test
 ```
 
 No JVM, Clojure, native, Docker, inventory generation, attestation generation,

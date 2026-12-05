@@ -10,8 +10,8 @@
  :main-integration :unrun,
  :genuine-compiler-effects-lowering-runtime :unrun,
  :modified-paths
- #{"bootstrap/gravity/p15_s23/emitter.gravity"
-   "bootstrap/gravity/src/gravity/effects.gravity"},
+ #{"bootstrap/uniform/p15_s23/emitter.uform"
+   "bootstrap/uniform/src/uniform/effects.uform"},
  :independent-source-review :requested-coordinator-intake,
  :kind :list-join-width-composition-publication,
  :delivery-thread "01a183cc-8cd1-735d-bf59-055c4b5f0039",

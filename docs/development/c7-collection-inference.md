@@ -31,14 +31,14 @@ The completed implementation increment is published as
 The final verification record changes this document only.
 
 The semantic change is in
-`language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity`.
+`language/compiler/src/uniform/compiler/c7_type_checker_engine.uform`.
 It continues gathering call constraints only for a genuine core `keys` call
 whose unary receiver type is unresolved. Its diagnostic remains in the current
 iteration and is recomputed by the existing fixed-point checker. Concrete
 invalid types, malformed calls, source/binding mismatches and transferring
 arguments keep their rejection behavior.
 
-The checkpoint includes paired `.gravity`/`.qst` accepted and rejected source
+The checkpoint includes paired `.uform`/`.qst` accepted and rejected source
 fixtures, normalized kernel regressions, current-source compiler composition
 tests and the focused test catalog/CI entries. It changes no language contract.
 
@@ -60,14 +60,14 @@ tests and the focused test catalog/CI entries. It changes no language contract.
 Run from the repository root with Java and the Clojure CLI available:
 
 ```bash
-clojure -J-Xmx2g -M:language-test --namespace gravity.self-hosting.sh08-collection-call-inference-kernel-test --fail-fast
-clojure -J-Xmx2g -M:compiler-composition-test --namespace gravity.self-hosting.sh08-collection-call-inference-test --progress --fail-fast
-clojure -J-Xmx2g -M:language-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-map-keys-cold-development-kernel --fail-fast
-clojure -J-Xmx2g -M:language-test --namespace gravity.self-hosting.sh08-function-call-type-test --exact sh08-map-keys-physical-preflight-development-kernel --fail-fast
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx2g -M:language-test --namespace uniform.self-hosting.sh08-collection-call-inference-kernel-test --fail-fast
+clojure -J-Xmx2g -M:compiler-composition-test --namespace uniform.self-hosting.sh08-collection-call-inference-test --progress --fail-fast
+clojure -J-Xmx2g -M:language-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-map-keys-cold-development-kernel --fail-fast
+clojure -J-Xmx2g -M:language-test --namespace uniform.self-hosting.sh08-function-call-type-test --exact sh08-map-keys-physical-preflight-development-kernel --fail-fast
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 clojure -M tools/ci/run_test.clj
-clojure -J-Xmx2g -M:dev-test --namespace gravity.project-tests.test-scope-runner-test --fail-fast
-clojure -J-Xmx2g -M tools/ci/lint.clj 4a49deb8d487798991a62680d3ba3efcbad7be1e bootstrap/clojure/test/gravity/self_hosting/sh08_collection_call_inference_kernel_test.clj bootstrap/clojure/test/gravity/self_hosting/sh08_collection_call_inference_test.clj tools/ci/run.clj tools/ci/run_test.clj tools/gravity/project_tests/scope.clj
+clojure -J-Xmx2g -M:dev-test --namespace uniform.project-tests.test-scope-runner-test --fail-fast
+clojure -J-Xmx2g -M tools/ci/lint.clj 4a49deb8d487798991a62680d3ba3efcbad7be1e bootstrap/clojure/test/uniform/self_hosting/sh08_collection_call_inference_kernel_test.clj bootstrap/clojure/test/uniform/self_hosting/sh08_collection_call_inference_test.clj tools/ci/run.clj tools/ci/run_test.clj tools/uniform/project_tests/scope.clj
 git diff --check
 ```
 
@@ -119,11 +119,11 @@ errors against the first checkpoint. Final focused local verification on
 | Changed-file lint | Zero baseline warnings, blocking warnings or errors |
 | Whitespace | `git diff --check` passed |
 
-Source composition accepted both `.gravity` and `.qst` fixtures through the
+Source composition accepted both `.uform` and `.qst` fixtures through the
 current Reader/C5/SH07/C7 pipeline and type-result verifier. It established
 concrete Map parameter types across the forwarding chain, Integer return types
 for the count helpers and main, and a Bool return type for `same-keys?`. The
-String-key caller's `.gravity` fixture was rejected with its expected rule ID,
+String-key caller's `.uform` fixture was rejected with its expected rule ID,
 actual type and source/provenance fields; kernel checks cover parity of the
 rejected `.qst` fixture. These results verify the current finite Keyword-key Map
 subset; they do not expand `keys` to other Map key families.

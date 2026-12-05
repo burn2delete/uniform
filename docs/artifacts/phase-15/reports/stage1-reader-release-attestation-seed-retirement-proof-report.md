@@ -27,12 +27,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-release-attestation-seed-retirement-artifact`
+- artifact kind: `:uniform/stage1-reader-release-attestation-seed-retirement-artifact`
 - artifact id: `sha256:4cecd86ef9a14740a17cf6cee435a1be7cce5f6933952cd6168c327fcce74b89`
 - entrypoint: `stage1-read-source-release-attestation-seed-retirement`
 - host primitives: `[]`
@@ -50,8 +50,8 @@ clojure -M:gravity stage1-reader-release-attestation-seed-retirement bootstrap/c
 - replaced physical release boundaries: `[:physical-device-manufacturing :supply-chain-custody :independent-diversity-review]`
 - residual trust boundaries: `[]`
 - residual release-governance boundaries: `[:human-release-governance :legal-custody-record-retention :deployment-environment-custody]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint :stage1-reader-runtime-image :stage1-reader-verified-boot-chain :stage1-reader-diverse-bootstrap-verification :stage1-reader-release-attestation-seed-retirement]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -74,7 +74,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 The command proves that release attestation, seed-retirement evidence,
 supply-chain manifest verification, release custody reproducibility,
 governance approval, revocation checks, and release provenance recording are
-described by the Gravity-authored
+described by the Uniform-authored
 `stage1-reader-release-attestation-seed-retirement` record. The bridge
 preserves source spans, character coverage, token coverage, form coverage,
 artifact provenance, diverse bootstrap verification routing, verified
@@ -114,8 +114,8 @@ $ clojure -M:test
 Ran 180 tests containing 9626 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-release-attestation-seed-retirement-artifact
+$ clojure -M:uniform stage1-reader-release-attestation-seed-retirement bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-release-attestation-seed-retirement-artifact
 ```
 
 ## Artifacts

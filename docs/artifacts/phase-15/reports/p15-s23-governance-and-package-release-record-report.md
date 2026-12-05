@@ -18,12 +18,12 @@ Package release id: `sha256:d7f1b3b7721be2653273d602adab0124d14a8982a7b409ed9d6e
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 governance and package release record for the current-stage P15-S23 compiler
 artifact.
 
 The verifier emits
-`:gravity/p15-s23-governance-and-package-release-record-artifact`. It links the
+`:uniform/p15-s23-governance-and-package-release-record-artifact`. It links the
 current-stage compiler artifact, runtime capability manifest, reproducible
 rebuild log, self-hosting conformance report, BOOT8 provenance attestation,
 TCB delta record, and unsafe audit report. It records GOV6 RFC traceability,
@@ -49,8 +49,8 @@ false`; final release remains blocked on `:clojure-seed-retired`.
 ## Verification
 
 - Targeted P15-S23 tests: gate, governance/package accepted proof, and governance/package rejected fixtures passed.
-- `clojure -M:gravity p15-s23-governance-and-package-release-record bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:31a2c834e792605e375fa9fb04686162a11da628d781d98f4e0c1a43f346920c`, proof id `sha256:d21620aea5a12383bfad20c9dc26c7cbc95cb3ab4e2d05618b50c19473716416`, governance/package record id `sha256:66b1c583a58f0aede2019c6feb1578a3fa4c1e7140b5452cd69e196ec2dea73f`, package release id `sha256:d7f1b3b7721be2653273d602adab0124d14a8982a7b409ed9d6e9b9e4c2316f1`, registry decision `:blocked-until-seed-retirement`, release blockers `[:clojure-seed-retired]`, auditor query status `true`, and next required capability `:retire_clojure_seed_boundary`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records governance/package release evidence for `P15S23015`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
+- `clojure -M:uniform p15-s23-governance-and-package-release-record bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:31a2c834e792605e375fa9fb04686162a11da628d781d98f4e0c1a43f346920c`, proof id `sha256:d21620aea5a12383bfad20c9dc26c7cbc95cb3ab4e2d05618b50c19473716416`, governance/package record id `sha256:66b1c583a58f0aede2019c6feb1578a3fa4c1e7140b5452cd69e196ec2dea73f`, package release id `sha256:d7f1b3b7721be2653273d602adab0124d14a8982a7b409ed9d6e9b9e4c2316f1`, registry decision `:blocked-until-seed-retirement`, release blockers `[:clojure-seed-retired]`, auditor query status `true`, and next required capability `:retire_clojure_seed_boundary`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records governance/package release evidence for `P15S23015`, reports 1 remaining missing evidence category, and points next to `:retire_clojure_seed_boundary`.
 
 ## Remaining Phase Work
 

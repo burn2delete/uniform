@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D040`
 Status: complete (stage0 SAFE11 capability)
 
-SAFE11 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.gravity`
+SAFE11 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.uform`
 and `docs/artifacts/phase-02/boundary-safety/stage0-safe11-document-coverage-proof.edn`.
 The stage0 artifact records taint sources, flows, validator contracts,
 residual constraints, sink authorizations, parameterization, deserialization,

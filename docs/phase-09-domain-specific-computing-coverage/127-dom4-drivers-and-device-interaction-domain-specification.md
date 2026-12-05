@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can express driver and device-interaction slices
+This domain proves that Uniform can express driver and device-interaction slices
 normally written in C, C++, Rust, vendor SDKs, kernel frameworks, mobile
 platform APIs, or user-space driver libraries.
 
@@ -66,7 +66,7 @@ adapters, mobile device API bindings, and device conformance fixtures.
 
 ## Replacement Scope
 
-Gravity should replace driver slices for:
+Uniform should replace driver slices for:
 
 - UART, SPI, I2C, GPIO, timers, ADC, and PWM,
 - block-device queues and ring buffers,
@@ -82,7 +82,7 @@ their contracts are represented.
 
 The first complete slice is a UART driver:
 
-- Gravity source defines register layout, MMIO capability, interrupt handler,
+- Uniform source defines register layout, MMIO capability, interrupt handler,
   ring buffer, and bounded work policy.
 - Safety checks validate volatile access, register widths, buffer bounds, and
   interrupt cleanup.
@@ -109,17 +109,17 @@ capability, profile, target, missing proof or artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects unchecked register access.
+Uniform rejects unchecked register access.
 
-Gravity rejects DMA buffers without lifetime, ownership, and synchronization
+Uniform rejects DMA buffers without lifetime, ownership, and synchronization
 evidence.
 
-Gravity rejects interrupt handlers with unbounded work or forbidden effects.
+Uniform rejects interrupt handlers with unbounded work or forbidden effects.
 
-Gravity rejects hosted/mobile device APIs without permission and lifecycle
+Uniform rejects hosted/mobile device APIs without permission and lifecycle
 metadata.
 
-Gravity rejects vendor driver calls as safe without typed FFI boundaries.
+Uniform rejects vendor driver calls as safe without typed FFI boundaries.
 
 ## Conformance Criteria
 

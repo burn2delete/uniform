@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Artifact schemas define the machine-readable shape of every Gravity output:
+Artifact schemas define the machine-readable shape of every Uniform output:
 binaries, libraries, firmware images, kernel modules, Wasm modules, JS bundles,
 JARs, mobile apps, workflow graphs, agent manifests, schemas, migrations, HDL,
 proofs, tests, packages, docs, and release evidence.
@@ -50,7 +50,7 @@ An artifact manifest is a schema-validated contract, not an informal build log.
 ## Artifact Schema
 
 ```clojure
-{:artifact :gravity/artifact-schema
+{:artifact :uniform/artifact-schema
  :schema-version 1
  :required #{:kind :profile :target :source-hash :content-hash
              :schema-version :conformance}
@@ -85,22 +85,22 @@ source or graph edge when available, release gate, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects untyped artifact manifests.
+Uniform rejects untyped artifact manifests.
 
-Gravity rejects release artifacts without required provenance and evidence.
+Uniform rejects release artifacts without required provenance and evidence.
 
-Gravity rejects artifact hashes over noncanonical data.
+Uniform rejects artifact hashes over noncanonical data.
 
-Gravity rejects artifact graph cycles without bootstrap explanation.
+Uniform rejects artifact graph cycles without bootstrap explanation.
 
-Gravity rejects hiding unsafe, AI/tool, capability, or runtime decisions outside
+Uniform rejects hiding unsafe, AI/tool, capability, or runtime decisions outside
 the artifact schema.
 
 ## Conformance Criteria
 
 A conforming artifact schema system must demonstrate:
 
-- validators for all Gravity artifact kinds,
+- validators for all Uniform artifact kinds,
 - common provenance and evidence fields,
 - canonical encoding for hash/signature contexts,
 - release gate validation,

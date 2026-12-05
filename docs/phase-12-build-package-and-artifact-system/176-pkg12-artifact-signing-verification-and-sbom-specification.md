@@ -8,12 +8,12 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 This specification defines signing, verification, software bills of materials,
-and provenance attestations for Gravity artifacts. Signing binds artifact
+and provenance attestations for Uniform artifacts. Signing binds artifact
 content, manifest schema, provenance, attestation evidence, SBOM, safety
 metadata, and policy decisions into a verifiable release record. Verification
 checks that a consumed artifact is exactly what policy permits.
 
-SBOMs and attestations are first-class artifacts because Gravity packages can
+SBOMs and attestations are first-class artifacts because Uniform packages can
 target binaries, schemas, workflows, agents, HDL modules, generated code, and
 proofs; all of those need dependency, authority, and builder visibility.
 
@@ -55,7 +55,7 @@ An SBOM records:
 - provenance links;
 - vulnerability, advisory, and revocation status.
 
-SBOM schemas may map to external formats, but Gravity's internal schema remains
+SBOM schemas may map to external formats, but Uniform's internal schema remains
 the source of truth.
 
 ## Provenance Attestations
@@ -83,14 +83,14 @@ An attestation records:
 - revocation, advisory, and expiration links.
 
 Attestation schemas may map to external SLSA or in-toto predicates, but
-Gravity's internal canonical schema remains the source of truth for signing and
+Uniform's internal canonical schema remains the source of truth for signing and
 verification.
 
 ## Keyless and Transparency-Log Signing
 
-Gravity supports key-managed signing and keyless identity-based signing. A
+Uniform supports key-managed signing and keyless identity-based signing. A
 keyless signing profile is compatible with Sigstore-style systems, but the
-Gravity artifact schema records the semantics directly instead of depending on a
+Uniform artifact schema records the semantics directly instead of depending on a
 single external service.
 
 A keyless signing record includes:

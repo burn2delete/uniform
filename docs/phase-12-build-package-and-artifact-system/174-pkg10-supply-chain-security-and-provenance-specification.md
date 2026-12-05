@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines supply-chain security and provenance for Gravity
+This specification defines supply-chain security and provenance for Uniform
 packages and artifacts. Provenance records how an artifact was produced, from
 which source and dependencies, by which builder, with which compiler, under
 which policy, and with which verification results.
@@ -105,8 +105,8 @@ The build and package tools emit:
    :source "blake3:source"
    :project "blake3:project"
    :lockfile "blake3:lock"
-   :builder "gravity-builder:trusted-linux-x64"
-   :compiler "gravityc:0.1.0"
+   :builder "uniform-builder:trusted-linux-x64"
+   :compiler "uniformc:0.1.0"
    :dependencies "blake3:dependency-graph"
    :keyless-signing {:issuer "https://token.actions.githubusercontent.com"
                      :subject "https://github.com/acme/support/.github/workflows/release.yml@refs/heads/main"

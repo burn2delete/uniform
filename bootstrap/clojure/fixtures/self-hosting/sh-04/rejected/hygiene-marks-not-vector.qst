@@ -1,4 +1,0 @@
-{:phase :build
- :path [:hygiene :marks]
- :value {:invalid :container}
- :expected-rule "C3-HYGIENE"}

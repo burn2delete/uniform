@@ -1,6 +1,6 @@
 # Phase 2 - Safety
 
-Defines the rules that make safe Gravity code memory-safe, race-safe, auditable, and capability-governed.
+Defines the rules that make safe Uniform code memory-safe, race-safe, auditable, and capability-governed.
 
 ## Safety Dependency Spine
 
@@ -14,7 +14,7 @@ Critical safety documents for the first implementation pass are `SAFE1`, `SAFE2`
 
 ## Documents
 
-- [030 SAFE1 - Safe Gravity Semantics](030-safe1-safe-gravity-semantics.md)
+- [030 SAFE1 - Safe Uniform Semantics](030-safe1-safe-uniform-semantics.md)
 - [031 SAFE2 - Memory Safety Model](031-safe2-memory-safety-model.md)
 - [032 SAFE3 - Ownership, Borrowing & Lifetimes](032-safe3-ownership-borrowing-and-lifetimes.md)
 - [033 SAFE4 - Region and Arena Safety](033-safe4-region-and-arena-safety.md)

@@ -67,7 +67,7 @@ span mutation, and Throwable cause-message mutation. Ordinary function-valued
 ports, next-call roots, known diagnostic identity, returning failures, interrupt
 state and complete native argument/provenance controls must pass. Compare full
 native records on actual paired source paths, not hash/count summaries alone;
-unit runtime ports do not count as authenticated Gravity execution.
+unit runtime ports do not count as authenticated Uniform execution.
 
 Run focused tests, static conservation, native before/after equality, affected
 native compatibility checks, boundary/ownership, contextual lint, validators,

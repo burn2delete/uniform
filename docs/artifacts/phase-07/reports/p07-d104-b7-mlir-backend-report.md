@@ -10,16 +10,16 @@ Status: complete (stage0 B7 MLIR backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b7-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b7-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d104-b7-mlir-backend-proof.edn`
 
 The `backend-b7-mlir-document` command emits
-`:gravity/stage0-b7-mlir-backend-document-artifact` from the current P07-T02
+`:uniform/stage0-b7-mlir-backend-document-artifact` from the current P07-T02
 native lowering artifact. It records B7 MLIR version and dialect registry,
-Gravity dialect operation schemas, standard dialect fact mappings,
+Uniform dialect operation schemas, standard dialect fact mappings,
 operation/type mappings, MLIR module artifacts, conversion legality, pass
 pipeline logs, verifier reports, proof-to-dialect attribute maps,
 source/debug maps, downstream LLVM and GPU handoff manifests, metadata
@@ -29,13 +29,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b7-mlir-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b7-mlir-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b7-mlir-backend-document-artifact,
+{:kind :uniform/stage0-b7-mlir-backend-document-artifact,
  :task "P07-D104",
  :artifact-id "sha256:f18c36fb4c2f6ed26f7496a126af0461422909c02ea18574ad126ee5454baf26",
  :document-set ["B7"],
@@ -43,7 +43,7 @@ Artifact summary:
  :rejected-designs 5,
  :conformance-criteria 8,
  :mlir-structural true,
- :handoffs [:gravity.backend/llvm :gravity.backend/gpu],
+ :handoffs [:uniform.backend/llvm :uniform.backend/gpu],
  :external-mlir :not-available-in-current-environment,
  :proof :complete}
 ```
@@ -56,24 +56,24 @@ sha256:cc21e8ec124d36748b452a234203aa20881baeeeb9fdd8a256feb83f9f51286f
 
 ```text
 clojure -M -e <extract B7 MLIR module and structural validation>
-{:mlir "/tmp/gravity-p07-b7.mlir",
+{:mlir "/tmp/uniform-p07-b7.mlir",
  :mlir-structural true,
- :dialects [:gravity.mir :gravity.efir :func :arith :scf :cf :memref :affine :vector :gpu :llvm],
- :handoffs [:gravity.backend/llvm :gravity.backend/gpu]}
+ :dialects [:uniform.mir :uniform.efir :func :arith :scf :cf :memref :affine :vector :gpu :llvm],
+ :handoffs [:uniform.backend/llvm :uniform.backend/gpu]}
 ```
 
 ```text
-sed -n '1,40p' /tmp/gravity-p07-b7.mlir
-module attributes {gravity.profile = "native", gravity.target = "x86_64-stage0"} {
-  func.func @gravity_entry(%x: i64 loc("backend-native-lowering.gravity:entry")) -> i64
-      attributes {gravity.effect = "pure", gravity.capability = "none", gravity.profile = "native"} {
+sed -n '1,40p' /tmp/uniform-p07-b7.mlir
+module attributes {uniform.profile = "native", uniform.target = "x86_64-stage0"} {
+  func.func @uniform_entry(%x: i64 loc("backend-native-lowering.uform:entry")) -> i64
+      attributes {uniform.effect = "pure", uniform.capability = "none", uniform.profile = "native"} {
     %c1 = arith.constant 1 : i64 loc("proof/c18-bounds-check-dominance")
     %y = arith.addi %x, %c1 : i64
-      {gravity.numeric_mode = "checked-i64", gravity.proof = "proof/c18-bounds-check-dominance", gravity.source_span = "backend-native-lowering.gravity:entry"}
-      loc("backend-native-lowering.gravity:checked-add")
-    return %y : i64 loc("backend-native-lowering.gravity:return")
-  } loc("backend-native-lowering.gravity:function")
-} loc("backend-native-lowering.gravity:module")
+      {uniform.numeric_mode = "checked-i64", uniform.proof = "proof/c18-bounds-check-dominance", uniform.source_span = "backend-native-lowering.uform:entry"}
+      loc("backend-native-lowering.uform:checked-add")
+    return %y : i64 loc("backend-native-lowering.uform:return")
+  } loc("backend-native-lowering.uform:function")
+} loc("backend-native-lowering.uform:module")
 ```
 
 ```text

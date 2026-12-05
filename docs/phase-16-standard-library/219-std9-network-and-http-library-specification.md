@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.net` and `gravity.net.http` define network sockets, clients, servers, URLs, requests, responses, headers, TLS configuration, streaming bodies, retries, timeouts, and routing.
+`uniform.net` and `uniform.net.http` define network sockets, clients, servers, URLs, requests, responses, headers, TLS configuration, streaming bodies, retries, timeouts, and routing.
 They expose networking as effectful and capability-gated behavior.
 No profile receives ambient outbound or inbound network authority.
 
@@ -54,7 +54,7 @@ The network library must preserve type, schema, timeout, retry, authentication, 
 
 ```clojure
 (ns sample.client
-  (:require [gravity.net.http :as http])
+  (:require [uniform.net.http :as http])
   (:profile :distributed))
 
 (defn fetch-user [cap id]
@@ -108,5 +108,5 @@ In `:distributed`, the call must run as a recorded or activity-isolated step.
 - TLS fixtures distinguish valid, invalid, pinned, expired, and intentionally unsafe configurations.
 - Distributed fixtures record or reject network nondeterminism.
 - AI fixtures prove network calls occur through typed tools with policy records.
-- Host-backed implementations preserve Gravity error codes and redaction behavior.
+- Host-backed implementations preserve Uniform error codes and redaction behavior.
 - Documentation examples compile only with declared network capabilities.

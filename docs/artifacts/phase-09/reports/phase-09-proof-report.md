@@ -9,19 +9,19 @@ Phase: 09
 The active domain-coverage command is:
 
 ```bash
-clojure -M:gravity domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.gravity
+clojure -M:uniform domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.uform
 ```
 
-It emits `:gravity/stage0-domain-coverage-artifact` with artifact id
+It emits `:uniform/stage0-domain-coverage-artifact` with artifact id
 `sha256:4bf23d9d1720695755ab715013d44deef8c27a0ae127eff05a2dcf1e2aa82e00`.
 
 The active compiled hosted core app domain gate is:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-domain bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
-It emits `:gravity/stage0-hosted-core-compiled-domain-proof` with artifact id
+It emits `:uniform/stage0-hosted-core-compiled-domain-proof` with artifact id
 `sha256:2bd44712067526ac2f8ca358d27fec1c75ee98d6dafa1e73df1ff98855883057`.
 
 The current proof record is
@@ -51,22 +51,22 @@ plan execution.
 
 ## Design Basis
 
-Phase 09 requires Gravity to prove domain coverage through implementable vertical slices, not broad claims. The governing documents require each domain slice to preserve the distinctions between profile, target/backend, runtime service, effect, capability, artifact, and provider boundary.
+Phase 09 requires Uniform to prove domain coverage through implementable vertical slices, not broad claims. The governing documents require each domain slice to preserve the distinctions between profile, target/backend, runtime service, effect, capability, artifact, and provider boundary.
 
 The proof reads the Phase 09 roadmap, Phase 09 README, all 21 DOM source documents, and the required dependency roadmaps. Later-phase dependencies are recorded as dependencies and proof gaps, not completed release claims.
 
 ## Implemented Behavior
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj` validates and emits the Phase
+- `bootstrap/clojure/src/uniform/bootstrap.clj` validates and emits the Phase
   09 domain coverage artifact and compiled domain proof through the Clojure
   bootstrap.
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj` validates the accepted
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj` validates the accepted
   artifact and rejected fixtures.
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity` is the accepted
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform` is the accepted
   source fixture.
-- `bootstrap/clojure/fixtures/rejected/domain-*.gravity` are the rejected
+- `bootstrap/clojure/fixtures/rejected/domain-*.uform` are the rejected
   source fixtures.
-- `bootstrap/clojure/fixtures/rejected/core-app-domain-*.gravity` are the
+- `bootstrap/clojure/fixtures/rejected/core-app-domain-*.uform` are the
   compiled hosted core app domain-gate rejected fixtures.
 
 The accepted manifest records:
@@ -80,7 +80,7 @@ The accepted manifest records:
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
 - `docs/artifacts/phase-09/fixtures/domain/accepted-domain-coverage.json`
 - `docs/artifacts/phase-09/fixtures/document-coverage/accepted-domain-document-coverage.json`
 

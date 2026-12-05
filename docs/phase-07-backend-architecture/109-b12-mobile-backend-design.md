@@ -14,7 +14,7 @@ Android, and mobile-adjacent runtimes.
 
 Mobile targets combine hosted and native behavior with platform-specific
 permission, lifecycle, threading, sandbox, UI, background-task, sensor, network,
-storage, notification, and store-policy constraints. Gravity must expose those
+storage, notification, and store-policy constraints. Uniform must expose those
 constraints through effects, capabilities, manifests, and diagnostics.
 
 ## Requirements
@@ -31,7 +31,7 @@ constraints through effects, capabilities, manifests, and diagnostics.
   contacts, files, keychain/keystore, network, Bluetooth, and local database
   access require explicit capability and deployment policy records.
 - Platform nulls, exceptions, callbacks, intents, activities, scenes, deep links,
-  and delegate methods must be translated into Gravity types and effects.
+  and delegate methods must be translated into Uniform types and effects.
 - Offline sync, local persistence, and replayable workflows must use schema and
   migration artifacts.
 - Hidden background work, unmodeled lifecycle assumptions, and permission-less
@@ -68,8 +68,8 @@ constraints through effects, capabilities, manifests, and diagnostics.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/mobile-backend-manifest
- :backend :gravity.backend/mobile
+{:artifact :uniform/mobile-backend-manifest
+ :backend :uniform.backend/mobile
  :target {:platform :ios
           :os-range "declared-range"
           :architecture :arm64}
@@ -108,7 +108,7 @@ but the mobile backend must emit the metadata they require.
 Binding descriptors include:
 
 - platform symbol, framework, class, method, intent, callback, or delegate,
-- Gravity type and platform type,
+- Uniform type and platform type,
 - nullability,
 - exception/error mapping,
 - thread or actor affinity,
@@ -187,16 +187,16 @@ adapter or schema, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects platform API calls without permission and capability records.
+Uniform rejects platform API calls without permission and capability records.
 
-Gravity rejects hidden background execution and network work.
+Uniform rejects hidden background execution and network work.
 
-Gravity rejects unchecked platform nulls, exceptions, callbacks, and lifecycle
+Uniform rejects unchecked platform nulls, exceptions, callbacks, and lifecycle
 state.
 
-Gravity rejects UI updates that ignore platform thread or actor requirements.
+Uniform rejects UI updates that ignore platform thread or actor requirements.
 
-Gravity rejects local storage and sync without schemas and migration policy.
+Uniform rejects local storage and sync without schemas and migration policy.
 
 ## Conformance Criteria
 

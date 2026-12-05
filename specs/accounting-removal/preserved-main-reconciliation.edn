@@ -1,4 +1,4 @@
-{:kind :gravity/preserved-accounting-evidence-main-reconciliation
+{:kind :uniform/preserved-accounting-evidence-main-reconciliation
  :authority :historical-disposition-evidence-only
  :assessed-main "32fe90b1e6a41df5a4083d0abe3917e0cb2643e1"
  :assessed-main-tree "b95a59281e71f741a91e6d93275fd055f8b6c962"

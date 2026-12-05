@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D3 is the canonical glossary and concept graph for Gravity. Later documents use these terms with the meanings defined here. When a later document needs a narrower meaning, it must name the narrower context explicitly instead of silently redefining a core term.
+D3 is the canonical glossary and concept graph for Uniform. Later documents use these terms with the meanings defined here. When a later document needs a narrower meaning, it must name the narrower context explicitly instead of silently redefining a core term.
 
 The model exists to keep the project from collapsing distinct concepts such as profile and target, effect and capability, runtime and backend, syntax object and source form, safe code and verified code, or artifact and file.
 
 ## Concept Graph
 
-Gravity concepts are related as follows:
+Uniform concepts are related as follows:
 
 ```text
 source bytes
@@ -23,7 +23,7 @@ source bytes
   -> core AST
   -> typed/effected/profile-valid core
   -> safety-checked core
-  -> Gravity MIR
+  -> Uniform MIR
   -> domain IRs
   -> target artifacts
   -> runtime execution or static consumption
@@ -36,7 +36,7 @@ The graph is directed. A backend may not reinterpret source syntax. A runtime ma
 
 | Term | Meaning |
 | --- | --- |
-| Gravity program | One or more namespaces plus package metadata, profile declarations, effects, capabilities, dependencies, and build policy. |
+| Uniform program | One or more namespaces plus package metadata, profile declarations, effects, capabilities, dependencies, and build policy. |
 | Source bytes | The bytes read from source files before tokenization or decoding. |
 | Source form | Reader-visible Lisp data before macro expansion. |
 | Syntax object | Source form plus source location, namespace context, metadata, hygiene context, compile phase, profile context, and generated-origin chain. |
@@ -54,7 +54,7 @@ The graph is directed. A backend may not reinterpret source syntax. A runtime ma
 | Grant | Concrete capability authorization from package manifest, deployment policy, build policy, or operator authorization. |
 | Safety mode | Namespace or package safety policy such as `:safe`, `:safe-optimized`, `:audited-unsafe`, `:systems`, or `:trusted-runtime`. |
 | Unsafe island | Explicit region of code whose preconditions, postconditions, effects, capabilities, invariants, owner, review status, and safe boundary are recorded in an audit artifact. |
-| Gravity MIR | Target-independent, typed, effect-annotated, profile-valid IR used for optimization, verification, and lowering. |
+| Uniform MIR | Target-independent, typed, effect-annotated, profile-valid IR used for optimization, verification, and lowering. |
 | Domain IR | Specialized IR with a semantic anchor to typed core or MIR, such as EFIR, schema IR, workflow graph IR, AI agent IR, query IR, HDL IR, UI IR, or GPU IR. |
 | Artifact | Typed output with provenance. Examples: binary, library, object file, schema, workflow graph, AI manifest, proof certificate, diagnostic bundle, benchmark report, SBOM, or generated documentation. |
 | Provenance | Links that explain which source, compiler, package graph, pass contracts, profile, target, effects, capabilities, and policies produced an artifact. |
@@ -65,8 +65,8 @@ The graph is directed. A backend may not reinterpret source syntax. A runtime ma
 | Replay record | Durable record of nondeterministic workflow or AI decisions needed for replay and audit. |
 | Human-review effect | Canonical `:ai/human-review` effect for human decision points in AI, workflow, tooling, shell, package, deployment, and other privileged actions. Approval, denial, repair request, escalation, timeout, and revocation are possible human-review outcomes, not independent capability grants. |
 | Proof certificate | Machine-checkable evidence for safety, approximation, rewrite, optimization, pass correctness, or artifact provenance. |
-| Seed compiler | Initial implementation used to bootstrap Gravity before components become self-hosted. |
-| Self-hosted component | Compiler, build, package, standard-library, or tool component implemented in Gravity and validated through bootstrap equivalence. |
+| Seed compiler | Initial implementation used to bootstrap Uniform before components become self-hosted. |
+| Self-hosted component | Compiler, build, package, standard-library, or tool component implemented in Uniform and validated through bootstrap equivalence. |
 
 ## Term Distinctions
 
@@ -76,15 +76,15 @@ Effect is not capability. An effect is what code does. A capability is authority
 
 Runtime is not backend. A backend emits target artifacts. A runtime provides execution support. The LLVM backend may emit a native artifact that links no runtime, minimal runtime, or a capability-enforcement runtime depending on profile and target.
 
-Safe is not proved-correct. Safe Gravity means no undefined behavior in the specified safety model. It does not mean the program implements the user's intended business logic.
+Safe is not proved-correct. Safe Uniform means no undefined behavior in the specified safety model. It does not mean the program implements the user's intended business logic.
 
 Artifact is not file. A file may store an artifact, but artifact identity includes kind, schema, source hash, compiler identity, profile, target, effects, capabilities, safety status, and provenance.
 
 Macro is not text substitution. A macro transforms syntax objects and must preserve hygiene, source spans, generated-origin metadata, and profile legality.
 
-Portable is not universal. A portable construct is portable across the profiles and targets it declares, not across all possible Gravity outputs.
+Portable is not universal. A portable construct is portable across the profiles and targets it declares, not across all possible Uniform outputs.
 
-Hosted is not default. Hosted features such as reflection, dynamic loading, host exceptions, and managed memory do not define core Gravity behavior.
+Hosted is not default. Hosted features such as reflection, dynamic loading, host exceptions, and managed memory do not define core Uniform behavior.
 
 Unsafe is not untracked. Unsafe code is explicitly tracked and audited; untracked unsoundness is rejected.
 
@@ -102,7 +102,7 @@ Compiler and tools should use concept records when exchanging metadata:
  :declared-effects [:io/write :network/http]
  :required-capabilities [:io/stdout :http/client]
  :safety :safe
- :source-span "src/main.gravity:1:1"}
+ :source-span "src/main.uform:1:1"}
 ```
 
 ```clojure
@@ -111,7 +111,7 @@ Compiler and tools should use concept records when exchanging metadata:
  :profile :distributed
  :target :workflow-graph
  :source-hash "sha256:..."
- :compiler "gravity-0.4"
+ :compiler "uniform-0.4"
  :effects [:workflow/event :time/read :network/http]
  :capabilities [:http/client]
  :provenance [:macro-expansion :typed-core :workflow-ir :artifact-emission]}

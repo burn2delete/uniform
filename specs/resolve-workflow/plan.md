@@ -3,7 +3,7 @@
 Select one unresolved task from the existing [implementation ledger](tasks.md#implementation-tasks)
 and reconcile this plan against [spec.md](spec.md). Preserve the original
 transfer plan below and the separate frozen owner-verification package.
-Resolve the current owning Gravity implementation, Clojure transport and actual
+Resolve the current owning Uniform implementation, Clojure transport and actual
 callers from the [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md)
 before selecting edits; a compatibility index is not full name analysis.
 
@@ -95,7 +95,7 @@ Available P namespace and compiled macro bindings precede P invocation; final ge
 
 ### Evidence scope and current implementation inspection
 
-Selected static inspection finds actual hosted lexical/local/alias/core branches and namespace checks, alongside stage0 import placeholders, flattened compatibility scopes and artifact projections containing assigned complete/acyclic/passed values. The Gravity resolution module has real scope ancestry, candidate selection, visibility/cycle/target/capability refusals and module-premise consumption within its declared SH06 subset. Its compatibility facade disclaims authoritative credit. These are partial implementations, not proof of full L3/C5 behavior; general formatting-invariant identity and complete current composition remain unassessed.
+Selected static inspection finds actual hosted lexical/local/alias/core branches and namespace checks, alongside stage0 import placeholders, flattened compatibility scopes and artifact projections containing assigned complete/acyclic/passed values. The Uniform resolution module has real scope ancestry, candidate selection, visibility/cycle/target/capability refusals and module-premise consumption within its declared SH06 subset. Its compatibility facade disclaims authoritative credit. These are partial implementations, not proof of full L3/C5 behavior; general formatting-invariant identity and complete current composition remain unassessed.
 
 All five Resolve tasks and the existing shared tasks remain Open. Preserve the frozen owner-source-Core verification package unchanged; it does not close full namespace, visibility, graph or profile scope. Reuse the four shared Auth/Effects/Build/Evolution criteria verbatim. The two restored profile74 predicates retain only their frozen source-operation/role/dependency review; later clauses, whole-facet entailment, current composition and implementation acceptance remain pending. No compiler/native/provider/callback/device/probe/replay/migration/private-store/signing/publication execution, reviewer wake, chat message, merge or stopped-handoff retry is performed.
 
@@ -453,8 +453,8 @@ change needs explicit review, not positional renumbering.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

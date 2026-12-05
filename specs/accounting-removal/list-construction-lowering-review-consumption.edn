@@ -1,6 +1,6 @@
 {:production-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :file-sha256
    "2bccc04debd00b13d4cc4fd472f3923440fac378c6f30503b24f289209b05774",
    :definitions
@@ -37,7 +37,7 @@
      :historical-identical false,
      :historical-arguments [arguments],
      :semantic-equivalence :not-inferred}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :file-sha256
    "b1fbd10e61b2ed8e66e813be69ccbe7ad4808a4c62aa71d9fd0269ac03f95529",
    :definitions
@@ -62,7 +62,7 @@
      :historical-identical false,
      :historical-arguments nil,
      :semantic-equivalence :not-inferred}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :file-sha256
    "f12fd8cbcf91e35a2d9cf531875be228b809249630238c5c79bc5f7da145aeb4",
    :definitions
@@ -100,7 +100,7 @@
  :inert-corruption-refusals 15,
  :verified-paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :entry "100644 blob 9f50f2223660e769d6b478c2e00e82d74d041f29",
    :sha256
    "d14bd4e3392c0147e9ef0eb60540b059d6cbab79558ad9d62c1bb5f3c305e7ce"}
@@ -163,13 +163,13 @@
   :runtime-List-shape-and-member-identity
   :original-definitions-retained-unexecuted,
   :bad-cases
-  [(assoc-in wide [:element-types 0] :gravity.type/unknown)
-   (assoc-in wide [:element-types 1024] :gravity.type/unknown)
-   (assoc-in wide [:element-types 1024] :gravity.type/never)
+  [(assoc-in wide [:element-types 0] :uniform.type/unknown)
+   (assoc-in wide [:element-types 1024] :uniform.type/unknown)
+   (assoc-in wide [:element-types 1024] :uniform.type/never)
    (assoc wide :shape :unknown)
    (assoc wide :extra :forged)
    (assoc wide :element-types (apply list (:element-types wide)))
-   {:kind :gravity.type/map,
+   {:kind :uniform.type/map,
     :shape :literal,
     :member-types (:element-types wide)}],
   :positive-wide-types
@@ -179,12 +179,12 @@
     (vec
      (repeat
       1025
-      {:kind :gravity.type/set,
+      {:kind :uniform.type/set,
        :shape :homogeneous,
-       :element-type :gravity.type/symbol})))
-   {:kind :gravity.type/map,
+       :element-type :uniform.type/symbol})))
+   {:kind :uniform.type/map,
     :shape :literal,
-    :member-types (vec (repeat 1026 :gravity.type/string))}],
+    :member-types (vec (repeat 1026 :uniform.type/string))}],
   :three-owner-refusal-assertions
   :C7-derive-emitter-validator-typed-lowering-retained,
   :outer-typed-lowering-allowances-and-exact-one-short-tests
@@ -204,7 +204,7 @@
   :all-other-parent-production-tests-fixtures-and-modes :identical,
   :exact-delta
   {:modified
-   ["bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"],
+   ["bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"],
    :added
    ["specs/accounting-removal/list-construction-lowering-controls-census.edn"
     "specs/accounting-removal/list-construction-lowering-controls.md"]}},
@@ -257,7 +257,7 @@
  :result :pass-in-exact-source-data-scope,
  :historical-tree "f8440ffcf2d2fa7e2f898178ee299ac64ef59d32",
  :fixture-file
- "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+ "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
  :kind :List-lowering-independent-review-consumption,
  :runtime-projection-helper
  {:name typed-catch-runtime-projection,
@@ -277,7 +277,7 @@
   "c643697d88ede2e9175f625823e6af431b35623390840bb6b952c0edf75c8120",
   :whole-original-body-preserved true,
   :all-parent-assertion-source-count 6,
-  :name current-gravity-list-construction-lowering-development-kernel,
+  :name current-uniform-list-construction-lowering-development-kernel,
   :raw-edits
   [["(invoke 'p15-s23-lc-type-work [bad] 65536)"
     "(invoke 'p15-s23-lc-validate-types [bad])"]

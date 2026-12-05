@@ -1,16 +1,16 @@
-{:artifact :gravity/stage0-runtime-observability-proof
+{:artifact :uniform/stage0-runtime-observability-proof
  :task "P08-T06"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.gravity"
- :artifact-kind :gravity/stage0-runtime-observability-artifact
+ :command "clojure -M:uniform runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.uform"
+ :artifact-kind :uniform/stage0-runtime-observability-artifact
  :artifact-id "sha256:2a4c0a7bba2fbf747726f96bf0595af10a6b950d1fd9e5f2a4376d18489d5dc4"
  :input-artifact "sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9"
- :input-artifact-kind :gravity/stage0-ai-repl-ffi-capability-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-observability.gravity"
+ :input-artifact-kind :uniform/stage0-ai-repl-ffi-capability-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-observability.uform"
  :rejected-fixture-globs
- ["bootstrap/clojure/fixtures/rejected/runtime-r12-*.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r12-*.uform"]
  :required-diagnostic-ids
  ["R12-SINK" "R12-SCHEMA" "R12-SOURCE" "R12-SECRET"
   "R12-SEMANTICS" "R12-SAMPLING" "R12-REPLAY" "R12-BUNDLE"

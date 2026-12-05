@@ -1,12 +1,12 @@
-{:schema :gravity/sh09-authenticated-compiler-read-fixture-v1
+{:schema :uniform/sh09-authenticated-compiler-read-fixture-v1
  :module-profile :meta
  :module-effects [:compiler/read-ir]
  :module-capabilities [:compiler/ir-read]
  :authority-context
- {:artifact :gravity/sh09-compiler-read-authority-context
+ {:artifact :uniform/sh09-compiler-read-authority-context
   :schema-version 1
   :occurrence
-  {:artifact :gravity/sh09-compiler-read-occurrence
+  {:artifact :uniform/sh09-compiler-read-occurrence
    :call-core-node-id
    "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
    :callee-function-syntax-id
@@ -16,7 +16,7 @@
   :package-capabilities #{:compiler/ir-read}
   :deployment-capabilities #{:compiler/ir-read}
   :provider
-  {:id :gravity.compiler/read-only-ir
+  {:id :uniform.compiler/read-only-ir
    :effects #{:compiler/read-ir}
    :capabilities #{:compiler/ir-read}
    :profiles #{:meta}
@@ -24,9 +24,9 @@
    :phases #{:build}}
   :grant
   {:id :sh09-authenticated-compiler-read
-   :principal gravity.self-hosting.sh09.compiler-read
+   :principal uniform.self-hosting.sh09.compiler-read
    :capability :compiler/ir-read
-   :provider :gravity.compiler/read-only-ir
+   :provider :uniform.compiler/read-only-ir
    :phase :build
    :scope
    {:ir-level :typed-core

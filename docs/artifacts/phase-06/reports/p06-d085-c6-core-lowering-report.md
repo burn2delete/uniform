@@ -18,14 +18,14 @@ Status: complete (stage0 C6 AST and core lowering document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c6-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c6-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d085-c6-core-lowering-proof.edn`
 
 The `compiler-c6-lowering` command emits
-`:gravity/stage0-c6-core-lowering-artifact` from the C5 namespace analysis
+`:uniform/stage0-c6-core-lowering-artifact` from the C5 namespace analysis
 artifact. It contains a core AST module, core-node table, surface-to-core map,
 desugaring trace, evaluation-order records, domain-boundary records, core
 verifier report, versioned lowering-rule invalidation record, conformance
@@ -34,13 +34,13 @@ results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity
+clojure -M:uniform compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c6-core-lowering-artifact,
+{:kind :uniform/stage0-c6-core-lowering-artifact,
  :task "P06-D085",
  :status :complete,
  :core-nodes 53,

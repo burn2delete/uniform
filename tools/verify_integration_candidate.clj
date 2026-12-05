@@ -14,7 +14,7 @@
            [java.util Comparator]
            [java.util.concurrent TimeUnit]))
 
-(def schema :gravity/integration-fresh-verification-receipt-v1)
+(def schema :uniform/integration-fresh-verification-receipt-v1)
 (def ^:private oid-pattern #"[0-9a-f]{40,64}")
 (def ^:private progress-max-bytes (* 32 1024))
 (def ^:private telemetry-history-limit 32)
@@ -41,13 +41,13 @@
 (def verification-commands
   [full-suite-command
    ["clojure" "-Srepro" "-Sforce" "-M"
-    "tools/validate_gravity_docs.clj"]
+    "tools/validate_uniform_docs.clj"]
    ["clojure" "-Srepro" "-Sforce" "-M"
     "tools/validate_full_language_roadmap.clj"]
    ["clojure" "-Srepro" "-Sforce" "-M"
     "tools/validate_workstream_governance.clj"]
    ["clojure" "-Srepro" "-Sforce" "-M:test" "--namespace"
-    "gravity.self-hosting.sh01-language-boundary-test"]])
+    "uniform.self-hosting.sh01-language-boundary-test"]])
 
 (defn failure
   ([code message] (failure code message {}))
@@ -130,7 +130,7 @@
           (let [record (edn/read-string
                         (String. bytes java.nio.charset.StandardCharsets/UTF_8))]
             (when (and (map? record)
-                       (= :gravity/fresh-verification-progress-v1
+                       (= :uniform/fresh-verification-progress-v1
                           (:schema record))
                        (integer? (:sequence record))
                        (not (neg? (:sequence record)))
@@ -214,10 +214,10 @@
   [command]
   (cond
     (= command full-suite-command) :full-suite
-    (= (last command) "tools/validate_gravity_docs.clj") :document-gate
+    (= (last command) "tools/validate_uniform_docs.clj") :document-gate
     (= (last command) "tools/validate_full_language_roadmap.clj") :roadmap-gate
     (= (last command) "tools/validate_workstream_governance.clj") :governance-gate
-    (= (last command) "gravity.self-hosting.sh01-language-boundary-test")
+    (= (last command) "uniform.self-hosting.sh01-language-boundary-test")
     :language-boundary-gate
     :else :process))
 
@@ -302,7 +302,7 @@
                                   started)]
     (-> result
         (dissoc :last-phase)
-        (assoc :schema :gravity/fresh-verification-observability-v1
+        (assoc :schema :uniform/fresh-verification-observability-v1
                :command-phase (command-phase command)
                :progress-source (when progress-path :fresh-child-progress-file)
                :memory-source (when (:rss-high-water-bytes result) :ps-rss)
@@ -314,11 +314,11 @@
    (let [started (System/nanoTime)
          progress-path
          (when (= command full-suite-command)
-           (.resolve ^Path directory ".gravity-fresh-progress.edn"))
+           (.resolve ^Path directory ".uform-fresh-progress.edn"))
          environment
          (cond-> environment
            progress-path
-           (assoc "GRAVITY_FRESH_PROGRESS_FILE" (str progress-path)))
+           (assoc "UNIFORM_FRESH_PROGRESS_FILE" (str progress-path)))
          telemetry-state
          (atom {:phase-history []
                 :sample-count 0
@@ -481,7 +481,7 @@
             (throw (failure "INTEGRATION-FRESH-RECEIPT-EXISTS"
                             "candidate receipt already exists; fresh verification will not resume or overwrite it"
                             {:path (str absolute-receipt)})))
-        temporary (Files/createTempDirectory "gravity-integration-fresh-"
+        temporary (Files/createTempDirectory "uniform-integration-fresh-"
                                              (make-array FileAttribute 0))
         candidate-index (.resolve temporary "candidate.index")
         export (.resolve temporary "candidate")
@@ -548,7 +548,7 @@
                    :symlink-boundary-checked true}
                    :results results
                    :observability
-                   {:schema :gravity/fresh-verification-observability-v1
+                   {:schema :uniform/fresh-verification-observability-v1
                     :authoritative? false
                     :commands (mapv #(select-keys % [:command :telemetry])
                                     results)}

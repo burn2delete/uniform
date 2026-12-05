@@ -9,10 +9,10 @@ This report covers `P14-D190` through `P14-D202`.
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/conformance-system.gravity`
-- `bootstrap/clojure/fixtures/rejected/conformance-test*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/conformance-system.uform`
+- `bootstrap/clojure/fixtures/rejected/conformance-test*.uform`
 - `docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn`
 
 ## Coverage Summary
@@ -40,10 +40,10 @@ $ clojure -M:test
 Ran 114 tests containing 7478 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.gravity > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
+$ clojure -M:uniform conformance-system bootstrap/clojure/fixtures/accepted/conformance-system.uform > docs/artifacts/phase-14/conformance/stage0-p14-conformance-system-proof.edn
 ```
 
-The persisted artifact parses as `:gravity/stage0-conformance-system-artifact` with 13 documents, 87 diagnostics, and capability proof status `:complete`.
+The persisted artifact parses as `:uniform/stage0-conformance-system-artifact` with 13 documents, 87 diagnostics, and capability proof status `:complete`.
 
 ## Residual Risks
 

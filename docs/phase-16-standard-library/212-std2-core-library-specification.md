@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.core` is the portable library layer available to every Gravity program unless a profile explicitly starts from a smaller kernel.
+`uniform.core` is the portable library layer available to every Uniform program unless a profile explicitly starts from a smaller kernel.
 It exposes pure operations over values, functions, metadata, equality, options, results, errors, symbols, keywords, booleans, predicates, and basic control helpers.
 It does not own the primitive special forms; those are defined by the core language documents.
 It provides the library names and protocols that ordinary code uses after reader, macro expansion, type checking, effect checking, and profile validation.
@@ -18,7 +18,7 @@ All behavior must be deterministic except where the caller passes an explicitly 
 
 ## Requirements
 
-- `gravity.core` MUST be available in `:core`, `:meta`, `:hosted`, `:native`, `:firmware`, `:kernel`, `:hardware`, `:gpu`, and `:formal` unless an export states a narrower profile set.
+- `uniform.core` MUST be available in `:core`, `:meta`, `:hosted`, `:native`, `:firmware`, `:kernel`, `:hardware`, `:gpu`, and `:formal` unless an export states a narrower profile set.
 - Core exports MUST be pure unless their type explicitly accepts an effectful function argument.
 - Equality, ordering, hash, truth, nil-like absence, option, result, and error values MUST have stable semantics across profiles.
 - Core functions MUST NOT read time, randomness, filesystem, network, process state, thread state, model providers, database connections, or host globals.
@@ -27,7 +27,7 @@ All behavior must be deterministic except where the caller passes an explicitly 
 - Any partial operation MUST expose a checked alternative that returns a `Result` or emits a deterministic diagnostic at compile time when statically known invalid.
 - Metadata operations MUST preserve source spans and syntax metadata when applied to syntax objects.
 - Core protocols MUST be explicit enough for compiler specialization and conformance testing.
-- Numeric, collection, text, memory, platform, and AI behavior MUST be delegated to their own modules rather than folded into `gravity.core`.
+- Numeric, collection, text, memory, platform, and AI behavior MUST be delegated to their own modules rather than folded into `uniform.core`.
 
 ## Module Surface
 
@@ -44,12 +44,12 @@ All behavior must be deterministic except where the caller passes an explicitly 
 
 ## Binary Value Inequality
 
-For operands with applicable Gravity binary value equality, `(not= left right)`
+For operands with applicable Uniform binary value equality, `(not= left right)`
 returns the Bool complement of `(= left right)`. Both operands follow ordinary
 L2 evaluation left to right, exactly once; their effects are preserved, and a
 control transfer aborts invocation. Inequality does not introduce an equality
 domain, coercion, identity comparison or variadic rule, nor does it evaluate
-stored payloads beyond the applicable equality contract. `gravity.core` owns
+stored payloads beyond the applicable equality contract. `uniform.core` owns
 this operation; numeric, collection, profile, target, effect, capability and
 safety requirements remain with their governing contracts.
 
@@ -61,7 +61,7 @@ collections are not implicitly nil; the query does not unwrap Option or Result
 values. Its operand follows ordinary L2 evaluation exactly once; operand
 effects are preserved, and a control transfer aborts invocation. The query
 does not evaluate stored payloads, mutate the value or itself construct a
-collection. `gravity.core` owns this predicate. Flow-typing and representation
+collection. `uniform.core` owns this predicate. Flow-typing and representation
 policies are not selected here; existing profile, target, effect, capability
 and safety legality requirements still apply.
 
@@ -73,7 +73,7 @@ evaluated values. This is Bool-family classification, not a truthiness test or
 coercion. Its operand follows ordinary L2 evaluation exactly once; operand
 effects are preserved, and a control transfer aborts invocation. The query
 does not evaluate stored payloads, mutate the value or itself construct a
-collection. `gravity.core` owns this predicate. Flow-typing and representation
+collection. `uniform.core` owns this predicate. Flow-typing and representation
 policies are not selected here; existing profile, target, effect, capability
 and safety legality requirements still apply.
 
@@ -88,7 +88,7 @@ resolution and evaluation precede classification; a quoted qualified Symbol
 remains inert DATA and grants no binding, call, macro or capability authority.
 The query does not coerce String or Keyword spelling, unwrap syntax objects,
 evaluate stored payloads, mutate the value or itself construct a collection.
-`gravity.core` owns this predicate. Flow-typing and representation policies
+`uniform.core` owns this predicate. Flow-typing and representation policies
 are not selected here; existing profile, target, effect, capability and safety
 legality requirements still apply.
 
@@ -101,7 +101,7 @@ operand effects are preserved, and a control transfer aborts invocation.
 Classification does not evaluate stored payloads, mutate the value or itself
 allocate a collection. Keyword-like spelling does not make a String or Symbol
 a Keyword. A qualified Keyword is still a value, not a namespace binding
-or capability grant. `gravity.core` owns this predicate; existing profile,
+or capability grant. `uniform.core` owns this predicate; existing profile,
 target, effect, capability and safety legality requirements still apply.
 
 ## Dependencies
@@ -118,7 +118,7 @@ target, effect, capability and safety legality requirements still apply.
 
 ```clojure
 (ns sample.logic
-  (:require [gravity.core :as g])
+  (:require [uniform.core :as g])
   (:profile :core))
 
 (defn normalize-result [value]
@@ -136,7 +136,7 @@ If the function read a file, the effect checker would reject the `:core` compila
 - `:core` receives all pure exports.
 - `:hardware` receives only exports that do not require allocation, dynamic vars, exception objects, or runtime dispatch.
 - `:firmware` and `:kernel` receive metadata and error helpers only when representation is statically bounded.
-- `:native` and `:hosted` may use richer error records and host-efficient implementations while preserving observable Gravity semantics.
+- `:native` and `:hosted` may use richer error records and host-efficient implementations while preserving observable Uniform semantics.
 - `:distributed` may use core values inside workflow state only when the values are serializable by STD10.
 - `:ai` may use core values inside prompt, tool, and agent schemas only when taint and structured-output contracts are preserved.
 - `:meta` may use metadata and syntax helpers during macro expansion and compiler passes.
@@ -144,7 +144,7 @@ If the function read a file, the effect checker would reject the `:core` compila
 
 ## Outputs and Artifacts
 
-- `gravity.core` module manifest.
+- `uniform.core` module manifest.
 - Exported type and effect signatures for every core var.
 - Equality, hash, option, result, metadata, and error conformance fixtures.
 - Negative fixtures for host effects, hidden allocation in restricted profiles, partial unwrap misuse, and profile-illegal vars.
@@ -155,7 +155,7 @@ If the function read a file, the effect checker would reject the `:core` compila
 
 - `STD2001` when a core export performs an undeclared effect.
 - `STD2002` when a core API depends on host state.
-- `STD2003` when equality or hashing depends on target object identity instead of Gravity value semantics.
+- `STD2003` when equality or hashing depends on target object identity instead of Uniform value semantics.
 - `STD2004` when a partial unwrap is used without proof or checked handling.
 - `STD2005` when metadata manipulation drops source span data.
 - `STD2006` when a restricted profile receives an export that requires dynamic allocation or runtime dispatch.
@@ -170,8 +170,8 @@ If the function read a file, the effect checker would reject the `:core` compila
 - Symbol family classification preserves ordinary unary evaluation and transfers, distinguishes evaluated Symbols from other values without spelling coercion or syntax-object unwrapping, and neither evaluates stored payloads nor grants binding, call, macro or capability authority.
 - Keyword family classification preserves ordinary unary evaluation and transfers, distinguishes actual Keywords from other values regardless of keyword-like spelling, and neither evaluates payloads nor grants namespace or capability authority.
 - All exported functions have type, effect, allocation, error, profile, and stability metadata.
-- Equality and hash fixtures produce the same Gravity-level result across targets.
+- Equality and hash fixtures produce the same Uniform-level result across targets.
 - Restricted profiles reject dynamic vars, host-dependent errors, and unbounded allocation.
 - Optimizer rewrite rules preserve option, result, metadata, equality, and error semantics.
 - Formal profile tests can distinguish total APIs from checked partial APIs.
-- Self-hosting stages can use `gravity.core` without depending on a completed hosted runtime.
+- Self-hosting stages can use `uniform.core` without depending on a completed hosted runtime.

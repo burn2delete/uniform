@@ -16,16 +16,16 @@ Status: complete
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/capability-provider.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-capability-missing.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-provider-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/capability-provider.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-capability-missing.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-provider-*.uform`
 - `docs/artifacts/phase-01/providers/stage0-l15-document-coverage-proof.edn`
 
 ## Accepted Evidence
 
-The accepted `capability-provider.gravity` fixture is checked through the
+The accepted `capability-provider.uform` fixture is checked through the
 Clojure stage0 typed/effected core pass. It records the common provider
 machinery defined by L15 without claiming full runtime-provider boot,
 package-lock persistence, or platform integration.
@@ -73,13 +73,13 @@ The rejected fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/capability-provider.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/capability-provider.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -89,7 +89,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 19 tests containing 771 assertions.
 0 failures, 0 errors.

@@ -52,7 +52,7 @@ candidate; record the integration decision separately.
 
 ## Names, callers and compatibility
 
-New test namespace, if required: `gravity.reader-core-invocation-test`.
+New test namespace, if required: `uniform.reader-core-invocation-test`.
 New helper names describe invocation, source selection or envelope validation.
 No API or schema rename is planned. Inspect all added names in the candidate
 diff, including additions inside legacy files. Global legacy renaming is not a

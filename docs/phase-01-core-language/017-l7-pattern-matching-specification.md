@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L7 defines `match`, the core destructuring and branch selection form. Pattern matching is primitive because Gravity uses records, tagged unions, result values, schemas, workflow states, AI outputs, hardware states, and protocol data across profiles.
+L7 defines `match`, the core destructuring and branch selection form. Pattern matching is primitive because Uniform uses records, tagged unions, result values, schemas, workflow states, AI outputs, hardware states, and protocol data across profiles.
 
 Pattern matching must be analyzable. The compiler uses match structure for exhaustiveness, type narrowing, effect analysis, safety diagnostics, optimization, and target lowering.
 
@@ -27,7 +27,7 @@ Each pattern is checked against the scrutinee type. Each branch expression is ty
 
 ## Pattern Families
 
-Gravity supports these pattern families:
+Uniform supports these pattern families:
 
 - wildcard: `_`,
 - binding: `x`,

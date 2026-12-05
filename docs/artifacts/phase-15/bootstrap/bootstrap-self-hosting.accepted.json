@@ -2,29 +2,29 @@
   "bootstrap_provenance_record": {
     "artifact_id": "phase15-bootstrap-provenance",
     "auditor_query_index": {
-      "gravityc-stage3": [
-        "gravityc-stage2",
-        "gravityc-stage1",
-        "gravityc-stage0"
+      "uniformc-stage3": [
+        "uniformc-stage2",
+        "uniformc-stage1",
+        "uniformc-stage0"
       ]
     },
     "build_recipe_hash": "sha256:recipe-stage3",
     "builder_identity": "bootstrap-builder-001",
     "canonicalization": "canonical-json-v1",
-    "compiler_artifact_id": "gravityc-stage2",
+    "compiler_artifact_id": "uniformc-stage2",
     "compiler_hash": "sha256:compiler-stage2",
     "compiler_lineage_graph": [
       {
-        "artifact": "gravityc-stage3",
-        "compiled_by": "gravityc-stage2"
+        "artifact": "uniformc-stage3",
+        "compiled_by": "uniformc-stage2"
       },
       {
-        "artifact": "gravityc-stage2",
-        "compiled_by": "gravityc-stage1"
+        "artifact": "uniformc-stage2",
+        "compiled_by": "uniformc-stage1"
       },
       {
-        "artifact": "gravityc-stage1",
-        "compiled_by": "gravityc-stage0"
+        "artifact": "uniformc-stage1",
+        "compiled_by": "uniformc-stage0"
       }
     ],
     "conformance_report_links": [
@@ -69,7 +69,7 @@
       "backends": [
         ":c"
       ],
-      "compiler_owner": "gravity-reader-macro",
+      "compiler_owner": "uniform-reader-macro",
       "profiles": [
         ":core",
         ":meta"
@@ -82,7 +82,7 @@
         ":c",
         ":wasm"
       ],
-      "compiler_owner": "gravity-analyzer-mir",
+      "compiler_owner": "uniform-analyzer-mir",
       "profiles": [
         ":core",
         ":meta",
@@ -153,8 +153,8 @@
       "artifact_id": "phase15-bootstrap-strategy-accepted",
       "compiler_lineage": [
         {
-          "artifact": "gravityc-stage3",
-          "compiled_by": "gravityc-stage2"
+          "artifact": "uniformc-stage3",
+          "compiled_by": "uniformc-stage2"
         }
       ],
       "conformance_reports": [
@@ -166,13 +166,13 @@
         "phase15-stage2-stage3-equivalence"
       ],
       "locked_dependencies": [
-        "gravity-lock:stage3"
+        "uniform-lock:stage3"
       ],
       "produced_artifacts": [
-        "gravityc-stage0",
-        "gravityc-stage1",
-        "gravityc-stage2",
-        "gravityc-stage3"
+        "uniformc-stage0",
+        "uniformc-stage1",
+        "uniformc-stage2",
+        "uniformc-stage3"
       ],
       "release_gates": [
         ":conformance",
@@ -203,7 +203,7 @@
           "backends": [
             ":c"
           ],
-          "compiler_owner": "gravity-reader-macro",
+          "compiler_owner": "uniform-reader-macro",
           "profiles": [
             ":core",
             ":meta"
@@ -216,7 +216,7 @@
             ":c",
             ":wasm"
           ],
-          "compiler_owner": "gravity-analyzer-mir",
+          "compiler_owner": "uniform-analyzer-mir",
           "profiles": [
             ":core",
             ":meta",
@@ -279,7 +279,7 @@
     },
     "BOOT2": {
       "artifact_id": "phase15-seed-compiler-manifest",
-      "bootstrap_backend_artifact": "gravityc-seed-c-backend",
+      "bootstrap_backend_artifact": "uniformc-seed-c-backend",
       "conformance_report": "seed-language-compiler-backend-subset",
       "diagnostics": [
         "BOOT2001",
@@ -446,7 +446,7 @@
       },
       "document": "BOOT5",
       "matrix_change_record": {
-        "linked_artifact": "gravityc-stage3",
+        "linked_artifact": "uniformc-stage3",
         "version": "2026-06-24.phase15"
       },
       "profile_compliance_reports": {
@@ -502,8 +502,8 @@
       "build_recipe": "bootstrap-recipe-stage3",
       "compiler_lineage": [
         {
-          "artifact": "gravityc-stage3",
-          "compiled_by": "gravityc-stage2"
+          "artifact": "uniformc-stage3",
+          "compiled_by": "uniformc-stage2"
         }
       ],
       "diverse_rebuild_report": {
@@ -520,7 +520,7 @@
         "toolchain": "diverse-c-bootstrap"
       },
       "locked_dependencies": [
-        "gravity-lock:stage3"
+        "uniform-lock:stage3"
       ],
       "network_policy": "disabled-after-dependency-fetch",
       "rebuild_comparison_report": {
@@ -548,7 +548,7 @@
       ],
       "artifact_id": "phase15-stage-equivalence-report",
       "compared_artifacts": [
-        "gravityc-stage3",
+        "uniformc-stage3",
         "stdlib-core-stage3",
         "diagnostic-bundle-stage3"
       ],
@@ -560,8 +560,8 @@
         ":ir-modulo-ids",
         ":accepted-delta"
       ],
-      "compiler_a": "gravityc-stage2",
-      "compiler_b": "gravityc-stage3",
+      "compiler_a": "uniformc-stage2",
+      "compiler_b": "uniformc-stage3",
       "conformance_report": "stage3-supported-feature-conformance",
       "diagnostic_comparison_report": "stable-code-and-span-comparison",
       "document": "BOOT7",
@@ -578,29 +578,29 @@
     "BOOT8": {
       "artifact_id": "phase15-bootstrap-provenance",
       "auditor_query_index": {
-        "gravityc-stage3": [
-          "gravityc-stage2",
-          "gravityc-stage1",
-          "gravityc-stage0"
+        "uniformc-stage3": [
+          "uniformc-stage2",
+          "uniformc-stage1",
+          "uniformc-stage0"
         ]
       },
       "build_recipe_hash": "sha256:recipe-stage3",
       "builder_identity": "bootstrap-builder-001",
       "canonicalization": "canonical-json-v1",
-      "compiler_artifact_id": "gravityc-stage2",
+      "compiler_artifact_id": "uniformc-stage2",
       "compiler_hash": "sha256:compiler-stage2",
       "compiler_lineage_graph": [
         {
-          "artifact": "gravityc-stage3",
-          "compiled_by": "gravityc-stage2"
+          "artifact": "uniformc-stage3",
+          "compiled_by": "uniformc-stage2"
         },
         {
-          "artifact": "gravityc-stage2",
-          "compiled_by": "gravityc-stage1"
+          "artifact": "uniformc-stage2",
+          "compiled_by": "uniformc-stage1"
         },
         {
-          "artifact": "gravityc-stage1",
-          "compiled_by": "gravityc-stage0"
+          "artifact": "uniformc-stage1",
+          "compiled_by": "uniformc-stage0"
         }
       ],
       "conformance_report_links": [
@@ -639,7 +639,7 @@
     ],
     "artifact_id": "phase15-stage-equivalence-report",
     "compared_artifacts": [
-      "gravityc-stage3",
+      "uniformc-stage3",
       "stdlib-core-stage3",
       "diagnostic-bundle-stage3"
     ],
@@ -651,8 +651,8 @@
       ":ir-modulo-ids",
       ":accepted-delta"
     ],
-    "compiler_a": "gravityc-stage2",
-    "compiler_b": "gravityc-stage3",
+    "compiler_a": "uniformc-stage2",
+    "compiler_b": "uniformc-stage3",
     "conformance_report": "stage3-supported-feature-conformance",
     "diagnostic_comparison_report": "stable-code-and-span-comparison",
     "document": "BOOT7",
@@ -671,7 +671,7 @@
   "phase": "15",
   "seed_compiler_manifest": {
     "artifact_id": "phase15-seed-compiler-manifest",
-    "bootstrap_backend_artifact": "gravityc-seed-c-backend",
+    "bootstrap_backend_artifact": "uniformc-seed-c-backend",
     "conformance_report": "seed-language-compiler-backend-subset",
     "diagnostics": [
       "BOOT2001",
@@ -769,7 +769,7 @@
     },
     "document": "BOOT5",
     "matrix_change_record": {
-      "linked_artifact": "gravityc-stage3",
+      "linked_artifact": "uniformc-stage3",
       "version": "2026-06-24.phase15"
     },
     "profile_compliance_reports": {
@@ -825,8 +825,8 @@
     "build_recipe": "bootstrap-recipe-stage3",
     "compiler_lineage": [
       {
-        "artifact": "gravityc-stage3",
-        "compiled_by": "gravityc-stage2"
+        "artifact": "uniformc-stage3",
+        "compiled_by": "uniformc-stage2"
       }
     ],
     "diverse_rebuild_report": {
@@ -843,7 +843,7 @@
       "toolchain": "diverse-c-bootstrap"
     },
     "locked_dependencies": [
-      "gravity-lock:stage3"
+      "uniform-lock:stage3"
     ],
     "network_policy": "disabled-after-dependency-fetch",
     "rebuild_comparison_report": {

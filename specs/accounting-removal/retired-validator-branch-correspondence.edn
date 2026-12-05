@@ -1,5 +1,5 @@
 {:path
- "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+ "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
  :source-pins
  {:historical-sha256
   "e5970116147c0acc0ee13e6b90d36b27fd9ca5342c658214b5c808d0f024b75e",
@@ -19,7 +19,7 @@
  :execution
  {:mode :Git-Clojure-inert-reader-text-only,
   :read-eval false,
-  :Gravity-executed false,
+  :Uniform-executed false,
   :Bootstrap-loaded false,
   :genuine-owner-controls :UNRUN},
  :interpretation
@@ -119,7 +119,7 @@
    [{:at [3 2 2 2 2 2 2 1],
      :historical
      [cold-type
-      {:kind :gravity.type/vector,
+      {:kind :uniform.type/vector,
        :shape :literal,
        :element-types (get scanned :types)}
       actual
@@ -132,7 +132,7 @@
       (+ used 0)],
      :main
      [cold-type
-      {:kind :gravity.type/vector,
+      {:kind :uniform.type/vector,
        :shape :literal,
        :element-types (get scanned :types)}
       actual

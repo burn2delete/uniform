@@ -8,13 +8,13 @@ Base: `7d008ac94ddc7d0bad78354317035e87ff4889cb`, tree
 These initial-base observations are historical. The current-base checks below
 supersede the catalog failures after the separately reviewed PR398 repair.
 
-`clojure -J-Xmx512m -M:dev-test --namespace gravity.c16-incremental-test`
+`clojure -J-Xmx512m -M:dev-test --namespace uniform.c16-incremental-test`
 passed on the pristine base: 5 tests, 75 assertions, exit 0.
 
 On this initial base, the aggregate `-M:leaf-test` command exited 2 before tests with
 `S0LEAF-CATALOG-SURFACE`: its top-level discovery expects 50 tests but its
 reviewed catalog contains 48. The extra files are `native_syntax_invocation_test.clj`
-and `reader_invocation_test.clj`; both directly require `gravity.bootstrap`
+and `reader_invocation_test.clj`; both directly require `uniform.bootstrap`
 and are therefore not bootstrap-free leaves. Their proper routing/classification
 is a separate repair, not an exclusion or runner-policy change in this rename.
 The existing documented `-M:dev-test` explicit-resource lane remains usable.
@@ -35,11 +35,11 @@ change documentation only.
 
 | Command/check | Actual result |
 | --- | --- |
-| `clojure -J-Xmx512m -M:dev-test --namespace gravity.c16-incremental-test` | Exit 0; 6 tests, 80 assertions, no failures/errors |
-| `clojure -J-Xmx512m -M:dev-test --namespace gravity.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions, no failures/errors |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions, no failures/errors |
+| `clojure -J-Xmx512m -M:dev-test --namespace uniform.c16-incremental-test` | Exit 0; 6 tests, 80 assertions, no failures/errors |
+| `clojure -J-Xmx512m -M:dev-test --namespace uniform.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions, no failures/errors |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions, no failures/errors |
 | `clojure -J-Xmx256m -M tools/validate_clojure_loc.clj` | Exit 0; 2,026 source files, no baselined exceptions |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0; 240 documents, 19 phase indexes |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0; 240 documents, 19 phase indexes |
 | Focused Markdown scan | 5 ASCII files, 22 local links/anchors resolve |
 | `git diff --check` | Passed |
 
@@ -53,7 +53,7 @@ planning-ID implementation names.
 
 ## Initial planner and aggregate limitations
 
-The real `gravity.self-hosting.sh01-impact-test-planner/build-plan` ran on both
+The real `uniform.self-hosting.sh01-impact-test-planner/build-plan` ran on both
 pristine base and candidate for six selections: old helper, new helper, rename
 pair, facade, test, and the complete source/test transaction. Each selection ran
 with `:expand-dependants?` false and true. All 12 structured records match
@@ -62,8 +62,8 @@ byte-for-byte; no successful automatic selection is implied:
 - Eight requests fail closed with `SH01-IMPACT-UNOWNED`: the nested helper paths,
   their pair and the source/test transaction are unowned in the existing planner.
 - Four facade/test requests fail with `SH01-IMPACT-CATALOG` because
-  `gravity.self-hosting.mir-scalar-admission-test` and
-  `gravity.self-hosting.mir-source-snapshot-test` lack the existing planner's
+  `uniform.self-hosting.mir-scalar-admission-test` and
+  `uniform.self-hosting.mir-source-snapshot-test` lack the existing planner's
   non-slice classification. These baseline routing defects are not repaired here.
 
 The aggregate leaf catalog error data also match exactly before and after the
@@ -100,12 +100,12 @@ Fresh checks on that current base and composed candidate:
 
 | Command/check | Current result |
 | --- | --- |
-| Base `clojure -J-Xmx512m -M:leaf-test --namespace gravity.c16-incremental-test` | Exit 0; 5 tests, 75 assertions |
+| Base `clojure -J-Xmx512m -M:leaf-test --namespace uniform.c16-incremental-test` | Exit 0; 5 tests, 75 assertions |
 | Candidate same leaf command | Exit 0; 6 tests, 80 assertions |
-| Candidate `clojure -J-Xmx512m -M:leaf-test --namespace gravity.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions |
+| Candidate `clojure -J-Xmx512m -M:leaf-test --namespace uniform.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions |
 | Candidate language-boundary command above | Exit 0; 6 tests, 11 assertions |
 | Candidate source-size gate | Passed; 2,027 source files, no exceptions |
-| Candidate Gravity docs and focused links | Passed; 240 documents, 19 indexes; 5 files, 22 links/anchors |
+| Candidate Uniform docs and focused links | Passed; 240 documents, 19 indexes; 5 files, 22 links/anchors |
 | Whitespace and reviewed owned-blob comparison | Passed |
 
 The real leaf runner now validates its unchanged 48-entry catalog and executes
@@ -114,7 +114,7 @@ resolved, not waived. This is focused leaf execution, not all 48 test namespaces
 
 All 12 actual planner records again match byte-for-byte between pristine
 `d6d10012` and the composed candidate. Four facade/test requests now successfully
-plan `gravity.c16-incremental-test` in `:component-test-namespaces`, together with
+plan `uniform.c16-incremental-test` in `:component-test-namespaces`, together with
 291 self-hosting `:namespaces`; the two collections serve distinct routes. Those
 291 namespaces were planned, not executed. The prior four catalog refusals are
 resolved. Eight nested-helper/rename-pair/full-transaction requests still fail

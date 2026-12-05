@@ -6,7 +6,7 @@ Status: independently reviewed; draft publication and main integration pending.
 
 ## Contract and finite outcome
 
-The [MIR contract](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md)
+The [MIR contract](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md)
 and [MIR component roadmap](../../docs/component-roadmaps/mir.md) remain canonical.
 This bounded work package contributes regression evidence to `mir/3` and `mir/5`;
 it does not close either component row.

@@ -51,7 +51,7 @@ compiler layout is never a portable schema.
 ## ABI Schema
 
 ```clojure
-{:artifact :gravity/abi-schema
+{:artifact :uniform/abi-schema
  :name :PacketHeader
  :endian :little
  :align 4
@@ -86,15 +86,15 @@ variant id, missing fixture/proof, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects implicit host layout for stable binary schemas.
+Uniform rejects implicit host layout for stable binary schemas.
 
-Gravity rejects pointer layouts without lifetime and ownership policy.
+Uniform rejects pointer layouts without lifetime and ownership policy.
 
-Gravity rejects uninitialized padding in canonical or stable binary artifacts.
+Uniform rejects uninitialized padding in canonical or stable binary artifacts.
 
-Gravity rejects ABI compatibility claims without reference fixtures.
+Uniform rejects ABI compatibility claims without reference fixtures.
 
-Gravity rejects FFI bindings whose layout is not tied to a schema hash.
+Uniform rejects FFI bindings whose layout is not tied to a schema hash.
 
 ## Conformance Criteria
 

@@ -61,7 +61,7 @@
       ],
       "document": "BOOT4",
       "fixture": "docs/artifacts/phase-15/fixtures/bootstrap/accepted-bootstrap-self-hosting.json",
-      "governing_doc": "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md",
+      "governing_doc": "docs/phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md",
       "task_id": "P15-D206"
     },
     {

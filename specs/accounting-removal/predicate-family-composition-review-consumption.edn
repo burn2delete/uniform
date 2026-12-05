@@ -2063,22 +2063,22 @@
    :reason :whole-file-historical-current-boundary,
    :case
    [:historical-whole-file-misrepresented-as-current
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"]}
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"]}
   {:refused true,
    :reason :whole-file-historical-current-boundary,
    :case
    [:historical-whole-file-misrepresented-as-current
-    "bootstrap/gravity/src/gravity/effects.gravity"]}
+    "bootstrap/uniform/src/uniform/effects.uform"]}
   {:refused true,
    :reason :whole-file-historical-current-boundary,
    :case
    [:historical-whole-file-misrepresented-as-current
-    "bootstrap/gravity/p15_s23/emitter.gravity"]}
+    "bootstrap/uniform/p15_s23/emitter.uform"]}
   {:refused true,
    :reason :whole-file-historical-current-boundary,
    :case
    [:historical-whole-file-misrepresented-as-current
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"]}
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"]}
   {:refused true,
    :reason :complete-host-adapter-pin,
    :case
@@ -2122,7 +2122,7 @@
   :all-freshly-verified true,
   :current-whole-files
   [{:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :historical-sha256
     "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142",
     :current-sha256
@@ -2130,7 +2130,7 @@
     :base-sha256
     "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
     :whole-file-scope :historical-and-current-distinct}
-   {:path "bootstrap/gravity/src/gravity/effects.gravity",
+   {:path "bootstrap/uniform/src/uniform/effects.uform",
     :historical-sha256
     "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57",
     :current-sha256
@@ -2138,7 +2138,7 @@
     :base-sha256
     "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
     :whole-file-scope :historical-and-current-distinct}
-   {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+   {:path "bootstrap/uniform/p15_s23/emitter.uform",
     :historical-sha256
     "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637",
     :current-sha256
@@ -2147,7 +2147,7 @@
     "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
     :whole-file-scope :historical-and-current-distinct}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :historical-sha256
     "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
     :current-sha256
@@ -2187,7 +2187,7 @@
   :every-base-path-mode-blob-preserved true,
   :all-main-626-634-635-entries-preserved true,
   :paths
-  ["bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
    "specs/accounting-removal/predicate-family-controls-census.edn"
    "specs/accounting-removal/predicate-family-controls.md"]},
  :CI
@@ -2220,7 +2220,7 @@
   :late-invalid
   {:width 1025,
    :invalid-position 1024,
-   :invalid-type :gravity.type/unknown},
+   :invalid-type :uniform.type/unknown},
   :actual-C7-derive :source-definitions-retained-unexecuted,
   :coherent-lowering
   :operator-descriptor-plus-regenerated-call-fact-and-ledger},
@@ -2257,7 +2257,7 @@
  :host-adapters
  {:selected
   [{:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
     :name p15-s23-stage2-compiler-artifact-source-path,
     :arguments [],
     :form-sha256
@@ -2265,16 +2265,16 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
     :name c-backend-stage2-plan-emitter-source-rule!,
     :arguments
-    "Load and validate the Gravity-authored P15-S23 stage2 plan-emitter rule.\n\n  Runtime-derived C lowering is deliberately bound to this source rule rather\n  than silently reusing the Clojure stage0 plan emitter.  The returned rule\n  hash is path-neutral and is carried into manifests/provenance so the exact\n  Gravity rule set used for lowering is auditable.",
+    "Load and validate the Uniform-authored P15-S23 stage2 plan-emitter rule.\n\n  Runtime-derived C lowering is deliberately bound to this source rule rather\n  than silently reusing the Clojure stage0 plan emitter.  The returned rule\n  hash is path-neutral and is carried into manifests/provenance so the exact\n  Uniform rule set used for lowering is auditable.",
     :form-sha256
     "d1eed19d0704e5755af7b9d0ea82ef79ea397ecb3ebf7263de6e46957b3da112",
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
     :name p15-s23-stage2-compiler-artifact-plan,
     :arguments
     ([emitter artifact-source artifact-text]
@@ -2288,7 +2288,7 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
     :name p15-s23-stage2-runtime-execute-function,
     :arguments [runtime plan callee args],
     :form-sha256
@@ -2296,7 +2296,7 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :name invoke-c7,
     :arguments [function arguments],
     :form-sha256
@@ -2304,7 +2304,7 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
     :name leaf,
     :arguments [function & args],
     :form-sha256
@@ -2312,7 +2312,7 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :name runtime,
     :arguments {:engine :stage2-runtime-iteration-test},
     :form-sha256
@@ -2320,7 +2320,7 @@
     :complete-original-form-unchanged true,
     :executed false}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :name typed-catch-runtime-projection,
     :arguments [],
     :form-sha256
@@ -2329,43 +2329,43 @@
     :executed false}],
   :all-unchanged true,
   :whole-file-pins
-  [{:path "bootstrap/clojure/src/gravity/bootstrap.clj",
+  [{:path "bootstrap/clojure/src/uniform/bootstrap.clj",
     :original-sha256
     "f260b6986d36868c82b622f25ab9e387cf51bc0d3d3d3058035298b755557be8",
     :current-sha256
     "f260b6986d36868c82b622f25ab9e387cf51bc0d3d3d3058035298b755557be8"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :original-sha256
     "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
     :current-sha256
     "03207474a0e691a2ba235ac8aefa0132abf0af4b81f7ae8554cac32ab3becd71"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
     :original-sha256
     "a706799cd44cfa8ddd3539869664012e9df17c421ef8ac7a9a2238d60a51fea9",
     :current-sha256
     "7b0797fcb989c3bdbe73433a4e1339336e5f6663f7f0849e44fce29ca85a2b94"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
     :original-sha256
     "28fad6b2626c9def338f2bd76d06a1949e0dfe67262ac7f645dd08f204e1592a",
     :current-sha256
     "35efc4f0352d24edae9c5c197859dfe7ac6ea0415c331e68716f908f073774fc"}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
     :original-sha256
     "f2a4eabf001900505e1ad467564d8896304c5b46dd1b9af48bbc6474119ab9c6",
     :current-sha256
     "f2a4eabf001900505e1ad467564d8896304c5b46dd1b9af48bbc6474119ab9c6"}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
     :original-sha256
     "d58a451939a3e519150b38da00deaa1d32aad484c181021c998ce69cf9a32a71",
     :current-sha256
     "d58a451939a3e519150b38da00deaa1d32aad484c181021c998ce69cf9a32a71"}
    {:path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
     :original-sha256
     "31dabff9b3ee79fbfb493fd3740921e3f49f6a2934d4710a529afe7be46de44a",
     :current-sha256
@@ -2387,7 +2387,7 @@
   "6a0468a5f9c0280f0be6a976ef93c8f9facd4c1240fe39c2da1153917abeb111"},
  :owner :ACC-01,
  :artifacts
- {"bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
   "d5ce6ff87e096469dbcf7b3f48a8b217765cded6dcd50ea76ac4c873fe19d5e5",
   "specs/accounting-removal/predicate-family-controls-census.edn"
   "545e7208137721650916c1dcec0fe5a54ca43a01581a60a87283ff74caf004af",
@@ -2400,10 +2400,10 @@
   :deftest complete-predicate-descriptors-cross-actual-owners,
   :read-forms 3,
   :replacements
-  [["(lower 'p15-s23-lc-type-work [:gravity.type/string] 65536)"
-    "(lower 'p15-s23-lc-validate-types [:gravity.type/string])"]
-   ["(body 'body-lc-type-work [:gravity.type/string] 65536)"
-    "(body 'body-lc-validate-types [:gravity.type/string])"]
+  [["(lower 'p15-s23-lc-type-work [:uniform.type/string] 65536)"
+    "(lower 'p15-s23-lc-validate-types [:uniform.type/string])"]
+   ["(body 'body-lc-type-work [:uniform.type/string] 65536)"
+    "(body 'body-lc-validate-types [:uniform.type/string])"]
    ["[[:operand-type-work (:work-count validation)] [::unknown-field true]]"
     "[[:operand-type-work 0] [:operand-type-work 1] [:operand-type-work nil] [::unknown-field true]]"]],
   :family-table :byte-and-form-identical,
@@ -2427,10 +2427,10 @@
    ["vector" "vp"]]},
  :historical-helper-boundaries
  {:selected-owner-differences-by-file
-  {"bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  {"bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    22,
-   "bootstrap/gravity/src/gravity/effects.gravity" 24,
-   "bootstrap/gravity/p15_s23/emitter.gravity" 12},
+   "bootstrap/uniform/src/uniform/effects.uform" 24,
+   "bootstrap/uniform/p15_s23/emitter.uform" 12},
   :all22-upstream-helper-forms :historically-identical,
   :new-selected-validator-names
   [body-lc-validate-types p15-s23-lc-validate-types],

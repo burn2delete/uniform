@@ -6,7 +6,7 @@ Task: `P02-D043`
 Status: complete (stage0 SAFE14 capability)
 
 SAFE14 is covered by
-`bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity` and
+`bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform` and
 `docs/artifacts/phase-02/capability-supply-chain/stage0-safe14-document-coverage-proof.edn`.
 The stage0 artifact records package safety manifests, lockfiles, build effect
 summaries, runtime capability summaries, unsafe summaries, native dependency

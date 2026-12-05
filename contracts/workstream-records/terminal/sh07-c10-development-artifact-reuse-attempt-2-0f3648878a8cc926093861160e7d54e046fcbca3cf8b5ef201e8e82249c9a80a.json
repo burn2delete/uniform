@@ -11,17 +11,17 @@
   "disposition": "Integrated a bounded, successful-only, authenticated, path-neutral SH-07 C10 development semantic cache. This grants no authoritative SH-07, proof, performance, roadmap, release, self-hosting, or seed-retirement credit.",
   "evidence": {
     "accepted_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#construct-bind-and-cache-key-coverage",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_iteration_cache_runner_test.clj#exact-c10-semantic-carrier-route",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_iteration_cache_runner_test.clj#same-and-distinct-semantic-key-state",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_try_catch_test.clj#sh07-b8-semantic-carrier-authentic-acceptance-evidence",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#cancelled-construction-is-not-published-and-retries"
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#construct-bind-and-cache-key-coverage",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_iteration_cache_runner_test.clj#exact-c10-semantic-carrier-route",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_iteration_cache_runner_test.clj#same-and-distinct-semantic-key-state",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_try_catch_test.clj#sh07-b8-semantic-carrier-authentic-acceptance-evidence",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#cancelled-construction-is-not-published-and-retries"
     ],
     "rejected_fixtures": [
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#source-mutation-is-rejected",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#source-bounds-and-invalid-utf8-are-rejected",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#metadata-and-envelope-tampering-are-rejected",
-      "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj#failed-producers-recursion-and-cancellation-are-not-published"
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#source-mutation-is-rejected",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#source-bounds-and-invalid-utf8-are-rejected",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#metadata-and-envelope-tampering-are-rejected",
+      "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj#failed-producers-recursion-and-cancellation-are-not-published"
     ],
     "stable_diagnostics": [
       "SH07-SEMANTIC-CACHE",
@@ -33,27 +33,27 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh07-semantic-run-product-carrier-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh07-semantic-run-product-carrier-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh07-iteration-cache-runner-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh07-iteration-cache-runner-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "GRAVITY_SH07_SEMANTIC_CACHE_AUTHENTIC=1 clojure -M:test --namespace gravity.self-hosting.sh07-try-catch-test --test-var sh07-b8-semantic-carrier-authentic-acceptance-evidence",
+        "command": "UNIFORM_SH07_SEMANTIC_CACHE_AUTHENTIC=1 clojure -M:test --namespace uniform.self-hosting.sh07-try-catch-test --test-var sh07-b8-semantic-carrier-authentic-acceptance-evidence",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -141,11 +141,11 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_iteration_cache_runner.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_iteration_cache_runner_test.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_run_product_carrier_test.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_try_catch_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_iteration_cache_runner.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_iteration_cache_runner_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_run_product_carrier_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_try_catch_test.clj",
     "docs/development-verification.md",
     "docs/artifacts/phase-15/sh07-semantic-run-product-carrier-v2.md"
   ],

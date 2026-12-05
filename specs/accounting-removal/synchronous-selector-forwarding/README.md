@@ -64,7 +64,7 @@ process-result, normalization and Throwable helper forms in a private namespace.
 Native start, wait/capture, finalization, policy discovery and broker acquire/
 release are explicit local models. Fake Process objects refuse real wait,
 alive/exit observation and termination. No actual runner/planner, selected
-test namespace, Bootstrap or Gravity runtime is loaded.
+test namespace, Bootstrap or Uniform runtime is loaded.
 
 The controls cover exact generic three-selector argv/CWD, unchanged defaults,
 malformed-selection refusal, synchronous acquiring/retaining-thread order,

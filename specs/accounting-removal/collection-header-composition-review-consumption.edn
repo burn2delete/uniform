@@ -53,7 +53,7 @@
    "a239a912a4d78b26ce7ddddb823152bddd50d73ce2af1f10890f8f35e6900a17",
    :historical-identical true}],
  :reviewed-files
- {"bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
   {:sha256
    "35efc4f0352d24edae9c5c197859dfe7ac6ea0415c331e68716f908f073774fc",
    :mode-blob "100644 blob 90e52703d5814d7d96778320fd3f034dd338c86a"},
@@ -79,12 +79,12 @@
  :execution
  {:reader-eval false,
   :Bootstrap false,
-  :genuine-owner-helper-Gravity-runtime-native-provider :UNRUN,
+  :genuine-owner-helper-Uniform-runtime-native-provider :UNRUN,
   :target-allocation :UNRUN,
   :canonical-or-author-writes :none},
  :header-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-file-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :form-sha256
@@ -99,7 +99,7 @@
    :historical-form-sha256
    "5b60a0d677b354a073a4117b49d914fbbd34abc9e744290c18007b353b4f3a9b"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-file-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :form-sha256
@@ -114,7 +114,7 @@
    :historical-form-sha256
    "f54ea670493b99d1266b65ebf06b9be62cda24b4f67d5aae4c0815a78d7ac93e"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-file-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :form-sha256
@@ -129,7 +129,7 @@
    :historical-form-sha256
    "6de506439b1390b3fbefe8908751ac65c31d55e1b44073687fc7d0e54cc3ca63"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :current-file-sha256
    "9c026369dfeb7d44e531c8dfda63f72eea5c14d30e9abf092ccf604944ee7d64",
    :form-sha256
@@ -143,7 +143,7 @@
    :added-call-symbols (subvec),
    :historical-form-sha256
    "845deaf0b8b2d038ebb3b84301623c1c66ac0436f11e795ace39028e01621915"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-file-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :form-sha256
@@ -157,7 +157,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "41543bebfad951af392edbba06b234088127cfadddc34e45028479acd69c726f"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-file-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :form-sha256
@@ -171,7 +171,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "89d88711caaf56d16251cdf6e469a7cdaafc429c9ec20548f6b1a51cfad55c1f"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-file-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :form-sha256
@@ -185,7 +185,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "e7a34e9b2e110fef582db990435324287055fd99743c8619ac9e3b89b99852cc"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :current-file-sha256
    "a1d6d01540ec67ac3c8aad270f946dfcdc21a94664ee36b4aa8848a18c56f3e5",
    :form-sha256
@@ -199,7 +199,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "2e7404dcd0b95173390ec1a375194e8d318ed00f79a5b76ca09c3c389177e75a"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-file-sha256
    "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
    :form-sha256
@@ -213,7 +213,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "0901288de85ac71a410e5f61937e3dec8e9b6c920e18b195aa2bdc7c4e1f45b6"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-file-sha256
    "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
    :form-sha256
@@ -227,7 +227,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "116a9fb0cb566c6af4afab62d849852ae7acbe0959be0717b963d7bfe8cc8629"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-file-sha256
    "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
    :form-sha256
@@ -241,7 +241,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "2b2d9cb4ce58b41de464350fd2b28597f65fd33e868003f491588978b5d91a00"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :current-file-sha256
    "e49189aa370afcdf7c85a98d68cec02c3462e4f964285941e7f1dd956c5b68ae",
    :form-sha256
@@ -297,10 +297,10 @@
  :genuine-kernels :UNRUN,
  :accepted626634
  {:paths
-  ["bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
    "specs/accounting-removal/quote-fixture-controls-census.edn"
    "specs/accounting-removal/quote-fixture-controls.md"
    "specs/accounting-removal/reader-contract-controls-results.edn"
@@ -308,7 +308,7 @@
   :all-entries-conserved true,
   :current-base-runtime-test-identical-to-original-base true},
  :source-execution-qualification
- "Only independent Clojure reader/source/DATA review logic ran. No owner test namespace was loaded and no original genuine is assertion, proxy/callback object, Gravity helper, provider, runtime or kernel was executed. Original293source checks/68refusals rerun before current checks; copied owner assertions remain definitions, not runtime results.",
+ "Only independent Clojure reader/source/DATA review logic ran. No owner test namespace was loaded and no original genuine is assertion, proxy/callback object, Uniform helper, provider, runtime or kernel was executed. Original293source checks/68refusals rerun before current checks; copied owner assertions remain definitions, not runtime results.",
  :all-twelve-header-six-helper-pins :verified,
  :base "9c0925085f2a3e1fbb9875e83e4b0f0c6e2c6636",
  :full-10084-tree-equation :verified,

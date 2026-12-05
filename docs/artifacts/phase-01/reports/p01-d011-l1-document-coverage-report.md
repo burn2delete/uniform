@@ -10,25 +10,25 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/surface-syntax.gravity`
-- `bootstrap/clojure/fixtures/accepted/reader-abbreviation.gravity`
-- `bootstrap/clojure/fixtures/rejected/map-arity.gravity`
-- `bootstrap/clojure/fixtures/rejected/invalid-string.gravity`
-- `bootstrap/clojure/fixtures/rejected/invalid-ns-shape.gravity`
-- `bootstrap/clojure/fixtures/rejected/reader-extension.gravity`
-- `bootstrap/clojure/fixtures/rejected/metadata.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/surface-syntax.uform`
+- `bootstrap/clojure/fixtures/accepted/reader-abbreviation.uform`
+- `bootstrap/clojure/fixtures/rejected/map-arity.uform`
+- `bootstrap/clojure/fixtures/rejected/invalid-string.uform`
+- `bootstrap/clojure/fixtures/rejected/invalid-ns-shape.uform`
+- `bootstrap/clojure/fixtures/rejected/reader-extension.uform`
+- `bootstrap/clojure/fixtures/rejected/metadata.uform`
 
 ## Accepted Evidence
 
-- `surface-syntax.gravity` proves source bytes become syntax objects with
+- `surface-syntax.uform` proves source bytes become syntax objects with
   source spans, reader-origin records, user metadata, namespace context,
   profile context, safety context, effects, capabilities, providers, and
   namespace clause syntax records.
-- `reader-abbreviation.gravity` proves reader abbreviations lower into explicit
+- `reader-abbreviation.uform` proves reader abbreviations lower into explicit
   forms with generated-origin provenance.
-- `hello.gravity` still compiles and runs through the same reader path before
+- `hello.uform` still compiles and runs through the same reader path before
   stage0 hosted execution.
 
 ## Rejected Evidence

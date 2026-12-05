@@ -12,7 +12,7 @@
         "caller profile and namespace preservation",
         "metadata preservation"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/accepted-macro-expansion.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/accepted-macro-expansion.uform"
     }
   ],
   "document": "L4",
@@ -20,31 +20,31 @@
   "rejected": [
     {
       "diagnostic": "L4-BUILD-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-build-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-build-effect.uform"
     },
     {
       "diagnostic": "L4-GENERATED-PROFILE",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-generated-profile.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-generated-profile.uform"
     },
     {
       "diagnostic": "L4-GENERATED-UNSAFE",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-generated-unsafe.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-generated-unsafe.uform"
     },
     {
       "diagnostic": "L4-EXPANSION-DEPTH",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-depth.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-depth.uform"
     },
     {
       "diagnostic": "L4-PROVENANCE-MISSING",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-provenance.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-provenance.uform"
     },
     {
       "diagnostic": "L4-MACRO-NOT-SYNTAX",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-not-syntax.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-not-syntax.uform"
     },
     {
       "diagnostic": "L4-HYGIENE-CAPTURE",
-      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-hygiene-capture.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/macro/rejected-hygiene-capture.uform"
     }
   ]
 }

@@ -10,10 +10,10 @@ separate evidence, not acceptance of this successor.
 Move the native C4 diagnostic catalog, governing document, rejected-design
 metadata, override mapping, message selection, source override lookup, context
 construction and compatibility refusal sequencing from component 00028 into
-gravity.macro. Retain the existing Bootstrap names and arities as facades.
+uniform.macro. Retain the existing Bootstrap names and arities as facades.
 Bootstrap keeps generic fail!/ExceptionInfo publication, source IO, admission,
 authentication and artifact construction. Macro must not import Bootstrap,
-gravity.diagnostics or gravity.c4-macro-evidence to discover policy owners.
+uniform.diagnostics or uniform.c4-macro-evidence to discover policy owners.
 
 Inputs are native module metadata, rule, source path, subject, extra facts and
 explicit owner/configuration Vars. Outputs are the same native values or

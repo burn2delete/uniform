@@ -1,3 +1,0 @@
-(ns self-hosting.sh08.local-runtime-structural-match-width
-  (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn invalid [] :- String (match ["left" "right"] [item] item _ "fallback"))

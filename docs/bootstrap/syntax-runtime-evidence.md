@@ -3,7 +3,7 @@
 This increment moves the pinned SH-04 syntax plan source checks, plan identity
 checks, lazy cache construction and freshness checks, runtime host-error
 containment, native result admission and declared-slot digest resolution into
-`gravity.syntax`. The existing bootstrap functions retain their arities and
+`uniform.syntax`. The existing bootstrap functions retain their arities and
 supply explicit, trusted seed dependencies as callable Vars. They preserve
 late interposition. The source and function pins remain unchanged.
 
@@ -17,8 +17,8 @@ contract attached to the public Vars:
 | `resolve-plan-source-path`, `read-pinned-plan-source!` | Seed anchor/configuration and request source -> selected path or exact pinned source record |
 | `plan-identities`, `build-plan-binding!` | Compiled plan or pinned source/compiler ports -> exact identity map or authenticated syntax plan binding |
 | `plan-binding-cache`, `current-plan-binding!` | Builder operations or request/cache -> lazy process binding or freshly checked binding |
-| `execute-plan!` | Source, binding, function and arguments -> Gravity runtime value with host metadata removed |
-| `require-result-carrier!`, `accept-result!` | Source and result -> native carrier or accepted Gravity result |
+| `execute-plan!` | Source, binding, function and arguments -> Uniform runtime value with host metadata removed |
+| `require-result-carrier!`, `accept-result!` | Source and result -> native carrier or accepted Uniform result |
 | `resolve-object-template!`, `resolve-stream-template!` | Source, template and digests -> object or stream with only its declared identity slot resolved |
 | `resolve-request-preimage!`, `resolve-stream-request-preimage!` | Source, request and preceding digests -> checked ordered request preimage |
 | `resolve-template!` | Source, plan binding, template result, reader binding/revision -> freshly replayed resolved syntax and verification reports |
@@ -31,9 +31,9 @@ composition, not caller proof authority. The dependency points from bootstrap
 to syntax and from syntax to explicit operations and the existing verifier.
 The stage does not import or resolve bootstrap.
 
-Inputs are the pinned Gravity source, plan and function identities, generic
+Inputs are the pinned Uniform source, plan and function identities, generic
 compiler and runtime operations, declared digest requests and reader binding.
-Outputs are the unchanged authenticated plan binding, native Gravity results,
+Outputs are the unchanged authenticated plan binding, native Uniform results,
 resolved syntax templates, digest identities and verification reports.
 The stage owns C3-ID source/plan/digest refusals and C3-SHAPE runtime and result
 containment through the existing diagnostic catalog and source-span producer.
@@ -83,8 +83,8 @@ Executed development checks:
 | Check | Result |
 | --- | --- |
 | Full genuine artifact and plan binding comparison | Equal across extraction |
-| `gravity.syntax.pipeline-test` and `gravity.bootstrap-compatibility.c3-test` | 22 tests, 257 assertions; passed |
-| `gravity.self-hosting.sh04-fresh-c2-construction-test` | 5 tests, 30 assertions; passed |
+| `uniform.syntax.pipeline-test` and `uniform.bootstrap-compatibility.c3-test` | 22 tests, 257 assertions; passed |
+| `uniform.self-hosting.sh04-fresh-c2-construction-test` | 5 tests, 30 assertions; passed |
 | C3 construction, verification and artifact identity helper suites | 12 tests, 163 assertions; passed |
 | Ownership, catalog and language-boundary suites | 50 tests, 1025 assertions; passed |
 | CI command harness | 11 tests, 101 assertions; passed |

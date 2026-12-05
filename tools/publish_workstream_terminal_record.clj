@@ -1,4 +1,4 @@
-(ns gravity.tools.publish-workstream-terminal-record
+(ns uniform.tools.publish-workstream-terminal-record
   "Publish one terminal lifecycle record and close its active reservation.
 
   Publication is a guarded repository transaction.  The candidate must be the
@@ -17,9 +17,9 @@
            (java.security MessageDigest)
            (java.util Arrays)))
 
-(System/setProperty "gravity.workstream-governance.library" "true")
+(System/setProperty "uniform.workstream-governance.library" "true")
 (load-file "tools/validate_workstream_governance.clj")
-(alias 'governance 'gravity.workstream-governance)
+(alias 'governance 'uniform.workstream-governance)
 
 (def ^:private terminal-states
   #{"integrated" "rejected" "superseded" "abandoned"})
@@ -405,7 +405,7 @@
                                         %)
                                       existing-records)
                     aggregate {"schema_version" 1
-                               "contract_id" "gravity/workstream-ledger-v1"
+                               "contract_id" "uniform/workstream-ledger-v1"
                                "governance_contract" "contracts/workstream-governance.json"
                                "workstreams" replacement}
                     semantic-errors (governance/validate-ledger aggregate)]
@@ -459,5 +459,5 @@
                       :terminal-bytes candidate-bytes}))
                   updated-manifest)))))))))
 
-(when-not (= "true" (System/getProperty "gravity.workstream.ledger.library"))
+(when-not (= "true" (System/getProperty "uniform.workstream.ledger.library"))
   (publish! (parse-options *command-line-args*)))

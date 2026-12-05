@@ -14,19 +14,19 @@ transition or task completion is inferred.
 The existing normal path has these distinct steps:
 
 1. `sh03-reader-resolved-result!` executes `sh03-read-source-unit` on the
-   selected current Gravity plan and original source bytes, then executes
+   selected current Uniform plan and original source bytes, then executes
    `sh03-verify-reader-result` on that same plan. The latter constructs a fresh
    complete raw result and compares it with the submitted raw result.
 2. The Clojure adapter validates semantic/source closure and calls
    `sh03-reader-host-values!`. Only here does `dispatch-pure-tag` invoke the
    private Clojure `read-text` and freshly compare its result. Its
-   `:implementation` contains the upstream Gravity Reader plan identities;
+   `:implementation` contains the upstream Uniform Reader plan identities;
    those fields do not identify the Clojure handler implementation.
 3. `sh03-reader-adapter-summary` hashes the established raw and adapted
    product projections. It does not include `:pure-extension-results`.
-   `sh03-reader-sh02-descriptor` names the Gravity source revision, the
+   `sh03-reader-sh02-descriptor` names the Uniform source revision, the
    arity-three Reader builder and arity-four raw verifier, and the lineage
-   relation `:produced-from-gravity-reader`. The pure companion is attached
+   relation `:produced-from-uniform-reader`. The pure companion is attached
    afterward to the returned normal product.
 4. The standard C2 constructor fixes `standard-reader-options`. Standard
    precomputed admission rejects the companion; the syntax artifact view
@@ -36,8 +36,8 @@ These are source facts, not runtime observations. The raw invocation records
 describe registered tags and occurrences, including form/payload ids and span;
 they do not contain the private Clojure handler's actual returned seed.
 `ae-source-revision-valid?` in
-`bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity`
-requires the exact source revision schema and `:source-language :gravity`.
+`bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform`
+requires the exact source revision schema and `:source-language :uniform`.
 Consequently, putting the later Clojure result into the current summary would
 not establish its declared producer or make the raw verifier reconstruct it.
 Merely adding a host source hash, purity flag or another envelope would not
@@ -47,7 +47,7 @@ repair that missing execution join.
 
 | Alternative | First source/API boundary | Compatibility and consequence |
 | --- | --- | --- |
-| Gravity-owned narrow pure variant (recommended) | Extend the existing `sh03-read-source-unit [source-unit source-bytes reader-policy]` policy selection with a distinct fixed pure registration. Its private Gravity handler executes on a source-bound seed during construction. Record the actual input, returned seed and invocation inside the existing raw extension-invocation product before digest construction. | Existing producer, verifier, plan/source identity, raw result schema slots and envelope can cover the real execution. The old standard and current unsealed host-pure options keep their behavior. This is a new Gravity implementation of the pure text behavior, not authentication of the historical Clojure call. |
+| Uniform-owned narrow pure variant (recommended) | Extend the existing `sh03-read-source-unit [source-unit source-bytes reader-policy]` policy selection with a distinct fixed pure registration. Its private Uniform handler executes on a source-bound seed during construction. Record the actual input, returned seed and invocation inside the existing raw extension-invocation product before digest construction. | Existing producer, verifier, plan/source identity, raw result schema slots and envelope can cover the real execution. The old standard and current unsealed host-pure options keep their behavior. This is a new Uniform implementation of the pure text behavior, not authentication of the historical Clojure call. |
 | Preserve the Clojure handler as the authoritative producer | Version the owning producer-revision contract to describe the actual Clojure adapter/handler closure and its fresh reconstruction, then expose that producer through the existing normal Reader reverification port. | Requires an explicit C2/SH02 producer contract decision and dependent schema/consumer changes. Current SH02 source revisions cannot express it. No independent host seal or caller-provided source hash is an adequate substitute. |
 
 The first required API change for the recommendation is **data in the existing
@@ -56,13 +56,13 @@ third Reader argument**, not a new positional callback or provider protocol:
 ```clojure
 (sh03-read-source-unit source-unit source-bytes reader-policy)
 ;; proposed new opt-in selector, distinct from the retained host-pure option:
-;; reader-policy :extension-policy => :gravity/sealed-pure-text-reader
-;; implementation-owned registration => private Gravity read-text seed handler
+;; reader-policy :extension-policy => :uniform/sealed-pure-text-reader
+;; implementation-owned registration => private Uniform read-text seed handler
 ```
 
 The proposed selector is not implemented or admitted by this candidate. Its
 name is a proposed serialized compatibility boundary, not an authentication
-token. The private Gravity handler must return the actual seed from the actual
+token. The private Uniform handler must return the actual seed from the actual
 call. A copied expected result or quoted invocation declaration is insufficient.
 The initial new variant should admit `text` only; mixed unsupported populations,
 including effectful `resource`, must refuse before executing any handler.
@@ -70,7 +70,7 @@ The existing standard `inst`/`uuid` path is unchanged. Extending the new variant
 to standard host literals needs its own producer/reconstruction join.
 
 The producer change belongs in
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`, at
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`, at
 `sh03-construct-parsed-source-unit`, before
 `sh03-reader-extension-invocation-records` feeds `sh03-digest-requests`.
 Use the existing extension invocation record slot, with a versioned opt-in
@@ -87,7 +87,7 @@ all original bytes and the same selected policy. Then
 `sh03-reader-host-values!` must derive the tagged value from that verified
 returned seed, and `sh03-reader-adapter-summary` must include its complete
 identity. The adapter must not execute the historical Clojure handler a second
-time and attribute that call to Gravity. A narrow C2 entrypoint can select the
+time and attribute that call to Uniform. A narrow C2 entrypoint can select the
 fixed new options while leaving all existing C2 arities/defaults unchanged.
 The normal opaque Reader reverification port must validate the new variant
 and its reconstructed product before a consumer can admit it.
@@ -112,7 +112,7 @@ not authenticate or promote a companion.
 
 ## Verification and remaining acceptance
 
-`gravity.reader.product-admission-test` reads named source definitions with
+`uniform.reader.product-admission-test` reads named source definitions with
 reader evaluation disabled. It evaluates only the new guard with a throwing
 synthetic failure port and a continuation sentinel. Both source extensions,
 nil/empty/nonempty values, absent-field continuation, retained standard checks,
@@ -135,7 +135,7 @@ edited.
 Observed validation on this successor:
 
 ```sh
-clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.reader.product-admission-test) (quote gravity.self-hosting.sh01-language-boundary-test)) (let [r (clojure.test/run-tests (quote gravity.reader.product-admission-test) (quote gravity.self-hosting.sh01-language-boundary-test))] (println (pr-str {:evidence-class :source-modeled :bootstrap-loaded? (boolean (find-ns (quote gravity.bootstrap))) :syntax-loaded? (boolean (find-ns (quote gravity.syntax))) :dispatch-loaded? (boolean (find-ns (quote gravity.reader.dispatch)))})) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+clojure -J-Xmx256m -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.reader.product-admission-test) (quote uniform.self-hosting.sh01-language-boundary-test)) (let [r (clojure.test/run-tests (quote uniform.reader.product-admission-test) (quote uniform.self-hosting.sh01-language-boundary-test))] (println (pr-str {:evidence-class :source-modeled :bootstrap-loaded? (boolean (find-ns (quote uniform.bootstrap))) :syntax-loaded? (boolean (find-ns (quote uniform.syntax))) :dispatch-loaded? (boolean (find-ns (quote uniform.reader.dispatch)))})) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
 git diff --check
 ```
 
@@ -146,7 +146,7 @@ load indicators were false. The earlier focused guard run passed 3 tests /
 26 assertions before the paired-definition check was added. No genuine normal
 Reader/Bootstrap/handler/provider/runtime invocation was performed.
 
-New implementation naming: `gravity.reader.product-admission-test` describes
+New implementation naming: `uniform.reader.product-admission-test` describes
 the behavior under test. Existing numbered component filename and private
 entrypoint are compatibility-bearing legacy names, conserved rather than
 renamed. The production delta is solely the direct precomputed C3 refusal.

@@ -291,7 +291,7 @@
     :sha256
     "b1a71b906c1af35d6c2dd138b35388d022cfd6bf6d82a01c78c829a6f0d3208f",
     :raw
-    "6. **SH-03.6:** Execute the Gravity reader over the declared compiler source\n   subset and compare accepted forms/rejected diagnostics with the stage\n   reference; a Clojure reread cannot supply the claimed behavior."}}
+    "6. **SH-03.6:** Execute the Uniform reader over the declared compiler source\n   subset and compare accepted forms/rejected diagnostics with the stage\n   reference; a Clojure reread cannot supply the claimed behavior."}}
   {:id "SH-04.1",
    :milestone "SH-04",
    :source
@@ -363,7 +363,7 @@
     :sha256
     "0a7ccae0bb5c2bbab0ea31da14071d0247186314c7d477a83e424cfb870e91a1",
     :raw
-    "6. **SH-04.6:** Supply real SH-03 -> SH-04 -> SH-05 inputs without host-created\n   syntax facts being mistaken for Gravity construction evidence."}}
+    "6. **SH-04.6:** Supply real SH-03 -> SH-04 -> SH-05 inputs without host-created\n   syntax facts being mistaken for Uniform construction evidence."}}
   {:id "SH-05.1",
    :milestone "SH-05",
    :source
@@ -1095,7 +1095,7 @@
     :sha256
     "f4ddd363ccd45e550aa1db7d91eb7dcc306973e9722789b9228e53246b3f330d",
     :raw
-    "1. **SH-15.1:** Construct every required bootstrap rejection family as Gravity\n   diagnostic DATA, not host exception text or a generic catch-all classifier."}}
+    "1. **SH-15.1:** Construct every required bootstrap rejection family as Uniform\n   diagnostic DATA, not host exception text or a generic catch-all classifier."}}
   {:id "SH-15.2",
    :milestone "SH-15",
    :source
@@ -1347,7 +1347,7 @@
     :sha256
     "9822d8c84dbf959fef379963bceef988b15e74c526acb0fc68d84d66cb43af00",
     :raw
-    "4. **SH-18.4:** Execute the binary and compare expected output, exit status\n   and error/check behavior with Gravity semantics."}}
+    "4. **SH-18.4:** Execute the binary and compare expected output, exit status\n   and error/check behavior with Uniform semantics."}}
   {:id "SH-18.5",
    :milestone "SH-18",
    :source
@@ -1659,7 +1659,7 @@
     :sha256
     "26c0554e70fbe8e61fbe969582ded61ccde520abdb9f4a1f57bca3232922b621",
     :raw
-    "6. **SH-22.6:** Compile and run compiler clients against these Gravity APIs and\n   paired conformance/rejection cases; a proposed provider request alone does\n   not prove the external operation occurred."}}
+    "6. **SH-22.6:** Compile and run compiler clients against these Uniform APIs and\n   paired conformance/rejection cases; a proposed provider request alone does\n   not prove the external operation occurred."}}
   {:id "SH-23.1",
    :milestone "SH-23",
    :source
@@ -1731,7 +1731,7 @@
     :sha256
     "b52f11ba4c9423bf8fdd6b1898145f744bcb5efcd73d0bfebf68d4c161399d27",
     :raw
-    "6. **SH-23.6:** Build real compiler components through the Gravity-owned build\n   path without Clojure orchestration; action plans/record verification alone\n   do not close this requirement."}}
+    "6. **SH-23.6:** Build real compiler components through the Uniform-owned build\n   path without Clojure orchestration; action plans/record verification alone\n   do not close this requirement."}}
   {:id "SH-24.1",
    :milestone "SH-24",
    :source
@@ -1743,7 +1743,7 @@
     :sha256
     "b50aea3af8c212f74fec2ec7425bf5674227a9c3e54ff254a316d7040df4db35",
     :raw
-    "1. **SH-24.1:** Accept source/project/target/output requests through a Gravity\n   executable with explicit command parsing and supported-option diagnostics."}}
+    "1. **SH-24.1:** Accept source/project/target/output requests through a Uniform\n   executable with explicit command parsing and supported-option diagnostics."}}
   {:id "SH-24.2",
    :milestone "SH-24",
    :source
@@ -1791,7 +1791,7 @@
     :sha256
     "1780297ff9aaf91c7a042278b85cbb8a410b0642f83a32cd1c98c0dac6503dfa",
     :raw
-    "5. **SH-24.5:** Preserve co-canonical `.gravity`/`.qst` behavior, actual paths,\n   compiler identity, provider policy and output provenance end to end."}}
+    "5. **SH-24.5:** Preserve co-canonical `.uform`/`.qst` behavior, actual paths,\n   compiler identity, provider policy and output provenance end to end."}}
   {:id "SH-24.6",
    :milestone "SH-24",
    :source
@@ -1851,7 +1851,7 @@
     :sha256
     "0a0d206861d6c5b9443235af75871baaf7b7c43752f72d7725ff670d8b5626f4",
     :raw
-    "4. **SH-25.4:** Actually compile every component from Gravity sources with the\n   Gravity compiler, recording inputs/outputs and accepted dependency ordering."}}
+    "4. **SH-25.4:** Actually compile every component from Uniform sources with the\n   Uniform compiler, recording inputs/outputs and accepted dependency ordering."}}
   {:id "SH-25.5",
    :milestone "SH-25",
    :source
@@ -1887,7 +1887,7 @@
     :sha256
     "346cf2e1637243cebac8358da47cc5399fd8f5ac258806707b20fde91fe414e6",
     :raw
-    "1. **SH-26.1:** Identify the prior Gravity compiler artifact and the complete\n   next-stage source/lock/build/environment/runtime/library inputs."}}
+    "1. **SH-26.1:** Identify the prior Uniform compiler artifact and the complete\n   next-stage source/lock/build/environment/runtime/library inputs."}}
   {:id "SH-26.2",
    :milestone "SH-26",
    :source
@@ -2103,7 +2103,7 @@
     :sha256
     "04c51359b6cc39b3ffb8b5c598a8c7fe0ae83f63c25f625639074fa2722e69e7",
     :raw
-    "1. **SH-29.1:** Deliver a real public `gravity` executable produced by the\n   accepted self-hosted path; bootstrap-hosted packaging/fallback cannot stand in."}}
+    "1. **SH-29.1:** Deliver a real public `uniform` executable produced by the\n   accepted self-hosted path; bootstrap-hosted packaging/fallback cannot stand in."}}
   {:id "SH-29.2",
    :milestone "SH-29",
    :source

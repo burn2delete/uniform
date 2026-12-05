@@ -33,9 +33,9 @@
                      ["Attention" "TABLE_LAYOUT" "label:implementation status:Attention"]]
      :worker-instructions workflow/instructions
      :review-focus "Check the selected source task, declared increment, focused regression results, required task or admission updates, actual dependencies and completion nonclaims. "
-     :completion-checks [["clojure" "-M" "tools/validate_gravity_docs.clj"]
+     :completion-checks [["clojure" "-M" "tools/validate_uniform_docs.clj"]
                          ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
-                         ["clojure" "-M:gravity" "self-host" "verify"]]}))
+                         ["clojure" "-M:uniform" "self-host" "verify"]]}))
 
 (defn- effect-ids [task]
   (->> [(:effect task) (:effect-id task)

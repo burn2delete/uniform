@@ -2,18 +2,18 @@
 
 Status: partial boundary accounting after the bounded public native-run admission, internal Darwin launcher-prerequisite, bounded internal native runtime-provider, and authenticated packet-binding adapter slices.
 
-This inventory describes the executable public `bin/gravity` path. It does not
+This inventory describes the executable public `bin/uniform` path. It does not
 promote source-model, replay, comparison, or attestation records into
 self-hosting evidence. The formal-language completion count remains 0/240.
 
 | Boundary | Concrete executable state | Removed from the public trusted boundary | Still trusted | Claim |
 | --- | --- | --- | --- | --- |
-| Compiler | `bin/gravity` selects the packaged JVM/Clojure entry point or `clojure -M:gravity`; reading, checking, and lowering execute in `gravity.bootstrap`. | Nothing in this slice. The bounded B3 lowering rules are Gravity-authored, but their plan is still executed and reconstructed by Clojure. | Clojure reader, checked-core and MIR orchestration, stage2 plan runner, JVM, Gravity C11/C13/C14/B1/B3 source rules. | Public compiler boundary unchanged and Clojure-seed-bound. |
-| Evaluator/runtime | Default public `run` calls the Clojure evaluator. The explicit `run --target c --lowering runtime-derived` admission route still rejects with `P18T04002` / `:contained-public-native-run` before source or staging I/O. An internal ARM64 provider now executes the bounded Gravity-authored native runtime contract over content-bound packets without Clojure/JVM in the selected child. | Nothing on the public path. Only the selected internal runtime process records `:selected-runtime-clojure-seed-boundary? false`. | Clojure packet construction/verification and public evaluator; host-authored C provider; Darwin runtime. | Public runtime boundary unchanged and Clojure-seed-bound; internal runtime-only prerequisite advanced. |
-| Verifier | Public `check` and all final P15/P18 claim checks execute in Clojure. Clojure reconstructs/replays C11, C13, C14, B1, B3, B13, B14, and C18 bindings in the LLVM gate before publication. | Nothing on the public path. | Clojure verifier and diagnostic projection, JVM, pinned Gravity rule sources. | Clojure-seed-bound. |
+| Compiler | `bin/uniform` selects the packaged JVM/Clojure entry point or `clojure -M:uniform`; reading, checking, and lowering execute in `uniform.bootstrap`. | Nothing in this slice. The bounded B3 lowering rules are Uniform-authored, but their plan is still executed and reconstructed by Clojure. | Clojure reader, checked-core and MIR orchestration, stage2 plan runner, JVM, Uniform C11/C13/C14/B1/B3 source rules. | Public compiler boundary unchanged and Clojure-seed-bound. |
+| Evaluator/runtime | Default public `run` calls the Clojure evaluator. The explicit `run --target c --lowering runtime-derived` admission route still rejects with `P18T04002` / `:contained-public-native-run` before source or staging I/O. An internal ARM64 provider now executes the bounded Uniform-authored native runtime contract over content-bound packets without Clojure/JVM in the selected child. | Nothing on the public path. Only the selected internal runtime process records `:selected-runtime-clojure-seed-boundary? false`. | Clojure packet construction/verification and public evaluator; host-authored C provider; Darwin runtime. | Public runtime boundary unchanged and Clojure-seed-bound; internal runtime-only prerequisite advanced. |
+| Verifier | Public `check` and all final P15/P18 claim checks execute in Clojure. Clojure reconstructs/replays C11, C13, C14, B1, B3, B13, B14, and C18 bindings in the LLVM gate before publication. | Nothing on the public path. | Clojure verifier and diagnostic projection, JVM, pinned Uniform rule sources. | Clojure-seed-bound. |
 | Artifact construction | Clojure constructs manifests and sidecars and drives the bounded Clang transaction. | Nothing on the public path. | Clojure/JVM file APIs, Apple `xcrun`, Clang, linker, `file`, and `otool`. | Clojure-seed-bound. |
 | Process and file I/O | The thin wrapper, Clojure `ProcessBuilder`, Java file APIs, and host shell perform all public and gate I/O. A new unwired host-authored C primitive verifies one suspended Darwin child's mapped vnode and removes live same-process-group members. It explicitly does not provide descriptor-relative execution or full-tree containment. | Nothing from the public path. | Bash, Clojure/JVM, host filesystem, Apple toolchain, Darwin private `libproc` APIs, and the host-authored C launcher. | Clojure-seed-bound; OS-contained descriptor-relative execution remains required. |
-| Release wrapper | Tracked `bin/gravity` rejects seedless selection unless the final proof is complete and records `:clojure-seed-boundary? false`. That proof is currently incomplete/true. | Nothing. `bin/gravity-bootstrap` remains the explicit recovery entry point. | Bash selector, packaged Clojure classpath, JVM/Clojure entry point. | `:clojure-seed-boundary? true`, `:self-hosted? false`. |
+| Release wrapper | Tracked `bin/uniform` rejects seedless selection unless the final proof is complete and records `:clojure-seed-boundary? false`. That proof is currently incomplete/true. | Nothing. `bin/uniform-bootstrap` remains the explicit recovery entry point. | Bash selector, packaged Clojure classpath, JVM/Clojure entry point. | `:clojure-seed-boundary? true`, `:self-hosted? false`. |
 
 ## Completed internal packet-binding slice
 
@@ -22,9 +22,9 @@ runtime or compiler boundary. It consumes the existing
 target-neutral stage2 compiler packet and perform contextual authentication
 before producing the native-provider wire:
 
-- binds the packet to strictly decoded `.gravity` or `.qst` source text, its
+- binds the packet to strictly decoded `.uform` or `.qst` source text, its
   re-encoded UTF-8 hash, and the
-  pinned Gravity rule identities;
+  pinned Uniform rule identities;
 - lowers only the supported scalar `str` and `println` operations into the
   existing provider wire;
 - executes accepted co-canonical source extensions through that wire; and
@@ -46,14 +46,14 @@ conformance claim is added.
 The proof record preserves the supervised run, its first bounded timeout, the
 successful retry receipt, adapter/test hashes, and exact residual boundaries.
 
-## Completed internal Gravity C-emitter semantic-owner sub-gate
+## Completed internal Uniform C-emitter semantic-owner sub-gate
 
 The next internal slice consumes a real target-neutral stage2 packet and its
 trusted context through
-`gravity.p15-native-plan-specialization/specialize-native-runtime-plan`. It
+`uniform.p15-native-plan-specialization/specialize-native-runtime-plan`. It
 authenticates the packet/context before plan traversal and invokes the existing
-bounded C-plan validator. It then compiles and executes the pinned Gravity
-helper `bootstrap/gravity/p15_s23/native_plan_c_emitter.gravity`; that helper
+bounded C-plan validator. It then compiles and executes the pinned Uniform
+helper `bootstrap/uniform/p15_s23/native_plan_c_emitter.uform`; that helper
 owns the printable-ASCII `println`/`str` plan walk and deterministic C-source
 construction. The generic host-C packet interpreter is unused on this selected
 evidence path. The production runner remains `:not-exposed`; compilation and
@@ -61,12 +61,12 @@ execution are test-owned in a private root and do not establish a public
 process or file-I/O boundary.
 
 Accepted evidence compiles and runs real ARM64 macOS C for
-`accepted-print.gravity`, `accepted-print.qst`, and `accepted-str.gravity`,
-with exact `Hello Gravity\n` and `name42\n` output. Packet/context tamper and
+`accepted-print.uform`, `accepted-print.qst`, and `accepted-str.uform`,
+with exact `Hello Uniform\n` and `name42\n` output. Packet/context tamper and
 authenticated unsupported plans reject before the validator or emitter, with
 `P15NS001` and `P15NS002`; the overbound tamper case is authenticated as
 `P15NS001` and does not claim `P15NS003`. Validator-accepted boolean,
-non-ASCII, control-string, and C11-trigraph inputs reach the Gravity helper and
+non-ASCII, control-string, and C11-trigraph inputs reach the Uniform helper and
 reject with `P15GCE002`; helper-source substitution rejects with `P15GCE001`.
 The final stable-input fail-fast run passed 6 exact vars and 89 assertions in
 1594.489 seconds, peaked at 1,397,178,368 bytes RSS and three processes, matched all
@@ -78,7 +78,7 @@ authentication, plan validation, helper compilation/execution via stage0,
 artifact construction, process/file I/O, compiler, public wrapper, and global
 boundaries remain Clojure-seed-bound. The helper's `pr-str` primitive remains
 an explicit host boundary. The provider and compiler are not
-authored in Gravity, the production runner is not exposed, and the public
+authored in Uniform, the production runner is not exposed, and the public
 `P18T04002` / `:missing-fact :contained-public-native-run` admission block is
 unchanged. Self-hosting, release, backend-complete, full-language, and 0/240
 claims remain unchanged.
@@ -119,22 +119,22 @@ The real accepted Clang transaction and fail-closed pre-Clang rejections are the
 not a generated `target/` or `validation/` directory:
 
 ```text
-gravity.bootstrap-test/authenticated-llvm-arm64-macos-emits-runs-and-is-reproducible
-gravity.bootstrap-test/authenticated-llvm-rejects-mir-target-and-evidence-tamper-before-clang
-gravity.bootstrap-test/authenticated-llvm-output-is-transactional-and-fail-closed
+uniform.bootstrap-test/authenticated-llvm-arm64-macos-emits-runs-and-is-reproducible
+uniform.bootstrap-test/authenticated-llvm-rejects-mir-target-and-evidence-tamper-before-clang
+uniform.bootstrap-test/authenticated-llvm-output-is-transactional-and-fail-closed
 ```
 
 ## Next boundary-reduction prerequisite
 
 The smallest honest public reduction requires an OS-contained,
-descriptor-relative Gravity-authored executable driver/runtime that the tracked
-`bin/gravity` path actually invokes. It must consume a source-bound compiler
-artifact, execute accepted `.gravity` and `.qst` applications, reject malformed
+descriptor-relative Uniform-authored executable driver/runtime that the tracked
+`bin/uniform` path actually invokes. It must consume a source-bound compiler
+artifact, execute accepted `.uform` and `.qst` applications, reject malformed
 input with stable diagnostics, and record that the selected public component no
 longer invokes Clojure. The current explicit route proves this prerequisite by
 rejecting before I/O when descriptor-relative executable selection and complete
 process containment are unavailable; that fail-closed admission does not itself
-reduce the seed boundary. Replacing a Clojure helper with another Gravity source
+reduce the seed boundary. Replacing a Clojure helper with another Uniform source
 model would likewise not reduce the public seed boundary.
 
 The internal Darwin launcher primitive closes only two narrower mechanics: it
@@ -142,7 +142,7 @@ binds the suspended child's executable mapping to the vnode opened before
 pathname spawn, and it removes live members that remain in the dedicated
 process group. Its partial proof is
 `docs/artifacts/phase-15/native-launcher/p15-s23-darwin-launcher-primitive.edn`.
-The component is host-authored C, unwired from `bin/gravity`, and explicitly
+The component is host-authored C, unwired from `bin/uniform`, and explicitly
 records descriptor-relative execution, same-euid mutation resistance, external
 `SIGCONT` resistance, `setsid` containment, whole-tree reaping, code-signature
 verification, public boundary reduction, self-hosting, and seedless release as
@@ -150,28 +150,28 @@ false.
 
 A second internal prerequisite is
 `docs/artifacts/phase-15/native-runtime/p15-s23-bounded-native-runtime-provider.edn`.
-Its Gravity source owns the bounded packet/runtime semantics, while a
+Its Uniform source owns the bounded packet/runtime semantics, while a
 host-authored C provider executes the packet directly as ARM64 Mach-O with no
-Clojure/JVM available to the child. Accepted `.gravity` and `.qst` provenance
+Clojure/JVM available to the child. Accepted `.uform` and `.qst` provenance
 and real output execute; malformed, overbound, invalid-UTF-8, noncanonical,
 tampered, unsupported, stack, and halt cases reject with stable `P15NR*`
 diagnostics. The provider only validates the declared source-hash shape; it
 does not independently obtain the source bytes, authenticate the packet
 issuer, or replace the Clojure compiler/verifier. It is not routed by
-`bin/gravity`, so it reduces no public boundary.
+`bin/uniform`, so it reduces no public boundary.
 
 Focused admission and safety evidence:
 
 ```text
 19 tests, 147 assertions, 0 failures, 0 errors
-bin/gravity run examples/hello.gravity --target c --lowering runtime-derived
+bin/uniform run examples/hello.uform --target c --lowering runtime-derived
 exit 1; P18T04002; :missing-fact :contained-public-native-run
 ```
 
 Focused native-runtime-provider evidence:
 
 ```text
-gravity.p15-native-runtime-driver-test
+uniform.p15-native-runtime-driver-test
 9 tests, 234 assertions, 0 failures, 0 errors
 ```
 

@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 performance-claim boundary
 
 ## Capability
 
-`clojure -M:gravity performance` emits
-`:gravity/stage0-performance-claim-artifact`.
+`clojure -M:uniform performance` emits
+`:uniform/stage0-performance-claim-artifact`.
 
 The artifact starts from the P1 profile manifest and then emits a performance
 contract manifest, optimization decision log, target feature report, layout and
@@ -17,7 +17,7 @@ conformance results, and capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/performance-claim.gravity`
+- `bootstrap/clojure/fixtures/accepted/performance-claim.uform`
 
 The fixture keeps the stage0 source target as `:jvm` while recording the
 performance target request as `:llvm-x86-64-linux` in the performance contract.
@@ -47,8 +47,8 @@ Ran 35 tests containing 1848 assertions.
 ```
 
 ```text
-clojure -M:gravity performance bootstrap/clojure/fixtures/accepted/performance-claim.gravity
-:gravity/stage0-performance-claim-artifact
+clojure -M:uniform performance bootstrap/clojure/fixtures/accepted/performance-claim.uform
+:uniform/stage0-performance-claim-artifact
 ```
 
 Proof records:

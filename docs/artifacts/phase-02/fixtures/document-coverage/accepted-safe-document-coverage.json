@@ -1,14 +1,14 @@
 {
   "kind": "phase02-safety-document-coverage-input",
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "module": "safety.document.coverage",
   "documents": [
     {
       "task_id": "P02-D030",
       "document": "SAFE1",
-      "governing_doc": "docs/phase-02-safety/030-safe1-safe-gravity-semantics.md",
+      "governing_doc": "docs/phase-02-safety/030-safe1-safe-uniform-semantics.md",
       "implementation_surfaces": [
-        "src/gravity/safety.py",
+        "src/uniform/safety.py",
         "tools/validate_safety_classifier.py"
       ],
       "accepted": {
@@ -39,7 +39,7 @@
       "document": "SAFE2",
       "governing_doc": "docs/phase-02-safety/031-safe2-memory-safety-model.md",
       "implementation_surfaces": [
-        "src/gravity/memory_safety.py",
+        "src/uniform/memory_safety.py",
         "tools/validate_memory_safety.py"
       ],
       "accepted": {
@@ -69,7 +69,7 @@
       "document": "SAFE3",
       "governing_doc": "docs/phase-02-safety/032-safe3-ownership-borrowing-and-lifetimes.md",
       "implementation_surfaces": [
-        "src/gravity/memory_safety.py",
+        "src/uniform/memory_safety.py",
         "tools/validate_memory_safety.py"
       ],
       "accepted": {
@@ -99,7 +99,7 @@
       "document": "SAFE4",
       "governing_doc": "docs/phase-02-safety/033-safe4-region-and-arena-safety.md",
       "implementation_surfaces": [
-        "src/gravity/memory_safety.py",
+        "src/uniform/memory_safety.py",
         "tools/validate_memory_safety.py"
       ],
       "accepted": {
@@ -128,7 +128,7 @@
       "document": "SAFE5",
       "governing_doc": "docs/phase-02-safety/034-safe5-linear-resource-safety.md",
       "implementation_surfaces": [
-        "src/gravity/memory_safety.py",
+        "src/uniform/memory_safety.py",
         "tools/validate_memory_safety.py"
       ],
       "accepted": {
@@ -157,7 +157,7 @@
       "document": "SAFE6",
       "governing_doc": "docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md",
       "implementation_surfaces": [
-        "src/gravity/unsafe_audit.py",
+        "src/uniform/unsafe_audit.py",
         "tools/validate_unsafe_audit.py"
       ],
       "accepted": {
@@ -187,7 +187,7 @@
       "document": "SAFE7",
       "governing_doc": "docs/phase-02-safety/036-safe7-ffi-safety.md",
       "implementation_surfaces": [
-        "src/gravity/domain_safety.py",
+        "src/uniform/domain_safety.py",
         "tools/validate_domain_safety.py"
       ],
       "accepted": {
@@ -218,7 +218,7 @@
       "document": "SAFE8",
       "governing_doc": "docs/phase-02-safety/037-safe8-concurrency-and-data-race-safety.md",
       "implementation_surfaces": [
-        "src/gravity/domain_safety.py",
+        "src/uniform/domain_safety.py",
         "tools/validate_domain_safety.py"
       ],
       "accepted": {
@@ -248,7 +248,7 @@
       "document": "SAFE9",
       "governing_doc": "docs/phase-02-safety/038-safe9-numeric-safety.md",
       "implementation_surfaces": [
-        "src/gravity/domain_safety.py",
+        "src/uniform/domain_safety.py",
         "tools/validate_domain_safety.py"
       ],
       "accepted": {
@@ -278,7 +278,7 @@
       "document": "SAFE10",
       "governing_doc": "docs/phase-02-safety/039-safe10-capability-security-model.md",
       "implementation_surfaces": [
-        "src/gravity/capability_supply_chain.py",
+        "src/uniform/capability_supply_chain.py",
         "tools/validate_capability_supply_chain.py"
       ],
       "accepted": {
@@ -309,7 +309,7 @@
       "document": "SAFE11",
       "governing_doc": "docs/phase-02-safety/040-safe11-taint-tracking-and-input-safety.md",
       "implementation_surfaces": [
-        "src/gravity/domain_safety.py",
+        "src/uniform/domain_safety.py",
         "tools/validate_domain_safety.py"
       ],
       "accepted": {
@@ -339,9 +339,9 @@
       "document": "SAFE12",
       "governing_doc": "docs/phase-02-safety/041-safe12-macro-safety.md",
       "implementation_surfaces": [
-        "src/gravity/safety_document_coverage.py",
+        "src/uniform/safety_document_coverage.py",
         "tools/validate_phase02_document_coverage.py",
-        "src/gravity/macros.py"
+        "src/uniform/macros.py"
       ],
       "accepted": {
         "validator": "safe12-macro-safety",
@@ -371,7 +371,7 @@
       "document": "SAFE13",
       "governing_doc": "docs/phase-02-safety/042-safe13-ai-tool-safety.md",
       "implementation_surfaces": [
-        "src/gravity/safety_document_coverage.py",
+        "src/uniform/safety_document_coverage.py",
         "tools/validate_phase02_document_coverage.py"
       ],
       "accepted": {
@@ -404,7 +404,7 @@
       "document": "SAFE14",
       "governing_doc": "docs/phase-02-safety/043-safe14-supply-chain-safety.md",
       "implementation_surfaces": [
-        "src/gravity/capability_supply_chain.py",
+        "src/uniform/capability_supply_chain.py",
         "tools/validate_capability_supply_chain.py"
       ],
       "accepted": {
@@ -436,9 +436,9 @@
       "document": "SAFE15",
       "governing_doc": "docs/phase-02-safety/044-safe15-safety-proof-and-certificate-model.md",
       "implementation_surfaces": [
-        "src/gravity/safety_document_coverage.py",
+        "src/uniform/safety_document_coverage.py",
         "tools/validate_phase02_document_coverage.py",
-        "src/gravity/safety.py"
+        "src/uniform/safety.py"
       ],
       "accepted": {
         "validator": "safe15-certificate-safety",
@@ -468,9 +468,9 @@
       "document": "SAFE16",
       "governing_doc": "docs/phase-02-safety/045-safe16-safety-conformance-test-plan.md",
       "implementation_surfaces": [
-        "src/gravity/safety_conformance.py",
+        "src/uniform/safety_conformance.py",
         "tools/validate_safety_conformance.py",
-        "src/gravity/safety_document_coverage.py",
+        "src/uniform/safety_document_coverage.py",
         "tools/validate_phase02_document_coverage.py"
       ],
       "accepted": {

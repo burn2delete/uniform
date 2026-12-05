@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Core lowering converts expanded, resolved syntax into Gravity's small core AST.
+Core lowering converts expanded, resolved syntax into Uniform's small core AST.
 Surface conveniences, macro output, facet syntax, declarations, and sugar either
 lower to core forms, produce declared primitives, or cross a documented domain
 IR boundary.
@@ -57,7 +57,7 @@ safety, MIR, and diagnostic stages.
 ## Core Node Shape
 
 ```clojure
-{:artifact :gravity/core-node
+{:artifact :uniform/core-node
  :node-id core-node-hash
  :form :if
  :children {:condition cond-node
@@ -177,16 +177,16 @@ generated-origin chain, lowering rule, profile, target, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects lowering by textual rewrite.
+Uniform rejects lowering by textual rewrite.
 
-Gravity rejects surface forms that silently bypass core or a declared domain IR.
+Uniform rejects surface forms that silently bypass core or a declared domain IR.
 
-Gravity rejects introduced core forms without source provenance.
+Uniform rejects introduced core forms without source provenance.
 
-Gravity rejects lowering that erases effects, capabilities, profile facts, or
+Uniform rejects lowering that erases effects, capabilities, profile facts, or
 unsafe metadata.
 
-Gravity rejects backend-specific core nodes outside documented domain
+Uniform rejects backend-specific core nodes outside documented domain
 boundaries.
 
 ## Conformance Criteria

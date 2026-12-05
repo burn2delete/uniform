@@ -57,7 +57,7 @@ provenance, not canonical admission pins:
 
 | Identity | Value |
 | --- | --- |
-| C7 source path | `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` |
+| C7 source path | `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` |
 | C7 source bytes | `1840427` |
 | C7 source SHA-256 | `sha256:162c8abf40cd23776c0140e7fc5d1bb9cfbaf2272960062728d6fe7503036695` |
 | C7 stage-2 plan semantic ID | `sha256:cf196a1797143505c3b2ed7e9cd79d598f0b9b63bb9f2b20b3c5ba0d0f6f495f` |

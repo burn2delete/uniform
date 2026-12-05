@@ -25,9 +25,9 @@
       ]
     },
     "dependencies": {
-      "gravity/ai": "1.2.0",
-      "gravity/core": "1.0.0",
-      "gravity/http": "2.1.4"
+      "uniform/ai": "1.2.0",
+      "uniform/core": "1.0.0",
+      "uniform/http": "2.1.4"
     },
     "document": "PKG1",
     "edition": "2026.1",
@@ -49,7 +49,7 @@
     },
     "generated_source_roots": [
       {
-        "generator": "gravity.schema/generate",
+        "generator": "uniform.schema/generate",
         "hash": "sha256:generated-input-001",
         "root": "target/generated"
       }
@@ -70,8 +70,8 @@
       ":ai"
     ],
     "registries": {
-      "gravity-public": {
-        "scope": "gravity/*",
+      "uniform-public": {
+        "scope": "uniform/*",
         "signatures": "required"
       }
     },
@@ -93,11 +93,11 @@
       "lower-workflow": "sha256:cache-lower-workflow",
       "read-source": "sha256:cache-read-source"
     },
-    "compiler_id": "gravityc-seed:0.1.0",
+    "compiler_id": "uniformc-seed:0.1.0",
     "document": "PKG2",
     "generated_source_provenance": [
       {
-        "generator": "gravity.schema/generate",
+        "generator": "uniform.schema/generate",
         "inputs": [
           "sha256:schema-source-001"
         ],
@@ -119,7 +119,7 @@
         "outputs": [
           "syntax:source-001"
         ],
-        "tool_id": "gravity.reader:0.1.0"
+        "tool_id": "uniform.reader:0.1.0"
       },
       {
         "cache_key": "sha256:cache-lower-workflow",
@@ -131,7 +131,7 @@
         "outputs": [
           "artifact:workflow-001"
         ],
-        "tool_id": "gravity.workflow-lowerer:0.1.0"
+        "tool_id": "uniform.workflow-lowerer:0.1.0"
       },
       {
         "cache_key": "sha256:cache-sign",
@@ -147,7 +147,7 @@
         "outputs": [
           "signature:support-agent-001"
         ],
-        "tool_id": "gravity.signer:0.1.0"
+        "tool_id": "uniform.signer:0.1.0"
       }
     ],
     "policy_hash": "sha256:policy-001",
@@ -169,7 +169,7 @@
         ":model/call"
       ]
     },
-    "compiler_id": "gravityc-seed:0.1.0",
+    "compiler_id": "uniformc-seed:0.1.0",
     "content_hash": "sha256:library-content-001",
     "dependency_graph_hash": "sha256:deps-001",
     "document": "PKG3",
@@ -191,12 +191,12 @@
       "artifact-emission",
       "package-provenance"
     ],
-    "schema_version": "GravityArtifact/v1",
+    "schema_version": "UniformArtifact/v1",
     "source_graph_hash": "sha256:source-001",
     "target": ":jvm-21"
   },
   "package_operation": {
-    "artifact_id": "package-operation:add-gravity-http",
+    "artifact_id": "package-operation:add-uniform-http",
     "capability_diff": {
       "added": [],
       "removed": []
@@ -208,26 +208,26 @@
     ],
     "lockfile_diff": {
       "changed": [
-        "gravity/http"
+        "uniform/http"
       ],
       "content_hash": "sha256:http-214"
     },
     "machine_readable": true,
     "operation": "add",
-    "package_id": "gravity/http",
+    "package_id": "uniform/http",
     "package_manifest": {
       "capabilities": [
         ":http/client"
       ],
       "content_hash": "sha256:http-214",
-      "provenance": "provenance:gravity-http-214",
+      "provenance": "provenance:uniform-http-214",
       "version": "2.1.4"
     },
     "provenance_diff": {
-      "builder": "gravity-builder:trusted-linux-x64",
+      "builder": "uniform-builder:trusted-linux-x64",
       "status": "verified"
     },
-    "registry": "gravity-public",
+    "registry": "uniform-public",
     "safety_diff": {
       "unsafe_delta": 0
     },
@@ -241,7 +241,7 @@
     "artifact_id": "resolution:acme/support-agent:0.3.0",
     "canonical_inputs": {
       "features": {
-        "gravity/http": [
+        "uniform/http": [
           ":client"
         ]
       },
@@ -268,8 +268,8 @@
             ":http/client"
           ],
           "content_hash": "sha256:http-214",
-          "package_id": "gravity/http",
-          "registry": "gravity-public",
+          "package_id": "uniform/http",
+          "registry": "uniform-public",
           "selected_features": [
             ":client"
           ],
@@ -286,9 +286,9 @@
     },
     "report_id": "resolution-report:support-agent",
     "selected_graph": {
-      "gravity/ai": "1.2.0",
-      "gravity/core": "1.0.0",
-      "gravity/http": "2.1.4"
+      "uniform/ai": "1.2.0",
+      "uniform/core": "1.0.0",
+      "uniform/http": "2.1.4"
     },
     "solver_tiebreakers": [
       "highest-compatible-stable",
@@ -297,16 +297,16 @@
     ],
     "target_variant_table": {
       ":jvm-21": [
-        "gravity/http:jvm"
+        "uniform/http:jvm"
       ],
       ":workflow-graph": [
-        "gravity/ai:workflow"
+        "uniform/ai:workflow"
       ]
     }
   },
   "capability_manifest": {
     "artifact_id": "capability-manifest:support-agent-001",
-    "audit_event_schema": "GravityCapabilityAudit/v1",
+    "audit_event_schema": "UniformCapabilityAudit/v1",
     "capabilities": [
       ":http/client",
       ":db/query",
@@ -323,7 +323,7 @@
       ":filesystem/write"
     ],
     "dependency_summaries": {
-      "gravity/http": [
+      "uniform/http": [
         ":http/client"
       ]
     },
@@ -362,7 +362,7 @@
     "allowed_external_inputs": [],
     "artifact_id": "recipe:support-agent-001",
     "build_graph_hash": "sha256:build-graph-001",
-    "compiler_id": "gravityc-seed:0.1.0",
+    "compiler_id": "uniformc-seed:0.1.0",
     "document": "PKG7",
     "environment": {
       "filesystem_order": "sorted",
@@ -409,7 +409,7 @@
     ],
     "proof_claims": [
       {
-        "checker": "gravity.safety/package-check",
+        "checker": "uniform.safety/package-check",
         "proof_id": "proof:support-agent-capability-summary",
         "state": ":accepted"
       }
@@ -435,10 +435,10 @@
       "publish": "release-manager",
       "read": "public"
     },
-    "artifact_id": "registry:gravity-public:support-agent",
+    "artifact_id": "registry:uniform-public:support-agent",
     "document": "PKG9",
     "index_signature": {
-      "signature": "sig:gravity-public-index",
+      "signature": "sig:uniform-public-index",
       "verified": true
     },
     "latent_package_states": {
@@ -452,9 +452,9 @@
       "package_id": "acme/support-agent",
       "review_state": ":reviewed"
     },
-    "registry_id": "gravity-public",
+    "registry_id": "uniform-public",
     "registry_source_lock_entries": [
-      "gravity-public:gravity/http:2.1.4"
+      "uniform-public:uniform/http:2.1.4"
     ],
     "visibility": "public",
     "yank_or_revocation_record": {
@@ -464,9 +464,9 @@
   "provenance_record": {
     "artifact_id": "artifact:library-001",
     "binary_blob_ledger": [],
-    "builder_id": "gravity-builder:trusted-linux-x64",
+    "builder_id": "uniform-builder:trusted-linux-x64",
     "build_recipe_hash": "sha256:recipe-001",
-    "compiler_id": "gravityc-seed:0.1.0",
+    "compiler_id": "uniformc-seed:0.1.0",
     "content_hash": "sha256:library-content-001",
     "dependency_graph_hash": "sha256:deps-001",
     "document": "PKG10",
@@ -477,7 +477,7 @@
     ],
     "generated_source_ledger": [
       {
-        "generator": "gravity.schema/generate",
+        "generator": "uniform.schema/generate",
         "inputs": [
           "sha256:schema-source-001"
         ],
@@ -497,7 +497,7 @@
     "lockfile_hash": "sha256:lock-001",
     "project_manifest_hash": "sha256:project-001",
     "revocation_status": ":checked",
-    "schema_version": "GravityProvenance/v1",
+    "schema_version": "UniformProvenance/v1",
     "signing_links": [
       "signature:support-agent-001"
     ],
@@ -555,10 +555,10 @@
     },
     "per_target_dependency_graph": {
       ":jvm-21": [
-        "gravity/http:jvm"
+        "uniform/http:jvm"
       ],
       ":workflow-graph": [
-        "gravity/ai:workflow"
+        "uniform/ai:workflow"
       ]
     },
     "release_support_table": {
@@ -570,7 +570,7 @@
     "artifact_id": "artifact:library-001",
     "attestation": {
       "artifact_subject_hash": "sha256:library-content-001",
-      "builder": "gravity-builder:trusted-linux-x64",
+      "builder": "uniform-builder:trusted-linux-x64",
       "build_platform": "linux-x64-isolated",
       "policy_level": ":reproducible",
       "source_material": [
@@ -615,9 +615,9 @@
         ":model/call"
       ],
       "dependencies": [
-        "gravity/core@1.0.0",
-        "gravity/http@2.1.4",
-        "gravity/ai@1.2.0"
+        "uniform/core@1.0.0",
+        "uniform/http@2.1.4",
+        "uniform/ai@1.2.0"
       ],
       "generated_source": [
         "sha256:generated-source-001"
@@ -626,13 +626,13 @@
         "Apache-2.0"
       ],
       "provenance": "provenance:library-001",
-      "registry_source": "gravity-public",
+      "registry_source": "uniform-public",
       "unsafe_summary": {
         "count": 0
       }
     },
     "signature": {
-      "policy_id": "gravity-release-keyless-v1",
+      "policy_id": "uniform-release-keyless-v1",
       "signature_id": "signature:support-agent-001",
       "signer": "workload:github-actions-acme-support"
     },

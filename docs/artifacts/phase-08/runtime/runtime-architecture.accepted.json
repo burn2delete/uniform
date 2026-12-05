@@ -107,7 +107,7 @@
       "exception-to-effect",
       "host-source-map"
     ],
-    "collection_semantics": "gravity-compatible",
+    "collection_semantics": "uniform-compatible",
     "family": "managed",
     "host": {
       "kind": "jvm",
@@ -223,7 +223,7 @@
     "structured_log_schema": "runtime-log-schema",
     "trace_schema": "runtime-trace-schema"
   },
-  "package": "gravity.phase08.runtime",
+  "package": "uniform.phase08.runtime",
   "phase": "08",
   "repl_runtime": {
     "capability_decisions": "interactive-capability-log",
@@ -325,7 +325,7 @@
   },
   "runtime_manifest": {
     "capability_checks": true,
-    "diagnostics": "gravity/runtime-diagnostics",
+    "diagnostics": "uniform/runtime-diagnostics",
     "family": "minimal-native",
     "profile": ":native",
     "services": {

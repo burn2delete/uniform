@@ -1,7 +1,7 @@
 (ns c6-source-binding-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.digest :as digest]))
+            [uniform.digest :as digest]))
 
 (binding [*ns* *ns*] (load-file "tools/c6_contract_data_test.clj"))
 (def controls (find-ns 'c6-contract-data-test))
@@ -40,7 +40,7 @@
     (cond-> (assoc (select-keys contract [:source-byte-count :source-content-hash
                                          :plan-semantic-hash :functions-semantic-hash
                                          :builder-semantic-hash :verifier-semantic-hash])
-                   :kind :gravity/p15-s23-c6-c10-source-binding :status :complete
+                   :kind :uniform/p15-s23-c6-c10-source-binding :status :complete
                    :function-shapes (:required-functions contract)
                    :function-manifest {:function-count (:function-count contract)
                                        :chunk-size (:chunk-size contract)
@@ -51,11 +51,11 @@
 (def events (atom []))
 (defn fixture-inputs [version]
   (let [contract (call 'p15-s23-c6c10-source-program-contract version)]
-    (cond-> {:source-snapshot {:source-path "synthetic-c6.gravity"
-                              :canonical-source-path "synthetic-c6.gravity"
+    (cond-> {:source-snapshot {:source-path "synthetic-c6.uform"
+                              :canonical-source-path "synthetic-c6.uform"
                               :source-byte-count (:source-byte-count contract)
                               :source-content-hash (:source-content-hash contract)}
-             :emitter-rule {:source-path "synthetic-emitter.gravity" :source-rule-hash "synthetic-emitter-id"}}
+             :emitter-rule {:source-path "synthetic-emitter.uform" :source-rule-hash "synthetic-emitter-id"}}
       (not= 1 version) (assoc :source-contract-version version))))
 (defn with-cache-oracles [options f]
   (call 'p15-s23-c6c10-clear-compiled-binding-cache!)
@@ -100,11 +100,11 @@
 (deftest cache-hit-still-consults-input-owner-and-rebinds-request
   (with-cache-oracles {}
     (fn []
-      (let [a (call 'p15-s23-c6c10-source-binding! "first.gravity" 2)
-            b (call 'p15-s23-c6c10-source-binding! "second.gravity" 2)]
+      (let [a (call 'p15-s23-c6c10-source-binding! "first.uform" 2)
+            b (call 'p15-s23-c6c10-source-binding! "second.uform" 2)]
         (is (identical? (:plan a) (:plan b)))
-        (is (= "first.gravity" (:request-source a)))
-        (is (= "second.gravity" (:request-source b)))
+        (is (= "first.uform" (:request-source a)))
+        (is (= "second.uform" (:request-source b)))
         (is (= [[:input-oracle 2] [:compile-oracle 2] [:input-oracle 2]] @events))
         (is (= 1 (:entry-count (call 'p15-s23-c6c10-compiled-binding-cache-state))))))))
 
@@ -112,24 +112,24 @@
   (let [deny? (atom false)]
     (with-cache-oracles {:before-input (fn [_] (when @deny? (throw (ex-info "Input oracle failure" {:oracle :input-failure}))))}
       (fn []
-        (call 'p15-s23-c6c10-source-binding! "first.gravity" 3)
+        (call 'p15-s23-c6c10-source-binding! "first.uform" 3)
         (reset! deny? true)
-        (is (= :input-failure (:oracle (diagnostic #(call 'p15-s23-c6c10-source-binding! "second.gravity" 3)))))
+        (is (= :input-failure (:oracle (diagnostic #(call 'p15-s23-c6c10-source-binding! "second.uform" 3)))))
         (is (= [[:input-oracle 3] [:compile-oracle 3] [:input-oracle 3]] @events))))))
 
 (deftest version-switch-and-compiler-failure-do-not-return-another-version
   (with-cache-oracles {:before-compile (fn [version] (when (= 3 version)
                                                      (throw (ex-info "Compile oracle failure" {:oracle :compile-failure}))))}
     (fn []
-      (call 'p15-s23-c6c10-source-binding! "v2.gravity" 2)
-      (is (= :compile-failure (:oracle (diagnostic #(call 'p15-s23-c6c10-source-binding! "v3.gravity" 3)))))
-      (is (= 2 (:source-contract-version (call 'p15-s23-c6c10-source-binding! "v2-again.gravity" 2))))
+      (call 'p15-s23-c6c10-source-binding! "v2.uform" 2)
+      (is (= :compile-failure (:oracle (diagnostic #(call 'p15-s23-c6c10-source-binding! "v3.uform" 3)))))
+      (is (= 2 (:source-contract-version (call 'p15-s23-c6c10-source-binding! "v2-again.uform" 2))))
       (is (= [[:input-oracle 2] [:compile-oracle 2] [:input-oracle 3] [:compile-oracle 3] [:input-oracle 2]] @events)))))
 
 (deftest legacy-helper-and-opaque-cache-entry-identity
   (with-cache-oracles {}
     (fn []
-      (let [result (call 'p15-s23-c6c10-source-binding! "legacy.gravity")
+      (let [result (call 'p15-s23-c6c10-source-binding! "legacy.uform")
             key (call 'p15-s23-c6c10-compiled-binding-cache-key (fixture-inputs 1))]
         (is (not (contains? result :source-contract-version)))
         (is (= [[:input-oracle 1] [:compile-oracle 1]] @events))
@@ -143,13 +143,13 @@
       (redefine {'p15-s23-c6c10-compile-authenticated-source-binding
                  (fn [& _] (fixture-binding 2))}
         (fn []
-          (is (= :exact-pinned-gravity-c6-c10-source-binding
-                 (:missing-fact (diagnostic #(call 'p15-s23-c6c10-source-binding! "v3.gravity" 3)))))
+          (is (= :exact-pinned-uniform-c6-c10-source-binding
+                 (:missing-fact (diagnostic #(call 'p15-s23-c6c10-source-binding! "v3.uform" 3)))))
           (is (zero? (:entry-count (call 'p15-s23-c6c10-compiled-binding-cache-state)))))))))
 
 (defn with-snapshot [bytes contract-change before f]
   (let [directory (java.nio.file.Files/createTempDirectory "c6-snapshot-control-" (make-array java.nio.file.attribute.FileAttribute 0))
-        path (.resolve directory "compiler.gravity")
+        path (.resolve directory "compiler.uform")
         contract (merge {:source-byte-count (alength ^bytes bytes)
                          :source-content-hash (str "sha256:" (digest/sha256-bytes-hex bytes))} contract-change)]
     (try
@@ -163,17 +163,17 @@
   (let [bytes (.getBytes "fixture\n" "UTF-8")]
     (with-snapshot bytes {} nil
       (fn [path]
-        (let [snapshot (call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.gravity" 3)]
+        (let [snapshot (call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.uform" 3)]
           (is (= "fixture\n" (:source-text snapshot)))
           (is (= (str path) (:source-path snapshot)))
           (is (= 8 (:source-byte-count snapshot))))))
     (doseq [change [{:source-byte-count 7} {:source-content-hash "changed"}]]
       (with-snapshot bytes change nil
-        (fn [_] (is (= :pinned-gravity-c6-c10-source-bytes
-                         (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.gravity" 3)))))))))
+        (fn [_] (is (= :pinned-uniform-c6-c10-source-bytes
+                         (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.uform" 3)))))))))
   (with-snapshot (byte-array [(unchecked-byte 0xc3) (unchecked-byte 0x28)]) {} nil
-    (fn [_] (is (= :strict-utf8-pinned-gravity-c6-c10-source
-                     (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.gravity" 3))))))))
+    (fn [_] (is (= :strict-utf8-pinned-uniform-c6-c10-source
+                     (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.uform" 3))))))))
 
 (deftest invalid-version-refuses-before-source-resolution-or-callbacks
   (let [resolutions (atom 0) callbacks (atom 0)
@@ -182,29 +182,29 @@
                   (hashCode [] (swap! callbacks inc) 0)
                   (equals [_] (swap! callbacks inc) true)
                   (toString [] (swap! callbacks inc) "foreign"))]
-    (redefine {'p15-s23-c6c10-resolve-source-path #(do (swap! resolutions inc) "missing.gravity")}
+    (redefine {'p15-s23-c6c10-resolve-source-path #(do (swap! resolutions inc) "missing.uform")}
       #(doseq [version [nil 4 (int 3) 3N "3" foreign]]
          (is (= :explicit-c6-source-contract-version
-                (:missing-fact (diagnostic (fn [] (call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.gravity" version))))))))
+                (:missing-fact (diagnostic (fn [] (call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.uform" version))))))))
     (is (zero? @resolutions))
     (is (zero? @callbacks))))
 
 (deftest missing-and-symlink-source-files-refuse
   (doseq [[before expected]
-          [[(fn [path] (java.nio.file.Files/delete path)) :pinned-gravity-c6-c10-source-present]
+          [[(fn [path] (java.nio.file.Files/delete path)) :pinned-uniform-c6-c10-source-present]
            [(fn [path]
-              (let [target (.resolveSibling path "target.gravity")]
+              (let [target (.resolveSibling path "target.uform")]
                 (java.nio.file.Files/move path target (make-array java.nio.file.CopyOption 0))
                 (java.nio.file.Files/createSymbolicLink path target (make-array java.nio.file.attribute.FileAttribute 0))))
-            :pinned-gravity-c6-c10-source-bytes]]]
+            :pinned-uniform-c6-c10-source-bytes]]]
     (with-snapshot (.getBytes "fixture\n" "UTF-8") {} before
-      (fn [_] (is (= expected (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.gravity" 3)))))))))
+      (fn [_] (is (= expected (:missing-fact (diagnostic #(call 'p15-s23-c6c10-read-pinned-source-snapshot! "request.uform" 3)))))))))
 
 (deftest actual-emitter-file-bookends-and-selected-version-propagation
   (doseq [mutate? [false true]]
     (with-snapshot (.getBytes "fixture\n" "UTF-8") {} nil
       (fn [path]
-        (let [emitter (.resolveSibling path "emitter.gravity") calls (atom 0)
+        (let [emitter (.resolveSibling path "emitter.uform") calls (atom 0)
               size @(ns-resolve owner 'p15-s23-stage2-compiler-expected-source-byte-count)]
           (java.nio.file.Files/write emitter (byte-array size) (make-array java.nio.file.OpenOption 0))
           (redefine
@@ -224,14 +224,14 @@
            (fn []
              (if mutate?
                (is (= :stage2-compiler-source-stable-snapshot
-                      (:missing-fact (diagnostic #(call 'p15-s23-c6c10-authenticated-source-binding-inputs! "request.gravity" 3)))))
-               (let [inputs (call 'p15-s23-c6c10-authenticated-source-binding-inputs! "request.gravity" 3)]
+                      (:missing-fact (diagnostic #(call 'p15-s23-c6c10-authenticated-source-binding-inputs! "request.uform" 3)))))
+               (let [inputs (call 'p15-s23-c6c10-authenticated-source-binding-inputs! "request.uform" 3)]
                  (is (= 3 (:source-contract-version inputs)))
                  (is (= (str path) (get-in inputs [:source-snapshot :source-path])))))
              (is (= 1 @calls)))))))))
 
 (let [result (run-tests 'c6-source-binding-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :versioned-source-binding-controls :snapshot-io-and-sha256 :actual
             :cache-and-validation :actual :input-owner-and-compiler :declared-oracles
             :fixture-contract :synthetic :source-authentication false :bootstrap-loaded false})

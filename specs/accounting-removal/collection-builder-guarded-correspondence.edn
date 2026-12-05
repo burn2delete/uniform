@@ -99,7 +99,7 @@
   :no-whole-PR569-ACC01-PR502-closure],
  :execution
  {:read-eval false,
-  :Gravity-helper-Bootstrap-native-compiler-runtime :UNRUN},
+  :Uniform-helper-Bootstrap-native-compiler-runtime :UNRUN},
  :retained-accounting
  :open-unendorsed-including-conditions-inside-historical-bodies,
  :governing-source-pins
@@ -132,7 +132,7 @@
  :rows
  [{:outer-native-guard sh08-lc-native-map?,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :native-guard-pin
    {:name sh08-lc-native-map?,
     :form-sha256
@@ -165,7 +165,7 @@
    "07d5d63f136c1d9f72f6f03eb3299441690324cd85972f398bb672aa42cb7f68"}
   {:outer-native-guard sh08-lc-native-map?,
    :path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :native-guard-pin
    {:name sh08-lc-native-map?,
     :form-sha256
@@ -204,7 +204,7 @@
    :historical-form-sha256
    "9ce10c9518b5a13725b22a1d8c675bad87fcabdf2dcd879ac3ce1d6a16bce726"}
   {:outer-native-guard body-lc-native-map?,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :native-guard-pin
    {:name body-lc-native-map?,
     :form-sha256
@@ -243,7 +243,7 @@
    :historical-form-sha256
    "a66b028468430879300ea7f44d861b55aa8ccdd6cf5e7cf8adc42d2ac8de4384"}
   {:outer-native-guard p15-s23-lc-native-map?,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :native-guard-pin
    {:name p15-s23-lc-native-map?,
     :form-sha256

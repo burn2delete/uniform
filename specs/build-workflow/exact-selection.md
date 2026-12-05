@@ -18,8 +18,8 @@ the existing P12 report and SH23 fixed bootstrap surface remain distinct.
 [PKG5](../../docs/phase-12-build-package-and-artifact-system/169-pkg5-dependency-resolution-specification.md)
 requires deterministic explainable resolution with explicit constraints and
 policy, rather than implicit version, target or authority choices.
-[Source](../../bootstrap/clojure/src/gravity/build/package_selection.clj)
-exports `gravity.build.package-selection/select-exact`.
+[Source](../../bootstrap/clojure/src/uniform/build/package_selection.clj)
+exports `uniform.build.package-selection/select-exact`.
 It selects direct package records and concrete artifact variants from supplied
 metadata, without executing a compiler or using a registry transport.
 
@@ -76,7 +76,7 @@ before obtaining metadata and actual grant authenticity.
 
 ## Controls and evidence
 
-[Compiler-free fixtures](../../bootstrap/clojure/test/gravity/build/package_selection_test.clj)
+[Compiler-free fixtures](../../bootstrap/clojure/test/uniform/build/package_selection_test.clj)
 exercise canonical input reordering/deduplication, selected hashes and variants,
 conflicting/exact-unavailable versions, ambiguous content identities, unsupported
 syntax/fields/features/transitives, variant absence, unsafe metadata, authority
@@ -85,9 +85,9 @@ real PR556 yank/revocation policy join. No fixture admits an artifact.
 
 Observed commands on 2026-10-28:
 
-- `clojure -J-Xmx256m -M:dev-test --namespace gravity.build.package-selection-test --namespace gravity.build.package-policy-test`:
+- `clojure -J-Xmx256m -M:dev-test --namespace uniform.build.package-selection-test --namespace uniform.build.package-policy-test`:
   16 tests, 243 assertions, zero failures/errors, exit 0.
-- `clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`:
+- `clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`:
   6 tests, 11 assertions, exit 0.
 - `clojure -J-Xmx256m -M tools/build_task_projection.clj --check`: exit 0.
 - Canonical document and full-language roadmap validators: exit 0.

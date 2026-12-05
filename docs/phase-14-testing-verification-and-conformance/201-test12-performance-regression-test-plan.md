@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines performance regression testing. Gravity treats performance as
+This plan defines performance regression testing. Uniform treats performance as
 part of the language contract only when measurement conditions, semantic gates,
 safety evidence, profile, target, and artifacts are explicit. A faster result
 that violates safety, precision, profile legality, or replay policy fails.

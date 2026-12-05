@@ -4,7 +4,7 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]
-            [gravity.process-supervision :as process-supervision]))
+            [uniform.process-supervision :as process-supervision]))
 
 (def output "target/ci")
 (def ^:private log-preview-max-chars 4096)
@@ -37,120 +37,120 @@
   (str "^(?!.*(?:" (str/join "|" (map #(java.util.regex.Pattern/quote %) macro-receipt-test-vars)) ")$).+"))
 
 (def c7-source-path
-  "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
+  "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
 
 (def b6-source-path
-  "language/compiler/src/gravity/backend/b6_javascript_typescript_backend_design.gravity")
+  "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
 
 (def ^:private b6-guard-test-paths
-  #{"bootstrap/clojure/test/gravity/backend/js_checked_guard_test.clj"
-    "bootstrap/clojure/test/gravity/backend/js_guard_seed.clj"})
+  #{"bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+    "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
 (def ^:private public-js-smoke-paths
-  #{"bin/gravity"
-    "bootstrap/clojure/src/gravity/cli/launcher.clj"
-    "bootstrap/clojure/src/gravity/cli/entrypoint.clj"
-    "bootstrap/clojure/src/gravity/cli/dispatch.clj"
-    "bootstrap/clojure/src/gravity/cli/compile_request.clj"
-    "bootstrap/clojure/src/gravity/cli/compile_command.clj"
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/release-p18/00916-p18-t04-parse-compile-request.clj"
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/release-p18/00927-p18-t04-compile-js-ts-target-file.clj"
-    "bootstrap/clojure/src/gravity/compiler/application.clj"
-    "bootstrap/clojure/src/gravity/backend/js_checked_mir.clj"
-    "bootstrap/clojure/test/gravity/compiler/public_js_acceptance.clj"
-    "bootstrap/clojure/test/gravity/compiler/public_js_smoke_test.clj"
-    "examples/checked-js/acceptance.gravity"})
+  #{"bin/uniform"
+    "bootstrap/clojure/src/uniform/cli/launcher.clj"
+    "bootstrap/clojure/src/uniform/cli/entrypoint.clj"
+    "bootstrap/clojure/src/uniform/cli/dispatch.clj"
+    "bootstrap/clojure/src/uniform/cli/compile_request.clj"
+    "bootstrap/clojure/src/uniform/cli/compile_command.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/release-p18/00916-p18-t04-parse-compile-request.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/release-p18/00927-p18-t04-compile-js-ts-target-file.clj"
+    "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/backend/js_checked_mir.clj"
+    "bootstrap/clojure/test/uniform/compiler/public_js_acceptance.clj"
+    "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj"
+    "examples/checked-js/acceptance.uform"})
 
 (def leaf-stage-consumer-paths
   "Exact paths whose consumer runs in checked-core-runtime and is outside the leaf catalog."
   #{c7-source-path b6-source-path})
 
-;; The current SH-03 plan reads its Gravity source through the seed form
+;; The current SH-03 plan reads its Uniform source through the seed form
 ;; reader and reports tampering through the C2 reader diagnostics.
 (def ^:private reader-plan-hash-path-prefixes
-  ["bootstrap/gravity/src/gravity/bootstrap/reader.gravity"
-   "bootstrap/clojure/src/gravity/reader_primitives.clj"
-   "bootstrap/clojure/src/gravity/reader_cursor.clj"
-   "bootstrap/clojure/src/gravity/reader_host_oracle.clj"
-   "bootstrap/clojure/src/gravity/reader_namespace.clj"
-   "bootstrap/clojure/src/gravity/c2_reader_diagnostics"
-   "bootstrap/clojure/test/gravity/self_hosting/sh03_reader_adapter_test.clj"])
+  ["bootstrap/uniform/src/uniform/bootstrap/reader.uform"
+   "bootstrap/clojure/src/uniform/reader_primitives.clj"
+   "bootstrap/clojure/src/uniform/reader_cursor.clj"
+   "bootstrap/clojure/src/uniform/reader_host_oracle.clj"
+   "bootstrap/clojure/src/uniform/reader_namespace.clj"
+   "bootstrap/clojure/src/uniform/c2_reader_diagnostics"
+   "bootstrap/clojure/test/uniform/self_hosting/sh03_reader_adapter_test.clj"])
 
 ;; These are the existing owner boundaries exposed by the CI matrix.  Keep
 ;; this table deliberately small: an unlisted path is cross-cutting and must
 ;; retain the full matrix rather than being guessed into one stage.
 (def stage-path-prefixes
   {"bootstrap" (into reader-plan-hash-path-prefixes
-                     ["bootstrap/gravity/src/gravity/reader.gravity"
-                      "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity"
-                      "bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity"
-                      "bootstrap/gravity/src/gravity/compiler/c3_syntax_object_model.gravity"
-                      "bootstrap/clojure/src/gravity/reader.clj"
-                      "bootstrap/clojure/src/gravity/reader_diagnostic_policy.clj"
-                      "bootstrap/clojure/src/gravity/c2_reader_product_projection"
-                      "bootstrap/clojure/src/gravity/c3_literal_projection"
-                      "bootstrap/clojure/src/gravity/c3_reader_expansions.clj"
-                      "bootstrap/clojure/src/gravity/c3_reader_integrity"
-                      "bootstrap/clojure/src/gravity/c3_reader_integrity.clj"
-                      "bootstrap/clojure/src/gravity/c3_syntax_construction"
-                      "bootstrap/clojure/src/gravity/c3_syntax_construction.clj"
-                      "bootstrap/clojure/src/gravity/c3_syntax_diagnostics"
-                      "bootstrap/clojure/src/gravity/c3_syntax_diagnostics.clj"
-                      "bootstrap/clojure/src/gravity/c3_syntax_evidence.clj"
-                      "bootstrap/clojure/src/gravity/c3_syntax_verification"
-                      "bootstrap/clojure/src/gravity/c3_syntax_verification.clj"
-                      "bootstrap/clojure/src/gravity/c3_artifact_identity.clj"
-                      "bootstrap/clojure/src/gravity/syntax.clj"
-                      "bootstrap/clojure/src/gravity/syntax_object_stream.clj"
-                      "bootstrap/clojure/src/gravity/syntax_origin.clj"
-                      "bootstrap/clojure/test/gravity/reader"
-                      "bootstrap/clojure/test/gravity/reader_"
-                      "bootstrap/clojure/test/gravity/c2_reader_"
-                      "bootstrap/clojure/test/gravity/c3_"
-                      "bootstrap/clojure/test/gravity/syntax"
-                      "bootstrap/clojure/test/gravity/syntax_"
-                      "bootstrap/clojure/test/gravity/bootstrap_compatibility/c3_test.clj"
-                      "bootstrap/clojure/test/gravity/self_hosting/sh03_"
-                      "bootstrap/clojure/test/gravity/self_hosting/sh04_"
+                     ["bootstrap/uniform/src/uniform/reader.uform"
+                      "bootstrap/uniform/src/uniform/bootstrap/syntax.uform"
+                      "bootstrap/uniform/src/uniform/compiler/l1_c2_surface_syntax_reader.uform"
+                      "bootstrap/uniform/src/uniform/compiler/c3_syntax_object_model.uform"
+                      "bootstrap/clojure/src/uniform/reader.clj"
+                      "bootstrap/clojure/src/uniform/reader_diagnostic_policy.clj"
+                      "bootstrap/clojure/src/uniform/c2_reader_product_projection"
+                      "bootstrap/clojure/src/uniform/c3_literal_projection"
+                      "bootstrap/clojure/src/uniform/c3_reader_expansions.clj"
+                      "bootstrap/clojure/src/uniform/c3_reader_integrity"
+                      "bootstrap/clojure/src/uniform/c3_reader_integrity.clj"
+                      "bootstrap/clojure/src/uniform/c3_syntax_construction"
+                      "bootstrap/clojure/src/uniform/c3_syntax_construction.clj"
+                      "bootstrap/clojure/src/uniform/c3_syntax_diagnostics"
+                      "bootstrap/clojure/src/uniform/c3_syntax_diagnostics.clj"
+                      "bootstrap/clojure/src/uniform/c3_syntax_evidence.clj"
+                      "bootstrap/clojure/src/uniform/c3_syntax_verification"
+                      "bootstrap/clojure/src/uniform/c3_syntax_verification.clj"
+                      "bootstrap/clojure/src/uniform/c3_artifact_identity.clj"
+                      "bootstrap/clojure/src/uniform/syntax.clj"
+                      "bootstrap/clojure/src/uniform/syntax_object_stream.clj"
+                      "bootstrap/clojure/src/uniform/syntax_origin.clj"
+                      "bootstrap/clojure/test/uniform/reader"
+                      "bootstrap/clojure/test/uniform/reader_"
+                      "bootstrap/clojure/test/uniform/c2_reader_"
+                      "bootstrap/clojure/test/uniform/c3_"
+                      "bootstrap/clojure/test/uniform/syntax"
+                      "bootstrap/clojure/test/uniform/syntax_"
+                      "bootstrap/clojure/test/uniform/bootstrap_compatibility/c3_test.clj"
+                      "bootstrap/clojure/test/uniform/self_hosting/sh03_"
+                      "bootstrap/clojure/test/uniform/self_hosting/sh04_"
                       "bootstrap/clojure/fixtures/self-hosting/sh-03"
                       "bootstrap/clojure/fixtures/self-hosting/sh-04"])
-   "macro" ["language/compiler/src/gravity/macro.gravity"
-            "language/compiler/src/gravity/compiler/c4_macro_expansion_engine.gravity"
-            "bootstrap/clojure/src/gravity/macro.clj"
-            "bootstrap/clojure/src/gravity/macro_run_storage.clj"
-            "bootstrap/clojure/src/gravity/macro_expansion"
-            "bootstrap/clojure/src/gravity/c4_macro_evidence.clj"
-            "bootstrap/clojure/test/gravity/macro"
-            "bootstrap/clojure/test/gravity/macro_"
-            "bootstrap/clojure/test/gravity/c4_"
-            "bootstrap/clojure/test/gravity/bootstrap_compatibility/c4_test.clj"
-            "bootstrap/clojure/test/gravity/self_hosting/sh05_"
-            "bootstrap/clojure/test/gravity/self_hosting/macro_run_storage_test.clj"
+   "macro" ["language/compiler/src/uniform/macro.uform"
+            "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform"
+            "bootstrap/clojure/src/uniform/macro.clj"
+            "bootstrap/clojure/src/uniform/macro_run_storage.clj"
+            "bootstrap/clojure/src/uniform/macro_expansion"
+            "bootstrap/clojure/src/uniform/c4_macro_evidence.clj"
+            "bootstrap/clojure/test/uniform/macro"
+            "bootstrap/clojure/test/uniform/macro_"
+            "bootstrap/clojure/test/uniform/c4_"
+            "bootstrap/clojure/test/uniform/bootstrap_compatibility/c4_test.clj"
+            "bootstrap/clojure/test/uniform/self_hosting/sh05_"
+            "bootstrap/clojure/test/uniform/self_hosting/macro_run_storage_test.clj"
             "bootstrap/clojure/fixtures/self-hosting/sh-05"]
-   "resolution" ["language/compiler/src/gravity/resolution.gravity"
-                 "language/compiler/src/gravity/compiler/c5_name_resolution_namespace_analyzer.gravity"
-                 "bootstrap/clojure/src/gravity/resolution.clj"
-                 "bootstrap/clojure/src/gravity/c5_name_resolution"
-                 "bootstrap/clojure/src/gravity/c5_name_resolution.clj"
-                 "bootstrap/clojure/test/gravity/resolution"
-                 "bootstrap/clojure/test/gravity/resolution_"
-                 "bootstrap/clojure/test/gravity/c5_"
-                 "bootstrap/clojure/test/gravity/bootstrap_compatibility/c5_test.clj"
-                 "bootstrap/clojure/test/gravity/self_hosting/sh06_"
-                 "bootstrap/clojure/test/gravity/self_hosting/resolution_"
+   "resolution" ["language/compiler/src/uniform/resolution.uform"
+                 "language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform"
+                 "bootstrap/clojure/src/uniform/resolution.clj"
+                 "bootstrap/clojure/src/uniform/c5_name_resolution"
+                 "bootstrap/clojure/src/uniform/c5_name_resolution.clj"
+                 "bootstrap/clojure/test/uniform/resolution"
+                 "bootstrap/clojure/test/uniform/resolution_"
+                 "bootstrap/clojure/test/uniform/c5_"
+                 "bootstrap/clojure/test/uniform/bootstrap_compatibility/c5_test.clj"
+                 "bootstrap/clojure/test/uniform/self_hosting/sh06_"
+                 "bootstrap/clojure/test/uniform/self_hosting/resolution_"
                  "bootstrap/clojure/fixtures/self-hosting/sh-06"]
-   "checked-core-runtime" (into ["language/compiler/src/gravity/checked_core.gravity"
-                                 "language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity"
-                                 "language/compiler/src/gravity/compiler/c6_call_arity_legality.gravity"
-                                 "language/compiler/src/gravity/compiler/c6_core_lowering_engine.gravity"
-                                 "bootstrap/clojure/src/gravity/checked_core.clj"
-                                 "bootstrap/clojure/src/gravity/checked_core"
-                                 "bootstrap/clojure/src/gravity/c6_core_lowering"
-                                 "bootstrap/clojure/src/gravity/c6_core_lowering.clj"
-                                 "bootstrap/clojure/test/gravity/checked_core"
-                                 "bootstrap/clojure/test/gravity/c6_"
-                                 "bootstrap/clojure/test/gravity/self_hosting/sh07_var_reference_test.clj"
-                                 "bootstrap/clojure/test/gravity/self_hosting/sh07_mutation_test.clj"
+   "checked-core-runtime" (into ["language/compiler/src/uniform/checked_core.uform"
+                                 "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform"
+                                 "language/compiler/src/uniform/compiler/c6_call_arity_legality.uform"
+                                 "language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform"
+                                 "bootstrap/clojure/src/uniform/checked_core.clj"
+                                 "bootstrap/clojure/src/uniform/checked_core"
+                                 "bootstrap/clojure/src/uniform/c6_core_lowering"
+                                 "bootstrap/clojure/src/uniform/c6_core_lowering.clj"
+                                 "bootstrap/clojure/test/uniform/checked_core"
+                                 "bootstrap/clojure/test/uniform/c6_"
+                                 "bootstrap/clojure/test/uniform/self_hosting/sh07_var_reference_test.clj"
+                                 "bootstrap/clojure/test/uniform/self_hosting/sh07_mutation_test.clj"
                                  "bootstrap/clojure/fixtures/self-hosting/sh-07"
                                  c7-source-path
                                  b6-source-path]
@@ -421,7 +421,7 @@
                 (str/starts-with? path prefix))
            (and (str/ends-with? prefix "_")
                 (str/starts-with? path prefix))
-           (and (not (re-find #"\.(?:clj|cljc|cljs|edn|gravity)$" prefix))
+           (and (not (re-find #"\.(?:clj|cljc|cljs|edn|uniform)$" prefix))
                 (or (str/starts-with? path (str prefix "/"))
                     (str/starts-with? path (str prefix ".")))))))
 
@@ -474,15 +474,15 @@
    ".github/"
    "tools/ci/run.clj"
    "tools/ci/run_test.clj"
-   "bootstrap/clojure/src/gravity/bootstrap/rebuild/"
-   "bootstrap/clojure/test/gravity/bootstrap/rebuild/"
-   "bootstrap/clojure/fixtures/accepted/hello.gravity"
-   "bootstrap/clojure/fixtures/jvm-toolchain/rejected.gravity"
-   "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.gravity"
-   "bootstrap/clojure/fixtures/rejected/core-unknown-form.gravity"
-   "bootstrap/clojure/src/gravity/digest.clj"
-   "bootstrap/clojure/src/gravity/process_supervision.clj"
-   "bootstrap/clojure/test/gravity/development_test_runner.clj"])
+   "bootstrap/clojure/src/uniform/bootstrap/rebuild/"
+   "bootstrap/clojure/test/uniform/bootstrap/rebuild/"
+   "bootstrap/clojure/fixtures/accepted/hello.uform"
+   "bootstrap/clojure/fixtures/jvm-toolchain/rejected.uform"
+   "bootstrap/clojure/fixtures/accepted/profile-accepted-meta.uform"
+   "bootstrap/clojure/fixtures/rejected/core-unknown-form.uform"
+   "bootstrap/clojure/src/uniform/digest.clj"
+   "bootstrap/clojure/src/uniform/process_supervision.clj"
+   "bootstrap/clojure/test/uniform/development_test_runner.clj"])
 
 (defn bootstrap-input-control-path? [path]
   (boolean (some #(prefix-path? path %) bootstrap-input-control-path-prefixes)))
@@ -524,10 +524,10 @@
   (and (docs-only-path? path) (regular-added-or-modified? change)))
 
 (def ^:private jvm-backend-paths
-  #{"bootstrap/clojure/src/gravity/backend/jvm.clj"
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj"
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00774-jvm-backend-stored-jar-entry.clj"
-    "bootstrap/clojure/test/gravity/backend/jvm/pipeline_test.clj"})
+  #{"bootstrap/clojure/src/uniform/backend/jvm.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00773-jvm-backend-value-source.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00774-jvm-backend-stored-jar-entry.clj"
+    "bootstrap/clojure/test/uniform/backend/jvm/pipeline_test.clj"})
 
 (defn- jvm-backend-only? [changes]
   (let [paths (mapv :path changes)]
@@ -590,8 +590,8 @@
 
 (defn- valid-stage2-module-test? [{:keys [test-id path namespace jvm-group]}]
   (and (= test-id jvm-group)
-       (= namespace (symbol (str "gravity.self-hosting." test-id "-test")))
-       (= path (str "bootstrap/clojure/test/gravity/self_hosting/"
+       (= namespace (symbol (str "uniform.self-hosting." test-id "-test")))
+       (= path (str "bootstrap/clojure/test/uniform/self_hosting/"
                     (str/replace test-id "-" "_") "_test.clj"))))
 
 (defn- load-stage2-module-tests []
@@ -602,7 +602,7 @@
             ids (set stage2-module-test-order)
             entries (filterv #(contains? ids (:test-id %)) (:standalone-tests catalog))]
         (when (and (identical? eof (edn/read {:eof eof} reader))
-                   (= :gravity/stage0-incremental-test-dependencies-v2 (:schema catalog))
+                   (= :uniform/stage0-incremental-test-dependencies-v2 (:schema catalog))
                    (vector? (:standalone-tests catalog))
                    (= (count ids) (count entries))
                    (= ids (set (map :test-id entries)))
@@ -768,14 +768,14 @@
    (command "2g" "-X:dev-test" "ci.public-release-subset/run!")])
 
 (defn- document-commands []
-  [(script "docs" "tools/validate_gravity_docs.clj")
+  [(script "docs" "tools/validate_uniform_docs.clj")
    (script "roadmap" "tools/validate_full_language_roadmap.clj")
    (script "roadmap-negative-controls" "tools/validate_full_language_roadmap.clj" "--self-test")])
 
 (defn- language-boundary-command []
   ["language-boundary" 90
    (command "512m" "-M:test" "--namespace"
-            "gravity.self-hosting.sh01-language-boundary-test")])
+            "uniform.self-hosting.sh01-language-boundary-test")])
 
 (defn- stage2-module-test-command [{:keys [namespace jvm-group]}]
   [jvm-group 2700 (command "2g" "-M:dev-test" "--progress" "--namespace" (str namespace))])
@@ -783,31 +783,31 @@
 (defn- jvm-backend-regression-command []
   ["jvm-backend-regression" 180
    (command "2g" "-M:dev-test" "--progress"
-            "--namespace" "gravity.backend.jvm.pipeline-test")])
+            "--namespace" "uniform.backend.jvm.pipeline-test")])
 
 (defn contract-commands []
   (into (document-commands)
         [(script "dependency-controls" "tools/acceptance_dependencies_test.clj")
          ["tooling-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.tooling.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.tooling.pipeline-test")]
          ["ownership-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.ownership.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.ownership.pipeline-test")]
          ["wasm-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.backend.wasm.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.backend.wasm.pipeline-test")]
          ["c-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.backend.c.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.backend.c.pipeline-test")]
          ["runtime-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.runtime.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.runtime.pipeline-test")]
          ["effects-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.effects.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.effects.pipeline-test")]
          ["types-native-validation" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.types.pipeline-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.types.pipeline-test")]
          ["c7-collection-call-inference-kernels" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.self-hosting.sh08-collection-call-inference-kernel-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.self-hosting.sh08-collection-call-inference-kernel-test")]
          ["c7-normal-return-inference-kernels" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.self-hosting.sh08-normal-return-inference-kernel-test")]
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.self-hosting.sh08-normal-return-inference-kernel-test")]
          ["c7-set-equality-routing" 180
-          (command "2g" "-M:dev-test" "--progress" "--namespace" "gravity.self-hosting.sh08-set-equality-routing-test")]]))
+          (command "2g" "-M:dev-test" "--progress" "--namespace" "uniform.self-hosting.sh08-set-equality-routing-test")]]))
 
 (defn platform-leaf-catalog [platform catalog]
   (when-not (#{"portable" "darwin"} platform)
@@ -909,7 +909,7 @@
                                        (seq (rest spec)))
                               (throw (ex-info "Unsupported clojure.core loader alias or rename"
                                               {:spec spec :clause clause})))
-                            (if (str/starts-with? (str dependency) "gravity.")
+                            (if (str/starts-with? (str dependency) "uniform.")
                               [dependency]
                               [])))
                         (rest clause))
@@ -1032,8 +1032,8 @@
 
 (defn load-leaf-catalog []
   (binding [*command-line-args* nil]
-    (load-file "bootstrap/clojure/test/gravity/bootstrap_free_leaf_test_runner.clj"))
-  (var-get (requiring-resolve 'gravity.bootstrap-free-leaf-test-runner/catalog)))
+    (load-file "bootstrap/clojure/test/uniform/bootstrap_free_leaf_test_runner.clj"))
+  (var-get (requiring-resolve 'uniform.bootstrap-free-leaf-test-runner/catalog)))
 
 (defn- scheduled-leaf-modes [selection]
   (cond
@@ -1212,7 +1212,7 @@
                          (static-control-required? :project-scope-runner-controls selection)
                          (conj ["project-scope-runner-controls" 120
                                 (command "1g" "-M:dev-test"
-                                         "--namespace" "gravity.project-tests.test-scope-runner-test"
+                                         "--namespace" "uniform.project-tests.test-scope-runner-test"
                                          "--fail-fast")])
                          (static-control-required? :progress-controls selection)
                          (conj ["progress-controls" 60 (command "128m" "-M" "tools/ci/progress_test.clj")])
@@ -1238,136 +1238,136 @@
     (let [stage2-only? (= :stage2-module-tests-only (:reason selection))]
       (cond-> [["cold-bootstrap-load" 120
                 (command "1g" "-M" "-e"
-                         "(assert (nil? (find-ns 'gravity.bootstrap))) (require 'gravity.bootstrap) (println :cold-bootstrap-loaded)")]]
+                         "(assert (nil? (find-ns 'uniform.bootstrap))) (require 'uniform.bootstrap) (println :cold-bootstrap-loaded)")]]
         (not stage2-only?)
         (into [["reader-regression" 120
                 (command "1g" "-M:dev-test"
-                         "--namespace" "gravity.reader.artifact-test"
-                         "--namespace" "gravity.reader.tokenizer-test"
-                         "--namespace" "gravity.reader.forms-test"
-                         "--namespace" "gravity.reader.literals-test"
-                         "--namespace" "gravity.reader.legacy-parser-test"
-                         "--namespace" "gravity.source-span-test"
-                         "--namespace" "gravity.reader-primitives-test"
-                         "--namespace" "gravity.c3-reader-expansions-test"
-                         "--namespace" "gravity.cli.launcher-test"
-                         "--namespace" "gravity.self-hosting.seed-readable-printer-test")]
+                         "--namespace" "uniform.reader.artifact-test"
+                         "--namespace" "uniform.reader.tokenizer-test"
+                         "--namespace" "uniform.reader.forms-test"
+                         "--namespace" "uniform.reader.literals-test"
+                         "--namespace" "uniform.reader.legacy-parser-test"
+                         "--namespace" "uniform.source-span-test"
+                         "--namespace" "uniform.reader-primitives-test"
+                         "--namespace" "uniform.c3-reader-expansions-test"
+                         "--namespace" "uniform.cli.launcher-test"
+                         "--namespace" "uniform.self-hosting.seed-readable-printer-test")]
                ["syntax-regression" 600
                 (command "2g" "-M:dev-test"
-                         "--namespace" "gravity.syntax.pipeline-test"
-                         "--namespace" "gravity.syntax.owner-calls-test"
-                         "--namespace" "gravity.bootstrap-compatibility.c3-test"
-                         "--namespace" "gravity.self-hosting.sh04-fresh-c2-construction-test"
-                         "--namespace" "gravity.self-hosting.sh04-form-index-test"
-                         "--namespace" "gravity.self-hosting.sh04-literal-index-test")]])
+                         "--namespace" "uniform.syntax.pipeline-test"
+                         "--namespace" "uniform.syntax.owner-calls-test"
+                         "--namespace" "uniform.bootstrap-compatibility.c3-test"
+                         "--namespace" "uniform.self-hosting.sh04-fresh-c2-construction-test"
+                         "--namespace" "uniform.self-hosting.sh04-form-index-test"
+                         "--namespace" "uniform.self-hosting.sh04-literal-index-test")]])
         (and (not stage2-only?) (reader-plan-hash-required? selection))
         (conj ["reader-plan-hash-regression" 120
                (command "2g" "-M:dev-test"
-                        "--namespace" "gravity.self-hosting.sh03-reader-adapter-test"
-                        "--exact" "gravity.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority"
+                        "--namespace" "uniform.self-hosting.sh03-reader-adapter-test"
+                        "--exact" "uniform.self-hosting.sh03-reader-adapter-test/sh03-current-reader-plan-checks-keep-historical-priority"
                         "--fail-fast")])
         (and (not stage2-only?) (bootstrap-input-controls-required? selection))
         (conj ["bootstrap-input-controls" 600
                (command "2g" "-M:dev-test"
-                        "--namespace" "gravity.bootstrap.rebuild.inputs-test"
-                        "--namespace" "gravity.bootstrap.rebuild.component-test")])
+                        "--namespace" "uniform.bootstrap.rebuild.inputs-test"
+                        "--namespace" "uniform.bootstrap.rebuild.component-test")])
         true
         (into [(language-boundary-command)
                ["catalog-controls" 120
                 (command "512m" "-M:test" "--namespace"
-                         "gravity.self-hosting.sh01-stage0-leaf-test-runner-test")]
+                         "uniform.self-hosting.sh01-stage0-leaf-test-runner-test")]
                ["ownership-inventory" 90
                 (command "512m" "-M:test" "--namespace"
-                         "gravity.self-hosting.sh01-ownership-test")]])
+                         "uniform.self-hosting.sh01-ownership-test")]])
         true
         (into (map stage2-module-test-command) (:stage2-module-tests selection))))
     "macro" [["macro-pipeline-cohort" 900
               (command "2g" "-M:dev-test"
                        "--progress"
-                       "--namespace" "gravity.macro.pipeline-test"
-                       "--namespace" "gravity.macro.native-reports-test"
-                       "--namespace" "gravity.macro.owner-calls-test"
+                       "--namespace" "uniform.macro.pipeline-test"
+                       "--namespace" "uniform.macro.native-reports-test"
+                       "--namespace" "uniform.macro.owner-calls-test"
                        "--regex" macro-pipeline-cohort-regex)]
              ["macro-receipt-controls" 900
               (apply command "2g" "-M:dev-test"
                      "--progress"
-                     "--namespace" "gravity.macro.pipeline-test"
+                     "--namespace" "uniform.macro.pipeline-test"
                      (mapcat #(vector "--exact" %) macro-receipt-test-vars))]
              ["macro-bootstrap-compatibility" 900
               (command "2g" "-M:dev-test"
                        "--progress"
-                       "--namespace" "gravity.bootstrap-compatibility.c4-test")]]
+                       "--namespace" "uniform.bootstrap-compatibility.c4-test")]]
     "resolution" [["resolution-regression" 900
                    (command "2g" "-M:dev-test"
                             "--progress"
-                            "--namespace" "gravity.resolution.pipeline-test"
-                            "--namespace" "gravity.self-hosting.sh06-unmetered-resolution-test"
-                            "--namespace" "gravity.self-hosting.sh06-invocation-selection-test")]]
+                            "--namespace" "uniform.resolution.pipeline-test"
+                            "--namespace" "uniform.self-hosting.sh06-unmetered-resolution-test"
+                            "--namespace" "uniform.self-hosting.sh06-invocation-selection-test")]]
     "resolution-pipeline" [["resolution-pipeline" 600
                             (command "2g" "-M:dev-test"
                                      "--progress"
-                                     "--namespace" "gravity.resolution.pipeline-test"
+                                     "--namespace" "uniform.resolution.pipeline-test"
                                      "--regex" resolution-pipeline-cohort-regex)]
                            ["resolution-pipeline-fresh-replay" 600
                             (command "2g" "-M:dev-test"
                                      "--progress"
-                                     "--namespace" "gravity.resolution.pipeline-test"
+                                     "--namespace" "uniform.resolution.pipeline-test"
                                      "--exact" resolution-pipeline-final-test)]]
     "resolution-unmetered" [["resolution-unmetered" 600
                              (command "2g" "-M:dev-test"
                                       "--progress"
-                                      "--namespace" "gravity.self-hosting.sh06-unmetered-resolution-test")]]
+                                      "--namespace" "uniform.self-hosting.sh06-unmetered-resolution-test")]]
     "resolution-invocation-selection" [["resolution-invocation-selection" 600
                                         (command "2g" "-M:dev-test"
                                                  "--progress"
-                                                 "--namespace" "gravity.self-hosting.sh06-invocation-selection-test")]]
+                                                 "--namespace" "uniform.self-hosting.sh06-invocation-selection-test")]]
     "checked-core-runtime"
     (let [base [["checked-core-runtime-regression" 180
                  (command "2g" "-M:dev-test"
-                          "--namespace" "gravity.checked-core.pipeline-test")]
+                          "--namespace" "uniform.checked-core.pipeline-test")]
                 ["checked-core-current-binding-regression" 180
                  (command "2g" "-M:dev-test"
-                          "--namespace" "gravity.self-hosting.sh07-var-reference-test"
+                          "--namespace" "uniform.self-hosting.sh07-var-reference-test"
                           "--prefix" "sh07-current-binding"
                           "--exact" "sh07-b5-qualified-var-development-kernel")]
                 ["checked-core-projection-kernel-regression" 180
                  (command "2g" "-M:dev-test"
-                          "--namespace" "gravity.self-hosting.sh07-mutation-test"
+                          "--namespace" "uniform.self-hosting.sh07-mutation-test"
                           "--exact" "sh07-character-source-occurrence-development-kernel"
                           "--exact" "sh07-map-source-order-development-kernel"
                           "--exact" "sh07-map-quoted-duplicate-source-development-kernel")]
                 ["mir-native-validation" 180
                  (command "2g" "-M:dev-test"
-                          "--progress" "--namespace" "gravity.mir.pipeline-test")]]
+                          "--progress" "--namespace" "uniform.mir.pipeline-test")]]
           base (cond-> base
                  (checked-js-owner-required? selection)
                  (conj ["checked-js-b6-owner-regression" 900
                         (command "2g" "-M:dev-test"
-                                 "--namespace" "gravity.backend.js-checked-mir-test"
-                                 "--namespace" "gravity.backend.js-checked-guard-test"
+                                 "--namespace" "uniform.backend.js-checked-mir-test"
+                                 "--namespace" "uniform.backend.js-checked-guard-test"
                                  "--exact" "scalar-module-target-execution"
-                                 "--exact" "gravity.backend.js-checked-mir-test/checked-add-requires-original-guard"
-                                 "--exact" "gravity.backend.js-checked-guard-test/checked-add-requires-original-guard"
+                                 "--exact" "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
+                                 "--exact" "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"
                                  "--progress")]))]
       (cond-> base
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"
-                        "--namespace" "gravity.compiler.public-js-smoke-test"
+                        "--namespace" "uniform.compiler.public-js-smoke-test"
                         "--exact" "public-js-compiler-smoke")])
         (c7-source-change? selection)
-        (conj ["c7-gravity-source-consumers" 1800
+        (conj ["c7-uniform-source-consumers" 1800
                (apply command "2g" "-M:dev-test"
                       "--progress"
-                      "--namespace" "gravity.self-hosting.sh08-function-call-type-test"
+                      "--namespace" "uniform.self-hosting.sh08-function-call-type-test"
                       (mapcat #(vector "--exact" %)
                               ["sh08-function-arity-current-source-composition"
                                "sh08-function-argument-type-current-source-composition"]))])
         (b6-source-change? selection)
-        (conj ["b6-gravity-source-check" 180
+        (conj ["b6-uniform-source-check" 180
                (command "2g" "-M:dev-test"
-                        "--namespace" "gravity.bootstrap-test"
-                        "--exact" "public-check-accepts-gravity-authored-b6-javascript-typescript-backend-design")])))
+                        "--namespace" "uniform.bootstrap-test"
+                        "--exact" "public-check-accepts-uniform-authored-b6-javascript-typescript-backend-design")])))
     "leaves-portable" [["fresh-portable-leaf-catalog" 900 (leaf-command "portable" selection)]]
     "darwin-probe" [["darwin-host" 15 ["sw_vers"]]
                     ["darwin-kernel" 15 ["uname" "-a"]]

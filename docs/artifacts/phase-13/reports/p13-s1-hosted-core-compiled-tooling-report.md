@@ -7,7 +7,7 @@ Task: P13-S1
 ## Command
 
 ```bash
-clojure -M:gravity hosted-core-compiled-tooling bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-tooling bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 ## Artifact
@@ -19,7 +19,7 @@ clojure -M:gravity hosted-core-compiled-tooling bootstrap/clojure/fixtures/accep
 
 ## Accepted Capability
 
-The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.gravity`.
+The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.uform`.
 The command compiles the hosted core app to a stage0 instruction plan, executes
 that plan, and records tooling/developer-experience metadata for the compiled
 app path.
@@ -28,7 +28,7 @@ Accepted stdout:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
@@ -38,19 +38,19 @@ tooling UI records for the compiled app path.
 
 ## Rejected Fixtures
 
-- `core-app-tooling-cli-authority.gravity` -> `T1003`
-- `core-app-tooling-repl-capability.gravity` -> `T2002`
-- `core-app-tooling-formatter-roundtrip.gravity` -> `T3002`
-- `core-app-tooling-linter-autofix.gravity` -> `T4003`
-- `core-app-tooling-lsp-diagnostic.gravity` -> `T5001`
-- `core-app-tooling-debug-redaction.gravity` -> `T6004`
-- `core-app-tooling-docs-stale.gravity` -> `T7001`
-- `core-app-tooling-dev-hot-reload.gravity` -> `T8003`
-- `core-app-tooling-registry-capability-diff.gravity` -> `T9001`
-- `core-app-tooling-ir-origin.gravity` -> `T10002`
-- `core-app-tooling-profiler-elision.gravity` -> `T11003`
-- `core-app-tooling-safety-unsafe-island.gravity` -> `T12001`
-- `core-app-tooling-ai-generated-source.gravity` -> `T13002`
+- `core-app-tooling-cli-authority.uform` -> `T1003`
+- `core-app-tooling-repl-capability.uform` -> `T2002`
+- `core-app-tooling-formatter-roundtrip.uform` -> `T3002`
+- `core-app-tooling-linter-autofix.uform` -> `T4003`
+- `core-app-tooling-lsp-diagnostic.uform` -> `T5001`
+- `core-app-tooling-debug-redaction.uform` -> `T6004`
+- `core-app-tooling-docs-stale.uform` -> `T7001`
+- `core-app-tooling-dev-hot-reload.uform` -> `T8003`
+- `core-app-tooling-registry-capability-diff.uform` -> `T9001`
+- `core-app-tooling-ir-origin.uform` -> `T10002`
+- `core-app-tooling-profiler-elision.uform` -> `T11003`
+- `core-app-tooling-safety-unsafe-island.uform` -> `T12001`
+- `core-app-tooling-ai-generated-source.uform` -> `T13002`
 
 ## Validation
 

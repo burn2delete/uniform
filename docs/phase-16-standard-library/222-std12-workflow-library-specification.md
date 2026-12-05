@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.workflow` defines durable workflows, steps, recorded events, activities, retries, timers, compensation, child workflows, human-review events, replay, and workflow schemas.
+`uniform.workflow` defines durable workflows, steps, recorded events, activities, retries, timers, compensation, child workflows, human-review events, replay, and workflow schemas.
 It is the standard library surface for the `:distributed` profile and for AI agents that need durable orchestration.
 The library turns workflow structure into artifacts rather than hiding it inside ordinary control flow.
 
@@ -52,7 +52,7 @@ Time, random values, network calls, database calls, model calls, file IO, human-
 
 ```clojure
 (ns sample.workflow
-  (:require [gravity.workflow :as wf])
+  (:require [uniform.workflow :as wf])
   (:profile :distributed))
 
 (wf/defworkflow onboard-user
@@ -110,5 +110,5 @@ If `create-user` performs network or database IO outside an activity boundary, p
 - Compensation fixtures exercise success, failure, retry, and partial rollback paths.
 - Versioning fixtures migrate or reject in-flight instances deterministically.
 - AI workflow fixtures preserve model, tool, memory, policy, `:ai/human-review`, budget, and eval evidence.
-- Runtime adapters produce stable event logs and Gravity diagnostics.
+- Runtime adapters produce stable event logs and Uniform diagnostics.
 - Documentation examples compile under `:distributed` and fail under profiles that lack workflow execution.

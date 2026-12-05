@@ -9,7 +9,7 @@ It does not renew migration, historical admission or release evidence.
 ## Original failures and source cause
 
 PR692 run `41190876966` failed four jobs at `P15S23Q002`: the seed builtin set
-already included the guarded build-read operation, but the Gravity-authored
+already included the guarded build-read operation, but the Uniform-authored
 emitter and runtime declaration lists omitted it. The reviewed correction adds
 that existing symbol once to each list; implementations and legality guards
 are unchanged.
@@ -55,7 +55,7 @@ are not observations of an actual H6 run.
 
 The isolated Reader source suite passes 4 tests / 43 assertions. It evaluates
 only the selected host byte-authentication definition with temporary DATA files
-and the real SHA256 primitive. It does not load Bootstrap, parse Gravity target
+and the real SHA256 primitive. It does not load Bootstrap, parse Uniform target
 source, compile a plan, invoke a provider or execute a historical admission.
 Current exact bytes pass. Old source, truncated/extended source, same-length
 tampering, unrelated same-length bytes and a missing file retain `P15S23Q001`
@@ -63,7 +63,7 @@ with the appropriate byte-count or hash fact. Advancing the byte count while
 retaining the old hash still refuses. The complete builtin population
 and fixed handler model controls remain in the same suite.
 
-Historical plan bindings in `gravity.c6-c10.source-contract`, immutable evidence
+Historical plan bindings in `uniform.c6-c10.source-contract`, immutable evidence
 reports, runtime artifact pins and migration records are unchanged. Their old
 source identities do not become valid evidence for the new compiler revision;
 later consumers must reconstruct current development artifacts or reject stale

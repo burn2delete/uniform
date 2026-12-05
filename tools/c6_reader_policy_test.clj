@@ -1,9 +1,9 @@
 (ns c6-reader-policy-test
   (:require [clojure.test :refer [deftest is run-tests]]
-            [gravity.digest :as digest]
-            [gravity.c6-c10.source-contract :as contract]
-            [gravity.c6-c10.source-interface :as c6-interface]
-            [gravity.source-interface-header :as header]))
+            [uniform.digest :as digest]
+            [uniform.c6-c10.source-contract :as contract]
+            [uniform.c6-c10.source-interface :as c6-interface]
+            [uniform.source-interface-header :as header]))
 
 ;; Reuse the existing relative-policy owner, but evaluate the current split
 ;; owner files.  The production helpers moved from PR597's old 00723 location
@@ -44,12 +44,12 @@
 (evaluate "00720c-p15-s23-c6c10-current-reader-envelope.clj"
           (constantly true))
 
-(def reader-path (call 'p15-s23-c6c10-canonical-file-path "synthetic-reader.gravity"))
-(def syntax-path (call 'p15-s23-c6c10-canonical-file-path "synthetic-syntax.gravity"))
+(def reader-path (call 'p15-s23-c6c10-canonical-file-path "synthetic-reader.uform"))
+(def syntax-path (call 'p15-s23-c6c10-canonical-file-path "synthetic-syntax.uform"))
 (def emitter {:synthetic-unit-emitter true})
 (def rule-hash (str "sha256:" (digest/sha256-hex (pr-str (call 'c-backend-canonical-value emitter)))))
 (def rule-record {:status :complete :synthetic-unit-rule-record true})
-(def emitter-rule {:source-path "synthetic-compiler.gravity" :source-rule-hash rule-hash
+(def emitter-rule {:source-path "synthetic-compiler.uform" :source-rule-hash rule-hash
                    :emitter emitter :rule-record rule-record})
 (def fixture-contract (assoc-in contract/current-reader-program [:plan-emitter :source-rule-hash] rule-hash))
 (defn program-binding []
@@ -93,10 +93,10 @@
                                                       {:semantic-hash (:verifier-semantic-hash selected)})})
         descriptor {:source-revision revision :synthetic-unit-descriptor true}
         envelope {:artifact :synthetic-envelope :schema-version 1 :stage :c2-reader
-                  :status :accepted :semantic-authority :gravity-source
+                  :status :accepted :semantic-authority :uniform-source
                   :semantic-envelope-id "synthetic-envelope-id" :provenance-binding-id "synthetic-provenance-id"
                   :source-rule {:admission-status :development-unadmitted :function-shapes (sorted-map 'reader {:arity 3})}
-                  :gravity-template-replay {:status :passed :checks [:synthetic] :diagnostics []}}
+                  :uniform-template-replay {:status :passed :checks [:synthetic] :diagnostics []}}
         provenance {:actual-sh03-envelope-descriptor descriptor
                     :actual-sh03-authenticated-envelope envelope
                     :actual-c2-artifact-id "synthetic-c2"
@@ -116,7 +116,7 @@
     {:binding selected
      :raw {:c2-reader-artifact c2
            :authenticated-c3-source-artifact
-           {:gravity-syntax-boundary {:reader-authentication-provenance provenance}}}}))
+           {:uniform-syntax-boundary {:reader-authentication-provenance provenance}}}}))
 (def envelope-calls (atom []))
 (defn with-envelope-oracle [result f]
   (reset! envelope-calls [])
@@ -124,23 +124,23 @@
              (fn [& args] (swap! envelope-calls conj args) result)} f))
 (defn receipt [product]
   (call 'p15-s23-c6c10-current-reader-envelope-state!
-        "synthetic.gravity" (:raw product) reader-path (:binding product)))
+        "synthetic.uform" (:raw product) reader-path (:binding product)))
 (defn expression-projection []
   (call 'p15-s23-c6c10-project-expression-owner-metadata
-        "synthetic.gravity"
+        "synthetic.uform"
         (merge (select-keys contract/current-expression-program
                              [:source-content-hash :semantic-hash :functions-semantic-hash
                               :artifact-hash :function-count])
                {:source-contract-version 2 :source-mode :development-current
                 :source-program {:version 2}
-                :source-path "synthetic-emitter.gravity" :self-hosted? false
+                :source-path "synthetic-emitter.uform" :self-hosted? false
                 :functions (into (sorted-map) (:required-functions contract/current-expression-program))
                 :declared-plan-compiler-labels (:declared-plan-compiler-labels contract/current-expression-program)})))
 
 (deftest selected-reader-plan-keeps-source-input-bookends-and-nonclaims
   (with-reader-oracles {}
     (fn []
-      (let [result (call 'p15-s23-c6c10-current-reader-program! "synthetic.gravity")]
+      (let [result (call 'p15-s23-c6c10-current-reader-program! "synthetic.uform")]
         (is (= [[:input-owner 2 :development-current]
                 [:reader-owner reader-path]
                 [:input-owner 2 :development-current]] @events))
@@ -155,7 +155,7 @@
                              (cond-> input (= 2 n)
                                (assoc-in [:source-snapshot :source-content-hash] "changed")))}
             :stable-current-reader-dependency-inputs]
-           [{:binding-change #(assoc % :source-path "changed.gravity")}
+           [{:binding-change #(assoc % :source-path "changed.uform")}
             :selected-current-reader-source-path]
            [{:binding-change #(assoc % :source-content-hash "changed")}
             :selected-current-reader-program-identities]
@@ -169,24 +169,24 @@
                (:missing-fact
                 (diagnostic
                  (fn [] (call 'p15-s23-c6c10-current-reader-program!
-                              "synthetic.gravity"))))))))))
+                              "synthetic.uform"))))))))))
 
 (deftest public-c6-source-version-and-private-default-routing
   (with-reader-oracles {}
     (fn []
-      (let [result (call 'p15-s23-c6c10-current-reader-program! "synthetic.gravity")]
+      (let [result (call 'p15-s23-c6c10-current-reader-program! "synthetic.uform")]
         (is (= syntax-path (get-in result [:invocation :syntax-source-selection :source-path])))
-        (is (= :gravity/sh04-development-syntax-selection-v1
+        (is (= :uniform/sh04-development-syntax-selection-v1
                (get-in result [:invocation :syntax-source-selection :schema]))))
       (is (= 2 (second (last @events))))))
   (with-envelope-oracle :passed
     (fn []
       (is (= 2 (get-in (receipt (products)) [:source-interface :version])))))
   (is (= 3 (c6-interface/interface-version!
-            {:interface :gravity/c6-c10 :version 3})))
+            {:interface :uniform/c6-c10 :version 3})))
   (doseq [version [1 nil (int 3) 3N]]
     (is (some? (try (c6-interface/interface-version!
-                    {:interface :gravity/c6-c10 :version version})
+                    {:interface :uniform/c6-c10 :version version})
                    nil
                    (catch clojure.lang.ExceptionInfo error (ex-data error)))))))
 
@@ -195,7 +195,7 @@
     (fn []
       (let [reader-receipt (receipt (products))
             complete (assoc reader-receipt :expression-binding (expression-projection))]
-        (is (= :gravity/c6-reader-owner-metadata-projection
+        (is (= :uniform/c6-reader-owner-metadata-projection
                (get-in complete [:projection-contract :artifact])))
         (is (contains? (:reader-plan-binding complete) :instruction-summary-content-id))
         (is (contains? (:reader-source-revision complete) :function-shapes-content-id))
@@ -219,7 +219,7 @@
   (with-envelope-oracle :passed
     (fn []
       (let [changed (assoc-in (products)
-                              [:raw :authenticated-c3-source-artifact :gravity-syntax-boundary
+                              [:raw :authenticated-c3-source-artifact :uniform-syntax-boundary
                                :reader-authentication-provenance :actual-sh03-authenticated-envelope
                                :source-rule :admission-status] :frozen-admitted)]
         (is (= :actual-current-reader-envelope-admission-state
@@ -253,7 +253,7 @@
         (is (zero? @callbacks))))))
 
 (let [result (run-tests 'c6-reader-policy-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :current-reader-policy-mechanism-controls
             :owner-files ["00720b" "00720c" "00720d"]
             :native-header-carrier-projection-and-digests :actual

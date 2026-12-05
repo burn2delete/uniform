@@ -1,6 +1,6 @@
 # SH-27 bounded stage-equivalence leaf
 
-This fixture root contains an early Gravity-owned comparator for the seven
+This fixture root contains an early Uniform-owned comparator for the seven
 stage-comparison modes required by `docs/self-hosting-slice-backlog.md`.
 
 The comparator validates compiler lineage and controlled rebuild environments,

@@ -1,35 +1,35 @@
-{:artifact :gravity/stage0-concurrency-distributed-runtime-proof
+{:artifact :uniform/stage0-concurrency-distributed-runtime-proof
  :task "P08-T04"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity"
- :artifact-kind :gravity/stage0-concurrency-distributed-runtime-artifact
+ :command "clojure -M:uniform runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform"
+ :artifact-kind :uniform/stage0-concurrency-distributed-runtime-artifact
  :artifact-id "sha256:ddf812b528edaff888298cefc7ca11aec5d4b6374f87765c4172875d287cea94"
  :input-artifact "sha256:77e43188411edfac7a56f48d81a8e7ccbdf12f855fa814638a1d02cf51729bd6"
- :input-artifact-kind :gravity/stage0-managed-runtime-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity"
+ :input-artifact-kind :uniform/stage0-managed-runtime-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform"
  :rejected-fixtures
- ["bootstrap/clojure/fixtures/rejected/runtime-r6-scheduler.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-race.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-atomic.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-task.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-cancel.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-actor.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-blocking.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-capability.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-replay.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r6-manifest.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-topology.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-schema.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-replay.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-idempotency.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-retry.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-compensation.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-capability.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-migration.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-actor.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r7-manifest.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r6-scheduler.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-race.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-atomic.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-task.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-cancel.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-actor.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-blocking.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-capability.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-replay.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r6-manifest.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-topology.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-schema.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-replay.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-idempotency.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-retry.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-compensation.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-capability.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-migration.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-actor.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r7-manifest.uform"]
  :required-diagnostic-ids
  ["R6-SCHEDULER"
   "R6-RACE"

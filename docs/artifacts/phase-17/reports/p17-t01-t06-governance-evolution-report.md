@@ -8,7 +8,7 @@ Agent: Codex
 - `docs/phase-17-governance-and-evolution/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-17-governance-and-evolution/README.md`
 - `docs/phase-17-governance-and-evolution/231-gov1-language-evolution-process.md` through `docs/phase-17-governance-and-evolution/240-gov10-ecosystem-package-governance-policy.md`
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md`
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
@@ -16,10 +16,10 @@ Agent: Codex
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/governance-evolution.gravity`
-- `bootstrap/clojure/fixtures/rejected/governance-gov*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/governance-evolution.uform`
+- `bootstrap/clojure/fixtures/rejected/governance-gov*.uform`
 - `docs/artifacts/phase-17/governance/stage0-p17-governance-evolution-proof.edn`
 
 ## Accepted Behavior
@@ -42,8 +42,8 @@ $ clojure -M:test
 Ran 117 tests containing 7805 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.gravity
-;; emits :gravity/stage0-governance-evolution-artifact with 10 documents and 84 diagnostics
+$ clojure -M:uniform governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.uform
+;; emits :uniform/stage0-governance-evolution-artifact with 10 documents and 84 diagnostics
 ```
 
 ## Residual Risks

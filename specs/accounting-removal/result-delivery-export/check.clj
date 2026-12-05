@@ -1,8 +1,8 @@
 ;; Extracted existing writer + thin export; owned DATA IO only, no target load.
 (require '[clojure.java.io :as io] '[clojure.edn :as edn] '[clojure.test :as test :refer [deftest is run-tests]])
 (def roots (atom []))
-(def source (or (System/getProperty "gravity.delivery-export-source")
-                "bootstrap/clojure/test/gravity/development_test_runner.clj"))
+(def source (or (System/getProperty "uniform.delivery-export-source")
+                "bootstrap/clojure/test/uniform/development_test_runner.clj"))
 (def forms
   (with-open [r (java.io.PushbackReader. (io/reader source))]
     (binding [*read-eval* false]
@@ -15,9 +15,9 @@
   (clojure.core/refer 'clojure.core) (alias 'io 'clojure.java.io)
   (eval (get forms 'machine-result-file-sink)) (eval (get forms 'result-delivery-sink)))
 (def factory (var-get (ns-resolve model 'result-delivery-sink)))
-(def selection {:namespaces ["gravity.fixture-test"] :test-vars ["gravity.fixture-test/a"] :fail-fast? false})
+(def selection {:namespaces ["uniform.fixture-test"] :test-vars ["uniform.fixture-test/a"] :fail-fast? false})
 (def request {:id "model-delivery" :source {:source-commit "supplied-DATA"} :selection selection})
-(def result {:schema :gravity/development-test-result-v1 :authority :non-authoritative :authoritative? false
+(def result {:schema :uniform/development-test-result-v1 :authority :non-authoritative :authoritative? false
              :selection selection :summary {:test 1 :pass 2 :fail 0 :error 0} :outcome :passed :exit-code 0
              :model-note "Unicode \u03bb"})
 (defn delivery []
@@ -32,7 +32,7 @@
     (sink result)
     (is (= 1 (count @seen))) (is (identical? result (first @seen)))
     (let [text (slurp (:file d) :encoding "UTF-8") record (edn/read-string text)]
-      (is (= {:schema :gravity/development-test-result-delivery-v1 :request request :result result} record))
+      (is (= {:schema :uniform/development-test-result-delivery-v1 :request request :result result} record))
       (is (.endsWith text "\n"))
       (is (= text (str (pr-str record) "\n")))))
   (let [d (delivery) sink (factory d nil)] (sink result) (is (.exists (io/file (:file d))))))
@@ -86,7 +86,7 @@
     (with-open [paths (java.nio.file.Files/walk root (make-array java.nio.file.FileVisitOption 0))]
       (doseq [path (reverse (sort-by #(.getNameCount ^java.nio.file.Path %) (iterator-seq (.iterator paths))))]
         (java.nio.file.Files/deleteIfExists path))))
-  (assert (nil? (find-ns 'gravity.development-test-runner))) (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.development-test-runner))) (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :result-delivery-export/dataio-v1 :summary summary :actual-children 0 :actual-leases 0
         :actual-locks 0 :actual-process-probes 0 :target-runtime :UNRUN :directory-ownership :fixture-only})
   (when (pos? (+ (:fail summary) (:error summary))) (System/exit 1)))

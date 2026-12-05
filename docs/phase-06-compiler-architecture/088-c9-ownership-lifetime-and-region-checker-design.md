@@ -63,7 +63,7 @@ explicit ownership without treating either as a hidden universal memory model.
 ## Ownership Artifact
 
 ```clojure
-{:artifact :gravity/ownership-analysis
+{:artifact :uniform/ownership-analysis
  :module module-id
  :owners {value-id owner-id}
  :moves [{:from local-a
@@ -207,16 +207,16 @@ profile, target, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects implicit copying of owned mutable values to avoid move errors.
+Uniform rejects implicit copying of owned mutable values to avoid move errors.
 
-Gravity rejects region and arena safety backed by hidden GC fallback.
+Uniform rejects region and arena safety backed by hidden GC fallback.
 
-Gravity rejects finalizers as the only safe cleanup for linear resources.
+Uniform rejects finalizers as the only safe cleanup for linear resources.
 
-Gravity rejects detached tasks capturing local borrows without structured
+Uniform rejects detached tasks capturing local borrows without structured
 lifetime proof.
 
-Gravity rejects generated code that duplicates linear resources or drops
+Uniform rejects generated code that duplicates linear resources or drops
 ownership facts.
 
 ## Conformance Criteria

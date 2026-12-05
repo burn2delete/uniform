@@ -1,10 +1,10 @@
 {:phase "05"
  :task "P05-T06"
  :documents ["MATH10" "MATH11"]
- :artifact-kind :gravity/stage0-math-conformance-artifact
+ :artifact-kind :uniform/stage0-math-conformance-artifact
  :artifact-hash "sha256:2fa35b071e721d89e1c8bc438fdc4bb1815d02539570becfda110c2c9bb214cf"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.gravity"
- :command "clojure -M:gravity math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.gravity"
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-conformance.uform"
+ :command "clojure -M:uniform math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.uform"
  :summary
  {:pass :math-optimization-conformance
   :output :math-conformance-report
@@ -32,41 +32,41 @@
   :provenance-complete? true
   :status :complete}
  :rejected-fixtures
- [{:fixture "math-opt-detect.gravity" :diagnostic "MATH10-DETECT"}
-  {:fixture "math-opt-efir.gravity" :diagnostic "MATH10-EFIR"}
-  {:fixture "math-opt-candidate.gravity" :diagnostic "MATH10-CANDIDATE"}
-  {:fixture "math-opt-proof.gravity" :diagnostic "MATH10-PROOF"}
-  {:fixture "math-opt-certificate.gravity" :diagnostic "MATH10-CERTIFICATE"}
-  {:fixture "math-opt-rounding-target.gravity" :diagnostic "MATH10-ROUNDING-TARGET"}
-  {:fixture "math-opt-rounding-interval.gravity" :diagnostic "MATH10-ROUNDING-INTERVAL"}
-  {:fixture "math-opt-synthesis.gravity" :diagnostic "MATH10-SYNTHESIS"}
-  {:fixture "math-opt-fusion.gravity" :diagnostic "MATH10-FUSION"}
-  {:fixture "math-opt-provider.gravity" :diagnostic "MATH10-PROVIDER"}
-  {:fixture "math-opt-provider-compare.gravity" :diagnostic "MATH10-PROVIDER-COMPARE"}
-  {:fixture "math-opt-simd.gravity" :diagnostic "MATH10-SIMD"}
-  {:fixture "math-opt-gpu.gravity" :diagnostic "MATH10-GPU"}
-  {:fixture "math-opt-autotune.gravity" :diagnostic "MATH10-AUTOTUNE"}
-  {:fixture "math-opt-fallback.gravity" :diagnostic "MATH10-FALLBACK"}
-  {:fixture "math-conf-fixture.gravity" :diagnostic "MATH11-FIXTURE"}
-  {:fixture "math-conf-oracle.gravity" :diagnostic "MATH11-ORACLE"}
-  {:fixture "math-conf-artifact.gravity" :diagnostic "MATH11-ARTIFACT"}
-  {:fixture "math-conf-efir.gravity" :diagnostic "MATH11-EFIR"}
-  {:fixture "math-conf-eml.gravity" :diagnostic "MATH11-EML"}
-  {:fixture "math-conf-certificate.gravity" :diagnostic "MATH11-CERTIFICATE"}
-  {:fixture "math-conf-interval.gravity" :diagnostic "MATH11-INTERVAL"}
-  {:fixture "math-conf-floating.gravity" :diagnostic "MATH11-FLOATING"}
-  {:fixture "math-conf-rewrite.gravity" :diagnostic "MATH11-REWRITE"}
-  {:fixture "math-conf-optimization.gravity" :diagnostic "MATH11-OPTIMIZATION"}
-  {:fixture "math-conf-diagnostic.gravity" :diagnostic "MATH11-DIAGNOSTIC"}]
+ [{:fixture "math-opt-detect.uform" :diagnostic "MATH10-DETECT"}
+  {:fixture "math-opt-efir.uform" :diagnostic "MATH10-EFIR"}
+  {:fixture "math-opt-candidate.uform" :diagnostic "MATH10-CANDIDATE"}
+  {:fixture "math-opt-proof.uform" :diagnostic "MATH10-PROOF"}
+  {:fixture "math-opt-certificate.uform" :diagnostic "MATH10-CERTIFICATE"}
+  {:fixture "math-opt-rounding-target.uform" :diagnostic "MATH10-ROUNDING-TARGET"}
+  {:fixture "math-opt-rounding-interval.uform" :diagnostic "MATH10-ROUNDING-INTERVAL"}
+  {:fixture "math-opt-synthesis.uform" :diagnostic "MATH10-SYNTHESIS"}
+  {:fixture "math-opt-fusion.uform" :diagnostic "MATH10-FUSION"}
+  {:fixture "math-opt-provider.uform" :diagnostic "MATH10-PROVIDER"}
+  {:fixture "math-opt-provider-compare.uform" :diagnostic "MATH10-PROVIDER-COMPARE"}
+  {:fixture "math-opt-simd.uform" :diagnostic "MATH10-SIMD"}
+  {:fixture "math-opt-gpu.uform" :diagnostic "MATH10-GPU"}
+  {:fixture "math-opt-autotune.uform" :diagnostic "MATH10-AUTOTUNE"}
+  {:fixture "math-opt-fallback.uform" :diagnostic "MATH10-FALLBACK"}
+  {:fixture "math-conf-fixture.uform" :diagnostic "MATH11-FIXTURE"}
+  {:fixture "math-conf-oracle.uform" :diagnostic "MATH11-ORACLE"}
+  {:fixture "math-conf-artifact.uform" :diagnostic "MATH11-ARTIFACT"}
+  {:fixture "math-conf-efir.uform" :diagnostic "MATH11-EFIR"}
+  {:fixture "math-conf-eml.uform" :diagnostic "MATH11-EML"}
+  {:fixture "math-conf-certificate.uform" :diagnostic "MATH11-CERTIFICATE"}
+  {:fixture "math-conf-interval.uform" :diagnostic "MATH11-INTERVAL"}
+  {:fixture "math-conf-floating.uform" :diagnostic "MATH11-FLOATING"}
+  {:fixture "math-conf-rewrite.uform" :diagnostic "MATH11-REWRITE"}
+  {:fixture "math-conf-optimization.uform" :diagnostic "MATH11-OPTIMIZATION"}
+  {:fixture "math-conf-diagnostic.uform" :diagnostic "MATH11-DIAGNOSTIC"}]
  :validation
  {:clojure-test
   {:command "clojure -M:test"
    :result "Ran 46 tests containing 2348 assertions. 0 failures, 0 errors."
    :rejected-fixtures 668}
   :artifact-summary
-  {:command "clojure -M -e '(require (quote [gravity.bootstrap :as b])) ...'"
+  {:command "clojure -M -e '(require (quote [uniform.bootstrap :as b])) ...'"
    :result
-   {:kind :gravity/stage0-math-conformance-artifact
+   {:kind :uniform/stage0-math-conformance-artifact
     :pass :math-optimization-conformance
     :output :math-conformance-report
     :status :complete

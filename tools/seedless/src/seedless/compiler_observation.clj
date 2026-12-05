@@ -3,7 +3,7 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]
-            [gravity.compiler-probe :as probe]
+            [uniform.compiler-probe :as probe]
             [simplify.codex :as codex]
             [simplify.runtime :as rt])
   (:import [java.nio.file Files]))
@@ -141,8 +141,8 @@
     nil)
   observation)
 
-(def envelope-source "language/compiler/src/gravity/compiler/authenticated_envelope.gravity")
-(def c7-source "language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity")
+(def envelope-source "language/compiler/src/uniform/compiler/authenticated_envelope.uform")
+(def c7-source "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
 (def envelope-recursion-key "compiler/SH-08/authenticated-envelope-mutual-recursion")
 (def envelope-multiple-self-key "compiler/SH-08/authenticated-envelope-multiple-self-components")
 (def ^:private envelope-self-functions #{'ae-lowercase-hex? 'ae-insert-ordinal 'ae-sort-ordinals})

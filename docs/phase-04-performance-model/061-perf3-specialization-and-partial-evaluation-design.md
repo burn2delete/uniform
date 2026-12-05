@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 Specialization and partial evaluation turn typed compile-time facts into faster
-artifacts. Gravity may specialize by type, shape, constant value, profile,
+artifacts. Uniform may specialize by type, shape, constant value, profile,
 target, numeric mode, capability provider, layout, and proven domain. It may
 partially evaluate pure or declared compile-time computation when the result is
 hermetic and provenance is recorded.
@@ -161,16 +161,16 @@ effects, variant id, proof id, and source span.
 
 ## Rejected Designs
 
-Gravity rejects specialization that changes semantics outside its guard.
+Uniform rejects specialization that changes semantics outside its guard.
 
-Gravity rejects effectful partial evaluation without declared build effects.
+Uniform rejects effectful partial evaluation without declared build effects.
 
-Gravity rejects variants without source maps.
+Uniform rejects variants without source maps.
 
-Gravity rejects cache reuse that ignores target, provider, profile, or proof
+Uniform rejects cache reuse that ignores target, provider, profile, or proof
 inputs.
 
-Gravity rejects runtime guard overhead hidden from performance claims.
+Uniform rejects runtime guard overhead hidden from performance claims.
 
 ## Conformance Criteria
 

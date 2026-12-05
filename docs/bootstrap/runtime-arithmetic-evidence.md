@@ -3,9 +3,9 @@
 ## Contract boundary
 
 This slice moves only the existing add, subtract, multiply and divide helper
-bodies from Bootstrap component00587-02 into gravity.runtime. D1/D2/D3/D8/D9,
+bodies from Bootstrap component00587-02 into uniform.runtime. D1/D2/D3/D8/D9,
 L2, C1/C15, SAFE9, R1/R4/R11/R12, BOOT8 and TEST2 govern the boundary. It
-preserves temporary Clojure seed behavior and does not define Gravity numeric
+preserves temporary Clojure seed behavior and does not define Uniform numeric
 modes through host-language assumptions.
 
 The public APIs are hosted-add, hosted-subtract, hosted-multiply and
@@ -18,7 +18,7 @@ provider authority, source loading or native target execution is added.
 
 ## Evidence requirements
 
-Real paired Gravity source programs must compile to actual seed plans and
+Real paired Uniform source programs must compile to actual seed plans and
 execute all four operators through the unchanged dispatcher. Positive controls
 cover existing zero/unary/binary/ternary/variadic paths where legal. Division by
 zero, overflow and illegal arity controls must retain complete actual diagnostics.
@@ -44,7 +44,7 @@ contains no implementation or acceptance evidence.
 
 ## Implemented extraction and evidence
 
-The four bodies now live in gravity.runtime with only name/privacy changes.
+The four bodies now live in uniform.runtime with only name/privacy changes.
 Bootstrap retains private one-argument wrappers. Whole-component conservation
 against8a980ac27d9392c3e85eaead76646fc7f3f38810 proves every context/authentication
 definition and other helper unchanged. The entire builtin dispatcher and
@@ -54,7 +54,7 @@ invented. Existing source/test ownership and primary-consumer registration remai
 unchanged; component00587-02 is an additional Bootstrap call site within that
 same Runtime namespace boundary.
 
-Paired actual Gravity fixtures compile through the existing current source-plan
+Paired actual Uniform fixtures compile through the existing current source-plan
 constructor. Eighteen positive functions per spelling execute all four
 operators at their existing legal arities. Eight real refusals per spelling
 retain L2-BUILTIN-ERROR or L2-BUILTIN-ARITY for division by zero, overflow,

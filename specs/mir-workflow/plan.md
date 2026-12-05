@@ -2,7 +2,7 @@
 
 Select one unresolved [existing task](tasks.md#implementation-tasks), preserving
 the historical transfer plan below. Read [spec.md](spec.md), C11 and the owning
-source rule for each selected operation/fact. Resolve actual Gravity semantics,
+source rule for each selected operation/fact. Resolve actual Uniform semantics,
 temporary transport and current focused fixtures through
 [development verification](../../docs/development-verification.md) and the
 [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md).
@@ -40,18 +40,18 @@ exact frozen subject and exclusions; current acceptance is pending.
 
 | Existing criterion | Canonical conjunction and actual owning result |
 | --- | --- |
-| `compiler/c11/semantic-mir-construction` | The existing construction task implements [module](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#module-shape), [function/block](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#function-and-block-model) and [operation](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#operation-schema) records and all [twenty operation families](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#operation-families). Preserve actual CFG/data-flow edges, complete fields, legal terminators and applicable facts; no-result operations use nil with Unit/bottom as appropriate. Accept legal SSA/block-argument joins and reject malformed fields/flow and target-specific semantics in generic MIR. |
-| `compiler/c11/mir-fact-binding` | The existing fact-table task consumes actual checked/resolved Core and current type/effect/profile/capability/ownership/safety facts before admitted MIR, as required by [D1](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#requirements) and [C11 tables](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#metadata-tables). Bind all ten applicable metadata tables and operation references to actual source/compiler/module/pass inputs; preserve valid references or explicitly invalidate, regenerate and verify them. Reject absent, unrelated, substituted or stale facts and lost origins. Upstream producers retain semantic analysis. |
-| `compiler/c11/mir-effect-order` | The same fact-table task carries actual effect sets, required ordering and semantic dependency edges under [C11 requirements](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#requirements). Compare a preserving/revalidated transformation and an illegal reorder; identical return values cannot justify changed effects. Effects supplies actual ordering facts and the transformer supplies its decision; MIR neither invents those facts nor grants authority. |
-| `compiler/c11/mir-verifier-gate` | The existing verifier task implements all [eleven C11 verification invariants](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#mir-verification), with a subject-bound report and owning diagnostic for each actual accepted/refused fixture. Check termination, dominance, operand/type schema, effect order, safety, origins/profiles, C9 resource relationships, intended check guards, anchors and target independence. Reject before Opt/Lower; a table or supplied passed flag is insufficient. |
-| `C11 serialization criterion` | The existing serialization task round-trips actual records, control/data-flow edges, shared tables, origins and [domain anchor fields](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#domain-anchors), including applicable semantic-artifact, proof and fallback references. Preserve deterministic identity and invalidation/replacement hooks. Reject lost/substituted references, graph edges or stale-state erasure. This does not execute domain producers or establish mathematical equality from EML tree identity. |
-| `gravity/mir-verification-after-transform` | The existing consumer-gate task invokes the actual verifier after construction and each potentially invalidating transform under [D9](../../docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md#verification-obligations). Bind module/pass/fact inputs and refuse failed, missing or stale verification at the actual Opt/Lower boundary. [Runtime checks](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#runtime-checks) survive generic DCE; elision requires applicable checked PERF10 evidence and dominance, otherwise retain/reject. Actual selected profile/target/runtime-provider support remains a separate consumed product. |
+| `compiler/c11/semantic-mir-construction` | The existing construction task implements [module](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#module-shape), [function/block](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#function-and-block-model) and [operation](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#operation-schema) records and all [twenty operation families](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#operation-families). Preserve actual CFG/data-flow edges, complete fields, legal terminators and applicable facts; no-result operations use nil with Unit/bottom as appropriate. Accept legal SSA/block-argument joins and reject malformed fields/flow and target-specific semantics in generic MIR. |
+| `compiler/c11/mir-fact-binding` | The existing fact-table task consumes actual checked/resolved Core and current type/effect/profile/capability/ownership/safety facts before admitted MIR, as required by [D1](../../docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md#requirements) and [C11 tables](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#metadata-tables). Bind all ten applicable metadata tables and operation references to actual source/compiler/module/pass inputs; preserve valid references or explicitly invalidate, regenerate and verify them. Reject absent, unrelated, substituted or stale facts and lost origins. Upstream producers retain semantic analysis. |
+| `compiler/c11/mir-effect-order` | The same fact-table task carries actual effect sets, required ordering and semantic dependency edges under [C11 requirements](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#requirements). Compare a preserving/revalidated transformation and an illegal reorder; identical return values cannot justify changed effects. Effects supplies actual ordering facts and the transformer supplies its decision; MIR neither invents those facts nor grants authority. |
+| `compiler/c11/mir-verifier-gate` | The existing verifier task implements all [eleven C11 verification invariants](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#mir-verification), with a subject-bound report and owning diagnostic for each actual accepted/refused fixture. Check termination, dominance, operand/type schema, effect order, safety, origins/profiles, C9 resource relationships, intended check guards, anchors and target independence. Reject before Opt/Lower; a table or supplied passed flag is insufficient. |
+| `C11 serialization criterion` | The existing serialization task round-trips actual records, control/data-flow edges, shared tables, origins and [domain anchor fields](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#domain-anchors), including applicable semantic-artifact, proof and fallback references. Preserve deterministic identity and invalidation/replacement hooks. Reject lost/substituted references, graph edges or stale-state erasure. This does not execute domain producers or establish mathematical equality from EML tree identity. |
+| `uniform/mir-verification-after-transform` | The existing consumer-gate task invokes the actual verifier after construction and each potentially invalidating transform under [D9](../../docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md#verification-obligations). Bind module/pass/fact inputs and refuse failed, missing or stale verification at the actual Opt/Lower boundary. [Runtime checks](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#runtime-checks) survive generic DCE; elision requires applicable checked PERF10 evidence and dominance, otherwise retain/reject. Actual selected profile/target/runtime-provider support remains a separate consumed product. |
 
 The verifier task owns the checker implementation; the consumer-gate task
 reuses it and owns current-subject applicability and downstream admission.
 Construction, reference binding and serialization do not create a second
 verifier or fabricate a successful status. Actual positive and negative cases
-preserve all [ten C11 diagnostic meanings and context fields](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md#diagnostics).
+preserve all [ten C11 diagnostic meanings and context fields](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md#diagnostics).
 C15 infrastructure formats those owning failures; it does not decide MIR rules.
 Native/network/call/EFIR and placeholder identities in schema examples are
 illustrative values, not universal profile, effect, target or proof defaults.
@@ -164,7 +164,7 @@ Input revision: `d5d8e15c773929337e1d9646da4f32af2d461e17`.
 
 Follow the [constitution](../../.specify/memory/constitution.md),
 [development verification workflow](../../docs/development-verification.md) and
-[C11 MIR specification](../../docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md).
+[C11 MIR specification](../../docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md).
 The [specification's canonical contracts](spec.md#purpose-and-canonical-contracts)
 retain the original package navigation.
 The workflow records tasks and evidence without replacing normative authority.
@@ -199,8 +199,8 @@ an admission result or a change to the requirement for checked producer facts.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

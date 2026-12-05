@@ -3,8 +3,8 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-supply-chain.gravity"
- :artifact-kind :gravity/stage0-capability-supply-chain-safety-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/capability-supply-chain.uform"
+ :artifact-kind :uniform/stage0-capability-supply-chain-safety-artifact
  :document-coverage {:package-safety-manifests 1
                      :lockfile-records 1
                      :build-effect-summaries 1

@@ -374,7 +374,7 @@ SH milestone or rewrites its acceptance ledger. Existing roadmaps, BOOT1-8,
 TEST13 and release evidence own those decisions.
 
 An empty audit cannot finish the campaign. On an exact clean revision, the
-controller runs the existing `clojure -M:gravity self-host verify` route and
+controller runs the existing `clojure -M:uniform self-host verify` route and
 any additional configured completion checks, then obtains independent review
 for that exact revision and rechecks main. The canonical verifier cannot be
 removed from config. Its current `P18T04007` failure is a real remaining gap.

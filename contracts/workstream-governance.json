@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "contract_id": "gravity/workstream-governance-v1",
+  "contract_id": "uniform/workstream-governance-v1",
   "normative_sources": [
-    "docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md",
+    "docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md",
     "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md",
     "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md",
     "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md",
@@ -12,7 +12,7 @@
     "docs/phase-17-governance-and-evolution/236-gov6-rfc-process.md"
   ],
   "ledger_schema": {
-    "contract_id": "gravity/workstream-ledger-v2",
+    "contract_id": "uniform/workstream-ledger-v2",
     "top_level_keys": ["active_count", "active_root", "aggregate_sha256", "contract_id", "governance_contract", "migration", "record_count", "record_root", "records", "schema_version", "terminal_count"],
     "workstream_keys": ["architecture_decision", "author", "base_commit", "candidate_commit", "clean_worktree", "dependencies", "disposition", "evidence", "governing_contracts", "history", "id", "invariant_family", "no_overclaim_authority", "owned_paths", "owner", "residual_host_boundaries", "reviews", "state", "title"],
     "evidence_keys": ["accepted_fixtures", "rejected_fixtures", "stable_diagnostics", "validation_commands"],

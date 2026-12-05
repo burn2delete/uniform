@@ -14,18 +14,18 @@ Status: complete (stage0 SAFE12, SAFE13, SAFE15, and SAFE16 capability)
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/safety-conformance.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe12-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe13-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe15-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe16-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/safety-conformance.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe12-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe13-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe15-*.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe16-*.uform`
 - `docs/artifacts/phase-02/safety-conformance/stage0-p02-t06-safety-conformance-proof.edn`
 
 ## Accepted Evidence
 
-The accepted fixture emits `:gravity/stage0-safety-conformance-artifact` with:
+The accepted fixture emits `:uniform/stage0-safety-conformance-artifact` with:
 
 - SAFE12 macro declaration, generated origin, build effect, generated unsafe,
   hygiene, taint/capability propagation, facet output, and alternative macro
@@ -53,13 +53,13 @@ Rejected fixtures cover all governed diagnostics in this task:
 ## Validation
 
 ```bash
-clojure -M:gravity safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.gravity
+clojure -M:uniform safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-safety-conformance-artifact
+:uniform/stage0-safety-conformance-artifact
 ```
 
 ```bash
@@ -69,7 +69,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

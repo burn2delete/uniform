@@ -9,10 +9,10 @@ existing workspace dependency cache. Validation date: 2026-10-25.
 
 | Command/check | Actual result |
 | --- | --- |
-| `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII, no filler findings |
+| `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII, no filler findings |
 | `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj` | Exit 0: roadmap validation passed |
 | `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj --self-test` | Exit 0: 1 accepted and 1 rejected fixture |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Exit 0: 6 tests, 11 assertions, zero failures/errors |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Exit 0: 6 tests, 11 assertions, zero failures/errors |
 | `git diff --check` | No whitespace errors |
 | Temporary read-only Clojure scan of new Markdown | All local relative targets and Markdown heading anchors resolve; ASCII and forbidden-filler scan passed |
 

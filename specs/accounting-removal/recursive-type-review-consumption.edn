@@ -123,12 +123,12 @@
  :base "e047157d711652a5624012f0da7d6911ce086718",
  :immutable-inputs
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :commit "47a0f75617aff8da5136e084b837b4f853190433",
    :sha256
    "18224e4e291204b367f947c74a447d685a261bca4c72d820d726b72c1a454bd6"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :commit "47a0f75617aff8da5136e084b837b4f853190433",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}

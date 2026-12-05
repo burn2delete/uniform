@@ -22,14 +22,14 @@ Status: complete (stage0 SAFE1 capability)
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
 - `docs/phase-03-profile-system/046-p1-profile-system-specification.md`
-- `docs/phase-02-safety/030-safe1-safe-gravity-semantics.md`
+- `docs/phase-02-safety/030-safe1-safe-uniform-semantics.md`
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-safe1-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/safety-outcomes.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-safe1-*.uform`
 - `docs/artifacts/phase-02/safety/stage0-p02-t01-safety-outcome-classifier-proof.edn`
 
 The classifier consumes the stage0 typed/effected core artifact and emits a
@@ -39,7 +39,7 @@ behavior as safety evidence.
 
 ## Accepted Evidence
 
-The accepted `safety-outcomes.gravity` fixture classifies dangerous operations
+The accepted `safety-outcomes.uform` fixture classifies dangerous operations
 into exactly one of the four legal SAFE1 outcomes:
 
 - `:proven-safe` with an explicit proof reference.
@@ -69,13 +69,13 @@ Rejected stage0 fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity safety bootstrap/clojure/fixtures/accepted/safety-outcomes.gravity
+clojure -M:uniform safety bootstrap/clojure/fixtures/accepted/safety-outcomes.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-safety-artifact
+:uniform/stage0-safety-artifact
 ```
 
 ```bash
@@ -85,7 +85,7 @@ clojure -M -e safety-artifact-summary
 Output:
 
 ```text
-:gravity/stage0-safety-artifact safety.outcomes :complete 4 1 1
+:uniform/stage0-safety-artifact safety.outcomes :complete 4 1 1
 ```
 
 ```bash
@@ -95,7 +95,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 28 tests containing 1493 assertions.
 0 failures, 0 errors.

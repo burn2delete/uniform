@@ -170,16 +170,16 @@ certificate id when relevant.
 
 ## Rejected Designs
 
-Gravity rejects treating GPU kernels as ordinary host functions.
+Uniform rejects treating GPU kernels as ordinary host functions.
 
-Gravity rejects implicit host/device transfers.
+Uniform rejects implicit host/device transfers.
 
-Gravity rejects unchecked device pointer aliasing.
+Uniform rejects unchecked device pointer aliasing.
 
-Gravity rejects backend-specific approximate math without source-level mode and
+Uniform rejects backend-specific approximate math without source-level mode and
 certificate records.
 
-Gravity rejects hidden host effects inside kernels.
+Uniform rejects hidden host effects inside kernels.
 
 ## Conformance Criteria
 

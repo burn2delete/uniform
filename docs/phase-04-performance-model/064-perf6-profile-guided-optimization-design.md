@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 Profile-guided optimization uses measured execution data to guide inlining,
 layout, branch ordering, specialization, code placement, cache behavior, and
-variant selection. Gravity accepts PGO only when profile data identity,
+variant selection. Uniform accepts PGO only when profile data identity,
 staleness, privacy, reproducibility, and safety preservation are explicit.
 
 This document defines PGO data schemas, decision logs, staleness policy, hot/cold
@@ -55,7 +55,7 @@ maps, privacy handling, and validation requirements.
  :source-hash "..."
  :typed-core-hash "..."
  :mir-hash "..."
- :compiler "gravityc 0.1"
+ :compiler "uniformc 0.1"
  :profile :native
  :target :llvm-x86_64
  :workload :checkout
@@ -143,15 +143,15 @@ pass id, profile, target, and missing or stale field.
 
 ## Rejected Designs
 
-Gravity rejects anonymous PGO blobs.
+Uniform rejects anonymous PGO blobs.
 
-Gravity rejects stale profile data silently driving release builds.
+Uniform rejects stale profile data silently driving release builds.
 
-Gravity rejects PGO traces that leak secrets or user data into public artifacts.
+Uniform rejects PGO traces that leak secrets or user data into public artifacts.
 
-Gravity rejects PGO decisions without pass decision logs.
+Uniform rejects PGO decisions without pass decision logs.
 
-Gravity rejects PGO as justification for losing safety evidence.
+Uniform rejects PGO as justification for losing safety evidence.
 
 ## Conformance Criteria
 

@@ -18,13 +18,13 @@ Proof id:
 
 ## Capability Proven
 
-`p15-s23-stage3-self-hosted-application` records a Gravity-authored proof that
-the stage3 self-hosted application path can emit and run a nontrivial Gravity
+`p15-s23-stage3-self-hosted-application` records a Uniform-authored proof that
+the stage3 self-hosted application path can emit and run a nontrivial Uniform
 application for the current implementation subset.
 
-The proof runs `bootstrap/clojure/fixtures/accepted/core-app.gravity` through
+The proof runs `bootstrap/clojure/fixtures/accepted/core-app.uform` through
 the stage3 path, verifies accepted stdout
-`core-app\ngravity:19:2\n(:ok 19)\n`, and rejects the invalid application
+`core-app\nuniform:19:2\n(:ok 19)\n`, and rejects the invalid application
 fixtures with stable diagnostics `L2-BUILTIN-ARITY` and
 `L2-FUNCTION-ARITY`.
 
@@ -42,7 +42,7 @@ the final seed-retirement proof.
 ## Evidence
 
 - Accepted application output:
-  `core-app\ngravity:19:2\n(:ok 19)\n`.
+  `core-app\nuniform:19:2\n(:ok 19)\n`.
 - Rejected application diagnostics:
   `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`.
 - Stage3 application diagnostics covered:
@@ -55,13 +55,13 @@ the final seed-retirement proof.
 
 ## Verification
 
-- `clojure -M:gravity p15-s23-stage3-self-hosted-application
-  bootstrap/gravity/p15_s23/compiler.gravity`: emitted status `:complete`,
+- `clojure -M:uniform p15-s23-stage3-self-hosted-application
+  bootstrap/uniform/p15_s23/compiler.uform`: emitted status `:complete`,
   accepted output equivalence, rejected diagnostic equivalence, seedless
   stage3 application boundary, runtime capability evidence, and fail-closed
   diagnostics.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate
-  bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`:
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate
+  bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`:
   emitted status `:incomplete`, artifact id
   `sha256:ce1a645e83664091bece7cdb8792d862fb630cf25915ca20bc4795492ef030dd`,
   missing evidence `[:clojure-seed-retired]`, and next required capability
@@ -70,6 +70,6 @@ the final seed-retirement proof.
 
 ## Remaining Work
 
-Do not mark `P15-S23` complete until Gravity emits the final seed-retirement
+Do not mark `P15-S23` complete until Uniform emits the final seed-retirement
 proof artifact with both `:full-language-compiler-self-hosted? true` and
 `:clojure-seed-retired? true`.

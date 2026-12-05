@@ -14,7 +14,7 @@ The implementation read the Phase 17 roadmap, the Phase 17 README, `GOV1` throug
 
 ## Clojure Bootstrap Capability
 
-The `governance-evolution` command in `bootstrap/clojure/src/gravity/bootstrap.clj` now emits a `:gravity/stage0-governance-evolution-artifact` from ordinary Gravity source. The artifact carries:
+The `governance-evolution` command in `bootstrap/clojure/src/uniform/bootstrap.clj` now emits a `:uniform/stage0-governance-evolution-artifact` from ordinary Uniform source. The artifact carries:
 
 - `:language-change-record`
 - `:compatibility-report`
@@ -45,20 +45,20 @@ Generated proof artifact:
 
 Accepted source fixture:
 
-- `bootstrap/clojure/fixtures/accepted/governance-evolution.gravity`
+- `bootstrap/clojure/fixtures/accepted/governance-evolution.uform`
 
 Rejected source fixtures:
 
-- `governance-gov1-owner.gravity` -> `GOV1001`
-- `governance-gov2-baseline.gravity` -> `GOV2001`
-- `governance-gov3-stdlib-owner.gravity` -> `GOV3001`
-- `governance-gov4-security-review.gravity` -> `GOV4001`
-- `governance-gov5-target-tier.gravity` -> `GOV5001`
-- `governance-gov6-rfc-owner.gravity` -> `GOV6001`
-- `governance-gov7-experiment-metadata.gravity` -> `GOV7001`
-- `governance-gov8-stabilization-evidence.gravity` -> `GOV8001`
-- `governance-gov9-unsafe-record.gravity` -> `GOV9001`
-- `governance-gov10-package-identity.gravity` -> `GOV10001`
+- `governance-gov1-owner.uform` -> `GOV1001`
+- `governance-gov2-baseline.uform` -> `GOV2001`
+- `governance-gov3-stdlib-owner.uform` -> `GOV3001`
+- `governance-gov4-security-review.uform` -> `GOV4001`
+- `governance-gov5-target-tier.uform` -> `GOV5001`
+- `governance-gov6-rfc-owner.uform` -> `GOV6001`
+- `governance-gov7-experiment-metadata.uform` -> `GOV7001`
+- `governance-gov8-stabilization-evidence.uform` -> `GOV8001`
+- `governance-gov9-unsafe-record.uform` -> `GOV9001`
+- `governance-gov10-package-identity.uform` -> `GOV10001`
 
 ## Validation
 
@@ -68,10 +68,10 @@ Ran 117 tests containing 7805 assertions.
 0 failures, 0 errors.
 clojure bootstrap validation passed: ... P17 governance/evolution artifacts, and 1543 rejected fixtures
 
-$ clojure -M:gravity governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.gravity > docs/artifacts/phase-17/governance/stage0-p17-governance-evolution-proof.edn
+$ clojure -M:uniform governance-evolution bootstrap/clojure/fixtures/accepted/governance-evolution.uform > docs/artifacts/phase-17/governance/stage0-p17-governance-evolution-proof.edn
 
 $ clojure -M -e '(require (quote clojure.edn)) ...'
-:gravity/stage0-governance-evolution-artifact
+:uniform/stage0-governance-evolution-artifact
 sha256:84932b76c6f4b5dfeae71917a1aa73ea514c4a1b659c4355e2b9d255d7e3817d
 10
 84

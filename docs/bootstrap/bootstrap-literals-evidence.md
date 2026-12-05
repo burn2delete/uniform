@@ -6,7 +6,7 @@ This increment follows D1/D2/D3/D8/D9, L1/L2/L3, C1, BOOT1/BOOT2/BOOT8 and
 TEST2. The current development-verification policy removes node, depth and
 scalar quotas whose sole purpose is refusing otherwise valid input.
 
-`gravity.bootstrap.module-literals/materialize!` owns the existing
+`uniform.bootstrap.module-literals/materialize!` owns the existing
 temporary seed literal-data traversal and materialization. Its inputs are a
 supplied diagnostic Var and an already parsed native form. Its output is
 literal data, or the caller's unchanged BOOT2006 diagnostic for unsupported
@@ -28,7 +28,7 @@ the focused existing `compiler-module-literal-data-development-kernel` passes
 one test and 21 assertions. Its three quota-only rejection assertions now
 assert preserved valid data. Shape and duplicate-definition refusals remain.
 
-The new standalone `gravity.bootstrap.module-literals-test` passes four tests
+The new standalone `uniform.bootstrap.module-literals-test` passes four tests
 and 43 assertions. It covers scalar/collection values, inert quote identity,
 the three former quota cases, real malformed literal shapes and unsupported
 objects even beyond the former quotas, late diagnostic Var reads and complete
@@ -64,10 +64,10 @@ Primary catalog/count formulas, authority pins and CI policy do not change.
 The helper is explicitly registered as master-coordinator/SH-01 standalone
 support; this is no SH-01 advancement claim.
 
-Execution uses the fixed `bootstrap/gravity/p15_s23/compiler.gravity` seed
+Execution uses the fixed `bootstrap/uniform/p15_s23/compiler.uform` seed
 whose SHA256 is
 `57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527`, plus
-native Clojure runtime/component 00593. The current Gravity emitter/runtime
+native Clojure runtime/component 00593. The current Uniform emitter/runtime
 sources are not executed by these checks. Inherited compiler stamps remain
 seed metadata and do not renew migration or source readiness.
 
@@ -85,7 +85,7 @@ independent exact-source reviews, own CI and clean current-main preflight.
 
 ## Unsupported boundaries
 
-This remains a Clojure seed helper, not a Gravity-authored replacement or a
+This remains a Clojure seed helper, not a Uniform-authored replacement or a
 complete Bootstrap namespace migration. It accepts already parsed native data;
 it is not a public Reader or an authenticated source decoder. Host heap and
 stack limits remain actual host restrictions, not compiler accounting. No
@@ -104,7 +104,7 @@ conflicts are resolved by reconstructing five complete metadata files from
 main and appending the existing literal helper association/test and require.
 The helper, wrapper component, focused tests and original literal regression
 remain byte-identical to446. All incoming Tooling source, wrapper, tests, three
-Gravity repair files and evidence remain exact main. Catalog/count formulas,
+Uniform repair files and evidence remain exact main. Catalog/count formulas,
 authority pins and CI policy remain unchanged.
 
 Fresh combined literal, Standard Library, Tooling and complete W5 regressions

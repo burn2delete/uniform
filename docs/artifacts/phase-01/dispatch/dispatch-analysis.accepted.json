@@ -16,7 +16,7 @@
         "end_byte": 210,
         "end_column": 32,
         "end_line": 9,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 121,
         "start_column": 3,
         "start_line": 7
@@ -37,7 +37,7 @@
         "end_byte": 286,
         "end_column": 25,
         "end_line": 13,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 244,
         "start_column": 3,
         "start_line": 12
@@ -58,7 +58,7 @@
         "end_byte": 324,
         "end_column": 22,
         "end_line": 16,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 305,
         "start_column": 3,
         "start_line": 16
@@ -81,7 +81,7 @@
         "end_byte": 286,
         "end_column": 25,
         "end_line": 13,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 244,
         "start_column": 3,
         "start_line": 12
@@ -113,7 +113,7 @@
         "end_byte": 210,
         "end_column": 32,
         "end_line": 9,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 121,
         "start_column": 3,
         "start_line": 7
@@ -140,7 +140,7 @@
             "end_byte": 210,
             "end_column": 32,
             "end_line": 9,
-            "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+            "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
             "start_byte": 121,
             "start_column": 3,
             "start_line": 7
@@ -152,12 +152,12 @@
         "end_byte": 211,
         "end_column": 33,
         "end_line": 9,
-        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity",
+        "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform",
         "start_byte": 96,
         "start_column": 1,
         "start_line": 6
       }
     }
   ],
-  "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity"
+  "source": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform"
 }

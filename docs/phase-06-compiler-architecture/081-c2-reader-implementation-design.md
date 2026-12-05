@@ -58,18 +58,18 @@ profile validate, or call host services beyond declared source input.
 ## Source Unit Record
 
 ```clojure
-{:artifact :gravity/source-unit
+{:artifact :uniform/source-unit
  :source-id source-hash
  :path actual-supplied-path
- :extension ".gravity"
- :project-relative-path "src/app.gravity"
+ :extension ".uform"
+ :project-relative-path "src/app.uform"
  :encoding :utf-8
  :bytes-hash bytes-hash
  :project-root project-hash
  :reader-options {:retain-comments true
                   :enabled-features #{:standard-reader}
                   :extension-policy policy-hash}
- :source-kind :gravity}
+ :source-kind :uniform}
 ```
 
 Source identity is based on source bytes, declared encoding, the explicit
@@ -210,7 +210,7 @@ bound; representative construction, validation and replay must demonstrate fit
 under the separately controlled host resource class.
 
 Reader digest requests use a private validating stream for the existing
-`gravity-canonical-edn-v1` encoding. Complete validation preserves the canonical
+`uniform-canonical-edn-v1` encoding. Complete validation preserves the canonical
 domain, native carrier and metadata rules, Unicode validity and failure order
 before opening the digest writer. Emission independently checks the same
 semantic rules and preserves exact bytes, type tags, numeric spellings,
@@ -256,8 +256,8 @@ reused to authorize a later invocation.
 Reader extensions are declared in project or package policy:
 
 ```clojure
-{:tag 'gravity/schema
- :handler gravity.reader.schema/read
+{:tag 'uniform/schema
+ :handler uniform.reader.schema/read
  :build-effects #{}
  :capabilities #{}
  :profiles #{:meta}
@@ -312,17 +312,17 @@ raw spelling, reader option set, extension tag when relevant, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects readers that execute macros or load code.
+Uniform rejects readers that execute macros or load code.
 
-Gravity rejects source forms without stable source spans.
+Uniform rejects source forms without stable source spans.
 
-Gravity rejects reader extensions with ambient authority.
+Uniform rejects reader extensions with ambient authority.
 
-Gravity rejects literal decoding that loses raw spelling needed for diagnostics
+Uniform rejects literal decoding that loses raw spelling needed for diagnostics
 or numeric modes, silently reclassifies a malformed numeric candidate as a
 symbol, or exposes a host numeric parser exception.
 
-Gravity rejects treating syntax-valid semantic errors as reader errors.
+Uniform rejects treating syntax-valid semantic errors as reader errors.
 
 ## Conformance Criteria
 

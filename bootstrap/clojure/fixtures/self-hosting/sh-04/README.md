@@ -1,6 +1,6 @@
 # SH-04 Syntax Fixtures
 
-Every checked-in source case has a byte-identical co-canonical `.gravity` /
+Every checked-in source case has a byte-identical co-canonical `.uform` /
 `.qst` peer. The extension and physical path are provenance only; semantic
 syntax identity excludes them.
 
@@ -9,7 +9,7 @@ syntax identity excludes them.
 - `source-syntax`: public C2-to-C3 input with Unicode text, nested forms,
   abbreviations, metadata, and multiple exact source spans.
 - `template-descriptor`: a complete bounded descriptor for direct execution of
-  the Gravity-owned `gravity.bootstrap.syntax` object build, resolved verify,
+  the Uniform-owned `uniform.bootstrap.syntax` object build, resolved verify,
   stream build, serialize, deserialize, and graph templates. Its synthetic
   reader binding is structurally complete and digest-bound to the source
   revision; public tests separately exercise fresh SH-03 products.
@@ -18,7 +18,7 @@ syntax identity excludes them.
 
 Each rejected fixture is executable scenario data. The dedicated SH-04 test
 loads `template-descriptor`, applies the declared mutation, and requires the
-Gravity-owned template to reject with the listed C3 rule.
+Uniform-owned template to reject with the listed C3 rule.
 
 | Base name | Phase | Expected rule | Rejection |
 | --- | --- | --- | --- |
@@ -41,12 +41,12 @@ carrier mutation cases are generated in the test namespace so large
 repetitive carriers do not inflate the repository.
 
 Generated spans are structured records with a stable producer id and ordinal.
-Serialization uses the Gravity-owned fixed-order
-`:gravity/sh04-syntax-stream-carrier-v1` vector and its Gravity deserializer.
+Serialization uses the Uniform-owned fixed-order
+`:uniform/sh04-syntax-stream-carrier-v1` vector and its Uniform deserializer.
 The carrier preserves the complete resolved syntax stream, graph, hygiene,
 metadata, fact, origin, and ownership products. Host printer/reader round trips
 receive no SH-04 credit.
 
-The fixture suite proves a Gravity-owned executable SH-04 semantic slice. It
+The fixture suite proves a Uniform-owned executable SH-04 semantic slice. It
 does not claim seed retirement: plan execution, digest resolution, public
 routing, and artifact adaptation still cross the Clojure coordinator boundary.

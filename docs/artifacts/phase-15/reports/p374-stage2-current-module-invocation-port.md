@@ -59,20 +59,20 @@ before this report was added; the document and roadmap validators ran with
 this report present and no other source changes.
 
 ```text
-clojure -M:dev-test --namespace gravity.self-hosting.stage2-module-transitive-call-test \
+clojure -M:dev-test --namespace uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-fixture-parity --fail-fast
   1 test, 8 assertions, 0 failures, 0 errors
 
-clojure -M:dev-test --namespace gravity.self-hosting.stage2-module-transitive-call-test \
+clojure -M:dev-test --namespace uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-closure-development-kernel \
   --exact stage2-module-transitive-routing-development-kernel --fail-fast
   2 tests, 26 assertions, 0 failures, 0 errors
 
-clojure -M:dev-test --namespace gravity.self-hosting.stage2-module-transitive-call-test \
+clojure -M:dev-test --namespace uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-explicit-reader-invocation-plumbing --fail-fast
   1 test, 7 assertions, 0 failures, 0 errors
 
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
   6 tests, 11 assertions, 0 failures, 0 errors
 
 PATH=/tmp/acc08-controls-01a183dd/kondo-2025.10.23:$PATH \
@@ -89,7 +89,7 @@ the finite seam test was finalized:
 
 ```text
 clojure -J-Xmx2g -M:dev-test --namespace \
-  gravity.self-hosting.stage2-module-transitive-call-test \
+  uniform.self-hosting.stage2-module-transitive-call-test \
   --exact stage2-module-transitive-current-reader-invocation --fail-fast
 ```
 
@@ -103,11 +103,11 @@ no-result interruption, not a timeout, host-boundary diagnosis, pass, failure,
 or authority evidence. No second attempt or full C14/native route was started.
 
 The separate existing one-artifact verifier selector
-`gravity.resolution.pipeline-test/verifier-requires-fresh-replay-current-products-and-public-proof`
+`uniform.resolution.pipeline-test/verifier-requires-fresh-replay-current-products-and-public-proof`
 was also run once with `--progress`:
 
 ```text
-clojure -J-Xmx2g -M:dev-test --namespace gravity.resolution.pipeline-test \
+clojure -J-Xmx2g -M:dev-test --namespace uniform.resolution.pipeline-test \
   --exact verifier-requires-fresh-replay-current-products-and-public-proof \
   --progress --fail-fast
 ```

@@ -5,13 +5,13 @@ Base tree: `8cce676948422e2a07d947357aec9974fd1be519`.
 
 ## Complete transaction
 
-- Move `bootstrap/clojure/src/gravity/c16_incremental/operations.clj` to
-  `bootstrap/clojure/src/gravity/build/incremental/operations.clj` and declare
-  `gravity.build.incremental.operations`. Existing function names are semantic.
+- Move `bootstrap/clojure/src/uniform/c16_incremental/operations.clj` to
+  `bootstrap/clojure/src/uniform/build/incremental/operations.clj` and declare
+  `uniform.build.incremental.operations`. Existing function names are semantic.
 - Update the require and two qualified calls in
-  `bootstrap/clojure/src/gravity/c16_incremental.clj`.
+  `bootstrap/clojure/src/uniform/c16_incremental.clj`.
 - Add binding-scope regressions to the existing
-  `bootstrap/clojure/test/gravity/c16_incremental_test.clj`.
+  `bootstrap/clojure/test/uniform/c16_incremental_test.clj`.
 
 Repository-wide exact path/namespace searches found only the helper declaration
 and those three facade references. There are no explicit helper-path manifest

@@ -6,8 +6,8 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`clojure -M:gravity profile-validation` emits
-`:gravity/stage0-constrained-profile-validation-artifact` for `:firmware`,
+`clojure -M:uniform profile-validation` emits
+`:uniform/stage0-constrained-profile-validation-artifact` for `:firmware`,
 `:kernel`, `:hardware`, `:gpu`, and `:formal` fixtures.
 
 The artifact carries the P1 manifest forward and adds a profile validation
@@ -16,11 +16,11 @@ capability-based proof table for P6, P7, P8, P11, and P12.
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/profile-validation-firmware.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-validation-kernel.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-validation-hardware.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-validation-gpu.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-validation-formal.gravity`
+- `bootstrap/clojure/fixtures/accepted/profile-validation-firmware.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-validation-kernel.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-validation-hardware.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-validation-gpu.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-validation-formal.uform`
 
 ## Rejected Diagnostics
 

@@ -1,6 +1,6 @@
 # SH-10 Ownership Transition Fixtures
 
-These paired `.gravity` and `.qst` modules construct normalized owned-mutable
+These paired `.uform` and `.qst` modules construct normalized owned-mutable
 requests for the bounded SH-10 initialization, borrow, lifetime, move, and
 consume state machine.
 
@@ -13,7 +13,7 @@ borrow and an explicit supported destination.
 The current C9 source also contains a separately tested, narrow authenticated
 SH-09 adapter. It accepts identity-bound, pure integer, boolean, and string
 facts as persistent immutable values and emits read-only ownership requests.
-Its single authenticated `.gravity` boundary reuses the actual C7-to-C8
+Its single authenticated `.uform` boundary reuses the actual C7-to-C8
 product; `.qst` remains byte-parity evidence only.
 
 The fixtures and adapter do not claim persistent aggregate copy semantics,

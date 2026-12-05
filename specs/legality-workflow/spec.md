@@ -19,7 +19,7 @@ Produce checked Core, dependency-edge decisions, ownership/borrow/region/escape
 graphs, cleanup plans, operation safety classifications, runtime-check and proof
 obligations, unsafe audit records and source-bound diagnostics for MIR.
 
-Safe Gravity has no undefined behavior. Every dangerous operation is
+Safe Uniform has no undefined behavior. Every dangerous operation is
 `:proven-safe`, `:runtime-checked`, `:rejected` or an explicit `:unsafe-island`.
 A certificate must discharge the actual obligation under current inputs;
 otherwise retain a legal check, reject, or require the explicit allowed unsafe

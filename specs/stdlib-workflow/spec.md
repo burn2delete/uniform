@@ -8,14 +8,14 @@ Historical migration below establishes no callable export or module acceptance.
 
 Implement [the Standard Library outcome](../../docs/component-roadmaps/stdlib.md#release-outcome)
 under complete L13, STD1-STD20, TEST7 and GOV3 retained below. Actual compiled
-Gravity modules, type/effect/profile/capability/safety and source-schema facts,
+Uniform modules, type/effect/profile/capability/safety and source-schema facts,
 explicit runtime/providers and package/compatibility policy produce callable
 exports, real API examples/results, module/export manifests, profile matrices,
 safe-wrapper/audit evidence, documentation, conformance and release artifacts.
 
 Every public namespace/export has actual type, effects, authority, allocation/
 resource/blocking/error/nondeterminism, profile/target and stability behavior.
-Hosted implementations preserve Gravity laws rather than importing host
+Hosted implementations preserve Uniform laws rather than importing host
 equality, null, collection, Unicode or numeric conventions. Compiler primitive
 forms and recognized compatibility bindings do not automatically establish
 implemented standard module exports.

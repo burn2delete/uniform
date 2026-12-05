@@ -1,6 +1,6 @@
 # SH-10 Runtime-Checked Mutable Borrow Fixtures
 
-These byte-identical `.gravity` and `.qst` pairs exercise one authenticated
+These byte-identical `.uform` and `.qst` pairs exercise one authenticated
 owned-mutable lifecycle. C9 statically orders mutable and immutable borrow,
 end, and reborrow events, while emitting explicit `:runtime-checked` records
 for dynamic alias state that the authenticated primitive facts cannot prove.

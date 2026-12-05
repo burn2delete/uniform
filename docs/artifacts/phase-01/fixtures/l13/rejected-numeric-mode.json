@@ -39,7 +39,7 @@
         }
       ],
       "layer": 0,
-      "name": "gravity.math.core",
+      "name": "uniform.math.core",
       "profiles": [
         ":core"
       ],

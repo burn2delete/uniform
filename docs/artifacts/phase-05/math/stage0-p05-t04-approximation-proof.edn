@@ -1,10 +1,10 @@
 {:phase "05"
  :task "P05-T04"
  :documents ["MATH5"]
- :artifact-kind :gravity/stage0-certified-approximation-artifact
+ :artifact-kind :uniform/stage0-certified-approximation-artifact
  :artifact-hash "sha256:f57180b860c45a46a4ba20b31bee8e7a3efcf2f093d4dbe900d1cb918fc3cddf"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-approximation.gravity"
- :command "clojure -M:gravity approximation bootstrap/clojure/fixtures/accepted/math-approximation.gravity"
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/math-approximation.uform"
+ :command "clojure -M:uniform approximation bootstrap/clojure/fixtures/accepted/math-approximation.uform"
  :summary
  {:pass :certified-approximation
   :output :approximation-certificate
@@ -25,24 +25,24 @@
   :capability-authority-preserved? true
   :status :complete}
  :rejected-fixtures
- [{:fixture "math-approx-cert-shape.gravity" :diagnostic "MATH5-CERT-SHAPE"}
-  {:fixture "math-approx-efir.gravity" :diagnostic "MATH5-EFIR"}
-  {:fixture "math-approx-domain.gravity" :diagnostic "MATH5-DOMAIN"}
-  {:fixture "math-approx-branch.gravity" :diagnostic "MATH5-BRANCH"}
-  {:fixture "math-approx-error.gravity" :diagnostic "MATH5-APPROX-ERROR"}
-  {:fixture "math-approx-roundoff.gravity" :diagnostic "MATH5-ROUNDOFF"}
-  {:fixture "math-approx-target.gravity" :diagnostic "MATH5-TARGET"}
-  {:fixture "math-approx-checker.gravity" :diagnostic "MATH5-CHECKER"}
-  {:fixture "math-approx-selection.gravity" :diagnostic "MATH5-SELECTION"}]
+ [{:fixture "math-approx-cert-shape.uform" :diagnostic "MATH5-CERT-SHAPE"}
+  {:fixture "math-approx-efir.uform" :diagnostic "MATH5-EFIR"}
+  {:fixture "math-approx-domain.uform" :diagnostic "MATH5-DOMAIN"}
+  {:fixture "math-approx-branch.uform" :diagnostic "MATH5-BRANCH"}
+  {:fixture "math-approx-error.uform" :diagnostic "MATH5-APPROX-ERROR"}
+  {:fixture "math-approx-roundoff.uform" :diagnostic "MATH5-ROUNDOFF"}
+  {:fixture "math-approx-target.uform" :diagnostic "MATH5-TARGET"}
+  {:fixture "math-approx-checker.uform" :diagnostic "MATH5-CHECKER"}
+  {:fixture "math-approx-selection.uform" :diagnostic "MATH5-SELECTION"}]
  :validation
  {:clojure-test
   {:command "clojure -M:test"
    :result "Ran 44 tests containing 2226 assertions. 0 failures, 0 errors."
    :rejected-fixtures 623}
   :artifact-summary
-  {:command "clojure -M -e '(require (quote [gravity.bootstrap :as b])) ...'"
+  {:command "clojure -M -e '(require (quote [uniform.bootstrap :as b])) ...'"
    :result
-   {:kind :gravity/stage0-certified-approximation-artifact
+   {:kind :uniform/stage0-certified-approximation-artifact
     :pass :certified-approximation
     :output :approximation-certificate
     :status :complete

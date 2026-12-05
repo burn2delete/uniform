@@ -20,7 +20,7 @@ Main files did not require separate writer reservations.
 ## Stage ownership and artifacts
 
 Move four existing algorithms from components 00756-003/004/005 into
-gravity.backend.wasm: parse-instructions!, evaluate-decoded-ast,
+uniform.backend.wasm: parse-instructions!, evaluate-decoded-ast,
 flatten-decoded-ast and parse-module!. Preserve the native opcode and section
 rules, stack/definite-initialization checks, recursive operation selection,
 decoded evaluation, operation byte spans, first refusals and report data.
@@ -48,7 +48,7 @@ Host heap and process watchdogs remain separate from compiler accounting.
 ## Tests and integration evidence
 
 The existing whole Wasm pipeline passes 6 tests / 151 assertions both before
-and after the pure Main import. It compiles the current Gravity B4 helper
+and after the pure Main import. It compiles the current Uniform B4 helper
 source through the ordinary fixed seed and emits real scalar core-module
 bytes, with actual malformed encoding/opcode/join refusals. Extend this route
 to the structural parser for straight and single-diamond modules; compare
@@ -81,7 +81,7 @@ or integration credit.
 ## Quota correction and original capture
 
 The original scope source 77a1f353433e694d536e33a50b116b7aee409d1d emits
-two small modules through the compiled Gravity B4 helpers and a 67417-byte
+two small modules through the compiled Uniform B4 helpers and a 67417-byte
 native module containing 7500 real constant/local operations. Its 27 complete
 records contain two reports and 25 refusals, including the artificial refusal
 of the large valid module. Capture SHA256:
@@ -91,7 +91,7 @@ The constant and exactly three size predicates are now removed. Minimum
 header/octet checks remain; the integrity function hashes every valid byte
 vector, including oversized vectors. No other source binding, authentication,
 hash or envelope rule changes. Before extraction, the whole Wasm namespace
-passes 8 tests / 185 assertions, including genuine Gravity-emitted small
+passes 8 tests / 185 assertions, including genuine Uniform-emitted small
 modules, malformed-module refusals and the 67417-byte module's complete
 relative report and operation map. No private B4 or Node route is exercised.
 
@@ -104,7 +104,7 @@ Only the intentional large-module outcome changes from the original quota.
 
 ## Implemented extraction and initial verification
 
-The four bodies now live in gravity.backend.wasm, with explicit per-use
+The four bodies now live in uniform.backend.wasm, with explicit per-use
 function Vars and a late comparison-catalog Var. Bootstrap facades retain
 their old arities. The stage exposes 23 public APIs, cold-loads with no aliases
 and does not load Bootstrap. Its new reports remain native relative data.
@@ -123,7 +123,7 @@ Their other hash/authentication/provenance code is unchanged; private routes
 remain unexecuted.
 
 The whole namespace passes 12 tests / 282 assertions. New controls cover
-genuine compiled Gravity byte modules, large emission, header/section/opcode/
+genuine compiled Uniform byte modules, large emission, header/section/opcode/
 stack/initialization/result/byte-plan refusals, relative byte coordinates,
 input retention, recursive Var interposition, callable selection before
 argument lookup, late catalogs, returning failures and original exceptions.

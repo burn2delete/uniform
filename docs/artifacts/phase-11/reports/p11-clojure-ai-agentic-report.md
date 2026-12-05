@@ -24,19 +24,19 @@ Tasks: P11-T01 through P11-T06 and P11-D154 through P11-D164
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/ai-agentic.gravity`
-- `bootstrap/clojure/fixtures/rejected/ai-a*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/ai-agentic.uform`
+- `bootstrap/clojure/fixtures/rejected/ai-a*.uform`
 - `docs/artifacts/phase-11/ai/stage0-p11-ai-agentic-proof.edn`
 
 The runnable command is:
 
 ```bash
-clojure -M:gravity ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.gravity
+clojure -M:uniform ai-agentic bootstrap/clojure/fixtures/accepted/ai-agentic.uform
 ```
 
-It emits `:gravity/stage0-ai-agentic-artifact` with artifact id
+It emits `:uniform/stage0-ai-agentic-artifact` with artifact id
 `sha256:54c1c6830ee382ee8a62bf5df4c44f355900e7649cd9e350040415421818ebc4`.
 
 ## Accepted Evidence
@@ -58,7 +58,7 @@ emit AI/agentic artifacts for:
 
 ## Rejected Evidence
 
-The Clojure bootstrap rejects one Gravity fixture for each source document:
+The Clojure bootstrap rejects one Uniform fixture for each source document:
 
 `AI004`, `A2001`, `A3003`, `A4005`, `A5005`, `A6001`, `A7004`, `A8004`,
 `A9001`, `A10005`, and `A11002`.

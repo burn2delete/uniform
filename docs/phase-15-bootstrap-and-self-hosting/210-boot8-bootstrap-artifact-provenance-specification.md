@@ -70,9 +70,9 @@ The bootstrap produces:
 
 ```clojure
 (bootstrap-provenance
-  {:artifact gravityc-stage3
+  {:artifact uniformc-stage3
    :stage :stage3
-   :compiled-by gravityc-stage2
+   :compiled-by uniformc-stage2
    :source "blake3:source"
    :lockfile "blake3:lock"
    :evidence [:equivalence-report :conformance-report :sbom :signature]})

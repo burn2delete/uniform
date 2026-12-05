@@ -11,7 +11,7 @@
   :self-hosting],
  :tests
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-file-sha256
    "5cce988f440520052ae9379634c82c5f5dd60a8e9f71a55d56c74e133aa53443",
    :candidate-file-sha256
@@ -26,7 +26,7 @@
     cold-quote-metadata-production-development-kernel],
    :genuine-execution :UNRUN}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :base-file-sha256
    "a706799cd44cfa8ddd3539869664012e9df17c421ef8ac7a9a2238d60a51fea9",
    :candidate-file-sha256
@@ -38,7 +38,7 @@
    :added-names [cold-quote-metadata-effects-development-kernel],
    :genuine-execution :UNRUN}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :base-file-sha256
    "28fad6b2626c9def338f2bd76d06a1949e0dfe67262ac7f645dd08f204e1592a",
    :candidate-file-sha256
@@ -62,7 +62,7 @@
  :integration :pending-coordinator,
  :production
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :all-other-main-bytes-and-forms-conserved true,
    :before-raw-span-sha256
    "c7fca8a9113d041f39c9059e8b8b92100e1310c4d1c970ba59b1a0e7a5fe41a7",
@@ -85,7 +85,7 @@
      :unchanged-form-sha256
      "443a7cc095c07b06e0fc51ed3d61f451dfbd1391b73246715c242e33aec1957a",
      :identical-to-reviewed-parent true}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :all-other-main-bytes-and-forms-conserved true,
    :before-raw-span-sha256
    "555f231577cf7288a6d95af0ce456df62baa098873e86d4d668772c989c03d7d",
@@ -116,7 +116,7 @@
      :unchanged-form-sha256
      "cd807968e066cf21cd6079a39010e47a2592e5f85a50856c1c820a5027307b5b",
      :identical-to-reviewed-parent true}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :all-other-main-bytes-and-forms-conserved true,
    :before-raw-span-sha256
    "f3f57b0aafa68c4be36955261636d78dd9be390edabf453258aef98421fd24ba",

@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines the Gravity REPL user experience. The REPL is an
+This specification defines the Uniform REPL user experience. The REPL is an
 interactive compiler and runtime session with explicit profile, target,
 namespace, capability, and artifact state. It supports source evaluation,
 syntax inspection, macro expansion, type/effect queries, hot loading, workflow
 replay inspection, and controlled runtime execution.
 
-The REPL must preserve safe Gravity semantics. Convenience does not grant
+The REPL must preserve safe Uniform semantics. Convenience does not grant
 ambient filesystem, network, shell, secrets, model, or database authority.
 
 ## Session Model
@@ -90,7 +90,7 @@ The REPL emits:
 ## Example
 
 ```bash
-gravity repl --project gravity.edn --profile hosted --target jvm-21 --grant fs/read
+uniform repl --project uniform.edn --profile hosted --target jvm-21 --grant fs/read
 ```
 
 ```clojure

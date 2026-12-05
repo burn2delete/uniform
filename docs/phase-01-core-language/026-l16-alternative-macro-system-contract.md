@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity's reference macro system is specified by `L4`. This document defines the
+Uniform's reference macro system is specified by `L4`. This document defines the
 contract for an alternative macro engine that replaces or augments the reference
 implementation while preserving the same language semantics, safety guarantees,
 phase rules, diagnostics, and artifact obligations.
@@ -15,7 +15,7 @@ phase rules, diagnostics, and artifact obligations.
 An alternative macro engine may be faster, incremental, typed-first,
 editor-integrated, proof-producing, domain-specific, or hosted by another
 runtime. It is acceptable only if code expanded by that engine is semantically
-valid Gravity and produces artifacts that are compatible with the rest of the
+valid Uniform and produces artifacts that are compatible with the rest of the
 compiler.
 
 ## Requirements
@@ -28,7 +28,7 @@ compiler.
   capture.
 - Build effects used during expansion must be declared, granted, traced, and
   replayable under the active build policy.
-- Generated forms must pass normal Gravity syntax, type, effect, capability,
+- Generated forms must pass normal Uniform syntax, type, effect, capability,
   memory, profile, and safety validation.
 
 ## Dependencies
@@ -91,10 +91,10 @@ An alternative macro system is selected as a provider:
    :implements #{:macro/expand :macro/hygiene :macro/provenance}
    :profiles #{:hosted :native :meta}
    :build-effects #{:build/read-file :compiler/read-ir}
-   :contracts [gravity.contracts/MacroSafety
-               gravity.contracts/MacroEquivalence]
-   :artifact-schema :gravity.macro/trace-v1
-   :conformance :gravity.conformance/macro-l4})
+   :contracts [uniform.contracts/MacroSafety
+               uniform.contracts/MacroEquivalence]
+   :artifact-schema :uniform.macro/trace-v1
+   :conformance :uniform.conformance/macro-l4})
 ```
 
 The provider declaration must include:
@@ -111,7 +111,7 @@ The provider declaration must include:
 - Reference compatibility suite.
 - Known deviations, if any, with explicit profile gates.
 
-If a deviation changes Gravity source semantics, it is not an alternative macro
+If a deviation changes Uniform source semantics, it is not an alternative macro
 system; it is a language change and must go through the language compatibility
 process.
 
@@ -164,7 +164,7 @@ The engine must implement one of these modes:
 - `:hygienic` preserves lexical context by default and requires explicit capture.
 - `:explicit-unhygienic` allows capture only through marked operations.
 - `:compatibility` mirrors a legacy macro system through a declared adapter and
-  emits capture diagnostics where safe Gravity would otherwise require hygiene.
+  emits capture diagnostics where safe Uniform would otherwise require hygiene.
 
 Hidden capture is invalid in safe code. A macro that introduces or captures a
 binding must make the operation visible in the generated-origin chain.
@@ -247,7 +247,7 @@ An alternative engine may dispatch facet forms directly, but it must obey `L14`:
 - Facet ambiguity is diagnosed.
 - Facet build effects are declared.
 - Facet domain IR is versioned.
-- Generated Gravity forms retain origin.
+- Generated Uniform forms retain origin.
 - Profile rejection occurs before backend lowering.
 
 Facet-aware expansion must not create a hidden macro language outside the normal
@@ -267,7 +267,7 @@ Alternative macro diagnostics use `L16` identifiers:
 - `L16-CACHE` when an incremental cache entry is reused under incompatible
   source, provider, profile, target, facet, or grant inputs.
 - `L16-FACET` when facet dispatch bypasses the facet system.
-- `L16-GENERATED` when generated syntax fails normal Gravity validation.
+- `L16-GENERATED` when generated syntax fails normal Uniform validation.
 
 Diagnostics must include provider id, provider version, macro symbol, expansion
 phase, active profile, source span, generated-origin chain, build effects, and
@@ -295,17 +295,17 @@ debuggers, language servers, package audits, and self-hosting compiler builds.
 
 ## Rejected Designs
 
-Gravity rejects alternative macro systems that only work by changing source
+Uniform rejects alternative macro systems that only work by changing source
 semantics.
 
-Gravity rejects macro engines that discard source spans, generated-origin
+Uniform rejects macro engines that discard source spans, generated-origin
 chains, or hygiene metadata.
 
-Gravity rejects hidden build-time authority in macro expansion.
+Uniform rejects hidden build-time authority in macro expansion.
 
-Gravity rejects "fast" expansion that skips validation of generated code.
+Uniform rejects "fast" expansion that skips validation of generated code.
 
-Gravity rejects profile-specific macro behavior unless the provider declaration
+Uniform rejects profile-specific macro behavior unless the provider declaration
 and artifacts explicitly record the profile split.
 
 ## Conformance Criteria

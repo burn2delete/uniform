@@ -8,11 +8,11 @@ Task: P11-S1
 ## Capability
 
 `hosted-core-compiled-ai` emits
-`:gravity/stage0-hosted-core-compiled-ai-proof` for the compiled hosted core
+`:uniform/stage0-hosted-core-compiled-ai-proof` for the compiled hosted core
 app path:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-ai bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Artifact:
@@ -43,7 +43,7 @@ The accepted compiled app records:
 - evaluation release gate
 - human-review payload hash rule
 - prompt-injection and tool-escalation defense records
-- compiled plan execution with stdout `core-app\ngravity:19:2\n(:ok 19)\n`
+- compiled plan execution with stdout `core-app\nuniform:19:2\n(:ok 19)\n`
 
 ## Rejected Proof
 
@@ -64,17 +64,17 @@ with stable diagnostics:
 
 Rejected fixtures:
 
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-authority.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-provider-capability.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-prompt-authority.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-human-review.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-agent-eval.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-workflow-replay.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-memory-tenant.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-policy-taint.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-eval-gate.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-review-payload.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-escalation.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-authority.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-provider-capability.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-prompt-authority.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-human-review.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-agent-eval.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-workflow-replay.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-memory-tenant.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-policy-taint.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-eval-gate.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-review-payload.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-ai-tool-escalation.uform`
 
 ## Limits
 

@@ -14,7 +14,7 @@
       "fresh checked-core six-stage pipeline handoff",
       "single builder invocation inside the construction proof epoch",
       "legacy one-arity proof transaction compatibility",
-      "diagnostics.gravity real pipeline-to-transaction replay with artifact and proof identity parity",
+      "diagnostics.uform real pipeline-to-transaction replay with artifact and proof identity parity",
       "candidate tree 271ef2a1e66614df809676144b7095abd39d21d1"
     ],
     "rejected_fixtures": [
@@ -41,7 +41,7 @@
         "result": "passed"
       },
       {
-        "command": "bounded diagnostics.gravity real pipeline-to-transaction E2E; passed receipt, cleanup, artifact/report identity parity",
+        "command": "bounded diagnostics.uform real pipeline-to-transaction E2E; passed receipt, cleanup, artifact/report identity parity",
         "exit_code": 0,
         "result": "passed"
       },
@@ -118,10 +118,10 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/src/gravity/authenticated_artifact_pipeline.clj",
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00901-sh07-core-file-proof-transaction.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_artifact_handoff_test.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_authoritative_runner.clj"
+    "bootstrap/clojure/src/uniform/authenticated_artifact_pipeline.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00901-sh07-core-file-proof-transaction.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_artifact_handoff_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_authoritative_runner.clj"
   ],
   "owner": "uniform-coordinator",
   "residual_host_boundaries": [

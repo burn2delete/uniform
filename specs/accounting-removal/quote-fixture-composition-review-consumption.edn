@@ -21,7 +21,7 @@
   :new-workers false,
   :whitespace-exit 0,
   :author-or-shared-writes false,
-  :actual-Gravity-helper-kernel-native-provider-runtime :not-run,
+  :actual-Uniform-helper-kernel-native-provider-runtime :not-run,
   :APPROVE-or-merge false,
   :old569303619OWNDSE-or-held-retry false,
   :target-allocation :none,
@@ -32,9 +32,9 @@
  :sealed-source-DATA-checks 12019,
  :accepted-PR626-preservation
  {:paths
-  ["bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj"
+  ["bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj"
    "specs/accounting-removal/reader-contract-controls-results.edn"
    "specs/accounting-removal/reader-contract-controls.md"],
   :all-five-complete-entries-and-bytes :identical-to-current-main,
@@ -49,7 +49,7 @@
   :all-base-entries-plus-exact-original-three-reviewed-file-overlay,
   :full-path-blob-mode-identity true,
   :only-modified-path
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
   :only-additions
   ["specs/accounting-removal/quote-fixture-controls-census.edn"
    "specs/accounting-removal/quote-fixture-controls.md"],
@@ -101,7 +101,7 @@
  :base-tree "c21fbaf86832bd9fa4e3f2ad1f94c50021457c71",
  :base "c0053c47a171fb58d627ee4ef6d406ab86f752ab",
  :reviewed-artifacts
- {"bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+ {"bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "03207474a0e691a2ba235ac8aefa0132abf0af4b81f7ae8554cac32ab3becd71",
   "specs/accounting-removal/quote-fixture-controls-census.edn"
   "4309b9e2c7829af4898dd791b13c7c023d7bc266bbe68d37ea4e00dfcae2896a",

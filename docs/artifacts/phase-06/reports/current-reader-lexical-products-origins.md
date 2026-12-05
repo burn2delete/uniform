@@ -10,7 +10,7 @@ admission, extension authorization, quota/authentication closure or release.
 ## Governing population and evidence
 
 C2 owns lexical products and raw facts; L1 owns the enabled surface grammar.
-The existing byte-identical `complete-reader-surface.gravity` and `.qst`
+The existing byte-identical `complete-reader-surface.uform` and `.qst`
 fixtures cover the following families through real selected-current Reader
 construction, independent fresh Reader verification and actual authenticated
 envelope construction/verification. The panel calls the normal five-argument
@@ -24,7 +24,7 @@ report are supplied.
 | Decimals | Fraction and exponent spelling, accepted ordinary values and intrinsic host-independent-range deferment with exact components. |
 | Ratios | Exact numerator/denominator spelling and values; zero-denominator deferment remains source-valid. |
 | Strings | Exact UTF-8 raw slices, decoded Unicode/escape contents and ordered escape locations, including escaped backslash followed by another escape. |
-| Characters | Scalar, named, Unicode, octal and delimiter spellings; one additional genuine supplementary-character `.gravity` construction. |
+| Characters | Scalar, named, Unicode, octal and delimiter spellings; one additional genuine supplementary-character `.uform` construction. |
 | Symbols and keywords | Qualified spellings and exact name codepoints. |
 | List, vector, map and set | Complete form-kind census, unique IDs, ordered roots, resolvable open/close tokens and reciprocal parent/child membership. |
 | Registered tagged literals | Original inst/uuid spellings, actual payload-child links and native C2 Date/UUID values. Authorization/effect policy is a separate row. |

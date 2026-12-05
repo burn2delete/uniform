@@ -8,7 +8,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 The concurrency runtime provides selected execution models for safe parallel and
-concurrent Gravity code: atomics, locks, structured tasks, async futures,
+concurrent Uniform code: atomics, locks, structured tasks, async futures,
 channels, actors, scheduler integration, durable workflow steps, and AI agent
 execution.
 
@@ -61,7 +61,7 @@ share mutable state outside `SAFE8`.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/concurrency-runtime
+{:artifact :uniform/concurrency-runtime
  :family :concurrency
  :models #{:structured-tasks :atomics :channels :actors}
  :scheduler :native-thread-pool
@@ -138,16 +138,16 @@ schema, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects unstructured concurrency as the default.
+Uniform rejects unstructured concurrency as the default.
 
-Gravity rejects shared mutable state without synchronization or ownership
+Uniform rejects shared mutable state without synchronization or ownership
 transfer evidence.
 
-Gravity rejects detached tasks without lifecycle ownership.
+Uniform rejects detached tasks without lifecycle ownership.
 
-Gravity rejects atomics whose target memory order cannot be represented.
+Uniform rejects atomics whose target memory order cannot be represented.
 
-Gravity rejects replay-sensitive concurrency that repeats side effects
+Uniform rejects replay-sensitive concurrency that repeats side effects
 silently.
 
 ## Conformance Criteria

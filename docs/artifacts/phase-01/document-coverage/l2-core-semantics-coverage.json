@@ -21,7 +21,7 @@
         "source map records",
         "macro-generated provenance"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/core/accepted-core-forms.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/accepted-core-forms.uform"
     }
   ],
   "document": "L2",
@@ -29,31 +29,31 @@
   "rejected": [
     {
       "diagnostic": "L2-UNKNOWN-CORE-FORM",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-unknown-core-form.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-unknown-core-form.uform"
     },
     {
       "diagnostic": "L2-EVAL-ORDER",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-eval-order.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-eval-order.uform"
     },
     {
       "diagnostic": "L2-RECUR-TARGET",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-recur-target.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-recur-target.uform"
     },
     {
       "diagnostic": "L2-SET-ILLEGAL",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-set-illegal.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-set-illegal.uform"
     },
     {
       "diagnostic": "L2-THROW-ILLEGAL",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-throw-illegal.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-throw-illegal.uform"
     },
     {
       "diagnostic": "L2-HOST-SEMANTICS",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-host-semantics.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-host-semantics.uform"
     },
     {
       "diagnostic": "L2-LOWERING-GAP",
-      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-lowering-gap.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/core/rejected-lowering-gap.uform"
     }
   ]
 }

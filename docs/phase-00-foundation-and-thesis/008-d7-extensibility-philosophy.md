@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D7 defines how Gravity can be extended without splitting into incompatible languages or bypassing safety. Gravity is extensible because code, syntax, IR, schemas, passes, providers, and artifacts are data with contracts.
+D7 defines how Uniform can be extended without splitting into incompatible languages or bypassing safety. Uniform is extensible because code, syntax, IR, schemas, passes, providers, and artifacts are data with contracts.
 
 Extensibility is allowed at declared seams. It is not permission to mutate compiler internals, add hidden runtime services, bypass profile validation, erase proof metadata, or grant ambient authority.
 
@@ -42,7 +42,7 @@ Every extension has:
  :artifacts [:provider-manifest :unsafe-audit :region-proof]
  :fixtures [:positive-region-use :escape-rejected]
  :diagnostics [:region-escape :allocator-capability-missing]
- :compatibility {:gravity ">=0.4 <0.5" :stability :experimental}}
+ :compatibility {:uniform ">=0.4 <0.5" :stability :experimental}}
 ```
 
 ## Extension Kinds
@@ -89,7 +89,7 @@ Extensions cannot cross these boundaries:
 Each distributable extension includes a manifest:
 
 ```clojure
-{:name gravity.ext.fast-math
+{:name uniform.ext.fast-math
  :version "0.2.0"
  :kind :math-provider
  :profiles [:native :gpu]
@@ -101,7 +101,7 @@ Each distributable extension includes a manifest:
  :artifacts [:provider-manifest :certificate-checker :test-vectors]
  :fixtures [:sin-domain-fixture :implicit-fast-math-rejected]
  :diagnostics [:missing-certificate :unsupported-target-feature]
- :compatibility {:gravity ">=0.4 <0.5"}
+ :compatibility {:uniform ">=0.4 <0.5"}
  :signing {:required true}}
 ```
 

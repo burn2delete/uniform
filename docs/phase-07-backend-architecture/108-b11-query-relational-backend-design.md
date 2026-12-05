@@ -11,7 +11,7 @@ The query/relational backend emits SQL, prepared statement bindings, query
 plans, migration artifacts, typed result adapters, transaction records, and
 database capability manifests from verified relational IR and schema artifacts.
 
-Database execution is effectful Gravity behavior. Queries, migrations,
+Database execution is effectful Uniform behavior. Queries, migrations,
 transactions, isolation, dynamic predicates, tainted inputs, result decoding,
 schema drift, and data-loss risk must be represented in artifacts instead of
 being hidden inside strings or provider-specific client calls.
@@ -30,7 +30,7 @@ being hidden inside strings or provider-specific client calls.
   operations require explicit effects and capabilities.
 - Null, three-valued logic, collation, timezone, numeric precision, JSON,
   array, enum, and vendor-specific type behavior must be mapped explicitly.
-- Result adapters must validate database rows against Gravity types and taint
+- Result adapters must validate database rows against Uniform types and taint
   policy.
 - Migrations that drop, rewrite, or reinterpret data require compatibility and
   migration policy records.
@@ -62,8 +62,8 @@ being hidden inside strings or provider-specific client calls.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/query-backend-manifest
- :backend :gravity.backend/query-relational
+{:artifact :uniform/query-backend-manifest
+ :backend :uniform.backend/query-relational
  :target {:dialect :postgresql
           :version "declared-version"}
  :emits #{:sql :prepared-bindings :query-plan :migration
@@ -94,7 +94,7 @@ Dialect records include:
 - transaction and lock support,
 - migration operations supported.
 
-Schema mapping records connect Gravity records, enums, unions, references,
+Schema mapping records connect Uniform records, enums, unions, references,
 constraints, indexes, and computed fields to database tables, views, types,
 constraints, generated columns, and adapters.
 
@@ -116,7 +116,7 @@ Query lowering maps:
 - stored procedure calls when allowed,
 - database functions through declared provider wrappers.
 
-The backend records whether evaluation occurs in the database, in Gravity after
+The backend records whether evaluation occurs in the database, in Uniform after
 result materialization, or through a hybrid plan. Moving predicates across that
 boundary requires taint, null, collation, and semantic equivalence evidence.
 
@@ -125,7 +125,7 @@ boundary requires taint, null, collation, and semantic equivalence evidence.
 Every query parameter records:
 
 - source expression and span,
-- Gravity type,
+- Uniform type,
 - database type,
 - taint category,
 - validation schema,
@@ -170,7 +170,7 @@ Migration artifacts include:
 
 Result adapters validate row shape, nullability, type conversion, enum values,
 numeric precision, timezone conversion, JSON decoding, and taint policy before
-values become safe Gravity data.
+values become safe Uniform data.
 
 ## Diagnostics
 
@@ -195,16 +195,16 @@ column id, effect, capability, taint category, migration state, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects string-built SQL with tainted input.
+Uniform rejects string-built SQL with tainted input.
 
-Gravity rejects database writes and migrations without explicit effects and
+Uniform rejects database writes and migrations without explicit effects and
 capabilities.
 
-Gravity rejects schema drift without compatibility and migration records.
+Uniform rejects schema drift without compatibility and migration records.
 
-Gravity rejects result adapters that trust database rows without validation.
+Uniform rejects result adapters that trust database rows without validation.
 
-Gravity rejects provider-specific SQL behavior as portable semantics.
+Uniform rejects provider-specific SQL behavior as portable semantics.
 
 ## Conformance Criteria
 

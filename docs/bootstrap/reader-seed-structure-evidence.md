@@ -9,7 +9,7 @@ No inherited source/test/CI result grants this slice migration or integration
 authority. Every named prior acceptance remains bound to its original tuple.
 
 Move only the duplicate stage1-reader-location/stage1-reader-span bodies into
-gravity.source-span. Keep both Bootstrap names/arities as facades. Bootstrap
+uniform.source-span. Keep both Bootstrap names/arities as facades. Bootstrap
 retains table source loading, admission, extraction, validation, failure
 construction and orchestration. Both manifests and source pins are unchanged.
 
@@ -21,7 +21,7 @@ owning stage for a seed-source schema. All fifteen Reader APIs remain unchanged.
 
 ## Public API and dependency direction
 
-gravity.source-span/indexed-source-location accepts a late byte-count-owner
+uniform.source-span/indexed-source-location accepts a late byte-count-owner
 Var, source text, line starts and UTF-16 index. indexed-source-span accepts a
 late location-owner Var, source path/text, line starts and start/end indices.
 They own the original indexed coordinate/span arithmetic and construct no
@@ -53,7 +53,7 @@ publication remain with their existing owners.
 ## Acceptance and tests
 
 Capture original/candidate full location/span outcomes on retained
-actual paired .gravity/.qst paths. Include ASCII, Unicode, CR/LF/CRLF, indices
+actual paired .uform/.qst paths. Include ASCII, Unicode, CR/LF/CRLF, indices
 inside/beyond text and original invalid-index host failures. Native unit
 controls also cover surrogate/unpaired-surrogate strings without asserting
 valid encoded source admission. Retain accepted table, bad engine and each
@@ -80,7 +80,7 @@ tools/ci/run.clj was initially deferred to the agreed next writer, the PR915
 composition owner, following this thread's preceding normal release. That
 handoff has now resolved through its reported normal release, actual absence
 and a fresh own claim as recorded below.
-The Bootstrap-dependent gravity.source-span-test namespace is intentionally
+The Bootstrap-dependent uniform.source-span-test namespace is intentionally
 excluded from the bootstrap-free leaf runner. After the original PR915 owner
 reported its normal release, actual row absence was observed and a fresh own
 one-path CI lease was obtained. The full slice now adds this namespace once to

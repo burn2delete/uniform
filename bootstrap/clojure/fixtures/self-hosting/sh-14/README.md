@@ -1,6 +1,6 @@
 # SH-14 Compiler Data Layout Leaf Fixtures
 
-This directory contains co-canonical accepted and rejected Gravity source
+This directory contains co-canonical accepted and rejected Uniform source
 fixtures for the bounded SH-14 compiler-data layout leaf.
 
 The accepted fixtures cover UTF-8 string bytes, byte storage, symbols,

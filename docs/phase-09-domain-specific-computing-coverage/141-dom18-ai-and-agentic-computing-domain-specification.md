@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover AI and agentic computing slices
+This domain proves that Uniform can cover AI and agentic computing slices
 normally built with Python frameworks, TypeScript agent SDKs, workflow tools,
 prompt registries, notebook code, or ad hoc service orchestration.
 
@@ -65,7 +65,7 @@ flows, evals, replay logs, and durable agent workflows under the `:ai` profile.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - agent declarations,
 - prompt and tool registries,
@@ -81,7 +81,7 @@ External model providers remain capability-gated runtime providers.
 
 The first complete slice is a support triage agent:
 
-- Gravity source declares model, prompt, retrieval memory, tools, output schema,
+- Uniform source declares model, prompt, retrieval memory, tools, output schema,
   and refund human-review policy.
 - AI checks validate prompt provenance, tool capabilities, output schema, budget,
   and replay mode.
@@ -109,15 +109,15 @@ artifact edge, effect, capability, policy, taint category, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects prompts as authority boundaries.
+Uniform rejects prompts as authority boundaries.
 
-Gravity rejects implicit tool grants.
+Uniform rejects implicit tool grants.
 
-Gravity rejects schema-less structured outputs.
+Uniform rejects schema-less structured outputs.
 
-Gravity rejects generated code that skips compiler checks.
+Uniform rejects generated code that skips compiler checks.
 
-Gravity rejects replay-required agent behavior without replay logs.
+Uniform rejects replay-required agent behavior without replay logs.
 
 ## Conformance Criteria
 

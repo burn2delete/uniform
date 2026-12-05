@@ -3,7 +3,7 @@
 Base: `8b0b2ed4fb20511b46478189a8c8f554d47d5983`, tree
 `b56e5a0d2a2d88f889850f07d6bd4460c371a1cd`. Cloud observations: 2026-10-26.
 
-The pristine `clojure -J-Xmx512m -M:leaf-test --namespace gravity.c16-incremental-test`
+The pristine `clojure -J-Xmx512m -M:leaf-test --namespace uniform.c16-incremental-test`
 passed 6 tests / 80 assertions, with the real 48-entry catalog validated.
 The added accepted/rejected validation and proof-projection regressions passed
 before the rename: 7 tests / 98 assertions. This is focused leaf execution, not
@@ -20,11 +20,11 @@ matches the locally executed implementation.
 
 | Command/check | Result |
 | --- | --- |
-| `clojure -J-Xmx512m -M:leaf-test --namespace gravity.c16-incremental-test` | Exit 0; 7 tests, 98 assertions |
-| `clojure -J-Xmx512m -M:leaf-test --namespace gravity.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions |
+| `clojure -J-Xmx512m -M:leaf-test --namespace uniform.c16-incremental-test` | Exit 0; 7 tests, 98 assertions |
+| `clojure -J-Xmx512m -M:leaf-test --namespace uniform.c15-c16-pass-cache-test` | Exit 0; 4 tests, 49 assertions |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | Exit 0; 6 tests, 11 assertions |
 | `clojure -J-Xmx256m -M tools/validate_clojure_loc.clj` | Exit 0; 2,027 source files, no exceptions |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0; 240 documents, 19 phase indexes |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0; 240 documents, 19 phase indexes |
 | Focused ASCII/local-link check | 5 files, 20 local links/anchors resolve |
 | `git diff --check` | Passed |
 
@@ -43,7 +43,7 @@ rename for each old/new helper path, the old group, new group, rename group,
 facade, test and complete transaction, with dependant expansion false and true.
 All 28 structured records match byte-for-byte:
 
-- Four facade/test requests successfully select `gravity.c16-incremental-test`
+- Four facade/test requests successfully select `uniform.c16-incremental-test`
   in `:component-test-namespaces`, alongside 291 self-hosting `:namespaces`.
   These are distinct routes; the 291 namespaces were planned, not executed.
 - Twenty-four nested-path/group/transaction requests fail closed with
@@ -65,7 +65,7 @@ source/tests. GitHub reported no workflow runs or status checks for the
 implementation head; no CI success is inferred. Historical heavy compiler
 failures were not replayed or treated as current results.
 
-The private legacy directory is gone. The public `gravity.c16-incremental`
+The private legacy directory is gone. The public `uniform.c16-incremental`
 facade, public var names, test selector and serialized schema/diagnostic IDs
 remain intentional compatibility boundaries, and historical pins are unchanged.
 This finite group completes the selected internal naming migration; it does

@@ -5,7 +5,7 @@ Owner role: compiler Resolve maintainer. Independent review role: compiler evide
 
 ## Outcome
 
-Compile the complete `resolution.gravity` owner source through genuine public
+Compile the complete `resolution.uform` owner source through genuine public
 Reader, Syntax, Macro, Resolve and Core APIs, then independently replay the
 result and reject genuine binding/Core semantic mutations without accepting a
 supplied verification report as authority.

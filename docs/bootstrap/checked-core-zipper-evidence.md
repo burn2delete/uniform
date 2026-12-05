@@ -10,7 +10,7 @@ foreign source, service, controller or execution authority is adopted. A fresh
 five-path source claim covers this increment; CI/workflow files are outside it.
 
 Move the seven existing pure functions in component 00725 into
-gravity.checked-core: exact-digest-ref-present?, structure-kind,
+uniform.checked-core: exact-digest-ref-present?, structure-kind,
 strict-map-index, strict-first-mismatch, strict-structure!,
 canonical-identical? and rehydrate-candidate-template!. Preserve native
 map/vector/list/set distinctions, canonical scalar identity, deterministic map
@@ -118,16 +118,16 @@ integration remain separate requirements.
 Independent review of fbbd57e24421349beb85068dcab53cbd794bcb57 found
 two additional actual callers: tools/c6_public_report_test.clj and
 tools/c11_artifact_data_test.clj evaluate selected component 00725 definitions
-in fresh isolated namespaces. Neither loaded gravity.checked-core. Both
+in fresh isolated namespaces. Neither loaded uniform.checked-core. Both
 original commands failed with ClassNotFoundException before their respective
 test groups ran; their prerequisite controls passed. The separate
-gravity.checked-core.bool-branch-join namespace does not load its parent.
+uniform.checked-core.bool-branch-join namespace does not load its parent.
 The original failure logs remain preserved, and the earlier source review
 does not establish completeness for this caller set.
 
 After the original three leases ended normally, a fresh three-path claim
 covered these two tools and this evidence file. Each tool now explicitly
-requires gravity.checked-core. No test, assertion, oracle, isolated owner,
+requires uniform.checked-core. No test, assertion, oracle, isolated owner,
 production helper, CI command or unsupported boundary changes. The complete
 slice now changes nine paths, including the original two dependency guards.
 
@@ -136,7 +136,7 @@ controls pass 7 tests / 108 assertions, after prerequisite relative-policy
 4 / 54 and Reader-policy 6 / 42 controls. C11 artifact-data controls pass
 6 / 58, after prerequisite relative-policy 4 / 54 controls. Both commands
 assert Bootstrap remains unloaded. Header/carrier/canonical/digest/zipper
-mechanisms are actual; fixtures, fresh construction, Gravity invocation,
+mechanisms are actual; fixtures, fresh construction, Uniform invocation,
 diagnostic transport and low-level MIR verifier remain explicitly declared
 oracles. No private C6/C11 authentication, source replay or admitted artifact
 factory is invoked. These results provide relative mechanism evidence only.

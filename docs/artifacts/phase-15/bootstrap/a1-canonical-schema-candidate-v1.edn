@@ -1,15 +1,15 @@
-{:artifact :gravity/bootstrap-provenance-record
+{:artifact :uniform/bootstrap-provenance-record
  :artifact-id "sha256:d701e6dab722f4fd188b74da8ee29161c775b45e0366e33897db895fdd801b4b"
- :artifact-kind :gravity/a1-canonical-schema-candidate
+ :artifact-kind :uniform/a1-canonical-schema-candidate
  :bootstrap-stage :seed-retirement-micro-stage-a1
  :status :frozen
  :release-candidate? false
  :release-eligible? false
  :source-graph-hash "sha256:d701e6dab722f4fd188b74da8ee29161c775b45e0366e33897db895fdd801b4b"
  :source-graph
- [{:path "bootstrap/clojure/src/gravity/self_hosting/a1_canonical_schema.clj"
+ [{:path "bootstrap/clojure/src/uniform/self_hosting/a1_canonical_schema.clj"
    :sha256 "05cb25633aaf7299de93a8573a8656ec88225d809abf699706ef7a18a36a6072"}
-  {:path "bootstrap/clojure/test/gravity/self_hosting/a1_canonical_schema_test.clj"
+  {:path "bootstrap/clojure/test/uniform/self_hosting/a1_canonical_schema_test.clj"
    :sha256 "3990e5035601adf6d97a2ac371bd01ab98328892134d7517f05659399939598c"}
   {:path "bootstrap/clojure/fixtures/self-hosting/a1-canonical-schema/accepted.edn"
    :sha256 "ff0ad94971e2d63eb17e8551ea69560d040d6cef10076a9d598235ec48de1be9"}
@@ -26,7 +26,7 @@
   :path "deps.edn"
   :hash "sha256:49de24dda2e28b58982e9a4301e7c64461f41f4c1b46011e697f2eef772dd390"}
  :build-recipe
- {:command "clojure -M:test --namespace gravity.self-hosting.a1-canonical-schema-test"
+ {:command "clojure -M:test --namespace uniform.self-hosting.a1-canonical-schema-test"
   :hash "sha256:3c7213a79c8843dd0a3f93ef17eefecb4113dc2cc28ac3c0c9919c5152834ddb"}
  :environment-manifest
  {:clojure "1.12.5"
@@ -42,7 +42,7 @@
   :hash "sha256:f5bbc3d853af8971d6af7e5a5285ff0efccf1a9a1a642ed5992137320e0775c6"}
  :builder-identity :openai-codex-clojure-seed-agent
  :compiler-lineage
- [{:artifact :gravity/a1-canonical-schema-candidate
+ [{:artifact :uniform/a1-canonical-schema-candidate
    :compiled-by :org.clojure/clojure-1.12.5
    :executed-by :openjdk-jvm-26.0.1
    :trust :temporary-clojure-seed}

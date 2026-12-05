@@ -7,10 +7,10 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The deprecation and stabilization policy defines how Gravity moves contracts into stable status and how it retires contracts that should no longer be used.
+The deprecation and stabilization policy defines how Uniform moves contracts into stable status and how it retires contracts that should no longer be used.
 Stabilization creates compatibility obligations.
 Deprecation creates migration obligations.
-Both must be recorded because Gravity contracts include language behavior, profiles, artifacts, diagnostics, package metadata, standard-library APIs, targets, runtimes, and tooling.
+Both must be recorded because Uniform contracts include language behavior, profiles, artifacts, diagnostics, package metadata, standard-library APIs, targets, runtimes, and tooling.
 
 Stabilization is not a label added after a feature seems useful.
 It requires conformance history, compatibility analysis, security review where relevant, migration readiness, documentation, and package/tooling support.
@@ -68,8 +68,8 @@ Future compatibility checks use it as a baseline.
 
 ```clojure
 {:id "DEP-0001"
- :contract "gravity.io/read-string"
- :replacement "gravity.io/read-text"
+ :contract "uniform.io/read-string"
+ :replacement "uniform.io/read-text"
  :diagnostic "GDEP0001"
  :warn-in "0.9"
  :error-in "1.0"

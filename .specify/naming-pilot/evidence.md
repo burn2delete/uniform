@@ -32,7 +32,7 @@ skills and installed preset were copied into the owned Spec Kit paths.
 
 Actual commands and results:
 
-- `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj`: exit 0; 240 docs,
+- `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj`: exit 0; 240 docs,
   19 phase indexes, ASCII, no placeholders.
 - `clojure -J-Xmx256m -M .specify/validation/verify.clj /tmp/uniform-spec-kit-venv/bin/specify`:
   exit 0; 82 scaffold checks, including local/installed preset consistency,
@@ -90,7 +90,7 @@ Lightweight cloud validation of these text-only corrections:
 - Existing `.specify/validation/verify.clj`, without optional Specify CLI:
   exit 0, 58 static scaffold checks. Only the result-file destination was
   redirected outside the repository; assertions and input paths were unchanged.
-- `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj`: exit 0, 240 docs,
+- `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj`: exit 0, 240 docs,
   19 phase indexes, ASCII, no placeholders.
 - `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj`: exit 0.
 - `git diff --check`: passed. The complete candidate diff remains confined to

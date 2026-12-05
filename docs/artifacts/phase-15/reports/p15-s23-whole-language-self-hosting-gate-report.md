@@ -36,14 +36,14 @@ and a non-retired seed boundary with `P15S23014`.
 
 ## Verification
 
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate
-  bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`:
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate
+  bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`:
   emitted status `:complete`, artifact id
   `sha256:ac9e5db9f737bfefd9f3073b74437a1fb28c55f553c6f3bd104cbf450c4cf846`,
   no missing evidence, final self-hosting true, Clojure seed retired true, and
   Clojure seed boundary false.
-- `clojure -M:gravity p15-s23-final-seed-retirement-proof
-  bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id
+- `clojure -M:uniform p15-s23-final-seed-retirement-proof
+  bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id
   `sha256:b60a78015ad9e8af082df9dd006fe10325f533200ef76544f0ab8eb95a1abc11`
   and proof id
   `sha256:9a373097399eead3267add28f5fbb81dae7a242b9057fdfc11c6f12af0a5733e`.

@@ -7,12 +7,12 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity uses language facets to support specialized domains without creating
+Uniform uses language facets to support specialized domains without creating
 separate languages. A facet is a declared surface, set of macros, checker hooks,
 domain IR, lowering rules, diagnostics, artifacts, and conformance tests that
-live inside the normal Gravity compilation pipeline.
+live inside the normal Uniform compilation pipeline.
 
-Facets let Gravity express schemas, elementary mathematics, circuits, workflows,
+Facets let Uniform express schemas, elementary mathematics, circuits, workflows,
 AI agents, prompt/tool systems, UI trees, relational queries, compiler passes,
 and other domain-specific forms while preserving one source model, one macro
 model, one type and effect discipline, and one profile system.
@@ -21,7 +21,7 @@ model, one type and effect discipline, and one profile system.
 
 - A facet must declare its surface forms, profiles, effects, capabilities,
   lowering targets, artifacts, and conformance tests.
-- Facet syntax must lower to checked Gravity forms, declared domain IR, or both.
+- Facet syntax must lower to checked Uniform forms, declared domain IR, or both.
 - Facet processing must preserve source spans, hygiene context, type and effect
   annotations, generated-origin chains, and profile assumptions.
 - Facet activation must be explicit and namespace-scoped unless generated with
@@ -44,7 +44,7 @@ model, one type and effect discipline, and one profile system.
 
 - Facet manifest.
 - Facet activation records.
-- Generated Gravity forms with provenance.
+- Generated Uniform forms with provenance.
 - Domain IR with source maps and artifact schema version.
 - Facet diagnostics.
 - Compatibility and migration records.
@@ -52,11 +52,11 @@ model, one type and effect discipline, and one profile system.
 ## Facet Principle
 
 A facet may extend syntax and artifacts, but it may not bypass the language. The
-output of a facet is checked Gravity core, a declared domain IR, or both. The
+output of a facet is checked Uniform core, a declared domain IR, or both. The
 facet must preserve source spans, hygiene, type information, effects,
 capabilities, profile constraints, safety obligations, and build provenance.
 
-Gravity rejects "stringly embedded" sublanguages as the primary facet model.
+Uniform rejects "stringly embedded" sublanguages as the primary facet model.
 Facets may parse external syntax when interop requires it, but the parsed result
 must become structured syntax or domain IR with diagnostics that point back to
 the original source.
@@ -65,14 +65,14 @@ the original source.
 
 - A facet is a named language extension with manifest metadata.
 - A facet form is source syntax owned by a facet.
-- A facet expander rewrites facet forms into Gravity forms or facet IR.
+- A facet expander rewrites facet forms into Uniform forms or facet IR.
 - A facet checker validates domain rules not expressible in the base type system.
 - A facet IR is a typed domain representation such as EFIR, workflow IR, circuit
   IR, query IR, UI IR, or prompt/tool IR.
 - A facet artifact is an emitted file, record, proof, schema, generated source,
   backend input, or runtime manifest.
 - A facet boundary is the point where facet syntax enters or leaves ordinary
-  Gravity code.
+  Uniform code.
 - A facet grant is permission to use facet-specific build effects, compiler IR
   access, external tools, or runtime capabilities.
 
@@ -81,15 +81,15 @@ the original source.
 Every facet has a manifest:
 
 ```clojure
-{:facet/id :gravity.facet.workflow
+{:facet/id :uniform.facet.workflow
  :version "0.1.0"
  :surface #{'workflow 'step 'activity 'signal}
  :profiles #{:hosted :native :distributed}
- :requires-facets #{:gravity.facet.schema}
+ :requires-facets #{:uniform.facet.schema}
  :runtime-effects #{:io/read :io/write :network/http}
  :build-effects #{:build/write-artifact :compiler/write-ir}
  :capabilities #{:workflow/scheduler :workflow/store :compiler/ir-transform}
- :lowers-to #{:gravity.core :gravity.ir.workflow}
+ :lowers-to #{:uniform.core :uniform.ir.workflow}
  :artifacts #{:workflow/schema :workflow/replay-plan}
  :stability :experimental}
 ```
@@ -100,8 +100,8 @@ on them. A namespace can activate facets through namespace metadata:
 ```clojure
 (ns app.orders.workflow
   (:profile :distributed)
-  (:facets #{:gravity.facet.workflow
-             :gravity.facet.schema}))
+  (:facets #{:uniform.facet.workflow
+             :uniform.facet.schema}))
 ```
 
 Facet activation is lexical to the namespace unless a macro explicitly emits a
@@ -110,26 +110,26 @@ enable all of that namespace's facets in the importer.
 
 ## Initial Facets
 
-Gravity's initial facet set is:
+Uniform's initial facet set is:
 
-- `:gravity.facet.schema` for schemas, validation, codecs, and contract data.
-- `:gravity.facet.efir` for elementary functions, differentiable expressions,
+- `:uniform.facet.schema` for schemas, validation, codecs, and contract data.
+- `:uniform.facet.efir` for elementary functions, differentiable expressions,
   numeric simplification, and proof-oriented math IR.
-- `:gravity.facet.zk` for zero-knowledge and privacy-preserving relation
+- `:uniform.facet.zk` for zero-knowledge and privacy-preserving relation
   declarations, witness boundaries, public/private input manifests, proof
   system selection, verifier artifacts, and disclosure policy records.
-- `:gravity.facet.hardware` for circuits, modules, registers, clocks, buses,
+- `:uniform.facet.hardware` for circuits, modules, registers, clocks, buses,
   memory maps, and hardware synthesis artifacts.
-- `:gravity.facet.workflow` for durable workflows, steps, retries, timers,
+- `:uniform.facet.workflow` for durable workflows, steps, retries, timers,
   signals, compensation, and replay constraints.
-- `:gravity.facet.agent` for agents, prompts, tool calls, model calls, memory,
+- `:uniform.facet.agent` for agents, prompts, tool calls, model calls, memory,
   guardrails, and evaluation traces.
-- `:gravity.facet.ui` for UI trees, attributes, component composition, layout,
+- `:uniform.facet.ui` for UI trees, attributes, component composition, layout,
   platform lowering, and event handlers.
-- `:gravity.facet.query` for relational, graph, document, and streaming queries.
-- `:gravity.facet.compiler` for compiler passes, IR transforms, optimization
+- `:uniform.facet.query` for relational, graph, document, and streaming queries.
+- `:uniform.facet.compiler` for compiler passes, IR transforms, optimization
   hooks, and self-hosting tools.
-- `:gravity.facet.ffi` for foreign declarations, ABI contracts, marshalling,
+- `:uniform.facet.ffi` for foreign declarations, ABI contracts, marshalling,
   ownership transfer, and exception boundaries.
 
 Additional facets may be added by packages, but package facets are subject to
@@ -145,12 +145,12 @@ Facet processing happens in ordered steps:
 3. Expand base macros that introduce facet forms.
 4. Dispatch facet forms to the owning facet expander.
 5. Typecheck facet-local bindings and domain constraints.
-6. Emit Gravity forms, facet IR, or both.
-7. Validate generated Gravity code under the active profile.
+6. Emit Uniform forms, facet IR, or both.
+7. Validate generated Uniform code under the active profile.
 8. Validate facet IR under the facet checker.
 9. Emit artifacts with source and generated-origin provenance.
 
-A facet may lower directly to Gravity core when the semantics are ordinary
+A facet may lower directly to Uniform core when the semantics are ordinary
 language semantics. A facet may lower to domain IR when the target needs domain
 structure that would be lost by immediate core lowering. A facet may emit both,
 for example a workflow facet may emit typed wrapper functions and workflow IR.
@@ -160,7 +160,7 @@ for example a workflow facet may emit typed wrapper functions and workflow IR.
 ```clojure
 (ns app.user
   (:profile :native)
-  (:facets #{:gravity.facet.schema}))
+  (:facets #{:uniform.facet.schema}))
 
 (schema User
   {:id    Uuid
@@ -181,7 +181,7 @@ The schema facet emits:
 - A schema artifact for tools.
 - Diagnostics that point to individual fields.
 
-The emitted code still typechecks as ordinary Gravity. The JSON decoder still
+The emitted code still typechecks as ordinary Uniform. The JSON decoder still
 declares allocation and decode effects according to the active profile.
 
 ## Example: Hardware Facet
@@ -189,7 +189,7 @@ declares allocation and decode effects according to the active profile.
 ```clojure
 (ns chip.counter
   (:profile :hardware)
-  (:facets #{:gravity.facet.hardware}))
+  (:facets #{:uniform.facet.hardware}))
 
 (module Counter
   (:clock clk)
@@ -205,7 +205,7 @@ declares allocation and decode effects according to the active profile.
 ```
 
 The hardware facet emits circuit IR, timing constraints, register metadata, and
-backend artifacts. The ordinary Gravity `+` must resolve to a width-aware,
+backend artifacts. The ordinary Uniform `+` must resolve to a width-aware,
 overflow-defined operation. Runtime allocation, GC, reflection, threads, and
 host IO are illegal in this facet unless represented as hardware constructs.
 
@@ -214,8 +214,8 @@ host IO are illegal in this facet unless represented as hardware constructs.
 ```clojure
 (ns support.agent
   (:profile :ai)
-  (:facets #{:gravity.facet.agent
-             :gravity.facet.schema}))
+  (:facets #{:uniform.facet.agent
+             :uniform.facet.schema}))
 
 (agent SupportAgent
   (:model :support-small)
@@ -232,7 +232,7 @@ access are effects and capabilities; they are not hidden runtime privileges.
 
 ## Type, Effect, and Capability Rules
 
-Facet-local rules may refine Gravity's type system, but they may not replace it
+Facet-local rules may refine Uniform's type system, but they may not replace it
 without an alternative-system contract. A facet checker may prove additional
 facts such as:
 
@@ -291,7 +291,7 @@ Facet IR must include:
 
 Domain IR may be consumed by optimizers, verifiers, code generators, package
 tools, visualizers, or runtime systems. Any consumer must preserve enough source
-mapping to report diagnostics against original Gravity source.
+mapping to report diagnostics against original Uniform source.
 
 ## Composition
 
@@ -349,7 +349,7 @@ Facet diagnostics use `L14` identifiers:
 - `L14-CAPABILITY` for missing runtime or compile-time capability.
 - `L14-LOWERING` for facet output that cannot lower to declared core or IR.
 - `L14-DOMAIN-CHECK` for failed facet-local validation.
-- `L14-GENERATED-CODE` for generated Gravity code that fails normal checking.
+- `L14-GENERATED-CODE` for generated Uniform code that fails normal checking.
 - `L14-IR-SCHEMA` for invalid, stale, or incompatible facet IR.
 - `L14-COMPOSITION` for illegal interaction between facets.
 - `L14-PRIVACY-BOUNDARY` for facet lowering or composition that drops a
@@ -364,24 +364,24 @@ and the facet edge that attempted to erase the boundary.
 
 ## Rejected Designs
 
-Gravity rejects facets as separate languages with independent semantics. A facet
-must enter the same compiler pipeline and artifact graph as ordinary Gravity.
+Uniform rejects facets as separate languages with independent semantics. A facet
+must enter the same compiler pipeline and artifact graph as ordinary Uniform.
 
-Gravity rejects opaque string sublanguages as the main integration pattern.
+Uniform rejects opaque string sublanguages as the main integration pattern.
 External syntax may be imported, but it must become structured syntax or IR.
 
-Gravity rejects facet-specific privilege. A compiler facet, hardware facet, or
+Uniform rejects facet-specific privilege. A compiler facet, hardware facet, or
 agent facet cannot bypass the base type, effect, capability, memory, and safety
 checks.
 
-Gravity rejects backend-only validation. Illegal facet use must be diagnosed
+Uniform rejects backend-only validation. Illegal facet use must be diagnosed
 before backend lowering whenever the source and manifest contain enough
 information to make the decision.
 
-Gravity rejects unversioned domain IR. Artifacts emitted by facets must be
+Uniform rejects unversioned domain IR. Artifacts emitted by facets must be
 stable enough for tools, audits, replay, and self-hosting.
 
-Gravity rejects privacy-preserving facets that treat proof generation,
+Uniform rejects privacy-preserving facets that treat proof generation,
 credential assertion, or private computation as opaque backend calls. The facet
 IR must expose the declared relation, public/private input split, witness or
 credential custody, disclosure policy, provider trust basis, and verification
@@ -395,11 +395,11 @@ A conforming facet implementation must demonstrate:
 - Ambiguity rejection when forms are claimed by multiple active facets.
 - Profile rejection before backend lowering.
 - Build effect and capability checks for facet expansion and artifact emission.
-- Generated Gravity code validated by the normal compiler.
+- Generated Uniform code validated by the normal compiler.
 - Domain IR with source maps, profile assumptions, type/effect annotations, and
   artifact schema version.
 - Composition tests for at least two facets.
-- Privacy-boundary preservation tests for `:gravity.facet.zk` composed with
+- Privacy-boundary preservation tests for `:uniform.facet.zk` composed with
   schema, security/crypto, and formal-verification artifacts.
 - Version compatibility diagnostics and migration records.
 - Negative tests for opaque, untracked, or privilege-bypassing facet behavior.

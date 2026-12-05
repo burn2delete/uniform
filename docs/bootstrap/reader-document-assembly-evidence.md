@@ -10,7 +10,7 @@ That source is not current main and conveys no integration credit.
 
 ## Boundary, public API and dependency direction
 
-The proposed gravity.reader/native-document-projection consumes explicit source
+The proposed uniform.reader/native-document-projection consumes explicit source
 path/text/project context/options, seventeen captured native views and ten late
 owner Vars. It owns only the original artifact-base map, native validation,
 proof/conformance projection, pure-text/resource policy projection and final
@@ -32,7 +32,7 @@ prelude. No source pin, private authority or existing refusal changes.
 
 ## Artifacts, diagnostics and identity
 
-The stage returns an explicit gravity/native-c2-document-projection envelope
+The stage returns an explicit uniform/native-c2-document-projection envelope
 with admission:none and authenticates-inputs?:false. Its artifact value is the
 unchanged raw legacy map. That envelope never enters validation, proof, policy
 projection or hashing. Raw complete/verified/partial labels remain data.

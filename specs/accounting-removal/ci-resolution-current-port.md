@@ -104,7 +104,7 @@ Fresh exact-composition results:
 - Pinned changed-file lint for `tools/ci/run.clj` and
   `tools/ci/run_test.clj`: 0 unchanged baseline warnings, 0 blocking
   warnings/errors.
-- `clojure -M tools/validate_gravity_docs.clj`: passed, 240 documents and 19
+- `clojure -M tools/validate_uniform_docs.clj`: passed, 240 documents and 19
   phase indexes.
 
 No Resolution namespace was executed as part of this composition refresh.

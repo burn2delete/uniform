@@ -7,12 +7,12 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-OpenAPI generation turns Gravity service routes, schemas, error models, auth
+OpenAPI generation turns Uniform service routes, schemas, error models, auth
 policy, idempotency, effects, capabilities, examples, and compatibility records
 into OpenAPI documents, typed clients, server validators, request validators,
 response validators, and contract tests.
 
-The OpenAPI artifact is generated evidence. Gravity route and schema source
+The OpenAPI artifact is generated evidence. Uniform route and schema source
 remain authoritative.
 
 ## Requirements
@@ -51,7 +51,7 @@ remain authoritative.
 ## Generation Manifest
 
 ```clojure
-{:artifact :gravity/openapi-generation
+{:artifact :uniform/openapi-generation
  :service TicketService
  :routes #{:get-ticket :create-ticket}
  :schemas #{Ticket TicketCreateRequest ErrorEnvelope}
@@ -87,15 +87,15 @@ capability, compatibility status, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects routes without typed request and response contracts.
+Uniform rejects routes without typed request and response contracts.
 
-Gravity rejects treating OpenAPI documents as authoritative source schemas.
+Uniform rejects treating OpenAPI documents as authoritative source schemas.
 
-Gravity rejects undocumented handler effects.
+Uniform rejects undocumented handler effects.
 
-Gravity rejects generated clients without schema hash checks.
+Uniform rejects generated clients without schema hash checks.
 
-Gravity rejects compatibility-breaking changes without policy records.
+Uniform rejects compatibility-breaking changes without policy records.
 
 ## Conformance Criteria
 

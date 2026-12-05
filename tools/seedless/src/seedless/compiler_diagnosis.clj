@@ -3,7 +3,7 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.string :as str]
-            [gravity.compiler-probe :as probe]
+            [uniform.compiler-probe :as probe]
             [seedless.compiler-observation :as compiler]
             [simplify.runtime :as rt]
             [simplify.schema :as s]))
@@ -145,12 +145,12 @@
 
 (defn- ownership-record [cwd]
   (let [record (read-one (current-contents cwd ownership-path))]
-    (when-not (= :gravity/self-hosting-slice-ownership-v1 (:schema record))
+    (when-not (= :uniform/self-hosting-slice-ownership-v1 (:schema record))
       (rt/fail! "Current implementation ownership registry is unavailable" {}))
     record))
 
 (defn- permitted-path? [record milestone path]
-  (let [[_ kind stem] (re-matches #"bootstrap/clojure/(src|test)/gravity/([^/.]+)(?:/[^.].*|\.clj)" path)
+  (let [[_ kind stem] (re-matches #"bootstrap/clojure/(src|test)/uniform/([^/.]+)(?:/[^.].*|\.clj)" path)
         module (when stem (str/replace (if (= kind "test") (str/replace stem #"_test$" "") stem) "_" "-"))
         owner (get-in record [:slice-owners milestone :leaf-owner])
         recorded (or (get-in record [:module-owners path])
@@ -164,7 +164,7 @@
                       (str/starts-with? path (str "bootstrap/clojure/fixtures/self-hosting/sh-" digits "/"))
                       (re-find #"/(accepted|rejected)/" path))
                  (and (some #{:dedicated-test} (:worker-may-create conventions))
-                      (re-matches (re-pattern (str "bootstrap/clojure/test/gravity/self_hosting/sh" digits "_[A-Za-z0-9_]+_test\\.clj")) path)))))))
+                      (re-matches (re-pattern (str "bootstrap/clojure/test/uniform/self_hosting/sh" digits "_[A-Za-z0-9_]+_test\\.clj")) path)))))))
 
 (defn- validate-owner! [cwd record owner]
   (let [{:keys [milestone task paths requirement]} owner]

@@ -1,10 +1,10 @@
 # Checked-core candidate data, presentation and diagnostics
 
 This increment moves the four existing Core candidate-data, decimal
-presentation and diagnostic construction functions into `gravity.checked-core`.
+presentation and diagnostic construction functions into `uniform.checked-core`.
 D1, D2, D3, D9, L2, C1, C3-C6, C15, B13, BOOT8 and TEST2 govern the boundary.
 Inputs are existing resolved templates, explicit literal descriptors, rejected
-Gravity results and request/rule-specific data plus seed operations. Outputs are
+Uniform results and request/rule-specific data plus seed operations. Outputs are
 candidate Core maps, explicit host presentation views and the existing thrown
 C6 diagnostic construction records.
 
@@ -20,7 +20,7 @@ publication and historical migration checks. Compatibility names/arities,
 explicit callable Var ports and late construction/receipt roots stay intact.
 No accounting, input quota, source-pin renewal or new host runtime is introduced.
 
-Acceptance requires actual candidate/view emission from a real current Gravity
+Acceptance requires actual candidate/view emission from a real current Uniform
 template, real rejected-template diagnostics, complete before/after products,
 identity/provenance/decimal/diagnostic adversarial checks, proportionate
 regressions, independent review, exact-head CI and clean integration preflight.
@@ -38,12 +38,12 @@ argument is named with an underscore; the original compatibility argument
 and the actual source span in the diagnostic remain unchanged.
 
 Actual paired current-development Reader/C5 requests execute the current
-Gravity Core template and resolved verifier. The emitted 43-node candidate has
+Uniform Core template and resolved verifier. The emitted 43-node candidate has
 identity
 `sha256:462f37046c92a22b5f519155432752c7bbc068a015e9389f12ed09ada07777cf`.
 Its decimal presentation contains exact host BigDecimal values while preserving
 the original identity preimage and explicit noncanonical-view warning. Changing
-the actual request schema to 999 produces a real rejected Gravity template;
+the actual request schema to 999 produces a real rejected Uniform template;
 the existing raising path emits C6-VERIFY with `:reason :request-shape`, source
 provenance, semantic/source identity facts and diagnostic-id-request
 `sha256:fa374d2b1ffe4d515bef16c791f63e4539213d14e4f893bf27d7875d693c81ce`.

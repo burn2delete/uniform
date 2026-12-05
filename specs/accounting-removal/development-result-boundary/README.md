@@ -9,7 +9,7 @@ import or modify held startup36, held de37 configuration, or OWN partial
 
 ## Gap and existing APIs
 
-The normal `-m gravity.development-test-runner` path leaves
+The normal `-m uniform.development-test-runner` path leaves
 `*machine-result-sink*` nil. Its integer exit and captured text are not its
 closed structured completion record. The warm worker's binding and the
 different warm-batch/timing report paths are not reused here.
@@ -37,7 +37,7 @@ caller cannot supply the internal delivery object through run-namespace-process.
 Existing commands and schemas are unchanged when the option is absent.
 
 `run-cli!` binds its existing sink to a once-only file delivery, composing any
-already bound sink. The original closed `:gravity/development-test-result-v1`
+already bound sink. The original closed `:uniform/development-test-result-v1`
 map is constructed at the original point after run-selected-tests returns
 its final counters, including fixture/finally effects. No guessed assertion
 count or captured text substitutes for that record. The record's keys remain
@@ -47,12 +47,12 @@ exit-code. The existing -main and integer-return behavior remain.
 The transport envelope is generic, not an ALIAS semantic report:
 
 ```clojure
-{:schema :gravity/development-test-result-delivery-v1
+{:schema :uniform/development-test-result-delivery-v1
  :request {:id "<fresh request ID>"
            :source {:source-commit "..." :source-tree "..."
                     :configuration-sha256 "..."}
-           :selection {:namespaces ["gravity.example-test"]
-                       :test-vars ["gravity.example-test/a"] :fail-fast? true}}
+           :selection {:namespaces ["uniform.example-test"]
+                       :test-vars ["uniform.example-test/a"] :fail-fast? true}}
  :result <unchanged closed development-test-result-v1 record>}
 ```
 
@@ -122,7 +122,7 @@ wait/capture, broker acquisition/disposition and policy discovery are inert
 ports. The actual file sink, bounded reader/validator, command construction
 and final result constructor operate on supplied DATA and owned temporary IO
 fixtures. No real dev/parallel runner namespace, selected test, Bootstrap or
-Gravity runtime is loaded; no child, lease, lock or process probe occurs.
+Uniform runtime is loaded; no child, lease, lock or process probe occurs.
 
 Final owner model: 7 tests / 122 assertions, zero failures/errors, core-JAR-only
 Clojure 1.12.5/OpenJDK 26.0.1 tooling JVM, heap256MiB. Five coherent source

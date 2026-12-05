@@ -8,7 +8,7 @@ Status: complete for the stage0 compiled hosted core safety gate
 
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
-- `docs/phase-02-safety/030-safe1-safe-gravity-semantics.md`
+- `docs/phase-02-safety/030-safe1-safe-uniform-semantics.md`
 - `docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md`
 
 ## Capability
@@ -27,34 +27,34 @@ execution, or self-hosting.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-safety bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-safety-proof
+:uniform/stage0-hosted-core-compiled-safety-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-unsafe-forbidden.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-unsafe-forbidden.uform`
   rejects unsafe executable code in `:safe` mode with
   `SAFE6-UNSAFE-FORBIDDEN`.
-- `bootstrap/clojure/fixtures/rejected/core-app-unsafe-metadata.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-unsafe-metadata.uform`
   rejects an audited unsafe island with incomplete SAFE6 metadata using
   `SAFE6-MISSING-METADATA`.
 
@@ -96,8 +96,8 @@ Ran 140 tests containing 8463 assertions.
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-unsafe-forbidden.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-unsafe-metadata.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-unsafe-forbidden.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-unsafe-metadata.uform
 ```
 
 The probes emit `SAFE6-UNSAFE-FORBIDDEN` and `SAFE6-MISSING-METADATA`.

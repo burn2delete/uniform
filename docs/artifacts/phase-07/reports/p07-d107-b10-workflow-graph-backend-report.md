@@ -10,14 +10,14 @@ Status: complete (stage0 B10 workflow graph backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b10-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b10-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d107-b10-workflow-graph-backend-proof.edn`
 
 The `backend-b10-workflow-document` command emits
-`:gravity/stage0-b10-workflow-graph-backend-document-artifact` from the current
+`:uniform/stage0-b10-workflow-graph-backend-document-artifact` from the current
 P07-T04 specialized lowering artifact. It records B10 workflow IR handoff,
 durable workflow graph output, step schemas, event-log schemas, replay policy
 and replay fixtures, idempotency records, retry/timeout/cancellation/
@@ -29,13 +29,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b10-workflow-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b10-workflow-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b10-workflow-graph-backend-document-artifact,
+{:kind :uniform/stage0-b10-workflow-graph-backend-document-artifact,
  :task "P07-D107",
  :artifact-id "sha256:ac08c37a5a2af599ef264f82d3c1484950f8c791d80fa8fd0734633c13603491",
  :document-set ["B10"],
@@ -63,8 +63,8 @@ sha256:eaebc8693f7b86d8cb6fd9efdf321a7b3c1f616b8b7c9603ca62a51d071fdd83
 
 ```text
 clojure -M -e <extract B10 workflow graph, replay fixture, and policy graph>
-{:dir "/tmp/gravity-p07-b10-workflow",
- :files ("gravity_stage0_policy.edn" "gravity_stage0_workflow.edn" "gravity_stage0_workflow_replay.edn"),
+{:dir "/tmp/uniform-p07-b10-workflow",
+ :files ("uniform_stage0_policy.edn" "uniform_stage0_workflow.edn" "uniform_stage0_workflow_replay.edn"),
  :workflow-graph-structural true,
  :replay-fixture-structural true,
  :differential-replay true,
@@ -72,8 +72,8 @@ clojure -M -e <extract B10 workflow graph, replay fixture, and policy graph>
 ```
 
 ```text
-sed -n '1,40p' /tmp/gravity-p07-b10-workflow/gravity_stage0_workflow.edn
-{:workflow :gravity-stage0-workflow
+sed -n '1,40p' /tmp/uniform-p07-b10-workflow/uniform_stage0_workflow.edn
+{:workflow :uniform-stage0-workflow
  :runtime :durable-workflow
  :nodes [{:id :start :kind :deterministic-computation}
          {:id :call-model :kind :model-call :provider :stage0-model-provider}
@@ -93,7 +93,7 @@ sed -n '1,40p' /tmp/gravity-p07-b10-workflow/gravity_stage0_workflow.edn
 ```
 
 ```text
-sed -n '1,35p' /tmp/gravity-p07-b10-workflow/gravity_stage0_workflow_replay.edn
+sed -n '1,35p' /tmp/uniform-p07-b10-workflow/uniform_stage0_workflow_replay.edn
 {:workflow-input-digest "sha256:workflow-input-stage0"
  :events [{:event :started :step :start :cycle 0}
           {:event :model-output-recorded :step :call-model :digest "sha256:model-output-stage0"}
@@ -106,13 +106,13 @@ sed -n '1,35p' /tmp/gravity-p07-b10-workflow/gravity_stage0_workflow_replay.edn
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b10-workflow/gravity_stage0_policy.edn
+sed -n '1,20p' /tmp/uniform-p07-b10-workflow/uniform_stage0_policy.edn
 {:budget {:model-tokens 2048, :tool-calls 1, :external-writes 1}, :rate-policy {:call-model :bounded, :call-tool :bounded}, :provider-policy {:call-model :stage0-model-provider, :call-tool :stage0-tool-provider}, :human-review-required [:write-ticket], :status :complete}
 ```
 
 ```text
-gravity-workflow-replay --version
-zsh:1: command not found: gravity-workflow-replay
+uniform-workflow-replay --version
+zsh:1: command not found: uniform-workflow-replay
 ```
 
 The workflow graph and replay artifacts are structurally validated by the
@@ -165,6 +165,6 @@ replay fixtures, idempotency maps, retry/timeout/cancellation/compensation
 records, external capability manifests, model/tool provider manifests,
 human-review and policy graphs, taint validation, audit provenance,
 source/debug maps, differential replay records, and stable B10 diagnostics.
-The current environment does not provide `gravity-workflow-replay`, so this
+The current environment does not provide `uniform-workflow-replay`, so this
 does not claim external durable workflow runtime replay, scheduler execution,
 deployment, provider execution, or full Phase 07 completion.

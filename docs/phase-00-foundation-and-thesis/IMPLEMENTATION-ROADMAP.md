@@ -16,11 +16,11 @@ Lock the project thesis, terminology, milestone evidence rules, safety/performan
 - `docs/phase-00-foundation-and-thesis/README.md`
 - `docs/README.md`
 - `docs/source-concepts.md`
-- `tmp/pdfs/gravity-lisp-design.txt`
+- `tmp/pdfs/uniform-lisp-design.txt`
 
 ## Phase Source Documents
 
-- `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md` - `D0`: Gravity Vision & Design Thesis
+- `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md` - `D0`: Uniform Vision & Design Thesis
 - `docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md` - `D1`: System Architecture Overview
 - `docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md` - `D2`: Implementation Roadmap & Milestones
 - `docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md` - `D3`: Terminology & Concept Model
@@ -162,14 +162,14 @@ Each document gets one implementation tracking task. Complete these tasks by
 reading the document directly, implementing the governed behavior, and linking
 evidence back to this roadmap.
 
-### P00-D001 - D0: Gravity Vision & Design Thesis
+### P00-D001 - D0: Uniform Vision & Design Thesis
 
 Status: complete
-Governing document: `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md`
+Governing document: `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md`
 
 Subtasks:
 
-- [x] Read `docs/phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md` directly and extract accepted behavior, rejected behavior, required artifacts, diagnostics, dependencies, and conformance criteria.
+- [x] Read `docs/phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md` directly and extract accepted behavior, rejected behavior, required artifacts, diagnostics, dependencies, and conformance criteria.
 - [x] Identify the implementation surface owned by this document and record upstream/downstream dependencies in the task notes or code comments where useful.
 - [x] Implement or update the behavior under the smallest owning module, pass, runtime, manifest, schema, library, tool, test, or governance record.
 - [x] Add at least one accepted fixture, golden file, artifact sample, proof record, replay record, or manifest example that demonstrates the document contract.

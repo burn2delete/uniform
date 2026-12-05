@@ -14,7 +14,7 @@ Proof id: `sha256:4fc8eda1fc3eae4f6a59bd7c2281140231cc3ccbd586f13fbbdcdbb609c28d
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 reproducible rebuild log contract. The Clojure seed verifier rebuilds the
 current P15-S23 evidence bundle twice and compares artifact, proof, manifest,
 serialization, and diagnostic identities across seven stages:
@@ -28,7 +28,7 @@ serialization, and diagnostic identities across seven stages:
 - rejected app diagnostic proof
 
 The artifact records a Clojure stage0 environment provenance record with
-ambient authority denied and the exact `clojure -M:gravity p15-s23-*`
+ambient authority denied and the exact `clojure -M:uniform p15-s23-*`
 commands used for the rebuild stages. This proof satisfies the gate evidence
 key `:reproducible-rebuild-log` for `P15S23008`.
 
@@ -49,8 +49,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-reproducible-rebuild-log bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:21433be67a37959cff1cbb83d6cdebe8f4389401a71051e847f2b87bc13b6636`, proof id `sha256:4fc8eda1fc3eae4f6a59bd7c2281140231cc3ccbd586f13fbbdcdbb609c28df8`, seven rebuild stages, `:all-artifact-identities-match? true`, diagnostics `P15S23B001` through `P15S23B006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-reproducible-rebuild-log bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:21433be67a37959cff1cbb83d6cdebe8f4389401a71051e847f2b87bc13b6636`, proof id `sha256:4fc8eda1fc3eae4f6a59bd7c2281140231cc3ccbd586f13fbbdcdbb609c28df8`, seven rebuild stages, `:all-artifact-identities-match? true`, diagnostics `P15S23B001` through `P15S23B006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

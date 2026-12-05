@@ -7,8 +7,8 @@ increment. L1 and C2 require deterministic strict UTF-8 decoding and exact
 source-byte/hash and diagnostic joins. They distinguish source provenance from
 semantic identity, and syntax acceptance from downstream semantic legality.
 
-Move only the existing native `decode-gravity-source-bytes` body from
-component00778 into `gravity.reader/decode-source-bytes`. Bootstrap retains the
+Move only the existing native `decode-uniform-source-bytes` body from
+component00778 into `uniform.reader/decode-source-bytes`. Bootstrap retains the
 compatibility wrapper, source-extension policy, file opening, parsing and all
 surrounding compilation behavior. Explicit late raw-byte hash and diagnostic
 Var ports preserve lookup/evaluation order and the existing L1-SOURCE-ENCODING
@@ -24,7 +24,7 @@ Cover empty input, ASCII, multibyte Unicode, supplementary scalars, CRLF,
 overlong encodings, surrogates, truncation and out-of-range code points.
 
 Emit real source/Reader artifacts and genuine Core artifacts from complete
-Gravity and QST files through the documented development-current-reader API.
+Uniform and QST files through the documented development-current-reader API.
 Compare complete values/serialization, exact source provenance and recomputed
 identities. Preserve the entire original component except its decoder wrapper;
 keep existing artifact assembly, compatibility dispatch and source policy.
@@ -41,7 +41,7 @@ The decoder does not consult error/hash ports for valid input; malformed-input
 hashing precedes the late diagnostic Var read. Original hash exceptions propagate
 unchanged. Real malformed files of both source spellings stop before form reads.
 
-Both complete `compiler-exact-keys.gravity` and `.qst` subjects emit real Core
+Both complete `compiler-exact-keys.uform` and `.qst` subjects emit real Core
 artifacts through the documented public current-reader route before and after
 extraction:25 nodes, one API target read, source SHA
 `8e63ea9e37ab40a8e66975b3e58dc8eb5b9b74aa339d2625d5bd67070802758d`
@@ -76,7 +76,7 @@ clean preflight. Namespace presence is not Reader completion.
 ## Verified Build main composition
 
 Own CI41269521720 passes nine enabled jobs on4d068936/base0e, with
-snapshot/prerelease skips. Main then advances through the Gravity compiler
+snapshot/prerelease skips. Main then advances through the Uniform compiler
 finalizer change and verified Build PR737 to
 3b2b7bb267b8a8b1c6a2811b89abba376a0ca2cc/tree
 65efa902052c808cb9083b5188a7312cf64ef583. The normal Reader composition has

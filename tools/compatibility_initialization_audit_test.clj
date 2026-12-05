@@ -1,7 +1,7 @@
 (ns compatibility-initialization-audit-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.java.io :as io]
-            [gravity.self-hosting.sh01-component-test-dependencies :as consumer])
+            [uniform.self-hosting.sh01-component-test-dependencies :as consumer])
   (:import [java.nio.file Files]
            [java.nio.file.attribute FileAttribute]))
 

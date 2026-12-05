@@ -13,7 +13,7 @@
  "7d9ade391f1ba1807c00ceb4c35db0b9690e490ce94f61156ccc62a6182a446b",
  :paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :entry "100644 blob 90e52703d5814d7d96778320fd3f034dd338c86a",
    :sha256
    "35efc4f0352d24edae9c5c197859dfe7ac6ea0415c331e68716f908f073774fc"}

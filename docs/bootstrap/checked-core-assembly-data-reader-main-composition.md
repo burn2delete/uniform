@@ -21,12 +21,12 @@ That NONPASS remains history; prior-head CI does not authorize this composition.
 ## Actual current-source evidence
 
 A fresh producer executes at HEAD 20a9b470 with this main merge staged, in
-the original runtime checkout paths. Both .gravity and .qst source-occurrences
+the original runtime checkout paths. Both .uform and .qst source-occurrences
 fixtures pass actual current Reader/C5 verification and the current Core
 development kernel. Each emits 43 Core nodes, 46 resolved digests and 37
 passing verification data entries. The stage assembly result equals the
 retained old map expression evaluated over these same fresh inputs. A changed
-Core form fails the data replay checks and actual Gravity resolved verification
+Core form fails the data replay checks and actual Uniform resolved verification
 with C6-VERIFY. This is development execution, not owner/migration admission.
 
 The complete canonical and provenance preimages, both declared hashes and

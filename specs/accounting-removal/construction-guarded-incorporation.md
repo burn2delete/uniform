@@ -50,7 +50,7 @@ Both full source equations and argument lists, original-unit memberships,
 historical body hashes and unchanged native-guard pins pass. Fourteen effective
 source corruptions refuse native/cell bypass, status-only weakening, lost
 historical body, accepted failure routes, changed validation bindings and
-changed argument lists. These are inert source checks; no Gravity definition,
+changed argument lists. These are inert source checks; no Uniform definition,
 Bootstrap, native guard/provider, compiler or runtime executes.
 
 L2, C7, C8, C14, D9 and current accounting-removal policy govern review.

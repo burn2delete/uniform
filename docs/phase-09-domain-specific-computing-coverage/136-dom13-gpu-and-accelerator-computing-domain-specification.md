@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover GPU and accelerator slices normally
+This domain proves that Uniform can cover GPU and accelerator slices normally
 written in CUDA, HIP, OpenCL, Metal, WGSL, GLSL, SPIR-V tooling, Tensor
 DSLs, vendor kernels, or hand-written SIMD/SIMT code.
 
@@ -67,7 +67,7 @@ operations, approximate math, and accelerator conformance tests under the
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - simple and fused GPU kernels,
 - reductions and scans,
@@ -83,7 +83,7 @@ Vendor libraries remain providers when used through declared boundaries.
 
 The first complete slice is a reduction kernel:
 
-- Gravity source declares device buffer, reduction operator, numeric mode, and
+- Uniform source declares device buffer, reduction operator, numeric mode, and
   deterministic or relaxed policy.
 - GPU checks validate memory, aliasing, synchronization, and launch geometry.
 - Backend emits kernel, host adapter, launch descriptor, and transfer manifest.
@@ -108,16 +108,16 @@ feature, numeric mode, missing proof or artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating kernels as ordinary host functions.
+Uniform rejects treating kernels as ordinary host functions.
 
-Gravity rejects implicit host/device transfers.
+Uniform rejects implicit host/device transfers.
 
-Gravity rejects shared device mutation without synchronization proof.
+Uniform rejects shared device mutation without synchronization proof.
 
-Gravity rejects nondeterministic reductions when deterministic output is
+Uniform rejects nondeterministic reductions when deterministic output is
 required.
 
-Gravity rejects device-specific math without certificate or explicit mode.
+Uniform rejects device-specific math without certificate or explicit mode.
 
 ## Conformance Criteria
 

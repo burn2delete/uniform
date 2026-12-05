@@ -6,17 +6,17 @@ Status: complete for the Clojure stage0 P1 profile-manifest boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/profile-manifest.gravity`
-- `bootstrap/clojure/fixtures/accepted/profile-accepted-*.gravity`
-- `bootstrap/clojure/fixtures/rejected/profile-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/profile-manifest.uform`
+- `bootstrap/clojure/fixtures/accepted/profile-accepted-*.uform`
+- `bootstrap/clojure/fixtures/rejected/profile-*.uform`
 
 ## Capability
 
-`clojure -M:gravity profile-manifest
-bootstrap/clojure/fixtures/accepted/profile-manifest.gravity` emits
-`:gravity/stage0-profile-manifest-artifact`.
+`clojure -M:uniform profile-manifest
+bootstrap/clojure/fixtures/accepted/profile-manifest.uform` emits
+`:uniform/stage0-profile-manifest-artifact`.
 
 The artifact contains the P1 portable profile contract schema, profile
 manifest, effect permission table, capability permission table, memory regime

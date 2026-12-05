@@ -1,6 +1,6 @@
 {:verified-paths
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :entry "100644 blob 90e52703d5814d7d96778320fd3f034dd338c86a",
    :sha256
    "35efc4f0352d24edae9c5c197859dfe7ac6ea0415c331e68716f908f073774fc"}
@@ -84,7 +84,7 @@
   :target-allocations :UNRUN},
  :header-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :form-sha256
    "d0b4e505f1b8137394621b04db6c345134ce478bb302b5dd7d1ac5e2d6d252bd",
    :arguments [core node call edge nodes bindings types module budget],
@@ -97,7 +97,7 @@
    :historical-form-sha256
    "5b60a0d677b354a073a4117b49d914fbbd34abc9e744290c18007b353b4f3a9b"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :form-sha256
    "ba7214937348efadff5f7ca66fb42380d693f8dbbdb53c76c1d997394ecc318f",
    :arguments [core node call edge nodes bindings types module budget],
@@ -110,7 +110,7 @@
    :historical-form-sha256
    "f54ea670493b99d1266b65ebf06b9be62cda24b4f67d5aae4c0815a78d7ac93e"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :form-sha256
    "8b1da69ebe677bddb16b325a5b54827a55a5e1ff97f52a6ac8c27edafbea4195",
    :arguments [core node call edge nodes bindings types module budget],
@@ -123,7 +123,7 @@
    :historical-form-sha256
    "6de506439b1390b3fbefe8908751ac65c31d55e1b44073687fc7d0e54cc3ca63"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :form-sha256
    "951b312a2377f09a37089c13ff3e1c034f06c36c7268c62ba8ab203dddc55690",
    :arguments [core node call edge nodes bindings types module budget],
@@ -135,7 +135,7 @@
    :added-call-symbols (subvec),
    :historical-form-sha256
    "845deaf0b8b2d038ebb3b84301623c1c66ac0436f11e795ace39028e01621915"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :form-sha256
    "071b9895c23182751414a2b34dd6dc9aa7c9ccd7584932d5b107315996c62532",
    :arguments [core node call edge nodes bindings types module budget],
@@ -147,7 +147,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "41543bebfad951af392edbba06b234088127cfadddc34e45028479acd69c726f"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :form-sha256
    "1c5dd4de19df9b2f254ada967f81b4c3f1e81ddaac95c72b0ea861573efd77ba",
    :arguments [core node call edge nodes bindings types module budget],
@@ -159,7 +159,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "89d88711caaf56d16251cdf6e469a7cdaafc429c9ec20548f6b1a51cfad55c1f"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :form-sha256
    "83ecdecc3751c903ad1817efe520bfa2d01c8d17f4f996063049d67eeafa8e97",
    :arguments [core node call edge nodes bindings types module budget],
@@ -171,7 +171,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "e7a34e9b2e110fef582db990435324287055fd99743c8619ac9e3b89b99852cc"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :form-sha256
    "1e9392ba724607b34dd2262d8e90937fb0b45129a05398aaa847373489c7ceb8",
    :arguments [core node call edge nodes bindings types module budget],
@@ -183,7 +183,7 @@
    :added-call-symbols (body-lc-validate-types),
    :historical-form-sha256
    "2e7404dcd0b95173390ec1a375194e8d318ed00f79a5b76ca09c3c389177e75a"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :form-sha256
    "e68a3fdaf4ea8d25d8f9fd48eaf87d342e948925f5c4bd2ea2bcf8c35f8803ea",
    :arguments [core node call edge nodes bindings types module budget],
@@ -195,7 +195,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "0901288de85ac71a410e5f61937e3dec8e9b6c920e18b195aa2bdc7c4e1f45b6"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :form-sha256
    "1eca150d1cc6a17b167b29ea56fa52e6c88936edcd1d64c6f32981803a6d429b",
    :arguments [core node call edge nodes bindings types module budget],
@@ -207,7 +207,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "116a9fb0cb566c6af4afab62d849852ae7acbe0959be0717b963d7bfe8cc8629"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :form-sha256
    "beb6347a92c8b9d11833537be42f287cf808dd430a57a490ef862d0a8a13b51a",
    :arguments [core node call edge nodes bindings types module budget],
@@ -219,7 +219,7 @@
    :added-call-symbols (p15-s23-lc-validate-types),
    :historical-form-sha256
    "2b2d9cb4ce58b41de464350fd2b28597f65fd33e868003f491588978b5d91a00"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :form-sha256
    "338a8df57a2281bddeaf66a42e956b158ae6d4e9d8dadc4d5892df27558467f1",
    :arguments [core node call edge nodes bindings types module budget],
@@ -283,7 +283,7 @@
    :family "vemp",
    :historical-sha256
    "069c62b077014dc2c327a6c2979cc5d6269a1a5323bf1f90310a8d0751ea195d",
-   :name current-gravity-vector-empty-lowering-development-kernel,
+   :name current-uniform-vector-empty-lowering-development-kernel,
    :parent-is-forms 8,
    :candidate-sha256
    "3520f94c515548f843c811df6f44e20f35e850e1b1ff357236868b236274e7a9"}
@@ -291,7 +291,7 @@
    :family "lset",
    :historical-sha256
    "983c3b8043bbdfa8e3c4470c6bb3148f47c9a51d70e4651a14a9b3d3b37f976c",
-   :name current-gravity-list-set-lowering-development-kernel,
+   :name current-uniform-list-set-lowering-development-kernel,
    :parent-is-forms 8,
    :candidate-sha256
    "aece47f0b3f79e765d30afbbff4c994a720595cdc791bced5da8a67a84625738"}
@@ -299,7 +299,7 @@
    :family "mkeys",
    :historical-sha256
    "3ae6b57b525ba7e86e7357850c530c9cec33488a897f6bc5f60986ed1aaf82d6",
-   :name current-gravity-map-keys-lowering-development-kernel,
+   :name current-uniform-map-keys-lowering-development-kernel,
    :parent-is-forms 8,
    :candidate-sha256
    "e1c8e42da1c88225c61de74e8a2d66899a944586a489c59c4b875a4d05086d67"}
@@ -307,7 +307,7 @@
    :family "vrest",
    :historical-sha256
    "6a4513ac393ea5305b64e155b54b6ec413a21c80f6d74350fbf5848205264fe6",
-   :name current-gravity-vector-rest-lowering-development-kernel,
+   :name current-uniform-vector-rest-lowering-development-kernel,
    :parent-is-forms 8,
    :candidate-sha256
    "5ea24cd507d520443cb387fd2d3569b3202d121e2ce18f05c41066fd01119af4"}],

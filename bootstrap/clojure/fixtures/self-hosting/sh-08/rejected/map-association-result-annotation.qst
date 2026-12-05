@@ -1,3 +1,0 @@
-(ns self-hosting.sh08.map-association-result-annotation
-  (:profile :meta) (:target :jvm) (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe))
-(defn invalid [] :- Bool (assoc {} :key true))

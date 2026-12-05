@@ -3,9 +3,9 @@
 Integrated Attempt 15 is the authority for this report.  This is intentionally
 invalid because Attempt 15 is terminally rejected history.
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-root6-fixture-v1",
   "invariant_family": "architecture/self-hosting-sh07-root6-fixture",
   "report_path": "tools/fixtures/architecture_authority/rejected/root6-v1-integrated-attempt15.md",

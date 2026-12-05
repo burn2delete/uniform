@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover operating-system and kernel slices
+This domain proves that Uniform can cover operating-system and kernel slices
 normally written in C, C++, Rust, Zig, assembly, or kernel-specific DSLs.
 
 The replacement scope is privileged modules, boot/runtime glue, allocators,
@@ -67,7 +67,7 @@ collections, driver interfaces, and emulator-backed smoke tests under the
 
 ## Replacement Scope
 
-Gravity should replace kernel C/Rust slices for:
+Uniform should replace kernel C/Rust slices for:
 
 - page-table and virtual-memory helpers,
 - fixed-capacity kernel collections,
@@ -84,7 +84,7 @@ provenance.
 
 The first complete slice is a syscall handler:
 
-- Gravity source declares syscall schema, user pointer taint, capability check,
+- Uniform source declares syscall schema, user pointer taint, capability check,
   and kernel error mapping.
 - Kernel checks validate raw pointer wrapper, bounds checks, and interrupt
   context rules.
@@ -112,15 +112,15 @@ unsafe audit id, ABI target, missing proof or artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects kernel code that inherits C undefined behavior.
+Uniform rejects kernel code that inherits C undefined behavior.
 
-Gravity rejects ambient authority in privileged code.
+Uniform rejects ambient authority in privileged code.
 
-Gravity rejects raw memory without audit or wrapper contracts.
+Uniform rejects raw memory without audit or wrapper contracts.
 
-Gravity rejects hosted runtime assumptions in kernel artifacts.
+Uniform rejects hosted runtime assumptions in kernel artifacts.
 
-Gravity rejects kernel coverage claims without emulator or target smoke evidence.
+Uniform rejects kernel coverage claims without emulator or target smoke evidence.
 
 ## Conformance Criteria
 

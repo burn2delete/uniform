@@ -17,14 +17,14 @@ Status: complete (stage0 C5 name resolution document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c5-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c5-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d084-c5-name-resolution-proof.edn`
 
 The `compiler-c5-resolution` command emits
-`:gravity/stage0-c5-name-resolution-artifact` from the C4 expanded syntax
+`:uniform/stage0-c5-name-resolution-artifact` from the C4 expanded syntax
 artifact. It contains namespace analysis, binding table, alias table,
 import/export table, lexical scope graph, dependency graph, cross-profile edge
 report, resolution diagnostics, incremental invalidation keys, conformance
@@ -33,13 +33,13 @@ results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.gravity
+clojure -M:uniform compiler-c5-resolution bootstrap/clojure/fixtures/accepted/compiler-c5-name-resolution.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c5-name-resolution-artifact,
+{:kind :uniform/stage0-c5-name-resolution-artifact,
  :task "P06-D084",
  :status :complete,
  :binding-records 45,

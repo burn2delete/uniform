@@ -4,7 +4,7 @@ Phase 4 makes performance a visible compiler contract. Optimizations are allowed
 
 ## Phase Decisions
 
-- Gravity treats performance claims as auditable contracts, not informal hopes. A claim names the profile, target, input shape, layout, benchmark harness, and proof assumptions.
+- Uniform treats performance claims as auditable contracts, not informal hopes. A claim names the profile, target, input shape, layout, benchmark harness, and proof assumptions.
 - The optimizer starts from safe semantics, proves checks unnecessary, erases only proven checks, and preserves the proof artifact or a reproducible derivation.
 - No optimization may erase capability, effect, ownership, initialization, bounds, taint, math, or unsafe-audit evidence unless it regenerates an equivalent fact.
 - Specialization and partial evaluation are driven by typed compile-time values, profile constraints, target features, and declared build effects.

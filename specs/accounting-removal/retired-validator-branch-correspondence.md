@@ -98,7 +98,7 @@ status guard excludes it from the returned-ingress branch. This conservative
 overapproximation suffices for the work-limit exclusion; it is not an exact
 runtime return-schema or reachability claim. The argument assumes L2 control
 semantics and the pinned, unrebound helper definitions, not a host-language
-implementation of Gravity arithmetic or native behavior.
+implementation of Uniform arithmetic or native behavior.
 
 Twelve negative source controls each mutate one actual return map in a pinned
 helper while preserving the surrounding source. They introduce a retired
@@ -112,6 +112,6 @@ mutable bindings, native providers and transitive equivalence remain unproved.
 The Clojure reader checks use evaluation disabled and verify all four complete
 comparisons and both validator pins. Ten inert negative controls refuse a
 dropped disposition, an unrelated argument-contract change for each definition,
-and a reintroduced work-limit result in either validator. Bootstrap and Gravity
+and a reintroduced work-limit result in either validator. Bootstrap and Uniform
 are not loaded; genuine owner controls remain UNRUN. This supplies no whole
 ACC-01, PR502 closure, release or self-hosting authority.

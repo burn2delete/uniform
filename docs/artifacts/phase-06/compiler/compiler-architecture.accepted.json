@@ -83,7 +83,7 @@
     "evaluation_order": [
       "core-hello"
     ],
-    "module": "gravity.user",
+    "module": "uniform.user",
     "nodes": [
       {
         "capabilities": [],
@@ -131,7 +131,7 @@
         "profile": ":hosted"
       },
       {
-        "anchor": "gravity.user/hello",
+        "anchor": "uniform.user/hello",
         "domain": "workflow-ir",
         "profile": ":hosted"
       }
@@ -163,7 +163,7 @@
     },
     "dependency_graph": {
       "samples/hello.grav": [
-        "gravity.core"
+        "uniform.core"
       ]
     },
     "invalidation_trace": [
@@ -216,23 +216,23 @@
       "return": "literal"
     },
     "effects": {
-      "gravity.user/hello": []
+      "uniform.user/hello": []
     },
     "functions": [
       {
         "blocks": [
           "entry"
         ],
-        "name": "gravity.user/hello"
+        "name": "uniform.user/hello"
       }
     ],
-    "module": "gravity.user",
+    "module": "uniform.user",
     "ownership": {
-      "gravity.user/hello": ":no-linear-state"
+      "uniform.user/hello": ":no-linear-state"
     },
     "profile": ":hosted",
     "safety": {
-      "gravity.user/hello": ":proven-safe"
+      "uniform.user/hello": ":proven-safe"
     },
     "source_core": "core-hello",
     "source_origin_map": {
@@ -240,7 +240,7 @@
     },
     "target_request": "hosted-c",
     "types": {
-      "gravity.user/hello": "fn() -> String"
+      "uniform.user/hello": "fn() -> String"
     },
     "verifier": {
       "checked": [
@@ -255,21 +255,21 @@
   "module": "compiler-architecture-smoke",
   "namespace_analysis": {
     "binding_table": {
-      "gravity.user/hello": {
+      "uniform.user/hello": {
         "kind": ":function",
         "profile": ":hosted",
         "visibility": ":public"
       }
     },
     "dependency_graph": {
-      "gravity.user/hello": [
-        "gravity.core/+"
+      "uniform.user/hello": [
+        "uniform.core/+"
       ]
     },
     "profile": ":hosted",
     "resolved_symbols": [
-      "gravity.user/hello",
-      "gravity.core/+"
+      "uniform.user/hello",
+      "uniform.core/+"
     ]
   },
   "optimization_manifest": {
@@ -323,7 +323,7 @@
     },
     "runtime_check_records": []
   },
-  "package": "gravity.phase06.compiler",
+  "package": "uniform.phase06.compiler",
   "pass_contract_manifest": [
     {
       "emits": [
@@ -625,7 +625,7 @@
       "invalidates": [
         "core-only-control-flow"
       ],
-      "output": "gravity-mir",
+      "output": "uniform-mir",
       "pass": ":build-mir",
       "preserves": [
         "source-map",
@@ -661,7 +661,7 @@
       "emits": [
         "mir-verifier-report"
       ],
-      "input": "gravity-mir",
+      "input": "uniform-mir",
       "invalidates": [
         "unverified-mir"
       ],
@@ -874,7 +874,7 @@
   "pipeline_manifest": {
     "artifact_graph": {
       "checked_core": "typed-effected-safe-core",
-      "mir": "gravity-mir",
+      "mir": "uniform-mir",
       "source": "syntax-object-stream",
       "target": "hosted-c-artifact"
     },
@@ -1183,7 +1183,7 @@
         "invalidates": [
           "core-only-control-flow"
         ],
-        "output": "gravity-mir",
+        "output": "uniform-mir",
         "pass": ":build-mir",
         "preserves": [
           "source-map",
@@ -1219,7 +1219,7 @@
         "emits": [
           "mir-verifier-report"
         ],
-        "input": "gravity-mir",
+        "input": "uniform-mir",
         "invalidates": [
           "unverified-mir"
         ],
@@ -1452,7 +1452,7 @@
       {
         "input": "verified-mir",
         "output": "verified-mir",
-        "plugin": "gravity.phase06.trace-plugin",
+        "plugin": "uniform.phase06.trace-plugin",
         "sandbox": ":compiler-plugin-sandbox"
       }
     ],
@@ -1465,7 +1465,7 @@
             "compiler.pass.observe"
           ]
         },
-        "name": "gravity.phase06.trace-plugin",
+        "name": "uniform.phase06.trace-plugin",
         "output_verified": true,
         "registered_passes": [
           "trace-observer"
@@ -1556,7 +1556,7 @@
       "metadata": {
         "source_identity": "sha256:reader-source"
       },
-      "namespace": "gravity.user",
+      "namespace": "uniform.user",
       "origin": {
         "chain": [
           "source",
@@ -1577,7 +1577,7 @@
   ],
   "target_lowering_manifest": {
     "abi": {
-      "calling_convention": "gravity-hosted-c"
+      "calling_convention": "uniform-hosted-c"
     },
     "artifact_manifest": {
       "artifact": "hello.o",
@@ -1609,14 +1609,14 @@
     ],
     "conversion_records": [],
     "function_signatures": {
-      "gravity.user/hello": {
+      "uniform.user/hello": {
         "capabilities": [],
         "latent_effects": [],
         "params": [],
         "returns": "String"
       }
     },
-    "module": "gravity.user",
+    "module": "uniform.user",
     "typed_nodes": [
       {
         "node": "core-hello",

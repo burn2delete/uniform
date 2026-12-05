@@ -247,25 +247,25 @@ field, tag path, compartment boundary, or temporal-safety assumption that failed
 
 ## Rejected Designs
 
-Gravity rejects compiling ordinary runtime code to hardware by accident.
+Uniform rejects compiling ordinary runtime code to hardware by accident.
 
-Gravity rejects implicit host integer widths in hardware.
+Uniform rejects implicit host integer widths in hardware.
 
-Gravity rejects unmediated clock-domain crossings.
+Uniform rejects unmediated clock-domain crossings.
 
-Gravity rejects HDL generation without source maps and typed hardware IR.
+Uniform rejects HDL generation without source maps and typed hardware IR.
 
-Gravity rejects runtime unsafe islands as a hardware concept; hardware-specific
+Uniform rejects runtime unsafe islands as a hardware concept; hardware-specific
 waivers must be represented as hardware audit records.
 
-Gravity rejects treating hardware capability pointers as plain integers.
+Uniform rejects treating hardware capability pointers as plain integers.
 
-Gravity rejects claiming capability temporal safety from spatial bounds alone.
+Uniform rejects claiming capability temporal safety from spatial bounds alone.
 
-Gravity rejects capability tag loss through ordinary memories, buses, ports, or
+Uniform rejects capability tag loss through ordinary memories, buses, ports, or
 debug paths without an explicit diagnostic or audited destruction boundary.
 
-Gravity rejects implicit cross-compartment authority sharing.
+Uniform rejects implicit cross-compartment authority sharing.
 
 ## Conformance Criteria
 

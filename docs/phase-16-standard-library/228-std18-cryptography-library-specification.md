@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.crypto` defines cryptographic hashes, MACs, signatures, key exchange, encryption, authenticated encryption, KDFs, password hashing, randomness, key storage handles, constant-time helpers, and algorithm policy.
+`uniform.crypto` defines cryptographic hashes, MACs, signatures, key exchange, encryption, authenticated encryption, KDFs, password hashing, randomness, key storage handles, constant-time helpers, and algorithm policy.
 The library must make cryptographic use safer than ad hoc byte manipulation while preserving explicit algorithm, provider, key, randomness, side-channel, and policy metadata.
 It also defines post-quantum and crypto-agile policy surfaces so code can migrate algorithms without hiding cryptographic meaning behind opaque provider names.
 
@@ -56,7 +56,7 @@ It must default to approved high-level constructions, isolate low-level primitiv
 
 ```clojure
 (ns sample.crypto
-  (:require [gravity.crypto :as crypto])
+  (:require [uniform.crypto :as crypto])
   (:profile :native))
 
 (defn seal [cap key plaintext aad]
@@ -153,7 +153,7 @@ The inventory MUST record replacement target, lifecycle deadline, compatibility 
 - Secret values redact consistently in diagnostics, logs, test reports, and package artifacts.
 - Randomness fixtures distinguish crypto providers, deterministic tests, and unavailable entropy.
 - Constant-time fixtures or external audit artifacts cover sensitive operations.
-- Provider delegation records reproduce Gravity diagnostics and policy decisions.
+- Provider delegation records reproduce Uniform diagnostics and policy decisions.
 - Non-agile defaults, ambiguous algorithm names, missing parameter sets, and provider-chosen algorithms produce stable diagnostics.
 - Restricted profiles reject unsupported providers and hidden allocation.
 - Serialization fixtures preserve schemas and secret redaction.

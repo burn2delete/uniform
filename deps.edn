@@ -1,71 +1,71 @@
 {:paths ["bootstrap/clojure/src" "tools"]
  :aliases
- {:gravity
-  {:main-opts ["-m" "gravity.cli.launcher"]}
+ {:uniform
+  {:main-opts ["-m" "uniform.cli.launcher"]}
 
-  :packaged-gravity
-  {:main-opts ["-m" "gravity.cli.packaged-launcher"]}
+  :packaged-uniform
+  {:main-opts ["-m" "uniform.cli.packaged-launcher"]}
 
   :compiler-probe
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.compiler-probe"]}
+   :main-opts ["-m" "uniform.compiler-probe"]}
 
   :test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting-test-runner"]}
+   :main-opts ["-m" "uniform.self-hosting-test-runner"]}
 
   :stage0-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.bootstrap-test"]}
+   :main-opts ["-m" "uniform.bootstrap-test"]}
 
   :sh01-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting.sh01-development-test-runner"]}
+   :main-opts ["-m" "uniform.self-hosting.sh01-development-test-runner"]}
 
   :incremental-check
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting.sh01-incremental-check"]}
+   :main-opts ["-m" "uniform.self-hosting.sh01-incremental-check"]}
 
   :stage3-verification
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting.stage3-verification-runner"]}
+   :main-opts ["-m" "uniform.self-hosting.stage3-verification-runner"]}
 
   :leaf-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.bootstrap-free-leaf-test-runner"]}
+   :main-opts ["-m" "uniform.bootstrap-free-leaf-test-runner"]}
 
   :dev-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.development-test-runner"]}
+   :main-opts ["-m" "uniform.development-test-runner"]}
 
   :warm-dev-worker
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting.sh01-exact-tree-warm-worker"]}
+   :main-opts ["-m" "uniform.self-hosting.sh01-exact-tree-warm-worker"]}
 
   :unified-execution
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.self-hosting.unified-execution-cli"]}
+   :main-opts ["-m" "uniform.self-hosting.unified-execution-cli"]}
 
   :project-structure-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.project-structure-test-runner"]}
+   :main-opts ["-m" "uniform.project-structure-test-runner"]}
 
   :project-structure-runner-unit
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.development-test-runner"
-               "--namespace" "gravity.project-structure-test-runner-test"]}
+   :main-opts ["-m" "uniform.development-test-runner"
+               "--namespace" "uniform.project-structure-test-runner-test"]}
 
   ;; Project-scoped development entrypoints.  The shared runner binds each
   ;; alias to its initial namespace catalog while preserving the existing
   ;; development runner's selectors and fixtures.
   :language-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.project-tests.runner" "--scope" "language"]}
+   :main-opts ["-m" "uniform.project-tests.runner" "--scope" "language"]}
 
   :compiler-composition-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.project-tests.runner" "--scope" "compiler"]}
+   :main-opts ["-m" "uniform.project-tests.runner" "--scope" "compiler"]}
 
   :bootstrap-validation-test
   {:extra-paths ["bootstrap/clojure/test"]
-   :main-opts ["-m" "gravity.project-tests.runner" "--scope" "bootstrap"]}}}
+   :main-opts ["-m" "uniform.project-tests.runner" "--scope" "bootstrap"]}}}

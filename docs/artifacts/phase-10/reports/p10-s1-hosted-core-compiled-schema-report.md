@@ -8,11 +8,11 @@ Task: P10-S1
 ## Capability
 
 `hosted-core-compiled-schema` emits
-`:gravity/stage0-hosted-core-compiled-schema-proof` for the compiled hosted
+`:uniform/stage0-hosted-core-compiled-schema-proof` for the compiled hosted
 core app path:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Artifact:
@@ -39,7 +39,7 @@ The accepted compiled app records:
 - binary ABI ownership and pointer policy records
 - typed configuration redaction records
 - artifact schema evidence records
-- compiled plan execution with stdout `core-app\ngravity:19:2\n(:ok 19)\n`
+- compiled plan execution with stdout `core-app\nuniform:19:2\n(:ok 19)\n`
 
 ## Rejected Proof
 
@@ -58,15 +58,15 @@ with stable diagnostics:
 
 Rejected fixtures:
 
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-projection.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-taint.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-hash.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-resolver.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-openapi.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-data-loss.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-pointer.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-secret.gravity`
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-evidence.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-projection.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-taint.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-hash.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-resolver.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-openapi.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-data-loss.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-pointer.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-secret.uform`
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-evidence.uform`
 
 ## Limits
 

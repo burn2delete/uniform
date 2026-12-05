@@ -20,8 +20,8 @@ runtime retirement, implementation acceptance or integration. The same sole
 SOURCE owner remains 01a13b8d-509d-7771-b618-06a24933391b. Coordinator alone
 integrates eligible candidates and wakes downstream work on actual prerequisites.
 
-```json gravity-architecture-authority-v1
-{"schema":"gravity/architecture-authority-v1","workstream_id":"sh07-b51-source-resource-lifetime-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-resource-lifetime-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-resource-lifetime-amendment-v1.md","status":"draft","base_commit":"0384e839e9bd33dea821b5dcf2f84118cbf5485e","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
+```json uniform-architecture-authority-v1
+{"schema":"uniform/architecture-authority-v1","workstream_id":"sh07-b51-source-resource-lifetime-amendment-v1","invariant_family":"architecture/self-hosting-sh07-b51-source-resource-lifetime-v1","report_path":"docs/artifacts/phase-15/reports/sh07-b51-source-resource-lifetime-amendment-v1.md","status":"draft","base_commit":"0384e839e9bd33dea821b5dcf2f84118cbf5485e","dependencies":[{"id":"sh07-b51-nonadmitting-source-evidence-entrypoint-architecture-v1","required_state":"integrated"},{"id":"sh07-b51-git-object-evidence-publication-v9-authority-context-erratum-v2","required_state":"integrated"},{"id":"sh07-b51-source-session-handoff-closure-v1","required_state":"integrated"},{"id":"sh07-b51-retained-origin-pure-reader-architecture-v1","required_state":"integrated"},{"id":"c6-source-core-mapping-prerequisite-v1","required_state":"integrated"},{"id":"sh07-b51-source-identity-lexical-closure-amendment-v1","required_state":"integrated"}],"historical_references":[],"authority":{"integration_only":true,"release":false,"self_hosting":false,"seed_retirement":false}}
 ```
 
 ## Dependencies and unchanged contracts
@@ -34,22 +34,22 @@ The original architecture report (80758 bytes, SHA-256 `b8be4deb30ecdd175c481c46
 
 The implementation workstream remains `sh07-b51-nonadmitting-source-evidence-entrypoint-implementation-v1`, with its existing twenty-three physical paths. The resource subset is exactly the following fourteen existing paths; parent is the explicit additional resource owner. This does not create a second production writer or transfer parent I9 ownership. Metadata adoption must preserve histories, all accepted ordinals/terminal bytes and append-only parent disposition.
 
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_source_product_evidence_child.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity/01-checker-specs.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity/02-source-product.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker-04.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker-17.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00808-sh03-reader-expected-source-byte-count.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00850-sh03-c3-precomputed-c2-verify.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00857-sh05-macro-source-relative-path.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00645-p15-s23-stage2-runtime-artifact-source-relative-path.clj`
-- `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-002-p15-s23-sh02-component-safe-source-path-through-p15-s23-sh02-source-binding-inputs.clj`
-- `bootstrap/clojure/src/gravity/tools/sh07_b51_source_product_evidence.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_source_product_evidence_child.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child/03-git-operation-core.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child/04-validate-complete-classpath.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity/01-checker-specs.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity/02-source-product.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker-04.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker-17.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00808-sh03-reader-expected-source-byte-count.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00850-sh03-c3-precomputed-c2-verify.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00857-sh05-macro-source-relative-path.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00645-p15-s23-stage2-runtime-artifact-source-relative-path.clj`
+- `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-c14-b1-authority-token-002-p15-s23-sh02-component-safe-source-path-through-p15-s23-sh02-source-binding-inputs.clj`
+- `bootstrap/clojure/src/uniform/tools/sh07_b51_source_product_evidence.clj`
 
-No excluded Git runner, support helper, identity facade/03, load-order manifest, Gravity source or new file/fragment/load resource is allocated. The parent is already inside the twenty-three-path reservation and has no new public operation or process role. All production files stay at most250 physical lines. Exact final fit/load/counter/ordinary evidence precedes execution or acceptance; failed fit requires a separate exact amendment.
+No excluded Git runner, support helper, identity facade/03, load-order manifest, Uniform source or new file/fragment/load resource is allocated. The parent is already inside the twenty-three-path reservation and has no new public operation or process role. All production files stay at most250 physical lines. Exact final fit/load/counter/ordinary evidence precedes execution or acceptance; failed fit requires a separate exact amendment.
 
 ## Fixed SOURCE signature and seal changes
 
@@ -61,7 +61,7 @@ No excluded Git runner, support helper, identity facade/03, load-order manifest,
 | identity02 | `loaded-source-fragments-for-source` | `[source-authority namespace-records resource-lifetime]` |
 | collector | `p15-s23-sh07-b51-stage-source-product-evidence` | `[commit tree resource-lifetime]` |
 
-The sixth SOURCE-only boundary is `gravity.tools.sh07-b51-source-product-evidence-child/authenticate-source-resource-lifetime! [candidate]`. It returns nil or throws the stable SOURCE lifetime diagnostic. It compares reference identity before any candidate method/data access. It supplies no owner, parser, product, policy, method, resource cap or semantic authority. Ordinary callers do not gain a resource context. The fixed five SOURCE boundaries are its sole production callers; the private driver already holds its lexical reference.
+The sixth SOURCE-only boundary is `uniform.tools.sh07-b51-source-product-evidence-child/authenticate-source-resource-lifetime! [candidate]`. It returns nil or throws the stable SOURCE lifetime diagnostic. It compares reference identity before any candidate method/data access. It supplies no owner, parser, product, policy, method, resource cap or semantic authority. Ordinary callers do not gain a resource context. The fixed five SOURCE boundaries are its sole production callers; the private driver already holds its lexical reference.
 
 The exact interface declaration and JVM descriptors are normative:
 
@@ -77,7 +77,7 @@ The exact interface declaration and JVM descriptors are normative:
 - `retire(Ljava/lang/Object;)V`
 - `close()V`
 
-gravity.tools.sh07_b51_source_product_evidence_child.SourceResourceLifetime is the nominal interface. The generated reify class name is not an authority check or semantic identity.
+uniform.tools.sh07_b51_source_product_evidence_child.SourceResourceLifetime is the nominal interface. The generated reify class name is not an authority check or semantic identity.
 
 Interface declaration follows ns/import and precedes every type hint/reify use in the existing child source. Exactly one lexical let after private definitions binds state and opaque owner, then defines only fixed validator and -main closures over those references. Helpers accept private state explicitly; there is no Var/Atom containing an accessible owner, no runtime ns-resolve/privateVar access and no extra require/load-file/resource.
 
@@ -289,7 +289,7 @@ transport, task/stream/process/lease release and output-last publication.
 
 ## R6 task ownership and synchronization
 
-The following closed task/role contract is normative for the trusted host bridge. It creates no new Gravity runtime support or semantic output schema. Private observations must join existing diagnostics/provenance without fabricated fields or successful retirement.
+The following closed task/role contract is normative for the trusted host bridge. It creates no new Uniform runtime support or semantic output schema. Private observations must join existing diagnostics/provenance without fabricated fields or successful retirement.
 
 ```json
 {

@@ -2,10 +2,10 @@
 ;; No foreign checker, actual child, lease, lock, process probe or target load.
 (require '[clojure.java.io :as io] '[clojure.edn :as edn] '[clojure.walk :as walk] '[clojure.string :as str]
          '[clojure.test :refer [deftest is run-tests]])
-(load-file (or (System/getProperty "gravity.composed-broker-source")
-               "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj"))
-(require '[gravity.self-hosting.sh01-host-resource-broker :as broker])
-(def broker-ns 'gravity.self-hosting.sh01-host-resource-broker)
+(load-file (or (System/getProperty "uniform.composed-broker-source")
+               "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj"))
+(require '[uniform.self-hosting.sh01-host-resource-broker :as broker])
+(def broker-ns 'uniform.self-hosting.sh01-host-resource-broker)
 (def custody-var (ns-resolve broker-ns '*process-custody*))
 (def quarantines (var-get (ns-resolve broker-ns 'quarantined-leases)))
 (def terminal? (var-get (ns-resolve broker-ns 'terminal-process-custody?)))
@@ -15,12 +15,12 @@
 (defn port [label value] (note label) (when-let [error (get @settings label)] (throw error)) value)
 (def source {:source-commit (apply str (repeat 40 "a")) :source-tree (apply str (repeat 40 "b"))
              :configuration-sha256 (apply str (repeat 64 "c"))})
-(def selected-ns 'gravity.self-hosting.resolution-parent-mutation-test)
+(def selected-ns 'uniform.self-hosting.resolution-parent-mutation-test)
 (def selected-var "actual-macro-trace-input-syntax-id-mutation-at-second-id")
 (def selection {:namespaces [(str selected-ns)] :test-vars [(str/join "/" [(str selected-ns) selected-var])] :fail-fast? false})
 (def request {:id "composed-model-child" :source source :selection selection})
 (def delivery {:request request :file "/inert/child.edn"})
-(def machine {:schema :gravity/development-test-result-v1 :authority :non-authoritative :authoritative? false
+(def machine {:schema :uniform/development-test-result-v1 :authority :non-authoritative :authoritative? false
               :selection selection :summary {:test 1 :pass 1 :fail 0 :error 0} :outcome :passed :exit-code 0})
 (def raw {:status :passed :exit-code 0 :root-exited? true :cleanup-root-alive? false
           :tracked-owned-processes-terminal? true :capture-failed? false
@@ -30,7 +30,7 @@
           :cleanup-complete? nil :descendant-coverage :unknown})
 (def normalized (assoc raw :development-result machine :development-result-request request
                        :development-result-binding-status :supplied-data-matched))
-(def release-receipt {:schema :gravity/sh01-host-resource-non-authoritative-receipt-v1
+(def release-receipt {:schema :uniform/sh01-host-resource-non-authoritative-receipt-v1
                       :resource-class :exclusive :capacity 1 :outcome :released})
 (def job {:namespace selected-ns :resource-class :exclusive})
 (def fake-process (proxy [Process] []
@@ -49,8 +49,8 @@
           (if (= f ::eof) out
               (recur (if (and (seq? f) (#{'def 'defrecord 'defn 'defn-} (first f)))
                        (assoc out (second f) f) out))))))))
-(def fs (forms (or (System/getProperty "gravity.composed-runner-source")
-                   "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj")))
+(def fs (forms (or (System/getProperty "uniform.composed-runner-source")
+                   "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj")))
 (def model-ns (create-ns 'startup-report.composed-model))
 (binding [*ns* model-ns]
   (clojure.core/refer 'clojure.core) (alias 'broker broker-ns)
@@ -208,8 +208,8 @@
     (is (= :released (get-in report [:resource :owned-resource :state])))
     (is (true? (get-in report [:resource :owned-resource :receipt :lock-released?])))
     (is (true? (get-in report [:resource :owned-resource :receipt :channel-closed?])))
-    (is (= "/private/tmp/gravity-sh07-heavy.lock" (get-in report [:resource :owned-resource :receipt :canonical-path])))
-    (is (= :gravity/development-parent-report-v2 (:schema report)))
+    (is (= "/private/tmp/uniform-sh07-heavy.lock" (get-in report [:resource :owned-resource :receipt :canonical-path])))
+    (is (= :uniform/development-parent-report-v2 (:schema report)))
     (is (= :passed (:outcome report)))))
 
 (deftest failed-semantic-return-and-error-do-not-blanket-quarantine-terminal-resources
@@ -331,10 +331,10 @@
   (let [opts (options (target) (fn [_] (note :inside)))
         out (with-redefs [broker/acquire! (fn [& _] (note :C-acquire) {:released? (atom false)})
                           broker/release! (fn [_] (note :C-release) release-receipt)]
-              (ordinary {:namespace 'gravity.fixture-test :resource-class :exclusive} opts))]
+              (ordinary {:namespace 'uniform.fixture-test :resource-class :exclusive} opts))]
     (is (= :passed (:status out)))
     (is (not-any? #{:common-root :L-open :L-try :L-release :L-close} (mapv first @events)))
-    (is (= :gravity/development-parent-report-v1 (get-in out [:parent-report :report :schema])))
+    (is (= :uniform/development-parent-report-v1 (get-in out [:parent-report :report :schema])))
     (is (not (contains? (get-in out [:parent-report :report :resource]) :owned-resource)))))
 
 (deftest no-L-when-open-or-C-acquisition-refuses
@@ -371,7 +371,7 @@
           slot (.resolve meta "worktrees/slot")]
       (java.nio.file.Files/createDirectories slot (make-array java.nio.file.attribute.FileAttribute 0))
       (java.nio.file.Files/createDirectory worktree (make-array java.nio.file.attribute.FileAttribute 0))
-      (is (= (str (.resolve meta "gravity-development-loop-v1/broker")) (resolve-root (str main))))
+      (is (= (str (.resolve meta "uniform-development-loop-v1/broker")) (resolve-root (str main))))
       (spit (.toFile (.resolve worktree ".git")) (str "gitdir: " slot "\n"))
       (spit (.toFile (.resolve slot "commondir")) "../..\n")
       (is (= (resolve-root (str main)) (resolve-root (str worktree))))
@@ -386,8 +386,8 @@
       (doseq [path (reverse (sort-by #(.getNameCount ^java.nio.file.Path %) (iterator-seq (.iterator paths))))]
         (java.nio.file.Files/deleteIfExists path))))
   (reset! quarantines {})
-  (assert (nil? (find-ns 'gravity.self-hosting.sh01-parallel-test-runner)))
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.self-hosting.sh01-parallel-test-runner)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :selected-owner-route/model-v1 :summary summary :native-process-substitutions @substitutions
         :native-lock-substitutions @lock-calls :actual-children 0 :actual-leases 0 :actual-locks 0 :actual-probes 0
         :native-start-bound :not-promised :parent-exit-durable-custody :not-supplied :genuine-runtime :UNRUN})

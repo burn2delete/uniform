@@ -48,16 +48,16 @@ The coordinator starts from the accepted co-canonical exception fixture and
 constructs it through `sh07-core-file-artifact`. It then requires all of these
 facts before C6 execution:
 
-- the embedded artifact kind is `:gravity/sh06-resolution-artifact` and its
+- the embedded artifact kind is `:uniform/sh06-resolution-artifact` and its
   construction capability proof is complete;
 - a fresh `sh06-resolution-artifact-verification` report passes;
-- the B47 artifact is `:gravity/sh07-core-artifact`, its stored proof is
+- the B47 artifact is `:uniform/sh07-core-artifact`, its stored proof is
   complete, and a fresh `sh07-core-artifact-verification` report passes; and
 - the B47 artifact and its authenticated request retain the same SH-06
   artifact identity, semantic projection identity, and source revision.
 
 The executable C6 input is projected from the actual authenticated request at
-`[:gravity-core-boundary :authenticated-core-request]` and the actual upstream
+`[:uniform-core-boundary :authenticated-core-request]` and the actual upstream
 source-unit membership record embedded under the SH-06 -> SH-05 -> SH-04 -> C2
 lineage. Fixture metadata is an oracle for tests only and is never an executable
 input.
@@ -84,7 +84,7 @@ the C6 input.
 
 The request carries a canonical `projection-preimage` containing the selected
 records and a `projection-binding` resolved by the existing Clojure canonical
-digest boundary. Gravity C6 reconstructs the same semantic preimage from the
+digest boundary. Uniform C6 reconstructs the same semantic preimage from the
 received records, emits the corresponding digest request, and accepts only the
 resolved digest that equals `projection-binding`. The binding includes the
 verified SH-06 artifact id, B47 artifact id, fresh verification-report bindings,
@@ -107,12 +107,12 @@ inside the same verified SH-06/B47 lineage. The projection carries exactly:
 - `[:project-root-record :path]` as the physical project root; and
 - `[:project-root-record :project-root-id]` as the project-root identity.
 
-Gravity C6 accepts membership only when all of these relations hold:
+Uniform C6 accepts membership only when all of these relations hold:
 
 1. every field is present with its required type and no unknown membership key;
 2. `:bytes-hash` equals the SH-06/B47 lineage source revision;
 3. the relative path is normalized, nonempty, non-absolute, contains no `.` or
-   `..` segment, and has a co-canonical `.gravity` or `.qst` extension;
+   `..` segment, and has a co-canonical `.uform` or `.qst` extension;
 4. the issued source path equals either the normalized relative path used by a
    relative invocation or the normalized join of the physical project root and
    relative path used by an absolute invocation;
@@ -178,7 +178,7 @@ must not escape as host exceptions.
 
 ### 6. Smallest executable semantic slice
 
-After authentication, Gravity C6 lowers one protected `throw` and one typed
+After authentication, Uniform C6 lowers one protected `throw` and one typed
 aborting catch into canonical `:try`, `:throw`, literal, and resolved-reference
 nodes. It emits the surface-to-core map, desugaring trace, evaluation-order
 record, error-transfer record, error-handler record, source map, core verifier
@@ -199,7 +199,7 @@ No host exception is the semantic implementation of this slice.
 
 ## Required adversarial evidence
 
-The candidate must include byte-identical `.gravity` and `.qst` accepted and
+The candidate must include byte-identical `.uform` and `.qst` accepted and
 rejected fixtures and focused probes for:
 
 - mutation of every projection family: lineage, module, forms, bindings,
@@ -224,7 +224,7 @@ execution effects.
 
 The next candidate may change only the bounded exception fixtures, its
 dedicated exception test, C6 source coverage pins, and
-`bootstrap/gravity/src/gravity/compiler/c6_core_lowering_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c6_core_lowering_engine.uform`.
 Central routing, the general B47 builder, SH-06 construction, global proof
 contracts, generated evidence, and roadmap status remain coordinator-owned and
 unchanged.

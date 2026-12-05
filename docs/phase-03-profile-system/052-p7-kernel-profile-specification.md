@@ -154,16 +154,16 @@ missing proof or audit record.
 
 ## Rejected Designs
 
-Gravity rejects treating kernel code as ordinary native code with extra
+Uniform rejects treating kernel code as ordinary native code with extra
 libraries.
 
-Gravity rejects hidden allocation and hidden runtime services.
+Uniform rejects hidden allocation and hidden runtime services.
 
-Gravity rejects raw memory and MMIO without device maps and capabilities.
+Uniform rejects raw memory and MMIO without device maps and capabilities.
 
-Gravity rejects interrupt handlers with undocumented shared-state behavior.
+Uniform rejects interrupt handlers with undocumented shared-state behavior.
 
-Gravity rejects exception semantics that require unbounded runtime support.
+Uniform rejects exception semantics that require unbounded runtime support.
 
 ## Conformance Criteria
 

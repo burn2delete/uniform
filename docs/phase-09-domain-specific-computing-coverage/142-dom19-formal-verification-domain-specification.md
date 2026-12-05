@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover formal verification slices normally
+This domain proves that Uniform can cover formal verification slices normally
 written in Coq, Lean, Isabelle, Dafny, F*, SMT-LIB, ACL2, TLA+, Alloy, or
 tool-specific proof languages.
 
@@ -87,7 +87,7 @@ verifiable-computation proof records, and verified artifact manifests.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - safety proof annotations,
 - theorem/proof declarations,
@@ -105,11 +105,11 @@ Gravity should replace:
 - counterexample reporting.
 
 External theorem provers, zkVMs, proving networks, and specialized proof
-kernels remain providers unless Gravity implements the proof kernel.
+kernels remain providers unless Uniform implements the proof kernel.
 
 ## ZK and Privacy Facet Contract
 
-`L14` defines `:gravity.facet.zk` as the source-facing facet for
+`L14` defines `:uniform.facet.zk` as the source-facing facet for
 zero-knowledge and privacy-preserving proof declarations. DOM19 owns the formal
 artifact contract for that facet.
 
@@ -131,7 +131,7 @@ A zk/privacy facet manifest must record:
 - prover cost, verifier cost, proof size, recursion/folding accumulator state,
   and stale-proof invalidation inputs.
 
-The facet may lower to Gravity code, domain IR, backend artifacts, or external
+The facet may lower to Uniform code, domain IR, backend artifacts, or external
 provider calls, but it may not hide the relation, witness boundary, setup trust,
 or verifier contract. A proof artifact is usable by release gates, optimization
 passes, smart contracts, or package policy only after the verifier or proof
@@ -148,7 +148,7 @@ declared public-output schema, or rejected by policy.
 
 The first complete slice is a bounds proof:
 
-- Gravity source declares loop bounds and array access property.
+- Uniform source declares loop bounds and array access property.
 - Compiler emits proof obligation tied to MIR/source hashes.
 - Solver/proof provider emits proof or counterexample.
 - Proof checker validates certificate.
@@ -156,7 +156,7 @@ The first complete slice is a bounds proof:
 
 The first zk/verifiable-computation slice is a checked relation proof:
 
-- Gravity source declares the computation, public inputs, private inputs, and
+- Uniform source declares the computation, public inputs, private inputs, and
   privacy boundary.
 - Compiler emits a circuit, constraint, AIR, R1CS, or Plonkish relation tied to
   source, MIR, and artifact hashes.
@@ -203,29 +203,29 @@ chain edge when applicable, cost record, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects proof-carrying claims without verification.
+Uniform rejects proof-carrying claims without verification.
 
-Gravity rejects stale certificates.
+Uniform rejects stale certificates.
 
-Gravity rejects hidden solver assumptions.
+Uniform rejects hidden solver assumptions.
 
-Gravity rejects optimization based on unverified proof artifacts.
+Uniform rejects optimization based on unverified proof artifacts.
 
-Gravity rejects treating EML normal-form equality as semantic equality.
+Uniform rejects treating EML normal-form equality as semantic equality.
 
-Gravity rejects zero-knowledge proofs without relation, input, witness, setup,
+Uniform rejects zero-knowledge proofs without relation, input, witness, setup,
 and verifier-key linkage.
 
-Gravity rejects zk/privacy facet artifacts that hide witness custody, treat
+Uniform rejects zk/privacy facet artifacts that hide witness custody, treat
 public/private input separation as a comment, omit disclosure policy, or claim
 privacy without proof-system and verifier artifact records.
 
-Gravity rejects proving setup records without trust model and key provenance.
+Uniform rejects proving setup records without trust model and key provenance.
 
-Gravity rejects recursive, folding, or IVC chains with stale step proofs,
+Uniform rejects recursive, folding, or IVC chains with stale step proofs,
 missing parent links, or unverifiable root state.
 
-Gravity rejects zkVM and proof-kernel providers without provider records and
+Uniform rejects zkVM and proof-kernel providers without provider records and
 policy-reviewed assumptions.
 
 ## Conformance Criteria

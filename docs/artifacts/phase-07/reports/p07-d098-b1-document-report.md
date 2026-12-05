@@ -10,14 +10,14 @@ Status: complete (stage0 B1 backend interface document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-interface.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b1-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-interface.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b1-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d098-b1-document-proof.edn`
 
 The `backend-b1-document` command emits
-`:gravity/stage0-b1-backend-interface-document-artifact` from the current
+`:uniform/stage0-b1-backend-interface-document-artifact` from the current
 P07-T01 backend interface artifact. It records B1 requirements coverage,
 rejected-design coverage, conformance criteria coverage, a B1 diagnostic stream,
 document-specific results, and capability-based proof.
@@ -25,13 +25,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b1-document bootstrap/clojure/fixtures/accepted/backend-interface.gravity
+clojure -M:uniform backend-b1-document bootstrap/clojure/fixtures/accepted/backend-interface.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b1-backend-interface-document-artifact,
+{:kind :uniform/stage0-b1-backend-interface-document-artifact,
  :task "P07-D098",
  :diagnostics 9,
  :rejected-designs 5,

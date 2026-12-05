@@ -14,10 +14,10 @@
             (if (identical? eof f) result
                 (recur (if (and (seq? f) (#{'def 'defn 'defn-} (first f)))
                          (assoc result (second f) f) result)))))))))
-(def dev-forms (forms (or (System/getProperty "gravity.development-result-child-source")
-                          "bootstrap/clojure/test/gravity/development_test_runner.clj")))
-(def parent-forms (forms (or (System/getProperty "gravity.development-result-parent-source")
-                             "bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj")))
+(def dev-forms (forms (or (System/getProperty "uniform.development-result-child-source")
+                          "bootstrap/clojure/test/uniform/development_test_runner.clj")))
+(def parent-forms (forms (or (System/getProperty "uniform.development-result-parent-source")
+                             "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj")))
 (def child-ns (create-ns 'development-result.child-model))
 (def parent-ns (create-ns 'development-result.parent-model))
 (def broker-ns (create-ns 'development-result.broker-model))
@@ -28,9 +28,9 @@
     (import 'java.nio.charset.StandardCharsets)))
 (doseq [name '[*machine-result-sink* *timing-events*]]
   (binding [*ns* child-ns] (eval (get dev-forms name))))
-(def selected-vars ["gravity.fixture-test/a" "gravity.fixture-test/b" "gravity.fixture-test/c"])
+(def selected-vars ["uniform.fixture-test/a" "uniform.fixture-test/b" "uniform.fixture-test/c"])
 (doseq [[name implementation]
-        {'selected-namespace-records (fn [_] [{:namespace 'gravity.fixture-test}])
+        {'selected-namespace-records (fn [_] [{:namespace 'uniform.fixture-test}])
          'compile-patterns (constantly [])
          'load-selected-namespaces! (fn [_] (swap! events conj :modeled-namespace-load))
          'test-var-records (fn [_] (mapv #(hash-map :qualified-name %) selected-vars))
@@ -52,8 +52,8 @@
                      :source-tree (apply str (repeat 40 "b"))
                      :configuration-sha256 (apply str (repeat 64 "c"))
                      :limit-bytes 65536})
-(def job {:namespace 'gravity.fixture-test :resource-class :memory-heavy})
-(def options {:command ["inert-java" "clojure.main" "-m" "gravity.development-test-runner"]
+(def job {:namespace 'uniform.fixture-test :resource-class :memory-heavy})
+(def options {:command ["inert-java" "clojure.main" "-m" "uniform.development-test-runner"]
               :exact-test-vars ["a" "b" "c"] :child-fail-fast? true
               :working-directory "/inert/cwd" :resource-broker {:coordination-root "/inert/root"}
               :development-result source-binding :timeout-ms 1000})
@@ -110,11 +110,11 @@
 (def run-parent (var-get (ns-resolve parent-ns 'run-namespace-process)))
 (defn fresh [] (tracked-prepare job options))
 (defn machine-record []
-  {:schema :gravity/development-test-result-v1 :authority :non-authoritative :authoritative? false
-   :selection {:namespaces ["gravity.fixture-test"] :test-vars selected-vars :fail-fast? true}
+  {:schema :uniform/development-test-result-v1 :authority :non-authoritative :authoritative? false
+   :selection {:namespaces ["uniform.fixture-test"] :test-vars selected-vars :fail-fast? true}
    :summary {:test 3 :pass 6 :fail 0 :error 0} :outcome :passed :exit-code 0})
 (defn envelope [delivery result]
-  {:schema :gravity/development-test-result-delivery-v1 :request (:request delivery) :result result})
+  {:schema :uniform/development-test-result-delivery-v1 :request (:request delivery) :result result})
 (defn write-data! [delivery data]
   (spit (:file delivery) (str (pr-str data) "\n")))
 (defn failure [operation]
@@ -147,13 +147,13 @@
   (let [seen (atom nil)
         sink (fn [record] (reset! seen record))]
     (with-bindings {(ns-resolve child-ns '*machine-result-sink*) sink}
-      (is (= 0 (child-run ["--namespace" "gravity.fixture-test"]))))
+      (is (= 0 (child-run ["--namespace" "uniform.fixture-test"]))))
     (is (= (dissoc (machine-record) :selection)
            (dissoc @seen :selection))))
   (let [original (ex-info "modeled test/finally exception" {})
         delivery (fresh)]
     (reset! scenario {:test-error original})
-    (is (identical? original (failure #(child-run ["--namespace" "gravity.fixture-test"
+    (is (identical? original (failure #(child-run ["--namespace" "uniform.fixture-test"
                                                    "--machine-result" (pr-str delivery)]))))
     (is (not (.exists (io/file (:file delivery))))))
   (reset! scenario {}))
@@ -175,8 +175,8 @@
 (deftest stale-duplicate-partial-and-contradictory-records-refuse
   (doseq [change [(fn [r] (assoc-in r [:request :id] "stale"))
                   (fn [r] (assoc-in r [:request :source :configuration-sha256] "stale"))
-                  (fn [r] (assoc-in r [:result :selection :namespaces] ["gravity.other-test"]))
-                  (fn [r] (assoc-in r [:result :selection :test-vars] (conj selected-vars "gravity.fixture-test/d")))
+                  (fn [r] (assoc-in r [:result :selection :namespaces] ["uniform.other-test"]))
+                  (fn [r] (assoc-in r [:result :selection :test-vars] (conj selected-vars "uniform.fixture-test/d")))
                   (fn [r] (assoc-in r [:result :selection :fail-fast?] false))
                   (fn [r] (assoc-in r [:result :summary :test] 2))
                   (fn [r] (assoc-in r [:result :summary :test] "3"))
@@ -276,9 +276,9 @@
       (doseq [path (reverse (sort-by #(.getNameCount ^java.nio.file.Path %)
                                      (iterator-seq (.iterator paths))))]
         (java.nio.file.Files/deleteIfExists path))))
-  (assert (nil? (find-ns 'gravity.development-test-runner)))
-  (assert (nil? (find-ns 'gravity.self-hosting.sh01-parallel-test-runner)))
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.development-test-runner)))
+  (assert (nil? (find-ns 'uniform.self-hosting.sh01-parallel-test-runner)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (prn {:schema :development-result-boundary/model-v1 :summary summary
         :runtime (System/getProperty "java.runtime.version")
         :actual-children 0 :actual-leases 0 :actual-process-probes 0

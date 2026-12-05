@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D038`
 Status: complete (stage0 SAFE9 capability)
 
-SAFE9 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.gravity`
+SAFE9 is covered by `bootstrap/clojure/fixtures/accepted/boundary-safety.uform`
 and `docs/artifacts/phase-02/boundary-safety/stage0-safe9-document-coverage-proof.edn`.
 The stage0 artifact records numeric modes, runtime numeric checks, range
 proofs, floating-point modes, elementary-function approximation evidence,

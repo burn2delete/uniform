@@ -5,9 +5,9 @@
  :document "PERF3"
  :status :passed
  :capability :specialization-partial-evaluation-report
- :command "clojure -M:gravity specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity"
- :artifact-kind :gravity/stage0-specialization-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity"
+ :command "clojure -M:uniform specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform"
+ :artifact-kind :uniform/stage0-specialization-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform"
  :accepted-results
  {:suite-id :perf3/specialization-partial-eval
   :specialization-modes #{:type :const :shape :profile :target}
@@ -23,23 +23,23 @@
   "PERF3-SOURCE-MAP" "PERF3-CACHE" "PERF3-PROFILE" "PERF3-PROOF"
   "PERF3-VARIANT"]
  :sample-rejection-proof
- {"bootstrap/clojure/fixtures/rejected/specialization-key-missing.gravity"
+ {"bootstrap/clojure/fixtures/rejected/specialization-key-missing.uform"
   "PERF3-KEY"
-  "bootstrap/clojure/fixtures/rejected/specialization-guard-missing.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-guard-missing.uform"
   "PERF3-GUARD"
-  "bootstrap/clojure/fixtures/rejected/specialization-effect-ungranted.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-effect-ungranted.uform"
   "PERF3-EFFECT"
-  "bootstrap/clojure/fixtures/rejected/specialization-hermetic.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-hermetic.uform"
   "PERF3-HERMETIC"
-  "bootstrap/clojure/fixtures/rejected/specialization-source-map.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-source-map.uform"
   "PERF3-SOURCE-MAP"
-  "bootstrap/clojure/fixtures/rejected/specialization-cache.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-cache.uform"
   "PERF3-CACHE"
-  "bootstrap/clojure/fixtures/rejected/specialization-profile-illegal.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-profile-illegal.uform"
   "PERF3-PROFILE"
-  "bootstrap/clojure/fixtures/rejected/specialization-proof-missing.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-proof-missing.uform"
   "PERF3-PROOF"
-  "bootstrap/clojure/fixtures/rejected/specialization-variant-ambiguous.gravity"
+  "bootstrap/clojure/fixtures/rejected/specialization-variant-ambiguous.uform"
   "PERF3-VARIANT"}
  :capability-based-proof
  {:profile-legality-preserved? true
@@ -55,7 +55,7 @@
  [{:command "clojure -M:test"
    :output "Ran 37 tests containing 1908 assertions. 0 failures, 0 errors. PERF3 specialization artifacts, and 497 rejected fixtures"}
   {:command "clojure -M -e '(require ... specialization summary)'"
-   :output "{:kind :gravity/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This proves PERF3 and P04-T03 at the Clojure stage0 performance artifact boundary."
   "It does not complete memory layout, vectorization, benchmark governance, PGO, autotuning, realtime latency, check elision, backend execution, runtime services, release performance, or self-hosting."]}

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Certified approximations let Gravity replace an elementary EFIR expression with
+Certified approximations let Uniform replace an elementary EFIR expression with
 an executable approximation while preserving the declared math contract.
 Approximations include polynomial kernels, rational kernels, piecewise kernels,
 lookup tables, table-plus-polynomial kernels, hardware instructions, SIMD
@@ -63,7 +63,7 @@ Certified approximation emits:
 ## Certificate Shape
 
 ```clojure
-{:artifact :gravity/math-approximation-certificate
+{:artifact :uniform/math-approximation-certificate
  :certificate-id cert-hash
  :target-efir graph-hash
  :target-nodes [:n7 :n8 :n9]
@@ -92,7 +92,7 @@ Certified approximation emits:
                       :features #{:avx2 :fma}
                       :rounding :nearest-even
                       :denormals :preserved}
- :checker {:name :gravity-interval-checker
+ :checker {:name :uniform-interval-checker
            :version "1"
            :input-hash input-hash
            :transcript-hash transcript-hash}}
@@ -201,15 +201,15 @@ source span.
 
 ## Rejected Designs
 
-Gravity rejects trusting approximation generators without an independent check.
+Uniform rejects trusting approximation generators without an independent check.
 
-Gravity rejects certificates that omit target lowering assumptions.
+Uniform rejects certificates that omit target lowering assumptions.
 
-Gravity rejects using average error or benchmark error as a semantic bound.
+Uniform rejects using average error or benchmark error as a semantic bound.
 
-Gravity rejects approximate providers that silently change branch behavior.
+Uniform rejects approximate providers that silently change branch behavior.
 
-Gravity rejects SIMD and GPU fast-math implementations without explicit numeric
+Uniform rejects SIMD and GPU fast-math implementations without explicit numeric
 contracts.
 
 ## Conformance Criteria

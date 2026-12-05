@@ -9,7 +9,7 @@ literal slice from draft PR1180. Its source acceptance does not confer wired
 CI, integration, migration or release authority on this successor.
 
 Move only stage1-reader-table-driven-records from component00368 into
-gravity.reader/parse-compatibility-records. Keep the original three-argument
+uniform.reader/parse-compatibility-records. Keep the original three-argument
 Bootstrap facade and the execution-diagnostic-stream suffix. Preserve the
 historical P15 parser exactly; it is separate from the token/form pipeline
 and canonical SH03 authentication. No manifests or source pins change.
@@ -41,7 +41,7 @@ its original Bootstrap/evidence owner.
 
 ## Acceptance and tests
 
-Capture original and candidate outcomes from retained real paired .gravity
+Capture original and candidate outcomes from retained real paired .uform
 and .qst paths, including nested lists/vectors/maps/sets, comments, mixed line
 endings, strings and non-ASCII spans. Include actual unexpected delimiters,
 unclosed forms/strings, unsupported dispatch and odd-map refusals, plus
@@ -71,10 +71,10 @@ substitute another test route to evade ownership.
 
 Historical P15 behavior includes a restricted atom grammar, Long integer parsing, simple
 string escape handling and legacy set/map behavior. Preserve these honestly
-as seed limitations, never as normative Gravity semantics. This API does not
+as seed limitations, never as normative Uniform semantics. This API does not
 authenticate source/table/operations, implement full literal/identifier/tag/
 abbreviation/metadata grammar, add trivia or canonical identities, normalize
-host errors, execute Gravity-authored parsing, establish complete Reader,
+host errors, execute Uniform-authored parsing, establish complete Reader,
 or grant canonical SH03, migration, self-hosting, release or seed retirement.
 Held operations and existing authentic-source refusals remain unchanged.
 
@@ -94,7 +94,7 @@ The corrected observer encodes each native Symbol explicitly with its exact
 spelling, preserving all forty cases and source bytes without rewriting fixtures
 or changing parser behavior. Its complete parsed/printed comparison baseline is
 05facbbf3623085382609ddc1f6ad3d44850027e7536d461e23bee34be35c7a4.
-This is an observer encoding, not a Gravity canonical identity or authentication.
+This is an observer encoding, not a Uniform canonical identity or authentication.
 
 The initial six-path source phase ended normally at its scope-only commit;
 its actual lease was normally released with no implementation-completion credit.
@@ -117,7 +117,7 @@ are retained; both manifests and source pins are unchanged. Reader's fourteen
 earlier public functions remain outside this extraction.
 
 Reader artifact plus new historical-parser tests pass fifty tests and 681
-assertions. Tests read the real P15 accepted/rejected Gravity fixtures and
+assertions. Tests read the real P15 accepted/rejected Uniform fixtures and
 actual temporary .qst copies, covering all five diagnostic IDs, nested values,
 byte spans, mixed lines, Unicode, table data, first/late owner calls, original
 exception identity, no source discovery and honest native parser limitations.

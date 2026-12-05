@@ -15,18 +15,18 @@
  :unit-assessments
  [{:test-evidence
    [{:path
-     "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
      :current
      {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
       :path
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
       :blob "10f6598ccde774c716de58d50d063ca846c57329",
       :sha256
       "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1"},
      :test-case-locations
      [{:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -37,7 +37,7 @@
        :test-name "native-header-observes-required-native-families"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -49,7 +49,7 @@
        "native-header-array-map-physical-shape-precedes-observation"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -61,7 +61,7 @@
        "native-header-symbol-name-presence-distinguishes-null-from-empty"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -73,7 +73,7 @@
        "native-header-scalar-metrics-do-not-render-or-normalize"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -85,7 +85,7 @@
        "native-header-does-not-inspect-foreign-values-or-native-metadata"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -97,7 +97,7 @@
        "native-header-bigint-metrics-preserve-existing-options-domain"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -109,7 +109,7 @@
        "native-header-cursors-and-subvector-backing-remain-unforced"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -120,7 +120,7 @@
        :test-name "native-header-does-not-call-tree-comparators"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -132,7 +132,7 @@
        "native-header-hashset-field-is-closed-and-access-denial-is-sticky"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -144,7 +144,7 @@
        "native-header-array-map-field-is-closed-and-denial-is-sticky"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -156,7 +156,7 @@
        "native-header-array-map-backed-hashset-shares-physical-guard"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -167,7 +167,7 @@
        :test-name "native-header-indirect-scalar-receivers-are-closed"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -179,7 +179,7 @@
        "native-header-context-arity-and-operand-order-remain-closed"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_carrier_header_test.clj",
        :blob "10f6598ccde774c716de58d50d063ca846c57329",
        :sha256
        "51695c7b548e38373bfc0e365b05c5731bf291dd01172d856ba6869c4b9ff8e1",
@@ -190,18 +190,18 @@
        :test-name
        "native-header-compiler-artifact-fixtures-execute-both-spellings"}]}
     {:path
-     "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
      :current
      {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
       :path
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
       :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
       :sha256
       "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269"},
      :test-case-locations
      [{:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -212,7 +212,7 @@
        :test-name "native-numeric-header-byte-and-short-magnitudes"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -224,7 +224,7 @@
        "native-numeric-header-float-width-does-not-classify-or-canonicalize"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -236,7 +236,7 @@
        "native-numeric-header-decimal-magnitude-and-signed-scale"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -248,7 +248,7 @@
        "native-numeric-header-refuses-foreign-receivers-before-methods"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -260,7 +260,7 @@
        "native-numeric-header-decimal-nested-guard-and-constructor-sanitization"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -272,7 +272,7 @@
        "native-numeric-header-retains-context-arity-and-no-rendering"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_numeric_header_test.clj",
        :blob "c87da932f3e6e64e6f51cd003d8d9e185aebf3e9",
        :sha256
        "758fd84a5089c5096b3a65397bfdb1ebaaf46fb3a50c28a7e88fb8fc6fd36269",
@@ -680,7 +680,7 @@
      {:state
       :scoped-current-consumer-guards-and-separate-pr368-evidence,
       :source
-      "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+      "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
       :observed
       "SH22 ancestor checks use actual reference identity; SubVector preflight checks backing kinds, nonnegative bounds/extent, nested ancestry and containment; TreeMap preflight rejects a foreign comparator before vec traversal.",
       :retained-consumer-progress
@@ -787,7 +787,7 @@
      {:state
       :scoped-current-consumer-guards-and-separate-pr368-evidence,
       :source
-      "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+      "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
       :observed
       "SH22 ancestor checks use actual reference identity; SubVector preflight checks backing kinds, nonnegative bounds/extent, nested ancestry and containment; TreeMap preflight rejects a foreign comparator before vec traversal.",
       :retained-consumer-progress
@@ -811,18 +811,18 @@
    "Exact six-slot descriptive native headers: closed scalar/numeric classes, nested BigInteger/Symbol guards, metadata-presence only, cached/physical container extents, raw list/Cons/SubVector children, noninvoked comparator identity, fixed read-only field access with sticky denial and malformed ArrayMap rejection before observation."}
   {:test-evidence
    [{:path
-     "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
      :current
      {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
       :path
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
       :blob "8f33bcf57ceccf4a1b8b82924931e733eaaa528c",
       :sha256
       "43eab62666904a3f406d1f89b66100fa5810636350ecdb4250b727c0b5ed6788"},
      :test-case-locations
      [{:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
        :blob "8f33bcf57ceccf4a1b8b82924931e733eaaa528c",
        :sha256
        "43eab62666904a3f406d1f89b66100fa5810636350ecdb4250b727c0b5ed6788",
@@ -834,7 +834,7 @@
        "native-identity-distinguishes-reference-aliases-from-equal-values"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
        :blob "8f33bcf57ceccf4a1b8b82924931e733eaaa528c",
        :sha256
        "43eab62666904a3f406d1f89b66100fa5810636350ecdb4250b727c0b5ed6788",
@@ -845,7 +845,7 @@
        :test-name "native-identity-does-not-inspect-operands"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
        :blob "8f33bcf57ceccf4a1b8b82924931e733eaaa528c",
        :sha256
        "43eab62666904a3f406d1f89b66100fa5810636350ecdb4250b727c0b5ed6788",
@@ -857,7 +857,7 @@
        "native-identity-requires-exact-arity-and-compiler-artifact-context"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_native_identity_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_native_identity_test.clj",
        :blob "8f33bcf57ceccf4a1b8b82924931e733eaaa528c",
        :sha256
        "43eab62666904a3f406d1f89b66100fa5810636350ecdb4250b727c0b5ed6788",
@@ -976,7 +976,7 @@
      {:state
       :scoped-current-consumer-guards-and-separate-pr368-evidence,
       :source
-      "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+      "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
       :observed
       "SH22 ancestor checks use actual reference identity; SubVector preflight checks backing kinds, nonnegative bounds/extent, nested ancestry and containment; TreeMap preflight rejects a foreign comparator before vec traversal.",
       :retained-consumer-progress
@@ -990,18 +990,18 @@
    "Binary true/false native JVM reference identity, including nil/nil, without operand methods/address/token; exact arity/context and ordinary once-before-check evaluation through generic/interpreted/genuine compiler-artifact fixture paths."}
   {:test-evidence
    [{:path
-     "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
      :current
      {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
       :path
-      "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+      "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
       :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
       :sha256
       "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8"},
      :test-case-locations
      [{:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
        :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
        :sha256
        "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8",
@@ -1013,7 +1013,7 @@
        "bootstrap-symbol-native-spelling-units-match-seed-rendering"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
        :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
        :sha256
        "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8",
@@ -1025,7 +1025,7 @@
        "bootstrap-symbol-abi-rejects-wrong-arity-type-and-context"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
        :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
        :sha256
        "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8",
@@ -1037,7 +1037,7 @@
        "bootstrap-symbol-abi-never-inspects-foreign-values-or-metadata"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
        :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
        :sha256
        "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8",
@@ -1049,7 +1049,7 @@
        "bootstrap-symbol-compiler-artifact-augmentation-is-usable-and-contained"}
       {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
        :path
-       "bootstrap/clojure/test/gravity/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
+       "bootstrap/clojure/test/uniform/self_hosting/sh01_bootstrap_symbol_utf16_unit_count_test.clj",
        :blob "f291a60c6e783e03b9636ac0f074fe2701a83db8",
        :sha256
        "229c165822a709482a0bbab56609746a8aa72a5b23466eeba6552259cae062d8",
@@ -1228,52 +1228,52 @@
   :source-scope :bounded-stdlib-carrier-guards-and-unmetered-adoption,
   :current-vs-integrated-identity
   [{:path
-    "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+    "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
     :current
     {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
      :path
-     "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+     "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
      :blob "4541a269e7b040c8ce48a2f988eed5b525b0eb4d",
      :sha256
      "4521f6f94bc4ab72b0fff377070a31af91c8eb2da80499f3a43df589be31c096"},
     :integrated
     {:source-commit "6e4c64bb6093702e4ce931bdf6bca8880e34317c",
      :path
-     "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+     "bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform",
      :blob "4541a269e7b040c8ce48a2f988eed5b525b0eb4d",
      :sha256
      "4521f6f94bc4ab72b0fff377070a31af91c8eb2da80499f3a43df589be31c096"},
     :unchanged true}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh22_result_carrier_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh22_result_carrier_test.clj",
     :current
     {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
      :path
-     "bootstrap/clojure/test/gravity/self_hosting/sh22_result_carrier_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh22_result_carrier_test.clj",
      :blob "b996be99c82f07102e4de9e7bebbcb9160612dcd",
      :sha256
      "865f2cce7060a45af7ba1b06c5af38147cb318946b831ffe5806ba21cee496cf"},
     :integrated
     {:source-commit "6e4c64bb6093702e4ce931bdf6bca8880e34317c",
      :path
-     "bootstrap/clojure/test/gravity/self_hosting/sh22_result_carrier_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh22_result_carrier_test.clj",
      :blob "b996be99c82f07102e4de9e7bebbcb9160612dcd",
      :sha256
      "865f2cce7060a45af7ba1b06c5af38147cb318946b831ffe5806ba21cee496cf"},
     :unchanged true}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh22_textual_carrier_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh22_textual_carrier_test.clj",
     :current
     {:source-commit "ea92ccad4e62172de10a86dc199e94048b837b43",
      :path
-     "bootstrap/clojure/test/gravity/self_hosting/sh22_textual_carrier_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh22_textual_carrier_test.clj",
      :blob "e88a148438d3e1d5ccb9779f8e6e0178c0ee1f26",
      :sha256
      "7156f42f57d3dd2881d4aeec892398a74c676e75ff898e9c976bda1e2571a95d"},
     :integrated
     {:source-commit "6e4c64bb6093702e4ce931bdf6bca8880e34317c",
      :path
-     "bootstrap/clojure/test/gravity/self_hosting/sh22_textual_carrier_test.clj",
+     "bootstrap/clojure/test/uniform/self_hosting/sh22_textual_carrier_test.clj",
      :blob "e88a148438d3e1d5ccb9779f8e6e0178c0ee1f26",
      :sha256
      "7156f42f57d3dd2881d4aeec892398a74c676e75ff898e9c976bda1e2571a95d"},

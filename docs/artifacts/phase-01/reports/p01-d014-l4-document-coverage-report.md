@@ -12,9 +12,9 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/macro-expansion.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/macro-expansion.uform`
 - L4 rejected fixtures under `bootstrap/clojure/fixtures/rejected/`
 - `docs/artifacts/phase-01/macro/stage0-macro-capability-proof.edn`
 
@@ -41,7 +41,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.
@@ -49,13 +49,13 @@ clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core 
 ```
 
 ```bash
-clojure -M:gravity macro bootstrap/clojure/fixtures/accepted/macro-expansion.gravity
+clojure -M:uniform macro bootstrap/clojure/fixtures/accepted/macro-expansion.uform
 ```
 
 Output summary:
 
 ```text
-:kind :gravity/stage0-macro-artifact
+:kind :uniform/stage0-macro-artifact
 :macro-expansion-trace includes deterministic input/output hashes and generated-origin links
 ```
 

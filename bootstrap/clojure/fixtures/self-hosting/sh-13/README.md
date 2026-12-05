@@ -1,7 +1,7 @@
 # SH-13 functions and control flow
 
 These co-canonical fixtures exercise the bounded SH-13 normalized-MIR leaf in
-`gravity.compiler.c11-mir-specification`.
+`uniform.compiler.c11-mir-specification`.
 
 The accepted pair covers multiple typed functions, conditional branches and
 joins, a counted loop, direct self recursion, bounded indirect dispatch, and

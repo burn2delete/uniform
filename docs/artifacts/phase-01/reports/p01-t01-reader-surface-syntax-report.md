@@ -17,25 +17,25 @@ Status: complete by capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/surface-syntax.gravity`
-- `bootstrap/clojure/fixtures/accepted/reader-abbreviation.gravity`
-- `bootstrap/clojure/fixtures/rejected/map-arity.gravity`
-- `bootstrap/clojure/fixtures/rejected/invalid-string.gravity`
-- `bootstrap/clojure/fixtures/rejected/invalid-ns-shape.gravity`
-- `bootstrap/clojure/fixtures/rejected/reader-extension.gravity`
-- `bootstrap/clojure/fixtures/rejected/metadata.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/surface-syntax.uform`
+- `bootstrap/clojure/fixtures/accepted/reader-abbreviation.uform`
+- `bootstrap/clojure/fixtures/rejected/map-arity.uform`
+- `bootstrap/clojure/fixtures/rejected/invalid-string.uform`
+- `bootstrap/clojure/fixtures/rejected/invalid-ns-shape.uform`
+- `bootstrap/clojure/fixtures/rejected/reader-extension.uform`
+- `bootstrap/clojure/fixtures/rejected/metadata.uform`
 
 ## Accepted Capability
 
 The Clojure stage0 bootstrap now exposes a reader artifact command:
 
 ```bash
-clojure -M:gravity read bootstrap/clojure/fixtures/accepted/surface-syntax.gravity
+clojure -M:uniform read bootstrap/clojure/fixtures/accepted/surface-syntax.uform
 ```
 
-The emitted artifact is `:gravity/stage0-reader-artifact` and includes:
+The emitted artifact is `:uniform/stage0-reader-artifact` and includes:
 
 - pass contract from `:source-bytes` to `:syntax-object-stream`,
 - source byte count and form count,
@@ -66,7 +66,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.
@@ -74,13 +74,13 @@ clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core 
 ```
 
 ```bash
-clojure -M:gravity read bootstrap/clojure/fixtures/accepted/surface-syntax.gravity
+clojure -M:uniform read bootstrap/clojure/fixtures/accepted/surface-syntax.uform
 ```
 
 Output summary:
 
 ```text
-:kind :gravity/stage0-reader-artifact
+:kind :uniform/stage0-reader-artifact
 :source {:encoding :utf-8, :byte-count 353, :form-count 2}
 :module-context {:module syntax.surface, :profile :hosted, :target :jvm}
 ```

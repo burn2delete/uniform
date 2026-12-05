@@ -14,10 +14,10 @@ Proof id: `sha256:84b6e473a989b76ae1c48c929422c2e740e1590350805e8271bd42dc275178
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 accepted app execution proof. The verifier emits
-`:gravity/p15-s23-accepted-app-execution-artifact`, runs
-`bootstrap/clojure/fixtures/accepted/core-app.gravity` through the current
+`:uniform/p15-s23-accepted-app-execution-artifact`, runs
+`bootstrap/clojure/fixtures/accepted/core-app.uform` through the current
 compiled instruction-plan path, compares the compiled output against the
 reference hosted run and expected stdout, and links the result to the P15-S23
 runtime manifest/capability enforcement artifact.
@@ -29,7 +29,7 @@ The compiled run emits:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
@@ -57,11 +57,11 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-accepted-app-execution bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:a4b9d1d8b24f73401049f0c140e23988b920b9c494e7e308c04edd73829c5ef0`, proof id `sha256:84b6e473a989b76ae1c48c929422c2e740e1590350805e8271bd42dc275178d5`, accepted stdout `core-app\ngravity:19:2\n(:ok 19)\n`, compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`, diagnostics `P15S23A001` through `P15S23A006`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-instruction-runner? true`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: now records accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-accepted-app-execution bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:a4b9d1d8b24f73401049f0c140e23988b920b9c494e7e308c04edd73829c5ef0`, proof id `sha256:84b6e473a989b76ae1c48c929422c2e740e1590350805e8271bd42dc275178d5`, accepted stdout `core-app\nuniform:19:2\n(:ok 19)\n`, compiled plan id `sha256:d1e4a5b45b90a4f79d6703d10821f7174cf3f02bea56108922c74bb631537d02`, diagnostics `P15S23A001` through `P15S23A006`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-instruction-runner? true`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: now records accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 
-This proof runs a nontrivial accepted Gravity app through the current compiled
+This proof runs a nontrivial accepted Uniform app through the current compiled
 path. It is not a full self-hosted toolchain proof. `P15-S23` still requires a
 actual Clojure seed retirement.

@@ -4,7 +4,7 @@
 
 D1/D2/D3/D6/D8/D9, C14/C15, B1/B5/B13/B14, P4 and TEST2 govern
 this slice. Move the existing jvm-backend-preflight-output! body into
-gravity.backend.jvm/preflight-output!. Explicit late path-policy and diagnostic
+uniform.backend.jvm/preflight-output!. Explicit late path-policy and diagnostic
 Vars preserve containment-before-IO, fresh-directory refusal, parent checks
 and creation, original File values and exception behavior. Bootstrap retains
 the shared path policy and diagnostic publication. Host path preflight is not
@@ -12,7 +12,7 @@ input, proof, capability or release admission.
 
 Inputs are caller-owned output/source paths and the existing owner operations.
 Output is the original output/parent File map or existing C14-INPUT diagnostic.
-Dependency direction is JDK to gravity.backend.jvm to Bootstrap; the stage
+Dependency direction is JDK to uniform.backend.jvm to Bootstrap; the stage
 cannot import Bootstrap, CLI or release. The existing JVM pipeline test owns
 positive and adversarial regression coverage.
 
@@ -25,7 +25,7 @@ The process finished before this scope document was written.
 
 The original preflight created real parent directories below the actual host
 temporary root and retained the expected java.io.File paths. Both existing
-.gravity and .qst source fixtures compiled through the permitted ordinary
+.uform and .qst source fixtures compiled through the permitted ordinary
 fixed seed to Java 21 classes and deterministic stored JARs, then executed.
 The complete source, plan, source map, command, output, byte/hash and refusal
 records are retained at /tmp/uniform-jvm-output-evidence/before*.edn.
@@ -75,7 +75,7 @@ before writing Java files. Both fresh after products match the complete before
 products and original serialization. Source and plan identities recompute,
 as do all five actual artifact byte hashes. The source plan remains
 sha256:e84fc441ab8e778d23056b3f42b24e45bacfab2fb10019bed9a56d30e77af1d6.
-The .gravity product digest is
+The .uform product digest is
 752f3c72b9317a0120c1acccf6e418b4d8efdbb9bf8343a6037f23e7c02f4262;
 the .qst product digest is
 0ca0270b8093fcae5220b0b13c357a3a27854f92cfa6c00c2c49762f674fc600.
@@ -218,7 +218,7 @@ that changes the failure Var on the second read caused the stage to select the
 replacement function, unlike the original named-call evaluation order.
 
 The Bootstrap-free probe at /tmp/uniform-jvm-diagnostic-data-probe.clj requires
-only gravity.backend.jvm and anonymous rejecting/failure callbacks. Before the
+only uniform.backend.jvm and anonymous rejecting/failure callbacks. Before the
 fix it selects :replacement and fails; afterward it selects :original. No
 Bootstrap, file, process, factory or authority operation runs. The pre-extraction
 source at f2bfea387b60077a64e0dcbf2573c6afad0126e9, component00772 lines
@@ -240,10 +240,10 @@ callee. JVM tests pass 12/213 and complete product/hash equality remains.
 The exact-222 source composition, checks and unchanged restrictions are recorded
 in [the C composition evidence](c-compile-sequencing-evidence.md#printer-and-package-main-composition).
 Fresh paired before/after captures retain their actual host temporary directory
-/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/gravity-jvm-output-evidence-1246136878570217781.
+/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/uniform-jvm-output-evidence-1246136878570217781.
 Complete/raw record hashes are
 798b46541e014e196e91c26bda470f0074bd2e546e50e1a6fc22eb4f37e291a3
-for .gravity and
+for .uform and
 c0141e35374c76c54b3cd1510bde5cdee730dc6f9f9a78f30d69c1bfb17af5e0
 for .qst. Source and plan identity and all five emitted-file hashes recompute;
 real javac/JAR/java products and the existing source, path, integrity and
@@ -254,7 +254,7 @@ CREATE_NEW refusals remain. No private manifest admission or publication runs.
 The fresh exact-b30 composition is recorded in
 [the shared composition evidence](c-compile-sequencing-evidence.md#four-slice-macro-main-composition).
 Paired JVM records preserve actual host directory
-/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/gravity-jvm-output-evidence-5803085413034590558.
+/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/uniform-jvm-output-evidence-5803085413034590558.
 Complete/raw hashes are
 8ff74603e299689142b7e0e48b57a8df5f39a03d8fc8dbd4a205d9daf3837a76
 and 2e7b661cf982262b0e2321595d13bf7b9757bea5dd581df43192cf98438f7ac1.
@@ -266,7 +266,7 @@ path, mode, pin, native authority record or file field is normalized.
 The fresh exact-58dec composition is recorded in
 [the shared evidence](c-compile-sequencing-evidence.md#five-slice-metadata-main-composition).
 Actual paired host directory is
-/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/gravity-jvm-output-evidence-18139367169518934292.
+/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/uniform-jvm-output-evidence-18139367169518934292.
 Complete/raw hashes are
 58d34b2af35d1beef96f2767dc4bc265113073c2cbc7e00095273274955a1145
 and 6a441c5b30b02c2871355c9ec19bb5f72ea66ff279a1be546681aad48a63dd18.

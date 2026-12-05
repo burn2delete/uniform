@@ -23,7 +23,7 @@ compile-time and runtime contract for controlling model and tool behavior.
   budget, taint rules, policy, and deployment grants.
 - Prompt roles and provenance must be preserved.
 - Model output is tainted until validated for a specific sink.
-- Generated Gravity code must pass ordinary macro, type, effect, capability,
+- Generated Uniform code must pass ordinary macro, type, effect, capability,
   safety, package, and profile checks before execution.
 - Nondeterminism must be recorded according to replay or audit policy.
 - Secrets must not be exposed to prompts, tools, logs, or model providers without
@@ -176,17 +176,17 @@ agent artifact id, capability, policy, human-review requirement, and replay mode
 
 ## Rejected Designs
 
-Gravity rejects prompts as authority boundaries.
+Uniform rejects prompts as authority boundaries.
 
-Gravity rejects model outputs as trusted values without validation.
+Uniform rejects model outputs as trusted values without validation.
 
-Gravity rejects implicit tool grants.
+Uniform rejects implicit tool grants.
 
-Gravity rejects generated code that bypasses compiler checks.
+Uniform rejects generated code that bypasses compiler checks.
 
-Gravity rejects replay-required agent behavior without replay artifacts.
+Uniform rejects replay-required agent behavior without replay artifacts.
 
-Gravity rejects exposing secrets to models or tools by default.
+Uniform rejects exposing secrets to models or tools by default.
 
 ## Conformance Criteria
 

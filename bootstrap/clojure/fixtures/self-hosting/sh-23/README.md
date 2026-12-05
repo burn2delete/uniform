@@ -3,9 +3,9 @@
 These co-canonical fixtures exercise the fixed, offline bootstrap dependency
 graph and deterministic component plan owned by the SH-23 leaf.
 
-- `accepted/hermetic-builds.gravity` and `.qst` provide the same valid build
+- `accepted/hermetic-builds.uform` and `.qst` provide the same valid build
   under two physical checkout roots.
-- `rejected/invalid-hermetic-builds.gravity` and `.qst` isolate project,
+- `rejected/invalid-hermetic-builds.uform` and `.qst` isolate project,
   lockfile, authority, environment, target, lineage, library, and graph
   failures.
 

@@ -5,9 +5,9 @@
 D1/D2/D3/D6/D8/D9, C1/C2/C3/C4/C14/C15, T1/T2/T3, BOOT8
 and TEST2 govern this extraction. Move the seven remaining existing native C15
 fixture-diagnostic, artifact/proof projection, failure payload, override
-validation and source/file assembly bodies into gravity.diagnostics. Preserve
+validation and source/file assembly bodies into uniform.diagnostics. Preserve
 the twelve existing stage APIs and their whole bodies, including native
-validation and the current Gravity private-record construction/binding path.
+validation and the current Uniform private-record construction/binding path.
 Keep the C15 facade, configuration and dynamic operation interposition.
 
 The public native APIs are native-fixture-diagnostics, native-artifact-base,
@@ -27,7 +27,7 @@ dependencies, not authenticated callback/provider interfaces.
 ## Evidence obligations
 
 Clean baseline f0f427b96a11c1959ccfcb6a7bcf953a6710a1fa, tree
-01e1dca28949e55c402e755432e0921d3789b757, reads actual .gravity/.qst
+01e1dca28949e55c402e755432e0921d3789b757, reads actual .uform/.qst
 files and emits two native artifacts. Per spelling it rejects thirteen altered
 artifacts and nine override requests. Sixty native failure payloads retain
 field precedence and unavailable context. Full source/module/parent/artifact,
@@ -38,12 +38,12 @@ clean identities are retained. Original raw SHA-256 is
 The C14 parent is the existing native unit fixture, not authenticated upstream
 input. Coherent altered diagnostic IDs are recomputed only to exercise native
 structural refusals; they grant no source identity or publication authority.
-Original native tests pass 14/288. Existing current Gravity C15 compilation,
+Original native tests pass 14/288. Existing current Uniform C15 compilation,
 private binding and actual rejection controls pass 8/198.
 
 Require full raw/parsed before/after equality, seven-body/four-wrapper and
 twelve-original-body conservation, adversarial late-operation/refusal tests,
-affected Gravity/native controls, language/ownership, lint and contract checks.
+affected Uniform/native controls, language/ownership, lint and contract checks.
 Independent exact-source review, own CI/artifact audit and immediate clean
 current-main preflight remain required.
 
@@ -68,9 +68,9 @@ Independent observations run in clean source
 da024bc1cc2c99872d1d7be57dacd13108dc4943, whose complete native C15 and
 Diagnostics sources are proven identical to baseline f0. They confirm the
 original file/override/fixture/nested-failure evaluation order with Bootstrap
-unloaded. Existing current Gravity C15 compilation, private binding and actual
+unloaded. Existing current Uniform C15 compilation, private binding and actual
 rejection tests, nineteen-API metadata checks and six port controls pass
-15/260 in the existing gravity.diagnostics-test namespace. No original
+15/260 in the existing uniform.diagnostics-test namespace. No original
 private source verifier or native predicate is replaced or weakened.
 
 Initially the six port controls were placed in the legacy C15 component's
@@ -144,5 +144,5 @@ No genuine C14/Core/source authentication, proof/certificate/provider trust,
 capability grants, profile/target legality, performance, migration, release,
 self-hosting or seed retirement is established. Held broker/factory/private
 JVM/package/release/default frozen Reader/Attempt30 routes remain untouched.
-No shared ownership/registry/map, CI, Gravity source, dormant harness or frozen
+No shared ownership/registry/map, CI, Uniform source, dormant harness or frozen
 47-path candidate source is edited by this slice.

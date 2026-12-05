@@ -1,4 +1,0 @@
-(ns runtime.r1-failure
-  (:profile :native)
-  (:target :jvm)
-  (:metadata {:runtime {:selection {:fail :r1-failure}}}))

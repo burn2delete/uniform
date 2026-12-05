@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D080
  :date "2026-06-25"
  :status :complete
  :capability :c1-compiler-architecture-document-coverage
- :command "clojure -M:gravity compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity"
- :artifact-kind :gravity/stage0-c1-compiler-architecture-artifact
+ :command "clojure -M:uniform compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform"
+ :artifact-kind :uniform/stage0-c1-compiler-architecture-artifact
  :artifact-hash "sha256:626fda5148cf8db9ce7ab5dac84d6758cabc8abc74708b69a6cb002f5b0ad30a"
  :summary {:pipeline-stages 19
            :pass-contracts 19
@@ -21,14 +21,14 @@
                        "docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md"
                        "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"
                        "docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-pipeline-order.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-pass-contract.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-evidence-drop.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-unchecked-backend.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c1-domain-anchor.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-manifest-gap.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c1-self-host.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-pipeline-order.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-pass-contract.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-evidence-drop.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-unchecked-backend.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c1-domain-anchor.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-manifest-gap.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c1-self-host.uform"]
  :diagnostic-ids ["C1-PIPELINE"
                   "C1-PASS-CONTRACT"
                   "C1-EVIDENCE-DROP"
@@ -49,12 +49,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 56 tests containing 2952 assertions. 0 failures, 0 errors."
                :rejected-fixtures 791}
-              {:command "clojure -M:gravity compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity"
+              {:command "clojure -M:uniform compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform"
                :result :accepted
                :artifact-hash "sha256:626fda5148cf8db9ce7ab5dac84d6758cabc8abc74708b69a6cb002f5b0ad30a"}
               {:command "clojure -M -e '(doseq [path (sort (map str (file-seq (clojure.java.io/file \"docs/artifacts/phase-06/compiler\"))))] (when (.endsWith path \".edn\") (read-string (slurp path))))'"
                :result "parsed 10 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

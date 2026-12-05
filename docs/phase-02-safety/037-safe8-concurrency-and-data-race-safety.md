@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Safe Gravity forbids data races and unmodeled concurrent mutation. Concurrency is
+Safe Uniform forbids data races and unmodeled concurrent mutation. Concurrency is
 allowed through ownership transfer, immutable sharing, synchronization types,
 atomics, actors, channels, structured tasks, workflow runtimes, and provider
 contracts whose behavior is declared and checked.
@@ -203,18 +203,18 @@ target.
 
 ## Rejected Designs
 
-Gravity rejects data races in safe code.
+Uniform rejects data races in safe code.
 
-Gravity rejects "thread-safe by convention" APIs without synchronization
+Uniform rejects "thread-safe by convention" APIs without synchronization
 metadata.
 
-Gravity rejects atomics whose order is hidden in backend defaults.
+Uniform rejects atomics whose order is hidden in backend defaults.
 
-Gravity rejects detached task capture of borrowed mutable state.
+Uniform rejects detached task capture of borrowed mutable state.
 
-Gravity rejects backend lowering that weakens synchronization.
+Uniform rejects backend lowering that weakens synchronization.
 
-Gravity rejects workflow concurrency that cannot be replayed.
+Uniform rejects workflow concurrency that cannot be replayed.
 
 ## Conformance Criteria
 

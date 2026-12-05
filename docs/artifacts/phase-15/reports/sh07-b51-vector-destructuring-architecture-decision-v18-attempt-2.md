@@ -27,7 +27,7 @@ The rejection identified six exact defects, all corrected here:
 4. legacy-v16 equivalence had no complete key set, mapping, normalization, or
    empty-delta comparison;
 5. the whole-file B47 pin was impossible once C adds v18 code to
-   `checked_core.gravity`;
+   `checked_core.uform`;
 6. predecessor authority and outcome ids were circular because all were
    assigned to one Tier-0 level.
 
@@ -80,47 +80,47 @@ other V18 fact. V18 performs a complete independent pass and fails closed.
 Only these new v18 domains are introduced:
 
 ```text
-:gravity/sh07-b51-adapter-request-v18
-:gravity/sh07-b51-predecessor-executable-closure-v18
-:gravity/sh07-b51-predecessor-contract-v18
-:gravity/sh07-b51-predecessor-outcome-semantic-v18
-:gravity/sh07-b51-predecessor-observation-v18
-:gravity/sh07-b51-predecessor-authority-v18
-:gravity/sh07-b51-canonical-template-v18
-:gravity/sh07-b51-resolved-core-v18
-:gravity/sh07-b51-canonical-core-artifact-v18
-:gravity/sh07-b51-core-artifact-v18
-:gravity/sh07-b51-product-node-v18
-:gravity/sh07-b51-binding-slot-v18
-:gravity/sh07-b51-binding-extraction-v18
-:gravity/sh07-b51-slot-extraction-transcript-v18
-:gravity/sh07-b51-core-identity-v18
-:gravity/sh07-b51-provenance-binding-v18
-:gravity/sh07-b51-independent-verifier-binding-v18
-:gravity/sh07-b51-final-artifact-binding-v18
-:gravity/sh07-b51-legacy-v16-equivalence-v18
-:gravity/sh07-b51-c6-diagnostic-v18
+:uniform/sh07-b51-adapter-request-v18
+:uniform/sh07-b51-predecessor-executable-closure-v18
+:uniform/sh07-b51-predecessor-contract-v18
+:uniform/sh07-b51-predecessor-outcome-semantic-v18
+:uniform/sh07-b51-predecessor-observation-v18
+:uniform/sh07-b51-predecessor-authority-v18
+:uniform/sh07-b51-canonical-template-v18
+:uniform/sh07-b51-resolved-core-v18
+:uniform/sh07-b51-canonical-core-artifact-v18
+:uniform/sh07-b51-core-artifact-v18
+:uniform/sh07-b51-product-node-v18
+:uniform/sh07-b51-binding-slot-v18
+:uniform/sh07-b51-binding-extraction-v18
+:uniform/sh07-b51-slot-extraction-transcript-v18
+:uniform/sh07-b51-core-identity-v18
+:uniform/sh07-b51-provenance-binding-v18
+:uniform/sh07-b51-independent-verifier-binding-v18
+:uniform/sh07-b51-final-artifact-binding-v18
+:uniform/sh07-b51-legacy-v16-equivalence-v18
+:uniform/sh07-b51-c6-diagnostic-v18
 ```
 
 The following existing B47 names have distinct roles and must never be
 interchanged:
 
 ```text
-:gravity/sh07-b47-canonical-core-v16
+:uniform/sh07-b47-canonical-core-v16
   semantic identity-preimage domain only
-:gravity/sh07-canonical-core-artifact
+:uniform/sh07-canonical-core-artifact
   actual canonical core artifact kind emitted by B47
-:gravity/sh07-core-artifact
+:uniform/sh07-core-artifact
   actual B47 wrapper artifact kind, when the outer route supplies one
-:gravity/sh07-to-c6-core-products-v16
+:uniform/sh07-to-c6-core-products-v16
   B47 adapter contract
 ```
 
 An accepted predecessor records the actual core kind and optional wrapper kind
-separately, and records `:gravity/sh07-b47-canonical-core-v16` only as the
+separately, and records `:uniform/sh07-b47-canonical-core-v16` only as the
 semantic identity-preimage domain. The v18 output kind is the literal
-`:gravity/sh07-b51-canonical-core-artifact-v18`; its optional outer wrapper is
-the literal `:gravity/sh07-b51-core-artifact-v18`. No v16 or v17 alias is a
+`:uniform/sh07-b51-canonical-core-artifact-v18`; its optional outer wrapper is
+the literal `:uniform/sh07-b51-core-artifact-v18`. No v16 or v17 alias is a
 v18 output.
 
 ## Exact authenticated carrier
@@ -128,7 +128,7 @@ v18 output.
 The v18 adapter request is a closed map with exactly these keys:
 
 ```text
-{:artifact :gravity/sh07-b51-adapter-request-v18
+{:artifact :uniform/sh07-b51-adapter-request-v18
  :schema-version 18
  :authenticated-sh06-request <exact schema-15 request>
  :authenticated-sh06-verification-report <exact fresh report>
@@ -145,11 +145,11 @@ The coordinator may invoke the frozen B47 entrypoint and transport its exact
 return value mechanically. It may not select a fixture, create a request,
 rewrite forms or bindings, classify a result, fabricate a v16 artifact, alter
 a diagnostic, or manufacture any digest, slot, extraction, expected map, or
-semantic id. The Gravity core emits digest requests for every derived id; the
+semantic id. The Uniform core emits digest requests for every derived id; the
 host resolves only those exact requests.
 
 The raw B47 return and its complete artifact/report or diagnostic are retained
-in `:gravity/sh07-b51-predecessor-observation-v18`. They are physical facts
+in `:uniform/sh07-b51-predecessor-observation-v18`. They are physical facts
 and are bound at Tier 4. The semantic outcome projection is a separate
 own-id-free record computed from the authenticated request and the actual
 return value.
@@ -171,11 +171,11 @@ form the only roots:
 The immutable executable closure record is:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-executable-closure-v18
+{:domain :uniform/sh07-b51-predecessor-executable-closure-v18
  :schema-version 18
  :base-commit "3d7d4b532176841a45db71fa3ca37f7300d2d2c8"
  :source-relative-path
- "bootstrap/gravity/src/gravity/checked_core.gravity"
+ "bootstrap/uniform/src/uniform/checked_core.uform"
  :roots ['sh07-build-core-template
           'sh07-verify-core-template
           'sh07-verify-core-resolved]
@@ -234,7 +234,7 @@ the summary-of-hashes carrier above is evidence for, but is not itself, the
 descriptor preimage.
 
 ```text
-{:domain :gravity/sh07-b47-v16-executable-closure-v1
+{:domain :uniform/sh07-b47-v16-executable-closure-v1
  :roots ['sh07-build-core-template
          'sh07-verify-core-template
          'sh07-verify-core-resolved]
@@ -321,13 +321,13 @@ in the Tier-4 provenance record. The contract carrier also retains the exact
 B47 adapter contract fields:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-contract-v18
+{:domain :uniform/sh07-b51-predecessor-contract-v18
  :schema-version 18
- :adapter-contract :gravity/sh07-to-c6-core-products-v16
- :identity-preimage-domain :gravity/sh07-b47-canonical-core-v16
- :actual-core-artifact-kind :gravity/sh07-canonical-core-artifact
- :actual-wrapper-artifact-kind :gravity/sh07-core-artifact
- :request-artifact :gravity/sh07-authenticated-sh06-core-request
+ :adapter-contract :uniform/sh07-to-c6-core-products-v16
+ :identity-preimage-domain :uniform/sh07-b47-canonical-core-v16
+ :actual-core-artifact-kind :uniform/sh07-canonical-core-artifact
+ :actual-wrapper-artifact-kind :uniform/sh07-core-artifact
+ :request-artifact :uniform/sh07-authenticated-sh06-core-request
  :request-schema-version 15
  :lowering-rule :sh07-b47-function-call-recursion-products
  :entrypoints ['sh07-build-core-template
@@ -375,9 +375,9 @@ id are semantic. A field is never silently renamed or sanitized.
 The same-request semantic binding is a closed 0a record:
 
 ```text
-{:domain :gravity/sh07-b51-same-request-binding-v18
+{:domain :uniform/sh07-b51-same-request-binding-v18
  :schema-version 18
- :request-artifact :gravity/sh07-authenticated-sh06-core-request
+ :request-artifact :uniform/sh07-authenticated-sh06-core-request
  :request-schema-version 15
  :request-semantic-id digest-id
  :projection-binding digest-id
@@ -394,7 +394,7 @@ artifact, report, path, session, slot, extraction, verifier, or final id.
 The raw observation is a separate closed physical record:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-observation-v18
+{:domain :uniform/sh07-b51-predecessor-observation-v18
  :schema-version 18
  :same-request-binding-id digest-id
  :invocation-id opaque-physical-id
@@ -421,22 +421,22 @@ Its own-id-free preimage is exactly one of the following maps:
 
 ```text
 ;; accepted branch
-{:domain :gravity/sh07-b51-predecessor-outcome-semantic-v18
+{:domain :uniform/sh07-b51-predecessor-outcome-semantic-v18
  :schema-version 18
  :outcome-kind :legacy-v16-accepted
  :status :accepted
  :same-request-semantic-id digest-id
  :implementation-semantic-id digest-id
  :contract-semantic-id digest-id
- :identity-preimage-domain :gravity/sh07-b47-canonical-core-v16
- :actual-core-artifact-kind :gravity/sh07-canonical-core-artifact
- :actual-wrapper-artifact-kind :gravity/sh07-core-artifact | nil
+ :identity-preimage-domain :uniform/sh07-b47-canonical-core-v16
+ :actual-core-artifact-kind :uniform/sh07-canonical-core-artifact
+ :actual-wrapper-artifact-kind :uniform/sh07-core-artifact | nil
  :v16-semantic-artifact-id digest-id
  :v16-verification-semantic-id digest-id
  :authorization :legacy-v16-equivalence}
 
 ;; rejected vector-frontier branch
-{:domain :gravity/sh07-b51-predecessor-outcome-semantic-v18
+{:domain :uniform/sh07-b51-predecessor-outcome-semantic-v18
  :schema-version 18
  :outcome-kind :b51-vector-frontier-rejected
  :status :rejected
@@ -507,7 +507,7 @@ enter Tier 4. This is a closed DAG, not an eighth semantic tier.
 The neutral authority record is:
 
 ```text
-{:domain :gravity/sh07-b51-predecessor-authority-v18
+{:domain :uniform/sh07-b51-predecessor-authority-v18
  :schema-version 18
  :tier 0
  :subtier :0c
@@ -555,10 +555,10 @@ or an out-of-order product is `C6-VERIFY`.
 
 ### Canonical template schema
 
-`:gravity/sh07-b51-canonical-template-v18` is a closed map with exactly:
+`:uniform/sh07-b51-canonical-template-v18` is a closed map with exactly:
 
 ```text
-{:artifact :gravity/sh07-b51-canonical-template-v18
+{:artifact :uniform/sh07-b51-canonical-template-v18
  :schema-version 18
  :adapter-request-id digest-id
  :same-request-binding-id digest-id
@@ -613,12 +613,12 @@ or an out-of-order product is `C6-VERIFY`.
 
 ### Resolved core schema
 
-`:gravity/sh07-b51-resolved-core-v18` is the same closed product set after all
+`:uniform/sh07-b51-resolved-core-v18` is the same closed product set after all
 digest references resolve, with exactly these additional identity fields and
 no request fields:
 
 ```text
-{:artifact :gravity/sh07-b51-resolved-core-v18
+{:artifact :uniform/sh07-b51-resolved-core-v18
  :schema-version 18
  :template-id digest-id
  :adapter-request-id digest-id
@@ -676,14 +676,14 @@ Tier 3 and excludes Tier 4-6 data.
 
 ### Canonical output artifact schema
 
-The literal output kind is `:gravity/sh07-b51-canonical-core-artifact-v18`.
+The literal output kind is `:uniform/sh07-b51-canonical-core-artifact-v18`.
 The output artifact is a closed map with exactly:
 
 ```text
-{:artifact :gravity/sh07-b51-canonical-core-artifact-v18
+{:artifact :uniform/sh07-b51-canonical-core-artifact-v18
  :schema-version 18
  :status :accepted
- :artifact-kind :gravity/sh07-b51-canonical-core-artifact-v18
+ :artifact-kind :uniform/sh07-b51-canonical-core-artifact-v18
  :task "SH-07-B51"
  :semantic-identity-id digest-id
  :provenance-binding-id digest-id
@@ -740,18 +740,18 @@ The output artifact is a closed map with exactly:
 The optional outer wrapper is also closed:
 
 ```text
-{:kind :gravity/sh07-b51-core-artifact-v18
+{:kind :uniform/sh07-b51-core-artifact-v18
  :schema-version 18
  :status :accepted
  :slice :SH-07
  :task "SH-07-B51"
- :artifact-kind :gravity/sh07-b51-canonical-core-artifact-v18
+ :artifact-kind :uniform/sh07-b51-canonical-core-artifact-v18
  :artifact-id digest-id
  :canonical-core-artifact <exact output artifact>
  :provenance {:binding-id digest-id}
- :pass {:name :c6-gravity-core-lowering-b51-v18
+ :pass {:name :c6-uniform-core-lowering-b51-v18
         :input :authenticated-sh06-resolution
-        :output :gravity/sh07-b51-canonical-core-artifact-v18}
+        :output :uniform/sh07-b51-canonical-core-artifact-v18}
  :execution-boundary <closed ownership record>
  :downstream-fact-statuses {:C7 :pending :C8 :pending :C9 :pending :C10 :pending}
  :pending-lowering-families vector
@@ -793,7 +793,7 @@ arity, or partial commit emits `L2-RECUR-TARGET` or `C6-EVAL-ORDER`.
 The closed slot schema is:
 
 ```text
-{:schema :gravity/sh07-b51-binding-slot-v18
+{:schema :uniform/sh07-b51-binding-slot-v18
  :slot-id digest-id
  :predecessor-authority-id digest-id
  :global-slot-ordinal nonnegative-integer
@@ -824,7 +824,7 @@ The closed slot schema is:
 The extraction schema is:
 
 ```text
-{:schema :gravity/sh07-b51-binding-extraction-v18
+{:schema :uniform/sh07-b51-binding-extraction-v18
  :extraction-id digest-id
  :predecessor-authority-id digest-id
  :global-ordinal nonnegative-integer
@@ -858,14 +858,14 @@ not contain their own or descendant requests/results.
 ## Legacy v16 equivalence
 
 An accepted predecessor emits exactly one closed
-`:gravity/sh07-b51-legacy-v16-equivalence-v18` record:
+`:uniform/sh07-b51-legacy-v16-equivalence-v18` record:
 
 ```text
-{:domain :gravity/sh07-b51-legacy-v16-equivalence-v18
+{:domain :uniform/sh07-b51-legacy-v16-equivalence-v18
  :schema-version 18
- :legacy-artifact-kind :gravity/sh07-canonical-core-artifact
- :legacy-wrapper-kind :gravity/sh07-core-artifact | nil
- :legacy-identity-preimage-domain :gravity/sh07-b47-canonical-core-v16
+ :legacy-artifact-kind :uniform/sh07-canonical-core-artifact
+ :legacy-wrapper-kind :uniform/sh07-core-artifact | nil
+ :legacy-identity-preimage-domain :uniform/sh07-b47-canonical-core-v16
  :same-request-semantic-id digest-id
  :predecessor-outcome-semantic-id digest-id
  :v16-semantic-projection-id digest-id
@@ -897,9 +897,9 @@ an ordinal shorthand):
 ```
 
 The artifact identity normalization is also closed and literal:
-`:artifact-kind` is `:gravity/sh07-canonical-core-artifact`, `:schema-version`
+`:artifact-kind` is `:uniform/sh07-canonical-core-artifact`, `:schema-version`
 is `16`, and `:identity-preimage-domain` is
-`:gravity/sh07-b47-canonical-core-v16`. The derived `:artifact-id` and
+`:uniform/sh07-b47-canonical-core-v16`. The derived `:artifact-id` and
 `:provenance-binding-id`, complete `:provenance`, diagnostics, source paths,
 and transport/session fields are not semantic projection fields. `:module`,
 `:lineage`, and `:projection-binding` are retained after the existing
@@ -913,7 +913,7 @@ contains `{:v16-path [k] :v18-path [k]
 :normalization :resolved-v16-semantic}`; for every nested vector/map it
 recursively records every leaf path in canonical map-key/vector order. The
 mapping is closed and has no wildcard path. The normalizer unwraps the B47
-wrapper, selects the actual `:gravity/sh07-canonical-core-artifact`, resolves
+wrapper, selects the actual `:uniform/sh07-canonical-core-artifact`, resolves
 every controlled reference, and emits the exact normalized key vector above.
 
 The v18 compatibility projection contains exactly the mapped v16 keys and
@@ -932,7 +932,7 @@ extension and do not alter the v16 view.
 Tier 0 uses the 0a/0b/0c/0d handshake above. Tier 1 contains slot and
 extraction ids. Tier 2 contains the complete ordered slot/extraction
 transcript, ordinal reconstruction, visibility, checks, publications, and
-recur mappings. Tier 3 `:gravity/sh07-b51-core-identity-v18` contains the
+recur mappings. Tier 3 `:uniform/sh07-b51-core-identity-v18` contains the
 neutral authority, all resolved semantic products, v18 adapter/domain/schema,
 and origins with physical fields removed. Tier 4 contains the semantic id,
 physical project root/checkout/source paths, exact bytes, B47 observation,
@@ -943,7 +943,7 @@ artifact binding and literal output kind.
 Every preimage has a closed key set, dense ordinal, literal domain/schema, and
 ancestor-only references. Deleting, inserting, duplicating, reordering,
 substituting, or adding self/descendant/cross-tier edges fails `C6-VERIFY`.
-Semantic ids for byte-identical `.gravity`/`.qst` fixtures are equal while
+Semantic ids for byte-identical `.uform`/`.qst` fixtures are equal while
 their physical provenance ids differ. Paths and diagnostic payloads never
 enter Tier 0-3 semantic preimages.
 
@@ -986,7 +986,7 @@ allocation. Stable diagnostics are `C6-CORE-SHAPE`, `C6-LOWERING-GAP`,
 `L2-RECUR-TARGET`, and `C6-VERIFY`. The original B47 frontier diagnostic is
 transported unchanged; it is not sanitized or relabeled.
 
-Evidence must include byte-identical `.gravity`/`.qst` pairs for accepted
+Evidence must include byte-identical `.uform`/`.qst` pairs for accepted
 legacy simple-symbol programs (B47/V18 exact empty delta), rejected-frontier
 vector `let`/`loop` programs accepted only by V18, nested/empty/wildcard
 patterns, runtime non-vector and wrong-width failures, successful and failing
@@ -1007,7 +1007,7 @@ over M:
 M -> C (sh-core v18 semantics, products, verifier) -> H (coordinator)
 ```
 
-C may add disjoint v18 definitions to `checked_core.gravity` and paired
+C may add disjoint v18 definitions to `checked_core.uform` and paired
 fixtures/tests. C must not change the measured B47 298-function closure or the
 three contract forms; its own combined source receives fresh whole-file v18
 source-byte, source-hash, plan, and function pins in H. Those fresh pins are

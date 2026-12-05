@@ -95,7 +95,7 @@
   },
   "provider_conformance_report": {
     "status": ":passed",
-    "suite": ":gravity.conformance/memory-arena"
+    "suite": ":uniform.conformance/memory-arena"
   },
   "provider_declaration": {
     "allocation": {

@@ -11,7 +11,7 @@ It does not rewrite that immutable record or change the integrated code.
 The terminal record claims that this command exited zero:
 
 ```text
-clojure -M:test --namespace gravity.compiler-pass-manifest-test
+clojure -M:test --namespace uniform.compiler-pass-manifest-test
 ```
 
 Exact replay on integrated main exits one because the SH-01 self-hosting runner
@@ -27,7 +27,7 @@ The standalone Clojure test was run through `clojure.test` with the repository
 source and test paths:
 
 ```text
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote clojure.test) (quote gravity.compiler-pass-manifest-test)) (let [r (clojure.test/run-tests (quote gravity.compiler-pass-manifest-test))] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))'
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote clojure.test) (quote uniform.compiler-pass-manifest-test)) (let [r (clojure.test/run-tests (quote uniform.compiler-pass-manifest-test))] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))'
 ```
 
 That command exits zero after 2 tests and 35 assertions with no failures or

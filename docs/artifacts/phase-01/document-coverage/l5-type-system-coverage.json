@@ -9,7 +9,7 @@
         "dynamic boundaries",
         "ownership/resource facts"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/typed/accepted-typed-effected-core.uform"
     }
   ],
   "document": "L5",
@@ -17,27 +17,27 @@
   "rejected": [
     {
       "diagnostic": "L5-ANNOTATION-REQUIRED",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-annotation-required.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-annotation-required.uform"
     },
     {
       "diagnostic": "L5-CAST-UNSAFE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-cast-unsafe.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-cast-unsafe.uform"
     },
     {
       "diagnostic": "L5-UNINIT-READ",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-uninit-read.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-uninit-read.uform"
     },
     {
       "diagnostic": "L5-LINEAR-DUP",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-linear-dup.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-linear-dup.uform"
     },
     {
       "diagnostic": "L5-SCHEMA-WEAKEN",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-schema-weaken.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-schema-weaken.uform"
     },
     {
       "diagnostic": "L5-LATENT-EFFECT-MISSING",
-      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-latent-effect-missing.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l5/rejected-latent-effect-missing.uform"
     }
   ]
 }

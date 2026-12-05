@@ -10,7 +10,7 @@
  :CI :pending,
  :kind :vector-rest-metadata-draft-publication,
  :changed-paths
- ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+ ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
   "specs/accounting-removal/vector-rest-metadata-preservation.edn"
   "specs/accounting-removal/vector-rest-metadata-preservation.md"],
  :metadata-equivalence :HELD-unchanged,

@@ -28,8 +28,8 @@
     "specs/sh-family-crosswalk/resolution-runtime-source-version.edn"}}},
  :native-entries
  {:module-owners
-  ["bootstrap/clojure/src/gravity/source_interface_header.clj"
-   "bootstrap/clojure/test/gravity/source_interface_header_test.clj"],
+  ["bootstrap/clojure/src/uniform/source_interface_header.clj"
+   "bootstrap/clojure/test/uniform/source_interface_header_test.clj"],
   :reserved-leaf-modules ["source-interface-header"]},
  :native-source-ownership
  {:commit "3cd79ed80a3c3808f0471dfbbf68dab8ca3a0aa4",
@@ -37,10 +37,10 @@
   "a6348c6b187c94df3f482d04c60460aabdeea048845e8573438a109105a141af"},
  :added-entries
  {:production-helper-associations
-  "bootstrap/clojure/src/gravity/resolution.clj",
-  :module-owners "bootstrap/clojure/src/gravity/resolution.clj",
+  "bootstrap/clojure/src/uniform/resolution.clj",
+  :module-owners "bootstrap/clojure/src/uniform/resolution.clj",
   :standalone-test-owners
-  "bootstrap/clojure/test/gravity/resolution/pipeline_test.clj"},
+  "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj"},
  :status :pending-independent-affected-composition-review,
  :kind :resolution-runtime-pr574-source-composition,
  :source-file

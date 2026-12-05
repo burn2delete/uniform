@@ -71,9 +71,9 @@
  :current-validation
  {:focused-reconciliation-tests {:command "clojure -M tools/requirement_reconciliation_test.clj" :exit 0 :tests 31 :assertions 270 :failures 0 :errors 0}
   :complete-source-and-evidence-audit {:command "clojure -M tools/requirement_reconciliation.clj --check" :exit 0 :source-documents 245 :source-occurrences 19962 :source-facets 29177 :proposed-requirements 1231 :denominator-ready false :overall-rate nil}
-  :canonical-documents {:command "clojure -M tools/validate_gravity_docs.clj" :exit 0 :documents 240 :phase-indexes 19}
+  :canonical-documents {:command "clojure -M tools/validate_uniform_docs.clj" :exit 0 :documents 240 :phase-indexes 19}
   :full-language-roadmap {:command "clojure -M tools/validate_full_language_roadmap.clj" :exit 0 :authority :non-authoritative}
-  :language-boundary {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test" :exit 0 :tests 6 :assertions 11}
+  :language-boundary {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test" :exit 0 :tests 6 :assertions 11}
   :workstream-governance {:command "clojure -M tools/validate_workstream_governance.clj" :exit 0 :workstreams 185}
   :diff-check {:command "git diff --check" :exit 0}}
  :std3-lineage-record-digest "a6780e4a2514b65d84d84f003b4eb582f5dd66866dc461915ebe72e40885cf7e"

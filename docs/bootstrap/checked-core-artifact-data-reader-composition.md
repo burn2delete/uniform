@@ -10,7 +10,7 @@ c0dd7dfe22fa504c8d187114fb077810c8694495. The incoming products source is
 already on main; products integration remains a separate condition.
 
 A normal merge brings the actual Reader delta and prerequisite reports without
-conflicts. Core stage/test, Gravity Core source and SH-07 components 885-909 are
+conflicts. Core stage/test, Uniform Core source and SH-07 components 885-909 are
 byte-conserved from the retained source. There is no reconcile implementation,
 seed-map, pin, shared CI, guard or watchdog change. The stage remains 50 public
 APIs and four private helpers, all admission:none.
@@ -45,7 +45,7 @@ with scale 2 and unscaled value 125, retaining the complete canonical identity
 preimage. Its existing noncanonical-view warning remains; this view cannot be
 used as authenticated canonical Core.
 
-The current Gravity Core plan is compiled at the consumer and executes the
+The current Uniform Core plan is compiled at the consumer and executes the
 actual request with schema version changed to 999. It returns a rejected
 request-shape result. Both stage diagnostic constructors emit C6-VERIFY and
 preserve the original actual source path. The raising constructor retains
@@ -82,7 +82,7 @@ paths. They are provenance observations, not portable golden values or proof
 of admission. The complete input witnesses remain with the retained development
 artifacts; no input file changed during consumption.
 
-| Input | .gravity SHA-256 | .qst SHA-256 |
+| Input | .uform SHA-256 | .qst SHA-256 |
 | --- | --- | --- |
 | request | sha256:3ea5619663a9b6980c2d3c252333fd4489490263477c72c28a4d081fb7c54798 | sha256:dde3a17e90ecc29f233c03467a3f3e2da8dd0e7497ab4f29dc40c30bfe94ba93 |
 | resolved | sha256:283f9bb3954d1d7f6d44d74d8a93bdeb535eb87a44fddbf7459da68b9ab2dd43 | sha256:1cb806649a17e889c0970157ab9b52cf35a512c793e78acec80120a4b49f5702 |

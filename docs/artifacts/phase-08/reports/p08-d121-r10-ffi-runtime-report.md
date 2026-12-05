@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R10 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity`
-- rejected `runtime-r10-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform`
+- rejected `runtime-r10-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d121-r10-ffi-runtime-proof.edn`
 
 The `runtime-r10-document` command emits
-`:gravity/stage0-r10-ffi-runtime-document-artifact` from the current P08-T05
+`:uniform/stage0-r10-ffi-runtime-document-artifact` from the current P08-T05
 AI/REPL/FFI/capability runtime artifact. It records R10 requirements coverage,
 rejected-design coverage, conformance criteria coverage, an R10 diagnostic
 stream, document-specific results, and capability-based proof.
@@ -26,7 +26,7 @@ stream, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
+clojure -M:uniform runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
 ```
 
 Artifact hash:

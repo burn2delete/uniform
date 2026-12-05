@@ -51,7 +51,7 @@ remain nonpasses; this move makes no Resolution performance claim.
 ## Unsupported boundaries
 
 Fixed text is reference fixture data. Emitting it does not compile arbitrary
-Gravity or target code, validate canonical target grammar, accept verified
+Uniform or target code, validate canonical target grammar, accept verified
 MIR/domain IR, execute a backend or confer profile, effect, capability, proof,
 publication or certificate authority. Complete, checked, permission and
 policy labels inside fixture text remain data. Query migration SQL is an

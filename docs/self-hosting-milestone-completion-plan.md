@@ -92,10 +92,10 @@ compiler interfaces and direct tests:
 Before marking any SH-03 or later milestone complete:
 
 1. Map every numbered requirement and required variant to its owning contract,
-   implementation entrypoint, accepted `.gravity`/`.qst` fixture pair,
+   implementation entrypoint, accepted `.uform`/`.qst` fixture pair,
    rejection-family fixtures, expected artifact/result or diagnostic, and
    actual selected checks. Missing cases are open work, not implicit passes.
-2. Execute the claimed Gravity implementation. Classifying supplied records,
+2. Execute the claimed Uniform implementation. Classifying supplied records,
    emitting a report, interpreting an unrelated host implementation, or
    compiling source without exercising the claimed behavior is insufficient.
 3. Preserve or explicitly transform the pass's required source, origin,
@@ -123,14 +123,14 @@ Preserve existing resource limits and admission requirements for heavy runs.
 ### How to use the check references
 
 Unless an explicit different path is given, test file names below are relative to
-`bootstrap/clojure/test/gravity/self_hosting/`. Their namespace prefix is
-`gravity.self-hosting`; the file stem's underscores become hyphens. They are
+`bootstrap/clojure/test/uniform/self_hosting/`. Their namespace prefix is
+`uniform.self-hosting`; the file stem's underscores become hyphens. They are
 existing starting points, not assertions of exhaustive coverage or low cost.
 Inspect and select the exact vars for the requirement being changed:
 
 ```bash
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --list
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-development-kernel
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --list
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh07-match-lowering-test --exact sh07-b10-quoted-symbol-development-kernel
 git diff --check
 ```
 
@@ -165,7 +165,7 @@ state: 7 complete, 11 partial, 8 queued and 4 blocked.
 | [SH-12](#sh-12---mir-construction-and-verification) | Verified MIR | SH-11 | partial |
 | [SH-13](#sh-13---executable-functions-and-control-flow) | Functions/control through MIR | SH-12 | partial |
 | [SH-14](#sh-14---data-layout-and-allocation) | Data/layout/allocation through MIR | SH-12 | queued |
-| [SH-15](#sh-15---compiler-diagnostics) | Gravity-owned diagnostics | SH-13, SH-14 | partial |
+| [SH-15](#sh-15---compiler-diagnostics) | Uniform-owned diagnostics | SH-13, SH-14 | partial |
 | [SH-16](#sh-16---required-mir-optimization) | Required MIR passes | SH-15 | partial |
 | [SH-17](#sh-17---target-lowering-boundary) | Target-lowering/backend boundary | SH-16 | partial |
 | [SH-18](#sh-18---one-native-target) | Independently executed native program | SH-17 | queued |
@@ -200,10 +200,10 @@ comparison path and its existing backend fixtures, not every Wasm feature.
    baseline and explicit remaining seed boundary.
 
 Checks: the existing exact vars
-`authenticated-binary-integer-comparisons-reach-gravity-b4-wasm`,
+`authenticated-binary-integer-comparisons-reach-uniform-b4-wasm`,
 `authenticated-binary-integer-comparisons-run-real-wasm` and
 `authenticated-binary-integer-comparisons-fail-closed-at-b4` in
-`bootstrap/clojure/test/gravity/bootstrap_test.clj`. Retain accepted unchanged
+`bootstrap/clojure/test/uniform/bootstrap_test.clj`. Retain accepted unchanged
 evidence rather than replaying these expensive checks for this planning change.
 Integration: MIR -> lowering -> backend -> external comparison.
 Stop: retain the accepted bounded baseline; do not reopen it for all targets.
@@ -234,7 +234,7 @@ coordination framework is required for each semantic change.
 ## SH-02 - Reusable authenticated envelopes
 
 Contracts: D9, C18, BOOT8. Owner:
-`bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity`.
+`bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform`.
 
 1. **SH-02.1:** Use one reusable envelope contract at two distinct compiler
    stages, with explicit producer, consumer and artifact schema identities.
@@ -258,7 +258,7 @@ local test or a new envelope version for each development increment.
 ## SH-03 - Bootstrap reader
 
 Contracts: L1, C2, BOOT2, TEST1, TEST2. Owner:
-`bootstrap/gravity/src/gravity/bootstrap/reader.gravity`, with the declared
+`bootstrap/uniform/src/uniform/bootstrap/reader.uform`, with the declared
 L1/C2 reader module and thin seed adapter.
 
 1. **SH-03.1:** Decode the claimed bootstrap source/literals, Unicode and
@@ -271,7 +271,7 @@ L1/C2 reader module and thin seed adapter.
    and resource-bound family with a stable reader diagnostic and span.
 5. **SH-03.5:** Serialize/round-trip source forms and occurrences without
    losing distinctions needed by syntax, resolution and lowering.
-6. **SH-03.6:** Execute the Gravity reader over the declared compiler source
+6. **SH-03.6:** Execute the Uniform reader over the declared compiler source
    subset and compare accepted forms/rejected diagnostics with the stage
    reference; a Clojure reread cannot supply the claimed behavior.
 
@@ -283,7 +283,7 @@ Stop: accepted bootstrap reader, not every future reader extension.
 ## SH-04 - Syntax objects
 
 Contracts: C3, L3, L4, TEST2. Owner:
-`bootstrap/gravity/src/gravity/bootstrap/syntax.gravity` and the declared C3
+`bootstrap/uniform/src/uniform/bootstrap/syntax.uform` and the declared C3
 module; preserve the existing owner/compatibility split.
 
 1. **SH-04.1:** Construct syntax objects from reader occurrences with value,
@@ -297,7 +297,7 @@ module; preserve the existing owner/compatibility split.
 5. **SH-04.5:** Reject broken references, origin cycles, invalid scope/mark
    relations, malformed metadata and over-bound syntax graphs.
 6. **SH-04.6:** Supply real SH-03 -> SH-04 -> SH-05 inputs without host-created
-   syntax facts being mistaken for Gravity construction evidence.
+   syntax facts being mistaken for Uniform construction evidence.
 
 Checks: `sh04_syntax_adapter_test.clj` and affected literal projection cases.
 Integration: reader occurrence transport -> syntax -> macro/resolution.
@@ -306,7 +306,7 @@ Stop: syntax/hygiene/origin construction, not macro execution or type checking.
 ## SH-05 - Bootstrap macroexpansion
 
 Contracts: L4, L12, C4, P3, BOOT3. Owner:
-`bootstrap/gravity/src/gravity/macro.gravity` and the declared C4 engine.
+`bootstrap/uniform/src/uniform/macro.uform` and the declared C4 engine.
 
 1. **SH-05.1:** Expand every macro required by the compiler source closure,
    including recursive expansion to the declared expanded-syntax boundary.
@@ -328,7 +328,7 @@ Stop: required bootstrap macros, not arbitrary plugin/macro ecosystems.
 ## SH-06 - Namespace and binding resolution
 
 Contracts: L3, L8, C5, BOOT3. Owner:
-`bootstrap/gravity/src/gravity/resolution.gravity` and the declared C5 module.
+`bootstrap/uniform/src/uniform/resolution.uform` and the declared C5 module.
 
 1. **SH-06.1:** Build the compiler namespace/module graph with imports,
    aliases, exports, visibility and declared dependency-cycle policy.
@@ -355,7 +355,7 @@ requirements below, including the explicit candidate-scope decision. The
 checklist does not change these requirements or confer completion credit.
 
 Contracts: L2, L7, L9, C6; preserve C3/C5 inputs. Primary semantic owner:
-`bootstrap/gravity/src/gravity/checked_core.gravity`. The C6 compatibility
+`bootstrap/uniform/src/uniform/checked_core.uform`. The C6 compatibility
 facade and request projection do not own independent language semantics.
 
 1. **SH-07.1 - Values, quotation and references:** Lower compiler-required
@@ -418,7 +418,7 @@ Downstream-pending facts must remain explicit, never represented as checked.
 ## SH-08 - Bootstrap types
 
 Contracts: L5, L7-L10, C7. Owner:
-`bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`.
 
 1. **SH-08.1:** Assign types or structured diagnostics to every compiler Core
    node, including primitive literals, quoted/meta values and collections.
@@ -446,7 +446,7 @@ Stop: compiler-required typing, not every optional type-system extension.
 ## SH-09 - Effects, capabilities and profiles
 
 Contracts: L6, L12, L15, C8, P1/P3/P13 and release-profile contract. Owner:
-`bootstrap/gravity/src/gravity/effects.gravity` and the declared C8 engine.
+`bootstrap/uniform/src/uniform/effects.uform` and the declared C8 engine.
 
 1. **SH-09.1:** Compute direct, latent, transitive, thrown-error and residual
    effects for all compiler constructs, including guards and mutation.
@@ -471,7 +471,7 @@ Stop: compiler/release-path legality, not all distributed/AI runtime services.
 ## SH-10 - Ownership, lifetimes and initialization
 
 Contracts: L10, SAFE2-SAFE5, C9. Owner:
-`bootstrap/gravity/src/gravity/compiler/c9_ownership_checker_engine.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c9_ownership_checker_engine.uform`.
 
 1. **SH-10.1:** Represent persistent sharing, owned mutable values, copies,
    moves and borrows required by the compiler without hidden copying.
@@ -498,7 +498,7 @@ Stop: required memory regimes, not universal GC/arena/concurrency support.
 
 Contracts: D8, SAFE1/SAFE6/SAFE15/SAFE16 and applicable specialized safety
 contracts, C10. Owner:
-`bootstrap/gravity/src/gravity/compiler/c10_safety_analysis_pipeline.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c10_safety_analysis_pipeline.uform`.
 
 1. **SH-11.1:** Inventory every dangerous operation in the compiler subset;
    exactly one outcome is proven-safe, runtime-checked, rejected or unsafe-island.
@@ -522,7 +522,7 @@ Stop: safety for the declared subset; no performance claim follows.
 ## SH-12 - MIR construction and verification
 
 Contracts: C11, C12, C18. Owner:
-`bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c11_mir_specification.uform`.
 
 1. **SH-12.1:** Construct modules, globals, functions, blocks, values and
    operations from actual checked Core for every required operation family.
@@ -546,7 +546,7 @@ execution of control/data families; no all-domain/all-target claim is implied.
 ## SH-13 - Executable functions and control flow
 
 Contracts: L2/L7/L9, C11/C12, C18. Owners: C11 function/CFG lowering,
-`bootstrap/gravity/p15_s23/emitter.gravity` and its declared runtime consumer;
+`bootstrap/uniform/p15_s23/emitter.uform` and its declared runtime consumer;
 do not duplicate Core semantics in a backend.
 
 1. **SH-13.1:** Execute multiple typed functions with correct argument/result
@@ -593,11 +593,11 @@ Stop: all compiler-required data representations, not every library type.
 ## SH-15 - Compiler diagnostics
 
 Contracts: C15, TEST2, BOOT3. Owners:
-`bootstrap/gravity/src/gravity/compiler/c15_compiler_diagnostics.gravity` and
-`bootstrap/gravity/src/gravity/bootstrap/diagnostics.gravity` at their declared
+`bootstrap/uniform/src/uniform/compiler/c15_compiler_diagnostics.uform` and
+`bootstrap/uniform/src/uniform/bootstrap/diagnostics.uform` at their declared
 schema/construction boundaries; stage passes retain ownership of error meaning.
 
-1. **SH-15.1:** Construct every required bootstrap rejection family as Gravity
+1. **SH-15.1:** Construct every required bootstrap rejection family as Uniform
    diagnostic DATA, not host exception text or a generic catch-all classifier.
 2. **SH-15.2:** Include stable rule/severity/stage, actual primary and related
    spans, syntax/artifact identity and generated-origin chain.
@@ -617,7 +617,7 @@ Stop: bootstrap diagnostic families, not every IDE/localization feature.
 ## SH-16 - Required MIR optimization
 
 Contracts: D6, C13/C18, PERF10. Owner:
-`bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform`.
 
 1. **SH-16.1:** Enumerate the finite required bootstrap pass pipeline with
    inputs/outputs, versions, analyses and deterministic order.
@@ -641,8 +641,8 @@ all domain optimizers are later work; do not substitute a no-op for a required p
 ## SH-17 - Target-lowering boundary
 
 Contracts: C14, B1, P13, C18. Owners:
-`bootstrap/gravity/src/gravity/compiler/c14_target_lowering_architecture.gravity`
-and `bootstrap/gravity/src/gravity/backend/b1_backend_interface_specification.gravity`.
+`bootstrap/uniform/src/uniform/compiler/c14_target_lowering_architecture.uform`
+and `bootstrap/uniform/src/uniform/backend/b1_backend_interface_specification.uform`.
 
 1. **SH-17.1:** Accept only the actual verified MIR/domain artifact and its
    current checked facts; stale or substituted inputs fail before emission.
@@ -675,7 +675,7 @@ selected C/LLVM backend, existing native emitter and toolchain harness.
 3. **SH-18.3:** Emit and independently compile/verify/link for the exact target
    ABI/toolchain, retaining compiler/runtime/library identities and artifacts.
 4. **SH-18.4:** Execute the binary and compare expected output, exit status
-   and error/check behavior with Gravity semantics.
+   and error/check behavior with Uniform semantics.
 5. **SH-18.5:** Reject unsupported ops, ABI/provider mismatch, illegal profile
    use and malformed source; preserve tool failures without false success.
 6. **SH-18.6:** Retain source-to-binary provenance/maps and independent
@@ -689,7 +689,7 @@ all-target support. A standalone harness success alone does not satisfy .1.
 ## SH-19 - Self-hosting runtime subset
 
 Contracts: R1/R3/R5/R11, L9/L10/L15, SAFE6. Owners:
-`bootstrap/gravity/src/gravity/runtime.gravity`, native runtime driver and
+`bootstrap/uniform/src/uniform/runtime.uform`, native runtime driver and
 declared providers; temporary C providers remain explicit trusted components.
 
 1. **SH-19.1:** Start the compiled compiler/runtime with defined argv, inputs,
@@ -714,7 +714,7 @@ Stop: bootstrap runtime services, not universal managed/distributed/AI runtimes.
 ## SH-20 - Artifact emission and provenance
 
 Contracts: B13, PKG3/PKG7/PKG10/PKG12, BOOT8. Owner:
-`bootstrap/gravity/src/gravity/backend/w5_b13_artifact_emitter.gravity` and
+`bootstrap/uniform/src/uniform/backend/w5_b13_artifact_emitter.uform` and
 actual artifact-writing integration, not descriptor-only emission.
 
 1. **SH-20.1:** Produce real required objects/executables and associated
@@ -738,7 +738,7 @@ Stop: release-capable emission, not an assertion that a release is already appro
 ## SH-21 - Legal meta compiler
 
 Contracts: P3, L12/L15, BOOT3/BOOT4, C17/C18. Owner:
-`bootstrap/gravity/src/gravity/self_hosting/meta_compiler_legality.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/meta_compiler_legality.uform`
 plus every compiler module's real declarations and executable implementation.
 
 1. **SH-21.1:** Enumerate every compiler module and its input/output schemas,
@@ -762,7 +762,7 @@ Stop: compiler meta legality, not every language profile or arbitrary plugin.
 ## SH-22 - Bootstrap standard library
 
 Contracts: L13, STD1-STD6/STD8/STD15, TEST7. Owner:
-`bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity` and its
+`bootstrap/uniform/src/uniform/stdlib/self_hosting_core.uform` and its
 declared collection/text/numeric/error/IO/meta providers.
 
 1. **SH-22.1:** Enumerate all library APIs transitively required by the
@@ -775,7 +775,7 @@ declared collection/text/numeric/error/IO/meta providers.
    and compiler syntax/IR/meta helpers with preserved identity/provenance.
 5. **SH-22.5:** Enforce effects, grants, safe wrapper and resource contracts on
    actual IO/provider operations; denied inputs cannot become ambient actions.
-6. **SH-22.6:** Compile and run compiler clients against these Gravity APIs and
+6. **SH-22.6:** Compile and run compiler clients against these Uniform APIs and
    paired conformance/rejection cases; a proposed provider request alone does
    not prove the external operation occurred.
 
@@ -787,7 +787,7 @@ Stop: complete bootstrap API closure, not all 20 standard-library documents.
 ## SH-23 - Hermetic package and build subset
 
 Contracts: PKG1/PKG2/PKG3/PKG5-PKG7/PKG10, L12, BOOT4. Owner:
-`bootstrap/gravity/src/gravity/self_hosting/hermetic_package_build.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/hermetic_package_build.uform`
 and actual build action execution outside Clojure orchestration.
 
 1. **SH-23.1:** Read and validate the fixed compiler project/lock/manifest
@@ -800,7 +800,7 @@ and actual build action execution outside Clojure orchestration.
    and undeclared fetch/build effects; no host registry fallback.
 5. **SH-23.5:** Bind actual output bytes/manifests to source, lock, build recipe
    and tool identities, with conservative invalidation on changed inputs.
-6. **SH-23.6:** Build real compiler components through the Gravity-owned build
+6. **SH-23.6:** Build real compiler components through the Uniform-owned build
    path without Clojure orchestration; action plans/record verification alone
    do not close this requirement.
 
@@ -812,10 +812,10 @@ Stop: fixed bootstrap graph, not a public package registry or all build plugins.
 ## SH-24 - Compiler driver and CLI
 
 Contracts: T1, C1/C15, PKG2, BOOT3, Phase 18 command boundary. Owner: actual
-Gravity driver/CLI; existing driver seeds are in
-`bootstrap/gravity/p15_s23/compiler.gravity` with emitter/runtime helpers.
+Uniform driver/CLI; existing driver seeds are in
+`bootstrap/uniform/p15_s23/compiler.uform` with emitter/runtime helpers.
 
-1. **SH-24.1:** Accept source/project/target/output requests through a Gravity
+1. **SH-24.1:** Accept source/project/target/output requests through a Uniform
    executable with explicit command parsing and supported-option diagnostics.
 2. **SH-24.2:** Load only declared source/dependency inputs under grants and
    orchestrate the canonical passes in dependency order.
@@ -823,7 +823,7 @@ Gravity driver/CLI; existing driver seeds are in
    verification commands, target selection and artifact writing.
 4. **SH-24.4:** Render structured diagnostics and return defined status codes
    on rejected source, failed passes/tools, invalid requests and output errors.
-5. **SH-24.5:** Preserve co-canonical `.gravity`/`.qst` behavior, actual paths,
+5. **SH-24.5:** Preserve co-canonical `.uform`/`.qst` behavior, actual paths,
    compiler identity, provider policy and output provenance end to end.
 6. **SH-24.6:** Execute the commands using the selected native/runtime/build
    path; a Clojure wrapper or supplied command-result record is not the driver.
@@ -837,8 +837,8 @@ Stop: compiler/bootstrap command subset, not a complete REPL/LSP/IDE.
 ## SH-25 - Complete compiler component build
 
 Contracts: BOOT3-BOOT5, C1-C18, B1/B13, TEST13. Owner: compiler inventory and
-actual Gravity component builder; existing catalog seed is
-`bootstrap/gravity/p15_s23/compiler.gravity`.
+actual Uniform component builder; existing catalog seed is
+`bootstrap/uniform/p15_s23/compiler.uform`.
 
 1. **SH-25.1:** Freeze the complete compiler, generated-code, runtime, library
    and package/build component closure with actual source identities and owners.
@@ -846,8 +846,8 @@ actual Gravity component builder; existing catalog seed is
    ownership, safety, MIR, required passes/domain anchors and diagnostics.
 3. **SH-25.3:** Cover selected lowering/backend, emission, driver, runtime,
    required library and package/build components, including transitive helpers.
-4. **SH-25.4:** Actually compile every component from Gravity sources with the
-   Gravity compiler, recording inputs/outputs and accepted dependency ordering.
+4. **SH-25.4:** Actually compile every component from Uniform sources with the
+   Uniform compiler, recording inputs/outputs and accepted dependency ordering.
 5. **SH-25.5:** Reject omitted/replaced components, stale graphs, illegal meta
    modules, fake output inventories and missing producer-to-consumer links.
 6. **SH-25.6:** Run the resulting components on real compiler work and their
@@ -861,10 +861,10 @@ Stop: complete component build; SH-26 owns the actual next-stage rebuild.
 ## SH-26 - Actual next-stage rebuild
 
 Contracts: BOOT1/BOOT3/BOOT5/BOOT7/BOOT8, TEST13. Owner: the real stage rebuild
-executor; `w5_stage_rebuild_orchestrator.gravity` currently validates supplied
+executor; `w5_stage_rebuild_orchestrator.uform` currently validates supplied
 records and must not be mistaken for a process-invoking rebuild implementation.
 
-1. **SH-26.1:** Identify the prior Gravity compiler artifact and the complete
+1. **SH-26.1:** Identify the prior Uniform compiler artifact and the complete
    next-stage source/lock/build/environment/runtime/library inputs.
 2. **SH-26.2:** Invoke that prior compiler to build every next-stage component
    from the SH-25 closure, retaining actual tool/process outcomes and outputs.
@@ -887,7 +887,7 @@ Stop: one successful complete next-stage rebuild, not yet fixed-point equivalenc
 ## SH-27 - Equivalence and reproducibility
 
 Contracts: BOOT6/BOOT7, TEST10/TEST13, PKG7. Owner:
-`bootstrap/gravity/src/gravity/self_hosting/w5_stage_equivalence_verifier.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/w5_stage_equivalence_verifier.uform`
 and the independent actual rebuild/comparison execution.
 
 1. **SH-27.1:** Perform two clean controlled rebuilds of the complete accepted
@@ -911,7 +911,7 @@ Stop: equivalent/reproducible declared compiler, not diverse trust or public rel
 ## SH-28 - Trust, provenance and seed boundary
 
 Contracts: BOOT6/BOOT8, PKG7/PKG10/PKG12, SAFE6, TEST13. Owner:
-`bootstrap/gravity/src/gravity/self_hosting/w5_trust_provenance_verifier.gravity`
+`bootstrap/uniform/src/uniform/self_hosting/w5_trust_provenance_verifier.uform`
 and the actual independent rebuild/audit/signing inputs.
 
 1. **SH-28.1:** Supply diverse or independently anchored actual rebuild
@@ -937,9 +937,9 @@ Stop: accepted trust and seed-boundary evidence; SH-29 owns public delivery.
 
 Contracts: D2/D9, BOOT1-BOOT8, TEST13, PKG7/PKG10/PKG12, T1, applicable
 governance and Phase 18 release gates. Owner: public release binary and its
-actual compiler/runtime/build/package closure, separate from `gravity-bootstrap`.
+actual compiler/runtime/build/package closure, separate from `uniform-bootstrap`.
 
-1. **SH-29.1:** Deliver a real public `gravity` executable produced by the
+1. **SH-29.1:** Deliver a real public `uniform` executable produced by the
    accepted self-hosted path; bootstrap-hosted packaging/fallback cannot stand in.
 2. **SH-29.2:** Through that executable, build/check the complete compiler,
    required runtime/library/package/build components and release executable
@@ -978,7 +978,7 @@ already exist. In particular:
   using the existing development guide and conformance fixtures.
 - SH-18/19/20: complete source-to-native/provider/artifact-byte execution.
   Separate toolchain harness success and descriptor validation from emitted
-  Gravity program behavior and actual provider calls.
+  Uniform program behavior and actual provider calls.
 - SH-21 through SH-25: establish the exact transitive required API/module/build
   closure and execute it. These existing tests need real client/build/driver
   integrations before they can support whole-component completion.
@@ -1028,7 +1028,7 @@ no implementation or evidence state is promoted by this text alone.
 After documentation edits run:
 
 ```bash
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 git diff --check
 ```

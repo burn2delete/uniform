@@ -17,7 +17,7 @@ execution authority. A fresh seven-path writer owns this source increment.
 ## Namespace contract
 
 Move the existing native artifact assembly after the unchanged owner preflight
-in component 00750-024 into gravity.backend.c. Inputs are explicit caller data:
+in component 00750-024 into uniform.backend.c. Inputs are explicit caller data:
 source path, original B1/payload/MIR values, C11/C packets and the already
 supplied preflight result. Live operation and catalog ports preserve original
 per-use call selection and late data lookup. The stage neither discovers nor
@@ -33,7 +33,7 @@ The stage owns assembly; the owner retains refusal publication and authority.
 
 ## Tests and acceptance
 
-Use the existing ordinary fixed-seed current Gravity B2 emission kernels to
+Use the existing ordinary fixed-seed current Uniform B2 emission kernels to
 emit actual C/header text and reject invalid B1 data. Native assembly fixtures
 are explicitly unauthenticated data, not fabricated seals or accepted preflight
 credentials. Compare the exact immutable original pure suffix against the
@@ -77,7 +77,7 @@ This executes neither the original guarded wrapper nor its preflight; copied
 closure labels remain unauthenticated native fixture data.
 
 The complete C namespace passes 18 tests / 265 assertions, including current
-Gravity B2 C/header emission and B1-INPUT refusal, relative assembly, MIR and
+Uniform B2 C/header emission and B1-INPUT refusal, relative assembly, MIR and
 association mismatches, complete provenance, late function/catalog Vars,
 callable selection before observable argument lookup, exact owner exception
 identity and inherited returning-failure behavior. Language/ownership tests

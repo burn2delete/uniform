@@ -5,7 +5,7 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is use-fixtures]]
-            [gravity.compiler-probe :as probe]
+            [uniform.compiler-probe :as probe]
             [seedless.compiler-diagnosis :as diagnosis]
             [seedless.compiler-observation :as compiler]
             [seedless.compiler-observation-test :as observations]
@@ -38,7 +38,7 @@
     (spit (io/file cwd "producer.clj")
           "(ns fixture.checker)\n(defn reject-type [receiver] {:status :rejected :receiver receiver})\n")
     (spit (io/file cwd ownership-path)
-          (pr-str {:schema :gravity/self-hosting-slice-ownership-v1
+          (pr-str {:schema :uniform/self-hosting-slice-ownership-v1
                    :module-owners {"module.clj" :sh-types "producer.clj" :sh-types}
                    :slice-owners {"SH-08" {:leaf-owner :sh-types}}}))
     (spit (io/file cwd requirements-path)
@@ -341,7 +341,7 @@
         (is (thrown? Exception (diagnosis/validate! cwd compiler/command raw invalid {} []))))
       (let [observed (diagnosis/validate! cwd compiler/command raw valid {} [])]
         (is (diagnosis/current-diagnosis? cwd observed))
-        (spit (io/file cwd ownership-path) (pr-str {:schema :gravity/self-hosting-slice-ownership-v1
+        (spit (io/file cwd ownership-path) (pr-str {:schema :uniform/self-hosting-slice-ownership-v1
                                                   :module-owners {} :slice-owners {}}))
         (is (compiler/current? cwd raw compiler/command))
         (is (not (diagnosis/current-diagnosis? cwd observed)))

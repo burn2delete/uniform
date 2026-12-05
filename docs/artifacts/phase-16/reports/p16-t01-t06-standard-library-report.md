@@ -16,10 +16,10 @@ Agent: Codex
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/standard-library-phase16.gravity`
-- `bootstrap/clojure/fixtures/rejected/standard-library-std*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/standard-library-phase16.uform`
+- `bootstrap/clojure/fixtures/rejected/standard-library-std*.uform`
 - `docs/artifacts/phase-16/standard-library/stage0-p16-standard-library-proof.edn`
 
 ## Accepted Behavior
@@ -42,8 +42,8 @@ $ clojure -M:test
 Ran 116 tests containing 7698 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity standard-library bootstrap/clojure/fixtures/accepted/standard-library-phase16.gravity
-;; emits :gravity/stage0-standard-library-artifact with 20 documents and 168 diagnostics
+$ clojure -M:uniform standard-library bootstrap/clojure/fixtures/accepted/standard-library-phase16.uform
+;; emits :uniform/stage0-standard-library-artifact with 20 documents and 168 diagnostics
 ```
 
 ## Residual Risks

@@ -71,7 +71,7 @@ A namespace declares its active profile:
 A library declares reusable support:
 
 ```clojure
-(ns gravity.collections.bytes
+(ns uniform.collections.bytes
   (:profiles #{:core :hosted :native :firmware :kernel})
   (:profile-exclusions {:firmware #{:alloc/managed}
                         :kernel #{:reflection}}))
@@ -215,15 +215,15 @@ and a legal alternative when one exists.
 
 ## Rejected Designs
 
-Gravity rejects implicit profile promotion.
+Uniform rejects implicit profile promotion.
 
-Gravity rejects backend-dependent legality.
+Uniform rejects backend-dependent legality.
 
-Gravity rejects profile checks that run only before macro expansion.
+Uniform rejects profile checks that run only before macro expansion.
 
-Gravity rejects ambient authority granted by profile names alone.
+Uniform rejects ambient authority granted by profile names alone.
 
-Gravity rejects cross-profile imports without facades or artifact boundaries.
+Uniform rejects cross-profile imports without facades or artifact boundaries.
 
 ## Conformance Criteria
 

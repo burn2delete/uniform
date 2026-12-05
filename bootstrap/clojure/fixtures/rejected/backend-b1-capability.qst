@@ -1,4 +1,0 @@
-(ns backend.b1-capability
-  (:profile :hosted)
-  (:target :jvm)
-  (:metadata {:backend {:interface {:fail :b1-capability}}}))

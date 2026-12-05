@@ -40,7 +40,7 @@
     ],
     "governance_record": "GOV3-STD20",
     "module": "standard-library-stability-policy",
-    "namespace": "gravity.stdlib.stability",
+    "namespace": "uniform.stdlib.stability",
     "negative_fixtures": [
       "STD20001",
       "STD20002",
@@ -112,7 +112,7 @@
       ],
       "governance_record": "GOV3-STD1",
       "module": "standard-library-architecture",
-      "namespace": "gravity.stdlib",
+      "namespace": "uniform.stdlib",
       "negative_fixtures": [
         "STD1001",
         "STD1002",
@@ -185,7 +185,7 @@
       ],
       "governance_record": "GOV3-STD10",
       "module": "serialization-schema-library",
-      "namespace": "gravity.schema",
+      "namespace": "uniform.schema",
       "negative_fixtures": [
         "STD10001",
         "STD10002",
@@ -265,7 +265,7 @@
       ],
       "governance_record": "GOV3-STD11",
       "module": "database-query-library",
-      "namespace": "gravity.db",
+      "namespace": "uniform.db",
       "negative_fixtures": [
         "STD11001",
         "STD11002",
@@ -338,7 +338,7 @@
       ],
       "governance_record": "GOV3-STD12",
       "module": "workflow-library",
-      "namespace": "gravity.workflow",
+      "namespace": "uniform.workflow",
       "negative_fixtures": [
         "STD12001",
         "STD12002",
@@ -415,7 +415,7 @@
       ],
       "governance_record": "GOV3-STD13",
       "module": "ai-agent-library",
-      "namespace": "gravity.ai",
+      "namespace": "uniform.ai",
       "negative_fixtures": [
         "STD13001",
         "STD13002",
@@ -489,7 +489,7 @@
       ],
       "governance_record": "GOV3-STD14",
       "module": "testing-library",
-      "namespace": "gravity.test",
+      "namespace": "uniform.test",
       "negative_fixtures": [
         "STD14001",
         "STD14002",
@@ -565,7 +565,7 @@
       ],
       "governance_record": "GOV3-STD15",
       "module": "compiler-meta-library",
-      "namespace": "gravity.meta",
+      "namespace": "uniform.meta",
       "negative_fixtures": [
         "STD15001",
         "STD15002",
@@ -640,7 +640,7 @@
       ],
       "governance_record": "GOV3-STD16",
       "module": "platform-os-library",
-      "namespace": "gravity.platform",
+      "namespace": "uniform.platform",
       "negative_fixtures": [
         "STD16001",
         "STD16002",
@@ -723,7 +723,7 @@
       ],
       "governance_record": "GOV3-STD17",
       "module": "hardware-firmware-library",
-      "namespace": "gravity.hardware",
+      "namespace": "uniform.hardware",
       "negative_fixtures": [
         "STD17001",
         "STD17002",
@@ -801,7 +801,7 @@
       ],
       "governance_record": "GOV3-STD18",
       "module": "cryptography-library",
-      "namespace": "gravity.crypto",
+      "namespace": "uniform.crypto",
       "negative_fixtures": [
         "STD18001",
         "STD18002",
@@ -879,7 +879,7 @@
       ],
       "governance_record": "GOV3-STD19",
       "module": "ui-application-library",
-      "namespace": "gravity.ui",
+      "namespace": "uniform.ui",
       "negative_fixtures": [
         "STD19001",
         "STD19002",
@@ -949,7 +949,7 @@
       ],
       "governance_record": "GOV3-STD2",
       "module": "core-library",
-      "namespace": "gravity.core",
+      "namespace": "uniform.core",
       "negative_fixtures": [
         "STD2001",
         "STD2002",
@@ -1023,7 +1023,7 @@
       ],
       "governance_record": "GOV3-STD20",
       "module": "standard-library-stability-policy",
-      "namespace": "gravity.stdlib.stability",
+      "namespace": "uniform.stdlib.stability",
       "negative_fixtures": [
         "STD20001",
         "STD20002",
@@ -1090,7 +1090,7 @@
       ],
       "governance_record": "GOV3-STD3",
       "module": "collections-library",
-      "namespace": "gravity.collections",
+      "namespace": "uniform.collections",
       "negative_fixtures": [
         "STD3001",
         "STD3002",
@@ -1156,7 +1156,7 @@
       ],
       "governance_record": "GOV3-STD4",
       "module": "text-library",
-      "namespace": "gravity.text",
+      "namespace": "uniform.text",
       "negative_fixtures": [
         "STD4001",
         "STD4002",
@@ -1230,7 +1230,7 @@
       ],
       "governance_record": "GOV3-STD5",
       "module": "numeric-and-math-library",
-      "namespace": "gravity.math",
+      "namespace": "uniform.math",
       "negative_fixtures": [
         "STD5001",
         "STD5003",
@@ -1306,7 +1306,7 @@
       ],
       "governance_record": "GOV3-STD6",
       "module": "memory-resource-library",
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "negative_fixtures": [
         "STD6001",
         "STD6002",
@@ -1381,7 +1381,7 @@
       ],
       "governance_record": "GOV3-STD7",
       "module": "concurrency-library",
-      "namespace": "gravity.concurrent",
+      "namespace": "uniform.concurrent",
       "negative_fixtures": [
         "STD7001",
         "STD7002",
@@ -1458,7 +1458,7 @@
       ],
       "governance_record": "GOV3-STD8",
       "module": "io-filesystem-library",
-      "namespace": "gravity.io.fs",
+      "namespace": "uniform.io.fs",
       "negative_fixtures": [
         "STD8001",
         "STD8002",
@@ -1533,7 +1533,7 @@
       ],
       "governance_record": "GOV3-STD9",
       "module": "network-http-library",
-      "namespace": "gravity.net.http",
+      "namespace": "uniform.net.http",
       "negative_fixtures": [
         "STD9001",
         "STD9002",
@@ -1664,7 +1664,7 @@
       ],
       "governance_record": "GOV3-STD1",
       "module": "standard-library-architecture",
-      "namespace": "gravity.stdlib",
+      "namespace": "uniform.stdlib",
       "negative_fixtures": [
         "STD1001",
         "STD1002",
@@ -1730,7 +1730,7 @@
       ],
       "governance_record": "GOV3-STD2",
       "module": "core-library",
-      "namespace": "gravity.core",
+      "namespace": "uniform.core",
       "negative_fixtures": [
         "STD2001",
         "STD2002",
@@ -1802,7 +1802,7 @@
       ],
       "governance_record": "GOV3-STD3",
       "module": "collections-library",
-      "namespace": "gravity.collections",
+      "namespace": "uniform.collections",
       "negative_fixtures": [
         "STD3001",
         "STD3002",
@@ -1868,7 +1868,7 @@
       ],
       "governance_record": "GOV3-STD4",
       "module": "text-library",
-      "namespace": "gravity.text",
+      "namespace": "uniform.text",
       "negative_fixtures": [
         "STD4001",
         "STD4002",
@@ -1942,7 +1942,7 @@
       ],
       "governance_record": "GOV3-STD5",
       "module": "numeric-and-math-library",
-      "namespace": "gravity.math",
+      "namespace": "uniform.math",
       "negative_fixtures": [
         "STD5001",
         "STD5003",
@@ -2018,7 +2018,7 @@
       ],
       "governance_record": "GOV3-STD6",
       "module": "memory-resource-library",
-      "namespace": "gravity.memory",
+      "namespace": "uniform.memory",
       "negative_fixtures": [
         "STD6001",
         "STD6002",
@@ -2093,7 +2093,7 @@
       ],
       "governance_record": "GOV3-STD7",
       "module": "concurrency-library",
-      "namespace": "gravity.concurrent",
+      "namespace": "uniform.concurrent",
       "negative_fixtures": [
         "STD7001",
         "STD7002",
@@ -2170,7 +2170,7 @@
       ],
       "governance_record": "GOV3-STD8",
       "module": "io-filesystem-library",
-      "namespace": "gravity.io.fs",
+      "namespace": "uniform.io.fs",
       "negative_fixtures": [
         "STD8001",
         "STD8002",
@@ -2245,7 +2245,7 @@
       ],
       "governance_record": "GOV3-STD9",
       "module": "network-http-library",
-      "namespace": "gravity.net.http",
+      "namespace": "uniform.net.http",
       "negative_fixtures": [
         "STD9001",
         "STD9002",
@@ -2317,7 +2317,7 @@
       ],
       "governance_record": "GOV3-STD10",
       "module": "serialization-schema-library",
-      "namespace": "gravity.schema",
+      "namespace": "uniform.schema",
       "negative_fixtures": [
         "STD10001",
         "STD10002",
@@ -2397,7 +2397,7 @@
       ],
       "governance_record": "GOV3-STD11",
       "module": "database-query-library",
-      "namespace": "gravity.db",
+      "namespace": "uniform.db",
       "negative_fixtures": [
         "STD11001",
         "STD11002",
@@ -2470,7 +2470,7 @@
       ],
       "governance_record": "GOV3-STD12",
       "module": "workflow-library",
-      "namespace": "gravity.workflow",
+      "namespace": "uniform.workflow",
       "negative_fixtures": [
         "STD12001",
         "STD12002",
@@ -2547,7 +2547,7 @@
       ],
       "governance_record": "GOV3-STD13",
       "module": "ai-agent-library",
-      "namespace": "gravity.ai",
+      "namespace": "uniform.ai",
       "negative_fixtures": [
         "STD13001",
         "STD13002",
@@ -2621,7 +2621,7 @@
       ],
       "governance_record": "GOV3-STD14",
       "module": "testing-library",
-      "namespace": "gravity.test",
+      "namespace": "uniform.test",
       "negative_fixtures": [
         "STD14001",
         "STD14002",
@@ -2697,7 +2697,7 @@
       ],
       "governance_record": "GOV3-STD15",
       "module": "compiler-meta-library",
-      "namespace": "gravity.meta",
+      "namespace": "uniform.meta",
       "negative_fixtures": [
         "STD15001",
         "STD15002",
@@ -2772,7 +2772,7 @@
       ],
       "governance_record": "GOV3-STD16",
       "module": "platform-os-library",
-      "namespace": "gravity.platform",
+      "namespace": "uniform.platform",
       "negative_fixtures": [
         "STD16001",
         "STD16002",
@@ -2855,7 +2855,7 @@
       ],
       "governance_record": "GOV3-STD17",
       "module": "hardware-firmware-library",
-      "namespace": "gravity.hardware",
+      "namespace": "uniform.hardware",
       "negative_fixtures": [
         "STD17001",
         "STD17002",
@@ -2933,7 +2933,7 @@
       ],
       "governance_record": "GOV3-STD18",
       "module": "cryptography-library",
-      "namespace": "gravity.crypto",
+      "namespace": "uniform.crypto",
       "negative_fixtures": [
         "STD18001",
         "STD18002",
@@ -3011,7 +3011,7 @@
       ],
       "governance_record": "GOV3-STD19",
       "module": "ui-application-library",
-      "namespace": "gravity.ui",
+      "namespace": "uniform.ui",
       "negative_fixtures": [
         "STD19001",
         "STD19002",
@@ -3086,7 +3086,7 @@
       ],
       "governance_record": "GOV3-STD20",
       "module": "standard-library-stability-policy",
-      "namespace": "gravity.stdlib.stability",
+      "namespace": "uniform.stdlib.stability",
       "negative_fixtures": [
         "STD20001",
         "STD20002",

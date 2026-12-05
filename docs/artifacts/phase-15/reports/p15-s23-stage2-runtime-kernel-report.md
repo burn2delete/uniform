@@ -16,13 +16,13 @@ Stage2 plan id: `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877a
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 `p15-s23-stage2-runtime-kernel` contract. The contract executes hosted-core
-instruction plans through `:gravity-stage2-runtime-kernel` and dispatches
-primitive operations through `:gravity-runtime-primitives`.
+instruction plans through `:uniform-stage2-runtime-kernel` and dispatches
+primitive operations through `:uniform-runtime-primitives`.
 
-The verifier emits `:gravity/p15-s23-stage2-runtime-kernel-artifact`. It
-executes the accepted `core-app.gravity` plan, compares stdout with the stage0
+The verifier emits `:uniform/p15-s23-stage2-runtime-kernel-artifact`. It
+executes the accepted `core-app.uform` plan, compares stdout with the stage0
 reference path, checks entrypoint result, instruction summary, and effect
 summary equivalence, and records that `:clojure-stage0-runtime-host?` and
 `:clojure-host-primitive-boundary?` are both false for this proof path.
@@ -44,8 +44,8 @@ self-hosting or Clojure seed retirement.
 
 ## Verification
 
-- `clojure -M:gravity p15-s23-stage2-runtime-kernel bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:688877bd53e068d3e416a7a711eda186a1219becb3f90b68b5f516c9f16c6280`, proof id `sha256:18ae54aecd5dc5769c21658483a8a6d7d2fcef4ad2c30b056da5d5141775084f`, stage2 plan id `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877af6f19f60`, accepted stdout `core-app\ngravity:19:2\n(:ok 19)\n`, and rejected diagnostics `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: emitted gate artifact id `sha256:ce1a645e83664091bece7cdb8792d862fb630cf25915ca20bc4795492ef030dd`, recorded `:stage2-runtime-kernel-present? true` and `:stage2-whole-language-compiler-present? true`, and still reports only `[:clojure-seed-retired]` as missing evidence.
+- `clojure -M:uniform p15-s23-stage2-runtime-kernel bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:688877bd53e068d3e416a7a711eda186a1219becb3f90b68b5f516c9f16c6280`, proof id `sha256:18ae54aecd5dc5769c21658483a8a6d7d2fcef4ad2c30b056da5d5141775084f`, stage2 plan id `sha256:3c9f2586700582063bfa29956724ab39a56072c5f4ddbef99879877af6f19f60`, accepted stdout `core-app\nuniform:19:2\n(:ok 19)\n`, and rejected diagnostics `L2-BUILTIN-ARITY` and `L2-FUNCTION-ARITY`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: emitted gate artifact id `sha256:ce1a645e83664091bece7cdb8792d862fb630cf25915ca20bc4795492ef030dd`, recorded `:stage2-runtime-kernel-present? true` and `:stage2-whole-language-compiler-present? true`, and still reports only `[:clojure-seed-retired]` as missing evidence.
 - `clojure -M:test`: 230 tests, 11172 assertions, 0 failures, 0 errors.
 
 ## Remaining Phase Work

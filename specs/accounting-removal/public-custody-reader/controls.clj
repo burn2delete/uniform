@@ -1,12 +1,12 @@
 (require '[clojure.test :refer [deftest is run-tests]] '[clojure.java.io :as io]
          '[clojure.set :as set]
-         '[gravity.self-hosting.sh01-host-resource-broker :as broker]
-         '[gravity.self-hosting.sh01-parallel-test-runner :as parallel]
-         '[gravity.self-hosting.sh01-operation-fence :as fence])
+         '[uniform.self-hosting.sh01-host-resource-broker :as broker]
+         '[uniform.self-hosting.sh01-parallel-test-runner :as parallel]
+         '[uniform.self-hosting.sh01-operation-fence :as fence])
 (import '(java.nio.file Files OpenOption StandardOpenOption) '(java.nio.file.attribute FileAttribute)
         '(java.security MessageDigest))
-(defn bv [s] (ns-resolve 'gravity.self-hosting.sh01-host-resource-broker s))
-(defn fv [s] (ns-resolve 'gravity.self-hosting.sh01-operation-fence s))
+(defn bv [s] (ns-resolve 'uniform.self-hosting.sh01-host-resource-broker s))
+(defn fv [s] (ns-resolve 'uniform.self-hosting.sh01-operation-fence s))
 (defn sha [bytes] (format "%064x" (java.math.BigInteger. 1 (.digest (MessageDigest/getInstance "SHA-256") bytes))))
 (defn forbidden [& _] (throw (Exception. "Forbidden actual resource port")))
 (def ports (into {} (for [s '[acquire! acquire-lease! release! with-admission-lock trusted-root
@@ -34,16 +34,16 @@
     {:out out :value value :events @events :interrupted interrupted
      :final (some-> @seen :completion deref)}))
 (deftest actual-loaded-public-origins-and-missing-selected-export
-  (doseq [resource ["gravity/self_hosting/sh01_parallel_test_runner.clj"
-                   "gravity/self_hosting/sh01_host_resource_broker.clj"
-                   "gravity/self_hosting/sh01_operation_fence.clj" "acc08_fence.clj"]]
+  (doseq [resource ["uniform/self_hosting/sh01_parallel_test_runner.clj"
+                   "uniform/self_hosting/sh01_host_resource_broker.clj"
+                   "uniform/self_hosting/sh01_operation_fence.clj" "acc08_fence.clj"]]
     (let [urls (vec (enumeration-seq (.getResources (clojure.lang.RT/baseLoader) resource)))
           expected (.toURL (.toURI (io/file "bootstrap/clojure/test" resource)))]
       (is (= [expected] urls))))
-  (is (nil? (ns-resolve 'gravity.self-hosting.sh01-parallel-test-runner 'run-selected-r5-process)))
+  (is (nil? (ns-resolve 'uniform.self-hosting.sh01-parallel-test-runner 'run-selected-r5-process)))
   (is (= '([command working-directory]) (:arglists (meta #'parallel/start-process))))
-  (is (nil? (ns-resolve 'gravity.self-hosting.sh01-host-resource-broker 'with-lease-domains)))
-  (let [fs (forms "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj")
+  (is (nil? (ns-resolve 'uniform.self-hosting.sh01-host-resource-broker 'with-lease-domains)))
+  (let [fs (forms "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj")
         excluded '#{prepare-admission! r5-domain-pair joint-custodies joint-lock-call! with-joint-locks!
                     joint-budget! rollback-joint-slots! reserve-joint! joint-attempt! acquire-r5-domains!
                     dispose-joint-domains! with-lease-domains}]
@@ -126,7 +126,7 @@
       #(is (identical? error (try (broker/with-lease {} :normal (fn [] (throw error))) (catch Throwable e e)))))
     (is (= [:acquire :release] @events))))
 (deftest catalog-is-deferred-and-reader-refuses-content-mismatch
-  (let [v (ns-resolve 'gravity.self-hosting-test-runner 'explicitly-selectable-test-namespaces)]
+  (let [v (ns-resolve 'uniform.self-hosting-test-runner 'explicitly-selectable-test-namespaces)]
     (is (instance? clojure.lang.Delay @v)) (is (not (realized? @v))))
   (let [directory (Files/createTempDirectory "public-reader-inert-" (make-array FileAttribute 0))
         file (.resolve directory "data.bin") bytes (.getBytes "inert-data" java.nio.charset.StandardCharsets/UTF_8)
@@ -154,5 +154,5 @@
     (is (:interrupted out))))
 (def result (run-tests 'user))
 (assert (zero? (+ (:fail result) (:error result))))
-(assert (nil? (find-ns 'gravity.bootstrap)))
+(assert (nil? (find-ns 'uniform.bootstrap)))
 (prn {:scope :fresh-public-namespace-source-injected-controls :actual-process-C-L-provider-runtime 0})

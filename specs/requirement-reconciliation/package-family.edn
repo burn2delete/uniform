@@ -22283,7 +22283,7 @@
   "behavior/pkg6/transitive-deny-precedence"],
  :scope-key
  "requirement-reconciliation/phase-12-build-package-and-artifact-system",
- :kind :gravity/noncanonical-requirement-family-proposal,
+ :kind :uniform/noncanonical-requirement-family-proposal,
  :source-dispositions
  [{:occurrence-id
    "PKG8/source/fada59cd182e2acba3299b14a0a697c5766e19f83d01952887db904915e70e43",

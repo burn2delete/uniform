@@ -7,9 +7,9 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.concurrent` defines structured concurrency, tasks, futures, channels, actors, synchronization, atomics, schedulers, and replay-aware concurrency boundaries.
+`uniform.concurrent` defines structured concurrency, tasks, futures, channels, actors, synchronization, atomics, schedulers, and replay-aware concurrency boundaries.
 It provides concurrency as typed and effectful library behavior rather than as ambient host threads.
-The library must prevent data races in safe Gravity and must record scheduling nondeterminism when replay or distributed profiles require it.
+The library must prevent data races in safe Uniform and must record scheduling nondeterminism when replay or distributed profiles require it.
 
 Concurrency is profile-specific.
 Hosted and native programs may use runtime schedulers and OS threads.
@@ -53,7 +53,7 @@ AI agents must make tool/model concurrency visible to `:ai/human-review`, budget
 
 ```clojure
 (ns sample.concurrent
-  (:require [gravity.concurrent :as c])
+  (:require [uniform.concurrent :as c])
   (:profile :native))
 
 (defn fetch-both [left right]
@@ -106,5 +106,5 @@ If `left` or `right` captures mutable state without synchronization, the safety 
 - Distributed replay fixtures produce deterministic replay under recorded choices.
 - Atomic fixtures include memory-order and target-support evidence.
 - AI orchestration fixtures preserve `:ai/human-review`, budget, and eval ordering.
-- Host delegation records reproduce Gravity diagnostics rather than raw host errors.
+- Host delegation records reproduce Uniform diagnostics rather than raw host errors.
 - Documentation examples compile under declared profiles and fail under rejected profiles.

@@ -1,7 +1,7 @@
 # Incremental build helper names
 
 Move the remaining private incremental-build helpers under
-`gravity.build.incremental`, completing the internal group started by
+`uniform.build.incremental`, completing the internal group started by
 [operations](../build-incremental-operation-names/spec.md) and
 [projection](../build-incremental-projection-names/spec.md).
 

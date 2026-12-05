@@ -1,9 +1,9 @@
 # Current source to verified scalar MIR
 
 This document records the first production increment of
-`gravity.compiler.application/current-source-to-verified-mir`, including its
+`uniform.compiler.application/current-source-to-verified-mir`, including its
 original scope and verification checkpoints. That increment constructed and
-freshly verified checked Core and MIR from an actual `.gravity` or `.qst`
+freshly verified checked Core and MIR from an actual `.uform` or `.qst`
 source file and an explicit source policy, admitting hosted, safe,
 JVM-targeted checked-I64 addition and applicable Boolean scalar families with
 one exported `main` function.
@@ -41,10 +41,10 @@ The caller writes ordinary source, for example:
 Then the caller invokes the application with the file path and its policy:
 
 ```clojure
-(require '[gravity.compiler.application :as compiler])
+(require '[uniform.compiler.application :as compiler])
 
 (compiler/current-source-to-verified-mir
-  "/path/to/add.gravity"
+  "/path/to/add.uform"
   {:profile :hosted :target :jvm :effects #{:error/raise}
    :capabilities #{} :safety :safe})
 ```
@@ -57,8 +57,8 @@ The caller supplies no accepted Core, MIR, facts, verifier reports, plans,
 bindings, or authority tokens. Extra policy keys are rejected.
 
 The public wrapper lives in
-[`application.clj`](../bootstrap/clojure/src/gravity/compiler/application.clj).
-A successful result has `:artifact :gravity/compiler-application`,
+[`application.clj`](../bootstrap/clojure/src/uniform/compiler/application.clj).
+A successful result has `:artifact :uniform/compiler-application`,
 `:schema-version 1`, and `:status :accepted`, together with these fields:
 
 | Field | Meaning |
@@ -81,9 +81,9 @@ not replace semantic failures with a generic success or report.
 ## Construction and scope
 
 The semantic owners remain
-[`c6_c10_checked_core_pipeline.gravity`](../language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity)
+[`c6_c10_checked_core_pipeline.uform`](../language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform)
 and
-[`c11_mir_specification.gravity`](../language/compiler/src/gravity/compiler/c11_mir_specification.gravity).
+[`c11_mir_specification.uform`](../language/compiler/src/uniform/compiler/c11_mir_specification.uform).
 Their source contracts and interfaces remain the binding owners. The small
 production adapter composes the existing ingress, binding, envelope, digest,
 and fresh-construction components 00716, 00720, 00723, and 00724a with the C11
@@ -170,14 +170,14 @@ The required source-backed baselines were reproduced before editing:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-checked-i64-add-producer-test \
+  --namespace uniform.self-hosting.sh12-checked-i64-add-producer-test \
   --exact sh12-checked-i64-add-produces-original-bound-facts \
   --exact sh12-checked-i64-add-rejects-undeclared-error-effect \
   --progress
 # 2 tests, 27 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh13-mir-integer-add-bridge-test \
+  --namespace uniform.self-hosting.sh13-mir-integer-add-bridge-test \
   --exact sh13-checked-i64-add-original-producer-bridge \
   --progress
 # 1 test, 112 assertions, 0 failures, 0 errors
@@ -192,52 +192,52 @@ do not establish target emission.
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-to-verified-mir \
   --progress
 # 1 test, 234 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-flat-boolean-to-verified-mir \
   --progress
 # 1 test, 71 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-rejects-invalid-programs \
   --progress
 # 1 test, 9 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-rejects-supplied-authority \
   --progress
 # 1 test, 20 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-rejects-tampered-handoffs \
   --progress
 # 1 test, 16 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-rejects-source-and-binding-substitution \
   --progress
 # 1 test, 12 assertions, 0 failures, 0 errors
 
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.compiler.application-test \
+  --namespace uniform.compiler.application-test \
   --exact current-source-keeps-the-increment-scope \
   --progress
 # 1 test, 6 assertions, 0 failures, 0 errors
 
 clojure -M:test \
-  --namespace gravity.self-hosting.sh01-language-boundary-test
+  --namespace uniform.self-hosting.sh01-language-boundary-test
 # 6 tests, 11 assertions, 0 failures, 0 errors
 
-clojure -M tools/validate_gravity_docs.clj
+clojure -M tools/validate_uniform_docs.clj
 # validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders
 
 clojure -M tools/validate_full_language_roadmap.clj
@@ -295,8 +295,8 @@ records the actual path for each rejection.
 | Wrong operand type | `C6-LOWERING-GAP` | `:bounded-two-i64-strict-order` | `application-invalid.log` |
 | Wrong addition arity | `C6-LOWERING-GAP` | `:bounded-two-i64-strict-order` | `application-invalid.log` |
 | Undeclared raise effect | `C8-UNDECLARED` | `:declared-numeric-error-effect` | `application-invalid.log` |
-| Altered Core type fact | `C6-VERIFY` | `:root-bound-gravity-artifact-template` | `application-tampered.log` |
-| Altered Core verifier report | `C6-VERIFY` | `:fresh-gravity-source-verifier-replay` | `application-tampered.log` |
+| Altered Core type fact | `C6-VERIFY` | `:root-bound-uniform-artifact-template` | `application-tampered.log` |
+| Altered Core verifier report | `C6-VERIFY` | `:fresh-uniform-source-verifier-replay` | `application-tampered.log` |
 | Missing MIR guard-table evidence | `C11-SAFETY` | `:safety-outcome-or-runtime-check-fact` | `application-tampered.log` |
 | Altered MIR verifier's checked-Core identity | `C11-VERIFY` | `:application-actual-c11-verifier-report` | `application-tampered.log` |
 | Substituted source identity | `C6-ORIGIN` | `:source-content-front-end-plan-binding` | `application-substitution.log` |
@@ -323,7 +323,7 @@ The logged `source-policy` identity is the receipt's
 Original I64 addition, report scope `:closed-i64-parameter-linear`:
 
 ```text
-path: /tmp/uniform-application-11332302631940928726/add.gravity
+path: /tmp/uniform-application-11332302631940928726/add.uform
 source: sha256:c63ca7179cd0f0384e7ec77b1a42da1e8275530f97738b2a491a9e96d5a5a5a5
 checked-core: sha256:40fbe6722cba1f7038612de2f3be2a4f376234c8df02799813e0ec05c5608716
 application: sha256:d07b7567da432361f75aa742ba6a11f9ce97a60194ae5a0e8c11d83489e9d0d7
@@ -353,7 +353,7 @@ Boolean `(if enabled true false)`, report scope
 `:single-conditional-branch-join`:
 
 ```text
-path: /tmp/uniform-application-8931874081418372500/choice.gravity
+path: /tmp/uniform-application-8931874081418372500/choice.uform
 source: sha256:405f83784a94f2fe0237ca100621edf6eff0e77aad972b0dc606621f76d3d67a
 checked-core: sha256:f27e383b79f6660ab3341b4d61f506e86ab493909d0d37fd86ef663746ae5fd5
 application: sha256:dff68b1756eb1e3bea55f7086abd97677780af10b9fbd5b6e34105761d779dd0
@@ -367,7 +367,7 @@ source-target: :jvm
 Boolean `(do true false)`, report scope `:closed-flat-bool-literal-sequence`:
 
 ```text
-path: /tmp/uniform-application-13498888900902245515/boolean-sequence.gravity
+path: /tmp/uniform-application-13498888900902245515/boolean-sequence.uform
 source: sha256:7fadb331489f35148e0d4918066470154a784079cb5a1b8e1d9b882300d695ca
 checked-core: sha256:41aec8fc59aa6e4ff4015e74ea9e3e9c8a332c3e968c1ffc4644fbc67f239858
 application: sha256:efa73f280bad21fc8cf78ce9f124aec6011af3ecb77b6ffec65b58cfb3a94b83
@@ -381,10 +381,10 @@ source-target: :jvm
 Selected Uniform owner source identities for the production candidate:
 
 ```text
-language/compiler/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity
+language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform
 sha256:c5433537cf9423b14a0456696d9f7c3eb5953f88a9535787ef9c53af883bc6b8
 
-language/compiler/src/gravity/compiler/c11_mir_specification.gravity
+language/compiler/src/uniform/compiler/c11_mir_specification.uform
 sha256:a2a570f314f8d787a70c093574c64041acd019844dbea743096ac74c5f2415f7
 ```
 
@@ -396,9 +396,9 @@ eight exact tests, in the argument order below. Its `clojure` executable was
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-checked-i64-add-producer-test \
-  --namespace gravity.self-hosting.sh13-mir-integer-add-bridge-test \
-  --namespace gravity.self-hosting.sh12-branch-join-mir-test \
+  --namespace uniform.self-hosting.sh12-checked-i64-add-producer-test \
+  --namespace uniform.self-hosting.sh13-mir-integer-add-bridge-test \
+  --namespace uniform.self-hosting.sh12-branch-join-mir-test \
   --exact sh12-checked-i64-add-produces-original-bound-facts \
   --exact sh12-checked-i64-add-rejects-undeclared-error-effect \
   --exact sh12-checked-i64-add-replay-rejects-fact-and-check-substitution \
@@ -423,7 +423,7 @@ checkout at the unchanged base
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-branch-join-mir-test \
+  --namespace uniform.self-hosting.sh12-branch-join-mir-test \
   --exact sh12-current-c6-replay-distinguishes-projection-substitution-from-source \
   --progress
 # 1 test, 1 assertion, 0 failures, 1 error
@@ -442,7 +442,7 @@ semantics. The corrected focused command passed:
 
 ```sh
 clojure -J-Xmx2g -M:dev-test \
-  --namespace gravity.self-hosting.sh12-branch-join-mir-test \
+  --namespace uniform.self-hosting.sh12-branch-join-mir-test \
   --exact sh12-current-c6-replay-distinguishes-projection-substitution-from-source \
   --progress
 # 1 test, 5 assertions, 0 failures, 0 errors

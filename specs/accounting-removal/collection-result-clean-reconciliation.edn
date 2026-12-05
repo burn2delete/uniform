@@ -78,7 +78,7 @@
  :source-checks :pass,
  :genuine-tests :UNRUN,
  :changed-paths
- ["bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
+ ["bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
   "specs/accounting-removal/collection-result-controls-census.edn"
   "specs/accounting-removal/collection-result-controls.md"],
  :validation

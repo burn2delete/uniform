@@ -11,16 +11,16 @@ semantic carrier, iteration-cache runner, or their tests.
 
 The integrated implementation paths are:
 
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_carrier.clj`
-- `bootstrap/clojure/test/gravity/self_hosting/sh07_semantic_carrier_test.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_carrier.clj`
+- `bootstrap/clojure/test/uniform/self_hosting/sh07_semantic_carrier_test.clj`
 
 The immutable record incorrectly calls both files
 `sh07_semantic_run_product_carrier...`. Its other five owned paths are
 correct.
 
 The focused carrier namespace is
-`gravity.self-hosting.sh07-semantic-carrier-test`. The immutable record's
-`gravity.self-hosting.sh07-semantic-run-product-carrier-test` command names a
+`uniform.self-hosting.sh07-semantic-carrier-test`. The immutable record's
+`uniform.self-hosting.sh07-semantic-run-product-carrier-test` command names a
 namespace that does not exist and therefore is not passing evidence. The
 correct command passed 18 tests and 128 assertions after integration.
 
@@ -50,7 +50,7 @@ source, failed producer, recursion, interruption, and cancellation fixtures:
 
 The authentic opt-in fixture remains
 `sh07-b8-semantic-carrier-authentic-acceptance-evidence` in
-`gravity.self-hosting.sh07-try-catch-test`. The immutable record's use of
+`uniform.self-hosting.sh07-try-catch-test`. The immutable record's use of
 `clojure -M:test ... --test-var` is also unsupported: the repository test
 runner accepts `--namespace`, not `--test-var`. The valid exact-var route is
 the direct `clojure.test/test-vars` command documented in
@@ -59,9 +59,9 @@ long command's result was assumed successful for reconciliation and was not
 rerun in this bounded erratum.
 
 ```bash
-GRAVITY_SH07_SEMANTIC_CACHE_AUTHENTIC=1 \
+UNIFORM_SH07_SEMANTIC_CACHE_AUTHENTIC=1 \
   clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' \
-  -M -e "(require 'clojure.test 'gravity.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'gravity.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))"
+  -M -e "(require 'clojure.test 'uniform.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'uniform.self-hosting.sh07-try-catch-test/sh07-b8-semantic-carrier-authentic-acceptance-evidence]) (let [r @clojure.test/*report-counters*] (prn r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))"
 ```
 
 ## Acceptance

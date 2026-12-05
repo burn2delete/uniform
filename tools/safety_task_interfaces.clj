@@ -141,7 +141,7 @@
                                   [(operation r :task-reference (first refs))
                                    (operation r :additional-task-interfaces additional)
                                    (operation r :task-gap (:task-gaps a))]))) units assessments))]
-    {:kind :gravity/noncanonical-requirement-proposal :version 1
+    {:kind :uniform/noncanonical-requirement-proposal :version 1
      :scope-key "requirement-reconciliation/phase-02-safety"
      :authority :source-family-proposal-only
      :source-baseline (:source-commit inputs) :source-tree (:source-tree inputs)

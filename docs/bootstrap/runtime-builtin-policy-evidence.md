@@ -5,7 +5,7 @@
 D1/D2/D3/D8/D9, L2, C1/C15, R1/R4/R11/R12, BOOT8 and TEST2 govern
 this temporary seed extraction. Move the existing executor-rule record,
 call-arity fact constructor, four arity guards from the prefix of component
-00587, and the unary/generic dispatcher in00591 into gravity.runtime. Preserve
+00587, and the unary/generic dispatcher in00591 into uniform.runtime. Preserve
 all algorithms, compatibility argument lists, late operation selection,
 exception identity and diagnostic facts. The remaining00587 pinned-source
 and authorization tables, all compiler guards and all callers remain exact.
@@ -19,7 +19,7 @@ builtin selection, arity legality and fact construction; supplied operations
 retain failure transport and reserved/compiler dispatch. A record's computed
 complete/failed labels never authenticate inputs or grant admission.
 
-Dependency direction remains clojure.core to gravity.runtime to Bootstrap.
+Dependency direction remains clojure.core to uniform.runtime to Bootstrap.
 Arity checks enforce function/constructor legality, not work or size accounting.
 
 ## Evidence obligations
@@ -42,7 +42,7 @@ integrates. Scope publication confers no implementation acceptance or credit.
 
 ## Unsupported boundaries
 
-No canonical Gravity collection/numeric/error/runtime semantics, complete
+No canonical Uniform collection/numeric/error/runtime semantics, complete
 namespace or L2/R4/R12/C15 conformance, runtime-manifest admission, untrusted
 operation ingress, new authority, performance, native/backend execution,
 migration, release, self-hosting or seed retirement. Preserve existing host
@@ -68,7 +68,7 @@ Rejected source
 9f55f3cb3ed9b9e509ce2d0079823b496d9ed518990d434a9ab836f9f8401785
 has plan sha256:fa033578e05d8df0b2a5f164d1281f20a0cf3d98b02402a4710dd396c816fc4b.
 
-Actual compiler.gravity source SHA
+Actual compiler.uform source SHA
 57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527
 is read through existing source-form/definition operations. Its executor-rule
 data returns complete for its declared legacy engine/input/output and required
@@ -124,9 +124,9 @@ enabled CI/artifacts and exact clean integration preflight.
 
 The final increment combines the instruction execution documented in
 runtime-instructions-evidence.md with this builtin-policy extraction. It moves
-eight existing bodies into gravity.runtime while preserving all Bootstrap
+eight existing bodies into uniform.runtime while preserving all Bootstrap
 compatibility wrappers, compiler/module/native authorization, effect legality,
-source pins, recurrence token/class, Gravity formatting and diagnostic
+source pins, recurrence token/class, Uniform formatting and diagnostic
 transport. The union contains17 owned paths: eight paired source files, four
 production files, two tests, two evidence documents and the namespace map.
 No earlier candidate receives duplicate integration credit.

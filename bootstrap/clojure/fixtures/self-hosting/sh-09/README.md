@@ -1,6 +1,6 @@
 # SH-09 Effect Legality Fixtures
 
-These paired `.gravity` and `.qst` modules construct normalized typed-operation
+These paired `.uform` and `.qst` modules construct normalized typed-operation
 requests for the bounded SH-09 effect, capability, profile, provider, build,
 replay, and ordering legality kernel.
 

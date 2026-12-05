@@ -38,7 +38,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -48,7 +48,7 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
         "exit_code": 0,
         "result": "passed"
       },
@@ -94,7 +94,7 @@
     {
       "actor": "master-coordinator",
       "at": "2026-09-10T18:46:06Z",
-      "reason": "register a separately governed report-only correction after executable checks proved that the current Gravity Root1 and Root6 compact predicates reject the literal E3 19-key certificate and 13-key input required by integrated V9 authority; reserve only the correction report and preserve all implementation, acceptance, integration, SH-07 completion, release, self-hosting, performance, and seed-retirement nonclaims",
+      "reason": "register a separately governed report-only correction after executable checks proved that the current Uniform Root1 and Root6 compact predicates reject the literal E3 19-key certificate and 13-key input required by integrated V9 authority; reserve only the correction report and preserve all implementation, acceptance, integration, SH-07 completion, release, self-hosting, performance, and seed-retirement nonclaims",
       "state": "draft"
     },
     {

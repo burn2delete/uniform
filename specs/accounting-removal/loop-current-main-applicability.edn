@@ -14,10 +14,10 @@
  :proposed-composition
  {:tree "f26f96d713d8964246ca7809aee8dd573f4d8ca3",
   :intervening-main-paths
-  ["bootstrap/clojure/test/gravity/build/producer_git_observation.clj"
-   "bootstrap/clojure/test/gravity/build/producer_git_observation_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_component_test_dependencies.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_development_loop_wiring.clj"
+  ["bootstrap/clojure/test/uniform/build/producer_git_observation.clj"
+   "bootstrap/clojure/test/uniform/build/producer_git_observation_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_component_test_dependencies.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_development_loop_wiring.clj"
    "contracts/stage0-incremental-test-dependencies.edn"
    "docs/verification-reuse.md"],
   :branch-moved false,
@@ -28,14 +28,14 @@
   :independent-composed-acceptance :pending,
   :all-other-main-tree-paths-unchanged true,
   :changed-paths
-  ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
    "specs/accounting-removal/loop-accounting-main-census.edn"
    "specs/accounting-removal/loop-accounting-main.md"],
   :candidate-evidence-bytes-unchanged true},
  :source
  {:reviewed-base-and-current-main-identical true,
   :path
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
   :reviewed-and-proposed-composition-identical true,
   :loop-family-forms-conserved 30,
   :reference-scope
@@ -71,8 +71,8 @@
   :no-cleanup-retry-or-exclusion true,
   :result :not-integration-eligible,
   :untracked-relative-paths
-  ["tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
-   "tools/ci/kondo/.cache/v1/clj/gravity.self-hosting.sh09-body-effect-test.transit.json"
+  ["tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh01-stage2-runtime-iteration-test.transit.json"
+   "tools/ci/kondo/.cache/v1/clj/uniform.self-hosting.sh09-body-effect-test.transit.json"
    "tools/ci/kondo/.cache/v1/lock"],
   :tracked-changes [],
   :read-only true,

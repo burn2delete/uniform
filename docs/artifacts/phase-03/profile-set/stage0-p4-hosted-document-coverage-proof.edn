@@ -4,19 +4,19 @@
  :document "P4"
  :profile :hosted
  :status :passed
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-set-hosted.gravity"
- :artifact-kind :gravity/stage0-profile-set-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/profile-set-hosted.uform"
+ :artifact-kind :uniform/stage0-profile-set-artifact
  :effective-effects #{:memory/allocate :reflection/use :dynamic/eval :host/error}
  :effective-capabilities #{:memory/allocator :reflection/use}
  :diagnostic-fixtures
- {"P4-HOST-EFFECT" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-effect.gravity"
-  "P4-HOST-CAPABILITY" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-capability.gravity"
-  "P4-REFLECTION" "bootstrap/clojure/fixtures/rejected/profile-hosted-reflection.gravity"
-  "P4-DYNAMIC" "bootstrap/clojure/fixtures/rejected/profile-hosted-dynamic.gravity"
-  "P4-HOST-OBJECT" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-object.gravity"
-  "P4-EXCEPTION" "bootstrap/clojure/fixtures/rejected/profile-hosted-exception.gravity"
-  "P4-RESOURCE" "bootstrap/clojure/fixtures/rejected/profile-hosted-resource.gravity"
-  "P4-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-hosted-raw-memory.gravity"
-  "P4-CROSS-IMPORT" "bootstrap/clojure/fixtures/rejected/profile-hosted-cross-import.gravity"
-  "P4-SOURCEMAP" "bootstrap/clojure/fixtures/rejected/profile-hosted-sourcemap.gravity"}
+ {"P4-HOST-EFFECT" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-effect.uform"
+  "P4-HOST-CAPABILITY" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-capability.uform"
+  "P4-REFLECTION" "bootstrap/clojure/fixtures/rejected/profile-hosted-reflection.uform"
+  "P4-DYNAMIC" "bootstrap/clojure/fixtures/rejected/profile-hosted-dynamic.uform"
+  "P4-HOST-OBJECT" "bootstrap/clojure/fixtures/rejected/profile-hosted-host-object.uform"
+  "P4-EXCEPTION" "bootstrap/clojure/fixtures/rejected/profile-hosted-exception.uform"
+  "P4-RESOURCE" "bootstrap/clojure/fixtures/rejected/profile-hosted-resource.uform"
+  "P4-RAW-MEMORY" "bootstrap/clojure/fixtures/rejected/profile-hosted-raw-memory.uform"
+  "P4-CROSS-IMPORT" "bootstrap/clojure/fixtures/rejected/profile-hosted-cross-import.uform"
+  "P4-SOURCEMAP" "bootstrap/clojure/fixtures/rejected/profile-hosted-sourcemap.uform"}
  :validation "clojure -M:test passed 35 tests, 1848 assertions, 479 rejected fixtures"}

@@ -7,8 +7,8 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The security review process defines when and how Gravity changes are reviewed for authority, isolation, taint, secrets, unsafe code, FFI, packages, AI tools, generated code, runtimes, and supply-chain risk.
-Security review protects the core safety thesis that safe Gravity has no undefined behavior and no hidden ambient authority.
+The security review process defines when and how Uniform changes are reviewed for authority, isolation, taint, secrets, unsafe code, FFI, packages, AI tools, generated code, runtimes, and supply-chain risk.
+Security review protects the core safety thesis that safe Uniform has no undefined behavior and no hidden ambient authority.
 It also protects users from packages, tools, providers, and generated artifacts that make authority or trust unclear.
 
 Security review is required for changes that alter capability semantics, introduce new effectful APIs, expose unsafe islands, change package provenance, add host delegation, expand AI tool authority, or affect secret handling.

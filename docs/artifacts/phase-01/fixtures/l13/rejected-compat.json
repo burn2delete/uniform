@@ -2,7 +2,7 @@
   "call_checks": [],
   "compatibility_records": [
     {
-      "namespace": "gravity.collections.vector",
+      "namespace": "uniform.collections.vector",
       "removed_profiles": [
         ":firmware"
       ],
@@ -45,7 +45,7 @@
         }
       ],
       "layer": 1,
-      "name": "gravity.collections.vector",
+      "name": "uniform.collections.vector",
       "profiles": [
         ":firmware"
       ],

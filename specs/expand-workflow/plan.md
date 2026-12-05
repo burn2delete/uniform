@@ -3,7 +3,7 @@
 Select one existing unresolved task from [tasks.md](tasks.md#implementation-tasks)
 and reconcile this plan against the implementation behavior in [spec.md](spec.md).
 The original task-transfer plan below remains preserved. Determine the owning
-Gravity algorithm, temporary Clojure transport and current test selectors from
+Uniform algorithm, temporary Clojure transport and current test selectors from
 the [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md) and
 actual callers; do not grant semantic authority to a host evaluator or a
 manifest-only compatibility projection.
@@ -191,7 +191,7 @@ refusals and a stable-type allowlist, while selected record builders derive
 digests from operator/type descriptions and assign generated-check/replay/reuse
 statuses. The hosted macro path really expands templates with declared-versus-
 granted and selected hygiene/profile/unsafe checks, while retaining removed
-depth accounting. Gravity's macro owner implements a declared defn subset and
+depth accounting. Uniform's macro owner implements a declared defn subset and
 explicitly excludes general user-defmacro/type/effect coverage; its C4 facade
 denies authoritative-result credit. These narrower results are not whole L12
 evaluation, target constant encoding, policy-validated cache reuse or hermetic
@@ -264,7 +264,7 @@ Twenty-five criteria use sixteen existing tasks in ten authorities. Twenty-four 
 | `phase` | [`expand/current-evidence-and-remaining-work/expand3-authorize-compile-time-effects`](../expand-workflow/tasks.md#implementation-tasks) | Separate checked meta P/build authority from runtime Q and enforce actual scoped hermetic actions. |
 | `reuse` | [`expand/current-evidence-and-remaining-work/expand4-validate-reuse-and-termination`](../expand-workflow/tasks.md#implementation-tasks) | Integrate real engine-specific and shared cache results under complete input/trace/current-policy contracts. |
 | `scheduling` | [`expand/current-evidence-and-remaining-work/expand4-validate-reuse-and-termination`](../expand-workflow/tasks.md#implementation-tasks) | Execute dependency-respecting incremental/parallel expansion with deterministic order and invalidation. |
-| `generated` | [`expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs`](../expand-workflow/tasks.md#implementation-tasks) | Apply ordinary checks to real generated Gravity/facet/schema/FFI/workflow/hardware/compiler products. |
+| `generated` | [`expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs`](../expand-workflow/tasks.md#implementation-tasks) | Apply ordinary checks to real generated Uniform/facet/schema/FFI/workflow/hardware/compiler products. |
 | `equivalence` | [`expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs`](../expand-workflow/tasks.md#implementation-tasks) | Actually compare reference/alternative expansion structurally, with permitted alpha-renaming and all observable obligations. |
 | `conformance` | [`expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs`](../expand-workflow/tasks.md#implementation-tasks) | Exercise the complete macro positive/refusal population, active diagnostics and actual owner comparison products. |
 | `legality` | [`legality/remaining-tasks-and-evidence/complete-safe-code-classification-and-taintunsafe-boundaries`](../legality-workflow/tasks.md#implementation-tasks) | Consume authentic macro facts and issue ordinary four-outcome downstream safety decisions. |
@@ -272,7 +272,7 @@ Twenty-five criteria use sixteen existing tasks in ten authorities. Twenty-four 
 | `rebuild` | [`build/remaining-tasks-and-evidence/close-reproducibility-and-target-matrix`](../build-workflow/tasks.md#implementation-tasks) | Perform actual repeated hermetic typed-Core byte and trace comparisons using real cache/evaluator products. |
 | `plugin` | [`plugins`](../compiler-api-workflow/tasks.md#implementation-tasks) | Expose versioned macro/pass/facet/syntax APIs and integrate actual verifiers/isolation/cache products. |
 | `diagnostics` | [`diag/remaining-tasks-and-evidence/preserve-primaryrelatedgenerated-origins-and-stable-order`](../diag-workflow/tasks.md#implementation-tasks) | Preserve source/macro/provider/phase/effect/missing-fact context, redaction and stable diagnostic consumers. |
-| `seed` | [`release/remaining-tasks-and-evidence/complete-stage-compatibilityequivalence-across-the-claimed-compiler`](../release-workflow/tasks.md#implementation-tasks) | Compare actual seed/Gravity and engine products at their declared subjects without widening finite receipts. |
+| `seed` | [`release/remaining-tasks-and-evidence/complete-stage-compatibilityequivalence-across-the-claimed-compiler`](../release-workflow/tasks.md#implementation-tasks) | Compare actual seed/Uniform and engine products at their declared subjects without widening finite receipts. |
 | `change` | [`evolution/change-review`](../evolution-workflow/tasks.md) | Reuse the existing exact conditional macro-semantics change/adoption predicate; no new task clause. |
 
 ### Construction, checking and composition
@@ -285,11 +285,11 @@ All thirteen build/compiler effects retain real declaration/grant/provider/phase
 
 ### Positive, refusal and evidence population
 
-Use actual user-defined simple/nested macros, quote/unquote/metadata and both directions of capture; all declared hygiene modes and syntax adapters; caller-hosted acceptance versus kernel reflection/core filesystem/illegal unsafe refusal; actual declared/granted and refused file/environment/network/shell/model/tool/IR actions; runtime capture and hidden inputs; valid/invalid unsafe, taint and facet outputs; deterministic/incremental/parallel/cache/replay results; reference/alternative comparison; and actual seed/Gravity trace comparison. Required diagnostic population is 37 source identifiers: 34 active plus retired L4-EXPANSION-DEPTH, C4-DEPTH and C4-SIZE. Preserve missing safety facts, macro definition/call/generated origins, phase/profile/provider/effects/capabilities and redaction in real consumers.
+Use actual user-defined simple/nested macros, quote/unquote/metadata and both directions of capture; all declared hygiene modes and syntax adapters; caller-hosted acceptance versus kernel reflection/core filesystem/illegal unsafe refusal; actual declared/granted and refused file/environment/network/shell/model/tool/IR actions; runtime capture and hidden inputs; valid/invalid unsafe, taint and facet outputs; deterministic/incremental/parallel/cache/replay results; reference/alternative comparison; and actual seed/Uniform trace comparison. Required diagnostic population is 37 source identifiers: 34 active plus retired L4-EXPANSION-DEPTH, C4-DEPTH and C4-SIZE. Preserve missing safety facts, macro definition/call/generated origins, phase/profile/provider/effects/capabilities and redaction in real consumers.
 
 Configured work/depth/size/node/time limits and their exhaustion refusals remain explicitly superseded source context, including the alternative stop in C4's algorithm. Preserve genuine semantic/phase/cycle errors, immutable syntax, types/index/arity/target legality, authority, provenance/tamper detection and actual host/process/watchdog boundaries; do not add renamed quotas or mandatory replacement totality admission. Cleanup stays with the existing accounting-removal authority.
 
-Selected implementation inspection finds real hosted template/registry/policy behavior and a declared narrow Gravity defn kernel, alongside records that assign hygiene, SAFE6 completeness, taint preservation, equivalence and positive/negative conformance statuses. Those assignments do not demonstrate the complete operations above. The C4 facade explicitly denies authoritative credit. Preserve each existing narrow receipt and current unassessed/partial disposition. Complete macro-selected dependency staging, independent current source/interface review, real implementation acceptance, whole-language self-hosting and seed retirement remain unfinished. No compiler/provider/plugin/probe/native/replay/private-store/signing/publication operation or reviewer wake occurs here.
+Selected implementation inspection finds real hosted template/registry/policy behavior and a declared narrow Uniform defn kernel, alongside records that assign hygiene, SAFE6 completeness, taint preservation, equivalence and positive/negative conformance statuses. Those assignments do not demonstrate the complete operations above. The C4 facade explicitly denies authoritative credit. Preserve each existing narrow receipt and current unassessed/partial disposition. Complete macro-selected dependency staging, independent current source/interface review, real implementation acceptance, whole-language self-hosting and seed retirement remain unfinished. No compiler/provider/plugin/probe/native/replay/private-store/signing/publication operation or reviewer wake occurs here.
 
 ## Macro producer and consumer order
 
@@ -503,7 +503,7 @@ Task bodies/statuses, source criteria, frozen reviews and actual restrictions re
 
 ## Complete error-handling source interface
 
-Use the [complete error-handling source criteria](../core-workflow/plan.md#complete-error-handling-source-criteria). Generated error control, Result/Option consumers and wrappers receive ordinary typing/effect/profile/safety checking. Checked macro P precedes generated Q's own error analysis; host exceptions cannot substitute for Gravity semantics.
+Use the [complete error-handling source criteria](../core-workflow/plan.md#complete-error-handling-source-criteria). Generated error control, Result/Option consumers and wrappers receive ordinary typing/effect/profile/safety checking. Checked macro P precedes generated Q's own error analysis; host exceptions cannot substitute for Uniform semantics.
 
 Task identities/statuses, historical review scopes and actual restrictions remain. Current full source/interface entailment and independent acceptance are pending; no held operation is enabled.
 
@@ -581,7 +581,7 @@ explicit activation resolve shared surfaces; remaining ambiguity rejects.
 
 Expose L14's nine actual stages: read syntax, resolve activation, expand base
 macros, dispatch to the owner, check facet-local bindings/domain constraints,
-emit forms/IR, validate generated Gravity normally, verify facet IR, then emit
+emit forms/IR, validate generated Uniform normally, verify facet IR, then emit
 provenance-bound artifacts. Declared checked Core, domain IR or both preserve
 one language. Local structural and independent type premises can be produced
 earlier; final checked outputs consume actual later owner verdicts. Fused or
@@ -598,16 +598,16 @@ subjects require affected owner regeneration and verification before reuse.
 
 | Facet | Existing producer route; actual required product |
 | --- | --- |
-| `:gravity.facet.schema` | Domain `schema`, Types abstraction/static projection and Expand generated checking: actual descriptors, validators/codecs/contracts, field diagnostics and source-schema identity. |
-| `:gravity.facet.efir` | Domain `math` plus existing Math producers and independent checker: EFIR semantics, genuine domain/mode/proof products; EML remains proof/search. |
-| `:gravity.facet.zk` | Existing future Domain `crypto` and `formal`, with Schema/Types/Auth: actual relation/public-private split, custody/disclosure/provider-trust and proof/verifier schema products. |
-| `:gravity.facet.hardware` | Platform `hardware`, existing `backend-hdl`, Types/Effects/Legality: actual explicit circuit/state/clock/reset/register/memory/timing/source products and HDL, without host-thread substitution. |
-| `:gravity.facet.workflow` | Domain `workflow` with its Runtime services: actual durable typed graph/retry/timer/signal/compensation/replay products and source identity. |
-| `:gravity.facet.agent` | Domain `ai` with declared Schema/Auth/Runtime services: actual model/prompt/tool/memory/evaluation/trace/guardrail artifacts; source generation grants no live call. |
-| `:gravity.facet.ui` | Domain `ui` and selected Backends/Runtime: actual typed UI/component/layout/event forms, target lowering and allowed handler effects. |
-| `:gravity.facet.query` | Domain `query` and declared data/provider services: actual typed relational/graph/document/streaming boundaries, row shapes and effect/grant facts. |
-| `:gravity.facet.compiler` | Existing Compiler API `plugins`/`pipeline`/`domain-ir-boundaries` with actual pass owners: real versioned registration, authorized IR access and checked transformation products. |
-| `:gravity.facet.ffi` | Existing Runtime typed-FFI task with Types/Lower/ABI owners: actual declarations/marshalling/ownership-transfer/exception boundaries and preserved source/profile/target facts. |
+| `:uniform.facet.schema` | Domain `schema`, Types abstraction/static projection and Expand generated checking: actual descriptors, validators/codecs/contracts, field diagnostics and source-schema identity. |
+| `:uniform.facet.efir` | Domain `math` plus existing Math producers and independent checker: EFIR semantics, genuine domain/mode/proof products; EML remains proof/search. |
+| `:uniform.facet.zk` | Existing future Domain `crypto` and `formal`, with Schema/Types/Auth: actual relation/public-private split, custody/disclosure/provider-trust and proof/verifier schema products. |
+| `:uniform.facet.hardware` | Platform `hardware`, existing `backend-hdl`, Types/Effects/Legality: actual explicit circuit/state/clock/reset/register/memory/timing/source products and HDL, without host-thread substitution. |
+| `:uniform.facet.workflow` | Domain `workflow` with its Runtime services: actual durable typed graph/retry/timer/signal/compensation/replay products and source identity. |
+| `:uniform.facet.agent` | Domain `ai` with declared Schema/Auth/Runtime services: actual model/prompt/tool/memory/evaluation/trace/guardrail artifacts; source generation grants no live call. |
+| `:uniform.facet.ui` | Domain `ui` and selected Backends/Runtime: actual typed UI/component/layout/event forms, target lowering and allowed handler effects. |
+| `:uniform.facet.query` | Domain `query` and declared data/provider services: actual typed relational/graph/document/streaming boundaries, row shapes and effect/grant facts. |
+| `:uniform.facet.compiler` | Existing Compiler API `plugins`/`pipeline`/`domain-ir-boundaries` with actual pass owners: real versioned registration, authorized IR access and checked transformation products. |
+| `:uniform.facet.ffi` | Existing Runtime typed-FFI task with Types/Lower/ABI owners: actual declarations/marshalling/ownership-transfer/exception boundaries and preserved source/profile/target facts. |
 
 The registry task composes those real products and does not implement their
 payload semantics itself. The ten-facet L14 population is distinct from C12's
@@ -693,15 +693,15 @@ Current bounded source inspection at `d2a0378bdd530857d97d530aab15268fc333ce80`
 covers the selected foundation recorder, its immediate call checker, the seven
 compatibility call specifications, argument-value projection and record append,
 and the invoked generic effect/capability checker. The
-[call checker](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00099-check-call-node.clj)
+[call checker](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00099-check-call-node.clj)
 checks argument nodes, unions their and the specification's effects/capabilities,
 and runs ordinary admission before the
-[facet recorder](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00081-record-standard-library-call.clj).
+[facet recorder](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00081-record-standard-library-call.clj).
 This is partial outer-call and carrier behavior. The recorder projects argument
 values and assigns generated-check/domain-validation/privacy-preserved flags;
 those assignments do not execute a loader, facet expander, generated-payload
 checker, domain verifier, privacy operation or migration rewrite. The
-[compatibility table](../../bootstrap/clojure/src/gravity/bootstrap_impl/data/foundation/00055-call-specs-047-manifest-through-compat-event.edn)
+[compatibility table](../../bootstrap/clojure/src/uniform/bootstrap_impl/data/foundation/00055-call-specs-047-manifest-through-compat-event.edn)
 uses `:compiler/ir` for its domain-IR call; the canonical scoped
 `:compiler/ir-transform` requirement is not established by that spelling or
 these status fields. Alias/scope equivalence and other implementations remain
@@ -790,8 +790,8 @@ change needs review of that set, not positional renumbering.
 Run from the repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

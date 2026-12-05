@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines a Gravity agent as a typed composition of model,
+This specification defines a Uniform agent as a typed composition of model,
 prompt, toolset, memory, policy, budget, evaluation evidence, and workflow
 role. An agent is a program artifact, not a personified runtime object. It has
 no ambient authority; it receives scoped capabilities at runtime and remains

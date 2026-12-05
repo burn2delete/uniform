@@ -23,7 +23,7 @@ wider command-family, independent acceptance and release outcomes stay distinct.
 ## Foundation source criteria
 
 The existing real-service routing task now carries the preserved
-`gravity/hosted-hello-execution` clause from the
+`uniform/hosted-hello-execution` clause from the
 [foundation context](https://github.com/burn2delete/uniform/blob/df11890b21f71d3f246cc47e9f63d866239a0d68/specs/requirement-reconciliation/foundation-residual-interfaces.edn).
 Use [D2's actual hosted hello source and M1 artifacts](../../docs/phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md#milestone-1---reader-syntax-and-hosted-hello)
 through the real Reader/Syntax/Expand/hosted implementation and the public
@@ -33,7 +33,7 @@ execution output, command/options and text/JSON/exit records. Compiler API's
 `pipeline`, Legality's expanded-profile facts and Runtime's selected service
 products are consumed as concrete interfaces, not whole-component checkboxes.
 
-The named positive must execute Gravity source. Malformed source and removal
+The named positive must execute Uniform source. Malformed source and removal
 of stdout authority must fail at the owning boundary; a host print, supplied
 string or static manifest is insufficient. D2's other M1 negatives (unknown
 alias, undeclared profile, kernel reflection and lost macro spans) retain their

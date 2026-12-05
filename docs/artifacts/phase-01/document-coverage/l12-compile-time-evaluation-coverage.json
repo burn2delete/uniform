@@ -10,7 +10,7 @@
         "secret redaction",
         "cache key and reuse decision"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/accepted-compile-time.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/accepted-compile-time.uform"
     }
   ],
   "document": "L12",
@@ -18,43 +18,43 @@
   "rejected": [
     {
       "diagnostic": "L12-PURE-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-pure-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-pure-effect.uform"
     },
     {
       "diagnostic": "L12-BUILD-GRANT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-build-grant.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-build-grant.uform"
     },
     {
       "diagnostic": "L12-HERMETIC-INPUT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-hermetic-input.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-hermetic-input.uform"
     },
     {
       "diagnostic": "L12-NONDETERMINISM",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-nondeterminism.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-nondeterminism.uform"
     },
     {
       "diagnostic": "L12-CONST-REPRESENTATION",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-const-representation.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-const-representation.uform"
     },
     {
       "diagnostic": "L12-GENERATED-ILLEGAL",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-generated-illegal.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-generated-illegal.uform"
     },
     {
       "diagnostic": "L12-PHASE-CAPTURE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-phase-capture.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-phase-capture.uform"
     },
     {
       "diagnostic": "L12-CACHE-UNSAFE",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-cache-unsafe.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-cache-unsafe.uform"
     },
     {
       "diagnostic": "L12-SECRET-LEAK",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-secret-leak.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-secret-leak.uform"
     },
     {
       "diagnostic": "L12-FUEL",
-      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-fuel.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l12/rejected-fuel.uform"
     }
   ]
 }

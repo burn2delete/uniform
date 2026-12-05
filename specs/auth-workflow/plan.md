@@ -207,7 +207,7 @@ noncanonical projection boundary. Its scope/trust premises are supplied facts.
 Provider/SAFE10 builders also assign deterministic/complete/safe/granted/redacted
 fields, and R11 assembles fixed manifest, handle and decision rows whose coverage
 validator checks supplied statuses. A named hook or absence of listed leaks is
-not actual action enforcement. The later Gravity pipeline has meaningful bounded
+not actual action enforcement. The later Uniform pipeline has meaningful bounded
 pure capability closure and explicitly excludes provider selection; that narrower
 behavior is retained without claiming complete L15/SAFE10/R11. No compiler,
 provider, runtime, native, device, plugin, probe or replay operation runs here.
@@ -482,8 +482,8 @@ authority; hosted compatibility views do not close these outcomes.
 Run from repository root:
 
 ```bash
-clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -J-Xmx512m -M tools/validate_gravity_docs.clj
+clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx512m -M tools/validate_uniform_docs.clj
 clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj
 ```
 

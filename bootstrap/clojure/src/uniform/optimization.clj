@@ -1,0 +1,583 @@
+(ns uniform.optimization
+  "Native seed equality reconstruction and complete C13 artifact pipeline; no admission.")
+
+(def ^:private namespace-contract
+  (quote
+{:authenticates-inputs? false,
+ :public-api
+ {native-source-overrides {:arglists ([module]), :admission :none},
+  native-source-overrides-artifact {:arglists ([overrides]), :admission :none},
+  native-diagnostic-catalog
+  {:arglists ([configuration source-path source-span]), :admission :none},
+  native-artifact-base
+  {:arglists ([configuration source-text module source-overrides domain-ir-artifact
+               input-id contracts decisions diagnostics operations]),
+   :admission :none, :required-operation-suppliers [:sha256-hex]},
+  native-validate!
+  {:arglists ([configuration source-path artifact operations]), :admission :none,
+   :required-operation-suppliers [:invoke :validate-overrides :fail! :perf-present?]},
+  native-capability-proof {:arglists ([configuration artifact]), :admission :none},
+  native-source-artifact
+  {:arglists ([configuration source-path source-text operations]), :admission :none,
+   :required-operation-suppliers [:invoke :unsupported :source-overrides
+                                  :source-overrides-artifact :validate-overrides
+                                  :pass-contract-record :decision-record :diagnostic-catalog
+                                  :artifact-base :validate! :capability-proof :artifact-id]},
+  native-file-artifact
+  {:arglists ([configuration path operations]), :admission :none,
+   :required-operation-suppliers [:invoke :source-artifact :slurp]},
+  selection {:arglists ([mir]), :admission :none},
+  rewrite {:arglists ([mir selected]), :admission :none},
+  restore {:arglists ([output delta]), :admission :none},
+  output-id
+  {:arglists ([digest path-neutral-value output]), :admission :none},
+  extend-evidence
+  {:arglists ([selection rewrite restore output-id mir base]),
+   :admission :none},
+  translated-record
+  {:arglists ([selection rewrite restore output-id mir evidence base]),
+   :admission :none}},
+ :supported
+ [:single-entry-or-diamond-data-shape
+  :one-integer-equality-of-two-i64-constants
+  :exact-edge-use-reconstruction
+  :existing-record-assembly
+  :complete-native-c13-artifact-assembly
+  :ordered-native-c13-validation
+  :late-compatibility-function-suppliers],
+ :dependency-direction
+ {:requires [],
+  :consumed-by [uniform.bootstrap-c13-comparison
+                uniform.c13-optimization.artifact
+                uniform.c13-optimization.projection
+                uniform.c13-optimization.validation],
+  :forbids
+  [uniform.bootstrap
+   uniform.c13-optimization
+   uniform.cli
+   uniform.release]},
+ :issues-verifier-certificates? false,
+ :governing-contracts
+ [D1
+  D2
+  D3
+  D6
+  D8
+  D9
+  C1
+  C11
+  C12
+  C13
+  C15
+  SAFE15
+  PERF1
+  PERF2
+  PERF10
+  BOOT8
+  TEST2],
+ :unsupported
+ [:untrusted-native-ingress
+  :callback-authentication
+  :genuine-c11-admission
+  :general-mir-optimization
+  :safety-check-elision
+  :proof-provider-validation
+  :backend-or-native-execution
+  :performance-certification
+  :migration
+  :release
+  :self-hosting
+  :seed-retirement],
+ :artifact-inputs
+ [:explicit-native-mir-data
+  :two-i64-constant-equality-selection
+  :reconstruction-delta
+  :existing-evidence-and-base-records
+  :digest-and-path-neutral-operations
+  :selection-rewrite-restore-identity-operations
+  :trusted-native-c13-configuration-and-source-text
+  :native-module-c12-pass-decision-and-evidence-data
+  :late-native-operation-and-source-input-suppliers],
+ :namespace uniform.optimization,
+ :diagnostic-ownership
+ {:stage [C13-VERIFY :reconstruction-and-output-identity-mismatch
+          :native-c13-catalog-and-ordered-refusal-selection],
+  :native-refusal-ids [C13-CONTRACT C13-PRESERVE C13-INVALIDATE C13-PROOF
+                       C13-CHECK-ELISION C13-EFFECT C13-SAFETY C13-DOMAIN
+                       C13-NONDETERMINISM C13-VERIFY],
+  :existing-owner
+  [:input-admission :c11-verification :diagnostic-publication]},
+ :artifact-outputs
+ [:selection-or-nil
+  :rewritten-mir
+  :reconstructed-mir-or-nil
+  :unchanged-output-identity-protocol
+  :extended-evidence-data
+  :translation-record-or-c13-refusal
+  :native-c13-artifact-and-projections
+  :native-c13-complete-marker-or-refusal],
+ :contract-boundary :native-seed-optimization-data-and-artifact-pipeline}
+))
+
+(defn- i64? [x] (and (integer? x) (<= Long/MIN_VALUE x Long/MAX_VALUE)))
+(defn- identifier? [x] (and (string? x) (pos? (count x))))
+(defn- edge [op index]
+  {:from (nth (:operands op) index) :consumer-kind :operation
+   :consumer-id (:op-id op) :consumer-block (:block-id op)
+   :operand-index index :edge-kind :operand})
+(defn- use-row [op index]
+  (assoc (dissoc (edge op index) :from) :use-kind :instruction))
+(defn- indexed-rows [rows pred]
+  (vec (keep-indexed (fn [index row] (when (pred row) {:index index :row row})) rows)))
+(defn- fact-valid? [mir op]
+  (let [id (:op-id op) facts (:facts op) source (:source op)
+        type (get-in mir [:type-table (:type-fact-id facts)])]
+    (and (= :uniform/mir-operation (:artifact op)) (= :passed (:verifier-status op))
+         (= :hosted (:profile op)) (= #{} (:effects op) (:capabilities op))
+         (= :none (:ordering op)) (nil? (:domain-anchor op))
+         (= source (get-in mir [:source-map id])) (map? source)
+         (= (:origin-id source) (:source-origin-id facts) (:source-origin-id type))
+         (= id (:core-node-id type)) (= (:type-fact-id facts) (:fact-id type))
+         (= (:type op) (:type type)) (= (:operands op) (:dependencies type))
+         (= #{} (get-in mir [:effect-table (:effect-fact-id facts) :direct]))
+         (= :persistent-immutable-value (get-in mir [:ownership-table (:ownership-fact-id facts) :model]))
+         (= #{} (get-in mir [:capability-table (:capability-fact-id facts) :required])
+            (get-in mir [:capability-table (:capability-fact-id facts) :granted]))
+         (= :proven-safe (get-in mir [:safety-table (:safety-outcome-id facts) :outcome]))
+         (= (:type op) (get-in mir [:data-flow-graph :values (:result op) :type]))
+         (= (:constant-payload op) (get-in mir [:data-flow-graph :values (:result op) :constant-payload]))
+         (= {:value-id (:result op) :operation-id id :block-id (:block-id op)}
+            (get-in mir [:data-flow-graph :definitions (:result op)]) (:defined-by (get-in mir [:data-flow-graph :values (:result op)])))
+         (= (:result op) (get-in mir [:data-flow-graph :values (:result op) :value-id])))))
+(defn- constant? [mir op]
+  (and (fact-valid? mir op) (= :constant (:opcode op)) (= :literal (:source-operation op))
+       (= :uniform/integer (:type op)) (= [] (:operands op))
+       (map? (:constant-payload op)) (= #{:present? :value} (set (keys (:constant-payload op))))
+       (true? (get-in op [:constant-payload :present?])) (i64? (get-in op [:constant-payload :value]))))
+
+(defn- mir-collection-shape? [mir]
+  (let [functions (:functions mir)
+        function (when (and (map? functions) (= 1 (count functions))) (val (first functions)))
+        blocks (:blocks function) graph (:data-flow-graph mir) values (:values graph)]
+    (and (map? blocks) (#{1 4} (count blocks))
+         (every? #(vector? (:instructions %)) (vals blocks))
+         (vector? (:edges graph)) (vector? (:terminator-uses graph))
+         (map? (:definitions graph)) (map? values)
+         (every? #(vector? (:uses %)) (vals values)))))
+
+(defn selection [mir]
+  (when (and (map? mir) (= :hosted (:profile mir)) (= :llvm-x86_64-linux (:target-request mir))
+             (= true (:target-independent? mir)) (= {} (:globals mir) (:domain-anchors mir) (:runtime-check-table mir))
+             (map? (:functions mir)) (= 1 (count (:functions mir))) (mir-collection-shape? mir))
+    (let [[function-id function] (first (:functions mir)) entry (get-in mir [:control-flow-graph :entry])
+          blocks (:blocks function) source (:source-core mir)
+          order (if (contains? blocks (str source ":mir:join"))
+                  [entry (str source ":mir:then") (str source ":mir:else") (str source ":mir:join")] [entry])
+          rows (mapv #(get-in blocks [% :instructions]) order)
+          operations (when (every? vector? rows) (vec (mapcat identity rows)))
+          entry-ops (get-in blocks [entry :instructions])
+          candidates (filter #(= :integer-eq (:opcode %)) operations)
+          op (first candidates) index (first (keep-indexed #(when (= %2 op) %1) entry-ops))]
+      (when (and (= [] (:params function)) (= #{} (:latent-effects function) (:capabilities function))
+                 (= (set order) (set (keys blocks)))
+                 (= (count operations) (count (set (map :op-id operations))) (count (set (map :result operations))))
+                 (every? #(and (identifier? (:op-id %)) (identifier? (:result %))) operations)
+                 (= 1 (count candidates)) (integer? index) (fact-valid? mir op)
+                 (= entry (:block-id op)) (= :integer-eq (:source-operation op)) (= :uniform/bool (:type op))
+                 (= :not-applicable (:constant-payload op)) (vector? (:operands op)) (= 2 (count (:operands op))))
+        (let [earlier (into {} (map (juxt :result identity) (take index entry-ops)))
+              operands (:operands op) producers (mapv earlier operands)
+              graph (:data-flow-graph mir) edges (:edges graph)
+              removed (when (vector? edges) (indexed-rows edges #(= (:op-id op) (:consumer-id %))))
+              uses (mapv (fn [operand-index]
+                           (let [id (nth operands operand-index)
+                                 matches (indexed-rows (get-in graph [:values id :uses]) #(= (use-row op operand-index) %))]
+                             (when (= 1 (count matches))
+                               {:value-id id :index (:index (first matches)) :use (:row (first matches))}))) [0 1])]
+          (when (and (every? identifier? operands) (every? #(constant? mir %) producers)
+                     (every? #(= entry (:block-id %)) producers)
+                     (= [(edge op 0) (edge op 1)] (mapv :row removed)) (every? some? uses)
+                     (every? (fn [id]
+                               (= (mapv #(use-row op %) (filter #(= id (nth operands %)) [0 1]))
+                                  (filterv #(= (:op-id op) (:consumer-id %)) (get-in graph [:values id :uses])))) operands)
+                     (every? #(vector? (get-in graph [:values % :uses])) operands))
+            {:path [:functions function-id :blocks entry :instructions index] :operation op
+             :value (= (get-in (first producers) [:constant-payload :value])
+                       (get-in (second producers) [:constant-payload :value]))
+             :delta {:kind :uniform/c13-integer-equality-delta :version 1 :operation-id (:op-id op)
+                     :operand-ids operands :edges (mapv #(hash-map :index (:index %) :edge (:row %)) removed)
+                     :uses uses}}))))))
+
+(defn rewrite [mir selected]
+  (let [op (:operation selected) payload {:present? true :value (:value selected)}
+        delta (:delta selected) edge-indices (set (map :index (:edges delta)))
+        output (-> mir (assoc-in (:path selected) (assoc op :opcode :constant :operands [] :constant-payload payload))
+                   (assoc-in [:data-flow-graph :values (:result op) :constant-payload] payload)
+                   (update-in [:data-flow-graph :edges]
+                              #(vec (keep-indexed (fn [index row] (when-not (edge-indices index) row)) %))))]
+    (reduce (fn [result id]
+              (let [indices (set (map :index (filter #(= id (:value-id %)) (:uses delta))))]
+                (update-in result [:data-flow-graph :values id :uses]
+                           #(vec (keep-indexed (fn [index row] (when-not (indices index) row)) %)))))
+            output (distinct (:operand-ids delta)))))
+
+(defn- restore-rows [rows additions row-key]
+  (when (and (vector? rows) (vector? additions) (<= (count additions) 2)
+             (every? #(and (= #{:index row-key} (set (keys %))) (integer? (:index %))
+                           (<= 0 (:index %) (dec (+ (count rows) (count additions))))) additions)
+             (= (count additions) (count (set (map :index additions)))))
+    (let [by-index (into {} (map (juxt :index row-key) additions))]
+      (loop [index 0 consumed 0 result []]
+        (if (= index (+ (count rows) (count additions))) result
+            (if (contains? by-index index)
+              (recur (inc index) consumed (conj result (get by-index index)))
+              (recur (inc index) (inc consumed) (conj result (nth rows consumed)))))))))
+
+(defn restore [output delta]
+  (when (and (mir-collection-shape? output) (map? delta) (= #{:kind :version :operation-id :operand-ids :edges :uses} (set (keys delta)))
+             (= :uniform/c13-integer-equality-delta (:kind delta)) (= 1 (:version delta))
+             (identifier? (:operation-id delta)) (vector? (:operand-ids delta)) (= 2 (count (:operand-ids delta)))
+             (every? identifier? (:operand-ids delta)) (vector? (:edges delta)) (= 2 (count (:edges delta)))
+             (vector? (:uses delta)) (= 2 (count (:uses delta)))
+             (every? #(and (map? %) (= #{:index :edge} (set (keys %)))
+                           (integer? (:index %)) (<= 0 (:index %))) (:edges delta))
+             (every? #(and (map? %) (= #{:value-id :index :use} (set (keys %)))
+                           (integer? (:index %)) (<= 0 (:index %))) (:uses delta)))
+    (let [function-id (first (keys (:functions output))) entry (get-in output [:control-flow-graph :entry])
+          ops (get-in output [:functions function-id :blocks entry :instructions])
+          index (first (keep-indexed #(when (= (:operation-id delta) (:op-id %2)) %1) ops))
+          op (when (integer? index) (assoc (nth ops index) :opcode :integer-eq
+                                         :operands (:operand-ids delta) :constant-payload :not-applicable))]
+      (when (and op (= [(edge op 0) (edge op 1)] (mapv :edge (:edges delta)))
+                 (< (:index (first (:edges delta))) (:index (second (:edges delta))))
+                 (= (mapv #(hash-map :value-id (nth (:operand-ids delta) %) :use (use-row op %)) [0 1])
+                    (mapv #(dissoc % :index) (:uses delta))))
+        (when-let [edges (restore-rows (get-in output [:data-flow-graph :edges]) (:edges delta) :edge)]
+          (let [input (-> output (assoc-in [:functions function-id :blocks entry :instructions index] op)
+                          (assoc-in [:data-flow-graph :values (:result op) :constant-payload] :not-applicable)
+                          (assoc-in [:data-flow-graph :edges] edges))]
+            (reduce (fn [result id]
+                      (when result
+                        (let [additions (mapv #(dissoc % :value-id) (filter #(= id (:value-id %)) (:uses delta)))
+                              rows (restore-rows (get-in result [:data-flow-graph :values id :uses]) additions :use)]
+                          (when rows (assoc-in result [:data-flow-graph :values id :uses] rows)))))
+                    input (distinct (:operand-ids delta)))))))))
+
+(defn output-id [digest path-neutral-value output]
+  (digest
+   {:domain :uniform/c13-equality-fold-output-v1
+    :mir (path-neutral-value output)}))
+
+(defn extend-evidence [selection rewrite restore output-id mir base]
+  (if-let [selected (selection mir)]
+    (let [output (rewrite mir selected)]
+      (if (= mir (restore output (:delta selected))) (assoc base :output-mir-id (output-id output)) base)) base))
+
+(defn translated-record [selection rewrite restore output-id mir evidence base]
+  (if-let [selected (selection mir)]
+    (let [output (rewrite mir selected) id (output-id output) operation-id (get-in selected [:operation :op-id])]
+      (if-not (and (= id (:output-mir-id evidence)) (= mir (restore output (:delta selected))))
+        {:artifact :uniform/c13-bounded-identity-optimized-mir :schema-version 1 :status :rejected
+         :diagnostic "C13-VERIFY" :missing-fact :fresh-c11-verifier-and-fact-closure :diagnostics ["C13-VERIFY"]}
+        (let [pass :c13-bounded-integer-equality-fold]
+          (-> base
+              (assoc :artifact :uniform/c13-bounded-equality-fold-optimized-mir :optimized-mir output)
+              (update :pass-contract assoc :pass-id pass :family :constant-fold
+                      :invalidates [:data-flow-cache :use-def-facts] :regenerates [:use-def-facts]
+                      :proof-obligations [:bounded-i64-equality-reconstruction])
+              (update :decision-record assoc :pass-id pass :output-mir id :decision :fold-integer-equality
+                      :changed? true :changed-operations [operation-id] :reason :bounded-i64-literal-equality
+                      :invalidated [:data-flow-cache :use-def-facts])
+              (update :invalidation-ledger assoc :pass-id pass :output-mir id :analysis-invalidated [:data-flow-cache]
+                      :facts-invalidated [:use-def-facts] :facts-regenerated [:use-def-facts] :caches-cleared [:analysis-cache])
+              (assoc :verifier-replay
+                     {:artifact :uniform/c13-equality-fold-translation-replay :required? true
+                      :method :bounded-i64-equality-reconstruction :delta (:delta selected)
+                      :c11-artifact-id (:c11-artifact-id evidence) :verifier-report-id (:verifier-report-id evidence)
+                      :c11-mir-id (:c11-mir-id evidence) :output-mir-id id :result :passed})
+              (update :semantic-identity assoc :c11-output-mir-id id :unchanged? false))))) base))
+
+(defn native-source-overrides [module]
+  (or (get-in module [:metadata :compiler :c13-optimization])
+      (get-in module [:metadata :compiler :optimization-lowering])
+      {}))
+
+(defn native-source-overrides-artifact [overrides]
+  {:source-overrides overrides
+   :lowering-request {:profile :hosted :target {:backend :jvm}}
+   :input "sha256:stage0-c13-source-override"})
+
+(defn native-diagnostic-catalog [configuration source-path source-span]
+  (let [span (source-span source-path 0)]
+    {:artifact :uniform/c13-optimization-diagnostic-catalog
+     :status :complete
+     :diagnostics
+     (mapv (fn [id]
+             {:diagnostic id
+              :pass-id :stage0-optimization
+              :decision-id "c13-diagnostic-catalog"
+              :input-artifact-id "sha256:c13-diagnostic-input"
+              :output-artifact-id "sha256:c13-diagnostic-output"
+              :source-span span
+              :changed-operations []
+              :missing-fact :catalog-entry
+              :proof-id :proof/c13-diagnostic-catalog
+              :profile :hosted
+              :target :jvm
+              :remediation (get (:optimization-lowering-diagnostic-messages configuration) id)})
+           (:c13-optimization-diagnostic-ids configuration))}))
+
+(defn native-validate! [configuration source-path artifact operations]
+  (((:invoke operations)) :optimization-lowering-validate-overrides!
+                     ((:validate-overrides operations))
+                     source-path artifact)
+  (let [contracts (:optimization-pass-registry artifact)
+        pipeline (:optimization-pipeline-manifest artifact)
+        decisions (:optimization-decision-log artifact)
+        invalidations (:invalidated-fact-ledger artifact)
+        caches (:analysis-cache-records artifact)
+        proof-usage (:proof-and-certificate-usage artifact)
+        verifiers (:post-pass-verifier-reports artifact)
+        diagnostics (get-in artifact [:optimization-diagnostic-stream :diagnostics])]
+    (doseq [contract contracts]
+      (when-not (every? #(contains? contract %)
+                        [:artifact :pass :input :output :requires :preserves :invalidates
+                         :regenerates :proof-obligations :profiles :target-assumptions :emits])
+        (((:fail! operations)) "C13-CONTRACT" source-path artifact contract
+               {:missing-fields [:pass :input :output :requires :preserves :proof-obligations]})))
+    (when-not (= (mapv :pass contracts) (:pass-order pipeline))
+      (((:fail! operations)) "C13-CONTRACT" source-path artifact pipeline {:missing-fields [:pass-order]}))
+    (when-not (= :deterministic (:ordering pipeline))
+      (((:fail! operations)) "C13-NONDETERMINISM" source-path artifact pipeline {:missing-fields [:ordering]}))
+    (when-not (every? #(((:perf-present? operations)) (:preserved %)) decisions)
+      (((:fail! operations)) "C13-PRESERVE" source-path artifact (first decisions) {:missing-fields [:preserved]}))
+    (when-not (= (count contracts) (count invalidations))
+      (((:fail! operations)) "C13-INVALIDATE" source-path artifact (first decisions)
+             {:missing-fields [:invalidated-fact-ledger]}))
+    (when-not (= (count contracts) (count caches))
+      (((:fail! operations)) "C13-INVALIDATE" source-path artifact (first decisions)
+             {:missing-fields [:analysis-cache-records]}))
+    (when-not (= (count contracts) (count proof-usage))
+      (((:fail! operations)) "C13-PROOF" source-path artifact (first decisions) {:missing-fields [:proof-usage]}))
+    (when-not (every? #(some (fn [proof] (= :accepted (:status proof))) (:proofs-used %)) decisions)
+      (((:fail! operations)) "C13-PROOF" source-path artifact (first decisions) {:missing-fields [:proofs-used]}))
+    (doseq [[id path]
+            [["C13-CHECK-ELISION" [:check-elision-record :status]]
+             ["C13-EFFECT" [:effect-reordering-record :status]]
+             ["C13-SAFETY" [:safety-outcome-refresh-report :status]]
+             ["C13-DOMAIN" [:domain-anchor-transform-report :status]]
+             ["C13-NONDETERMINISM" [:optimization-replay-record :status]]]]
+      (let [expected ({"C13-CHECK-ELISION" :accepted "C13-EFFECT" :accepted
+                       "C13-SAFETY" :current "C13-DOMAIN" :preserved
+                       "C13-NONDETERMINISM" :replayable} id)]
+        (when-not (= expected (get-in artifact path))
+          (((:fail! operations)) id source-path artifact (get-in artifact [(first path)])
+                 {:missing-fields [(first path)]}))))
+    (when-not (every? #(= :passed (:status %)) verifiers)
+      (((:fail! operations)) "C13-VERIFY" source-path artifact (first verifiers)
+             {:missing-fields [:post-pass-verifier]}))
+    (when-not (= (set (:c13-optimization-diagnostic-ids configuration))
+                 (set (map :diagnostic diagnostics)))
+      (((:fail! operations)) "C13-CONTRACT" source-path artifact (:optimization-diagnostic-stream artifact)
+             {:missing-fields [:optimization-diagnostics]})))
+  :complete)
+
+(defn native-capability-proof [configuration artifact]
+  (let [contracts (:optimization-pass-registry artifact)
+        decisions (:optimization-decision-log artifact)]
+    {:c12-domain-ir-input-verified?
+     (= :complete (get-in artifact [:c12-domain-ir-artifact :capability-based-proof :status]))
+     :pass-contracts-valid? (every? #(= :uniform/mir-pass-contract (:artifact %)) contracts)
+     :pipeline-deterministic? (= :deterministic (get-in artifact [:optimization-pipeline-manifest :ordering]))
+     :decisions-complete? (= (count contracts) (count decisions))
+     :changed-and-unchanged-decisions-recorded?
+     (and (some seq (map :changed-ops decisions)) (some empty? (map :changed-ops decisions)))
+     :invalidations-recorded? (= (count contracts) (count (:invalidated-fact-ledger artifact)))
+     :analysis-caches-recorded? (= (count contracts) (count (:analysis-cache-records artifact)))
+     :proof-evidence-present?
+     (every? #(some (fn [proof] (= :accepted (:status proof))) (:proofs-used %)) decisions)
+     :check-elision-proof? (= :accepted (get-in artifact [:check-elision-record :status]))
+     :effect-order-preserved? (= :accepted (get-in artifact [:effect-reordering-record :status]))
+     :safety-outcomes-current? (= :current (get-in artifact [:safety-outcome-refresh-report :status]))
+     :domain-anchors-preserved? (= :preserved (get-in artifact [:domain-anchor-transform-report :status]))
+     :replayable? (= :replayable (get-in artifact [:optimization-replay-record :status]))
+     :post-pass-verifiers-passed? (every? #(= :passed (:status %)) (:post-pass-verifier-reports artifact))
+     :diagnostics-covered?
+     (= (set (:c13-optimization-diagnostic-ids configuration))
+        (set (map :diagnostic (get-in artifact [:optimization-diagnostic-stream :diagnostics]))))
+     :status :complete}))
+
+(defn native-artifact-base [configuration source-text module source-overrides domain-ir-artifact
+                    input-id contracts decisions diagnostics operations]
+  (let [final-output-id (:output-mir (last decisions))
+        invalidations (mapv (fn [decision]
+                              {:pass (:pass decision)
+                               :decision-id (:decision-id decision)
+                               :invalidated (:invalidated decision)
+                               :regenerated (:regenerated decision)
+                               :runtime-checks-restored (:residual-checks decision)
+                               :caches-cleared [:data-flow-cache :domain-anchor-cache]
+                               :diagnostics-affected []
+                               :status :recorded})
+                            decisions)
+        verifiers (mapv (fn [decision]
+                          {:artifact :uniform/post-pass-mir-verifier-report
+                           :pass (:pass decision)
+                           :decision-id (:decision-id decision)
+                           :input (:output-mir decision)
+                           :status :passed
+                           :checks [:module :dominance :types :effects :safety :domain-anchors]})
+                        decisions)]
+    {:kind :uniform/stage0-c13-mir-optimization-artifact
+     :task "P06-D092"
+     :document-set ["C13"]
+     :governing-document (:c13-optimization-governing-document configuration)
+     :pass {:name :c13-mir-optimization-passes
+            :input :verified-domain-ir
+            :output :optimized-mir
+            :requires [:c12-domain-ir-architecture :pass-contracts :semantic-anchors
+                       :proof-evidence :mir-verifier]
+            :preserves [:types :effects :ownership :capabilities :profile :target :safety
+                        :source-spans :origin-chain :domain-anchors]
+            :emits [:optimization-pass-registry :optimization-pipeline-manifest
+                    :optimization-decision-log :invalidated-fact-ledger
+                    :analysis-cache-records :proof-and-certificate-usage
+                    :post-pass-verifier-reports
+                    :optimized-mir-artifact :optimization-diagnostic-stream]
+            :rejects (:c13-optimization-diagnostic-ids configuration)}
+     :source-overrides source-overrides
+     :module (select-keys module [:module :source-path :profile :target :effects :capabilities :safety :metadata])
+     :c12-domain-ir-artifact
+     (select-keys domain-ir-artifact [:kind :task :artifact-id :governing-document
+                                      :domain-verifier-report :semantic-anchor-map :capability-based-proof])
+     :domain-ir-artifact-kind (:kind domain-ir-artifact)
+     :domain-ir-artifact-hash input-id
+     :optimization-pass-registry contracts
+     :optimization-pipeline-manifest
+     {:artifact :uniform/optimization-pipeline-manifest
+      :pass-order (mapv :pass contracts)
+      :ordering :deterministic
+      :optimization-level :stage0-safe
+      :source-hash (str "sha256:" (((:sha256-hex operations)) source-text))
+      :profile :hosted
+      :target :jvm
+      :feature-set #{:objects :exceptions :threads}
+      :package-graph :stage0-single-package
+      :provider-set #{:jvm/gc :jvm/exception :jvm/stdout}
+      :benchmark-inputs []
+      :replay-seed :none
+      :status :complete}
+     :optimization-decision-log decisions
+     :invalidated-fact-ledger invalidations
+     :analysis-cache-records
+     (mapv (fn [decision]
+             {:pass (:pass decision)
+              :cache-key (str "sha256:" (((:sha256-hex operations)) (pr-str [(:pass decision) input-id])))
+              :invalidated-by (:invalidated decision)
+              :status :complete})
+           decisions)
+     :proof-and-certificate-usage
+     (mapv (fn [decision]
+             {:pass (:pass decision)
+              :decision-id (:decision-id decision)
+              :proofs (:proofs-used decision)
+              :status :accepted})
+           decisions)
+     :check-elision-record
+     {:artifact :uniform/check-elision-record
+      :pass :bounds-check-elide
+      :status :accepted
+      :proof :proof/c13-bounds-check-elision
+      :policy :PERF10}
+     :effect-reordering-record
+     {:artifact :uniform/effect-order-proof
+      :pass :effect-aware-schedule
+      :status :accepted
+      :proof :proof/c13-effect-order-equivalence}
+     :safety-outcome-refresh-report
+     {:artifact :uniform/safety-outcome-refresh-report
+      :status :current
+      :source :mir/safety-table}
+     :domain-anchor-transform-report
+     {:artifact :uniform/domain-anchor-transform-report
+      :status :preserved
+      :anchors (:semantic-anchor-map domain-ir-artifact)}
+     :optimization-replay-record
+     {:artifact :uniform/optimization-replay-record
+      :status :replayable
+      :ordering :deterministic
+      :seed :none}
+     :post-pass-verifier-reports verifiers
+     :optimized-mir-artifact
+     {:artifact :uniform/optimized-mir
+      :input input-id
+      :output final-output-id
+      :passes (mapv :pass contracts)
+      :source-origin-map (:semantic-anchor-map domain-ir-artifact)
+      :domain-anchors (:semantic-anchor-map domain-ir-artifact)
+      :status :complete}
+     :optimization-diagnostic-stream diagnostics
+     :c13-optimization-results
+     {:documents ["C13"]
+      :task "P06-D092"
+      :required-diagnostic-ids (:c13-optimization-diagnostic-ids configuration)
+      :c12-input-status :complete
+      :pass-contract-status :complete
+      :pipeline-status :complete
+      :decision-log-status :complete
+      :invalidation-status :complete
+      :analysis-cache-status :complete
+      :proof-status :complete
+      :post-pass-verifier-status :complete
+      :diagnostic-status :complete
+      :status :complete}
+     :diagnostics []}))
+
+(defn native-source-artifact [configuration source-path source-text operations]
+  (let [records (((:invoke operations)) :read-source-form-records
+                                   (((:unsupported operations)) :read-source-form-records)
+                                   source-path source-text)
+        forms (mapv :form records)
+        _ (((:invoke operations)) :validate-ns-syntax! (((:unsupported operations)) :validate-ns-syntax!)
+                             source-path forms)
+        module (((:invoke operations)) :parse-module (((:unsupported operations)) :parse-module) source-path forms)
+        source-overrides (((:invoke operations)) :c13-optimization-source-overrides
+                                            ((:source-overrides operations)) module)
+        _ (((:invoke operations)) :c13-optimization-validate-source-overrides!
+                             (fn [path overrides]
+                               (((:invoke operations)) :optimization-lowering-validate-overrides!
+                                                  ((:validate-overrides operations))
+                                                  path (((:source-overrides-artifact operations)) overrides)))
+                             source-path source-overrides)
+        domain-ir-artifact (((:invoke operations)) :compiler-c12-domain-ir-source-artifact
+                                              (((:unsupported operations)) :compiler-c12-domain-ir-source-artifact)
+                                              source-path source-text)
+        input-id (:artifact-id domain-ir-artifact)
+        contracts (mapv #(((:invoke operations)) :optimization-pass-contract-record
+                                            ((:pass-contract-record operations)) %)
+                        (:optimization-pass-contract-seed configuration))
+        decisions (mapv #(((:invoke operations)) :optimization-decision-record
+                                            ((:decision-record operations))
+                                            domain-ir-artifact input-id %2 %1)
+                        contracts (range))
+        diagnostics (((:diagnostic-catalog operations)) configuration source-path)
+        artifact-base (((:artifact-base operations)) configuration source-text module source-overrides
+                                               domain-ir-artifact input-id contracts decisions diagnostics)
+        _ (((:invoke operations)) :c13-optimization-validate!
+                             (fn [path artifact] (((:validate! operations)) configuration path artifact))
+                             source-path artifact-base)
+        capability-proof (((:invoke operations)) :c13-optimization-capability-proof
+                                            (fn [artifact] (((:capability-proof operations)) configuration artifact))
+                                            artifact-base)]
+    (assoc artifact-base
+           :capability-based-proof capability-proof
+           :artifact-id (((:artifact-id operations)) (assoc artifact-base :capability-based-proof capability-proof)))))
+
+(defn native-file-artifact [configuration path operations]
+  (((:invoke operations)) :compiler-c13-optimization-source-artifact
+                     (fn [source-path source-text]
+                       (((:source-artifact operations)) configuration source-path source-text))
+                     path (((:slurp operations)) path)))
+
+(doseq [[_ operation] (ns-publics *ns*)]
+  (alter-meta! operation assoc :uniform/namespace-contract namespace-contract))

@@ -9,20 +9,20 @@ Status: complete (stage0 C10 safety analysis document coverage)
 - `docs/phase-06-compiler-architecture/README.md`
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md`
-- `docs/phase-02-safety/030-safe1-safe-gravity-semantics.md`
+- `docs/phase-02-safety/030-safe1-safe-uniform-semantics.md`
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c10-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c10-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d089-c10-safety-analysis-proof.edn`
 
 The `compiler-c10-safety-analysis` command emits
-`:gravity/stage0-c10-safety-analysis-artifact` from the C9 ownership checker
+`:uniform/stage0-c10-safety-analysis-artifact` from the C9 ownership checker
 artifact. It contains a safety operation inventory, safety outcome records,
 runtime check list, proof obligation list, proof certificate references, unsafe
 island audit manifest, taint and capability safety report, generated-code
@@ -32,13 +32,13 @@ conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.gravity
+clojure -M:uniform compiler-c10-safety-analysis bootstrap/clojure/fixtures/accepted/compiler-c10-safety-analysis.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c10-safety-analysis-artifact,
+{:kind :uniform/stage0-c10-safety-analysis-artifact,
  :task "P06-D089",
  :status :complete,
  :operations 12,

@@ -8,7 +8,7 @@
       "caller_effects": [
         ":filesystem/read"
       ],
-      "namespace": "gravity.resource",
+      "namespace": "uniform.resource",
       "resource_flow": {
         "released": false
       },
@@ -63,7 +63,7 @@
         }
       ],
       "layer": 2,
-      "name": "gravity.resource",
+      "name": "uniform.resource",
       "profiles": [
         ":hosted"
       ],

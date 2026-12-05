@@ -35,7 +35,7 @@
   :descriptor-control
   "The preserved descriptor DATA includes all65 field schemas/values and variant/match branches, final member access, four row-validator loop negatives at index64 (duplicate, bad ID, unexpected field and list), and ten family mutations with the original failure reasons.",
   :dispatch
-  "Both restored forms retain invoke-c7. Its unchanged prior definition dispatches the compiler artifact plan through the Gravity runtime entry point; no new host substitute was added. That entry point was inspected as source only and was not called.",
+  "Both restored forms retain invoke-c7. Its unchanged prior definition dispatches the compiler artifact plan through the Uniform runtime entry point; no new host substitute was added. That entry point was inspected as source only and was not called.",
   :union-branch-control
   "The preserved Core DATA includes all65 symbol names and exact resolved order, last branch result64, empty/list/duplicate/keyword name rejection, malformed match shapes, absent/duplicate definitions and malformed final node coverage.",
   :four-row-validators
@@ -124,12 +124,12 @@
  :base "e047157d711652a5624012f0da7d6911ce086718",
  :immutable-inputs
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :commit "585c2dab0fcc0a2d8d30ec988a3f3f7d5e151f53",
    :sha256
    "df377565ef47460364b3997d5d0ef8df710d31d228c42283150da9c3fb0ff74b"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :commit "585c2dab0fcc0a2d8d30ec988a3f3f7d5e151f53",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}

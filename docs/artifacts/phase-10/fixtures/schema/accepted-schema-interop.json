@@ -1,6 +1,6 @@
 {
   "kind": "schema-interop-input",
-  "package": "gravity.phase10.schema",
+  "package": "uniform.phase10.schema",
   "module": "schema-interop-smoke",
   "source_schema_ir": {
     "document": "S1",
@@ -195,7 +195,7 @@
     "contract_tests": [
       "classify-ticket-request-response"
     ],
-    "source_map": "OpenAPI operation maps to Gravity route source"
+    "source_map": "OpenAPI operation maps to Uniform route source"
   },
   "database_mapping": {
     "document": "S6",

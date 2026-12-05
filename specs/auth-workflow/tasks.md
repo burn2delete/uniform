@@ -25,7 +25,7 @@ checkboxes below are separate from implementation completion.
 
 Status: Open
 
-Evidence baseline: [Hosted contract](../../bootstrap/clojure/src/gravity/capability_validation/contract.clj)
+Evidence baseline: [Hosted contract](../../bootstrap/clojure/src/uniform/capability_validation/contract.clj)
 
 Closing evidence: Typed provider fixtures with deterministic selection and incompatible-provider rejection
 
@@ -83,7 +83,7 @@ L19 actual foreign provider selection criterion (Open): Bind every claimed bound
 
 Status: Open
 
-Evidence baseline: [Authority implementation](../../bootstrap/clojure/src/gravity/capability_validation/authority.clj)
+Evidence baseline: [Authority implementation](../../bootstrap/clojure/src/uniform/capability_validation/authority.clj)
 
 Closing evidence: Real allowed operation and denied widening/revoked/wrong-phase operations. Enforce [SAFE10](../../docs/phase-02-safety/039-safe10-capability-security-model.md) intersection across source/function, package/dependency, workspace, profile, invocation/deployment and runtime scope. Reject undeclared ambient authority and forbidden declared ambient contexts; check each capability family's scope. Record parent/derived attenuation and lifetime without expansion; enforce provider-specific revocation or reject unsupported requirements unless a static lifetime substitute is valid. Separate build/runtime secrets and prevent public diagnostic, generated-code, cache-key and artifact leakage. Actual external model billing policy remains separate from removed project accounting.
 
@@ -252,7 +252,7 @@ Complete provider policy/isolation gate criterion (Open): Bind actual compiler-a
 
 Status: Open
 
-Evidence baseline: [Artifact pipeline](../../bootstrap/clojure/src/gravity/authenticated_artifact_pipeline.clj)
+Evidence baseline: [Artifact pipeline](../../bootstrap/clojure/src/uniform/authenticated_artifact_pipeline.clj)
 
 Closing evidence: Tamper, stale-policy and wrong-source rejection at actual consuming boundary
 
@@ -296,7 +296,7 @@ L17 complete selected-provider soundness-claim criterion (Open): Admit only the 
 Finding: `auth.provider-declaration.explicit-fields-v1`, within
 `auth/remaining-tasks-and-evidence/complete-provider-declaration-and-deterministic-selection`.
 Use the speckit-implement workflow for this semantic addition. Own only
-`bootstrap/clojure/src/gravity/providers/declarations.clj`, its matching test,
+`bootstrap/clojure/src/uniform/providers/declarations.clj`, its matching test,
 and this Auth plan/tasks/evidence. The semantic namespace and public functions
 `validate-declaration` and `record-declaration` describe their actual behavior;
 there is no legacy rename or compatibility API change.
@@ -317,7 +317,7 @@ Both pure functions take `[declaration context]`, decoded Clojure data supplied
 by a trusted bootstrap host caller. They neither parse source nor sandbox
 arbitrary host objects. L15 does not fix every data key, behavior encoding,
 version grammar or location schema. The following is a local bootstrap format,
-not a new normative Gravity syntax or canonical schema acceptance decision.
+not a new normative Uniform syntax or canonical schema acceptance decision.
 
 | Declaration fields | Required shape and source meaning |
 | --- | --- |
@@ -347,7 +347,7 @@ that policy input or decide a consumer's trust requirements.
 `validate-declaration` returns `{:status :valid|:invalid :diagnostics [...]}`.
 `record-declaration` always validates afresh, returning that result and adding
 `:record` only on success. The record has exactly `:schema`
-(`:gravity.provider/declaration-v1`, this bootstrap format), `:declaration`
+(`:uniform.provider/declaration-v1`, this bootstrap format), `:declaration`
 (the entire supplied map, including extensions/metadata), and `:provenance`
 (the valid public context fields above, with span restricted to line/column).
 No completeness, trust, grant, selection or conformance result is synthesized.

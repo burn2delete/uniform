@@ -22,7 +22,7 @@ Status: superseded historical scaffold evidence
 - `docs/phase-00-foundation-and-thesis/007-d6-performance-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/009-d8-safety-philosophy-and-charter.md`
 - `docs/phase-00-foundation-and-thesis/010-d9-verifiability-and-mathematical-correctness-charter.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 
 ## Implemented Surface
 

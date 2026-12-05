@@ -16,9 +16,9 @@ adapter still checks source-content identity and semantic-value closure before
 the host-value walk. No synthetic producer or authenticator is installed.
 
 The existing `sh03-reader-host-values!` now dispatches parsed standard tags
-through `gravity.reader.dispatch/dispatch-standard-tag`, instead of converting
+through `uniform.reader.dispatch/dispatch-standard-tag`, instead of converting
 them in a hard-coded case branch. The reviewed handler table binds the standard
-handler ids `gravity.reader.standard/read-inst` and `read-uuid` to executable
+handler ids `uniform.reader.standard/read-inst` and `read-uuid` to executable
 functions with the same converters and returned Date/UUID values as before. The complete parsed tag
 population is checked before the first handler call. The source unit's four
 policy-hash joins must match the canonical hash of the exact standard policy.
@@ -40,23 +40,23 @@ introduced into this standard-tag seam; the prior leaf grant controls remain.
 
 ## Cheap fixture evidence
 
-`gravity.reader.normal-dispatch-test` reads and evaluates exact named Clojure
+`uniform.reader.normal-dispatch-test` reads and evaluates exact named Clojure
 definitions from their normal production files, including source-slice checks,
 UTF-8 decoding, semantic-reference checks, the atomic decoder, the host-value
 walk and identity-stage definition. It uses the real source-unit constructor
 with explicit project identity and the actual co-canonical extension classifier.
 
-Parsed graphs and semantic-value tables are injected fixtures. No Gravity
-parser/producer, authenticated envelope, source-rule admission or fresh Gravity
+Parsed graphs and semantic-value tables are injected fixtures. No Uniform
+parser/producer, authenticated envelope, source-rule admission or fresh Uniform
 reconstruction is executed. A negative fence throws at the existing semantic
 closure check and observes zero dispatch calls; it never fakes successful
 verification. Real Date/UUID results and invocation hashes are checked, along
 with changed policy/hash refusal, unknown tags before any handler, original
 source-slice joins, missing semantic references and source/payload hash changes.
 
-- `clojure -J-Xmx512m -M:dev-test --namespace gravity.reader.normal-dispatch-test --namespace gravity.reader.dispatch-test`:
+- `clojure -J-Xmx512m -M:dev-test --namespace uniform.reader.normal-dispatch-test --namespace uniform.reader.dispatch-test`:
   13 tests / 126 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`:
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`:
   6 tests / 11 assertions, zero failures/errors.
 - `git diff --check`: passed.
 
@@ -165,7 +165,7 @@ three diagnostics: namespace/file mismatches in the two tools and a redundant
 nested `let` in the Git-output capture. The successor aligns the tool namespace
 names with their filenames and joins the adjacent binding vectors in original
 order. The known library caller in the focused test updates its namespace
-lookup; CLI paths and the `gravity/worktree-preflight-v1` report schema stay
+lookup; CLI paths and the `uniform/worktree-preflight-v1` report schema stay
 unchanged. No lint policy/configuration or identity check is weakened. The old
 failed run remains evidence, and successor review/CI are required.
 
@@ -219,7 +219,7 @@ storage correction requires its own exact-source acceptance before use.
 
 Current main `ba9dce87` composes PR567's completed dispatch-test registration and
 PR555's parent-membership validation change. Both merge normally. This branch's
-already-owned `gravity.reader.normal-dispatch-test` also receives its matching
+already-owned `uniform.reader.normal-dispatch-test` also receives its matching
 complete standalone dependency declaration with freshness required and no
 narrowed cache closure. Actual owner, normal resource class, changed-path
 selection, explicit runner selection and physical namespace resource are tested;

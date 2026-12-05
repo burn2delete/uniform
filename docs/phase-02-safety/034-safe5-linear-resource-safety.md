@@ -13,7 +13,7 @@ locks, transactions, channels, GPU buffers, device handles, foreign handles,
 workflow leases, and one-shot AI tool sessions are linear unless a provider
 declares a weaker discipline and proves it safe.
 
-This document defines how Gravity tracks linear resource acquisition, ownership,
+This document defines how Uniform tracks linear resource acquisition, ownership,
 transfer, cleanup, failure paths, generated code, and safe wrappers.
 
 ## Requirements
@@ -211,16 +211,16 @@ when present.
 
 ## Rejected Designs
 
-Gravity rejects "best effort" cleanup as a safe-code claim.
+Uniform rejects "best effort" cleanup as a safe-code claim.
 
-Gravity rejects finalizers as the only release mechanism for resources that
+Uniform rejects finalizers as the only release mechanism for resources that
 require deterministic cleanup.
 
-Gravity rejects duplicated linear handles in generated code.
+Uniform rejects duplicated linear handles in generated code.
 
-Gravity rejects transfer without destination cleanup obligations.
+Uniform rejects transfer without destination cleanup obligations.
 
-Gravity rejects hiding resource leaks behind host runtime process shutdown.
+Uniform rejects hiding resource leaks behind host runtime process shutdown.
 
 ## Conformance Criteria
 

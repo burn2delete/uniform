@@ -7,14 +7,14 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines how Gravity compiles agentic programs into durable
+This specification defines how Uniform compiles agentic programs into durable
 workflow graphs. Agent workflows combine deterministic code, model calls, tool
 calls, memory access, human-review decisions, retries, compensation, and final outputs.
 Because these workflows contain nondeterminism, replay boundaries are part of
 the semantics rather than an implementation detail.
 
 The goal is to let agentic workflows be audited, replayed, tested, migrated,
-and denied by policy using the same artifact discipline as other Gravity
+and denied by policy using the same artifact discipline as other Uniform
 targets.
 
 ## Workflow Graph Model

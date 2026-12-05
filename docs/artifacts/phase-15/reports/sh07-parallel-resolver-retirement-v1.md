@@ -71,14 +71,14 @@ Before modification, the two existing focused namespaces passed 29 tests and
 The language-boundary namespace passed 6 tests and 11 assertions. Structural
 documentation, full-language roadmap, workstream governance, and diff whitespace
 validation passed. Separate cold commands verified that list output and unknown
-shard rejection do not load `gravity.bootstrap`.
+shard rejection do not load `uniform.bootstrap`.
 
 Commands for the focused gate and standard validators:
 
 ```bash
-clojure -M:test --namespace gravity.self-hosting.sh07-parallel-shard-manifest-test --namespace gravity.self-hosting.unified-execution-cli-test
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
-clojure -M tools/validate_gravity_docs.clj
+clojure -M:test --namespace uniform.self-hosting.sh07-parallel-shard-manifest-test --namespace uniform.self-hosting.unified-execution-cli-test
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
+clojure -M tools/validate_uniform_docs.clj
 clojure -M tools/validate_full_language_roadmap.clj
 clojure -M tools/validate_workstream_governance.clj
 git diff --check

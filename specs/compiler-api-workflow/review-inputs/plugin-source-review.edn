@@ -2438,7 +2438,7 @@
   :output-verifier
   :declared-output-verifier-runs-and-failure-stops-downstream-consumption,
   :ordinary-checks
-  :unsafe-capabilities-effects-domainIR-targetmetadata-generatedcode-retain-owning-Gravity-artifacts-and-checks,
+  :unsafe-capabilities-effects-domainIR-targetmetadata-generatedcode-retain-owning-Uniform-artifacts-and-checks,
   :scope-families
   :all16-readwrite-syntax-typedcore-MIR-domainIR-registerpass-facet-domain-requestprovideproof-emitdiagnostics-artifacts-queryconfiguration,
   :pipeline-order

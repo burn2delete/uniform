@@ -9,16 +9,16 @@ Phase: 12
 The active command is:
 
 ```bash
-clojure -M:gravity package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.gravity
+clojure -M:uniform package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.uform
 ```
 
 The compiled hosted core app gate is:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-package bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
-It emits `:gravity/stage0-package-artifacts-artifact` with artifact id
+It emits `:uniform/stage0-package-artifacts-artifact` with artifact id
 `sha256:e9825b01aec9421587d3fb3f6eb401a59919d42e73a0333211e1ae22d81b95d6`.
 
 The current proof record is
@@ -58,39 +58,39 @@ S9, and SAFE14 contracts listed in the roadmap.
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/package-artifacts.gravity`
+- `bootstrap/clojure/fixtures/accepted/package-artifacts.uform`
 - `docs/artifacts/phase-12/fixtures/package/accepted-package-artifacts.json`
 - `docs/artifacts/phase-12/fixtures/document-coverage/accepted-package-document-coverage.json`
 
 ## Rejected Fixtures And Diagnostics
 
-- `package-pkg1-release-lockfile.gravity` -> `PKG1006`
-- `package-pkg2-undeclared-effect.gravity` -> `PKG2001`
-- `package-pkg3-evidence-link.gravity` -> `PKG3005`
-- `package-pkg4-download-verification.gravity` -> `PKG4001`
-- `package-pkg5-capability-incompatible.gravity` -> `PKG5002`
-- `package-pkg6-denied-authority.gravity` -> `PKG6004`
-- `package-pkg7-uncontrolled-network.gravity` -> `PKG7003`
-- `package-pkg8-unsafe-audit.gravity` -> `PKG8001`
-- `package-pkg9-private-registry.gravity` -> `PKG9001`
-- `package-pkg10-provenance.gravity` -> `PKG10001`
-- `package-pkg11-implicit-host-target.gravity` -> `PKG11002`
-- `package-pkg12-noncanonical-signature.gravity` -> `PKG12002`
+- `package-pkg1-release-lockfile.uform` -> `PKG1006`
+- `package-pkg2-undeclared-effect.uform` -> `PKG2001`
+- `package-pkg3-evidence-link.uform` -> `PKG3005`
+- `package-pkg4-download-verification.uform` -> `PKG4001`
+- `package-pkg5-capability-incompatible.uform` -> `PKG5002`
+- `package-pkg6-denied-authority.uform` -> `PKG6004`
+- `package-pkg7-uncontrolled-network.uform` -> `PKG7003`
+- `package-pkg8-unsafe-audit.uform` -> `PKG8001`
+- `package-pkg9-private-registry.uform` -> `PKG9001`
+- `package-pkg10-provenance.uform` -> `PKG10001`
+- `package-pkg11-implicit-host-target.uform` -> `PKG11002`
+- `package-pkg12-noncanonical-signature.uform` -> `PKG12002`
 
 Compiled app rejected fixtures:
 
-- `core-app-package-lockfile.gravity` -> `PKG1006`
-- `core-app-package-build-effect.gravity` -> `PKG2001`
-- `core-app-package-evidence.gravity` -> `PKG3005`
-- `core-app-package-download.gravity` -> `PKG4001`
-- `core-app-package-capability.gravity` -> `PKG5002`
-- `core-app-package-denied-authority.gravity` -> `PKG6004`
-- `core-app-package-network.gravity` -> `PKG7003`
-- `core-app-package-unsafe-audit.gravity` -> `PKG8001`
-- `core-app-package-private-registry.gravity` -> `PKG9001`
-- `core-app-package-provenance.gravity` -> `PKG10001`
-- `core-app-package-target.gravity` -> `PKG11002`
-- `core-app-package-signature.gravity` -> `PKG12002`
+- `core-app-package-lockfile.uform` -> `PKG1006`
+- `core-app-package-build-effect.uform` -> `PKG2001`
+- `core-app-package-evidence.uform` -> `PKG3005`
+- `core-app-package-download.uform` -> `PKG4001`
+- `core-app-package-capability.uform` -> `PKG5002`
+- `core-app-package-denied-authority.uform` -> `PKG6004`
+- `core-app-package-network.uform` -> `PKG7003`
+- `core-app-package-unsafe-audit.uform` -> `PKG8001`
+- `core-app-package-private-registry.uform` -> `PKG9001`
+- `core-app-package-provenance.uform` -> `PKG10001`
+- `core-app-package-target.uform` -> `PKG11002`
+- `core-app-package-signature.uform` -> `PKG12002`
 
 ## Artifacts
 
@@ -116,7 +116,7 @@ Phase 12 document coverage validation passed: 12 accepted artifacts, 12 rejected
 ## Conformance Argument
 
 Phase 12 satisfies the stage0 design by treating the build and package system
-as part of the Gravity artifact graph. The accepted artifact records project
+as part of the Uniform artifact graph. The accepted artifact records project
 identity, profiles, targets, effects, capabilities, denied authority, lockfile
 records, build graph nodes, generated-source provenance, package operation
 diffs, dependency resolution, capability manifests, safety metadata, registry

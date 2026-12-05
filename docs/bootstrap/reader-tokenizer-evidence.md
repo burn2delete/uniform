@@ -8,7 +8,7 @@ tree 8d175602139e36b961d6a5451b7cb9970e29a68c, retained in draft PR1166.
 It is unmerged source, not main or migration authority.
 
 Move the actual lexical context, token realization, dispatch and token-loop
-bodies from semantic_mid/004-006 into gravity.reader. Keep the public
+bodies from semantic_mid/004-006 into uniform.reader. Keep the public
 stage1-reader-token-stream arities as a compatibility facade. Remove the three
 retired resources from both load manifests; preserve the facade's loader
 metadata and every unrelated resource and order. The parser in 008-013,
@@ -17,7 +17,7 @@ with their existing owners.
 
 ## Public API and dependency direction
 
-gravity.reader/tokenize-compatibility-source takes explicit source path, text,
+uniform.reader/tokenize-compatibility-source takes explicit source path, text,
 table, reader options and nine late owner Vars: line starts, digest, line
 terminator, span, failure, string decoder, token classifier, atom decoder and
 character decoder. Internal tokenizer functions remain captured operations;
@@ -31,7 +31,7 @@ Reader; Reader cannot require Bootstrap or a downstream compiler namespace.
 ## Artifacts, diagnostics and preserved facts
 
 Input is already-decoded text with an explicit historical reader table and
-options. Output is the unchanged gravity/stage1-reader-token-stream map, with
+options. Output is the unchanged uniform/stage1-reader-token-stream map, with
 source path, source-content digest, table digest, ordered tokens, count and
 status. Preserve raw spelling, decoded values, token indexes/ids, trivia,
 dispatch tags, abbreviation shape and all byte/scalar/UTF-16 source spans.
@@ -46,7 +46,7 @@ delimiter/map/set/form legality is moved into tokenization.
 ## Acceptance and tests
 
 Compare complete original and candidate outputs and failures over real source
-fixtures, including .gravity/.qst paths and retained/omitted trivia. Preserve
+fixtures, including .uform/.qst paths and retained/omitted trivia. Preserve
 actual paths, text, table, options, full native records and deterministic
 identities; do not normalize provenance out of comparison. Malformed strings,
 characters, numeric candidates and unsupported dispatch must retain real
@@ -73,7 +73,7 @@ and failed authentic-source controls remain untouched.
 
 ## Implemented hosted tokenizer
 
-The sixteen original helper bodies now live privately in gravity.reader. Nine
+The sixteen original helper bodies now live privately in uniform.reader. Nine
 explicit late Var ports replace their previous Bootstrap root calls. Only the
 lexical context and comment-token signatures gain the operation map needed to
 thread those ports. Fifteen internal function values remain captured in a
@@ -86,7 +86,7 @@ default. The three moved resources are removed from both manifests; the facade
 resource retains its source metadata. The existing public API contract test is
 an affected owner and now names the eighth operation and expanded boundary.
 
-The clean original capture uses twelve retained real files across .gravity and
+The clean original capture uses twelve retained real files across .uform and
 .qst, both trivia settings, four successful streams and twenty lexical refusals.
 Full records include original paths/text/table/options, token products and
 diagnostics; SHA-256 is

@@ -3,12 +3,12 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/standard-library.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-stdlib-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/standard-library.gravity"
- :artifact-kind :gravity/stage0-typed-core-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/standard-library.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-stdlib-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/standard-library.uform"
+ :artifact-kind :uniform/stage0-typed-core-artifact
  :capability-proof {:module 'standard.library
                     :conformance-status :complete
                     :missing-families []
@@ -37,23 +37,23 @@
                                         :memory/raw
                                         :resource/close}
                     :capability-basis :declared-standard-library-contracts}
- :rejected-diagnostics [{:fixture "typed-stdlib-profile.gravity"
+ :rejected-diagnostics [{:fixture "typed-stdlib-profile.uform"
                          :diagnostic "L13-PROFILE"}
-                        {:fixture "typed-stdlib-effect.gravity"
+                        {:fixture "typed-stdlib-effect.uform"
                          :diagnostic "L13-EFFECT"}
-                        {:fixture "typed-stdlib-capability.gravity"
+                        {:fixture "typed-stdlib-capability.uform"
                          :diagnostic "L13-CAPABILITY"}
-                        {:fixture "typed-stdlib-alloc.gravity"
+                        {:fixture "typed-stdlib-alloc.uform"
                          :diagnostic "L13-ALLOC"}
-                        {:fixture "typed-stdlib-resource.gravity"
+                        {:fixture "typed-stdlib-resource.uform"
                          :diagnostic "L13-RESOURCE"}
-                        {:fixture "typed-stdlib-numeric.gravity"
+                        {:fixture "typed-stdlib-numeric.uform"
                          :diagnostic "L13-NUMERIC-MODE"}
-                        {:fixture "typed-stdlib-unsafe-invariant.gravity"
+                        {:fixture "typed-stdlib-unsafe-invariant.uform"
                          :diagnostic "L13-UNSAFE-INVARIANT"}
-                        {:fixture "typed-stdlib-example.gravity"
+                        {:fixture "typed-stdlib-example.uform"
                          :diagnostic "L13-EXAMPLE"}
-                        {:fixture "typed-stdlib-compat.gravity"
+                        {:fixture "typed-stdlib-compat.uform"
                          :diagnostic "L13-COMPAT"}]
  :validation [{:command "clojure -M:test"
                :result "19 tests, 771 assertions, 142 rejected fixtures"}

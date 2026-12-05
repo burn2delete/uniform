@@ -1,15 +1,15 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-07
  :task :P07-T02
  :date "2026-06-25"
  :status :complete
  :capability :native-c-llvm-mlir-lowering
- :command "clojure -M:gravity native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity"
- :artifact-kind :gravity/stage0-native-lowering-artifact
+ :command "clojure -M:uniform native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform"
+ :artifact-kind :uniform/stage0-native-lowering-artifact
  :artifact-hash "sha256:49dae323205553d38dc4f259777e1835560ce58a70d71596bc471f2251f7cd3c"
- :summary {:target-backends [:gravity.backend/c
-                              :gravity.backend/llvm
-                              :gravity.backend/mlir]
+ :summary {:target-backends [:uniform.backend/c
+                              :uniform.backend/llvm
+                              :uniform.backend/mlir]
            :artifact-manifests 3
            :diagnostics 45
            :negative-diagnostic-results 45
@@ -21,52 +21,52 @@
                        "docs/phase-07-backend-architecture/110-b13-artifact-emission-specification.md"
                        "docs/phase-07-backend-architecture/111-b14-backend-conformance-test-plan.md"
                        "docs/phase-06-compiler-architecture/093-c14-target-lowering-architecture.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b2-dialect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-ub.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-abi.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-pointer.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-numeric.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-runtime.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-ffi.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-mmio.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b2-manifest.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-metadata.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-ub.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-pointer.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-numeric.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-atomic.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-runtime.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-abi.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-pass.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b3-manifest.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-dialect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-verify.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-conversion.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-metadata.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-effect.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-numeric.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-alias.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-pass.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-handoff.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b7-manifest.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-schema.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-hash.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-provenance.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-sourcemap.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-evidence.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-target.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-conformance.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-reproducibility.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-release.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b13-graph.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-positive.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-negative.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-differential.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-nondeterminism.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-skip.gravity"
-                     "bootstrap/clojure/fixtures/rejected/backend-b14-evidence.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/backend-b2-dialect.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-ub.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-abi.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-pointer.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-numeric.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-runtime.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-ffi.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-mmio.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b2-manifest.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-metadata.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-ub.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-pointer.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-numeric.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-atomic.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-runtime.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-abi.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-pass.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b3-manifest.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-dialect.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-verify.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-conversion.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-metadata.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-effect.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-numeric.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-alias.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-pass.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-handoff.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b7-manifest.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-schema.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-hash.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-provenance.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-sourcemap.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-evidence.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-target.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-conformance.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-reproducibility.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-release.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b13-graph.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-positive.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-negative.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-differential.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-nondeterminism.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-skip.uform"
+                     "bootstrap/clojure/fixtures/rejected/backend-b14-evidence.uform"]
  :diagnostic-ids ["B2-DIALECT"
                   "B2-UB"
                   "B2-ABI"
@@ -127,12 +127,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 72 tests containing 3981 assertions. 0 failures, 0 errors."
                :rejected-fixtures 945}
-              {:command "clojure -M:gravity native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity"
+              {:command "clojure -M:uniform native-lowering bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:49dae323205553d38dc4f259777e1835560ce58a70d71596bc471f2251f7cd3c"}
               {:command "clojure -M -e <phase-07 backend EDN parse>"
                :result "parsed 2 phase-07 backend EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result "passed with no output"}]

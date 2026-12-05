@@ -149,10 +149,10 @@ The following commands were rerun from the clean review-pending worktree:
 Focused C2 capacity matrix
 3 tests, 81 assertions, 0 failures, 0 errors
 
-Complete gravity.pass-cache-test namespace
+Complete uniform.pass-cache-test namespace
 32 tests, 192 assertions, 0 failures, 0 errors
 
-Complete gravity.c2-pass-cache-test namespace
+Complete uniform.c2-pass-cache-test namespace
 14 tests, 185 assertions, 0 failures, 0 errors
 
 clojure -M tools/validate_architecture_authority.clj \
@@ -171,7 +171,7 @@ The 1,658.50-second authentic paired SH-03 command was not rerun. Its complete
 executable form and receipts were inspected. The candidate's referenced reader
 source is 257,161 bytes with SHA-256
 `bd262c746ad88d9213e4b3160943fecde948c5ceee12a65dfe67ffb29d4e5b77`,
-matching the evidence report. The report records byte-identical `.gravity` and
+matching the evidence report. The report records byte-identical `.uform` and
 `.qst` inputs, complete artifacts of 8,256,942 canonical nodes and depth 24,
 the first node excess `524289 > 524288`, matching direct and returned artifact
 ids per extension, and zero candidate files. This remains credible positive

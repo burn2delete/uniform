@@ -29,7 +29,7 @@ cost is unmeasured and is not equivalent to disabled execution.
 ## Outputs and artifacts
 
 The source change is in
-`bootstrap/clojure/test/gravity/self_hosting/sh06_unmetered_resolution_test.clj`.
+`bootstrap/clojure/test/uniform/self_hosting/sh06_unmetered_resolution_test.clj`.
 Synthetic interval controls are in `tools/ci/resolution_interval_test.clj`; the
 exact source checkpoint, logs, and nonclaims are in
 `../pr697-current-port.edn`.

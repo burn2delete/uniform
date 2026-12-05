@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D085
  :date "2026-06-25"
  :status :complete
  :capability :c6-core-lowering-document-coverage
- :command "clojure -M:gravity compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity"
- :artifact-kind :gravity/stage0-c6-core-lowering-artifact
+ :command "clojure -M:uniform compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform"
+ :artifact-kind :uniform/stage0-c6-core-lowering-artifact
  :artifact-hash "sha256:baee4e97293095597550832e56e1a67db8a2f06428fe5bf4ae17cdfbf05a554f"
  :summary {:core-nodes 53
            :core-roots 6
@@ -24,15 +24,15 @@
                        "docs/phase-06-compiler-architecture/083-c4-macro-expansion-engine-design.md"
                        "docs/phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md"
                        "docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c6-lowering-gap.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-core-shape.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-eval-order.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-origin.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-effect-drop.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-unsafe-drop.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-domain-boundary.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c6-verify.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c6-lowering-gap.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-core-shape.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-eval-order.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-origin.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-effect-drop.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-unsafe-drop.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-domain-boundary.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c6-verify.uform"]
  :diagnostic-ids ["C6-LOWERING-GAP"
                   "C6-CORE-SHAPE"
                   "C6-EVAL-ORDER"
@@ -54,12 +54,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 58 tests containing 3065 assertions. 0 failures, 0 errors."
                :rejected-fixtures 828}
-              {:command "clojure -M:gravity compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.gravity"
+              {:command "clojure -M:uniform compiler-c6-lowering bootstrap/clojure/fixtures/accepted/compiler-c6-core-lowering.uform"
                :result :accepted
                :artifact-hash "sha256:baee4e97293095597550832e56e1a67db8a2f06428fe5bf4ae17cdfbf05a554f"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 12 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -89,12 +89,12 @@ the committed objects, are:
 
 | Repository path | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj` | 12,157 | `d238a85f04b31d654bf2be8e43d41cf1e2d8c1b97e06a920efd41fa191a8ab9d` |
-| `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj` | 73,732 | `a6a475dff060e7bf8c6b8b623e54db569e907ceb5dca5fcb64d348a9267e3acf` |
-| `bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj` | 61,716 | `e327145e5d40e2a20a5bf365d2f3264878a591023d8a0c7a82ff1599cd9f77d0` |
-| `bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity` | 450,047 | `94388c90571225c55a1e846044564bd4a84471ab62a5b806db9ee5f2fabbd647` |
-| `bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity` | 340,987 | `b0f0d874d4e58df7d6819874e6a0ec706a02c8f0aae41ca1457a6179f0427c2b` |
-| `bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity` | 332,193 | `830a6b75112b1b26affe6e106321c722dc3ade833eb3e1068ef3a05f2dacb7c4` |
+| `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00944-p15-s23-sh07-runtime-internal-builtins.clj` | 12,157 | `d238a85f04b31d654bf2be8e43d41cf1e2d8c1b97e06a920efd41fa191a8ab9d` |
+| `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj` | 73,732 | `a6a475dff060e7bf8c6b8b623e54db569e907ceb5dca5fcb64d348a9267e3acf` |
+| `bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj` | 61,716 | `e327145e5d40e2a20a5bf365d2f3264878a591023d8a0c7a82ff1599cd9f77d0` |
+| `bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform` | 450,047 | `94388c90571225c55a1e846044564bd4a84471ab62a5b806db9ee5f2fabbd647` |
+| `bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform` | 340,987 | `b0f0d874d4e58df7d6819874e6a0ec706a02c8f0aae41ca1457a6179f0427c2b` |
+| `bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform` | 332,193 | `830a6b75112b1b26affe6e106321c722dc3ade833eb3e1068ef3a05f2dacb7c4` |
 
 The implementation snapshot passed its focused one-time runtime admission suite
 (3 tests, 120 assertions) and indexed-join suite (2 tests, 28 assertions). Those
@@ -116,8 +116,8 @@ products, and `:physical-invocation {}`. It printed:
 
 The command exited 0 from a clean worktree in 6.4 seconds. It did not call
 Root 1 or mint a receipt. It establishes only that the host raw-join predicate
-is shallow and that `{}` must remain a Gravity-owned rejection discriminator.
-The corresponding Gravity predicate requires exactly
+is shallow and that `{}` must remain a Uniform-owned rejection discriminator.
+The corresponding Uniform predicate requires exactly
 `:source-path`, `:source-byte-count`, `:source-content-hash`, `:session-id`,
 `:attempt-id`, and `:invocation-id`, plus type/range/hash constraints, so `{}`
 returns false.
@@ -159,14 +159,14 @@ both direct and nested contexts.
 
 The earlier authentic Root-1 probe passed admission, entered Root 1, reached
 the unchanged runtime guard at exactly 8,388,608 transitions, and committed no
-result or output. It reported `producer_c.gravity` and
+result or output. It reported `producer_c.uform` and
 `:runtime-machine-bound`; elapsed wall time was approximately seven minutes.
 The worktree was dirty when it ran and no immutable stdout/environment/RSS
 receipt was retained.
 
 A later diagnostic temporarily lowered the bound to 500,000 and observed
 500,020 combined eval-plus-continuation wrapper calls, with the last retained
-state in `producer_a.gravity`, function `sh07-b51-lowercase-hex?`, operation
+state in `producer_a.uform`, function `sh07-b51-lowercase-hex?`, operation
 `:local`, frame depth 32, during certificate/carrier digest-shape validation.
 The extra 20 wrapper calls are not machine transitions. That probe also lacked
 an immutable stdout receipt.

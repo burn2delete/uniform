@@ -22,16 +22,16 @@ requirements therefore cannot all be satisfied by an authentic I9 candidate.
 
 This correction adds one immutable, explicit, self-contained B51 authority
 carrier, one C/T-authenticated SH06 plan binding, and a narrow lexical
-SH06/SH07 seam. It preserves the seven B51 Gravity modules, generic load order,
+SH06/SH07 seam. It preserves the seven B51 Uniform modules, generic load order,
 ordinary SH06 behavior, V9 process topology, codec, publication model,
 lifecycle, and all authority nonclaims. The governed source session gains the
-previously missing `resolution.gravity` input and one exact consumer event.
+previously missing `resolution.uform` input and one exact consumer event.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-git-object-evidence-publication-v9-sh06-external-binding-erratum-v1",
   "invariant_family": "architecture/self-hosting-sh07-b51-pin-free-publication-v1",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-git-object-evidence-publication-v9-sh06-external-binding-erratum-v1.md",
@@ -60,8 +60,8 @@ previously missing `resolution.gravity` input and one exact consumer event.
 ## Reproduced contradiction
 
 At authoritative main `f320269cebe180db18bc849ac1a3b8029153a870`,
-`producer_a.gravity` calls `sh07-b51-success-digest-replay-exact?`, whose sole
-definition is in `producer_c.gravity`. The freshly derived M0/M1 authority
+`producer_a.uform` calls `sh07-b51-success-digest-replay-exact?`, whose sole
+definition is in `producer_c.uform`. The freshly derived M0/M1 authority
 contains the unique provider and its authorized caller edge, but the stock
 SH06 request for producer A contains no import or import binding for that
 symbol. Authentic construction therefore rejects it with
@@ -83,7 +83,7 @@ Define the common complete preimage:
 
 ```clojure
 C5-AUTHORITY-PREIMAGE =
-{:schema :gravity/sh07-b51-c5-authority-preimage-v1
+{:schema :uniform/sh07-b51-c5-authority-preimage-v1
  :content {:commit C :tree T}
  :content-object-proof CONTENT-OBJECT-PROOF
  :source-descriptors (subvec SOURCE-DESCRIPTORS 3 10)
@@ -100,7 +100,7 @@ construction from that complete preimage, the exact SH05 artifact, and
 `C5-AUTHORITY_i` has exactly:
 
 ```clojure
-{:schema :gravity/sh07-b51-c5-external-binding-authority-v1
+{:schema :uniform/sh07-b51-c5-external-binding-authority-v1
  :schema-version 1
  :content {:commit C :tree T}
  :module-ordinal i
@@ -124,7 +124,7 @@ rejects malformed, duplicate, conflicting, or trailing tree headers.
 
 `SOURCE-OBJECT-PROOF(PATH)` has exactly `:schema :path :root-tree :tree-chain
 :blob-bytes`. Schema is
-`:gravity/sh07-b51-git-tree-inclusion-proof-v1`, path is the exact safe
+`:uniform/sh07-b51-git-tree-inclusion-proof-v1`, path is the exact safe
 repository-relative path, root-tree is T, and blob bytes is the complete leaf
 payload as unsigned integers 0 through 255. `:tree-chain` contains one row per
 path segment and each row has exactly `:tree-oid :tree-bytes :component
@@ -158,7 +158,7 @@ complete 1,480-edge manifest, not IDs, summaries, acceptance booleans,
 callbacks, or mutable lookups. The seven source descriptors bind M0 paths,
 ordinals, modes, blob OIDs, byte counts, and raw hashes back to C/T.
 `authority-id` is
-`H([:gravity/sh07-b51-c5-external-binding-authority-v1
+`H([:uniform/sh07-b51-c5-external-binding-authority-v1
 AUTHORITY-WITHOUT-ID])`.
 
 `C5-AUTHORITY-PREIMAGE` has exactly `:schema :content :content-object-proof
@@ -168,7 +168,7 @@ exactly `:commit :tree`. Source descriptors are the complete seven exact
 semantic-source descriptor rows at ordinals 3 through 9, in ordinal order;
 module-source-descriptors and link-manifest retain their complete V9 M0/M1
 closed schemas. `BASE-REQUEST-ID_i` is exactly
-`H([:gravity/sh07-b51-sh06-base-request-v1 BASE_i])`; no untagged digest is
+`H([:uniform/sh07-b51-sh06-base-request-v1 BASE_i])`; no untagged digest is
 accepted.
 
 The derived `IMPORTS_i` vector is grouped by ascending callee module ordinal.
@@ -187,7 +187,7 @@ vectors, and foreign-record-complete is true. Semantic span has exactly
 `:manifest-id :caller-module-source-id :callee-module-source-id
 :authorized-edge-ordinals`; source span is exactly
 `{:source CALLER-LOGICAL-SOURCE-PATH}`. Dependency artifact ID is
-`H([:gravity/sh07-b51-authenticated-sh06-import-v1 COMPLETE-GROUP-JOIN])`,
+`H([:uniform/sh07-b51-authenticated-sh06-import-v1 COMPLETE-GROUP-JOIN])`,
 where the join contains the manifest ID, caller and callee source IDs, and for
 each referred symbol its complete M0 external-binding row plus exact ordered
 M1 edge ordinals.
@@ -202,13 +202,13 @@ row has exactly:
 ```
 
 Kind is `:function`, binding class is `:import`, visibility is `:public`, type
-ref is `:gravity.type/function`, and the profile/target sets are one-element
+ref is `:uniform.type/function`, and the profile/target sets are one-element
 callee vectors. Semantic span is the exact ten-key coordinate
 `:manifest-id :caller-module-source-id :callee-module-source-id
 :callee-module :callee-source-sha256 :callee-definition-source-hash :symbol
 :arity :owner-edge :authorized-edge-ordinals`. Source span has exactly
 `:source :external-binding`. Definition syntax ID is
-`H([:gravity/sh07-b51-authenticated-sh06-binding-v1 COORDINATE])`; definition
+`H([:uniform/sh07-b51-authenticated-sh06-binding-v1 COORDINATE])`; definition
 artifact ID is the callee module source ID.
 
 `DEPENDENCY-EDGES_i` follows `IMPORTS_i` order. Each row has exactly
@@ -301,26 +301,26 @@ p15-s23-sh07-b51-build-module-transaction(C, T, i, SOURCE,
 is the following complete plain-EDN carrier:
 
 ```clojure
-{:schema :gravity/sh07-b51-sh06-resolution-plan-authority-v1
+{:schema :uniform/sh07-b51-sh06-resolution-plan-authority-v1
  :content {:commit C :tree T}
  :content-object-proof CONTENT-OBJECT-PROOF
  :source-descriptor SOURCE-DESCRIPTORS[12]
  :source-object-proof SOURCE-OBJECT-PROOF(
-   "bootstrap/gravity/src/gravity/resolution.gravity")
+   "bootstrap/uniform/src/uniform/resolution.uform")
  :plan-binding FULL-SH06-BINDING-WITHOUT-SOURCE-TEXT
  :self-id-omits [[:authority-id]]
  :authority-id SHA}
 ```
 
 The source event constructs the full current SH06 executable binding from the
-governed `resolution.gravity` bytes. `plan-binding` retains the executable
+governed `resolution.uform` bytes. `plan-binding` retains the executable
 canonical plan, source byte count/hash, plan/function identities, public
 function hashes/shapes, and execution-boundary fields required by SH06, but
 omits decoded source text. Its source-object proof carries the raw bytes and
 complete T inclusion chain needed for later pure verification. Both object
 proofs validate under the exact rules above before any plan identity is
 trusted. `authority-id` is exactly
-`H([:gravity/sh07-b51-sh06-resolution-plan-authority-v1
+`H([:uniform/sh07-b51-sh06-resolution-plan-authority-v1
 PLAN-AUTHORITY-WITHOUT-AUTHORITY-ID])`. Descriptor path, byte count, and raw hash,
 all plan identities, source identity, and existing SH06 pins must agree. A
 hash-only plan reference is not sufficient.
@@ -397,7 +397,7 @@ requires byte equality of that complete immutable projection before and after
 construction. The context-free four-argument snapshot and stability helpers
 retain their current bounded live-file behavior for ordinary SH06. Thus a B51
 transaction remains valid with every worktree read primitive replaced by a
-throwing sentinel, not only the `resolution.gravity` reader.
+throwing sentinel, not only the `resolution.uform` reader.
 
 Before the strict two-argument public verifier calls
 `sh07-proof-transaction-report`, `sh06-resolution-context-validation` performs
@@ -407,7 +407,7 @@ passing result permits computation of:
 
 ```clojure
 SH06-CONTEXT-ROOT_i =
-H([:gravity/sh07-b51-sh06-context-root-v1 SH06-CONTEXT_i])
+H([:uniform/sh07-b51-sh06-context-root-v1 SH06-CONTEXT_i])
 ```
 
 The strict verifier's proof-transaction verifier epoch is the unchanged legacy
@@ -429,7 +429,7 @@ SH05, then fully validates the complete authority preimage and returns the
 exact appended request.
 The authority-bearing verifier independently recomputes that same request and
 requires it to equal
-`R[:gravity-resolution-boundary :authenticated-resolution-request]`
+`R[:uniform-resolution-boundary :authenticated-resolution-request]`
 byte-for-byte before accepting any stored run product or proof. It uses the
 lexical plan binding and must not call `sh06-resolution-current-binding!` or
 read a live source file. The strict
@@ -473,7 +473,7 @@ Let `C5-AUTHORITIES` be the seven complete `C5-AUTHORITY_i` maps in module
 ordinal order. `LINK-AUTHORITY-ID-E2` is exactly:
 
 ```clojure
-H([:gravity/sh07-b51-sh06-link-authority-id-e2-v1
+H([:uniform/sh07-b51-sh06-link-authority-id-e2-v1
    {:resolution-artifact-ids SH06-RESOLUTION-ARTIFACT-IDS
     :semantic-projection-ids SH06-SEMANTIC-PROJECTION-IDS
     :event-product-ids (mapv :product-id (subvec SOURCE-EVENTS-E2 17 24))
@@ -498,7 +498,7 @@ H([:gravity/sh07-b51-sh06-link-authority-id-e2-v1
 ```
 
 The final carrier adds only `:carrier-id`, computed as
-`H([:gravity/sh07-b51-sh06-authority-carrier-id-e2-v1
+`H([:uniform/sh07-b51-sh06-authority-carrier-id-e2-v1
 SH06-AUTHORITY-CARRIER-BASE-E2])`. Both new E2 domains replace their V9
 counterparts in the tag and H-domain registries. Carrier validation requires
 the complete plan authority and all seven complete C5 authorities to revalidate
@@ -515,16 +515,16 @@ calls and prove identical results to serial execution.
 The following six paths move into I9 ownership:
 
 ```text
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj
-bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj
-bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj
+bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj
+bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj
 ```
 
-No Gravity source, load-order file, central runner, generic governance file, or
-other SH06/SH07 path becomes writable. `resolution.gravity` remains read-only
+No Uniform source, load-order file, central runner, generic governance file, or
+other SH06/SH07 path becomes writable. `resolution.uform` remains read-only
 and is acquired only from the governed C/T source session. The I9 allowed set and
 `OWNED-C-PATHS` are the unsigned-UTF-8-sorted union of the existing 27 paths
 and these six paths, for exactly 33 paths.
@@ -532,39 +532,39 @@ and these six paths, for exactly 33 paths.
 `OWNED-C-PATHS-E2` is exactly:
 
 ```clojure
-["bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
- "bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_coordinator_child.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_materialize.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_tier0_materializer.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_git_evidence.clj"
- "bootstrap/clojure/src/gravity/tools/sh07_b51_v9_codec.clj"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
- "bootstrap/clojure/test/gravity/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_git_evidence_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_codec_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_process_isolation_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
- "bootstrap/clojure/test/gravity/self_hosting/sh07_b51_v9_source_closure_test.clj"]
+["bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00581-p15-s23-stage2-compiler-artifact-binding.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00582-p15-s23-stage2-construct-emitted-core-plan.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00943-p15-s23-sh07-host-builtins-and-oracle.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00945-p15-s23-sh07-b51-plan-linker.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00947-p15-s23-sh07-b51-linked-carrier-v4.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00873-sh06-resolution-dependency-edges.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00879-sh06-resolution-artifact-verification-bounded.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00880-sh06-resolution-artifact-verification.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00881-sh06-resolution-finalize-candidate.clj"
+ "bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00890-sh07-b13-module-assembly-manifest.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_coordinator_child.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_materialize.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_tier0_materializer.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_git_evidence.clj"
+ "bootstrap/clojure/src/uniform/tools/sh07_b51_v9_codec.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/accepted.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/fixtures/sh07-b51-git-object-v9/rejected.edn"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_checker_child_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_runtime_admission_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_attempt32_tier0_materializer_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_git_evidence_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_plan_linker_governed_read_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_tcb_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_codec_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_contract_discharge_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_eligibility_object_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_existing_object_replay_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_process_isolation_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_sh06_external_binding_seam_test.clj"
+ "bootstrap/clojure/test/uniform/self_hosting/sh07_b51_v9_source_closure_test.clj"]
 ```
 
 `I9-LIFECYCLE-PATHS-E2` is exactly the 33 strings in
@@ -589,7 +589,7 @@ a member of `READ-ONLY-PATHS`. No other member is removed.
 plan, and is exactly:
 
 ```clojure
-{:schema :gravity/sh07-b51-v9-ownership-plan-e2-v1
+{:schema :uniform/sh07-b51-v9-ownership-plan-e2-v1
  :allocations [[0 :a9 :master-coordinator A9-PATHS-E1]
                [1 :i9 :master-coordinator I9-LIFECYCLE-PATHS-E2]
                [2 :e9 :master-coordinator E9-PATHS]
@@ -615,11 +615,11 @@ to the accepted E1 exact four-key map with `:ordinal :stage :owner :paths`.
 Allocations 0, 2, 3, and 4 and every stage-scope value remain byte-equal to E1.
 Allocation 1 retains ordinal 1, stage `:i9`, owner `:master-coordinator`, and
 has exactly `I9-LIFECYCLE-PATHS-E2`. `PLAN-ID-E2` is
-`H([:gravity/sh07-b51-v9-ownership-plan-e2-v1 PLAN-E2-WITHOUT-PLAN-ID])`.
+`H([:uniform/sh07-b51-v9-ownership-plan-e2-v1 PLAN-E2-WITHOUT-PLAN-ID])`.
 This E2 schema and digest replace the E1 ownership-plan schema and digest in
 every downstream carrier, root, fixture, check, receipt, and certificate.
 The E1 ownership-plan tag and H domain are removed from both registries and
-`:gravity/sh07-b51-v9-ownership-plan-e2-v1` is added to both.
+`:uniform/sh07-b51-v9-ownership-plan-e2-v1` is added to both.
 
 The six owned paths and the new read-only source input were not members of
 V9's prior distinct PRE union. Therefore the corrected distinct path union is
@@ -634,22 +634,22 @@ baseline BOOT5 value remain unchanged.
 `SOURCE-ONLY-PATHS-E2` replaces the V9/E1 nine-path vector and is exactly:
 
 ```clojure
-["bootstrap/gravity/p15_s23/compiler.gravity"
- "bootstrap/gravity/p15_s23/emitter.gravity"
- "bootstrap/gravity/src/gravity/resolution.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_a.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_c.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/producer_d.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_a.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root6_b.gravity"
- "bootstrap/gravity/src/gravity/sh07_b51/root8.gravity"]
+["bootstrap/uniform/p15_s23/compiler.uform"
+ "bootstrap/uniform/p15_s23/emitter.uform"
+ "bootstrap/uniform/src/uniform/resolution.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_a.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_c.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/producer_d.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_a.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root6_b.uform"
+ "bootstrap/uniform/src/uniform/sh07_b51/root8.uform"]
 ```
 
 These ten source-only paths remain raw descriptor inputs in PRE. They are not
 members of the 69 PRE strict-static-decode set. The later private semantic
 source session performs one strict UTF-8 decode for each of its 13 acquired
-entries, including `resolution.gravity`; this is the source-session decode
+entries, including `resolution.uform`; this is the source-session decode
 counter, not a PRE static decode.
 
 `SOURCE-SPECS-E2` is the complete V9 source-spec vector with this exact final
@@ -657,7 +657,7 @@ row appended:
 
 ```clojure
 {:ordinal 12 :kind :sh06-resolution :module-ordinal nil
- :path "bootstrap/gravity/src/gravity/resolution.gravity"}
+ :path "bootstrap/uniform/src/uniform/resolution.uform"}
 ```
 
 Every E2 source acquisition first obtains and validates the exact raw commit
@@ -678,7 +678,7 @@ is:
 {:ordinal 12
  :kind :sh06-resolution
  :module-ordinal nil
- :path "bootstrap/gravity/src/gravity/resolution.gravity"
+ :path "bootstrap/uniform/src/uniform/resolution.uform"
  :mode "100644"
  :blob-oid "16ef2b638298a8e934fcd0b39131072305fbcfd5"
  :byte-count 77209
@@ -720,8 +720,8 @@ returns `PLAN-BINDING`. `PLAN-BINDING` has exactly:
 Its values are exactly those produced by the current legacy builder from the
 same bytes, except it never constructs or retains `:source-text` and its
 `:source-path` is the repository-relative descriptor path. `:artifact` is
-`:gravity/sh06-pinned-resolution-plan-binding`, status is `:complete`,
-semantic authority is `:gravity-source`, compiled-by is
+`:uniform/sh06-pinned-resolution-plan-binding`, status is `:complete`,
+semantic authority is `:uniform-source`, compiled-by is
 `:clojure-stage0-seed`, executed-by is
 `:clojure-stage2-generic-rule-runner`, generic-bridge-residual is true,
 self-hosted is false, and `:plan` is the complete authenticated executable
@@ -736,7 +736,7 @@ defined above, verifies its self-ID, and returns the authority as event product
 {:ordinal 39 :domain :sh06-resolution-binding :source-ordinal 12
  :module-ordinal nil
  :consumer
- gravity.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding}
+ uniform.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding}
 ```
 
 The actual event row has exactly the five coordinate keys above plus
@@ -744,19 +744,19 @@ The actual event row has exactly the five coordinate keys above plus
 to:
 
 ```clojure
-H([:gravity/sh07-b51-source-event-product-id-v1
+H([:uniform/sh07-b51-source-event-product-id-v1
    {:ordinal 39
     :domain :sh06-resolution-binding
     :consumer
-    gravity.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding
+    uniform.bootstrap/p15-s23-sh07-b51-current-sh06-resolution-binding
     :source-raw-sha256 DESCRIPTOR-12[:raw-sha256]
     :product RESOLUTION-PLAN-AUTHORITY}])
 ```
 
 `SOURCE-DESCRIPTORS-ROOT-E2` remains
-`H([:gravity/sh07-b51-source-descriptors-root-v1 SOURCE-DESCRIPTORS-E2])` and
+`H([:uniform/sh07-b51-source-descriptors-root-v1 SOURCE-DESCRIPTORS-E2])` and
 `SOURCE-EVENT-ROOT-E2` remains
-`H([:gravity/sh07-b51-source-event-root-v1 SOURCE-EVENTS-E2])`, over the now
+`H([:uniform/sh07-b51-source-event-root-v1 SOURCE-EVENTS-E2])`, over the now
 13-row and 40-row complete vectors. No event ID or root is copied from V9.
 
 Source descriptors change from 12 to 13, source events from 39 to 40, and the
@@ -902,7 +902,7 @@ literal in a schema, equation, fixture, counter, root, or acceptance paragraph.
 | any M0/M1 validation based only on self-hashed semantic rows and source descriptors | Pure validation rederives M0/M1 from the seven complete C/T-authenticated module byte vectors before accepting any carrier or context root |
 
 Every other V9 requirement and every E1 correction remains byte-for-byte
-normative. In particular, this report does not change the seven Gravity
+normative. In particular, this report does not change the seven Uniform
 modules, public roots, owner selection, exact 1,480-row M1 census,
 unauthorized-cross-fragment equation,
 process isolation, evidence publication, lifecycle ordering, mask split, or

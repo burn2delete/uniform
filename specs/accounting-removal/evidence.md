@@ -80,7 +80,7 @@ remaining production or dynamic test references.
 
 The two residual kernels are
 `body-symbol-set-carrier-contains-development-kernel` and
-`current-gravity-symbol-set-carrier-contains-development-kernel`. Each has
+`current-uniform-symbol-set-carrier-contains-development-kernel`. Each has
 44 failures / 12 errors exclusively at its existing non-three-field foreign
 map block. Their membership classifiers, domains and type predicates are
 unchanged from `704eb24d`; the Effects and emitter closures also match after
@@ -107,12 +107,12 @@ ready transition. Public CI and draft readback remain separate pending stages.
 
 | Tested source/test path | SHA-256 |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | `9c5e77a7bc179a21f5c76eea5009d90c29c9c85ac550728dc70e3c3f5d6b2a32` |
-| `bootstrap/gravity/src/gravity/effects.gravity` | `5f99401adaaed5464916339af2d981212afe93089190bc60d0e7a3709b2fad74` |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | `20d526a01ccdb9073284a7932932d7eb742e09e26779f9da221a1d6174082bd7` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | `cafa971fec30e4dc57655e4e2f8ce2c08045a9e2ded21c840430198f1ee18e63` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj` | `8522e0775e0d5c80e4ea37689c3458e5a22c1a1c1a86a9a8b4b2b070386357de` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj` | `c6b39e601920db5429921020dc58a5727c39b8838681bd6f1e7df26424c95a02` |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | `9c5e77a7bc179a21f5c76eea5009d90c29c9c85ac550728dc70e3c3f5d6b2a32` |
+| `bootstrap/uniform/src/uniform/effects.uform` | `5f99401adaaed5464916339af2d981212afe93089190bc60d0e7a3709b2fad74` |
+| `bootstrap/uniform/p15_s23/emitter.uform` | `20d526a01ccdb9073284a7932932d7eb742e09e26779f9da221a1d6174082bd7` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | `cafa971fec30e4dc57655e4e2f8ce2c08045a9e2ded21c840430198f1ee18e63` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj` | `8522e0775e0d5c80e4ea37689c3458e5a22c1a1c1a86a9a8b4b2b070386357de` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj` | `c6b39e601920db5429921020dc58a5727c39b8838681bd6f1e7df26424c95a02` |
 
 Actual authenticated-source replay, Core, public admission, C12 and release
 are unrun for this unit. Outer source/inference/lowering pools, runtime value
@@ -169,10 +169,10 @@ provenance. There is no combined assertion total or fresh full-panel claim.
 
 | Native-root successor source/test path | SHA-256 |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | `ea26756f3fb856601c4f9ee7b074a0928549f151dc32b4950104d5283778cbf7` |
-| `bootstrap/gravity/src/gravity/effects.gravity` | `63057a87073c7ae1d005bf57f2d416cda14b4cae976d1ec3b2cfc0eda3d4589c` |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | `037f4ab9a14b920f71aa266d51e9f03b99bbd3415f25ee83a1dba018dc3cecd7` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | `b72337873f1ced345a5eb6c6c0ec3942a870e3adb7f7fb1a51418a0cca1b9b98` |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | `ea26756f3fb856601c4f9ee7b074a0928549f151dc32b4950104d5283778cbf7` |
+| `bootstrap/uniform/src/uniform/effects.uform` | `63057a87073c7ae1d005bf57f2d416cda14b4cae976d1ec3b2cfc0eda3d4589c` |
+| `bootstrap/uniform/p15_s23/emitter.uform` | `037f4ab9a14b920f71aa266d51e9f03b99bbd3415f25ee83a1dba018dc3cecd7` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | `b72337873f1ced345a5eb6c6c0ec3942a870e3adb7f7fb1a51418a0cca1b9b98` |
 
 The other two owned test files retain the original PL table's hashes. This root
 boundary does not certify arbitrary facts or the earlier Effects context
@@ -501,7 +501,7 @@ the reviewer did not run compiler semantics again.
 
 Normal current-main composition `bef14d553d3c886a13c0d3deac38b869bdefe4c2`,
 tree `d6130be19704151b3e422d3798f65a3d050b5b42`, includes main
-`190bc35c7c4dbb4e80053813a2372048c8863d9e`. All Gravity, Bootstrap production
+`190bc35c7c4dbb4e80053813a2372048c8863d9e`. All Uniform, Bootstrap production
 source, SH08/SH09 bodies, contracts and `deps.edn` are unchanged from accepted
 inputs. Incoming changes concern CI lint context and two compatibility-suite
 batch/cache policies. The explicit-command owner wrapper uses unchanged
@@ -629,10 +629,10 @@ The read-only current-main baseline receipt SHA-256 is
 
 | Tested input | SHA-256 |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | `aee721506668fbada2af2d77617117550fc50228bb3d694419b73ad05823d0e7` |
-| `bootstrap/gravity/src/gravity/effects.gravity` | `de7090d503549239c27ef22d7f21c0c71e06f5036de49d3f47dcdfae9d1d6729` |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | `1583132ef8fefcdcec67687699f6b986db806cb062e1160a9ecdad96a402a863` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | `f21a1e57354e9e9c0a4fff556041769d1f7083c12616357276ffe103be07efd8` |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | `aee721506668fbada2af2d77617117550fc50228bb3d694419b73ad05823d0e7` |
+| `bootstrap/uniform/src/uniform/effects.uform` | `de7090d503549239c27ef22d7f21c0c71e06f5036de49d3f47dcdfae9d1d6729` |
+| `bootstrap/uniform/p15_s23/emitter.uform` | `1583132ef8fefcdcec67687699f6b986db806cb062e1160a9ecdad96a402a863` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | `f21a1e57354e9e9c0a4fff556041769d1f7083c12616357276ffe103be07efd8` |
 
 Repository gates at documentation successor `7647b2f7` passed 11 tests / 23
 assertions, the actual 2,035-file LOC census, all 240 docs / 19 phase indexes
@@ -669,13 +669,13 @@ identities; none accepts this new current-main composition.
 
 | Original authored paths | Finite disposition and residual obligation |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity`, `bootstrap/gravity/src/gravity/effects.gravity`, `bootstrap/gravity/p15_s23/emitter.gravity` | Start from current main and port only selected descriptor fields and private aliases. Preserve other unique DSE, private entry/source proof, predicate/query/construction, verifier, quoted-data, inference and recursive-validator changes at the original head. Those remain original ACC-01/04/05/06/07/08/12/13 work with complete source/type/effect/proof and actual consumer acceptance required. DSE is a full absent feature, not a two-field edit. |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | Retain all current-main tests. Port selected normalized ANE/BKA/PMK/PL regressions with prefixed helpers. Other unique old tests remain preserved; old unmetered depth expectations are not imported into still-metered current-main helpers. |
-| `bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj`, `prepend_premise_test.clj`, `private_map_route_contract_test.clj` | Selected complete descriptor/proof, alias, typed-call and stale-field controls move into existing SH08 ownership. DSE and any remaining old-only assertions stay preserved; no new orphan test namespace or metadata writer is introduced. |
-| `bootstrap/clojure/test/gravity/self_hosting/compatibility_premise_test.clj`, `list_return_premise_test.clj` | ACC-02/03 have separate current-main closure. Preserve remaining old test differences until exact equivalence/disposition is established; do not replay old fixtures as current acceptance. |
-| `bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj`, `list_query_contract_test.clj`, `predicate_descriptor_family_test.clj` | Preserved-unintegrated schema/source-family work under ACC-04/05/06/12; requires coherent actual owners and their positive/negative acceptance before integration. |
-| `bootstrap/clojure/test/gravity/self_hosting/sh01_checked_bare_set_equality_mixed_ledger_test.clj`, `sh01_list_set_mixed_ledger_test.clj`, `sh01_map_keys_mixed_ledger_test.clj`, `sh01_stage2_runtime_iteration_test.clj`, `sh09_body_effect_test.clj` | Preserve old-only DSE, conversion/query and mixed-ledger feature acceptance. Current-main versions remain authoritative; all corresponding source/runtime/type/effect joins must reconcile together under ACC-04/09/12. |
-| Ten files under `bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/`: the `.gravity` and `.qst` pairs named `compact-source-proof-interval`, `compact-source-proof-minimum`, `function-verifier-qualified-map-get`, `function-verifier-work-ledger`, `local-runtime-bare-set-equality` | Preserve all five pairs unintegrated with their original source/verifier/DSE obligations. No fixtures are claimed consumed or accepted by this finite descriptor change. |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform`, `bootstrap/uniform/src/uniform/effects.uform`, `bootstrap/uniform/p15_s23/emitter.uform` | Start from current main and port only selected descriptor fields and private aliases. Preserve other unique DSE, private entry/source proof, predicate/query/construction, verifier, quoted-data, inference and recursive-validator changes at the original head. Those remain original ACC-01/04/05/06/07/08/12/13 work with complete source/type/effect/proof and actual consumer acceptance required. DSE is a full absent feature, not a two-field edit. |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | Retain all current-main tests. Port selected normalized ANE/BKA/PMK/PL regressions with prefixed helpers. Other unique old tests remain preserved; old unmetered depth expectations are not imported into still-metered current-main helpers. |
+| `bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj`, `prepend_premise_test.clj`, `private_map_route_contract_test.clj` | Selected complete descriptor/proof, alias, typed-call and stale-field controls move into existing SH08 ownership. DSE and any remaining old-only assertions stay preserved; no new orphan test namespace or metadata writer is introduced. |
+| `bootstrap/clojure/test/uniform/self_hosting/compatibility_premise_test.clj`, `list_return_premise_test.clj` | ACC-02/03 have separate current-main closure. Preserve remaining old test differences until exact equivalence/disposition is established; do not replay old fixtures as current acceptance. |
+| `bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj`, `list_query_contract_test.clj`, `predicate_descriptor_family_test.clj` | Preserved-unintegrated schema/source-family work under ACC-04/05/06/12; requires coherent actual owners and their positive/negative acceptance before integration. |
+| `bootstrap/clojure/test/uniform/self_hosting/sh01_checked_bare_set_equality_mixed_ledger_test.clj`, `sh01_list_set_mixed_ledger_test.clj`, `sh01_map_keys_mixed_ledger_test.clj`, `sh01_stage2_runtime_iteration_test.clj`, `sh09_body_effect_test.clj` | Preserve old-only DSE, conversion/query and mixed-ledger feature acceptance. Current-main versions remain authoritative; all corresponding source/runtime/type/effect joins must reconcile together under ACC-04/09/12. |
+| Ten files under `bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/`: the `.uform` and `.qst` pairs named `compact-source-proof-interval`, `compact-source-proof-minimum`, `function-verifier-qualified-map-get`, `function-verifier-work-ledger`, `local-runtime-bare-set-equality` | Preserve all five pairs unintegrated with their original source/verifier/DSE obligations. No fixtures are claimed consumed or accepted by this finite descriptor change. |
 | `specs/accounting-removal/tasks.md`, `specs/accounting-removal/evidence.md` | Use current main as sole task truth and record this reconciliation, finite PR checklists, source-pinned evidence and residual work here. Historical old records remain accessible at the original head. |
 
 The read-only baseline on clean `bffefedf` used unchanged guarded 2 GiB / 120 s
@@ -729,11 +729,11 @@ No arbitrary foreign-container or new source-authentication theorem is claimed.
 
 | Accepted path | SHA-256 |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | `6bf0eb72e0efe43593a9fea32a751bae5e820f6335cb0649dd7636395f1d3c86` |
-| `bootstrap/gravity/src/gravity/effects.gravity` | `bfccf21c8ce5bbb2214a0af627dfb9372bb2f6843b7eb8c89891073090a706ce` |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | `19dce9a30020688bc4b83327113dc36ddc7b05e24038be75fa54e2ad73e42d0f` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | `0e8ff033eeb1c4ea485da0b762b73aa7cd5c7e6c75ac94cb62b70c358c282009` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_recursive_function_type_test.clj` | `2d8bc000ff5cb28c8fb564d28081eb5a8ccf96a3bdf6212965114a0994fcf0fd` |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | `6bf0eb72e0efe43593a9fea32a751bae5e820f6335cb0649dd7636395f1d3c86` |
+| `bootstrap/uniform/src/uniform/effects.uform` | `bfccf21c8ce5bbb2214a0af627dfb9372bb2f6843b7eb8c89891073090a706ce` |
+| `bootstrap/uniform/p15_s23/emitter.uform` | `19dce9a30020688bc4b83327113dc36ddc7b05e24038be75fa54e2ad73e42d0f` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | `0e8ff033eeb1c4ea485da0b762b73aa7cd5c7e6c75ac94cb62b70c358c282009` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_recursive_function_type_test.clj` | `2d8bc000ff5cb28c8fb564d28081eb5a8ccf96a3bdf6212965114a0994fcf0fd` |
 
 Independent review inspected source, driver, actual counts/capture/receipts and
 their hashes; the reviewer did not execute a duplicate batch. Cheap checks
@@ -743,7 +743,7 @@ command ended with a command-reader EOF; the corrected saved control passed.
 It is not semantic execution or a candidate acceptance failure.
 
 Normal reconciliation `66d2422b` / tree `fabe1027` preserves all 16 incoming CI
-PR488 paths from main `bf7893da`. All Gravity, selected semantic tests and
+PR488 paths from main `bf7893da`. All Uniform, selected semantic tests and
 dependency configuration are identical to accepted `3e94a631`. Darwin native
 publication changes are a namespace-load dependency but their native probes
 execute only when opening publication targets, outside this selected route.
@@ -843,8 +843,8 @@ it did not execute a second semantic batch. Source hashes are:
 
 | Path | SHA-256 |
 | --- | --- |
-| `bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity` | `a89c885244593d2359e8e93825a31951cf4aa2a6234e2a548f91f15c75286bad` |
-| `bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj` | `12894ec7b266330c9fc3c0892067e41227d9ee4320244db59ddc1369a1d13923` |
+| `bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform` | `a89c885244593d2359e8e93825a31951cf4aa2a6234e2a548f91f15c75286bad` |
+| `bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj` | `12894ec7b266330c9fc3c0892067e41227d9ee4320244db59ddc1369a1d13923` |
 
 Extent 1,024 and `:maximum-vector-extent`, the remaining type/collection/work
 policies, structural projections and other ACC-13 mechanisms remain open.
@@ -868,7 +868,7 @@ nonpassing. Normal reconciliation at `4ed9939b` / tree `5466a877` preserves all
 six incoming paths from main `2766511b`. Its sole production delta changes C2
 literal escape offsets. The selected compiler-plan route uses the unchanged
 host-oracle form reader with authenticated records unbound; it does not invoke
-that C2 literal-record producer. All Gravity source, the selected SH08 test and
+that C2 literal-record producer. All Uniform source, the selected SH08 test and
 dependency configuration are identical to tested `903e330e`. Original semantic
 receipt provenance is retained; reconciliation is not a fresh semantic run.
 
@@ -960,7 +960,7 @@ open failure started no child; supported escalation then ran the baseline.
 The candidate covers valid depth 130, width 65537, invalid reads beyond either
 old limit, every function, preserved executable child positions, quote data,
 and ten source/definition substitutions. The existing module fixture exercises
-actual Gravity initialization, fresh instance value identity and semantic
+actual Uniform initialization, fresh instance value identity and semantic
 rejections on normalized plans. Other runtime quotas remain and are not
 declared accepted merely because their preexisting tests pass.
 
@@ -1534,7 +1534,7 @@ ran before the first failing routing assertion; no failed selector is promoted.
 This is not a fresh combined 11-test pass and counts are not summed. Their
 source/test inputs and production are unchanged in the test-only correction.
 The routing test explicitly supplies normalized authentication and inference
-results; actual Gravity derive, carrier/input checks, producer traversal and
+results; actual Uniform derive, carrier/input checks, producer traversal and
 memo updates execute, but genuine fresh authenticated-source derivation is
 unrun. Source/provenance/signature forgeries, memo substitution, active cycles,
 duplicate/undeclared producers and malformed containers remain covered by the
@@ -1699,7 +1699,7 @@ exact bookends/cleanup. Receipt SHA-256:
 
 Compiler-free fixture construction and compilation of the new Clojure test
 forms passed for extents 2/65/129 with Bootstrap unloaded; that control ran no
-semantic tests or Gravity compiler. Boundary/LOC 11/23 plus actual repository LOC
+semantic tests or Uniform compiler. Boundary/LOC 11/23 plus actual repository LOC
 passed before the semantic batch, receipt SHA-256:
 `75196e64aab7234dc4287cb0de8e9761f322e5ca8d58cf0179235e23d662fcd7`.
 
@@ -1720,7 +1720,7 @@ Receipt SHA-256:
 The sole substituted operation is authentication, restricted to the exact test
 thread, engine, selected source plan, request identity and authentication
 callee. All descriptor derivation, source joins, semantic checks, fact production
-and verifier recomputation execute in Gravity. Independent source and actual
+and verifier recomputation execute in Uniform. Independent source and actual
 retained-result review accepted this finite boundary without another execution.
 
 | Tested input | SHA-256 |
@@ -1789,7 +1789,7 @@ cleanup were independently inspected. Receipt SHA:
 `2eec3aff0f1fac63e4a3f8c4dfd8aa5a55a681a02808190d4be125acf1aa41c0`.
 
 Selected scope: three new ancestry vars, the existing successor, vector-nth
-and vector-get kernels, and six language-boundary vars. Actual Gravity helpers
+and vector-get kernels, and six language-boundary vars. Actual Uniform helpers
 check paths at depths 2/140/260; the derived successor proof has 141 entries,
 and nth/get guard paths have 142. Fresh proof validators accept the complete
 results and reject late edge/source/guard changes and duplicated entries.
@@ -1962,7 +1962,7 @@ include 1,024-member types. Late unknown/opaque members at position 1,023 lie
 within the existing admissible extent and reject without opaque callbacks.
 Stale work values (zero and the prior actual value), extra fields, extent/type,
 source/declaration, callee, duplicate ledger and argument forgeries reject.
-These are actual Gravity owners over normalized declaration/source fixtures,
+These are actual Uniform owners over normalized declaration/source fixtures,
 not genuine authenticated-source/public authority or runtime execution.
 
 ### Failed batch and bounded correction
@@ -2104,7 +2104,7 @@ Normal composition `02a2292defe923a563f8b06dd735094caa9cb66f`, tree
 `7bbc7d53a900d737750a09e7f8b047e09c2d2eea`, preserves main
 `4325a9f46292472a7f984c5adfef81209874bb5c` and its 17 Reader/Resolve-test,
 planner/contract and documentation paths. All five accepted owner/test bodies,
-Gravity source and `deps.edn` remain unchanged. The sole incoming Bootstrap
+Uniform source and `deps.edn` remain unchanged. The sole incoming Bootstrap
 implementation delta fixes the canonical Reader decode invocation path. The
 selected compiler construction uses host-oracle records; the H6 route explicitly
 binds authenticated source records to nil. It does not invoke that changed Reader
@@ -2283,7 +2283,7 @@ runtime, Core, C12, release or whole ACC-06 acceptance. Independent work
 pools and other private collection limits remain open.
 
 A later PR513 compiler-free metadata gate rejected the new
-`gravity.self-hosting.private-collection-chain-test` namespace as an unknown
+`uniform.self-hosting.private-collection-chain-test` namespace as an unknown
 non-slice namespace. Its owners are coordinating the required impact-catalog
 registration; that gate remains nonpassing and does not replace the original
 PR511 semantic or CI receipts.

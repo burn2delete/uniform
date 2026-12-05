@@ -25,7 +25,7 @@ The existing synchronous `run-namespace-process` caller accepts opt-in
 its existing `:resource-broker` and `:development-result` options. It validates
 the actual accepted child-completion result and correlated resource disposition,
 then writes the closed, non-authoritative
-`:gravity/development-parent-report-v1` report with CREATE_NEW, WRITE and
+`:uniform/development-parent-report-v1` report with CREATE_NEW, WRITE and
 NOFOLLOW_LINKS. The caller owns the output directory. No directory creation,
 overwrite, delete, retry, alternate transport or ALIAS-specific schema is added.
 The report records source/configuration equality supplied by the caller; this

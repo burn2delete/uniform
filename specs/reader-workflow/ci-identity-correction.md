@@ -15,7 +15,7 @@ retained externally. The failed run is not relabeled as passing.
 
 **Bootstrap, syntax-regression:** 61 tests / 615 assertions, two failures.
 The Syntax namespace and its declared dependency contract both already contain
-`gravity.reader.pure-text`. The independent native-ingress review accepted
+`uniform.reader.pure-text`. The independent native-ingress review accepted
 that fixed helper for selecting native admission before callback-capable
 inspection. The pipeline test still expected the older four-element contract
 and three-alias set. The helper's only dependencies are the existing C2
@@ -82,14 +82,14 @@ join, rejects missing upstream ids, and requires each to affect the identity.
 Existing semantic and verification checks remain. The historical fixed values
 above remain failed evidence rather than new expected values.
 
-The new compiler-free `gravity.reader.ci-identity-test` reads the actual source
+The new compiler-free `uniform.reader.ci-identity-test` reads the actual source
 forms. It checks the Syntax dependency and the acyclic helper requirements,
 evaluates only the pure Macro/Resolution preimage projections with supplied
 DATA ports, and proves actual upstream and implementation fields survive.
 Negative controls remove the C3 parent, remove implementation source provenance,
 and separately remove each of five Resolution joins. They detect those lost
 fields. The projections are isolated models, not authenticated artifacts or
-Gravity runs; hashing is not replaced in production or in the real CI tests.
+Uniform runs; hashing is not replaced in production or in the real CI tests.
 
 ## Local validation and review boundary
 
@@ -97,7 +97,7 @@ The compiler-free selection passed three tests / 17 assertions. Bootstrap,
 Syntax, Macro and Resolution namespaces remained unloaded. Language boundary
 passed six tests / 11 assertions. Direct clj-kondo of the four affected test
 files reports zero errors and zero warnings. `git diff --check` passes.
-No local Bootstrap, Reader, Gravity producer, shared-resource lease, process
+No local Bootstrap, Reader, Uniform producer, shared-resource lease, process
 probe, provider or held 6343 operation ran. Real changed pipeline tests remain
 unrun locally. Hosted CI after independent affected review must execute them;
 the previous failure is neither a network outage nor permission to rerun an
@@ -128,7 +128,7 @@ preimage or `:invalidation-id` from Resolution's preimage escaped the new
 partial lineage predicates. The original CI failure and this failed review
 remain history. The earlier 3 / 17 model result was not a complete oracle.
 
-The successor adds test-only `gravity.reader.identity-expectations`. It states
+The successor adds test-only `uniform.reader.identity-expectations`. It states
 the complete existing artifact equations independently of the production
 artifact-id and preimage helpers. Macro's 19 fields include the full boundary
 and selected plan binding, document and execution contracts, environment,
@@ -146,7 +146,7 @@ declared governing document and macro environment, and the full selected plan
 fields against the separately obtained current Macro binding. Existing exact
 semantic output, verifier, paired-source, provenance and tamper checks remain.
 
-Macro uses the existing native `gravity/canonical-edn-v1` tagged value encoding;
+Macro uses the existing native `uniform/canonical-edn-v1` tagged value encoding;
 the test equation independently states its scalar/collection tags, UTF8 hex
 ordering and printer settings. Resolution uses the existing hosted Reader
 canonical encoding primitive on the independent expected preimage. Sharing a
@@ -181,7 +181,7 @@ result, runtime acceptance, resource clearance or review acceptance.
 A normal conflict-free merge of main `3f22e6f5` preserves the reviewed complete
 oracle equations and all newer production and Resolution regression behavior.
 Main moved the Resolution preimage and chunk implementations to
-`gravity.resolution`; the old Bootstrap definitions now forward to that stage.
+`uniform.resolution`; the old Bootstrap definitions now forward to that stage.
 The two inert source models initially errored by evaluating those forwarding
 wrappers without loading their destination namespace. They did not reach the
 identity assertions. This failed composition observation is retained separately

@@ -31,7 +31,7 @@ The issuer preflights every distinct original form request before any read.
 ## Original scoped execution and fresh consumption
 
 The separate handler plan is compiled from the actual retained
-`gravity.reader` source, with local callee `read-input`. Source bytes are checked
+`uniform.reader` source, with local callee `read-input`. Source bytes are checked
 again after compilation. Its meta/JVM module, one function, arity, declared
 build effect/capability, original compiled builtin occurrence, emitter binding
 and recomputable plan identity are checked. The pure parser plan remains pure.
@@ -47,7 +47,7 @@ issuer result. The lookup validates the actual return; it does not supply the
 seed datum and never reads the input store. The original receipt stays in the bridge's private
 lexical registry. It is never serialized as artifact authority.
 
-The pure Gravity `reader-complete-resources` reconstructs preparation from the
+The pure Uniform `reader-complete-resources` reconstructs preparation from the
 original bytes, checks the complete return population, and passes the original
 parsed graph plus actual invocation records to the existing raw C2 builder.
 The resource record uses schema version 3, retains input/returned seeds and
@@ -78,22 +78,22 @@ receipt/replay service or post-invocation authority is claimed.
 The isolated host models use actual issuer/bridge definitions with explicitly
 injected in-memory input DATA and decoder/compiler/C2 ports. They execute
 selected host orchestration and private C2 consumer source, not the actual
-Reader parser, compiler, Gravity evaluator, provider or CLI. One occurrence has
+Reader parser, compiler, Uniform evaluator, provider or CLI. One occurrence has
 one construction read and seven original-result verification lookups; two
 occurrences retain two original reads and fourteen lookups, including empty and
 Unicode returns. Complete-population denial, supplied source-hash substitution,
 handler drift, returned text/request/form substitution and expiry are covered.
-Separate selected Gravity models exercise the actual raw builder, digest
+Separate selected Uniform models exercise the actual raw builder, digest
 preimages and raw verifier. Existing standard/pure/native controls remain.
 The native test loader now includes the existing hosted-view helper and calls
 the original validator's strict three-argument body through its spy, avoiding
 recursive two-argument redefinition. Production native guards are unchanged.
 
 At this constructor candidate's historical source cut, the actual command's
-private `gravity.build.invocation/reader-build!` still
+private `uniform.build.invocation/reader-build!` still
 unconditionally throws `T1004 :reader-effectful-bridge-unavailable`. That is the
 remaining concrete owner interface: after this constructor is reviewed, its
-body must call the fixed `gravity.bootstrap/reader-declared-input-build!` with
+body must call the fixed `uniform.bootstrap/reader-declared-input-build!` with
 its existing capability/request arguments. No issuer or CLI arity change is
 needed. The command dispatcher also currently discards the returned build value;
 its existing `--format json` success-output path must be connected by its owner.
@@ -107,14 +107,14 @@ API. Opt-in actual normal-entry acceptance definitions and their unrun status
 are described in [normal effectful acceptance definitions](normal-effectful-acceptance-definitions.md).
 Source integration does not establish genuine effectful execution acceptance.
 Those definitions now bind the current selected Reader source and the separate
-current `gravity.reader/read-input` handler by recomputing their source
+current `uniform.reader/read-input` handler by recomputing their source
 preimages. They also reconstruct the current C2 source-unit identity from the
 actual path/text/project-root/extension inputs and reject same-path altered text
 with `C2-HASH`; no historical source-frame hash is reused as authority.
 
-The existing paired `reader-extension-binding/granted.qst` and `.gravity`
+The existing paired `reader-extension-binding/granted.qst` and `.uform`
 fixtures and replay assertion definitions are conserved and remain unrun.
-Actual CLI/Bootstrap/Reader/Gravity/provider execution, 6343 operations, leases,
+Actual CLI/Bootstrap/Reader/Uniform/provider execution, 6343 operations, leases,
 probes, publication of this constructor, review dispatch, integration, release
 and self-hosting were not performed. The original genuine goal remains blocked;
 that hold is not used as a prerequisite for the source implementation above.
@@ -126,7 +126,7 @@ The language-boundary gate passed 6 tests / 11 assertions. Focused test-source
 lint reports zero errors and warnings. Contextual component lint reports zero
 blocking findings and three unchanged baseline warnings. The document and
 full-language roadmap structural validators passed; `git diff --check` passed.
-These checks do not compile or execute an actual Gravity plan or establish the
+These checks do not compile or execute an actual Uniform plan or establish the
 normal command result. Independent acceptance of this constructor is pending.
 The original ingress-load failures and the initial contextual-lint findings
 are retained as local historical evidence rather than retroactively relabeled.

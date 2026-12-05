@@ -179,7 +179,7 @@
    "b6a07d4de6c06706850afb0632e5f53625623ffd174e0eb7450bb26f283e4612"},
   :eight-paths
   [{:path
-    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.gravity",
+    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.uform",
     :entry "100644 blob 2a24d72ff85e8fed276740c4e1ff772670cbb024",
     :sha256
     "b73cb794e6ef937a8fa786c6a6d5ae91afced2457d34367e07ce50f72306ccec"}
@@ -189,7 +189,7 @@
     :sha256
     "b73cb794e6ef937a8fa786c6a6d5ae91afced2457d34367e07ce50f72306ccec"}
    {:path
-    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.gravity",
+    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.uform",
     :entry "100644 blob b06cbe0e56185c2802cc5020e242444323da0575",
     :sha256
     "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b"}
@@ -199,12 +199,12 @@
     :sha256
     "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :entry "100644 blob 721cf1b56be3aa1041524c444385322e14faa6a3",
     :sha256
     "dc18d3f7b7df2be3b9a635db16177bd581bec9f14dc8ea7fa9f081b3a5c41fa5"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :entry "100644 blob 89c0d91ad09c5838f5d70c47291883635a810df2",
     :sha256
     "09a629263ee6c654534b66c7d7031ea722adfa9bbfe329001a2ed42c69632303"}

@@ -14,8 +14,8 @@
            [java.nio.charset CodingErrorAction StandardCharsets]
            [java.nio.file Files]))
 
-(def completion-check ["clojure" "-M:gravity" "self-host" "verify"])
-(def boundary-check ["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"])
+(def completion-check ["clojure" "-M:uniform" "self-host" "verify"])
+(def boundary-check ["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"])
 
 (defn probe! [ctx argv]
   (let [result (rt/command ctx (get-in ctx [:config :repo-dir]) argv)]

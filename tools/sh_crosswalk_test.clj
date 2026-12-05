@@ -1547,7 +1547,7 @@
         current (preserved-composition-source path)
         before (sh-crosswalk/git-source (get-in refinement [:task-source :before :commit]) path)
         restored (str/replace current #"(?s)\n<!-- tools-foundation-(?:lint|inspection):start -->.*?<!-- tools-foundation-(?:lint|inspection):end -->\n\n" "")
-        criteria (re-seq #"(?m)^Foundation requirement (gravity/[^:]+):[^\n]+$" current)]
+        criteria (re-seq #"(?m)^Foundation requirement (uniform/[^:]+):[^\n]+$" current)]
     (is (= (:sha256 previous) (sh-inventory/sha256 old-text)))
     (is (= (:projection-sha256 previous) (sh-inventory/sha256 old-projection-text)))
     (is (= (:input-fingerprint previous) (:input-fingerprint old)))
@@ -1760,7 +1760,7 @@
         source-text (memoize slurp) facets (:source-facets refinement)
         mir-facets (filterv #(= "C11" (:document-id %)) facets)
         uncovered (fn [rows]
-                    (let [body (source-text "docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md")
+                    (let [body (source-text "docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md")
                           bytes (.getBytes body "UTF-8") covered (java.util.BitSet. (alength bytes))]
                       (doseq [row rows :let [span (:source-span row)]] (.set covered (int (:start-byte span)) (int (:end-byte span))))
                       (filterv #(and (> (bit-and 255 (aget bytes %)) 32) (not (.get covered %))) (range (alength bytes)))))]
@@ -2106,7 +2106,7 @@
         (is (= (:sha256 w) (sh-inventory/sha256 (source-text (:path w)))))
         (is (= (get-in w [:source-span :sha256]) (sh-inventory/sha256 part)))
         (is (str/includes? (raw view (after task-id)) part))))
-    (is (= 1 (count (re-seq #"Foundation requirement gravity/artifact-graph-reproducibility:" text))))
+    (is (= 1 (count (re-seq #"Foundation requirement uniform/artifact-graph-reproducibility:" text))))
     (is (= 114 (count facets) (count (set (map :id facets)))))
     (is (= {:retained-hierarchy-or-provenance-context 15 :complete-source-predicate-conjunction 99} (frequencies (map :role facets))))
     (is (= 44 (count (:occurrence-cases refinement))))

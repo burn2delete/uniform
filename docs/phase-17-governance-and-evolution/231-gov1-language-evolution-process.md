@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The language evolution process defines how Gravity changes its language, profiles, safety model, compiler artifacts, standard library, targets, and ecosystem rules over time.
+The language evolution process defines how Uniform changes its language, profiles, safety model, compiler artifacts, standard library, targets, and ecosystem rules over time.
 It exists to protect the PDF thesis: one homoiconic language and one semantic model, with profile-specific legality and runtime assumptions.
 No accepted change may silently split the language into incompatible dialects or weaken safe-code guarantees.
 
@@ -72,7 +72,7 @@ They are referenced by release notes, conformance reports, compatibility reports
 
 ## Review Gates
 
-- Design review checks semantic fit with the Gravity thesis and existing documents.
+- Design review checks semantic fit with the Uniform thesis and existing documents.
 - Compatibility review applies GOV2 to source, behavior, diagnostics, artifacts, profiles, and packages.
 - Safety review checks no-undefined-behavior guarantees, unsafe islands, memory, concurrency, taint, and capabilities.
 - Security review applies GOV4 when authority, secrets, packages, AI tools, FFI, macros, or unsafe code are affected.

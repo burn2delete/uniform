@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This design defines the Gravity dev server. The dev server coordinates file
+This design defines the Uniform dev server. The dev server coordinates file
 watching, incremental compilation, hot reload, runtime launch, diagnostics,
 artifact events, REPL integration, browser or client refresh, workflow replay,
 and AI/runtime ledgers. It is a development convenience layer over real
@@ -71,9 +71,9 @@ The dev server emits:
 ## Example
 
 ```bash
-gravity dev --project gravity.edn --profile hosted --target jvm-21 --watch
-gravity dev --grant http/client --deny secret/read --emit diagnostics-json
-gravity dev --profile ai --record-replay dev-replay.jsonl
+uniform dev --project uniform.edn --profile hosted --target jvm-21 --watch
+uniform dev --grant http/client --deny secret/read --emit diagnostics-json
+uniform dev --profile ai --record-replay dev-replay.jsonl
 ```
 
 ## Rejection Rules

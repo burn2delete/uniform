@@ -42,22 +42,22 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-exact-tree-warm-worker-test on candidate 8e906ff8a4e2aeda074f9c808bb54254f64fb88d; 22 tests, 172 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-exact-tree-warm-worker-test on candidate 8e906ff8a4e2aeda074f9c808bb54254f64fb88d; 22 tests, 172 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.execution-lanes-test on candidate; 39 tests, 221 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.execution-lanes-test on candidate; 39 tests, 221 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.unified-execution-plan-test on candidate; 42 tests, 305 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.unified-execution-plan-test on candidate; 42 tests, 305 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.authenticated-artifact-pipeline-test on candidate; 12 tests, 50 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.authenticated-artifact-pipeline-test on candidate; 12 tests, 50 assertions",
         "exit_code": 0,
         "result": "passed"
       },
@@ -72,22 +72,22 @@
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.sh01-exact-tree-warm-worker-test after merge 1b738861f5c2827d25f881ae0a5ff1e7485be9dc; 22 tests, 172 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.sh01-exact-tree-warm-worker-test after merge 1b738861f5c2827d25f881ae0a5ff1e7485be9dc; 22 tests, 172 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.execution-lanes-test after merge; 39 tests, 221 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.execution-lanes-test after merge; 39 tests, 221 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.unified-execution-plan-test after merge; 42 tests, 305 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.unified-execution-plan-test after merge; 42 tests, 305 assertions",
         "exit_code": 0,
         "result": "passed"
       },
       {
-        "command": "clojure -M:test --namespace gravity.self-hosting.authenticated-artifact-pipeline-test after merge; 12 tests, 50 assertions",
+        "command": "clojure -M:test --namespace uniform.self-hosting.authenticated-artifact-pipeline-test after merge; 12 tests, 50 assertions",
         "exit_code": 0,
         "result": "passed"
       },
@@ -163,10 +163,10 @@
     "self_hosting": false
   },
   "owned_paths": [
-    "bootstrap/clojure/test/gravity/self_hosting/execution_lanes.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/execution_lanes_test.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_exact_tree_warm_worker.clj",
-    "bootstrap/clojure/test/gravity/self_hosting/sh01_exact_tree_warm_worker_test.clj"
+    "bootstrap/clojure/test/uniform/self_hosting/execution_lanes.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/execution_lanes_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker_test.clj"
   ],
   "owner": "uniform-coordinator",
   "residual_host_boundaries": [

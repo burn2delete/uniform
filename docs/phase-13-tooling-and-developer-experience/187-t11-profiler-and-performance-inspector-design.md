@@ -68,9 +68,9 @@ The profiler emits:
 ## Example
 
 ```bash
-gravity profile run bench/parse.grav --profile native --target x86_64-linux --format json
-gravity profile compare baseline.perf current.perf --threshold perf-policy.edn
-gravity profile inspect build/app --show-layout --show-check-elision
+uniform profile run bench/parse.grav --profile native --target x86_64-linux --format json
+uniform profile compare baseline.perf current.perf --threshold perf-policy.edn
+uniform profile inspect build/app --show-layout --show-check-elision
 ```
 
 ## Rejection Rules

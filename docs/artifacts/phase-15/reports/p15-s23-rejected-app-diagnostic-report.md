@@ -14,17 +14,17 @@ Proof id: `sha256:19ed6b2727cd2893b5137bd37bc769f6f923d456780dd9a2f4c69362d43354
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 rejected app diagnostic proof. The verifier emits
-`:gravity/p15-s23-rejected-app-diagnostic-artifact`, runs invalid app fixtures
+`:uniform/p15-s23-rejected-app-diagnostic-artifact`, runs invalid app fixtures
 through the current compiled path, captures `ExceptionInfo` diagnostics, and
 compares them against the expected stable diagnostic ids.
 
 The proof verifies these rejected fixtures:
 
-- `bootstrap/clojure/fixtures/rejected/core-app-function-arity.gravity` fails
+- `bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform` fails
   with `L2-FUNCTION-ARITY`.
-- `bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.gravity` fails
+- `bootstrap/clojure/fixtures/rejected/core-app-builtin-arity.uform` fails
   with `L2-BUILTIN-ARITY`.
 
 The artifact links to accepted app execution artifact
@@ -51,8 +51,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-rejected-app-diagnostic bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:4f4921d7d8a29178f65d0510172f0142af04e38508bed6aad54a3401507aa7dc`, proof id `sha256:19ed6b2727cd2893b5137bd37bc769f6f923d456780dd9a2f4c69362d4335435`, rejected fixture diagnostics `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`, internal proof diagnostics `P15S23E001` through `P15S23E006`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-instruction-runner? true`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: now records rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-rejected-app-diagnostic bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:4f4921d7d8a29178f65d0510172f0142af04e38508bed6aad54a3401507aa7dc`, proof id `sha256:19ed6b2727cd2893b5137bd37bc769f6f923d456780dd9a2f4c69362d4335435`, rejected fixture diagnostics `L2-FUNCTION-ARITY` and `L2-BUILTIN-ARITY`, internal proof diagnostics `P15S23E001` through `P15S23E006`, `:full-language-compiler-self-hosted? false`, `:clojure-seed-retired? false`, and `:clojure-instruction-runner? true`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: now records rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

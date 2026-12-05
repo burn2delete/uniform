@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.io` and `gravity.io.fs` define byte streams, text streams, handles, filesystem paths, directory operations, metadata, atomic file updates, and resource-safe IO.
+`uniform.io` and `uniform.io.fs` define byte streams, text streams, handles, filesystem paths, directory operations, metadata, atomic file updates, and resource-safe IO.
 They expose IO as effectful and capability-gated behavior.
 No file, handle, standard stream, or host path is available by ambient authority.
 
 Filesystem behavior varies sharply across profiles and hosts.
 The library therefore describes capabilities, path roots, symlink policy, encoding policy, resource lifetime, atomicity, durability, and error mapping.
-Hosted implementations may delegate to a platform, but they must preserve Gravity diagnostics and manifest evidence.
+Hosted implementations may delegate to a platform, but they must preserve Uniform diagnostics and manifest evidence.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Hosted implementations may delegate to a platform, but they must preserve Gravit
 
 ```clojure
 (ns sample.files
-  (:require [gravity.io.fs :as fs])
+  (:require [uniform.io.fs :as fs])
   (:profile :hosted))
 
 (defn load-config [cap name]
@@ -104,5 +104,5 @@ The encoding policy is explicit.
 - Text IO fixtures preserve STD4 encoding and error behavior.
 - Atomic write fixtures record durability guarantees and failure modes.
 - Distributed workflow fixtures reject replay-unsafe IO outside recorded activities.
-- Host-backed implementations emit Gravity diagnostics for common filesystem errors.
+- Host-backed implementations emit Uniform diagnostics for common filesystem errors.
 - Documentation examples compile only in profiles with explicit filesystem capabilities.

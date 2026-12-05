@@ -16,7 +16,7 @@ Provide target-independent verified intermediate code carrying the semantic fact
 Serializable verified modules/functions/blocks/operations for the governing MIR families, with dominance, type/effect/ownership/safety/origin and domain-anchor checks that gate every downstream consumer.
 
 This is a finite component release, not perpetual improvement and not a claim
-that the implementation already conforms. The [governing compiler contract](../phase-06-compiler-architecture/090-c11-gravity-mir-specification.md)
+that the implementation already conforms. The [governing compiler contract](../phase-06-compiler-architecture/090-c11-uniform-mir-specification.md)
 defines the required semantic surface; this page schedules it without replacing
 the specification. Future language revisions require a new outcome revision.
 
@@ -36,7 +36,7 @@ implementation names use semantic subsystem names, not planning IDs.
 
 ## Current evidence and remaining work
 
-Inspected source: [existing implementation](../../bootstrap/clojure/src/gravity/c11_mir/records.clj).
+Inspected source: [existing implementation](../../bootstrap/clojure/src/uniform/c11_mir/records.clj).
 Inspected records map operation families to MIR opcodes; validation code has missing-fact diagnostics and fixture fallbacks. Presence of these structures does not prove complete generated control-flow verification. Existing paths containing planning identifiers are historical source
 references, not proposed implementation naming. No compiler test was run for
 this roadmap and no source inspection or pre-existing report is credited as
@@ -71,7 +71,7 @@ completion from assertion counts, status fields or filenames.
 
 ## Traceability
 
-[governing compiler contract](../phase-06-compiler-architecture/090-c11-gravity-mir-specification.md) is normative. The foundation pipeline and milestone ordering remain
+[governing compiler contract](../phase-06-compiler-architecture/090-c11-uniform-mir-specification.md) is normative. The foundation pipeline and milestone ordering remain
 owned by [D1](../phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md)
 and [D2](../phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md).
 Existing self-hosting milestones are evidence/traceability references, not this

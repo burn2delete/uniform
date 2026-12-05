@@ -1,7 +1,7 @@
 # SH-08 Bounded Type Slice Fixtures
 
-These paired `.gravity` and `.qst` fixtures exercise an executable
-Gravity-owned SH-08 local type template over structurally validated
+These paired `.uform` and `.qst` fixtures exercise an executable
+Uniform-owned SH-08 local type template over structurally validated
 SH-07 B47 canonical core records. The primitive leaf remains structurally
 validated. The function/local/call leaf additionally requires the complete
 nodes, definitions, binding table, function records, calls, call edges,
@@ -10,12 +10,12 @@ preimage before inference. The C7 entry request also carries the complete B47
 wrapper, canonical core, authenticated core request, real B47 verification
 report, canonical identity preimage, authenticated-envelope records, and
 provenance-binding preimage under one exact coordinator-resolved digest
-preimage. Gravity validates that binder before typing. SHA-256 resolution and
+preimage. Uniform validates that binder before typing. SHA-256 resolution and
 B47 report execution remain host-owned: this slice does not claim native
-Gravity cryptographic verification or remove host digest authority.
+Uniform cryptographic verification or remove host digest authority.
 
 The bounded slices cover primitive literals, vector/map/set literal
-descriptors, definitions, Gravity truthiness, equal-type conditional joins,
+descriptors, definitions, Uniform truthiness, equal-type conditional joins,
 fixed-arity first-order functions, immutable `let` locals, direct local calls,
 and one capture-free named callable value hop with one authoritative primitive
 signature (integer, bool, or string). Function inference uses a declared
@@ -29,7 +29,7 @@ point must converge. It emits an additive recursive proof, call fact, and
 constraint ledger while preserving the function skeleton's pending ownership
 and thrown-error obligations. The `function-value-typed-bool` pair and
 `function-self-recursive-string-type` pair exercise the bool and string
-diagonals; their `.gravity` and `.qst` files are byte-identical parity inputs.
+diagonals; their `.uform` and `.qst` files are byte-identical parity inputs.
 Mutual SCCs, zero-arity/no-base cycles, captures, higher-order or polymorphic
 recursion, transformed/literal recursive arguments, multi-arity/variadic
 recursion, edge/order tampering, unsupported primitive kinds, and
@@ -37,7 +37,7 @@ nonconvergence remain explicit C7 diagnostics. Other nonlocal or lexically
 supplied callable shapes remain explicit `C7-ANNOTATION` rejections.
 
 All accepted and rejected function fixtures first pass through the SH-07 B47
-canonical lowering path and are then consumed by the Gravity C7 leaf. This is
+canonical lowering path and are then consumed by the Uniform C7 leaf. This is
 distinct from asking the generic stage2 compiler planner to compile and execute
 the fixture as a standalone compiler module: in particular, the
 `function-call-nonlocal` pair models the one accepted capture-free callable

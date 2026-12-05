@@ -1,32 +1,32 @@
-{:artifact :gravity/stage0-runtime-selection-proof
+{:artifact :uniform/stage0-runtime-selection-proof
  :task "P08-T01"
  :phase "08 - Runtime Architecture"
  :status :complete
  :date "2026-06-29"
- :command "clojure -M:gravity runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity"
- :artifact-kind :gravity/stage0-runtime-selection-artifact
+ :command "clojure -M:uniform runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
+ :artifact-kind :uniform/stage0-runtime-selection-artifact
  :artifact-id "sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8"
  :input-artifact "sha256:fb13e5e7323c6a7ba0ddaa92862b950d4a9c89002207d7094a41fb6298e6f79b"
- :input-artifact-kind :gravity/stage0-artifact-emission-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity"
+ :input-artifact-kind :uniform/stage0-artifact-emission-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
  :rejected-fixtures
- ["bootstrap/clojure/fixtures/rejected/runtime-r1-selection.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-service.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-forbidden.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-capability.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-host.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-replay.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-startup.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-failure.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r1-manifest.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-hidden-service.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-startup.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-memory.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-dispatch.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-failure.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-capability.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-proof.gravity"
-  "bootstrap/clojure/fixtures/rejected/runtime-r2-manifest.gravity"]
+ ["bootstrap/clojure/fixtures/rejected/runtime-r1-selection.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-service.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-forbidden.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-capability.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-host.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-replay.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-startup.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-failure.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r1-manifest.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-hidden-service.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-startup.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-memory.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-dispatch.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-failure.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-capability.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-proof.uform"
+  "bootstrap/clojure/fixtures/rejected/runtime-r2-manifest.uform"]
  :required-diagnostic-ids
  ["R1-SELECTION"
   "R1-SERVICE"

@@ -5,7 +5,7 @@ bounded extraction. The clean original control is main
 8ceaec2ee113c9263194fe9c0921b8c0132ae435, tree
 b792e45ab3b37ca25baae8717d495231f41fe741, in the Analysis checkout.
 
-Six existing native C11 helpers move into gravity.mir: runtime-check-fact-record,
+Six existing native C11 helpers move into uniform.mir: runtime-check-fact-record,
 add-runtime-check-facts, reindex-fact-table, profile-target-table,
 capability-proof-table and safety-proof-table. Explicit owner id and fact-record
 operations plus native checked-Core, node, fact, profile and proof data produce
@@ -22,11 +22,11 @@ constructing a record does not prove its safety, grant authority or authenticate
 an input or certificate. Runtime-check legality, general MIR verification,
 source admission and canonical C11 completeness remain unsupported.
 
-Both existing branch/join fixture spellings and the current Gravity C11
+Both existing branch/join fixture spellings and the current Uniform C11
 builder/verifier compile through the ordinary fixed seed. Their normalized
-fixtures emit real MIR and pass the Gravity verifier; emptying the emitted
+fixtures emit real MIR and pass the Uniform verifier; emptying the emitted
 type table produces the actual C11-TYPE refusal. The initial capture looked
-for :id, while this Gravity diagnostic uses :diagnostic-id. The corrected
+for :id, while this Uniform diagnostic uses :diagnostic-id. The corrected
 harness oracle changes no source, input or diagnostic. Native table outputs
 and all six runtime-check fact kinds are separately captured, using explicitly
 unverified data for check/proof/authority references. Historical fixture labels
@@ -37,7 +37,7 @@ fallback ids, runtime-check classification and non-DCE data, callback order,
 exact owner exceptions, no-check table identity and wrapper Var interposition.
 The first extraction used an undeclared short namespace alias in the Bootstrap
 wrappers; compilation rejected it. The wrappers now use the existing fully
-qualified gravity.mir namespace, without adding an import or changing a body.
+qualified uniform.mir namespace, without adding an import or changing a body.
 The original derived profile-target runtime-check record omits source-origin-id;
 a new test initially assumed otherwise and was corrected to preserve that
 existing boundary. Other runtime-check fact kinds retain the supplied origin.

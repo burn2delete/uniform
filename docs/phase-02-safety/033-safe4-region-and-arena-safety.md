@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Regions and arenas give Gravity deterministic, profile-friendly allocation
+Regions and arenas give Uniform deterministic, profile-friendly allocation
 without requiring a garbage collector. They are essential for native, firmware,
 kernel, realtime, parser, compiler, and high-throughput workloads. They are safe
 only when values allocated inside them cannot outlive the allocation scope, reset
@@ -213,7 +213,7 @@ Passing region or arena memory to foreign code requires a boundary declaration:
 - Retained pointers are illegal unless ownership is copied or transferred into
   foreign-owned storage.
 - Callback lifetimes must be bounded by the region.
-- Foreign code must not reset or free a Gravity region or arena unless the
+- Foreign code must not reset or free a Uniform region or arena unless the
   provider contract explicitly exposes that operation.
 
 Missing FFI lifetime declarations make the boundary unsafe.
@@ -238,15 +238,15 @@ allocation site, escape path, active profile, provider id, and source span.
 
 ## Rejected Designs
 
-Gravity rejects region references that silently become dangling values.
+Uniform rejects region references that silently become dangling values.
 
-Gravity rejects arena reset without invalidation of prior values.
+Uniform rejects arena reset without invalidation of prior values.
 
-Gravity rejects nested-region leaks into outer storage.
+Uniform rejects nested-region leaks into outer storage.
 
-Gravity rejects hidden GC fallback for failed region or arena safety.
+Uniform rejects hidden GC fallback for failed region or arena safety.
 
-Gravity rejects foreign retention of scoped memory without explicit transfer or
+Uniform rejects foreign retention of scoped memory without explicit transfer or
 copy.
 
 ## Conformance Criteria

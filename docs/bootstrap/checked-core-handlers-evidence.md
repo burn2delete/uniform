@@ -1,7 +1,7 @@
 # Checked-core descendant and typed handler coherence
 
 This slice moves descendant-node-ids, handler-group-coherent? and
-error-handlers-coherent? from the Bootstrap component into gravity.checked-core.
+error-handlers-coherent? from the Bootstrap component into uniform.checked-core.
 D1, D2, D3, D9, L2, L9, C1, C5, C6, C15, BOOT8 and TEST2 govern it.
 Inputs are owner-validated native Core nodes, handler/transfer/reference records
 and the existing descriptor-key configuration. Outputs are descendant node ids
@@ -12,11 +12,11 @@ The boundary preserves protected-region membership, evaluation-owner filtering,
 source-ordered typed handler candidates, catch binding/use joins and shared
 attribute agreement. It does not prove catch type coverage, result type joins,
 effect registry/profile/capability legality, ownership, safety or runtime handler
-selection. Absent or pending legality facts are not legality proof. Gravity
+selection. Absent or pending legality facts are not legality proof. Uniform
 retains actual lowering semantics. Match helpers outside this extraction remain
 with their current owner and consume the compatibility traversal API.
 
-Acceptance requires actual current Gravity Core typed-handler output and real
+Acceptance requires actual current Uniform Core typed-handler output and real
 tampering rejection, complete paired before/after evidence, all-body and arity
 conservation, explicit operation/configuration boundaries, provenance/identity
 preservation, root-interposition regressions and proportionate fresh tests.
@@ -57,12 +57,12 @@ current Reader/C5/Core two-catches-source-order fixtures. Each emits seven Core
 nodes, two ordered typed handler candidates and one error transfer, with passing
 template and resolved replay reports. Candidate identity is
 `sha256:b5c67e74a9374740a3d13ef389e938d9db8a3c1183d6749f66d57e3b1b9a0b6d`.
-The .gravity provenance binding is
+The .uform provenance binding is
 `sha256:b55d151d1aadcfd15c42e8b731c7a78b7773d5e7d73e40db9076143682ea16f5`;
 the .qst binding is
 `sha256:68fc15c239de2381e8901d238d21219e448639267bd8355f461113e68c67aeca`.
 Changing the first emitted handler's child index makes the coherence predicate
-false. The actual current Gravity sh07-verify-core-resolved semantic kernel
+false. The actual current Uniform sh07-verify-core-resolved semantic kernel
 rejects the corresponding tampered resolved Core with status:rejected and
 C6-VERIFY. This is current semantic execution, not owner admission or a denied
 historical path. Both baseline and post-extraction producer processes exit zero.

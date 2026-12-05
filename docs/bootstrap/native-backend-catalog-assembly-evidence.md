@@ -4,8 +4,8 @@
 
 D1, D2, D3, D8, D9, C1, C15, B1, B9, B10, B11, B12, B13, B14,
 BOOT8 and TEST2 govern this extraction. Four existing catalog assemblers move
-to gravity.backend.hdl, gravity.backend.workflow, gravity.backend.query and
-gravity.backend.mobile. Each adds diagnostic-stream(source-path, input-id,
+to uniform.backend.hdl, uniform.backend.workflow, uniform.backend.query and
+uniform.backend.mobile. Each adds diagnostic-stream(source-path, input-id,
 operations) alongside its three existing native lookup operations. The stages
 import clojure.core and clojure.string; Bootstrap consumes them.
 
@@ -26,7 +26,7 @@ are implementation dependencies, not proofs or authenticated compiler inputs.
 
 ## Evidence
 
-The frozen baseline records all four native Gravity source texts and hashes,
+The frozen baseline records all four native Uniform source texts and hashes,
 their actual source paths, supplied input ids, complete catalog streams, four
 actual malformed-manifest refusals and 41 actual override refusals. Catalogs
 contain 41 compatibility rows; those rows are not observed semantic findings.

@@ -10,7 +10,7 @@ C1-C7, C15, BOOT8 and TEST2 govern this dependency composition.
 Main includes the actual integrated C7/emitter/effect changes and the execution
 composition report: nineteen incoming paths. The Core plan source-key includes
 the changed emitter as a real compilation input. The normal merge has no
-conflict. Own Core stage/test, SH-07 components 885-909, Gravity Core source and
+conflict. Own Core stage/test, SH-07 components 885-909, Uniform Core source and
 shared CI paths are byte-conserved from retained transfer source. No own
 implementation correction, historical pin renewal, new accounting gate or
 CI/watchdog change is introduced. The stage remains 55 public APIs and four
@@ -19,7 +19,7 @@ private helpers, all admission:none.
 Fresh paired standard current-development Reader/C5/Core top-level-throw
 fixtures each emit three nodes and one transfer, with successful template and
 resolved replay reports. The predicate accepts the emitted native data and
-rejects an evaluation-order tamper. Separately the actual Gravity resolved-Core
+rejects an evaluation-order tamper. Separately the actual Uniform resolved-Core
 verifier rejects the corresponding tampered resolved output with
 status:rejected and C6-VERIFY. The explicit projection-diagnostic constructor
 emits the retained error-transfer-coherence data record with actual parent,

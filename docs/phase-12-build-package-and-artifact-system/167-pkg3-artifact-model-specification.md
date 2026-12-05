@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines Gravity artifacts. An artifact is any typed output
+This specification defines Uniform artifacts. An artifact is any typed output
 of compilation, packaging, testing, runtime recording, documentation, or
 governance that another tool may consume. Binaries, libraries, schemas, MIR,
 workflow graphs, HDL modules, agent manifests, proof certificates, SBOMs,
 diagnostics, benchmark reports, and generated docs all use the artifact model.
 
-Artifacts make Gravity's language thesis inspectable: target-specific outputs
+Artifacts make Uniform's language thesis inspectable: target-specific outputs
 remain connected to source, types, effects, profiles, capabilities, safety
 evidence, dependencies, and provenance.
 
@@ -99,13 +99,13 @@ This document itself requires these emitted records:
 ```clojure
 (artifact
   {:kind :workflow-graph
-   :schema GravityWorkflowGraph/v1
+   :schema UniformWorkflowGraph/v1
    :package acme/support-agent
    :profile :ai
    :target :workflow-graph
    :source-graph "blake3:source"
    :lockfile "blake3:lock"
-   :compiler "gravityc:0.1.0"
+   :compiler "uniformc:0.1.0"
    :content "blake3:graph"
    :evidence {:types "blake3:type-report"
               :effects "blake3:effect-report"

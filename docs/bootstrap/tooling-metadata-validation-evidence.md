@@ -5,7 +5,7 @@
 D1/D2/D3/D6/D8/D9, T1-T13, C15, BOOT8 and TEST2 govern this extraction.
 Move the seventeen existing native tooling-suite selection, diagnostic
 assembly, thirteen record checks and ordered dispatch bodies from Bootstrap
-into gravity.tooling. Preserve its four existing coverage/static-source APIs
+into uniform.tooling. Preserve its four existing coverage/static-source APIs
 and their whole bodies. The existing native predicates remain metadata checks,
 not implementations or evidence of the thirteen canonical tool services.
 
@@ -27,7 +27,7 @@ services. Compatibility wrappers depend on the stage.
 
 Clean baseline b108525e13ca5f9d597baa11edbfec1f4c6a08ba, tree
 81a49db279bfb102ad3661b2779710de5e22c90a, compiles and executes two real
-.gravity/.qst programs containing the complete native suite. Both print
+.uform/.qst programs containing the complete native suite. Both print
 tooling-metadata. Thirteen existing physical rejected source fixtures fail
 with T1003/T2002/T3002/T4003/T5001/T6004/T7001/T8003/T9001/T10002/
 T11003/T12001/T13002 before execution. Complete macro/module/plan/source and

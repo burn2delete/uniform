@@ -57,13 +57,13 @@ Progress: 19/19 tasks complete
 
 ## Accepted Fixtures and Artifacts
 
-- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity`
-- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity`
-- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity`
-- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity`
-- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity`
-- `bootstrap/clojure/fixtures/accepted/runtime-observability.gravity`
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform`
+- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform`
+- `bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform`
+- `bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform`
+- `bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform`
+- `bootstrap/clojure/fixtures/accepted/runtime-observability.uform`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 - `docs/artifacts/phase-08/runtime/stage0-p08-t01-runtime-selection-proof.edn`
 - `docs/artifacts/phase-08/runtime/stage0-p08-t02-minimal-native-memory-proof.edn`
 - `docs/artifacts/phase-08/runtime/stage0-p08-t03-managed-runtime-proof.edn`
@@ -103,7 +103,7 @@ Progress: 19/19 tasks complete
 - `docs/artifacts/phase-08/reports/p08-d123-r12-runtime-observability-report.md`
 - `docs/artifacts/phase-08/reports/p08-s1-hosted-core-compiled-runtime-report.md`
 
-`runtime-selection` emits `:gravity/stage0-runtime-selection-artifact` with
+`runtime-selection` emits `:uniform/stage0-runtime-selection-artifact` with
 runtime family selection, service classification, a no-runtime C bare-metal
 manifest, startup/reset, memory, stack, static allocation, failure policy,
 forbidden-service, proof, capability enforcement, package permission, backend/
@@ -117,7 +117,7 @@ Upstream artifact-emission input:
 `sha256:fb13e5e7323c6a7ba0ddaa92862b950d4a9c89002207d7094a41fb6298e6f79b`
 
 `runtime-minimal-native` emits
-`:gravity/stage0-minimal-native-memory-runtime-artifact` with minimal-native
+`:uniform/stage0-minimal-native-memory-runtime-artifact` with minimal-native
 startup, panic, allocator, atomics, FFI, runtime-check, debug/release,
 capability enforcement, hidden-managed-service rejection, memory provider,
 allocation/deallocation, region/arena, ownership/borrow runtime-check, linear
@@ -131,7 +131,7 @@ Upstream runtime-selection input:
 `sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8`
 
 `runtime-r3-document` emits
-`:gravity/stage0-r3-minimal-native-document-artifact` with R3 requirements
+`:uniform/stage0-r3-minimal-native-document-artifact` with R3 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R3
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T02 minimal-native runtime manifest.
@@ -143,7 +143,7 @@ Upstream minimal-native/memory runtime input:
 `sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3`
 
 `runtime-r6-document` emits
-`:gravity/stage0-r6-concurrency-runtime-document-artifact` with R6
+`:uniform/stage0-r6-concurrency-runtime-document-artifact` with R6
 requirements coverage, rejected-design coverage, conformance criteria coverage,
 stable R6 diagnostics, document-specific results, and capability-based proof
 derived from the P08-T04 concurrency/distributed runtime artifact.
@@ -155,7 +155,7 @@ Upstream concurrency/distributed runtime input:
 `sha256:ddf812b528edaff888298cefc7ca11aec5d4b6374f87765c4172875d287cea94`
 
 `runtime-r8-document` emits
-`:gravity/stage0-r8-ai-runtime-document-artifact` with R8 requirements
+`:uniform/stage0-r8-ai-runtime-document-artifact` with R8 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R8
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T05 AI/REPL/FFI/capability runtime artifact.
@@ -167,7 +167,7 @@ Upstream AI/REPL/FFI/capability runtime input:
 `sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9`
 
 `runtime-r9-document` emits
-`:gravity/stage0-r9-repl-runtime-document-artifact` with R9 requirements
+`:uniform/stage0-r9-repl-runtime-document-artifact` with R9 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R9
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T05 AI/REPL/FFI/capability runtime artifact.
@@ -179,7 +179,7 @@ Upstream AI/REPL/FFI/capability runtime input:
 `sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9`
 
 `runtime-r10-document` emits
-`:gravity/stage0-r10-ffi-runtime-document-artifact` with R10 requirements
+`:uniform/stage0-r10-ffi-runtime-document-artifact` with R10 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R10
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T05 AI/REPL/FFI/capability runtime artifact.
@@ -191,7 +191,7 @@ Upstream AI/REPL/FFI/capability runtime input:
 `sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9`
 
 `runtime-r11-document` emits
-`:gravity/stage0-r11-runtime-capability-document-artifact` with R11
+`:uniform/stage0-r11-runtime-capability-document-artifact` with R11
 requirements coverage, rejected-design coverage, conformance criteria coverage,
 stable R11 diagnostics, document-specific results, and capability-based proof
 derived from the P08-T05 AI/REPL/FFI/capability runtime artifact.
@@ -203,7 +203,7 @@ Upstream AI/REPL/FFI/capability runtime input:
 `sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9`
 
 `runtime-r12-document` emits
-`:gravity/stage0-r12-runtime-observability-document-artifact` with R12
+`:uniform/stage0-r12-runtime-observability-document-artifact` with R12
 requirements coverage, rejected-design coverage, conformance criteria coverage,
 stable R12 diagnostics, document-specific results, and capability-based proof
 derived from the P08-T06 runtime observability artifact.
@@ -215,7 +215,7 @@ Upstream runtime observability input:
 `sha256:2a4c0a7bba2fbf747726f96bf0595af10a6b950d1fd9e5f2a4376d18489d5dc4`
 
 `runtime-r7-document` emits
-`:gravity/stage0-r7-distributed-runtime-document-artifact` with R7 requirements
+`:uniform/stage0-r7-distributed-runtime-document-artifact` with R7 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R7
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T04 concurrency/distributed runtime artifact.
@@ -227,7 +227,7 @@ Upstream concurrency/distributed runtime input:
 `sha256:ddf812b528edaff888298cefc7ca11aec5d4b6374f87765c4172875d287cea94`
 
 `runtime-r4-document` emits
-`:gravity/stage0-r4-managed-runtime-document-artifact` with R4 requirements
+`:uniform/stage0-r4-managed-runtime-document-artifact` with R4 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R4
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T03 managed runtime manifest.
@@ -239,7 +239,7 @@ Upstream managed runtime input:
 `sha256:77e43188411edfac7a56f48d81a8e7ccbdf12f855fa814638a1d02cf51729bd6`
 
 `runtime-r5-document` emits
-`:gravity/stage0-r5-memory-runtime-document-artifact` with R5 requirements
+`:uniform/stage0-r5-memory-runtime-document-artifact` with R5 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R5
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T02 minimal native memory runtime manifest.
@@ -251,7 +251,7 @@ Upstream minimal-native/memory runtime input:
 `sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3`
 
 `runtime-r2-document` emits
-`:gravity/stage0-r2-no-runtime-document-artifact` with R2 requirements
+`:uniform/stage0-r2-no-runtime-document-artifact` with R2 requirements
 coverage, rejected-design coverage, conformance criteria coverage, stable R2
 diagnostics, document-specific results, and capability-based proof derived from
 the P08-T01 no-runtime manifest.
@@ -262,7 +262,7 @@ P08-D113 artifact id:
 Upstream runtime-selection input:
 `sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8`
 
-`runtime-managed` emits `:gravity/stage0-managed-runtime-artifact` with JVM,
+`runtime-managed` emits `:uniform/stage0-managed-runtime-artifact` with JVM,
 JavaScript, and Wasm-host target records, managed runtime manifest, collection
 implementation manifest, dynamic variable and namespace runtime record, checked
 null/exception translation map, reflection and dynamic-use policy, host interop
@@ -276,7 +276,7 @@ Upstream minimal-native and memory runtime input:
 `sha256:f903f759d277bd89cb6ce6475638fc1a3be74ef6c882bb041232a87127c891e3`
 
 `runtime-concurrency` emits
-`:gravity/stage0-concurrency-distributed-runtime-artifact` with concurrency
+`:uniform/stage0-concurrency-distributed-runtime-artifact` with concurrency
 runtime manifest, scheduler delegation, task tree, cancellation/failure,
 atomic support, synchronization graph, actor/channel schema, ownership-transfer,
 durable replay, distributed runtime manifest, service topology, message/state
@@ -292,7 +292,7 @@ Upstream managed runtime input:
 `sha256:77e43188411edfac7a56f48d81a8e7ccbdf12f855fa814638a1d02cf51729bd6`
 
 `runtime-ai-ffi` emits
-`:gravity/stage0-ai-repl-ffi-capability-runtime-artifact` with AI model/tool/
+`:uniform/stage0-ai-repl-ffi-capability-runtime-artifact` with AI model/tool/
 memory/replay/budget/human-review records, REPL session and compiler-check
 snapshots, FFI binding/wrapper/handle/callback/audit records, runtime
 capability grant/deny/delegate/revoke/redaction evidence, diagnostics, results,
@@ -305,7 +305,7 @@ Upstream concurrency/distributed runtime input:
 `sha256:ddf812b528edaff888298cefc7ca11aec5d4b6374f87765c4172875d287cea94`
 
 `runtime-observability` emits
-`:gravity/stage0-runtime-observability-artifact` with runtime observability
+`:uniform/stage0-runtime-observability-artifact` with runtime observability
 manifest, event schema registry, structured log schema, trace schema, metric
 schema, panic/trap report schema, safety check failure report, capability
 decision report, replay trace schema, redaction policy record, diagnostic
@@ -319,7 +319,7 @@ Upstream AI/REPL/FFI/capability runtime input:
 `sha256:8b14783b42260dc2becf865b32107a6f7adc943f4d8857de77aa0a8ed258ecb9`
 
 `runtime-r1-document` emits
-`:gravity/stage0-r1-runtime-architecture-document-artifact` with R1
+`:uniform/stage0-r1-runtime-architecture-document-artifact` with R1
 requirements coverage, rejected-design coverage, conformance criteria coverage,
 stable R1 diagnostics, document-specific results, and capability-based proof
 derived from the P08-T01 runtime-selection artifact.
@@ -331,7 +331,7 @@ Upstream runtime-selection input:
 `sha256:7242d64adcdea1a655fe0f56a318d1d48f35ec49dd2813e48a31a7b7802c5cc8`
 
 `hosted-core-compiled-runtime` emits
-`:gravity/stage0-hosted-core-compiled-runtime-proof` with a compiled hosted
+`:uniform/stage0-hosted-core-compiled-runtime-proof` with a compiled hosted
 core app runtime manifest, runtime service table, managed runtime record,
 runtime capability enforcement record, observability record, diagnostics,
 results, and capability-based proof.
@@ -607,98 +607,98 @@ P08-S1 diagnostics:
 ## Validation Commands
 
 ```text
-clojure -M:gravity runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
-:gravity/stage0-runtime-selection-artifact
+clojure -M:uniform runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
+:uniform/stage0-runtime-selection-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
-:gravity/stage0-minimal-native-memory-runtime-artifact
+clojure -M:uniform runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
+:uniform/stage0-minimal-native-memory-runtime-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity
-:gravity/stage0-managed-runtime-artifact
+clojure -M:uniform runtime-managed bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform
+:uniform/stage0-managed-runtime-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
-:gravity/stage0-concurrency-distributed-runtime-artifact
+clojure -M:uniform runtime-concurrency bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
+:uniform/stage0-concurrency-distributed-runtime-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-ai-ffi bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
-:gravity/stage0-ai-repl-ffi-capability-runtime-artifact
+clojure -M:uniform runtime-ai-ffi bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
+:uniform/stage0-ai-repl-ffi-capability-runtime-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.gravity
-:gravity/stage0-runtime-observability-artifact
+clojure -M:uniform runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.uform
+:uniform/stage0-runtime-observability-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
-:gravity/stage0-r1-runtime-architecture-document-artifact
+clojure -M:uniform runtime-r1-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
+:uniform/stage0-r1-runtime-architecture-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r2-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity
-:gravity/stage0-r2-no-runtime-document-artifact
+clojure -M:uniform runtime-r2-document bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform
+:uniform/stage0-r2-no-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
-:gravity/stage0-r3-minimal-native-document-artifact
+clojure -M:uniform runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
+:uniform/stage0-r3-minimal-native-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.gravity
-:gravity/stage0-r4-managed-runtime-document-artifact
+clojure -M:uniform runtime-r4-document bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform
+:uniform/stage0-r4-managed-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
-:gravity/stage0-r5-memory-runtime-document-artifact
+clojure -M:uniform runtime-r5-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
+:uniform/stage0-r5-memory-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
-:gravity/stage0-r6-concurrency-runtime-document-artifact
+clojure -M:uniform runtime-r6-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
+:uniform/stage0-r6-concurrency-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.gravity
-:gravity/stage0-r7-distributed-runtime-document-artifact
+clojure -M:uniform runtime-r7-document bootstrap/clojure/fixtures/accepted/runtime-concurrency-distributed.uform
+:uniform/stage0-r7-distributed-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
-:gravity/stage0-r8-ai-runtime-document-artifact
+clojure -M:uniform runtime-r8-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
+:uniform/stage0-r8-ai-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
-:gravity/stage0-r9-repl-runtime-document-artifact
+clojure -M:uniform runtime-r9-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
+:uniform/stage0-r9-repl-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
-:gravity/stage0-r10-ffi-runtime-document-artifact
+clojure -M:uniform runtime-r10-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
+:uniform/stage0-r10-ffi-runtime-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.gravity
-:gravity/stage0-r11-runtime-capability-document-artifact
+clojure -M:uniform runtime-r11-document bootstrap/clojure/fixtures/accepted/runtime-ai-repl-ffi-capability.uform
+:uniform/stage0-r11-runtime-capability-document-artifact
 ```
 
 ```text
-clojure -M:gravity runtime-r12-document bootstrap/clojure/fixtures/accepted/runtime-observability.gravity
-:gravity/stage0-r12-runtime-observability-document-artifact
+clojure -M:uniform runtime-r12-document bootstrap/clojure/fixtures/accepted/runtime-observability.uform
+:uniform/stage0-r12-runtime-observability-document-artifact
 ```
 
 ```text
-clojure -M:gravity hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.gravity
-:gravity/stage0-hosted-core-compiled-runtime-proof
+clojure -M:uniform hosted-core-compiled-runtime bootstrap/clojure/fixtures/accepted/core-app.uform
+:uniform/stage0-hosted-core-compiled-runtime-proof
 ```
 
 ```text
@@ -722,7 +722,7 @@ hidden managed-service rejection. It follows R5 by preserving compiler memory
 facts while emitting provider, allocation, lifetime, linear-resource, raw,
 device, bounds, debug, and proof-elision records. It follows R4 by declaring
 host runtime targets, checked null and exception translation, capability-gated
-reflection and dynamic loading, Gravity-compatible collection semantics,
+reflection and dynamic loading, Uniform-compatible collection semantics,
 deterministic linear cleanup, host interop adapters, source maps, diagnostics,
 and cross-profile leakage rejection. It follows P1, P4, P13, and PKG6 by
 keeping profile legality, hosted behavior, capability authority, package

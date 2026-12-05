@@ -3,8 +3,8 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-conformance.gravity"
- :artifact-kind :gravity/stage0-safety-conformance-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-conformance.uform"
+ :artifact-kind :uniform/stage0-safety-conformance-artifact
  :document-coverage {:fixture-manifests 1
                      :expected-outcome-manifests 15
                      :diagnostic-match-records 1

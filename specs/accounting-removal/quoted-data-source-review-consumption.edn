@@ -227,17 +227,17 @@
    "d1edc82f2c06c80f1777c5528a67febcb5d308b05bec8ec6279e654fe91b1687"},
   :five-paths
   [{:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
     :entry "100644 blob 487c8f1278b4dbfdd8b395b67e63522cc9d9954f",
     :sha256
     "e3592dcde07b806f1bc76caf253d60bba11c3f62beb5c9359a3a877787201854"}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/sh08_recursive_function_type_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/sh08_recursive_function_type_test.clj",
     :entry "100644 blob dc4d88a38a8263205c15d1b2b8558425a3901f8d",
     :sha256
     "5c62fdeea442baec4364adfe99c026ce68166cf64ac978e7d38ae1b184f2836a"}
    {:path
-    "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+    "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
     :entry "100644 blob 28a12c5f5f09c075f3efde63c8e3ef7874be47a1",
     :sha256
     "43fec6998510d94ec3686f77b9cf4358234be9e59660b40c5cbe86958e9bcc7e"}

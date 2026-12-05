@@ -23,12 +23,12 @@ Agent: Codex
 ## Capability Command
 
 ```text
-clojure -M:gravity stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
+clojure -M:uniform stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
 ```
 
 ## Artifact Summary
 
-- artifact kind: `:gravity/stage1-reader-runtime-entrypoint-artifact`
+- artifact kind: `:uniform/stage1-reader-runtime-entrypoint-artifact`
 - artifact id: `sha256:6608bdaeb1277edf6c6a2ec3adb59baf6c176f14c3107bd1bdf00edfb04af9d0`
 - runtime entrypoint artifact id: `sha256:49c3f2252fe77d94f95826125d456eedd62e4eca5cabfd79c034b8e9c323f5b8`
 - runtime entrypoint id: `sha256:b47468695d02f9e7408ad965a45120e5eda8121a6bc95496c672051436e62b8d`
@@ -39,8 +39,8 @@ clojure -M:gravity stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/a
 - seed orchestration fallbacks: `[]`
 - runner fallbacks: `[]`
 - OS boundaries: `[:os-process-launch :os-filesystem-read :stdout-stream]`
-- Gravity runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint]`
-- Gravity executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
+- Uniform runtimes: `[:stage1-reader-self-hosted-runtime :stage1-reader-source-runtime :stage1-reader-core-bootstrap-runtime :stage1-reader-compiler-driver :stage1-reader-runtime-entrypoint]`
+- Uniform executors: `[:stage1-reader-token-automaton-executor :stage1-reader-form-builder-executor]`
 - accepted fixture character records: `506`
 - accepted fixture token records: `82`
 - accepted fixture top-level forms: `4`
@@ -67,7 +67,7 @@ The proof records these trusted-boundary facts for the claimed bridge:
 
 The command proves that command decoding, source opening, source-byte delivery,
 compiler-driver execution, artifact output routing, process-exit mapping, and
-OS boundary recording are described by the Gravity-authored
+OS boundary recording are described by the Uniform-authored
 `stage1-reader-runtime-entrypoint` record. The bridge preserves source spans,
 token coverage, form coverage, artifact provenance, compiler-driver routing,
 core-bootstrap builtin coverage, and stage0 form parity.
@@ -100,8 +100,8 @@ $ clojure -M:test
 Ran 172 tests containing 9236 assertions.
 0 failures, 0 errors.
 
-$ clojure -M:gravity stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity
-:gravity/stage1-reader-runtime-entrypoint-artifact
+$ clojure -M:uniform stage1-reader-runtime-entrypoint bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform
+:uniform/stage1-reader-runtime-entrypoint-artifact
 ```
 
 ## Artifacts

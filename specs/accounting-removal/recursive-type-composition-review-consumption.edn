@@ -315,34 +315,34 @@
             (if
              (keyword? type)
              (contains?
-              #{:gravity.type/i16
-                :gravity.type/f32
-                :gravity.type/bool
-                :gravity.type/u64
-                :gravity.type/f64
-                :gravity.type/u16
-                :gravity.type/map
-                :gravity.type/set
-                :gravity.type/decimal
-                :gravity.type/integer
-                :gravity.type/symbol
-                :gravity.type/nil
-                :gravity.type/i8
-                :gravity.type/i32
-                :gravity.type/u8
-                :gravity.type/character
-                :gravity.type/i64
-                :gravity.type/list
-                :gravity.type/string
-                :gravity.type/vector
-                :gravity.type/keyword
-                :gravity.type/ratio
-                :gravity.type/u32}
+              #{:uniform.type/i16
+                :uniform.type/f32
+                :uniform.type/bool
+                :uniform.type/u64
+                :uniform.type/f64
+                :uniform.type/u16
+                :uniform.type/map
+                :uniform.type/set
+                :uniform.type/decimal
+                :uniform.type/integer
+                :uniform.type/symbol
+                :uniform.type/nil
+                :uniform.type/i8
+                :uniform.type/i32
+                :uniform.type/u8
+                :uniform.type/character
+                :uniform.type/i64
+                :uniform.type/list
+                :uniform.type/string
+                :uniform.type/vector
+                :uniform.type/keyword
+                :uniform.type/ratio
+                :uniform.type/u32}
               type)
              false)
             (recur tail)
             (if
-             (= :gravity.type/never type)
+             (= :uniform.type/never type)
              (if
               (get frame :operand?)
               (recur tail)
@@ -356,7 +356,7 @@
                 [kind
                  (get type :kind)
                  members?
-                 (= :gravity.type/map kind)
+                 (= :uniform.type/map kind)
                  homogeneous?
                  (if
                   (sh08-ss-type? type)
@@ -394,10 +394,10 @@
                     (if
                      (keyword? kind)
                      (contains?
-                      #{:gravity.type/map
-                        :gravity.type/set
-                        :gravity.type/list
-                        :gravity.type/vector}
+                      #{:uniform.type/map
+                        :uniform.type/set
+                        :uniform.type/list
+                        :uniform.type/vector}
                       kind)
                      false)
                     (if
@@ -479,34 +479,34 @@
            (if
             (keyword? type)
             (contains?
-             #{:gravity.type/i16
-               :gravity.type/f32
-               :gravity.type/bool
-               :gravity.type/u64
-               :gravity.type/f64
-               :gravity.type/u16
-               :gravity.type/map
-               :gravity.type/set
-               :gravity.type/decimal
-               :gravity.type/integer
-               :gravity.type/symbol
-               :gravity.type/nil
-               :gravity.type/i8
-               :gravity.type/i32
-               :gravity.type/u8
-               :gravity.type/character
-               :gravity.type/i64
-               :gravity.type/list
-               :gravity.type/string
-               :gravity.type/vector
-               :gravity.type/keyword
-               :gravity.type/ratio
-               :gravity.type/u32}
+             #{:uniform.type/i16
+               :uniform.type/f32
+               :uniform.type/bool
+               :uniform.type/u64
+               :uniform.type/f64
+               :uniform.type/u16
+               :uniform.type/map
+               :uniform.type/set
+               :uniform.type/decimal
+               :uniform.type/integer
+               :uniform.type/symbol
+               :uniform.type/nil
+               :uniform.type/i8
+               :uniform.type/i32
+               :uniform.type/u8
+               :uniform.type/character
+               :uniform.type/i64
+               :uniform.type/list
+               :uniform.type/string
+               :uniform.type/vector
+               :uniform.type/keyword
+               :uniform.type/ratio
+               :uniform.type/u32}
              type)
             false)
            (recur tail)
            (if
-            (= :gravity.type/never type)
+            (= :uniform.type/never type)
             (if
              (get frame :operand?)
              (recur tail)
@@ -528,7 +528,7 @@
               [kind
                (get type :kind)
                members?
-               (= :gravity.type/map kind)
+               (= :uniform.type/map kind)
                homogeneous?
                (if
                 (sh08-ss-type? type)
@@ -566,10 +566,10 @@
                   (if
                    (keyword? kind)
                    (contains?
-                    #{:gravity.type/map
-                      :gravity.type/set
-                      :gravity.type/list
-                      :gravity.type/vector}
+                    #{:uniform.type/map
+                      :uniform.type/set
+                      :uniform.type/list
+                      :uniform.type/vector}
                     kind)
                    false)
                   (if
@@ -693,15 +693,15 @@
   :direct-bootstrap-adapters
   [{:name c-backend-stage2-plan-emitter-source-rule!,
     :path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00644-c-backend-stage2-plan-emitter-source-rule.clj",
     :arguments
-    "Load and validate the Gravity-authored P15-S23 stage2 plan-emitter rule.\n\n  Runtime-derived C lowering is deliberately bound to this source rule rather\n  than silently reusing the Clojure stage0 plan emitter.  The returned rule\n  hash is path-neutral and is carried into manifests/provenance so the exact\n  Gravity rule set used for lowering is auditable.",
+    "Load and validate the Uniform-authored P15-S23 stage2 plan-emitter rule.\n\n  Runtime-derived C lowering is deliberately bound to this source rule rather\n  than silently reusing the Clojure stage0 plan emitter.  The returned rule\n  hash is path-neutral and is carried into manifests/provenance so the exact\n  Uniform rule set used for lowering is auditable.",
     :form-sha256
     "d1eed19d0704e5755af7b9d0ea82ef79ea397ecb3ebf7263de6e46957b3da112",
     :executed false}
    {:name p15-s23-stage2-compiler-artifact-plan,
     :path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00580-p15-s23-stage2-compiler-artifact-expected-artifact-hash.clj",
     :arguments
     ([emitter artifact-source artifact-text]
      (p15-s23-stage2-compiler-artifact-plan-raw
@@ -714,7 +714,7 @@
     :executed false}
    {:name p15-s23-stage2-runtime-execute-function,
     :path
-    "bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00593-p15-s23-stage2-runtime-execute-function.clj",
     :arguments [runtime plan callee args],
     :form-sha256
     "b9e1f9f18ab0d9bfa76a1d234420cf6e3eed5617b845283f6bbfdc0a42adf933",
@@ -852,35 +852,35 @@
    [:lost-semantic-assertion
     11
     :Symbol
-    "(is (= {:status :accepted} (work [:gravity.type/set])))"]}
+    "(is (= {:status :accepted} (work [:uniform.type/set])))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
    [:lost-semantic-assertion
     12
     :Symbol
-    "(is (= {:status :accepted} (work [:gravity.type/never])))"]}
+    "(is (= {:status :accepted} (work [:uniform.type/never])))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
    [:lost-semantic-assertion
     13
     :Symbol
-    "(is (= :nested-never (:reason (work [{:kind :gravity.type/list, :shape :literal, :element-types [:gravity.type/never]}]))))"]}
+    "(is (= :nested-never (:reason (work [{:kind :uniform.type/list, :shape :literal, :element-types [:uniform.type/never]}]))))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
    [:lost-semantic-assertion
     14
     :Symbol
-    "(is (= :rejected (:status (invoke (quote sh08-syin-validate-types) [[:gravity.type/set s]]))))"]}
+    "(is (= :rejected (:status (invoke (quote sh08-syin-validate-types) [[:uniform.type/set s]]))))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
    [:lost-semantic-assertion
     15
     :Symbol
-    "(is (= :rejected (:status (invoke (quote sh08-syin-validate-types) [[:gravity.type/unknown s]]))))"]}
+    "(is (= :rejected (:status (invoke (quote sh08-syin-validate-types) [[:uniform.type/unknown s]]))))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
@@ -995,7 +995,7 @@
    [:lost-semantic-assertion
     32
     :Symbol
-    "(is (= :gravity/homogeneous-symbol-set-type-v1 (get-in descriptor [:insertion-semantics :carrier-schema])))"]}
+    "(is (= :uniform/homogeneous-symbol-set-type-v1 (get-in descriptor [:insertion-semantics :carrier-schema])))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
@@ -1009,14 +1009,14 @@
    [:lost-semantic-assertion
     34
     :Symbol
-    "(is (= {:kind :gravity.type/list, :shape :literal, :element-types [carrier]} (:type construction)))"]}
+    "(is (= {:kind :uniform.type/list, :shape :literal, :element-types [carrier]} (:type construction)))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
    [:lost-semantic-assertion
     35
     :Symbol
-    "(is (= :rejected (:status (invoke-c7 (quote sh08-syin-inferred-call) [core node call edge nodes bindings (assoc established :operator old :call :gravity.type/set) 65536]))))"]}
+    "(is (= :rejected (:status (invoke-c7 (quote sh08-syin-inferred-call) [core node call edge nodes bindings (assoc established :operator old :call :uniform.type/set) 65536]))))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case
@@ -1030,7 +1030,7 @@
    [:lost-semantic-assertion
     37
     :Symbol
-    "(is (= :gravity.type/unknown (invoke-c7 (quote sh08-ft-loop-kernel-normal-join) [[finite carrier]])))"]}
+    "(is (= :uniform.type/unknown (invoke-c7 (quote sh08-ft-loop-kernel-normal-join) [[finite carrier]])))"]}
   {:refused true,
    :check :complete-source-composition-equation,
    :case :List-width}

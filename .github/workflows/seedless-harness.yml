@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - tools/seedless/**
-      - tools/gravity/compiler_probe.clj
+      - tools/uniform/compiler_probe.clj
       - tools/simplify/**
       - tools/ci/maven_dependencies.clj
       - .github/workflows/seedless-harness.yml
@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - tools/seedless/**
-      - tools/gravity/compiler_probe.clj
+      - tools/uniform/compiler_probe.clj
       - tools/simplify/**
       - tools/ci/maven_dependencies.clj
       - .github/workflows/seedless-harness.yml

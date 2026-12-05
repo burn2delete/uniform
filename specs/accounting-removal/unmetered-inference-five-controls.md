@@ -8,7 +8,7 @@ production inference or introducing an allowance, round guard or cycle solver.
 The original controls come from commit `6a8b6855`; their only adaptations are a
 distinct namespace, an updated API comment and removal of three retired round
 arguments. The static contract checks descriptive method metadata and its
-source structure without evaluating Gravity.
+source structure without evaluating Uniform.
 
 ## Observed result and limits
 

@@ -6,15 +6,15 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :implementation-surface ["bootstrap/clojure/src/gravity/bootstrap.clj"
-                          "bootstrap/clojure/test/gravity/bootstrap_test.clj"
-                          "bootstrap/clojure/fixtures/accepted/safety-conformance.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe12-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe13-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe15-*.gravity"
-                          "bootstrap/clojure/fixtures/rejected/typed-safe16-*.gravity"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-conformance.gravity"
- :artifact-kind :gravity/stage0-safety-conformance-artifact
+ :implementation-surface ["bootstrap/clojure/src/uniform/bootstrap.clj"
+                          "bootstrap/clojure/test/uniform/bootstrap_test.clj"
+                          "bootstrap/clojure/fixtures/accepted/safety-conformance.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe12-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe13-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe15-*.uform"
+                          "bootstrap/clojure/fixtures/rejected/typed-safe16-*.uform"]
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/safety-conformance.uform"
+ :artifact-kind :uniform/stage0-safety-conformance-artifact
  :capability-proof {:module safety.conformance
                     :profile :hosted
                     :safety-mode :safe
@@ -100,8 +100,8 @@
                         "SAFE16-CERTIFICATE"
                         "SAFE16-BACKEND"
                         "SAFE16-REPORT"]
- :validation [{:command "clojure -M:gravity safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.gravity"
-               :result "emitted :gravity/stage0-safety-conformance-artifact with complete SAFE12, SAFE13, SAFE15, and SAFE16 conformance"}
+ :validation [{:command "clojure -M:uniform safety-conformance bootstrap/clojure/fixtures/accepted/safety-conformance.uform"
+               :result "emitted :uniform/stage0-safety-conformance-artifact with complete SAFE12, SAFE13, SAFE15, and SAFE16 conformance"}
               {:command "clojure -M:test"
                :result "28 tests, 1493 assertions, 337 rejected fixtures"}]
  :residual-risks ["This is the stage0 Phase 02 safety conformance boundary; production-scale fixture generation, cross-backend certificate exchange, and full self-hosted conformance execution remain later work."]}

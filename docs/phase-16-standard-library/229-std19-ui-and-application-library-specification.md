@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.ui` defines standard application and UI abstractions for components, state, events, commands, routing, rendering, styling, accessibility, platform adapters, and application lifecycle.
+`uniform.ui` defines standard application and UI abstractions for components, state, events, commands, routing, rendering, styling, accessibility, platform adapters, and application lifecycle.
 It gives hosted, native, web, mobile, desktop, and tool-facing applications a typed interface without pretending every UI target shares one rendering runtime.
 The library expresses UI behavior as data and effects that can be inspected, tested, compiled, and adapted to targets.
 
@@ -52,7 +52,7 @@ The standard UI library must therefore preserve event contracts, state schemas, 
 
 ```clojure
 (ns sample.ui
-  (:require [gravity.ui :as ui])
+  (:require [uniform.ui :as ui])
   (:profile :hosted))
 
 (ui/defcomponent Counter
@@ -106,7 +106,7 @@ The click handler declares an event, not an unchecked host callback.
 - Event fixtures enforce effects and capabilities.
 - Rendering fixtures distinguish escaped text, trusted markup, and target-native views.
 - Routing fixtures validate parameter schemas and navigation effects.
-- Adapter fixtures document unsupported features and preserve Gravity diagnostics.
+- Adapter fixtures document unsupported features and preserve Uniform diagnostics.
 - AI UI fixtures prove generated code passes ordinary checks.
 - Snapshot and interaction tests consume component artifacts rather than raw host internals.
 - Documentation examples compile under declared UI targets and fail when required adapters are absent.

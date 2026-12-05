@@ -28,38 +28,38 @@ Progress: 17/17 tasks complete
 ## Capability Proof
 
 ```text
-clojure -M:gravity performance bootstrap/clojure/fixtures/accepted/performance-claim.gravity
-:gravity/stage0-performance-claim-artifact
+clojure -M:uniform performance bootstrap/clojure/fixtures/accepted/performance-claim.uform
+:uniform/stage0-performance-claim-artifact
 ```
 
 ```text
-clojure -M:gravity zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity
-:gravity/stage0-zero-cost-abstraction-artifact
+clojure -M:uniform zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform
+:uniform/stage0-zero-cost-abstraction-artifact
 ```
 
 ```text
-clojure -M:gravity specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity
-:gravity/stage0-specialization-artifact
+clojure -M:uniform specialization bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform
+:uniform/stage0-specialization-artifact
 ```
 
 ```text
-clojure -M:gravity layout bootstrap/clojure/fixtures/accepted/layout-optimization.gravity
-:gravity/stage0-layout-optimization-artifact
+clojure -M:uniform layout bootstrap/clojure/fixtures/accepted/layout-optimization.uform
+:uniform/stage0-layout-optimization-artifact
 ```
 
 ```text
-clojure -M:gravity performance-governance bootstrap/clojure/fixtures/accepted/performance-governance.gravity
-:gravity/stage0-performance-governance-artifact
+clojure -M:uniform performance-governance bootstrap/clojure/fixtures/accepted/performance-governance.uform
+:uniform/stage0-performance-governance-artifact
 ```
 
 ```text
-clojure -M:gravity realtime-governance bootstrap/clojure/fixtures/accepted/realtime-governance.gravity
-:gravity/stage0-realtime-governance-artifact
+clojure -M:uniform realtime-governance bootstrap/clojure/fixtures/accepted/realtime-governance.uform
+:uniform/stage0-realtime-governance-artifact
 ```
 
 ```text
-clojure -M:gravity hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.gravity
-:gravity/stage0-hosted-core-compiled-performance-proof
+clojure -M:uniform hosted-core-compiled-performance bootstrap/clojure/fixtures/accepted/core-app.uform
+:uniform/stage0-hosted-core-compiled-performance-proof
 ```
 
 The PERF1 artifact starts from the P1 profile manifest and emits a performance

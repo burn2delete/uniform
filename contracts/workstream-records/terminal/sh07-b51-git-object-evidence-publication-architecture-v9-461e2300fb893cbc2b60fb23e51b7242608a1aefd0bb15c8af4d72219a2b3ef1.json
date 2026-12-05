@@ -42,7 +42,7 @@
     ],
     "validation_commands": [
       {
-        "command": "clojure -M tools/validate_gravity_docs.clj",
+        "command": "clojure -M tools/validate_uniform_docs.clj",
         "exit_code": 0,
         "result": "passed"
       },
@@ -98,8 +98,8 @@
     "docs/workstream-ledger-v2.md",
     "contracts/workstream-governance.json",
     "contracts/verification-catalog.edn",
-    "bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn",
-    "bootstrap/gravity/src/gravity/checked_core.gravity"
+    "bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn",
+    "bootstrap/uniform/src/uniform/checked_core.uform"
   ],
   "history": [
     {

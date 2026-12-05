@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This document defines the Gravity build system architecture. The build system
+This document defines the Uniform build system architecture. The build system
 turns a project manifest, lockfile, source graph, target matrix, policy set,
 compiler identity, and environment description into typed artifacts and
 evidence. It is declarative, profile-aware, capability-aware, and designed for
@@ -81,7 +81,7 @@ reused or rebuilt.
 ```clojure
 (build
   {:project acme/support-agent
-   :lockfile "gravity.lock"
+   :lockfile "uniform.lock"
    :targets [:jvm-21 :workflow-graph]
    :pipeline [:read :expand :analyze :check :mir :lower :test :emit :sign]
    :cache {:mode :content-addressed}

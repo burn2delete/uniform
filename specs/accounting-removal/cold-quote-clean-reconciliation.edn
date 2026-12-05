@@ -21,7 +21,7 @@
  :raw-merge-tree-identity :verified,
  :tests
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :appended-form-names
    [cold-metadata-input
     cold-metadata-invalid-inputs
@@ -31,7 +31,7 @@
    :all-current-main-test-bytes :conserved,
    :genuine-tests :UNRUN}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :appended-form-names
    [cold-quote-metadata-effects-development-kernel],
    :appended-bytes-sha256
@@ -39,7 +39,7 @@
    :all-current-main-test-bytes :conserved,
    :genuine-tests :UNRUN}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :appended-form-names
    [cold-quote-metadata-lowering-development-kernel],
    :appended-bytes-sha256
@@ -87,7 +87,7 @@
   :future-composition-pass :not-inherited},
  :production
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :function sh08-is-cold-evidence,
    :main-sha256
    "8ab474154d0d87ab2414296d19badf3539e77b58a5f16ca60574803d92d10cca",
@@ -97,7 +97,7 @@
    :total-definitions 1087,
    :unchanged-definitions 1086,
    :all-other-current-main-bytes :conserved}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :function body-is-cold-metadata-valid?,
    :main-sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57",
@@ -107,7 +107,7 @@
    :total-definitions 813,
    :unchanged-definitions 812,
    :all-other-current-main-bytes :conserved}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :function p15-s23-is-cold-metadata-valid?,
    :main-sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637",
@@ -127,12 +127,12 @@
  :source-checks :pass,
  :genuine-tests :UNRUN,
  :changed-paths
- ["bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
-  "bootstrap/gravity/p15_s23/emitter.gravity"
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-  "bootstrap/gravity/src/gravity/effects.gravity"
+ ["bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
+  "bootstrap/uniform/p15_s23/emitter.uform"
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+  "bootstrap/uniform/src/uniform/effects.uform"
   "specs/accounting-removal/cold-quote-main-census.edn"
   "specs/accounting-removal/cold-quote-main.md"],
  :quote-products :remain-metered-and-unchanged,

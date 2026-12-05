@@ -1,13 +1,13 @@
 {
   "kind": "backend-architecture-input",
-  "package": "gravity.phase07.backend",
+  "package": "uniform.phase07.backend",
   "module": "backend-architecture-smoke",
   "backend_interface": {
-    "backend": "gravity.backend/interface-v1",
+    "backend": "uniform.backend/interface-v1",
     "input_verified": true,
     "accepts": [
-      "gravity/mir",
-      "gravity/domain-ir"
+      "uniform/mir",
+      "uniform/domain-ir"
     ],
     "required_manifests": [
       "profile",
@@ -98,7 +98,7 @@
       "metadata_map": [
         {
           "llvm": "nonnull",
-          "gravity_proof": "ownership-proof-nonnull"
+          "uniform_proof": "ownership-proof-nonnull"
         }
       ],
       "pass_pipeline": {
@@ -117,7 +117,7 @@
         ]
       },
       "component_contract": {
-        "package": "gravity:sample",
+        "package": "uniform:sample",
         "world": "sample-world"
       },
       "canonical_abi": {
@@ -180,7 +180,7 @@
     "mlir": {
       "backend": "mlir",
       "dialect_registry": [
-        "gravity.mir",
+        "uniform.mir",
         "func",
         "arith",
         "memref",

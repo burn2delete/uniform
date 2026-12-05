@@ -9,13 +9,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The LLVM backend emits LLVM IR, bitcode, object files, static libraries, shared
 libraries, and native debug artifacts for systems and high-performance native
-profiles. LLVM is an optimization and code-generation target for Gravity; it is
-not a source of Gravity semantics.
+profiles. LLVM is an optimization and code-generation target for Uniform; it is
+not a source of Uniform semantics.
 
-Safe Gravity code must never become LLVM undefined behavior through incorrect
+Safe Uniform code must never become LLVM undefined behavior through incorrect
 attributes, poison-producing operations, invalid data layout, target mismatch,
 or unsound pass assumptions. Every LLVM optimization fact must be derived from a
-Gravity proof, certificate, profile rule, or explicit unsafe audit record.
+Uniform proof, certificate, profile rule, or explicit unsafe audit record.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ Gravity proof, certificate, profile rule, or explicit unsafe audit record.
 - LLVM attributes and metadata such as `nuw`, `nsw`, `exact`, `nonnull`,
   `dereferenceable`, `align`, `range`, `noalias`, `readonly`, `writeonly`,
   `inbounds`, `fast`, `reassoc`, `contract`, `afn`, and TBAA metadata must be
-  emitted only from matching Gravity proof records.
+  emitted only from matching Uniform proof records.
 - LLVM `undef`, poison, uninitialized values, invalid `inbounds`, unguarded
   shifts, strict-aliasing assumptions, and unchecked overflow must not be used
   as optimization shortcuts for safe code.
@@ -70,9 +70,9 @@ Gravity proof, certificate, profile rule, or explicit unsafe audit record.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/llvm-backend-manifest
- :backend :gravity.backend/llvm
- :accepts #{:gravity/mir :gravity/domain-ir}
+{:artifact :uniform/llvm-backend-manifest
+ :backend :uniform.backend/llvm
+ :accepts #{:uniform/mir :uniform/domain-ir}
  :emits #{:llvm-ir :bitcode :object :static-library :shared-library}
  :requires #{:target-triple :data-layout :abi :runtime-providers
              :proof-table :source-map :safety-bundle}
@@ -124,12 +124,12 @@ MIR lowering must map operation families explicitly:
 - domain anchors to backend-specific modules or verified fallback MIR.
 
 Lowering must emit conservative LLVM when proof evidence is absent. Conservative
-LLVM may be slower, but it must keep safe Gravity defined.
+LLVM may be slower, but it must keep safe Uniform defined.
 
 ## Metadata and Attribute Rules
 
-Metadata rules are one-way: Gravity proof may justify LLVM metadata, but LLVM
-metadata never justifies Gravity semantics.
+Metadata rules are one-way: Uniform proof may justify LLVM metadata, but LLVM
+metadata never justifies Uniform semantics.
 
 Required mappings include:
 
@@ -144,7 +144,7 @@ Required mappings include:
 - fast-math flags from explicit floating mode and math certificate evidence,
 - TBAA metadata from stable layout and aliasing model facts.
 
-When a pass would require metadata that Gravity cannot justify, the backend must
+When a pass would require metadata that Uniform cannot justify, the backend must
 omit the metadata, select a guarded variant, or reject the target request.
 
 ## Pointer, Ownership, and Memory
@@ -173,7 +173,7 @@ debug visibility, resource cleanup, or unsafe audit requirements.
 
 ## Numeric and Floating Lowering
 
-Integer lowering follows Gravity numeric mode:
+Integer lowering follows Uniform numeric mode:
 
 - checked operations emit branches, traps, or helper calls unless proof elides
   the check,
@@ -249,7 +249,7 @@ LLVM backend diagnostics use `B3` identifiers:
 
 - `B3-TARGET` for unsupported target triple, CPU, feature, relocation, or data
   layout.
-- `B3-METADATA` for LLVM metadata or attributes without Gravity proof.
+- `B3-METADATA` for LLVM metadata or attributes without Uniform proof.
 - `B3-UB` for lowering that would create LLVM undefined behavior or poison
   exposure.
 - `B3-POINTER` for missing provenance, range, lifetime, or address-space facts.
@@ -269,17 +269,17 @@ selected fallback, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating LLVM undefined behavior as an implementation detail.
+Uniform rejects treating LLVM undefined behavior as an implementation detail.
 
-Gravity rejects emitting proofless `noalias`, `nuw`, `nsw`, `inbounds`,
+Uniform rejects emitting proofless `noalias`, `nuw`, `nsw`, `inbounds`,
 `dereferenceable`, fast-math, or TBAA metadata.
 
-Gravity rejects target data layout inferred from the host compiler.
+Uniform rejects target data layout inferred from the host compiler.
 
-Gravity rejects pass pipelines that make diagnostics, audits, or conformance
+Uniform rejects pass pipelines that make diagnostics, audits, or conformance
 evidence unrecoverable.
 
-Gravity rejects hidden runtime dependencies in no-runtime profiles.
+Uniform rejects hidden runtime dependencies in no-runtime profiles.
 
 ## Conformance Criteria
 

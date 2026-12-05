@@ -14,14 +14,14 @@ Status: complete (stage0 C17 compiler plugin/pass API document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c17-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-verify-c17-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d096-c17-plugin-proof.edn`
 
 The `compiler-c17-plugin` command emits
-`:gravity/stage0-c17-compiler-plugin-artifact` from the current C16
+`:uniform/stage0-c17-compiler-plugin-artifact` from the current C16
 incremental compilation artifact. It records a plugin manifest, API
 compatibility report, sandbox and trusted-package grants, hermetic build-effect
 denial, plugin pass registration records, domain and facet registration
@@ -31,13 +31,13 @@ plugin diagnostics, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.gravity
+clojure -M:uniform compiler-c17-plugin bootstrap/clojure/fixtures/accepted/compiler-c17-plugin.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c17-compiler-plugin-artifact,
+{:kind :uniform/stage0-c17-compiler-plugin-artifact,
  :task "P06-D096",
  :status :complete,
  :trust-grants 2,

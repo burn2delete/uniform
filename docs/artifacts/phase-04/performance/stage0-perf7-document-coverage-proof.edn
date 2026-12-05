@@ -7,18 +7,18 @@
  :status :passed
  :implementation-surface
  {:command "performance-governance"
-  :entrypoint :gravity.bootstrap/performance-governance-file-artifact
-  :artifact-kind :gravity/stage0-performance-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.gravity"
+  :entrypoint :uniform.bootstrap/performance-governance-file-artifact
+  :artifact-kind :uniform/stage0-performance-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/governance-autotune-candidate-space.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-candidate-rejected.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-guard.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-selection.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-certificate.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-dispatch.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-repro.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-autotune-fallback.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/governance-autotune-candidate-space.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-candidate-rejected.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-guard.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-selection.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-certificate.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-dispatch.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-repro.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-autotune-fallback.uform"]}
  :accepted-behavior
  ["candidate spaces are declared before tuning with objective, variants, constraints, and benchmark"
   "invalid candidates are rejected before benchmarking or selection"

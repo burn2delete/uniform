@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This design defines Gravity's language server. The server presents compiler
+This design defines Uniform's language server. The server presents compiler
 truth to editors through diagnostics, completion, navigation, semantic tokens,
 hover, code actions, rename, formatting hooks, inline type/effect display,
 artifact navigation, and safety explanations.
@@ -31,7 +31,7 @@ The server maintains:
 - cancellation and incremental compilation state.
 
 State updates are incremental but must converge to the same results as CLI
-`gravity check`.
+`uniform check`.
 
 ## Requirements
 
@@ -72,9 +72,9 @@ Trace logs redact secrets and are disabled or scoped by user policy.
 ## Example
 
 ```bash
-gravity lsp --stdio --project gravity.edn
-gravity lsp --diagnostics include-profile,effects,capabilities,safety
-gravity lsp --export-fixtures editor-protocol-fixtures/
+uniform lsp --stdio --project uniform.edn
+uniform lsp --diagnostics include-profile,effects,capabilities,safety
+uniform lsp --export-fixtures editor-protocol-fixtures/
 ```
 
 ## Rejection Rules
@@ -101,6 +101,6 @@ gravity lsp --export-fixtures editor-protocol-fixtures/
 - Completion respects namespace, profile, and target.
 - Hover exposes type and effect facts for checked forms.
 - Rename preserves binding identity and rejects ambiguous macro cases.
-- Formatting requests delegate to `gravity fmt` behavior.
+- Formatting requests delegate to `uniform fmt` behavior.
 - Code actions emit patch artifacts or edits with required validation checks.
 - Protocol fixtures cover open, change, save, diagnostics, hover, completion, rename, and code actions.

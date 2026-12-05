@@ -10,14 +10,14 @@ Status: complete (stage0 B8 GPU backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b8-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b8-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d105-b8-gpu-backend-proof.edn`
 
 The `backend-b8-gpu-document` command emits
-`:gravity/stage0-b8-gpu-backend-document-artifact` from the current P07-T04
+`:uniform/stage0-b8-gpu-backend-document-artifact` from the current P07-T04
 specialized lowering artifact. It records B8 target feature and binary-format
 selection, host/device boundary artifacts, kernel IR, device binary records,
 host stubs, kernel lowering maps, device memory lifetimes, transfer graphs,
@@ -28,13 +28,13 @@ B8 diagnostics, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.gravity
+clojure -M:uniform backend-b8-gpu-document bootstrap/clojure/fixtures/accepted/backend-specialized-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b8-gpu-backend-document-artifact,
+{:kind :uniform/stage0-b8-gpu-backend-document-artifact,
  :task "P07-D105",
  :artifact-id "sha256:92258a5fed1a81d9295eb082155911aeb3c79e936e5201e8c0c0f7495e9662b7",
  :document-set ["B8"],
@@ -61,18 +61,18 @@ sha256:543a2842d5813b241d9223d415a51a5a2da7eb6b85ea04ede41d367e22147a51
 
 ```text
 clojure -M -e <extract B8 GPU kernel and host stub>
-{:dir "/tmp/gravity-p07-b8-gpu",
- :files ("gravity-p07-b8-gpu" "gravity_stage0_gpu.spvasm" "gravity_stage0_gpu_host.c"),
+{:dir "/tmp/uniform-p07-b8-gpu",
+ :files ("uniform-p07-b8-gpu" "uniform_stage0_gpu.spvasm" "uniform_stage0_gpu_host.c"),
  :kernel-structural true,
  :host-stub-structural true}
 ```
 
 ```text
-sed -n '1,35p' /tmp/gravity-p07-b8-gpu/gravity_stage0_gpu.spvasm
-spirv.module @gravity_stage0_gpu attributes {gravity.profile = "gpu", gravity.target = "spir-v"} {
+sed -n '1,35p' /tmp/uniform-p07-b8-gpu/uniform_stage0_gpu.spvasm
+spirv.module @uniform_stage0_gpu attributes {uniform.profile = "gpu", uniform.target = "spir-v"} {
   gpu.module @kernels {
-    gpu.func @gravity_stage0_kernel(%input: memref<1024xi32, 1>, %output: memref<1024xi32, 1>) kernel
-        attributes {gravity.effect = "device", gravity.capability = "gpu/launch", gravity.proof = "proof/gpu-stage0-memory-sync"} {
+    gpu.func @uniform_stage0_kernel(%input: memref<1024xi32, 1>, %output: memref<1024xi32, 1>) kernel
+        attributes {uniform.effect = "device", uniform.capability = "gpu/launch", uniform.proof = "proof/gpu-stage0-memory-sync"} {
       %lane = gpu.thread_id x
       %value = memref.load %input[%lane] : memref<1024xi32, 1>
       gpu.barrier
@@ -84,11 +84,11 @@ spirv.module @gravity_stage0_gpu attributes {gravity.profile = "gpu", gravity.ta
 ```
 
 ```text
-sed -n '1,20p' /tmp/gravity-p07-b8-gpu/gravity_stage0_gpu_host.c
-void gravity_stage0_launch(GravityGpuQueue queue, GravityGpuBuffer input, GravityGpuBuffer output) {
-  gravity_gpu_copy_host_to_device(queue, input);
-  gravity_gpu_launch(queue, "gravity_stage0_kernel", 1, 1, 1, 32, 1, 1);
-  gravity_gpu_copy_device_to_host(queue, output);
+sed -n '1,20p' /tmp/uniform-p07-b8-gpu/uniform_stage0_gpu_host.c
+void uniform_stage0_launch(UniformGpuQueue queue, UniformGpuBuffer input, UniformGpuBuffer output) {
+  uniform_gpu_copy_host_to_device(queue, input);
+  uniform_gpu_launch(queue, "uniform_stage0_kernel", 1, 1, 1, 32, 1, 1);
+  uniform_gpu_copy_device_to_host(queue, output);
 }
 ```
 

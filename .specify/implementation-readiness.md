@@ -27,7 +27,7 @@ There is no expected one-to-one document/spec relationship.
 
 | Aspect | Canonical contracts | Current Spec Kit reconciliation |
 | --- | --- | --- |
-| Authority | Defines Gravity semantics, required surfaces, artifacts and conformance. | Organizes implementation work against those contracts; cannot replace them. |
+| Authority | Defines Uniform semantics, required surfaces, artifacts and conformance. | Organizes implementation work against those contracts; cannot replace them. |
 | Organization | Foundation, language, safety, profiles, performance, math, compiler, backends, runtimes, domains, schemas, AI, packages, tools, testing, bootstrap, libraries and governance. | Component outcomes and bounded changes, with existing task authorities and dependency projections. |
 | Behavioral detail | Specifies required behavior and evidence regardless of current implementation. | All 24 component packages now have behavior/planning entries above preserved workflow-transfer records. Broad parent outcomes still need finer source/task and interface reconciliation. |
 | Coverage | All substantive requirements remain in scope, including wider support surfaces and final seedless release. | All 240 documents are linked, but global requirement conjunctions and owner/task entailment remain unassessed. Link coverage is not semantic coverage. |
@@ -260,7 +260,7 @@ applicable governance dispositions.
 
 In particular, Reader's existing
 [pure integration correction](../specs/reader-workflow/pure-native-admission-evidence.md#handoff-and-remaining-gate)
-retains the genuine Reader/Gravity/Bootstrap, paired integration, provider,
+retains the genuine Reader/Uniform/Bootstrap, paired integration, provider,
 lease, probe and shared-6343 hold. The
 [standard-handler seam](../specs/reader-workflow/normal-dispatch-evidence.md#remaining-gates)
 does not establish authenticated execution either. These are source-backed
@@ -1026,7 +1026,7 @@ continuation, followed by the Tools phase README and complete T4/T10 contracts.
 This is a substantive source review of the selected criteria, not an assertion
 that every foundation conjunction or every document is now fully reconciled.
 D1/C1/C6's retained pipeline identity/order decision remains open under the
-existing `gravity/canonical-pass-order` criterion; this continuation selects no
+existing `uniform/canonical-pass-order` criterion; this continuation selects no
 new stage or normative source amendment.
 
 The preserved `foundation-residual-interfaces.edn` at aggregate
@@ -1228,18 +1228,18 @@ remains pending at
 `751b31b539cc33ba6c3d7e2ac5d7bd511de31f67b399d17eb518490eaf779fa6`.
 
 Static implementation inspection used the unchanged source at `8f57927f`.
-The [Clojure carrier](../bootstrap/clojure/src/gravity/diagnostics.clj) already
+The [Clojure carrier](../bootstrap/clojure/src/uniform/diagnostics.clj) already
 contains construction, stable-ID and private source-binding orchestration;
 its declared unsupported surface excludes canonical C15 conformance and public
-projection. The [Gravity implementation](../bootstrap/gravity/src/gravity/compiler/c15_compiler_diagnostics.gravity)
+projection. The [Uniform implementation](../bootstrap/uniform/src/uniform/compiler/c15_compiler_diagnostics.uform)
 contains private field validation/construction, resolved-record checks and a
 finite ASCII text renderer with explicit nonclaims. These are existing partial
 source implementations, not work to discard or automatically redo. The same
 file's `verify-c15-diagnostic-stream` returns quoted declarative data, and the
-[stage0 projection](../bootstrap/clojure/src/gravity/c15_diagnostics/projection.clj)
+[stage0 projection](../bootstrap/clojure/src/uniform/c15_diagnostics/projection.clj)
 constructs several complete/passed/matched records directly. Their labels alone
 cannot prove actual stream verification, consumer rendering, redaction or
-golden execution. The inspected [bootstrap CLI presentation](../bootstrap/clojure/src/gravity/cli/diagnostic_presentation.clj)
+golden execution. The inspected [bootstrap CLI presentation](../bootstrap/clojure/src/uniform/cli/diagnostic_presentation.clj)
 prints a selected EDN view rather than establishing every T1/C15 consumer.
 The [2026-06-25 stage0 report](../docs/artifacts/phase-06/reports/p06-d094-c15-diagnostics-report.md)
 retains its stated document-coverage boundary and narrower release/self-hosting
@@ -1325,14 +1325,14 @@ file records. Current mapping review remains pending at fingerprint
 Deterministic generation succeeds with implementation acceptance unchanged.
 
 Static inspection of selected unchanged implementation files identifies
-existing partial work to retain. The [Clojure entrypoint](../bootstrap/clojure/src/gravity/c11_mir.clj)
-delegates construction and validation. Its [verifier](../bootstrap/clojure/src/gravity/c11_mir/validation.clj)
+existing partial work to retain. The [Clojure entrypoint](../bootstrap/clojure/src/uniform/c11_mir.clj)
+delegates construction and validation. Its [verifier](../bootstrap/clojure/src/uniform/c11_mir/validation.clj)
 checks several structural/presence conditions but reads dominance status from
 supplied edges; that alone does not establish general dominance analysis.
-The [stage0 projection](../bootstrap/clojure/src/gravity/c11_mir/projection.clj)
+The [stage0 projection](../bootstrap/clojure/src/uniform/c11_mir/projection.clj)
 assigns several complete/ready fields directly, which cannot establish actual
 optimization invalidation or target-lowering admission. In the
-[Gravity source](../bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity),
+[Uniform source](../bootstrap/uniform/src/uniform/compiler/c11_mir_specification.uform),
 `verify-c11-mir-module` attaches the module to a quoted check declaration,
 while `sh12-verify-branch-join-mir` performs bounded structural/fact comparisons
 and retains explicit generic-verifier and independent-acceptance nonclaims.
@@ -1418,19 +1418,19 @@ fingerprint `8c89933a66ea777dfc26095474feea78eab1d4d9c00ce619bc8e00046d5f3a63`;
 mapping review remains pending and implementation acceptance unchanged.
 
 Static inspection of selected unchanged implementation files retains existing
-partial work without promoting labels to conformance. The [Clojure adapter](../bootstrap/clojure/src/gravity/c14_lowering/artifact.clj)
+partial work without promoting labels to conformance. The [Clojure adapter](../bootstrap/clojure/src/uniform/c14_lowering/artifact.clj)
 consumes C13 through injected operations and constructs a hosted stage0 artifact.
-Its [projection](../bootstrap/clojure/src/gravity/c14_lowering/projection.clj)
+Its [projection](../bootstrap/clojure/src/uniform/c14_lowering/projection.clj)
 assigns hosted JVM eligibility, provider and completion fields and hashes a
 JVM bytecode plan; those are not proof of actual bytecode or native generation.
-The [validator](../bootstrap/clojure/src/gravity/c14_lowering/validation.clj)
+The [validator](../bootstrap/clojure/src/uniform/c14_lowering/validation.clj)
 checks several status/presence fields and proof references, which do not alone
 establish current proof validity, provider authority or every C14 condition.
-Its [declared policy](../bootstrap/clojure/src/gravity/c14_lowering/policy.clj)
+Its [declared policy](../bootstrap/clojure/src/uniform/c14_lowering/policy.clj)
 explicitly disclaims canonical C14, target/provider/proof, self-hosting and
 release authority.
 
-Selected [Gravity source](../bootstrap/gravity/src/gravity/compiler/c14_target_lowering_architecture.gravity)
+Selected [Uniform source](../bootstrap/uniform/src/uniform/compiler/c14_target_lowering_architecture.uform)
 contains a quoted generic verifier declaration as well as actual bounded
 request/dependency/proof-shape validation and LLVM/C/Wasm record constructors.
 The SH17 path validates and constructs target-program records with pending
@@ -1541,19 +1541,19 @@ The current task and plan witnesses include the C18 qualification and explicit
 basic-pass producer/consumer boundary; historical acceptance is not transferred.
 
 Static inspection of selected unchanged files identifies partial work to
-preserve and labels that cannot supply conformance. The [Clojure adapter](../bootstrap/clojure/src/gravity/c13_optimization/artifact.clj)
+preserve and labels that cannot supply conformance. The [Clojure adapter](../bootstrap/clojure/src/uniform/c13_optimization/artifact.clj)
 constructs hosted stage0 records from injected C12/contract/decision operations.
-Its [projection](../bootstrap/clojure/src/gravity/c13_optimization/projection.clj)
+Its [projection](../bootstrap/clojure/src/uniform/c13_optimization/projection.clj)
 directly assigns passed post-pass reports and accepted proof/elision/effect
-records; the [validator](../bootstrap/clojure/src/gravity/c13_optimization/validation.clj)
+records; the [validator](../bootstrap/clojure/src/uniform/c13_optimization/validation.clj)
 largely checks fields, counts and statuses. These do not establish actual
 verifier/checker invocation, semantic transformations or safe elision. Its
-[declared policy](../bootstrap/clojure/src/gravity/c13_optimization/policy.clj)
+[declared policy](../bootstrap/clojure/src/uniform/c13_optimization/policy.clj)
 disclaims canonical optimization, proof/elision, domain, target and release
 authority. This adapter's C12-shaped input is not a universal prerequisite for
 ordinary verified-MIR optimization.
 
-Selected [Gravity source](../bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity)
+Selected [Uniform source](../bootstrap/uniform/src/uniform/compiler/c13_mir_optimization_passes.uform)
 contains a quoted generic verification declaration, bounded identity/equality
 paths and a private literal-Bool branch rewrite with explicit constructed-
 unverified/not-admitted results and pending verifier/proof/C18 work. The SH16
@@ -1661,19 +1661,19 @@ Current mapping review remains pending at fingerprint
 `9dc8e9d0f45469bd83836db0bcb13b50127afa4506732f38752e4f80aa96f4a6`.
 
 Selected static implementation inspection retains existing construction and
-validation work without accepting assigned status fields. The [Clojure assembly](../bootstrap/clojure/src/gravity/c18_verification/artifact.clj)
-consumes injected C17/risk/diagnostic/validation operations. Its [products](../bootstrap/clojure/src/gravity/c18_verification/products.clj)
+validation work without accepting assigned status fields. The [Clojure assembly](../bootstrap/clojure/src/uniform/c18_verification/artifact.clj)
+consumes injected C17/risk/diagnostic/validation operations. Its [products](../bootstrap/clojure/src/uniform/c18_verification/products.clj)
 directly populate evidence-present, accepted translation/proof, passed verifier/
 fixture/backend, allowed release and captured-regression records. The
-[validator](../bootstrap/clojure/src/gravity/c18_verification/verification.clj)
+[validator](../bootstrap/clojure/src/uniform/c18_verification/verification.clj)
 checks field/population/status conditions; those labels do not establish actual
 checker invocation, representative execution or release authority. The C17-shaped
 adapter input is not a universal prerequisite for ordinary built-in pass work.
-The [Gravity record-model source](../bootstrap/gravity/src/gravity/compiler/c18_compiler_verification_pass_correctness.gravity)
+The [Uniform record-model source](../bootstrap/uniform/src/uniform/compiler/c18_compiler_verification_pass_correctness.uform)
 has quoted constructors and a generic verification declaration that explicitly
 says production verification is not claimed. These are selected source
 observations, not a whole-code audit or current execution receipt.
-The separate [W5 verifier source](../bootstrap/gravity/src/gravity/compiler/w5_c18_pass_verifier.gravity)
+The separate [W5 verifier source](../bootstrap/uniform/src/uniform/compiler/w5_c18_pass_verifier.uform)
 does contain actual field/linkage validation and result recomputation. Selected
 translation-entry checks require unverified/false cryptographic-hash status,
 and its policy/result paths explicitly retain seed/JVM/review gaps and
@@ -1776,23 +1776,23 @@ inspection pin advances explicitly. Current mapping review remains pending at
 `6524501bf85db814c7c0e72f46a9931f91dfe39e8d76f330d7df41b7a1adc5d3`.
 
 Selected static inspection preserves partial code without promoting assigned
-reports into execution. The [hosted C16 assembly](../bootstrap/clojure/src/gravity/build/incremental/artifact.clj)
+reports into execution. The [hosted C16 assembly](../bootstrap/clojure/src/uniform/build/incremental/artifact.clj)
 constructs a diagnostic-shaped stage0 input, a fixed dependency graph and
-assigned validated/passed/rejected/reproducible records. Its [key projection](../bootstrap/clojure/src/gravity/build/incremental/projection.clj)
-uses several placeholder identities, and [validation](../bootstrap/clojure/src/gravity/build/incremental/validation.clj)
+assigned validated/passed/rejected/reproducible records. Its [key projection](../bootstrap/clojure/src/uniform/build/incremental/projection.clj)
+uses several placeholder identities, and [validation](../bootstrap/clojure/src/uniform/build/incremental/validation.clj)
 checks fields/statuses rather than establishing all real reuse or rebuilds.
-The [policy](../bootstrap/clojure/src/gravity/build/incremental/policy.clj)
+The [policy](../bootstrap/clojure/src/uniform/build/incremental/policy.clj)
 explicitly excludes cache storage/lookup/publication/actual reuse and canonical
 C16/proof/release authority. That C15-shaped adapter input is not a universal
 prerequisite for ordinary incremental stage work.
 
-The [Gravity record model](../bootstrap/gravity/src/gravity/compiler/c16_incremental_compilation_design.gravity)
+The [Uniform record model](../bootstrap/uniform/src/uniform/compiler/c16_incremental_compilation_design.uform)
 has quoted constructors and generic verification declarations. The separate
-[W5 executor](../bootstrap/gravity/src/gravity/compiler/w5_c16_incremental_executor.gravity)
+[W5 executor](../bootstrap/uniform/src/uniform/compiler/w5_c16_incremental_executor.uform)
 contains actual request validation and result recomputation, while its supplied-
 data-only store, seed/JVM boundaries and pending independent rebuild/external
 proof/filesystem engine retain explicit no-release/no-self-hosting/non-authority
-limits. The [local pass-cache facade](../bootstrap/clojure/src/gravity/pass_cache.clj)
+limits. The [local pass-cache facade](../bootstrap/clojure/src/uniform/pass_cache.clj)
 delegates key/open/lookup/store/compute behavior to existing leaves and retains
 local/speculative scope rather than release/proof/equivalence authority. Its
 shape-allowance compatibility fields remain accounting-removal assessment work;
@@ -1867,17 +1867,17 @@ Of 139 original task bodies, 92 remain identical and 47 have declared additions;
 scoped Reader receipts retain their existing scope.
 
 Selected static inspection preserves partial implementation accurately. The
-[hosted C17 assembly](../bootstrap/clojure/src/gravity/c17_plugin/artifact.clj)
+[hosted C17 assembly](../bootstrap/clojure/src/uniform/c17_plugin/artifact.clj)
 constructs fixed manifest/grant/registration/output/trace records and assigns
-compatible/verified/passed results. Its [validation](../bootstrap/clojure/src/gravity/c17_plugin/validation.clj)
-checks fields and statuses, and its [policy](../bootstrap/clojure/src/gravity/c17_plugin/policy.clj)
+compatible/verified/passed results. Its [validation](../bootstrap/clojure/src/uniform/c17_plugin/validation.clj)
+checks fields and statuses, and its [policy](../bootstrap/clojure/src/uniform/c17_plugin/policy.clj)
 explicitly excludes plugin discovery/loading/execution, sandbox enforcement,
 signature verification and capability/trust authority. Its C16-shaped adapter
-input is not a universal development prerequisite. The [Gravity record model](../bootstrap/gravity/src/gravity/compiler/c17_compiler_plugin_pass_api.gravity)
+input is not a universal development prerequisite. The [Uniform record model](../bootstrap/uniform/src/uniform/compiler/c17_compiler_plugin_pass_api.uform)
 uses quoted constructors and a generic verification declaration. These records
 do not establish the behavior their fields name.
 
-The [W5 leaf](../bootstrap/gravity/src/gravity/compiler/w5_c17_plugin_executor.gravity)
+The [W5 leaf](../bootstrap/uniform/src/uniform/compiler/w5_c17_plugin_executor.uform)
 contains request validation, identity-result recomputation and equality-based
 result verification with explicit seed/JVM, unsupported-target, non-authority,
 incomplete/no-production/no-release/no-self-hosting limits. Its output check
@@ -1971,19 +1971,19 @@ All 139 original task bodies retain their 92-identical/47-amended disposition,
 149 current keys, 25 authorities, forty future records, SH/SH07 routes and three
 scoped Reader receipts.
 
-Selected static inspection preserves partial code honestly. The [hosted C12 facade](../bootstrap/clojure/src/gravity/c12_domain_ir.clj)
-uses injected operations and [artifact assembly](../bootstrap/clojure/src/gravity/c12_domain_ir/artifact.clj)
+Selected static inspection preserves partial code honestly. The [hosted C12 facade](../bootstrap/clojure/src/uniform/c12_domain_ir.clj)
+uses injected operations and [artifact assembly](../bootstrap/clojure/src/uniform/c12_domain_ir/artifact.clj)
 assigns complete/accepted/passed registry, proof, verifier, transition and
-fallback records. The shared [registry builder](../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00178-domain-ir-registry-seed.clj)
+fallback records. The shared [registry builder](../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00178-domain-ir-registry-seed.clj)
 creates schema hashes from selected record fields and synthetic per-family
 payloads/anchors/proof labels; its ten-record seed is not evidence of all domain
-semantics. The shared [validator](../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00179-domain-ir-validate.clj)
-checks presence, equality and status fields. The [policy](../bootstrap/clojure/src/gravity/c12_domain_ir/policy.clj)
+semantics. The shared [validator](../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00179-domain-ir-validate.clj)
+checks presence, equality and status fields. The [policy](../bootstrap/clojure/src/uniform/c12_domain_ir/policy.clj)
 excludes canonical registry/verifier/proof/plugin/backend/equivalence/self-hosting/
 release authority. These observations establish no actual registered callback,
 semantic proof replay or emitted target.
 
-The initial constructors in the [Gravity C12 source](../bootstrap/gravity/src/gravity/compiler/c12_domain_ir_architecture.gravity)
+The initial constructors in the [Uniform C12 source](../bootstrap/uniform/src/uniform/compiler/c12_domain_ir_architecture.uform)
 are quoted record models. Later code in that same file performs real shape,
 identity-template and descriptive-layout recomputation; selected policy and
 public-entry inspection retains its proof-reference-only, blocked-lowering,
@@ -2078,20 +2078,20 @@ those frozen subjects against this later Effects amendment. The current source
 fingerprint is `edb5cb310ecea232f4a030dfcbef409ed7beb9ff15b77b566ac2f633e84ef02e`.
 
 Selected static inspection distinguishes partial code from semantic completion.
-The [hosted effect graph builder](../bootstrap/clojure/src/gravity/effects.clj)
+The [hosted effect graph builder](../bootstrap/clojure/src/uniform/effects.clj)
 classifies a small set of supplied facts, copies direct effects to transitive
 sets and function declarations to inferred/latent summaries, and records build
 grants rather than performed build actions. Its contract explicitly excludes
 fixed-point/body inference, handlers/continuations and legality/authority.
-The [C8 evidence builders](../bootstrap/clojure/src/gravity/c8_effect_checker/evidence.clj)
+The [C8 evidence builders](../bootstrap/clojure/src/uniform/c8_effect_checker/evidence.clj)
 assign most legality authorities true, construct namespace-shaped grants and
-record replay/order/residual labels. The [verifier](../bootstrap/clojure/src/gravity/c8_effect_checker/verification.clj)
+record replay/order/residual labels. The [verifier](../bootstrap/clojure/src/uniform/c8_effect_checker/verification.clj)
 checks subsets, field/status predicates and presence. Those checks do not
 establish real package/deployment/provider decisions or complete propagation.
-The [hosted contract](../bootstrap/clojure/src/gravity/c8_effect_checker/contract.clj)
+The [hosted contract](../bootstrap/clojure/src/uniform/c8_effect_checker/contract.clj)
 retains compatibility-only, incomplete-legality and non-authority boundaries.
 
-The initial [Gravity C8 constructors](../bootstrap/gravity/src/gravity/compiler/c8_effect_checker_engine.gravity)
+The initial [Uniform C8 constructors](../bootstrap/uniform/src/uniform/compiler/c8_effect_checker_engine.uform)
 are quoted record models. Later selected code performs actual normalized-
 operation legality and identity/result recomputation, with a meta/JVM/build
 policy and explicit pending inference, latent/transitive/handled facts,
@@ -2178,17 +2178,17 @@ C8's controls retain that checkpoint. Current fingerprint:
 `cc98c71b96ba6dd87c51127d5a717b13380dd40a1a69da335d6f7e2ce13f1c05`.
 No independent current acceptance is conferred.
 
-Static inspection identifies concrete partial code. The [hosted graph builder](../bootstrap/clojure/src/gravity/c9_ownership_checker/graphs.clj)
+Static inspection identifies concrete partial code. The [hosted graph builder](../bootstrap/clojure/src/uniform/c9_ownership_checker/graphs.clj)
 assigns owner kinds by node index and emits fixed borrow/move/conflict records.
-The [lifecycle builder](../bootstrap/clojure/src/gravity/c9_ownership_checker/lifecycles.clj)
-emits fixed lifetime/escape/region/generation examples. The [resource builder](../bootstrap/clojure/src/gravity/c9_ownership_checker/resources.clj)
+The [lifecycle builder](../bootstrap/clojure/src/uniform/c9_ownership_checker/lifecycles.clj)
+emits fixed lifetime/escape/region/generation examples. The [resource builder](../bootstrap/clojure/src/uniform/c9_ownership_checker/resources.clj)
 emits fixed terminal paths, four transfer examples, profile-name-based check
-eligibility and audit-reference records. The [verifier](../bootstrap/clojure/src/gravity/c9_ownership_checker/verification.clj)
+eligibility and audit-reference records. The [verifier](../bootstrap/clojure/src/uniform/c9_ownership_checker/verification.clj)
 checks presence, statuses, edge kinds, supplied terminal counts and diagnostic
-population; that is not actual all-path ownership analysis. The [hosted contract](../bootstrap/clojure/src/gravity/c9_ownership_checker/contract.clj)
+population; that is not actual all-path ownership analysis. The [hosted contract](../bootstrap/clojure/src/uniform/c9_ownership_checker/contract.clj)
 retains compatibility-only, incomplete-model and non-authority boundaries.
 
-The [Gravity C9 source](../bootstrap/gravity/src/gravity/compiler/c9_ownership_checker_engine.gravity)
+The [Uniform C9 source](../bootstrap/uniform/src/uniform/compiler/c9_ownership_checker_engine.uform)
 contains quoted initial record constructors plus later actual event/state and
 identity-result recomputation. Selected policies/public entries preserve the
 owned-mutable/persistent-immutable scope and pending range splitting, regions,
@@ -2368,7 +2368,7 @@ pipeline/contract shows fixed example products, assigned discharged/accepted
 states and presence/set-equality checks; its contract explicitly denies
 canonical and complete safety authority. In particular, set equality collapses
 duplicate outcomes. This observation is not an executed exploit or compiler
-test. Later Gravity definitions perform real normalized numeric classification
+test. Later Uniform definitions perform real normalized numeric classification
 and complete-result recomputation, scoped persistent-read binding, and exact
 residual division/bounds/overflow/narrowing checks with explicit seed, digest,
 numeric-value and operation-producer residuals. Those later kernels must not be
@@ -2491,7 +2491,7 @@ Source-only commit `790836d411b56136bd8a0a37fe14b0743324fdd2`, refining
 `3854f8f5`, restores six
 finite reviewed criteria and adds four current source criteria under the same
 [Legality authorities](../specs/legality-workflow/plan.md#root-safety-and-unsafe-audit-source-criteria).
-The complete [SAFE1](../docs/phase-02-safety/030-safe1-safe-gravity-semantics.md)
+The complete [SAFE1](../docs/phase-02-safety/030-safe1-safe-uniform-semantics.md)
 and [SAFE6](../docs/phase-02-safety/035-safe6-unsafe-code-and-audit-model.md)
 were read directly with the Safety phase and current governing contracts.
 Profile, classification, handoff and conformance remain Open with unchanged
@@ -2538,7 +2538,7 @@ conformance requires actual accepted/refused checks and all nineteen SAFE1/SAFE6
 diagnostic meanings with their full context. Specialized family, profile,
 provider and consumer implementations keep their existing owners.
 
-Static inspection found `gravity.safety` creates seed check/proof records,
+Static inspection found `uniform.safety` creates seed check/proof records,
 validates record digests/structural conditions and rederives child obligations;
 its contract denies input authentication, certificates, admission, general
 analysis, provider grants, check execution/elision and release authority. The
@@ -2546,7 +2546,7 @@ stage0 unsafe traversal excludes quoted data and checks explicit unsafe mode
 and required metadata keys. Its audit artifact projects fields from typed
 products. These are meaningful partial functions, not proof of complete review,
 wrapper or dependency-policy enforcement. The earlier C10 hosted and scoped
-Gravity observations retain their separate scope. No compiler or unsafe-policy
+Uniform observations retain their separate scope. No compiler or unsafe-policy
 path ran in this source/planning review.
 
 Metadata `:root-safety-refinement` retains predecessor `f2e9af03`, complete prior
@@ -2747,11 +2747,11 @@ Static inspection of the stage0 memory recorder/artifact shows projected
 argument-derived records and assigned valid/passed/completed flags, not complete
 state/flow analysis or actual guard execution. The native-memory validator
 checks declared service/provider/status/proof/diagnostic records, not actual
-allocation, device or target execution. `gravity.ownership` propagates managed
+allocation, device or target execution. `uniform.ownership` propagates managed
 ownership through selected persistent-value forwarding and checks alias/schema/
 owner-domain data; its contract denies input authentication, general mutable/
 region/arena/linear analysis, grants, native execution and admission. Those
-partial functions remain meaningful at their exact scope. Earlier C9 Gravity
+partial functions remain meaningful at their exact scope. Earlier C9 Uniform
 state/identity/runtime-borrow kernels and their residuals retain their separate
 observations; this source proposal runs none of those compiler/provider paths.
 
@@ -2944,7 +2944,7 @@ outcomes. The minimal native memory artifact constructs manifests and assigns
 completed service/allocation/device/check states; it does not execute those
 providers. These inspected sources are partial recording/validation evidence,
 not actual allocation, release, transfer or provider-conformance evidence.
-Earlier Gravity ownership/state/runtime-borrow kernels retain their own actual
+Earlier Uniform ownership/state/runtime-borrow kernels retain their own actual
 scope and residuals rather than being dismissed or promoted by these findings.
 
 Metadata `:memory-model-refinement` preserves predecessor `019b0489`, its entire
@@ -3124,7 +3124,7 @@ Static inspection distinguishes actual hosted label/identity/profile/fixture-
 grant/coverage checks from its generic request/response, abort mode and assigned
 affine/replay records. The seed effect graph copies declared function effects
 and lists build grants; these are not transitive inference or performed actions.
-The later Gravity normalized effect kernel retains meaningful bounded operation
+The later Uniform normalized effect kernel retains meaningful bounded operation
 and identity checks, while its source leaves general handler/transitive analysis
 for later integration. The dated stage0 receipt has its own explicit production
 runtime/backend/package/self-hosting exclusions. None of these selected records
@@ -3325,7 +3325,7 @@ ownership transfer, typed messages, ordering and hardware/GPU semantics. SAFE8
 requires actual race/capture/sharing/guard/order/message checks and prevention of
 unsafe access. R6 requires actual supported task/synchronization/message execution,
 cancellation release and preserved failures/replay. Current source includes actual
-form/profile checks and meaningful partial Gravity ownership/safety kernels,
+form/profile checks and meaningful partial Uniform ownership/safety kernels,
 alongside manifests, supplied safe/valid values and coverage records. Those
 records do not demonstrate the full required behavior. Static inspection here
 executes no compiler, runtime, native/provider, device or replay operation.
@@ -3523,7 +3523,7 @@ scope/trust facts under an explicitly noncanonical projection contract. Provider
 and SAFE10 builders also assign safe/granted/deterministic/complete/redacted fields.
 R11 assembles fixed manifest, handle and decision rows; its coverage validator
 checks their statuses and listed cases. Those inspected records do not demonstrate
-all required action enforcement. The selected later Gravity pipeline has meaningful
+all required action enforcement. The selected later Uniform pipeline has meaningful
 bounded pure capability closure and explicitly excludes provider selection; this
 retains its actual partial scope without making a whole-language claim.
 Static inspection executes no compiler, provider, runtime, native or external action.
@@ -3744,7 +3744,7 @@ stable keys and provenance; private-store acceptance is a distinct held boundary
 The existing phase-order and L6/L12 environment-wording decisions remain visible.
 
 Static selected-source inspection finds real hosted policy refusals and template
-expansion alongside assigned record-validation/replay/reuse statuses. The Gravity
+expansion alongside assigned record-validation/replay/reuse statuses. The Uniform
 macro owner declares a narrower defn subset, and its compatibility facade denies
 authority credit. Those sources neither prove complete L12 evaluation/reproduction
 nor erase existing narrow implementation scopes. Fuel/depth source cleanup stays
@@ -3970,7 +3970,7 @@ qualified consumers. No hygiene review receipt is invented, no finite review is
 renewed or consumed, and ordinary downstream safety classification stays with
 Legality.
 
-Actual Gravity macro execution, immutable syntax operations, two-way hygiene,
+Actual Uniform macro execution, immutable syntax operations, two-way hygiene,
 marked privileged capture, advertised versus observed behavior, full SAFE6
 metadata, real taint/sink facts and complete origins are required. Checked meta P
 precedes its actual build actions; generated Q goes through the ordinary caller
@@ -3979,7 +3979,7 @@ syntax operations, three hygiene modes and seven phase boundaries. Selected
 engine cache machinery and shared Build policy integration remain as corrected
 above. Reference/alternative structural alpha-equivalence is separate from
 same-input hermetic typed-Core byte equality. Real diagnostics, package/tool
-consumers, independently executed suites and seed/Gravity comparisons require
+consumers, independently executed suites and seed/Uniform comparisons require
 their actual subjects and results.
 
 The 37 source diagnostic identifiers have 34 active meanings and three retired
@@ -3990,7 +3990,7 @@ phase, authority, provenance and actual host/process/watchdog conditions without
 renaming quotas or adding mandatory replacement totality admission.
 
 Static inspection of ten selected implementation files finds real hosted macro
-registry/template/policy behavior and a declared narrower Gravity defn kernel.
+registry/template/policy behavior and a declared narrower Uniform defn kernel.
 Alternative-engine and SAFE12 record producers also assign preserved, hygienic,
 SAFE6-complete, equivalent and positive/negative conformance statuses. Those
 assignments do not prove complete source behavior or actual engine comparison;
@@ -4165,10 +4165,10 @@ and nine C3 diagnostic families retain every required field and both generated
 and producing source/macro-call origins. Fixture-requested refusal and assigned
 complete/current flags do not prove detection or execution.
 
-Selected static definitions show real Gravity SH-04 construction, generated
+Selected static definitions show real Uniform SH-04 construction, generated
 templates, reference checking and serializer/deserializer operations, plus
 hosted positional projection, fixed demo metadata/fact ledgers and finite-field
-checks. The compatibility facade denies authoritative credit. Gravity node,
+checks. The compatibility facade denies authoritative credit. Uniform node,
 reference-depth, width, entry and byte allowances remain accounting-removal
 debt; semantic/authentication/reference checks and actual host restrictions
 survive without renamed quotas or replacement proof admission. This inspection
@@ -4355,7 +4355,7 @@ D1/C1/C5/C6 order qualification remains open. Unchanged-contract development
 does not gain a new compatibility-review prerequisite.
 
 Selected static inspection retains actual hosted lexical/namespace/effect
-checks and real Gravity SH06 scope ancestry, candidate selection and
+checks and real Uniform SH06 scope ancestry, candidate selection and
 visibility/cycle/target/capability/module-premise behavior. Stage0 import
 placeholders, flattened compatibility locals and assigned complete/acyclic/
 passed artifact fields cannot establish the complete source contract. General
@@ -4567,7 +4567,7 @@ requirements, not implicit backend escapes or completed domain implementations.
 
 Selected static inspection retains real hosted recursive form construction and
 some checks, alongside positional ids, pending bindings, field-presence/nonempty
-table validation, future domain anchors and assigned conformance fields. Gravity
+table validation, future domain anchors and assigned conformance fields. Uniform
 checked_core has real partial SH07 quote/if/do/call/recur construction and
 refusals, with later analyses and wider forms pending. L2/C6 modules include
 quoted builder/verifier contracts and real narrow mutation or scoped exception
@@ -4762,9 +4762,9 @@ reviewed subject `893bb4b85926a9d7f8953798544b2126baf6ef58` separately and
 verify the unchanged artifact hash. This repair confers no later acceptance.
 
 Scoped static inspection covers five complete hosted C7 files, selected
-definitions in the Types adapter and Gravity checker, and attributed dated
+definitions in the Types adapter and Uniform checker, and attributed dated
 runtime evidence. Hosted classifiers, assigned solution/example records and
-field/status/set checks do not prove full solving or identity. Selected Gravity
+field/status/set checks do not prove full solving or identity. Selected Uniform
 primitive/function/import routes contain real constraints and recomputation
 with declared authentication/digest/effect and wider-feature gaps. Record and
 union descriptor checks and the narrow descriptor-backed record/access/match
@@ -4998,8 +4998,8 @@ unchanged Evolution producer consumes affected-family/consumer conformance
 only for the existing conditional stable pattern-semantic adoption.
 
 Scoped static inspection covers two complete hosted C6 files and selected
-Gravity checked_core/C7 ranges. Hosted C6 retains raw patterns and lowered
-bodies with general structural/presence checking. The inspected Gravity Core
+Uniform checked_core/C7 ranges. Hosted C6 retains raw patterns and lowered
+bodies with general structural/presence checking. The inspected Uniform Core
 route builds authentic quoted-symbol/map/guard/binding records and duplicate
 refusals, with explicit nested-guard/variable-width/other-leaf deferrals in that
 path. Selected C7 code performs real Boolean domain subtraction, structural
@@ -5460,7 +5460,7 @@ work; source tables, catalogs and complete flags do not close them.
 Scoped static inspection finds hosted C6 carrying try handlers/throw payloads
 with evaluation labels, and the selected hosted function builder emitting
 Dynamic returns/copied latent effects/fixed String throws. Selected complete
-Gravity C7 definitions instead authenticate real direct typed throw transfers,
+Uniform C7 definitions instead authenticate real direct typed throw transfers,
 payloads and function owners, seed exact atomic catch bindings, partition ordered
 source errors and derive an acyclic local-call error graph with owning refusals.
 Their coverage explicitly leaves effect/profile/handler/capability discharge

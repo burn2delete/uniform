@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.text` defines strings, Unicode text processing, encodings, parsing, formatting, and locale-explicit text APIs.
+`uniform.text` defines strings, Unicode text processing, encodings, parsing, formatting, and locale-explicit text APIs.
 It separates bytes from text and scalar values from grapheme clusters.
 It gives macros, schemas, IO, HTTP, AI prompts, UI libraries, diagnostics, and generated artifacts a common text contract.
 
@@ -17,7 +17,7 @@ Text APIs must expose whether they allocate, borrow, slice, normalize, validate,
 
 ## Requirements
 
-- Strings MUST be immutable Gravity values.
+- Strings MUST be immutable Uniform values.
 - Bytes and text MUST be distinct types; conversion requires an explicit encoding and error policy.
 - UTF-8 validation MUST be available as a checked operation.
 - Indexing MUST distinguish byte offset, scalar index, and grapheme cluster index.
@@ -49,8 +49,8 @@ Classification does not evaluate stored payloads, mutate or convert the value,
 or itself allocate a collection. It does not decode, normalize, count or index
 text, and supplies no encoding, Unicode-boundary or normalization fact.
 
-`gravity.text` owns these String semantics. The existing core compatibility
-spelling does not establish an implemented `gravity.text` export or grant
+`uniform.text` owns these String semantics. The existing core compatibility
+spelling does not establish an implemented `uniform.text` export or grant
 profile, target or host-service permission. Convertibility to String does not
 make Bytes, an arbitrary Text/view value or a host text carrier a String.
 
@@ -90,14 +90,14 @@ value belongs to the Character family, including BMP and supplementary Unicode
 Characters, and false for every other normally evaluated value. Empty Strings,
 one-scalar Strings and ordinary Maps that resemble an implementation's
 supplementary Character carrier are not Characters. Classification follows the
-Gravity value family, not String length, convertibility or carrier field names.
+Uniform value family, not String length, convertibility or carrier field names.
 
 The operand evaluates exactly once under L2; its effects remain visible and a
 control transfer aborts invocation. Classification does not evaluate stored
 payloads, coerce or mutate the value, or itself allocate a collection. It
 establishes no flow refinement, encoding, Unicode validation, normalization or
-text-boundary fact. `gravity.text` owns this law; the core compatibility
-spelling establishes no implemented `gravity.text` export or new profile,
+text-boundary fact. `uniform.text` owns this law; the core compatibility
+spelling establishes no implemented `uniform.text` export or new profile,
 target or host-service permission.
 
 ## Binary String Concatenation
@@ -113,8 +113,8 @@ This allocating overload declares `:memory/allocate` on normal invocation,
 including empty-String operands. Operand effects remain visible when
 concatenation is not invoked. Profile and allocation restrictions still apply.
 
-This rule does not establish an implemented `gravity.text` export, a pure
-`gravity.core` export, another `str` overload, or a representation, provider, or
+This rule does not establish an implemented `uniform.text` export, a pure
+`uniform.core` export, another `str` overload, or a representation, provider, or
 profile permission.
 
 ## String To Character Vector Conversion
@@ -131,7 +131,7 @@ transfer aborts invocation. The original String is unchanged. The selected
 representation must declare possible allocation, including empty conversion,
 and storage/lifetime policy under effects, ownership and profile requirements.
 
-`gravity.text` owns this conversion law; the resulting persistent Vector
+`uniform.text` owns this conversion law; the resulting persistent Vector
 follows STD3. The core compatibility spelling grants no additional sequence
 conversion, implemented module export, representation or profile permission.
 An implementation must state its supported input subset separately from this
@@ -151,7 +151,7 @@ scalar-sequence rule.
 
 ```clojure
 (ns sample.text
-  (:require [gravity.text :as text])
+  (:require [uniform.text :as text])
   (:profile :core))
 
 (defn safe-prefix [s n]
@@ -206,5 +206,5 @@ If `n` is outside the valid range, the operation returns a checked text error or
 - Pattern APIs enforce bounded resource policy in every supported profile.
 - Text equality, hash, and ordering agree with STD2 and declared normalization policy.
 - Restricted profiles reject unbounded allocation and host-only text services.
-- Documentation examples compile and produce the same Gravity-level result across supported targets.
+- Documentation examples compile and produce the same Uniform-level result across supported targets.
 - AI, schema, HTTP, and UI integration fixtures preserve taint and canonical encoding metadata.

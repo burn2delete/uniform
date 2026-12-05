@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This strategy defines differential testing. Gravity can compare observable
+This strategy defines differential testing. Uniform can compare observable
 behavior across reference interpreters, compiler stages, backend outputs,
 runtime implementations, previous releases, proof checkers, and self-hosted
 compiler stages. Differential tests find semantic drift and target-specific

@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-L8 defines polymorphism in Gravity: protocols, interfaces, implementations, and dispatch. Gravity keeps Clojure-like extensibility while making dispatch strategy visible to profiles, effects, capabilities, performance, and backends.
+L8 defines polymorphism in Uniform: protocols, interfaces, implementations, and dispatch. Uniform keeps Clojure-like extensibility while making dispatch strategy visible to profiles, effects, capabilities, performance, and backends.
 
 Dispatch is not one runtime mechanism. Hosted code may use dynamic dispatch; systems profiles often require static dispatch, sealed protocols, dictionaries, vtables, or monomorphization.
 
@@ -65,7 +65,7 @@ The source protocol remains the semantic contract; target interfaces are lowerin
 
 ## Dispatch Modes
 
-Gravity supports these dispatch modes:
+Uniform supports these dispatch modes:
 
 - direct static call,
 - monomorphized generic call,
@@ -79,7 +79,7 @@ Gravity supports these dispatch modes:
 Dispatch mode is selected by profile, target, type facts, optimization, and declarations.
 
 ```clojure
-{:call gravity.core/close
+{:call uniform.core/close
  :receiver FileHandle
  :dispatch :direct
  :effects [:resource/close]
@@ -89,7 +89,7 @@ Dispatch mode is selected by profile, target, type facts, optimization, and decl
 
 ## Multimethod-Like Dispatch
 
-Gravity may support multimethod-style dispatch through declared dispatch functions.
+Uniform may support multimethod-style dispatch through declared dispatch functions.
 
 ```clojure
 (defmulti handle-event

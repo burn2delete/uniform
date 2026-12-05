@@ -50,7 +50,7 @@
    :base "0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"}],
  :paths
  [{:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.uform",
    :kind :fixture-bytes,
    :historical-sha256
    "b73cb794e6ef937a8fa786c6a6d5ae91afced2457d34367e07ce50f72306ccec",
@@ -146,7 +146,7 @@
      :preserved-copy :absent,
      :preserved-copy-sha256 nil}],
    :copy-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.gravity"}
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.uform"}
   {:path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-interval.qst",
    :kind :fixture-bytes,
@@ -246,7 +246,7 @@
    :copy-path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-interval.qst"}
   {:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-minimum.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-minimum.uform",
    :kind :fixture-bytes,
    :historical-sha256
    "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b",
@@ -342,7 +342,7 @@
      :preserved-copy :absent,
      :preserved-copy-sha256 nil}],
    :copy-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.gravity"}
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.uform"}
   {:path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/compact-source-proof-minimum.qst",
    :kind :fixture-bytes,
@@ -442,7 +442,7 @@
    :copy-path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/compact-source-proof-minimum.qst"}
   {:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.uform",
    :kind :fixture-bytes,
    :historical-sha256
    "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5",
@@ -535,7 +535,7 @@
      :preserved-copy :absent,
      :preserved-copy-sha256 nil}],
    :copy-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.gravity"}
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.uform"}
   {:path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.qst",
    :kind :fixture-bytes,
@@ -632,7 +632,7 @@
    :copy-path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.qst"}
   {:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.uform",
    :kind :fixture-bytes,
    :historical-sha256
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33",
@@ -725,7 +725,7 @@
      :preserved-copy :absent,
      :preserved-copy-sha256 nil}],
    :copy-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.gravity"}
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.uform"}
   {:path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.qst",
    :kind :fixture-bytes,
@@ -822,7 +822,7 @@
    :copy-path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.qst"}
   {:path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-bare-set-equality.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-bare-set-equality.uform",
    :kind :fixture-bytes,
    :historical-sha256
    "a65f559b1bb75251268783e6addc406a5eea5359f97ea041b008157631f0f373",
@@ -915,7 +915,7 @@
      :preserved-copy :absent,
      :preserved-copy-sha256 nil}],
    :copy-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.gravity"}
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.uform"}
   {:path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-bare-set-equality.qst",
    :kind :fixture-bytes,
@@ -1012,7 +1012,7 @@
    :copy-path
    "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/local-runtime-bare-set-equality.qst"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/compatibility_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/compatibility_premise_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1137,7 +1137,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.compatibility-premise-test],
+    {:unit [ns uniform.self-hosting.compatibility-premise-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1146,7 +1146,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/descriptor_reconstruction_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1295,7 +1295,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.descriptor-reconstruction-test],
+    {:unit [ns uniform.self-hosting.descriptor-reconstruction-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1304,7 +1304,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1458,7 +1458,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.list-construction-contract-test],
+    {:unit [ns uniform.self-hosting.list-construction-contract-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1467,7 +1467,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1673,7 +1673,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.list-query-contract-test],
+    {:unit [ns uniform.self-hosting.list-query-contract-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1682,7 +1682,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_return_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_return_premise_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1849,7 +1849,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.list-return-premise-test],
+    {:unit [ns uniform.self-hosting.list-return-premise-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1858,7 +1858,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/predicate_descriptor_family_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -1919,7 +1919,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.predicate-descriptor-family-test],
+    {:unit [ns uniform.self-hosting.predicate-descriptor-family-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -1928,7 +1928,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/prepend_premise_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/prepend_premise_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2077,7 +2077,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.prepend-premise-test],
+    {:unit [ns uniform.self-hosting.prepend-premise-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2086,7 +2086,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2212,7 +2212,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.private-map-route-contract-test],
+    {:unit [ns uniform.self-hosting.private-map-route-contract-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2221,7 +2221,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_checked_bare_set_equality_mixed_ledger_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_checked_bare_set_equality_mixed_ledger_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2357,7 +2357,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [ns
-      gravity.self-hosting.sh01-checked-bare-set-equality-mixed-ledger-test],
+      uniform.self-hosting.sh01-checked-bare-set-equality-mixed-ledger-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2366,7 +2366,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_list_set_mixed_ledger_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_list_set_mixed_ledger_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2521,7 +2521,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.sh01-list-set-mixed-ledger-test],
+    {:unit [ns uniform.self-hosting.sh01-list-set-mixed-ledger-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2531,7 +2531,7 @@
      :draft-differences-from-reported-base
      [{:pr 598, :candidate-form :historical-form}]}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_map_keys_mixed_ledger_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_map_keys_mixed_ledger_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2686,7 +2686,7 @@
      :main :absent,
      :stack :absent,
      :draft-differences-from-reported-base []}
-    {:unit [ns gravity.self-hosting.sh01-map-keys-mixed-ledger-test],
+    {:unit [ns uniform.self-hosting.sh01-map-keys-mixed-ledger-test],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2696,7 +2696,7 @@
      :draft-differences-from-reported-base
      [{:pr 598, :candidate-form :historical-form}]}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -2822,7 +2822,7 @@
    :units
    [{:unit
      [deftest
-      current-gravity-checked-dual-bare-set-equality-authenticated-composition],
+      current-uniform-checked-dual-bare-set-equality-authenticated-composition],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2832,7 +2832,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-checked-dual-bare-set-equality-lowering-development-kernel],
+      current-uniform-checked-dual-bare-set-equality-lowering-development-kernel],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2842,7 +2842,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-checked-dual-bare-set-equality-runtime-development-kernel],
+      current-uniform-checked-dual-bare-set-equality-runtime-development-kernel],
      :authored-change :added,
      :authored-base-form-sha256 nil,
      :historical-form-sha256
@@ -2852,7 +2852,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-homogeneous-list-return-authenticated-composition],
+      current-uniform-homogeneous-list-return-authenticated-composition],
      :authored-change :modified,
      :authored-base-form-sha256
      "e2a7228086d3efd7b75586c0b212aa7b76acfb45728171a0a41fd12dda8e4a7a",
@@ -2863,7 +2863,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-homogeneous-list-return-definition-development-kernel],
+      current-uniform-homogeneous-list-return-definition-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "26d32beb9c3519277ad31d57d7a8dc6c26eeb77dea304e8c64482411194ab67f",
@@ -2874,7 +2874,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-keyword-predicate-lowering-runtime-development-kernel],
+      current-uniform-keyword-predicate-lowering-runtime-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "4f553ef2976e121c61e08f099fbfbe83eb32c9ae4d1ee4c7064360c2aeb4dc74",
@@ -2885,7 +2885,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-keyword-vector-set-conversion-lowering-development-kernel],
+      current-uniform-keyword-vector-set-conversion-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "8d97bc0b1a4999fd993cb7b02eba5a6ba62b3a2a38a10fc399b64bcf61e57716",
@@ -2896,7 +2896,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-list-construction-lowering-development-kernel],
+      current-uniform-list-construction-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "6f895a72ed582c0d2591decd9c691d67ebcc562478bef1578ca98bb917edb85c",
@@ -2906,7 +2906,7 @@
      :stack :authored-base-form,
      :draft-differences-from-reported-base []}
     {:unit
-     [deftest current-gravity-list-count-authenticated-composition],
+     [deftest current-uniform-list-count-authenticated-composition],
      :authored-change :modified,
      :authored-base-form-sha256
      "c149a32a14dc03499d2369b08728f721aaa610e48547cc6594cb66e4858d7894",
@@ -2916,7 +2916,7 @@
      :stack :historical-form,
      :draft-differences-from-reported-base []}
     {:unit
-     [deftest current-gravity-list-if-join-authenticated-composition],
+     [deftest current-uniform-list-if-join-authenticated-composition],
      :authored-change :modified,
      :authored-base-form-sha256
      "a227cc22753b1c147ecbcbc2683102ddcf50e1bcdd383346f96bc28fafd816e6",
@@ -2927,7 +2927,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-list-if-join-lowering-development-kernel],
+      current-uniform-list-if-join-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "9aef5b0de66b855c26c17fe4724df0e70d7d258e44c4c4ee4a58aa42ac538e0c",
@@ -2938,7 +2938,7 @@
      :draft-differences-from-reported-base
      [{:pr 595, :candidate-form :different-form}]}
     {:unit
-     [deftest current-gravity-list-set-lowering-development-kernel],
+     [deftest current-uniform-list-set-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "b7020f9fcc2a2db9d3ac84609621d87918dfe71384444b44203469ffd29f2d10",
@@ -2948,7 +2948,7 @@
      :stack :authored-base-form,
      :draft-differences-from-reported-base []}
     {:unit
-     [deftest current-gravity-map-keys-lowering-development-kernel],
+     [deftest current-uniform-map-keys-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "1e04f77913fc4e96ac3fc1ca8a68153a29306f0fd2dcf7a500ec8cbcf61eef3a",
@@ -2959,7 +2959,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-map-predicate-lowering-runtime-development-kernel],
+      current-uniform-map-predicate-lowering-runtime-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "cd9c27063387932dc08147b703c7cffccb54da2d695f5bc053890d0eae8250bd",
@@ -2970,7 +2970,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-nil-predicate-lowering-runtime-development-kernel],
+      current-uniform-nil-predicate-lowering-runtime-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "83c2b40dd1f9b9d7aa9787002972199a03c704c5b2bd5f8930f7d299f92b9706",
@@ -2981,7 +2981,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-set-conversion-lowering-runtime-development-kernel],
+      current-uniform-set-conversion-lowering-runtime-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "e85b70cd2640a6617ab8d8e71c1f7516de35df5bd3b1859824d2ff11ed9ed579",
@@ -2991,7 +2991,7 @@
      :stack :authored-base-form,
      :draft-differences-from-reported-base []}
     {:unit
-     [deftest current-gravity-symbol-set-carrier-development-kernel],
+     [deftest current-uniform-symbol-set-carrier-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "5f11e4614074614b87938bf672281e8724ee11ead55eb9d058ed2bdde9500f5a",
@@ -3002,7 +3002,7 @@
      :draft-differences-from-reported-base []}
     {:unit
      [deftest
-      current-gravity-vector-empty-lowering-development-kernel],
+      current-uniform-vector-empty-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "764e1cc151421c223cfbcf6d1369f66e63f2181091976addec9a3b3e6b8d3784",
@@ -3012,7 +3012,7 @@
      :stack :authored-base-form,
      :draft-differences-from-reported-base []}
     {:unit
-     [deftest current-gravity-vector-rest-lowering-development-kernel],
+     [deftest current-uniform-vector-rest-lowering-development-kernel],
      :authored-change :modified,
      :authored-base-form-sha256
      "0e699741da9847a86bc9b4b7e220753f4926b778aea668becbdfa545e9496802",
@@ -3022,7 +3022,7 @@
      :stack :authored-base-form,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -3603,7 +3603,7 @@
      :stack :absent,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -3800,7 +3800,7 @@
      :main :different-form,
      :stack :different-form,
      :draft-differences-from-reported-base []}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -4458,7 +4458,7 @@
      :stack :different-form,
      :draft-differences-from-reported-base []}]}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"
@@ -6388,7 +6388,7 @@
      :main :different-form,
      :stack :different-form,
      :draft-differences-from-reported-base []}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :kind :reader-form-inventory,
    :inputs
    {"0f7acce5fc93e019062d84a3fd9dcf05643ba7fd"

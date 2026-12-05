@@ -17,14 +17,14 @@ Status: complete (stage0 C3 syntax object document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c3-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c3-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d082-c3-syntax-object-proof.edn`
 
 The `compiler-c3-syntax` command emits
-`:gravity/stage0-c3-syntax-object-artifact` from the C2 reader artifact. It
+`:uniform/stage0-c3-syntax-object-artifact` from the C2 reader artifact. It
 contains a syntax object schema, stable syntax object stream, exposed hygiene
 context map, origin-chain graph, metadata ledger, generated syntax report, fact
 invalidation ledger, syntax verification report, stable serialization fixture,
@@ -33,13 +33,13 @@ conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.gravity
+clojure -M:uniform compiler-c3-syntax bootstrap/clojure/fixtures/accepted/compiler-c3-syntax-object.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c3-syntax-object-artifact,
+{:kind :uniform/stage0-c3-syntax-object-artifact,
  :task "P06-D082",
  :status :complete,
  :syntax-objects 6,

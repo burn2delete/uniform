@@ -9,7 +9,7 @@
         "dispatch mode records",
         "interface lowering artifacts"
       ],
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/accepted-dispatch.uform"
     }
   ],
   "document": "L8",
@@ -17,31 +17,31 @@
   "rejected": [
     {
       "diagnostic": "L8-PROTOCOL-METHOD",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-protocol-method.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-protocol-method.uform"
     },
     {
       "diagnostic": "L8-DISPATCH-AMBIGUOUS",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dispatch-ambiguous.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dispatch-ambiguous.uform"
     },
     {
       "diagnostic": "L8-DISPATCH-MISSING",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dispatch-missing.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dispatch-missing.uform"
     },
     {
       "diagnostic": "L8-DYNAMIC-FORBIDDEN",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dynamic-forbidden.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-dynamic-forbidden.uform"
     },
     {
       "diagnostic": "L8-METHOD-EFFECT",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-method-effect.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-method-effect.uform"
     },
     {
       "diagnostic": "L8-HOST-DISPATCH",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-host-dispatch.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-host-dispatch.uform"
     },
     {
       "diagnostic": "L8-TOOL-DISPATCH",
-      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-tool-dispatch.gravity"
+      "fixture": "docs/artifacts/phase-01/fixtures/l8/rejected-tool-dispatch.uform"
     }
   ]
 }

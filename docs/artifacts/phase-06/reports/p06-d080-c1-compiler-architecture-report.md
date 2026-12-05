@@ -15,15 +15,15 @@ Status: complete (stage0 C1 compiler architecture document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity`
-- `bootstrap/clojure/fixtures/rejected/compiler-c1-domain-anchor.gravity`
-- `bootstrap/clojure/fixtures/rejected/compiler-c1-self-host.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform`
+- `bootstrap/clojure/fixtures/rejected/compiler-c1-domain-anchor.uform`
+- `bootstrap/clojure/fixtures/rejected/compiler-c1-self-host.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d080-c1-compiler-architecture-proof.edn`
 
 The `compiler-c1-architecture` command emits
-`:gravity/stage0-c1-compiler-architecture-artifact` from the current Clojure
+`:uniform/stage0-c1-compiler-architecture-artifact` from the current Clojure
 compiler pass, checked-core, MIR, domain IR, optimization/lowering, and
 compiler-verification artifacts. The artifact carries the canonical pipeline
 manifest, pass contract registry, stage artifact records, evidence log, IR
@@ -34,13 +34,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.gravity
+clojure -M:uniform compiler-c1-architecture bootstrap/clojure/fixtures/accepted/compiler-c1-architecture.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c1-compiler-architecture-artifact,
+{:kind :uniform/stage0-c1-compiler-architecture-artifact,
  :task "P06-D080",
  :status :complete,
  :pipeline-stages 19,

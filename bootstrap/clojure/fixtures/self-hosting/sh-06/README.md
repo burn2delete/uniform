@@ -1,6 +1,6 @@
 # SH-06 Namespace and Binding Resolution Fixtures
 
-Every source case has a byte-identical co-canonical `.gravity` / `.qst` peer.
+Every source case has a byte-identical co-canonical `.uform` / `.qst` peer.
 The path and extension are retained as provenance but do not participate in
 semantic binding, namespace-analysis, dependency-graph, or artifact identity.
 

@@ -6,7 +6,7 @@ increment. Its clean original control is main
 ce477fb30b3ec69d4c9ed3d97093506773c13c09, in the Analysis checkout.
 
 The existing source-artifact body moves unchanged, apart from its name, from
-gravity.c7-type-checker.artifact to gravity.types/assemble-source-artifact.
+uniform.c7-type-checker.artifact to uniform.types/assemble-source-artifact.
 It receives explicit operations plus source path/text, then orders source
 records, namespace validation, module parsing, override validation, Core
 production, type products, verifier data, validation, flag projection and the
@@ -22,7 +22,7 @@ capability, source authentication, migration, release, self-hosting or seed
 retirement authority is claimed. The refused historical hosted source owner
 and frozen Reader route remain unexecuted.
 
-The baseline freshly compiles current Gravity C7 through the ordinary fixed
+The baseline freshly compiles current Uniform C7 through the ordinary fixed
 seed, types/replays retained paired primitive Core and rejects its tampered
 type table. Historical Core input is retained data, not new acquisition or
 renewed admission. A separate existing native C7 test fixture exercises the

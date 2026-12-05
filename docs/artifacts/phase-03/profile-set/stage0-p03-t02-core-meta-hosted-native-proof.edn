@@ -4,13 +4,13 @@
  :task :P03-T02
  :status :passed
  :capability :core-meta-hosted-native-profile-set
- :command "clojure -M:gravity profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.gravity"
- :artifact-kind :gravity/stage0-profile-set-artifact
+ :command "clojure -M:uniform profile-set bootstrap/clojure/fixtures/accepted/profile-set-core.uform"
+ :artifact-kind :uniform/stage0-profile-set-artifact
  :accepted-fixtures
- {:core "bootstrap/clojure/fixtures/accepted/profile-set-core.gravity"
-  :meta "bootstrap/clojure/fixtures/accepted/profile-set-meta.gravity"
-  :hosted "bootstrap/clojure/fixtures/accepted/profile-set-hosted.gravity"
-  :native "bootstrap/clojure/fixtures/accepted/profile-set-native.gravity"}
+ {:core "bootstrap/clojure/fixtures/accepted/profile-set-core.uform"
+  :meta "bootstrap/clojure/fixtures/accepted/profile-set-meta.uform"
+  :hosted "bootstrap/clojure/fixtures/accepted/profile-set-hosted.uform"
+  :native "bootstrap/clojure/fixtures/accepted/profile-set-native.uform"}
  :accepted-results
  {:core {:document "P2"
          :effective-effects #{}

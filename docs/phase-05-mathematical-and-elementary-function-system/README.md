@@ -1,6 +1,6 @@
 # Phase 05 - Mathematical and Elementary Function System
 
-Phase 5 defines Gravity math as both a language surface and a compiler-optimizable artifact system. Elementary expressions lower into EFIR, may normalize through EML for proof and search, and can emit certified target implementations.
+Phase 5 defines Uniform math as both a language surface and a compiler-optimizable artifact system. Elementary expressions lower into EFIR, may normalize through EML for proof and search, and can emit certified target implementations.
 
 ## Phase Decisions
 

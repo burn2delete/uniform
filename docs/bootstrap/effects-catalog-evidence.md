@@ -7,7 +7,7 @@ ab1ea90c19e4933678a6cb7b5d18c1855f1f0fe7, tree
 No dependency acceptance or CI result transfers to this source increment.
 
 Seven unchanged data definitions and the effect-message body move from the
-native C8 catalog into gravity.effects, with explicit native names. Public data
+native C8 catalog into uniform.effects, with explicit native names. Public data
 Vars supply diagnostic ids, governing document, rejected-design records,
 override ids, known effects, effect/capability relationships and replay defaults.
 native-effect-message supplies the unchanged message lookup. Compatibility data

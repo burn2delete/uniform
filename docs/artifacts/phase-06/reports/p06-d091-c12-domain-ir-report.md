@@ -9,18 +9,18 @@ Status: complete (stage0 C12 domain IR architecture document coverage)
 - `docs/phase-06-compiler-architecture/README.md`
 - `docs/phase-06-compiler-architecture/IMPLEMENTATION-ROADMAP.md`
 - `docs/phase-06-compiler-architecture/091-c12-domain-ir-architecture.md`
-- `docs/phase-06-compiler-architecture/090-c11-gravity-mir-specification.md`
+- `docs/phase-06-compiler-architecture/090-c11-uniform-mir-specification.md`
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity`
-- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-domain-ir-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform`
+- reused rejected `bootstrap/clojure/fixtures/rejected/compiler-domain-ir-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d091-c12-domain-ir-proof.edn`
 
 The `compiler-c12-domain-ir` command emits
-`:gravity/stage0-c12-domain-ir-architecture-artifact` from the current C11 MIR
+`:uniform/stage0-c12-domain-ir-architecture-artifact` from the current C11 MIR
 specification artifact. It records the domain IR registry, domain artifact
 schema, semantic anchor map, entry and exit pass records, domain verifier
 report, proof and certificate references, lowering eligibility matrix,
@@ -30,13 +30,13 @@ conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.gravity
+clojure -M:uniform compiler-c12-domain-ir bootstrap/clojure/fixtures/accepted/compiler-c12-domain-ir.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c12-domain-ir-architecture-artifact,
+{:kind :uniform/stage0-c12-domain-ir-architecture-artifact,
  :task "P06-D091",
  :status :complete,
  :domain-registrations 10,

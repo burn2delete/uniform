@@ -50,11 +50,11 @@
   :no-whole-List-construction-support
   :no-whole-PR569-ACC01-PR502-closure],
  :execution
- {:native-guard-Gravity-helper-Bootstrap-compiler-runtime :UNRUN},
+ {:native-guard-Uniform-helper-Bootstrap-compiler-runtime :UNRUN},
  :method
  {:read-eval false,
   :source-comparison :complete-reader-pr-str,
-  :Gravity-terms-normalized false,
+  :Uniform-terms-normalized false,
   :raw-comments-and-whitespace :whole-file-pins-only,
   :Bootstrap-or-source-definition-evaluated false},
  :governing-source-pins
@@ -86,7 +86,7 @@
   :L2-control-semantics],
  :rows
  [{:outer-native-guard body-lc-native-map?,
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :complete-historical-body :reader-identical,
    :native-guard-pin
    {:name body-lc-native-map?,
@@ -115,7 +115,7 @@
    :historical-form-sha256
    "1695248dd1e24369946dda9922eb3fe4b72e97cbe8fa6dec74cf213ffbd2649b"}
   {:outer-native-guard p15-s23-lc-native-map?,
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :complete-historical-body :reader-identical,
    :native-guard-pin
    {:name p15-s23-lc-native-map?,

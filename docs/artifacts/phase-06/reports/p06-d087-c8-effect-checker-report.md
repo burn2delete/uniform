@@ -15,14 +15,14 @@ Status: complete (stage0 C8 effect checker document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c8-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c8-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d087-c8-effect-checker-proof.edn`
 
 The `compiler-c8-effect-check` command emits
-`:gravity/stage0-c8-effect-checker-artifact` from the C7 type checker artifact.
+`:uniform/stage0-c8-effect-checker-artifact` from the C7 type checker artifact.
 It contains an effect graph, function latent effect table, namespace effect
 summary, effect legality report, capability proof records, build-effect log,
 replay requirements, ordering constraints, residual effect report, verifier
@@ -31,13 +31,13 @@ report, conformance results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity
+clojure -M:uniform compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c8-effect-checker-artifact,
+{:kind :uniform/stage0-c8-effect-checker-artifact,
  :task "P06-D087",
  :status :complete,
  :effect-nodes 76,

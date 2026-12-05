@@ -14,9 +14,9 @@ Proof id: `sha256:bb52f3896eb06391efae9085f0a01056b717a042d51a553f6625d7390ed072
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 runtime manifest and capability enforcement report. The verifier emits
-`:gravity/p15-s23-runtime-manifest-capability-enforcement-artifact`, links it
+`:uniform/p15-s23-runtime-manifest-capability-enforcement-artifact`, links it
 to the P15-S23 core lowering/diagnostic preservation proof and compiler
 pipeline manifest, selects an explicit managed runtime family, classifies
 linked/generated/delegated/external/forbidden services, and builds the runtime
@@ -49,8 +49,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-runtime-manifest-capability-enforcement bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:3d5d27620cf4f20d5fc4e419997ffbdfa4bef591b4ed179cb9e5107cc9333700`, proof id `sha256:bb52f3896eb06391efae9085f0a01056b717a042d51a553f6625d7390ed07216`, runtime family `:managed`, 16 authority families, 16 runtime decisions, diagnostics `P15S23R001` through `P15S23R007`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: now records runtime manifest/capability enforcement evidence, accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-runtime-manifest-capability-enforcement bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:3d5d27620cf4f20d5fc4e419997ffbdfa4bef591b4ed179cb9e5107cc9333700`, proof id `sha256:bb52f3896eb06391efae9085f0a01056b717a042d51a553f6625d7390ed07216`, runtime family `:managed`, 16 authority families, 16 runtime decisions, diagnostics `P15S23R001` through `P15S23R007`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: now records runtime manifest/capability enforcement evidence, accepted app execution evidence, rejected app diagnostic evidence, reproducible rebuild log evidence, stage comparison report evidence, and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

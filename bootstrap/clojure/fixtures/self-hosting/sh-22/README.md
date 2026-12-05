@@ -1,6 +1,6 @@
 # SH-22 bootstrap standard-library core
 
-These co-canonical fixtures exercise the bounded Gravity-authored SH-22 leaf.
+These co-canonical fixtures exercise the bounded Uniform-authored SH-22 leaf.
 The accepted pair covers persistent vector, ordered map, ordered set, UTF-8,
 checked integer, structured error, capability-explicit IO descriptor, artifact
 data, stable meta view, and canonical data operations. The rejected pair

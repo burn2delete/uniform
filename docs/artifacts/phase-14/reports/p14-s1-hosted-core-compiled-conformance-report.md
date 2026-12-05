@@ -7,7 +7,7 @@ Task: P14-S1
 ## Command
 
 ```bash
-clojure -M:gravity hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-conformance bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 ## Artifact
@@ -19,7 +19,7 @@ clojure -M:gravity hosted-core-compiled-conformance bootstrap/clojure/fixtures/a
 
 ## Accepted Capability
 
-The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.gravity`.
+The accepted fixture is `bootstrap/clojure/fixtures/accepted/core-app.uform`.
 The command compiles the hosted core app to a stage0 instruction plan, executes
 that plan, and records testing, verification, and conformance metadata for the
 compiled app path.
@@ -28,7 +28,7 @@ Accepted stdout:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
@@ -40,19 +40,19 @@ semantic gates, and bootstrap provenance for the compiled app path.
 
 ## Rejected Fixtures
 
-- `core-app-conformance-fixture-metadata.gravity` -> `TEST1001`
-- `core-app-conformance-preservation.gravity` -> `TEST2002`
-- `core-app-conformance-runtime-capability.gravity` -> `TEST3002`
-- `core-app-conformance-profile-target.gravity` -> `TEST4001`
-- `core-app-conformance-safety-audit.gravity` -> `TEST5002`
-- `core-app-conformance-backend-artifact.gravity` -> `TEST6004`
-- `core-app-conformance-stdlib-api.gravity` -> `TEST7001`
-- `core-app-conformance-ai-replay.gravity` -> `TEST8003`
-- `core-app-conformance-fuzz-seed.gravity` -> `TEST9001`
-- `core-app-conformance-differential-divergence.gravity` -> `TEST10002`
-- `core-app-conformance-formal-proof.gravity` -> `TEST11003`
-- `core-app-conformance-performance-gate.gravity` -> `TEST12003`
-- `core-app-conformance-bootstrap-provenance.gravity` -> `TEST13002`
+- `core-app-conformance-fixture-metadata.uform` -> `TEST1001`
+- `core-app-conformance-preservation.uform` -> `TEST2002`
+- `core-app-conformance-runtime-capability.uform` -> `TEST3002`
+- `core-app-conformance-profile-target.uform` -> `TEST4001`
+- `core-app-conformance-safety-audit.uform` -> `TEST5002`
+- `core-app-conformance-backend-artifact.uform` -> `TEST6004`
+- `core-app-conformance-stdlib-api.uform` -> `TEST7001`
+- `core-app-conformance-ai-replay.uform` -> `TEST8003`
+- `core-app-conformance-fuzz-seed.uform` -> `TEST9001`
+- `core-app-conformance-differential-divergence.uform` -> `TEST10002`
+- `core-app-conformance-formal-proof.uform` -> `TEST11003`
+- `core-app-conformance-performance-gate.uform` -> `TEST12003`
+- `core-app-conformance-bootstrap-provenance.uform` -> `TEST13002`
 
 ## Validation
 

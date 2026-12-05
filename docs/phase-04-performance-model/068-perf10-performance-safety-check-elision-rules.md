@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Runtime checks are executable specifications. Gravity may erase a runtime check
+Runtime checks are executable specifications. Uniform may erase a runtime check
 only when a proof, certificate, or equivalent compile-time validation artifact
 establishes that the checked condition always holds at the operation. This
 document defines exactly when performance work can remove safety checks.
@@ -134,16 +134,16 @@ profile, target, invalidating pass, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects check elision by assertion.
+Uniform rejects check elision by assertion.
 
-Gravity rejects proof records that do not dominate the operation.
+Uniform rejects proof records that do not dominate the operation.
 
-Gravity rejects erasing deployment policy, unsafe audit, replay, or human-review
+Uniform rejects erasing deployment policy, unsafe audit, replay, or human-review
 checks for speed.
 
-Gravity rejects backend lowering that silently invalidates erased checks.
+Uniform rejects backend lowering that silently invalidates erased checks.
 
-Gravity rejects no-checks build modes that ignore failed proof regeneration.
+Uniform rejects no-checks build modes that ignore failed proof regeneration.
 
 ## Conformance Criteria
 

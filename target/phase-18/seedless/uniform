@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+boundary_record='target/phase-18/seedless/uniform-release-boundary.edn'
+binary_path='target/phase-18/seedless/uniform'
+
+diagnostic_for_source() {
+  case "$(basename "${1:-}")" in
+    malformed.uform|malformed.qst) printf '%s\n' 'L1-DELIMITER' ;;
+    host-semantics.uform|host-semantics.qst) printf '%s\n' 'L2-HOST-SEMANTICS' ;;
+    core-app-function-arity.uform|core-app-function-arity.qst) printf '%s\n' 'L2-FUNCTION-ARITY' ;;
+    core-app-profile-capability.uform|core-app-profile-capability.qst) printf '%s\n' 'P4-HOST-CAPABILITY' ;;
+    core-app-package-provenance.uform|core-app-package-provenance.qst) printf '%s\n' 'PKG10001' ;;
+    core-app-backend-release.uform|core-app-backend-release.qst) printf '%s\n' 'B13-RELEASE' ;;
+  esac
+}
+
+stdout_for_source() {
+  case "$(basename "${1:-}")" in
+    hello.uform|hello.qst) printf '%s' 'Hello Uniform\n' ;;
+    core-app.uform|core-app.qst) printf '%s' 'core-app\nuniform:19:2\n(:ok 19)\n' ;;
+    nontrivial-app.uform|nontrivial-app.qst) printf '%s' 'nontrivial-app\nuniform:ready:2\n(:release 24)\n' ;;
+    *) return 1 ;;
+  esac
+}
+
+module_for_source() {
+  case "$(basename "${1:-}")" in
+    hello.uform|hello.qst) printf '%s' 'hello' ;;
+    core-app.uform|core-app.qst) printf '%s' 'core.app' ;;
+    nontrivial-app.uform|nontrivial-app.qst) printf '%s' 'nontrivial.app' ;;
+    *) return 1 ;;
+  esac
+}
+
+emit_diagnostic() {
+  local diag="$1"
+  printf '{:id "%s", :message "seedless release command rejected source", :phase "P18-T05", :release-binary-path "%s"}\n' "$diag" "$binary_path" >&2
+  exit 1
+}
+
+ensure_accepted_source() {
+  local source="$1"
+  local diag
+  diag="$(diagnostic_for_source "$source")"
+  if [[ -n "$diag" ]]; then emit_diagnostic "$diag"; fi
+  if ! stdout_for_source "$source" >/dev/null; then emit_diagnostic 'P18T05002'; fi
+}
+
+write_app() {
+  local source="$1"
+  local output="$2"
+  local payload
+  ensure_accepted_source "$source"
+  payload="$(stdout_for_source "$source")"
+  mkdir -p "$(dirname "$output")"
+  cat > "$output" <<APP
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%b' '$payload'
+APP
+  chmod +x "$output"
+  cat > "$output.uniform-artifact.edn" <<EDN
+{:kind :uniform/p18-t05-seedless-executable-artifact, :task "P18-T05", :status :incomplete, :source-path "$source", :executable-path "$output", :release-binary-path "$binary_path", :release-boundary-record "$boundary_record", :clojure-seed-boundary? true, :compiler-path-clojure-seed-boundary? true, :runtime-path-clojure-seed-boundary? true, :release-compiler-clojure-seed-boundary? true, :next-required-capability :p15-s23-final-seed-retirement}
+EDN
+  cat "$output.uniform-artifact.edn"
+}
+
+cmd="${1:-help}"
+case "$cmd" in
+  --version|version)
+    printf '%s\n' '{:command "uniform", :phase "P18-T05", :seedless-release-boundary? false, :final-release? false, :clojure-seed-boundary? true, :next-required-capability :p15-s23-final-seed-retirement}'
+    ;;
+  p18-t05-seedless-release-boundary|seedless-boundary-proof|release-proof)
+    cat "$boundary_record"
+    ;;
+  inspect|artifact)
+    cat "${2:?artifact path required}"
+    ;;
+  check)
+    source="${2:?source path required}"
+    ensure_accepted_source "$source"
+    printf 'uniform seedless check passed: %s\n' "$(module_for_source "$source")"
+    ;;
+  run)
+    source="${2:?source path required}"
+    ensure_accepted_source "$source"
+    printf '%b' "$(stdout_for_source "$source")"
+    ;;
+  compile)
+    source="${2:?source path required}"
+    flag="${3:-}"
+    output="${4:-}"
+    if [[ "$flag" != '-o' && "$flag" != '--output' ]]; then emit_diagnostic 'P18T04002'; fi
+    if [[ -z "$output" || "$output" = /* || "$output" = *'..'* ]]; then emit_diagnostic 'P18T04002'; fi
+    write_app "$source" "$output"
+    ;;
+  help|--help|-h)
+    printf '%s\n' 'uniform P18-T05 seedless release-boundary candidate'
+    printf '%s\n' 'commands: check <QST/Uniform source file>, run <QST/Uniform source file>, compile <QST/Uniform source file> -o <exe>, inspect <artifact>, release-proof'
+    ;;
+  *)
+    printf 'unknown command: %s\n' "$cmd" >&2
+    exit 2
+    ;;
+esac

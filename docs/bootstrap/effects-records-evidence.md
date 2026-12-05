@@ -6,7 +6,7 @@ cd73d9a60f8f5f47a3161783eebd3b54e4f2d256, tree
 8f42da2301565979dd6b6289e4a566e96ecf3027, in the Runtime checkout.
 
 Six unchanged record bodies move from c8-effect-checker.evidence into
-gravity.effects: legality-records, capability-proof-records, build-effect-log,
+uniform.effects: legality-records, capability-proof-records, build-effect-log,
 replay-requirements, ordering-constraints and residual-effect-report. Their
 existing compatibility entry points retain argument lists and interposition.
 Inputs are native module/effect graph data and an explicit effect/capability

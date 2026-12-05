@@ -3,7 +3,7 @@
 ## Governing contracts and boundary
 
 D1/D2/D3/D6/D8/D9, C1/C14/C15, B1/B6/B13/B14, P4 and TEST2 govern
-this bounded extraction into gravity.backend.js. B1/B6 backend admission still
+this bounded extraction into uniform.backend.js. B1/B6 backend admission still
 requires verified input and declared target/profile/runtime/effect policy.
 Internal data construction does not authenticate or legalize a plan.
 
@@ -71,7 +71,7 @@ omitted its test-library classpath and failed before loading the JSON parser;
 the corrected explicit-classpath verifier passes. Both logs are retained.
 Two moved EOF wrappers initially added trailing blank lines; these were removed
 in the explicit transformation before commit. Focused tests, captures and full
-source reconstruction pass on the corrected files. Gravity B6 execution parity
+source reconstruction pass on the corrected files. Uniform B6 execution parity
 has not been attempted or established; no model projection replaces execution.
 
 Independent review rejected b67d7a7ab5d331790b91753ed0c486998f1ad52f because
@@ -118,4 +118,4 @@ No Node execution, tsc/typechecking, general MIR/domain lowering, plan legality
 admission, full B6 conformance, exported API declarations, async, host imports,
 nullish/exception translation, numeric computation, UI bindings, migration,
 release, self-hosting or seed retirement is established. Hosted scalar spelling
-and emitted stdout byte arrays do not prove general Gravity numeric semantics.
+and emitted stdout byte arrays do not prove general Uniform numeric semantics.

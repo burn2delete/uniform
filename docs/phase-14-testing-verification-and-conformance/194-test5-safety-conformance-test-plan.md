@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This plan defines the safety conformance suite. Safe Gravity has no undefined
+This plan defines the safety conformance suite. Safe Uniform has no undefined
 behavior: an operation has a `:proven-safe`, `:runtime-checked`, `:rejected`,
 or `:unsafe-island` outcome. The suite verifies that claim across memory,
 ownership, regions, linear resources, FFI, concurrency, numerics,

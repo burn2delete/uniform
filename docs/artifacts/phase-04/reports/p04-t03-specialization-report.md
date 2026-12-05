@@ -7,8 +7,8 @@ Status: complete for the Clojure stage0 specialization boundary
 
 ## Capability
 
-`clojure -M:gravity specialization` emits
-`:gravity/stage0-specialization-artifact`.
+`clojure -M:uniform specialization` emits
+`:uniform/stage0-specialization-artifact`.
 
 The artifact starts from the PERF1 performance-claim artifact and then emits a
 specialization key report, guard predicate set, specialized artifact manifest,
@@ -18,7 +18,7 @@ capability-based proof.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/specialization-partial-eval.gravity`
+- `bootstrap/clojure/fixtures/accepted/specialization-partial-eval.uform`
 
 The fixture records type, const, shape, profile, and target specialization for
 a fixed-map variant. It proves a pure hermetic partial-evaluation log, complete
@@ -49,7 +49,7 @@ Ran 37 tests containing 1908 assertions.
 
 ```text
 clojure -M -e '(require ... specialization summary)'
-{:kind :gravity/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}
+{:kind :uniform/stage0-specialization-artifact, :pass :specialization-validation, :status :complete, :modes #{:type :const :shape :target :profile}, :diagnostics 9, :proof :complete}
 ```
 
 Proof records:

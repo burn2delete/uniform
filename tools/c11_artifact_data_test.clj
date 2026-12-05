@@ -1,9 +1,9 @@
 (ns c11-artifact-data-test
   (:require [clojure.test :refer [deftest is run-tests]]
             [clojure.walk :as walk]
-            [gravity.digest :as digest]
-            [gravity.checked-core]
-            [gravity.checked-core.bool-branch-join :as family]))
+            [uniform.digest :as digest]
+            [uniform.checked-core]
+            [uniform.checked-core.bool-branch-join :as family]))
 
 ;; Reuse the existing actual carrier/canonical/policy controls and their
 ;; explicitly synthetic fixtures. They execute once as this composite's base.
@@ -22,10 +22,10 @@
   (intern owner 'sha256-hex digest/sha256-hex)
   (eval '(def ^:dynamic *p15-s23-c11-mir-diagnostic-context* {}))
   (intern owner 'p15-s23-c11-mir-diagnostic-context (fn [& _] {}))
-  (intern owner 'p15-s23-c11-mir-resolve-source-path (constantly "synthetic-c11.gravity"))
+  (intern owner 'p15-s23-c11-mir-resolve-source-path (constantly "synthetic-c11.uform"))
   (intern owner 'p15-s23-c11-mir-contain-exception! (fn [_ _ error] (throw error)))
   ;; This is a declared low-level MIR verifier oracle. No fresh Core owner,
-  ;; Gravity producer, source compiler or public verifier is invoked.
+  ;; Uniform producer, source compiler or public verifier is invoked.
   (intern owner 'p15-s23-c11-mir-validate-constructed!
           (fn [& _] (swap! recomputations inc) verifier))
   (eval '(declare p15-s23-c11-mir-parameter-facts-valid?)))
@@ -55,36 +55,36 @@
 (evaluate "00742-p15-s23-c11-mir-expected-ingress-semantic.clj" (constantly true))
 (evaluate "00743-p15-s23-c11-mir-validate-final-artifact.clj" (constantly true))
 
-(def context {:kind :gravity/p15-s23-stage2-gravity-checked-core-context
-              :source-path "synthetic.gravity" :source-text "synthetic"
+(def context {:kind :uniform/p15-s23-stage2-uniform-checked-core-context
+              :source-path "synthetic.uform" :source-text "synthetic"
               :source-content-hash "synthetic-source-hash" :requested-target :jvm})
-(def fn-type {:params [] :return :gravity/bool :latent-effects #{} :capabilities #{}
+(def fn-type {:params [] :return :uniform/bool :latent-effects #{} :capabilities #{}
               :throws #{} :ownership-constraints #{:persistent-immutable-shareable}
               :profile-constraints #{:hosted}})
 (defn checked-core [version]
-  (let [flat [{:node-id "literal" :source-operation :literal :type :gravity/bool
+  (let [flat [{:node-id "literal" :source-operation :literal :type :uniform/bool
                :path [:functions 'main :body 0 :body 0] :operands [] :attributes {:value true}}
-              {:node-id "sequence" :source-operation :do :type :gravity/bool
+              {:node-id "sequence" :source-operation :do :type :uniform/bool
                :path [:functions 'main :body 0] :operands ["literal"] :attributes {:body-count 1}}
               {:node-id "root" :source-operation :function :type fn-type
                :path [:functions 'main] :operands ["sequence"]}]
         branch (mapv (fn [index op]
                        (cond-> {:node-id (str "node" index) :source-operation op
-                                :type (if (= :function op) fn-type :gravity/bool)}
+                                :type (if (= :function op) fn-type :uniform/bool)}
                          (= :literal op) (assoc :attributes {:value true})))
                      (range) [:literal :truthy :literal :literal :if :function])]
-    {:kind :gravity/p15-s23-stage2-gravity-checked-core-artifact
+    {:kind :uniform/p15-s23-stage2-uniform-checked-core-artifact
      :artifact-id "synthetic-core-id" :core-nodes (if (= 2 version) branch flat)
      :lexical-binding-records [] :root-node-ids [(if (= 2 version) "node5" "root")]}))
 (defn policy [core version]
   (let [record ((ns-resolve controls 'fixture) version)]
     (assoc record :source-policy-binding-id
            (call 'p15-s23-c6c10-canonical-digest
-                 {:domain (if (= 3 version) :gravity/c6-c10-source-policy-v3 :gravity/c6-c10-source-policy-v2)
+                 {:domain (if (= 3 version) :uniform/c6-c10-source-policy-v3 :uniform/c6-c10-source-policy-v2)
                   :artifact-id (:artifact-id core) :context context :policy (:source-policy-receipt record)}))))
 (defn raw-mir [core]
   (merge (zipmap @(ns-resolve owner 'p15-s23-c11-mir-module-keys) (repeat nil))
-         {:artifact :gravity/mir-module :schema-version 1 :source-core (:artifact-id core)
+         {:artifact :uniform/mir-module :schema-version 1 :source-core (:artifact-id core)
           :module-id "synthetic-mir" :diagnostics []
           :pass-contract (call 'p15-s23-c11-mir-pass-contract-record)
           :functions {'main {:blocks {"entry" {:instructions [{:op-id "literal" :verifier-status :pending}]
@@ -93,7 +93,7 @@
   (let [core (checked-core version)
         ingress (cond-> (call 'p15-s23-c11-mir-expected-ingress-semantic core context)
                   (not= 1 version) (assoc :schema-version version :source-policy (policy core version)))
-        binding (assoc (call 'p15-s23-c11-mir-contract-binding version) :source-path "synthetic-c11.gravity")]
+        binding (assoc (call 'p15-s23-c11-mir-contract-binding version) :source-path "synthetic-c11.uform")]
     (call 'p15-s23-c11-mir-final-artifact-base core context ingress binding (raw-mir core) verifier version)))
 (defn validate [candidate version]
   (call 'p15-s23-c11-mir-validate-final-artifact! candidate (checked-core version) context version))
@@ -127,7 +127,7 @@
            (call 'p15-s23-c11-independent-verifier-record verifier 1)))
     (is (= candidate (call 'p15-s23-c11-mir-final-artifact-base
                           core context (:checked-core-ingress candidate)
-                          (assoc (call 'p15-s23-c11-mir-contract-binding 1) :source-path "synthetic-c11.gravity")
+                          (assoc (call 'p15-s23-c11-mir-contract-binding 1) :source-path "synthetic-c11.uform")
                           (raw-mir core) verifier)))
     (is (= :passed (call 'p15-s23-c11-mir-validate-final-artifact! candidate core context)))))
 
@@ -185,8 +185,8 @@
     (is (zero? @recomputations))))
 
 (let [result (run-tests 'c11-artifact-data-test)]
-  (assert (nil? (find-ns 'gravity.bootstrap)))
+  (assert (nil? (find-ns 'uniform.bootstrap)))
   (println {:scope :relative-artifact-data-only :carrier-digests-and-zipper :actual
             :fixture-authority :synthetic :low-level-mir-verifier :declared-oracle
-            :source-authentication false :gravity-replay false :bootstrap-loaded false})
+            :source-authentication false :uniform-replay false :bootstrap-loaded false})
   (when (pos? (+ (:fail result) (:error result))) (System/exit 1)))

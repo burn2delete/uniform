@@ -12,7 +12,7 @@ tree `ea1bce1936f6c2ba60f9a91ea3ebf5c2f1119653`, composed over main
 `7201ddcc82ab3bf778f65f9f1f6e6ac821632128`. The accompanying EDN records
 the historical source hashes and exact commands. After the current main
 relocation, the active C7 source is
-`language/compiler/src/gravity/compiler/c7_type_checker_engine.gravity`; the
+`language/compiler/src/uniform/compiler/c7_type_checker_engine.uform`; the
 older bootstrap path remains historical input only. No frozen compiler pin is
 renewed.
 
@@ -65,7 +65,7 @@ The focused current namespace passed naturally with a 2 GiB heap, including
 after composition with PR593's source-product helpers:
 
 ```text
-clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.native-carrier-record-current-test --fail-fast
+clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.native-carrier-record-current-test --fail-fast
 7 tests, 111 assertions, 0 failures, 0 errors
 ```
 
@@ -73,7 +73,7 @@ Those checks comprise the two current carrier kernels (32 assertions), three
 preserved physical-record kernels (60 assertions), and two imported Core/result
 native postcondition controls (19 assertions). The latter declare authentication
 and inference as oracles; native traversal, receipt validation, diagnostics,
-ordering, memo transitions and callback refusal execute the Gravity code.
+ordering, memo transitions and callback refusal execute the Uniform code.
 
 The existing imported-module validation/routing controls separately passed
 2 tests / 18 assertions. They retain the 1,025-entry memo/input cases, producer

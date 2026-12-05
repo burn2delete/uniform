@@ -30,21 +30,21 @@
   :base-tree "9cd86e0c96fedc2327378908e07ac5eeb1d5e027",
   :authored-path-count 57,
   :authored-paths
-  ["bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
-   "bootstrap/clojure/test/gravity/types/pmk_carrier_current_source_test.clj"
-   "bootstrap/clojure/test/gravity/types/pmk_carrier_main_source_test.clj"
-   "bootstrap/clojure/test/gravity/types/pmk_carrier_regression_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_cycle_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_fact_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_metadata_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_parameter_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_physical_test.clj"
-   "bootstrap/clojure/test/gravity/types/private_map_source_test.clj"
-   "bootstrap/gravity/p15_s23/emitter.gravity"
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-   "bootstrap/gravity/src/gravity/effects.gravity"
+  ["bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
+   "bootstrap/clojure/test/uniform/types/pmk_carrier_current_source_test.clj"
+   "bootstrap/clojure/test/uniform/types/pmk_carrier_main_source_test.clj"
+   "bootstrap/clojure/test/uniform/types/pmk_carrier_regression_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_cycle_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_fact_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_metadata_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_parameter_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_physical_test.clj"
+   "bootstrap/clojure/test/uniform/types/private_map_source_test.clj"
+   "bootstrap/uniform/p15_s23/emitter.uform"
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+   "bootstrap/uniform/src/uniform/effects.uform"
    "specs/accounting-removal/parameter-649-composition.md"
    "specs/accounting-removal/parameter-source-composition/README.md"
    "specs/accounting-removal/parameter-source-composition/applied-selected-deltas.edn"
@@ -91,7 +91,7 @@
  :checks
  {:focused
   {:command
-   "clojure -J-Xmx2g -M:dev-test --namespace gravity.self-hosting.sh01-stage2-runtime-iteration-test --namespace gravity.self-hosting.sh08-function-call-type-test --namespace gravity.self-hosting.sh09-body-effect-test --exact current-gravity-mixed-map-list-parameter-development-kernel --exact current-gravity-map-parameter-call-lowering-development-kernel --exact sh08-bare-map-parameter-development-kernel --exact body-mixed-map-list-parameter-development-kernel --fail-fast",
+   "clojure -J-Xmx2g -M:dev-test --namespace uniform.self-hosting.sh01-stage2-runtime-iteration-test --namespace uniform.self-hosting.sh08-function-call-type-test --namespace uniform.self-hosting.sh09-body-effect-test --exact current-uniform-mixed-map-list-parameter-development-kernel --exact current-uniform-map-parameter-call-lowering-development-kernel --exact sh08-bare-map-parameter-development-kernel --exact body-mixed-map-list-parameter-development-kernel --fail-fast",
    :log "/tmp/uniform-pr650-99200-map-routes.log",
    :tests 4,
    :assertions 278,
@@ -105,9 +105,9 @@
   :lint {:exit 2, :warnings 189, :errors 0, :changed-line-warnings 0},
   :diff-check {:exit 0}},
  :superseded-production-paths
- ["bootstrap/gravity/p15_s23/emitter.gravity"
-  "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-  "bootstrap/gravity/src/gravity/effects.gravity"],
+ ["bootstrap/uniform/p15_s23/emitter.uform"
+  "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+  "bootstrap/uniform/src/uniform/effects.uform"],
  :current-port
  {:production-changed false,
   :route-controls
@@ -117,20 +117,20 @@
    :sh09-map-compatibility-positive-and-malformed-binding-rejection],
   :model-test-definitions 22,
   :reader-preflight-preserved
-  {:path "bootstrap/clojure/test/gravity/reader_host_oracle_test.clj",
+  {:path "bootstrap/clojure/test/uniform/reader_host_oracle_test.clj",
    :commit "fe0ab349ff67d7215a10eef766c5fd95c82b6d4f",
    :sha256
    "5a95e99e4b7710d2af890b6b3748d4d14a7a0ea8bfd7f8fd34913e8f48b0f767",
    :counted-in-pr650-paths false}},
  :kind :pr650-current-main-port,
  :route-control-paths
- ["bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"],
+ ["bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"],
  :inert-pmk-test-paths
- ["bootstrap/clojure/test/gravity/types/pmk_carrier_current_source_test.clj"
-  "bootstrap/clojure/test/gravity/types/pmk_carrier_main_source_test.clj"
-  "bootstrap/clojure/test/gravity/types/pmk_carrier_regression_test.clj"],
+ ["bootstrap/clojure/test/uniform/types/pmk_carrier_current_source_test.clj"
+  "bootstrap/clojure/test/uniform/types/pmk_carrier_main_source_test.clj"
+  "bootstrap/clojure/test/uniform/types/pmk_carrier_regression_test.clj"],
  :current-base
  {:commit "5fa103d2b384d36b3fc67a0d502f2212d0a225a8",
   :tree "56b99d048302548a6c73b5385798e62301fdc6fc"},
@@ -139,7 +139,7 @@
   :errors 0,
   :original-history-retained true,
   :exit 0,
-  :three-Gravity-owner-blobs-unchanged true,
+  :three-Uniform-owner-blobs-unchanged true,
   :tests 4,
   :source-tree "16a13f6b6b39f9aa0453faaeb1ed0eb949e770a5",
   :all-four-test-blobs-unchanged true,
@@ -193,9 +193,9 @@
   "specs/accounting-removal/parameter-source-composition/source_forms.clj"
   "specs/accounting-removal/parameter-source-composition/source_forms_test.clj"],
  :inert-model-paths
- ["bootstrap/clojure/test/gravity/types/private_map_cycle_test.clj"
-  "bootstrap/clojure/test/gravity/types/private_map_fact_test.clj"
-  "bootstrap/clojure/test/gravity/types/private_map_metadata_test.clj"
-  "bootstrap/clojure/test/gravity/types/private_map_parameter_test.clj"
-  "bootstrap/clojure/test/gravity/types/private_map_physical_test.clj"
-  "bootstrap/clojure/test/gravity/types/private_map_source_test.clj"]}
+ ["bootstrap/clojure/test/uniform/types/private_map_cycle_test.clj"
+  "bootstrap/clojure/test/uniform/types/private_map_fact_test.clj"
+  "bootstrap/clojure/test/uniform/types/private_map_metadata_test.clj"
+  "bootstrap/clojure/test/uniform/types/private_map_parameter_test.clj"
+  "bootstrap/clojure/test/uniform/types/private_map_physical_test.clj"
+  "bootstrap/clojure/test/uniform/types/private_map_source_test.clj"]}

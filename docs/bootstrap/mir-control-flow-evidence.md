@@ -8,8 +8,8 @@ The source base is main f485e117186084a5ab4a04358831f4f93e0dab0a, tree
 contain the unmerged effects or diagnostics candidates.
 
 Four existing native C11 algorithms move from
-bootstrap/clojure/src/gravity/bootstrap_impl/components/bootstrap-p15/00739-p15-s23-c11-mir-validate-terminator.clj
-into gravity.mir: validate-terminator!,
+bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00739-p15-s23-c11-mir-validate-terminator.clj
+into uniform.mir: validate-terminator!,
 validate-cfg!, valid-dominance-edge? and valid-terminator-use?. The stage
 consumes explicit require/terminator operations, key schema, checked-Core/MIR
 data, expected envelope/products, definitions, positions, join and optional
@@ -21,7 +21,7 @@ argument dominance dispatch. C11-BLOCK decisions belong to these rules; the
 existing require operation builds/throws diagnostics. Existing data-flow callers
 retain C11-DOMINANCE refusal decisions. Source/Core authentication, full MIR
 verification, certificates, construction tokens and publication remain outside
-this API. Gravity remains the semantic owner.
+this API. Uniform remains the semantic owner.
 
 ## Actual compilation and data evidence
 
@@ -33,9 +33,9 @@ later committed head or a source-authority bookend.
 
 Each spelling of the existing SH-12 branch/join fixture is actually compiled
 and executed through the existing Stage2 plan/runtime, as is the current
-Gravity C11 builder/verifier. The normalized fixture emits a four-block,
+Uniform C11 builder/verifier. The normalized fixture emits a four-block,
 five-operation MIR module with four data-flow edges and four terminator uses.
-The Gravity owner verifier returns passed. This executes real Gravity code
+The Uniform owner verifier returns passed. This executes real Uniform code
 and emits real MIR structure; the fixture's proof/status/identity labels are
 test data, not authenticated source/Core or admission evidence.
 
@@ -63,12 +63,12 @@ No compiler or source execution is retried for that inspection error.
 ## Checks and registration
 
 Focused pipeline tests pass 5 tests / 133 assertions. They cover actual paired
-Gravity fixture/builder/verifier execution, stage/wrapper equality, full CFG
+Uniform fixture/builder/verifier execution, stage/wrapper equality, full CFG
 and terminator refusal, missing definitions and forged use sites, wrong
 profile/source/effects/ordering, schema drift, and callback/arity interposition.
 Ownership passes 22 / 837, including forged/missing helper owner, namespace,
 consumer, test owner and registration counterexamples. Language passes 6 / 11.
-The exact EDN/JSON association registers gravity.mir / sh-mir / SH-12 with its
+The exact EDN/JSON association registers uniform.mir / sh-mir / SH-12 with its
 real Bootstrap fragment and standalone pipeline test. Primary component counts
 and the existing leaf catalog remain unchanged.
 

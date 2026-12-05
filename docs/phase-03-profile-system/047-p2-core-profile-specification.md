@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-The `:core` profile is the pure, portable Gravity subset shared by every other
+The `:core` profile is the pure, portable Uniform subset shared by every other
 profile. Code in `:core` expresses deterministic computation over typed values
 without host services, runtime assumptions, ambient authority, raw memory,
 threads, reflection, dynamic evaluation, IO, model calls, or target-specific
@@ -169,15 +169,15 @@ requested effect or capability, and the richer profile or boundary required.
 
 ## Rejected Designs
 
-Gravity rejects making `:core` a "small hosted runtime".
+Uniform rejects making `:core` a "small hosted runtime".
 
-Gravity rejects hidden allocation semantics that are observable in source.
+Uniform rejects hidden allocation semantics that are observable in source.
 
-Gravity rejects target-specific arithmetic or pointer behavior in `:core`.
+Uniform rejects target-specific arithmetic or pointer behavior in `:core`.
 
-Gravity rejects using `:core` as a way to bypass capability policy.
+Uniform rejects using `:core` as a way to bypass capability policy.
 
-Gravity rejects unsafe code in `:core`.
+Uniform rejects unsafe code in `:core`.
 
 ## Conformance Criteria
 

@@ -30,14 +30,14 @@ declaring that first example to be the whole domain.
 Resolve implementation locations through
 [development verification](../../docs/development-verification.md) and the
 [stage ownership table](../../docs/bootstrap/stage-owned-namespaces.md).
-Current `bootstrap/clojure/src/gravity/bootstrap_impl/components/` includes
+Current `bootstrap/clojure/src/uniform/bootstrap_impl/components/` includes
 foundation and platform-phase domain/schema/AI validators;
-`bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/` includes
+`bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/` includes
 specialized query/workflow/GPU lowering. Source presence and phase summaries
 are inspection leads, not proof of callable behavior. Preserve the separate
-`bootstrap/clojure/src/gravity/c12_domain_ir/` ownership and restrictions; do
+`bootstrap/clojure/src/uniform/c12_domain_ir/` ownership and restrictions; do
 not execute a held C12 transaction to refresh evidence. New temporary tooling
-is Clojure, with Gravity/Uniform remaining the destination language.
+is Clojure, with Uniform/Uniform remaining the destination language.
 
 Plan real accepted execution and contract-specific negatives, oracle/reference
 comparison, proof/certificate replay, source/generated mapping, taint/grant and
@@ -157,10 +157,10 @@ Actual provider/tool/memory and composed durable acceptance requires real
 applicable execution with its authorized credentials and policies. Held C12,
 native, provider, publication and other denied operations remain held.
 
-Existing [AI artifact assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00337-ai-agentic-source-artifact.clj)
-and [phase-11 validation](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/platform-phases/00336-p11-ai-validate.clj)
+Existing [AI artifact assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00337-ai-agentic-source-artifact.clj)
+and [phase-11 validation](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/platform-phases/00336-p11-ai-validate.clj)
 assemble fixed records and check metadata/status predicates. The
-[compiled-tooling validator](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00541-validate-stage0-compiled-ai-tooling.clj)
+[compiled-tooling validator](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00541-validate-stage0-compiled-ai-tooling.clj)
 also consumes supplied validation records. These are inspection leads, not
 general A1-A11 execution or eval evidence. Trace the selected real caller and
 place positive/negative fixtures beside its owning tests; retain actual source,
@@ -287,9 +287,9 @@ target is adopted by this plan. No held C12, native, live-provider or publicatio
 operation is run to prepare these criteria.
 
 For implementation inspection, the existing specialized
-[query/workflow assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/25345-specialized-lowering-workflow-and-query-backends.clj),
-[GPU assembly](../../bootstrap/clojure/src/gravity/bootstrap_impl/semantic_early/25345-specialized-lowering-gpu-and-hdl-backends.clj)
-and [Domain summaries](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/platform-phases/00322-p09-domain-summaries.clj)
+[query/workflow assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/25345-specialized-lowering-workflow-and-query-backends.clj),
+[GPU assembly](../../bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early/25345-specialized-lowering-gpu-and-hdl-backends.clj)
+and [Domain summaries](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/platform-phases/00322-p09-domain-summaries.clj)
 produce declared records and fixed examples. Their `:status :complete` fields
 do not establish general lowering, provider execution, convergence, device
 dispatch or an app bundle. Trace the actual selected caller using the stage
@@ -754,7 +754,7 @@ from the historical schema plan without replaying its 25 field operations:
 
 | Join | Existing Open criterion | Immutable normative inputs | Required current consumer |
 | --- | --- | --- | --- |
-| source-schema-projection | `schema/graphql-generation/full-source-interface` and `schema/artifact-validation/full-source-interface` | D2 source-schema exit gate and S9 artifact envelope | JSON Schema and typed `:gravity/artifact-schema` with exact source/compiler/profile/target/provider/checker identities and parity diagnostics |
+| source-schema-projection | `schema/graphql-generation/full-source-interface` and `schema/artifact-validation/full-source-interface` | D2 source-schema exit gate and S9 artifact envelope | JSON Schema and typed `:uniform/artifact-schema` with exact source/compiler/profile/target/provider/checker identities and parity diagnostics |
 | initial-configuration-loading | `schema/configuration-reload/full-source-interface` | S8 typed configuration/source policy | Validated provider input, deterministic precedence, redacted S8-INITIAL positive/negative fixtures before any S8-RELOAD claim |
 | hosted-runtime-source-map | existing schema criterion plus Runtime consumer | P4 hosted diagnostics and DOM6 source-map contract | Actual failure fixture joined to runtime version, host symbol, lowered artifact, origin chain and conditional-unavailable result |
 | types-schema-static-projection | `schema/graphql-generation/full-source-interface` plus Types | S1 expanded schema and current Types task `types/current-evidence-and-remaining-work/types2-check-declared-abstractions` | Static records/unions/optional/reference/recursive/refined projection with stale/constraint-loss rejection |

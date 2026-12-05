@@ -4,10 +4,10 @@
             [clojure.test :refer [deftest is run-tests]]))
 
 (binding [*command-line-args* nil]
-  (load-file "bootstrap/clojure/test/gravity/development_test_runner.clj"))
-(require '[gravity.development-test-runner :as runner])
+  (load-file "bootstrap/clojure/test/uniform/development_test_runner.clj"))
+(require '[uniform.development-test-runner :as runner])
 
-(def digest-ns "gravity.self-hosting.sh06-unmetered-resolution-test")
+(def digest-ns "uniform.self-hosting.sh06-unmetered-resolution-test")
 (def digest-var (str digest-ns "/digest-count-quota-is-gone-but-complete-ordered-requests-remain-required"))
 (def artifact-var (str digest-ns "/actual-current-source-artifact-retains-authentication-and-roundtrip"))
 

@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The math conformance plan turns the numeric and elementary-function design into
 deterministic fixtures, proof checks, certificate replay, cross-target reports,
-and negative tests. It verifies that Gravity math is explicit, artifacted, and
+and negative tests. It verifies that Uniform math is explicit, artifacted, and
 profile-aware from source expressions through EFIR, EML, certificates, runtime
 providers, optimization, and backend lowering.
 
@@ -57,7 +57,7 @@ providers, optimization, and backend lowering.
 ## Suite Manifest
 
 ```clojure
-{:artifact :gravity/math-conformance-suite
+{:artifact :uniform/math-conformance-suite
  :suite-id suite-hash
  :documents [:MATH1 :MATH2 :MATH3 :MATH4 :MATH5 :MATH6
              :MATH7 :MATH8 :MATH9 :MATH10]
@@ -209,7 +209,7 @@ model, and trust policy. Benchmark results are never correctness oracles.
  :profile :native
  :target :x86_64-linux
  :compiler compiler-hash
- :provider :gravity.poly
+ :provider :uniform.poly
  :artifacts {:efir graph-hash
              :certificate cert-hash
              :floating-manifest manifest-hash
@@ -280,15 +280,15 @@ span, profile, target, mode, provider, artifact id, oracle id, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects math conformance that tests only final numeric outputs.
+Uniform rejects math conformance that tests only final numeric outputs.
 
-Gravity rejects certificate acceptance without replay fixtures.
+Uniform rejects certificate acceptance without replay fixtures.
 
-Gravity rejects provider conformance without exceptional-value cases.
+Uniform rejects provider conformance without exceptional-value cases.
 
-Gravity rejects benchmark results as correctness evidence.
+Uniform rejects benchmark results as correctness evidence.
 
-Gravity rejects target coverage that hides unsupported combinations.
+Uniform rejects target coverage that hides unsupported combinations.
 
 ## Conformance Criteria
 

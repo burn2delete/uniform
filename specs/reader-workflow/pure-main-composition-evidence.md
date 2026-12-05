@@ -26,7 +26,7 @@ raw Reader/source checks and fresh pure comparison. The constructor, host walk,
 result verifier, helper selection and leaf dependencies are byte-conserved
 from corrected source `29e272ea`. No actual normal run is inferred.
 
-Integrated `gravity.syntax/current-reader-identity-view` returns the complete
+Integrated `uniform.syntax/current-reader-identity-view` returns the complete
 artifact in its existing no-projection and already-projected cases, conserving
 an attached companion without asserting sealed admission. The artifact-view
 function instead builds a whitelist with `select-keys`: a supplied pure
@@ -36,7 +36,7 @@ the new opt-in policy or its companion as a sealed product.
 
 Two minimal boundary corrections make that distinction explicit:
 
-- `gravity.syntax/reader-artifact-view` rejects the presence of
+- `uniform.syntax/reader-artifact-view` rejects the presence of
   `:pure-extension-results` with `C2-HASH` and
   `:missing-fields [:authenticated-pure-extension-results]` before projection.
   The ordinary view still forwards its opaque internal Reader reverification
@@ -59,10 +59,10 @@ selection correction and their historical evidence remain conserved.
 
 ## Focused source/interface controls
 
-`gravity.reader.composition-test` reads exact named source bodies as DATA and
+`uniform.reader.composition-test` reads exact named source bodies as DATA and
 evaluates only the artifact/identity view bodies with synthetic operation
 ports, plus the exact added precomputed-field predicate. It does not load
-`gravity.syntax`, Bootstrap or a test runner that constructs real products.
+`uniform.syntax`, Bootstrap or a test runner that constructs real products.
 It covers:
 
 - Standard field projection and exact opaque reverification argument forwarding.
@@ -73,13 +73,13 @@ It covers:
 - A behavioral mutant removing the new view guard, reproducing the silent drop.
 
 These port/predicate controls do not execute the complete precomputed verifier,
-genuine Reader, Gravity compiler, fixture program, provider or native index.
+genuine Reader, Uniform compiler, fixture program, provider or native index.
 An initial extra parenthesis in the new test prevented source loading; it was
 corrected before the passing run and supplies no behavioral evidence.
 
 ```sh
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote gravity.reader.composition-test)) (let [r (clojure.test/run-tests (quote gravity.reader.composition-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
-clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e '(require (quote uniform.reader.composition-test)) (let [r (clojure.test/run-tests (quote uniform.reader.composition-test))] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))'
+clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 git diff --check
 ```
 
@@ -109,9 +109,9 @@ The following exact blobs remain unchanged and supply the narrow reuse basis:
 
 | Source | SHA256 |
 | --- | --- |
-| `gravity/reader/dispatch.clj` | `1f21df8be39f353b60c95cdae341956b40bb0b0e8e19cd2940edffb61dcbf93e` |
-| `gravity/c2_artifact_identity/canonical.clj` | `0cef0a0d75e250caa512200ef1a1c2f34b0acaade6f9587b81dc3fa5a18a2db2` |
-| `gravity/digest.clj` | `084986ba48fc07b0215c64fbbc3474dbfcdcba5df0de6ff9a87d3b1ab52ae948` |
+| `uniform/reader/dispatch.clj` | `1f21df8be39f353b60c95cdae341956b40bb0b0e8e19cd2940edffb61dcbf93e` |
+| `uniform/c2_artifact_identity/canonical.clj` | `0cef0a0d75e250caa512200ef1a1c2f34b0acaade6f9587b81dc3fa5a18a2db2` |
+| `uniform/digest.clj` | `084986ba48fc07b0215c64fbbc3474dbfcdcba5df0de6ff9a87d3b1ab52ae948` |
 
 Paths above are under `bootstrap/clojure/src/`. New view guards are outside
 that leaf's dependency chain and receive only the new modeled source checks.

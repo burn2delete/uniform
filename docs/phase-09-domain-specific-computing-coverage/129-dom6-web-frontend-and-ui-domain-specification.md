@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover web frontend and UI slices normally
+This domain proves that Uniform can cover web frontend and UI slices normally
 written in JavaScript, TypeScript, JSX/TSX, Elm, ClojureScript, Svelte, Vue, or
 framework-specific DSLs.
 
@@ -27,7 +27,7 @@ modules, and UI conformance tests under the `:hosted` profile.
 - Generated API clients must track schema version and drift from server
   artifacts.
 - Package imports require typed wrappers or opaque foreign boundaries.
-- Source maps must connect browser diagnostics to Gravity source and generated
+- Source maps must connect browser diagnostics to Uniform source and generated
   UI artifacts.
 
 ## Dependencies
@@ -67,7 +67,7 @@ modules, and UI conformance tests under the `:hosted` profile.
 
 ## Replacement Scope
 
-Gravity should replace frontend slices for:
+Uniform should replace frontend slices for:
 
 - components and route views,
 - state and event handlers,
@@ -85,7 +85,7 @@ adapters.
 
 The first complete slice is a ticket-list page:
 
-- Gravity source declares `Ticket` schema, route, component props, and network
+- Uniform source declares `Ticket` schema, route, component props, and network
   effect.
 - Compiler validates fetch capability, taint, and rendering sinks.
 - JS/TS backend emits bundle and declarations.
@@ -111,15 +111,15 @@ schema id, taint category, package id when relevant, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient browser globals.
+Uniform rejects ambient browser globals.
 
-Gravity rejects unsafe HTML or script sinks for tainted values.
+Uniform rejects unsafe HTML or script sinks for tainted values.
 
-Gravity rejects API clients without schema drift detection.
+Uniform rejects API clients without schema drift detection.
 
-Gravity rejects TypeScript-only safety for untrusted runtime data.
+Uniform rejects TypeScript-only safety for untrusted runtime data.
 
-Gravity rejects package imports as safe without typed boundaries.
+Uniform rejects package imports as safe without typed boundaries.
 
 ## Conformance Criteria
 

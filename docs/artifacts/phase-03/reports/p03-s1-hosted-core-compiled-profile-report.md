@@ -29,35 +29,35 @@ self-hosting.
 
 ## Accepted Fixture
 
-- `bootstrap/clojure/fixtures/accepted/core-app.gravity`
+- `bootstrap/clojure/fixtures/accepted/core-app.uform`
 
 Capability command:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-profile bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
 Expected artifact kind:
 
 ```text
-:gravity/stage0-hosted-core-compiled-profile-proof
+:uniform/stage0-hosted-core-compiled-profile-proof
 ```
 
 Accepted output recorded in the artifact:
 
 ```text
 core-app
-gravity:19:2
+uniform:19:2
 (:ok 19)
 ```
 
 ## Rejected Fixtures
 
-- `bootstrap/clojure/fixtures/rejected/core-app-profile-effect.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-profile-effect.uform`
   rejects hosted stdout without `:io/write` using `P4-HOST-EFFECT`.
-- `bootstrap/clojure/fixtures/rejected/core-app-profile-capability.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-profile-capability.uform`
   rejects hosted stdout without `:io/stdout` using `P4-HOST-CAPABILITY`.
-- `bootstrap/clojure/fixtures/rejected/core-app-profile-runtime.gravity`
+- `bootstrap/clojure/fixtures/rejected/core-app-profile-runtime.uform`
   rejects a non-hosted executable profile using `P1-RUNTIME`.
 
 ## Artifact
@@ -100,9 +100,9 @@ Ran 142 tests containing 8494 assertions.
 Direct rejected probes:
 
 ```bash
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-effect.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-capability.gravity
-clojure -M:gravity run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-runtime.gravity
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-effect.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-capability.uform
+clojure -M:uniform run-compiled bootstrap/clojure/fixtures/rejected/core-app-profile-runtime.uform
 ```
 
 The probes emit `P4-HOST-EFFECT`, `P4-HOST-CAPABILITY`, and `P1-RUNTIME`.

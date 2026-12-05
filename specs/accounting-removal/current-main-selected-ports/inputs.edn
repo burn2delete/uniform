@@ -1,4 +1,4 @@
-{:schema :gravity/current-main-selected-ports-inputs-v1
+{:schema :uniform/current-main-selected-ports-inputs-v1
  :base {:commit "285dfe747a5f47e118fdacf6c8d9138277f89165"
         :tree "b4c715d095323f9f1b6a11a15d4fd158751c1a57"
         :verification :actual-GitHub-main-commit-API}

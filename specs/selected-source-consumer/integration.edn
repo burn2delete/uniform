@@ -11,7 +11,7 @@
   :unchanged-main-causal-kernel-sha256 "6365e48cc889349419e450eb58563ba8aca9f698e9c7f9fe7be56304378163f0"
   :earlier-records ["evidence.edn" "reconciliation.edn"]
   :excluded-inherited-implementation-paths 14
-  :production-and-Gravity-source :identical-to-base
+  :production-and-Uniform-source :identical-to-base
   :source-pins-load-order-and-authentication-policy :identical-to-base
   :documentation :clarified-historical-PR544-versus-controls-only-integration}
  :governing-contracts ["C3" "C5" "D1" "D8" "D9" "docs/end-to-end-contracts.md"]

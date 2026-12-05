@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can build compiler and language tooling slices
+This domain proves that Uniform can build compiler and language tooling slices
 normally written in OCaml, Haskell, Rust, C++, Java, TypeScript, Lisp, or
 tool-specific DSLs.
 
@@ -64,7 +64,7 @@ plugin APIs, and self-hosting support under the `:meta` profile.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - macro and syntax tools,
 - formatter/linter passes,
@@ -80,7 +80,7 @@ External editor protocols remain IO/provider boundaries.
 
 The first complete slice is a MIR optimization pass:
 
-- Gravity source declares pass input, output, preserved facts, invalidations,
+- Uniform source declares pass input, output, preserved facts, invalidations,
   and diagnostics.
 - Compiler plugin API checks effects and capabilities.
 - Pass fixture verifies semantic equivalence and metadata preservation.
@@ -105,16 +105,16 @@ effect, capability, missing evidence, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects compiler passes that drop required metadata.
+Uniform rejects compiler passes that drop required metadata.
 
-Gravity rejects plugins with undeclared build or runtime effects.
+Uniform rejects plugins with undeclared build or runtime effects.
 
-Gravity rejects generated code that bypasses normal checks.
+Uniform rejects generated code that bypasses normal checks.
 
-Gravity rejects non-hygienic macros without explicit unsafe/generated-origin
+Uniform rejects non-hygienic macros without explicit unsafe/generated-origin
 records.
 
-Gravity rejects self-hosting claims without bootstrap provenance.
+Uniform rejects self-hosting claims without bootstrap provenance.
 
 ## Conformance Criteria
 

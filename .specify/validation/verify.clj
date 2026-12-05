@@ -1,7 +1,7 @@
 (require '[clojure.java.io :as io]
          '[clojure.java.shell :as shell]
          '[clojure.string :as str]
-         '[gravity.tooling.strict-json :as json])
+         '[uniform.tooling.strict-json :as json])
 (import '[java.nio.file Files]
         '[java.nio.file.attribute FileAttribute])
 

@@ -18,17 +18,17 @@ Status: complete for the Clojure stage0 minimal-native and memory runtime bounda
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r3-*.gravity` fixtures
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r5-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r3-*.uform` fixtures
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r5-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-t02-minimal-native-memory-proof.edn`
 
 ## Accepted Capability
 
-`clojure -M:gravity runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity`
-emits `:gravity/stage0-minimal-native-memory-runtime-artifact` for `P08-T02`.
+`clojure -M:uniform runtime-minimal-native bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform`
+emits `:uniform/stage0-minimal-native-memory-runtime-artifact` for `P08-T02`.
 
 The artifact records:
 

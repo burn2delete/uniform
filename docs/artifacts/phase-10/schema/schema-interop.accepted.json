@@ -306,7 +306,7 @@
       "schema_hash": "sha256:ticket-classification-v2",
       "schema_id": "TicketClassification",
       "schema_version": 2,
-      "source_map": "OpenAPI operation maps to Gravity route source",
+      "source_map": "OpenAPI operation maps to Uniform route source",
       "taint_boundary": "HTTP input stays Tainted/UserInput until request validator success",
       "typed_client": "TicketClassificationOpenAPIClient/v2"
     },
@@ -517,11 +517,11 @@
     "schema_hash": "sha256:ticket-classification-v2",
     "schema_id": "TicketClassification",
     "schema_version": 2,
-    "source_map": "OpenAPI operation maps to Gravity route source",
+    "source_map": "OpenAPI operation maps to Uniform route source",
     "taint_boundary": "HTTP input stays Tainted/UserInput until request validator success",
     "typed_client": "TicketClassificationOpenAPIClient/v2"
   },
-  "package": "gravity.phase10.schema",
+  "package": "uniform.phase10.schema",
   "phase": "10",
   "serialization_fixture": {
     "canonicalization_mode": ":noncanonical-json-with-canonical-option",

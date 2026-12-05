@@ -1,7 +1,7 @@
 # Checked-core match structure and guard coherence
 
 This slice moves the existing match guard, clause, branch-tree, pattern-record,
-pattern-graph, group and aggregate coherence bodies into gravity.checked-core.
+pattern-graph, group and aggregate coherence bodies into uniform.checked-core.
 D1, D2, D3, D9, L2, L7, C1, C5, C6, C15, BOOT8 and TEST2 govern it.
 Inputs are owner-validated native Core node, branch, pattern, skeleton and
 reference records, explicit descriptor-key configuration and identity-shape
@@ -15,7 +15,7 @@ branch lexical binding/use joins, source identities and pending legality facts.
 It does not prove Boolean guard result types, exhaustiveness, narrowing, effect/
 profile/capability legality, ownership, safety or actual runtime branch selection.
 The pattern-graph helper checks its existing root/child-slot relationships, not
-general graph validity. Gravity retains actual lowering semantics. Bootstrap
+general graph validity. Uniform retains actual lowering semantics. Bootstrap
 retains authoritative verification and scoped proof lifetime.
 
 Acceptance requires actual current paired Reader/C5/Core guarded-match output,
@@ -41,7 +41,7 @@ The stage imports no Bootstrap namespace or authority service.
 
 All nine bodies and original arities are conserved after introducing the explicit
 operation/configuration bindings. Unselected component/stage definitions,
-existing operation ports, historical Core pins/source contracts, Gravity Core
+existing operation ports, historical Core pins/source contracts, Uniform Core
 and shared CI files remain unchanged. Direct stage/test lint reports zero
 errors or warnings. Cold loading exposes 67 public APIs without Bootstrap.
 Focused tests pass 3 / 150: exact guard source/control fields, guard child slots,
@@ -56,12 +56,12 @@ current Reader/C5/Core completion-match-binding-guards fixtures. Each emits
 12 Core nodes, three branches, seven pattern records and two guards, with
 passing template and resolved replay reports. Candidate identity is
 `sha256:b542c160d71d0b3ae390a7efc49f1c653c89a28bafacbde0ae25b827ad78ac33`.
-The .gravity provenance binding is
+The .uform provenance binding is
 `sha256:1e44639d52a89d4b1cbaa86248b3aa7483c414affa11c886755f43bb2e043806`;
 the .qst binding is
 `sha256:35dc92ba3385ccc77cb2e6b85536f8815fcbedf6309cdf6e277eddd7e88d758f`.
 Changing an emitted guard's on-false action to branch-body makes the structural
-predicate false. The actual Gravity sh07-verify-core-resolved semantic kernel
+predicate false. The actual Uniform sh07-verify-core-resolved semantic kernel
 rejects the correspondingly tampered resolved Core with status:rejected and
 C6-VERIFY. This is current semantic execution, not owner admission, actual guard
 runtime execution or a denied historical path. Both baseline and post-extraction

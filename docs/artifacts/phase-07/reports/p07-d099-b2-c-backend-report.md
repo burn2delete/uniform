@@ -10,14 +10,14 @@ Status: complete (stage0 B2 C backend document coverage)
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity`
-- `bootstrap/clojure/fixtures/rejected/backend-b2-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform`
+- `bootstrap/clojure/fixtures/rejected/backend-b2-*.uform`
 - `docs/artifacts/phase-07/backend/stage0-p07-d099-b2-c-backend-proof.edn`
 
 The `backend-b2-c-document` command emits
-`:gravity/stage0-b2-c-backend-document-artifact` from the current P07-T02
+`:uniform/stage0-b2-c-backend-document-artifact` from the current P07-T02
 native lowering artifact. It records B2 C dialect selection, C source/header
 records, runtime-helper legality, ABI/layout pinning, pointer and numeric
 lowering facts, FFI/MMIO records, source/debug map preservation, B2 diagnostics,
@@ -26,13 +26,13 @@ document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity backend-b2-c-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.gravity
+clojure -M:uniform backend-b2-c-document bootstrap/clojure/fixtures/accepted/backend-native-lowering.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-b2-c-backend-document-artifact,
+{:kind :uniform/stage0-b2-c-backend-document-artifact,
  :task "P07-D099",
  :artifact-id "sha256:95c3576c4e8697b6899e57612062f36fed9b66f3fe5e5d7791e16fdc24baf538",
  :document-set ["B2"],
@@ -49,7 +49,7 @@ sha256:d252d168c93dc759d97b75afbcf44724d7db09237d11a57a4c24fbdfb09d3426
 ```
 
 ```text
-cc -std=c11 -fno-strict-aliasing -fsyntax-only /tmp/gravity-p07-b2.c
+cc -std=c11 -fno-strict-aliasing -fsyntax-only /tmp/uniform-p07-b2.c
 passed
 ```
 

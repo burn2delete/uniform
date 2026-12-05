@@ -66,13 +66,13 @@ Read the owning spec/plan/task/evidence, `.specify/README.md`, constitution,
 semantic naming, repository instructions, development verification and the
 GOV10/GOV1/GOV2/GOV4, PKG4/5/9 and D0/D1/D2/D3/D6/D8/D9 contracts.
 Passive source reads confirm the historical `p17-artifact-values` catalog and
-the supplied-status policy consumer `gravity.package/decide-policy` remain
+the supplied-status policy consumer `uniform.package/decide-policy` remain
 separate from this producer. Neither existing implementation was edited.
 
 Initially appended the
 [carrier contract](tasks.md#version-bound-yank-proposal-carrier) to plan.md
-before authoring pure `gravity.evolution.yank-proposals/propose-yank` and
-`gravity.evolution.yank-proposals-test`. The output binds the supplied exact
+before authoring pure `uniform.evolution.yank-proposals/propose-yank` and
+`uniform.evolution.yank-proposals-test`. The output binds the supplied exact
 package/registry/version, content/provenance references, accountable owner,
 reason, replacement guidance, ordinary resolution declaration and complete
 retained release/history data. It always constructs a proposed, non-admitting
@@ -97,10 +97,10 @@ Proposed controller argument vectors, all unrun here (first element is the
 executable):
 
 ```clojure
-["clojure" "-M:dev-test" "--namespace" "gravity.evolution.yank-proposals-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.evolution.yank-proposals-test"]
 ["clojure" "-M" "tools/acceptance_dependencies_test.clj"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 
@@ -196,10 +196,10 @@ ran. All checks below are proposed controller argument vectors, unrun here;
 ready means authored for native controller verification, not passing checks:
 
 ```clojure
-["clojure" "-M:dev-test" "--namespace" "gravity.evolution.yank-proposals-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.evolution.yank-proposals-test"]
 ["clojure" "-M" "tools/acceptance_dependencies_test.clj"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 
@@ -259,10 +259,10 @@ restriction on authored readiness. Proposed controller argument vectors below
 remain unrun here; no exit code or passing check is claimed:
 
 ```clojure
-["clojure" "-M:dev-test" "--namespace" "gravity.evolution.yank-proposals-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.evolution.yank-proposals-test"]
 ["clojure" "-M" "tools/acceptance_dependencies_test.clj"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 
@@ -315,10 +315,10 @@ or transferred. No new refused action occurred. Ready means authored for native
 controller checking; all following argument vectors remain unrun here:
 
 ```clojure
-["clojure" "-M:dev-test" "--namespace" "gravity.evolution.yank-proposals-test"]
+["clojure" "-M:dev-test" "--namespace" "uniform.evolution.yank-proposals-test"]
 ["clojure" "-M" "tools/acceptance_dependencies_test.clj"]
-["clojure" "-M:test" "--namespace" "gravity.self-hosting.sh01-language-boundary-test"]
-["clojure" "-M" "tools/validate_gravity_docs.clj"]
+["clojure" "-M:test" "--namespace" "uniform.self-hosting.sh01-language-boundary-test"]
+["clojure" "-M" "tools/validate_uniform_docs.clj"]
 ["clojure" "-M" "tools/validate_full_language_roadmap.clj"]
 ```
 

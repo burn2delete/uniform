@@ -5,7 +5,7 @@ Agent: Codex
 Task: `P02-D035`
 Status: complete (stage0 SAFE6 capability)
 
-SAFE6 is covered by `bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity`
+SAFE6 is covered by `bootstrap/clojure/fixtures/accepted/unsafe-audit.uform`
 and `docs/artifacts/phase-02/unsafe-audit/stage0-safe6-document-coverage-proof.edn`.
 The stage0 artifact records unsafe island metadata, safe wrapper linkage,
 operation inventory, review status, invariant/proof links, generated unsafe

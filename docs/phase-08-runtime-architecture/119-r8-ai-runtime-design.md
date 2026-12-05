@@ -34,7 +34,7 @@ tool results, and model output cannot create authority.
   and secret-bearing tools require explicit human-review policy.
 - Replay-required workflow segments must use recorded model/tool outputs rather
   than issuing live calls.
-- Generated Gravity code must pass compiler checks before execution.
+- Generated Uniform code must pass compiler checks before execution.
 
 ## Dependencies
 
@@ -64,7 +64,7 @@ tool results, and model output cannot create authority.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/ai-runtime
+{:artifact :uniform/ai-runtime
  :family :ai
  :agent :support-agent
  :services #{:ai/model-call :ai/tool-call :ai/memory :ai/policy
@@ -155,15 +155,15 @@ human-review requirement, replay mode, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects prompts as authority boundaries.
+Uniform rejects prompts as authority boundaries.
 
-Gravity rejects implicit model and tool grants.
+Uniform rejects implicit model and tool grants.
 
-Gravity rejects model output as trusted data without validation.
+Uniform rejects model output as trusted data without validation.
 
-Gravity rejects exposing secrets to prompts, tools, logs, or memory by default.
+Uniform rejects exposing secrets to prompts, tools, logs, or memory by default.
 
-Gravity rejects live model/tool calls during deterministic replay.
+Uniform rejects live model/tool calls during deterministic replay.
 
 ## Conformance Criteria
 

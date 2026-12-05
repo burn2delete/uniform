@@ -1,10 +1,10 @@
-# Final Gravity Document Sequence
+# Final Uniform Document Sequence
 
-This inventory is transcribed from the final sequence in `Gravity Lisp Design.pdf`.
+This inventory is transcribed from the final sequence in `Uniform Lisp Design.pdf`.
 
 | Seq | ID | Phase | Document |
 | ---: | --- | --- | --- |
-| 1 | `D0` | 0 - Foundation and Thesis | [Gravity Vision & Design Thesis](phase-00-foundation-and-thesis/001-d0-gravity-vision-and-design-thesis.md) |
+| 1 | `D0` | 0 - Foundation and Thesis | [Uniform Vision & Design Thesis](phase-00-foundation-and-thesis/001-d0-uniform-vision-and-design-thesis.md) |
 | 2 | `D1` | 0 - Foundation and Thesis | [System Architecture Overview](phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md) |
 | 3 | `D2` | 0 - Foundation and Thesis | [Implementation Roadmap & Milestones](phase-00-foundation-and-thesis/003-d2-implementation-roadmap-and-milestones.md) |
 | 4 | `D3` | 0 - Foundation and Thesis | [Terminology & Concept Model](phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md) |
@@ -33,7 +33,7 @@ This inventory is transcribed from the final sequence in `Gravity Lisp Design.pd
 | 27 | `L17` | 1 - Core Language | [Alternative Type System Contract](phase-01-core-language/027-l17-alternative-type-system-contract.md) |
 | 28 | `L18` | 1 - Core Language | [Alternative Memory Model Contract](phase-01-core-language/028-l18-alternative-memory-model-contract.md) |
 | 29 | `L19` | 1 - Core Language | [Language Interoperability & Migration Specification](phase-01-core-language/029-l19-language-interoperability-and-migration-specification.md) |
-| 30 | `SAFE1` | 2 - Safety | [Safe Gravity Semantics](phase-02-safety/030-safe1-safe-gravity-semantics.md) |
+| 30 | `SAFE1` | 2 - Safety | [Safe Uniform Semantics](phase-02-safety/030-safe1-safe-uniform-semantics.md) |
 | 31 | `SAFE2` | 2 - Safety | [Memory Safety Model](phase-02-safety/031-safe2-memory-safety-model.md) |
 | 32 | `SAFE3` | 2 - Safety | [Ownership, Borrowing & Lifetimes](phase-02-safety/032-safe3-ownership-borrowing-and-lifetimes.md) |
 | 33 | `SAFE4` | 2 - Safety | [Region and Arena Safety](phase-02-safety/033-safe4-region-and-arena-safety.md) |
@@ -93,7 +93,7 @@ This inventory is transcribed from the final sequence in `Gravity Lisp Design.pd
 | 87 | `C8` | 6 - Compiler Architecture | [Effect Checker Design](phase-06-compiler-architecture/087-c8-effect-checker-design.md) |
 | 88 | `C9` | 6 - Compiler Architecture | [Ownership, Lifetime and Region Checker Design](phase-06-compiler-architecture/088-c9-ownership-lifetime-and-region-checker-design.md) |
 | 89 | `C10` | 6 - Compiler Architecture | [Safety Analysis Pipeline Design](phase-06-compiler-architecture/089-c10-safety-analysis-pipeline-design.md) |
-| 90 | `C11` | 6 - Compiler Architecture | [Gravity MIR Specification](phase-06-compiler-architecture/090-c11-gravity-mir-specification.md) |
+| 90 | `C11` | 6 - Compiler Architecture | [Uniform MIR Specification](phase-06-compiler-architecture/090-c11-uniform-mir-specification.md) |
 | 91 | `C12` | 6 - Compiler Architecture | [Domain IR Architecture](phase-06-compiler-architecture/091-c12-domain-ir-architecture.md) |
 | 92 | `C13` | 6 - Compiler Architecture | [MIR Optimization Passes Design](phase-06-compiler-architecture/092-c13-mir-optimization-passes-design.md) |
 | 93 | `C14` | 6 - Compiler Architecture | [Target Lowering Architecture](phase-06-compiler-architecture/093-c14-target-lowering-architecture.md) |
@@ -209,7 +209,7 @@ This inventory is transcribed from the final sequence in `Gravity Lisp Design.pd
 | 203 | `BOOT1` | 15 - Bootstrap and Self-Hosting | [Bootstrap Strategy](phase-15-bootstrap-and-self-hosting/203-boot1-bootstrap-strategy.md) |
 | 204 | `BOOT2` | 15 - Bootstrap and Self-Hosting | [Seed Compiler Design](phase-15-bootstrap-and-self-hosting/204-boot2-seed-compiler-design.md) |
 | 205 | `BOOT3` | 15 - Bootstrap and Self-Hosting | [Self-Hosted Compiler Plan](phase-15-bootstrap-and-self-hosting/205-boot3-self-hosted-compiler-plan.md) |
-| 206 | `BOOT4` | 15 - Bootstrap and Self-Hosting | [Compiler-in-Gravity Coding Standard](phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-gravity-coding-standard.md) |
+| 206 | `BOOT4` | 15 - Bootstrap and Self-Hosting | [Compiler-in-Uniform Coding Standard](phase-15-bootstrap-and-self-hosting/206-boot4-compiler-in-uniform-coding-standard.md) |
 | 207 | `BOOT5` | 15 - Bootstrap and Self-Hosting | [Stage Compatibility Matrix](phase-15-bootstrap-and-self-hosting/207-boot5-stage-compatibility-matrix.md) |
 | 208 | `BOOT6` | 15 - Bootstrap and Self-Hosting | [Trusting Trust and Reproducible Bootstrap Plan](phase-15-bootstrap-and-self-hosting/208-boot6-trusting-trust-and-reproducible-bootstrap-plan.md) |
 | 209 | `BOOT7` | 15 - Bootstrap and Self-Hosting | [Self-Hosting Validation and Equivalence Plan](phase-15-bootstrap-and-self-hosting/209-boot7-self-hosting-validation-and-equivalence-plan.md) |

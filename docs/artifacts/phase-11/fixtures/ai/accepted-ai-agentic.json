@@ -1,6 +1,6 @@
 {
   "kind": "ai-agentic-input",
-  "package": "gravity.phase11.ai",
+  "package": "uniform.phase11.ai",
   "module": "ai-agentic-smoke",
   "ai_program_manifest": {
     "document": "A1",
@@ -94,7 +94,7 @@
       "max_output_tokens": 4096
     },
     "structured_output": ":provider-and-runtime",
-    "tool_call_mode": ":gravity-mediated",
+    "tool_call_mode": ":uniform-mediated",
     "replay_policy": ":record-output-hash-and-validation",
     "retention_policy": ":no-provider-training",
     "budget": {

@@ -17,7 +17,7 @@ runner does not support that argument combination.
 The two focused vars are executed together in one direct Clojure test context:
 
 ```text
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'gravity.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'gravity.self-hosting.sh07-try-catch-test/sh07-b8-shared-verification-report-parity-is-lightweight #'gravity.self-hosting.sh07-try-catch-test/sh07-b8-verification-session-integrity-concurrency-and-teardown-are-lightweight]) (let [r @clojure.test/*report-counters*] (println (pr-str r)) (when (pos? (+ (:fail r) (:error r))) (System/exit 1))))"
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'uniform.self-hosting.sh07-try-catch-test) (binding [clojure.test/*report-counters* (ref clojure.test/*initial-report-counters*)] (clojure.test/test-vars [#'uniform.self-hosting.sh07-try-catch-test/sh07-b8-shared-verification-report-parity-is-lightweight #'uniform.self-hosting.sh07-try-catch-test/sh07-b8-verification-session-integrity-concurrency-and-teardown-are-lightweight]) (let [r @clojure.test/*report-counters*] (println (pr-str r)) (when (pos? (+ (:fail r) (:error r))) (System/exit 1))))"
 ```
 
 This exits 0 and reports 2 tests, 18 passing assertions, 0 failures, and 0

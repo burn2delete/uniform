@@ -21,14 +21,14 @@ SHA-256 values were checked before and after every phase.
 
 | Source | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `bootstrap/gravity/src/gravity/resolution.gravity` | 94395 | `6243c361dc86902e40965c1fcbeabaadea7d898b587d8ba987842b3c8c28b408` |
-| `bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity` | 55315 | `def0be3cab408079b0520539f2d572905da9c938e0b86017a80c462e8ba63656` |
-| `bootstrap/gravity/src/gravity/bootstrap/reader.gravity` | 231576 | `d61a4224b6928b80d66c0f99e3a26f58ed8daa171d088bcecef0062c8913d146` |
-| `bootstrap/gravity/src/gravity/bootstrap/syntax.gravity` | 81241 | `afcab42f39743e1609657e389ee478a79f8e98cabcc6fe331c2168106e584553` |
-| `bootstrap/gravity/src/gravity/macro.gravity` | 56488 | `19fe589efb27228b8788347439381b61c907a7b6a562a2a3ac3f7256ae77e549` |
-| `bootstrap/gravity/src/gravity/checked_core.gravity` | 503426 | `455f2d496e410ba8c5f4d17b2e4e558c6fb62306b614a6b9643107c8e1c82770` |
-| `bootstrap/gravity/p15_s23/compiler.gravity` | 128447 | `be4ba46088d413322ba5cf86156bb22bb79aeb7bec1fcf3899d8b081019ef854` |
-| `bootstrap/gravity/p15_s23/emitter.gravity` | 1670330 | `23d49699bf187d56714257f88056bc0805ed158c4a76e7ea85af660c41d39d9c` |
+| `bootstrap/uniform/src/uniform/resolution.uform` | 94395 | `6243c361dc86902e40965c1fcbeabaadea7d898b587d8ba987842b3c8c28b408` |
+| `bootstrap/uniform/src/uniform/compiler/authenticated_envelope.uform` | 55315 | `def0be3cab408079b0520539f2d572905da9c938e0b86017a80c462e8ba63656` |
+| `bootstrap/uniform/src/uniform/bootstrap/reader.uform` | 231576 | `d61a4224b6928b80d66c0f99e3a26f58ed8daa171d088bcecef0062c8913d146` |
+| `bootstrap/uniform/src/uniform/bootstrap/syntax.uform` | 81241 | `afcab42f39743e1609657e389ee478a79f8e98cabcc6fe331c2168106e584553` |
+| `bootstrap/uniform/src/uniform/macro.uform` | 56488 | `19fe589efb27228b8788347439381b61c907a7b6a562a2a3ac3f7256ae77e549` |
+| `bootstrap/uniform/src/uniform/checked_core.uform` | 503426 | `455f2d496e410ba8c5f4d17b2e4e558c6fb62306b614a6b9643107c8e1c82770` |
+| `bootstrap/uniform/p15_s23/compiler.uform` | 128447 | `be4ba46088d413322ba5cf86156bb22bb79aeb7bec1fcf3899d8b081019ef854` |
+| `bootstrap/uniform/p15_s23/emitter.uform` | 1670330 | `23d49699bf187d56714257f88056bc0805ed158c4a76e7ea85af660c41d39d9c` |
 
 The subject contains 114 top-level forms: namespace, 111 functions and two DATA
 definitions, with five exports and no module imports or qualified live calls.
@@ -113,7 +113,7 @@ Observed 2026-10-26 after preparing this four-file package:
 
 - Local Clojure artifact/link check passed: four required ASCII artifacts,
   15 relative file/heading links; missing-file and missing-heading controls rejected.
-- `tools/validate_gravity_docs.clj` passed: 240 docs and 19 phase indexes.
+- `tools/validate_uniform_docs.clj` passed: 240 docs and 19 phase indexes.
 - `tools/validate_full_language_roadmap.clj` passed.
 - `git diff --check` passed.
 

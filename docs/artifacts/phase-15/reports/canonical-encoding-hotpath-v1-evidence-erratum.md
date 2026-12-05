@@ -11,18 +11,18 @@ compiler, canonicalization, test, or governance behavior.
 The terminal lifecycle record states that this command passed:
 
 ```text
-clojure -M:test --namespace gravity.c2-artifact-identity-test
+clojure -M:test --namespace uniform.c2-artifact-identity-test
 ```
 
 Exact replay exits 1 before executing the tests because the SH-01 test runner
-does not own the standalone `gravity.c2-artifact-identity-test` namespace.
+does not own the standalone `uniform.c2-artifact-identity-test` namespace.
 The stable rejection is `Requested test namespace is not owned by this
 runner`.
 
 ## Correct replay
 
 ```text
-clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'gravity.c2-artifact-identity-test) (let [r (clojure.test/run-tests 'gravity.c2-artifact-identity-test)] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
+clojure -Sdeps '{:paths ["bootstrap/clojure/src" "bootstrap/clojure/test"]}' -M -e "(require 'clojure.test 'uniform.c2-artifact-identity-test) (let [r (clojure.test/run-tests 'uniform.c2-artifact-identity-test)] (when (pos? (+ (:fail r) (:error r))) (System/exit 1)))"
 ```
 
 This exits 0 and reports 14 tests, 107 assertions, 0 failures, and 0 errors.

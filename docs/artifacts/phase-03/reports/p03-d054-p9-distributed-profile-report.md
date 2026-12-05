@@ -7,7 +7,7 @@ Status: complete for the Clojure stage0 profile-validation boundary
 
 ## Capability
 
-`profile-distributed-ai-distributed.gravity` emits a distributed/AI profile
+`profile-distributed-ai-distributed.uform` emits a distributed/AI profile
 validation artifact with workflow, replay, network, database, and time effects;
 matching workflow, network, database, and time capabilities; and eight required
 distributed artifacts covering workflow graph, message schema bundle, event-log

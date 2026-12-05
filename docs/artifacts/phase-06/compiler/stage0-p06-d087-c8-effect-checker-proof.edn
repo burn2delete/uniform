@@ -1,11 +1,11 @@
-{:artifact :gravity/stage0-proof-record
+{:artifact :uniform/stage0-proof-record
  :phase :phase-06
  :task :P06-D087
  :date "2026-06-25"
  :status :complete
  :capability :c8-effect-checker-document-coverage
- :command "clojure -M:gravity compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity"
- :artifact-kind :gravity/stage0-c8-effect-checker-artifact
+ :command "clojure -M:uniform compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform"
+ :artifact-kind :uniform/stage0-c8-effect-checker-artifact
  :artifact-hash "sha256:7b85db9e074425bc276dc6b7e8e6cd6147902c3c1a2b368dd20710ae13022755"
  :summary {:effect-nodes 76
            :inferred-effects 4
@@ -25,16 +25,16 @@
                        "docs/phase-01-core-language/016-l6-effect-system-specification.md"
                        "docs/phase-01-core-language/025-l15-capability-provider-specification.md"
                        "docs/phase-06-compiler-architecture/086-c7-type-checker-design.md"]
- :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity"]
- :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c8-undeclared.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-profile.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-capability.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-build.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-replay.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-order.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-runtime.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-unknown.gravity"
-                     "bootstrap/clojure/fixtures/rejected/compiler-c8-verify.gravity"]
+ :accepted-fixtures ["bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform"]
+ :rejected-fixtures ["bootstrap/clojure/fixtures/rejected/compiler-c8-undeclared.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-profile.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-capability.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-build.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-replay.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-order.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-runtime.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-unknown.uform"
+                     "bootstrap/clojure/fixtures/rejected/compiler-c8-verify.uform"]
  :diagnostic-ids ["C8-UNDECLARED"
                   "C8-PROFILE"
                   "C8-CAPABILITY"
@@ -58,12 +58,12 @@
  :validation [{:command "clojure -M:test"
                :result "Ran 60 tests containing 3175 assertions. 0 failures, 0 errors."
                :rejected-fixtures 847}
-              {:command "clojure -M:gravity compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.gravity"
+              {:command "clojure -M:uniform compiler-c8-effect-check bootstrap/clojure/fixtures/accepted/compiler-c8-effect-checker.uform"
                :result :accepted
                :artifact-hash "sha256:7b85db9e074425bc276dc6b7e8e6cd6147902c3c1a2b368dd20710ae13022755"}
               {:command "clojure -M -e <phase-06 compiler EDN parse>"
                :result "parsed 14 phase-06 compiler EDN proof files"}
-              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_gravity_docs.py"
+              {:command "/Users/mattr/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 tools/validate_uniform_docs.py"
                :result "validation passed: 240 docs, 18 phase indexes, ASCII, no placeholders"}
               {:command "git diff --check"
                :result :passed}]

@@ -5,9 +5,9 @@
  :document "PERF2"
  :status :passed
  :capability :zero-cost-abstraction-erasure-report
- :command "clojure -M:gravity zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity"
- :artifact-kind :gravity/stage0-zero-cost-abstraction-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.gravity"
+ :command "clojure -M:uniform zero-cost bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform"
+ :artifact-kind :uniform/stage0-zero-cost-abstraction-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/zero-cost-abstractions.uform"
  :accepted-results
  {:suite-id :perf2/zero-cost-abstractions
   :claim-count 5
@@ -28,23 +28,23 @@
   "PERF2-DISPATCH" "PERF2-REFLECTION" "PERF2-CHECK" "PERF2-PROFILE"
   "PERF2-EVIDENCE"]
  :sample-rejection-proof
- {"bootstrap/clojure/fixtures/rejected/zero-cost-claim-missing.gravity"
+ {"bootstrap/clojure/fixtures/rejected/zero-cost-claim-missing.uform"
   "PERF2-CLAIM"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-residual.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-residual.uform"
   "PERF2-RESIDUAL"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-allocation.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-allocation.uform"
   "PERF2-ALLOCATION"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-boxing.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-boxing.uform"
   "PERF2-BOXING"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-dispatch.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-dispatch.uform"
   "PERF2-DISPATCH"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-reflection.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-reflection.uform"
   "PERF2-REFLECTION"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-runtime-check.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-runtime-check.uform"
   "PERF2-CHECK"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-profile-illegal.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-profile-illegal.uform"
   "PERF2-PROFILE"
-  "bootstrap/clojure/fixtures/rejected/zero-cost-evidence-missing.gravity"
+  "bootstrap/clojure/fixtures/rejected/zero-cost-evidence-missing.uform"
   "PERF2-EVIDENCE"}
  :capability-based-proof
  {:profile-legality-preserved? true
@@ -59,7 +59,7 @@
  [{:command "clojure -M:test"
    :output "Ran 36 tests containing 1878 assertions. 0 failures, 0 errors. PERF2 zero-cost abstraction artifacts, and 488 rejected fixtures"}
   {:command "clojure -M -e '(require ... zero-cost summary)'"
-   :output "{:kind :gravity/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :families #{:collection-view :protocol-dispatch :iterator-pipeline :newtype-wrapper :generic-function}, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-zero-cost-abstraction-artifact, :pass :zero-cost-abstraction-validation, :status :complete, :claims 5, :families #{:collection-view :protocol-dispatch :iterator-pipeline :newtype-wrapper :generic-function}, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This proves PERF2 and P04-T02 at the Clojure stage0 performance artifact boundary."
   "Specialization and partial evaluation are completed separately by stage0-p04-t03-specialization-proof.edn."

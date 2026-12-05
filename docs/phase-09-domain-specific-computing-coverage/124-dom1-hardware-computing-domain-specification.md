@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can express synthesizable hardware slices now
+This domain proves that Uniform can express synthesizable hardware slices now
 normally written in Verilog, SystemVerilog, VHDL, Chisel, Bluespec, Clash, or
 vendor block generators without becoming a separate hardware language.
 
@@ -67,7 +67,7 @@ simulation fixtures, and HDL artifacts governed by the `:hardware` profile.
 
 ## Replacement Scope
 
-Gravity should replace handwritten HDL for:
+Uniform should replace handwritten HDL for:
 
 - counters, timers, and pipeline stages,
 - FIFOs and ready/valid streams,
@@ -76,7 +76,7 @@ Gravity should replace handwritten HDL for:
 - state machines and protocol adapters,
 - generated test benches and assertions.
 
-Gravity does not replace vendor place-and-route, timing closure, hard IP, or
+Uniform does not replace vendor place-and-route, timing closure, hard IP, or
 board-specific toolchains; those remain artifact and provider boundaries.
 
 ## Minimum End-to-End Slice
@@ -84,7 +84,7 @@ board-specific toolchains; those remain artifact and provider boundaries.
 The first complete slice is a FIFO with separate input/output ready-valid
 interfaces:
 
-- Gravity source defines ports, clocks, reset, depth, width, and protocol.
+- Uniform source defines ports, clocks, reset, depth, width, and protocol.
 - Hardware checks validate fixed widths, reset behavior, finite state, and no
   runtime constructs.
 - HDL backend emits SystemVerilog or equivalent HDL.
@@ -110,15 +110,15 @@ domain, target HDL, missing proof or artifact, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating hardware as native code with a different backend.
+Uniform rejects treating hardware as native code with a different backend.
 
-Gravity rejects implicit host integer widths.
+Uniform rejects implicit host integer widths.
 
-Gravity rejects unmediated clock-domain crossings.
+Uniform rejects unmediated clock-domain crossings.
 
-Gravity rejects hardware artifacts without source maps and simulation evidence.
+Uniform rejects hardware artifacts without source maps and simulation evidence.
 
-Gravity rejects vendor IP as safe Gravity behavior without typed boundary
+Uniform rejects vendor IP as safe Uniform behavior without typed boundary
 schemas.
 
 ## Conformance Criteria

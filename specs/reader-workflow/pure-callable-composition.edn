@@ -6,10 +6,10 @@
  :applicability {:file "/Users/matt/Documents/Codex/2026-10-26/task-23/ci-evidence/reader-pure-normal-003d-applicability.json"
                  :sha256 "6526195066e66ca9f8a0cab75c4a52b4df22a6cc0c8c568c32d0904893e80d98"}
  :accepted-source-pins
- {"bootstrap/clojure/test/gravity/self_hosting/sh01_parallel_test_runner.clj" "2bff5864728834b7667f058012ec2380395108d6165388c832aaec07c27ecfe7"
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_host_resource_broker.clj" "a14b41b1885d6ef261f1a9e630e29dabbe7e774b0bbdb2a14bc765dcc75d0924"
-  "bootstrap/clojure/test/gravity/development_test_runner.clj" "c468f9154d81e565cbeca5610db3c2dc0467ef9a1584998501b5a084421ef4b2"
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_impact_test_planner.clj" "6570207c235b7ea337b0d587d356e263027ec98b39128e2dbed8ebb2f799f403"}
+ {"bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner.clj" "2bff5864728834b7667f058012ec2380395108d6165388c832aaec07c27ecfe7"
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_host_resource_broker.clj" "a14b41b1885d6ef261f1a9e630e29dabbe7e774b0bbdb2a14bc765dcc75d0924"
+  "bootstrap/clojure/test/uniform/development_test_runner.clj" "c468f9154d81e565cbeca5610db3c2dc0467ef9a1584998501b5a084421ef4b2"
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_impact_test_planner.clj" "6570207c235b7ea337b0d587d356e263027ec98b39128e2dbed8ebb2f799f403"}
  :reader-test-sha256 "63b79e9216b9c80f71ae8112949fff32ce551579f4432c83d9e2d54b7f4bf776"
  :cwd "/Users/matt/.codex/worktrees/reader-pure-callable-composition/uniform"
  :artifact-directory "/tmp/reader-pure-callable-source.OxVKNe"
@@ -21,15 +21,15 @@
   "/Users/matt/.m2/repository/org/clojure/clojure/1.12.5/clojure-1.12.5.jar"
   "/Users/matt/.m2/repository/org/clojure/core.specs.alpha/0.4.74/core.specs.alpha-0.4.74.jar"
   "/Users/matt/.m2/repository/org/clojure/spec.alpha/0.5.238/spec.alpha-0.5.238.jar"]
- :job {:namespace gravity.reader.pure-integration-test :resource-class :exclusive}
+ :job {:namespace uniform.reader.pure-integration-test :resource-class :exclusive}
  :resource-class-origin :explicit-owner-choice-for-proposed-2GiB-child-not-planner-inference
- :call {:function gravity.self-hosting.sh01-parallel-test-runner/run-namespace-process :arity 2
+ :call {:function uniform.self-hosting.sh01-parallel-test-runner/run-namespace-process :arity 2
         :synchronous true :outer-lease false :default-actual-process-launcher true}
  :options-fixed
- {:exact-test-vars ["gravity.reader.pure-integration-test/normal-pure-current-source"]
+ {:exact-test-vars ["uniform.reader.pure-integration-test/normal-pure-current-source"]
   :child-fail-fast? false
   :working-directory "/Users/matt/.codex/worktrees/reader-pure-callable-composition/uniform"
-  :resource-broker {:coordination-root "/Users/matt/code/burn2delete/uniform/.git/gravity-development-loop-v1/broker"
+  :resource-broker {:coordination-root "/Users/matt/code/burn2delete/uniform/.git/uniform-development-loop-v1/broker"
                     :timeout-ms 30000}
   :timeout-ms 180000 :max-capture-bytes 1048576 :max-capture-chars 1048576 :capture-wait-ms 5000
   :parent-report {:file "/tmp/reader-pure-callable-source.OxVKNe/parent-report.edn" :limit-bytes 33554432}}
@@ -38,11 +38,11 @@
                               :configuration-sha256 :sha256-of-separate-configuration-file
                               :limit-bytes 16384}
  :command-binding {:parent-heap "-Xmx512m" :child-heap "-Xmx2048m"
-                   :parent-main "clojure.main" :child-main "gravity.development-test-runner"
+                   :parent-main "clojure.main" :child-main "uniform.development-test-runner"
                    :parent-expression :direct-existing-arity2-call-reading-invocation-edn
                    :child-prefix-must-end-at-development-runner true
-                   :child-suffix ["--namespace" "gravity.reader.pure-integration-test"
-                                  "--exact" "gravity.reader.pure-integration-test/normal-pure-current-source"
+                   :child-suffix ["--namespace" "uniform.reader.pure-integration-test"
+                                  "--exact" "uniform.reader.pure-integration-test/normal-pure-current-source"
                                   "--machine-result" :runner-owned-runtime-EDN-delivery]
                    :delivery-generation :inside-single-existing-lease
                    :runtime-delivery-id-and-file :not-materialized-in-source-only-preparation}
@@ -50,10 +50,10 @@
                       :process-post-cleanup-wait-ms 100 :capture-post-close-wait-ms 100
                       :child-cache :not-configured :inside-lease-callback :not-configured}
  :profile-status :fresh-owner-proposal-unmeasured-not-admitted
- :completion {:schema :gravity/development-test-result-v1
-               :delivery :gravity/development-test-result-delivery-v1
+ :completion {:schema :uniform/development-test-result-v1
+               :delivery :uniform/development-test-result-delivery-v1
                :requested-test-count 1 :assertion-count :actual-executed-not-source-model
-               :parent-report :gravity/development-parent-report-v1
+               :parent-report :uniform/development-parent-report-v1
                :limits :caller-supplied-equality-not-effective-runtime-attestation}
  :environment-fingerprint-names
  ["JAVA_HOME" "CLASSPATH" "JAVA_TOOL_OPTIONS" "JDK_JAVA_OPTIONS" "_JAVA_OPTIONS"

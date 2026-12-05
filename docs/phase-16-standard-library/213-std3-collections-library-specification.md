@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-`gravity.collections` defines Gravity's standard persistent and bounded collection APIs.
+`uniform.collections` defines Uniform's standard persistent and bounded collection APIs.
 It provides the Lisp-facing collection vocabulary expected by code-as-data, macros, ordinary application code, and compiler tooling.
 The library must preserve value semantics while allowing profile-specific representations such as host-backed vectors, native persistent tries, firmware-fixed buffers, hardware tuples, and GPU arrays.
 
@@ -22,10 +22,10 @@ Implementations may vary by backend, but equality, iteration order where specifi
 - Indexing, lookup, slicing, and mutation-like operations MUST be protected by `:runtime-checked` bounds checks or classified as `:proven-safe`.
 - Transient and builder APIs MUST be linear or scope-bound so they cannot be used after persistent conversion.
 - Iterator and sequence views MUST define whether they retain, borrow, copy, or stream collection state.
-- Hash maps and sets MUST use Gravity equality and hash contracts from STD2.
+- Hash maps and sets MUST use Uniform equality and hash contracts from STD2.
 - Ordered maps and sorted sets MUST declare comparator totality requirements.
 - `:hardware`, `:firmware`, and `:kernel` APIs MUST reject unbounded allocation unless an explicit bounded representation is selected.
-- Host-backed implementations MUST preserve Gravity diagnostics and artifact metadata.
+- Host-backed implementations MUST preserve Uniform diagnostics and artifact metadata.
 - Unsafe optimized internals MUST be hidden behind safe wrappers and audit records.
 
 ## Module Surface
@@ -48,7 +48,7 @@ Its operand follows ordinary L2 evaluation exactly once; operand effects are
 preserved, and a control transfer aborts invocation. Classification neither
 evaluates stored payloads, mutates the value nor itself constructs a collection.
 It establishes no member types, length, nonemptiness or flow-typing facts.
-Collection semantics are owned by `gravity.collections`; a `gravity.core`
+Collection semantics are owned by `uniform.collections`; a `uniform.core`
 compatibility binding does not change that ownership. Existing profile,
 target, effect, capability and safety legality requirements still apply.
 
@@ -65,7 +65,7 @@ evaluated value. Its operand follows ordinary L2 evaluation exactly once;
 operand effects are preserved, and a control transfer aborts invocation.
 Classification does not evaluate stored payloads or mutate the value, and
 does not establish member types, length, index bounds or range facts.
-Collection semantics are owned by `gravity.collections`; a `gravity.core`
+Collection semantics are owned by `uniform.collections`; a `uniform.core`
 compatibility binding does not change that ownership. Existing profile,
 target, effect, capability and safety legality requirements still apply.
 
@@ -77,7 +77,7 @@ value. Its operand follows ordinary L2 evaluation exactly once; operand
 effects are preserved, and a control transfer aborts invocation. The query
 does not evaluate stored keys or values, mutate the Map, or itself allocate a
 collection. It establishes no key/member types, cardinality, presence or
-ordering facts. `gravity.collections` owns the semantics; a `gravity.core`
+ordering facts. `uniform.collections` owns the semantics; a `uniform.core`
 compatibility binding does not change that ownership. Existing profile,
 target, effect, capability and safety legality requirements still apply.
 
@@ -90,12 +90,12 @@ effects are preserved, and a control transfer aborts invocation. Classification
 does not evaluate stored payloads, mutate the value or itself construct a
 collection. This rule does not select member-type, cardinality, enumeration,
 flow-typing, representation or profile policy; their governing requirements
-still apply. `gravity.collections` owns the semantics; a `gravity.core`
+still apply. `uniform.collections` owns the semantics; a `uniform.core`
 compatibility binding does not change that ownership.
 
 ## Persistent Set Conversion And Cardinality
 
-For a finite Vector or finite persistent List whose stored values support Gravity equality and hashing,
+For a finite Vector or finite persistent List whose stored values support Uniform equality and hashing,
 `(set items)` returns a persistent Set containing one representative of each
 value-equality class in the input. Duplicate occurrences do not add members;
 an empty input produces an empty Set. This rule does not promise an iteration
@@ -134,22 +134,22 @@ binding and operand effect/capability legality still require validation.
 For a persistent Set, `(count items)` returns the non-negative integer number
 of distinct stored members, including zero for an empty Set. It evaluates its
 operand normally, preserves transfers and the original Set, and does not
-evaluate stored payloads. Collection semantics belong to `gravity.collections`;
-a `gravity.core` compatibility binding does not change that ownership. These
+evaluate stored payloads. Collection semantics belong to `uniform.collections`;
+a `uniform.core` compatibility binding does not change that ownership. These
 rules do not grant arbitrary sequence conversion, every member family or
 profile support, or Set equality and iteration implementation support.
 
 ## Persistent Set Membership
 
 For a persistent Set, `(contains? items value)` returns Bool true exactly when
-a stored member equals `value` under the applicable Gravity value-equality
+a stored member equals `value` under the applicable Uniform value-equality
 rules, and false otherwise. Both operands follow ordinary L2 left-to-right
 evaluation once each; a control transfer aborts invocation. The query preserves
 the Set, and does not evaluate stored payloads or itself construct a collection.
 This rule does not select an enumeration order, cardinality analysis or
 flow-typing policy.
 
-Collection semantics remain owned by `gravity.collections`; a `gravity.core`
+Collection semantics remain owned by `uniform.collections`; a `uniform.core`
 compatibility binding does not grant profile, target, member-equality, hashing
 or representation support. Their governing requirements still apply.
 
@@ -358,7 +358,7 @@ the existing stored value-equality classes and adding the class of `value`
 only when no equal member is present. Inserting an equal value is not an
 error and leaves the Set value-equivalent to its input. The original Set is
 unchanged, and stored payloads are not evaluated. Equality and hashing follow
-the applicable Gravity member rules, not an unselected host policy.
+the applicable Uniform member rules, not an unselected host policy.
 
 Both operands follow ordinary L2 evaluation left to right, exactly once;
 a control transfer aborts invocation. The selected representation must declare
@@ -367,12 +367,12 @@ values under effects, ownership and profile requirements. This rule promises
 neither iteration order, object identity, physical sharing nor allocation-free
 execution. It does not grant variadic, arbitrary-member or profile support,
 or infer a post-insertion cardinality or member-type fact without evidence.
-Collection semantics remain owned by `gravity.collections`; a `gravity.core`
+Collection semantics remain owned by `uniform.collections`; a `uniform.core`
 compatibility binding does not change that ownership.
 
 ## Persistent Set Value Equality
 
-For two persistent Sets whose stored members support Gravity equality,
+For two persistent Sets whose stored members support Uniform equality,
 `(= left right)` returns Bool true exactly when neither Set has an unmatched
 member under the applicable member equality rules. Empty Sets are equal.
 Enumeration order, object identity and physical sharing do not determine the
@@ -397,7 +397,7 @@ allocation and storage/lifetime policy, including an empty input Vector, under
 effects, ownership and profile rules. This rule does not grant variadic or
 coercing behavior, object identity, physical sharing, unbounded profile support,
 or new static type/cardinality facts without their required evidence.
-Collection semantics remain owned by `gravity.collections`; a core compatibility
+Collection semantics remain owned by `uniform.collections`; a core compatibility
 binding does not grant representation or profile support.
 
 A Meta/JVM compiler-artifact append can start with an independently
@@ -407,9 +407,9 @@ runtime-dependent extent.
 
 ## Persistent Vector Value Equality
 
-For two persistent Vectors whose stored values support Gravity equality,
+For two persistent Vectors whose stored values support Uniform equality,
 `(= left right)` returns true exactly when their counts agree and corresponding
-stored values are equal under their applicable Gravity value rules. Position
+stored values are equal under their applicable Uniform value rules. Position
 and order matter. Stored payloads are not evaluated, and the original Vectors
 are unchanged; equality is not an object-identity or physical-sharing test.
 
@@ -419,9 +419,9 @@ representation or profile support; their governing contracts still apply.
 
 ## Persistent List Value Equality
 
-For two persistent Lists whose stored values support Gravity equality,
+For two persistent Lists whose stored values support Uniform equality,
 binary `(= left right)` returns Bool true exactly when their counts agree and
-corresponding stored values are equal under their applicable Gravity value
+corresponding stored values are equal under their applicable Uniform value
 rules. Empty Lists are equal. Position and order matter; object identity,
 physical sharing and type identity do not determine the result. Stored
 payloads are not evaluated, and both original Lists remain unchanged.
@@ -464,7 +464,7 @@ physical sharing.
 Bounds must be proven or runtime-checked under the requirements above. This
 in-range rule does not define an out-of-range fallback or a host exception
 policy, grant two-operand or variadic support, or restrict the language rule
-to literal Vectors. `gravity.collections` owns the semantics; compatibility
+to literal Vectors. `uniform.collections` owns the semantics; compatibility
 bindings do not grant representation or profile support. An implementation's
 supported proof and operand subset must be stated separately.
 
@@ -478,7 +478,7 @@ The query neither evaluates stored payloads, mutates the Vector nor itself
 constructs a collection. It establishes no member, extent, nonempty-branch or
 flow-typing fact. This rule does not promise allocation-free internal execution,
 provider complexity, representation or profile support; their governing
-requirements still apply. Collection semantics remain owned by `gravity.collections`.
+requirements still apply. Collection semantics remain owned by `uniform.collections`.
 
 ## Persistent Vector First With Established Nonempty Input
 
@@ -495,7 +495,7 @@ result for an empty Vector, select a host sequence or coercion rule, or promise
 object identity, a storage representation or allocation-free internal
 execution. It does not restrict the language to literal Vectors; a compiler's
 supported subset must state which nonempty and stored-value facts it accepts.
-Collection semantics remain owned by `gravity.collections`; compatibility
+Collection semantics remain owned by `uniform.collections`; compatibility
 bindings do not grant profile or target support.
 
 ## Persistent Vector Rest As A List Suffix
@@ -515,7 +515,7 @@ Shared stored values must retain their required lifetimes independently of the
 input Vector's storage. This rule promises no object identity, physical sharing,
 allocation-free execution, provider complexity or profile availability.
 
-Collection semantics remain owned by `gravity.collections`; compatibility
+Collection semantics remain owned by `uniform.collections`; compatibility
 bindings do not grant representation or profile support. A compiler must state
 its supported operand and member-type subset and validate the input before
 construction without inventing facts for an unvalidated input.
@@ -652,7 +652,7 @@ binary rule does not grant variadic or arbitrary sequence support.
 
 ```clojure
 (ns sample.index
-  (:require [gravity.collections :as c])
+  (:require [uniform.collections :as c])
   (:profile :native))
 
 (defn add-user [users user]
@@ -670,7 +670,7 @@ In a no-allocation profile, this function must choose a bounded representation o
 - `:firmware` receives fixed buffers, ring buffers, and arena-backed collections when bounds are declared.
 - `:kernel` receives collections only when allocation strategy and lifetime are explicit.
 - `:native` receives persistent collections, transients, arrays, builders, and memory views under ownership rules.
-- `:hosted` may delegate implementations to host runtimes while preserving Gravity value semantics.
+- `:hosted` may delegate implementations to host runtimes while preserving Uniform value semantics.
 - `:distributed` may persist collections only through STD10 canonical serialization.
 - `:ai` may pass collections through prompts, tool schemas, and memory only with taint and schema metadata.
 - `:gpu` receives arrays and data-parallel traversals that lower to legal memory spaces.
@@ -693,7 +693,7 @@ In a no-allocation profile, this function must choose a bounded representation o
 - `STD3003` when a transient builder escapes its scope.
 - `STD3004` when an iterator is used after invalidation.
 - `STD3005` when a comparator is not total for a sorted collection.
-- `STD3006` when a host-backed collection changes Gravity equality, hash, or order semantics.
+- `STD3006` when a host-backed collection changes Uniform equality, hash, or order semantics.
 - `STD3007` when a collection crosses a workflow, AI, or package boundary without schema metadata.
 - `STD3008` when optimized internals lack an unsafe audit artifact.
 
@@ -704,10 +704,10 @@ In a no-allocation profile, this function must choose a bounded representation o
 - Vector family classification distinguishes Vector and non-Vector values, preserves ordinary unary evaluation and transfers, and neither evaluates stored payloads nor invents member or bounds facts.
 - Map family classification distinguishes Map and non-Map values, preserves ordinary unary evaluation and transfers, and neither evaluates stored keys/values nor invents key, member, presence or cardinality facts.
 - Set family classification distinguishes Set and non-Set values, preserves ordinary unary evaluation and transfers, and does not evaluate stored payloads, mutate the value or construct a collection.
-- Persistent Set conversion covers empty, unique and duplicate Vector and persistent List values under supported Gravity equality/hash rules, preserves ordinary evaluation, transfers and the old value, and declares allocation/storage policy. The homogeneous Keyword List subset validates the complete physical Keyword census before member equality, hashing and insertion, and returns a bare Set without static member-domain or cardinality facts. Set cardinality counts distinct stored members without evaluating payloads or promising iteration order.
-- Persistent Set equality covers empty, reordered and differing membership under applicable Gravity member equality, preserves ordinary operand evaluation, transfers and original values, and does not evaluate stored payloads or depend on enumeration order or object identity.
-- Persistent Set membership covers empty, present and absent values under applicable Gravity member equality, preserves ordinary operand evaluation, transfers and original values, and neither evaluates stored payloads nor depends on enumeration order or object identity.
-- Binary persistent Set insertion covers empty input, absent values and equal existing members under applicable Gravity equality, preserves ordinary operand evaluation, transfers and original values, and declares allocation/storage policy without inventing cardinality, member-type, order or identity facts.
+- Persistent Set conversion covers empty, unique and duplicate Vector and persistent List values under supported Uniform equality/hash rules, preserves ordinary evaluation, transfers and the old value, and declares allocation/storage policy. The homogeneous Keyword List subset validates the complete physical Keyword census before member equality, hashing and insertion, and returns a bare Set without static member-domain or cardinality facts. Set cardinality counts distinct stored members without evaluating payloads or promising iteration order.
+- Persistent Set equality covers empty, reordered and differing membership under applicable Uniform member equality, preserves ordinary operand evaluation, transfers and original values, and does not evaluate stored payloads or depend on enumeration order or object identity.
+- Persistent Set membership covers empty, present and absent values under applicable Uniform member equality, preserves ordinary operand evaluation, transfers and original values, and neither evaluates stored payloads nor depends on enumeration order or object identity.
+- Binary persistent Set insertion covers empty input, absent values and equal existing members under applicable Uniform equality, preserves ordinary operand evaluation, transfers and original values, and declares allocation/storage policy without inventing cardinality, member-type, order or identity facts.
 - Binary persistent Vector append covers empty and nonempty heterogeneous values, preserves the ordered prefix and original input, retains ordinary operand evaluation and transfers without executing stored payloads, and declares possible allocation/storage policy without granting variadic, coercing, unbounded-profile or static-fact authority.
 - Persistent Vector equality covers equal, reordered, changed and different-length values, corresponding nested values, ordinary operand evaluation and transfers, inert payloads and original-value preservation under the applicable member equality rules.
 - Binary persistent List equality covers empty, equal, reordered, changed and different-length values, corresponding nested values, ordinary operand evaluation and transfers, inert payloads and original-value preservation under the applicable member equality rules, without substituting type or object identity.

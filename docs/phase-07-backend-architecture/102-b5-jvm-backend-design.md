@@ -8,13 +8,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 ## Purpose
 
 The JVM backend emits class files, JARs, module descriptors, interop adapters,
-debug metadata, and optional native-image configuration for hosted Gravity
+debug metadata, and optional native-image configuration for hosted Uniform
 programs, bootstrap compilers, server applications, libraries, and Clojure/Java
 interop.
 
-The JVM is a hosted runtime for Gravity. Java null, reflection, exceptions,
+The JVM is a hosted runtime for Uniform. Java null, reflection, exceptions,
 class loading, synchronization, GC, finalization, threads, and library APIs must
-be represented through Gravity types, effects, capabilities, profiles, and
+be represented through Uniform types, effects, capabilities, profiles, and
 runtime manifests.
 
 ## Requirements
@@ -25,9 +25,9 @@ runtime manifests.
   constraints when applicable.
 - Java and JVM values crossing boundaries must have nullability, type, lifetime,
   ownership/rooting, exception, and effect metadata.
-- Java `null` must not enter safe Gravity except through `Option`, `Result`,
+- Java `null` must not enter safe Uniform except through `Option`, `Result`,
   checked wrappers, or opaque foreign values whose operations validate null.
-- Java exceptions must be translated into Gravity error, panic, or effect
+- Java exceptions must be translated into Uniform error, panic, or effect
   channels.
 - Reflection, dynamic proxies, method handles, invokedynamic, class loading,
   finalization, shutdown hooks, thread creation, and native access require
@@ -67,8 +67,8 @@ runtime manifests.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/jvm-backend-manifest
- :backend :gravity.backend/jvm
+{:artifact :uniform/jvm-backend-manifest
+ :backend :uniform.backend/jvm
  :target {:classfile 65
           :runtime :jvm-21
           :module-system :named}
@@ -103,11 +103,11 @@ manifest explicitly records the compatibility break.
 
 ## Value Representation
 
-Gravity values may lower to primitives, boxed values, records/classes, arrays,
+Uniform values may lower to primitives, boxed values, records/classes, arrays,
 interfaces, invokedynamic call sites, opaque host objects, or runtime-managed
 handles. Representation records include:
 
-- Gravity type,
+- Uniform type,
 - JVM type descriptor,
 - nullability,
 - boxing/unboxing behavior,
@@ -117,7 +117,7 @@ handles. Representation records include:
 - ownership/rooting behavior for host references.
 
 Primitive specialization may be selected for performance, but it must preserve
-generic Gravity semantics and emit bridge methods or adapters when required.
+generic Uniform semantics and emit bridge methods or adapters when required.
 
 ## Java Interop
 
@@ -125,7 +125,7 @@ Interop descriptors include:
 
 - class, method, field, constructor, or module id,
 - JVM descriptor and generic signature,
-- Gravity type,
+- Uniform type,
 - nullability,
 - exception mapping,
 - thread or event-loop affinity,
@@ -141,13 +141,13 @@ policy.
 
 The backend maps:
 
-- Gravity `Result` and checked error channels to ordinary values or declared
+- Uniform `Result` and checked error channels to ordinary values or declared
   exception adapters,
-- Gravity panic to configured runtime helper or JVM exception type,
-- Java checked and unchecked exceptions to Gravity error or panic policy,
+- Uniform panic to configured runtime helper or JVM exception type,
+- Java checked and unchecked exceptions to Uniform error or panic policy,
 - fatal JVM failures to diagnostic/runtime records when catchable.
 
-Untyped Java exceptions must not cross into safe Gravity as ordinary values.
+Untyped Java exceptions must not cross into safe Uniform as ordinary values.
 Catch-all wrappers must preserve source span and host exception identity.
 
 ## Reflection, Dynamic Loading, and Invokedynamic
@@ -177,7 +177,7 @@ The JVM runtime manifest records:
 
 Linear resources such as files, sockets, locks, transactions, and native handles
 must use `SAFE5` cleanup paths. JVM finalizers or cleaners cannot be the only
-release mechanism for safe Gravity resources.
+release mechanism for safe Uniform resources.
 
 ## Diagnostics
 
@@ -203,15 +203,15 @@ selected adapter or rejection, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects treating Java null as a valid inhabitant of every safe type.
+Uniform rejects treating Java null as a valid inhabitant of every safe type.
 
-Gravity rejects host exceptions leaking through safe Gravity APIs.
+Uniform rejects host exceptions leaking through safe Uniform APIs.
 
-Gravity rejects reflection and class loading hidden behind ordinary calls.
+Uniform rejects reflection and class loading hidden behind ordinary calls.
 
-Gravity rejects relying on GC finalization for deterministic resource release.
+Uniform rejects relying on GC finalization for deterministic resource release.
 
-Gravity rejects exposing JVM-only semantics through lower-profile contracts.
+Uniform rejects exposing JVM-only semantics through lower-profile contracts.
 
 ## Conformance Criteria
 

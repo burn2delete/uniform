@@ -21,19 +21,19 @@ Tasks: P10-T01 through P10-T06 and P10-D145 through P10-D153
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/schema-interop.gravity`
-- `bootstrap/clojure/fixtures/rejected/schema-s*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/schema-interop.uform`
+- `bootstrap/clojure/fixtures/rejected/schema-s*.uform`
 - `docs/artifacts/phase-10/schema/stage0-p10-schema-interop-proof.edn`
 
 The runnable command is:
 
 ```bash
-clojure -M:gravity schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.gravity
+clojure -M:uniform schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.uform
 ```
 
-It emits `:gravity/stage0-schema-interop-artifact` with artifact id
+It emits `:uniform/stage0-schema-interop-artifact` with artifact id
 `sha256:f2bbb007a2a78f14ff166b03ba84b39e87cd2c3db5979f6bb62a33765e2f1132`.
 
 ## Accepted Evidence
@@ -57,7 +57,7 @@ and provenance flow into:
 
 ## Rejected Evidence
 
-The Clojure bootstrap rejects one Gravity fixture for each source document:
+The Clojure bootstrap rejects one Uniform fixture for each source document:
 
 `S1-PROJECTION`, `S2-TAINT`, `S3-HASH`, `S4-RESOLVER`, `S5-SCHEMA`,
 `S6-DATA-LOSS`, `S7-POINTER`, `S8-SECRET`, and `S9-EVIDENCE`.

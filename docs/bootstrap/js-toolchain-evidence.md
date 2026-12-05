@@ -4,7 +4,7 @@
 
 D1/D2/D3/D6/D8/D9, C14/C15, B1/B6/B13/B14, P4 and TEST2 govern
 this slice. Move four existing public compatibility bodies into
-gravity.backend.js: Node process invocation, runtime-version checking, temporary
+uniform.backend.js: Node process invocation, runtime-version checking, temporary
 tree cleanup and staged file publication. Input admission, scalar instruction
 legality, manifest/provenance construction and output-root policy retain their
 existing owners. Supplied operations are internal ports, never authority.
@@ -16,7 +16,7 @@ published ESM/sidecar files, cleanup or existing refusal records. The stage
 owns existing B6-TARGET process/version, C14-INPUT staging/containment decisions
 and B6-MANIFEST executable/atomic-publication failures. The existing publisher
 constructs diagnostics; the existing containment operation decides allowed
-roots. Dependency direction is clojure.string/JDK to gravity.backend.js to
+roots. Dependency direction is clojure.string/JDK to uniform.backend.js to
 Bootstrap, with no stage dependency back into Bootstrap, CLI or release.
 
 ## Evidence obligations
@@ -24,7 +24,7 @@ Bootstrap, with no stage dependency back into Bootstrap, CLI or release.
 Capture complete serializable before/after products in this physical checkout:
 existing explicit native-plan fixtures, generated ESM/declaration/map/package
 bytes, actual observed runtime, fixture-data/file hashes, original serialization
-and real process/refusal records. Capture the actual paired Gravity/qst source
+and real process/refusal records. Capture the actual paired Uniform/qst source
 intake refusal separately; its source is not compiled into these native plans. Use a caller-owned directory
 under the actual host temporary root accepted by the existing containment
 operation. Preserve raw paths and metadata; random staging names are host-local
@@ -51,7 +51,7 @@ B1-TARGET-UNSUPPORTED, reporting only :jvm as supported. Preserve that real
 refusal without changing source headers or guards. Positive file/process tests
 use the existing explicit native scalar/control/pure fixtures independently.
 Their legacy source-map content and origin labels are supplied fixture data;
-no compiled-source provenance, real Gravity JS compilation or canonical target
+no compiled-source provenance, real Uniform JS compilation or canonical target
 eligibility is established.
 
 No B1 verified-MIR admission, full B6/B13/B14 conformance, complete declarations
@@ -75,12 +75,12 @@ Native fixture identities are data digests, not compiler plan IDs.
 
 ## Implementation and source conservation
 
-The four original bodies now live in gravity.backend.js with seven late
+The four original bodies now live in uniform.backend.js with seven late
 function/data Var arguments. Compatibility names and arglists remain exact.
 The extractor preserves original body text, including the ProcessBuilder List
 type hint, and reconstructs all three complete production files from immutable
 base 2c8d01e9ef3ebb27497f50708fee44ab0f8a23fe. All other Bootstrap and
-Gravity source remains unchanged by this slice. No supplied operation confers
+Uniform source remains unchanged by this slice. No supplied operation confers
 input, output-root, provider or backend admission authority.
 
 The native baseline snapshot is 0774ed0ae9f9ae810d3f9cbaf39d026efdb16ad6,
@@ -100,7 +100,7 @@ sidecars, outside roots and a file used as parent retain C14-INPUT. The actual
 Node 20 eligibility and JS source-target refusals remain in every record.
 
 The legacy partial map copies the original fixture context, not the rejected
-Gravity source or a validated compiled-origin relation. The publication Path
+Uniform source or a validated compiled-origin relation. The publication Path
 is observed by class/path; tests separately check its real path equality and
 opaque return forwarding. Neither observation is serialized host-state
 identity or compiler admission. Scripts/captures use

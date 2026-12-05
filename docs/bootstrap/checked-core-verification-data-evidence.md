@@ -2,7 +2,7 @@
 
 This slice moves verification-checks, proof-from-checks, exact-comparison-value,
 artifact-identity-input and the private verification-report into
-gravity.checked-core. D1, D2, D3, D9, L2, L7, L9, C1, C5, C6, C15, C18,
+uniform.checked-core. D1, D2, D3, D9, L2, L7, L9, C1, C5, C6, C15, C18,
 BOOT8 and TEST2 govern the boundary. Inputs are owner-validated native candidate,
 expected and upstream-verification records, exact decimal/collection data and
 explicit comparison, hash and structural-check operations. Outputs are identity
@@ -43,7 +43,7 @@ Bootstrap import is added. The initial compatibility load found two existing
 structural callbacks needed forward declarations before the operation map;
 those declarations were added before post-extraction execution. All five
 bodies, original arities, unselected definitions, existing ports and historical
-pins/source contracts are conserved. Gravity Core and shared CI are unchanged.
+pins/source contracts are conserved. Uniform Core and shared CI are unchanged.
 
 Focused tests pass 4 / 138: exact decimal scale and collection structure,
 retained unsafe/runtime-check/human-review data, exact-true legacy folding,
@@ -62,7 +62,7 @@ is not an admitted Core owner artifact. A distinct caller-provided copy is the
 expected comparison input. All 37 catalog checks pass, the private data report
 passes and the legacy fold emits complete data. Changing the first actual Core
 node's form rejects the data report with canonical-core-replays? and
-authoritative-products-replay? failures. The actual Gravity resolved-Core
+authoritative-products-replay? failures. The actual Uniform resolved-Core
 verifier independently rejects the corresponding tampered output with
 status:rejected and C6-VERIFY.
 
@@ -70,7 +70,7 @@ The first baseline probe incorrectly looked for BigDecimal values in canonical
 Core and failed before emitting products. Canonical Core correctly retains
 decimal descriptors. The corrected producer explicitly derives the existing
 host presentation view; its decimal retains unscaled value 125 and scale 2.
-Exact comparison emits [:gravity/exact-big-decimal "125" 2]. Canonical identity
+Exact comparison emits [:uniform/exact-big-decimal "125" 2]. Canonical identity
 preimages stay untouched, and the host view gains no canonical/admission
 authority. The failed assumption remains recorded; no compiler semantics were
 changed to satisfy it. Corrected baseline and post-extraction producers both

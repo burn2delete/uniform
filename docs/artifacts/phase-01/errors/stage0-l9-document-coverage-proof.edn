@@ -8,9 +8,9 @@
                   "docs/phase-01-core-language/016-l6-effect-system-specification.md"
                   "docs/phase-00-foundation-and-thesis/002-d1-system-architecture-overview.md"
                   "docs/phase-00-foundation-and-thesis/004-d3-terminology-and-concept-model.md"]
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/error-handling.gravity"
- :command "clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/error-handling.gravity"
- :expected-artifact-kind :gravity/stage0-typed-core-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/error-handling.uform"
+ :command "clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/error-handling.uform"
+ :expected-artifact-kind :uniform/stage0-typed-core-artifact
  :artifact-facts [:error-type-declarations
                   :thrown-error-effect-records
                   :panic-lowering-records
@@ -36,13 +36,13 @@
                                         :ffi/error :workflow/failure :ai/error}}
  :covered-error-families [:option :result :try :throw :panic :safety-check
                           :host-error :ffi-error :workflow-error :ai-error]
- :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-error-throw-effect.gravity" "L9-THROW-EFFECT"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-unhandled.gravity" "L9-UNHANDLED"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-panic-profile.gravity" "L9-PANIC-PROFILE"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-host.gravity" "L9-HOST-ERROR"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-ffi.gravity" "L9-FFI-ERROR"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-workflow.gravity" "L9-WORKFLOW-ERROR"
-                    "bootstrap/clojure/fixtures/rejected/typed-error-ai.gravity" "L9-AI-ERROR"}
+ :rejected-fixtures {"bootstrap/clojure/fixtures/rejected/typed-error-throw-effect.uform" "L9-THROW-EFFECT"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-unhandled.uform" "L9-UNHANDLED"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-panic-profile.uform" "L9-PANIC-PROFILE"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-host.uform" "L9-HOST-ERROR"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-ffi.uform" "L9-FFI-ERROR"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-workflow.uform" "L9-WORKFLOW-ERROR"
+                    "bootstrap/clojure/fixtures/rejected/typed-error-ai.uform" "L9-AI-ERROR"}
  :validation {:command "clojure -M:test"
               :output "Ran 14 tests containing 530 assertions. 0 failures, 0 errors. clojure bootstrap validation passed: hosted hello, L1 reader artifacts, L2 core artifacts, L3 module artifacts, L4 macro artifacts, L5 typed/effected artifacts, L6 effect-system artifacts, L7 pattern-match artifacts, L8 dispatch artifacts, L9 error-handling artifacts, L10 memory-model artifacts, L11 concurrency artifacts, and 92 rejected fixtures"}
  :scope-note "This completes the stage0 L9 document task by proving Option/Result declarations, try/throw records, panic lowering records, safety check failure records, host and FFI error normalization, workflow failure records, AI/tool error records, and stable L9 diagnostics. It does not claim production runtime exception lowering, workflow execution, AI provider recovery, FFI cleanup semantics, or self-hosting."}

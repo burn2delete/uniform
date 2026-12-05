@@ -8,16 +8,16 @@ Tasks: P09-T01, P09-T02, P09-T03, P09-T04, P09-T05, P09-T06
 
 The active completion evidence is Clojure-backed:
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
-- `bootstrap/clojure/fixtures/rejected/domain-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
+- `bootstrap/clojure/fixtures/rejected/domain-*.uform`
 - `docs/artifacts/phase-09/domain/stage0-p09-domain-coverage-proof.edn`
 
 Command:
 
 ```bash
-clojure -M:gravity domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.gravity
+clojure -M:uniform domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.uform
 ```
 
 Artifact id:
@@ -52,10 +52,10 @@ Artifact id:
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/domain-coverage.gravity`
-- `bootstrap/clojure/fixtures/rejected/domain-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/domain-coverage.uform`
+- `bootstrap/clojure/fixtures/rejected/domain-*.uform`
 - `docs/artifacts/phase-09/fixtures/domain/accepted-domain-coverage.json`
 - `docs/artifacts/phase-09/domain/domain-coverage.accepted.json`
 

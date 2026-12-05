@@ -53,12 +53,12 @@ generation, or self-hosting.
 
 ## Accepted Fixtures and Artifacts
 
-- `bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity`
-- `bootstrap/clojure/fixtures/accepted/math-efir.gravity`
-- `bootstrap/clojure/fixtures/accepted/math-eml.gravity`
-- `bootstrap/clojure/fixtures/accepted/math-approximation.gravity`
-- `bootstrap/clojure/fixtures/accepted/math-proof.gravity`
-- `bootstrap/clojure/fixtures/accepted/math-conformance.gravity`
+- `bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform`
+- `bootstrap/clojure/fixtures/accepted/math-efir.uform`
+- `bootstrap/clojure/fixtures/accepted/math-eml.uform`
+- `bootstrap/clojure/fixtures/accepted/math-approximation.uform`
+- `bootstrap/clojure/fixtures/accepted/math-proof.uform`
+- `bootstrap/clojure/fixtures/accepted/math-conformance.uform`
 - `docs/artifacts/phase-05/math/stage0-p05-t01-numeric-mode-proof.edn`
 - `docs/artifacts/phase-05/math/stage0-p05-t02-efir-proof.edn`
 - `docs/artifacts/phase-05/math/stage0-p05-t03-eml-proof.edn`
@@ -85,16 +85,16 @@ generation, or self-hosting.
 
 The accepted fixtures emit these Clojure-backed artifacts:
 
-- `:gravity/stage0-numeric-mode-artifact` for MATH1/MATH7/MATH8 numeric mode
+- `:uniform/stage0-numeric-mode-artifact` for MATH1/MATH7/MATH8 numeric mode
   and floating manifest contracts.
-- `:gravity/stage0-efir-artifact` for MATH2/MATH3 elementary function and EFIR
+- `:uniform/stage0-efir-artifact` for MATH2/MATH3 elementary function and EFIR
   graph contracts.
-- `:gravity/stage0-eml-artifact` for MATH4 EML normalization/search contracts.
-- `:gravity/stage0-certified-approximation-artifact` for MATH5 certificate and
+- `:uniform/stage0-eml-artifact` for MATH4 EML normalization/search contracts.
+- `:uniform/stage0-certified-approximation-artifact` for MATH5 certificate and
   runtime selection contracts.
-- `:gravity/stage0-math-proof-artifact` for MATH6 interval proof and MATH9
+- `:uniform/stage0-math-proof-artifact` for MATH6 interval proof and MATH9
   symbolic rewrite/e-graph contracts.
-- `:gravity/stage0-math-conformance-artifact` for MATH10 optimization decision
+- `:uniform/stage0-math-conformance-artifact` for MATH10 optimization decision
   and MATH11 verification/conformance contracts.
 
 ## Rejected Fixtures and Diagnostics
@@ -122,18 +122,18 @@ reports for `P05-T01` through `P05-T05`.
 ## Validation Commands
 
 ```text
-clojure -M:gravity numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.gravity
-clojure -M:gravity efir bootstrap/clojure/fixtures/accepted/math-efir.gravity
-clojure -M:gravity eml bootstrap/clojure/fixtures/accepted/math-eml.gravity
-clojure -M:gravity approximation bootstrap/clojure/fixtures/accepted/math-approximation.gravity
-clojure -M:gravity math-proof bootstrap/clojure/fixtures/accepted/math-proof.gravity
-clojure -M:gravity math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.gravity
+clojure -M:uniform numeric-modes bootstrap/clojure/fixtures/accepted/math-numeric-modes.uform
+clojure -M:uniform efir bootstrap/clojure/fixtures/accepted/math-efir.uform
+clojure -M:uniform eml bootstrap/clojure/fixtures/accepted/math-eml.uform
+clojure -M:uniform approximation bootstrap/clojure/fixtures/accepted/math-approximation.uform
+clojure -M:uniform math-proof bootstrap/clojure/fixtures/accepted/math-proof.uform
+clojure -M:uniform math-conformance bootstrap/clojure/fixtures/accepted/math-conformance.uform
 ```
 
 Latest conformance artifact summary:
 
 ```text
-{:kind :gravity/stage0-math-conformance-artifact,
+{:kind :uniform/stage0-math-conformance-artifact,
  :pass :math-optimization-conformance,
  :output :math-conformance-report,
  :status :complete,

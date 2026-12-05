@@ -17,7 +17,7 @@
    (assoc-in
     produced
     [:function-type-table 0 :return]
-    :gravity.type/string)
+    :uniform.type/string)
    (assoc-in produced [:module :namespace] (quote forged.module))
    (assoc-in produced [:identity-input :constraint-ledger] [])
    (assoc produced :unknown-verifier-field true)]},
@@ -33,11 +33,11 @@
  :production-source-changed false,
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :candidate-and-base-sha256
    "71841553644b80a43d4425081539637eacc1dd931adf1029974b1576f466f433"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-sha256
    "4c08d13c0cd0f51f6ff5e60b2ade506d924ebf7da6d2f127b4f06c289c53a40f",
    :candidate-sha256
@@ -262,9 +262,9 @@
    :explicit-differences-preserved nil}],
  :fixtures
  [{:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-work-ledger.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-work-ledger.uform",
    :sha256
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33",
    :executed false}
@@ -276,9 +276,9 @@
    "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33",
    :executed false}
   {:original-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/function-verifier-qualified-map-get.uform",
    :candidate-path
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.gravity",
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/preserved/function-verifier-qualified-map-get.uform",
    :sha256
    "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5",
    :executed false}

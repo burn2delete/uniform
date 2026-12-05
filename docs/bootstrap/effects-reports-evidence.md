@@ -5,7 +5,7 @@
 D1/D2/D3/D8/D9, L6/L9/L12/L15, C1/C7/C8/C15, BOOT8 and TEST2 govern
 this extraction. Move the existing native C8 verifier-report, capability-proof
 projection and report validation bodies from c8_effect_checker/verification.clj
-into gravity.effects. Preserve every predicate, report field, lazy observation,
+into uniform.effects. Preserve every predicate, report field, lazy observation,
 callback invocation, failure order, diagnostic id, argument list and return.
 Existing compatibility entry points and the interposable C8 facade remain.
 
@@ -17,10 +17,10 @@ original native verifier report, legacy boolean projection, complete marker or
 unchanged C8 refusal. These report labels do not authenticate source, effects,
 grants, providers, package policy or actual performed work.
 
-Runtime effect semantics remain Gravity-owned. This stage owns only the moved
+Runtime effect semantics remain Uniform-owned. This stage owns only the moved
 native report predicates, projection and ordered missing-field C8 refusal
 selection; existing diagnostic operations retain source-span construction and
-publication. Dependency direction is clojure.set to gravity.effects to native
+publication. Dependency direction is clojure.set to uniform.effects to native
 C8 compatibility consumers. No stage import of Bootstrap or the C8 facade is
 introduced. Effects and capabilities remain distinct.
 
@@ -60,7 +60,7 @@ All three original bodies (73 lines) now live in the Effects namespace. Only
 their public names change; compatibility wrappers keep the old arities and
 argument order. Exact text checks conserve the moved bodies, all three prior
 graph-builder bodies, wrapper reconstruction and the declared stage file.
-All other Bootstrap/Gravity source, facade, catalog, policy, diagnostic,
+All other Bootstrap/Uniform source, facade, catalog, policy, diagnostic,
 evidence and artifact assembly code remain unchanged.
 
 Clean baseline5da462a1eb1c2e4a63cabf5f8ad48ca563f076fb, tree
@@ -144,7 +144,7 @@ launcher boundary. Clean normal merge checkpoint
 12a717433663b0e65ad8182e91643768ed83743b, tree
 64fe2ea03f7d6884c42ab8d737efd4775b94e9b2, preserves all eight reviewed
 production files and three reviewed tests byte-for-byte from2c1fed3d. Every
-other Bootstrap/Gravity/test file matches actual main. The namespace map is
+other Bootstrap/Uniform/test file matches actual main. The namespace map is
 the reviewed map with main's CLI row, and all12 fixtures remain exact. These
 claims are checked by uniform-runtime-effects-942-conservation.clj.
 

@@ -1,7 +1,7 @@
 # First OWN positive request proposal
 
 This is preparation, not launch or adoption. OWN-02's first exact selection is
-`gravity.self-hosting.authenticated-artifact-pipeline-test/real-owner-gravity-prefix-passes-fresh-replay`.
+`uniform.self-hosting.authenticated-artifact-pipeline-test/real-owner-uniform-prefix-passes-fresh-replay`.
 The immutable request is
 `/private/tmp/own-first-request-20261029-e2debad9-15b6-4c43-ac5e-c959671e42e6/first-request.edn`,
 SHA-256 `3de1a75eed6d33bbe14fb98bb7a5a2f09ce3752a74352c5d5794982688651757`.
@@ -33,9 +33,9 @@ self-consistent saved labels do not confer authority.
 The actual JVM is
 `/opt/homebrew/Cellar/openjdk/26.0.1/libexec/openjdk.jdk/Contents/Home/bin/java`,
 runtime version `26.0.1`. Child argv is this absolute executable, `-Xmx2g`,
-`-cp`, the frozen child classpath, `clojure.main -m gravity.development-test-runner`,
-then exactly `--namespace gravity.self-hosting.authenticated-artifact-pipeline-test
---exact real-owner-gravity-prefix-passes-fresh-replay --fail-fast`.
+`-cp`, the frozen child classpath, `clojure.main -m uniform.development-test-runner`,
+then exactly `--namespace uniform.self-hosting.authenticated-artifact-pipeline-test
+--exact real-owner-uniform-prefix-passes-fresh-replay --fail-fast`.
 This direct-Java proposal avoids a shell/CLI launcher child. The unchanged
 controller's logical argv remains the reviewed `clojure -J-Xmx2g -M:dev-test`
 selection; the OWN start adapter verifies it and the CWD before translating to
@@ -56,7 +56,7 @@ The runner source is checked against the controller's current public
 the broker source is checked against its current acquire, validate and release
 arities before Vars are resolved. The historical child snapshot and current
 parent source snapshot are kept as separate fields, not treated as equivalent.
-New functions live in `gravity.artifact-pipeline.owner-request`; loading it
+New functions live in `uniform.artifact-pipeline.owner-request`; loading it
 performs no IO, normal namespace resolution or launch. The immutable request
 pins its actual file hash and `assemble-ports` closure identity/port slots;
 callers do not provide arbitrary operational functions or identity labels.
@@ -66,9 +66,9 @@ callers do not provide arbitrary operational functions or identity labels.
 | Stage | Concrete binding | Authority/status |
 | --- | --- | --- |
 | Admission | OWN adapter refuses with `:own-profile-unaccepted` | Current parent must accept this exact OWN profile; RV admission is not transferred |
-| C | `/Users/matt/code/burn2delete/uniform/.git/gravity-development-loop-v1/broker`, derived from the child Git-common directory; one `:exclusive` lease | Proposed C then L order; no acquisition or availability observation |
+| C | `/Users/matt/code/burn2delete/uniform/.git/uniform-development-loop-v1/broker`, derived from the child Git-common directory; one `:exclusive` lease | Proposed C then L order; no acquisition or availability observation |
 | Broker ports | Current `acquire!` with `[{:coordination-root C :timeout-ms remaining} :exclusive]`, `validate-live-lease!` with `[raw-lease C :exclusive]`, `release!` with `[raw-lease]` | Current parent broker source SHA-256 `fead17573a7d5fa7d1a9f30582e4e5e583b7480bd2a5d4cedb4b893ff9e96dfd` and three arities are source-bound; historical child hash remains `0126b1d96f11d7e6908ea693f7f29a6d3d139cf30f22471ff6525229ca5ece20` |
-| L | `/private/tmp/gravity-sh07-heavy.lock`; `canonical-acquire!`, `canonical-validate!`, `canonical-release!` | Existing FileChannel CREATE/WRITE/NOFOLLOW_LINKS and immediate tryLock method, with original channel/lock retained and released once |
+| L | `/private/tmp/uniform-sh07-heavy.lock`; `canonical-acquire!`, `canonical-validate!`, `canonical-release!` | Existing FileChannel CREATE/WRITE/NOFOLLOW_LINKS and immediate tryLock method, with original channel/lock retained and released once |
 | Child/capture | Historical child selection plus current parent `start-process` and retained-token `process-result`; exact argument adapters | Historical child runner SHA-256 is `72d8ea13e3cfebefc55f4e6350fcabc5bab58050f3f2a85b7058bf2ef097e0af`; current parent runner SHA-256 is `2c56243ced930f7cd253b9b10f2444267010f168fdd3e8e4b99b87e3c2f3e16c` |
 | Finalizer | Capture the current retained token and raw handles before wait/release; consume current finalizer at most once and report unknown | The current runner can finalize retained handles, but cannot prove global descendant completeness; no operational pass is fabricated |
 | Bookends | `verify!` before binding/start and after terminal observation | Full source/loader/runtime/environment identities; no holder or all-process scan |
@@ -139,7 +139,7 @@ preloaded operational broker/runner namespace refusal before require/Var
 resolution, fatal finalizer identity, output write ordering/no retry, refusal
 without parent acceptance, exactly-once unknown finalization, and
 request/command drift before resolution. The namespace fixture intentionally
-preloads `gravity.bootstrap` and compares BEFORE/AFTER sets, while the
+preloads `uniform.bootstrap` and compares BEFORE/AFTER sets, while the
 operational-namespace fixture restores any newly created test namespaces after
 refusal; neither launches a child or acquires a broker lease. These checks do
 not prove a genuine owner operation, admission, descendant completeness, or

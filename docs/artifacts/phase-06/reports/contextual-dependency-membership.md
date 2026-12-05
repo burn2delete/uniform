@@ -42,8 +42,8 @@ checks and report fields. All source forms and child edges are still traversed.
 Commands:
 
 ```bash
-clojure -J-Xmx256m -M:dev-test --namespace gravity.c2-lexical-validation-test --namespace gravity.reader.parent-membership-test
-clojure -J-Xmx256m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -J-Xmx256m -M:dev-test --namespace uniform.c2-lexical-validation-test --namespace uniform.reader.parent-membership-test
+clojure -J-Xmx256m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 The focused controls pass 10 tests / 1,620 assertions; the language boundary
@@ -85,7 +85,7 @@ are unchanged relative to this increment's base.
 
 This repairs demonstrated repeated work in the dependency route. It does not
 establish the cause or resolution of the entire historical timeout. No actual
-compiler, source producer, Gravity runtime, broker or process probe is run.
+compiler, source producer, Uniform runtime, broker or process probe is run.
 Fresh real source/Core/MIR evidence, actual C11/C13/C14 construction, the
 `C14-UNSUPPORTED` / `:jvm-b5-target-lowering-contract` scoped-valid result,
 independent invalidation-ledger, authentic-Core target and changed-source-hash

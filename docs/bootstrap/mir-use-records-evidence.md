@@ -8,7 +8,7 @@ reviewed, not yet integrated MIR fact-table candidate
 That parent remains pending integration in PR815/PR816; no acceptance or CI
 result is transferred to this successor.
 
-Eight existing native C11 helpers move from Bootstrap into gravity.mir:
+Eight existing native C11 helpers move from Bootstrap into uniform.mir:
 downstream-ids, expected-block-operation-ids, expected-data-flow, expected-uses,
 expected-terminator-uses, expected-terminator-value-uses, expected-value and
 expected-runtime-check-value. Explicit owner parameter, opcode, id, source and
@@ -28,9 +28,9 @@ objects remain data; callbacks are not authenticated. Single-entry/return and
 single-conditional placement remain the supported families. Full C11,
 general CFGs, loops, matches, exceptions and runtime-check legality are open.
 
-Both existing normalized branch/join fixture spellings and current Gravity C11
+Both existing normalized branch/join fixture spellings and current Uniform C11
 builder/verifier compile through the ordinary fixed seed and emit real MIR.
-The Gravity owner verifies the result and rejects an actual forged data-flow
+The Uniform owner verifies the result and rejects an actual forged data-flow
 edge with C11-DOMINANCE. Complete plans, sources, MIR, positive/negative reports,
 native reference records and an explicitly unverified runtime-check value are
 captured before/after. Historical fixture labels and serialization hashes

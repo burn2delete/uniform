@@ -1,4 +1,4 @@
-{:kind :gravity/noncanonical-safety-current-source-view
+{:kind :uniform/noncanonical-safety-current-source-view
  :version 1
  :authority :proposal-only
  :scope-key "requirement-reconciliation/phase-02-safety"

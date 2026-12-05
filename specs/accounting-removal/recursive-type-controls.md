@@ -47,7 +47,7 @@ matching pins do not prove their runtime behavior.
 - Source integrity: PASS, raw historical control and literal Symbol-carrier
   insertion, all other test bytes and all production conserved.
 - Language boundary: `clojure -M:test --namespace
-  gravity.self-hosting.sh01-language-boundary-test`, PASS: 6 tests, 11 assertions.
+  uniform.self-hosting.sh01-language-boundary-test`, PASS: 6 tests, 11 assertions.
 - clj-kondo 2025.10.23 with repository config and cache disabled: zero errors,
   71 warnings identical to the complete base finding multiset.
 - Structural documentation and full-language roadmap validators: PASS.

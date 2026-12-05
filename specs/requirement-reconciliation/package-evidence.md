@@ -80,9 +80,9 @@ retired under the sole-task-ledger policy.
 | `clojure -J-Xmx768m -M tools/package_requirement_patch.clj --check` | 12 documents, 70 candidates, 1,255 facets, 128 operations, five missing interfaces |
 | `clojure -J-Xmx768m -M tools/package_requirement_patch_test.clj` | 4 tests, 26 assertions, zero failures/errors |
 | `clojure -J-Xmx256m -M tools/build_task_projection.clj --check` | Current Build task projection unchanged and valid |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | 240 documents, 19 phase indexes, ASCII and placeholder controls pass |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | 240 documents, 19 phase indexes, ASCII and placeholder controls pass |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions, zero failures/errors |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions, zero failures/errors |
 
 Negative controls reject stale/duplicate patch application, nonexistent IDs,
 wrong field presence/value, missing source, wrong source/facet hash, invented

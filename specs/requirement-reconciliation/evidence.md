@@ -168,7 +168,7 @@ phase status was changed, and no dashboard write or compiler replay occurred.
 ## Current source-policy observation
 
 On 2026-10-27 the existing bootstrap-free leaf runner executed
-`clojure -J-Xmx256m -M:leaf-test --namespace gravity.source-unit-test`:
+`clojure -J-Xmx256m -M:leaf-test --namespace uniform.source-unit-test`:
 four tests / 62 assertions passed, with zero failures or errors. The runner
 explicitly labels its result non-authoritative. Its catalog identity is
 `sha256:d225e279b60325b6e12cbfd6e3b8f765cc9bb67d6995abdcff26a8b9eeed7cfc`;
@@ -1292,7 +1292,7 @@ The exact UTF-8 artifact bytes are inside the following fence; its scope and non
    :implementation-acceptance :unassessed
    :actual-operation-evidence :unassessed
    :entailment
-   "The four-boundary seed exclusion is separately identified, retains library/package/build closure and residual provenance, and keeps gravity-bootstrap explicit as recovery rather than final release."
+   "The four-boundary seed exclusion is separately identified, retains library/package/build closure and residual provenance, and keeps uniform-bootstrap explicit as recovery rather than final release."
    :residual :seed-boundary-proof-open}
   {:unit :release/selfhosted-full-language-conformance
    :task-id "release/remaining-tasks-and-evidence/produce-actual-self-hosted-compilerruntime-execution"
@@ -1957,7 +1957,7 @@ Archive `current-testing-applied-graph-review`, SHA-256 `345bd5767c1c3ea043038e6
   ["testing/test11/machine-evidence" "schema/release-evidence-gating"]
   ["testing/test11/math-certificates" "math/semantic-equality-proof-gate"]
   ["testing/test11/proof-invalidation" "safety/safe15/invalidation"]
-  ["testing/test12/benchmark-identity" "gravity/benchmark-reproducibility"]
+  ["testing/test12/benchmark-identity" "uniform/benchmark-reproducibility"]
   ["testing/test12/regression-decision" "performance/baseline-governance"]
   ["testing/test13/release-provenance" "bootstrap/release-supply-chain"]
   ["testing/test13/stage-identity" "bootstrap/stage-evidence"]
@@ -2230,7 +2230,7 @@ Archive `current-65-alias-compatibility-9ec`, SHA-256 `10c299d0e431e6c525bca2b10
    "math/semantic-equality-proof-gate"]
   ["testing/test11/proof-invalidation" "safety/safe15/invalidation"]
   ["testing/test12/benchmark-identity"
-   "gravity/benchmark-reproducibility"]
+   "uniform/benchmark-reproducibility"]
   ["testing/test12/regression-decision"
    "performance/baseline-governance"]
   ["testing/test13/release-provenance"

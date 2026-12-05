@@ -13,7 +13,7 @@ unchecked narrowing, floating-point exceptions, NaN behavior, rounding,
 elementary-function approximation, vectorization, and hardware-specific numeric
 modes must be explicit.
 
-This document defines how safe Gravity represents numeric operations, checks,
+This document defines how safe Uniform represents numeric operations, checks,
 proofs, relaxed modes, and optimization constraints.
 
 ## Requirements
@@ -217,17 +217,17 @@ profile, target, inferred range or proof id, and required remediation.
 
 ## Rejected Designs
 
-Gravity rejects undefined signed overflow.
+Uniform rejects undefined signed overflow.
 
-Gravity rejects implicit narrowing conversions.
+Uniform rejects implicit narrowing conversions.
 
-Gravity rejects fast floating-point assumptions as default safe behavior.
+Uniform rejects fast floating-point assumptions as default safe behavior.
 
-Gravity rejects target-specific numeric behavior hidden behind portable APIs.
+Uniform rejects target-specific numeric behavior hidden behind portable APIs.
 
-Gravity rejects elementary-function approximations without accuracy evidence.
+Uniform rejects elementary-function approximations without accuracy evidence.
 
-Gravity rejects numeric optimization without mode-preserving proof.
+Uniform rejects numeric optimization without mode-preserving proof.
 
 ## Conformance Criteria
 

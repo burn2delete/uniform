@@ -1,6 +1,6 @@
 # Phase 03 - Profile System
 
-Phase 3 defines profiles as compile-time contracts. A profile decides which Gravity forms, effects, memory regimes, runtime assumptions, capabilities, and target lowerings are legal before code reaches a backend.
+Phase 3 defines profiles as compile-time contracts. A profile decides which Uniform forms, effects, memory regimes, runtime assumptions, capabilities, and target lowerings are legal before code reaches a backend.
 
 ## Phase Decisions
 

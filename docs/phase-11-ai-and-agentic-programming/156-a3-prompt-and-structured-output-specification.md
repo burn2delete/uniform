@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This specification defines prompts and structured outputs as typed Gravity
+This specification defines prompts and structured outputs as typed Uniform
 artifacts. A prompt is not an arbitrary string. It is a syntax-derived template
 with input schemas, authority partitions, taint rules, tool visibility,
 rendering rules, version hashes, model constraints, and validation policy.

@@ -1,10 +1,10 @@
-{:kind :gravity/stage0-phase09-domain-coverage-proof
+{:kind :uniform/stage0-phase09-domain-coverage-proof
  :phase "09"
  :status :complete
- :artifact-kind :gravity/stage0-domain-coverage-artifact
+ :artifact-kind :uniform/stage0-domain-coverage-artifact
  :artifact-id "sha256:4bf23d9d1720695755ab715013d44deef8c27a0ae127eff05a2dcf1e2aa82e00"
- :source "bootstrap/clojure/fixtures/accepted/domain-coverage.gravity"
- :command "clojure -M:gravity domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.gravity"
+ :source "bootstrap/clojure/fixtures/accepted/domain-coverage.uform"
+ :command "clojure -M:uniform domain-coverage bootstrap/clojure/fixtures/accepted/domain-coverage.uform"
  :test-command "clojure -M:test"
  :test-result {:tests 109
                :assertions 6907

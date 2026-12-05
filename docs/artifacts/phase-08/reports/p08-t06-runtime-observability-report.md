@@ -20,16 +20,16 @@ Status: complete for the Clojure stage0 runtime observability boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-observability.gravity`
-- rejected `runtime-r12-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-observability.uform`
+- rejected `runtime-r12-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-t06-runtime-observability-proof.edn`
 
 ## Accepted Capability
 
-`clojure -M:gravity runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.gravity`
-emits `:gravity/stage0-runtime-observability-artifact` for `P08-T06`.
+`clojure -M:uniform runtime-observability bootstrap/clojure/fixtures/accepted/runtime-observability.uform`
+emits `:uniform/stage0-runtime-observability-artifact` for `P08-T06`.
 
 The artifact records runtime observability manifest, event schema registry,
 structured log schema, trace schema, metric schema, panic/trap report schema,

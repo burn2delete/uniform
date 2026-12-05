@@ -7,7 +7,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity treats compile-time computation as part of the language, not as an
+Uniform treats compile-time computation as part of the language, not as an
 untracked compiler convenience. Macro expansion, constant evaluation, schema
 loading, target specialization, generated bindings, and compiler extension code
 all run before the final program artifact exists. This specification defines
@@ -27,7 +27,7 @@ system and in emitted provenance.
   nondeterminism, and runtime-only values.
 - Build effects must be declared, granted, traced, and replayable according to
   build policy.
-- Generated code must retain provenance and pass normal Gravity validation.
+- Generated code must retain provenance and pass normal Uniform validation.
 - Hermetic builds must be reproducible from declared inputs, lockfiles, target
   manifests, grants, compiler version, and replay records.
 
@@ -76,7 +76,7 @@ hermeticity mode.
 
 ## Compile-Time Entities
 
-Gravity recognizes these compile-time entities:
+Uniform recognizes these compile-time entities:
 
 - A syntax object is source data plus lexical context, metadata, source spans,
   expansion phase, and provenance.
@@ -96,12 +96,12 @@ Gravity recognizes these compile-time entities:
 
 ## Evaluation Phases
 
-Gravity has ordered compile-time phases:
+Uniform has ordered compile-time phases:
 
 1. Source reading converts bytes into syntax objects.
 2. Namespace loading resolves imports, aliases, profile declarations, and
    package manifests.
-3. Macro expansion rewrites syntax into ordinary Gravity forms.
+3. Macro expansion rewrites syntax into ordinary Uniform forms.
 4. Name, type, and effect analysis establish the facts required to authorize
    compile-time work.
 5. Profile and capability validation reject compile-time forms, providers, or
@@ -121,7 +121,7 @@ available for diagnostics.
 
 ## Compile-Time Evaluation Forms
 
-Gravity provides these source-level entry points:
+Uniform provides these source-level entry points:
 
 ```clojure
 (defconst page-size
@@ -383,21 +383,21 @@ remediation path.
 
 ## Rejected Designs
 
-Gravity rejects implicit host scripting during compilation. A macro that reads
+Uniform rejects implicit host scripting during compilation. A macro that reads
 the user's home directory, calls a shell command, or queries a service without a
 grant is invalid even when the host language would permit it.
 
-Gravity rejects untracked code generation. Generated source without provenance
+Uniform rejects untracked code generation. Generated source without provenance
 cannot participate in conformance, audit, self-hosting, or safety review.
 
-Gravity rejects nondeterministic release builds. Time, randomness, model output,
+Uniform rejects nondeterministic release builds. Time, randomness, model output,
 network responses, package registries, and tool calls must be pinned or replayed.
 
-Gravity rejects compile-time escape hatches that bypass type, effect, capability,
+Uniform rejects compile-time escape hatches that bypass type, effect, capability,
 memory, or safety checks. Extensions may create syntax and artifacts; they may
 not declare themselves correct by fiat.
 
-Gravity rejects profile leakage. Hosted compile-time conveniences must not cause
+Uniform rejects profile leakage. Hosted compile-time conveniences must not cause
 native, embedded, hardware, or safety-critical artifacts to depend on hosted
 runtime behavior unless that behavior is modeled by the target profile.
 

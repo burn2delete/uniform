@@ -17,8 +17,8 @@
  :authority :source-conservation-only,
  :added-entries
  {:module-owners
-  ["bootstrap/clojure/src/gravity/source_interface_header.clj"
-   "bootstrap/clojure/test/gravity/source_interface_header_test.clj"],
+  ["bootstrap/clojure/src/uniform/source_interface_header.clj"
+   "bootstrap/clojure/test/uniform/source_interface_header_test.clj"],
   :reserved-leaf-modules ["source-interface-header"]},
  :source-merge "3cd79ed80a3c3808f0471dfbbf68dab8ca3a0aa4",
  :status :pending-independent-affected-final-composition-review,

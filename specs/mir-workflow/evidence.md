@@ -29,7 +29,7 @@ The same documentation candidate was checked as one eight-package transaction:
 | Check | Result |
 | --- | --- |
 | Focused ASCII, file-set, Markdown link/anchor and migration-ledger checks | Passed: 8 packages, 32 files; all local links resolve; exactly four migration tasks per package |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Exit 0 |
 | `git diff --check` | Passed |
 
@@ -99,8 +99,8 @@ Observed locally on 2026-10-26 from repository root:
 - `clojure -J-Xmx512m -M tools/mir_task_projection.clj --check`: passed, original table bytes retained.
 - `clojure -J-Xmx512m -M tools/mir_task_projection_test.clj`: 5 tests / 55 assertions, zero failures/errors. Covers deterministic/idempotent projection, all five IDs, history exclusion, title matching, status/checkbox agreement, missing/duplicate/malformed records and markers, stale projections, HTTPS receipts and unsupported links. Isolated subprocess controls prove checks are read-only, valid writes change only the fixed roadmap, extra path arguments cannot write, the shared helper cannot dispatch write-like arguments, and an outside sentinel remains unchanged.
 - A Clojure comparison harness passed exact table/cell bytes, five independently derived IDs, complete historical suffix, reconstruction of the entire original roadmap, retained spec/plan navigation, five Markdown ASCII/file/heading checks and missing-file/missing-heading negative controls.
-- `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
-- `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj`: passed, 240 documents / 19 phase indexes.
+- `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test`: 6 tests / 11 assertions, zero failures/errors.
+- `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj`: passed, 240 documents / 19 phase indexes.
 - `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj`: passed.
 
 During local preparation, the navigation comparison found two omitted spec

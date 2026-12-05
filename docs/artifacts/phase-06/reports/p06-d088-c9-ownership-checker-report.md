@@ -19,14 +19,14 @@ Status: complete (stage0 C9 ownership, lifetime, and region checker document cov
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/compiler-c9-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/compiler-c9-*.uform`
 - `docs/artifacts/phase-06/compiler/stage0-p06-d088-c9-ownership-checker-proof.edn`
 
 The `compiler-c9-ownership-check` command emits
-`:gravity/stage0-c9-ownership-checker-artifact` from the C8 effect checker
+`:uniform/stage0-c9-ownership-checker-artifact` from the C8 effect checker
 artifact. It contains an ownership graph, borrow graph, lifetime interval map,
 move and consume records, escape-analysis report, region lifetime graph, arena
 generation graph, linear resource flow graph, transfer records, runtime check
@@ -36,13 +36,13 @@ capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.gravity
+clojure -M:uniform compiler-c9-ownership-check bootstrap/clojure/fixtures/accepted/compiler-c9-ownership-checker.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-c9-ownership-checker-artifact,
+{:kind :uniform/stage0-c9-ownership-checker-artifact,
  :task "P06-D088",
  :status :complete,
  :owners 76,

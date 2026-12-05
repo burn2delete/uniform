@@ -24,14 +24,14 @@ and supplies no authority.
 
 Attempt 30 moves negative-space completeness from repeated public execution to
 two independently produced exhaustive census certificates for one immutable
-implementation snapshot. Root 1 and Root 6 retain distinct Gravity-owned
+implementation snapshot. Root 1 and Root 6 retain distinct Uniform-owned
 compact verification paths and all request-specific lowering authority.
 
 ## Machine-readable architecture authority
 
-```json gravity-architecture-authority-v1
+```json uniform-architecture-authority-v1
 {
-  "schema": "gravity/architecture-authority-v1",
+  "schema": "uniform/architecture-authority-v1",
   "workstream_id": "sh07-b51-vector-destructuring-census-certificate-architecture-v18-attempt-30",
   "invariant_family": "architecture/self-hosting-sh07-b51-vector-destructuring-v18",
   "report_path": "docs/artifacts/phase-15/reports/sh07-b51-vector-destructuring-census-certificate-erratum-v18-attempt-30.md",
@@ -132,7 +132,7 @@ Construction uses these exact tiers:
 6. Tier 5 assembles carrier v4 from the complete Tier-0 through Tier-4 values.
 
 The host-only expected M3, certificate-A, certificate-B, and compact-root
-literals are outside the seven Gravity source/emitter inputs. They are frozen
+literals are outside the seven Uniform source/emitter inputs. They are frozen
 in the later immutable implementation candidate. No tier contains its own id
 or a downstream id.
 
@@ -161,7 +161,7 @@ Each certificate has exactly these top-level keys:
 :certificate-id
 ```
 
-`:artifact` is `:gravity/sh07-b51-compile-census-certificate`;
+`:artifact` is `:uniform/sh07-b51-compile-census-certificate`;
 `:schema-version` is 1; `:status` and `:result.status` are `:accepted`.
 `:role` is exactly `:producer-census` for A or
 `:independent-verifier-census` for B. The role-specific `:domain` separates
@@ -169,8 +169,8 @@ their own-id-free preimages. `:certificate-id` is the canonical SHA-256 of all
 other fields.
 
 The exact role domains are
-`:gravity/sh07-b51-producer-census-certificate-v1` and
-`:gravity/sh07-b51-independent-verifier-census-certificate-v1`. All identities
+`:uniform/sh07-b51-producer-census-certificate-v1` and
+`:uniform/sh07-b51-independent-verifier-census-certificate-v1`. All identities
 in this report use `sh07-declared-digest-hash = reader-canonical-hash` over the
 closed map named for that identity; C11 bytes are profiled but are never hash
 preimages.
@@ -224,7 +224,7 @@ The nested maps are closed over these exact keys:
 ```text
 {:sha256-collision-resistance :assumed
  :canonical-reader-hash-id
- :gravity/sh07-declared-digest-hash-reader-canonical-hash-v1
+ :uniform/sh07-declared-digest-hash-reader-canonical-hash-v1
  :source-emitter-bytes-immutable true
  :checker-closures-independent true
  :host-pin-boundary-id <host-pin-boundary-id>
@@ -232,11 +232,11 @@ The nested maps are closed over these exact keys:
 ```
 
 The host-pin boundary id hashes exactly
-`{:domain :gravity/sh07-b51-host-pin-boundary-id-v1, :schema-version 1,
+`{:domain :uniform/sh07-b51-host-pin-boundary-id-v1, :schema-version 1,
 :component :p15-s23-sh07-b51-plan-linker, :pin-key-names
 [:expected-m3-id :expected-certificate-a-id :expected-certificate-b-id
 :expected-semantic-root], :caller-supplied false}`. The runtime-token boundary
-id hashes exactly `{:domain :gravity/sh07-b51-runtime-token-boundary-id-v1,
+id hashes exactly `{:domain :uniform/sh07-b51-runtime-token-boundary-id-v1,
 :schema-version 1, :component :p15-s23-sh07-b51-runtime-context, :token-kind
 :private-object-identity, :caller-supplied false}`. These upstream-only
 preimages contain no source hash, certificate, M3, S30, root, or other
@@ -265,7 +265,7 @@ Certificate acceptance is the conjunction of both statuses being
 `:accepted`, all five result completeness booleans being `true`, result counts
 equaling the physical-census totals and category total, and every equality join
 below holding. Any failed or incomplete checker emits only a separate
-`:gravity/sh07-b51-census-checker-rejection-evidence-v1`; it emits no accepted
+`:uniform/sh07-b51-census-checker-rejection-evidence-v1`; it emits no accepted
 certificate id and cannot be named by M3.
 
 Duplicate facts have mandatory byte/value equality:
@@ -295,17 +295,17 @@ code.
 
 `:raw-source-transcript` and `:m2-transcript` are only the six-key compact
 descriptors above. Their `:artifact` values are respectively
-`:gravity/sh07-b51-raw-source-census-transcript-v1` and
-`:gravity/sh07-b51-m2-census-transcript-v1`; schema version is 1. Every visited
+`:uniform/sh07-b51-raw-source-census-transcript-v1` and
+`:uniform/sh07-b51-m2-census-transcript-v1`; schema version is 1. Every visited
 node has exactly one record, so `:node-count` equals the dense record-vector
 count; `:row-count` is the subset that emits semantic census rows.
 
 The raw record root hashes exactly
-`{:domain :gravity/sh07-b51-raw-source-census-record-root-v1,
+`{:domain :uniform/sh07-b51-raw-source-census-record-root-v1,
 :schema-version 1, :checker-algorithm-role <role>, :records <dense-vector>}`;
 the M2 record root uses the same exact keys and domain
-`:gravity/sh07-b51-m2-census-record-root-v1`. Each descriptor artifact id hashes
-exactly `{:domain :gravity/sh07-b51-census-transcript-artifact-id-v1,
+`:uniform/sh07-b51-m2-census-record-root-v1`. Each descriptor artifact id hashes
+exactly `{:domain :uniform/sh07-b51-census-transcript-artifact-id-v1,
 :schema-version 1, :artifact <descriptor-artifact>, :checker <closed-checker>,
 :inputs <closed-inputs>, :node-count <integer>, :row-count <integer>,
 :record-root <root>}`. Thus artifact ids commit to the complete external
@@ -323,7 +323,7 @@ transports compact certificates and commitments, not the roughly 32,000 rows.
 The normalized census id hashes exactly:
 
 ```text
-{:domain :gravity/sh07-b51-normalized-census-id-v1
+{:domain :uniform/sh07-b51-normalized-census-id-v1
  :schema-version 1
  :physical-census <closed value>
  :ordered-category-row-roots [seven SHA-256 ids]
@@ -338,17 +338,17 @@ corresponding `:claim.category-commitments` coordinate, and each
 There is no unjoined normalized-census input.
 
 The claim's `:domain` is exactly
-`:gravity/sh07-b51-common-census-claim-v1`. The external-bijection commitment
+`:uniform/sh07-b51-common-census-claim-v1`. The external-bijection commitment
 hashes exactly `{:domain
-:gravity/sh07-b51-external-call-bijection-commitment-v1, :schema-version 1,
+:uniform/sh07-b51-external-call-bijection-commitment-v1, :schema-version 1,
 :m1-id <id>, :physical-external-count <integer>, :ordered-source-external-root
 <root>, :ordered-m1-root <root>, :bijection-complete true}`. Each of the seven
 builtin-parity commitments hashes exactly `{:domain
-:gravity/sh07-b51-builtin-parity-commitment-v1, :schema-version 1,
+:uniform/sh07-b51-builtin-parity-commitment-v1, :schema-version 1,
 :module-ordinal <0-through-6>, :m0-id <id>, :m2-id <id>, :occurrence-count
 <integer>, :ordered-multiset-root <root>, :parity-complete true}`. Their vector
 is ordered by module ordinal. The provenance-completeness commitment hashes
-exactly `{:domain :gravity/sh07-b51-provenance-completeness-commitment-v1,
+exactly `{:domain :uniform/sh07-b51-provenance-completeness-commitment-v1,
 :schema-version 1, :m0-ids <seven-ordered-ids>, :m1-id <id>, :m2-ids
 <seven-ordered-ids>, :internal-builtins <exact-three-ordered-symbols>,
 :occurrence-count <integer>, :occurrence-root <root>, :provenance-complete
@@ -357,11 +357,11 @@ true}`.
 The external commitment sub-roots have these exact own-id-free preimages:
 
 ```text
-{:domain :gravity/sh07-b51-ordered-source-external-root-v1
+{:domain :uniform/sh07-b51-ordered-source-external-root-v1
  :schema-version 1
  :records <external-source-record-vector>}
 
-{:domain :gravity/sh07-b51-ordered-m1-external-root-v1
+{:domain :uniform/sh07-b51-ordered-m1-external-root-v1
  :schema-version 1
  :records <m1-external-binding-record-vector>}
 ```
@@ -381,7 +381,7 @@ outer bijection commitment. Duplicates remain distinct until duplicate
 rejection; neither vector is a set.
 
 Each builtin parity sub-root hashes exactly
-`{:domain :gravity/sh07-b51-ordered-builtin-multiset-root-v1,
+`{:domain :uniform/sh07-b51-ordered-builtin-multiset-root-v1,
 :schema-version 1, :module-ordinal <0-through-6>, :occurrences <vector>}`. Each
 closed normalized occurrence record has exactly
 `#{:caller :caller-function-source-hash :builtin :arity
@@ -393,24 +393,24 @@ otherwise equal coordinates. Checker A derives the vector from M0
 instructions and their source provenance.
 
 The provenance occurrence root hashes exactly
-`{:domain :gravity/sh07-b51-provenance-occurrence-root-v1, :schema-version 1,
+`{:domain :uniform/sh07-b51-provenance-occurrence-root-v1, :schema-version 1,
 :occurrences <vector>}`. Its closed records have exactly
 `#{:module-ordinal :instruction-ordinal :provenance}` and are ordered
 lexicographically by module ordinal then authenticated M2 structural-preorder
 instruction ordinal. `:provenance` is the retained exact seven-key V2 map
 `#{:artifact :manifest-id :module-source-id :source-sha256 :function
 :function-source-hash :callee}` with artifact
-`:gravity/sh07-compiler-internal-call-provenance-v2`. The vector includes every
+`:uniform/sh07-compiler-internal-call-provenance-v2`. The vector includes every
 M2 occurrence of the exact three ordered internal builtin symbols and no other
 instruction. Each sub-root is excluded from its own preimage.
 
 The common claim id hashes exactly
-`{:domain :gravity/sh07-b51-common-census-claim-id-v1,
+`{:domain :uniform/sh07-b51-common-census-claim-id-v1,
 :schema-version 1, :architecture-report-sha256, :inputs, :assumptions, :claim,
 :profile-bounds}` and excludes role/checker/provenance/transcript/evidence and
 certificate identities. Producer evidence uses domain
-`:gravity/sh07-b51-producer-census-evidence-root-v1`; verifier evidence uses
-`:gravity/sh07-b51-independent-verifier-census-evidence-root-v1`. In either
+`:uniform/sh07-b51-producer-census-evidence-root-v1`; verifier evidence uses
+`:uniform/sh07-b51-independent-verifier-census-evidence-root-v1`. In either
 case, `:evidence-root` hashes exactly `{:domain <role-domain>, :schema-version
 1, :checker <closed-checker>, :inputs <closed-inputs>, :raw-source-transcript
 <descriptor>, :m2-transcript <descriptor>, :result <closed-result>,
@@ -420,7 +420,7 @@ is excluded from its own preimage.
 ## Closed M3-v2 and carrier-v4 transport
 
 The bundle-core own-id-free preimage is exactly
-`{:domain :gravity/sh07-b51-execution-bundle-core-id-v1, :schema-version 1,
+`{:domain :uniform/sh07-b51-execution-bundle-core-id-v1, :schema-version 1,
 :manifest-id <M1-id>, :module-plans <seven-qualified-coordinates>,
 :routes <ordered-authenticated-routes>, :public-roots <eight-ordered-roots>}`.
 M3-v2 has exactly these keys:
@@ -431,11 +431,11 @@ M3-v2 has exactly these keys:
   :bundle-id}
 ```
 
-Its artifact is `:gravity/sh07-b51-execution-bundle-v2`, schema version is 2,
+Its artifact is `:uniform/sh07-b51-execution-bundle-v2`, schema version is 2,
 and `:compile-census-certificate-ids` is exactly ordered
 `[certificate-A-id certificate-B-id]`. `:bundle-id` hashes the same closed map
 without itself using exact preimage
-`{:domain :gravity/sh07-b51-execution-bundle-id-v2, :schema-version 1,
+`{:domain :uniform/sh07-b51-execution-bundle-id-v2, :schema-version 1,
 :bundle <closed-M3-v2-without-bundle-id>}`. M3 transports certificate ids, not
 caller-selectable certificate values.
 
@@ -456,7 +456,7 @@ Carrier v4 supersedes Attempt 28's closed carrier-v3 schema and has exactly:
 ```
 
 Its domain is
-`:gravity/sh07-b51-v18-linked-executable-closure-carrier-v4` and schema version
+`:uniform/sh07-b51-v18-linked-executable-closure-carrier-v4` and schema version
 is 4. `:compile-census-certificates` is exactly the ordered
 two-element vector `[certificate-A certificate-B]`; their ids equal M3-v2's
 ordered pair. `:physical-census` equals `:claim.physical-census` inside both
@@ -465,14 +465,14 @@ root. This explicit schema is the sole admitted certificate-value location.
 There is no `P29`, `:p29-id`, public certificate constructor, or certificate
 lookup outside carrier v4.
 
-S30's domain is `:gravity/sh07-b51-v18-linked-semantic-manifest-v4`; schema
+S30's domain is `:uniform/sh07-b51-v18-linked-semantic-manifest-v4`; schema
 version is 4; and its exact keys are
 `#{:domain :schema-version :predecessor-executable-descriptor-id
 :module-source-ids :link-manifest-id :module-plan-ids :execution-bundle-id
 :compile-census-certificate-ids :schedule :category-commitments
 :logical-public-surface :inherited-contract-value-hashes :total-row-count}`.
 The compact-root preimage is exactly
-`{:domain :gravity/sh07-b51-v18-linked-semantic-root-v4,
+`{:domain :uniform/sh07-b51-v18-linked-semantic-root-v4,
 :schema-version 4, :semantic-manifest S30}`. No certificate binds S30 or that
 root; both derive after M3-v2.
 
@@ -492,7 +492,7 @@ Public admission executes only this order:
    M0/M1/M2/M3/S30/root joins.
 4. Validate public-root ordinal, owner, route, and arity.
 5. Attach the private unforgeable runtime-context token.
-6. Invoke the selected Gravity public root.
+6. Invoke the selected Uniform public root.
 
 Failure at any step commits no Root-1 call, external trace, output, or result.
 Whole-carrier equality anywhere before step 3 is forbidden.
@@ -506,7 +506,7 @@ category commitment/count, M3 certificate coordinate, S30, and root. It then
 performs request-specific B51 lowering. It cannot invoke checker B, Root 6, a
 host census oracle, or the removed exhaustive scanner.
 
-Root 6 uses only certificate B and a disjoint Gravity verifier. It performs the
+Root 6 uses only certificate B and a disjoint Uniform verifier. It performs the
 analogous compact checks, independently rebuilds S30/root, verifies the
 request-specific resolved product/provenance, and emits its verifier binding.
 It cannot invoke checker A, Root 1, or Root-1 helpers. Neither runtime root

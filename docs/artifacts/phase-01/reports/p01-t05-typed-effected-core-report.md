@@ -18,17 +18,17 @@ Status: complete with Clojure stage0 capability proof
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/typed-core.gravity`
-- `bootstrap/clojure/fixtures/rejected/typed-*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/typed-core.uform`
+- `bootstrap/clojure/fixtures/rejected/typed-*.uform`
 - `docs/artifacts/phase-01/typed/stage0-typed-core-capability-proof.edn`
 
 ## Accepted Behavior
 
 The accepted fixture now passes through reader, namespace analysis, macro
 expansion, core lowering, and the new typed/effected core pass. The emitted
-artifact kind is `:gravity/stage0-typed-core-artifact`.
+artifact kind is `:uniform/stage0-typed-core-artifact`.
 
 The artifact records:
 
@@ -65,13 +65,13 @@ The Clojure fixtures prove stable diagnostics for:
 ## Validation
 
 ```bash
-clojure -M:gravity typed bootstrap/clojure/fixtures/accepted/typed-core.gravity
+clojure -M:uniform typed bootstrap/clojure/fixtures/accepted/typed-core.uform
 ```
 
 Output includes:
 
 ```text
-:gravity/stage0-typed-core-artifact
+:uniform/stage0-typed-core-artifact
 ```
 
 ```bash
@@ -81,7 +81,7 @@ clojure -M:test
 Output:
 
 ```text
-Testing gravity.bootstrap-test
+Testing uniform.bootstrap-test
 
 Ran 14 tests containing 530 assertions.
 0 failures, 0 errors.

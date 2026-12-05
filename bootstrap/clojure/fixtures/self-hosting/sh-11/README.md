@@ -1,6 +1,6 @@
 # SH-11 Safety Outcome Fixtures
 
-These paired `.gravity` and `.qst` modules construct normalized bounds and
+These paired `.uform` and `.qst` modules construct normalized bounds and
 numeric operations for the bounded SH-11 SAFE1/D8 outcome classifier.
 
 The accepted fixture covers all five operation kinds and all four legal outcome

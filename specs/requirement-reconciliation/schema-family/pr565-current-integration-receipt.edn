@@ -1,4 +1,4 @@
-{:kind :gravity/pr565-current-source-pair-receipt
+{:kind :uniform/pr565-current-source-pair-receipt
  :schema-version 1
  :scope "requirement-reconciliation/phase-10-schema-data-and-interop"
  :authority :bounded-current-source-and-task-interface-only
@@ -250,9 +250,9 @@
   {:command "clojure -J-Xmx2g -M tools/requirement_reconciliation_test.clj"
    :tests 31 :assertions 272 :failures 0 :errors 0 :result :pass}
   :boundary
-  {:command "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test"
+  {:command "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test"
    :tests 6 :assertions 11 :failures 0 :errors 0 :result :pass}
-  :documents {:command "clojure -M tools/validate_gravity_docs.clj"
+  :documents {:command "clojure -M tools/validate_uniform_docs.clj"
               :documents 240 :phase-indexes 19 :result :pass}
   :roadmap {:command "clojure -M tools/validate_full_language_roadmap.clj"
             :result :pass}

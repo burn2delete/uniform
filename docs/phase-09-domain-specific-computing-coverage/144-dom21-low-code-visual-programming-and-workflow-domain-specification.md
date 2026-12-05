@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-This domain proves that Gravity can cover low-code, visual programming, and
+This domain proves that Uniform can cover low-code, visual programming, and
 workflow slices normally built in BPMN tools, Zapier-like automations, node
 editors, ETL canvases, spreadsheet workflows, visual AI chains, or proprietary
 workflow DSLs.
 
 The replacement scope is visual graph nodes, typed edges, schema-bound forms,
-human-review nodes, tool/model nodes, generated Gravity source or MIR, workflow
+human-review nodes, tool/model nodes, generated Uniform source or MIR, workflow
 graphs, replay traces, and visual-to-source diagnostics.
 
 ## Requirements
@@ -22,7 +22,7 @@ graphs, replay traces, and visual-to-source diagnostics.
   capabilities, policy, replay behavior, and generated source/provenance links.
 - Graph execution paths must expose all side effects, human-review decisions, retries,
   timeouts, compensation, and nondeterminism.
-- Generated code must pass ordinary Gravity compiler checks.
+- Generated code must pass ordinary Uniform compiler checks.
 - Visual editor metadata must round-trip diagnostics to graph nodes and edges.
 - Tool/model nodes require AI/workflow capability policy.
 - Schema changes require graph migration or compatibility records.
@@ -41,7 +41,7 @@ graphs, replay traces, and visual-to-source diagnostics.
 
 - Low-code/visual domain manifest.
 - Visual graph artifact.
-- Generated Gravity source or MIR map.
+- Generated Uniform source or MIR map.
 - Node and edge schema bundle.
 - Workflow graph artifact.
 - Policy and human-review graph.
@@ -65,7 +65,7 @@ graphs, replay traces, and visual-to-source diagnostics.
 
 ## Replacement Scope
 
-Gravity should replace:
+Uniform should replace:
 
 - visual workflow graphs,
 - human-review workflows,
@@ -75,7 +75,7 @@ Gravity should replace:
 - low-code form-to-service automations,
 - generated workflow source.
 
-Visual editors remain tooling frontends over Gravity artifacts.
+Visual editors remain tooling frontends over Uniform artifacts.
 
 ## Minimum End-to-End Slice
 
@@ -83,7 +83,7 @@ The first complete slice is a support human-review flow:
 
 - Visual editor emits nodes for classify, policy check, human-review, and reply.
 - Each node has schemas, effects, capability policy, and replay behavior.
-- Compiler emits Gravity source or workflow graph with node provenance.
+- Compiler emits Uniform source or workflow graph with node provenance.
 - Runtime records human-review decisions and tool/model outputs.
 - Negative fixture rejects an untyped edge and maps diagnostic to the visual
   node.
@@ -108,15 +108,15 @@ schema id, effect, capability, policy, replay mode, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects visual nodes without schemas.
+Uniform rejects visual nodes without schemas.
 
-Gravity rejects visual graph authority not represented in capability artifacts.
+Uniform rejects visual graph authority not represented in capability artifacts.
 
-Gravity rejects generated workflow code that skips compiler checks.
+Uniform rejects generated workflow code that skips compiler checks.
 
-Gravity rejects hidden side effects in visual nodes.
+Uniform rejects hidden side effects in visual nodes.
 
-Gravity rejects diagnostics that cannot map back to visual graph elements.
+Uniform rejects diagnostics that cannot map back to visual graph elements.
 
 ## Conformance Criteria
 

@@ -28,7 +28,7 @@
 (def actual-launcher
   ["java" "-Xmx2g" "-cp"
    "/workspace/scratch/0ca27623ede8/toolchains/clojure-1.12.0.1530/runtime/libexec/clojure-tools-1.12.0.1530.jar:bootstrap/clojure/src:tools:bootstrap/clojure/test"
-   "clojure.main" "-m" "gravity.compiler-probe"])
+   "clojure.main" "-m" "uniform.compiler-probe"])
 (def receipt
   {:exitCode (Long/parseLong (str/trim (slurp (io/file capture-dir "exit-code"))))
    :stdout (slurp (io/file capture-dir "observation.edn"))

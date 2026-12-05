@@ -9,11 +9,11 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The `:hosted` profile targets managed host environments such as the JVM,
 JavaScript runtimes, hosted WebAssembly, browser platforms, serverless
-containers, and early bootstrap environments. It allows Gravity to use host GC,
+containers, and early bootstrap environments. It allows Uniform to use host GC,
 host objects, exceptions, dynamic loading, REPL services, UI runtimes, and
 platform SDKs when those facilities are declared as effects and capabilities.
 
-Hosted convenience is not portable Gravity. A hosted namespace can use host
+Hosted convenience is not portable Uniform. A hosted namespace can use host
 services, but any namespace importing it must accept the hosted dependency or use
 a profile-safe facade.
 
@@ -23,11 +23,11 @@ a profile-safe facade.
   metadata.
 - Host reflection, dynamic eval, dynamic loading, and REPL services are explicit
   effects and may be denied by package or deployment policy.
-- Host objects crossing Gravity boundaries must be typed as schemas, protocols,
+- Host objects crossing Uniform boundaries must be typed as schemas, protocols,
   opaque handles, or foreign values with lifecycle rules.
 - Managed allocation and GC are allowed, but observable semantics must remain
-  Gravity semantics.
-- Source maps and diagnostic maps must connect host runtime failures to Gravity
+  Uniform semantics.
+- Source maps and diagnostic maps must connect host runtime failures to Uniform
   source and generated-origin chains when possible.
 - Raw memory, MMIO, interrupts, and kernel/firmware assumptions are rejected.
 
@@ -79,7 +79,7 @@ deployment policy.
 - MMIO and interrupt control.
 - Kernel, firmware, and hardware-only facilities.
 - Host object use without typed boundary metadata.
-- Host exceptions crossing into Gravity without translation.
+- Host exceptions crossing into Uniform without translation.
 - Reflection, dynamic eval, dynamic loading, and process execution without
   explicit effects and grants.
 - Secret access without `SAFE10` secret policy.
@@ -94,7 +94,7 @@ Host interop records include:
 - Host runtime.
 - Host version range.
 - Symbol, class, module, method, function, or component id.
-- Gravity type.
+- Uniform type.
 - Host type.
 - Ownership or rooting behavior.
 - Exception translation.
@@ -107,7 +107,7 @@ be manipulated through declared provider APIs.
 
 ## Memory and Runtime
 
-The hosted runtime owns GC and managed object identity. Gravity code may rely on
+The hosted runtime owns GC and managed object identity. Uniform code may rely on
 managed lifetime but may not rely on unspecified finalization timing unless the
 host boundary states it. Linear resources such as files, sockets, locks, and
 transactions still require `SAFE5` cleanup; GC is not sufficient for resources
@@ -153,15 +153,15 @@ relevant.
 
 ## Rejected Designs
 
-Gravity rejects treating hosted behavior as portable core behavior.
+Uniform rejects treating hosted behavior as portable core behavior.
 
-Gravity rejects host reflection hidden behind ordinary field access.
+Uniform rejects host reflection hidden behind ordinary field access.
 
-Gravity rejects dynamic eval as a default hosted capability.
+Uniform rejects dynamic eval as a default hosted capability.
 
-Gravity rejects host exceptions escaping as untyped failure.
+Uniform rejects host exceptions escaping as untyped failure.
 
-Gravity rejects GC as the only cleanup mechanism for linear resources.
+Uniform rejects GC as the only cleanup mechanism for linear resources.
 
 ## Conformance Criteria
 

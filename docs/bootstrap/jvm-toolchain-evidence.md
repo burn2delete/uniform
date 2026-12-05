@@ -4,7 +4,7 @@
 
 D1/D2/D3/D6/D8/D9, C14/C15, B1/B5/B13/B14, P4 and TEST2 govern
 this slice. Move the existing eight process, tool-version, file, stored-JAR,
-classfile and hash bodies into gravity.backend.jvm. Bootstrap retains input admission, native plan validation,
+classfile and hash bodies into uniform.backend.jvm. Bootstrap retains input admission, native plan validation,
 manifest/provenance construction and publication eligibility. Supplied
 operations and data are internal compatibility ports, never authority.
 
@@ -13,7 +13,7 @@ stored-jar-entry!, write-jar!, classfile-major, jar-record,
 validate-content-hashes!. Inputs are caller-owned commands, Java source, paths and
 late function/data Vars. Outputs are process bytes, tool records, class/JAR
 bytes and records, hash acceptance or original diagnostics. Dependency direction remains clojure.string/JDK to
-gravity.backend.jvm to Bootstrap. No dependency back into Bootstrap is allowed.
+uniform.backend.jvm to Bootstrap. No dependency back into Bootstrap is allowed.
 
 The stage owns B5-TARGET process/tool refusals and B13-HASH byte-integrity
 comparisons. Class/JAR eligibility, staging, compilation sequencing and atomic
@@ -23,7 +23,7 @@ The existing diagnostic publisher and admission owners remain unchanged.
 ## Evidence obligations
 
 Capture the complete existing products before extraction in this physical
-checkout. Compile actual ordinary Gravity source through the existing fixed
+checkout. Compile actual ordinary Uniform source through the existing fixed
 seed plan emitter, generate Java, compile with the existing Java 21 flags,
 write deterministic JARs and compare execution bytes. Preserve full source,
 plan, source-map, tool versions, emitted bytes and diagnostic records, with
@@ -42,7 +42,7 @@ clean current-main integration preflight.
 
 This is an internal temporary Clojure extraction. It does not establish B1
 verified MIR admission, full B5/B13/B14 conformance, full source maps,
-null/interop/reflection/exception/resource policy, canonical Gravity backend
+null/interop/reflection/exception/resource policy, canonical Uniform backend
 execution parity, release, migration, self-hosting or seed retirement. Empty
 legacy hash manifests remain vacuously accepted by the helper and are not
 complete artifact verification. The existing 60-second host process watchdog
@@ -55,11 +55,11 @@ implementation, acceptance or integration credit.
 
 ## Implemented source and artifact evidence
 
-Eight bodies now live in gravity.backend.jvm. Eight compatibility wrappers
+Eight bodies now live in uniform.backend.jvm. Eight compatibility wrappers
 retain their original names and arglists and pass eight late function/data Var arguments.
 The entire stage and both complete consumer files reconstruct from immutable
 base 96f4a3a with only these moves, explicit ports and contract additions.
-All other Bootstrap/Gravity source, especially the private closure and input,
+All other Bootstrap/Uniform source, especially the private closure and input,
 manifest and provenance owners, remains unchanged by this slice.
 
 The native-source baseline is 63b62e58c2deeb0559140093462f4a6a651dac99,

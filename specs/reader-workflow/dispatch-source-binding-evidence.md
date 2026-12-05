@@ -54,19 +54,19 @@ execution.
 
 The original PR changed six paths. All useful deltas are accounted for here:
 
-1. `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00815-sh03-reader-normalization-deferred.clj`:
+1. `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00815-sh03-reader-normalization-deferred.clj`:
    ported standard source/form validation and fresh returned-product matching
    to the current nine-argument branch; pure/sealed/resource behavior is
    retained.
-2. `bootstrap/clojure/src/gravity/bootstrap_impl/components/self-hosting-sh03-sh07/00828-sh03-reader-internal-product-authority.clj`:
+2. `bootstrap/clojure/src/uniform/bootstrap_impl/components/self-hosting-sh03-sh07/00828-sh03-reader-internal-product-authority.clj`:
    ported current-product reconstruction and standard observation matching,
    while keeping the existing outer product guards.
-3. `bootstrap/clojure/src/gravity/reader/dispatch.clj`: retained the exact
+3. `bootstrap/clojure/src/uniform/reader/dispatch.clj`: retained the exact
    four-field seed and added source-byte, span, form, and product joins with
    provenance kept outside semantic identity.
-4. `bootstrap/clojure/test/gravity/reader/dispatch_test.clj`: added the
+4. `bootstrap/clojure/test/uniform/reader/dispatch_test.clj`: added the
    six-field rejection and semantic/provenance hash control.
-5. `bootstrap/clojure/test/gravity/reader/normal_dispatch_test.clj`: added
+5. `bootstrap/clojure/test/uniform/reader/normal_dispatch_test.clj`: added
    positive and negative source/product joins, tamper and malformed-carrier
    controls, and untouched pure/sealed/resource branch controls.
 6. `specs/reader-workflow/dispatch-source-binding-evidence.md`: this receipt
@@ -83,7 +83,7 @@ Focused current-source checks on implementation commit `045ab0087f4019bc8ad636dc
 - Reader dispatch and normal-dispatch namespaces: 18 tests, 167 assertions,
   0 failures, 0 errors.
 - language-boundary gate: 6 tests, 11 assertions, 0 failures, 0 errors.
-- gravity document validator: 240 documents, 19 phase indexes, validation
+- uniform document validator: 240 documents, 19 phase indexes, validation
   passed.
 - full-language roadmap structural validator: passed.
 - pinned changed-file lint using

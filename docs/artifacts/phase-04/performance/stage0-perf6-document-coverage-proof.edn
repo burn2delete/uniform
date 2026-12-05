@@ -7,18 +7,18 @@
  :status :passed
  :implementation-surface
  {:command "performance-governance"
-  :entrypoint :gravity.bootstrap/performance-governance-file-artifact
-  :artifact-kind :gravity/stage0-performance-governance-artifact
-  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.gravity"
+  :entrypoint :uniform.bootstrap/performance-governance-file-artifact
+  :artifact-kind :uniform/stage0-performance-governance-artifact
+  :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-governance.uform"
   :rejected-fixtures
-  ["bootstrap/clojure/fixtures/rejected/governance-pgo-data-missing.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-stale.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-identity.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-privacy.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-decision.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-safety.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-repro.gravity"
-   "bootstrap/clojure/fixtures/rejected/governance-pgo-workload.gravity"]}
+  ["bootstrap/clojure/fixtures/rejected/governance-pgo-data-missing.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-stale.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-identity.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-privacy.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-decision.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-safety.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-repro.uform"
+   "bootstrap/clojure/fixtures/rejected/governance-pgo-workload.uform"]}
  :accepted-behavior
  ["PGO data is keyed by source hash, typed artifact hash, MIR hash, compiler version, profile, target, provider versions, and workload"
   "PGO status records distinguish accepted, stale, rejected, advisory, and required-missing data"

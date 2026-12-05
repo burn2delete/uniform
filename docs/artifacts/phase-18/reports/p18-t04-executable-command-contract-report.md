@@ -6,12 +6,12 @@ Status: complete for the executable command contract gate
 
 ## Summary
 
-`bin/gravity` now supports `compile <file.gravity> -o <executable>`.
+`bin/uniform` now supports `compile <file.uform> -o <executable>`.
 The command emits an executable artifact, writes a sidecar manifest, links the
 artifact to the P18-T03 self-hosted release-artifact candidate, and keeps final
 seedless release status open.
 
-This task proves that a user can check, run, compile, and execute a Gravity app
+This task proves that a user can check, run, compile, and execute a Uniform app
 through the public command boundary. It does not prove the final seedless
 release boundary; P18-T05 and P18-T06 remain open.
 
@@ -30,7 +30,7 @@ release boundary; P18-T05 and P18-T06 remain open.
 - Core executable:
   `target/core-app`
 - Core executable sidecar:
-  `target/core-app.gravity-artifact.edn`
+  `target/core-app.uniform-artifact.edn`
 
 ## Artifact IDs
 
@@ -42,27 +42,27 @@ release boundary; P18-T05 and P18-T06 remain open.
 
 ## Accepted Commands
 
-- `bin/gravity check examples/core-app.gravity` passed.
-- `bin/gravity run examples/core-app.gravity` printed `core-app`,
-  `gravity:19:2`, and `(:ok 19)`.
-- `bin/gravity compile examples/core-app.gravity -o target/core-app` emitted
+- `bin/uniform check examples/core-app.uform` passed.
+- `bin/uniform run examples/core-app.uform` printed `core-app`,
+  `uniform:19:2`, and `(:ok 19)`.
+- `bin/uniform compile examples/core-app.uform -o target/core-app` emitted
   `target/core-app`.
-- `./target/core-app` printed `core-app`, `gravity:19:2`, and `(:ok 19)`.
+- `./target/core-app` printed `core-app`, `uniform:19:2`, and `(:ok 19)`.
 
-Accepted executable fixtures also cover `examples/hello.gravity` and
-`examples/nontrivial-app.gravity`.
+Accepted executable fixtures also cover `examples/hello.uform` and
+`examples/nontrivial-app.uform`.
 
 ## Rejected Commands
 
-- `L1-DELIMITER`: malformed source failed through `bin/gravity compile -o`.
+- `L1-DELIMITER`: malformed source failed through `bin/uniform compile -o`.
 - `L2-FUNCTION-ARITY`: semantic arity error failed through
-  `bin/gravity compile -o`.
+  `bin/uniform compile -o`.
 - `P4-HOST-CAPABILITY`: capability error failed through
-  `bin/gravity compile -o`.
+  `bin/uniform compile -o`.
 - `PKG10001`: package provenance error failed through
-  `bin/gravity compile -o`.
+  `bin/uniform compile -o`.
 - `B13-RELEASE`: release-boundary overclaim failed through
-  `bin/gravity compile -o`.
+  `bin/uniform compile -o`.
 
 P18-T04 contract diagnostics cover `P18T04001` through `P18T04005`.
 
@@ -70,11 +70,11 @@ P18-T04 contract diagnostics cover `P18T04001` through `P18T04005`.
 
 - `p18-t04-write-executable-command-artifacts!` emitted the P18-T04 artifacts
   during the automated test run.
-- `bin/gravity check examples/core-app.gravity` passed.
-- `bin/gravity run examples/core-app.gravity` passed.
-- `bin/gravity compile examples/core-app.gravity -o target/core-app` passed.
+- `bin/uniform check examples/core-app.uform` passed.
+- `bin/uniform run examples/core-app.uform` passed.
+- `bin/uniform compile examples/core-app.uform -o target/core-app` passed.
 - `./target/core-app` passed.
-- `bin/gravity compile bootstrap/clojure/fixtures/rejected/core-app-function-arity.gravity -o target/phase-18/command/manual-invalid` failed with `L2-FUNCTION-ARITY`.
+- `bin/uniform compile bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform -o target/phase-18/command/manual-invalid` failed with `L2-FUNCTION-ARITY`.
 - `clojure -M:test` passed 242 tests containing 11613 assertions with 0
   failures and 0 errors.
 

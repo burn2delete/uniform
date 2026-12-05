@@ -1,4 +1,4 @@
-{:schema :gravity/pr697-current-port-v1,
+{:schema :uniform/pr697-current-port-v1,
  :source-checkpoint
  {:commit "17c6b1b122d58f43aa546621ffe7679a8c62b663",
   :tree "79463c716041b421173ffb4dd2c1939cb7df413c",
@@ -9,7 +9,7 @@
    "8e80f9087cb28838c07a0f0e0d79b0e308958825",
    "tools/ci/lint_facade_test.clj"
    "e5618c7af01e92caa977052bb1be92730cbae2fe",
-   "bootstrap/clojure/test/gravity/self_hosting/sh06_unmetered_resolution_test.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh06_unmetered_resolution_test.clj"
    "f05f9a26a633bb40c16f27f57141d5be4b23fc08",
    "specs/accounting-removal/resolution-intervals/README.md"
    "c28d743821e58a9994a3cb52c7ce5fa9ff488160",
@@ -26,7 +26,7 @@
    "specs/accounting-removal/pr697-current-port.edn"
    "7c680a05b0fea08789557659314582364a8787e8",
    "tools/ci/run.clj" "e675daa543fedc9515afdf5b0ae43ea04e2951df",
-   "bootstrap/clojure/test/gravity/development_test_runner.clj"
+   "bootstrap/clojure/test/uniform/development_test_runner.clj"
    "e66336203aec9b1d120bf637a65b940541c33238"}},
  :historical-candidate
  {:head-tree "49c8d3751482d5aa6bd114bb346ae3493d21b3d7",
@@ -51,9 +51,9 @@
   :previous-reviewed-loader-sha
   "ac79eb7b09a0ad5cef2b67e92e8669e555ec26877caa50e2599a2b6ec200aee7",
   :checker
-  "bootstrap/clojure/src/gravity/tools/sh07_b51_attempt32_checker_identity.clj",
-  :c2-pass-cache "bootstrap/clojure/src/gravity/c2_pass_cache.clj",
-  :progress-schema :gravity/development-test-progress-v1},
+  "bootstrap/clojure/src/uniform/tools/sh07_b51_attempt32_checker_identity.clj",
+  :c2-pass-cache "bootstrap/clojure/src/uniform/c2_pass_cache.clj",
+  :progress-schema :uniform/development-test-progress-v1},
  :declared-source
  {:commit "392c3f5f613f05d1f7301264e31ba34fc4aac944",
   :tree "49978feb45f39f2ec1f98061a1c17aa8904d7588"},
@@ -70,7 +70,7 @@
    "composition-preserves-timing-and-single-result-delivery passed"}
   {:name :resolution-digest-interval-hook,
    :command
-   "clojure -J-Xmx512m -M:dev-test --progress --namespace gravity.self-hosting.sh06-unmetered-resolution-test --exact digest-count-quota-is-gone-but-complete-ordered-requests-remain-required",
+   "clojure -J-Xmx512m -M:dev-test --progress --namespace uniform.self-hosting.sh06-unmetered-resolution-test --exact digest-count-quota-is-gone-but-complete-ordered-requests-remain-required",
    :log "/tmp/uniform-pr697-corrected-digest.log",
    :result
    "1 test, 5 assertions, 0 failures, 0 errors; retained from the prior source-port run because the production owner is unchanged and this checkpoint changes only controls/evidence; not rerun"}
@@ -94,11 +94,11 @@
    "27 tests, 494 assertions, 0 failures, 0 errors; 0 blocking lint warnings/errors"}
   {:name :language-boundary,
    :command
-   "clojure -M:test --namespace gravity.self-hosting.sh01-language-boundary-test",
+   "clojure -M:test --namespace uniform.self-hosting.sh01-language-boundary-test",
    :log "/tmp/uniform-pr697-complete-boundary.log",
    :result "6 tests, 11 assertions, 0 failures, 0 errors"}
   {:name :docs-validation,
-   :command "clojure -M tools/validate_gravity_docs.clj",
+   :command "clojure -M tools/validate_uniform_docs.clj",
    :log "/tmp/uniform-pr697-complete-docs.log",
    :result
    "validation passed: 240 docs, 19 phase indexes, ASCII, no placeholders"}],
@@ -138,8 +138,8 @@
   :accounting-note
   "All eleven authored paths are represented by the current source port; interval and documentation counts are adapted to the current owner APIs, while the historical 042f candidate frame remains separate.",
   :paths
-  ["bootstrap/clojure/test/gravity/development_test_runner.clj"
-   "bootstrap/clojure/test/gravity/self_hosting/sh06_unmetered_resolution_test.clj"
+  ["bootstrap/clojure/test/uniform/development_test_runner.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/sh06_unmetered_resolution_test.clj"
    "specs/accounting-removal/macro-progress/README.md"
    "specs/accounting-removal/resolution-intervals/README.md"
    "specs/reader-workflow/lint-source-alias-reader.md"

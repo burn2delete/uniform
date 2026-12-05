@@ -83,8 +83,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 ## Exact eight-reason pending whitelist
 
@@ -228,7 +228,7 @@ name          sh07-declared-digest-hash
 arity         1
 effects       #{}
 capabilities  #{}
-input         one admitted bounded canonical Gravity value
+input         one admitted bounded canonical Uniform value
 output        canonical sha256: digest-id
 semantics     reader-canonical-hash(input)
 ```
@@ -238,7 +238,7 @@ hash, generic SHA, interop, reflection, dynamic lookup, receipt, seal,
 signature, or capability. Its exact input remains:
 
 ```text
-{:domain :gravity/sh07-declared-digest-v1
+{:domain :uniform/sh07-declared-digest-v1
  :purpose request.purpose
  :preimage request.preimage}
 ```
@@ -442,7 +442,7 @@ Root-1 call and zero later-root, Root-3, selector, success-stream, host-resolver
 or self calls on pending, success, malformed, boundary, and injected cases.
 
 Digest evidence preserves the C11-vs-reader difference witness,
-host/Gravity parity, all 19 purposes/four outcomes, failure hash input, bounds,
+host/Uniform parity, all 19 purposes/four outcomes, failure hash input, bounds,
 and reversed/arbitrary/cross-purpose/prefix/algorithm/coordinated mutations.
 
 ## Pin and implementation consequences
@@ -479,7 +479,7 @@ proof-contract, or pin edit belongs in this candidate.
 
 The host remains source reader, strict decoder, SH-06/B47 host, Stage2
 executor, runtime-check host, digest transport, and observer. Host
-`reader-canonical-hash` is parity/transport evidence, never Gravity authority
+`reader-canonical-hash` is parity/transport evidence, never Uniform authority
 without root recomputation.
 
 The builtin is not general cryptography, signatures, keys, entropy, receipts,

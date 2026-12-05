@@ -8,7 +8,7 @@ Parent source 2340d64dcc54758a9a2555252126c142d270afb4 has tree
 separate; they do not accept this successor.
 
 Move only p15-s23-c11-mir-validate-constructed!* from component 00740 into
-gravity.mir. The stage owns the native sequence: semantic carrier validation,
+uniform.mir. The stage owns the native sequence: semantic carrier validation,
 module envelope, fact tables, operation products, runtime checks, CFG, effect
 placement, data flow, then report assembly. Bootstrap keeps its old facade,
 diagnostic dynamic binding and containment wrapper, source/compiler binding,
@@ -29,7 +29,7 @@ report. The stage imports/discovers no Bootstrap owner.
 
 ## Tests, CI and acceptance
 
-Use the existing paired SH12 normalized Gravity fixture and real Gravity C11
+Use the existing paired SH12 normalized Uniform fixture and real Uniform C11
 builder through ordinary fixed-seed plan compilation. The existing MIR test
 products force only accepted fixture and C11 builder delays, not parameter,
 private Core ingress or source-admission routes. Capture complete Core/MIR,
@@ -38,7 +38,7 @@ old algorithm and extracted algorithm on identical live genuine inputs; do not
 infer parity from lossy host serialization. Add phase/argument/interposition,
 refusal/exception, borrowed identity and deterministic report controls.
 
-Existing gravity.mir.pipeline-test passes 43 tests / 1158 assertions on the
+Existing uniform.mir.pipeline-test passes 43 tests / 1158 assertions on the
 source parent in 14.43 seconds. It is currently absent from hosted CI. Add one
 fresh native MIR command to the existing checked-core-runtime group with the
 existing 2g heap/180-second child boundary. Keep every prior command, mode,
@@ -70,11 +70,11 @@ explicit :runtime-check and :failure-behavior :not-applicable fields required
 by the existing pure-operation rule. C10's Outcome Record owns these fields;
 the current C6-C10 producer also emits them for pure operations.
 
-The first fact-table-only correction failed: the Gravity C11 builder requires
+The first fact-table-only correction failed: the Uniform C11 builder requires
 each safety fact to equal its node safety record. Preserve this NONPASS and
 the original whole-validator NONPASS. The corrected change adds only those two
 fields to the shared fixture safety constructor in both source spellings;
-copied facts remain equal. No native rule or Gravity builder is weakened.
+copied facts remain equal. No native rule or Uniform builder is weakened.
 
 Before extraction, the corrected genuine capture emits two MIR modules and
 passes two complete native reports, with 16 real tamper refusals across
@@ -83,7 +83,7 @@ records have SHA256
 382bf420e0a5b9b2dae0556bc26303b8ea49c65ea96bf0f90bb1d04c8f2b73c9.
 This exploratory capture records a dirty fixture candidate and is not frozen
 commit evidence. The new regression removes each marker from both node and
-fact, rebuilds MIR through the actual Gravity builder, and requires the old
+fact, rebuilds MIR through the actual Uniform builder, and requires the old
 C11-SAFETY refusal. The complete MIR namespace now passes 44 tests / 1176
 assertions; the language boundary passes 6 tests / 11 assertions. None of the
 fixture's embedded proof/status labels authenticates checked Core.
@@ -97,7 +97,7 @@ aggregate coverage of runtime-checked fixtures, which remain unsupported here.
 
 ## Implemented native boundary and local checks
 
-gravity.mir/validate-constructed! now owns the unchanged eight-phase native
+uniform.mir/validate-constructed! now owns the unchanged eight-phase native
 sequence and report. Its Bootstrap adapter passes eight live Vars; the outer
 diagnostic context and containment wrapper and every other byte of component
 00740 remain unchanged. The stage has no namespace imports. Runtime-check
@@ -114,7 +114,7 @@ arguments; its NONPASS is retained, and the assertion now compares the real
 existing command constructor without changing command behavior.
 
 One mir-native-validation command is appended to checked-core-runtime with
-2g/180 seconds and the complete gravity.mir.pipeline-test namespace. The
+2g/180 seconds and the complete uniform.mir.pipeline-test namespace. The
 controls check exact prior command labels, the added command and all current
 deftests, and detect omitted or substituted namespace selection. Workflow,
 matrix modes and affected-path classification are unchanged.
@@ -127,5 +127,5 @@ unchanged. The complete paired records have SHA256
 Byte conservation recovers the old native algorithm and full prior stage,
 preserves all other component 00740 bytes, all prior MIR and CI tests, and all
 prior CI command bytes. Only the MIR index row changes. Cold loading exposes
-50 public APIs, no aliases and no loaded gravity.bootstrap. Independent source
+50 public APIs, no aliases and no loaded uniform.bootstrap. Independent source
 acceptance, exact hosted CI and Main integration remain pending.

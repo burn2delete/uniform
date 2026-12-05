@@ -14,9 +14,9 @@ Proof id: `sha256:56c355da86727d98744a5c2d6c603eac0111d2999fcc32de0fb8d8a7236ea0
 
 ## Capability Proven
 
-`bootstrap/gravity/p15_s23/compiler.gravity` now contains a Gravity-authored
+`bootstrap/uniform/p15_s23/compiler.uform` now contains a Uniform-authored
 stage comparison report. The Clojure seed verifier emits
-`:gravity/p15-s23-stage-comparison-report-artifact`, links it to the
+`:uniform/p15-s23-stage-comparison-report-artifact`, links it to the
 reproducible rebuild log, and compares the current Clojure-seed candidate with
 seed-stage evidence for the compiler pipeline manifest, accepted app execution
 proof, rejected app diagnostic proof, and reproducible rebuild log.
@@ -41,8 +41,8 @@ The artifact includes internal rejected candidates with stable diagnostics:
 ## Verification
 
 - `clojure -M:test`: 214 tests, 10509 assertions, 0 failures, 0 errors.
-- `clojure -M:gravity p15-s23-stage-comparison-report bootstrap/gravity/p15_s23/compiler.gravity`: emitted artifact id `sha256:d42f22a206f8285a8b6dd5825b3f75c2e2ebd4d5630f6e0c14f49d76acda7b49`, proof id `sha256:56c355da86727d98744a5c2d6c603eac0111d2999fcc32de0fb8d8a7236ea0dd`, four comparison rows, `:current-candidate-equivalent-to-seed? true`, `:full-self-hosted-equivalence? false`, diagnostics `P15S23G001` through `P15S23G006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
-- `clojure -M:gravity p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.gravity`: records stage comparison report evidence and reports 1 remaining missing evidence category.
+- `clojure -M:uniform p15-s23-stage-comparison-report bootstrap/uniform/p15_s23/compiler.uform`: emitted artifact id `sha256:d42f22a206f8285a8b6dd5825b3f75c2e2ebd4d5630f6e0c14f49d76acda7b49`, proof id `sha256:56c355da86727d98744a5c2d6c603eac0111d2999fcc32de0fb8d8a7236ea0dd`, four comparison rows, `:current-candidate-equivalent-to-seed? true`, `:full-self-hosted-equivalence? false`, diagnostics `P15S23G001` through `P15S23G006`, `:full-language-compiler-self-hosted? false`, and `:clojure-seed-retired? false`.
+- `clojure -M:uniform p15-s23-whole-language-self-hosting-gate bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform`: records stage comparison report evidence and reports 1 remaining missing evidence category.
 
 ## Remaining Phase Work
 

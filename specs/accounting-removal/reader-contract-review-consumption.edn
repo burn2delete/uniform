@@ -27,7 +27,7 @@
    :remote-log-read :verified,
    :finding
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
     :row 7,
     :col 46,
     :type :unused-referred-var,
@@ -40,17 +40,17 @@
   {:test 7, :pass 257, :fail 5, :error 0, :type :summary},
   :candidate-results
   [{:path
-    "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
     :result {:test 2, :pass 223, :fail 0, :error 0, :type :summary}}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
     :result {:test 4, :pass 167, :fail 0, :error 0, :type :summary}}
    {:path
-    "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+    "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
     :result {:test 8, :pass 276, :fail 0, :error 0, :type :summary}}],
   :totals {:test 14, :pass 666, :fail 0, :error 0},
   :Bootstrap-loaded false,
-  :Gravity-code-executed false,
+  :Uniform-code-executed false,
   :production-sources :read-as-data-only},
  :source-inspection
  {:restored-contracts
@@ -64,33 +64,33 @@
   :lint-fix
   "bcf0bb4b to70eba308 changes exactly one test-code import, plus the two evidence artifacts. All unrelated evidence fields, original query NONPASS record, source pins and result counts remain unchanged. The restoration-script provenance hash refresh is separately recorded. Every preexisting base Git blob/mode remains identical, including lint implementation, context/macro model, configuration and executor.",
   :execution-boundary
-  "The three inspected suites require only Clojure reader/test utilities. Their Gravity inputs are read with evaluation disabled, not loaded. The historical query namespace was removed before the adapted suite loaded; Bootstrap remained absent before and after. Reader results do not establish authenticated source, Effects/emitter/runtime or genuine owner acceptance."},
+  "The three inspected suites require only Clojure reader/test utilities. Their Uniform inputs are read with evaluation disabled, not loaded. The historical query namespace was removed before the adapted suite loaded; Bootstrap remained absent before and after. Reader results do not establish authenticated source, Effects/emitter/runtime or genuine owner acceptance."},
  :verified-input-pins
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/private_map_route_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "70d6ba31a1eda4085d522c6c0bf97b3959d74bf7a88cecd9209bed85a8106ced"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_construction_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "1e80fb01f61bac427efd01d684c558e7263517315b481939966061aa27407ca5"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/list_query_contract_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "856886bfada854ca9046cd4c84e236c09db7276e686b29b3fb13c07830ed14f8"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "25e4dc4b35563524f149550dfa23cbc6b4df06a226d2e5756a2a219665c5f142"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "11ab8e2cb4c74a30d5fd3fe48d86affe87966002f88815037a3253d9b4871f57"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :commit "70eba308480d5d09e85d1657bf1f3a7473f03228",
    :sha256
    "9ea39a7aa26fd53a3683091dd3bf49f3e0517d56e77b5a196c70261b55a43637"}

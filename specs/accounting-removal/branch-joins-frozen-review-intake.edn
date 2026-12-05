@@ -32,34 +32,34 @@
  :removed-APIs #{sh08-ni-type-work sh08-ij-type-work},
  :dependent-test-call-migrations
  [{:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :only-change :remove-C7-derive-allowance-argument,
    :call-count 2}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :only-change :remove-C7-derive-allowance-argument,
    :call-count 4}],
  :source-inputs
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :base-sha256
    "09a629263ee6c654534b66c7d7031ea722adfa9bbfe329001a2ed42c69632303",
    :candidate-sha256
    "71841553644b80a43d4425081539637eacc1dd931adf1029974b1576f466f433"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj",
    :base-sha256
    "dc18d3f7b7df2be3b9a635db16177bd581bec9f14dc8ea7fa9f081b3a5c41fa5",
    :candidate-sha256
    "4c08d13c0cd0f51f6ff5e60b2ade506d924ebf7da6d2f127b4f06c289c53a40f"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj",
    :base-sha256
    "a706799cd44cfa8ddd3539869664012e9df17c421ef8ac7a9a2238d60a51fea9",
    :candidate-sha256
    "b45a8bd0cd30be40e9fb5dae0775784fecf8682c5c8367670fcb8ce8be0ffda4"}
   {:path
-   "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj",
+   "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj",
    :base-sha256
    "28fad6b2626c9def338f2bd76d06a1949e0dfe67262ac7f645dd08f204e1592a",
    :candidate-sha256
@@ -88,10 +88,10 @@
  :complete-six-path-mode-blob-overlay :pass,
  :historical-forms 7,
  :changed-paths
- ["bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
-  "bootstrap/clojure/test/gravity/self_hosting/sh08_function_call_type_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh09_body_effect_test.clj"
-  "bootstrap/clojure/test/gravity/self_hosting/sh01_stage2_runtime_iteration_test.clj"
+ ["bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform"
+  "bootstrap/clojure/test/uniform/self_hosting/sh08_function_call_type_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh09_body_effect_test.clj"
+  "bootstrap/clojure/test/uniform/self_hosting/sh01_stage2_runtime_iteration_test.clj"
   "specs/accounting-removal/branch-joins-census.edn"
   "specs/accounting-removal/branch-joins.md"],
  :current-main-composition-and-integration :UNRUN,

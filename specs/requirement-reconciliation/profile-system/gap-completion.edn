@@ -347,63 +347,63 @@
    "language/pattern/version-pattern-change"
    "language/protocol/review-stable-change"
    "language/types/version-type-form"
-   "gravity/unified-source-semantics"
-   "gravity/elementary-math-semantic-carrier"
-   "gravity/approximation-certificate-checkability"
-   "gravity/explicit-runtime-service-dependencies"
-   "gravity/canonical-pass-order"
-   "gravity/fused-pass-observability"
-   "gravity/pass-contract-schema"
-   "gravity/runtime-manifest-closure"
-   "gravity/domain-anchor-preservation"
-   "gravity/artifact-graph-reproducibility"
-   "gravity/milestone-executable-evidence"
-   "gravity/documentation-lock-scope"
-   "gravity/release-matrix-evidence"
-   "gravity/bootstrap-equivalence-before-retirement"
-   "gravity/canonical-concept-vocabulary"
-   "gravity/qualify-ambiguous-normative-terms"
-   "gravity/domain-concept-layer-map"
-   "gravity/cross-phase-term-change-control"
-   "gravity/coverage-claim-slice"
-   "gravity/real-domain-coverage-evidence"
-   "gravity/coverage-positive-negative-fixtures"
-   "gravity/replacement-slice-record"
-   "gravity/replacement-parity-evidence"
-   "gravity/interop-is-not-host-semantics"
-   "gravity/performance-claim-environment"
-   "gravity/realtime-not-throughput-proof"
-   "gravity/extension-manifest-contract"
-   "gravity/extension-not-language-authority"
-   "gravity/extension-compatibility-evidence"
-   "gravity/verification-evidence-kind"
-   "gravity/proof-artifact-claim-binding"
-   "gravity/checker-actually-verifies"
-   "gravity/feature-layer-classification"
-   "gravity/profile-contract-declaration"
-   "gravity/ai-tool-schema-policy-record"
-   "gravity/bootstrap-staged-trust-reduction"
-   "gravity/foundation-semantic-change-control"
-   "gravity/target-lowering-operation-contract"
-   "gravity/hermetic-build-grants"
-   "gravity/milestone-contract-sequencing"
-   "gravity/milestone-evidence-bundle"
-   "gravity/hosted-hello-execution"
-   "gravity/native-target-artifact-emission"
-   "gravity/source-schema-projection"
-   "gravity/workflow-ai-vertical-slice"
-   "gravity/library-api-contract"
-   "gravity/tooling-semantic-consistency"
-   "gravity/coverage-claim-status-distinction"
-   "gravity/interop-boundary-manifest"
-   "gravity/migration-provenance-safety"
-   "gravity/benchmark-reproducibility"
-   "gravity/multiversion-guard-manifest"
-   "gravity/extension-provider-lifecycle-contract"
-   "gravity/unsafe-island-safe-api-eligibility"
-   "gravity/safety-family-conformance"
-   "gravity/runtime-check-diagnostic-stability"
-   "gravity/evidence-artifact-provenance"
+   "uniform/unified-source-semantics"
+   "uniform/elementary-math-semantic-carrier"
+   "uniform/approximation-certificate-checkability"
+   "uniform/explicit-runtime-service-dependencies"
+   "uniform/canonical-pass-order"
+   "uniform/fused-pass-observability"
+   "uniform/pass-contract-schema"
+   "uniform/runtime-manifest-closure"
+   "uniform/domain-anchor-preservation"
+   "uniform/artifact-graph-reproducibility"
+   "uniform/milestone-executable-evidence"
+   "uniform/documentation-lock-scope"
+   "uniform/release-matrix-evidence"
+   "uniform/bootstrap-equivalence-before-retirement"
+   "uniform/canonical-concept-vocabulary"
+   "uniform/qualify-ambiguous-normative-terms"
+   "uniform/domain-concept-layer-map"
+   "uniform/cross-phase-term-change-control"
+   "uniform/coverage-claim-slice"
+   "uniform/real-domain-coverage-evidence"
+   "uniform/coverage-positive-negative-fixtures"
+   "uniform/replacement-slice-record"
+   "uniform/replacement-parity-evidence"
+   "uniform/interop-is-not-host-semantics"
+   "uniform/performance-claim-environment"
+   "uniform/realtime-not-throughput-proof"
+   "uniform/extension-manifest-contract"
+   "uniform/extension-not-language-authority"
+   "uniform/extension-compatibility-evidence"
+   "uniform/verification-evidence-kind"
+   "uniform/proof-artifact-claim-binding"
+   "uniform/checker-actually-verifies"
+   "uniform/feature-layer-classification"
+   "uniform/profile-contract-declaration"
+   "uniform/ai-tool-schema-policy-record"
+   "uniform/bootstrap-staged-trust-reduction"
+   "uniform/foundation-semantic-change-control"
+   "uniform/target-lowering-operation-contract"
+   "uniform/hermetic-build-grants"
+   "uniform/milestone-contract-sequencing"
+   "uniform/milestone-evidence-bundle"
+   "uniform/hosted-hello-execution"
+   "uniform/native-target-artifact-emission"
+   "uniform/source-schema-projection"
+   "uniform/workflow-ai-vertical-slice"
+   "uniform/library-api-contract"
+   "uniform/tooling-semantic-consistency"
+   "uniform/coverage-claim-status-distinction"
+   "uniform/interop-boundary-manifest"
+   "uniform/migration-provenance-safety"
+   "uniform/benchmark-reproducibility"
+   "uniform/multiversion-guard-manifest"
+   "uniform/extension-provider-lifecycle-contract"
+   "uniform/unsafe-island-safe-api-eligibility"
+   "uniform/safety-family-conformance"
+   "uniform/runtime-check-diagnostic-stability"
+   "uniform/evidence-artifact-provenance"
    "release/public-launcher-dispatch"
    "release/bootstrap-boundary-disclosure"
    "release/public-check-command"
@@ -595,7 +595,7 @@
     :historical-obligation
     "Reject external build access and execution in hermetic mode unless the project explicitly grants the corresponding build effects.",
     :coverage-disposition :retired-record-retained-as-history,
-    :id "gravity/hermetic-build-grants",
+    :id "uniform/hermetic-build-grants",
     :criterion-task-id nil,
     :whole-facet-entailment-acceptance :not-conferred,
     :qualification
@@ -623,7 +623,7 @@
     :historical-obligation
     "Produce the support-triage workflow slice with a model call, schema-validated tool, human-review event and durable replay record through the ordinary language artifact path.",
     :coverage-disposition :retired-record-retained-as-history,
-    :id "gravity/workflow-ai-vertical-slice",
+    :id "uniform/workflow-ai-vertical-slice",
     :criterion-task-id nil,
     :whole-facet-entailment-acceptance :not-conferred,
     :qualification
@@ -651,7 +651,7 @@
     :historical-obligation
     "Publish library API profiles, effects, capabilities, allocation behavior and stability while keeping safe-wrapper guarantees.",
     :coverage-disposition :retired-record-retained-as-history,
-    :id "gravity/library-api-contract",
+    :id "uniform/library-api-contract",
     :criterion-task-id nil,
     :whole-facet-entailment-acceptance :not-conferred,
     :qualification
@@ -1164,7 +1164,7 @@
    :marker "domains-implementation-tasks",
    :insertion :acceptance-tail,
    :after
-   "- [ ] `ai` AI\n\nStatus: Open\n\nProjected task block:\nOutcome: the declared AI workflow executes through schema, capability, taint\nand human-review boundaries. Remaining tasks, all open: implement declaration\nlowering; connect model/tool/memory providers with explicit policies; implement\nstructured-output and taint validation; connect human review and replay;\nexecute evaluations plus prompt-injection, missing-review, cross-tenant and\nunvalidated-output rejection fixtures.\n\nSource acceptance for A1-A11 remains open. A1: lower all declared AI forms\nthrough syntax, typed core and legal profiles into linked manifests, preserving\nsource/macro origins, every AI effect, explicit replay modes and runtime audit\nrecords. Reject ambient credentials, hidden adapter effects, missing model or\nschema identities, generated source bypassing the normal compiler pipeline,\nand privileged deployments without review policy or required evaluation evidence.\n\nA2: normalize provider/model declarations, including adapter, endpoint, modes,\nversion/tokenizer, schema enforcement, retention and credential requirements.\nRequire a provider handle in addition to the effect; network access alone is\ninsufficient. Check embedding dimensions, CI live-call allowance, fallback\nmode/schema/retention/evaluation compatibility and floating-identity upgrades.\nRecord reproducibility parameters, response/refusal/validation state, typed\nfailure classes, drift and retry/fallback decisions. Pinned audit replay rejects\nidentity mismatch. Secret/no-store bodies stay out of prompts, memory, datasets\nand ledgers; retain permitted hashes, validation facts and observed cost/latency.\nPreserve real external spending/account preflight before issuing paid calls.\n\nA3: emit typed prompt schemas, tool visibility, authority/taint maps, render\nhashes and compatibility policy. Validate format/schema, canonicalization,\nper-field taint and intended use before typed output admission. Reject arbitrary\nmodel-selected schemas, illegal partial outputs, undeclared tools and breaking\noutput changes mislabeled compatible. Refusals follow a typed branch; repair\npolicy and attempts are recorded. Secret-to-provider flow requires explicit\npolicy; no-store responses retain only permitted hashes and facts.\nThe inherited prompt-authority bridge retains approved sanitizer OR approved\ndelimiter policy without promoting data to instruction authority or clearing\nsource/taint, grant, secret or review obligations.\n\nA4-A5: emit tool and agent manifests with complete dependencies and separate\nmemory read/write modes. Tool declaration, agent toolset, package/deployment\ngrant, scoped runtime handle and policy must all agree. Plans and model text\ngrant no authority. Validate tool and agent results, expose implementation\neffects, normalize foreign errors, redact logs and model-facing descriptions,\nand record agent identity on every invocation event. Privileged tools require\nreview policy; non-idempotent retries/replay require declared idempotency or\ncompensation. Generated agent source re-enters compiler validation.\n\nA6: consume the Workflow task's typed graph, state/event-log schemas, durable\ntransitions and replay records. Preserve node effects, capabilities, idempotency,\nreview payload binding, retry/compensation and lowering metadata. Validate\nbranch inputs and typed/effect-checked compensation. Record or forbid model,\ntool, memory, random, clock and external IO nondeterminism; reject unsafe repeated\nside effects, changed review payloads and incompatible graph/state/log evolution\nwithout migration. Replay fixtures reuse the actual recorded decisions.\n\nA7: emit memory item/metadata schemas, provenance, partitions, retention,\nredaction, indexing, embedding and replay policies. Enforce separate scoped\nread/write and embedding capabilities. Reject invalid writes, unauthorized\nprotected-data embedding/persistence, implicit cross-tenant sharing, retrieved\ninstruction authority, incompatible index reuse and fresh retrieval where a\nrecorded result is required. Record query/result ids, scores, embedding identity\nand old/new embedding lineage. Deletion/redaction must remove stale retrievable\nentries and update indexes and ledgers.\n\nA8: compile explicit production policy and deterministic layered decisions with\ndeny precedence. Later policies cannot silently broaden authority. Record action\nidentity, effects/capabilities, data/taint, review, eval and replay facts and the\nresulting rule/decision. Reject cyclic policy, unsafe fallback, unvalidated output\nor generated code and protected-data logging. Authority-broadening changes need\ncompatibility/security review; emergency overrides are explicit, scoped,\ntime-bound and auditable, with no new capability implied.\n\nA9: produce versioned dataset/schema/provenance/split artifacts and eval reports\nbound to every behavior-changing subject/model/prompt/tool/memory/policy/runtime\nidentity. Record changed artifacts, metric direction/threshold/aggregation and\nconfidence/sample or variance rules, seeds/traces, redacted samples or hashes,\nprobe results and release decisions. Required safety probes cover injection,\ntool misuse, denial, schema failure, refusal and protected-data leakage. Reject\nabsent/stale/incompatible release evidence, name-similarity fallback, missing\nprobes or thresholds and unauthorized live-provider evaluation; preserve real\ncredentials, provider spend/account policy and report-signing requirements.\n\nA10: compile typed review declarations with action, actor/role, displayed evidence\nand evidence hash, payload hash, timestamp, expiry, revocation, denial/timeout,\nreplay and emergency rules. Block required actions until matching valid review;\nreject absent records, wrong roles, changed payloads, expiry or revocation.\nDisplay enough typed evidence for the decision, follow denial as a workflow\noutcome, and reuse recorded decisions only under the declared replay policy.\nAudit requests and lifecycle transitions with redaction and permitted hashes.\n\nA11: keep user/web/file/package/retrieved/tool/model content in its declared\ndata authority, preserving taint back into model context. Data cannot grant\ntools or change policy. Reject instruction promotion, unauthorized secret flow,\nunvalidated tool output and generated source, and privileged releases without\ndefense probes. Monitor escalation, override and exposure attempts; incident\nbundles reconstruct prompt, taint, tool, memory, policy and workflow decisions\nwithout exposing protected raw content. Each source's diagnostic identifiers\nand contextual fields and its positive/negative conformance fixtures are part\nof acceptance, not separate implementation tasks.\n\nThe exact mixed A1/A3/A5/A6 call-count, repair-attempt and retry-accounting\nclauses remain unresolved in the bounded family proposal; they cannot receive\nacceptance by linking this task. Remove synthetic project/compiler work quotas\nunder current accounting policy while preserving real external billing/account\nlimits, semantic representability and actual host restrictions. Do not silently\nsupersede a mixed source clause or invent a replacement work allowance.\n\nYes/no acceptance: does untrusted output\nremain data? Are actions denied without grants/review? Are evaluations bound to\nexact prompt/model/tool identities? Integration: Schema/Auth, Workflow/Runtime,\nStdlib AI. Decision owner: AI maintainer; recommendation: provider-independent\nartifacts and explicit model identity, never a vendor SDK side path.\n\nSAFE13 acceptance: inspect model/provider/version, input/output schemas, nondeterminism, real external cost, retention, safety and replay records. Preserve structured prompt roles and provenance; reject untrusted grant/policy changes, privileged concatenation without approved sanitization/delimiting, and unvalidated tool arguments. Distinguish read-only/write/destructive/external/privileged tools; explicit grants and required human/policy decisions bind action/diff, reviewer, time and result before invocation. Generated code carries model/prompt origins and passes ordinary compiler/package checks before execution. Memory remains tainted absent trust metadata and enforces retention/redaction/privacy/deletion and secret policy. Check exact/audit replay and idempotent side effects through Runtime; prompt comments are not review decisions.\n\nP10 profile interface: keep model admission/execution, tool schema/grant/review admission, generated-program compiler validation, prompt-role/taint checks, memory retention/deletion/privacy and secret-sink gates distinct. Emit prompt/model/provider/tool/policy/review/input/output/error/retry/generated-code digests and replay records. An evaluation hook emits separately identified results and grants no action authority. Reject prompt policy escalation, unvalidated outputs, missing applicable review, ungranted destructive tools and unauthorized secret disclosure. Provider billing limits remain external; no compiler work quota is introduced. Runtime model/tool/memory and Schema/Auth/generated-code APIs supply interface facts.\n\nCriterion profile-gap/ai/profile-tool-contract (Open): Input: AI model/tool declaration, provider policy, typed arguments, caller/deployment grants, side-effect class and applicable review record. Accept: Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Gravity code can execute. Review approval never manufactures a missing capability. Reject: Missing provider/effect/policy, tool schema or grant; write/destructive/shell/deployment/package/secret action without applicable review; raw memory/FFI in agent logic; generated code executed before compiler validation. Required outputs: Agent/model/tool manifests, schema validation result, effect/grant/review decisions and generated-code validation/provenance record. The mixed original cost/token/call predicates require a source-specific billing-versus-removed-accounting decision; retain that Open policy outcome and all adjacent authority restrictions. Dependencies: schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/profile-tool-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/ai/prompt-memory-boundary (Open): Input: Prompt messages with roles/provenance and retrieved/tool/memory/model values carrying trust, taint, retention/deletion/privacy and secret policy. Accept: Preserve each source-visible role and origin; validate model output for the particular sink before trusting it; enforce memory retention/deletion/privacy and trust on reads/writes; permit secret-bearing prompt/tool/provider/log disclosure only through explicit matching policy. Reject: Retrieved or tool content overriding privileged policy, unvalidated model output at a trusted sink, stale/deleted or cross-policy memory access, and unauthorized secret disclosure. Required outputs: Prompt provenance/role record, sink validation and taint result, memory policy/lifecycle evidence, redacted secret-policy denial diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/connect-distributedai-replay-and-interactive-execution, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/prompt-memory-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/ai/replay-evaluation-artifacts (Open): Input: Agent execution with model/provider/prompt/tool/policy identities, review decisions, retry/error state and selected audit/replay mode. Accept: Emit the execution ledger with prompt/message and generated-code digests, tool inputs/outputs, review/policy/nondeterminism/error/retry records; replay required operations from matching records. Expose an evaluation hook that produces separately identified fixtures/results without granting authority. Reject: Replay/audit-required execution missing required records, digest or identity substitution, or evaluation results used to bypass capability/safety/review checks. Required outputs: Model/tool call trace, replay/audit log schema and records, generated-code digest, independently identified evaluation result. Dependencies: workflow, runtime/remaining-tasks-and-evidence/connect-distributedai-replay-and-interactive-execution interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/replay-evaluation-artifacts; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+   "- [ ] `ai` AI\n\nStatus: Open\n\nProjected task block:\nOutcome: the declared AI workflow executes through schema, capability, taint\nand human-review boundaries. Remaining tasks, all open: implement declaration\nlowering; connect model/tool/memory providers with explicit policies; implement\nstructured-output and taint validation; connect human review and replay;\nexecute evaluations plus prompt-injection, missing-review, cross-tenant and\nunvalidated-output rejection fixtures.\n\nSource acceptance for A1-A11 remains open. A1: lower all declared AI forms\nthrough syntax, typed core and legal profiles into linked manifests, preserving\nsource/macro origins, every AI effect, explicit replay modes and runtime audit\nrecords. Reject ambient credentials, hidden adapter effects, missing model or\nschema identities, generated source bypassing the normal compiler pipeline,\nand privileged deployments without review policy or required evaluation evidence.\n\nA2: normalize provider/model declarations, including adapter, endpoint, modes,\nversion/tokenizer, schema enforcement, retention and credential requirements.\nRequire a provider handle in addition to the effect; network access alone is\ninsufficient. Check embedding dimensions, CI live-call allowance, fallback\nmode/schema/retention/evaluation compatibility and floating-identity upgrades.\nRecord reproducibility parameters, response/refusal/validation state, typed\nfailure classes, drift and retry/fallback decisions. Pinned audit replay rejects\nidentity mismatch. Secret/no-store bodies stay out of prompts, memory, datasets\nand ledgers; retain permitted hashes, validation facts and observed cost/latency.\nPreserve real external spending/account preflight before issuing paid calls.\n\nA3: emit typed prompt schemas, tool visibility, authority/taint maps, render\nhashes and compatibility policy. Validate format/schema, canonicalization,\nper-field taint and intended use before typed output admission. Reject arbitrary\nmodel-selected schemas, illegal partial outputs, undeclared tools and breaking\noutput changes mislabeled compatible. Refusals follow a typed branch; repair\npolicy and attempts are recorded. Secret-to-provider flow requires explicit\npolicy; no-store responses retain only permitted hashes and facts.\nThe inherited prompt-authority bridge retains approved sanitizer OR approved\ndelimiter policy without promoting data to instruction authority or clearing\nsource/taint, grant, secret or review obligations.\n\nA4-A5: emit tool and agent manifests with complete dependencies and separate\nmemory read/write modes. Tool declaration, agent toolset, package/deployment\ngrant, scoped runtime handle and policy must all agree. Plans and model text\ngrant no authority. Validate tool and agent results, expose implementation\neffects, normalize foreign errors, redact logs and model-facing descriptions,\nand record agent identity on every invocation event. Privileged tools require\nreview policy; non-idempotent retries/replay require declared idempotency or\ncompensation. Generated agent source re-enters compiler validation.\n\nA6: consume the Workflow task's typed graph, state/event-log schemas, durable\ntransitions and replay records. Preserve node effects, capabilities, idempotency,\nreview payload binding, retry/compensation and lowering metadata. Validate\nbranch inputs and typed/effect-checked compensation. Record or forbid model,\ntool, memory, random, clock and external IO nondeterminism; reject unsafe repeated\nside effects, changed review payloads and incompatible graph/state/log evolution\nwithout migration. Replay fixtures reuse the actual recorded decisions.\n\nA7: emit memory item/metadata schemas, provenance, partitions, retention,\nredaction, indexing, embedding and replay policies. Enforce separate scoped\nread/write and embedding capabilities. Reject invalid writes, unauthorized\nprotected-data embedding/persistence, implicit cross-tenant sharing, retrieved\ninstruction authority, incompatible index reuse and fresh retrieval where a\nrecorded result is required. Record query/result ids, scores, embedding identity\nand old/new embedding lineage. Deletion/redaction must remove stale retrievable\nentries and update indexes and ledgers.\n\nA8: compile explicit production policy and deterministic layered decisions with\ndeny precedence. Later policies cannot silently broaden authority. Record action\nidentity, effects/capabilities, data/taint, review, eval and replay facts and the\nresulting rule/decision. Reject cyclic policy, unsafe fallback, unvalidated output\nor generated code and protected-data logging. Authority-broadening changes need\ncompatibility/security review; emergency overrides are explicit, scoped,\ntime-bound and auditable, with no new capability implied.\n\nA9: produce versioned dataset/schema/provenance/split artifacts and eval reports\nbound to every behavior-changing subject/model/prompt/tool/memory/policy/runtime\nidentity. Record changed artifacts, metric direction/threshold/aggregation and\nconfidence/sample or variance rules, seeds/traces, redacted samples or hashes,\nprobe results and release decisions. Required safety probes cover injection,\ntool misuse, denial, schema failure, refusal and protected-data leakage. Reject\nabsent/stale/incompatible release evidence, name-similarity fallback, missing\nprobes or thresholds and unauthorized live-provider evaluation; preserve real\ncredentials, provider spend/account policy and report-signing requirements.\n\nA10: compile typed review declarations with action, actor/role, displayed evidence\nand evidence hash, payload hash, timestamp, expiry, revocation, denial/timeout,\nreplay and emergency rules. Block required actions until matching valid review;\nreject absent records, wrong roles, changed payloads, expiry or revocation.\nDisplay enough typed evidence for the decision, follow denial as a workflow\noutcome, and reuse recorded decisions only under the declared replay policy.\nAudit requests and lifecycle transitions with redaction and permitted hashes.\n\nA11: keep user/web/file/package/retrieved/tool/model content in its declared\ndata authority, preserving taint back into model context. Data cannot grant\ntools or change policy. Reject instruction promotion, unauthorized secret flow,\nunvalidated tool output and generated source, and privileged releases without\ndefense probes. Monitor escalation, override and exposure attempts; incident\nbundles reconstruct prompt, taint, tool, memory, policy and workflow decisions\nwithout exposing protected raw content. Each source's diagnostic identifiers\nand contextual fields and its positive/negative conformance fixtures are part\nof acceptance, not separate implementation tasks.\n\nThe exact mixed A1/A3/A5/A6 call-count, repair-attempt and retry-accounting\nclauses remain unresolved in the bounded family proposal; they cannot receive\nacceptance by linking this task. Remove synthetic project/compiler work quotas\nunder current accounting policy while preserving real external billing/account\nlimits, semantic representability and actual host restrictions. Do not silently\nsupersede a mixed source clause or invent a replacement work allowance.\n\nYes/no acceptance: does untrusted output\nremain data? Are actions denied without grants/review? Are evaluations bound to\nexact prompt/model/tool identities? Integration: Schema/Auth, Workflow/Runtime,\nStdlib AI. Decision owner: AI maintainer; recommendation: provider-independent\nartifacts and explicit model identity, never a vendor SDK side path.\n\nSAFE13 acceptance: inspect model/provider/version, input/output schemas, nondeterminism, real external cost, retention, safety and replay records. Preserve structured prompt roles and provenance; reject untrusted grant/policy changes, privileged concatenation without approved sanitization/delimiting, and unvalidated tool arguments. Distinguish read-only/write/destructive/external/privileged tools; explicit grants and required human/policy decisions bind action/diff, reviewer, time and result before invocation. Generated code carries model/prompt origins and passes ordinary compiler/package checks before execution. Memory remains tainted absent trust metadata and enforces retention/redaction/privacy/deletion and secret policy. Check exact/audit replay and idempotent side effects through Runtime; prompt comments are not review decisions.\n\nP10 profile interface: keep model admission/execution, tool schema/grant/review admission, generated-program compiler validation, prompt-role/taint checks, memory retention/deletion/privacy and secret-sink gates distinct. Emit prompt/model/provider/tool/policy/review/input/output/error/retry/generated-code digests and replay records. An evaluation hook emits separately identified results and grants no action authority. Reject prompt policy escalation, unvalidated outputs, missing applicable review, ungranted destructive tools and unauthorized secret disclosure. Provider billing limits remain external; no compiler work quota is introduced. Runtime model/tool/memory and Schema/Auth/generated-code APIs supply interface facts.\n\nCriterion profile-gap/ai/profile-tool-contract (Open): Input: AI model/tool declaration, provider policy, typed arguments, caller/deployment grants, side-effect class and applicable review record. Accept: Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Uniform code can execute. Review approval never manufactures a missing capability. Reject: Missing provider/effect/policy, tool schema or grant; write/destructive/shell/deployment/package/secret action without applicable review; raw memory/FFI in agent logic; generated code executed before compiler validation. Required outputs: Agent/model/tool manifests, schema validation result, effect/grant/review decisions and generated-code validation/provenance record. The mixed original cost/token/call predicates require a source-specific billing-versus-removed-accounting decision; retain that Open policy outcome and all adjacent authority restrictions. Dependencies: schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/profile-tool-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/ai/prompt-memory-boundary (Open): Input: Prompt messages with roles/provenance and retrieved/tool/memory/model values carrying trust, taint, retention/deletion/privacy and secret policy. Accept: Preserve each source-visible role and origin; validate model output for the particular sink before trusting it; enforce memory retention/deletion/privacy and trust on reads/writes; permit secret-bearing prompt/tool/provider/log disclosure only through explicit matching policy. Reject: Retrieved or tool content overriding privileged policy, unvalidated model output at a trusted sink, stale/deleted or cross-policy memory access, and unauthorized secret disclosure. Required outputs: Prompt provenance/role record, sink validation and taint result, memory policy/lifecycle evidence, redacted secret-policy denial diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/connect-distributedai-replay-and-interactive-execution, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/prompt-memory-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/ai/replay-evaluation-artifacts (Open): Input: Agent execution with model/provider/prompt/tool/policy identities, review decisions, retry/error state and selected audit/replay mode. Accept: Emit the execution ledger with prompt/message and generated-code digests, tool inputs/outputs, review/policy/nondeterminism/error/retry records; replay required operations from matching records. Expose an evaluation hook that produces separately identified fixtures/results without granting authority. Reject: Replay/audit-required execution missing required records, digest or identity substitution, or evaluation results used to bypass capability/safety/review checks. Required outputs: Model/tool call trace, replay/audit log schema and records, generated-code digest, independently identified evaluation result. Dependencies: workflow, runtime/remaining-tasks-and-evidence/connect-distributedai-replay-and-interactive-execution interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/replay-evaluation-artifacts; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
    :id "ai",
    :sha256
    "4a58cf37f621a1d8bbac8cad6e1ce06eab21949784667076ad1034b4664bfd68",
@@ -1248,13 +1248,13 @@
    :marker "legality-implementation-tasks",
    :insertion :acceptance-tail,
    :after
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/gravity/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering. For SAFE1/SAFE2/SAFE4, reject unavailable checks, memory regimes and provider metadata before backend lowering; distinguish safe, safe-optimized, audited-unsafe, systems, trusted-runtime, experimental and unsafe claims, including weaker dependency modes. Prove or check actual lifetime, layout and failure conditions; no project work allowance substitutes for those semantics. P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels. Criterion profile-gap/meta/audited-implementation-provider (Open): Input: Meta raw-memory/FFI request with compiler implementation profile, declared compiler/provider grants and audited boundary/safe-wrapper metadata. Accept: Reject by default; admit only the explicitly allowed audited implementation-provider exception while keeping build hermeticity, scoped compiler access and generated target-profile/safety checking intact. Reject: Ambient host/FFI authority, unaudited or ungranted raw access, implementation-profile label used as an unconditional bypass and generated unsafe code without safety provenance. Required outputs: Implementation-profile/provider/audit decision and manifest, positive conditional-exception and negative default-denial fixtures, P3-COMPILER-CAPABILITY/GENERATED-SAFETY or relevant phase/source-origin diagnostics. Dependencies: auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, plugins, runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping meta/audited-implementation-provider; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/native/profile-runtime-contract (Open): Input: Native namespace/function with selected managed/RC/ownership/region/arena/stack/static/foreign/pinned/device memory and runtime/allocator/scheduler/platform providers, including no-alloc regions. Accept: Check native source/runtime-service admission independently of memory-provider legality, record the selected runtime and memory strategy, and preserve no-alloc, safety and provider assumptions through lowering. No runtime beyond startup/ABI glue is a valid explicit choice. Reject: Hidden allocation in no-alloc code, GC assumed without provider, hidden hosted/reflection/eval/ambient services, raw memory in safe code, unsafe sharing/overflow and check erasure without proof. Required outputs: Native profile/memory/runtime/provider/allocation reports and accepted regime/no-runtime fixtures, missing-provider/hidden-service/no-alloc rejection and P5-ALLOC/MEMORY-PROVIDER/RUNTIME context. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/profile-runtime-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/uniform/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering. For SAFE1/SAFE2/SAFE4, reject unavailable checks, memory regimes and provider metadata before backend lowering; distinguish safe, safe-optimized, audited-unsafe, systems, trusted-runtime, experimental and unsafe claims, including weaker dependency modes. Prove or check actual lifetime, layout and failure conditions; no project work allowance substitutes for those semantics. P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels. Criterion profile-gap/meta/audited-implementation-provider (Open): Input: Meta raw-memory/FFI request with compiler implementation profile, declared compiler/provider grants and audited boundary/safe-wrapper metadata. Accept: Reject by default; admit only the explicitly allowed audited implementation-provider exception while keeping build hermeticity, scoped compiler access and generated target-profile/safety checking intact. Reject: Ambient host/FFI authority, unaudited or ungranted raw access, implementation-profile label used as an unconditional bypass and generated unsafe code without safety provenance. Required outputs: Implementation-profile/provider/audit decision and manifest, positive conditional-exception and negative default-denial fixtures, P3-COMPILER-CAPABILITY/GENERATED-SAFETY or relevant phase/source-origin diagnostics. Dependencies: auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, plugins, runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping meta/audited-implementation-provider; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/native/profile-runtime-contract (Open): Input: Native namespace/function with selected managed/RC/ownership/region/arena/stack/static/foreign/pinned/device memory and runtime/allocator/scheduler/platform providers, including no-alloc regions. Accept: Check native source/runtime-service admission independently of memory-provider legality, record the selected runtime and memory strategy, and preserve no-alloc, safety and provider assumptions through lowering. No runtime beyond startup/ABI glue is a valid explicit choice. Reject: Hidden allocation in no-alloc code, GC assumed without provider, hidden hosted/reflection/eval/ambient services, raw memory in safe code, unsafe sharing/overflow and check erasure without proof. Required outputs: Native profile/memory/runtime/provider/allocation reports and accepted regime/no-runtime fixtures, missing-provider/hidden-service/no-alloc rejection and P5-ALLOC/MEMORY-PROVIDER/RUNTIME context. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/profile-runtime-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
    :id
    "legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks",
    :sha256
    "ff5b0b5c1f4080499e29d4d6d1a31948967d2bc203ba4b85e5f6ead1c1d07dfd",
    :before
-   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/gravity/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering. For SAFE1/SAFE2/SAFE4, reject unavailable checks, memory regimes and provider metadata before backend lowering; distinguish safe, safe-optimized, audited-unsafe, systems, trusted-runtime, experimental and unsafe claims, including weaker dependency modes. Prove or check actual lifetime, layout and failure conditions; no project work allowance substitutes for those semantics. P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels.",
+   "- [ ] `legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks` Complete profile restrictions and generated-form checks\n\nStatus: Open\n\nEvidence baseline: [Profile contract](../../bootstrap/clojure/src/uniform/profile_validation/contract.clj)\n\nClosing evidence: Allowed profile matrix and hidden-allocation/reflection/effect rejection before lowering. For SAFE1/SAFE2/SAFE4, reject unavailable checks, memory regimes and provider metadata before backend lowering; distinguish safe, safe-optimized, audited-unsafe, systems, trusted-runtime, experimental and unsafe claims, including weaker dependency modes. Prove or check actual lifetime, layout and failure conditions; no project work allowance substitutes for those semantics. P1/P2/P3/P4/P5/P12: validate one active profile (retaining the explicit implementation-seed exception), reusable support sets/exclusions, and post-expansion/pre-optimization admission; emit portable manifests with dependencies/target/providers. Reject hidden runtime services, impure core generation, unsupported facets and generated-profile violations. Core values remain independent of concrete allocation identity; meta raw memory/FFI requires an explicitly allowed audited implementation-provider boundary. Formal admission rejects unmodeled effects/nondeterminism/unsafe code; assumptions remain explicit. Effect allowances and capability grants are separate checks with an explicit provider mapping, never an intersection of differently typed labels.",
    :collection :task-source-records}
   {:path "specs/lower-workflow/tasks.md",
    :before-present? true,
@@ -1362,13 +1362,13 @@
    :marker "runtime-implementation-tasks",
    :insertion :acceptance-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation. R1/R11/R12: every authority-bearing action carries principal/package/deployment/artifact/source/effect/capability identity; deny by default and check both caller grant and tool/plugin contract; delegated handles are typed, scoped, provider-bound and revocable where supported, with use-after-revocation rejection; preserve grant/deny/delegate/revoke/audit records without secret disclosure and enforce deployment narrowing. Structured event/log/trace/metric/panic/replay bundles retain stable schemas/IDs, runtime/profile/target/source/generated-origin/artifact links, check/proof/replay references, redaction and remediation; sinks require grants, development services are marked, and sampling retains mandatory audit events without changing ordering, replay or safety. Reject ambient authority, ungranted sinks, secret/tainted/raw-memory leakage and lost required mappings/events. Dependencies: Auth supplies policy and grants, Lower supplies artifact/source maps, each runtime family supplies events, and testing/tooling/incident consumers validate bundles; these records do not grant authority or claim execution acceptance. P4: map actual lowered/generated host failures to Gravity source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence. Criterion profile-gap/hosted/failure-source-mapping (Open): Input: Actual hosted runtime failure and emitted source/generated-origin mappings for the claimed runtime/version/host symbol and lowered artifact. Accept: Resolve the failure to Gravity source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits. Reject: Missing required mapping, incorrect generated-origin chain and compiler diagnostic emission substituted for actual host-failure mapping evidence. Required outputs: Runtime source/diagnostic map and executed source-mapping fixture, P4-SOURCEMAP diagnostic with runtime/symbol/origin/policy context; unsupported optional mapping is recorded honestly. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, diag/remaining-tasks-and-evidence/preserve-primaryrelatedgenerated-origins-and-stable-order, emit/current-evidence-and-remaining-work/emit3-bind-provenance-to-bytes interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/failure-source-mapping; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation. R1/R11/R12: every authority-bearing action carries principal/package/deployment/artifact/source/effect/capability identity; deny by default and check both caller grant and tool/plugin contract; delegated handles are typed, scoped, provider-bound and revocable where supported, with use-after-revocation rejection; preserve grant/deny/delegate/revoke/audit records without secret disclosure and enforce deployment narrowing. Structured event/log/trace/metric/panic/replay bundles retain stable schemas/IDs, runtime/profile/target/source/generated-origin/artifact links, check/proof/replay references, redaction and remediation; sinks require grants, development services are marked, and sampling retains mandatory audit events without changing ordering, replay or safety. Reject ambient authority, ungranted sinks, secret/tainted/raw-memory leakage and lost required mappings/events. Dependencies: Auth supplies policy and grants, Lower supplies artifact/source maps, each runtime family supplies events, and testing/tooling/incident consumers validate bundles; these records do not grant authority or claim execution acceptance. P4: map actual lowered/generated host failures to Uniform source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence. Criterion profile-gap/hosted/failure-source-mapping (Open): Input: Actual hosted runtime failure and emitted source/generated-origin mappings for the claimed runtime/version/host symbol and lowered artifact. Accept: Resolve the failure to Uniform source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits. Reject: Missing required mapping, incorrect generated-origin chain and compiler diagnostic emission substituted for actual host-failure mapping evidence. Required outputs: Runtime source/diagnostic map and executed source-mapping fixture, P4-SOURCEMAP diagnostic with runtime/symbol/origin/policy context; unsupported optional mapping is recorded honestly. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, diag/remaining-tasks-and-evidence/preserve-primaryrelatedgenerated-origins-and-stable-order, emit/current-evidence-and-remaining-work/emit3-bind-provenance-to-bytes interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/failure-source-mapping; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
    :id
    "runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration",
    :sha256
    "51b68ffda3eea2e859934d831db59385cd151baaac00a3c946b8d0087aae4de6",
    :before
-   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation. R1/R11/R12: every authority-bearing action carries principal/package/deployment/artifact/source/effect/capability identity; deny by default and check both caller grant and tool/plugin contract; delegated handles are typed, scoped, provider-bound and revocable where supported, with use-after-revocation rejection; preserve grant/deny/delegate/revoke/audit records without secret disclosure and enforce deployment narrowing. Structured event/log/trace/metric/panic/replay bundles retain stable schemas/IDs, runtime/profile/target/source/generated-origin/artifact links, check/proof/replay references, redaction and remediation; sinks require grants, development services are marked, and sampling retains mandatory audit events without changing ordering, replay or safety. Reject ambient authority, ungranted sinks, secret/tainted/raw-memory leakage and lost required mappings/events. Dependencies: Auth supplies policy and grants, Lower supplies artifact/source maps, each runtime family supplies events, and testing/tooling/incident consumers validate bundles; these records do not grant authority or claim execution acceptance. P4: map actual lowered/generated host failures to Gravity source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/close-enforcement-and-observability-integration` Close enforcement and observability integration\n\nStatus: Open\n\nEvidence baseline: [Capability runtime contract](../../docs/phase-08-runtime-architecture/122-r11-runtime-capability-enforcement-design.md)\n\nClosing evidence: Denial at actual service hook, redacted diagnostics and source-map preservation. R1/R11/R12: every authority-bearing action carries principal/package/deployment/artifact/source/effect/capability identity; deny by default and check both caller grant and tool/plugin contract; delegated handles are typed, scoped, provider-bound and revocable where supported, with use-after-revocation rejection; preserve grant/deny/delegate/revoke/audit records without secret disclosure and enforce deployment narrowing. Structured event/log/trace/metric/panic/replay bundles retain stable schemas/IDs, runtime/profile/target/source/generated-origin/artifact links, check/proof/replay references, redaction and remediation; sinks require grants, development services are marked, and sampling retains mandatory audit events without changing ordering, replay or safety. Reject ambient authority, ungranted sinks, secret/tainted/raw-memory leakage and lost required mappings/events. Dependencies: Auth supplies policy and grants, Lower supplies artifact/source maps, each runtime family supplies events, and testing/tooling/incident consumers validate bundles; these records do not grant authority or claim execution acceptance. P4: map actual lowered/generated host failures to Uniform source and generated origins where supported or required; record unavailable mappings honestly and reject missing required mappings. Compiler diagnostic emission alone is not this runtime consumer evidence.",
    :collection :task-source-records}
   {:path "specs/runtime-workflow/tasks.md",
    :before-present? true,
@@ -1380,13 +1380,13 @@
    :marker "runtime-implementation-tasks",
    :insertion :acceptance-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/gravity/src/gravity/runtime.gravity) and [native manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement; before user code, validate selected provider existence, artifact versions, grant scopes, compiled contracts, profile/target compatibility and enabled safety/audit requirements; reject a missing required provider unless a declared fallback applies, with positive fallback and negative mismatch fixtures under [L15 runtime providers](../../docs/phase-01-core-language/025-l15-capability-provider-specification.md) . R1/R3/R4: typed host adapters with effects, capabilities, taint, error and source-map contracts; selected host/version/module/collection/dynamic-state manifests; startup, initialization, handoff and teardown order; explicit panic/trap/abort/unwind/result policy; host null/undefined conversion, exception and rejected-promise translation; Gravity equality/hashing/serialization conformance; deterministic linear cleanup independent of process exit or GC. Reject undeclared helper effects, untranslated/null foreign values and GC-only linear cleanup; debug services must be absent or release-policy marked. Dependencies: Lower supplies ABI and source maps, Legality supplies legal services, and Auth supplies grants; selected compiler services do not close all managed/native targets. P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Gravity failure channel with source/generated origins. Criterion profile-gap/hosted/deterministic-resource-cleanup (Open): Input: Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Gravity cleanup contracts. Accept: Check exactly-once linear resource flow and separately execute required deterministic terminal cleanup despite host GC; permit managed object lifetime and explicit boundary finalizer behavior without turning all objects into linear resources. Reject: GC-only release for resources requiring deterministic cleanup, missing/double terminal operations, invalid failure-path ownership transfer and reliance on unspecified finalizer timing. Required outputs: Resource-flow and executed cleanup records for success/failure/transfer, host-boundary lifecycle metadata and P4-RESOURCE origin/effect/grant/host-policy diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/deterministic-resource-cleanup; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/uniform/src/uniform/runtime.uform) and [native manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement; before user code, validate selected provider existence, artifact versions, grant scopes, compiled contracts, profile/target compatibility and enabled safety/audit requirements; reject a missing required provider unless a declared fallback applies, with positive fallback and negative mismatch fixtures under [L15 runtime providers](../../docs/phase-01-core-language/025-l15-capability-provider-specification.md) . R1/R3/R4: typed host adapters with effects, capabilities, taint, error and source-map contracts; selected host/version/module/collection/dynamic-state manifests; startup, initialization, handoff and teardown order; explicit panic/trap/abort/unwind/result policy; host null/undefined conversion, exception and rejected-promise translation; Uniform equality/hashing/serialization conformance; deterministic linear cleanup independent of process exit or GC. Reject undeclared helper effects, untranslated/null foreign values and GC-only linear cleanup; debug services must be absent or release-policy marked. Dependencies: Lower supplies ABI and source maps, Legality supplies legal services, and Auth supplies grants; selected compiler services do not close all managed/native targets. P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Uniform failure channel with source/generated origins. Criterion profile-gap/hosted/deterministic-resource-cleanup (Open): Input: Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Uniform cleanup contracts. Accept: Check exactly-once linear resource flow and separately execute required deterministic terminal cleanup despite host GC; permit managed object lifetime and explicit boundary finalizer behavior without turning all objects into linear resources. Reject: GC-only release for resources requiring deterministic cleanup, missing/double terminal operations, invalid failure-path ownership transfer and reliance on unspecified finalizer timing. Required outputs: Resource-flow and executed cleanup records for success/failure/transfer, host-boundary lifecycle metadata and P4-RESOURCE origin/effect/grant/host-policy diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/deterministic-resource-cleanup; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
    :id
    "runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup",
    :sha256
    "51b68ffda3eea2e859934d831db59385cd151baaac00a3c946b8d0087aae4de6",
    :before
-   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/gravity/src/gravity/runtime.gravity) and [native manifest](../../bootstrap/clojure/src/gravity/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement; before user code, validate selected provider existence, artifact versions, grant scopes, compiled contracts, profile/target compatibility and enabled safety/audit requirements; reject a missing required provider unless a declared fallback applies, with positive fallback and negative mismatch fixtures under [L15 runtime providers](../../docs/phase-01-core-language/025-l15-capability-provider-specification.md) . R1/R3/R4: typed host adapters with effects, capabilities, taint, error and source-map contracts; selected host/version/module/collection/dynamic-state manifests; startup, initialization, handoff and teardown order; explicit panic/trap/abort/unwind/result policy; host null/undefined conversion, exception and rejected-promise translation; Gravity equality/hashing/serialization conformance; deterministic linear cleanup independent of process exit or GC. Reject undeclared helper effects, untranslated/null foreign values and GC-only linear cleanup; debug services must be absent or release-policy marked. Dependencies: Lower supplies ABI and source maps, Legality supplies legal services, and Auth supplies grants; selected compiler services do not close all managed/native targets. P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Gravity failure channel with source/generated origins.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/finish-managednative-execution-startup-panic-and-cleanup` Finish managed/native execution, startup, panic and cleanup\n\nStatus: Open\n\nEvidence baseline: [Development evaluator](../../bootstrap/uniform/src/uniform/runtime.uform) and [native manifest](../../bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00287-minimal-native-runtime-manifest.clj)\n\nClosing evidence: Executed startup/failure/resource fixtures and manifest-to-service agreement; before user code, validate selected provider existence, artifact versions, grant scopes, compiled contracts, profile/target compatibility and enabled safety/audit requirements; reject a missing required provider unless a declared fallback applies, with positive fallback and negative mismatch fixtures under [L15 runtime providers](../../docs/phase-01-core-language/025-l15-capability-provider-specification.md) . R1/R3/R4: typed host adapters with effects, capabilities, taint, error and source-map contracts; selected host/version/module/collection/dynamic-state manifests; startup, initialization, handoff and teardown order; explicit panic/trap/abort/unwind/result policy; host null/undefined conversion, exception and rejected-promise translation; Uniform equality/hashing/serialization conformance; deterministic linear cleanup independent of process exit or GC. Reject undeclared helper effects, untranslated/null foreign values and GC-only linear cleanup; debug services must be absent or release-policy marked. Dependencies: Lower supplies ABI and source maps, Legality supplies legal services, and Auth supplies grants; selected compiler services do not close all managed/native targets. P4: execute deterministic cleanup for linear host resources despite GC; managed objects remain GC-managed and only an explicit boundary can rely on finalizer timing. Reject GC-only cleanup where deterministic release is required; preserve exactly-once flow evidence from Legality separately from executed terminal operations. Translate host errors through the declared Uniform failure channel with source/generated origins.",
    :collection :task-source-records}
   {:path "specs/runtime-workflow/tasks.md",
    :before-present? true,
@@ -1400,13 +1400,13 @@
    :marker "runtime-implementation-tasks",
    :insertion :acceptance-tail,
    :after
-   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers. Execute the [SAFE2-SAFE8 contracts](../../docs/phase-02-safety/README.md): declared allocation and cleanup failures, partial initialization cleanup, region/arena generation and borrow checks, release through the correct allocator/provider, callback lifetime/thread/reentrancy/release and foreign error/exception/promise translation. Reject retained borrows, post-reset access, missing FFI declarations, unsupported atomics and unsynchronized mutable access; validate immutable sharing, lock cleanup, actor/channel transfer and declared backpressure/cancellation. Inspect actual checks and audit records, with no hidden GC or host-thread fallback. . R3/R5/R6/R10: allocation/deallocation/provider manifests, no-allocation and region/arena escape rejection, linear acquire/transfer/consume ledgers, device address-space/transfer/synchronization/lifetime checks, audited raw-memory wrappers, and agreement of retained checks with exact proof-elision records; atomics with target memory order/scope/alignment, structured task parent or explicit lifecycle owner, cancellation cleanup and failure propagation, actor/channel schemas with ordering/backpressure/transfer policy; FFI symbol/loading policy, ABI/layout conformance, null/handle/lifetime/ownership/error adapters and callbacks re-entering capability/taint/thread-affinity/scheduler checks. Reject mismatched providers, races, orphan tasks, unsupported atomics, schemaless messages, raw extern safe calls and invalid callback entry. Dependencies: ownership and Legality supply compile-time facts, Lower supplies target layouts, Auth supplies grants, and distributed execution supplies replay policy; runtime debug checks cannot substitute for compile-time safety. P4/P5: host-object/native FFI records bind runtime/version/symbol, Gravity and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection. Criterion profile-gap/hosted/typed-object-boundary (Open): Input: Host object boundary with runtime/version, symbol/class/module/member, Gravity/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support. Accept: Emit and validate typed schema/protocol/foreign-handle boundaries before manipulation; insufficient metadata yields opaque values operated only through declared provider APIs. Reject: Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Gravity. Required outputs: Host interop/object/runtime dependency and deployment-capability manifests, typed-versus-opaque boundary fixtures, P4-HOST-OBJECT/EXCEPTION/CROSS-IMPORT and effect/grant diagnostics. Dependencies: types/current-evidence-and-remaining-work/types2-check-declared-abstractions, schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/typed-object-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/native/ffi-boundary (Open): Input: Native foreign import/call with ABI/calling convention, link symbol, type mapping, ownership transfer/lifetime/nullability, failure/affinity, effects/grants and safe-wrapper or unsafe contract. Accept: Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Gravity; preserve ABI/source/provider identity and every safe-wrapper precondition. Reject: Raw import called directly from safe code, incomplete ABI/ownership/error metadata, missing grant, invalid lifetime/nullability/affinity and untranslated failure or unaudited raw memory. Required outputs: Native ABI/FFI/safety manifests and admitted/rejected call/failure fixtures with P5-FFI/RAW-MEMORY diagnostics identifying ABI/provider/effect/grant/source/generated origin. Dependencies: legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/ffi-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers. Execute the [SAFE2-SAFE8 contracts](../../docs/phase-02-safety/README.md): declared allocation and cleanup failures, partial initialization cleanup, region/arena generation and borrow checks, release through the correct allocator/provider, callback lifetime/thread/reentrancy/release and foreign error/exception/promise translation. Reject retained borrows, post-reset access, missing FFI declarations, unsupported atomics and unsynchronized mutable access; validate immutable sharing, lock cleanup, actor/channel transfer and declared backpressure/cancellation. Inspect actual checks and audit records, with no hidden GC or host-thread fallback. . R3/R5/R6/R10: allocation/deallocation/provider manifests, no-allocation and region/arena escape rejection, linear acquire/transfer/consume ledgers, device address-space/transfer/synchronization/lifetime checks, audited raw-memory wrappers, and agreement of retained checks with exact proof-elision records; atomics with target memory order/scope/alignment, structured task parent or explicit lifecycle owner, cancellation cleanup and failure propagation, actor/channel schemas with ordering/backpressure/transfer policy; FFI symbol/loading policy, ABI/layout conformance, null/handle/lifetime/ownership/error adapters and callbacks re-entering capability/taint/thread-affinity/scheduler checks. Reject mismatched providers, races, orphan tasks, unsupported atomics, schemaless messages, raw extern safe calls and invalid callback entry. Dependencies: ownership and Legality supply compile-time facts, Lower supplies target layouts, Auth supplies grants, and distributed execution supplies replay policy; runtime debug checks cannot substitute for compile-time safety. P4/P5: host-object/native FFI records bind runtime/version/symbol, Uniform and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection. Criterion profile-gap/hosted/typed-object-boundary (Open): Input: Host object boundary with runtime/version, symbol/class/module/member, Uniform/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support. Accept: Emit and validate typed schema/protocol/foreign-handle boundaries before manipulation; insufficient metadata yields opaque values operated only through declared provider APIs. Reject: Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Uniform. Required outputs: Host interop/object/runtime dependency and deployment-capability manifests, typed-versus-opaque boundary fixtures, P4-HOST-OBJECT/EXCEPTION/CROSS-IMPORT and effect/grant diagnostics. Dependencies: types/current-evidence-and-remaining-work/types2-check-declared-abstractions, schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/typed-object-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred. Criterion profile-gap/native/ffi-boundary (Open): Input: Native foreign import/call with ABI/calling convention, link symbol, type mapping, ownership transfer/lifetime/nullability, failure/affinity, effects/grants and safe-wrapper or unsafe contract. Accept: Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Uniform; preserve ABI/source/provider identity and every safe-wrapper precondition. Reject: Raw import called directly from safe code, incomplete ABI/ownership/error metadata, missing grant, invalid lifetime/nullability/affinity and untranslated failure or unaudited raw memory. Required outputs: Native ABI/FFI/safety manifests and admitted/rejected call/failure fixtures with P5-FFI/RAW-MEMORY diagnostics identifying ABI/provider/effect/grant/source/generated origin. Dependencies: legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/ffi-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
    :id
    "runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries",
    :sha256
    "51b68ffda3eea2e859934d831db59385cd151baaac00a3c946b8d0087aae4de6",
    :before
-   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers. Execute the [SAFE2-SAFE8 contracts](../../docs/phase-02-safety/README.md): declared allocation and cleanup failures, partial initialization cleanup, region/arena generation and borrow checks, release through the correct allocator/provider, callback lifetime/thread/reentrancy/release and foreign error/exception/promise translation. Reject retained borrows, post-reset access, missing FFI declarations, unsupported atomics and unsynchronized mutable access; validate immutable sharing, lock cleanup, actor/channel transfer and declared backpressure/cancellation. Inspect actual checks and audit records, with no hidden GC or host-thread fallback. . R3/R5/R6/R10: allocation/deallocation/provider manifests, no-allocation and region/arena escape rejection, linear acquire/transfer/consume ledgers, device address-space/transfer/synchronization/lifetime checks, audited raw-memory wrappers, and agreement of retained checks with exact proof-elision records; atomics with target memory order/scope/alignment, structured task parent or explicit lifecycle owner, cancellation cleanup and failure propagation, actor/channel schemas with ordering/backpressure/transfer policy; FFI symbol/loading policy, ABI/layout conformance, null/handle/lifetime/ownership/error adapters and callbacks re-entering capability/taint/thread-affinity/scheduler checks. Reject mismatched providers, races, orphan tasks, unsupported atomics, schemaless messages, raw extern safe calls and invalid callback entry. Dependencies: ownership and Legality supply compile-time facts, Lower supplies target layouts, Auth supplies grants, and distributed execution supplies replay policy; runtime debug checks cannot substitute for compile-time safety. P4/P5: host-object/native FFI records bind runtime/version/symbol, Gravity and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
+   "- [ ] `runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries` Implement memory, concurrency and typed FFI boundaries\n\nStatus: Open\n\nEvidence baseline: [Runtime contracts](../../docs/phase-08-runtime-architecture/README.md)\n\nClosing evidence: Allocation, lifetime, transfer, race and foreign-failure conformance with explicit providers. Execute the [SAFE2-SAFE8 contracts](../../docs/phase-02-safety/README.md): declared allocation and cleanup failures, partial initialization cleanup, region/arena generation and borrow checks, release through the correct allocator/provider, callback lifetime/thread/reentrancy/release and foreign error/exception/promise translation. Reject retained borrows, post-reset access, missing FFI declarations, unsupported atomics and unsynchronized mutable access; validate immutable sharing, lock cleanup, actor/channel transfer and declared backpressure/cancellation. Inspect actual checks and audit records, with no hidden GC or host-thread fallback. . R3/R5/R6/R10: allocation/deallocation/provider manifests, no-allocation and region/arena escape rejection, linear acquire/transfer/consume ledgers, device address-space/transfer/synchronization/lifetime checks, audited raw-memory wrappers, and agreement of retained checks with exact proof-elision records; atomics with target memory order/scope/alignment, structured task parent or explicit lifecycle owner, cancellation cleanup and failure propagation, actor/channel schemas with ordering/backpressure/transfer policy; FFI symbol/loading policy, ABI/layout conformance, null/handle/lifetime/ownership/error adapters and callbacks re-entering capability/taint/thread-affinity/scheduler checks. Reject mismatched providers, races, orphan tasks, unsupported atomics, schemaless messages, raw extern safe calls and invalid callback entry. Dependencies: ownership and Legality supply compile-time facts, Lower supplies target layouts, Auth supplies grants, and distributed execution supplies replay policy; runtime debug checks cannot substitute for compile-time safety. P4/P5: host-object/native FFI records bind runtime/version/symbol, Uniform and foreign types, rooting/ownership/lifetime, nullability, failure mapping, affinity, ABI, effects/grants and safe wrappers. Insufficient host metadata permits opaque provider-only handles, not unrestricted manipulation; raw native imports are not directly safe-callable. Exercise positive boundaries and missing metadata, ungranted call, invalid lifetime and untranslated failure rejection.",
    :collection :task-source-records}],
  :predecessor
  {:ref "43598c5b87feb4d88928549bb20fc4089768718b",
@@ -1553,9 +1553,9 @@
     "Missing provider/effect/policy, tool schema or grant; write/destructive/shell/deployment/package/secret action without applicable review; raw memory/FFI in agent logic; generated code executed before compiler validation.",
     :criterion-id "profile-gap/ai/profile-tool-contract",
     :acceptance-text
-    "Criterion profile-gap/ai/profile-tool-contract (Open): Input: AI model/tool declaration, provider policy, typed arguments, caller/deployment grants, side-effect class and applicable review record. Accept: Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Gravity code can execute. Review approval never manufactures a missing capability. Reject: Missing provider/effect/policy, tool schema or grant; write/destructive/shell/deployment/package/secret action without applicable review; raw memory/FFI in agent logic; generated code executed before compiler validation. Required outputs: Agent/model/tool manifests, schema validation result, effect/grant/review decisions and generated-code validation/provenance record. The mixed original cost/token/call predicates require a source-specific billing-versus-removed-accounting decision; retain that Open policy outcome and all adjacent authority restrictions. Dependencies: schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/profile-tool-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+    "Criterion profile-gap/ai/profile-tool-contract (Open): Input: AI model/tool declaration, provider policy, typed arguments, caller/deployment grants, side-effect class and applicable review record. Accept: Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Uniform code can execute. Review approval never manufactures a missing capability. Reject: Missing provider/effect/policy, tool schema or grant; write/destructive/shell/deployment/package/secret action without applicable review; raw memory/FFI in agent logic; generated code executed before compiler validation. Required outputs: Agent/model/tool manifests, schema validation result, effect/grant/review decisions and generated-code validation/provenance record. The mixed original cost/token/call predicates require a source-specific billing-versus-removed-accounting decision; retain that Open policy outcome and all adjacent authority restrictions. Dependencies: schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime, expand/current-evidence-and-remaining-work/expand5-integrate-generated-programs interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping ai/profile-tool-contract; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
     :acceptance
-    "Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Gravity code can execute. Review approval never manufactures a missing capability.",
+    "Admit and execute the declared model request through its provider; validate tool input/output schemas and side-effect/review policy before a tool action; re-enter ordinary macro/type/effect/capability/safety/package/profile checking before generated Uniform code can execute. Review approval never manufactures a missing capability.",
     :adoption :pending-canonical-review-and-guarded-task-composition,
     :coverage-disposition :finite-actionable-task-interface-proposed,
     :inputs
@@ -1605,7 +1605,7 @@
       :source-occurrence-id
       "P10/source/256ce7caa09d44879942bca421b02068c90c46dba9ef679edccbd9f62cd7ec78",
       :raw-text
-      "- Generated Gravity code must pass ordinary macro, type, effect, capability,\n  safety, package, and profile checks before execution.\n",
+      "- Generated Uniform code must pass ordinary macro, type, effect, capability,\n  safety, package, and profile checks before execution.\n",
       :id "facet/p10/34a407a206a0d265593d",
       :kind :acceptance-rule,
       :document-id "P10",
@@ -2194,7 +2194,7 @@
       :source-occurrence-id
       "P10/source/775fc18ab30349a49b5307d5459f5eca385b3ab66e45dbee074da74d86b93432",
       :raw-text
-      "Gravity rejects model outputs as trusted values without validation.\n",
+      "Uniform rejects model outputs as trusted values without validation.\n",
       :id "facet/p10/3a9565f667ef16db306b",
       :kind :negative-case,
       :document-id "P10",
@@ -2209,7 +2209,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P10/source/07dc89fc689bc8335d6aa907e32b4583f2c6024ffca48685c7c3722fdb6d52fb",
-      :raw-text "Gravity rejects implicit tool grants.\n",
+      :raw-text "Uniform rejects implicit tool grants.\n",
       :id "facet/p10/61ef4f7200c57a3a5ed6",
       :kind :negative-case,
       :document-id "P10",
@@ -2225,7 +2225,7 @@
       :source-occurrence-id
       "P10/source/b21fca2d174ca4f8a92202d2dea377ddbf4c9c1ffa2281bbc03381770ec2bb68",
       :raw-text
-      "Gravity rejects generated code that bypasses compiler checks.\n",
+      "Uniform rejects generated code that bypasses compiler checks.\n",
       :id "facet/p10/0990d7c68448d1a95a64",
       :kind :negative-case,
       :document-id "P10",
@@ -3047,7 +3047,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P10/source/bc812918c9974eedcb2796e0bd02099fdcd15291e5292080a5bc7463efa6ae5e",
-      :raw-text "Gravity rejects prompts as authority boundaries.\n",
+      :raw-text "Uniform rejects prompts as authority boundaries.\n",
       :id "facet/p10/d869648852e587efac2c",
       :kind :negative-case,
       :document-id "P10",
@@ -3063,7 +3063,7 @@
       :source-occurrence-id
       "P10/source/f50b9f00b57ffe59998749725f1107cede0c309ae826c258eddea0706264134f",
       :raw-text
-      "Gravity rejects exposing secrets to models or tools by default.\n",
+      "Uniform rejects exposing secrets to models or tools by default.\n",
       :id "facet/p10/8b2e4e551c2bf0e94727",
       :kind :negative-case,
       :document-id "P10",
@@ -3564,7 +3564,7 @@
       :source-occurrence-id
       "P10/source/195828363ef65eac0405af7142ed0151dc572538f32ce10a48fb55cdcdb97dfc",
       :raw-text
-      "Gravity rejects replay-required agent behavior without replay artifacts.\n",
+      "Uniform rejects replay-required agent behavior without replay artifacts.\n",
       :id "facet/p10/a118849a3d493e7e8cfe",
       :kind :negative-case,
       :document-id "P10",
@@ -4177,7 +4177,7 @@
       :source-occurrence-id
       "P9/source/414ee271e28814da76d2280050fa8801726c75195cf27181543d1cce54dcbfaf",
       :raw-text
-      "Gravity rejects distributed workflows that depend on unrecorded clocks or random\nvalues.\n",
+      "Uniform rejects distributed workflows that depend on unrecorded clocks or random\nvalues.\n",
       :id "facet/p9/43bffd300e662df78aaf",
       :kind :negative-case,
       :document-id "P9",
@@ -4193,7 +4193,7 @@
       :source-occurrence-id
       "P9/source/9f1be59a74f987bab19ce45c497814dcd01d7b09a2db3bdcd29b993c8cd2c504",
       :raw-text
-      "Gravity rejects unbounded retries as default behavior.\n",
+      "Uniform rejects unbounded retries as default behavior.\n",
       :id "facet/p9/287df0d7ed848917ce7d",
       :kind :negative-case,
       :document-id "P9",
@@ -4209,7 +4209,7 @@
       :source-occurrence-id
       "P9/source/eda8f27ffb025b3a7b8e8f74a0a7a1acce7d86ed4a9194af0c0b6e96c54739dd",
       :raw-text
-      "Gravity rejects external calls whose failure mode is not typed.\n",
+      "Uniform rejects external calls whose failure mode is not typed.\n",
       :id "facet/p9/4e7a75b9e047b1c8c788",
       :kind :negative-case,
       :document-id "P9",
@@ -4996,7 +4996,7 @@
       :source-occurrence-id
       "P9/source/b0c6f76ea06c80f92ba3dcb352894012d935c16d5eb9a25b7401464c09ed879f",
       :raw-text
-      "Gravity rejects schema-less messages across service boundaries.\n",
+      "Uniform rejects schema-less messages across service boundaries.\n",
       :id "facet/p9/6a345dca4e0ba17108b9",
       :kind :negative-case,
       :document-id "P9",
@@ -5012,7 +5012,7 @@
       :source-occurrence-id
       "P9/source/44c454b8db667b486e6ec29cd8714a6814d1a7220752cf57ef1a96704bb163cc",
       :raw-text
-      "Gravity rejects ambient access to databases, services, models, or tools.\n",
+      "Uniform rejects ambient access to databases, services, models, or tools.\n",
       :id "facet/p9/fd3e85d3c7057961c87b",
       :kind :negative-case,
       :document-id "P9",
@@ -5498,7 +5498,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P8/source/6fc1c76632e4f672cd2d65e96c65f9fd346bedf0b50152b7342bcc39c9e59396",
-      :raw-text "Gravity rejects unmediated clock-domain crossings.\n",
+      :raw-text "Uniform rejects unmediated clock-domain crossings.\n",
       :id "facet/p8/88c25258ebb54aeefe46",
       :kind :negative-case,
       :document-id "P8",
@@ -5736,7 +5736,7 @@
       "DOM1/source/f0167fb2ebfa16adb6da7e925b5e939fed7db32868947f51b7a33a8d4583f61c",
       :origin-facet-ids
       ["DOM1/facet/4981bb47157700439f6bd896dce1c7c4a956183fa926a15cd72e5f57bc23692d"],
-      :raw-text "Gravity rejects unmediated clock-domain crossings.\n",
+      :raw-text "Uniform rejects unmediated clock-domain crossings.\n",
       :id "facet/runtime-domains-schema/dom1/c05de00358e8b134ccb16ede",
       :kind :negative-case,
       :document-id "DOM1",
@@ -6169,7 +6169,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P6/source/cbd015739f0a1efedc9e09ceb2bf1bda9d0eea52c95c7af1b7af234826f8eb80",
-      :raw-text "Gravity rejects raw MMIO as safe code.\n",
+      :raw-text "Uniform rejects raw MMIO as safe code.\n",
       :id "facet/p6/fd286781eaee6c329240",
       :kind :negative-case,
       :document-id "P6",
@@ -6707,7 +6707,7 @@
       :source-occurrence-id
       "P6/source/ec8175132bd6ad28f7f7edfc6363a35e69761bc525d9dd20785a211dc81d4d22",
       :raw-text
-      "Gravity rejects interrupt handlers whose shared-state behavior is undocumented.\n",
+      "Uniform rejects interrupt handlers whose shared-state behavior is undocumented.\n",
       :id "facet/p6/02be4fd20baff923dd86",
       :kind :negative-case,
       :document-id "P6",
@@ -7194,7 +7194,7 @@
       :source-occurrence-id
       "P6/source/49aea9f564eaa3b3c855e895e9888b17c30a05b1b03d9d697deeaecd01e13657",
       :raw-text
-      "Gravity rejects unbounded allocation and unbounded recursion by default.\n",
+      "Uniform rejects unbounded allocation and unbounded recursion by default.\n",
       :id "facet/p6/02b16e7e5cca0f82fd44",
       :kind :negative-case,
       :document-id "P6",
@@ -7917,7 +7917,7 @@
       :source-occurrence-id
       "P6/source/8bfbd82ffbd32fb13f4b536f650b68d13d29b6788035a1905f6d4776a81fb509",
       :raw-text
-      "Gravity rejects hidden runtime services in firmware.\n",
+      "Uniform rejects hidden runtime services in firmware.\n",
       :id "facet/p6/fa5f0c0c3901cf3f719a",
       :kind :negative-case,
       :document-id "P6",
@@ -7933,7 +7933,7 @@
       :source-occurrence-id
       "P6/source/3e2eba2341b9ea17a6b322d9ab36c4395585ed71b7bcc7397bf14685966e4172",
       :raw-text
-      "Gravity rejects backend linker behavior as the only memory-budget evidence.\n",
+      "Uniform rejects backend linker behavior as the only memory-budget evidence.\n",
       :id "facet/p6/cb69d54c47deba4dffe4",
       :kind :negative-case,
       :document-id "P6",
@@ -8206,7 +8206,7 @@
       :source-occurrence-id
       "P12/source/e3ef9285b7f1d62e62cee4a5d2f117520627b56a71b7c2f27478e73a0dbefc19",
       :raw-text
-      "The `:formal` profile targets proof-oriented compilation, symbolic execution,\nformal semantics, theorem checking, certificate validation, proof-carrying\npackages, exact or interval math, and machine-checkable safety evidence. It\nnarrows Gravity to deterministic, proof-checkable behavior or to explicit\nassumptions recorded in proof artifacts.\n",
+      "The `:formal` profile targets proof-oriented compilation, symbolic execution,\nformal semantics, theorem checking, certificate validation, proof-carrying\npackages, exact or interval math, and machine-checkable safety evidence. It\nnarrows Uniform to deterministic, proof-checkable behavior or to explicit\nassumptions recorded in proof artifacts.\n",
       :id "facet/p12/518a1bd2c9029c0e8a75",
       :kind :acceptance-rule,
       :document-id "P12",
@@ -8550,7 +8550,7 @@
       :source-occurrence-id
       "P12/source/da5cc15626c4bd1c1a6c38ba903b52b41b10500b0ec1073fdee103074e453a2f",
       :raw-text
-      "Gravity rejects floating or elementary math proofs under hidden target defaults.\n",
+      "Uniform rejects floating or elementary math proofs under hidden target defaults.\n",
       :id "facet/p12/804a07eb609ee53649b0",
       :kind :negative-case,
       :document-id "P12",
@@ -9163,7 +9163,7 @@
       :source-occurrence-id
       "P12/source/42fe403df8a6311bf6fd012970588b38c739206ececc0a37c4ec1496ae9ab9ec",
       :raw-text
-      "```clojure\n(prove\n  {:forall [x :- Real]\n   :where (<= -1 x 1)\n   :claim (<= (abs (- (fast-sin x) (sin x))) 1e-7)\n   :mode :interval\n   :trusted-kernel :gravity.proof/kernel-v1})\n```\n",
+      "```clojure\n(prove\n  {:forall [x :- Real]\n   :where (<= -1 x 1)\n   :claim (<= (abs (- (fast-sin x) (sin x))) 1e-7)\n   :mode :interval\n   :trusted-kernel :uniform.proof/kernel-v1})\n```\n",
       :id "facet/p12/0e473729c3da8c5e0472",
       :kind :syntax-or-schema-example,
       :document-id "P12",
@@ -9445,7 +9445,7 @@
       :source-occurrence-id
       "P12/source/391f1f0601229e133a9c1808a53d58c35377604cb4ef560b4ca8c661f61167e0",
       :raw-text
-      "Gravity rejects formal claims without machine-readable assumptions.\n",
+      "Uniform rejects formal claims without machine-readable assumptions.\n",
       :id "facet/p12/b58bf826132cec4b1b17",
       :kind :negative-case,
       :document-id "P12",
@@ -9460,7 +9460,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P12/source/126a31ff14b34ee65c0b957b02ad5ae1e00274df1c38399f154c6ed366c5ba0b",
-      :raw-text "Gravity rejects unsafe code in formal namespaces.\n",
+      :raw-text "Uniform rejects unsafe code in formal namespaces.\n",
       :id "facet/p12/602de6ae43bf5a7210cb",
       :kind :negative-case,
       :document-id "P12",
@@ -9476,7 +9476,7 @@
       :source-occurrence-id
       "P12/source/bade2d90bc1c322bca9caf5769d39ff2c9f7b2ce49292d531d2ce8d23bab3eae",
       :raw-text
-      "Gravity rejects solver or proof-provider trust not represented in artifacts.\n",
+      "Uniform rejects solver or proof-provider trust not represented in artifacts.\n",
       :id "facet/p12/bd63e8dad17f4b219b11",
       :kind :negative-case,
       :document-id "P12",
@@ -10229,7 +10229,7 @@
       :source-occurrence-id
       "P11/source/ec13c8f42c6a44960ac155fabb7aecb1416eba922ad1fed3ce18dc81de1b684c",
       :raw-text
-      "Gravity rejects treating GPU kernels as ordinary host functions.\n",
+      "Uniform rejects treating GPU kernels as ordinary host functions.\n",
       :id "facet/p11/1fe899a5c25d5b21e8ae",
       :kind :negative-case,
       :document-id "P11",
@@ -10245,7 +10245,7 @@
       :source-occurrence-id
       "P11/source/784350ca36efeb12e6cf03b3ab13955234d4649fe2bb9b594cb8ab8ddcfab020",
       :raw-text
-      "Gravity rejects hidden host effects inside kernels.\n",
+      "Uniform rejects hidden host effects inside kernels.\n",
       :id "facet/p11/2d834e176fdb57d0f0c9",
       :kind :negative-case,
       :document-id "P11",
@@ -11126,7 +11126,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P11/source/2e8fb98ff0b085504a78731e9d422a2f7ce71a584d956cea701ec9c7bbbce5bc",
-      :raw-text "Gravity rejects implicit host/device transfers.\n",
+      :raw-text "Uniform rejects implicit host/device transfers.\n",
       :id "facet/p11/7a5c116ec2190b633236",
       :kind :negative-case,
       :document-id "P11",
@@ -11141,7 +11141,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P11/source/9e920194dce90297b2e1dd466a05099c87971c4ee75b0e8056e3c6e03e115b81",
-      :raw-text "Gravity rejects unchecked device pointer aliasing.\n",
+      :raw-text "Uniform rejects unchecked device pointer aliasing.\n",
       :id "facet/p11/cb5f44a4aa4adbbd19a3",
       :kind :negative-case,
       :document-id "P11",
@@ -11691,7 +11691,7 @@
       :source-occurrence-id
       "P11/source/f74b5cad2e861c1b1fad2eaec50ede048a7527b8682aaba6068545867f0ae905",
       :raw-text
-      "Gravity rejects backend-specific approximate math without source-level mode and\ncertificate records.\n",
+      "Uniform rejects backend-specific approximate math without source-level mode and\ncertificate records.\n",
       :id "facet/p11/cabdeccb7fbd609b2168",
       :kind :negative-case,
       :document-id "P11",
@@ -12125,7 +12125,7 @@
       :source-occurrence-id
       "P8/source/3c6e97201b282b5a1a9cfb66ffc3a7559065516bd7b1e2a77b735ab9384600a4",
       :raw-text
-      "Gravity rejects treating hardware capability pointers as plain integers.\n",
+      "Uniform rejects treating hardware capability pointers as plain integers.\n",
       :id "facet/p8/560655a4936f50e203d0",
       :kind :negative-case,
       :document-id "P8",
@@ -12498,7 +12498,7 @@
       :source-occurrence-id
       "P8/source/4eb8dc8a3de11febaf7b5b40d166b382dc5ba7e8df3972f552d0951ec1b8f74c",
       :raw-text
-      "Gravity rejects capability tag loss through ordinary memories, buses, ports, or\ndebug paths without an explicit diagnostic or audited destruction boundary.\n",
+      "Uniform rejects capability tag loss through ordinary memories, buses, ports, or\ndebug paths without an explicit diagnostic or audited destruction boundary.\n",
       :id "facet/p8/56d326f359db1bcddfce",
       :kind :negative-case,
       :document-id "P8",
@@ -13167,7 +13167,7 @@
       :source-occurrence-id
       "P8/source/f9b7fb74f9aa2451b8159d145b50a7997e32f87a56cb96fa768161c405301733",
       :raw-text
-      "Gravity rejects implicit cross-compartment authority sharing.\n",
+      "Uniform rejects implicit cross-compartment authority sharing.\n",
       :id "facet/p8/6bfc10bc023ce41aaab9",
       :kind :negative-case,
       :document-id "P8",
@@ -14865,7 +14865,7 @@
       :source-occurrence-id
       "P8/source/6540e982df0c5fbc2b71fcc884e9d6c4c78dbaac0f60804cc5d20a4c6192e6ac",
       :raw-text
-      "Gravity rejects compiling ordinary runtime code to hardware by accident.\n",
+      "Uniform rejects compiling ordinary runtime code to hardware by accident.\n",
       :id "facet/p8/47258e8470cd7d2ccdc3",
       :kind :negative-case,
       :document-id "P8",
@@ -14881,7 +14881,7 @@
       :source-occurrence-id
       "P8/source/8a7e79537cf82d84d076e14c627faa8fe21cdfa0d9a4e6f2c6e4b04e776198d7",
       :raw-text
-      "Gravity rejects implicit host integer widths in hardware.\n",
+      "Uniform rejects implicit host integer widths in hardware.\n",
       :id "facet/p8/968ef160d443f6eee2f2",
       :kind :negative-case,
       :document-id "P8",
@@ -14897,7 +14897,7 @@
       :source-occurrence-id
       "P8/source/7347b5675f8a90efa043dbd090f6135f48cba9228df22f78e16207b2df8022bf",
       :raw-text
-      "Gravity rejects HDL generation without source maps and typed hardware IR.\n",
+      "Uniform rejects HDL generation without source maps and typed hardware IR.\n",
       :id "facet/p8/164642976b2ed6612b70",
       :kind :negative-case,
       :document-id "P8",
@@ -14913,7 +14913,7 @@
       :source-occurrence-id
       "P8/source/543c6ee515db288ed97068e3c28e27627c5b2eadb3108172e6e24c79e3198324",
       :raw-text
-      "Gravity rejects runtime unsafe islands as a hardware concept; hardware-specific\nwaivers must be represented as hardware audit records.\n",
+      "Uniform rejects runtime unsafe islands as a hardware concept; hardware-specific\nwaivers must be represented as hardware audit records.\n",
       :id "facet/p8/e8384106a214078d490c",
       :kind :negative-case,
       :document-id "P8",
@@ -15371,7 +15371,7 @@
       :source-occurrence-id
       "P8/source/d7de1128f4406a9a3e3463917d886a0ef8be4fa685e86bbd0e7c7a1d1544bbb7",
       :raw-text
-      "Gravity rejects claiming capability temporal safety from spatial bounds alone.\n",
+      "Uniform rejects claiming capability temporal safety from spatial bounds alone.\n",
       :id "facet/p8/1915944ebb4d2c264bff",
       :kind :negative-case,
       :document-id "P8",
@@ -15475,7 +15475,7 @@
      "facet/p4/8f2bf04973762acb3db5"
      "facet/p4/221111d790faee6eb6bb"],
     :historical-obligation
-    "Preserve Gravity linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
+    "Preserve Uniform linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
     :coverage-disposition :explicit-open-source-interface-work,
     :id "hosted/deterministic-resource-cleanup",
     :criterion-task-id nil,
@@ -15496,7 +15496,7 @@
      "facet/p4/221111d790faee6eb6bb"],
     :affected-source-families ["phase-03"],
     :historical-obligation
-    "Preserve Gravity linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
+    "Preserve Uniform linear-resource cleanup despite host GC and reject reliance on unspecified finalization timing for deterministic release.",
     :primary-dispatch-family "phase-03",
     :required-return
     [:exact-existing-criterion-witness
@@ -15517,13 +15517,13 @@
     "GC-only release for resources requiring deterministic cleanup, missing/double terminal operations, invalid failure-path ownership transfer and reliance on unspecified finalizer timing.",
     :criterion-id "profile-gap/hosted/deterministic-resource-cleanup",
     :acceptance-text
-    "Criterion profile-gap/hosted/deterministic-resource-cleanup (Open): Input: Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Gravity cleanup contracts. Accept: Check exactly-once linear resource flow and separately execute required deterministic terminal cleanup despite host GC; permit managed object lifetime and explicit boundary finalizer behavior without turning all objects into linear resources. Reject: GC-only release for resources requiring deterministic cleanup, missing/double terminal operations, invalid failure-path ownership transfer and reliance on unspecified finalizer timing. Required outputs: Resource-flow and executed cleanup records for success/failure/transfer, host-boundary lifecycle metadata and P4-RESOURCE origin/effect/grant/host-policy diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/deterministic-resource-cleanup; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+    "Criterion profile-gap/hosted/deterministic-resource-cleanup (Open): Input: Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Uniform cleanup contracts. Accept: Check exactly-once linear resource flow and separately execute required deterministic terminal cleanup despite host GC; permit managed object lifetime and explicit boundary finalizer behavior without turning all objects into linear resources. Reject: GC-only release for resources requiring deterministic cleanup, missing/double terminal operations, invalid failure-path ownership transfer and reliance on unspecified finalizer timing. Required outputs: Resource-flow and executed cleanup records for success/failure/transfer, host-boundary lifecycle metadata and P4-RESOURCE origin/effect/grant/host-policy diagnostics. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/deterministic-resource-cleanup; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
     :acceptance
     "Check exactly-once linear resource flow and separately execute required deterministic terminal cleanup despite host GC; permit managed object lifetime and explicit boundary finalizer behavior without turning all objects into linear resources.",
     :adoption :pending-canonical-review-and-guarded-task-composition,
     :coverage-disposition :finite-actionable-task-interface-proposed,
     :inputs
-    "Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Gravity cleanup contracts",
+    "Hosted managed objects and linear file/socket/lock/transaction resources under declared rooting/finalizer and Uniform cleanup contracts",
     :status :open,
     :outputs
     "Resource-flow and executed cleanup records for success/failure/transfer, host-boundary lifecycle metadata and P4-RESOURCE origin/effect/grant/host-policy diagnostics.",
@@ -15557,7 +15557,7 @@
       :source-occurrence-id
       "P4/source/d05351f223e4a74acb62c44ad822465ec316272c879136f166bf3b8b5baa5bd9",
       :raw-text
-      "The hosted runtime owns GC and managed object identity. Gravity code may rely on\nmanaged lifetime but may not rely on unspecified finalization timing unless the\nhost boundary states it. Linear resources such as files, sockets, locks, and\ntransactions still require `SAFE5` cleanup; GC is not sufficient for resources\nthat require deterministic release.\n",
+      "The hosted runtime owns GC and managed object identity. Uniform code may rely on\nmanaged lifetime but may not rely on unspecified finalization timing unless the\nhost boundary states it. Linear resources such as files, sockets, locks, and\ntransactions still require `SAFE5` cleanup; GC is not sufficient for resources\nthat require deterministic release.\n",
       :id "facet/p4/bb5c62d8554ca1d5a630",
       :kind :acceptance-rule,
       :document-id "P4",
@@ -15614,7 +15614,7 @@
       :source-occurrence-id
       "P4/source/807957a88cd262ac31fb5a55831ba3780c286e220db2577a97b33673515a63b0",
       :raw-text
-      "Gravity rejects GC as the only cleanup mechanism for linear resources.\n",
+      "Uniform rejects GC as the only cleanup mechanism for linear resources.\n",
       :id "facet/p4/8f2bf04973762acb3db5",
       :kind :negative-case,
       :document-id "P4",
@@ -15716,7 +15716,7 @@
      "facet/p4/4d3cd39e92053e759d59"
      "facet/p4/1f7423f2ab7d05d45e79"],
     :historical-obligation
-    "Map required host runtime failures back to Gravity source and generated origins where supported or required.",
+    "Map required host runtime failures back to Uniform source and generated origins where supported or required.",
     :coverage-disposition :explicit-open-source-interface-work,
     :id "hosted/failure-source-mapping",
     :criterion-task-id nil,
@@ -15738,7 +15738,7 @@
      "facet/p4/1f7423f2ab7d05d45e79"],
     :affected-source-families ["phase-03"],
     :historical-obligation
-    "Map required host runtime failures back to Gravity source and generated origins where supported or required.",
+    "Map required host runtime failures back to Uniform source and generated origins where supported or required.",
     :primary-dispatch-family "phase-03",
     :required-return
     [:exact-existing-criterion-witness
@@ -15759,9 +15759,9 @@
     "Missing required mapping, incorrect generated-origin chain and compiler diagnostic emission substituted for actual host-failure mapping evidence.",
     :criterion-id "profile-gap/hosted/failure-source-mapping",
     :acceptance-text
-    "Criterion profile-gap/hosted/failure-source-mapping (Open): Input: Actual hosted runtime failure and emitted source/generated-origin mappings for the claimed runtime/version/host symbol and lowered artifact. Accept: Resolve the failure to Gravity source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits. Reject: Missing required mapping, incorrect generated-origin chain and compiler diagnostic emission substituted for actual host-failure mapping evidence. Required outputs: Runtime source/diagnostic map and executed source-mapping fixture, P4-SOURCEMAP diagnostic with runtime/symbol/origin/policy context; unsupported optional mapping is recorded honestly. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, diag/remaining-tasks-and-evidence/preserve-primaryrelatedgenerated-origins-and-stable-order, emit/current-evidence-and-remaining-work/emit3-bind-provenance-to-bytes interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/failure-source-mapping; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+    "Criterion profile-gap/hosted/failure-source-mapping (Open): Input: Actual hosted runtime failure and emitted source/generated-origin mappings for the claimed runtime/version/host symbol and lowered artifact. Accept: Resolve the failure to Uniform source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits. Reject: Missing required mapping, incorrect generated-origin chain and compiler diagnostic emission substituted for actual host-failure mapping evidence. Required outputs: Runtime source/diagnostic map and executed source-mapping fixture, P4-SOURCEMAP diagnostic with runtime/symbol/origin/policy context; unsupported optional mapping is recorded honestly. Dependencies: runtime/remaining-tasks-and-evidence/implement-memory-concurrency-and-typed-ffi-boundaries, diag/remaining-tasks-and-evidence/preserve-primaryrelatedgenerated-origins-and-stable-order, emit/current-evidence-and-remaining-work/emit3-bind-provenance-to-bytes interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/failure-source-mapping; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
     :acceptance
-    "Resolve the failure to Gravity source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits.",
+    "Resolve the failure to Uniform source and generated-origin chains where supported or required; explicitly report unavailable mappings where conditional support permits.",
     :adoption :pending-canonical-review-and-guarded-task-composition,
     :coverage-disposition :finite-actionable-task-interface-proposed,
     :inputs
@@ -15777,7 +15777,7 @@
       :source-occurrence-id
       "P4/source/de88f98262b51269f6a949fa115a259496a2c9af1891f44125ff987eb07afc10",
       :raw-text
-      "- Source maps and diagnostic maps must connect host runtime failures to Gravity\n  source and generated-origin chains when possible.\n",
+      "- Source maps and diagnostic maps must connect host runtime failures to Uniform\n  source and generated-origin chains when possible.\n",
       :id "facet/p4/4cbbb3e08c9c6fdeb945",
       :kind :acceptance-rule,
       :document-id "P4",
@@ -16048,16 +16048,16 @@
     :implementation-acceptance :unassessed},
    :after
    {:negative-cases
-    "Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Gravity.",
+    "Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Uniform.",
     :criterion-id "profile-gap/hosted/typed-object-boundary",
     :acceptance-text
-    "Criterion profile-gap/hosted/typed-object-boundary (Open): Input: Host object boundary with runtime/version, symbol/class/module/member, Gravity/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support. Accept: Emit and validate typed schema/protocol/foreign-handle boundaries before manipulation; insufficient metadata yields opaque values operated only through declared provider APIs. Reject: Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Gravity. Required outputs: Host interop/object/runtime dependency and deployment-capability manifests, typed-versus-opaque boundary fixtures, P4-HOST-OBJECT/EXCEPTION/CROSS-IMPORT and effect/grant diagnostics. Dependencies: types/current-evidence-and-remaining-work/types2-check-declared-abstractions, schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/typed-object-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+    "Criterion profile-gap/hosted/typed-object-boundary (Open): Input: Host object boundary with runtime/version, symbol/class/module/member, Uniform/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support. Accept: Emit and validate typed schema/protocol/foreign-handle boundaries before manipulation; insufficient metadata yields opaque values operated only through declared provider APIs. Reject: Untyped host object use, missing lifecycle/affinity/grant metadata and unnormalized host failures crossing into Uniform. Required outputs: Host interop/object/runtime dependency and deployment-capability manifests, typed-versus-opaque boundary fixtures, P4-HOST-OBJECT/EXCEPTION/CROSS-IMPORT and effect/grant diagnostics. Dependencies: types/current-evidence-and-remaining-work/types2-check-declared-abstractions, schema, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping hosted/typed-object-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
     :acceptance
     "Emit and validate typed schema/protocol/foreign-handle boundaries before manipulation; insufficient metadata yields opaque values operated only through declared provider APIs.",
     :adoption :pending-canonical-review-and-guarded-task-composition,
     :coverage-disposition :finite-actionable-task-interface-proposed,
     :inputs
-    "Host object boundary with runtime/version, symbol/class/module/member, Gravity/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support",
+    "Host object boundary with runtime/version, symbol/class/module/member, Uniform/host type, rooting/ownership/lifetime, exception translation, affinity, effects/grants and source-map support",
     :status :open,
     :outputs
     "Host interop/object/runtime dependency and deployment-capability manifests, typed-versus-opaque boundary fixtures, P4-HOST-OBJECT/EXCEPTION/CROSS-IMPORT and effect/grant diagnostics.",
@@ -16069,7 +16069,7 @@
       :source-occurrence-id
       "P4/source/de88f98262b51269f6a949fa115a259496a2c9af1891f44125ff987eb07afc10",
       :raw-text
-      "- Host objects crossing Gravity boundaries must be typed as schemas, protocols,\n  opaque handles, or foreign values with lifecycle rules.\n",
+      "- Host objects crossing Uniform boundaries must be typed as schemas, protocols,\n  opaque handles, or foreign values with lifecycle rules.\n",
       :id "facet/p4/c0a4ef619ed9bf38516e",
       :kind :acceptance-rule,
       :document-id "P4",
@@ -16182,7 +16182,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P4/source/4941412a109d516be3c6a20cd364fd857617766ebe6c02962cc28bd05d8993a3",
-      :raw-text "- Gravity type.\n",
+      :raw-text "- Uniform type.\n",
       :id "facet/p4/e262646fa8d67ded0a94",
       :kind :acceptance-rule,
       :document-id "P4",
@@ -16866,7 +16866,7 @@
       :source-occurrence-id
       "P7/source/6c949814407f6107519e777da3e65caf85df52d91083c2069306e7b365d1a2ae",
       :raw-text
-      "Gravity rejects raw memory and MMIO without device maps and capabilities.\n",
+      "Uniform rejects raw memory and MMIO without device maps and capabilities.\n",
       :id "facet/p7/5104a457ec4f57233b69",
       :kind :negative-case,
       :document-id "P7",
@@ -17470,7 +17470,7 @@
       :source-occurrence-id
       "P7/source/43582e9b77a07cbdda671f1d3c0b00f62a5f32ba0cb7f63163111331b6f7e097",
       :raw-text
-      "Gravity rejects interrupt handlers with undocumented shared-state behavior.\n",
+      "Uniform rejects interrupt handlers with undocumented shared-state behavior.\n",
       :id "facet/p7/45b24a2582891202b5be",
       :kind :negative-case,
       :document-id "P7",
@@ -18400,7 +18400,7 @@
       :source-occurrence-id
       "P7/source/e2a885603c014d1702ace33f410252995e694b0ba93c8105d1e2828ab24bdfa6",
       :raw-text
-      "Gravity rejects treating kernel code as ordinary native code with extra\nlibraries.\n",
+      "Uniform rejects treating kernel code as ordinary native code with extra\nlibraries.\n",
       :id "facet/p7/0d522991b9de1fc608ad",
       :kind :negative-case,
       :document-id "P7",
@@ -18416,7 +18416,7 @@
       :source-occurrence-id
       "P7/source/7161502a1cfec3c3b697f050b35b9e28a87b6dc6419d821932a9c6d9d1a1beed",
       :raw-text
-      "Gravity rejects hidden allocation and hidden runtime services.\n",
+      "Uniform rejects hidden allocation and hidden runtime services.\n",
       :id "facet/p7/ab14800eef90ab934d2c",
       :kind :negative-case,
       :document-id "P7",
@@ -18432,7 +18432,7 @@
       :source-occurrence-id
       "P7/source/36fd3d3287ca2a689f7904be88327762e68abebd23225eb2c54096c8236447e6",
       :raw-text
-      "Gravity rejects exception semantics that require unbounded runtime support.\n",
+      "Uniform rejects exception semantics that require unbounded runtime support.\n",
       :id "facet/p7/cd0791f0c7674eb26497",
       :kind :negative-case,
       :document-id "P7",
@@ -18835,7 +18835,7 @@
       :source-occurrence-id
       "P2/source/455986b2ac528baf82159a8599bbe068c69bb57017d3dd81dfe0ae5ce9d9866f",
       :raw-text
-      "Gravity rejects target-specific arithmetic or pointer behavior in `:core`.\n",
+      "Uniform rejects target-specific arithmetic or pointer behavior in `:core`.\n",
       :id "facet/p2/59fb6adef5de0ce40135",
       :kind :negative-case,
       :document-id "P2",
@@ -20848,7 +20848,7 @@
       :source-occurrence-id
       "P5/source/2a701d6bd7fbc11b2cf354aab606267ef59bfe4fdeff15185ea6faa14b9db304",
       :raw-text
-      "Gravity rejects backend target features as implicit source semantics.\n",
+      "Uniform rejects backend target features as implicit source semantics.\n",
       :id "facet/p5/f9849a9175390b9b8e9b",
       :kind :negative-case,
       :document-id "P5",
@@ -21064,9 +21064,9 @@
     "Raw import called directly from safe code, incomplete ABI/ownership/error metadata, missing grant, invalid lifetime/nullability/affinity and untranslated failure or unaudited raw memory.",
     :criterion-id "profile-gap/native/ffi-boundary",
     :acceptance-text
-    "Criterion profile-gap/native/ffi-boundary (Open): Input: Native foreign import/call with ABI/calling convention, link symbol, type mapping, ownership transfer/lifetime/nullability, failure/affinity, effects/grants and safe-wrapper or unsafe contract. Accept: Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Gravity; preserve ABI/source/provider identity and every safe-wrapper precondition. Reject: Raw import called directly from safe code, incomplete ABI/ownership/error metadata, missing grant, invalid lifetime/nullability/affinity and untranslated failure or unaudited raw memory. Required outputs: Native ABI/FFI/safety manifests and admitted/rejected call/failure fixtures with P5-FFI/RAW-MEMORY diagnostics identifying ABI/provider/effect/grant/source/generated origin. Dependencies: legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/ffi-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
+    "Criterion profile-gap/native/ffi-boundary (Open): Input: Native foreign import/call with ABI/calling convention, link symbol, type mapping, ownership transfer/lifetime/nullability, failure/affinity, effects/grants and safe-wrapper or unsafe contract. Accept: Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Uniform; preserve ABI/source/provider identity and every safe-wrapper precondition. Reject: Raw import called directly from safe code, incomplete ABI/ownership/error metadata, missing grant, invalid lifetime/nullability/affinity and untranslated failure or unaudited raw memory. Required outputs: Native ABI/FFI/safety manifests and admitted/rejected call/failure fixtures with P5-FFI/RAW-MEMORY diagnostics identifying ABI/provider/effect/grant/source/generated origin. Dependencies: legality/remaining-tasks-and-evidence/complete-profile-restrictions-and-generated-form-checks, lower/current-evidence-and-remaining-work/lower1-validate-lowering-inputs, auth/remaining-tasks-and-evidence/enforce-grant-intersection-attenuation-revocation-phase-and-lifetime interface facts, not whole-task completion. Exact source predicates and frozen evidence: specs/requirement-reconciliation/profile-system/gap-completion.edn, mapping native/ffi-boundary; all attached contextual and negative predicates remain required. No implementation acceptance is inferred.",
     :acceptance
-    "Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Gravity; preserve ABI/source/provider identity and every safe-wrapper precondition.",
+    "Validate the complete foreign boundary, execute the admitted call through the wrapper, and separately translate declared foreign failures into Uniform; preserve ABI/source/provider identity and every safe-wrapper precondition.",
     :adoption :pending-canonical-review-and-guarded-task-composition,
     :coverage-disposition :finite-actionable-task-interface-proposed,
     :inputs
@@ -21082,7 +21082,7 @@
       :source-occurrence-id
       "P5/source/d07559ba7cda6639349fbca4b7c93f6853d450cb6e3a8dce86fa5ded30a938f0",
       :raw-text
-      "The `:native` profile targets native applications, services, CLIs, engines,\nembedded-hosted runtimes, and high-performance compute on LLVM, C-like, native\nWasm, or equivalent backends. It exposes explicit memory strategy, FFI, threads,\natomics, SIMD, target layout, and optimization controls while preserving safe\nGravity's no-undefined-behavior guarantee.\n",
+      "The `:native` profile targets native applications, services, CLIs, engines,\nembedded-hosted runtimes, and high-performance compute on LLVM, C-like, native\nWasm, or equivalent backends. It exposes explicit memory strategy, FFI, threads,\natomics, SIMD, target layout, and optimization controls while preserving safe\nUniform's no-undefined-behavior guarantee.\n",
       :id "facet/p5/1854cc5d7d7124d040b1",
       :kind :acceptance-rule,
       :document-id "P5",
@@ -21425,7 +21425,7 @@
       :unresolved nil,
       :source-occurrence-id
       "P5/source/1c789d39a1bd1f38ef09ebe4f0fc0f699fff6d6d2f6360c396cddc903d050cc2",
-      :raw-text "Gravity rejects raw FFI as a safe API.\n",
+      :raw-text "Uniform rejects raw FFI as a safe API.\n",
       :id "facet/p5/b15a668e5311a244fee6",
       :kind :negative-case,
       :document-id "P5",
@@ -22233,7 +22233,7 @@
       :source-occurrence-id
       "P5/source/6895cb2998586c420c85d04d0f74522c80d1cbbb0adfe730cd4c8aea9f93cd05",
       :raw-text
-      "Gravity rejects making native code \"safe C with nicer syntax\" while inheriting C\nundefined behavior.\n",
+      "Uniform rejects making native code \"safe C with nicer syntax\" while inheriting C\nundefined behavior.\n",
       :id "facet/p5/2bd1da1371509ca7cee6",
       :kind :negative-case,
       :document-id "P5",
@@ -22249,7 +22249,7 @@
       :source-occurrence-id
       "P5/source/a6c1f282e11705fe12735e044c4492590125642916721c8e98fa2b63b2e109f5",
       :raw-text
-      "Gravity rejects hidden heap allocation in no-alloc regions.\n",
+      "Uniform rejects hidden heap allocation in no-alloc regions.\n",
       :id "facet/p5/c511c9039e78b5999f65",
       :kind :negative-case,
       :document-id "P5",
@@ -22265,7 +22265,7 @@
       :source-occurrence-id
       "P5/source/50b8a4ff29b1c2a005f30254fb9f98a99945f42ea2461e6215c2abf241f0c5de",
       :raw-text
-      "Gravity rejects optimization without proof artifacts.\n",
+      "Uniform rejects optimization without proof artifacts.\n",
       :id "facet/p5/806c513ef997b76763a6",
       :kind :negative-case,
       :document-id "P5",

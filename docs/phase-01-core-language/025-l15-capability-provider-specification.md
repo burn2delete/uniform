@@ -7,14 +7,14 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-Gravity makes authority explicit. Code that reads files, opens sockets, calls
+Uniform makes authority explicit. Code that reads files, opens sockets, calls
 models, invokes tools, allocates from special memory, touches hardware, queries a
 package registry, performs compiler IR rewrites, or delegates elementary math to
 an implementation does so through a capability provider.
 
 A capability provider is a named implementation of an authority-bearing service
 with a typed contract, profile support, effect declarations, safety obligations,
-artifact schema, conformance suite, and selection record. Providers let Gravity
+artifact schema, conformance suite, and selection record. Providers let Uniform
 replace built-ins without weakening the language's safety and audit model.
 
 ## Requirements
@@ -52,7 +52,7 @@ replace built-ins without weakening the language's safety and audit model.
 
 ## Authority Model
 
-Gravity separates three things:
+Uniform separates three things:
 
 - An effect describes what kind of action occurs.
 - A capability describes what authority is needed to perform that action.
@@ -90,16 +90,16 @@ recorded as artifact inputs.
 Providers are declared as data:
 
 ```clojure
-(defprovider gravity.fs/posix
+(defprovider uniform.fs/posix
   {:kind :filesystem
    :implements #{:fs/read :fs/write :fs/stat}
    :profiles #{:hosted :native}
    :runtime-effects #{:filesystem/read :filesystem/write}
    :build-effects #{}
-   :contracts [gravity.contracts/FileSystem]
+   :contracts [uniform.contracts/FileSystem]
    :path-policy :grant-scoped
-   :artifact-schema :gravity.provider/fs-v1
-   :conformance :gravity.conformance/fs})
+   :artifact-schema :uniform.provider/fs-v1
+   :conformance :uniform.conformance/fs})
 ```
 
 A declaration must state:
@@ -130,7 +130,7 @@ Grants authorize use:
 {:grant/id :app.read-config
  :principal :package/app
  :capability :fs/read
- :provider gravity.fs/posix
+ :provider uniform.fs/posix
  :scope {:paths ["config/*.edn"]}
  :phase :build
  :expires :build-end
@@ -159,7 +159,7 @@ Grant scopes are capability-specific:
 
 ## First-Class Capabilities
 
-Gravity prefers explicit capability values for APIs that need authority:
+Uniform prefers explicit capability values for APIs that need authority:
 
 ```clojure
 (defn load-config
@@ -220,11 +220,11 @@ specifications. L15 defines the common provider machinery.
 
 ## Replaceable Built-Ins
 
-Gravity allows provider replacement for services that many languages hard-code.
+Uniform allows provider replacement for services that many languages hard-code.
 Examples:
 
 ```clojure
-(defprovider gravity.math.elementary/default
+(defprovider uniform.math.elementary/default
   {:kind :elementary-function-system
    :implements #{:math/sin :math/cos :math/exp :math/log}
    :profiles #{:core :hosted :native :gpu}
@@ -238,8 +238,8 @@ Examples:
   {:kind :memory-system
    :implements #{:memory/arena :memory/region}
    :profiles #{:native :firmware}
-   :contracts [gravity.contracts/MemorySafety
-               gravity.contracts/RegionSafety]
+   :contracts [uniform.contracts/MemorySafety
+               uniform.contracts/RegionSafety]
    :proof-artifacts ["arena-safety.gproof"]})
 ```
 
@@ -361,20 +361,20 @@ and the nearest valid provider or grant when one exists.
 
 ## Rejected Designs
 
-Gravity rejects ambient global authority as the default. Convenience contexts may
+Uniform rejects ambient global authority as the default. Convenience contexts may
 exist, but they must be declared and reflected in artifacts.
 
-Gravity rejects provider replacement that changes safe semantics while claiming
+Uniform rejects provider replacement that changes safe semantics while claiming
 the same contract.
 
-Gravity rejects build-time and runtime authority collapse. A package that may
+Uniform rejects build-time and runtime authority collapse. A package that may
 read a schema during compilation is not automatically allowed to read files when
 the program runs.
 
-Gravity rejects provider selection that is not recorded. Reproducible builds and
+Uniform rejects provider selection that is not recorded. Reproducible builds and
 audits require provider identity and version.
 
-Gravity rejects trust as a substitute for specification. Even trusted providers
+Uniform rejects trust as a substitute for specification. Even trusted providers
 must declare contracts, effects, scopes, failures, and conformance evidence.
 
 ## Conformance Criteria

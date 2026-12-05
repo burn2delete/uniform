@@ -11,7 +11,7 @@ not rewrite that immutable record or change the integrated code candidate.
 The terminal record claims that this combined command exited zero:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh01-development-loop-wiring-test --namespace gravity.self-hosting.sh01-parallel-test-runner-test --fail-fast
+clojure -M:test --namespace uniform.self-hosting.sh01-development-loop-wiring-test --namespace uniform.self-hosting.sh01-parallel-test-runner-test --fail-fast
 ```
 
 Exact replay reaches 17 passing wiring tests with 114 assertions, then exits
@@ -19,8 +19,8 @@ one in the parallel-runner namespace with `SH01-IMPACT-CATALOG`. The catalog
 reports these non-slice namespaces as unknown:
 
 ```text
-gravity.self-hosting.p15-bounded-profile-test
-gravity.self-hosting.p15-proof-artifact-dag-test
+uniform.self-hosting.p15-bounded-profile-test
+uniform.self-hosting.p15-proof-artifact-dag-test
 ```
 
 The standalone parallel-runner command reproduces the same catalog rejection
@@ -33,7 +33,7 @@ not a regression introduced by the batched snapshot change.
 The exact passing focused command was:
 
 ```text
-clojure -M:test --namespace gravity.self-hosting.sh01-development-loop-wiring-test --namespace gravity.self-hosting.sh01-development-test-cache-test --namespace gravity.self-hosting.sh01-language-boundary-test
+clojure -M:test --namespace uniform.self-hosting.sh01-development-loop-wiring-test --namespace uniform.self-hosting.sh01-development-test-cache-test --namespace uniform.self-hosting.sh01-language-boundary-test
 ```
 
 It exits zero with this reconciliation:

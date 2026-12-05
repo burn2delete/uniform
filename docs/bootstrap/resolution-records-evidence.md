@@ -1,9 +1,9 @@
 # Resolution declaration and core records
 
 This increment moves the ten SH-06 declaration and core-catalog normalization
-algorithms in the existing special-symbols component into gravity.resolution.
+algorithms in the existing special-symbols component into uniform.resolution.
 D1, D2, D3, D9, L2, L3, C3, C4, C5, C15 and TEST2 govern the change. The
-Gravity resolver continues to own resolution policy and binding identity.
+Uniform resolver continues to own resolution policy and binding identity.
 
 The stage consumes expanded syntax, parsed module declarations, explicit
 candidate records, source spans, the seed core catalog and a canonical digest
@@ -16,11 +16,11 @@ The public APIs added by this increment are semantic-span, source-revision-id,
 envelope-id, package-record, definition-kind, definition-records, core-record,
 core-records, request-overrides and candidate-for. Exact arguments and explicit
 operations are recorded in the namespace contract. The stage does not require
-gravity.bootstrap. Supplied operation maps remain trusted implementation
+uniform.bootstrap. Supplied operation maps remain trusted implementation
 dependencies and confer no independent authority.
 
 These normalizers do not introduce a new diagnostic policy. The existing
-Gravity resolver owns C5 semantic rejection; authentication, construction and
+Uniform resolver owns C5 semantic rejection; authentication, construction and
 verification gates retain their existing owners and order. Receipt reuse and
 the construction drift seam must track every new stage dependency and catalog
 root without invoking replaceable code during qualification.
@@ -45,7 +45,7 @@ the explicit operation map. The contract metadata records that distinction.
 
 An initial local regression process ended with signal 143 and no test result.
 It is not passing evidence. The final resolution regression selection passed
-28 tests / 879 assertions, including actual Gravity emission and unresolved
+28 tests / 879 assertions, including actual Uniform emission and unresolved
 reference rejection. Ownership and leaf-catalog checks passed 45 / 1036;
 combined with the language boundary this is 51 / 1047. Repository lint passes
 with zero blockers; the initially unused fixture bindings were corrected.
@@ -53,7 +53,7 @@ Structural documentation (240 documents / 19 phase indexes), roadmap and
 workstream governance validation pass.
 
 Before extraction, actual current-development values and consumer modules
-compiled and verified in both .gravity and .qst. A fresh final replay asserts
+compiled and verified in both .uform and .qst. A fresh final replay asserts
 the twenty-API surface and pure package-record arity before loading Bootstrap,
 then compares the complete four resulting artifacts with their original
 values. All four compare equal, preserving each spelling's provenance. The

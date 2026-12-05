@@ -78,7 +78,7 @@
 (defn- returned-vars [entries logs]
   (vec (into (sorted-set)
              (for [path logs line (str/split-lines (entries path))
-                   :when (str/starts-with? line "{:schema :gravity/development-test-progress-v2,")
+                   :when (str/starts-with? line "{:schema :uniform/development-test-progress-v2,")
                    :let [event (edn/read-string line)]
                    :when (= [:test-var :return] ((juxt :phase :edge) event))]
                (:test-var event)))))

@@ -6,13 +6,13 @@ Base: `482417c3b241544685045e9ec3578a1be9e0e39e`, tree
 
 ## Source cut and actual API
 
-`bootstrap/clojure/acceptance/gravity/reader/declared_input_acceptance_test.clj`
+`bootstrap/clojure/acceptance/uniform/reader/declared_input_acceptance_test.clj`
 contains opt-in, UNRUN actual acceptance definitions. No acceptance namespace,
 Bootstrap, Reader, compiler, CLI or provider was required or executed to check
 these definitions. This is a source increment, not runtime acceptance or a new
 permission gate. No production implementation or Accounting fixture is changed.
 
-The definitions call `gravity.build.invocation/run-declared-input-build!` with
+The definitions call `uniform.build.invocation/run-declared-input-build!` with
 the real native argument vector: `build`, explicit principal, meta/JVM selection,
 JSON format, repeated distinct `--allow-read` keys, package/workspace policies
 and the EDN reader request. The request contains actual source path/text,
@@ -22,19 +22,19 @@ those hashes; the constructor independently recomputes them. These identities
 grant no authority. The unchanged normal host invocation owns grant issuance
 and expiry and resolves the fixed `reader-declared-input-build!` constructor.
 
-The fixed policy supports `gravity.reader/read-input` for `resource`, with
+The fixed policy supports `uniform.reader/read-input` for `resource`, with
 `:build/read-file`, `:fs/read`, meta/JVM, build phase and invocation lifetime.
-The actual Gravity handler, original private receipt, raw builder/verifier and
+The actual Uniform handler, original private receipt, raw builder/verifier and
 fresh C2 consumer are the intended execution path. No parser, compiler, issuer,
 handler, provider or result substitute is supplied. A separate definition calls
 the actual CLI entrypoint and checks its closed JSON projection and redaction.
 
 Each successful artifact definition also recomputes the current C2 source-unit
 record from the supplied path/text, current project context and current Reader
-options. It checks the actual path, `.gravity`/`.qst` extension, source kind,
+options. It checks the actual path, `.uform`/`.qst` extension, source kind,
 project-relative path, project-root id and record, UTF-8 byte hash, and complete
 identity-inputs preimage. The same assertion reconstructs the selected current
-SH03 Reader binding and separately compiled `gravity.reader/read-input` handler;
+SH03 Reader binding and separately compiled `uniform.reader/read-input` handler;
 the artifact plan binding must match the selected binding, and the implementation
 digest must match the live handler source-content, plan and emitter-rule
 identities. These are current-source observations, not fixed hashes or caller
@@ -42,7 +42,7 @@ authority.
 
 ## Population and verification definitions
 
-Both conserved `.qst` and `.gravity` fixture spellings are used. Definitions
+Both conserved `.qst` and `.uform` fixture spellings are used. Definitions
 cover empty, ASCII and Unicode returns and one/two occurrences of the same key.
 Each occurrence must retain distinct form identity and the original source,
 span, input seed, returned seed, selected handler, policy and complete request.
@@ -79,7 +79,7 @@ separate from the different-path/equal-form `changed-source` case.
 ## Provider observation limit
 
 There is no supported causal provider-read counter in the current API. The
-private `gravity.build.declared-inputs/input-entry` is the store-read seam;
+private `uniform.build.declared-inputs/input-entry` is the store-read seam;
 construction `read-input!` calls it and registers an original receipt.
 `verify-original-result!` instead checks that receipt and returned candidate.
 The bridge's verification branch calls the latter; it does not read the store.
@@ -124,10 +124,10 @@ byte-conserved by that merge before the definition and paired-fixture additions.
 No production API or implementation is changed by this increment.
 
 The existing `sealed_pure_integration_test.clj` remains byte-conserved. Its
-`normal-gravity-pure-text-pair` definition calls the actual
+`normal-uniform-pure-text-pair` definition calls the actual
 `reader-pure-source-artifact` and `c3-reader-artifact-view` routes for both
 extensions, checking policy, handler, seed/result and source tampering.
-`normal-gravity-pure-text-mixed-refusals` defines unknown and effectful tag
+`normal-uniform-pure-text-mixed-refusals` defines unknown and effectful tag
 refusals under the pure policy. These definitions remain UNRUN; their existence
 does not establish the canonical task's accepted authorization behavior.
 

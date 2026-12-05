@@ -20,17 +20,17 @@ Status: complete for the Clojure stage0 runtime-selection boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity`
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r1-*.gravity` fixtures
-- rejected `bootstrap/clojure/fixtures/rejected/runtime-r2-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform`
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r1-*.uform` fixtures
+- rejected `bootstrap/clojure/fixtures/rejected/runtime-r2-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-t01-runtime-selection-proof.edn`
 
 ## Accepted Capability
 
-`clojure -M:gravity runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.gravity`
-emits `:gravity/stage0-runtime-selection-artifact` for `P08-T01`.
+`clojure -M:uniform runtime-selection bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform`
+emits `:uniform/stage0-runtime-selection-artifact` for `P08-T01`.
 
 The artifact records:
 

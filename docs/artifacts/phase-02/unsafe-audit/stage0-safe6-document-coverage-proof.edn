@@ -3,8 +3,8 @@
  :status :passed
  :date "2026-06-24"
  :agent "Codex"
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/unsafe-audit.gravity"
- :artifact-kind :gravity/stage0-unsafe-audit-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/unsafe-audit.uform"
+ :artifact-kind :uniform/stage0-unsafe-audit-artifact
  :document-coverage {:unsafe-island-records 1
                      :safe-wrapper-records 1
                      :operation-inventories 1

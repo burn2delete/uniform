@@ -19,7 +19,7 @@ independent assertion of the draft's complete admitted scope.
 
 All paths are represented:
 
-- Three production Gravity files and fourteen Clojure test files have complete
+- Three production Uniform files and fourteen Clojure test files have complete
   top-level reader-unit inventories. There are 530 original changed units,
   including 316 in the three production files.
 - Ten fixture paths retain exact original-byte comparisons, same-path presence
@@ -98,7 +98,7 @@ PMK, inferred-insertion, Native or held runtime work.
 
 A focused source check confirms one finite unported accounting delta:
 `sh08-st-source`, `body-st-source` and `p15-s23-st-source` each still contain one
-`:operand-type-work` field in the `:gravity.type/applied-set-conversion`
+`:operand-type-work` field in the `:uniform.type/applied-set-conversion`
 descriptor. Removing only that field from each current complete definition gives
 the corresponding complete historical definition. No implementation is changed
 here. The next implementation increment must trace actual descriptor consumers
@@ -221,7 +221,7 @@ base's same 147 warnings with zero errors. Genuine execution and independent
 acceptance remain pending. The machine inventory above remains the original
 main/stack snapshot; its counts are not recomputed or credited by this follow-up.
 
-No Gravity/compiler, authenticated pipeline, Effects/emitter, runtime, broker,
+No Uniform/compiler, authenticated pipeline, Effects/emitter, runtime, broker,
 C12 or held selector ran. This inventory does not classify every cost guard,
 prove a call graph, renew an old review, confer independent acceptance or close
 PR502. Independent source dispositions and genuine finite acceptance remain open.

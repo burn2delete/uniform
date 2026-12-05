@@ -119,7 +119,7 @@ would be required for acceptance.
 
 ## Correctly Rounded Generation
 
-Gravity supports RLibm-style generation where an approximation kernel is
+Uniform supports RLibm-style generation where an approximation kernel is
 synthesized to return the exact EFIR result rounded to a declared representation
 and rounding mode. Such kernels are approximation strategies, but their
 observable contract is `:correctly-rounded` rather than an absolute-error-only
@@ -128,7 +128,7 @@ observable contract is `:correctly-rounded` rather than an absolute-error-only
 A correct-rounding target records the representation and rounding obligations:
 
 ```clojure
-{:artifact :gravity/correct-rounding-target
+{:artifact :uniform/correct-rounding-target
  :target-id target-hash
  :efir graph-hash
  :function :exp
@@ -191,7 +191,7 @@ or a stronger contract.
 ## Decision Record
 
 ```clojure
-{:artifact :gravity/elementary-optimization-decision
+{:artifact :uniform/elementary-optimization-decision
  :decision-id decision-hash
  :efir graph-hash
  :source-spans [source-span]
@@ -311,25 +311,25 @@ certificate, provider comparison result, and fallback status.
 
 ## Rejected Designs
 
-Gravity rejects elementary optimization from raw syntax without EFIR.
+Uniform rejects elementary optimization from raw syntax without EFIR.
 
-Gravity rejects benchmark-only correctness decisions.
+Uniform rejects benchmark-only correctness decisions.
 
-Gravity rejects fused approximations without whole-expression certificates.
+Uniform rejects fused approximations without whole-expression certificates.
 
-Gravity rejects target-native elementary calls that bypass provider eligibility.
+Uniform rejects target-native elementary calls that bypass provider eligibility.
 
-Gravity rejects autotuning that cannot replay its candidate set and selection.
+Uniform rejects autotuning that cannot replay its candidate set and selection.
 
-Gravity rejects SIMD or GPU fast math without explicit numeric contracts.
+Uniform rejects SIMD or GPU fast math without explicit numeric contracts.
 
-Gravity rejects correctly rounded generation that omits representation,
+Uniform rejects correctly rounded generation that omits representation,
 rounding mode, or tie-policy targets.
 
-Gravity rejects treating ulp-bounded or average-error approximations as
+Uniform rejects treating ulp-bounded or average-error approximations as
 correctly rounded without accepted-result interval proof.
 
-Gravity rejects provider comparisons that ignore representation, rounding mode,
+Uniform rejects provider comparisons that ignore representation, rounding mode,
 branch policy, or exceptional-value behavior.
 
 ## Conformance Criteria

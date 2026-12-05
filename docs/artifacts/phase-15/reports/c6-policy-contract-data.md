@@ -9,7 +9,7 @@ source compilation, report authentication or public API version dispatch.
 
 ## Source and requirements
 
-`gravity.c6-c10.source-contract` is byte-identical to preserved Native commit
+`uniform.c6-c10.source-contract` is byte-identical to preserved Native commit
 f66d9ff4554815b89ee7d51ee73b7961f0c33a44. Its compiler, Reader and expression
 records remain original observations, not current-main source admission.
 No source hash, byte count, function shape or semantic identity is renewed.

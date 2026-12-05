@@ -11,7 +11,7 @@ Owner: ACC11. Contract basis: C11, C12, C13, C14, B1 and OWN-06 PR545
 The four-argument `p15-s23-stage2-c13-c14-b1-packet-from-c11!` forwards
 `[c11-artifact checked-core context interface-header]` to the existing current
 public C11 owner. The downstream packet selector supports the explicit
-`{:interface :gravity/c11-mir :version 2}` header and performs fresh C11 v2
+`{:interface :uniform/c11-mir :version 2}` header and performs fresh C11 v2
 construction and report production before downstream work. Separately, the
 public C11 owner exposes an explicit v3 route for the closed flat-Bool
 literal-sequence family; that bounded owner transaction is recorded in
@@ -72,7 +72,7 @@ public interface versions. Legacy default/v1 routing remains unchanged and
 explicit unsupported headers still fail closed.
 
 The original PR's four authored paths (the two packet components,
-`bootstrap/clojure/test/gravity/self_hosting/downstream_selection_test.clj`,
+`bootstrap/clojure/test/uniform/self_hosting/downstream_selection_test.clj`,
 and this report) are fully accounted for:
 
 - the two packet construction/verification components retain the useful
@@ -81,7 +81,7 @@ and this report) are fully accounted for:
   negative owner, header, source-rule, ingress, policy, and identity controls;
 - this report preserves the historical source and evidence limits.
 
-No C13 Gravity source, C12 domain IR, C14 lowering source, source pin, load
+No C13 Uniform source, C12 domain IR, C14 lowering source, source pin, load
 order, transport format, or legacy contract was changed. Existing downstream
 C13/C14/B1 source contracts continue to decide lowering legality; binding a
 selected C11 contract does not legalize another source tuple.
@@ -113,8 +113,8 @@ restricted process route, broker admission, release, self-hosting, or v3
 product execution is claimed.
 
 The superseded #577-base attempt exposed an expression-owner mismatch. Its PMK cycle edit shortened
-`bootstrap/gravity/p15_s23/emitter.gravity` to 1,529,537 bytes while
-`gravity.c6-c10.source-contract/current-expression-program` still requires
+`bootstrap/uniform/p15_s23/emitter.uform` to 1,529,537 bytes while
+`uniform.c6-c10.source-contract/current-expression-program` still requires
 1,529,728 bytes. On the exact latest base, the same genuine producer and
 four-argument selector controls fail closed at `P15S23Q002` with
 `:current-expression-source-regular-file`, before C6/C11 construction

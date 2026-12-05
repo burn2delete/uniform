@@ -11,14 +11,14 @@ Status: complete for the Clojure stage0 R3 document coverage boundary
 
 ## Implemented Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity`
-- rejected `runtime-r3-*.gravity` fixtures
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform`
+- rejected `runtime-r3-*.uform` fixtures
 - `docs/artifacts/phase-08/runtime/stage0-p08-d114-r3-minimal-native-proof.edn`
 
 The `runtime-r3-document` command emits
-`:gravity/stage0-r3-minimal-native-document-artifact` from the current
+`:uniform/stage0-r3-minimal-native-document-artifact` from the current
 P08-T02 minimal-native/memory runtime artifact. It records R3 requirements
 coverage, rejected-design coverage, conformance criteria coverage, an R3
 diagnostic stream, document-specific results, and capability-based proof.
@@ -26,13 +26,13 @@ diagnostic stream, document-specific results, and capability-based proof.
 ## Validation
 
 ```text
-clojure -M:gravity runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.gravity
+clojure -M:uniform runtime-r3-document bootstrap/clojure/fixtures/accepted/runtime-minimal-native-memory.uform
 ```
 
 Artifact summary:
 
 ```text
-{:kind :gravity/stage0-r3-minimal-native-document-artifact,
+{:kind :uniform/stage0-r3-minimal-native-document-artifact,
  :task "P08-D114",
  :diagnostics 9,
  :proof :complete}

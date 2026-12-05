@@ -3,9 +3,9 @@
 ## Contract boundary
 
 Move only the five existing equality/ordering helper bodies from Bootstrap
-component00587-02 into gravity.runtime. D1/D2/D3/D8/D9, L2, C1/C15, SAFE9,
+component00587-02 into uniform.runtime. D1/D2/D3/D8/D9, L2, C1/C15, SAFE9,
 R1/R4/R11/R12, BOOT8 and TEST2 govern this temporary hosted seed boundary.
-R4 preserves the distinction between host delegation and portable Gravity
+R4 preserves the distinction between host delegation and portable Uniform
 semantics. The existing compiler/runtime remains the semantic owner.
 
 The public APIs are hosted-equal, hosted-less-than, hosted-greater-than,
@@ -14,11 +14,11 @@ existing evaluated argument sequence. They return the existing boolean or
 propagate the original host failure. Bootstrap retains private compatibility
 Vars, minimum-arity checks, error translation, context/authentication, effects,
 capabilities and source provenance. Dependency direction remains clojure.core
-to gravity.runtime to its Bootstrap consumer; no reverse import is permitted.
+to uniform.runtime to its Bootstrap consumer; no reverse import is permitted.
 
 ## Evidence obligations
 
-Compile real paired .gravity/.qst sources into actual seed plans. Execute legal
+Compile real paired .uform/.qst sources into actual seed plans. Execute legal
 unary equality, binary, ternary and variadic comparisons, true/false results and
 existing literal values. Reject real illegal arities and numeric operands.
 Compare complete source/plan/result/diagnostic records and their original

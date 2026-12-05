@@ -1,9 +1,9 @@
 (ns ci.darwin-probe
   "Read-only ABI diagnostics; invalid descriptors never authorize publication."
-  (:require [gravity.darwin-publication.contract :as contract]
-            [gravity.darwin-publication.native-call :as call]
-            [gravity.darwin-publication.native-runtime :as native]
-            [gravity.darwin-publication.stat :as stat])
+  (:require [uniform.darwin-publication.contract :as contract]
+            [uniform.darwin-publication.native-call :as call]
+            [uniform.darwin-publication.native-runtime :as native]
+            [uniform.darwin-publication.stat :as stat])
   (:import [java.lang.foreign Arena Linker]))
 
 (let [runtime (native/native-runtime!)

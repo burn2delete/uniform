@@ -61,7 +61,7 @@ behavior instead of treating distributed systems as ordinary function calls.
 ## Runtime Manifest
 
 ```clojure
-{:artifact :gravity/distributed-runtime
+{:artifact :uniform/distributed-runtime
  :family :distributed
  :services #{:actors :messages :durable-workflows :event-log
              :scheduler :state-store}
@@ -142,15 +142,15 @@ remediation.
 
 ## Rejected Designs
 
-Gravity rejects ambient access to distributed services.
+Uniform rejects ambient access to distributed services.
 
-Gravity rejects schema-less messages and persisted state.
+Uniform rejects schema-less messages and persisted state.
 
-Gravity rejects replay that repeats nondeterministic external effects.
+Uniform rejects replay that repeats nondeterministic external effects.
 
-Gravity rejects unbounded retries as a default runtime policy.
+Uniform rejects unbounded retries as a default runtime policy.
 
-Gravity rejects event-log or schema upgrades without migration evidence.
+Uniform rejects event-log or schema upgrades without migration evidence.
 
 ## Conformance Criteria
 

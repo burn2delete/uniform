@@ -3,7 +3,7 @@
 This increment moves the remaining SH-04 stream assembler, semantic reader
 bindings, semantic source/span projection, expansion history, generated
 products, rich-object projection and envelope descriptor construction into
-`gravity.syntax`. Bootstrap retains compatibility arities and explicit seed
+`uniform.syntax`. Bootstrap retains compatibility arities and explicit seed
 ports. Source descriptors, host metadata cleanup and native index machinery
 remain seed operations; their remaining implementation is not claimed complete.
 
@@ -84,7 +84,7 @@ reader-source admission from a structural projection test.
 
 Both native index namespaces now run in the existing CI syntax command. Its
 heap and process watchdog remain host safeguards, not compiler accounting.
-Existing source ownership/component inventories, fixed Gravity source/function
+Existing source ownership/component inventories, fixed Uniform source/function
 pins and migration/reporting fingerprints are unchanged. Independent acceptance
 and final exact-head remote checks are recorded on the PR before integration.
 

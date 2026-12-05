@@ -8,7 +8,7 @@ main f337751c6f0c56fa8a3e0a59d636b15ec068ba78, tree
 6137edf7b5793ad055a180f26a6cacbb82cc2efb, including Diagnostics PR702.
 
 Move the existing LLVM, C and Wasm C14 expected-record builders and exact
-reconstruction gates into gravity.lowering. The six APIs consume explicit
+reconstruction gates into uniform.lowering. The six APIs consume explicit
 optimized-MIR/policy/context data, expected and actual records, and strict
 comparison/diagnostic operations. They emit the existing raw reconstruction
 records or an exact-comparison refusal. Source/proof/fact associations, input
@@ -17,7 +17,7 @@ are preserved; no upstream semantic fact is invalidated.
 
 The new namespace imports only clojure.core. Three existing lexical Bootstrap
 components forward record construction and supply six Var ports for comparison
-and diagnostics. The canonical Gravity source builder, policy construction,
+and diagnostics. The canonical Uniform source builder, policy construction,
 input admission, source invocation and private sealing stay with their existing
 owners. The lexical authority holders and their guarded call sequence remain
 unchanged. The current ownership record assigns SH-17 and the canonical C14
@@ -30,7 +30,7 @@ late interposition after the comparison callback.
 
 ## Development controls
 
-At clean main43c69654, the complete current Gravity C14 source compiled into
+At clean main43c69654, the complete current Uniform C14 source compiled into
 an executable development plan with 168 functions. Its source SHA256 is
 ccc1089fd7f180e6164bc19d3ab9887858b3e9a8f430e76c789e7ccb0b153506.
 The LLVM, C and Wasm source builders each rejected nil optimized input and an
@@ -81,5 +81,5 @@ hashes verify. Frozen-parent replay conserves the three constructor bodies and
 arities, three exact-join bodies, six Var ports and complete consumer/Bootstrap
 text after the declared relocation. The complete current C14 source plan and
 three source-refusal captures also match byte-for-byte across the change.
-The fixtures remain explicitly unbound; the actual Gravity source rejects both
+The fixtures remain explicitly unbound; the actual Uniform source rejects both
 missing inputs and those fixture handles with C14-INPUT.

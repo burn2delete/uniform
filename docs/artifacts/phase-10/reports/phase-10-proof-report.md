@@ -9,10 +9,10 @@ Phase: 10
 The active standalone schema/data/interop command is:
 
 ```bash
-clojure -M:gravity schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.gravity
+clojure -M:uniform schema-interop bootstrap/clojure/fixtures/accepted/schema-interop.uform
 ```
 
-It emits `:gravity/stage0-schema-interop-artifact` with artifact id
+It emits `:uniform/stage0-schema-interop-artifact` with artifact id
 `sha256:f2bbb007a2a78f14ff166b03ba84b39e87cd2c3db5979f6bb62a33765e2f1132`.
 
 The current proof record is
@@ -23,10 +23,10 @@ current task report is
 The active compiled app schema/data/interop command is:
 
 ```bash
-clojure -M:gravity hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.gravity
+clojure -M:uniform hosted-core-compiled-schema bootstrap/clojure/fixtures/accepted/core-app.uform
 ```
 
-It emits `:gravity/stage0-hosted-core-compiled-schema-proof` with artifact id
+It emits `:uniform/stage0-hosted-core-compiled-schema-proof` with artifact id
 `sha256:6d474eb93501eec138edef7bcf122aab53112a976c56afd565bc911de29c7bcd`.
 
 The compiled schema proof record is
@@ -57,15 +57,15 @@ The proof reads the Phase 10 roadmap, Phase 10 README, all nine S1-S9 source doc
 
 ## Implemented Behavior
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj` validates and emits the Phase
+- `bootstrap/clojure/src/uniform/bootstrap.clj` validates and emits the Phase
   10 schema interop artifact through the Clojure bootstrap.
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj` validates the accepted
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj` validates the accepted
   artifact and rejected fixtures.
-- `bootstrap/clojure/fixtures/accepted/schema-interop.gravity` is the accepted
+- `bootstrap/clojure/fixtures/accepted/schema-interop.uform` is the accepted
   source fixture.
-- `bootstrap/clojure/fixtures/rejected/schema-s*.gravity` are the rejected
+- `bootstrap/clojure/fixtures/rejected/schema-s*.uform` are the rejected
   source fixtures.
-- `bootstrap/clojure/fixtures/rejected/core-app-schema-*.gravity` are the
+- `bootstrap/clojure/fixtures/rejected/core-app-schema-*.uform` are the
   rejected compiled app schema/data/interop fixtures.
 
 The accepted fixture proves:
@@ -81,7 +81,7 @@ The accepted fixture proves:
 
 ## Accepted Fixtures
 
-- `bootstrap/clojure/fixtures/accepted/schema-interop.gravity`
+- `bootstrap/clojure/fixtures/accepted/schema-interop.uform`
 - `docs/artifacts/phase-10/fixtures/schema/accepted-schema-interop.json`
 - `docs/artifacts/phase-10/fixtures/document-coverage/accepted-schema-document-coverage.json`
 

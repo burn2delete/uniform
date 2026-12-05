@@ -23,7 +23,7 @@
     {
       "diagnostic": "SAFE2-UNINIT",
       "fixture_id": "safe2/uninit",
-      "span": "fixtures/safe2/uninit.gravity:9:7"
+      "span": "fixtures/safe2/uninit.uform:9:7"
     }
   ],
   "diagnostics": [],
@@ -61,7 +61,7 @@
       "source_span": {
         "column": 5,
         "line": 8,
-        "source": "fixtures/safe1/runtime-check.gravity"
+        "source": "fixtures/safe1/runtime-check.uform"
       },
       "target": ":llvm"
     },
@@ -79,7 +79,7 @@
       "diagnostic_matches": [
         {
           "diagnostic": "SAFE2-UNINIT",
-          "span": "fixtures/safe2/uninit.gravity:9:7"
+          "span": "fixtures/safe2/uninit.uform:9:7"
         }
       ],
       "document": "SAFE2",
@@ -95,7 +95,7 @@
       "source_span": {
         "column": 7,
         "line": 9,
-        "source": "fixtures/safe2/uninit.gravity"
+        "source": "fixtures/safe2/uninit.uform"
       },
       "target": ":llvm"
     },
@@ -124,7 +124,7 @@
       "source_span": {
         "column": 3,
         "line": 12,
-        "source": "fixtures/safe6/mmio.gravity"
+        "source": "fixtures/safe6/mmio.uform"
       },
       "target": ":arm64",
       "unsafe_audit_inspections": [
@@ -175,7 +175,7 @@
       "source_span": {
         "column": 11,
         "line": 14,
-        "source": "fixtures/safe15/check-erasure.gravity"
+        "source": "fixtures/safe15/check-erasure.uform"
       },
       "target": ":llvm"
     }
@@ -366,7 +366,7 @@
   "input_hash": "sha256:6f5198eac7fa9a29e12ffe085fc1ae58775bc620c0af1898d8a84215fc7e032c",
   "kind": "safety-conformance-artifact",
   "module": "safety.conformance",
-  "package": "gravity.safety.demo",
+  "package": "uniform.safety.demo",
   "profile_matrix": [
     ":core",
     ":hosted",
@@ -401,7 +401,7 @@
       "docs/artifacts/phase-02/domain-safety/domain-safety.accepted.json",
       "docs/artifacts/phase-02/capability-supply-chain/capability-supply-chain.accepted.json"
     ],
-    "compiler_id": "gravity-seed-python",
+    "compiler_id": "uniform-seed-python",
     "compiler_version": "fixture",
     "fixture_family_count": 15,
     "machine_readable": true,

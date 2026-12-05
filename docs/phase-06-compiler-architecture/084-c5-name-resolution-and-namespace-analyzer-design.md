@@ -63,8 +63,8 @@ Resolution occurs after macro expansion and before type/effect checking.
 {:binding-id binding-hash
  :name 'http/get
  :kind :var
- :namespace 'gravity.http
- :package {:name 'gravity/http :version "1.2.0"}
+ :namespace 'uniform.http
+ :package {:name 'uniform/http :version "1.2.0"}
  :visibility :public
  :profile-set #{:hosted :native}
  :target-set #{:jvm :llvm :wasm}
@@ -118,18 +118,18 @@ Ambiguous resolution is rejected.
 ## Namespace Artifact
 
 ```clojure
-{:artifact :gravity/namespace-analysis
+{:artifact :uniform/namespace-analysis
  :namespace 'app.server
  :package 'acme/app
  :profile :native
  :target :llvm
- :aliases {'http 'gravity.http
-           'json 'gravity.json}
+ :aliases {'http 'uniform.http
+           'json 'uniform.json}
  :exports ['main 'start]
  :locals scope-graph-hash
  :bindings {syntax-id binding-id}
- :requires [{:namespace 'gravity.http
-             :package 'gravity/http
+ :requires [{:namespace 'uniform.http
+             :package 'uniform/http
              :edge :direct
              :profile-boundary :compatible
              :effects #{:network/http}
@@ -193,15 +193,15 @@ target, candidate bindings when applicable, dependency edge, and remediation.
 
 ## Rejected Designs
 
-Gravity rejects name lookup through ambient host globals.
+Uniform rejects name lookup through ambient host globals.
 
-Gravity rejects wildcard imports in stable modules.
+Uniform rejects wildcard imports in stable modules.
 
-Gravity rejects cross-profile imports without explicit boundaries.
+Uniform rejects cross-profile imports without explicit boundaries.
 
-Gravity rejects ambiguous unqualified symbols.
+Uniform rejects ambiguous unqualified symbols.
 
-Gravity rejects resolver artifacts that omit effect, capability, profile, or
+Uniform rejects resolver artifacts that omit effect, capability, profile, or
 target metadata.
 
 ## Conformance Criteria

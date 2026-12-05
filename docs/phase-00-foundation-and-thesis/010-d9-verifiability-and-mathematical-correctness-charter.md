@@ -7,13 +7,13 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 ## Purpose
 
-D9 defines when Gravity must produce proof, certificate, replay, audit, or conformance evidence. Verification is a normal compiler and package product, not an optional research appendix.
+D9 defines when Uniform must produce proof, certificate, replay, audit, or conformance evidence. Verification is a normal compiler and package product, not an optional research appendix.
 
-Gravity does not require every program to be fully formally verified. It does require that safety-critical, math-critical, optimization-critical, replay-critical, unsafe, package, and bootstrap claims produce explicit evidence that tools can inspect.
+Uniform does not require every program to be fully formally verified. It does require that safety-critical, math-critical, optimization-critical, replay-critical, unsafe, package, and bootstrap claims produce explicit evidence that tools can inspect.
 
 ## Verification Layers
 
-Gravity uses several evidence layers.
+Uniform uses several evidence layers.
 
 - Static proof: compiler or prover establishes a property before runtime.
 - Runtime check: specified check protects a property when static proof is absent.
@@ -65,7 +65,7 @@ Numeric modes and math-analysis modes include:
  :target :llvm-f32
  :claim {:max-absolute-error "2^-22"}
  :assumptions [:round-to-nearest-even :no-flush-to-zero :finite-input]
- :checker :gravity.math.interval/check
+ :checker :uniform.math.interval/check
  :inputs [:efir-graph :polynomial :rounding-model]
  :result :accepted}
 ```

@@ -24,19 +24,19 @@ Tasks: P12-T01 through P12-T06 and P12-D165 through P12-D176
 
 ## Implementation Surface
 
-- `bootstrap/clojure/src/gravity/bootstrap.clj`
-- `bootstrap/clojure/test/gravity/bootstrap_test.clj`
-- `bootstrap/clojure/fixtures/accepted/package-artifacts.gravity`
-- `bootstrap/clojure/fixtures/rejected/package-pkg*.gravity`
+- `bootstrap/clojure/src/uniform/bootstrap.clj`
+- `bootstrap/clojure/test/uniform/bootstrap_test.clj`
+- `bootstrap/clojure/fixtures/accepted/package-artifacts.uform`
+- `bootstrap/clojure/fixtures/rejected/package-pkg*.uform`
 - `docs/artifacts/phase-12/package/stage0-p12-package-artifacts-proof.edn`
 
 The runnable command is:
 
 ```bash
-clojure -M:gravity package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.gravity
+clojure -M:uniform package-artifacts bootstrap/clojure/fixtures/accepted/package-artifacts.uform
 ```
 
-It emits `:gravity/stage0-package-artifacts-artifact` with artifact id
+It emits `:uniform/stage0-package-artifacts-artifact` with artifact id
 `sha256:e9825b01aec9421587d3fb3f6eb401a59919d42e73a0333211e1ae22d81b95d6`.
 
 ## Accepted Evidence
@@ -61,7 +61,7 @@ emit artifacts for:
 
 ## Rejected Evidence
 
-The Clojure bootstrap rejects one Gravity fixture for each source document:
+The Clojure bootstrap rejects one Uniform fixture for each source document:
 
 `PKG1006`, `PKG2001`, `PKG3005`, `PKG4001`, `PKG5002`, `PKG6004`,
 `PKG7003`, `PKG8001`, `PKG9001`, `PKG10001`, `PKG11002`, and `PKG12002`.

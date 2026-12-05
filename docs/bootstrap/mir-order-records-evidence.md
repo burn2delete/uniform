@@ -7,7 +7,7 @@ PR830's node records are also pending. Parent checks and reviews do not
 transfer acceptance; inherited CI formatting and resolution watchdog failures
 remain nonpasses.
 
-Four existing bodies move from Bootstrap to gravity.mir: pass-contract-record,
+Four existing bodies move from Bootstrap to uniform.mir: pass-contract-record,
 canonical-block-order, operation-sequence and path-prefix?. The operation
 sequence receives the original live canonical-block-order Var explicitly.
 All earlier fact-table wrappers in the component remain byte-identical.
@@ -22,8 +22,8 @@ record/projection bodies. Existing callers retain module/function/operation
 legality, diagnostics, source and callback authentication, verification and
 admission. The stage imports nothing and is consumed by Bootstrap.
 
-Before extraction, the ordinary fixed seed executes current Gravity C11 and
-emits MIR for the paired normalized Gravity fixtures. Each native module has
+Before extraction, the ordinary fixed seed executes current Uniform C11 and
+emits MIR for the paired normalized Uniform fixtures. Each native module has
 four canonical blocks and five operations. Native operation validation accepts
 both. Reversing a block with multiple instructions changes the real product
 and rejects C11-DOMINANCE, missing

@@ -179,7 +179,7 @@ The source-model script reports `:native-process-execution false` and
 `:historical-gates-executed false`; its canonical and environment-gated
 selectors remain explicitly unrun. The reflective final-field warning from
 the trusted helper lane is retained as a runtime warning, not a test failure.
-The broad `gravity.bootstrap-test` namespace attempt was not credited: it
+The broad `uniform.bootstrap-test` namespace attempt was not credited: it
 encountered the recorded C2/C6 baseline mismatches and was terminated, so it
 does not change the focused receipts above. The existing mixed source run,
 `b0` snapshot failures, C2 pin mismatch, SH07 B33 mismatch, and resource-

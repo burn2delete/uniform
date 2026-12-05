@@ -13,9 +13,9 @@ the G13 public protocol.
 SH-05 expanded syntax carries sets as unordered values. The current B51
 producer rebuilds map and set children with host `sort-by pr-str`. C2 source
 order cannot govern a set introduced by macro expansion. G13 permits only the
-unary pure `sh07-declared-digest-hash` builtin, while Gravity exposes canonical
+unary pure `sh07-declared-digest-hash` builtin, while Uniform exposes canonical
 readable `pr-str` but no string or character comparator. Consequently a
-separately authored Gravity Root 6 cannot replay general map/set traversal
+separately authored Uniform Root 6 cannot replay general map/set traversal
 without leaking host ordering. This is reachable: the ordinary B51 fixture
 contains a symbolic set.
 
@@ -63,8 +63,8 @@ The governing contracts remain `AGENTS.md`, `D1`, `D2`, `D3`, `D8`, `D9`,
 `TEST10`, `TEST11`, `TEST13`, `docs/self-hosting-slice-backlog.md`,
 `docs/self-hosting-slice-ownership.edn`, `docs/workstream-governance.md`,
 `contracts/workstream-governance.json`,
-`bootstrap/gravity/src/gravity/checked_core.gravity`, and
-`bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn`.
+`bootstrap/uniform/src/uniform/checked_core.uform`, and
+`bootstrap/clojure/test/uniform/self_hosting/sh07_proof_contract.edn`.
 
 When this report conflicts with G13, it controls only B51 collection traversal
 order and the one comparator allowed to implement and replay that order. It
@@ -81,11 +81,11 @@ The following facts cannot all be satisfied under G13 without this amendment:
 2. The producer currently creates deterministic-looking map/set child vectors
    by applying host `sort-by pr-str` to host values.
 3. Host `pr-str`, host collection iteration, and host string comparison are not
-   Gravity semantic authority and may differ by substrate or representation.
+   Uniform semantic authority and may differ by substrate or representation.
 4. Root 6 must be separately authored, must replay the producer's successful
    semantics, and may share only the G13 scalar predicates and declared
    builtins.
-5. Gravity can create canonical readable text with `pr-str`, but its admitted
+5. Uniform can create canonical readable text with `pr-str`, but its admitted
    subset has no text or character comparator with which to order that text.
 6. The ordinary fixture reaches the problem with a symbolic set, so catalog or
    future-feature deferral is false.
@@ -106,7 +106,7 @@ name          sh07-canonical-text-compare
 positional arity 2
 effects       #{}
 capabilities  #{}
-input         [left right], exactly two admitted Gravity strings
+input         [left right], exactly two admitted Uniform strings
 output        one canonical integer in {-1, 0, 1}
 schema        [:fn [:string :string] [:enum -1 0 1]]
 semantics     unsigned lexicographic comparison of UTF-8(left), UTF-8(right)
@@ -146,14 +146,14 @@ B51 G13 digest identity
 sh07-declared-digest-hash = reader-canonical-hash
 ```
 
-`pr-str` means the exact Gravity C11 canonical readable printer, not Clojure
+`pr-str` means the exact Uniform C11 canonical readable printer, not Clojure
 `pr-str`, a backend printer, debug display, or source spelling. The printer is
 recursive. It renders a nested map or set only after ordering its own entries
 or members by the same comparator rules below. Thus no unordered inner
 collection leaks iteration order into an outer decoration.
 
 The order is a serialization order, not a semantic numeric, textual, or source
-order. It applies to every admitted B51 Gravity value through its exact C11
+order. It applies to every admitted B51 Uniform value through its exact C11
 readable text:
 
 - nil, booleans, integers, ratios, decimals/floating values, characters,
@@ -414,7 +414,7 @@ Stage2 executor, runtime-check host, digest transport, bounded UTF-8 comparator
 substrate, and observer. Its implementation is not semantic authority.
 
 This report does not establish that C11 readable printing is self-hosted, that
-all designed Gravity numeric or collection kinds are implemented, or that the
+all designed Uniform numeric or collection kinds are implemented, or that the
 generic C2 reader-canonical projection is free of host ordering. It governs only
 the B51 use of canonical readable order and the exact minimal comparator needed
 to replay it.

@@ -3,11 +3,11 @@
 ## Scope and contracts
 
 This slice extracts the existing stage0 reader artifact assembly body into
-`bootstrap/clojure/src/gravity/reader.clj`. The legacy two/three-argument
-`gravity.bootstrap/read-source-artifact` remains the composition wrapper in
+`bootstrap/clojure/src/uniform/reader.clj`. The legacy two/three-argument
+`uniform.bootstrap/read-source-artifact` remains the composition wrapper in
 `bootstrap_impl/components/foundation/00004-max-reader-form-depth.clj`.
 The stage takes its owning operations explicitly and never loads bootstrap.
-The seam loads the new namespace without modifying `gravity/bootstrap.clj`,
+The seam loads the new namespace without modifying `uniform/bootstrap.clj`,
 which appears in another active reader candidate's recorded ownership.
 The existing production-helper inventory registers the new source as owned
 by the reader stage, with its exact bootstrap consumer and standalone test.
@@ -16,33 +16,33 @@ Primary component pairs and their counts remain unchanged.
 Governing contracts are D0-D3, D6, D8-D9, L1, C1-C3, C15 and TEST2.
 The [namespace boundary map](stage-owned-namespaces.md) assigns all requested
 destinations and distinguishes proposed interfaces from implemented behavior.
-No Gravity semantic owner, canonical reader algorithm, authenticated adapter,
+No Uniform semantic owner, canonical reader algorithm, authenticated adapter,
 identity encoder, diagnostic rule or frozen migration fingerprint is changed.
 
 ## Executed acceptance and rejection
 
 The source baseline was captured before extraction at
 `8f34bcea7549aa943e3209da353a3799b60fe5f8` using the accepted
-`surface-syntax.gravity` fixture. The complete resulting artifact compared equal
+`surface-syntax.uform` fixture. The complete resulting artifact compared equal
 after extraction. Its source identity remained
 `sha256:b51c29e6b51746dbea9f71d41b34540957beaed970b980ba57551a105218a1fc`.
 This is a before/after development comparison, not fresh bootstrap equivalence
 or proof of a self-hosted reader.
 
-`gravity.reader.artifact-test` executes real paired `surface-syntax.gravity`
+`uniform.reader.artifact-test` executes real paired `surface-syntax.uform`
 and `surface-syntax.qst` inputs through the new stage, compatibility API and
 file API. It verifies the emitted syntax product, original path/extension,
 byte count, module context, metadata, namespace clauses and deterministic
 source identity. Changed source, reader options and project identity must
 change the source id. The tests execute both rejected delimiter fixtures with
-unchanged `L1-DELIMITER` data and the existing `.gravity` namespace-shape
+unchanged `L1-DELIMITER` data and the existing `.uform` namespace-shape
 fixture with unchanged `L1-NS-SHAPE` data.
 
 Interposition tests verify operation order, explicit project/options transport,
 the stage invocation seam, and identity-preserving propagation of the exact
 owner exception before downstream syntax construction. The stage's public API
 and no-bootstrap dependency boundary are inspected. A separate fresh JVM
-loaded `gravity.reader` and asserted `gravity.bootstrap` had not been loaded.
+loaded `uniform.reader` and asserted `uniform.bootstrap` had not been loaded.
 These tests do not authenticate arbitrary caller-provided operations.
 
 ## Validation observations
@@ -51,15 +51,15 @@ Commands ran from the repository root. Focused runs used fresh JVMs.
 
 | Command | Result |
 | --- | --- |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.reader.artifact-test --fail-fast` | 6 tests, 71 assertions; passed |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.bootstrap-test --exact reader-artifact-preserves-l1-syntax-data --exact reader-abbreviation-has-generated-origin --exact reader-source-unit-identity-preserves-path-extension-and-options --fail-fast` | 3 tests, 46 assertions; passed |
-| `clojure -J-Xmx2g -M:dev-test --namespace gravity.reader-primitives-test --namespace gravity.c3-reader-expansions-test --fail-fast` | 10 tests, 138 assertions; passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions; passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.reader.artifact-test --fail-fast` | 6 tests, 71 assertions; passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.bootstrap-test --exact reader-artifact-preserves-l1-syntax-data --exact reader-abbreviation-has-generated-origin --exact reader-source-unit-identity-preserves-path-extension-and-options --fail-fast` | 3 tests, 46 assertions; passed |
+| `clojure -J-Xmx2g -M:dev-test --namespace uniform.reader-primitives-test --namespace uniform.c3-reader-expansions-test --fail-fast` | 10 tests, 138 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions; passed |
 | `clojure -J-Xmx512m -M tools/ci/run_test.clj` | 11 tests, 101 assertions; passed with CI-pinned clj-kondo 2025.10.23 on PATH |
-| `clojure -J-Xmx512m -M tools/validate_gravity_docs.clj` | 240 documents, 19 phase indexes, ASCII and content checks; passed |
+| `clojure -J-Xmx512m -M tools/validate_uniform_docs.clj` | 240 documents, 19 phase indexes, ASCII and content checks; passed |
 | `clojure -J-Xmx512m -M tools/validate_full_language_roadmap.clj` | Passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-ownership-test` | 17 tests, 749 assertions; passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-stage0-leaf-test-runner-test` | 26 tests, 252 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-ownership-test` | 17 tests, 749 assertions; passed |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-stage0-leaf-test-runner-test` | 26 tests, 252 assertions; passed |
 | `clojure -J-Xmx512m -M tools/acceptance_dependencies_test.clj` | 14 tests, 402 assertions; passed |
 | `clojure -J-Xmx512m -M tools/sh_crosswalk_test.clj` | 12 tests, 145 assertions; passed |
 | `clojure -J-Xmx512m -M tools/sh_crosswalk.clj --check` | Passed |

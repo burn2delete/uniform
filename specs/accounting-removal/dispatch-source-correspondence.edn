@@ -49,7 +49,7 @@
    :independent-disposition :pending}],
  :source-pins
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :inputs
    [{:ref "6a4f87f013d0076b81aba9e0667650e70d28e635",
      :sha256
@@ -63,7 +63,7 @@
     {:ref "ec085f5feb9f0f9719c6393e8b3f7d9b62d89eec",
      :sha256
      "901b55390c957c2eadeb68332a20647c8f12246dbf2a54f36e445897c03b4472"}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :inputs
    [{:ref "6a4f87f013d0076b81aba9e0667650e70d28e635",
      :sha256
@@ -77,7 +77,7 @@
     {:ref "ec085f5feb9f0f9719c6393e8b3f7d9b62d89eec",
      :sha256
      "55a290c199a24546fc983d133cd1f7a0f20800f658c6ab97f79dbcb2770ea5b5"}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :inputs
    [{:ref "6a4f87f013d0076b81aba9e0667650e70d28e635",
      :sha256
@@ -116,7 +116,7 @@
   :dispatch-unit-count 12},
  :dispatch
  [{:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn sh08-kse-call-fact],
    :historical-identical-to-candidate-under-aliases true,
@@ -129,7 +129,7 @@
    :historical-form-sha256
    "806f4aad4eb4d4f0a99182ab60ad6bf0916b3255b668da63153400b8874f85c1"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn sh08-kse-constraint],
    :historical-identical-to-candidate-under-aliases true,
@@ -142,7 +142,7 @@
    :historical-form-sha256
    "e3c1032fb6a785a730e8d7755e11bdd704f25f49bc30d3f6dc3570b7b941c495"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn sh08-tc-constraint],
    :historical-identical-to-candidate-under-aliases true,
@@ -155,7 +155,7 @@
    :historical-form-sha256
    "41b747e50764b5f1041a5d0c726fc8a3b3efc2519a7dd46c9b05302ca5cfc8d7"}
   {:path
-   "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+   "bootstrap/uniform/src/uniform/compiler/c7_type_checker_engine.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn sh08-ft-call-facts-with-context],
    :historical-identical-to-candidate-under-aliases true,
@@ -167,7 +167,7 @@
    "a950513ecc8e499998cdce812319b3952e45c6c31884c847f68f7d6cf81b823e",
    :historical-form-sha256
    "a950513ecc8e499998cdce812319b3952e45c6c31884c847f68f7d6cf81b823e"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn body-kse-call-fact],
    :historical-identical-to-candidate-under-aliases false,
@@ -179,7 +179,7 @@
    "fbe9b0b2c661aca9934a69207149a19b7accd2da119c9316eff6b0168a95d125",
    :historical-form-sha256
    "82f92c6bd16252f47c2b67df47ae3fc006cf6402fb8bc6825991e082e113b38b"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn body-kse-constraint],
    :historical-identical-to-candidate-under-aliases false,
@@ -191,7 +191,7 @@
    "e18a299f38fdc09c71bf6efbafd89583fc7719ae8a8ae37cfcffef60b40a7669",
    :historical-form-sha256
    "259bc1a318b677ad78c141251e61c28800993986d02ced12ac1ecd4b81bc0179"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn body-kse-call-valid?],
    :historical-identical-to-candidate-under-aliases false,
@@ -203,7 +203,7 @@
    "7c160d5448604e5b273bd646a84c68aab796051bd0d49fa4b432b13f8c6ab602",
    :historical-form-sha256
    "41b3730bc0d302c0a172739bcf9189d3f9b6ebfbe20ead092a3bf9fad2c4c333"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn body-tc-constraint],
    :historical-identical-to-candidate-under-aliases true,
@@ -215,7 +215,7 @@
    "c5cb87ddf5f19a644786ebcaa6faa5dbf7b4446dcd5f85e4c0a816bf3ea8d685",
    :historical-form-sha256
    "c5cb87ddf5f19a644786ebcaa6faa5dbf7b4446dcd5f85e4c0a816bf3ea8d685"}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn body-ae-call-valid?],
    :historical-identical-to-candidate-under-aliases false,
@@ -227,7 +227,7 @@
    "619a0352405423bc4d99c98675cc9ddff23fb4a9e51f2ffa113ec03c5253a95e",
    :historical-form-sha256
    "3d508ad631e6dfbd6fd3ebc6416b421605f4d9fc336b372878b81048a7d696cc"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn p15-s23-typed-compile-keyword-set-equality],
    :historical-identical-to-candidate-under-aliases false,
@@ -239,7 +239,7 @@
    "dfd8375aa80a53a3da089bffe4d36a2c10abb41e8836674aea9f50aa0b3f65f5",
    :historical-form-sha256
    "f994dad7f848ab840e90e6077835193c521077b5967269d3e40bcacba5641dcf"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn p15-s23-typed-compile-equality],
    :historical-identical-to-candidate-under-aliases false,
@@ -251,7 +251,7 @@
    "be430b9ae79e393a4fabf5afc9d89aabdd52db13bf571fc91ca3ab8bf9784578",
    :historical-form-sha256
    "32423eb0112ca145abe8087c731ee14feae8a1e9656845e9db26a1b26bf89b11"}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :candidate-same-as-reviewed-source true,
    :unit [defn p15-s23-typed-compile-call],
    :historical-identical-to-candidate-under-aliases false,
@@ -264,7 +264,7 @@
    :historical-form-sha256
    "c9c8d1251afb6f34b2892447b75b67260e8edb8bdef5151599ea09c042c921be"}],
  :source-call-paths
- [{:path "bootstrap/gravity/src/gravity/effects.gravity",
+ [{:path "bootstrap/uniform/src/uniform/effects.uform",
    :root body-kse-call-valid?,
    :target effects-set-equality-entry?,
    :source-call-path
@@ -285,7 +285,7 @@
      :complete-form-sha256
      "e930ec4116eec2b8d0cb1e8c1dc19fdc73f755bb7fcc65125f2b6d3c707c4ad8",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :root body-kse-call-valid?,
    :target effects-set-equality-call-valid?,
    :source-call-path
@@ -306,7 +306,7 @@
      :complete-form-sha256
      "592be6341964af5d003dbc3f0d2a9b799dd07dfbaef7335e556432bb98cb37f5",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :root body-ae-call-valid?,
    :target effects-set-equality-entry?,
    :source-call-path
@@ -327,7 +327,7 @@
      :complete-form-sha256
      "e930ec4116eec2b8d0cb1e8c1dc19fdc73f755bb7fcc65125f2b6d3c707c4ad8",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/src/gravity/effects.gravity",
+  {:path "bootstrap/uniform/src/uniform/effects.uform",
    :root body-ae-call-valid?,
    :target effects-set-equality-call-valid?,
    :source-call-path
@@ -348,7 +348,7 @@
      :complete-form-sha256
      "592be6341964af5d003dbc3f0d2a9b799dd07dfbaef7335e556432bb98cb37f5",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :root p15-s23-typed-compile-keyword-set-equality,
    :target emit-set-equality-compile,
    :source-call-path
@@ -369,7 +369,7 @@
      :complete-form-sha256
      "0468a445f18caf43e7521028afa3247ec25998aa84e69d97d6d07ca821d5fcf1",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :root p15-s23-typed-compile-equality,
    :target emit-set-equality-compile,
    :source-call-path
@@ -390,7 +390,7 @@
      :complete-form-sha256
      "0468a445f18caf43e7521028afa3247ec25998aa84e69d97d6d07ca821d5fcf1",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :root p15-s23-typed-compile-call,
    :target emit-set-equality-entry?,
    :source-call-path
@@ -411,7 +411,7 @@
      :complete-form-sha256
      "5c6526df96fbdb9b0382c41a7c76dd7fb6e29faaeb643feb88d9e0f2fcb818c8",
      :identical-to-reviewed-source true}]}
-  {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+  {:path "bootstrap/uniform/p15_s23/emitter.uform",
    :root p15-s23-typed-compile-call,
    :target emit-set-equality-compile,
    :source-call-path
@@ -437,7 +437,7 @@
  :fallback-conservation
  [{:historical-outer-then
    (body-dse-call-valid? core facts bindings node call edge nodes),
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :complete-historical-else-equals-candidate-and-assessed-main true,
    :unit [defn body-kse-call-valid?],
    :explicit-additional-selector-difference nil,
@@ -454,17 +454,17 @@
    :independent-disposition :pending}
   {:historical-outer-then
    (body-dse-call-valid? core facts bindings node call edge nodes),
-   :path "bootstrap/gravity/src/gravity/effects.gravity",
+   :path "bootstrap/uniform/src/uniform/effects.uform",
    :complete-historical-else-equals-candidate-and-assessed-main false,
    :unit [defn body-ae-call-valid?],
    :explicit-additional-selector-difference
    {:before
-    #{:gravity.type/applied-string-set-equality
-      :gravity.type/applied-checked-bare-set-equality
-      :gravity.type/applied-keyword-set-equality},
+    #{:uniform.type/applied-string-set-equality
+      :uniform.type/applied-checked-bare-set-equality
+      :uniform.type/applied-keyword-set-equality},
     :after
-    #{:gravity.type/applied-string-set-equality
-      :gravity.type/applied-keyword-set-equality}},
+    #{:uniform.type/applied-string-set-equality
+      :uniform.type/applied-keyword-set-equality}},
    :whole-historical-form-equality false,
    :complete-form-equality-after-listed-transformations true,
    :historical-outer-condition
@@ -481,7 +481,7 @@
     context
     node
     budget),
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :complete-historical-else-equals-candidate-and-assessed-main true,
    :unit [defn p15-s23-typed-compile-keyword-set-equality],
    :explicit-additional-selector-difference nil,
@@ -515,7 +515,7 @@
     context
     node
     budget),
-   :path "bootstrap/gravity/p15_s23/emitter.gravity",
+   :path "bootstrap/uniform/p15_s23/emitter.uform",
    :complete-historical-else-equals-candidate-and-assessed-main true,
    :unit [defn p15-s23-typed-compile-equality],
    :explicit-additional-selector-difference nil,
@@ -557,12 +557,12 @@
    (if
     (keyword? (get descriptor :kind))
     (=
-     :gravity.type/applied-checked-bare-set-equality
+     :uniform.type/applied-checked-bare-set-equality
      (get descriptor :kind))
     false),
    :candidate-guard
    (=
-    :gravity.type/applied-checked-bare-set-equality
+    :uniform.type/applied-checked-bare-set-equality
     (get descriptor :kind)),
    :only-remaining-full-form-difference :listed-guard-expression,
    :semantic-equivalence :not-claimed,
@@ -572,12 +572,12 @@
    (if
     (keyword? (get descriptor :kind))
     (=
-     :gravity.type/applied-checked-bare-set-equality
+     :uniform.type/applied-checked-bare-set-equality
      (get descriptor :kind))
     false),
    :candidate-guard
    (=
-    :gravity.type/applied-checked-bare-set-equality
+    :uniform.type/applied-checked-bare-set-equality
     (get descriptor :kind)),
    :only-remaining-full-form-difference :listed-guard-expression,
    :semantic-equivalence :not-claimed,
@@ -594,7 +594,7 @@
   :review-authority :existing-source-only-not-this-correspondence,
   :genuine-execution :UNRUN},
  :caller-decomposition
- {:path "bootstrap/gravity/p15_s23/emitter.gravity",
+ {:path "bootstrap/uniform/p15_s23/emitter.uform",
   :exact-inline-helper-substitutions
   [p15-s23-typed-direct-call-compatibility
    p15-s23-typed-direct-call-arguments],
@@ -651,7 +651,7 @@
         (if
          (keyword? kind)
          (=
-          :gravity.type/applied-bare-keyword-anchor-set-equality
+          :uniform.type/applied-bare-keyword-anchor-set-equality
           kind)
          false))
        false)

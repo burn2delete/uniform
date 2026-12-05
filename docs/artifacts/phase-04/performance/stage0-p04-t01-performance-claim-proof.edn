@@ -5,9 +5,9 @@
  :document "PERF1"
  :status :passed
  :capability :performance-claim-optimization-manifest
- :command "clojure -M:gravity performance bootstrap/clojure/fixtures/accepted/performance-claim.gravity"
- :artifact-kind :gravity/stage0-performance-claim-artifact
- :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-claim.gravity"
+ :command "clojure -M:uniform performance bootstrap/clojure/fixtures/accepted/performance-claim.uform"
+ :artifact-kind :uniform/stage0-performance-claim-artifact
+ :accepted-fixture "bootstrap/clojure/fixtures/accepted/performance-claim.uform"
  :accepted-results
  {:claim-id :perf/vector-sum-native
   :profile :native
@@ -26,15 +26,15 @@
   "PERF1-EFFECT" "PERF1-CAPABILITY" "PERF1-NUMERIC" "PERF1-TARGET"
   "PERF1-VARIANT"]
  :sample-rejection-proof
- {"bootstrap/clojure/fixtures/rejected/performance-claim-missing.gravity"
+ {"bootstrap/clojure/fixtures/rejected/performance-claim-missing.uform"
   "PERF1-CLAIM"
-  "bootstrap/clojure/fixtures/rejected/performance-evidence-missing.gravity"
+  "bootstrap/clojure/fixtures/rejected/performance-evidence-missing.uform"
   "PERF1-EVIDENCE"
-  "bootstrap/clojure/fixtures/rejected/performance-safety-lost.gravity"
+  "bootstrap/clojure/fixtures/rejected/performance-safety-lost.uform"
   "PERF1-SAFETY"
-  "bootstrap/clojure/fixtures/rejected/performance-target-fingerprint.gravity"
+  "bootstrap/clojure/fixtures/rejected/performance-target-fingerprint.uform"
   "PERF1-TARGET"
-  "bootstrap/clojure/fixtures/rejected/performance-variant-guard.gravity"
+  "bootstrap/clojure/fixtures/rejected/performance-variant-guard.uform"
   "PERF1-VARIANT"}
  :capability-based-proof
  {:profile-legality-preserved? true
@@ -47,10 +47,10 @@
  :validation
  [{:command "clojure -M:test"
    :output "Ran 35 tests containing 1848 assertions. 0 failures, 0 errors. PERF1 performance claim artifacts, and 479 rejected fixtures"}
-  {:command "clojure -M:gravity performance bootstrap/clojure/fixtures/accepted/performance-claim.gravity"
-   :output ":gravity/stage0-performance-claim-artifact with complete optimization manifest and capability proof"}
+  {:command "clojure -M:uniform performance bootstrap/clojure/fixtures/accepted/performance-claim.uform"
+   :output ":uniform/stage0-performance-claim-artifact with complete optimization manifest and capability proof"}
   {:command "clojure -M -e '(require ... performance summary)'"
-   :output "{:kind :gravity/stage0-performance-claim-artifact, :pass :performance-claim-validation, :status :complete, :claim :perf/vector-sum-native, :profile :native, :target :llvm-x86-64-linux, :diagnostics 9, :proof :complete}"}]
+   :output "{:kind :uniform/stage0-performance-claim-artifact, :pass :performance-claim-validation, :status :complete, :claim :perf/vector-sum-native, :profile :native, :target :llvm-x86-64-linux, :diagnostics 9, :proof :complete}"}]
  :limits
  ["This proves PERF1 and P04-T01 at the Clojure stage0 performance artifact boundary."
   "Zero-cost abstraction is completed separately by stage0-p04-t02-zero-cost-abstraction-proof.edn."

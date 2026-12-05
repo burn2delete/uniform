@@ -29,7 +29,7 @@ The same documentation candidate was checked as one eight-package transaction:
 | Check | Result |
 | --- | --- |
 | Focused ASCII, file-set, Markdown link/anchor and migration-ledger checks | Passed: 8 packages, 32 files; all local links resolve; exactly four migration tasks per package |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | Exit 0: 240 documents, 19 phase indexes, ASCII and placeholder checks |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Exit 0 |
 | `git diff --check` | Passed |
 
@@ -140,9 +140,9 @@ Observed local checks (all exit 0):
 | --- | --- |
 | `clojure -J-Xmx256m -M tools/release_task_projection_test.clj` | 6 tests, 98 assertions; stable task identity/status, current projection and malformed identity/link/write controls |
 | `clojure -J-Xmx256m -M tools/acceptance_dependencies_test.clj` | 14 tests, 402 assertions; source-bound crosswalk conservation and acceptance-forgery rejection retained; 240 direct contract links |
-| `clojure -J-Xmx256m -M tools/validate_gravity_docs.clj` | 240 documents, 19 phase indexes, ASCII and placeholder checks passed |
+| `clojure -J-Xmx256m -M tools/validate_uniform_docs.clj` | 240 documents, 19 phase indexes, ASCII and placeholder checks passed |
 | `clojure -J-Xmx256m -M tools/validate_full_language_roadmap.clj` | Passed |
-| `clojure -J-Xmx512m -M:test --namespace gravity.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions |
+| `clojure -J-Xmx512m -M:test --namespace uniform.self-hosting.sh01-language-boundary-test` | 6 tests, 11 assertions |
 
 Initial local checks caught an unsupported task-link fragment and invalidated
 crosswalk spans in an attempted acceptance-text refinement. That task edit

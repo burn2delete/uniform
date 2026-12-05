@@ -9,7 +9,7 @@ Source basis: PDF pages 1-33 define the language/platform thesis, pages 73-89 de
 
 The C backend emits disciplined C translation units for bootstrap,
 portability, freestanding systems targets, and hosted interop. It does not
-inherit C as Gravity semantics. Gravity safety, profiles, effects, capabilities,
+inherit C as Uniform semantics. Uniform safety, profiles, effects, capabilities,
 ownership, and provenance remain authoritative.
 
 The backend targets a declared C dialect and records every ABI, layout,
@@ -20,7 +20,7 @@ runtime-helper, and implementation-defined assumption in artifacts.
 - Input must be verified MIR or verified domain IR accepted by `B1`.
 - The backend must choose a declared dialect such as freestanding C11, hosted
   C17, or a named compiler-extension profile.
-- Generated C must avoid undefined behavior for safe Gravity code.
+- Generated C must avoid undefined behavior for safe Uniform code.
 - Signed overflow, uninitialized reads, invalid shifts, strict-aliasing
   assumptions, pointer arithmetic, invalid object lifetime, fallthrough
   hazards, and unchecked narrowing must be checked, proven, rejected, or placed
@@ -57,8 +57,8 @@ runtime-helper, and implementation-defined assumption in artifacts.
 ## Backend Manifest
 
 ```clojure
-{:artifact :gravity/c-backend-manifest
- :backend :gravity.backend/c
+{:artifact :uniform/c-backend-manifest
+ :backend :uniform.backend/c
  :dialects #{:freestanding-c11 :hosted-c17}
  :emits #{:c-source :header :build-manifest :provenance}
  :requires #{:layout :abi :safety-bundle :pointer-provenance}
@@ -172,16 +172,16 @@ and remediation.
 
 ## Rejected Designs
 
-Gravity rejects C undefined behavior as a backend optimization.
+Uniform rejects C undefined behavior as a backend optimization.
 
-Gravity rejects unpinned C ABI or layout assumptions in stable artifacts.
+Uniform rejects unpinned C ABI or layout assumptions in stable artifacts.
 
-Gravity rejects hidden libc, allocator, or runtime dependencies in no-runtime
+Uniform rejects hidden libc, allocator, or runtime dependencies in no-runtime
 profiles.
 
-Gravity rejects pointer casts that lose provenance.
+Uniform rejects pointer casts that lose provenance.
 
-Gravity rejects target compiler flags that invalidate Gravity numeric contracts.
+Uniform rejects target compiler flags that invalidate Uniform numeric contracts.
 
 ## Conformance Criteria
 
