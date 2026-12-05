@@ -2159,6 +2159,23 @@
   (if (c6c10-two-i64-parameters? declaration) true
     (= :uniform/c6-c10-resolved-i64-parameter-v1 (get declaration :kind))))
 
+(defn c6c10-c2-wrapper-type-form [forms wrapper]
+  (let [mch (get wrapper :children)]
+    (if (= 2 (count mch))
+      (let [meta-form (c6c10-form-by-id forms (first mch))]
+        (if (= :symbol (get meta-form :kind))
+          meta-form
+          (if (= :map (get meta-form :kind))
+            (let [kvs (get meta-form :children)]
+              (loop [i 0]
+                (if (< (+ i 1) (count kvs))
+                  (let [k (c6c10-form-by-id forms (get kvs i))
+                        v (c6c10-form-by-id forms (get kvs (+ i 1)))]
+                    (if (= :type (get k :value)) v (recur (+ i 2))))
+                  nil)))
+            nil)))
+      nil)))
+
 (defn c6c10-parameter-entry-valid? [envelope plan function-form declaration entry index arity]
   (let [forms (get envelope :form-tree)
         parameters (c6c10-form-by-id forms (get (get function-form :children) 2))
@@ -2171,7 +2188,7 @@
             (if (= (count ids) arity)
               (let [marker (c6c10-form-by-id forms (get ids index))
                     mch (get marker :children)
-                    type-form (c6c10-form-by-id forms (first mch))
+                    type-form (c6c10-c2-wrapper-type-form forms marker)
                     name-form (c6c10-form-by-id forms (second mch))
                     binding (get entry :parameter-binding)
                     type-binding (get declaration :type-binding)
@@ -3047,17 +3064,55 @@
      :pure-capability-closure capability-closure
      :pure-capability-closure-key (get capability-request :ref)}))
 
+(defn c6c10-parameter-type-wrapper? [all-forms form]
+  (if (= (get form :kind) :metadata-wrapper)
+    (let [m (get form :metadata)]
+      (if (if (= (count m) 0) true (= #{:type} (set (keys m))))
+        (if (= (get form :tag) nil)
+          (let [parent (c6c10-form-by-id all-forms (get form :parent-form-id))
+                grandparent (if (map? parent) (c6c10-form-by-id all-forms (get parent :parent-form-id)) nil)
+                op (if (map? grandparent) (c6c10-form-by-id all-forms (first (get grandparent :children))) nil)
+                meta-form (c6c10-form-by-id all-forms (first (get form :children)))
+                meta-valid? (if (map? meta-form)
+                              (if (= :symbol (get meta-form :kind)) true
+                                (if (= :map (get meta-form :kind))
+                                  (= 2 (count (get meta-form :children))) false))
+                              false)
+                type-form (c6c10-c2-wrapper-type-form all-forms form)
+                target (c6c10-form-by-id all-forms (second (get form :children)))]
+            (if (if (map? parent) (= :vector (get parent :kind)) false)
+              (if (if (map? grandparent) (= :list (get grandparent :kind)) false)
+                (if (= nil (get grandparent :parent-form-id))
+                  (if (= (get parent :form-id) (get (get grandparent :children) 2))
+                    (if (if (map? op) (= 'defn (get op :value)) false)
+                      (if meta-valid?
+                        (if (if (map? type-form) (= :symbol (get type-form :kind)) false)
+                          (if (map? target) (= :symbol (get target :kind)) false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false))
+          false)
+        false))
+    false))
+
 (defn c6c10-first-metadata-form [forms]
-  (if (= (count forms) 0)
-    nil
-    (let [form (first forms)]
-      (if (= (get form :kind) :metadata-wrapper)
-        form
-        (if (> (count (get form :metadata)) 0)
-          form
-          (if (= (get form :tag) nil)
-            (c6c10-first-metadata-form (rest forms))
-            form))))))
+  (loop [remaining forms]
+    (if (= (count remaining) 0)
+      nil
+      (let [form (first remaining)]
+        (if (c6c10-parameter-type-wrapper? forms form)
+          (recur (rest remaining))
+          (if (= (get form :kind) :metadata-wrapper)
+            form
+            (if (> (count (get form :metadata)) 0)
+              form
+              (if (= (get form :tag) nil)
+                (recur (rest remaining))
+                form))))))))
 
 (defn c6c10-all-edges-precede? [edges]
   (if (= (count edges) 0)
@@ -4226,7 +4281,7 @@
         ids (get parameter-form :children)
         marker (c6c10-form-by-id forms (get ids index))
         mch (get marker :children)
-        type-form (c6c10-form-by-id forms (first mch))
+        type-form (c6c10-c2-wrapper-type-form forms marker)
         name-form (c6c10-form-by-id forms (second mch))
         coordinates (get entry :coordinates)
         binding (get entry :parameter-binding) type-binding (get entry :type-binding)
@@ -4307,7 +4362,7 @@
     (c6c10-parameter-checks?
      [(c6c10-function-form? form name) (c6c10-plain-form? form :list)
       (= nil (get form :parent-form-id)) (c6c10-plain-form? params-form :vector)
-      (= (* 3 arity) (count (get params-form :children)))
+      (= arity (count (get params-form :children)))
       (= name (get plan :name)) (= arity (get plan :arity))
       (= arity (count (get plan :params)))
       (= (+ (count (get form :children)) -3) (get plan :body-form-count))

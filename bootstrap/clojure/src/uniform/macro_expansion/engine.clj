@@ -73,21 +73,28 @@
         (operations/operation
          ops :expand-child-form
          (fn [r m syn value tr d]
-           (expand-child-form r m syn value tr d ops)))]
-    (cond
-      (seq? form)
-      (apply list (map #(expand-child registry module syntax % trace depth)
-                       form))
-      (vector? form)
-      (vec (map #(expand-child registry module syntax % trace depth) form))
-      (map? form)
-      (into {} (map (fn [[k v]]
-                      [(expand-child registry module syntax k trace depth)
-                       (expand-child registry module syntax v trace depth)])
-                    form))
-      (set? form)
-      (set (map #(expand-child registry module syntax % trace depth) form))
-      :else form)))
+           (expand-child-form r m syn value tr d ops)))
+        expanded
+        (cond
+          (seq? form)
+          (apply list (map #(expand-child registry module syntax % trace depth)
+                           form))
+          (vector? form)
+          (vec (map #(expand-child registry module syntax % trace depth) form))
+          (map? form)
+          (into {} (map (fn [[k v]]
+                          [(expand-child registry module syntax k trace depth)
+                           (expand-child registry module syntax v trace depth)])
+                        form))
+          (set? form)
+          (set (map #(expand-child registry module syntax % trace depth) form))
+          :else form)]
+    (let [m (meta form)
+          type-meta (when m (select-keys m [:type :tag]))]
+      (if (and (instance? clojure.lang.IObj expanded)
+               (seq type-meta))
+        (with-meta expanded type-meta)
+        expanded))))
 
 (defn- trace-record-with-digests
   [_module macro syntax generated-origin depth digests]

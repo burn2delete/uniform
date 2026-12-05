@@ -439,7 +439,7 @@
              :facts {:missing-fact :fixed-arity-scalar-call :function 'add
                      :expected-arity 2 :actual-arity 1}}]
            ["unused-invalid" (str source-text "\n(defn unused [^Bool flag] (+ flag flag))\n") "C7-TYPE-MISMATCH"
-            {:position [18 29]
+            {:position [18 27]
              :facts {:missing-fact :binary-i64-add-operands
                      :expected-type [:uniform/i64 :uniform/i64]
                      :actual-type [:uniform/bool :uniform/bool]}}]

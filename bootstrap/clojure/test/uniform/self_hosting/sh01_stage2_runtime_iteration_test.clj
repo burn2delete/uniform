@@ -21306,9 +21306,12 @@
         (is (= '(x) (:body function)))
         (is (= declarations (:source-declarations function)))))
     (doseq [form ["(defn f ^{:type nil} [] 1)" "(defn f ^{:type false} [] 1)"
-                  "(defn f ^{:type [String]} [] 1)" "(defn f ^{:type (Vector String)} [] 1)"
-                  "(defn ^String f ^Bool [] 1)"]]
+                  "(defn ^{:type nil} f [] 1)"
+                  "(defn f ^{:type [String]} [] 1)" "(defn f ^{:type (Vector String Bool)} [] 1)"
+                  "(defn f ^String [] (typed/return 'Bool (do 1)))"]]
       (is (= "L2-FUNCTION-PARAMS" (:id (diagnostic #(compile-source form)))) form))
+    (is (= "L4-MACRO-NOT-SYNTAX"
+           (:id (diagnostic #(compile-source "(defn ^String f ^Bool [] 1)")))))
     (is (= "L2-DUPLICATE-FUNCTION"
            (:id (diagnostic #(compile-source "(defn f [^{:type 7} x] x) (defn f [] 1)")))))
     (let [emitted (bootstrap/p15-s23-stage2-plan-emitter-compile-source

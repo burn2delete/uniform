@@ -1,10 +1,13 @@
 (ns uniform.macro-expansion.builtins
   (:require [uniform.macro-expansion.operations :as operations]))
 
-(defn- form-type-meta
+(defn- form-type-meta-entry
   [value]
   (when-let [m (meta value)]
-    (or (:type m) (:tag m))))
+    (cond
+      (contains? m :type) [true (:type m)]
+      (contains? m :tag) [true (:tag m)]
+      :else nil)))
 
 (defn defn-output
   [args call-span ops]
@@ -19,12 +22,12 @@
        {:source-span call-span
         :form (cons 'defn args)
         :remediation "Use (defn name [args] body...)."}))
-    (let [name-return (form-type-meta name)
+    (let [[name-return-present? name-return] (form-type-meta-entry name)
           clean-name (with-meta name nil)]
       (if (vector? (first tail))
         (let [[params & body] tail
-              params-return (form-type-meta params)]
-          (when (and (some? name-return) (some? params-return))
+              [params-return-present? params-return] (form-type-meta-entry params)]
+          (when (and name-return-present? params-return-present?)
             (operations/fail!
              ops "L4-MACRO-NOT-SYNTAX"
              "defn cannot specify return type on both function name and parameter vector"
@@ -32,7 +35,7 @@
               :form (cons 'defn args)
               :remediation "Place the return ^Type on either the function name or the parameter vector."}))
           (let [clean-params (cond-> params
-                               (and (some? name-return) (nil? params-return))
+                               (and name-return-present? (not params-return-present?))
                                (vary-meta assoc :type name-return)
                                attrs
                                (vary-meta merge attrs))]
@@ -45,7 +48,7 @@
              {:source-span call-span
               :form (cons 'defn args)
               :remediation "Use (defn name [args] body...) or (defn name ([args] body...) ...)."}))
-          (when (some? name-return)
+          (when name-return-present?
             (operations/fail!
              ops "L4-MACRO-NOT-SYNTAX"
              "multi-arity defn must place return types on each arity parameter vector"

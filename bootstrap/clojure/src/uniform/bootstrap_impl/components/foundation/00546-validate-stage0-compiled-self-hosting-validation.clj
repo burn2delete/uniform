@@ -91,15 +91,22 @@
 
     :else nil))
 
-(defn- seed-meta-type
+(defn- seed-meta-type-entry
   [value]
   (when-let [m (meta value)]
-    (or (:type m) (:tag m))))
+    (cond
+      (contains? m :type) [true (:type m)]
+      (contains? m :tag) [true (:tag m)]
+      :else nil)))
+
+(defn- seed-meta-type
+  [value]
+  (second (seed-meta-type-entry value)))
 
 (defn- seed-declared-header? [{:keys [name params body]}]
-  (or (some? (seed-meta-type name))
-      (some? (seed-meta-type params))
-      (and (vector? params) (some #(some? (seed-meta-type %)) params))
+  (or (some? (seed-meta-type-entry name))
+      (some? (seed-meta-type-entry params))
+      (and (vector? params) (some #(some? (seed-meta-type-entry %)) params))
       (and (seq? (first body)) (= 'typed/return (ffirst body)))))
 
 (defn- normalize-seed-function-header
@@ -118,38 +125,43 @@
                     (if (seq remaining)
                       (let [parameter (first remaining)]
                         (when-not (symbol? parameter) (reject! :parameter-name-required))
-                        (when-let [ptype (seed-meta-type parameter)]
+                        (when-let [[_ ptype] (seed-meta-type-entry parameter)]
                           (when-not (parameter-type? ptype)
                             (reject! (if (seq? ptype) :parameter-type-shape-required :atomic-parameter-type-required))))
                         (recur (next remaining) (conj out (with-meta parameter nil))))
                       out))
-            name-return (seed-meta-type name)
-            params-return (seed-meta-type params)
+            [name-return-present? name-return] (seed-meta-type-entry name)
+            [params-return-present? params-return] (seed-meta-type-entry params)
             wrapper (first body)
             wrapped? (and (seq? wrapper) (= 'typed/return (first wrapper)))
             quoted (when wrapped? (second wrapper))
             block (when wrapped? (nth wrapper 2 nil))]
-        (when (and (some? name-return) (some? params-return))
+        (when (and name-return-present? params-return-present?)
           (reject! :repeated-return-declaration))
         (when (and wrapped?
                    (not (and (= 1 (count body)) (= 3 (count wrapper))
                              (seq? quoted) (= 2 (count quoted)) (= 'quote (first quoted))
                              (seq? block) (= 'do (first block)))))
           (reject! :malformed-return-declaration-wrapper))
-        (let [return-type (or name-return params-return)
-              type (or return-type (when wrapped? (second quoted)))
+        (let [return-present? (or name-return-present? params-return-present?)
+              return-type (cond name-return-present? name-return
+                                params-return-present? params-return
+                                :else nil)
+              type (cond name-return-present? name-return
+                         params-return-present? params-return
+                         wrapped? (second quoted)
+                         :else nil)
               logical-body (if wrapped? (rest block) body)]
-          (when (and (some? type) (not (parameter-type? type)))
+          (when (and (or return-present? wrapped?) (not (parameter-type? type)))
             (reject! :atomic-return-type-required))
-          (when (and (or (some? return-type) wrapped?)
-                     (and wrapped? (some? return-type)))
+          (when (and wrapped? return-present?)
             (reject! :repeated-return-declaration))
           (assoc definition
                  :name (with-meta name nil)
                  :params names
                  :body logical-body
                  :source-declarations {:parameters params
-                                       :return (cond (some? return-type) [return-type]
+                                       :return (cond return-present? [return-type]
                                                      wrapped? (vec (take 2 wrapper))
                                                      :else nil)}))))
     definition))
