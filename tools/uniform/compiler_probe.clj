@@ -9,7 +9,7 @@
             [clojure.java.shell :as shell]
             [clojure.string :as str])
   (:import [java.io OutputStream]
-           [java.nio.file Files]
+           [java.nio.file Files StandardCopyOption]
            [java.security DigestInputStream MessageDigest]))
 
 (def command ["clojure" "-J-Xmx2g" "-M:compiler-probe"])
@@ -424,8 +424,14 @@
   ([closure]
    (route closure cohort))
   ([closure selected-ids]
+   (route closure selected-ids nil))
+  ([closure selected-ids cache-dir]
    (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
-         full-cohort? (= target-ids (vec cohort))]
+         full-cohort? (= target-ids (vec cohort))
+         scope (cond
+                 (some? cache-dir) :development-cached-observation
+                 full-cohort? :complete-six-owner-typed-frontend-prerequisite
+                 :else :targeted-component-subset)]
      (cond-> {:command command
               :stage :current-source-function-types
               :target :llvm-x86_64-linux
@@ -443,14 +449,76 @@
               :frontend-target :jvm
               :catalog catalog-path
               :closure closure
-              :scope (if full-cohort?
-                       :complete-six-owner-typed-frontend-prerequisite
-                       :targeted-component-subset)
+              :scope scope
               :closure-basis "docs/self-hosting-sh07-completion-plan.md: candidate-scope decision"
               :remaining-boundary :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release
               :build-graph-status :actual-native-compiler-build-recipe-unresolved}
        (not full-cohort?)
-       (assoc :selected-components target-ids)))))
+       (assoc :selected-components target-ids)
+       (some? cache-dir)
+       (assoc :cache-dir (str cache-dir))))))
+
+(defn- stage-cache-context-id [root frontend-host-id]
+  (let [support-paths (remove #{c7-source-path} frontend-support-input-paths)]
+    (digest {:schema 1
+             :frontend-host-input-id frontend-host-id
+             :support-inputs (mapv (fn [path]
+                                     {:path path
+                                      :sha256 (input-sha256 root path)})
+                                   support-paths)})))
+
+(defn- stage-cache-key [context-id component stage source-sha256 upstream]
+  (digest {:schema 1
+           :stage stage
+           :context-id context-id
+           :component-id (:component-id component)
+           :source-path (:source-path component)
+           :source-sha256 source-sha256
+           :upstream upstream}))
+
+(defn- stage-cache-file [cache-dir component stage cache-key]
+  (io/file (str cache-dir)
+           (str (name (:component-id component)) "-" (name stage) "-" cache-key ".edn")))
+
+(defn- read-stage-cache [cache-dir component stage cache-key]
+  (when cache-dir
+    (let [file (stage-cache-file cache-dir component stage cache-key)]
+      (when (.isFile file)
+        (try
+          (let [entry (binding [*read-eval* false]
+                        (read-string (slurp file :encoding "UTF-8")))]
+            (when (and (map? entry)
+                       (= cache-key (:cache-key entry))
+                       (= stage (:stage entry))
+                       (contains? entry :value))
+              (:value entry)))
+          (catch Exception _ nil))))))
+
+(defn- write-stage-cache! [cache-dir component stage cache-key value]
+  (when cache-dir
+    (try
+      (let [dir (io/file (str cache-dir))
+            _ (.mkdirs dir)
+            serialized (binding [*print-length* nil *print-level* nil
+                                 *print-dup* false *print-meta* true
+                                 *print-readably* true]
+                         (pr-str {:cache-key cache-key :stage stage :value value}))]
+        (when-not (or (str/includes? serialized "#object[")
+                      (str/includes? serialized "#'"))
+          (let [target (stage-cache-file dir component stage cache-key)
+                temp (java.io.File/createTempFile "probe-stage-" ".tmp" dir)]
+            (try
+              (spit temp serialized :encoding "UTF-8")
+              (Files/move (.toPath temp) (.toPath target)
+                          (into-array java.nio.file.CopyOption
+                                      [StandardCopyOption/REPLACE_EXISTING
+                                       StandardCopyOption/ATOMIC_MOVE]))
+              (catch Exception _
+                (.delete temp))
+              (finally
+                (when (.exists temp) (.delete temp)))))))
+      (catch Exception _ nil)))
+  value)
 
 (defn- type-api [function & arguments]
   (apply (requiring-resolve
@@ -526,8 +594,10 @@
 
 (defn- observe-with-c7
   ([root retain-c7!]
-   (observe-with-c7 root retain-c7! cohort))
+   (observe-with-c7 root retain-c7! cohort nil))
   ([root retain-c7! selected-ids]
+   (observe-with-c7 root retain-c7! selected-ids nil))
+  ([root retain-c7! selected-ids cache-dir]
    (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
          revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
          source-revision (str/trim (:out revision-result))
@@ -545,6 +615,8 @@
          source-changed? (atom false)
          execution-inputs* (atom (execution-inputs root {:route {:closure []}}))
          frontend-host-input-id* (atom (frontend-host-input-id root))
+         cache-context-id (when cache-dir
+                            (stage-cache-context-id root @frontend-host-input-id*))
          outcome
          (try
            (reset! closure (catalog root))
@@ -582,21 +654,48 @@
                                      *frontend-source-changed?* source-changed?]
                              (capture-frontend-source! (:source-path component) bytes))
                          text (String. bytes "UTF-8")
+                         source-sha256 (sha256 (.getBytes text "UTF-8"))
                          _ (reset! current component)
                          _ (reset! subject {:source-path (:source-path component)
-                                            :source-sha256 (sha256 (.getBytes text "UTF-8"))})
+                                            :source-sha256 source-sha256})
                          _ (reset! stage :current-frontend)
-                         _ (progress! {:component (:component-id component) :stage @stage :status :started})
-                         resolution (api 'compiler-c5-resolution-source-artifact
-                                         path text
-                                         (module-inputs component resolved)
-                                         reader invocation)
+                         res-upstream (mapv (fn [m] [m (get-in resolved [m :artifact-id])])
+                                            (:source-imports component))
+                         res-key (when cache-dir
+                                   (stage-cache-key cache-context-id component :current-frontend source-sha256 res-upstream))
+                         cached-res (read-stage-cache cache-dir component :current-frontend res-key)
+                         _ (progress! (cond-> {:component (:component-id component) :stage @stage
+                                               :status (if cached-res :cached :started)}
+                                        cached-res (assoc :cache :hit)))
+                         resolution (or cached-res
+                                        (let [r (api 'compiler-c5-resolution-source-artifact
+                                                     path text
+                                                     (module-inputs component resolved)
+                                                     reader invocation)]
+                                          (require-compiler-result! r :accepted "Current C5")
+                                          (write-stage-cache! cache-dir component :current-frontend res-key r)
+                                          r))
                          _ (require-compiler-result! resolution :accepted "Current C5")
                          retained-resolution (select-keys (assoc resolved module resolution)
                                                           remaining-imports)
                          _ (reset! stage :canonical-core)
-                         _ (progress! {:component (:component-id component) :stage @stage :status :started})
-                         core (api 'sh07-core-from-resolution-artifact resolution invocation)
+                         core-key (when cache-dir
+                                    (stage-cache-key cache-context-id component :canonical-core source-sha256 (:artifact-id resolution)))
+                         cached-core (read-stage-cache cache-dir component :canonical-core core-key)
+                         _ (progress! (cond-> {:component (:component-id component) :stage @stage
+                                               :status (if cached-core :cached :started)}
+                                        cached-core (assoc :cache :hit)))
+                         core (or cached-core
+                                  (let [c (api 'sh07-core-from-resolution-artifact resolution invocation)]
+                                    (require-compiler-result! c :accepted "Current canonical Core")
+                                    (when-not (and (= :accepted (:status resolution) (:status c))
+                                                   (= :passed (get-in c [:uniform-core-boundary :template-verification :status])
+                                                      (get-in c [:uniform-core-boundary :resolved-verification :status])))
+                                      (throw (ex-info "Current-source frontend did not produce verified canonical Core"
+                                                      {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
+                                                       :core-status (:status c)})))
+                                    (write-stage-cache! cache-dir component :canonical-core core-key c)
+                                    c))
                          _ (require-compiler-result! core :accepted "Current canonical Core")]
                      (when-not (and (= :accepted (:status resolution) (:status core))
                                     (= :passed (get-in core [:uniform-core-boundary :template-verification :status])
@@ -605,8 +704,23 @@
                                        {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
                                         :core-status (:status core)})))
                      (reset! stage :core-verification)
-                     (progress! {:component (:component-id component) :stage @stage :status :started})
-                     (let [report (api 'sh07-core-artifact-verification core invocation)
+                     (let [ver-key (when cache-dir
+                                     (stage-cache-key cache-context-id component :core-verification source-sha256 (:artifact-id core)))
+                           cached-report (read-stage-cache cache-dir component :core-verification ver-key)
+                           _ (progress! (cond-> {:component (:component-id component) :stage @stage
+                                                 :status (if cached-report :cached :started)}
+                                          cached-report (assoc :cache :hit)))
+                           report (or cached-report
+                                      (let [rep (api 'sh07-core-artifact-verification core invocation)]
+                                        (when-not (= :passed (:status rep))
+                                          (throw (ex-info "Fresh public SH07 verification failed"
+                                                          {:id "COMPILER-PROBE-CORE-VERIFICATION"
+                                                           :failed-checks (:failed-checks rep)
+                                                           :upstream-verification
+                                                           (select-keys (:upstream-verification rep)
+                                                                        [:status :failed-checks])})))
+                                        (write-stage-cache! cache-dir component :core-verification ver-key rep)
+                                        rep))
                            _ (when-not (= :passed (:status report))
                                (throw (ex-info "Fresh public SH07 verification failed"
                                                {:id "COMPILER-PROBE-CORE-VERIFICATION"
@@ -634,7 +748,7 @@
                                                           remaining-imports)))
                      (swap! completed conj {:component-id (:component-id component)
                                             :source-path (:source-path component)
-                                            :source-sha256 (sha256 (.getBytes text "UTF-8"))
+                                            :source-sha256 source-sha256
                                             :status :accepted})
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
@@ -646,7 +760,7 @@
              (classify-failure @current @stage exception))
            (catch Exception exception
              (classify-failure @current @stage exception)))
-         observation-route (route @closure target-ids)
+         observation-route (route @closure target-ids cache-dir)
          unchanged? (and (not @source-changed?)
                          (= @execution-inputs*
                             (execution-inputs root {:route observation-route}))
@@ -674,9 +788,9 @@
   "Run the declared development route. Full source is never replaced by an
   extracted helper; stop at the first failed producer/consumer handoff."
   ([root]
-   (observe-with-c7 root nil cohort))
-  ([root {:keys [components]}]
-   (observe-with-c7 root nil (or (seq components) cohort))))
+   (observe-with-c7 root nil cohort nil))
+  ([root {:keys [components cache-dir]}]
+   (observe-with-c7 root nil (or (seq components) cohort) cache-dir)))
 
 (defn- replay-inputs [root paths]
   ;; Whole source trees cover dynamic loads and source selection in the seed.
@@ -743,12 +857,14 @@
 
 (defn- type-replay-loop
   ([root]
-   (type-replay-loop root cohort))
+   (type-replay-loop root cohort nil))
   ([root selected-ids]
+   (type-replay-loop root selected-ids nil))
+  ([root selected-ids cache-dir]
    (let [paths (vec (distinct (concat input-paths frontend-support-input-paths)))
          inputs (replay-inputs root paths)
          checkpoint (volatile! nil)
-         observation (observe-with-c7 root #(vreset! checkpoint %) selected-ids)
+         observation (observe-with-c7 root #(vreset! checkpoint %) selected-ids cache-dir)
          covered? (fn [{:keys [path]}]
                     (some #(or (= % path) (str/starts-with? path (str % "/"))) paths))]
      (prn observation)
@@ -775,15 +891,16 @@
        (get-in observation [:terminal :exit])))))
 
 (defn parse-arguments
-  "Parse compiler-probe CLI arguments supporting --type-replay and repeatable --component <id>."
+  "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, and --cache-dir <dir>."
   [arguments]
   (loop [remaining (vec arguments)
          mode :observe
-         components []]
+         components []
+         cache-dir nil]
     (if-let [arg (first remaining)]
       (case arg
         "--type-replay"
-        (recur (subvec remaining 1) :type-replay components)
+        (recur (subvec remaining 1) :type-replay components cache-dir)
 
         "--component"
         (let [raw (second remaining)
@@ -791,20 +908,29 @@
           (when (or (< (count remaining) 2) (str/blank? normalized))
             (throw (ex-info "compiler-probe --component requires a component id"
                             {:arguments arguments})))
-          (recur (subvec remaining 2) mode (conj components (keyword normalized))))
+          (recur (subvec remaining 2) mode (conj components (keyword normalized)) cache-dir))
 
-        (throw (ex-info "compiler-probe accepts only --type-replay and --component <id>"
+        "--cache-dir"
+        (let [raw (second remaining)]
+          (when (or (< (count remaining) 2) (str/blank? raw))
+            (throw (ex-info "compiler-probe --cache-dir requires a directory path"
+                            {:arguments arguments})))
+          (recur (subvec remaining 2) mode components raw))
+
+        (throw (ex-info "compiler-probe accepts only --type-replay, --component <id>, and --cache-dir <dir>"
                         {:arguments arguments :unexpected arg})))
-      {:mode mode :components (not-empty components)})))
+      (cond-> {:mode mode :components (not-empty components)}
+        cache-dir (assoc :cache-dir cache-dir)))))
 
 (defn -main [& arguments]
   (let [root (System/getProperty "user.dir")
-        {:keys [mode components]} (parse-arguments arguments)
+        {:keys [mode components cache-dir]} (parse-arguments arguments)
         exit (case mode
-               :observe (let [observation (observe root {:components components})]
+               :observe (let [observation (observe root {:components components
+                                                         :cache-dir cache-dir})]
                           (prn observation)
                           (flush)
                           (get-in observation [:terminal :exit]))
-               :type-replay (type-replay-loop root components))]
+               :type-replay (type-replay-loop root components cache-dir))]
     (shutdown-agents)
     (System/exit exit)))
