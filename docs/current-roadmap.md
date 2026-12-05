@@ -40,14 +40,12 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
    revision. On current `.uform` source (`main`), live `--component` probes with
    `compiler-probe` cleared `:current-emitter`, accepted
-   `:authenticated-envelope`, `:bootstrap-macro`, and `:bootstrap-syntax`
-   through `:type-verification`, and cleared the
+   `:authenticated-envelope`, `:bootstrap-macro`, `:bootstrap-syntax`, and
+   `:bootstrap-reader` through `:type-verification`, and cleared the
    `:map-keys-finite-keyword-map-type-required` (`keys`) frontier in
    `:bootstrap-resolution`, which passes `:core-verification` and stops in
    `:function-types` at `C7-ANNOTATION` / `:mutual-recursion-unsupported`.
-   `:bootstrap-reader` passed `:current-frontend` and entered `:canonical-core`
-   before a bounded wait, and `:checked-core` has not yet been probed on current
-   `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
+   `:checked-core` has not yet been probed on current `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the
    required source through checked effects, ownership, safety, MIR, and native
