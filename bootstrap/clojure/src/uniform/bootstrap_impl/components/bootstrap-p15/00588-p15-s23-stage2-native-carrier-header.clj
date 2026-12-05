@@ -76,12 +76,13 @@
 
 (defn- p15-s23-stage2-native-carrier-header
   [plan value]
-  (when-not (and (true? (:compiler-artifact-plan? plan))
-                 (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                 (= :meta (get-in plan [:module :profile]))
-                 (= :jvm (get-in plan [:module :target])))
-    (throw (IllegalArgumentException.
-            "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan")))
+  (let [module (:module plan)]
+    (when-not (and (true? (:compiler-artifact-plan? plan))
+                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                   (= :meta (:profile module))
+                   (= :jvm (:target module)))
+      (throw (IllegalArgumentException.
+              "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"))))
   (let [kind (class value)]
     (cond
       (nil? value) [:nil false nil nil nil nil]

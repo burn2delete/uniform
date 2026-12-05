@@ -1,10 +1,115 @@
 (declare p15-s23-stage2-module-entry-scope! p15-s23-stage2-module-scope? p15-s23-stage2-module-execute-function
          p15-s23-runtime-stage-operations)
 
+(def ^:private p15-s23-stage2-plan-compiler-ops
+  (delay
+    (let [bootstrap-ns (the-ns 'uniform.bootstrap)
+          resolve-bootstrap!
+          (fn [sym]
+            (or (ns-resolve bootstrap-ns sym)
+                (throw (ex-info "Missing bootstrap hook var for Stage2 plan compiler"
+                                {:symbol sym}))))
+          hook-vars
+          (into [#'uniform.runtime/execute-function-scoped
+                 #'uniform.runtime/execute-function
+                 #'uniform.runtime/execute-instructions-scoped
+                 #'uniform.runtime/execute-instruction-scoped
+                 #'uniform.runtime/execute-value-scoped
+                 #'uniform.runtime/execute-values-scoped
+                 #'uniform.runtime/execute-map-entries-scoped
+                 #'uniform.runtime/execute-call-scoped
+                 #'uniform.runtime/execute-generic-builtin-call-scoped
+                 #'uniform.runtime/hosted-builtin
+                 #'uniform.runtime/hosted-unary-builtin
+                 #'uniform.runtime/hosted-add
+                 #'uniform.runtime/hosted-subtract
+                 #'uniform.runtime/hosted-multiply
+                 #'uniform.runtime/hosted-divide
+                 #'uniform.runtime/hosted-equal
+                 #'uniform.runtime/hosted-less-than
+                 #'uniform.runtime/hosted-greater-than
+                 #'uniform.runtime/hosted-less-than-or-equal
+                 #'uniform.runtime/hosted-greater-than-or-equal
+                 #'uniform.runtime/hosted-str
+                 #'uniform.runtime/hosted-get
+                 #'uniform.runtime/fail-builtin-error!
+                 #'uniform.runtime/fail-call-arity!
+                 #'uniform.runtime/fail-recur!
+                 #'uniform.runtime/nontail-value!
+                 #'uniform.runtime/bind-values
+                 #'declared-reader-bridge/native-scope!
+                 #'declared-reader-bridge/registered-scope?
+                 #'declared-reader-bridge/assert-function-entry!]
+                (map resolve-bootstrap!)
+                '[fail!
+                  validate-module-effects!
+                  p15-s23-stage2-runtime-execute-function-scoped
+                  p15-s23-stage2-runtime-execute-instruction-scoped
+                  p15-s23-stage2-runtime-execute-instruction
+                  p15-s23-stage2-runtime-execute-instructions-scoped
+                  p15-s23-stage2-runtime-execute-value-scoped
+                  p15-s23-stage2-runtime-execute-values-scoped
+                  p15-s23-stage2-runtime-execute-map-entries-scoped
+                  p15-s23-stage2-runtime-execute-call-scoped
+                  p15-s23-stage2-runtime-execute-generic-builtin-call-scoped
+                  p15-s23-stage2-runtime-invoke-builtin
+                  p15-s23-stage2-runtime-invoke-unary-or-generic-builtin
+                  p15-s23-stage2-runtime-invoke-get
+                  p15-s23-stage2-runtime-fail-call-arity!
+                  p15-s23-stage2-runtime-fail-builtin-error!
+                  p15-s23-stage2-runtime-nontail-value!
+                  p15-s23-stage2-runtime-recur-fail!
+                  p15-s23-stage2-runtime-source-throw!
+                  p15-s23-sh07-runtime-invoke-compiler-internal-builtin
+                  p15-s23-sh07-b51-runtime-authorize-external-link
+                  p15-s23-sh07-b51-runtime-execute-external-machine
+                  p15-s23-sh07-b51-assert-scoped-function-entry!
+                  p15-s23-stage2-module-entry-scope!
+                  p15-s23-stage2-module-scope?
+                  p15-s23-stage2-module-authorize-call!
+                  p15-s23-seed-readable-normalized-rest
+                  p15-s23-seed-readable-pr-str])
+          ^objects hook-var-array (object-array hook-vars)
+          ^objects hook-root-array (object-array (map #(.getRawRoot ^clojure.lang.Var %) hook-vars))
+          hook-count (alength hook-var-array)
+          hooks-unmodified?
+          (fn []
+            (loop [i 0]
+              (if (< i hook-count)
+                (let [^clojure.lang.Var v (aget hook-var-array i)]
+                  (if (and (identical? (.getRawRoot v) (aget hook-root-array i))
+                           (nil? (.getThreadBinding v)))
+                    (recur (inc i))
+                    false))
+                true)))
+          ops (p15-s23-runtime-stage-operations)]
+      {:hooks-unmodified? hooks-unmodified?
+       :interpreter-fn (fn [runtime plan callee args public-invocation-scope]
+                         (uniform.runtime/execute-function-scoped
+                          runtime plan callee args public-invocation-scope ops))
+       :native-scope! @(:native-scope! ops)
+       :module-entry-scope! @(:module-entry-scope! ops)
+       :module-scope? @(:module-scope? ops)
+       :execute-function-scoped @(:execute-function-scoped ops)
+       :fail! @(:fail! ops)
+       :fail-call-arity! @(:fail-call-arity! ops)
+       :fail-builtin-error! @(resolve-bootstrap! 'p15-s23-stage2-runtime-fail-builtin-error!)
+       :validate-module-effects! @(resolve-bootstrap! 'validate-module-effects!)
+       :source-throw! @(resolve-bootstrap! 'p15-s23-stage2-runtime-source-throw!)
+       :normalized-rest @(resolve-bootstrap! 'p15-s23-seed-readable-normalized-rest)
+       :readable-pr-str @(resolve-bootstrap! 'p15-s23-seed-readable-pr-str)
+       :invoke-builtin @(resolve-bootstrap! 'p15-s23-stage2-runtime-invoke-builtin)
+       :invoke-compiler-internal-builtin @(resolve-bootstrap! 'p15-s23-sh07-runtime-invoke-compiler-internal-builtin)
+       :authorize-external-link @(resolve-bootstrap! 'p15-s23-sh07-b51-runtime-authorize-external-link)
+       :execute-external-machine @(resolve-bootstrap! 'p15-s23-sh07-b51-runtime-execute-external-machine)
+       :module-authorize-call! @(resolve-bootstrap! 'p15-s23-stage2-module-authorize-call!)})))
+
 (defn- p15-s23-stage2-runtime-execute-function-scoped
   [runtime plan callee args public-invocation-scope]
-  (uniform.runtime/execute-function-scoped runtime plan callee args public-invocation-scope
-                                           (p15-s23-runtime-stage-operations)))
+  (uniform.stage2-plan-compiler/try-execute-function-scoped
+   runtime plan callee args public-invocation-scope @p15-s23-stage2-plan-compiler-ops
+   #(uniform.runtime/execute-function-scoped
+     runtime plan callee args public-invocation-scope (p15-s23-runtime-stage-operations))))
 
 (defn p15-s23-stage2-runtime-execute-function
   [runtime plan callee args]
@@ -18,7 +123,7 @@
   [runtime plan]
   (uniform.runtime/execute-plan runtime plan (p15-s23-runtime-stage-operations)))
 
-(defn- p15-s23-runtime-stage-operations []
+(def ^:private p15-s23-runtime-stage-operations-map
   {:native-scope! #'declared-reader-bridge/native-scope!
    :module-entry-scope! #'p15-s23-stage2-module-entry-scope!
    :registered-scope? #'declared-reader-bridge/registered-scope?
@@ -37,6 +142,9 @@
    :executor-fail! #'p15-s23-stage2-runtime-executor-fail!
    :execute-function #'p15-s23-stage2-runtime-execute-function
    :execute-instructions #'p15-s23-stage2-runtime-execute-instructions})
+
+(defn- p15-s23-runtime-stage-operations []
+  p15-s23-runtime-stage-operations-map)
 
 	(def p15-s23-stage2-runtime-kernel-required-preserves
 	  #{:source-spans :diagnostic-codes :instruction-semantics

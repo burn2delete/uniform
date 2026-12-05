@@ -363,47 +363,52 @@
       (str/replace "_" "-")
       symbol))
 
-(defn- source-closure [root inventory]
-  ;; SH25's historical catalog omits the real Effects import that the existing
-  ;; C8 module route already requires. Preserve every root and that existing
-  ;; implementation dependency; stage-order edges are not namespace imports.
-  (let [effects {:component-id :effects-implementation :category :analyzer
-                 :source-path "language/compiler/src/uniform/effects.uform"
-                 :dependencies []}
-        components (conj inventory effects)
-        by-id (into {} (map (juxt :component-id identity)) components)
-        roots (mapv (fn [id]
-                      (or (get by-id id)
-                          (throw (ex-info "Selected frontend owner is absent from the existing inventory"
-                                          {:id "COMPILER-PROBE-DEPENDENCY" :component id
-                                           :reason :missing-cohort-source})))) cohort)
-        by-module (into {} (map (juxt module-source-name identity)) components)
-        ordered (atom [])
-        visited (atom #{})]
-    (letfn [(visit! [component ancestors required-module]
-              (let [id (:component-id component)
-                    header (module-header root component)]
-                (when (and required-module (not= required-module (:module header)))
-                  (throw (ex-info "Declared import source has a different namespace"
-                                  {:id "COMPILER-PROBE-DEPENDENCY" :component id
-                                   :reason :import-source-namespace :expected required-module
-                                   :actual (:module header)})))
-                (when (contains? ancestors id)
-                  (throw (ex-info "Declared compiler imports contain a cycle"
-                                  {:id "COMPILER-PROBE-DEPENDENCY" :component id :reason :import-cycle})))
-                (when-not (contains? @visited id)
-                  (doseq [dependency (:requires header)]
-                    (if-let [producer (get by-module (:module dependency))]
-                      (visit! producer (conj ancestors id) (:module dependency))
-                      (throw (ex-info "Declared compiler import has no selected source"
-                                      {:id "COMPILER-PROBE-DEPENDENCY" :component id
-                                       :reason :missing-import-source :dependency dependency}))))
-                  (swap! visited conj id)
-                  (swap! ordered conj (assoc component
-                                             :source-module (:module header)
-                                             :source-imports (mapv :module (:requires header)))))))]
-      (doseq [component roots] (visit! component #{} nil))
-      @ordered)))
+(defn- source-closure
+  ([root inventory]
+   (source-closure root inventory cohort))
+  ([root inventory selected-ids]
+   ;; SH25's historical catalog omits the real Effects import that the existing
+   ;; C8 module route already requires. Preserve every root and that existing
+   ;; implementation dependency; stage-order edges are not namespace imports.
+   (let [effects {:component-id :effects-implementation :category :analyzer
+                  :source-path "language/compiler/src/uniform/effects.uform"
+                  :dependencies []}
+         components (conj inventory effects)
+         by-id (into {} (map (juxt :component-id identity)) components)
+         target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
+         roots (mapv (fn [id]
+                       (or (get by-id id)
+                           (throw (ex-info "Selected frontend owner is absent from the existing inventory"
+                                           {:id "COMPILER-PROBE-DEPENDENCY" :component id
+                                            :reason :missing-cohort-source}))))
+                     target-ids)
+         by-module (into {} (map (juxt module-source-name identity)) components)
+         ordered (atom [])
+         visited (atom #{})]
+     (letfn [(visit! [component ancestors required-module]
+               (let [id (:component-id component)
+                     header (module-header root component)]
+                 (when (and required-module (not= required-module (:module header)))
+                   (throw (ex-info "Declared import source has a different namespace"
+                                   {:id "COMPILER-PROBE-DEPENDENCY" :component id
+                                    :reason :import-source-namespace :expected required-module
+                                    :actual (:module header)})))
+                 (when (contains? ancestors id)
+                   (throw (ex-info "Declared compiler imports contain a cycle"
+                                   {:id "COMPILER-PROBE-DEPENDENCY" :component id :reason :import-cycle})))
+                 (when-not (contains? @visited id)
+                   (doseq [dependency (:requires header)]
+                     (if-let [producer (get by-module (:module dependency))]
+                       (visit! producer (conj ancestors id) (:module dependency))
+                       (throw (ex-info "Declared compiler import has no selected source"
+                                       {:id "COMPILER-PROBE-DEPENDENCY" :component id
+                                        :reason :missing-import-source :dependency dependency}))))
+                   (swap! visited conj id)
+                   (swap! ordered conj (assoc component
+                                              :source-module (:module header)
+                                              :source-imports (mapv :module (:requires header)))))))]
+       (doseq [component roots] (visit! component #{} nil))
+       @ordered))))
 
 (defn module-inputs [component resolved]
   {:artifact :uniform/sh06-module-inputs :schema-version 1
@@ -415,28 +420,37 @@
                                 :module module :component (:component-id component)}))))
          (:source-imports component))})
 
-(defn route [closure]
-  {:command command
-   :stage :current-source-function-types
-   :target :llvm-x86_64-linux
-   :triple "x86_64-unknown-linux-gnu"
-   :abi :sysv-amd64
-   :toolchain "LLVM 20.1.8"
-   :execution-host {:clojure (clojure-version)
-                    :java (System/getProperty "java.version")
-                    :jvm-arguments (vec (.getInputArguments
-                                         (java.lang.management.ManagementFactory/getRuntimeMXBean)))
-                    :max-heap-bytes (.maxMemory (Runtime/getRuntime))
-                    :os (System/getProperty "os.name")
-                    :architecture (System/getProperty "os.arch")}
-   :frontend-profile :meta
-   :frontend-target :jvm
-   :catalog catalog-path
-   :closure closure
-   :scope :complete-six-owner-typed-frontend-prerequisite
-   :closure-basis "docs/self-hosting-sh07-completion-plan.md: candidate-scope decision"
-   :remaining-boundary :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release
-   :build-graph-status :actual-native-compiler-build-recipe-unresolved})
+(defn route
+  ([closure]
+   (route closure cohort))
+  ([closure selected-ids]
+   (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
+         full-cohort? (= target-ids (vec cohort))]
+     (cond-> {:command command
+              :stage :current-source-function-types
+              :target :llvm-x86_64-linux
+              :triple "x86_64-unknown-linux-gnu"
+              :abi :sysv-amd64
+              :toolchain "LLVM 20.1.8"
+              :execution-host {:clojure (clojure-version)
+                               :java (System/getProperty "java.version")
+                               :jvm-arguments (vec (.getInputArguments
+                                                    (java.lang.management.ManagementFactory/getRuntimeMXBean)))
+                               :max-heap-bytes (.maxMemory (Runtime/getRuntime))
+                               :os (System/getProperty "os.name")
+                               :architecture (System/getProperty "os.arch")}
+              :frontend-profile :meta
+              :frontend-target :jvm
+              :catalog catalog-path
+              :closure closure
+              :scope (if full-cohort?
+                       :complete-six-owner-typed-frontend-prerequisite
+                       :targeted-component-subset)
+              :closure-basis "docs/self-hosting-sh07-completion-plan.md: candidate-scope decision"
+              :remaining-boundary :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release
+              :build-graph-status :actual-native-compiler-build-recipe-unresolved}
+       (not full-cohort?)
+       (assoc :selected-components target-ids)))))
 
 (defn- type-api [function & arguments]
   (apply (requiring-resolve
@@ -510,151 +524,159 @@
              :reason "The terminal diagnostic needs a source-grounded owning implementation before dispatch."
              :diagnostic (diagnostic exception)}})
 
-(defn- observe-with-c7 [root retain-c7!]
-  (let [revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
-        source-revision (str/trim (:out revision-result))
-        _ (when-not (and (zero? (:exit revision-result))
-                         (re-matches #"[0-9a-f]{40}" source-revision))
-            (throw (ex-info "Compiler source revision is unavailable"
-                            {:id "COMPILER-PROBE-SOURCE" :terminal revision-result})))
-        stage (atom :catalog)
-        current (atom nil)
-        completed (atom [])
-        type-requests (atom {})
-        subject (atom nil)
-        closure (atom [])
-        source-identities (atom {})
-        source-changed? (atom false)
-        execution-inputs* (atom (execution-inputs root {:route {:closure []}}))
-        frontend-host-input-id* (atom (frontend-host-input-id root))
-        outcome
-        (try
-          (reset! closure (catalog root))
-          (when-not (and (vector? @closure) (seq @closure)
-                         (every? #(and (:component-id %) (string? (:source-path %))) @closure))
-            (throw (ex-info "Existing SH25 source catalog is malformed" {:id "COMPILER-PROBE-CATALOG"})))
-          (reset! closure (binding [*frontend-source-identities* source-identities
-                                    *frontend-source-changed?* source-changed?]
-                            (source-closure root @closure)))
-          (when (some (fn [{:keys [path] :as source}]
-                        (when-let [initial (some #(when (= path (:path %)) %) @execution-inputs*)]
-                          (not= initial source)))
-                      (vals @source-identities))
-            (reset! source-changed? true))
-          (reset! execution-inputs* (captured-execution-inputs root @closure
-                                                               @execution-inputs* source-identities))
-          (reset! stage :current-emitter)
-          (let [emitter (current-emitter root)
-                reader (canonical root reader-path)
-                invocation {:reader-source-path reader
-                            :authenticated-envelope-options {:source :development-current}
-                            :syntax-source-selection {:schema :uniform/sh04-development-syntax-selection-v1
-                                                      :source-path (canonical root syntax-path)}
-                            :macro-source-mode :development-current}]
-            (with-bindings {(requiring-resolve 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter}
-              (loop [remaining @closure resolved {}]
-                (if-let [component (first remaining)]
-                  (let [later (next remaining)
-                        remaining-imports (into #{} (mapcat :source-imports) later)
-                        module (:source-module component)
-                        path (canonical root (:source-path component))
-                        bytes (Files/readAllBytes (.toPath (io/file path)))
-                        _ (binding [*frontend-source-identities* source-identities
-                                    *frontend-source-changed?* source-changed?]
-                            (capture-frontend-source! (:source-path component) bytes))
-                        text (String. bytes "UTF-8")
-                        _ (reset! current component)
-                        _ (reset! subject {:source-path (:source-path component)
-                                           :source-sha256 (sha256 (.getBytes text "UTF-8"))})
-                        _ (reset! stage :current-frontend)
-                        _ (progress! {:component (:component-id component) :stage @stage :status :started})
-                        resolution (api 'compiler-c5-resolution-source-artifact
-                                        path text
-                                        (module-inputs component resolved)
-                                        reader invocation)
-                        _ (require-compiler-result! resolution :accepted "Current C5")
-                        retained-resolution (select-keys (assoc resolved module resolution)
-                                                         remaining-imports)
-                        _ (reset! stage :canonical-core)
-                        _ (progress! {:component (:component-id component) :stage @stage :status :started})
-                        core (api 'sh07-core-from-resolution-artifact resolution invocation)
-                        _ (require-compiler-result! core :accepted "Current canonical Core")]
-                    (when-not (and (= :accepted (:status resolution) (:status core))
-                                   (= :passed (get-in core [:uniform-core-boundary :template-verification :status])
-                                      (get-in core [:uniform-core-boundary :resolved-verification :status])))
-                      (throw (ex-info "Current-source frontend did not produce verified canonical Core"
-                                      {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
-                                       :core-status (:status core)})))
-                    (reset! stage :core-verification)
-                    (progress! {:component (:component-id component) :stage @stage :status :started})
-                    (let [report (api 'sh07-core-artifact-verification core invocation)
-                          _ (when-not (= :passed (:status report))
-                              (throw (ex-info "Fresh public SH07 verification failed"
-                                              {:id "COMPILER-PROBE-CORE-VERIFICATION"
-                                               :failed-checks (:failed-checks report)
-                                               :upstream-verification
-                                               (select-keys (:upstream-verification report)
-                                                            [:status :failed-checks])})))
-                          _ (swap! subject assoc
-                                   :core-artifact-id (:artifact-id core)
-                                   :core-verification (:status report)
-                                   :recursion-components (get-in core [:uniform-core-boundary :canonical-core-artifact :recursion-components])
-                                   :functions (mapv #(select-keys % [:ordinal :definition-name :function-syntax-id :function-core-node-id])
-                                                    (get-in core [:uniform-core-boundary :canonical-core-artifact :function-records])))
-                          request (type-request component core report @type-requests)]
-                      (when retain-c7!
-                        (retain-c7! {:component component :subject @subject :request request}))
-                      (run-function-types! (partial type-api 'invoke-c7) request
-                                           (fn [next-stage]
-                                             (reset! stage next-stage)
-                                             (progress! {:component (:component-id component)
-                                                         :stage next-stage :status :started})))
-                      ;; Future imports need authenticated products. Completed
-                      ;; independent owners leave only their observation rows.
-                      (swap! type-requests #(select-keys (assoc % module request)
-                                                         remaining-imports)))
-                    (swap! completed conj {:component-id (:component-id component)
-                                           :source-path (:source-path component)
-                                           :source-sha256 (sha256 (.getBytes text "UTF-8"))
-                                           :status :accepted})
-                    (progress! {:component (:component-id component) :stage @stage :status :accepted})
-                    (recur later retained-resolution))
-                  {:status :scoped-pass}))))
-          (catch OutOfMemoryError exception
-            (classify-failure @current @stage exception))
-          (catch StackOverflowError exception
-            (classify-failure @current @stage exception))
-          (catch Exception exception
-            (classify-failure @current @stage exception)))
-        observation-route (route @closure)
-        unchanged? (and (not @source-changed?)
-                        (= @execution-inputs*
-                           (execution-inputs root {:route observation-route}))
-                        (= @frontend-host-input-id* (frontend-host-input-id root)))
-        outcome (if unchanged?
-                  outcome
-                  {:status :blocked
-                   :failure {:id "COMPILER-PROBE-INPUT-CHANGED" :kind :stale-evidence
-                             :reason "Relevant source bytes changed during execution."}})]
-    (merge {:source-revision source-revision
-            :inputs @execution-inputs*
-            :frontend-host-input-id @frontend-host-input-id*
-            :route observation-route
-            :input-id (digest {:inputs @execution-inputs*
-                               :frontend-host-input-id @frontend-host-input-id*
-                               :route observation-route})
-            :completed @completed
-            :subject @subject
-            :position {:component (count @completed) :stage @stage}
-            :terminal {:status (if (= :scoped-pass (:status outcome)) :passed :failed)
-                       :exit (if (= :scoped-pass (:status outcome)) 0 1)}}
-           outcome)))
+(defn- observe-with-c7
+  ([root retain-c7!]
+   (observe-with-c7 root retain-c7! cohort))
+  ([root retain-c7! selected-ids]
+   (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
+         revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
+         source-revision (str/trim (:out revision-result))
+         _ (when-not (and (zero? (:exit revision-result))
+                          (re-matches #"[0-9a-f]{40}" source-revision))
+             (throw (ex-info "Compiler source revision is unavailable"
+                             {:id "COMPILER-PROBE-SOURCE" :terminal revision-result})))
+         stage (atom :catalog)
+         current (atom nil)
+         completed (atom [])
+         type-requests (atom {})
+         subject (atom nil)
+         closure (atom [])
+         source-identities (atom {})
+         source-changed? (atom false)
+         execution-inputs* (atom (execution-inputs root {:route {:closure []}}))
+         frontend-host-input-id* (atom (frontend-host-input-id root))
+         outcome
+         (try
+           (reset! closure (catalog root))
+           (when-not (and (vector? @closure) (seq @closure)
+                          (every? #(and (:component-id %) (string? (:source-path %))) @closure))
+             (throw (ex-info "Existing SH25 source catalog is malformed" {:id "COMPILER-PROBE-CATALOG"})))
+           (reset! closure (binding [*frontend-source-identities* source-identities
+                                     *frontend-source-changed?* source-changed?]
+                             (source-closure root @closure target-ids)))
+           (when (some (fn [{:keys [path] :as source}]
+                         (when-let [initial (some #(when (= path (:path %)) %) @execution-inputs*)]
+                           (not= initial source)))
+                       (vals @source-identities))
+             (reset! source-changed? true))
+           (reset! execution-inputs* (captured-execution-inputs root @closure
+                                                                @execution-inputs* source-identities))
+           (reset! stage :current-emitter)
+           (let [emitter (current-emitter root)
+                 reader (canonical root reader-path)
+                 invocation {:reader-source-path reader
+                             :authenticated-envelope-options {:source :development-current}
+                             :syntax-source-selection {:schema :uniform/sh04-development-syntax-selection-v1
+                                                       :source-path (canonical root syntax-path)}
+                             :macro-source-mode :development-current}]
+             (with-bindings {(requiring-resolve 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter}
+               (loop [remaining @closure resolved {}]
+                 (if-let [component (first remaining)]
+                   (let [component-started (System/nanoTime)
+                         later (next remaining)
+                         remaining-imports (into #{} (mapcat :source-imports) later)
+                         module (:source-module component)
+                         path (canonical root (:source-path component))
+                         bytes (Files/readAllBytes (.toPath (io/file path)))
+                         _ (binding [*frontend-source-identities* source-identities
+                                     *frontend-source-changed?* source-changed?]
+                             (capture-frontend-source! (:source-path component) bytes))
+                         text (String. bytes "UTF-8")
+                         _ (reset! current component)
+                         _ (reset! subject {:source-path (:source-path component)
+                                            :source-sha256 (sha256 (.getBytes text "UTF-8"))})
+                         _ (reset! stage :current-frontend)
+                         _ (progress! {:component (:component-id component) :stage @stage :status :started})
+                         resolution (api 'compiler-c5-resolution-source-artifact
+                                         path text
+                                         (module-inputs component resolved)
+                                         reader invocation)
+                         _ (require-compiler-result! resolution :accepted "Current C5")
+                         retained-resolution (select-keys (assoc resolved module resolution)
+                                                          remaining-imports)
+                         _ (reset! stage :canonical-core)
+                         _ (progress! {:component (:component-id component) :stage @stage :status :started})
+                         core (api 'sh07-core-from-resolution-artifact resolution invocation)
+                         _ (require-compiler-result! core :accepted "Current canonical Core")]
+                     (when-not (and (= :accepted (:status resolution) (:status core))
+                                    (= :passed (get-in core [:uniform-core-boundary :template-verification :status])
+                                       (get-in core [:uniform-core-boundary :resolved-verification :status])))
+                       (throw (ex-info "Current-source frontend did not produce verified canonical Core"
+                                       {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
+                                        :core-status (:status core)})))
+                     (reset! stage :core-verification)
+                     (progress! {:component (:component-id component) :stage @stage :status :started})
+                     (let [report (api 'sh07-core-artifact-verification core invocation)
+                           _ (when-not (= :passed (:status report))
+                               (throw (ex-info "Fresh public SH07 verification failed"
+                                               {:id "COMPILER-PROBE-CORE-VERIFICATION"
+                                                :failed-checks (:failed-checks report)
+                                                :upstream-verification
+                                                (select-keys (:upstream-verification report)
+                                                             [:status :failed-checks])})))
+                           _ (swap! subject assoc
+                                    :core-artifact-id (:artifact-id core)
+                                    :core-verification (:status report)
+                                    :recursion-components (get-in core [:uniform-core-boundary :canonical-core-artifact :recursion-components])
+                                    :functions (mapv #(select-keys % [:ordinal :definition-name :function-syntax-id :function-core-node-id])
+                                                     (get-in core [:uniform-core-boundary :canonical-core-artifact :function-records])))
+                           request (type-request component core report @type-requests)]
+                       (when retain-c7!
+                         (retain-c7! {:component component :subject @subject :request request}))
+                       (run-function-types! (partial type-api 'invoke-c7) request
+                                            (fn [next-stage]
+                                              (reset! stage next-stage)
+                                              (progress! {:component (:component-id component)
+                                                          :stage next-stage :status :started})))
+                       ;; Future imports need authenticated products. Completed
+                       ;; independent owners leave only their observation rows.
+                       (swap! type-requests #(select-keys (assoc % module request)
+                                                          remaining-imports)))
+                     (swap! completed conj {:component-id (:component-id component)
+                                            :source-path (:source-path component)
+                                            :source-sha256 (sha256 (.getBytes text "UTF-8"))
+                                            :status :accepted})
+                     (progress! {:component (:component-id component) :stage @stage :status :accepted
+                                 :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
+                     (recur later retained-resolution))
+                   {:status :scoped-pass}))))
+           (catch OutOfMemoryError exception
+             (classify-failure @current @stage exception))
+           (catch StackOverflowError exception
+             (classify-failure @current @stage exception))
+           (catch Exception exception
+             (classify-failure @current @stage exception)))
+         observation-route (route @closure target-ids)
+         unchanged? (and (not @source-changed?)
+                         (= @execution-inputs*
+                            (execution-inputs root {:route observation-route}))
+                         (= @frontend-host-input-id* (frontend-host-input-id root)))
+         outcome (if unchanged?
+                   outcome
+                   {:status :blocked
+                    :failure {:id "COMPILER-PROBE-INPUT-CHANGED" :kind :stale-evidence
+                              :reason "Relevant source bytes changed during execution."}})]
+     (merge {:source-revision source-revision
+             :inputs @execution-inputs*
+             :frontend-host-input-id @frontend-host-input-id*
+             :route observation-route
+             :input-id (digest {:inputs @execution-inputs*
+                                :frontend-host-input-id @frontend-host-input-id*
+                                :route observation-route})
+             :completed @completed
+             :subject @subject
+             :position {:component (count @completed) :stage @stage}
+             :terminal {:status (if (= :scoped-pass (:status outcome)) :passed :failed)
+                        :exit (if (= :scoped-pass (:status outcome)) 0 1)}}
+            outcome))))
 
 (defn observe
   "Run the declared development route. Full source is never replaced by an
   extracted helper; stop at the first failed producer/consumer handoff."
-  [root]
-  (observe-with-c7 root nil))
+  ([root]
+   (observe-with-c7 root nil cohort))
+  ([root {:keys [components]}]
+   (observe-with-c7 root nil (or (seq components) cohort))))
 
 (defn- replay-inputs [root paths]
   ;; Whole source trees cover dynamic loads and source selection in the seed.
@@ -719,45 +741,70 @@
             :elapsed-ms (quot (- (System/nanoTime) started) 1000000)}
            outcome)))
 
-(defn- type-replay-loop [root]
-  (let [paths (vec (distinct (concat input-paths frontend-support-input-paths)))
-        inputs (replay-inputs root paths)
-        checkpoint (volatile! nil)
-        observation (observe-with-c7 root #(vreset! checkpoint %))
-        covered? (fn [{:keys [path]}]
-                   (some #(or (= % path) (str/starts-with? path (str % "/"))) paths))]
-    (prn observation)
-    (flush)
-    (if (and @checkpoint
-             (every? covered? (:inputs observation))
-             (not= "COMPILER-PROBE-INPUT-CHANGED" (get-in observation [:failure :id])))
-      (do
-        (assert-replay-inputs! root inputs)
-        (progress! {:mode :type-replay :status :ready
-                    :source (get-in @checkpoint [:subject :source-path])
-                    :command "rerun"})
-        (loop [exit (get-in observation [:terminal :exit])]
-          (if-let [line (read-line)]
-            (if (= "rerun" line)
-              (let [result (rerun-types root inputs @checkpoint)]
-                (prn result)
-                (flush)
-                (recur (if (= :scoped-pass (:status result)) 0 1)))
-              (do
-                (progress! {:mode :type-replay :command "rerun" :status :unknown-command})
-                (recur exit)))
-            exit)))
-      (get-in observation [:terminal :exit]))))
+(defn- type-replay-loop
+  ([root]
+   (type-replay-loop root cohort))
+  ([root selected-ids]
+   (let [paths (vec (distinct (concat input-paths frontend-support-input-paths)))
+         inputs (replay-inputs root paths)
+         checkpoint (volatile! nil)
+         observation (observe-with-c7 root #(vreset! checkpoint %) selected-ids)
+         covered? (fn [{:keys [path]}]
+                    (some #(or (= % path) (str/starts-with? path (str % "/"))) paths))]
+     (prn observation)
+     (flush)
+     (if (and @checkpoint
+              (every? covered? (:inputs observation))
+              (not= "COMPILER-PROBE-INPUT-CHANGED" (get-in observation [:failure :id])))
+       (do
+         (assert-replay-inputs! root inputs)
+         (progress! {:mode :type-replay :status :ready
+                     :source (get-in @checkpoint [:subject :source-path])
+                     :command "rerun"})
+         (loop [exit (get-in observation [:terminal :exit])]
+           (if-let [line (read-line)]
+             (if (= "rerun" line)
+               (let [result (rerun-types root inputs @checkpoint)]
+                 (prn result)
+                 (flush)
+                 (recur (if (= :scoped-pass (:status result)) 0 1)))
+               (do
+                 (progress! {:mode :type-replay :command "rerun" :status :unknown-command})
+                 (recur exit)))
+             exit)))
+       (get-in observation [:terminal :exit])))))
+
+(defn parse-arguments
+  "Parse compiler-probe CLI arguments supporting --type-replay and repeatable --component <id>."
+  [arguments]
+  (loop [remaining (vec arguments)
+         mode :observe
+         components []]
+    (if-let [arg (first remaining)]
+      (case arg
+        "--type-replay"
+        (recur (subvec remaining 1) :type-replay components)
+
+        "--component"
+        (let [raw (second remaining)
+              normalized (when (string? raw) (str/replace raw #"^:" ""))]
+          (when (or (< (count remaining) 2) (str/blank? normalized))
+            (throw (ex-info "compiler-probe --component requires a component id"
+                            {:arguments arguments})))
+          (recur (subvec remaining 2) mode (conj components (keyword normalized))))
+
+        (throw (ex-info "compiler-probe accepts only --type-replay and --component <id>"
+                        {:arguments arguments :unexpected arg})))
+      {:mode mode :components (not-empty components)})))
 
 (defn -main [& arguments]
   (let [root (System/getProperty "user.dir")
-        exit (case (vec arguments)
-               [] (let [observation (observe root)]
-                    (prn observation)
-                    (flush)
-                    (get-in observation [:terminal :exit]))
-               ["--type-replay"] (type-replay-loop root)
-               (throw (ex-info "compiler-probe accepts only --type-replay"
-                               {:arguments arguments})))]
+        {:keys [mode components]} (parse-arguments arguments)
+        exit (case mode
+               :observe (let [observation (observe root {:components components})]
+                          (prn observation)
+                          (flush)
+                          (get-in observation [:terminal :exit]))
+               :type-replay (type-replay-loop root components))]
     (shutdown-agents)
     (System/exit exit)))

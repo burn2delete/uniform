@@ -59,8 +59,7 @@
     (is (false? (get-in contract [:public-api 'execute-plan :adds-function-entry-scope-guard?])))))
 
 (deftest paired-real-programs-retain-output-plan-identity-and-diagnostics
-  (is (= (get-in (first @hello-plans) [:plan :plan-id])
-         (get-in (second @hello-plans) [:plan :plan-id])))
+  (is (apply = (map #(get-in % [:plan :plan-id]) @hello-plans)))
   (doseq [{:keys [path plan]} @hello-plans]
     (is (.isFile (io/file path)))
     (is (= (:plan-id plan)

@@ -319,13 +319,18 @@
 
 (defn- p15-s23-stage2-native-map-keyword-entry
   [plan operation value expected]
-  (let [kind #(first (p15-s23-stage2-native-carrier-header plan %))]
-    (when-not (and (contains? #{:map :tree-map} (kind value)) (= :keyword (kind expected)))
+  (let [value-kind (first (p15-s23-stage2-native-carrier-header plan value))
+        expected-kind (first (p15-s23-stage2-native-carrier-header plan expected))]
+    (when-not (and (or (identical? :map value-kind) (identical? :tree-map value-kind))
+                   (identical? :keyword expected-kind))
       (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))
     ;; Walk stored entries so no foreign comparator or key callback can run.
     (some (fn [entry]
             (let [stored (key entry)]
-              (when (and (= :keyword (kind stored)) (= expected stored)) entry)))
+              (when (and (identical? clojure.lang.Keyword (class stored))
+                         (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
+                         (= expected stored))
+                entry)))
           value)))
 
 (defn- p15-s23-stage2-native-map-ordinal
@@ -348,22 +353,24 @@
 
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
-  (when-not (and (true? (:compiler-artifact-plan? plan))
-                 (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                 (= :meta (get-in plan [:module :profile]))
-                 (= :jvm (get-in plan [:module :target])))
-    (throw (IllegalArgumentException.
-            "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan")))
+  (let [module (:module plan)]
+    (when-not (and (true? (:compiler-artifact-plan? plan))
+                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                   (= :meta (:profile module))
+                   (= :jvm (:target module)))
+      (throw (IllegalArgumentException.
+              "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan"))))
   (identical? left right))
 
 (defn- p15-s23-stage2-bootstrap-symbol-utf16-unit-count
   [plan value]
-  (when-not (and (true? (:compiler-artifact-plan? plan))
-                 (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                 (= :meta (get-in plan [:module :profile]))
-                 (= :jvm (get-in plan [:module :target])))
-    (throw (IllegalArgumentException.
-            "bootstrap-symbol-utf16-unit-count requires a compiler-artifact meta/JVM plan")))
+  (let [module (:module plan)]
+    (when-not (and (true? (:compiler-artifact-plan? plan))
+                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                   (= :meta (:profile module))
+                   (= :jvm (:target module)))
+      (throw (IllegalArgumentException.
+              "bootstrap-symbol-utf16-unit-count requires a compiler-artifact meta/JVM plan"))))
   (when-not (identical? clojure.lang.Symbol (class value))
     (throw (IllegalArgumentException.
             "bootstrap-symbol-utf16-unit-count requires a native Symbol")))

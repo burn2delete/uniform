@@ -37,9 +37,9 @@
   ;; Only semantic native shape, metadata and comparator facts are read here.
   ;; The runtime's descriptive metric header is deliberately not requested.
   (let [kind (class value)
-        class-name (some-> kind .getName)
-        big-integer? #(identical? java.math.BigInteger (class %))
-        set? (contains? #{clojure.lang.PersistentHashSet clojure.lang.PersistentTreeSet} kind)
+        tree-map? (identical? clojure.lang.PersistentTreeMap kind)
+        tree-set? (identical? clojure.lang.PersistentTreeSet kind)
+        set? (or (identical? clojure.lang.PersistentHashSet kind) tree-set?)
         backing (when set?
                   (p15-s23-host-native-field
                    p15-s23-stage2-native-hashset-field-once value))
@@ -47,39 +47,50 @@
         supported?
         (cond
           (nil? value) true
+          (identical? String kind) true
+          (identical? Long kind) true
+          (identical? Boolean kind) true
+          (identical? clojure.lang.Symbol kind) true
+          (identical? clojure.lang.PersistentVector kind) true
+          (identical? clojure.lang.PersistentHashMap kind) true
+          (identical? clojure.lang.Keyword kind)
+          (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword value)))
           (identical? clojure.lang.PersistentArrayMap kind)
           (p15-s23-host-arraymap-storage-valid? value)
           (identical? clojure.lang.PersistentHashSet kind)
           (or (identical? clojure.lang.PersistentHashMap backing-kind)
               (and (identical? clojure.lang.PersistentArrayMap backing-kind)
                    (p15-s23-host-arraymap-storage-valid? backing)))
-          (identical? clojure.lang.PersistentTreeSet kind)
+          tree-set?
           (identical? clojure.lang.PersistentTreeMap backing-kind)
+          (identical? clojure.lang.PersistentList kind) true
+          (identical? clojure.lang.PersistentList$EmptyList kind) true
+          (identical? clojure.lang.Cons kind) true
+          (identical? Character kind) true
+          (identical? Integer kind) true
+          tree-map? true
+          (identical? clojure.lang.APersistentVector$SubVector kind) true
           (identical? clojure.lang.BigInt kind)
           (or (nil? (.-bipart ^clojure.lang.BigInt value))
-              (big-integer? (.-bipart ^clojure.lang.BigInt value)))
+              (identical? java.math.BigInteger (class (.-bipart ^clojure.lang.BigInt value))))
           (identical? clojure.lang.Ratio kind)
-          (and (big-integer? (.-numerator ^clojure.lang.Ratio value))
-               (big-integer? (.-denominator ^clojure.lang.Ratio value))
-               (not (zero? (.signum ^java.math.BigInteger
-                                    (.-denominator ^clojure.lang.Ratio value)))))
+          (let [num (.-numerator ^clojure.lang.Ratio value)
+                den (.-denominator ^clojure.lang.Ratio value)]
+            (and (identical? java.math.BigInteger (class num))
+                 (identical? java.math.BigInteger (class den))
+                 (not (zero? (.signum ^java.math.BigInteger den)))))
           (identical? java.math.BigDecimal kind)
-          (big-integer? (.unscaledValue ^java.math.BigDecimal value))
-          (identical? clojure.lang.Keyword kind)
-          (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword value)))
-          :else
-          (contains? #{String Character Long Integer Short Byte Double Float
-                       java.math.BigInteger Boolean clojure.lang.Symbol
-                       clojure.lang.PersistentHashMap clojure.lang.PersistentTreeMap
-                       clojure.lang.PersistentVector clojure.lang.APersistentVector$SubVector
-                       clojure.lang.PersistentList clojure.lang.Cons
-                       clojure.lang.PersistentList$EmptyList} kind))
-        tree-map? (identical? clojure.lang.PersistentTreeMap kind)
-        tree-set? (identical? clojure.lang.PersistentTreeSet kind)]
+          (identical? java.math.BigInteger (class (.unscaledValue ^java.math.BigDecimal value)))
+          (identical? Double kind) true
+          (identical? Float kind) true
+          (identical? Short kind) true
+          (identical? Byte kind) true
+          (identical? java.math.BigInteger kind) true
+          :else false)]
     (if-not supported?
       [:unsupported false nil]
       [(cond (nil? value) :nil
-             (= "clojure.lang.PersistentList$EmptyList" class-name) :empty-list
+             (identical? clojure.lang.PersistentList$EmptyList kind) :empty-list
              tree-map? :tree-map
              tree-set? :tree-set
              :else :native)
@@ -96,24 +107,61 @@
   ([value sorted-policy]
    (p15-s23-trusted-carrier-validation value sorted-policy :strict-native))
   ([value sorted-policy policy]
-   (when-not (contains? #{:strict-native :hosted-initializer :replay-value} policy)
+   (when-not (or (identical? :strict-native policy)
+                 (identical? :hosted-initializer policy)
+                 (identical? :replay-value policy))
      (throw (IllegalArgumentException. "Unknown native carrier policy")))
-   (let [hosted? (= :hosted-initializer policy)
-         views? (contains? #{:hosted-initializer :replay-value} policy)
-         active (java.util.IdentityHashMap.)]
+   (let [hosted? (identical? :hosted-initializer policy)
+         views? (or hosted? (identical? :replay-value policy))
+         active (java.util.IdentityHashMap.)
+         passed (java.util.IdentityHashMap.)]
      (loop [stack [[:visit value]]]
        (if (empty? stack)
          {:status :passed}
          (let [[action item] (peek stack) stack (pop stack)]
-           (if (= :leave action)
-             (do (.remove active item) (recur stack))
-             (let [tail? (= :tail action)
-                   class-name (some-> item class .getName)
-                   [kind metadata? comparator] (p15-s23-host-carrier-header item)
-                   list-carrier? (contains? p15-s23-trusted-carrier-list-classes class-name)
-                   container? (or (map? item) (vector? item) (set? item) list-carrier?)
-                   view? (identical? clojure.lang.APersistentVector$SubVector (class item))
-                   tracked? (or container? (and hosted? metadata?))
+           (if (identical? :leave action)
+             (do (.remove active item)
+                 (.put passed item true)
+                 (recur stack))
+             (let [tail? (identical? :tail action)
+                   item-class (class item)
+                   fast-leaf?
+                   (and (not tail?)
+                        (or (nil? item)
+                            (identical? String item-class)
+                            (identical? Long item-class)
+                            (identical? Boolean item-class)
+                            (and (identical? clojure.lang.Keyword item-class)
+                                 (identical? clojure.lang.Symbol
+                                             (class (.-sym ^clojure.lang.Keyword item))))
+                            (and (identical? clojure.lang.Symbol item-class)
+                                 (nil? (.meta ^clojure.lang.IObj item)))
+                            (identical? Character item-class)
+                            (identical? Integer item-class)
+                            (identical? Double item-class)
+                            (identical? Float item-class)
+                            (identical? Short item-class)
+                            (identical? Byte item-class)
+                            (identical? java.math.BigInteger item-class)))]
+               (cond
+                 fast-leaf?
+                 (recur stack)
+
+                 (and (not tail?)
+                      (not (.containsKey active item))
+                      (not (and views? (identical? clojure.lang.APersistentVector$SubVector item-class)))
+                      (.containsKey passed item))
+                 (recur stack)
+
+                 :else
+                 (let [class-name (some-> item-class .getName)
+                       [kind metadata? comparator] (p15-s23-host-carrier-header item)
+                       list-carrier? (or (identical? clojure.lang.PersistentList item-class)
+                                         (identical? clojure.lang.PersistentList$EmptyList item-class)
+                                         (identical? clojure.lang.Cons item-class))
+                       container? (or (map? item) (vector? item) (set? item) list-carrier?)
+                       view? (identical? clojure.lang.APersistentVector$SubVector item-class)
+                       tracked? (or container? (and hosted? metadata?))
                    reason
                    (cond
                      (and tail? (not (or (nil? item) list-carrier?)))
@@ -126,12 +174,12 @@
                        :untrusted-map-class-or-comparator)
                      (vector? item)
                      (when-not (and (not= :unsupported kind)
-                                    (or (= "clojure.lang.PersistentVector" class-name)
+                                    (or (identical? clojure.lang.PersistentVector item-class)
                                         (and views? view?)))
                        :untrusted-vector-class)
                      (set? item)
                      (when-not (and (not= :unsupported kind)
-                                    (or (contains? p15-s23-trusted-carrier-set-classes class-name)
+                                    (or (identical? clojure.lang.PersistentHashSet item-class)
                                         (and (= :tree-set kind) (= :default-only sorted-policy)
                                              (= :default-comparator comparator))))
                        :untrusted-set-class-or-comparator)
@@ -162,12 +210,12 @@
                          (reduce #(conj %1 [:visit %2]) pending item)
                          (and list-carrier? (not= :empty-list kind))
                          (conj pending
-                               [:tail (if (= "clojure.lang.Cons" class-name)
+                               [:tail (if (identical? clojure.lang.Cons item-class)
                                         (.more ^clojure.lang.Cons item)
                                         (.next ^clojure.lang.ISeq item))]
                                [:visit (.first ^clojure.lang.ISeq item)])
                          :else pending)]
-                   (recur pending))))))))))
+                   (recur pending))))))))))))
   ;; Transitional callers may supply obsolete limits; no accounting is done.
   ([value sorted-policy _maximum-nodes _maximum-depth _maximum-width]
    (p15-s23-trusted-carrier-validation value sorted-policy))))

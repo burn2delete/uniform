@@ -11,6 +11,7 @@
             [uniform.mir]
             [uniform.lowering]
             [uniform.runtime]
+            [uniform.stage2-plan-compiler :as stage2-plan-compiler]
             [uniform.safety]
             [uniform.tooling]
             [uniform.standard-library]
@@ -100,3 +101,4 @@
 (clojure.core/require 'uniform.bootstrap-impl.loader)
 (uniform.bootstrap-impl.loader/load-components!
  "uniform/bootstrap_impl/load_order.edn")
+@p15-s23-stage2-plan-compiler-ops
