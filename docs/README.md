@@ -6,6 +6,19 @@ seedless release. It is not part of the 240-document source inventory.
 
 Gravity is a self-hosting, homoiconic, Clojure-inspired language platform for the whole software stack. The central design move is one semantic model with many compilation profiles, not one runtime everywhere.
 
+## User Documentation
+
+The [public Gravity documentation](public/README.md) is written for people
+learning and using the language. It follows a guides-and-reference structure:
+
+- [Getting Started](public/guides/getting-started.md)
+- [Learn Gravity](public/guides/learn-gravity.md)
+- [Language Reference](public/reference/README.md)
+
+The phase documents below remain the implementation contracts. Public
+documentation summarizes those contracts and labels the smaller surface that
+the current executable supports.
+
 ## Phases
 
 - [Phase 0 - Foundation and Thesis](phase-00-foundation-and-thesis/README.md) (10 docs)

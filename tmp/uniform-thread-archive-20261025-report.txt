@@ -1,0 +1,56 @@
+Uniform thread archive review - 2026-10-25 UTC
+
+Project verified by list_projects:
+local-0f706c2482d5a1fb936d381c9698a1ef
+/Users/matt/code/burn2delete/uniform
+
+Archived and verified individually with list_archived_threads:
+Assess SH17 signed comparison gap
+  ID: 01a16a55-1b4d-7e52-987b-67d9306064a5
+  Reason: Completed read-only SH17 assessment found the requested signed comparison already implemented, reported to coordinator, and explicitly deferred without changes; no ongoing implementation responsibility.
+
+Profile and optimize fresh SH06 verification
+  ID: 01a138af-0e24-7033-aba3-37fcf01780c7
+  Reason: Latest substantive outcome explicitly acknowledges PR78 merged and deliverable closed, with no further runs/redesign planned; regression and evidence retained in project artifacts.
+
+Simplify SH-07 development process
+  ID: 01a142cd-eb6d-73f2-ab8b-599bc54b2eba
+  Reason: Completed advisory discussion and project-manager prompt only; active process-removal owner and master now implement newer explicit removal directive. No code or unfinished implementation assigned to this prompt thread.
+
+Optimize incremental Clojure tests
+  ID: 01a07f57-5920-7852-9aa2-39903c7bb07e
+  Reason: One-off B51 indexed binding replay implementation integrated at da8f2071, independently accepted with terminal lifecycle artifact and passing post-merge checks; subsequent SH07 work has current owners.
+
+Analyze bootstrap.clj split plan
+  ID: 01a050de-85db-7ea1-af8a-18537ef59f52
+  Reason: Bootstrap split completed and merged through PR4 at 6fdfe3da; final outcome confirms changes on remote main and preserved history.
+
+Final verification:
+All five archive calls returned archived=true. Each ID was found in the supported local Codex archive listing after its action. All five IDs were absent from a fresh list_threads result afterward.
+No code, schedules, project membership, running work, branches, worktrees, or prior artifacts were directly modified. Only these local review manifests were written.
+
+Important retained:
+- Uniform Coordinator (019f4993-78b9-7573-b154-139d87a127b5): active master and hourly reporting destination.
+- Gravity Progress (019fe1e4-95b1-7310-b92d-6bde92360d0b): protected progress/reference.
+- Inspect Uniform parallel workers (01a17017-4dc2-75fd-b4d8-113d3092e01f): protected current process-removal writer.
+- Fix Uniform blocking limits (01a1714a-ccc3-761e-8983-e6d5e2410016): protected technical-removal owner.
+- Assess roadmap progress (01a02f9c-2e5a-7d70-ba6d-d3519701b13f): active C16 cohort owner adopting accounting removal.
+- Uniform Adversarial Process Review (01a17047-4e39-7013-9490-6feb82746d14): current reviewer, despite idle status.
+- All active SH13, SH15, SH16, SH22, Core and Source owners retained.
+- Close SH-07 Gate H source-origin admission (01a138f7-bfa4-7b90-8a22-5b3c417b2e11): unfinished Effects work; failed recent turns do not establish obsolescence.
+- Unify compiler test architecture (01a059fb-6f49-7b73-bbbe-a396c025281f): six unfinished persistent objectives; no terminal closure.
+- Speed up Gravity iteration (01a16a7f-f964-7df1-9013-190d70423384): eight recent turns have empty final text; ambiguous outcome, retained.
+- Review pure C8 construction architecture (01a16a55-341b-7b70-a8e8-513879564a86): useful current architecture handoff.
+- Explain SH-07 Roadmap Uncertainty (01a1604c-2901-7691-8f99-be767f0a4bcb): completion plan handed off; integration unconfirmed here and useful scope reference.
+- Pinned Optimize incremental Clojure tests (01a031c1-5b88-7d62-8416-26e5da6f1693): broad SH00-SH29 reference, distinct from archived completed successor.
+- Expand roadmap for language safety (01a166d8-6db3-7361-bc54-f8d11e52b760): unique feature research reference; newer removal directive supersedes its budget suggestion.
+- C12 untouched: platform restriction is not an archive reason. C12's exact thread was not exposed by this bounded inventory.
+
+Limit:
+Supported list_threads accepts at most 50 unpinned entries and exposes no pagination/project filter. Reviewed 23 Uniform project entries from the initial supported inventory, including substantive history for historical candidates. No newly exposed Uniform entries appeared after the five archives. This is not an exhaustive inventory of every hidden desktop thread. No unsupported session storage or agent contact was used.
+
+Restoration:
+Coverage follow-up: Fresh maximum listing exposed five additional entries, all unassigned durable scratch threads with projectId=null and no Uniform project association. No additional Uniform candidates appeared. Reviewed supported schemas confirm list_threads accepts only limit (max 50 unpinned plus all pinned), with no cursor, project/search/date filters, or ordering option. read_thread cursors page turns within a known thread only. Archive pagination covers already archived threads only. No further active inventory is exposed by these APIs; no additional archive actions were taken. See the coverageFollowup field in the final manifest and uniform-thread-archive-20261025-coverage.json for exact IDs and API boundary.
+
+Call set_thread_archived with source=codex, hostId=local, the exact threadId above, archived=false.
+Full recoverable inventory, evidence, decisions, action receipts and verification: tmp/uniform-thread-archive-20261025-final.json

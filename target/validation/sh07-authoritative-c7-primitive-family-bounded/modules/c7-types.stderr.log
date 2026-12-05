@@ -1,0 +1,5 @@
+Execution error (ExceptionInfo) at gravity.bootstrap/sh07-core-raise-diagnostic! (bootstrap.clj:30535).
+Gravity checked-core lowering rejected the source
+
+Full report at:
+/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/clojure-17884111177100830846.edn

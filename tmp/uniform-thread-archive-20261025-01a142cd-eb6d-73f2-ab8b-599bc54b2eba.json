@@ -1,0 +1,26 @@
+{
+  "threadId": "01a142cd-eb6d-73f2-ab8b-599bc54b2eba",
+  "at": "2026-10-25T17:14:57.068Z",
+  "action": "archive",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"threadId\":\"01a142cd-eb6d-73f2-ab8b-599bc54b2eba\",\"archived\":true}"
+      }
+    ],
+    "isError": false
+  },
+  "verification": {
+    "id": "01a142cd-eb6d-73f2-ab8b-599bc54b2eba",
+    "kind": "codex",
+    "projectId": null,
+    "hostId": "local",
+    "status": "notLoaded",
+    "cwd": "/Users/matt/code/burn2delete/uniform",
+    "updatedAt": 1792122412,
+    "title": "Simplify SH-07 development process",
+    "summary": "It feels like we have deeply over engineered the language development processes.\n\nWhich has now made SH-07 very difficult to iterate on and continue the language implementation."
+  },
+  "verified": true
+}

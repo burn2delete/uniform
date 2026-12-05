@@ -1,0 +1,37 @@
+{
+  "artifact": "gravity/sh07-source-bound-attestation",
+  "artifact_id": "sha256:689e48e4a588cbe5e39a1f9a8cd385eb9e6d9ef7de35742c16958c404c161e15",
+  "attestation_sha256": "sha256:d9b73260b5f5cad0976191f01fb1ca7d10add335a6c01ed304c6012373234b8f",
+  "authority_scope": "individual-source-bound-derived",
+  "census_hash": "sha256:5579f5f73d7a53ad84317a098541ec00f1bf18d30f8075c7694763f03c29341e",
+  "claims": {
+    "aggregate_authoritative": false,
+    "counts_precommitted": false,
+    "independent_count_oracle": false,
+    "release_authoritative": false,
+    "unsupported": [
+      "exact-authentic-coverage",
+      "aggregate",
+      "release"
+    ]
+  },
+  "decision": "accepted-with-scope",
+  "limitations": [
+    "coverage counts were derived from the verified carrier and were not independently precommitted",
+    "attestation does not establish exact-authentic-coverage, aggregate SH-07 authority, release authority, or seed retirement",
+    "bounded C7 promotion covers only capture-free named monomorphic fixed-arity one-hop function values",
+    "later development-tool commits changed the shared fingerprint after proof completion; this attestation binds exact proof commit 5fe2013 and is not current-context evidence for those later commits"
+  ],
+  "method": "Reviewed source binding, stable checkpoint context, schema-3 proof checks, independent verification, artifact linkage, census integrity/order flags, raw stdout hash, and C7 promotion delta at exact proof commit 5fe2013",
+  "module": "c7-types",
+  "proof_contract_sha256": "sha256:00946ab34e6d1ca07b18d402c42835dfb854332cb8b024c567678be1770953b7",
+  "reviewed_at": "2026-08-07T16:57:59Z",
+  "reviewer": "Codex coordinator /root",
+  "schema": "gravity/sh07-source-bound-attestation-v1",
+  "source": {
+    "byte_count": 176551,
+    "bytes_sha256": "sha256:648c71d18f5b81649a8d6d755e1e73b5ba502d359e3a972e4a9341dff6dee975",
+    "path": "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+  },
+  "stdout_sha256": "sha256:0d8ebdcfaa3f877fcad9ad9549b37a959c8982cd340fa0cdb1cfe43a938a6f8b"
+}

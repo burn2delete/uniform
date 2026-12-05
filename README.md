@@ -4,9 +4,22 @@ This workspace contains the Gravity design document set derived from `/Users/mat
 
 Gravity is a self-hosting, homoiconic, Clojure-inspired language platform for the whole stack. The core design is one semantic model with many compilation profiles, not one runtime everywhere.
 
+## Learn Gravity
+
+New to the language? Start with the public documentation:
+
+- [Getting Started](docs/public/guides/getting-started.md) runs the first
+  program with the current `gravity` command.
+- [Learn Gravity](docs/public/guides/learn-gravity.md) introduces forms,
+  functions, collections, profiles, effects, and capabilities.
+- [Language Reference](docs/public/reference/README.md) documents syntax,
+  evaluation, special forms, and the CLI.
+
 ## Document Set
 
 - [docs/README.md](docs/README.md) is the entry point.
+- [docs/public/README.md](docs/public/README.md) is the public learning and
+  language-reference entry point.
 - [docs/source-concepts.md](docs/source-concepts.md) summarizes the PDF concepts used to write the documents.
 - [docs/document-sequence.md](docs/document-sequence.md) lists the final 240-document sequence.
 - [docs/document-inventory.json](docs/document-inventory.json) is the machine-readable inventory.

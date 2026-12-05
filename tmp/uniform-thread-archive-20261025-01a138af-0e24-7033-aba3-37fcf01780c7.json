@@ -1,0 +1,26 @@
+{
+  "threadId": "01a138af-0e24-7033-aba3-37fcf01780c7",
+  "at": "2026-10-25T17:14:54.171Z",
+  "action": "archive",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"threadId\":\"01a138af-0e24-7033-aba3-37fcf01780c7\",\"archived\":true}"
+      }
+    ],
+    "isError": false
+  },
+  "verification": {
+    "id": "01a138af-0e24-7033-aba3-37fcf01780c7",
+    "kind": "codex",
+    "projectId": null,
+    "hostId": "local",
+    "status": "notLoaded",
+    "cwd": "/Users/matt/code/burn2delete/uniform",
+    "updatedAt": 1792468309,
+    "title": "Profile and optimize fresh SH06 verification",
+    "summary": "Profile and optimize fresh SH06 verification"
+  },
+  "verified": true
+}

@@ -1,0 +1,98 @@
+{
+  "checkedAt": "2026-10-25T17:16:38.168Z",
+  "supportedDiscovery": {
+    "list_threads": {
+      "acceptedParameters": [
+        "limit"
+      ],
+      "maximumUnpinned": 50,
+      "pinned": "all",
+      "pagination": false,
+      "projectFilter": false,
+      "search": false,
+      "dateFilter": false,
+      "sortParameter": false
+    },
+    "read_thread": {
+      "requiresKnownId": true,
+      "cursorScope": "older turns within one known thread; not thread enumeration"
+    },
+    "list_projects": {
+      "enumeratesProjectsOnly": true
+    },
+    "list_archived_threads": {
+      "pagination": true,
+      "scope": "already archived threads only; cannot enumerate additional active candidates"
+    }
+  },
+  "freshCounts": {
+    "pinned": 12,
+    "unpinned": 50,
+    "uniformProjectEntries": 18
+  },
+  "newlyExposed": [
+    {
+      "id": "01a04fb0-fed8-7643-b4d4-3bc0a9eb4022",
+      "kind": "codex",
+      "projectId": null,
+      "hostId": "durable",
+      "status": "idle",
+      "cwd": "/workspace/scratch/1a3755d956c2",
+      "updatedAt": 1788043396,
+      "title": "01a04fb0-fed8-7643-b4d4-3bc0a9eb4022",
+      "summary": null,
+      "isUnread": false
+    },
+    {
+      "id": "01a04f63-0635-73d0-b06e-fbe11f689036",
+      "kind": "codex",
+      "projectId": null,
+      "hostId": "durable",
+      "status": "idle",
+      "cwd": "/workspace/scratch/637af06eaee4",
+      "updatedAt": 1788038286,
+      "title": "01a04f63-0635-73d0-b06e-fbe11f689036",
+      "summary": null,
+      "isUnread": false
+    },
+    {
+      "id": "01a04eb7-0451-7912-b9df-993a9a071013",
+      "kind": "codex",
+      "projectId": null,
+      "hostId": "durable",
+      "status": "idle",
+      "cwd": "/workspace/scratch/cc315a04cb4e",
+      "updatedAt": 1788027014,
+      "title": "01a04eb7-0451-7912-b9df-993a9a071013",
+      "summary": null,
+      "isUnread": false
+    },
+    {
+      "id": "01a04deb-c367-71d0-83fd-342657970036",
+      "kind": "codex",
+      "projectId": null,
+      "hostId": "durable",
+      "status": "idle",
+      "cwd": "/workspace/scratch/247bffee9f95",
+      "updatedAt": 1788013693,
+      "title": "01a04deb-c367-71d0-83fd-342657970036",
+      "summary": null,
+      "isUnread": false
+    },
+    {
+      "id": "01a04c0a-8676-7560-b86b-e0d6d555e03a",
+      "kind": "codex",
+      "projectId": null,
+      "hostId": "durable",
+      "status": "idle",
+      "cwd": "/workspace/scratch/7a6b4ce07250",
+      "updatedAt": 1787982155,
+      "title": "01a04c0a-8676-7560-b86b-e0d6d555e03a",
+      "summary": null,
+      "isUnread": false
+    }
+  ],
+  "additionalUniformCandidates": [],
+  "remainingDecision": "Retain all 18 remaining listed Uniform entries according to manifest decisions. Preserve protected process owner even though projectId is null, plus C12 and any unseen threads. No further archive actions.",
+  "boundary": "Initial inventory contained 23 verified Uniform project entries: 5 archived and 18 retained. Fresh maximum listing after archives exposed five additional entries, each projectId null with non-Uniform scratch cwd; no additional Uniform project candidates. Supported API has no further active enumeration mechanism. Coverage beyond this global window remains unavailable."
+}

@@ -1,0 +1,5 @@
+Execution error (ExceptionInfo) at gravity.bootstrap/sh07-core-request-diagnostic! (bootstrap.clj:30614).
+SH-07 authenticated request exceeded a bound
+
+Full report at:
+/var/folders/3y/hpny2h8j4jn2qwyxxrzm3hb00000gn/T/clojure-17008876901205970337.edn

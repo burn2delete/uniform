@@ -1,0 +1,327 @@
+{
+  "aggregate_authoritative": false,
+  "authority_scope": "individual-existing-runner-outputs-only",
+  "fingerprint_policy_version": 1,
+  "finished_at": "2026-08-08T13:32:50.561129Z",
+  "module_contexts": {
+    "c10-safety": {
+      "files": [
+        {
+          "path": "bootstrap/gravity/src/gravity/compiler/c10_safety_analysis_pipeline.gravity",
+          "sha256": "sha256:2d334872a84394acc636280796e205a74b227327aa3d646d6c19d55210bd4968",
+          "size": 112712
+        }
+      ],
+      "fingerprint_policy_version": 1,
+      "module": "c10-safety",
+      "sha256": "sha256:e1f6bd3659435d7a0725061b7a86f3a53d47c654fbc44ff5a2faff04426e3115",
+      "shared_context_sha256": "sha256:c69623719065a4e66259b2b465498b53fe3a8f09be0830a71f31ccef687360d4"
+    }
+  },
+  "modules": {
+    "c10-safety": {
+      "command": [
+        "clojure",
+        "-J-Xmx8g",
+        "-Sdeps",
+        "{:paths [\"bootstrap/clojure/src\" \"bootstrap/clojure/test\"]}",
+        "-M",
+        "-m",
+        "gravity.self-hosting.sh07-authoritative-runner",
+        "--fresh",
+        "c10-safety"
+      ],
+      "context_stable": true,
+      "elapsed_seconds": 1624.0,
+      "exit_code": 0,
+      "finished_at": "2026-08-08T13:32:45.697339Z",
+      "module_context": {
+        "files": [
+          {
+            "path": "bootstrap/gravity/src/gravity/compiler/c10_safety_analysis_pipeline.gravity",
+            "sha256": "sha256:2d334872a84394acc636280796e205a74b227327aa3d646d6c19d55210bd4968",
+            "size": 112712
+          }
+        ],
+        "fingerprint_policy_version": 1,
+        "module": "c10-safety",
+        "sha256": "sha256:e1f6bd3659435d7a0725061b7a86f3a53d47c654fbc44ff5a2faff04426e3115",
+        "shared_context_sha256": "sha256:c69623719065a4e66259b2b465498b53fe3a8f09be0830a71f31ccef687360d4"
+      },
+      "module_context_fingerprint": "sha256:e1f6bd3659435d7a0725061b7a86f3a53d47c654fbc44ff5a2faff04426e3115",
+      "output_contract_checked": true,
+      "proof_contract_sha256": "sha256:76031a2a67447018e1699f0cdbf5a19806bf5815cc09297e5106f2d609d1ce45",
+      "raw_child_exit_code": 0,
+      "shared_context_fingerprint_after": "sha256:c69623719065a4e66259b2b465498b53fe3a8f09be0830a71f31ccef687360d4",
+      "stale_modules": [],
+      "state": "passed",
+      "stderr_path": "modules/c10-safety.stderr.log",
+      "stderr_sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_path": "modules/c10-safety.stdout.log",
+      "stdout_sha256": "sha256:c83080e32c5173edad30f08d85abbee622d624252783d2385fd7b2df4f96288b",
+      "timed_out": false
+    }
+  },
+  "resumed_modules": [],
+  "schema": "gravity/sh07-authoritative-module-checkpoints-v2",
+  "selected_modules": [
+    "c10-safety"
+  ],
+  "shared_context": {
+    "authoritative_module_catalog": {
+      "authenticated-envelope": "bootstrap/gravity/src/gravity/compiler/authenticated_envelope.gravity",
+      "b1-backend-interface": "bootstrap/gravity/src/gravity/backend/b1_backend_interface_specification.gravity",
+      "b10-workflow": "bootstrap/gravity/src/gravity/backend/b10_workflow_graph_backend_design.gravity",
+      "b11-query": "bootstrap/gravity/src/gravity/backend/b11_query_relational_backend_design.gravity",
+      "b12-mobile": "bootstrap/gravity/src/gravity/backend/b12_mobile_backend_design.gravity",
+      "b2-c": "bootstrap/gravity/src/gravity/backend/b2_c_backend_design.gravity",
+      "b3-llvm": "bootstrap/gravity/src/gravity/backend/b3_llvm_backend_design.gravity",
+      "b4-wasm": "bootstrap/gravity/src/gravity/backend/b4_wasm_backend_design.gravity",
+      "b5-jvm": "bootstrap/gravity/src/gravity/backend/b5_jvm_backend_design.gravity",
+      "b6-javascript-typescript": "bootstrap/gravity/src/gravity/backend/b6_javascript_typescript_backend_design.gravity",
+      "b7-mlir": "bootstrap/gravity/src/gravity/backend/b7_mlir_backend_design.gravity",
+      "b8-gpu": "bootstrap/gravity/src/gravity/backend/b8_gpu_backend_design.gravity",
+      "b9-hdl": "bootstrap/gravity/src/gravity/backend/b9_hdl_backend_design.gravity",
+      "c10-safety": "bootstrap/gravity/src/gravity/compiler/c10_safety_analysis_pipeline.gravity",
+      "c11-mir": "bootstrap/gravity/src/gravity/compiler/c11_mir_specification.gravity",
+      "c12-domain-ir": "bootstrap/gravity/src/gravity/compiler/c12_domain_ir_architecture.gravity",
+      "c13-mir-optimization": "bootstrap/gravity/src/gravity/compiler/c13_mir_optimization_passes.gravity",
+      "c14-target-lowering": "bootstrap/gravity/src/gravity/compiler/c14_target_lowering_architecture.gravity",
+      "c15-diagnostics": "bootstrap/gravity/src/gravity/compiler/c15_compiler_diagnostics.gravity",
+      "c16-incremental": "bootstrap/gravity/src/gravity/compiler/c16_incremental_compilation_design.gravity",
+      "c17-plugin": "bootstrap/gravity/src/gravity/compiler/c17_compiler_plugin_pass_api.gravity",
+      "c18-verification": "bootstrap/gravity/src/gravity/compiler/c18_compiler_verification_pass_correctness.gravity",
+      "c3-compat": "bootstrap/gravity/src/gravity/compiler/c3_syntax_object_model.gravity",
+      "c4-compat": "bootstrap/gravity/src/gravity/compiler/c4_macro_expansion_engine.gravity",
+      "c5-compat": "bootstrap/gravity/src/gravity/compiler/c5_name_resolution_namespace_analyzer.gravity",
+      "c6-c10-pipeline": "bootstrap/gravity/src/gravity/compiler/c6_c10_checked_core_pipeline.gravity",
+      "c6-call-arity": "bootstrap/gravity/src/gravity/compiler/c6_call_arity_legality.gravity",
+      "c6-core": "bootstrap/gravity/src/gravity/compiler/c6_core_lowering_engine.gravity",
+      "c7-types": "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity",
+      "c8-effects": "bootstrap/gravity/src/gravity/compiler/c8_effect_checker_engine.gravity",
+      "c9-ownership": "bootstrap/gravity/src/gravity/compiler/c9_ownership_checker_engine.gravity",
+      "checked-core": "bootstrap/gravity/src/gravity/checked_core.gravity",
+      "diagnostics": "bootstrap/gravity/src/gravity/bootstrap/diagnostics.gravity",
+      "l1-c2-surface-reader": "bootstrap/gravity/src/gravity/compiler/l1_c2_surface_syntax_reader.gravity",
+      "l2-core": "bootstrap/gravity/src/gravity/compiler/l2_core_language_semantics.gravity",
+      "macro": "bootstrap/gravity/src/gravity/macro.gravity",
+      "reader": "bootstrap/gravity/src/gravity/bootstrap/reader.gravity",
+      "resolution": "bootstrap/gravity/src/gravity/resolution.gravity",
+      "sh21-meta": "bootstrap/gravity/src/gravity/self_hosting/meta_compiler_legality.gravity",
+      "sh22-standard-library": "bootstrap/gravity/src/gravity/stdlib/self_hosting_core.gravity",
+      "sh23-package-build": "bootstrap/gravity/src/gravity/self_hosting/hermetic_package_build.gravity",
+      "syntax": "bootstrap/gravity/src/gravity/bootstrap/syntax.gravity"
+    },
+    "command": [
+      "clojure",
+      "-J-Xmx8g",
+      "-Sdeps",
+      "{:paths [\"bootstrap/clojure/src\" \"bootstrap/clojure/test\"]}",
+      "-M",
+      "-m",
+      "gravity.self-hosting.sh07-authoritative-runner"
+    ],
+    "environment": {
+      "CLJ_CONFIG": null,
+      "CLJ_JVM_OPTS": null,
+      "JAVA_HOME": null,
+      "JAVA_OPTS": null,
+      "JAVA_TOOL_OPTIONS": null,
+      "JDK_JAVA_OPTIONS": null,
+      "_JAVA_OPTIONS": null
+    },
+    "files": [
+      {
+        "path": "bootstrap/clojure/src/gravity/bootstrap.clj",
+        "sha256": "sha256:fde95dbe967726a4350cceaffd4d42bfd1549dd97d498b713062538d1fb70f47",
+        "size": 7990385
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/cli.clj",
+        "sha256": "sha256:1d6cb286b8122409bb551a60f518c664904fa7acbb449496024ea2243b97053e",
+        "size": 3828
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/darwin_publication.clj",
+        "sha256": "sha256:bbd02ed38f221d76f3196484ff3cbf594854e2de3765ac5f2945e4b95b6d339b",
+        "size": 68821
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/diagnostics.clj",
+        "sha256": "sha256:3192c25407f204fe059fa2360b6025702ec6fb80385f61b7a49434362e9761dd",
+        "size": 1525
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/digest.clj",
+        "sha256": "sha256:4d82d490a93b996c4a3f50876fb3be27ab655e98b2820d42b8b7464494c4fe44",
+        "size": 2349
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/source_span.clj",
+        "sha256": "sha256:6d9ea061b4ee7a05e064e7a96b58cd5a6eb2974266fdaa6d58a83e00f47caaf7",
+        "size": 5173
+      },
+      {
+        "path": "bootstrap/clojure/src/gravity/source_unit.clj",
+        "sha256": "sha256:3261af8ce7bbd8d6d2e6b6e3d67ff1b374c04e8542c2976693823806a76a1532",
+        "size": 2867
+      },
+      {
+        "path": "bootstrap/clojure/test/gravity/self_hosting/sh07_authoritative_runner.clj",
+        "sha256": "sha256:938f11cf1742def01ad89294d9ff3400112d87ed3db1c7e7f81510cb9fdf1676",
+        "size": 33872
+      },
+      {
+        "path": "bootstrap/clojure/test/gravity/self_hosting/sh07_proof_contract.edn",
+        "sha256": "sha256:76031a2a67447018e1699f0cdbf5a19806bf5815cc09297e5106f2d609d1ce45",
+        "size": 23407
+      },
+      {
+        "path": "bootstrap/gravity/p15_s23/compiler.gravity",
+        "sha256": "sha256:f0c5f30518dc8ddb9979bea3344b6b29c512a9a325e6c496bbe6be29ef55a673",
+        "size": 116505
+      },
+      {
+        "path": "bootstrap/gravity/p15_s23/emitter.gravity",
+        "sha256": "sha256:3543311198f6bfe43fc2c9d33b9ccddf575789e286df4576cf31fb77836130e7",
+        "size": 20377
+      },
+      {
+        "path": "bootstrap/gravity/src/gravity/checked_core.gravity",
+        "sha256": "sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092",
+        "size": 444325
+      },
+      {
+        "path": "bootstrap/gravity/src/gravity/macro.gravity",
+        "sha256": "sha256:19fe589efb27228b8788347439381b61c907a7b6a562a2a3ac3f7256ae77e549",
+        "size": 56488
+      },
+      {
+        "path": "bootstrap/gravity/src/gravity/resolution.gravity",
+        "sha256": "sha256:001ef59741f17b98b37ee5bdb21e698cb1e6e56ce76c5f5fdd5f1fc9a4caeb56",
+        "size": 77209
+      },
+      {
+        "path": "deps.edn",
+        "sha256": "sha256:de722e9adb99127c43e425c30b992b949ab1510877c568bffc1645f565686255",
+        "size": 557
+      },
+      {
+        "path": "tools/run_sh07_authoritative_modules.py",
+        "sha256": "sha256:b58f435e012c8a1ca0ab06fd6d05607919b006e8e5a5703af9eca42846f13efc",
+        "size": 79437
+      }
+    ],
+    "fingerprint_policy_version": 1,
+    "resolved_executable": "/opt/homebrew/bin/clojure",
+    "resolved_executable_sha256": "sha256:f34c032deb6ac70ee2c9d38c5409fc6850b810cb2d3342397c47c0890ea50673",
+    "runtime": {
+      "architecture": "arm64",
+      "clojure_classpath": {
+        "command": [
+          "clojure",
+          "-Spath"
+        ],
+        "complete": true,
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "bootstrap/clojure/src:/Users/matt/.m2/repository/org/clojure/clojure/1.12.5/clojure-1.12.5.jar:/Users/matt/.m2/repository/org/clojure/core.specs.alpha/0.4.74/core.specs.alpha-0.4.74.jar:/Users/matt/.m2/repository/org/clojure/spec.alpha/0.5.238/spec.alpha-0.5.238.jar\n"
+      },
+      "clojure_classpath_entries": [
+        {
+          "kind": "file",
+          "path": "/Users/matt/.m2/repository/org/clojure/clojure/1.12.5/clojure-1.12.5.jar",
+          "sha256": "sha256:dfdee131460216a84fef22e537bb0d0579965f8f70338d748323dff26f8e5a8b",
+          "size": 4228300
+        },
+        {
+          "kind": "file",
+          "path": "/Users/matt/.m2/repository/org/clojure/core.specs.alpha/0.4.74/core.specs.alpha-0.4.74.jar",
+          "sha256": "sha256:eb73ac08cf49ba840c88ba67beef11336ca554333d9408808d78946e0feb9ddb",
+          "size": 4306
+        },
+        {
+          "kind": "file",
+          "path": "/Users/matt/.m2/repository/org/clojure/spec.alpha/0.5.238/spec.alpha-0.5.238.jar",
+          "sha256": "sha256:94cd99b6ea639641f37af4860a643b6ed399ee5a8be5d717cff0b663c8d75077",
+          "size": 636643
+        },
+        {
+          "files": [],
+          "kind": "root-contained-directory",
+          "path": "/Users/matt/code/burn2delete/uniform/bootstrap/clojure/src"
+        }
+      ],
+      "clojure_classpath_errors": [],
+      "clojure_config_files": [
+        {
+          "path": "/opt/homebrew/Cellar/clojure/1.12.5.1654/deps.edn",
+          "sha256": "sha256:9052b75b2610b3683c93795ba08134cf07631f210a20e0b7fc73d51d153d4f4f"
+        },
+        {
+          "path": "/Users/matt/.clojure/deps.edn",
+          "sha256": "sha256:83b067294f04c8012b026416d7a8135feab7be25a979f8393652338abbac461d"
+        },
+        {
+          "path": "/Users/matt/code/burn2delete/uniform/deps.edn",
+          "sha256": "sha256:de722e9adb99127c43e425c30b992b949ab1510877c568bffc1645f565686255"
+        }
+      ],
+      "clojure_sdescribe": {
+        "command": [
+          "clojure",
+          "-Sdescribe"
+        ],
+        "complete": true,
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "{:version \"1.12.5.1654\"\n :config-files [\"/opt/homebrew/Cellar/clojure/1.12.5.1654/deps.edn\" \"/Users/matt/.clojure/deps.edn\" \"deps.edn\" ]\n :config-user \"/Users/matt/.clojure/deps.edn\"\n :config-project \"deps.edn\"\n :install-dir \"/opt/homebrew/Cellar/clojure/1.12.5.1654\"\n :config-dir \"/Users/matt/.clojure\"\n :cache-dir \".cpcache\"\n :force false\n :repro false\n :main-aliases \"\"\n :repl-aliases \"\"}\n"
+      },
+      "complete": true,
+      "java_path": "/opt/homebrew/Cellar/openjdk/26.0.1/libexec/openjdk.jdk/Contents/Home/bin/java",
+      "java_sha256": "sha256:2579f3ee229a109fbcfb4c61f2b31091a70ad66968a078f725f6b4dd46f9668f",
+      "java_version": {
+        "command": [
+          "/opt/homebrew/Cellar/openjdk/26.0.1/libexec/openjdk.jdk/Contents/Home/bin/java",
+          "-version"
+        ],
+        "complete": true,
+        "exit_code": 0,
+        "stderr": "openjdk version \"26.0.1\" 2026-04-21\nOpenJDK Runtime Environment Homebrew (build 26.0.1)\nOpenJDK 64-Bit Server VM Homebrew (build 26.0.1, mixed mode, sharing)\n",
+        "stdout": ""
+      },
+      "operating_system": "Darwin",
+      "operating_system_release": "25.5.0",
+      "required": true
+    },
+    "sha256": "sha256:c69623719065a4e66259b2b465498b53fe3a8f09be0830a71f31ccef687360d4",
+    "tool_version": 3
+  },
+  "shared_context_fingerprint": "sha256:c69623719065a4e66259b2b465498b53fe3a8f09be0830a71f31ccef687360d4",
+  "source_contracts": {
+    "c10-safety": {
+      "source_byte_count": 112712,
+      "source_bytes_sha256": "sha256:2d334872a84394acc636280796e205a74b227327aa3d646d6c19d55210bd4968",
+      "source_path": "bootstrap/gravity/src/gravity/compiler/c10_safety_analysis_pipeline.gravity"
+    },
+    "c7-types": {
+      "source_byte_count": 210220,
+      "source_bytes_sha256": "sha256:78a100be4fff12d3f4225e1eb4ef305188ee7227c7c087c3ef35d154fe88dab4",
+      "source_path": "bootstrap/gravity/src/gravity/compiler/c7_type_checker_engine.gravity"
+    },
+    "c8-effects": {
+      "source_byte_count": 82797,
+      "source_bytes_sha256": "sha256:de3fb80e14336cadacf710a0b2fef33b19efab0728d5ca08e7a25c72df7afe16",
+      "source_path": "bootstrap/gravity/src/gravity/compiler/c8_effect_checker_engine.gravity"
+    },
+    "c9-ownership": {
+      "source_byte_count": 71132,
+      "source_bytes_sha256": "sha256:4f26a5ca5fdd7755016f332fc5c795f84a98b83b76cef79806b8021807897fcd",
+      "source_path": "bootstrap/gravity/src/gravity/compiler/c9_ownership_checker_engine.gravity"
+    }
+  },
+  "started_at": "2026-08-08T08:19:35.745454Z",
+  "state": "completed",
+  "tool_version": 3,
+  "updated_at": "2026-08-08T13:32:50.561146Z"
+}
