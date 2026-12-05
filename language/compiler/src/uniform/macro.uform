@@ -85,11 +85,7 @@
    :stops [:macro-expansion :name-resolution :analysis]})
 
 (defn sh05-exact-keys? [value expected]
-  (if (map? value)
-    (if (= (count value) (count expected))
-      (= (set (keys value)) expected)
-      false)
-    false))
+  (exact-keyword-keys? value expected))
 
 (defn sh05-vector-contains? [values value]
   (loop [remaining values]
@@ -115,28 +111,11 @@
         (recur (rest remaining))
         (first remaining)))))
 
-(defn sh05-lowercase-hex? [characters]
-  (loop [remaining characters]
-    (if (= (count remaining) 0)
-      true
-      (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
-                       \a \b \c \d \e \f}
-                     (first remaining))
-        (recur (rest remaining))
-        false))))
-
 (defn sh05-sha256-id? [value]
-  (if (string? value)
-    (if (= (count value) 71)
-      (let [characters (vec value)]
-        (if (= (subvec characters 0 7) [\s \h \a \2 \5 \6 \:])
-          (sh05-lowercase-hex? (subvec characters 7 71))
-          false))
-      false)
-    false))
+  (sha256-id? value))
 
 (defn sh05-digest-reference? [value ordinal]
-  (if (sh05-exact-keys? value #{:digest-ref})
+  (if (exact-keyword-keys? value #{:digest-ref})
     (= (get value :digest-ref) ordinal)
     false))
 
@@ -147,35 +126,35 @@
       (recur (get current (first remaining)) (rest remaining)))))
 
 (defn sh05-request-exact? [request]
-  (if (sh05-exact-keys?
+  (if (exact-keyword-keys?
        request
        #{:artifact :schema-version :call :context :policy :provenance
          :reader-binding :reader-source-revision
          :reader-semantic-binding-id :source-revision-id})
-    (if (sh05-exact-keys?
+    (if (exact-keyword-keys?
          (get request :call)
          #{:macro-name :macro-version :call-site-syntax-id
            :definition-syntax-id :name-syntax-id
            :parameter-vector-syntax-id :body-syntax-ids
            :semantic-call-span :metadata :hygiene :origin-chain
            :call-site-span :definition-span})
-      (if (sh05-exact-keys?
+      (if (exact-keyword-keys?
            (get request :context)
            #{:phase :profile :target :macro-environment-id
              :build-policy-id :trace-replay-id})
-        (if (sh05-exact-keys?
+        (if (exact-keyword-keys?
              (get request :policy)
              #{:macro-return-kind :requested-build-effects :declared-build-effects
                :granted-build-effects :requested-capabilities
                :granted-capabilities :hidden-captures :capture-policy
                :generated-unsafe? :unsafe-declared? :allowed-profiles
                :generated-profile :recorded-trace-replay-id})
-          (if (sh05-exact-keys?
+          (if (exact-keyword-keys?
                (get request :provenance) #{:actual-source-path})
-            (if (sh05-exact-keys?
+            (if (exact-keyword-keys?
                  (sh05-path-get request [:call :hygiene])
                  #{:marks :lexical-scopes})
-              (if (sh05-exact-keys?
+              (if (exact-keyword-keys?
                    (get request :reader-binding)
                    #{:artifact :schema-version :semantic-source-id
                      :semantic-binding-id :source-bytes-hash
@@ -184,7 +163,7 @@
                      :deferment-records-id :extension-records-id
                      :reader-result-id :c2-artifact-id
                      :authenticated-envelope-id :source-revision-id})
-                (sh05-exact-keys?
+                (exact-keyword-keys?
                  (get request :reader-source-revision)
                  #{:artifact :schema-version :revision-id :owner
                    :source-language :logical-source-path
@@ -778,7 +757,7 @@
       (sh05-rejected-result request rule))))
 
 (defn sh05-template-result-shape? [result]
-  (if (sh05-exact-keys?
+  (if (exact-keyword-keys?
        result
        #{:artifact :schema-version :status :expansion-template
          :digest-requests :diagnostics :containment
@@ -803,47 +782,47 @@
         origin-entry (sh05-path-get expansion
                                     [:generated-origin-source-map 0])
         origin (get origin-entry :origin)]
-    (if (sh05-exact-keys?
+    (if (exact-keyword-keys?
          trace
          #{:artifact :schema-version :step :macro :macro-version
            :definition-span :call-site-span :input-syntax-ids
            :output-syntax-ids :hygiene :build-effects :capabilities
            :safety :profile-check :trace-replay-id :diagnostics})
-      (if (sh05-exact-keys?
+      (if (exact-keyword-keys?
            hygiene
            #{:artifact :mode :introduced-marks :introduced-identifiers
              :preserved-call-site-marks :preserved-lexical-scopes
              :captures :hidden-captures})
         (if (= (get trace :hygiene) hygiene)
-          (if (sh05-exact-keys?
+          (if (exact-keyword-keys?
                metadata
                #{:input-syntax-id :output-syntax-id
                  :operation :metadata})
-            (if (sh05-exact-keys?
+            (if (exact-keyword-keys?
                  origin-entry #{:output-syntax-id :origin})
-              (if (sh05-exact-keys?
+              (if (exact-keyword-keys?
                    origin
                    #{:kind :producer :inputs :definition-span
                      :call-site-span :generated-span :reason
                      :build-effects})
-                (if (sh05-exact-keys?
+                (if (exact-keyword-keys?
                      (get origin :producer)
                      #{:kind :name :version :definition-syntax-id})
-                  (if (sh05-exact-keys?
+                  (if (exact-keyword-keys?
                        (get origin :generated-span)
                        #{:kind :producer :call-site-syntax-id :ordinal})
-                    (if (sh05-exact-keys?
+                    (if (exact-keyword-keys?
                          (get expansion :build-effect-log)
                          #{:requested :declared :granted :events :status})
-                      (if (sh05-exact-keys?
+                      (if (exact-keyword-keys?
                            (get expansion :capability-check)
                            #{:requested :granted :status})
-                        (if (sh05-exact-keys?
+                        (if (exact-keyword-keys?
                              (get expansion :semantic-binding)
                              #{:reader-semantic-binding-id
                                :source-revision-id :macro-environment-id
                                :build-policy-id})
-                          (sh05-exact-keys?
+                          (exact-keyword-keys?
                            (get expansion :provenance)
                            #{:actual-source-path :call-site-span
                              :definition-span :input-origin-chain
@@ -862,7 +841,7 @@
 
 (defn sh05-expansion-template-shape? [expansion]
   (if (map? expansion)
-    (if (sh05-exact-keys?
+    (if (exact-keyword-keys?
          expansion
          #{:artifact :schema-version :artifact-id :identity-preimage
            :provenance-binding-id :status :macro :macro-version
@@ -1107,11 +1086,11 @@
 
 (defn sh05-digest-requests-exact? [digest-requests]
   (if (= (count digest-requests) 2)
-    (if (sh05-exact-keys?
+    (if (exact-keyword-keys?
          (first digest-requests) #{:ordinal :purpose :preimage})
-      (if (sh05-exact-keys?
+      (if (exact-keyword-keys?
            (second digest-requests) #{:ordinal :purpose :preimage})
-        (sh05-exact-keys?
+        (exact-keyword-keys?
          (get (second digest-requests) :preimage)
          #{:domain :semantic-artifact-id :provenance})
         false)

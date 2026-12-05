@@ -83,11 +83,7 @@
    :stops [:macro-expansion :name-resolution :analysis]})
 
 (defn c3-exact-keys? [value expected]
-  (if (map? value)
-    (if (= (count value) (count expected))
-      (= (set (keys value)) expected)
-      false)
-    false))
+  (exact-keyword-keys? value expected))
 
 (defn c3-vector-contains? [values value]
   (loop [remaining values]
@@ -126,33 +122,16 @@
 (defn c3-either? [left right]
   (if left true (if right true false)))
 
-(defn c3-lowercase-hex? [characters]
-  (loop [remaining characters]
-    (if (= (count remaining) 0)
-      true
-      (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
-                       \a \b \c \d \e \f}
-                     (first remaining))
-        (recur (rest remaining))
-        false))))
-
 (defn c3-sha256-id? [value]
-  (if (string? value)
-    (if (= (count value) 71)
-      (let [characters (vec value)]
-        (if (= (subvec characters 0 7) [\s \h \a \2 \5 \6 \:])
-          (c3-lowercase-hex? (subvec characters 7 71))
-          false))
-      false)
-    false))
+  (sha256-id? value))
 
 (defn c3-digest-reference? [value ordinal]
-  (if (c3-exact-keys? value #{:digest-ref})
+  (if (exact-keyword-keys? value #{:digest-ref})
     (= (get value :digest-ref) ordinal)
     false))
 
 (defn c3-reader-source-revision? [revision]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        revision
        #{:artifact :schema-version :revision-id :owner :source-language
          :logical-source-path :source-content-hash :source-byte-count
@@ -217,7 +196,7 @@
     false))
 
 (defn c3-reader-binding? [binding]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        binding
        #{:artifact :schema-version :semantic-source-id
          :semantic-binding-id
@@ -305,7 +284,7 @@
     false))
 
 (defn c3-source-span? [span]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        span
        #{:source :file :byte-start :byte-end :scalar-start :scalar-end
          :line-start :column-start :line-end :column-end})
@@ -345,7 +324,7 @@
     false))
 
 (defn c3-generated-span? [span]
-  (if (c3-exact-keys? span #{:kind :producer-id :ordinal})
+  (if (exact-keyword-keys? span #{:kind :producer-id :ordinal})
     (if (= (get span :kind) :generated)
       (if (c3-sha256-id? (get span :producer-id))
         (c3-nonnegative-integer? (get span :ordinal))
@@ -371,7 +350,7 @@
     span))
 
 (defn c3-source-record? [source]
-  (if (c3-exact-keys? source #{:source-id :form-id :token-range})
+  (if (exact-keyword-keys? source #{:source-id :form-id :token-range})
     (if (c3-sha256-id? (get source :source-id))
       (if (= (get source :form-id) nil)
         false
@@ -380,7 +359,7 @@
     false))
 
 (defn c3-namespace-context? [context]
-  (if (c3-exact-keys? context #{:current :aliases :imports})
+  (if (exact-keyword-keys? context #{:current :aliases :imports})
     (if (= (symbol? (get context :current)) false)
       false
       (if (map? (get context :aliases))
@@ -414,11 +393,12 @@
         false))))
 
 (defn c3-renames-valid? [renames introduced]
-  (loop [remaining (keys renames)]
+  (loop [remaining (native-map-entry-list renames)]
     (if (= (count remaining) 0)
       true
-      (let [source-name (first remaining)
-            target-name (get renames source-name)]
+      (let [entry (native-first-datum remaining)
+            source-name (native-first-datum entry)
+            target-name (native-first-datum (native-rest-list entry))]
         (if (symbol? source-name)
           (if (symbol? target-name)
             (if (c3-vector-contains? introduced target-name)
@@ -428,7 +408,7 @@
           false)))))
 
 (defn c3-capture-record? [capture]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        capture
        #{:identifier :macro-api :call-site-namespace
          :intentional? :authority-bearing? :policy-result})
@@ -473,7 +453,7 @@
     false))
 
 (defn c3-hygiene-context? [hygiene]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        hygiene
        #{:marks :lexical-scopes :renames :introduced-identifiers
          :captures :macro-definition-namespace
@@ -527,7 +507,7 @@
     false))
 
 (defn c3-origin-producer? [producer]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        producer #{:kind :name :identity :source-id :generated-form-id})
     (if (contains? #{:reader :macro :compiler-pass :provider :tool}
                    (get producer :kind))
@@ -544,7 +524,7 @@
     false))
 
 (defn c3-origin-entry? [origin]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        origin
        #{:kind :span :producer :producer-version :input-syntax-ids
          :generation-reason :build-effects})
@@ -597,7 +577,7 @@
     false))
 
 (defn c3-fact-record? [fact]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        fact #{:producer-stage :fact-kind :value :version :invalidated-by})
     (if (= (get fact :producer-stage) nil)
       false
@@ -626,24 +606,25 @@
              kind))
 
 (defn c3-form-record? [form]
-  (if (c3-exact-keys? form #{:kind :value :raw})
+  (if (exact-keyword-keys? form #{:kind :value :raw})
     (if (c3-form-kind? (get form :kind))
       (string? (get form :raw))
       false)
     false))
 
-(defn c3-metadata-keys-valid? [metadata-keys]
-  (loop [remaining metadata-keys]
+(defn c3-metadata-keys-valid? [metadata-entries]
+  (loop [remaining metadata-entries]
     (if (= (count remaining) 0)
       true
-      (let [key (first remaining)]
+      (let [entry (native-first-datum remaining)
+            key (native-first-datum entry)]
         (if (c3-either? (keyword? key) (symbol? key))
           (recur (rest remaining))
           false)))))
 
 (defn c3-metadata-valid? [metadata]
   (if (map? metadata)
-    (c3-metadata-keys-valid? (keys metadata))
+    (c3-metadata-keys-valid? (native-map-entry-list metadata))
     false))
 
 (defn c3-descriptor-reader-binding? [descriptor]
@@ -689,7 +670,7 @@
    :form-id (get (get descriptor :source) :form-id)})
 
 (defn c3-build-descriptor? [descriptor]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        descriptor
        #{:form :span :source :namespace :phase :profile
          :metadata :hygiene :origin :facts :version
@@ -729,7 +710,7 @@
    :generated-form-id (get producer :generated-form-id)})
 
 (defn c3-generated-producer-input? [producer]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        producer
        #{:kind :name :identity :source-id :generated-form-id :version})
     (if (= (get producer :version) nil)
@@ -958,7 +939,7 @@
             :syntax-id (get syntax :syntax-id))))
 
 (defn c3-syntax-template-shape? [syntax]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        syntax
        #{:artifact :schema-version :syntax-id :form :span :source
          :namespace :phase :profile :metadata :hygiene :origin :facts
@@ -969,7 +950,7 @@
         (if (c3-either? (c3-sha256-id? (get syntax :syntax-id))
                         (c3-digest-reference? (get syntax :syntax-id) 1))
           (if (c3-both?
-               (c3-exact-keys? (get syntax :span) #{:primary :all})
+               (exact-keyword-keys? (get syntax :span) #{:primary :all})
                (= (get (get syntax :span) :all)
                   [(get (get syntax :span) :primary)]))
             (if (c3-form-record? (get syntax :form))
@@ -1399,7 +1380,7 @@
       (c3-graph-rejected {} "C3-SHAPE" :syntax-vector-required 0)))
 
 (defn c3-resolved-product-report [product reader-binding revision]
-  (if (c3-exact-keys?
+  (if (exact-keyword-keys?
        product #{:syntax-object :digest-requests :resolved-digests})
     (c3-syntax-verify-resolved
      (get product :syntax-object)

@@ -84,11 +84,7 @@
            :core-lowering :target-lowering]})
 
 (defn sh06-exact-keys? [value expected]
-  (if (map? value)
-    (if (= (count value) (count expected))
-      (= (set (keys value)) expected)
-      false)
-    false))
+  (exact-keyword-keys? value expected))
 
 (defn sh06-vector-contains? [values value]
   (loop [remaining values]
@@ -114,27 +110,11 @@
         false
         (recur (rest remaining) (conj observed (first remaining)))))))
 
-(defn sh06-lowercase-hex? [characters]
-  (loop [remaining characters]
-    (if (= (count remaining) 0)
-      true
-      (if (contains? #{\0 \1 \2 \3 \4 \5 \6 \7 \8 \9
-                       \a \b \c \d \e \f}
-                     (first remaining))
-        (recur (rest remaining))
-        false))))
-
 (defn sh06-sha256-id? [value]
-  (if (string? value)
-    (if (= (count value) 71)
-      (if (= (subvec (vec value) 0 7) [\s \h \a \2 \5 \6 \:])
-        (sh06-lowercase-hex? (subvec (vec value) 7 71))
-        false)
-      false)
-    false))
+  (sha256-id? value))
 
 (defn sh06-digest-reference? [value ordinal]
-  (if (sh06-exact-keys? value #{:digest-ref})
+  (if (exact-keyword-keys? value #{:digest-ref})
     (= (get value :digest-ref) ordinal)
     false))
 
@@ -145,7 +125,7 @@
       (recur (get current (first remaining)) (rest remaining)))))
 
 (defn sh06-module-shape? [module]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        module
        #{:namespace :package :profile :target :safety :effects
          :capabilities :exports :source-revision-id :c4-artifact-id})
@@ -161,7 +141,7 @@
     false))
 
 (defn sh06-definition-shape? [definition]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        definition
        #{:name :kind :namespace :package :binding-class
          :visibility :profile-set :target-set :type-ref
@@ -173,14 +153,14 @@
     false))
 
 (defn sh06-import-shape? [dependency]
-  (sh06-exact-keys?
+  (exact-keyword-keys?
    dependency
    #{:namespace :alias :kind :profile :targets :visibility :refer
      :effects :capabilities :safety :boundary :semantic-span
      :source-span :dependency-artifact-id :foreign-record-complete?}))
 
 (defn sh06-local-shape? [binding]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        binding
        #{:name :kind :semantic-span :source-span :binding-syntax-id
          :allow-shadow?})
@@ -198,7 +178,7 @@
     false))
 
 (defn sh06-scope-shape? [scope]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        scope
        #{:scope-id :parent-scope-id :owner-syntax-id :bindings})
     (if (sh06-sha256-id? (get scope :scope-id))
@@ -220,7 +200,7 @@
     false))
 
 (defn sh06-reference-shape? [reference]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        reference
        #{:syntax-id :symbol :qualifier :name :position
          :scope-chain :semantic-span :source-span})
@@ -232,11 +212,11 @@
     false))
 
 (defn sh06-edge-shape? [edge]
-  (sh06-exact-keys? edge #{:from :to :kind :boundary :semantic-span
+  (exact-keyword-keys? edge #{:from :to :kind :boundary :semantic-span
                            :source-span}))
 
 (defn sh06-request-shape? [request]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        request
        #{:artifact :schema-version :module :definitions :imports
          :import-bindings
@@ -252,12 +232,12 @@
                 (if (vector? (get request :lexical-scopes))
                   (if (vector? (get request :references))
                     (if (vector? (get request :dependency-edges))
-                      (if (sh06-exact-keys?
+                      (if (exact-keyword-keys?
                            (get request :macro-expansion-binding)
                            #{:artifact :schema-version :c4-artifact-id
                              :source-revision-id :macro-result-id
                              :authenticated-envelope-id})
-                        (sh06-exact-keys?
+                        (exact-keyword-keys?
                          (get request :provenance) #{:actual-source-path})
                         false)
                       false)
@@ -1492,8 +1472,8 @@
   (let [ids (sh06-module-dependency-ids (get analysis :dependency-records))
         inputs (get analysis :incremental-invalidation-inputs)
         fields #{:source-revision-id :c4-artifact-id :macro-result-id :binding-ids}]
-    (if (= (count ids) 0) (sh06-exact-keys? inputs fields)
-      (if (sh06-exact-keys? inputs (conj fields :module-artifact-ids))
+    (if (= (count ids) 0) (exact-keyword-keys? inputs fields)
+      (if (exact-keyword-keys? inputs (conj fields :module-artifact-ids))
         (= ids (get inputs :module-artifact-ids)) false))))
 
 (defn sh06-module-binding [premise definition]
@@ -1522,7 +1502,7 @@
         request (get premise :request)
         expected (if (= :uniform/sh06-ordinary-module-resolution-request (get request :artifact))
                    (sh06-build-resolution-template request) {})]
-    (if (sh06-exact-keys? premise #{:artifact-id :analysis :definitions :request :raw-analysis :digest-requests :resolved-digests})
+    (if (exact-keyword-keys? premise #{:artifact-id :analysis :definitions :request :raw-analysis :digest-requests :resolved-digests})
       (if (if (= :accepted (get expected :status))
             (if (= (get expected :namespace-analysis-template) (get premise :raw-analysis))
               (if (= (get expected :digest-requests) (get premise :digest-requests))
@@ -1593,16 +1573,23 @@
           (sh06-module-check "C5-CROSS-PROFILE" :unsupported-or-impure-module-boundary dependency []))))))
 
 (defn sh06-module-prepare [request]
-  (let [base (assoc (loop [fields (keys request) out {}]
-                     (if (= (count fields) 0) out
-                       (recur (rest fields) (if (sh06-vector-contains? [:module-premises :namespace-source] (first fields)) out
-                                               (assoc out (first fields) (get request (first fields)))))))
+  (let [base (assoc (native-data-entry-list-to-map
+                     (loop [entries (native-map-entry-list request)
+                            kept (native-rest-list [])]
+                       (if (= (count entries) 0)
+                         kept
+                         (let [entry (native-first-datum entries)
+                               field (native-first-datum entry)]
+                           (recur (rest entries)
+                                  (if (sh06-vector-contains? [:module-premises :namespace-source] field)
+                                    kept
+                                    (native-list-prepend-vector kept [entry])))))))
                    :artifact :uniform/sh06-authenticated-c4-resolution-request :schema-version 1)
         premises (get request :module-premises)]
     (if (if (sh06-request-shape? base)
           (vector? premises) false)
       (let [source (get request :namespace-source)
-            own-check (if (if (sh06-exact-keys? source #{:semantic-span :source-span})
+            own-check (if (if (exact-keyword-keys? source #{:semantic-span :source-span})
                               (sh06-sha256-id? (get (get source :semantic-span) :namespace-syntax-id)) false)
                         (sh06-module-export-check (get base :module) (get base :definitions) source)
                         (sh06-module-check "C5-UNRESOLVED" :namespace-source-missing {} []))
@@ -1722,7 +1709,7 @@
       :facts {:reason :malformed-authoritative-request}})))
 
 (defn sh06-template-result-shape? [result]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        result
        #{:artifact :schema-version :status :namespace-analysis-template
          :digest-requests :diagnostics :containment
@@ -1744,9 +1731,9 @@
           :capabilities :safety :semantic-span :source-span
           :definition-syntax-id :definition-artifact-id :binding-class}]
     (if (if (= (get binding :binding-class) :lexical)
-          (sh06-exact-keys? binding (conj (conj base :scope-id)
+          (exact-keyword-keys? binding (conj (conj base :scope-id)
                                           :allow-shadow?))
-          (sh06-exact-keys? binding base))
+          (exact-keyword-keys? binding base))
       (if (sh06-sha256-id? (get binding :definition-syntax-id))
         (if (sh06-sha256-id? (get binding :definition-artifact-id))
           (if (= (get binding :binding-class) :lexical)
@@ -1757,7 +1744,7 @@
       false)))
 
 (defn sh06-resolution-record-shape? [record]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        record
        #{:syntax-id :symbol :position :semantic-span :source-span
          :resolution-order :binding-id})
@@ -1765,19 +1752,19 @@
     false))
 
 (defn sh06-alias-record-shape? [record]
-  (sh06-exact-keys?
+  (exact-keyword-keys?
    record
    #{:alias :namespace :kind :profile :targets
      :dependency-artifact-id}))
 
 (defn sh06-dependency-record-shape? [record]
-  (sh06-exact-keys?
+  (exact-keyword-keys?
    record
    #{:from :to :kind :profile-boundary :effects :capabilities
      :targets :dependency-artifact-id :semantic-span :source-span}))
 
 (defn sh06-cross-profile-record-shape? [record]
-  (sh06-exact-keys? record #{:from :to :boundary :accepted}))
+  (exact-keyword-keys? record #{:from :to :boundary :accepted}))
 
 (defn sh06-all-records-match? [records predicate-name]
   (loop [remaining records]
@@ -1799,7 +1786,7 @@
           false)))))
 
 (defn sh06-analysis-shape? [analysis]
-  (if (sh06-exact-keys?
+  (if (exact-keyword-keys?
        analysis
        #{:artifact :schema-version :artifact-id :namespace :package
          :profile :target :module-contract :safety :exports
@@ -1829,21 +1816,21 @@
                   (if (sh06-all-records-match?
                        (get analysis :cross-profile-edge-report)
                        :cross-profile)
-                    (if (sh06-exact-keys?
+                    (if (exact-keyword-keys?
                          (get analysis :dependency-graph)
                          #{:nodes :edges :acyclic})
                       (if (sh06-module-invalidation-shape? analysis)
-                        (if (sh06-exact-keys?
+                        (if (exact-keyword-keys?
                              (get analysis :identity-preimage)
                              #{:domain :module :macro-expansion-binding
                                :binding-identities :resolutions :aliases
                                :exports :dependencies :dependency-edges})
-                          (if (sh06-exact-keys?
+                          (if (exact-keyword-keys?
                                (get analysis :macro-expansion-binding)
                                #{:artifact :schema-version :c4-artifact-id
                                  :source-revision-id :macro-result-id
                                  :authenticated-envelope-id})
-                            (sh06-exact-keys?
+                            (exact-keyword-keys?
                              (get analysis :provenance)
                              #{:actual-source-path})
                             false)
@@ -1867,7 +1854,7 @@
       (if (= (count remaining) 0)
         true
         (let [request (first remaining)]
-          (if (sh06-exact-keys? request #{:ordinal :purpose :preimage})
+          (if (exact-keyword-keys? request #{:ordinal :purpose :preimage})
             (if (= (get request :ordinal) ordinal)
               (recur (rest remaining) (+ ordinal 1))
               false)
@@ -1988,7 +1975,7 @@
               resolved-record (first resolved)
               reference (get raw-record :binding-id)
               ordinal (get reference :digest-ref)]
-          (if (sh06-exact-keys?
+          (if (exact-keyword-keys?
                raw-record
                #{:syntax-id :symbol :position :semantic-span
                  :resolution-order :binding-id})
@@ -2021,7 +2008,7 @@
   (let [ordinal (count (get analysis :binding-table))
         raw (sh06-path-get digest-requests [ordinal :preimage])
         resolved (get analysis :identity-preimage)]
-    (if (sh06-exact-keys?
+    (if (exact-keyword-keys?
          raw
          #{:domain :module :macro-expansion-binding
            :binding-identities :resolutions :aliases :exports

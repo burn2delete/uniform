@@ -4,7 +4,7 @@
             [clojure.test :refer [deftest is testing]]))
 
 (defn- with-predicates [check]
-  (let [names '[c3-exact-keys? c3-nonnegative-integer? c3-lowercase-hex?
+  (let [names '[c3-exact-keys? c3-nonnegative-integer?
                 c3-sha256-id? c3-reader-source-revision? c3-reader-binding?
                 c3-reader-binding-revision-match?]
         forms (with-open [r (java.io.PushbackReader.
@@ -18,6 +18,18 @@
     (try
       (binding [*ns* space]
         (clojure.core/refer 'clojure.core)
+        (intern space 'exact-keyword-keys?
+                (fn [value expected]
+                  (and (map? value)
+                       (set? expected)
+                       (= (count value) (count expected))
+                       (every? keyword? expected)
+                       (every? keyword? (keys value))
+                       (every? #(contains? expected %) (keys value)))))
+        (intern space 'sha256-id?
+                (fn [value]
+                  (boolean (and (string? value)
+                                (re-matches #"sha256:[0-9a-f]{64}" value)))))
         (doseq [name names]
           (assert (contains? forms name))
           (eval (get forms name))))

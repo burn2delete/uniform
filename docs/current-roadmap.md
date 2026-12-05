@@ -38,10 +38,19 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    on `49eb3c580` reached verified Core for `:authenticated-envelope` and
    stopped at function typing with `C7-VERIFY` and
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
-   revision. On current `.uform` source (`main`), a live `:compiler-probe` run
-   cleared `:current-emitter`, accepted `:authenticated-envelope` through
-   `:type-verification`, and began `:bootstrap-reader` before the multi-module
-   run was stopped prior to full 6-component completion. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
+   revision. On current `.uform` source (`main`), live `--component` probes with
+   `compiler-probe` cleared `:current-emitter`, accepted
+   `:authenticated-envelope` through `:type-verification`, and cleared the
+   `:map-keys-finite-keyword-map-type-required` (`keys`) frontier across
+   `:bootstrap-macro`, `:bootstrap-syntax`, and `:bootstrap-resolution`: all
+   three pass `:core-verification` and stop in `:function-types` at their next
+   frontiers (`C7-TYPE-MISMATCH` / `:call-argument-type-mismatch` on
+   `sh05-path-get` in `:bootstrap-macro`, `C7-TYPE-MISMATCH` /
+   `:integral-ordering-operand-type-mismatch` in `c3-bounded-vector?` in
+   `:bootstrap-syntax`, and `C7-ANNOTATION` / `:mutual-recursion-unsupported`
+   in `:bootstrap-resolution`). `:bootstrap-reader` passed `:current-frontend`
+   and entered `:canonical-core` before a bounded wait, and `:checked-core`
+   has not yet been probed on current `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the
    required source through checked effects, ownership, safety, MIR, and native
