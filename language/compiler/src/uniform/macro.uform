@@ -88,28 +88,34 @@
   (exact-keyword-keys? value expected))
 
 (defn sh05-vector-contains? [values value]
-  (loop [remaining values]
-    (if (= (count remaining) 0)
+  (loop [remaining (native-list-prepend-vector
+                    (native-rest-list [])
+                    (native-traversal-items values))]
+    (if (= (native-collection-count remaining) 0)
       false
-      (if (= (first remaining) value)
+      (if (= (native-first-datum remaining) value)
         true
-        (recur (rest remaining))))))
+        (recur (native-rest-list remaining))))))
 
 (defn sh05-vector-subset? [requested granted]
-  (loop [remaining requested]
-    (if (= (count remaining) 0)
+  (loop [remaining (native-list-prepend-vector
+                    (native-rest-list [])
+                    (native-traversal-items requested))]
+    (if (= (native-collection-count remaining) 0)
       true
-      (if (sh05-vector-contains? granted (first remaining))
-        (recur (rest remaining))
+      (if (sh05-vector-contains? granted (native-first-datum remaining))
+        (recur (native-rest-list remaining))
         false))))
 
 (defn sh05-first-missing [requested available]
-  (loop [remaining requested]
-    (if (= (count remaining) 0)
+  (loop [remaining (native-list-prepend-vector
+                    (native-rest-list [])
+                    (native-traversal-items requested))]
+    (if (= (native-collection-count remaining) 0)
       nil
-      (if (sh05-vector-contains? available (first remaining))
-        (recur (rest remaining))
-        (first remaining)))))
+      (if (sh05-vector-contains? available (native-first-datum remaining))
+        (recur (native-rest-list remaining))
+        (native-first-datum remaining)))))
 
 (defn sh05-sha256-id? [value]
   (sha256-id? value))
@@ -199,11 +205,13 @@
 
 (defn sh05-id-vector? [values]
   (if (vector? values)
-    (loop [remaining values]
-      (if (= (count remaining) 0)
+    (loop [remaining (native-list-prepend-vector
+                      (native-rest-list [])
+                      (native-traversal-items values))]
+      (if (= (native-collection-count remaining) 0)
         true
-        (if (sh05-sha256-id? (first remaining))
-          (recur (rest remaining))
+        (if (sh05-sha256-id? (native-first-datum remaining))
+          (recur (native-rest-list remaining))
           false)))
     false))
 
@@ -319,7 +327,7 @@
               (if (sh05-vector-subset?
                    (get policy :requested-capabilities)
                    (get policy :granted-capabilities))
-                (if (= (count (get policy :hidden-captures)) 0)
+                (if (= (native-collection-count (get policy :hidden-captures)) 0)
                   (if (= (get policy :capture-policy) :explicit-only)
                     (if (if (= (get policy :generated-unsafe?) false)
                           true
@@ -354,12 +362,15 @@
    :role role})
 
 (defn sh05-body-references [syntax-ids]
-  (loop [remaining syntax-ids references []]
-    (if (= (count remaining) 0)
+  (loop [remaining (native-list-prepend-vector
+                    (native-rest-list [])
+                    (native-traversal-items syntax-ids))
+         references (native-traversal-items [])]
+    (if (= (native-collection-count remaining) 0)
       references
-      (recur (rest remaining)
+      (recur (native-rest-list remaining)
              (conj references
-                   (sh05-input-reference (first remaining) :body-form))))))
+                   (sh05-input-reference (native-first-datum remaining) :body-form))))))
 
 (defn sh05-generated-mark [request]
   {:kind :deterministic-hygiene-mark
@@ -758,11 +769,13 @@
          :execution-boundary})
     (if (= (get result :artifact) :uniform/sh05-macro-template-result)
       (if (= (get result :schema-version) 1)
-        (if (if (= (get result :status) :accepted)
-              (= (count (get result :digest-requests)) 2)
-              (= (count (get result :digest-requests)) 1))
-          (if (= (get (get (get result :digest-requests) 0) :ordinal) 0)
-            true
+        (if (vector? (get result :digest-requests))
+          (if (if (= (get result :status) :accepted)
+                (= (native-collection-count (get result :digest-requests)) 2)
+                (= (native-collection-count (get result :digest-requests)) 1))
+            (if (= (get (get (get result :digest-requests) 0) :ordinal) 0)
+              true
+              false)
             false)
           false)
         false)
@@ -853,11 +866,23 @@
               (if (= (get expansion :expanded-syntax-recipe)
                      (get (get expansion :identity-preimage)
                           :expanded-syntax-recipe))
-                (if (= (count (get expansion :macro-expansion-trace)) 1)
-                  (if (= (count (get expansion :hygiene-records)) 1)
-                    (if (= (count (get expansion :capture-records)) 0)
-                      (if (= (count (get expansion
-                                      :generated-origin-source-map)) 1)
+                (if (if (vector? (get expansion :macro-expansion-trace))
+                      (= (native-collection-count
+                          (get expansion :macro-expansion-trace)) 1)
+                      false)
+                  (if (if (vector? (get expansion :hygiene-records))
+                        (= (native-collection-count
+                            (get expansion :hygiene-records)) 1)
+                        false)
+                    (if (if (vector? (get expansion :capture-records))
+                          (= (native-collection-count
+                              (get expansion :capture-records)) 0)
+                          false)
+                      (if (if (vector? (get expansion
+                                            :generated-origin-source-map))
+                            (= (native-collection-count
+                                (get expansion :generated-origin-source-map)) 1)
+                            false)
                         (sh05-expansion-records-exact? expansion)
                         false)
                       false)
@@ -1081,14 +1106,16 @@
       :provenance (get expansion :provenance)}))
 
 (defn sh05-digest-requests-exact? [digest-requests]
-  (if (= (count digest-requests) 2)
-    (if (exact-keyword-keys?
-         (first digest-requests) #{:ordinal :purpose :preimage})
+  (if (vector? digest-requests)
+    (if (= (native-collection-count digest-requests) 2)
       (if (exact-keyword-keys?
-           (get digest-requests 1) #{:ordinal :purpose :preimage})
-        (exact-keyword-keys?
-         (get (get digest-requests 1) :preimage)
-         #{:domain :semantic-artifact-id :provenance})
+           (get digest-requests 0) #{:ordinal :purpose :preimage})
+        (if (exact-keyword-keys?
+             (get digest-requests 1) #{:ordinal :purpose :preimage})
+          (exact-keyword-keys?
+           (get (get digest-requests 1) :preimage)
+           #{:domain :semantic-artifact-id :provenance})
+          false)
         false)
       false)
     false))
@@ -1155,29 +1182,34 @@
 (defn sh05-verify-macro-resolved
   [resolved-expansion digest-requests resolved-digests]
   (if (sh05-digest-requests-exact? digest-requests)
-    (if (= (count resolved-digests) 2)
-      (if (sh05-sha256-id? (first resolved-digests))
-        (if (sh05-sha256-id? (get resolved-digests 1))
-        (if (sh05-expansion-template-shape? resolved-expansion)
-          (if (sh05-expansion-cross-fields? resolved-expansion)
-          (if (sh05-provenance-request-matches?
-               resolved-expansion digest-requests)
-          (if (= (get resolved-expansion :artifact-id)
-                 (first resolved-digests))
-            (if (= (get resolved-expansion :output-syntax-id)
-                   (first resolved-digests))
-              (if (= (get (get digest-requests 0) :preimage)
-                     (get resolved-expansion :identity-preimage))
-                (if (= (get resolved-expansion :provenance-binding-id)
-                       (get resolved-digests 1))
-                {:artifact :uniform/sh05-macro-resolved-verification
-                 :schema-version 1
-                 :status :passed
-                 :rule nil}
-                {:artifact :uniform/sh05-macro-resolved-verification
-                 :schema-version 1
-                 :status :failed
-                 :rule "C4-TRACE"})
+    (if (vector? resolved-digests)
+      (if (= (native-collection-count resolved-digests) 2)
+        (if (sh05-sha256-id? (get resolved-digests 0))
+          (if (sh05-sha256-id? (get resolved-digests 1))
+          (if (sh05-expansion-template-shape? resolved-expansion)
+            (if (sh05-expansion-cross-fields? resolved-expansion)
+            (if (sh05-provenance-request-matches?
+                 resolved-expansion digest-requests)
+            (if (= (get resolved-expansion :artifact-id)
+                   (get resolved-digests 0))
+              (if (= (get resolved-expansion :output-syntax-id)
+                     (get resolved-digests 0))
+                (if (= (get (get digest-requests 0) :preimage)
+                       (get resolved-expansion :identity-preimage))
+                  (if (= (get resolved-expansion :provenance-binding-id)
+                         (get resolved-digests 1))
+                  {:artifact :uniform/sh05-macro-resolved-verification
+                   :schema-version 1
+                   :status :passed
+                   :rule nil}
+                  {:artifact :uniform/sh05-macro-resolved-verification
+                   :schema-version 1
+                   :status :failed
+                   :rule "C4-TRACE"})
+                  {:artifact :uniform/sh05-macro-resolved-verification
+                   :schema-version 1
+                   :status :failed
+                   :rule "C4-TRACE"})
                 {:artifact :uniform/sh05-macro-resolved-verification
                  :schema-version 1
                  :status :failed
@@ -1189,23 +1221,23 @@
             {:artifact :uniform/sh05-macro-resolved-verification
              :schema-version 1
              :status :failed
+             :rule "C4-RETURN"})
+            {:artifact :uniform/sh05-macro-resolved-verification
+             :schema-version 1
+             :status :failed
+             :rule "C4-TRACE"})
+            {:artifact :uniform/sh05-macro-resolved-verification
+             :schema-version 1
+             :status :failed
              :rule "C4-TRACE"})
           {:artifact :uniform/sh05-macro-resolved-verification
            :schema-version 1
            :status :failed
-           :rule "C4-RETURN"})
-          {:artifact :uniform/sh05-macro-resolved-verification
-           :schema-version 1
-           :status :failed
            :rule "C4-TRACE"})
           {:artifact :uniform/sh05-macro-resolved-verification
            :schema-version 1
            :status :failed
            :rule "C4-TRACE"})
-        {:artifact :uniform/sh05-macro-resolved-verification
-         :schema-version 1
-         :status :failed
-         :rule "C4-TRACE"})
         {:artifact :uniform/sh05-macro-resolved-verification
          :schema-version 1
          :status :failed

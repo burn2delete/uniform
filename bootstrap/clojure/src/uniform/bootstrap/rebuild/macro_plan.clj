@@ -22,9 +22,9 @@
 
 (def ^:private macro-source-path
   "language/compiler/src/uniform/macro.uform")
-(def ^:private macro-source-byte-count 53243)
+(def ^:private macro-source-byte-count 55241)
 (def ^:private macro-source-sha256
-  "sha256:2a0bb283f258fa7cefc2766b7780ef7d34c7e03d86c1d69feecaf9baf1c801bb")
+  "sha256:f783fee4bbfae256026f12218248b66129389ef1b4d0124077dbec003478140b")
 (def ^:private macro-function 'sh05-expand-macro-template)
 (def ^:private macro-function-shape
   {:arity 1 :params ['request]})

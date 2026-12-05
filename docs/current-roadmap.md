@@ -44,12 +44,12 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:map-keys-finite-keyword-map-type-required` (`keys`) frontier across
    `:bootstrap-macro`, `:bootstrap-syntax`, and `:bootstrap-resolution`: all
    three pass `:core-verification` and stop in `:function-types` at their next
-   frontiers (`C7-TYPE-MISMATCH` / `:collection-count-operand-type-required` in
+   frontiers (`C7-TYPE-MISMATCH` / `:atomic-equality-operand-type-required` in
    `sh05-vector-contains?` in `:bootstrap-macro`, `C7-TYPE-MISMATCH` /
-   `:call-argument-type-mismatch` in `c3-syntax-build-template` calling
-   `c3-rejection` in `:bootstrap-syntax`, and `C7-ANNOTATION` /
-   `:mutual-recursion-unsupported` in `:bootstrap-resolution`).
-   `:bootstrap-reader` passed `:current-frontend`
+   `:integral-ordering-operand-type-mismatch` in
+   `c3-syntax-graph-verify-template` in `:bootstrap-syntax`, and
+   `C7-ANNOTATION` / `:mutual-recursion-unsupported` in
+   `:bootstrap-resolution`). `:bootstrap-reader` passed `:current-frontend`
    and entered `:canonical-core` before a bounded wait, and `:checked-core`
    has not yet been probed on current `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.

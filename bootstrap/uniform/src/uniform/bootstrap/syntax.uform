@@ -878,30 +878,38 @@
                             :ambient-authority-denied true
                             :host-role :digest-resolution-only}})
     (if (= (c3-form-record? (get descriptor :form)) false)
-      (c3-rejection "C3-SHAPE" descriptor :invalid-form [:form])
+      (c3-rejection "C3-SHAPE" descriptor :invalid-form
+                    (native-traversal-items [:form]))
       (if (= (c3-either? (c3-source-span? (get descriptor :span))
                          (c3-generated-span? (get descriptor :span))) false)
-        (c3-rejection "C3-SPAN" descriptor :invalid-span [:span])
+        (c3-rejection "C3-SPAN" descriptor :invalid-span
+                      (native-traversal-items [:span]))
         (if (c3-capture-surface-invalid? (get descriptor :hygiene))
           (c3-rejection "C3-CAPTURE" descriptor :invalid-capture
-                        [:hygiene :captures])
+                        (native-traversal-items [:hygiene :captures]))
           (if (= (c3-hygiene-context? (get descriptor :hygiene)) false)
             (c3-rejection "C3-HYGIENE" descriptor
-                          :invalid-hygiene [:hygiene])
+                          :invalid-hygiene
+                          (native-traversal-items [:hygiene]))
           (if (= (c3-origins-valid? (get descriptor :origin)) false)
-            (c3-rejection "C3-ORIGIN" descriptor :invalid-origin [:origin])
+            (c3-rejection "C3-ORIGIN" descriptor :invalid-origin
+                          (native-traversal-items [:origin]))
             (if (= (c3-metadata-valid? (get descriptor :metadata)) false)
               (c3-rejection "C3-METADATA" descriptor
-                            :invalid-metadata [:metadata])
+                            :invalid-metadata
+                            (native-traversal-items [:metadata]))
               (if (= (c3-facts-valid? (get descriptor :facts)) false)
                 (c3-rejection "C3-FACT-STALE" descriptor
-                              :invalid-or-stale-facts [:facts])
+                              :invalid-or-stale-facts
+                              (native-traversal-items [:facts]))
                 (if (= (c3-descriptor-reader-binding? descriptor) false)
                   (c3-rejection "C3-ID" descriptor
                                 :reader-binding-substitution-or-replay
-                                [:reader-binding :reader-source-revision])
+                                (native-traversal-items
+                                 [:reader-binding :reader-source-revision]))
                   (c3-rejection "C3-SHAPE" descriptor
-                                :invalid-descriptor [:descriptor])))))))))))
+                                :invalid-descriptor
+                                (native-traversal-items [:descriptor]))))))))))))
 
 (defn c3-generated-syntax-template
   [base-syntax-id form generated-span producer generation-reason
@@ -934,9 +942,9 @@
         (let [result (c3-syntax-build-template descriptor)]
           result)
         (c3-rejection "C3-ORIGIN" descriptor
-                      :invalid-input-syntax-id [:base-syntax-id]))
+                      :invalid-input-syntax-id (native-traversal-items [:base-syntax-id])))
       (c3-rejection "C3-ORIGIN" descriptor
-                    :invalid-generated-producer [:producer]))))
+                    :invalid-generated-producer (native-traversal-items [:producer])))))
 
 (defn c3-resolved-syntax-exact? [syntax descriptor]
   (= syntax
@@ -1076,7 +1084,8 @@
            :containment {:downstream-artifacts-forbidden true}
            :diagnostics
            [(c3-diagnostic "C3-ID" (c3-template-descriptor syntax)
-                           :digest-request-mismatch [:digest-requests])]}))
+                           :digest-request-mismatch
+                           (native-traversal-items [:digest-requests]))]}))
       {:artifact :uniform/sh04-syntax-verification-report
        :schema-version 1
        :status :failed
@@ -1084,7 +1093,8 @@
        :containment {:downstream-artifacts-forbidden true}
        :diagnostics
        [(c3-diagnostic "C3-ID" (c3-template-descriptor syntax)
-                       :identity-reference-substituted [:syntax-id])]})
+                       :identity-reference-substituted
+                       (native-traversal-items [:syntax-id]))]})
     {:artifact :uniform/sh04-syntax-verification-report
      :schema-version 1
      :status :failed
@@ -1092,7 +1102,8 @@
      :containment {:downstream-artifacts-forbidden true}
      :diagnostics
      [(c3-diagnostic "C3-SHAPE" (if (map? syntax) syntax {})
-                     :invalid-syntax-template [:syntax-template])]}))
+                     :invalid-syntax-template
+                     (native-traversal-items [:syntax-template]))]}))
 
 (defn c3-syntax-verify-resolved
   [syntax digest-requests resolved-digests reader-binding
@@ -1171,8 +1182,9 @@
    :containment {:downstream-artifacts-forbidden true}
    :diagnostics
    [(c3-diagnostic "C3-ID" descriptor reason
-                   [:resolved-syntax-id :reader-binding
-                    :reader-source-revision])]})
+                   (native-traversal-items
+                    [:resolved-syntax-id :reader-binding
+                     :reader-source-revision]))]})
 
 (defn c3-serialization-rejection [syntax reason]
   {:artifact :uniform/sh04-syntax-serialization-template
@@ -1188,7 +1200,7 @@
    [(c3-diagnostic "C3-SERIALIZE"
                    (if (map? syntax)
                      (c3-template-descriptor syntax) {})
-                   reason [:syntax-carrier])]})
+                   reason (native-traversal-items [:syntax-carrier]))]})
 
 (defn c3-object-serialize-template [syntax digest-requests]
   (let [verification
@@ -1246,7 +1258,7 @@
                              (if (map? syntax)
                                (c3-template-descriptor syntax) {})
                              :decoded-syntax-verification-failed
-                             [:syntax-carrier])]}))
+                             (native-traversal-items [:syntax-carrier]))]}))
         {:artifact :uniform/sh04-syntax-deserialization-result
          :schema-version 1
          :status :rejected
@@ -1255,7 +1267,8 @@
          :containment {:downstream-artifacts-forbidden true}
          :diagnostics
          [(c3-diagnostic "C3-SERIALIZE" {}
-                         :invalid-carrier-tag [:syntax-carrier])]})
+                         :invalid-carrier-tag
+                         (native-traversal-items [:syntax-carrier]))]})
       {:artifact :uniform/sh04-syntax-deserialization-result
        :schema-version 1
        :status :rejected
@@ -1264,7 +1277,8 @@
        :containment {:downstream-artifacts-forbidden true}
        :diagnostics
        [(c3-diagnostic "C3-SERIALIZE" {}
-                       :invalid-carrier-width [:syntax-carrier])]})
+                       :invalid-carrier-width
+                       (native-traversal-items [:syntax-carrier]))]})
     {:artifact :uniform/sh04-syntax-deserialization-result
      :schema-version 1
      :status :rejected
@@ -1273,7 +1287,8 @@
      :containment {:downstream-artifacts-forbidden true}
      :diagnostics
      [(c3-diagnostic "C3-SERIALIZE" {}
-                     :invalid-carrier-shape [:syntax-carrier])]}))
+                     :invalid-carrier-shape
+                     (native-traversal-items [:syntax-carrier]))]}))
 
 (defn c3-append-unique [values result]
   (loop [remaining values collected result]
@@ -1341,7 +1356,7 @@
    [(c3-diagnostic rule
                    (if (map? syntax)
                      (c3-template-descriptor syntax) {})
-                   reason [:syntax-graph index])]})
+                   reason (native-traversal-items [:syntax-graph index]))]})
 
 (defn c3-syntax-graph-verify-template [syntax-objects]
     (if (vector? syntax-objects)
@@ -1698,7 +1713,7 @@
    :diagnostics
    [(c3-diagnostic rule
                    (if (map? subject) subject {})
-                   reason [:resolved-syntax-stream])]})
+                   reason (native-traversal-items [:resolved-syntax-stream]))]})
 
 (defn c3-syntax-stream-build-template
   [resolved-products reader-binding reader-source-revision root-syntax-ids]
@@ -1820,7 +1835,7 @@
    :diagnostics
    [(c3-diagnostic "C3-ID"
                    (if (map? subject) subject {})
-                   reason [:resolved-syntax-stream])]})
+                   reason (native-traversal-items [:resolved-syntax-stream]))]})
 
 (defn c3-syntax-serialize-template
   [resolved-stream digest-requests resolved-digests]
@@ -1863,7 +1878,7 @@
                {}))
            {})
                        :resolved-stream-verification-failed
-                       [:resolved-syntax-stream])]})))
+                       (native-traversal-items [:resolved-syntax-stream]))]})))
 
 (defn c3-path-neutral-stream [stream]
   {:domain :uniform/sh04-path-neutral-syntax-stream-v2
@@ -1917,4 +1932,5 @@
    :semantic-payload nil
    :containment {:downstream-artifacts-forbidden true}
    :diagnostics
-   [(c3-diagnostic "C3-SERIALIZE" {} reason [:syntax-stream-carrier])]})
+   [(c3-diagnostic "C3-SERIALIZE" {} reason
+                   (native-traversal-items [:syntax-stream-carrier]))]})
