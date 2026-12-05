@@ -9,11 +9,45 @@
 (def ^:private c2-artifact-identity-canonical-defaults
   [reader-canonical-value c2-artifact-identity/reader-canonical-value])
 
+(declare ^:private c2-artifact-identity-hash-defaults)
+
 (defn reader-canonical-hash
   [value]
-  (c2-artifact-identity-call
-   :reader-canonical-hash
-   c2-artifact-identity/reader-canonical-hash value))
+  (let [^objects defaults @c2-artifact-identity-hash-defaults
+        ^clojure.lang.Var pr-str-var (aget defaults 7)
+        ^clojure.lang.Var pr-var (aget defaults 9)]
+    (if (and (not *c2-artifact-identity-leaf-call?*)
+             (identical? reader-canonical-value (aget defaults 0))
+             (identical? c2-artifact-identity/reader-canonical-value (aget defaults 1))
+             (identical? reader-canonical-hash (aget defaults 2))
+             (identical? c2-artifact-identity/reader-canonical-hash (aget defaults 3))
+             (identical? sha256-hex (aget defaults 4))
+             (identical? digest/sha256-hex (aget defaults 5))
+             (identical? digest/sha256-output-hex (aget defaults 6))
+             (identical? (.getRawRoot pr-str-var) (aget defaults 8))
+             (nil? (.getThreadBinding pr-str-var))
+             (identical? (.getRawRoot pr-var) (aget defaults 10))
+             (nil? (.getThreadBinding pr-var)))
+      (uniform.c2-artifact-identity.canonical/stream-reader-canonical-hash
+       digest/sha256-output-hex value)
+      (c2-artifact-identity-call
+       :reader-canonical-hash
+       c2-artifact-identity/reader-canonical-hash value))))
+
+(def ^:private c2-artifact-identity-hash-defaults
+  (delay
+    (object-array
+     [reader-canonical-value
+      c2-artifact-identity/reader-canonical-value
+      reader-canonical-hash
+      c2-artifact-identity/reader-canonical-hash
+      sha256-hex
+      digest/sha256-hex
+      digest/sha256-output-hex
+      #'clojure.core/pr-str
+      (.getRawRoot #'clojure.core/pr-str)
+      #'clojure.core/pr
+      (.getRawRoot #'clojure.core/pr)])))
 (def standard-reader-policy
   {:policy :uniform/standard-reader
    :version 1

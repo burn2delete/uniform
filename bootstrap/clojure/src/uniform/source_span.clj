@@ -121,6 +121,49 @@
   (alength (.getBytes ^String text
                       java.nio.charset.StandardCharsets/UTF_8)))
 
+(def ^:private ^java.util.concurrent.atomic.AtomicReference utf8-prefix-cache
+  (java.util.concurrent.atomic.AtomicReference. nil))
+
+(defn- build-utf8-prefix-entry [^String text]
+  (let [len (.length text)]
+    (loop [i 0 ascii? true]
+      (if (= i len)
+        {:ref (java.lang.ref.WeakReference. text) :ascii? true}
+        (if (<= (int (.charAt text i)) 0x7f)
+          (recur (inc i) true)
+          (let [offsets (int-array (inc len))]
+            (dotimes [k i] (aset offsets (inc k) (inc k)))
+            (loop [idx i total i]
+              (if (< idx len)
+                (let [unit (int (.charAt text idx))]
+                  (cond
+                    (<= unit 0x7f)
+                    (let [nt (inc total)]
+                      (aset offsets (inc idx) nt)
+                      (recur (inc idx) nt))
+                    (<= unit 0x7ff)
+                    (let [nt (+ total 2)]
+                      (aset offsets (inc idx) nt)
+                      (recur (inc idx) nt))
+                    (and (>= unit 0xd800) (<= unit 0xdbff)
+                         (< (inc idx) len)
+                         (let [low (int (.charAt text (inc idx)))]
+                           (and (>= low 0xdc00) (<= low 0xdfff))))
+                    (do
+                      ;; If a query ever stops mid-pair, utf8-prefix-byte-count falls back to exact loop.
+                      (aset offsets (inc idx) (inc total))
+                      (aset offsets (+ idx 2) (+ total 4))
+                      (recur (+ idx 2) (+ total 4)))
+                    (and (>= unit 0xd800) (<= unit 0xdfff))
+                    (let [nt (inc total)]
+                      (aset offsets (inc idx) nt)
+                      (recur (inc idx) nt))
+                    :else
+                    (let [nt (+ total 3)]
+                      (aset offsets (inc idx) nt)
+                      (recur (inc idx) nt))))))
+            {:ref (java.lang.ref.WeakReference. text) :ascii? false :bytes offsets}))))))
+
 (defn- utf8-prefix-byte-count
   [^String text end]
   ;; Match Java's UTF-8 replacement byte for an unpaired surrogate, including
@@ -128,19 +171,48 @@
   ;; and its encoded byte array for every hosted-reader source position.
   (if (or (nil? text) (neg? end))
     (utf8-byte-count (subs text 0 end))
-    (let [end (int end)]
-      (loop [index 0 total 0]
-        (if (= index end)
-          total
-          (let [unit (int (.charAt text index))]
-            (cond
-              (<= unit 0x7f) (recur (inc index) (inc total))
-              (<= unit 0x7ff) (recur (inc index) (+ total 2))
-              (and (<= 0xd800 unit 0xdbff) (< (inc index) end)
-                   (<= 0xdc00 (int (.charAt text (inc index))) 0xdfff))
-              (recur (+ index 2) (+ total 4))
-              (<= 0xd800 unit 0xdfff) (recur (inc index) (inc total))
-              :else (recur (inc index) (+ total 3)))))))))
+    (let [end (int end)
+          len (.length text)]
+      (if (> end len)
+        (loop [index 0 total 0]
+          (if (= index end)
+            total
+            (let [unit (int (.charAt text index))]
+              (cond
+                (<= unit 0x7f) (recur (inc index) (inc total))
+                (<= unit 0x7ff) (recur (inc index) (+ total 2))
+                (and (<= 0xd800 unit 0xdbff) (< (inc index) end)
+                     (<= 0xdc00 (int (.charAt text (inc index))) 0xdfff))
+                (recur (+ index 2) (+ total 4))
+                (<= 0xd800 unit 0xdfff) (recur (inc index) (inc total))
+                :else (recur (inc index) (+ total 3))))))
+        (let [cached (.get utf8-prefix-cache)
+              entry (if (and cached
+                             (identical? (.get ^java.lang.ref.WeakReference (:ref cached)) text))
+                      cached
+                      (let [e (build-utf8-prefix-entry text)]
+                        (.set utf8-prefix-cache e)
+                        e))]
+          (if (:ascii? entry)
+            end
+            (if (and (pos? end) (< end len)
+                     (let [prev (int (.charAt text (dec end)))
+                           curr (int (.charAt text end))]
+                       (and (>= prev 0xd800) (<= prev 0xdbff)
+                            (>= curr 0xdc00) (<= curr 0xdfff))))
+              (loop [index 0 total 0]
+                (if (= index end)
+                  total
+                  (let [unit (int (.charAt text index))]
+                    (cond
+                      (<= unit 0x7f) (recur (inc index) (inc total))
+                      (<= unit 0x7ff) (recur (inc index) (+ total 2))
+                      (and (<= 0xd800 unit 0xdbff) (< (inc index) end)
+                           (<= 0xdc00 (int (.charAt text (inc index))) 0xdfff))
+                      (recur (+ index 2) (+ total 4))
+                      (<= 0xd800 unit 0xdfff) (recur (inc index) (inc total))
+                      :else (recur (inc index) (+ total 3))))))
+              (aget ^ints (:bytes entry) end))))))))
 
 (defn source-location
   "Build a source location with one-based coordinates and prefix offsets."

@@ -19,6 +19,30 @@
         (recur (inc i)))))
   (.append sb \"))
 
+(defn- fast-write-string!
+  [^java.io.Writer writer ^String s]
+  (.write writer "\"")
+  (let [n (.length s)]
+    (loop [i 0 start 0]
+      (if (= i n)
+        (when (< start i) (.write writer s (int start) (int (- i start))))
+        (let [escaped (case (.charAt s i)
+                        \newline "\\n"
+                        \tab "\\t"
+                        \return "\\r"
+                        \" "\\\""
+                        \\ "\\\\"
+                        \formfeed "\\f"
+                        \backspace "\\b"
+                        nil)]
+          (if escaped
+            (do
+              (when (< start i) (.write writer s (int start) (int (- i start))))
+              (.write writer ^String escaped)
+              (recur (inc i) (inc i)))
+            (recur (inc i) start))))))
+  (.write writer "\""))
+
 (defn- fast-pr-to-sb!
   [^StringBuilder sb value]
   (let [c (class value)]
@@ -27,14 +51,16 @@
       (identical? clojure.lang.Keyword c) (.append sb (.toString ^clojure.lang.Keyword value))
       (identical? String c) (fast-append-string! sb ^String value)
       (identical? Boolean c) (.append sb (if value "true" "false"))
-      (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
-      (.append sb (.toString value))
+      (identical? Long c) (.append sb (.longValue ^Long value))
+      (identical? Integer c) (.append sb (.intValue ^Integer value))
+      (identical? Short c) (.append sb (.intValue ^Short value))
+      (identical? Byte c) (.append sb (.intValue ^Byte value))
       (and (identical? clojure.lang.Symbol c)
            (nil? (.meta ^clojure.lang.IObj value)))
       (.append sb (.toString ^clojure.lang.Symbol value))
       (and (identical? clojure.lang.PersistentVector c)
            (nil? (.meta ^clojure.lang.IObj value)))
-      (let [v ^clojure.lang.PersistentVector value
+      (let [^clojure.lang.PersistentVector v value
             n (.count v)]
         (.append sb \[)
         (loop [i 0]
@@ -45,16 +71,18 @@
         (.append sb \]))
       :else (.append sb (pr-str value)))))
 
-(def ^:private original-pr-str-root (.getRawRoot #'clojure.core/pr-str))
-(def ^:private original-pr-root (.getRawRoot #'clojure.core/pr))
+(def ^:private ^clojure.lang.Var pr-str-var #'clojure.core/pr-str)
+(def ^:private ^clojure.lang.Var pr-var #'clojure.core/pr)
+(def ^:private original-pr-str-root (.getRawRoot pr-str-var))
+(def ^:private original-pr-root (.getRawRoot pr-var))
 
 (defn- fast-printing-allowed? []
-  (and (identical? (.getRawRoot #'clojure.core/pr-str) original-pr-str-root)
-       (nil? (.getThreadBinding #'clojure.core/pr-str))
-       (identical? (.getRawRoot #'clojure.core/pr) original-pr-root)
-       (nil? (.getThreadBinding #'clojure.core/pr))))
+  (and (identical? (.getRawRoot pr-str-var) original-pr-str-root)
+       (nil? (.getThreadBinding pr-str-var))
+       (identical? (.getRawRoot pr-var) original-pr-root)
+       (nil? (.getThreadBinding pr-var))))
 
-(defn- fast-pr-str
+(defn- fast-pr-str ^String
   [value]
   (if (or (not (fast-printing-allowed?))
           (not *print-readably*) *print-dup* (some? *print-length*) (some? *print-level*))
@@ -66,8 +94,8 @@
 (defn- compare-projected-entry-prefixes
   [[^String left left-entry] [^String right right-entry]]
   (if (or (.startsWith left right) (.startsWith right left))
-    (compare (fast-pr-str left-entry) (fast-pr-str right-entry))
-    (compare left right)))
+    (.compareTo (fast-pr-str left-entry) (fast-pr-str right-entry))
+    (.compareTo left right)))
 
 (defn reader-canonical-value [canonical-value value]
   (cond
@@ -110,9 +138,9 @@
 
 (defn- compare-entry-prefixes [[^String left left-value] [^String right right-value]]
   (if (or (.startsWith left right) (.startsWith right left))
-    (compare (str left (fast-pr-str (canonical-value left-value)) "]")
-             (str right (fast-pr-str (canonical-value right-value)) "]"))
-    (compare left right)))
+    (.compareTo (str left (fast-pr-str (canonical-value left-value)) "]")
+                (str right (fast-pr-str (canonical-value right-value)) "]"))
+    (.compareTo left right)))
 
 (defn- write-separated! [^java.io.Writer writer items write-item!]
   (loop [remaining (seq items)]
@@ -121,6 +149,22 @@
       (when-let [tail (next remaining)]
         (.write writer " ")
         (recur tail)))))
+
+(defn- write-fast-scalar! [^java.io.Writer writer value]
+  (if-not (fast-printing-allowed?)
+    (pr value)
+    (let [c (class value)]
+      (cond
+        (nil? value) (.write writer "nil")
+        (identical? clojure.lang.Keyword c) (.write writer (.toString ^clojure.lang.Keyword value))
+        (identical? String c) (fast-write-string! writer ^String value)
+        (identical? Boolean c) (.write writer (if value "true" "false"))
+        (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
+        (.write writer (.toString ^Object value))
+        (and (identical? clojure.lang.Symbol c)
+             (nil? (.meta ^clojure.lang.IObj value)))
+        (.write writer (.toString ^clojure.lang.Symbol value))
+        :else (pr value)))))
 
 (defn- write-canonical! [^java.io.Writer writer value]
   (cond
@@ -154,9 +198,7 @@
       (write-separated! writer value #(write-canonical! writer %))
       (.write writer "]]"))
 
-    :else (if (fast-printing-allowed?)
-            (.write writer (fast-pr-str value))
-            (pr value))))
+    :else (write-fast-scalar! writer value)))
 
 (defn stream-reader-canonical-hash
   "Hash the standard projection of trusted native reader data without building

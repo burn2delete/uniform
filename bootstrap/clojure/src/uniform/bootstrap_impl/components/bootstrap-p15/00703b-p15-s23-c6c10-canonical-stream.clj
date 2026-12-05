@@ -34,13 +34,21 @@
         (aset characters (int (inc offset)) (.charAt digits (bit-and value 15)))))
     (String. characters)))
 
+(def ^:private ^java.util.concurrent.ConcurrentHashMap p15-s23-c6c10-keyword-sort-key-cache
+  (java.util.concurrent.ConcurrentHashMap.))
+
+(def ^:dynamic ^:private p15-s23-c6c10-canonical-passed nil)
+
 (defn- p15-s23-c6c10-streaming-sort-key ^String [form]
   (if (= :keyword (first form))
-    (p15-s23-c6c10-streaming-hex
-     (.getBytes ^String
-                (str "[:uniform/canonical-sort-v1 "
-                     (p15-s23-c6c10-streaming-named-form-text "[:keyword " (get form 1) (get form 2))
-                     "]") java.nio.charset.StandardCharsets/UTF_8))
+    (or (.get p15-s23-c6c10-keyword-sort-key-cache form)
+        (let [computed (p15-s23-c6c10-streaming-hex
+                        (.getBytes ^String
+                                   (str "[:uniform/canonical-sort-v1 "
+                                        (p15-s23-c6c10-streaming-named-form-text "[:keyword " (get form 1) (get form 2))
+                                        "]") java.nio.charset.StandardCharsets/UTF_8))]
+          (.putIfAbsent p15-s23-c6c10-keyword-sort-key-cache form computed)
+          computed))
     (p15-s23-c6c10-canonical-sort-key form)))
 
 (defn- p15-s23-c6c10-streaming-unique-keys! [source-path sort-keys]
@@ -55,41 +63,56 @@
     (do (p15-s23-c6c10-streaming-fallback-form! source-path value) nil)
 
     (vector? value)
-    (do
-      (p15-s23-c6c10-streaming-header!
-       source-path value)
-      (try
-        (doseq [child value]
-          (p15-s23-c6c10-streaming-validate-value! source-path child))
-        (finally (p15-s23-c6c10-streaming-leave! value))))
+    (if (and p15-s23-c6c10-canonical-passed
+             (not (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-ancestors value))
+             (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value))
+      nil
+      (do
+        (p15-s23-c6c10-streaming-header! source-path value)
+        (try
+          (doseq [child value]
+            (p15-s23-c6c10-streaming-validate-value! source-path child))
+          (when p15-s23-c6c10-canonical-passed
+            (.put ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value true))
+          (finally (p15-s23-c6c10-streaming-leave! value)))))
 
     (map? value)
-    (do
-      (p15-s23-c6c10-streaming-header!
-       source-path value)
-      (try
-       (let [sort-keys
-            (mapv (fn [[key child]]
-                    (let [encoded-key (p15-s23-c6c10-streaming-key-form!
-                                       source-path key)
-                          key-sort (p15-s23-c6c10-streaming-sort-key encoded-key)]
-                      ;; Preserve key -> sort key -> child, including failures.
-                      (p15-s23-c6c10-streaming-validate-value!
-                       source-path child)
-                      key-sort))
-                  value)]
-        ;; All original-order children precede the original duplicate check.
-        (p15-s23-c6c10-streaming-unique-keys! source-path sort-keys))
-       (finally (p15-s23-c6c10-streaming-leave! value))))
+    (if (and p15-s23-c6c10-canonical-passed
+             (not (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-ancestors value))
+             (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value))
+      nil
+      (do
+        (p15-s23-c6c10-streaming-header! source-path value)
+        (try
+          (let [sort-keys
+                (mapv (fn [[key child]]
+                        (let [encoded-key (p15-s23-c6c10-streaming-key-form!
+                                           source-path key)
+                              key-sort (p15-s23-c6c10-streaming-sort-key encoded-key)]
+                          ;; Preserve key -> sort key -> child, including failures.
+                          (p15-s23-c6c10-streaming-validate-value!
+                           source-path child)
+                          key-sort))
+                      value)]
+            ;; All original-order children precede the original duplicate check.
+            (p15-s23-c6c10-streaming-unique-keys! source-path sort-keys))
+          (when p15-s23-c6c10-canonical-passed
+            (.put ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value true))
+          (finally (p15-s23-c6c10-streaming-leave! value)))))
 
     (list? value)
-    (do
-      (p15-s23-c6c10-streaming-header!
-       source-path value)
-      (try
-        (doseq [child value]
-          (p15-s23-c6c10-streaming-validate-value! source-path child))
-        (finally (p15-s23-c6c10-streaming-leave! value))))
+    (if (and p15-s23-c6c10-canonical-passed
+             (not (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-ancestors value))
+             (.containsKey ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value))
+      nil
+      (do
+        (p15-s23-c6c10-streaming-header! source-path value)
+        (try
+          (doseq [child value]
+            (p15-s23-c6c10-streaming-validate-value! source-path child))
+          (when p15-s23-c6c10-canonical-passed
+            (.put ^java.util.IdentityHashMap p15-s23-c6c10-canonical-passed value true))
+          (finally (p15-s23-c6c10-streaming-leave! value)))))
 
     :else
     ;; Common scalar values validate without allocating discarded forms.
@@ -97,7 +120,8 @@
     (p15-s23-c6c10-streaming-validate-scalar! source-path value)))
 
 (defn- p15-s23-c6c10-streaming-validation! [source-path value]
-  (binding [p15-s23-c6c10-canonical-ancestors (java.util.IdentityHashMap.)]
+  (binding [p15-s23-c6c10-canonical-ancestors (java.util.IdentityHashMap.)
+            p15-s23-c6c10-canonical-passed (java.util.IdentityHashMap.)]
     (p15-s23-c6c10-streaming-validate-value! source-path value))
   {:status :passed})
 

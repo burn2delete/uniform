@@ -131,7 +131,12 @@
          (do ~@body)))))
 
 (definterposable reader-canonical-value :reader-canonical-value [value]
-  (canonical/reader-canonical-value reader-canonical-value value))
+  (letfn [(direct [item]
+            (canonical/reader-canonical-value direct item))]
+    (if (and (empty? *bypass-next-operation-keys*)
+             (nil? (current-operation :reader-canonical-value)))
+      (direct value)
+      (canonical/reader-canonical-value reader-canonical-value value))))
 
 (definterposable reader-canonical-hash :reader-canonical-hash [value]
   (canonical/reader-canonical-hash #(invoke :sha256-hex %) reader-canonical-value value))

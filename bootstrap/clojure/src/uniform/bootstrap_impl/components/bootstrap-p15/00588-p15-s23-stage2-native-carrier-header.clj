@@ -74,15 +74,21 @@
   ;; Called only after an exact native IObj class branch, never on foreign IObj.
   (not (nil? (.meta ^clojure.lang.IObj value))))
 
+(def ^:private ^java.util.concurrent.atomic.AtomicReference p15-s23-stage2-last-valid-native-plan
+  (java.util.concurrent.atomic.AtomicReference. nil))
+
 (defn- p15-s23-stage2-native-carrier-header
   [plan value]
-  (let [module (:module plan)]
-    (when-not (and (true? (:compiler-artifact-plan? plan))
-                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                   (= :meta (:profile module))
-                   (= :jvm (:target module)))
-      (throw (IllegalArgumentException.
-              "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"))))
+  (let [^java.lang.ref.WeakReference ref (.get p15-s23-stage2-last-valid-native-plan)]
+    (when-not (and ref (identical? (.get ref) plan))
+      (let [module (:module plan)]
+        (when-not (and (true? (:compiler-artifact-plan? plan))
+                       (identical? :uniform/stage2-compiler-artifact-plan (:kind plan))
+                       (identical? :meta (:profile module))
+                       (identical? :jvm (:target module)))
+          (throw (IllegalArgumentException.
+                  "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"))))
+      (.set p15-s23-stage2-last-valid-native-plan (java.lang.ref.WeakReference. plan))))
   (let [kind (class value)]
     (cond
       (nil? value) [:nil false nil nil nil nil]

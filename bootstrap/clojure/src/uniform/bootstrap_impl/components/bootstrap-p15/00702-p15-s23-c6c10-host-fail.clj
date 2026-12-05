@@ -61,19 +61,20 @@
 
 (defn p15-s23-c6c10-valid-unicode-string?
   [^String value]
-  (loop [index 0]
-    (if (= index (.length value))
-      true
-      (let [code (int (.charAt value index))]
-        (cond
-          (<= 0xD800 code 0xDBFF)
-          (and (< (inc index) (.length value))
-               (let [low (int (.charAt value (inc index)))]
-                 (and (<= 0xDC00 low 0xDFFF)
-                      (recur (+ index 2)))))
+  (let [len (.length value)]
+    (loop [index 0]
+      (if (= index len)
+        true
+        (let [code (int (.charAt value index))]
+          (cond
+            (and (>= code 0xD800) (<= code 0xDBFF))
+            (and (< (inc index) len)
+                 (let [low (int (.charAt value (inc index)))]
+                   (and (>= low 0xDC00) (<= low 0xDFFF)
+                        (recur (+ index 2)))))
 
-          (<= 0xDC00 code 0xDFFF) false
-          :else (recur (inc index)))))))
+            (and (>= code 0xDC00) (<= code 0xDFFF)) false
+            :else (recur (inc index))))))))
 
 (defn- p15-s23-c6c10-require-unicode-string!
   [source-path value]
@@ -90,20 +91,17 @@
 (defn- p15-s23-c6c10-lowercase-hex
   [^bytes bytes]
   (let [byte-count (alength bytes)
-        characters (char-array (* 2 byte-count))]
+        ^chars characters (char-array (* 2 byte-count))
+        ^String digits p15-s23-c6c10-lowercase-hex-digits]
     (loop [byte-index 0]
       (if (= byte-index byte-count)
         (String. characters)
         (let [value (bit-and (aget bytes byte-index) 0xff)
               character-index (* 2 byte-index)]
-          (aset-char
-           characters character-index
-           (.charAt ^String p15-s23-c6c10-lowercase-hex-digits
-                    (unsigned-bit-shift-right value 4)))
-          (aset-char
-           characters (inc character-index)
-           (.charAt ^String p15-s23-c6c10-lowercase-hex-digits
-                    (bit-and value 0x0f)))
+          (aset characters (int character-index)
+                (.charAt digits (unsigned-bit-shift-right value 4)))
+          (aset characters (int (inc character-index))
+                (.charAt digits (bit-and value 0x0f)))
           (recur (inc byte-index)))))))
 
 (defn p15-s23-c6c10-canonical-sort-key

@@ -686,6 +686,13 @@
                           (list (list :execute-function-scoped ops-sym)
                                 rt-sym pl-sym callee-expr asyms sc-sym)))))))
 
+(defn- constant-inst?
+  [inst]
+  (and (map? inst)
+       (let [op (:op inst)]
+         (or (identical? :literal op)
+             (identical? :quote op)))))
+
 (defn- compile-instruction
   [ctx inst local-env recur-kind]
   (let [{:keys [ops-sym pl-sym rt-sym sc-sym]} ctx
@@ -716,16 +723,26 @@
                 ops-sym pl-sym (literal-form ctx name))))
 
       :vector-literal
-      (mapv #(emit-inst % local-env nil) (:items inst))
+      (let [items (:items inst)]
+        (if (and (seq items) (every? constant-inst? items))
+          (literal-form ctx (mapv :value items))
+          (mapv #(emit-inst % local-env nil) items)))
 
       :set-literal
-      (list 'clojure.core/set (mapv #(emit-inst % local-env nil) (:items inst)))
+      (let [items (:items inst)]
+        (if (every? constant-inst? items)
+          (literal-form ctx (set (map :value items)))
+          (list 'clojure.core/set (mapv #(emit-inst % local-env nil) items))))
 
       :map-literal
       (let [entries (:entries inst)
             n (count entries)]
         (cond
           (zero? n) {}
+          (every? #(and (constant-inst? (:key %)) (constant-inst? (:value %))) entries)
+          (literal-form ctx (reduce (fn [m {:keys [key value]}]
+                                      (assoc m (:value key) (:value value)))
+                                    {} entries))
           (<= n 8)
           (let [bindings (transient [])
                 assoc-args (transient [{}])]
