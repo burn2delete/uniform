@@ -1321,14 +1321,17 @@
         false))))
 
 (defn c3-reference-depth [references depths]
-  (loop [remaining references greatest 0]
-    (if (= (count remaining) 0)
-      (+ greatest 1)
-      (let [reference (first remaining)]
+  (loop [remaining (native-list-prepend-vector
+                    (native-rest-list [])
+                    (native-traversal-items references))
+         greatest 0]
+    (if (= (native-collection-count remaining) 0)
+      (exact-integer-add greatest 1)
+      (let [reference (native-first-datum remaining)]
         (if (contains? depths reference)
           (let [depth (native-vector-ordinal
                        (native-scalar-map-values depths [reference]) 0)]
-            (recur (rest remaining)
+            (recur (native-rest-list remaining)
                    (if (> greatest depth) greatest depth)))
           0)))))
 
@@ -1361,14 +1364,17 @@
 (defn c3-syntax-graph-verify-template [syntax-objects]
     (if (vector? syntax-objects)
       (if (> (native-collection-count syntax-objects) 0)
-        (loop [remaining syntax-objects
+        (loop [remaining (native-list-prepend-vector
+                          (native-rest-list [])
+                          (native-traversal-items syntax-objects))
                index 0
-               observed []
+               observed (native-traversal-items [])
                depths {}
                greatest-depth 0]
-          (if (= (count remaining) 0)
-            (c3-graph-accepted (count syntax-objects) greatest-depth)
-            (let [syntax (first remaining)
+          (if (= (native-collection-count remaining) 0)
+            (c3-graph-accepted (native-collection-count syntax-objects)
+                               greatest-depth)
+            (let [syntax (native-first-datum remaining)
                   syntax-id (get syntax :syntax-id)
                   references (c3-object-references syntax)]
               (if (= (c3-syntax-template-shape? syntax) false)
@@ -1387,14 +1393,14 @@
                         (c3-graph-rejected syntax "C3-ORIGIN"
                                            :reference-not-prior index)
                         (let [depth
-                              (if (= (count references) 0)
+                              (if (= (native-collection-count references) 0)
                                 1
                                 (c3-reference-depth references depths))]
                           (if (= depth 0)
                             (c3-graph-rejected syntax "C3-ORIGIN"
                                                :reference-not-prior index)
-                            (recur (rest remaining)
-                                   (+ index 1)
+                            (recur (native-rest-list remaining)
+                                   (exact-integer-add index 1)
                                    (conj observed syntax-id)
                                    (assoc depths syntax-id depth)
                                    (if (> greatest-depth depth)

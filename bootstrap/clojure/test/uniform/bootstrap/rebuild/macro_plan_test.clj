@@ -325,8 +325,8 @@
         plan-file (.getCanonicalFile
                    (io/file root (:output-plan-path component)))
         source {:path macro-source
-                :byte-count 55241
-                :sha256 "sha256:f783fee4bbfae256026f12218248b66129389ef1b4d0124077dbec003478140b"}
+                :byte-count 55273
+                :sha256 "sha256:b1bdf95b0e06de8b24966b7a12b39cb37e3abe55882408d1ee0ed69f9f6e5025"}
         revision {:commit "commit" :tree "tree" :tracked-source-state :clean
                   :tracked-source-status ""}
         toolchain {:version "toolchain"}

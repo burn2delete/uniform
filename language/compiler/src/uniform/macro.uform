@@ -93,7 +93,7 @@
                     (native-traversal-items values))]
     (if (= (native-collection-count remaining) 0)
       false
-      (if (= (native-first-datum remaining) value)
+      (if (native-data-equal? (native-first-datum remaining) value)
         true
         (recur (native-rest-list remaining))))))
 
@@ -121,8 +121,8 @@
   (sha256-id? value))
 
 (defn sh05-digest-reference? [value ordinal]
-  (if (exact-keyword-keys? value #{:digest-ref})
-    (= (get value :digest-ref) ordinal)
+  (if (singleton-ordinal-map? value :digest-ref)
+    (= (native-map-ordinal value :digest-ref) ordinal)
     false))
 
 (defn sh05-request-exact? [request]
