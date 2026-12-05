@@ -30,6 +30,10 @@
                 (fn [value]
                   (boolean (and (string? value)
                                 (re-matches #"sha256:[0-9a-f]{64}" value)))))
+        (intern space 'nonnegative-integer?
+                (fn [value] (boolean (and (integer? value) (>= value 0)))))
+        (intern space 'native-string-code-unit-count
+                (fn [value] (count value)))
         (doseq [name names]
           (assert (contains? forms name))
           (eval (get forms name))))

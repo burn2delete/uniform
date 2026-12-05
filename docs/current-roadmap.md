@@ -44,9 +44,9 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:map-keys-finite-keyword-map-type-required` (`keys`) frontier across
    `:bootstrap-macro`, `:bootstrap-syntax`, and `:bootstrap-resolution`: all
    three pass `:core-verification` and stop in `:function-types` at their next
-   frontiers (`C7-TYPE-MISMATCH` / `:call-argument-type-mismatch` on
-   `sh05-path-get` in `:bootstrap-macro`, `C7-TYPE-MISMATCH` /
-   `:integral-ordering-operand-type-mismatch` in `c3-bounded-vector?` in
+   frontiers (`C7-ANNOTATION` / `:unsupported-nonlocal-call` on `second` in
+   `sh05-digest-requests-exact?` in `:bootstrap-macro`, `C7-TYPE-MISMATCH` /
+   `:integral-ordering-operand-type-mismatch` in `c3-maximum` in
    `:bootstrap-syntax`, and `C7-ANNOTATION` / `:mutual-recursion-unsupported`
    in `:bootstrap-resolution`). `:bootstrap-reader` passed `:current-frontend`
    and entered `:canonical-core` before a bounded wait, and `:checked-core`

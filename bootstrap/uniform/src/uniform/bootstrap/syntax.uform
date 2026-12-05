@@ -102,16 +102,16 @@
         (recur (rest remaining) (conj seen (first remaining)))))))
 
 (defn c3-bounded-vector? [value maximum]
-  (if (vector? value) (<= (count value) maximum) false))
+  (if (vector? value) (<= (native-collection-count value) maximum) false))
 
 (defn c3-nonnegative-integer? [value]
-  (if (integer? value) (>= value 0) false))
+  (nonnegative-integer? value))
 
 (defn c3-positive-integer? [value]
-  (if (integer? value) (> value 0) false))
+  (positive-integer? value))
 
 (defn c3-nonempty-string? [value]
-  (if (string? value) (> (count value) 0) false))
+  (if (string? value) (> (native-string-code-unit-count value) 0) false))
 
 (defn c3-maximum [left right]
   (if (> left right) left right))
@@ -146,7 +146,7 @@
         (if (= (get revision :owner) :sh03-reader)
           (if (= (get revision :source-language) :uniform)
             (if (string? (get revision :logical-source-path))
-              (if (> (count (get revision :logical-source-path)) 0)
+              (if (> (native-string-code-unit-count (get revision :logical-source-path)) 0)
                 (if (c3-nonnegative-integer?
                      (get revision :source-byte-count))
                     (if (= (get revision :entry-function)
@@ -374,7 +374,7 @@
     true
     (if (symbol? value)
       true
-      (if (string? value) (> (count value) 0) false))))
+      (if (string? value) (> (native-string-code-unit-count value) 0) false))))
 
 (defn c3-hygiene-ids-valid? [values]
   (loop [remaining values]
@@ -549,7 +549,7 @@
                                (get (get origin :span) :file))
                             false)
                           false)
-                        (if (> (count inputs) 0)
+                        (if (> (native-collection-count inputs) 0)
                           (if (c3-generated-span? (get origin :span))
                             (if (= (get origin :generation-reason) nil)
                               false
@@ -566,7 +566,7 @@
 
 (defn c3-origins-valid? [origins]
   (if (vector? origins)
-    (if (> (count origins) 0)
+    (if (> (native-collection-count origins) 0)
       (loop [remaining origins]
         (if (= (count remaining) 0)
           true
@@ -1338,7 +1338,7 @@
 
 (defn c3-syntax-graph-verify-template [syntax-objects]
     (if (vector? syntax-objects)
-      (if (> (count syntax-objects) 0)
+      (if (> (native-collection-count syntax-objects) 0)
         (loop [remaining syntax-objects
                index 0
                observed []
@@ -1696,7 +1696,7 @@
   (if (c3-reader-binding-revision-match?
        reader-binding reader-source-revision)
     (if (vector? resolved-products)
-      (if (> (count resolved-products) 0)
+      (if (> (native-collection-count resolved-products) 0)
         (let [reports
               (c3-resolved-product-reports
                resolved-products reader-binding reader-source-revision)
@@ -1848,7 +1848,7 @@
          (if (map? resolved-stream)
            (let [syntaxes (get resolved-stream :syntax-object-stream)]
              (if (vector? syntaxes)
-               (if (> (count syntaxes) 0)
+               (if (> (native-collection-count syntaxes) 0)
                  (c3-template-descriptor (first syntaxes))
                  {})
                {}))
