@@ -113,9 +113,6 @@
 (defn c3-nonempty-string? [value]
   (if (string? value) (> (native-string-code-unit-count value) 0) false))
 
-(defn c3-maximum [left right]
-  (if (> left right) left right))
-
 (defn c3-both? [left right]
   (if left (if right true false) false))
 
@@ -299,20 +296,28 @@
       (if (c3-nonempty-string? (get span :source))
         (if (c3-sha256-id? (get span :file))
         (if (c3-nonnegative-integer? byte-start)
-          (if (c3-both? (c3-nonnegative-integer? byte-end)
-                        (>= byte-end byte-start))
-            (if (c3-nonnegative-integer? scalar-start)
-              (if (c3-both? (c3-nonnegative-integer? scalar-end)
-                            (>= scalar-end scalar-start))
-                (if (c3-both?
-                     (c3-both? (c3-positive-integer? line-start)
-                               (c3-positive-integer? line-end))
-                     (>= line-end line-start))
-                  (if (c3-both? (c3-positive-integer? column-start)
-                                (c3-positive-integer? column-end))
-                    (if (= line-start line-end)
-                      (>= column-end column-start)
-                      true)
+          (if (c3-nonnegative-integer? byte-end)
+            (if (>= (native-map-ordinal span :byte-end)
+                    (native-map-ordinal span :byte-start))
+              (if (c3-nonnegative-integer? scalar-start)
+                (if (c3-nonnegative-integer? scalar-end)
+                  (if (>= (native-map-ordinal span :scalar-end)
+                          (native-map-ordinal span :scalar-start))
+                    (if (c3-positive-integer? line-start)
+                      (if (c3-positive-integer? line-end)
+                        (if (>= (native-map-ordinal span :line-end)
+                                (native-map-ordinal span :line-start))
+                          (if (c3-positive-integer? column-start)
+                            (if (c3-positive-integer? column-end)
+                              (if (= line-start line-end)
+                                (>= (native-map-ordinal span :column-end)
+                                    (native-map-ordinal span :column-start))
+                                true)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
                     false)
                   false)
                 false)
@@ -1304,11 +1309,13 @@
   (loop [remaining references greatest 0]
     (if (= (count remaining) 0)
       (+ greatest 1)
-      (let [reference (first remaining)
-            depth (get depths reference)]
-        (if (= depth nil)
-          nil
-          (recur (rest remaining) (c3-maximum greatest depth)))))))
+      (let [reference (first remaining)]
+        (if (contains? depths reference)
+          (let [depth (native-vector-ordinal
+                       (native-scalar-map-values depths [reference]) 0)]
+            (recur (rest remaining)
+                   (if (> greatest depth) greatest depth)))
+          0)))))
 
 (defn c3-graph-accepted [object-count maximum-depth]
   {:artifact :uniform/sh04-syntax-graph-verification-report
@@ -1368,14 +1375,16 @@
                               (if (= (count references) 0)
                                 1
                                 (c3-reference-depth references depths))]
-                          (if (= depth nil)
+                          (if (= depth 0)
                             (c3-graph-rejected syntax "C3-ORIGIN"
                                                :reference-not-prior index)
                             (recur (rest remaining)
                                    (+ index 1)
                                    (conj observed syntax-id)
                                    (assoc depths syntax-id depth)
-                                   (c3-maximum greatest-depth depth))))))))))))
+                                   (if (> greatest-depth depth)
+                                     greatest-depth
+                                     depth))))))))))))
         (c3-graph-rejected {} "C3-SHAPE" :empty-syntax-graph 0))
       (c3-graph-rejected {} "C3-SHAPE" :syntax-vector-required 0)))
 

@@ -1085,9 +1085,9 @@
     (if (exact-keyword-keys?
          (first digest-requests) #{:ordinal :purpose :preimage})
       (if (exact-keyword-keys?
-           (second digest-requests) #{:ordinal :purpose :preimage})
+           (get digest-requests 1) #{:ordinal :purpose :preimage})
         (exact-keyword-keys?
-         (get (second digest-requests) :preimage)
+         (get (get digest-requests 1) :preimage)
          #{:domain :semantic-artifact-id :provenance})
         false)
       false)
@@ -1157,7 +1157,7 @@
   (if (sh05-digest-requests-exact? digest-requests)
     (if (= (count resolved-digests) 2)
       (if (sh05-sha256-id? (first resolved-digests))
-        (if (sh05-sha256-id? (second resolved-digests))
+        (if (sh05-sha256-id? (get resolved-digests 1))
         (if (sh05-expansion-template-shape? resolved-expansion)
           (if (sh05-expansion-cross-fields? resolved-expansion)
           (if (sh05-provenance-request-matches?
@@ -1169,7 +1169,7 @@
               (if (= (get (get digest-requests 0) :preimage)
                      (get resolved-expansion :identity-preimage))
                 (if (= (get resolved-expansion :provenance-binding-id)
-                       (second resolved-digests))
+                       (get resolved-digests 1))
                 {:artifact :uniform/sh05-macro-resolved-verification
                  :schema-version 1
                  :status :passed
