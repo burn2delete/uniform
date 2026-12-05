@@ -3,12 +3,12 @@
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 (defn span []
   '{:file "source.uform" :archive "archive.uform" :line 17 :kind :span :enabled false :payload nil})
-(defn file [] :- String (get (span) :file))
+(defn file ^String [] (get (span) :file))
 (defn line [] (get '{:file "source.uform" :line 17 :enabled false} :line))
-(defn kind [] :- Keyword (get {:file "source.uform" :kind :span :line 17} :kind))
-(defn enabled [] :- Bool (get '{:enabled false :line 17} :enabled))
+(defn kind ^Keyword [] (get {:file "source.uform" :kind :span :line 17} :kind))
+(defn enabled ^Bool [] (get '{:enabled false :line 17} :enabled))
 (defn payload [] (get '{:payload nil :file "source.uform"} :payload))
-(defn alias [] :- String
+(defn alias ^String []
   (let [packet '{:file "source.uform" :line 17} copy packet]
     (get copy :file)))
 (defn original []
@@ -16,13 +16,13 @@
         selected (get packet :file)]
     packet))
 (defn inert [] (get '{:data (println "never") :enabled false} :data))
-(defn default-value [] :- String (get '{:file "source.uform"} :missing "fallback"))
-(defn caught-map [first :- String later :- String] :- String
+(defn default-value ^String [] (get '{:file "source.uform"} :missing "fallback"))
+(defn caught-map ^String [^String first ^String later]
   (try (get (throw first) (throw later)) (catch String error error)))
-(defn caught-key [problem :- String] :- String
+(defn caught-key ^String [^String problem]
   (try (get {:file "before"} (throw problem)) (catch String error error)))
-(defn caught-bare-key [packet :- Map problem :- String] :- String
+(defn caught-bare-key ^String [^Map packet ^String problem]
   (try (get packet (throw problem)) (catch String error error)))
-(defn caught-map-literal [problem :- String] :- String
+(defn caught-map-literal ^String [^String problem]
   (try (get (throw problem) :file) (catch String error error)))
-(defn main [] :- String (file))
+(defn main ^String [] (file))

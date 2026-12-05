@@ -97,7 +97,7 @@ Partial evaluation evaluates known portions of a program at compile time:
 (defn fixed-map
   {:specialize [N T]
    :requires [(const? N)]}
-  [xs :- (Array T N) f :- (Fn [T] T)]
+  [^(Array T N) xs ^(Fn [T] T) f]
   (unroll N (fn [i] (aset xs i (f (aget xs i))))))
 ```
 

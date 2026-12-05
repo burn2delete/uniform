@@ -2,15 +2,15 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
-(defn empty-parts [] :- (List String) (list))
-(defn singleton [value :- String] :- (uniform.core/List uniform.core/String) (list value))
-(defn matched-parts [flag :- Bool] :- (List String)
+(defn empty-parts ^{:type (List String)} [] (list))
+(defn singleton ^{:type (uniform.core/List uniform.core/String)} [^String value] (list value))
+(defn matched-parts ^{:type (List String)} [^Bool flag]
   (match flag true (list "b") false (list "c")))
-(defn reverse-parts [pending :- (List String) reversed :- (List String)] :- (List String)
+(defn reverse-parts ^{:type (List String)} [^{:type (List String)} pending ^{:type (List String)} reversed]
   (if (empty? pending) reversed
       (recur (rest pending) (conj reversed (first pending)))))
-(defn join-parts [parts :- (List String) text :- String] :- String
+(defn join-parts ^String [^{:type (List String)} parts ^String text]
   (if (empty? parts) text
       (recur (rest parts) (str text (first parts)))))
-(defn main [] :- String
+(defn main ^String []
   (join-parts (reverse-parts (conj (matched-parts true) "a") (empty-parts)) ""))

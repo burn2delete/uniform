@@ -78,17 +78,27 @@
 (defn parse-method-contract
   [protocol-name method-form]
   (let [[method-name params & tail] method-form
-        return-type (if-let [marker-pos (first (keep-indexed (fn [idx value]
-                                                               (when (= ':- value) idx))
-                                                             tail))]
-                      (type-form-name (nth tail (inc marker-pos)))
+        name-type (when-let [m (meta method-name)] (or (:type m) (:tag m)))
+        params-type (when-let [m (meta params)] (or (:type m) (:tag m)))
+        _ (when (and (some? name-type) (some? params-type) (not= name-type params-type))
+            (fail! "L5-RETURN-TYPE-CONFLICT"
+                   "protocol method cannot specify conflicting return types on both name and parameter vector"
+                   {:protocol protocol-name :method method-name :source-form method-form}))
+        return-type-form (or name-type params-type)
+        return-type (if (some? return-type-form)
+                      (type-form-name return-type-form)
                       "Dynamic")
+        param-types (mapv (fn [param]
+                            (if-let [pt (when-let [m (meta param)] (or (:type m) (:tag m)))]
+                              (type-form-name pt)
+                              "Dynamic"))
+                          params)
         metadata-tail (drop-while #(not (keyword? %)) tail)]
     {:protocol protocol-name
-     :method method-name
+     :method (with-meta method-name nil)
      :arity (count params)
      :receiver-position 0
-     :parameter-types (vec (repeat (count params) "Dynamic"))
+     :parameter-types param-types
      :return-type return-type
      :effects (method-contract-value metadata-tail :effects #{})
      :capabilities (method-contract-value metadata-tail :capabilities #{})

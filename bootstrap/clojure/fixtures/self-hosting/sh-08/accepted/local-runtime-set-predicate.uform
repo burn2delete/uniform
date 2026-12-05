@@ -13,34 +13,34 @@
 (defn converted-values []
   (set ["artifact" "manifest" "artifact"]))
 
-(defn aggregate-control [] :- Bool
+(defn aggregate-control ^Bool []
   (sh10-identity-aggregate? (converted-values)))
 
-(defn finite-set [] :- Bool
+(defn finite-set ^Bool []
   (set? '#{:artifact "stored" 7 (println "unreached")}))
 
-(defn empty-set [] :- Bool
+(defn empty-set ^Bool []
   (set? #{}))
 
-(defn map-value [] :- Bool
+(defn map-value ^Bool []
   (set? {:stored false}))
 
-(defn vector-value [] :- Bool
+(defn vector-value ^Bool []
   (set? [nil false :member]))
 
-(defn list-value [] :- Bool
+(defn list-value ^Bool []
   (set? '(println "unreached")))
 
-(defn scalar-value [] :- Bool
+(defn scalar-value ^Bool []
   (set? :member))
 
-(defn nil-value [] :- Bool
+(defn nil-value ^Bool []
   (set? nil))
 
-(defn transferred [] :- Bool
+(defn transferred ^Bool []
   (try
     (set? (throw "stop"))
     (catch String problem false)))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (aggregate-control))

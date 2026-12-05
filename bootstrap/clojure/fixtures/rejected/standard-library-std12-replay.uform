@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:standard-library {:phase16 {:fail :std12001}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

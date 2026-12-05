@@ -5,14 +5,14 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn forward [middle :- Keyword]
+(defn forward [^Keyword middle]
   (let [payloads [:keep middle :keep]]
     (loop [cursor 0]
       (if (< cursor (count payloads))
         (recur (+ cursor 1))
         cursor))))
 
-(defn mixed [choose-plus :- Bool middle :- Keyword]
+(defn mixed [^Bool choose-plus ^Keyword middle]
   (let [payloads [:keep middle :keep]
         access payloads]
     (loop [cursor 0]
@@ -25,7 +25,7 @@
               (recur (inc cursor)))))
         cursor))))
 
-(defn caught [choose-plus :- Bool]
+(defn caught [^Bool choose-plus]
   (try
     (do (mixed choose-plus :stop) false)
     (catch Keyword problem (= problem :stop))))

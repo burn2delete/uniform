@@ -9,5 +9,5 @@
   (:metadata {:package uniform/runtime-stage0
               :runtime {:managed {:fail :r4-profile}}}))
 
-(defn main [] :- I64
+(defn main ^I64 []
   1)

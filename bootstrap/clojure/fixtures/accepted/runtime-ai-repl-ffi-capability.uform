@@ -13,5 +13,5 @@
 
 (def runtime-id 5)
 
-(defn main [] :- I64
+(defn main ^I64 []
   runtime-id)

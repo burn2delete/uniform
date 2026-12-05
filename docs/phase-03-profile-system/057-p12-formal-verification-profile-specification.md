@@ -91,7 +91,7 @@ Proof code declares claims:
 
 ```clojure
 (prove
-  {:forall [x :- Real]
+  {:forall [^Real x]
    :where (<= -1 x 1)
    :claim (<= (abs (- (fast-sin x) (sin x))) 1e-7)
    :mode :interval

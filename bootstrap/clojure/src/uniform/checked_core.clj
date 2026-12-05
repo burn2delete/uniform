@@ -393,7 +393,8 @@
      :operation-inputs [],
      :admission :none},
     parameter-binding-paths
-    {:arglists [[parameters parameter-path _operations]],
+    {:arglists ([parameters parameter-path _operations]
+                [parameters parameter-path type-annotations _operations]),
      :operation-inputs [],
      :admission :none},
     artifact-base
@@ -1413,11 +1414,12 @@
      [value
       (:value source)
       expected-kind
-      (if
-       (= :character (:kind source))
-       :character
-       (sh07-core-value-kind value))]
+      (cond
+        (= :character (:kind source)) :character
+        (= :metadata-wrapper (:kind source)) :metadata-wrapper
+        :else (sh07-core-value-kind value))]
      (cond
+      (= :metadata-wrapper (:kind source)) nil
       (not= expected-kind (:kind target))
       :map-source-value-or-kind
       (and
@@ -1806,6 +1808,8 @@
          (atom {})
          used
          (atom #{})
+         type-annotations
+         (atom {})
          remember!
          (fn
           [source path]
@@ -1813,7 +1817,43 @@
            (contains? @used (:form-id source))
            (fail :map-source-occurrence-duplicate source))
           (swap! used conj (:form-id source))
-          (swap! occurrences assoc path source))]
+          (swap! occurrences assoc path source))
+         unwrap-non-type
+         (fn [s]
+           (loop [cur s seen #{}]
+             (when (or (nil? cur) (contains? seen (:form-id cur)))
+               (fail :map-source-occurrence-missing cur))
+             (if (= :metadata-wrapper (:kind cur))
+               (let [ch (children! cur)]
+                 (when-not (= 2 (count ch))
+                   (fail :map-source-metadata-shape cur))
+                 (let [meta-form (first ch)]
+                   (if (or (contains? #{:symbol :list} (:kind meta-form))
+                           (and (= :map (:kind meta-form))
+                                (some #(= :type (:value (unwrap %)))
+                                      (take-nth 2 (children! meta-form)))))
+                     cur
+                     (recur (second ch) (conj seen (:form-id cur))))))
+               cur)))
+         extract-type-ann
+         (fn [s]
+           (let [wrapped (unwrap-non-type s)]
+             (when (= :metadata-wrapper (:kind wrapped))
+               (let [ch (children! wrapped)
+                     _ (when-not (= 2 (count ch))
+                         (fail :map-source-metadata-shape wrapped))
+                     meta-form (first ch)
+                     type-form (cond
+                                 (contains? #{:symbol :list} (:kind meta-form)) meta-form
+                                 (= :map (:kind meta-form))
+                                 (some (fn [[k v]] (when (= :type (:value (unwrap k))) v))
+                                       (partition 2 (children! meta-form)))
+                                 :else nil)]
+                 (when type-form
+                   {:wrapper wrapped
+                    :type-form type-form
+                    :type-value (:value type-form)
+                    :target (unwrap-non-type (second ch))})))))]
         (letfn
          [(walk
            [source value path inert?]
@@ -1970,6 +2010,29 @@
                  (second value)
                  (conj path 1)
                  inert?))
+               (and
+                (not inert?)
+                (seq? value)
+                (= 'fn (first value))
+                (let [named? (symbol? (second value))
+                      idx0 (if named? 2 1)
+                      slot-val (nth value idx0 nil)]
+                  (or (vector? slot-val) (seq? slot-val))))
+               (let
+                [named? (symbol? (second value))
+                 idx0 (if named? 2 1)
+                 slot-val (nth value idx0 nil)]
+                (when-not (= (count children) (count value))
+                  (fail :map-source-sequence-shape source))
+                (doseq [index (range idx0)]
+                  (walk (nth children index) (nth value index) (conj path index) false))
+                (if (vector? slot-val)
+                  (do
+                    (walk-params-slot (nth children idx0) slot-val (conj path idx0) nil)
+                    (doseq [index (range (inc idx0) (count children))]
+                      (walk (nth children index) (nth value index) (conj path index) inert?)))
+                  (doseq [index (range idx0 (count children))]
+                    (walk-fn-clause (nth children index) (nth value index) (conj path index)))))
                (or (vector? value) (seq? value))
                (do
                 (when-not
@@ -1980,7 +2043,52 @@
                   (map vector (range) children value)]
                  (walk child raw (conj path index) inert?)))
                :else
-               nil)))))]
+               nil)))))
+          (walk-type-source
+           [type-form type-val type-path]
+           (walk type-form type-val type-path false))
+          (walk-params-vec
+           [c2-pvec val-pvec params-path]
+           (let [p-src (unwrap c2-pvec)
+                 p-children (children! p-src)]
+             (remember! p-src params-path)
+             (when-not (and (= :vector (:kind p-src))
+                            (vector? val-pvec)
+                            (= (count p-children) (count val-pvec)))
+               (fail :map-source-sequence-shape p-src))
+             (doseq [[i p-child p-val] (map vector (range) p-children val-pvec)]
+               (if-let [p-ann (extract-type-ann p-child)]
+                 (let [wrap-path (conj params-path i)]
+                   (remember! (:wrapper p-ann) wrap-path)
+                   (swap! type-annotations assoc wrap-path (:type-value p-ann))
+                   (walk-type-source (:type-form p-ann) (:type-value p-ann) (conj wrap-path 0))
+                   (walk (:target p-ann) p-val (conj wrap-path 1) false))
+                 (walk p-child p-val (conj params-path i) false)))))
+          (walk-params-slot
+           [c2-pnode val-pvec slot-path ret-ann-override]
+           (let [p-ann (or ret-ann-override (extract-type-ann c2-pnode))]
+             (if p-ann
+               (let [pvec-src (if ret-ann-override
+                                (unwrap c2-pnode)
+                                (:target p-ann))]
+                 (remember! (:wrapper p-ann) slot-path)
+                 (swap! type-annotations assoc slot-path (:type-value p-ann))
+                 (walk-type-source (:type-form p-ann) (:type-value p-ann) (conj slot-path 0))
+                 (walk-params-vec pvec-src val-pvec (conj slot-path 1)))
+               (walk-params-vec (unwrap c2-pnode) val-pvec slot-path))))
+          (walk-fn-clause
+           [c2-clause val-clause clause-path]
+           (let [c-src (unwrap c2-clause)
+                 c-ch (children! c-src)]
+             (remember! c-src clause-path)
+             (when-not (and (= :list (:kind c-src))
+                            (seq? val-clause)
+                            (= (count c-ch) (count val-clause))
+                            (vector? (first val-clause)))
+               (fail :map-source-sequence-shape c-src))
+             (walk-params-slot (first c-ch) (first val-clause) (conj clause-path 0) nil)
+             (doseq [i (range 1 (count c-ch))]
+               (walk (nth c-ch i) (nth val-clause i) (conj clause-path i) false))))]
          (let
           [source
            (unwrap
@@ -2016,18 +2124,34 @@
               (= 'fn (first fn-value))
               (= (dec (count children)) (count fn-value)))
              (fail :map-source-defn-transfer source))
-            (remember! source [])
-            (walk (get children 1) (second value) [1] false)
-            (doseq
-             [index (range 2 (count children))]
-             (walk
-              (get children index)
-              (nth fn-value (dec index))
-              [2 (dec index)]
-              false)))
+            (let [name-ann (extract-type-ann (get children 1))
+                  single? (vector? (nth fn-value 1 nil))
+                  params-ann (when single? (extract-type-ann (get children 2)))]
+              (when (or (and name-ann params-ann)
+                        (and name-ann (not single?)))
+                (fail :map-source-defn-transfer source))
+              (remember! source [])
+              (walk (unwrap (get children 1)) (second value) [1] false)
+              (if single?
+                (do
+                  (walk-params-slot (get children 2) (nth fn-value 1) [2 1] name-ann)
+                  (doseq
+                   [index (range 3 (count children))]
+                   (walk
+                    (get children index)
+                    (nth fn-value (dec index))
+                    [2 (dec index)]
+                    false)))
+                (doseq [index (range 2 (count children))]
+                  (walk-fn-clause
+                   (get children index)
+                   (nth fn-value (dec index))
+                   [2 (dec index)])))))
            (walk source value [] false))))
         [(:sh07/root-syntax-id syntax)
-         {:sources @occurrences, :collection-orders @orders}]))
+         {:sources @occurrences,
+          :collection-orders @orders,
+          :type-annotations @type-annotations}]))
       syntaxes)))))
  (defn
   build-form-tree
@@ -2062,22 +2186,19 @@
     (:sh07/root-syntax-id syntax)
     source-span
     (sh07-core-semantic-span (:span syntax))
+    {:keys [sources type-annotations]}
+    (:sh07/source-occurrences syntax)
+    type-annotations
+    (or type-annotations {})
     trace?
     (and trace (= root-id (:output-def-syntax-id trace)))
     records
     (atom [])]
    (letfn
-    [(walk
-      [value path parent-form-id]
+    [(build-record
+      [path kind value children-fn meta-val parent-form-id]
       (let
-       [source
-        (get-in syntax [:sh07/source-occurrences :sources path])
-        kind
-        (if
-         (= :character (:kind source))
-         :character
-         (sh07-core-value-kind value))
-        syntax-id
+       [syntax-id
         (sh07-core-projected-syntax-id
          source-revision-id
          root-id
@@ -2090,13 +2211,7 @@
          root-id
          path
          kind)
-        children
-        (if (= :character kind) [] (sh07-core-children value))
-        child-records
-        (mapv
-         (fn [index child] (walk child (conj path index) form-id))
-         (range)
-         children)
+        child-records (children-fn form-id)
         generated-origin
         (cond
          (and trace? (empty? path))
@@ -2111,29 +2226,74 @@
            :role :introduced-fn}]
          :else
          [])
+        neutral-val
+        (if (= :metadata-wrapper kind)
+          (:value (second child-records))
+          (sh07-core-neutral-value
+           source-path
+           source-revision-id
+           root-id
+           path
+           decimal-evidence
+           value
+           (:sh07/source-occurrences syntax)))
         record
         {:source-span source-span,
          :origin-chain [],
-         :value
-         (sh07-core-neutral-value
-          source-path
-          source-revision-id
-          root-id
-          path
-          decimal-evidence
-          value
-          (:sh07/source-occurrences syntax)),
+         :value neutral-val,
          :syntax-id syntax-id,
          :parent-form-id parent-form-id,
          :kind kind,
          :form-id form-id,
          :scope-id nil,
          :metadata
-         (sh05-path-neutral-semantic-value (or (meta value) {})),
+         (sh05-path-neutral-semantic-value (or meta-val {})),
          :child-form-ids (mapv :form-id child-records),
          :generated-origin generated-origin}]
        (swap! records conj record)
-       record))]
+       record))
+     (walk
+      [value path parent-form-id]
+      (let
+       [c2-type-ann (get type-annotations path ::missing)
+        raw-meta (meta value)
+        meta-type-ann (or (:type raw-meta) (:tag raw-meta))
+        has-type-ann? (or (not= ::missing c2-type-ann) (some? meta-type-ann))]
+       (if has-type-ann?
+         (let [type-val (if (not= ::missing c2-type-ann) c2-type-ann meta-type-ann)
+               target-val (if (instance? clojure.lang.IObj value)
+                            (with-meta value nil)
+                            value)
+               wrap-meta (if (map? raw-meta) raw-meta {:type type-val})]
+           (build-record
+            path
+            :metadata-wrapper
+            value
+            (fn [form-id]
+              [(walk type-val (conj path 0) form-id)
+               (walk target-val (conj path 1) form-id)])
+            wrap-meta
+            parent-form-id))
+         (let
+          [source (get sources path)
+           kind
+           (if
+            (= :character (:kind source))
+            :character
+            (sh07-core-value-kind value))
+           children
+           (if (= :character kind) [] (sh07-core-children value))]
+          (build-record
+           path
+           kind
+           value
+           (fn [form-id]
+             (mapv
+              (fn [index child] (walk child (conj path index) form-id))
+              (range)
+              children))
+           raw-meta
+           parent-form-id)))))]
     (let
      [root (walk (:form syntax) [] nil)]
      {:root root, :records @records}))))
@@ -2255,31 +2415,38 @@
     trees)))
  (defn
   parameter-binding-paths
-  [parameters parameter-path _operations]
-  (loop
-   [remaining
-    (seq (if (sequential? parameters) parameters []))
-    index
-    0
-    result
-    []]
-   (if
-    (empty? remaining)
-    result
-    (let
-     [item (first remaining)]
-     (cond
-      (= item ':-)
-      (recur (nnext remaining) (+ index 2) result)
-      (= item '&)
-      (recur (next remaining) (inc index) result)
-      (symbol? item)
-      (recur
-       (next remaining)
-       (inc index)
-       (conj result {:name item, :path (conj parameter-path index)}))
-      :else
-      (recur (next remaining) (inc index) result))))))
+  ([parameters parameter-path _operations]
+   (parameter-binding-paths parameters parameter-path nil _operations))
+  ([parameters parameter-path type-annotations _operations]
+   (loop
+    [remaining
+     (seq (if (sequential? parameters) parameters []))
+     index
+     0
+     result
+     []]
+    (if
+     (empty? remaining)
+     result
+     (let
+      [item (first remaining)]
+      (cond
+       (= item '&)
+       (recur (next remaining) (inc index) result)
+       (symbol? item)
+       (let [m (meta item)
+             annotated? (or (contains? type-annotations (conj parameter-path index))
+                            (some? (get type-annotations index))
+                            (some? (or (:type m) (:tag m))))
+             bind-path (if annotated?
+                         (conj parameter-path index 1)
+                         (conj parameter-path index))]
+         (recur
+          (next remaining)
+          (inc index)
+          (conj result {:name (with-meta item nil), :path bind-path})))
+       :else
+       (recur (next remaining) (inc index) result)))))))
 (defn
  lineage-with-semantic-trace
  [resolution-artifact semantic-trace operations]

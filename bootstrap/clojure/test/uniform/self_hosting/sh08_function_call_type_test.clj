@@ -5840,15 +5840,17 @@
                 :parent-form-id (fids parent) :child-form-ids (mapv fids children) :scope-id scope
                 :source-span nil :origin-chain [] :generated-origin []})
         forms (into {} (map (juxt :form-id identity)
-                           [(make :function :list (list 'fn [] ':- (list 'List element-name) 'independent-body) nil
-                                  [:operator :parameters :marker :application :body])
-                            (make :operator :symbol 'fn :function []) (make :parameters :vector [] :function [])
-                            (make :marker :keyword ':- :function []) (make :application :list (list 'List element-name) :function [:constructor :member])
+                           [(make :function :list (list 'fn (with-meta [] {:type (list 'List element-name)}) 'independent-body) nil
+                                  [:operator :marker :body])
+                            (make :operator :symbol 'fn :function [])
+                            (make :marker :metadata-wrapper [] :function [:application :parameters])
+                            (make :parameters :vector [] :marker [])
+                            (make :application :list (list 'List element-name) :marker [:constructor :member])
                             (make :constructor :symbol 'List :application []) (make :member :symbol element-name :application [])
                             (make :body :symbol 'independent-body :function [])]))
         source (fn [role] (let [form (get forms (fids role))]
                            {:form-id (:form-id form) :syntax-id (:syntax-id form) :semantic-span nil :origin-chain [] :generated-origin []}))
-        declaration {:rule-version :sh07-list-return-declaration-v1 :source-child-index 2
+        declaration {:rule-version :sh07-list-return-declaration-v1 :source-child-index 1
                      :marker-form-id (fids :marker) :marker-syntax-id (sids :marker)
                      :type-form-id (fids :application) :type-syntax-id (sids :application)
                      :type-symbol 'List :type-binding-id (sha 60) :type-id type
@@ -5856,7 +5858,7 @@
                      :element-form-id (fids :member) :element-syntax-id (sids :member) :element-symbol element-name :element-binding-id (sha 61)
                      :constructor-reference-symbol 'List :element-reference-symbol element-name}
         signature {:rule-version :sh07-atomic-function-signature-v1 :mapping-rule-version :sh07-atomic-function-declaration-map-v1
-                   :parameters [] :return declaration :parameter-source-child-indexes [] :body-source-child-index 4}
+                   :parameters [] :return declaration :parameter-source-child-indexes [] :body-source-child-index 2}
         record {:ordinal ordinal :function-syntax-id (sids :function) :function-form-id (fids :function) :function-core-node-id (nids :function)
                 :body-core-node-id (nids :body) :signature signature :fixed-arity 0 :parameter-binding-ids []
                 :definition-kind :named-top-level :definition-name name :definition-binding-id (sha 62)}
@@ -9287,13 +9289,14 @@
                   (assoc-in [:helper-form :child-form-ids] [:helper-fn-operator :helper-parameters :present-get])
                   (assoc-in [:present-get :parent-form-id] :helper-form)
                   (assoc :helper-fn-operator (source-form :helper-fn-operator :helper-fn-operator :symbol 'fn :helper-form [])
-                         :helper-parameters (source-form :helper-parameters :helper-parameters :vector ['span :- 'Map] :helper-form
-                                                         [:span-name (:marker-form-id declaration) (:type-form-id declaration)])
-                         :span-name (source-form :span-name :span-name :symbol 'span :helper-parameters [])
+                         :helper-parameters (source-form :helper-parameters :helper-parameters :vector ['span] :helper-form
+                                                         [(:marker-form-id declaration)])
                          (:marker-form-id declaration) (source-form (:marker-form-id declaration) (:marker-syntax-id declaration)
-                                                                    :keyword :- :helper-parameters [])
+                                                                    :metadata-wrapper 'span :helper-parameters
+                                                                    [(:type-form-id declaration) :span-name])
+                         :span-name (source-form :span-name :span-name :symbol 'span (:marker-form-id declaration) [])
                          (:type-form-id declaration) (source-form (:type-form-id declaration) (:type-syntax-id declaration)
-                                                                  :symbol 'Map :helper-parameters [])))
+                                                                  :symbol 'Map (:marker-form-id declaration) [])))
         types (-> (apply dissoc (:types base) (conj (vec (:children map-one)) :key))
                   (assoc :input :uniform.type/map :input-1 {:kind :uniform.type/map :shape :literal :member-types []}
                          third-map-id {:kind :uniform.type/map :shape :literal :member-types [:uniform.type/keyword :uniform.type/bool]}
@@ -13408,7 +13411,7 @@
     (doseq [[source reason]
             [[(str/replace (slurp source-path) "identity \"consumer\"" "identity true") :call-argument-type-mismatch]
              [(str/replace (slurp source-path) "(producer/ready)" "(producer/ready true)") :call-arity-mismatch]
-             [(str/replace (slurp source-path) "(defn call-ready []" "(defn call-ready [] :- String") :function-result-type-mismatch]]]
+             [(str/replace (slurp source-path) "(defn call-ready []" "(defn ^String call-ready []") :function-result-type-mismatch]]]
       (let [c5 (bootstrap/compiler-c5-resolution-source-artifact source-path source inputs)
             core (bootstrap/sh07-core-from-resolution-artifact c5)
             q (assoc (function-request core) :module-type-inputs (:module-type-inputs request))
@@ -13494,7 +13497,7 @@
     (doseq [[source expected-reason]
             [[(clojure.string/replace (slurp source-path) "(values/identity-i64 value)" "(values/identity-i64 true)") :call-argument-type-mismatch]
              [(clojure.string/replace (slurp source-path) "(values/identity-i64 value)" "(values/identity-i64)") :call-arity-mismatch]
-             [(clojure.string/replace (slurp source-path) "[value :- I64] :- I64" "[value :- I64] :- String") :function-result-type-mismatch]]]
+             [(clojure.string/replace (slurp source-path) "^I64 [^I64 value]" "^String [^I64 value]") :function-result-type-mismatch]]]
       (let [c5 (bootstrap/compiler-c5-resolution-source-artifact source-path source inputs)
             artifact (bootstrap/sh07-core-from-resolution-artifact c5)
             q (assoc (function-request artifact) :module-type-inputs (:module-type-inputs request))
@@ -17695,7 +17698,7 @@
     (doseq [[source expected-reason]
             [[(clojure.string/replace (slurp source-path) "(values/identity-i64 value)" "(values/identity-i64 true)") :call-argument-type-mismatch]
              [(clojure.string/replace (slurp source-path) "(values/identity-i64 value)" "(values/identity-i64)") :call-arity-mismatch]
-             [(clojure.string/replace (slurp source-path) "[value :- I64] :- I64" "[value :- I64] :- String") :function-result-type-mismatch]]]
+             [(clojure.string/replace (slurp source-path) "^I64 [^I64 value]" "^String [^I64 value]") :function-result-type-mismatch]]]
       (let [temporary (java.io.File/createTempFile "uniform-sh08-import-" ".uform")]
         (try
           ;; The explicit current-reader snapshot must see these exact bytes.
@@ -18317,7 +18320,7 @@
         record (assoc (get-in base [:records 'identity]) :signature signature)
         function (assoc (get-in base [:functions 'identity]) :signature signature :parameters [{:binding-id :parameter :type type}])
         raw-type (if (= :homogeneous (:shape type)) '(List String) (:type-symbol declaration))
-        raw-fn (list 'fn (vector 'problem :- raw-type) :- 'String "done") raw-def (list 'def 'identity raw-fn)
+        raw-fn (list 'fn (with-meta [(with-meta 'problem {:type raw-type})] {:type 'String}) "done") raw-def (list 'def 'identity raw-fn)
         type-id (:type-form-id declaration) marker-id (:marker-form-id declaration)
         context (-> base
                     (assoc-in [:core :function-records] [record]) (assoc-in [:records 'identity] record)
@@ -18329,11 +18332,13 @@
                     (assoc-in [:nodes :reference :attributes] {:literal-kind :string :value "done"})
                     (assoc-in [:raw-roots :definition-form] raw-def) (assoc-in [:forms :definition-form :value] raw-def)
                     (assoc-in [:forms :function-form :value] raw-fn) (assoc-in [:forms :body-form :value] "done")
-                    (assoc-in [:forms :parameter-form :value] (vector 'problem :- raw-type))
-                    (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name marker-id type-id])
-                    (assoc-in [:forms marker-id] {:form-id marker-id :syntax-id (:marker-syntax-id declaration) :value :- :parent-form-id :parameter-form})
+                    (assoc-in [:forms :parameter-form :value] (vector 'problem))
+                    (assoc-in [:forms :parameter-form :child-form-ids] [marker-id])
+                    (assoc-in [:forms marker-id] {:form-id marker-id :syntax-id (:marker-syntax-id declaration) :kind :metadata-wrapper
+                                                  :value 'problem :parent-form-id :parameter-form :child-form-ids [type-id :parameter-name]})
+                    (assoc-in [:forms :parameter-name :parent-form-id] marker-id)
                     (assoc-in [:forms type-id] {:form-id type-id :syntax-id (:type-syntax-id declaration) :kind :symbol :value raw-type
-                                              :parent-form-id :parameter-form :child-form-ids []})
+                                              :parent-form-id marker-id :child-form-ids []})
                     (update :bindings merge (select-keys (:bindings input) [(:type-binding-id declaration) (:element-binding-id declaration)])))
         context (if (= :homogeneous (:shape type))
                   (let [ctor (:constructor-form-id declaration) member (:element-form-id declaration)]

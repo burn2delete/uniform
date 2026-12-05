@@ -224,8 +224,8 @@
     (doseq [value [nil true 1 (java.math.BigDecimal. "1.0") 1/2 \a "text" :key 'name [] {} #{} '(value) (Object.)]]
       (is (= (b/sh07-core-value-kind value) (core/value-kind value ops)))
       (is (= (b/sh07-core-children value) (core/children value ops))))
-    (is (= [{:name 'a :path [2 0]} {:name 'more :path [2 4]}]
-           (core/parameter-binding-paths '[a :- Integer & more] [2] ops)))
+    (is (= [{:name 'a :path [2 0 1]} {:name 'more :path [2 2]}]
+           (core/parameter-binding-paths '[^Integer a & more] [2] ops)))
     (is (= {:byte-start 1 :byte-end 4}
            (core/semantic-span {:primary {:byte-start 1 :byte-end 4 :source "ignored"}} ops)))
     (is (= "actual.uform" (core/source-path-from-resolution

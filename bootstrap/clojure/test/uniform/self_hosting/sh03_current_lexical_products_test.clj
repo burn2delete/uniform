@@ -129,7 +129,7 @@
         (is (seq (:metadata form)))))
     (is (some #(= {:doc "Map metadata" 'compiler/owner :reader} (:metadata %)) forms))
     (is (some #(true? (get-in % [:metadata :private])) forms))
-    (is (some #(= 'ReaderTag (get-in % [:metadata :tag])) forms))
+    (is (some #(= 'ReaderTag (get-in % [:metadata :type])) forms))
     (is (= #{"1/0" "1e1000000000000000000"}
            (set (map :raw (:deferred-literal-records products)))))
     (doseq [literal (:literal-decoding-records products)]

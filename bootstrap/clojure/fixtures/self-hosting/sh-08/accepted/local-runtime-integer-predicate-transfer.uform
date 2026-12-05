@@ -6,7 +6,7 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn caught [value :- Keyword]
+(defn caught [^Keyword value]
   (try
     (if (integer? 7)
       (integer? (throw value))

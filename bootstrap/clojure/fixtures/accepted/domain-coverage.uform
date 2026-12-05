@@ -11,5 +11,5 @@
 
 (def domain-phase-id 9)
 
-(defn main [] :- I64
+(defn main ^I64 []
   domain-phase-id)

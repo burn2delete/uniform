@@ -118,7 +118,7 @@ Vectors represent ordered literal data and binding vectors:
 
 ```clojure
 [x y z]
-[x :- I64 y :- I64]
+[^I64 x ^I64 y]
 ```
 
 Maps represent key/value literal data and metadata-like records:
@@ -165,21 +165,24 @@ Metadata is data. It may not execute code during reading. Metadata keys must be 
 
 ## Type and Effect Surface
 
-L1 reserves type annotation syntax but leaves type semantics to `L5`.
+L1 reserves prefix metadata type annotation syntax (`^Type` for symbol or compound type forms, desugaring to `{:type Type}`, or explicit `^{:type Type ...}` maps) and leaves type semantics to `L5`. Single-arity functions may place the return type on the function name or on the parameter vector (not both); multi-arity functions place the return type on each arity vector:
 
 ```clojure
-(defn add [x :- I64 y :- I64] :- I64
+(defn ^I64 add [^I64 x ^I64 y]
   (+ x y))
+
+(defn clamp
+  (^F32 [^F32 x] (clamp x 0.0 1.0))
+  (^F32 [^F32 x ^F32 lo ^F32 hi] ...))
 ```
 
 Function, namespace, and binding forms may carry effect declarations:
 
 ```clojure
-(defn fetch
+(defn ^HttpResponse fetch
   {:effects #{:network/http}
    :capabilities #{:http/client}}
-  [url :- Url]
-  :- HttpResponse
+  [^Url url]
   ...)
 ```
 

@@ -3,6 +3,6 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (= '({:artifact :uniform/unicode-scalar-character :schema-version 1 :codepoint 128512 :text "😀"})
      '({:artifact :uniform/unicode-scalar-character :schema-version 1 :codepoint 128512 :text "😀"})))

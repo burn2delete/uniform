@@ -13,5 +13,5 @@
 
 (def standard-library-phase-id 16)
 
-(defn main [] :- I64
+(defn main ^I64 []
   standard-library-phase-id)

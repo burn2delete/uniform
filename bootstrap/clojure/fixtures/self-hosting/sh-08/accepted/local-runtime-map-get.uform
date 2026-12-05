@@ -4,30 +4,30 @@
 
 (defn table [] '{"a" "A" "b" "B"})
 
-(defn lookup [key :- String fallback :- String]
+(defn lookup [^String key ^String fallback]
   (let [original (table) alias original]
     [original (get alias key fallback) original]))
 
-(defn keyword-key [key :- Keyword] :- String
+(defn keyword-key ^String [^Keyword key]
   (get (do {:allocation :witness} '{:a/key "keyword" "unrelated" false}) (do [] key) "fallback"))
 
-(defn empty-map [key :- String fallback :- String] :- String
+(defn empty-map ^String [^String key ^String fallback]
   (get {} key fallback))
 
-(defn false-value [key :- String] :- Bool
+(defn false-value ^Bool [^String key]
   (get '{"hit" false} key (do [] true)))
 
-(defn nil-value [key :- String]
+(defn nil-value [^String key]
   (let [original '{"nil" nil}]
     [(get original key nil) (contains? original key)]))
 
-(defn default-throws [payload :- String]
+(defn default-throws [^String payload]
   (get '{"hit" "stored" "other" false} "hit" (throw payload)))
 
-(defn map-throws [payload :- String]
+(defn map-throws [^String payload]
   (get (throw payload) "hit" "fallback"))
 
-(defn key-throws [payload :- String]
+(defn key-throws [^String payload]
   (get '{"hit" "stored"} (throw payload) "fallback"))
 
-(defn shadowed [get :- String] :- String get)
+(defn shadowed ^String [^String get] get)

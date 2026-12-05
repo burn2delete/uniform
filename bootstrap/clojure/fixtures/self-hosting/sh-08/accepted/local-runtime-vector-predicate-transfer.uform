@@ -6,7 +6,7 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn caught [value :- Keyword]
+(defn caught [^Keyword value]
   (try
     (if (vector? [[:stored]])
       (vector? (throw value))

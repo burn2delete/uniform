@@ -13,5 +13,5 @@
 
 (def schema-phase-id 10)
 
-(defn main [] :- I64
+(defn main ^I64 []
   schema-phase-id)

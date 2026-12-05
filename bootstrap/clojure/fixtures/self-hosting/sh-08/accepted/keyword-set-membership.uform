@@ -6,40 +6,40 @@
 (defn base-values []
   '#{:artifact :manifest})
 
-(defn hit-values [] :- Bool
+(defn hit-values ^Bool []
   (contains? '#{:artifact :manifest} :artifact))
 
-(defn literal-values [] :- Bool
+(defn literal-values ^Bool []
   (contains? #{:artifact :manifest} :manifest))
 
-(defn missing-values [] :- Bool
+(defn missing-values ^Bool []
   (contains? '#{:artifact} :manifest))
 
-(defn empty-values [] :- Bool
+(defn empty-values ^Bool []
   (contains? '#{} :artifact))
 
-(defn namespaced-values [] :- Bool
+(defn namespaced-values ^Bool []
   (contains? '#{:build/mode :run/mode} :run/mode))
 
-(defn local-values [] :- Bool
+(defn local-values ^Bool []
   (let [items (base-values)]
     (contains? items :artifact)))
 
-(defn sequenced-values [] :- Bool
+(defn sequenced-values ^Bool []
   (contains? (do '#{:before-set} '#{:artifact})
              (do :before-needle :artifact)))
 
-(defn left-transfer [] :- Bool
+(defn left-transfer ^Bool []
   (try
     (contains? (do '#{:before-set} (throw "stop"))
                (do :unreached :artifact))
     (catch String problem false)))
 
-(defn right-transfer [] :- Bool
+(defn right-transfer ^Bool []
   (try
     (contains? (do '#{:before-set} '#{:artifact})
                (do :before-needle (throw "stop")))
     (catch String problem false)))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (local-values))

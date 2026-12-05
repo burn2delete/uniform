@@ -3,10 +3,10 @@
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn classify-bare [value :- List] :- Bool
+(defn classify-bare ^Bool [^List value]
   (list? value))
 
-(defn classify-strings [value :- (List String)] :- Bool
+(defn classify-strings ^Bool [^{:type (List String)} value]
   (uniform.core/list? value))
 
 (defn main []

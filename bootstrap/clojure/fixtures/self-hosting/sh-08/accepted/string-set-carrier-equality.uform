@@ -5,7 +5,7 @@
 
 (def expected #{"seed" "new"})
 
-(defn insert-matches? [again :- Bool value :- String seen] :- Bool
+(defn insert-matches? ^Bool [^Bool again ^String value seen]
   (if again
     (insert-matches? false value (conj seen value))
     (= seen '#{"seed" "new"})))

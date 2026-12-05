@@ -34,7 +34,7 @@ The caller writes ordinary source, for example:
   (:safety :safe)
   (:exports [main]))
 
-(defn main [left :- I64 right :- I64]
+(defn main [^I64 left ^I64 right]
   (+ left right))
 ```
 

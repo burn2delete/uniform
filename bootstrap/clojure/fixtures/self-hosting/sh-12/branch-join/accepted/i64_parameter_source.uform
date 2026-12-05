@@ -3,4 +3,4 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [child-count :- I64] child-count)
+(defn main [^I64 child-count] child-count)

@@ -94,7 +94,7 @@
 (def schema-runtime
   (schema/derive :Packet {:id 1 :name "packet"}))
 
-(defn lower-value [id :- I64 name :- String] :- Packet
+(defn lower-value ^Packet [^I64 id ^String name]
   (let [local-score public-value
         aliased shared/checksum
         fully shared.core/checksum

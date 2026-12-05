@@ -119,9 +119,8 @@ The compiler must reject incomplete declarations in safe namespaces.
 Unsafe boundaries become safe only through wrappers that state their invariants:
 
 ```clojure
-(defn safe-strlen
-  [s :- CString]
-  :- USize
+(defn ^USize safe-strlen
+  [^CString s]
   (:effects #{:ffi/call})
   (:capabilities #{:ffi/c})
   (:safe-wrapper {:foreign strlen

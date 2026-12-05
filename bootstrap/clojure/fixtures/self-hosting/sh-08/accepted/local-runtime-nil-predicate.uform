@@ -20,49 +20,49 @@
                 :reviewed-provenance-delta
                 nil))))))))
 
-(defn known-mode [] :- Bool
+(defn known-mode ^Bool []
   (nil? (w5-se-canonical-form :artifact)))
 
-(defn unknown-mode [] :- Bool
+(defn unknown-mode ^Bool []
   (nil? (w5-se-canonical-form :unknown)))
 
-(defn nil-value [] :- Bool
+(defn nil-value ^Bool []
   (nil? nil))
 
-(defn false-value [] :- Bool
+(defn false-value ^Bool []
   (nil? false))
 
-(defn integer-value [] :- Bool
+(defn integer-value ^Bool []
   (nil? 7))
 
-(defn string-value [] :- Bool
+(defn string-value ^Bool []
   (nil? "nil"))
 
-(defn keyword-value [] :- Bool
+(defn keyword-value ^Bool []
   (nil? :nil))
 
-(defn symbol-value [] :- Bool
+(defn symbol-value ^Bool []
   (nil? 'nil/data))
 
-(defn vector-value [] :- Bool
+(defn vector-value ^Bool []
   (nil? []))
 
-(defn map-value [] :- Bool
+(defn map-value ^Bool []
   (nil? {}))
 
-(defn set-value [] :- Bool
+(defn set-value ^Bool []
   (nil? '#{}))
 
-(defn list-value [] :- Bool
+(defn list-value ^Bool []
   (nil? '()))
 
-(defn observed [] :- Bool
+(defn observed ^Bool []
   (nil? (do [] nil)))
 
-(defn transferred [] :- Bool
+(defn transferred ^Bool []
   (try
     (nil? (throw "stop"))
     (catch String problem false)))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (known-mode))

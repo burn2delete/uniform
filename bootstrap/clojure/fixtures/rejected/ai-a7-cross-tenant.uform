@@ -9,4 +9,4 @@
   (:metadata {:package uniform/ai-stage0
               :ai {:agentic {:fail :a7004}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

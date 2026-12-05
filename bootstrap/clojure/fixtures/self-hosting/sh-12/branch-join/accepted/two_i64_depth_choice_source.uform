@@ -3,5 +3,5 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [left-depth :- I64 right-depth :- I64]
+(defn main [^I64 left-depth ^I64 right-depth]
   (if (< left-depth right-depth) right-depth left-depth))

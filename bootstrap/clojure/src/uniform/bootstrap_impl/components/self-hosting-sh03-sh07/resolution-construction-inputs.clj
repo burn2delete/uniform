@@ -243,7 +243,7 @@
         (resolution-construction-fail! source-path :construction-parent-dependency-drift)))))
 
 (defn- resolution-construction-inputs [source-path parent legacy?]
-  (when-not (= :passed (:status (p15-s23-trusted-carrier-validation parent :default-only)))
+  (when-not (= :passed (:status (p15-s23-trusted-carrier-validation parent :default-only :hosted-initializer)))
     ;; Never inspect an untrusted carrier while building this diagnostic.
     (resolution-construction-fail! source-path :authenticated-sh05-macro-parent))
   (let [environment (resolution-construction-environment)

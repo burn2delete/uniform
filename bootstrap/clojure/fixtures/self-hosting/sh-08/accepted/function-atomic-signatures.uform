@@ -4,8 +4,8 @@
   (:metadata {:slice :SH-08 :fixture :function-atomic-signatures
               :legality :pending-sh09-sh10-sh11}))
 
-(defn identity-i64 [x :- I64] :- I64 x)
-(defn forward-i64 [y :- I64] :- I64 (identity-i64 y))
-(defn identity-bool [value :- Bool] :- Bool value)
+(defn identity-i64 ^I64 [^I64 x] x)
+(defn forward-i64 ^I64 [^I64 y] (identity-i64 y))
+(defn identity-bool ^Bool [^Bool value] value)
 (def checked-bool (identity-bool true))
-(defn shadow-type [I64 :- I64] :- I64 I64)
+(defn shadow-type ^I64 [^I64 I64] I64)

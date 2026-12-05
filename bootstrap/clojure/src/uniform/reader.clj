@@ -1050,7 +1050,8 @@
   (cond
     (map? value) value
     (keyword? value) {value true}
-    (or (symbol? value) (string? value)) {:tag value}
+    (or (symbol? value) (seq? value)) {:type value}
+    (string? value) {:tag value}
     :else
     ((deref (:fail-var reader-operations))
      "C2-METADATA" source-path value

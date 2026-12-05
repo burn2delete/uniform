@@ -2,7 +2,7 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
-(defn check-id [left :- String right :- String] :- Keyword
+(defn check-id ^Keyword [^String left ^String right]
   (if (= left right) :same (throw :mismatch)))
 
 (defn atoms []
@@ -14,16 +14,16 @@
 
 (defn cross [] (= "same" :same))
 
-(defn left-first [left :- String right :- String]
+(defn left-first [^String left ^String right]
   (= (throw left) (throw right)))
 
-(defn right-throws [right :- String]
+(defn right-throws [^String right]
   (= "value" (throw right)))
 
 (defn map-data []
   {:artifact :uniform/unicode-scalar-character :schema-version 1
    :codepoint 128512 :text "😀"})
 
-(defn shadowed [= :- String] :- String =)
+(defn shadowed ^String [^String =] =)
 
 (defn main [] (check-id "id" "id"))

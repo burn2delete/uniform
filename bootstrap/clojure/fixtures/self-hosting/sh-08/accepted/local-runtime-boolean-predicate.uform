@@ -14,49 +14,49 @@
           true
           (if (keyword? value) true (symbol? value)))))))
 
-(defn false-control [] :- Bool
+(defn false-control ^Bool []
   (c6-sh07-independent-exception-post-reader-scalar? false))
 
-(defn true-control [] :- Bool
+(defn true-control ^Bool []
   (c6-sh07-independent-exception-post-reader-scalar? true))
 
-(defn false-value [] :- Bool
+(defn false-value ^Bool []
   (boolean? false))
 
-(defn true-value [] :- Bool
+(defn true-value ^Bool []
   (boolean? true))
 
-(defn nil-value [] :- Bool
+(defn nil-value ^Bool []
   (boolean? nil))
 
-(defn integer-value [] :- Bool
+(defn integer-value ^Bool []
   (boolean? 7))
 
-(defn string-value [] :- Bool
+(defn string-value ^Bool []
   (boolean? "false"))
 
-(defn keyword-value [] :- Bool
+(defn keyword-value ^Bool []
   (boolean? :false))
 
-(defn symbol-value [] :- Bool
+(defn symbol-value ^Bool []
   (boolean? 'not-a-boolean))
 
-(defn vector-value [] :- Bool
+(defn vector-value ^Bool []
   (boolean? [true false]))
 
-(defn map-value [] :- Bool
+(defn map-value ^Bool []
   (boolean? {:value false}))
 
-(defn set-value [] :- Bool
+(defn set-value ^Bool []
   (boolean? '#{true false}))
 
-(defn list-value [] :- Bool
+(defn list-value ^Bool []
   (boolean? '(false (println "unreached"))))
 
-(defn transferred [] :- Bool
+(defn transferred ^Bool []
   (try
     (boolean? (throw "stop"))
     (catch String problem false)))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (false-control))

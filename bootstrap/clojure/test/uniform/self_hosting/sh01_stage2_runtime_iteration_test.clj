@@ -164,7 +164,7 @@
     (doseq [bad [(assoc-in context [:raw-roots :definition-form] '(def other (fn [] 1.25M)))
                  (assoc-in context [:raw-roots :definition-form] '(def identity (other [] 1.25M)))
                  (assoc-in context [:raw-roots :definition-form] '(def identity (fn [extra] 1.25M)))
-                 (assoc-in context [:raw-roots :definition-form] '(def identity (fn [] :- String 1.25M)))
+                 (assoc-in context [:raw-roots :definition-form] '(def identity (fn [] :extra 1.25M)))
                  (assoc-in context [:records 'identity :signature :body-source-child-index] 3)
                  (assoc-in context [:forms :function-form :parent-form-id] :wrong)
                  (assoc-in context [:forms :body-form :parent-form-id] :wrong)]]
@@ -182,11 +182,11 @@
       (is (= [{:op :literal :value "ordinary"}] (get-in result [:value :instructions]))))
     (let [{:keys [module input observation]} (typed-lowering-kernel-data)
           base (:value (invoke 'p15-s23-typed-context module input observation))
-          parameters '[problem :- String other :- String]
-          raw-fn (list 'fn parameters :- 'String 'problem) raw-def (list 'def 'identity raw-fn)
+          parameters '[^String problem ^String other]
+          raw-fn (list 'fn (with-meta parameters {:type 'String}) 'problem) raw-def (list 'def 'identity raw-fn)
           declaration (get-in base [:records 'identity :signature :parameters 0])
           signature (assoc (get-in base [:records 'identity :signature])
-                           :parameters [declaration declaration] :parameter-source-child-indexes [0 3])
+                           :parameters [declaration declaration] :parameter-source-child-indexes [0 1])
           record (assoc (get-in base [:records 'identity]) :signature signature :parameter-binding-ids [:parameter :other] :fixed-arity 2)
           function (assoc (get-in base [:functions 'identity]) :signature signature :parameter-binding-ids [:parameter :other]
                           :fixed-arity 2 :parameters [{:binding-id :parameter :type :uniform.type/string} {:binding-id :other :type :uniform.type/string}])
@@ -197,13 +197,15 @@
                            (assoc-in [:nodes :function :attributes :parameters] '[problem other])
                            (assoc-in [:nodes :function :resolved-binding-ids] [:parameter :other])
                            (assoc-in [:forms :definition-form :value] raw-def) (assoc-in [:forms :function-form :value] raw-fn)
+                           (assoc-in [:forms :return-marker :value] parameters)
                            (assoc-in [:forms :parameter-form :value] parameters)
-                           (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name :parameter-marker :type-form :other-name :other-marker :type-form])
-                           (assoc-in [:forms :other-name] {:syntax-id :other-name :value 'other :scope-id :function-scope})
+                           (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-marker :other-marker])
+                           (assoc-in [:forms :other-marker] {:form-id :other-marker :kind :metadata-wrapper :value 'other :parent-form-id :parameter-form :child-form-ids [:type-form :other-name]})
+                           (assoc-in [:forms :other-name] {:syntax-id :other-name :value 'other :parent-form-id :other-marker :scope-id :function-scope})
                            (assoc-in [:bindings :other] {:binding-id :other :name 'other :kind :local :binding-class :lexical
                                                        :definition-syntax-id :other-name :scope-id :function-scope}))
           expected {:name 'identity :params '[problem other] :body ['problem] :definition-form :def-fn :arity 2 :body-form-count 1
-                    :source-declarations {:parameters parameters :return '[:- String]}}
+                    :source-declarations {:parameters parameters :return '[String]}}
           joined (invoke 'p15-s23-typed-definition context 'identity)]
       (is (= :complete (:status joined)))
       (is (= expected (get-in joined [:value :definition])))
@@ -223,17 +225,18 @@
             qualified? [false true]]
       (let [context (walk/postwalk #(cond (= % 'String) name (= % :uniform.type/string) type :else %) base)
             spelling (if qualified? (symbol "uniform.core" (str name)) name)
-            parameters ['problem :- spelling]
-            raw-fn (list 'fn parameters :- spelling 'problem)
+            parameters [(with-meta 'problem {:type spelling})]
+            raw-fn (list 'fn (with-meta parameters {:type spelling}) 'problem)
             raw-def (list 'def 'identity raw-fn)
             context (-> context (assoc-in [:forms :type-form :value] spelling)
+                        (assoc-in [:forms :return-marker :value] parameters)
                         (assoc-in [:forms :parameter-form :value] parameters)
                         (assoc-in [:forms :function-form :value] raw-fn)
                         (assoc-in [:forms :definition-form :value] raw-def)
                         (assoc-in [:raw-roots :definition-form] raw-def))
             declaration (get-in context [:records 'identity :signature :return])
             expected {:name 'identity :params '[problem] :body ['problem] :definition-form :def-fn :arity 1 :body-form-count 1
-                      :source-declarations {:parameters parameters :return [:- spelling]}}
+                      :source-declarations {:parameters parameters :return [spelling]}}
             joined (invoke 'p15-s23-typed-definition context 'identity)
             table-module (assoc module :function-table {'identity expected})]
         (is (true? (invoke 'p15-s23-typed-declaration? declaration type context)))
@@ -2683,7 +2686,7 @@
              [(assoc module :effects 7) definition input observation]
              [(assoc module :forms []) definition input observation]
              [module (assoc definition :body '(false)) input observation]
-             [module (assoc-in definition [:source-declarations :parameters] '[problem :- Bool]) input observation]
+             [module (assoc-in definition [:source-declarations :parameters] '[^Bool problem]) input observation]
              [module definition (assoc input :extra true) observation]
              [module definition (assoc-in input [:request :canonical-core-artifact :nodes] 7) observation]
              [module definition (assoc-in input [:verification :status] :rejected) observation]
@@ -2863,7 +2866,7 @@
         (doseq [thunk [#(bootstrap/p15-s23-stage2-compile-function emitter (assoc module :module 'other) definition input)
                        #(bootstrap/p15-s23-stage2-compile-function emitter (assoc module :source-text "changed bytes") definition input)
                        #(bootstrap/p15-s23-stage2-compile-function emitter module (assoc definition :body '(false)) input)
-                       #(bootstrap/p15-s23-stage2-compile-function emitter module (assoc-in definition [:source-declarations :return] '[:- Bool]) input)
+                       #(bootstrap/p15-s23-stage2-compile-function emitter module (assoc-in definition [:source-declarations :return] '[Bool]) input)
                        #(bootstrap/p15-s23-stage2-compile-function emitter module definition (assoc-in input [:verification :status] :rejected))
                        #(bootstrap/p15-s23-stage2-compile-function emitter module definition (assoc-in input [:typed :type-table
                               (get-in input [:typed :function-type-table 0 :body-core-node-id])] :uniform.type/bool))]]
@@ -3074,25 +3077,28 @@
 
 (defn- typed-function-recur-kernel-data [throw?]
   (let [{:keys [module input observation]} (typed-lowering-kernel-data)
-        parameters '[flag :- Bool value :- String]
+        parameters '[^Bool flag ^String value]
         next-value (if throw? '(throw value) 'value)
         body (list 'if 'flag (list 'recur false next-value) 'value)
-        fn-value (list 'fn parameters :- 'String body) def-value (list 'def 'identity fn-value)
+        fn-value (list 'fn (with-meta parameters {:type 'String}) body) def-value (list 'def 'identity fn-value)
         declaration (fn [id binding type name] {:type-binding-id binding :type-id type :type-symbol name :type-form-id id :type-syntax-id id})
-        signature {:body-source-child-index 4 :parameter-source-child-indexes [0 3]
+        signature {:body-source-child-index 2 :parameter-source-child-indexes [0 1]
                    :parameters [(declaration :flag-type :bool :uniform.type/bool 'Bool) (declaration :value-type :string :uniform.type/string 'String)]
                    :return (declaration :return-type :string :uniform.type/string 'String)}
         form (fn [id kind value parent children scope]
                {:form-id id :syntax-id id :kind kind :value value :parent-form-id parent :child-form-ids children
                 :scope-id scope :source-span {:byte-start 10 :byte-end 20} :origin-chain [] :generated-origin []})
         forms [(form :definition-form :list def-value nil [:def-op :name-form :function-form] :namespace)
-               (form :function-form :list fn-value :definition-form [:fn-op :parameter-form :return-marker :return-type :branch-form] :namespace)
-               (form :parameter-form :vector parameters :function-form [:flag-name :flag-marker :flag-type :value-name :value-marker :value-type] nil)
-               (form :flag-name :symbol 'flag :parameter-form [] :function-scope)
-               (form :value-name :symbol 'value :parameter-form [] :function-scope)
-               (form :flag-type :symbol 'Bool :parameter-form [] :namespace)
-               (form :value-type :symbol 'String :parameter-form [] :namespace)
-               (form :return-type :symbol 'String :function-form [] :namespace)
+               (form :function-form :list fn-value :definition-form [:fn-op :return-marker :branch-form] :namespace)
+               (form :return-marker :metadata-wrapper parameters :function-form [:return-type :parameter-form] :namespace)
+               (form :parameter-form :vector parameters :return-marker [:flag-marker :value-marker] nil)
+               (form :flag-marker :metadata-wrapper 'flag :parameter-form [:flag-type :flag-name] :namespace)
+               (form :value-marker :metadata-wrapper 'value :parameter-form [:value-type :value-name] :namespace)
+               (form :flag-name :symbol 'flag :flag-marker [] :function-scope)
+               (form :value-name :symbol 'value :value-marker [] :function-scope)
+               (form :flag-type :symbol 'Bool :flag-marker [] :namespace)
+               (form :value-type :symbol 'String :value-marker [] :namespace)
+               (form :return-type :symbol 'String :return-marker [] :namespace)
                (form :branch-form :list body :function-form [:if-op :condition-form :transfer-form :result-form] :function-scope)
                (form :condition-form :symbol 'flag :branch-form [] :function-scope)
                (form :transfer-form :list (list 'recur false next-value) :branch-form [:recur-op :next-flag-form :next-value-form] :function-scope)
@@ -4938,7 +4944,7 @@
     (is (every? #(< (int %) 128) (str positive negative)))
     (is (str/includes? positive reference))
     (is (str/includes? negative (str/replace-first reference "(defn w5-se-canonical-form [mode]"
-                                                 "(defn w5-se-canonical-form [mode] :- Keyword")))
+                                                 "(defn w5-se-canonical-form ^Keyword [mode]")))
     (is (= 9 (count definitions)))
     (is (= 25 (count calls)))
     (is (= 16 (count (filter #(= '= (first %)) calls))))
@@ -7339,7 +7345,7 @@
     (is (= '[plain qualified main] (mapv #(second (:form %)) (rest forms))))
     (is (= '(count items) (last (:form (second forms)))))
     (is (= '(uniform.core/count items) (last (:form (nth forms 2)))))
-    (is (= '[items :- uniform.core/List] (nth (:form (nth forms 2)) 2)))
+    (is (= '[^uniform.core/List items] (nth (:form (nth forms 2)) 2)))
     (is (= '(uniform.core/count (quote (nil false "entry"))) (last (:form (nth forms 3)))))))
 
 (deftest current-uniform-qualified-core-authenticated-composition
@@ -9034,7 +9040,7 @@
         signature (assoc (get-in base [:records 'identity :signature]) :parameters [declaration])
         record (assoc (get-in base [:records 'identity]) :signature signature)
         function (assoc (get-in base [:functions 'identity]) :signature signature :parameters [{:binding-id :parameter :type :uniform.type/list}])
-        raw-fn '(fn [problem :- List] :- String "done") raw-def (list 'def 'identity raw-fn)
+        raw-fn '(fn ^String [^List problem] "done") raw-def (list 'def 'identity raw-fn)
         context (-> base
                     (assoc-in [:core :function-records] [record]) (assoc-in [:records 'identity] record)
                     (assoc-in [:functions 'identity] function) (assoc-in [:types :operator] function)
@@ -9047,9 +9053,12 @@
                     (assoc-in [:forms :definition-form :value] raw-def)
                     (assoc-in [:forms :function-form :value] raw-fn)
                     (assoc-in [:forms :body-form :value] "done")
-                    (assoc-in [:forms :parameter-form :value] '[problem :- List])
-                    (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name :parameter-marker :list-type-form])
-                    (assoc-in [:forms :list-type-form] {:form-id :list-type-form :syntax-id :list-type :value 'List :parent-form-id :parameter-form})
+                    (assoc-in [:forms :return-marker :value] '[^List problem])
+                    (assoc-in [:forms :parameter-form :value] '[^List problem])
+                    (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-marker])
+                    (assoc-in [:forms :parameter-marker] {:form-id :parameter-marker :kind :metadata-wrapper :value 'problem
+                                                          :parent-form-id :parameter-form :child-form-ids [:list-type-form :parameter-name]})
+                    (assoc-in [:forms :list-type-form] {:form-id :list-type-form :syntax-id :list-type :value 'List :parent-form-id :parameter-marker})
                     (assoc-in [:bindings :list] {:binding-id :list :name 'List :kind :type :binding-class :core :namespace 'uniform.core}))
         call (get-in context [:calls :call]) edge (get-in context [:edges :call])
         checked (c7 'sh08-lp-compatibility [(:core context) call edge function 0 actual (:nodes context) (:bindings context)])
@@ -9182,9 +9191,8 @@
             signature (assoc (get-in base [:records 'identity :signature]) :parameters [declaration])
             record (assoc (get-in base [:records 'identity]) :signature signature)
             function (assoc (get-in base [:functions 'identity]) :signature signature :parameters [{:binding-id :parameter :type type}])
-            raw-fn '(fn [problem :- (List String)] :- String "done") raw-def (list 'def 'identity raw-fn)
+            raw-fn '(fn ^String [^{:type (List String)} problem] "done") raw-def (list 'def 'identity raw-fn)
             app-id (:type-form-id declaration) ctor-id (:constructor-form-id declaration) member-id (:element-form-id declaration)
-            marker-id (:marker-form-id declaration)
             context (-> base
                         (assoc-in [:core :function-records] [record]) (assoc-in [:records 'identity] record)
                         (assoc-in [:functions 'identity] function) (assoc-in [:types :operator] function)
@@ -9195,11 +9203,13 @@
                         (assoc-in [:nodes :reference :attributes] {:literal-kind :string :value "done"})
                         (assoc-in [:raw-roots :definition-form] raw-def) (assoc-in [:forms :definition-form :value] raw-def)
                         (assoc-in [:forms :function-form :value] raw-fn) (assoc-in [:forms :body-form :value] "done")
-                        (assoc-in [:forms :parameter-form :value] '[problem :- (List String)])
-                        (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name marker-id app-id])
-                        (assoc-in [:forms marker-id] {:form-id marker-id :syntax-id (:marker-syntax-id declaration) :value :- :parent-form-id :parameter-form})
+                        (assoc-in [:forms :return-marker :value] '[^{:type (List String)} problem])
+                        (assoc-in [:forms :parameter-form :value] '[^{:type (List String)} problem])
+                        (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-marker])
+                        (assoc-in [:forms :parameter-marker] {:form-id :parameter-marker :kind :metadata-wrapper :value 'problem
+                                                              :parent-form-id :parameter-form :child-form-ids [app-id :parameter-name]})
                         (assoc-in [:forms app-id] {:form-id app-id :syntax-id (:type-syntax-id declaration) :kind :list :value '(List String)
-                                                 :parent-form-id :parameter-form :child-form-ids [ctor-id member-id]})
+                                                 :parent-form-id :parameter-marker :child-form-ids [ctor-id member-id]})
                         (assoc-in [:forms ctor-id] {:form-id ctor-id :syntax-id (:constructor-syntax-id declaration) :value 'List :parent-form-id app-id})
                         (assoc-in [:forms member-id] {:form-id member-id :syntax-id (:element-syntax-id declaration) :value 'String :parent-form-id app-id})
                         (update :bindings merge (select-keys (:bindings parameter) [(:type-binding-id declaration) (:element-binding-id declaration)])))
@@ -9242,8 +9252,8 @@
             signature (assoc (get-in base [:records 'identity :signature]) :parameters [declaration])
             record (assoc (get-in base [:records 'identity]) :signature signature)
             function (assoc (get-in base [:functions 'identity]) :signature signature :parameters [{:binding-id :parameter :type type}])
-            raw-fn '(fn [problem :- Map] :- String "done") raw-def (list 'def 'identity raw-fn)
-            type-id (:type-form-id declaration) marker-id (:marker-form-id declaration)
+            raw-fn '(fn ^String [^Map problem] "done") raw-def (list 'def 'identity raw-fn)
+            type-id (:type-form-id declaration)
             context (-> base
                         (assoc-in [:core :function-records] [record]) (assoc-in [:records 'identity] record)
                         (assoc-in [:functions 'identity] function) (assoc-in [:types :operator] function)
@@ -9254,11 +9264,13 @@
                         (assoc-in [:nodes :reference :attributes] {:literal-kind :string :value "done"})
                         (assoc-in [:raw-roots :definition-form] raw-def) (assoc-in [:forms :definition-form :value] raw-def)
                         (assoc-in [:forms :function-form :value] raw-fn) (assoc-in [:forms :body-form :value] "done")
-                        (assoc-in [:forms :parameter-form :value] '[problem :- Map])
-                        (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name marker-id type-id])
-                        (assoc-in [:forms marker-id] {:form-id marker-id :syntax-id (:marker-syntax-id declaration) :value :- :parent-form-id :parameter-form})
+                        (assoc-in [:forms :return-marker :value] '[^Map problem])
+                        (assoc-in [:forms :parameter-form :value] '[^Map problem])
+                        (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-marker])
+                        (assoc-in [:forms :parameter-marker] {:form-id :parameter-marker :kind :metadata-wrapper :value 'problem
+                                                              :parent-form-id :parameter-form :child-form-ids [type-id :parameter-name]})
                         (assoc-in [:forms type-id] {:form-id type-id :syntax-id (:type-syntax-id declaration) :kind :symbol :value 'Map
-                                                  :parent-form-id :parameter-form :child-form-ids []})
+                                                  :parent-form-id :parameter-marker :child-form-ids []})
                         (update :bindings merge (select-keys (:bindings parameter) [(:type-binding-id declaration)])))
             call (get-in context [:calls :call]) edge (get-in context [:edges :call])
             checked (c7 'sh08-lp-compatibility [(:core context) call edge function 0 actual (:nodes context) (:bindings context)])
@@ -9286,9 +9298,9 @@
           )
         (when (= [] (:member-types actual))
           (let [second-declaration (assoc (get-in base [:records 'identity :signature :return])
-                                         :source-child-index 4 :marker-form-id :second-marker :marker-syntax-id :second-marker-syntax
+                                         :source-child-index 1 :marker-form-id :second-marker :marker-syntax-id :second-marker-syntax
                                          :type-form-id :second-type :type-syntax-id :second-type-syntax)
-                signature2 (assoc signature :parameters [declaration second-declaration] :parameter-source-child-indexes [0 3])
+                signature2 (assoc signature :parameters [declaration second-declaration] :parameter-source-child-indexes [0 1])
                 record2 (assoc record :signature signature2 :fixed-arity 2 :parameter-binding-ids [:parameter :second-parameter])
                 function2 (assoc function :signature signature2 :fixed-arity 2 :parameter-binding-ids [:parameter :second-parameter]
                                           :parameters [{:binding-id :parameter :type type}
@@ -9305,7 +9317,7 @@
                 owner-id (get-in call-node [:source :form-id])
                 second-form (-> (get-in context [:forms (get-in context [:nodes :argument :source :form-id])])
                                 (assoc :form-id :second-argument-form :syntax-id :second-argument-syntax :value 'suffix :parent-form-id owner-id))
-                raw-fn2 '(fn [problem :- Map suffix :- String] :- String "done") raw-def2 (list 'def 'identity raw-fn2)
+                raw-fn2 '(fn ^String [^Map problem ^String suffix] "done") raw-def2 (list 'def 'identity raw-fn2)
                 candidate (-> context
                               (assoc-in [:core :function-records] [record2]) (assoc-in [:records 'identity] record2)
                               (assoc-in [:functions 'identity] function2) (assoc-in [:types :operator] function2)
@@ -9319,12 +9331,14 @@
                               (assoc-in [:nodes :function :resolved-binding-ids] [:parameter :second-parameter])
                               (assoc-in [:raw-roots :definition-form] raw-def2) (assoc-in [:forms :definition-form :value] raw-def2)
                               (assoc-in [:forms :function-form :value] raw-fn2)
-                              (assoc-in [:forms :parameter-form :value] '[problem :- Map suffix :- String])
-                              (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-name marker-id type-id :second-name :second-marker :second-type])
+                              (assoc-in [:forms :return-marker :value] '[^Map problem ^String suffix])
+                              (assoc-in [:forms :parameter-form :value] '[^Map problem ^String suffix])
+                              (assoc-in [:forms :parameter-form :child-form-ids] [:parameter-marker :second-marker])
                               (assoc-in [:forms :second-name] {:form-id :second-name :syntax-id :second-name-syntax :kind :symbol :value 'suffix
-                                                              :parent-form-id :parameter-form :scope-id (get-in context [:forms :parameter-name :scope-id])})
-                              (assoc-in [:forms :second-marker] {:form-id :second-marker :syntax-id :second-marker-syntax :value :- :parent-form-id :parameter-form})
-                              (assoc-in [:forms :second-type] {:form-id :second-type :syntax-id :second-type-syntax :kind :symbol :value 'String :parent-form-id :parameter-form})
+                                                              :parent-form-id :second-marker :scope-id (get-in context [:forms :parameter-name :scope-id])})
+                              (assoc-in [:forms :second-marker] {:form-id :second-marker :kind :metadata-wrapper :value 'suffix
+                                                                :parent-form-id :parameter-form :child-form-ids [:second-type :second-name]})
+                              (assoc-in [:forms :second-type] {:form-id :second-type :syntax-id :second-type-syntax :kind :symbol :value 'String :parent-form-id :second-marker})
                               (assoc-in [:forms owner-id :child-form-ids]
                                         (conj (get-in context [:forms owner-id :child-form-ids]) :second-argument-form))
                               (assoc-in [:forms :second-argument-form] second-form)
@@ -21175,23 +21189,23 @@
   (let [table #(bootstrap/stage0-function-table {:source-path "seed-header.uform" :forms [%]})]
     (is (true? (:private (meta (module-private 'normalize-seed-function-header)))))
     (doseq [[form params body declarations]
-            [['(defn f [x :- Bool y] :- String y) '[x y] '(y) {:parameters '[x :- Bool y] :return '[:- String]}]
-             ['(def f (fn [x :- Bool] x)) '[x] '(x) {:parameters '[x :- Bool] :return nil}]
-             ['(defn f [x] :- String x) '[x] '(x) {:parameters '[x] :return '[:- String]}]
-             ['(def f (fn [x :- Bool y :- String] :- String y)) '[x y] '(y)
-              {:parameters '[x :- Bool y :- String] :return '[:- String]}]
-             ['(defn f [parts :- (List String) text :- String] :- String text) '[parts text] '(text)
-              {:parameters '[parts :- (List String) text :- String] :return '[:- String]}]
-             ['(defn f [parts :- (uniform.core/List uniform.core/String)] parts) '[parts] '(parts)
-              {:parameters '[parts :- (uniform.core/List uniform.core/String)] :return nil}]
-             ['(defn f [parts :- (UnknownConstructor MissingElement)] parts) '[parts] '(parts)
-              {:parameters '[parts :- (UnknownConstructor MissingElement)] :return nil}]
-             ['(defn f [] :- (List String) (list)) '[] '((list))
-              {:parameters '[] :return '[:- (List String)]}]
-             ['(defn f [parts :- (List String)] :- (uniform.core/List uniform.core/String) parts) '[parts] '(parts)
-              {:parameters '[parts :- (List String)] :return '[:- (uniform.core/List uniform.core/String)]}]
-             ['(defn f [parts] :- (UnknownConstructor MissingElement) parts) '[parts] '(parts)
-              {:parameters '[parts] :return '[:- (UnknownConstructor MissingElement)]}]
+            [['(defn f ^String [^Bool x y] y) '[x y] '(y) {:parameters '[^Bool x y] :return '[String]}]
+             ['(def f (fn [^Bool x] x)) '[x] '(x) {:parameters '[^Bool x] :return nil}]
+             ['(defn f ^String [x] x) '[x] '(x) {:parameters '[x] :return '[String]}]
+             ['(def f (fn ^String [^Bool x ^String y] y)) '[x y] '(y)
+              {:parameters '[^Bool x ^String y] :return '[String]}]
+             ['(defn f ^String [^{:type (List String)} parts ^String text] text) '[parts text] '(text)
+              {:parameters '[^{:type (List String)} parts ^String text] :return '[String]}]
+             ['(defn f [^{:type (uniform.core/List uniform.core/String)} parts] parts) '[parts] '(parts)
+              {:parameters '[^{:type (uniform.core/List uniform.core/String)} parts] :return nil}]
+             ['(defn f [^{:type (UnknownConstructor MissingElement)} parts] parts) '[parts] '(parts)
+              {:parameters '[^{:type (UnknownConstructor MissingElement)} parts] :return nil}]
+             ['(defn f ^{:type (List String)} [] (list)) '[] '((list))
+              {:parameters '[] :return '[(List String)]}]
+             ['(defn f ^{:type (uniform.core/List uniform.core/String)} [^{:type (List String)} parts] parts) '[parts] '(parts)
+              {:parameters '[^{:type (List String)} parts] :return '[(uniform.core/List uniform.core/String)]}]
+             ['(defn f ^{:type (UnknownConstructor MissingElement)} [parts] parts) '[parts] '(parts)
+              {:parameters '[parts] :return '[(UnknownConstructor MissingElement)]}]
              ['(def f (fn [x] (typed/return (quote (List String)) (do x)))) '[x] '(x)
               {:parameters '[x] :return '[typed/return (quote (List String))]}]
              ['(def f (fn [x] (typed/return (quote String) (do x)))) '[x] '(x)
@@ -21202,12 +21216,12 @@
         (is (= (count params) (:arity definition)))
         (is (= 1 (:body-form-count definition)))
         (is (= declarations (:source-declarations definition)))))
-    (let [raw (bootstrap/function-definition-form "seed-header.uform" '(defn f [x :- FutureType] :- String x))
-          lowered (get (table '(defn f [x :- FutureType] :- String x)) 'f)]
-      (is (= '[x :- FutureType] (:params raw)))
-      (is (= '(:- String x) (:body raw)))
+    (let [raw (bootstrap/function-definition-form "seed-header.uform" '(defn f ^String [^FutureType x] x))
+          lowered (get (table '(defn f ^String [^FutureType x] x)) 'f)]
+      (is (= '[^FutureType x] (:params raw)))
+      (is (= '(x) (:body raw)))
       (is (= '[x] (:params lowered)))
-      (is (= '[x :- FutureType] (get-in lowered [:source-declarations :parameters]))))
+      (is (= '[^FutureType x] (get-in lowered [:source-declarations :parameters]))))
     (doseq [form ['(defn f [x y] y) '(def f (fn [x y] y))]]
       (let [raw (bootstrap/function-definition-form "seed-header.uform" form)]
         (is (= (assoc raw :arity 2 :body-form-count 1) (get (table form) 'f)))
@@ -21215,20 +21229,18 @@
 
 (deftest seed-function-declaration-rejections-development-kernel
   (let [table #(bootstrap/stage0-function-table {:source-path "seed-header.uform" :forms [%]})]
-    (doseq [form ['(defn f [x :-] x) '(defn f [:- Bool] 1)
-                  '(defn f [x :- :- Bool] x) '(defn f [x :- Bool :- String] x)
-                  '(defn f [x :- (List)] x) '(defn f [x :- (List String Bool)] x)
-                  '(defn f [x :- (List (List String))] x) '(defn f [x :- (List &)] x)
-                  '(defn f [x :- :Bool] x)
-                  '(defn f [x :- 7] x) '(defn f [] :-) '(defn f [] :- String)
-                  '(defn f [] :- [String] 1) '(defn f [] :- :String 1)
-                  '(defn f [] :- (List) (list)) '(defn f [] :- (List String Bool) (list))
-                  '(defn f [] :- (List (List String)) (list)) '(defn f [] :- (List &) (list))
-                  '(defn f [] :- String :- Bool 1)
-                  '(defn f [x x] x) '(defn f [x :- Bool x] x)
-                  '(defn f [x :- Bool x :- String] x)
-                  '(defn f [& xs] xs) '(defn f [x & xs] x) '(defn f [x :- Bool & xs] x)
-                  '(def f (fn [x :-] x)) '(def f (fn [] :- String))
+    (doseq [form ['(defn f [^{:type (List)} x] x) '(defn f [^{:type (List String Bool)} x] x)
+                  '(defn f [^{:type (List (List String))} x] x) '(defn f [^{:type (List &)} x] x)
+                  '(defn f [^{:type :Bool} x] x)
+                  '(defn f [^{:type 7} x] x)
+                  '(defn f ^{:type [String]} [] 1) '(defn f ^{:type :String} [] 1)
+                  '(defn f ^{:type (List)} [] (list)) '(defn f ^{:type (List String Bool)} [] (list))
+                  '(defn f ^{:type (List (List String))} [] (list)) '(defn f ^{:type (List &)} [] (list))
+                  '(defn ^String f ^Bool [] 1)
+                  '(defn f [x x] x) '(defn f [^Bool x x] x)
+                  '(defn f [^Bool x ^String x] x)
+                  '(defn f [& xs] xs) '(defn f [x & xs] x) '(defn f [^Bool x & xs] x)
+                  '(def f (fn [^{:type 7} x] x)) '(def f (fn ^{:type (List)} [] (list)))
                   '(def f (fn [x] (typed/return String (do x))))
                   '(def f (fn [x] (typed/return (quote String extra) (do x))))
                   '(def f (fn [x] (typed/return (quote String) (identity x))))
@@ -21238,16 +21250,16 @@
                   '(def f (fn [x] (typed/return (quote nil) (do x))))
                   '(def f (fn [x] (typed/return (quote false) (do x))))]]
       (is (= "L2-FUNCTION-PARAMS" (:id (diagnostic #(table form)))) (pr-str form)))
-    (is (= :atomic-parameter-type-required (:reason (diagnostic #(table '(defn f [x :- 7] x))))))
-    (is (= :parameter-type-shape-required (:reason (diagnostic #(table '(defn f [x :- (List)] x))))))
+    (is (= :atomic-parameter-type-required (:reason (diagnostic #(table '(defn f [^{:type 7} x] x))))))
+    (is (= :parameter-type-shape-required (:reason (diagnostic #(table '(defn f [^{:type (List)} x] x))))))
     (is (= :duplicate-parameter-names
-           (:reason (diagnostic #(table '(defn f [x :- Bool x] x))))))
+           (:reason (diagnostic #(table '(defn f [^Bool x x] x))))))
     (is (= :variadic-parameters-unsupported
-           (:reason (diagnostic #(table '(defn f [x :- Bool & xs] x))))))
+           (:reason (diagnostic #(table '(defn f [^Bool x & xs] x))))))
     (is (= "L2-DUPLICATE-FUNCTION"
            (:id (diagnostic #(bootstrap/stage0-function-table
                                {:source-path "seed-header.uform"
-                                :forms ['(defn f [x :-] x) '(defn f [] 1)]})))))))
+                                :forms ['(defn f [^{:type 7} x] x) '(defn f [] 1)]})))))))
 
 (deftest seed-function-declaration-plan-parity-development-kernel
   (let [path (module-fixture "seed-library" ".uform")
@@ -21257,13 +21269,13 @@
         normalizer (module-private 'normalize-seed-function-header)
         current (compile-source plain)
         legacy (with-redefs-fn {normalizer (fn [_ definition] definition)} #(compile-source plain))
-        bool-source "(ns example.seed.annotated (:profile :meta) (:target :jvm)) (defn f [x :- Bool] :- Bool x)"
+        bool-source "(ns example.seed.annotated (:profile :meta) (:target :jvm)) (defn f ^Bool [^Bool x] x)"
         string-source (str/replace bool-source "Bool" "String")
         bool-plan (compile-source bool-source) string-plan (compile-source string-source)]
     (is (= legacy current))
     (is (= (dissoc (get-in bool-plan [:functions 'f]) :source-declarations)
            (dissoc (get-in string-plan [:functions 'f]) :source-declarations)))
-    (is (= {:parameters '[x :- Bool] :return '[typed/return (quote Bool)]}
+    (is (= {:parameters '[^Bool x] :return '[Bool]}
            (get-in bool-plan [:functions 'f :source-declarations])))
     (is (not= (get-in bool-plan [:functions 'f :source-declarations])
               (get-in string-plan [:functions 'f :source-declarations])))
@@ -21273,12 +21285,12 @@
               (bootstrap/p15-s23-stage2-compiler-artifact-semantic-input string-plan)))
     (let [executed? (atom false)
           data (diagnostic #(let [compiled (compile-source
-                                            "(ns example.seed.bad (:profile :meta) (:target :jvm)) (defn f [x :-] (println \"BODY\"))")]
+                                            "(ns example.seed.bad (:profile :meta) (:target :jvm)) (defn f [^{:type 7} x] (println \"BODY\"))")]
                               (reset! executed? true)
                               (bootstrap/p15-s23-stage2-runtime-execute-function runtime compiled 'f [true])))]
       (is (= "L2-FUNCTION-PARAMS" (:id data)))
       (is (false? @executed?)))
-    (is (false? (bootstrap/p15-s23-stage2-module-fixed-definition? '(defn f [x :- Bool] x))))))
+    (is (false? (bootstrap/p15-s23-stage2-module-fixed-definition? '(defn f [^Bool x] x))))))
 
 (deftest seed-function-declaration-macro-route-development-kernel
   (let [path (module-fixture "seed-library" ".uform")
@@ -21286,24 +21298,24 @@
         prefix "(ns example.seed.headers (:profile :meta) (:target :jvm)) "
         compile-source #(bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path (str prefix %))]
     (doseq [[form declarations]
-            [["(defn f [x :- Bool] :- Bool x)" {:parameters '[x :- Bool] :return '[typed/return (quote Bool)]}]
-             ["(defn f [x] :- String x)" {:parameters '[x] :return '[typed/return (quote String)]}]
-             ["(def f (fn [x :- Bool] :- Bool x))" {:parameters '[x :- Bool] :return '[:- Bool]}]]]
+            [["(defn f ^Bool [^Bool x] x)" {:parameters '[^Bool x] :return '[Bool]}]
+             ["(defn f ^String [x] x)" {:parameters '[x] :return '[String]}]
+             ["(def f (fn ^Bool [^Bool x] x))" {:parameters '[^Bool x] :return '[Bool]}]]]
       (let [function (get-in (compile-source form) [:functions 'f])]
         (is (= '[x] (:params function)))
         (is (= '(x) (:body function)))
         (is (= declarations (:source-declarations function)))))
-    (doseq [form ["(defn f [] :- nil 1)" "(defn f [] :- false 1)" "(defn f [] :-)"
-                  "(defn f [] :- [String] 1)" "(defn f [] :- (Vector String) 1)"
-                  "(defn f [] :- String :- Bool 1)"]]
+    (doseq [form ["(defn f ^{:type nil} [] 1)" "(defn f ^{:type false} [] 1)"
+                  "(defn f ^{:type [String]} [] 1)" "(defn f ^{:type (Vector String)} [] 1)"
+                  "(defn ^String f ^Bool [] 1)"]]
       (is (= "L2-FUNCTION-PARAMS" (:id (diagnostic #(compile-source form)))) form))
     (is (= "L2-DUPLICATE-FUNCTION"
-           (:id (diagnostic #(compile-source "(defn f [x :-] x) (defn f [] 1)")))))
+           (:id (diagnostic #(compile-source "(defn f [^{:type 7} x] x) (defn f [] 1)")))))
     (let [emitted (bootstrap/p15-s23-stage2-plan-emitter-compile-source
-                   emitter path (str (str/replace prefix ":meta" ":hosted") "(defn main [] :- String \"done\")"))]
-      (is (= {:parameters [] :return '[typed/return (quote String)]}
+                   emitter path (str (str/replace prefix ":meta" ":hosted") "(defn main ^String [] \"done\")"))]
+      (is (= {:parameters [] :return '[String]}
              (get-in emitted [:functions 'main :source-declarations]))))
-    (doseq [form ["(defn main [] :- nil 1)" "(defn main [] :- false 1)"]]
+    (doseq [form ["(defn main ^{:type nil} [] 1)" "(defn main ^{:type false} [] 1)"]]
       (is (= "L2-FUNCTION-PARAMS"
              (:id (diagnostic #(bootstrap/p15-s23-stage2-plan-emitter-compile-source
                                 emitter path (str (str/replace prefix ":meta" ":hosted") form))))) form))))
@@ -21323,7 +21335,7 @@
 
 (deftest seed-annotated-function-loop-isolation-development-kernel
   (let [path (module-fixture "seed-library" ".uform")
-        source "(ns example.seed.control (:profile :meta) (:target :jvm)) (defn again [flag :- Bool value :- String] :- String (if flag (recur false value) (loop [local true] (if local (recur false) value)))) (defn run [] :- String (again true \"done\"))"
+        source "(ns example.seed.control (:profile :meta) (:target :jvm)) (defn again ^String [^Bool flag ^String value] (if flag (recur false value) (loop [local true] (if local (recur false) value)))) (defn run ^String [] (again true \"done\"))"
         emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm))
         compiled (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path source)
         transfers (atom []) original bootstrap/p15-s23-stage2-runtime-recur-signal
@@ -21725,8 +21737,8 @@
          (get-in (diagnostic #(bootstrap/p15-s23-stage2-module-call-sites
                                {:name 'relay :body '[(fn [x] (library/identity x))]})) [:facts :reason])))
   (is (bootstrap/p15-s23-stage2-module-fixed-definition? '(defn identity [x] x)))
-  (doseq [form ['(defn collect [& xs] xs) '(defn identity [x :- I64] x) '(defn identity [x x] x)
-                '(defn identity [x] :- I64 x) '(def initialized (identity 1))]]
+  (doseq [form ['(defn collect [& xs] xs) '(defn identity [^I64 x] x) '(defn identity [x x] x)
+                '(defn identity ^I64 [x] x) '(def initialized (identity 1))]]
     (is (not (bootstrap/p15-s23-stage2-module-fixed-definition? form))))
   (doseq [kind [:namespace :local]]
     (let [source {:request {:references [{:syntax-id :use :symbol 'str :position :operator}]}
@@ -28320,8 +28332,8 @@
         (is (= g q))
         (is (= forms (bootstrap/read-forms q-path q)))
         (is (= '[member-after main] (mapv second definitions)))
-        (is (= '[again :- Bool value :- String seen] (nth helper 2)))
-        (is (= 'Bool (nth helper 4)))))))
+        (is (= '[^Bool again ^String value seen] (nth helper 2)))
+        (is (= 'Bool (:tag (meta (nth helper 2)))))))))
 
 (deftest current-uniform-string-set-carrier-authenticated-composition
   ;; One private self-call String-Set carrier composition and one empty-entry typing negative; Q is parser-only.
@@ -28771,8 +28783,8 @@
         (is (= g q))
         (is (= forms (bootstrap/read-forms q-path q)))
         (is (= '[insert-matches? main] (mapv second definitions)))
-        (is (= '[again :- Bool value :- String seen] (nth helper 2)))
-        (is (= 'Bool (nth helper 4)))))))
+        (is (= '[^Bool again ^String value seen] (nth helper 2)))
+        (is (= 'Bool (:tag (meta (nth helper 2)))))))))
 
 (deftest current-uniform-string-set-carrier-equality-authenticated-composition
   ;; One carrier comparison composition and one genuine bare-Set private-entry negative; Q is parser-only.
@@ -29180,7 +29192,7 @@
         (is (= forms (bootstrap/read-forms q-path q)))
         (if (= "accepted" disposition)
           (do (is (= '[classify-bare classify-strings main] (mapv second definitions)))
-              (is (= '[value :- List] (nth (first definitions) 2))))
+              (is (= '[^List value] (nth (first definitions) 2))))
           (do (is (= '[main] (mapv second definitions)))
               (is (= 2 (count (rest (last (first definitions))))))))))))
 

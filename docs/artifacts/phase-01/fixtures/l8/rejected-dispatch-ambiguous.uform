@@ -2,7 +2,7 @@
   (:profile :native))
 
 (defprotocol Closeable
-  (close [resource] :- Unit))
+  (^Unit close [resource]))
 
 (extend FileHandle Closeable
   (close [resource] resource))

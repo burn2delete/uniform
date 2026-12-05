@@ -91,7 +91,7 @@
           parameter (symbol (name side))]
       (is (= g q))
       (is (every? #(< (int %) 128) g))
-      (is (= '[left :- I64 right :- I64] (nth function 2)))
+      (is (= '[^I64 left ^I64 right] (nth function 2)))
       (is (= (list '+ parameter parameter) (nth function 3)))
       (is (= '(:effects #{:error/raise})
              (first (filter #(and (seq? %) (= :effects (first %))) declaration)))))))
@@ -157,7 +157,7 @@
           [declaration function] (binding [*read-eval* false] (read-string (str "[" g "]")))]
       (is (= g q))
       (is (every? #(< (int %) 128) g))
-      (is (= '[left :- I64 right :- I64] (nth function 2)))
+      (is (= '[^I64 left ^I64 right] (nth function 2)))
       (is (= (if (= disposition "accepted") '(+ right left) '(+ right)) (nth function 3)))
       (is (= '(:effects #{:error/raise})
              (first (filter #(and (seq? %) (= :effects (first %))) declaration)))))))
@@ -257,7 +257,7 @@
       (is (every? #(< (int %) 128) g))
       (let [[declaration function] (read-string (str "[" g "]"))]
         (is (= 'defn (first function)))
-        (is (= '[left :- I64 right :- I64] (nth function 2)))
+        (is (= '[^I64 left ^I64 right] (nth function 2)))
         (is (= '(+ left right) (nth function 3)))
         (is (= (if (= disposition "accepted") '(:effects #{:error/raise}) '(:effects #{}))
                (first (filter #(and (seq? %) (= :effects (first %))) declaration))))))))

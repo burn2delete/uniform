@@ -29,7 +29,7 @@
        "(defn main [" parameters "]\n  " body ")\n"))
 
 (def ^:private add-source
-  (source-text 'compiler.integration.add "left :- I64 right :- I64"
+  (source-text 'compiler.integration.add "^I64 left ^I64 right"
                "(+ left right)" #{:error/raise}))
 
 (defn- module-source [module exports effects definitions]
@@ -42,9 +42,9 @@
 
 (def ^:private scalar-source
   (module-source 'acceptance.scalar '[score] #{:error/raise}
-    (str "(defn add [left :- I64 right :- I64]\n"
+    (str "(defn add [^I64 left ^I64 right]\n"
          "  (+ left right))\n\n"
-         "(defn score [choose-sum :- Bool left :- I64 right :- I64]\n"
+         "(defn score [^Bool choose-sum ^I64 left ^I64 right]\n"
          "  (let [sum (add left right)]\n"
          "    (if choose-sum\n"
          "      sum\n"
@@ -52,15 +52,15 @@
 
 (def ^:private composed-source
   (module-source 'renamed.scalar.composition '[evaluate] #{:error/raise}
-    (str "(defn evaluate [enabled :- Bool first-value :- I64 second-value :- I64]\n"
+    (str "(defn evaluate [^Bool enabled ^I64 first-value ^I64 second-value]\n"
          "  (let [combined (combine first-value second-value)\n"
          "        computed (relay combined first-value)]\n"
          "    (if enabled\n"
          "      (+ computed (if enabled second-value first-value))\n"
          "      (relay second-value first-value))))\n\n"
-         "(defn relay [item :- I64 extra :- I64]\n"
+         "(defn relay [^I64 item ^I64 extra]\n"
          "  (combine item extra))\n\n"
-         "(defn combine [augend :- I64 addend :- I64]\n"
+         "(defn combine [^I64 augend ^I64 addend]\n"
          "  (+ augend addend))")))
 
 (defn- with-source-file [filename text operation]
@@ -268,9 +268,9 @@
 (deftest current-source-to-verified-mir
   (let [compiler-identities (atom nil)]
    (doseq [[filename module parameters body names operand-order]
-          [["add.uform" 'compiler.integration.add "left :- I64 right :- I64"
+          [["add.uform" 'compiler.integration.add "^I64 left ^I64 right"
             "(+ left right)" '[left right] [0 1]]
-           ["renamed-sum.qst" 'example.renamed.sum "augend :- I64 addend :- I64"
+           ["renamed-sum.qst" 'example.renamed.sum "^I64 augend ^I64 addend"
             "(+ addend augend)" '[augend addend] [1 0]]]]
     (testing filename
       (let [text (source-text module parameters body #{:error/raise})]
@@ -330,7 +330,7 @@
               (is (= 1 (count (:runtime-check-table mir))))
               (is (= (:op-id guard)
                      (get-in mir [:data-flow-graph :definitions token :operation-id]))))))))))
-  (let [text (source-text 'example.boolean.choice "enabled :- Bool"
+  (let [text (source-text 'example.boolean.choice "^Bool enabled"
                           "(if enabled true false)" #{})]
     (with-source-file "choice.uform" text
       (fn [path]
@@ -495,8 +495,8 @@
 
 (deftest scalar-functions-resolve-shadowed-addition
   (let [text (module-source 'acceptance.shadowed '[select-value] #{}
-               (str "(defn + [selected :- I64 unused :- I64] selected)\n\n"
-                    "(defn select-value [first-value :- I64 second-value :- I64]\n"
+               (str "(defn + [^I64 selected ^I64 unused] selected)\n\n"
+                    "(defn select-value [^I64 first-value ^I64 second-value]\n"
                     "  (+ second-value first-value))"))]
     (with-source-file "shadowed-addition.uform" text
       (fn [path]
@@ -565,7 +565,7 @@
              :expected-type [:uniform/i64 :uniform/i64]
              :actual-type [:uniform/bool :uniform/i64]}]
            ["unused-invalid-function"
-            (str scalar-source "\n(defn unused [value :- Bool] (+ value value))\n")
+            (str scalar-source "\n(defn unused [^Bool value] (+ value value))\n")
             add-policy "C7-TYPE-MISMATCH"
             {:missing-fact :binary-i64-add-operands
              :expected-type [:uniform/i64 :uniform/i64]
@@ -588,7 +588,7 @@
             add-policy "C6-LOWERING-GAP" {:missing-fact :nonrecursive-scalar-call-graph}]
            ["mutual-recursion"
             (str (str/replace scalar-source "(+ left right)" "(bounce left right)")
-                 "\n(defn bounce [first :- I64 second :- I64] (add first second))\n")
+                 "\n(defn bounce [^I64 first ^I64 second] (add first second))\n")
             add-policy "C6-LOWERING-GAP" {:missing-fact :nonrecursive-scalar-call-graph}]]]
     (testing label
       (with-source-file (str label ".uform") text

@@ -2,7 +2,7 @@
   (:profile :native))
 
 (defprotocol Printable
-  (print-it [value] :- Unit
+  (^Unit print-it [value]
     :effects #{}))
 
 (extend Thing Printable

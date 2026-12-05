@@ -9,4 +9,4 @@
   (:metadata {:package uniform/schema-stage0
               :schema {:interop {:fail :s7-pointer}}}))
 
-(defn main [] :- I64 7)
+(defn main ^I64 [] 7)

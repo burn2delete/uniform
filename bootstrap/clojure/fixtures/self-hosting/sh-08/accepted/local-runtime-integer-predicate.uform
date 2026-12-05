@@ -11,7 +11,7 @@
     (>= value 0)
     false))
 
-(defn classify-keyword [value :- Keyword]
+(defn classify-keyword [^Keyword value]
   (integer? value))
 
 (defn classify-vector [value]

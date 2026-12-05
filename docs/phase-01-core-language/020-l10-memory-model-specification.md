@@ -61,7 +61,7 @@ Owned values have one owner. Ownership may move.
 Borrowed values do not own the underlying storage. Borrows have lifetimes and access modes.
 
 ```clojure
-(defn checksum [bytes :- (Borrow Bytes)] :- U32
+(defn ^U32 checksum [^(Borrow Bytes) bytes]
   ...)
 ```
 

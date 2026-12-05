@@ -168,8 +168,7 @@ for example a workflow facet may emit typed wrapper functions and workflow IR.
    :email Email
    :roles (Vector Keyword)})
 
-(defn parse-user [bytes :- Bytes]
-  :- (Result User DecodeError)
+(defn ^(Result User DecodeError) parse-user [^Bytes bytes]
   (decode/json User bytes))
 ```
 

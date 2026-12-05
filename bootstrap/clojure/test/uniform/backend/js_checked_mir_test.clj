@@ -31,22 +31,22 @@
 
 (def ^:private scalar-source
   (module-source 'acceptance.scalar '[score] #{:error/raise}
-    (str "(defn add [left :- I64 right :- I64]\n"
+    (str "(defn add [^I64 left ^I64 right]\n"
          "  (+ left right))\n\n"
-         "(defn score [choose-sum :- Bool left :- I64 right :- I64]\n"
+         "(defn score [^Bool choose-sum ^I64 left ^I64 right]\n"
          "  (let [sum (add left right)]\n"
          "    (if choose-sum\n      sum\n      left)))")))
 
 (def ^:private composed-source
   (module-source 'renamed.scalar.composition '[evaluate] #{:error/raise}
-    (str "(defn evaluate [enabled :- Bool first-value :- I64 second-value :- I64]\n"
+    (str "(defn evaluate [^Bool enabled ^I64 first-value ^I64 second-value]\n"
          "  (let [combined (combine first-value second-value)\n"
          "        computed (relay combined first-value)]\n"
          "    (if enabled\n"
          "      (+ computed (if enabled second-value first-value))\n"
          "      (relay second-value first-value))))\n\n"
-         "(defn relay [item :- I64 extra :- I64]\n  (combine item extra))\n\n"
-         "(defn combine [augend :- I64 addend :- I64]\n  (+ augend addend))")))
+         "(defn relay [^I64 item ^I64 extra]\n  (combine item extra))\n\n"
+         "(defn combine [^I64 augend ^I64 addend]\n  (+ augend addend))")))
 
 (defn- options [output]
   {:output-path (str output) :target :js-ts
@@ -553,7 +553,7 @@
 
 (deftest scalar-module-boolean-execution
   (let [text (module-source 'acceptance.boolean '[choose flag exact] #{}
-               (str "(defn choose [enabled𝒙 :- Bool] (if enabled𝒙 true false))\n"
+               (str "(defn choose [^Bool enabled𝒙] (if enabled𝒙 true false))\n"
                     "(defn flag [] (do true false))\n"
                     "(defn exact [] 9007199254740993)"))]
     (with-source "boolean.uform" text
@@ -598,8 +598,8 @@
             ["20" "10"]]
            ["shadowed.uform"
             (module-source 'acceptance.shadowed '[select-value] #{}
-              (str "(defn + [selected :- I64 unused :- I64] selected)\n\n"
-                   "(defn select-value [first-value :- I64 second-value :- I64]\n"
+              (str "(defn + [^I64 selected ^I64 unused] selected)\n\n"
+                   "(defn select-value [^I64 first-value ^I64 second-value]\n"
                    "  (+ second-value first-value))"))
             boolean-policy 'select-value [[3 7] [Long/MAX_VALUE 1] [1 Long/MAX_VALUE]]
             (str "console.log(JSON.stringify({exports:Object.keys(m),results:[m['select-value'](3n,7n).toString(),"

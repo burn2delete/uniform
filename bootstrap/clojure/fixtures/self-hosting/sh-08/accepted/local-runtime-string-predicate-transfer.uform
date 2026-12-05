@@ -6,7 +6,7 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn caught [value :- String]
+(defn caught [^String value]
   (try
     (if (string? "ready")
       (string? (throw value))

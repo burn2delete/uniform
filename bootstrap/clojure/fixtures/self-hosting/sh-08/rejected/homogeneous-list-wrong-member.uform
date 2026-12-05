@@ -2,5 +2,5 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
-(defn consume [parts :- (List String)] :- Bool (empty? parts))
-(defn main [] :- Bool (consume (list "okay" :wrong)))
+(defn consume ^Bool [^{:type (List String)} parts] (empty? parts))
+(defn main ^Bool [] (consume (list "okay" :wrong)))

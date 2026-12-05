@@ -5,7 +5,7 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn scan [middle :- Keyword]
+(defn scan [^Keyword middle]
   (let [payloads [true middle :keep]
         access payloads]
     (loop [cursor 0]

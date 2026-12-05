@@ -1,9 +1,9 @@
 (ns self-hosting.sh08.local-throw-undeclared
   (:profile :meta) (:target :jvm) (:exports [relay2])
   (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn choose [flag :- Bool problem :- String] :- String
+(defn choose ^String [^Bool flag ^String problem]
   (if flag (throw problem) problem))
-(defn relay [flag :- Bool problem :- String] :- String
+(defn relay ^String [^Bool flag ^String problem]
   (choose flag problem))
-(defn relay2 [flag :- Bool problem :- String] :- String
+(defn relay2 ^String [^Bool flag ^String problem]
   (relay flag problem))

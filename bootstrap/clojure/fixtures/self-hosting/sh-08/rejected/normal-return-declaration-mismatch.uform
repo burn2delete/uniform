@@ -9,5 +9,5 @@
 (defn normal []
   "ready")
 
-(defn broken [] :- Keyword
+(defn broken ^Keyword []
   (do (normal) "wrong"))

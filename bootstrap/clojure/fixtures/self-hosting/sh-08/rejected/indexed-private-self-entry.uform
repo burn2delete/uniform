@@ -13,7 +13,7 @@
       true
       (w5-se-member-from? values value (+ index 1)))))
 
-(defn find-word [needle :- Keyword]
+(defn find-word [^Keyword needle]
   (w5-se-member-from? [:alpha :beta :gamma :delta :epsilon :zeta :eta] needle 1))
 
 (defn main []

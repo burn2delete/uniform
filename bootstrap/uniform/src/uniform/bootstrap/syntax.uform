@@ -82,40 +82,40 @@
                    :origin-chain :profile :target :facts :remediation]
    :stops [:macro-expansion :name-resolution :analysis]})
 
-(defn c3-optional-map-datum [value :- CompilerDatum key :- Keyword]
+(defn c3-optional-map-datum [^CompilerDatum value ^Keyword key]
   (if (= :map (native-value-kind value))
     (native-map-datum value key)
     (native-first-datum [nil])))
 
-(defn c3-first-vector-datum [value :- CompilerDatum]
+(defn c3-first-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (> (native-collection-count value) 0)
       (native-vector-datum value 0)
       (native-first-datum [nil]))
     (native-first-datum [nil])))
 
-(defn c3-second-vector-datum [value :- CompilerDatum]
+(defn c3-second-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (> (native-collection-count value) 1)
       (native-vector-datum value 1)
       (native-first-datum [nil]))
     (native-first-datum [nil])))
 
-(defn c3-third-vector-datum [value :- CompilerDatum]
+(defn c3-third-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (> (native-collection-count value) 2)
       (native-vector-datum value 2)
       (native-first-datum [nil]))
     (native-first-datum [nil])))
 
-(defn c3-fourth-vector-datum [value :- CompilerDatum]
+(defn c3-fourth-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (> (native-collection-count value) 3)
       (native-vector-datum value 3)
       (native-first-datum [nil]))
     (native-first-datum [nil])))
 
-(defn c3-map-contains-keyword? [value :- CompilerDatum key :- Keyword]
+(defn c3-map-contains-keyword? [^CompilerDatum value ^Keyword key]
   (if (= :map (native-value-kind value))
     (let [target (native-first-datum [key])]
       (loop [remaining (native-map-entry-list value)]
@@ -128,7 +128,7 @@
             (recur (native-rest-list remaining))))))
     false))
 
-(defn c3-map-assoc-keyword [value :- CompilerDatum key :- Keyword new-val :- CompilerDatum]
+(defn c3-map-assoc-keyword [^CompilerDatum value ^Keyword key ^CompilerDatum new-val]
   (if (= :map (native-value-kind value))
     (let [target (native-first-datum [key])
           kept (loop [remaining (native-map-entry-list value)
@@ -153,7 +153,7 @@
         true
         (recur (native-rest-list remaining))))))
 
-(defn c3-all-unique? [values :- CompilerDatum observed]
+(defn c3-all-unique? [^CompilerDatum values observed]
   (loop [remaining (native-list-prepend-vector
                     (native-rest-list [])
                     (native-traversal-items values))
@@ -1001,7 +1001,7 @@
      :prior-syntax-ids (c3-canonical-prior-syntax-ids descriptor)
      :immutable? true}))
 
-(defn c3-syntax-build-template [descriptor :- CompilerDatum]
+(defn c3-syntax-build-template [^CompilerDatum descriptor]
   (if (c3-build-descriptor? descriptor)
     (let [binding (c3-optional-map-datum descriptor :reader-binding)
           preimage (c3-syntax-identity-request-preimage descriptor)]
@@ -1069,18 +1069,18 @@
                                     (native-traversal-items [:descriptor])))))))))))))
 
 (defn c3-generated-syntax-template
-  [base-syntax-id :- CompilerDatum
-   form :- CompilerDatum
-   generated-span :- CompilerDatum
-   producer :- CompilerDatum
-   generation-reason :- CompilerDatum
-   namespace-context :- CompilerDatum
-   profile :- CompilerDatum
-   metadata :- CompilerDatum
-   hygiene :- CompilerDatum
-   facts :- CompilerDatum
-   reader-binding :- CompilerDatum
-   reader-source-revision :- CompilerDatum]
+  [^CompilerDatum base-syntax-id
+   ^CompilerDatum form
+   ^CompilerDatum generated-span
+   ^CompilerDatum producer
+   ^CompilerDatum generation-reason
+   ^CompilerDatum namespace-context
+   ^CompilerDatum profile
+   ^CompilerDatum metadata
+   ^CompilerDatum hygiene
+   ^CompilerDatum facts
+   ^CompilerDatum reader-binding
+   ^CompilerDatum reader-source-revision]
   (let [descriptor
         (native-first-datum
          [{:form form
@@ -1227,7 +1227,7 @@
      :prior-syntax-ids (c3-optional-map-datum syntax :prior-syntax-ids)
      :immutable? (c3-optional-map-datum syntax :immutable?)}))
 
-(defn c3-syntax-verify-template [syntax :- CompilerDatum digest-requests :- CompilerDatum]
+(defn c3-syntax-verify-template [^CompilerDatum syntax ^CompilerDatum digest-requests]
   (if (c3-syntax-template-shape? syntax)
     (if (c3-digest-reference? (c3-optional-map-datum syntax :syntax-id) 1)
       (let [expected-preimage
@@ -1313,11 +1313,11 @@
                        :reader-source-revision]))]}]))
 
 (defn c3-syntax-verify-resolved
-  [syntax :- CompilerDatum
-   digest-requests :- CompilerDatum
-   resolved-digests :- CompilerDatum
-   reader-binding :- CompilerDatum
-   reader-source-revision :- CompilerDatum]
+  [^CompilerDatum syntax
+   ^CompilerDatum digest-requests
+   ^CompilerDatum resolved-digests
+   ^CompilerDatum reader-binding
+   ^CompilerDatum reader-source-revision]
   (if (c3-syntax-template-shape? syntax)
     (let [descriptor (c3-template-descriptor syntax)
           syntax-id (c3-optional-map-datum syntax :syntax-id)
@@ -1410,7 +1410,7 @@
                        (native-first-datum [{}]))
                      reason (native-traversal-items [:syntax-carrier]))]}]))
 
-(defn c3-object-serialize-template [syntax :- CompilerDatum digest-requests :- CompilerDatum]
+(defn c3-object-serialize-template [^CompilerDatum syntax ^CompilerDatum digest-requests]
   (let [verification
         (c3-syntax-verify-template syntax digest-requests)]
     (if (native-data-equal?
@@ -1440,7 +1440,7 @@
       (c3-serialization-rejection syntax
                                   :syntax-verification-failed))))
 
-(defn c3-object-deserialize-template [serialized-carrier :- CompilerDatum]
+(defn c3-object-deserialize-template [^CompilerDatum serialized-carrier]
   (if (= :vector (native-value-kind serialized-carrier))
     (if (= (native-collection-count serialized-carrier) 3)
       (if (native-data-equal?
@@ -1553,7 +1553,7 @@
         (recur (native-rest-list remaining))
         false))))
 
-(defn c3-reference-depth [references depths :- Map]
+(defn c3-reference-depth [references ^Map depths]
   (loop [remaining (native-list-prepend-vector
                     (native-rest-list [])
                     (native-traversal-items references))
@@ -1599,7 +1599,7 @@
                        (native-first-datum [{}]))
                      reason (native-traversal-items [:syntax-graph index]))]}]))
 
-(defn c3-syntax-graph-verify-template [syntax-objects :- CompilerDatum]
+(defn c3-syntax-graph-verify-template [^CompilerDatum syntax-objects]
   (if (= :vector (native-value-kind syntax-objects))
     (if (> (native-collection-count syntax-objects) 0)
       (loop [remaining (native-list-prepend-vector
@@ -1886,7 +1886,7 @@
       false)
     false))
 
-(defn c3-path-neutral-origin-graph [origin-graph :- CompilerDatum]
+(defn c3-path-neutral-origin-graph [^CompilerDatum origin-graph]
   {:artifact (c3-optional-map-datum origin-graph :artifact)
    :schema-version (c3-optional-map-datum origin-graph :schema-version)
    :reference-order (c3-optional-map-datum origin-graph :reference-order)
@@ -1990,16 +1990,16 @@
                  next-chunk result))))))
 
 (defn c3-stream-identity-preimage
-  [products :- CompilerDatum
-   binding :- CompilerDatum
-   revision :- CompilerDatum
-   root-ids :- CompilerDatum
-   graph :- CompilerDatum
-   hygiene :- CompilerDatum
-   metadata :- CompilerDatum
-   facts :- CompilerDatum
-   origins :- CompilerDatum
-   ownership :- CompilerDatum]
+  [^CompilerDatum products
+   ^CompilerDatum binding
+   ^CompilerDatum revision
+   ^CompilerDatum root-ids
+   ^CompilerDatum graph
+   ^CompilerDatum hygiene
+   ^CompilerDatum metadata
+   ^CompilerDatum facts
+   ^CompilerDatum origins
+   ^CompilerDatum ownership]
   {:domain :uniform/sh04-resolved-syntax-stream-v2
    :resolved-product-count (native-collection-count products)
    :resolved-product-identity-chunks
@@ -2049,10 +2049,10 @@
                      reason (native-traversal-items [:resolved-syntax-stream]))]}]))
 
 (defn c3-syntax-stream-build-template
-  [resolved-products :- CompilerDatum
-   reader-binding :- CompilerDatum
-   reader-source-revision :- CompilerDatum
-   root-syntax-ids :- CompilerDatum]
+  [^CompilerDatum resolved-products
+   ^CompilerDatum reader-binding
+   ^CompilerDatum reader-source-revision
+   ^CompilerDatum root-syntax-ids]
   (if (c3-reader-binding-revision-match?
        reader-binding reader-source-revision)
     (if (= :vector (native-value-kind resolved-products))
@@ -2126,13 +2126,13 @@
     (c3-stream-rejection
      "C3-ID" :reader-binding-substitution-or-replay (native-first-datum [{}]))))
 
-(defn c3-stream-template-with-id [stream-template :- CompilerDatum artifact-id :- CompilerDatum]
+(defn c3-stream-template-with-id [^CompilerDatum stream-template ^CompilerDatum artifact-id]
   (c3-map-assoc-keyword stream-template :artifact-id artifact-id))
 
 (defn c3-syntax-stream-verify-resolved
-  [resolved-stream :- CompilerDatum
-   digest-requests :- CompilerDatum
-   resolved-digests :- CompilerDatum]
+  [^CompilerDatum resolved-stream
+   ^CompilerDatum digest-requests
+   ^CompilerDatum resolved-digests]
   (if (= :map (native-value-kind resolved-stream))
     (let [products
           (c3-stream-rehydrate-products
@@ -2196,9 +2196,9 @@
                      reason (native-traversal-items [:resolved-syntax-stream]))]}]))
 
 (defn c3-syntax-serialize-template
-  [resolved-stream :- CompilerDatum
-   digest-requests :- CompilerDatum
-   resolved-digests :- CompilerDatum]
+  [^CompilerDatum resolved-stream
+   ^CompilerDatum digest-requests
+   ^CompilerDatum resolved-digests]
   (let [verification
         (c3-syntax-stream-verify-resolved
          resolved-stream digest-requests resolved-digests)]
@@ -2244,7 +2244,7 @@
            :resolved-stream-verification-failed
            (native-traversal-items [:resolved-syntax-stream]))]}]))))
 
-(defn c3-path-neutral-stream [stream :- CompilerDatum]
+(defn c3-path-neutral-stream [^CompilerDatum stream]
   {:domain :uniform/sh04-path-neutral-syntax-stream-v2
    :artifact (c3-optional-map-datum stream :artifact)
    :schema-version (c3-optional-map-datum stream :schema-version)
@@ -2263,7 +2263,7 @@
     (c3-optional-map-datum stream :origin-chain-graph)
     (c3-optional-map-datum stream :ownership-product))})
 
-(defn c3-syntax-deserialize-template [carrier :- CompilerDatum]
+(defn c3-syntax-deserialize-template [^CompilerDatum carrier]
   (if (= :vector (native-value-kind carrier))
     (if (= (native-collection-count carrier) 4)
       (if (native-data-equal?

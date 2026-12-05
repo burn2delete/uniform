@@ -8,7 +8,7 @@
   (:safety :safe))
 
 (defprotocol Closeable
-  (close [resource] :- Unit
+  (close ^Unit [resource]
     :effects #{:resource/close}
     :capabilities #{:resource/file}))
 

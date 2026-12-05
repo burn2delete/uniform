@@ -10,5 +10,5 @@
 
 (def governance-phase-id 17)
 
-(defn main [] :- I64
+(defn main ^I64 []
   governance-phase-id)

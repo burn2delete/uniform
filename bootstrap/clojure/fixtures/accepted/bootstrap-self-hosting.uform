@@ -10,5 +10,5 @@
 
 (def bootstrap-phase-id 15)
 
-(defn main [] :- I64
+(defn main ^I64 []
   bootstrap-phase-id)

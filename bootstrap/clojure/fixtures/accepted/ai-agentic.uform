@@ -13,5 +13,5 @@
 
 (def ai-phase-id 11)
 
-(defn main [] :- I64
+(defn main ^I64 []
   ai-phase-id)

@@ -4,11 +4,7 @@
             [clojure.test :refer [deftest is testing]]))
 
 (defn- strip-type-annotations [params]
-  (loop [remaining (seq params) out []]
-    (cond
-      (empty? remaining) out
-      (= ':- (second remaining)) (recur (drop 3 remaining) (conj out (first remaining)))
-      :else (recur (next remaining) (conj out (first remaining))))))
+  (mapv #(if (instance? clojure.lang.IObj %) (with-meta % nil) %) params))
 
 (defn- with-predicates [check]
   (let [names '[c3-optional-map-datum c3-nonnegative-integer?

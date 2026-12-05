@@ -3,4 +3,4 @@
   (:effects #{}) (:capabilities #{:ffi/c}) (:safety :safe)
   (:metadata {:package uniform/runtime-stage0
               :runtime {:ai-repl-ffi {:fail :r10-effect}}}))
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

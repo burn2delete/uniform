@@ -11,5 +11,5 @@
 
 (def native-value 42)
 
-(defn main [] :- I64
+(defn main ^I64 []
   native-value)

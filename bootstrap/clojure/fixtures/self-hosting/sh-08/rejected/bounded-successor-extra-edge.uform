@@ -1,6 +1,6 @@
 (ns self-hosting.sh08.bounded-successor-extra-edge
   (:profile :meta) (:target :jvm) (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe))
-(defn invalid [flag :- Bool]
+(defn invalid [^Bool flag]
   (let [values [true]]
     (loop [i 0]
       (if (< i (count values))

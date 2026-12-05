@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:conformance {:system {:fail :test11003}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

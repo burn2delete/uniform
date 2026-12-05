@@ -3,5 +3,5 @@
   (:exports [identity-i64 forward-i64])
   (:effects #{}) (:capabilities #{}) (:safety :safe))
 
-(defn identity-i64 [x :- I64] :- I64 x)
-(defn forward-i64 [y :- I64] :- I64 (identity-i64 y))
+(defn ^I64 identity-i64 [^I64 x] x)
+(defn ^I64 forward-i64 [^I64 y] (identity-i64 y))

@@ -45,28 +45,35 @@ Uniform type families include:
 
 ## Type Syntax
 
-Common annotations use `:-`:
+Common annotations use Clojure-style prefix metadata `^Type` (desugaring to `{:type Type}` in L1 syntax objects):
 
 ```clojure
-(defn distance [x :- F32 y :- F32] :- F32
+;; Single-arity return type on function name (or on the parameter vector)
+(defn ^F32 distance [^F32 x ^F32 y]
   (sqrt (+ (* x x) (* y y))))
+
+;; Multi-arity return type on each parameter vector
+(defn clamp
+  (^F32 [^F32 x] (clamp x 0.0 1.0))
+  (^F32 [^F32 x ^F32 lo ^F32 hi] ...))
 ```
+
+Single-arity functions may place the return type on either the function name or the parameter vector, but not both.
 
 Composite examples:
 
 ```clojure
 (defstruct Vec3
-  [x :- F32
-   y :- F32
-   z :- F32])
+  [^F32 x
+   ^F32 y
+   ^F32 z])
 
 (defunion Result [ok err]
   (Ok ok)
   (Err err))
 
-(defn with-resource
-  [r :- (Linear FileHandle)]
-  :- (Result Bytes IoError)
+(defn ^(Result Bytes IoError) with-resource
+  [^(Linear FileHandle) r]
   ...)
 ```
 

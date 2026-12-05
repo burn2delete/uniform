@@ -3,4 +3,4 @@
   (:effects #{:host/dynamic-load}) (:capabilities #{}) (:safety :safe)
   (:metadata {:package uniform/runtime-stage0
               :runtime {:ai-repl-ffi {:fail :r10-dynamic}}}))
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

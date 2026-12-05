@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:governance {:phase17 {:fail :gov5001}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

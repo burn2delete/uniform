@@ -5,7 +5,7 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn main [choose-plus :- Bool]
+(defn main [^Bool choose-plus]
   (let [payloads [true true true]]
     (loop [cursor 0]
       (if (< cursor (count payloads))

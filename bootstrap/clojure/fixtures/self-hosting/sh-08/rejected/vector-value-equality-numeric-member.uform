@@ -10,5 +10,5 @@
 (defn w5-stage-equivalence-modes []
   w5-se-required-modes)
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (= [[1]] [[1]]))

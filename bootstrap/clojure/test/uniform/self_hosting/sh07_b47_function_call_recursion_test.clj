@@ -405,8 +405,8 @@
         forms (mapv bootstrap/read-forms paths texts)]
     (is (= (seq (source-bytes (first paths))) (seq (source-bytes (second paths)))))
     (is (= (first forms) (second forms)))
-    (is (= '[(defn identity-i64 [x :- I64] :- I64 x)
-             (defn forward-i64 [y :- I64] :- I64 (identity-i64 y))]
+    (is (= '[(defn ^I64 identity-i64 [^I64 x] x)
+             (defn ^I64 forward-i64 [^I64 y] (identity-i64 y))]
            (vec (rest (first forms)))))))
 
 (defn- duplicate-call-and-edge-substitution
@@ -427,21 +427,43 @@
         sha #(str "sha256:" (format "%064x" %))
         counter (atom 0) forms (atom {})]
     (letfn [(make! [value]
-              (let [children (mapv make! (if (coll? value) (vec value) []))
-                    n (swap! counter inc)
-                    form {:form-id (sha n) :syntax-id (sha (+ n 1000)) :value value
-                          :kind (cond (vector? value) :vector (seq? value) :list
-                                      (symbol? value) :symbol (keyword? value) :keyword :else :integer)
-                          :child-form-ids (mapv :form-id children) :scope-id (sha 5000)
-                          :metadata {} :origin-chain [] :generated-origin []}]
-                (swap! forms assoc (:form-id form) form)
-                (doseq [child children] (swap! forms assoc-in [(:form-id child) :parent-form-id] (:form-id form)))
-                form))
+              (let [m (meta value)
+                    t (or (:type m) (:tag m))]
+                (if t
+                  (let [stripped (with-meta value nil)
+                        t-form (make! t)
+                        target-form (make! stripped)
+                        n (swap! counter inc)
+                        form {:form-id (sha n) :syntax-id (sha (+ n 1000)) :value stripped
+                              :kind :metadata-wrapper
+                              :child-form-ids [(:form-id t-form) (:form-id target-form)]
+                              :scope-id (sha 5000) :metadata (or m {:type t})
+                              :origin-chain [] :generated-origin []}]
+                    (swap! forms assoc (:form-id form) form)
+                    (swap! forms assoc-in [(:form-id t-form) :parent-form-id] (:form-id form))
+                    (swap! forms assoc-in [(:form-id target-form) :parent-form-id] (:form-id form))
+                    form)
+                  (let [children (mapv make! (if (coll? value) (vec value) []))
+                        n (swap! counter inc)
+                        form {:form-id (sha n) :syntax-id (sha (+ n 1000)) :value value
+                              :kind (cond (vector? value) :vector (seq? value) :list
+                                          (symbol? value) :symbol (keyword? value) :keyword :else :integer)
+                              :child-form-ids (mapv :form-id children) :scope-id (sha 5000)
+                              :metadata {} :origin-chain [] :generated-origin []}]
+                    (swap! forms assoc (:form-id form) form)
+                    (doseq [child children] (swap! forms assoc-in [(:form-id child) :parent-form-id] (:form-id form)))
+                    form))))
             (input [form]
-              (let [parameters (get @forms (get (:child-form-ids form) 1))
+              (let [param-slot (get @forms (get (:child-form-ids form) 1))
+                    parameters (if (= :metadata-wrapper (:kind param-slot))
+                                 (get @forms (second (:child-form-ids param-slot)))
+                                 param-slot)
                     paths (bootstrap/sh07-core-parameter-binding-paths (:value parameters) [])
                     locals (mapv (fn [ordinal entry]
-                                   (let [parameter (get @forms (get (:child-form-ids parameters) (first (:path entry))))]
+                                   (let [slot (get @forms (get (:child-form-ids parameters) (first (:path entry))))
+                                         parameter (if (= :metadata-wrapper (:kind slot))
+                                                     (get @forms (second (:child-form-ids slot)))
+                                                     slot)]
                                      {:binding-id (sha (+ 5002 ordinal)) :binding-class :lexical :kind :local :name (:name entry)
                                       :scope-id (sha 5000) :definition-syntax-id (:syntax-id parameter)})) (range) paths)
                     cores [{:binding-id (sha 5001) :binding-class :core :kind :type :name 'I64
@@ -472,12 +494,12 @@
                                     :bindings {:by-id (into {} (map (juxt :binding-id identity) (into locals cores)))
                                                :by-definition (into {} (map (juxt :definition-syntax-id identity) locals))}
                                     :resolutions {:by-reference resolutions}}}))]
-      (let [form (make! '(fn [x :- I64] :- I64 x)) request (input form)
+      (let [form (make! '(fn ^{:type I64} [^I64 x] x)) request (input form)
             header (invoke 'sh07-function-header [request form])
             lowered (invoke 'sh07-lower-fn [request (invoke 'sh07-empty-state []) form])
             node (last (get-in lowered [:state :nodes])) signature (get-in node [:attributes :signature])]
         (is (= :accepted (:status header)))
-        (is (= 4 (:body-index header)))
+        (is (= 2 (:body-index header)))
         (is (= :accepted (:status lowered)) (pr-str lowered))
         (is (= :sh07-atomic-function-signature-v1 (:lowering-rule-version node)))
         (is (= 1 (get-in node [:attributes :fixed-arity])))
@@ -489,9 +511,10 @@
         (is (true? (invoke 'sh07-function-node-signature-valid? [node])))
         (let [record (first (invoke 'sh07-build-function-records [(:state lowered)]))
               key [(:node-id node) nil] indexes {:functions {key record}}
-              parameter-vector (get @forms (get (:child-form-ids form) 1))
-              marker (get @forms (get (:child-form-ids parameter-vector) 1))
-              type-form (get @forms (get (:child-form-ids parameter-vector) 2))]
+              param-slot (get @forms (get (:child-form-ids form) 1))
+              parameter-vector (get @forms (second (:child-form-ids param-slot)))
+              marker (get @forms (get (:child-form-ids parameter-vector) 0))
+              type-form (get @forms (first (:child-form-ids marker)))]
           (is (true? (invoke 'sh07-source-core-map-declaration-join? [request marker form node indexes :function-type-marker])))
           (is (true? (invoke 'sh07-source-core-map-declaration-join? [request type-form form node indexes :function-type-declaration])))
           (is (false? (invoke 'sh07-source-core-map-declaration-join? [request marker form node indexes :function-type-declaration])))
@@ -505,35 +528,37 @@
         (doseq [mutant [(assoc signature :rule-version nil) (assoc signature :parameters [])
                         (assoc-in signature [:parameters 0 :type-id] :uniform.type/integer)]]
           (is (false? (invoke 'sh07-signature-valid? [mutant 1])))))
-      (let [form (make! '(fn [x :- I64 y :- Bool z] x))
+      (let [form (make! '(fn [^I64 x ^Bool y z] x))
             lowered (invoke 'sh07-lower-fn [(input form) (invoke 'sh07-empty-state []) form])
             node (last (get-in lowered [:state :nodes])) signature (get-in node [:attributes :signature])
             parameters (get @forms (get (:child-form-ids form) 1))]
         (is (= :accepted (:status lowered)))
         (is (= '[x y z] (get-in node [:attributes :parameters])))
         (is (= [(sha 5002) (sha 5003) (sha 5004)] (:resolved-binding-ids node)))
-        (is (= [0 3 6] (:parameter-source-child-indexes signature)))
+        (is (= [0 1 2] (:parameter-source-child-indexes signature)))
         (is (= [:uniform.type/i64 :uniform.type/bool nil] (mapv :type-id (:parameters signature))))
-        (is (= [1 4 nil] (mapv :source-child-index (:parameters signature))))
-        (is (= [:parameter-vector :parameter :function-type-marker :function-type-declaration
-                :parameter :function-type-marker :function-type-declaration :parameter]
+        (is (= [0 1 nil] (mapv :source-child-index (:parameters signature))))
+        (is (= [:parameter-vector :function-type-marker :function-type-declaration :parameter
+                :function-type-marker :function-type-declaration :parameter :parameter]
                (mapv second (invoke 'sh07-source-core-parameter-events [(input form) (:form-id parameters)])))))
-      (let [form (make! '(fn [items :- List] :- List items))
+      (let [form (make! '(fn ^{:type List} [^List items] items))
             lowered (invoke 'sh07-lower-fn [(input form) (invoke 'sh07-empty-state []) form])
             signature (get-in (last (get-in lowered [:state :nodes])) [:attributes :signature])]
         (is (= :accepted (:status lowered)))
         (is (= :uniform.type/list (get-in signature [:parameters 0 :type-id]) (get-in signature [:return :type-id])))
         (is (true? (invoke 'sh07-signature-valid? [signature 1])))
         (is (nil? (invoke 'sh07-atomic-type-id ['List]))))
-      (doseq [value ['(fn [packet :- Map] :- Map packet)
-                     '(fn [packet :- uniform.core/Map] :- uniform.core/Map packet)]]
+      (doseq [value ['(fn ^{:type Map} [^Map packet] packet)
+                     '(fn ^{:type uniform.core/Map} [^uniform.core/Map packet] packet)]]
         (let [form (make! value) request (input form)
               lowered (invoke 'sh07-lower-fn [request (invoke 'sh07-empty-state []) form])
               node (last (get-in lowered [:state :nodes])) signature (get-in node [:attributes :signature])
               record (first (invoke 'sh07-build-function-records [(:state lowered)]))
               indexes {:functions {[(:node-id node) nil] record}}
-              parameter-vector (get @forms (get (:child-form-ids form) 1))
-              type-form (get @forms (get (:child-form-ids parameter-vector) 2))]
+              param-slot (get @forms (get (:child-form-ids form) 1))
+              parameter-vector (get @forms (second (:child-form-ids param-slot)))
+              marker (get @forms (get (:child-form-ids parameter-vector) 0))
+              type-form (get @forms (first (:child-form-ids marker)))]
           (is (= :accepted (:status lowered)) (pr-str lowered))
           (is (= :uniform.type/map (get-in signature [:parameters 0 :type-id]) (get-in signature [:return :type-id])))
           (is (= 'Map (get-in signature [:parameters 0 :type-symbol]) (get-in signature [:return :type-symbol])))
@@ -542,8 +567,8 @@
           (is (nil? (invoke 'sh07-atomic-type-id ['Map])))
           (is (= :rejected (:status (invoke 'sh07-function-header
                                            [(assoc-in request [:internal-indexes :bindings :by-id (sha 5401) :kind] :var) form]))))))
-      (doseq [value ['(fn [parts :- (List I64)] parts)
-                     '(fn [parts :- (uniform.core/List uniform.core/Bool)] parts)]]
+      (doseq [value ['(fn [^{:type (List I64)} parts] parts)
+                     '(fn [^{:type (uniform.core/List uniform.core/Bool)} parts] parts)]]
         (let [form (make! value) request (input form)
               lowered (invoke 'sh07-lower-fn [request (invoke 'sh07-empty-state []) form])
               node (last (get-in lowered [:state :nodes])) signature (get-in node [:attributes :signature])
@@ -551,7 +576,8 @@
               record (first (invoke 'sh07-build-function-records [(:state lowered)]))
               indexes {:functions {[(:node-id node) nil] record}}
               parameter-vector (get @forms (get (:child-form-ids form) 1))
-              type-form (get @forms (get (:child-form-ids parameter-vector) 2))]
+              marker (get @forms (get (:child-form-ids parameter-vector) 0))
+              type-form (get @forms (first (:child-form-ids marker)))]
           (is (= :accepted (:status lowered)) (pr-str lowered))
           (is (= :sh07-list-parameter-declaration-v1 (:rule-version declaration)))
           (is (= {:kind :uniform.type/list :shape :homogeneous
@@ -569,23 +595,24 @@
                   changed-indexes (assoc-in indexes [:functions [(:node-id node) nil] :signature :parameters 0] bad)]
               (is (false? (invoke 'sh07-source-core-map-declaration-join?
                                  [request type-form form changed changed-indexes :function-type-declaration])))))
-          (is (true? (get (last (invoke 'sh07-source-core-parameter-events [request (:form-id parameter-vector)])) 2)))
+          (is (false? (get (last (invoke 'sh07-source-core-parameter-events [request (:form-id parameter-vector)])) 2)))
           (is (= (mapv #(vector % :function-type-declaration (:form-id form)) (:child-form-ids type-form))
                  (invoke 'sh07-source-core-intent-children [request type-form :function-type-declaration (:form-id form)])))))
-      (doseq [value ['(fn [] :- (List I64) 0)
-                     '(fn [parts :- (List I64)] :- (List I64) parts)
-                     '(fn [parts :- List] :- (uniform.core/List uniform.core/Bool) parts)]]
+      (doseq [value ['(fn ^{:type (List I64)} [] 0)
+                     '(fn ^{:type (List I64)} [^{:type (List I64)} parts] parts)
+                     '(fn ^{:type (uniform.core/List uniform.core/Bool)} [^List parts] parts)]]
         (let [form (make! value) request (input form)
               lowered (invoke 'sh07-lower-fn [request (invoke 'sh07-empty-state []) form])
               node (last (get-in lowered [:state :nodes])) signature (get-in node [:attributes :signature])
               declaration (:return signature)
               record (first (invoke 'sh07-build-function-records [(:state lowered)]))
               indexes {:functions {[(:node-id node) nil] record}}
-              type-form (get @forms (get (:child-form-ids form) 3))]
+              marker (get @forms (get (:child-form-ids form) 1))
+              type-form (get @forms (first (:child-form-ids marker)))]
           (is (= :accepted (:status lowered)) (pr-str lowered))
           (is (= :sh07-list-return-declaration-v1 (:rule-version declaration)))
-          (is (= 2 (:source-child-index declaration)))
-          (is (= 4 (:body-source-child-index signature)))
+          (is (= 1 (:source-child-index declaration)))
+          (is (= 2 (:body-source-child-index signature)))
           (is (true? (invoke 'sh07-return-type-declaration-valid? [declaration])))
           (is (true? (invoke 'sh07-signature-valid? [signature (count (:parameters signature))])))
           (is (= [(:constructor-reference-symbol declaration) (:element-reference-symbol declaration)]
@@ -601,11 +628,11 @@
                   changed-indexes (assoc-in indexes [:functions [(:node-id node) nil] :signature :return] bad)]
               (is (false? (invoke 'sh07-source-core-map-declaration-join?
                                  [request type-form form changed changed-indexes :function-type-declaration])))))))
-      (doseq [value ['(fn [parts :- (List)] parts) '(fn [parts :- (List I64 Bool)] parts)
-                     '(fn [parts :- (List (List I64))] parts) '(fn [parts :- (I64 Bool)] parts)
-                     '(fn [parts :- (List List)] parts) '(fn [] :- (Vector I64) 0)
-                     '(fn [] :- (List) 0) '(fn [] :- (List I64 Bool) 0)
-                     '(fn [] :- (List (List I64)) 0)]]
+      (doseq [value ['(fn [^{:type (List)} parts] parts) '(fn [^{:type (List I64 Bool)} parts] parts)
+                     '(fn [^{:type (List (List I64))} parts] parts) '(fn [^{:type (I64 Bool)} parts] parts)
+                     '(fn [^{:type (List List)} parts] parts) '(fn ^{:type (Vector I64)} [] 0)
+                     '(fn ^{:type (List)} [] 0) '(fn ^{:type (List I64 Bool)} [] 0)
+                     '(fn ^{:type (List (List I64))} [] 0)]]
         (let [form (make! value) result (invoke 'sh07-lower-fn [(input form) (invoke 'sh07-empty-state []) form])]
           (is (= :rejected (:status result)))
           (is (= "C6-LOWERING-GAP" (:rule result)))))
@@ -619,7 +646,7 @@
           (when actual
             (is (= actual (get-in header [:facts :actual-child-count])))
             (is (= supported (get-in header [:facts :supported-child-count]))))))
-      (doseq [value ['(fn [x :-] x) '(fn [:- I64] x) '(fn [x :- (Vector I64)] x)]]
+      (doseq [value ['(fn [^{:type (Vector I64)} x] x)]]
         (let [form (make! value) result (invoke 'sh07-lower-fn [(input form) (invoke 'sh07-empty-state []) form])]
           (is (= :rejected (:status result)))
           (is (= "C6-LOWERING-GAP" (:rule result))))))))
@@ -658,9 +685,9 @@
                             :resolution-table resolutions :alias-table []}}))
             (project [{:keys [syntax tree request resolved]}]
               (bootstrap/sh07-core-resolution-projection! source revision [syntax] [tree] [] request resolved))]
-      (doseq [form ['(fn [parts :- (List String) text :- String] :- String parts)
-                     '(fn [parts :- (uniform.core/List uniform.core/String) text :- String] :- String parts)
-                     '(fn named [parts :- (List String) text :- String] :- String parts)]]
+      (doseq [form ['(fn ^{:type String} [^{:type (List String)} parts ^String text] parts)
+                     '(fn ^{:type String} [^{:type (uniform.core/List uniform.core/String)} parts ^String text] parts)
+                     '(fn named ^{:type String} [^{:type (List String)} parts ^String text] parts)]]
         (let [data (input form) projected (project data)
               references (get-in data [:request :references]) resolutions (:resolution-table projected)
               forms (into {} (map (juxt :syntax-id identity) (:forms projected)))
@@ -681,19 +708,19 @@
               (is (= "C6-VERIFY" (:id failure)))
               (is (contains? #{:sh06-reference-projection-mismatch :sh06-resolution-projection-incomplete} (:reason failure)))))))
       (doseq [[form expected]
-              [['(fn [parts] :- (List String) parts)
+              [['(fn ^{:type (List String)} [parts] parts)
                 '[[fn :operator] [List :type] [String :type] [parts :expression]]]
-               ['(fn [parts :- (List String) text :- String] :- (List String) parts)
-                '[[fn :operator] [List :type] [String :type] [String :type] [List :type] [String :type] [parts :expression]]]
-               ['(fn named [parts :- (List String)] :- (uniform.core/List uniform.core/String) parts)
-                '[[fn :operator] [List :type] [String :type] [uniform.core/List :type] [uniform.core/String :type] [parts :expression]]]
-               ['(fn named [parts] :- (List String) parts)
+               ['(fn ^{:type (List String)} [^{:type (List String)} parts ^String text] parts)
+                '[[fn :operator] [List :type] [String :type] [List :type] [String :type] [String :type] [parts :expression]]]
+               ['(fn named ^{:type (uniform.core/List uniform.core/String)} [^{:type (List String)} parts] parts)
+                '[[fn :operator] [uniform.core/List :type] [uniform.core/String :type] [List :type] [String :type] [parts :expression]]]
+               ['(fn named ^{:type (List String)} [parts] parts)
                 '[[fn :operator] [List :type] [String :type] [parts :expression]]]]]
         (let [data (input form) projected (project data) resolutions (:resolution-table projected)
               by-form (into {} (map (juxt :form-id identity) (:forms projected)))
-              fn-form (first (filter #(= form (:value %)) (:forms projected)))
-              header-index (if (symbol? (second form)) 3 2)
-              application (get by-form (get (:child-form-ids fn-form) (inc header-index)))
+              applications (filter #(= :list (:kind %)) (:forms projected))
+              param-list? (some #(not (symbol? %)) (mapcat (fn [c] (when (seq? (:type (meta c))) [1])) form))
+              application (first (filter #(= 2 (count (:child-form-ids %))) applications))
               child-ids (:child-form-ids application)
               child-syntax-ids (mapv #(get-in by-form [% :syntax-id]) child-ids)
               type-resolutions (filterv #(contains? (set child-syntax-ids) (:reference-syntax-id %)) resolutions)]
@@ -710,7 +737,7 @@
             (let [failure (try (project changed) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
               (is (= "C6-VERIFY" (:id failure)))
               (is (contains? #{:sh06-reference-projection-mismatch :sh06-resolution-projection-incomplete} (:reason failure)))))))
-      (let [data (input '(fn [parts] :- (List String) parts)) projected (project data)
+      (let [data (input '(fn ^{:type (List String)} [parts] parts)) projected (project data)
             c5-fields #{:syntax-id :symbol :position :semantic-span :source-span :resolution-order :binding-id}
             c5-rows (mapv #(select-keys % c5-fields) (get-in data [:resolved :resolution-table]))
             c6-rows (:resolution-table projected)]
@@ -730,23 +757,24 @@
               failure (try (project changed) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
           (is (= "C6-VERIFY" (:id failure)))
           (is (= :sh06-reference-projection-mismatch (:reason failure)))))
-      (let [data (input '(fn [parts :- List text :- String] :- String parts))
+      (let [data (input '(fn ^String [^List parts ^String text] parts))
             projected (project data)]
-        (is (= '[[fn :operator] [List :type] [String :type] [String :type] [parts :expression]]
+        (is (= '[[fn :operator] [String :type] [List :type] [String :type] [parts :expression]]
                (mapv (juxt :symbol :position) (:resolution-table projected))))
         (is (= (mapv (juxt :symbol :position) (get-in data [:request :references]))
                (mapv (juxt :symbol :position) (:resolution-table projected)))))
-      (doseq [form ['(fn [parts :- (List)] :- String parts)
-                     '(fn [parts :- (List String Bool)] :- String parts)
-                     '(fn [parts :- (List (List String))] :- String parts)
-                     '(fn [parts] :- (List) parts)
-                     '(fn [parts] :- (List String Bool) parts)
-                     '(fn [parts] :- (List (List String)) parts)]]
+      (doseq [form ['(fn ^String [^{:type (List)} parts] parts)
+                     '(fn ^String [^{:type (List String Bool)} parts] parts)
+                     '(fn ^String [^{:type (List (List String))} parts] parts)
+                     '(fn ^{:type (List)} [parts] parts)
+                     '(fn ^{:type (List String Bool)} [parts] parts)
+                     '(fn ^{:type (List (List String))} [parts] parts)]]
         (let [data (input form) projected (project data)]
           (is (= (mapv (juxt :symbol :position) (get-in data [:request :references]))
                  (mapv (juxt :symbol :position) (:resolution-table projected))))
-          (is (= (if (seq? (get (vec form) 3)) '[[fn :operator] [parts :expression]]
-                       '[[fn :operator] [String :type] [parts :expression]])
+          (is (= (let [m (meta (nth form 1))]
+                   (if (= 'String (or (:type m) (:tag m))) '[[fn :operator] [String :type] [parts :expression]]
+                       '[[fn :operator] [parts :expression]]))
                  (mapv (juxt :symbol :position) (:resolution-table projected)))))))))
 
 (deftest sh07-b47-atomic-signature-source-shape-rejections

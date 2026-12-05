@@ -28,10 +28,10 @@
   (dynamic/cast :String hosted-dynamic))
 
 (def log-message
-  (fn [message :- String]
+  (fn [^String message]
     (println message)))
 
-(defn typed-greeting [name :- String] :- String
+(defn typed-greeting ^String [^String name]
   name)
 
 (def owned-buffer

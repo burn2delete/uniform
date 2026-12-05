@@ -1569,6 +1569,110 @@
          :source-span (source-span source-path 0)}))
       explicit))))))
 
+(defn- c2-unwrap-non-type-wrapper
+  [forms-by-id form]
+  (loop [cur form seen #{}]
+    (if (or (nil? cur) (contains? seen (:form-id cur)))
+      cur
+      (if (= :metadata-wrapper (:kind cur))
+        (let [children (mapv forms-by-id (:children cur))
+              meta-form (first children)
+              target (second children)]
+          (if (or (contains? #{:symbol :list} (:kind meta-form))
+                  (and (= :map (:kind meta-form))
+                       (some #(= :type (:value %)) (take-nth 2 (map forms-by-id (:children meta-form))))))
+            cur
+            (recur target (conj seen (:form-id cur)))))
+        cur))))
+
+(defn- c2-metadata-type-value
+  [forms-by-id form]
+  (let [wrapped (c2-unwrap-non-type-wrapper forms-by-id form)]
+    (when (= :metadata-wrapper (:kind wrapped))
+      (let [children (mapv forms-by-id (:children wrapped))
+            meta-form (first children)
+            target (c2-unwrap-non-type-wrapper forms-by-id (second children))
+            type-form
+            (cond
+              (contains? #{:symbol :list} (:kind meta-form)) meta-form
+              (= :map (:kind meta-form))
+              (let [kv-forms (mapv forms-by-id (:children meta-form))]
+                (some (fn [[k v]] (when (= :type (:value k)) v))
+                      (partition 2 kv-forms)))
+              :else nil)]
+        (when type-form
+          {:wrapper wrapped
+           :type-form type-form
+           :type-value (:value type-form)
+           :target target})))))
+
+(defn- c2-collect-fn-annotations
+  [forms-by-id root-form-id expanded-form]
+  (if-let [root (c2-unwrap-non-type-wrapper forms-by-id (get forms-by-id root-form-id))]
+    (let [annotations (atom {})
+          collect-params
+          (fn [params-vec-form]
+            (let [children (mapv forms-by-id (:children params-vec-form))]
+              (into {}
+                    (keep-indexed
+                     (fn [i ch]
+                       (when-let [ann (c2-metadata-type-value forms-by-id ch)]
+                         [i (:type-value ann)]))
+                     children))))]
+      (letfn [(walk-c2 [c2-node val path]
+                (let [c2-node (c2-unwrap-non-type-wrapper forms-by-id c2-node)
+                      children (mapv forms-by-id (:children c2-node))]
+                  (cond
+                    (and (= :list (:kind c2-node))
+                         (seq? val)
+                         (= 'fn (first val)))
+                    (let [named? (symbol? (second val))
+                          pidx (if named? 2 1)
+                          pnode (nth children pidx nil)
+                          ret-ann (c2-metadata-type-value forms-by-id pnode)
+                          pvec (if ret-ann (:target ret-ann) (c2-unwrap-non-type-wrapper forms-by-id pnode))
+                          ptypes (if pvec (collect-params pvec) {})]
+                      (when (or ret-ann (seq ptypes))
+                        (swap! annotations assoc path {:return-type (:type-value ret-ann)
+                                                       :param-types ptypes}))
+                      (doseq [i (range (inc pidx) (count children))]
+                        (walk-c2 (nth children i) (nth val i nil) (conj path i))))
+
+                    (and (coll? val) (= :vector (:kind c2-node)))
+                    (dotimes [i (min (count children) (count val))]
+                      (walk-c2 (nth children i) (nth val i nil) (conj path i)))
+
+                    (and (seq? val) (= :list (:kind c2-node)))
+                    (dotimes [i (min (count children) (count val))]
+                      (walk-c2 (nth children i) (nth val i nil) (conj path i)))
+
+                    :else nil)))]
+        (if (and (= :list (:kind root))
+                 (seq? (:value root))
+                 (= 'defn (first (:value root)))
+                 (seq? expanded-form)
+                 (= 'def (first expanded-form)))
+          (let [children (mapv forms-by-id (:children root))
+                name-ann (c2-metadata-type-value forms-by-id (nth children 1 nil))
+                params-ann (c2-metadata-type-value forms-by-id (nth children 2 nil))]
+            (when (and name-ann params-ann)
+              (throw (ex-info "defn cannot specify return type on both function name and parameter vector"
+                              {:id "L4-MACRO-NOT-SYNTAX" :form (:value root)})))
+            (let [ret-ann (or name-ann params-ann)
+                  pvec (if params-ann
+                         (:target params-ann)
+                         (c2-unwrap-non-type-wrapper forms-by-id (nth children 2 nil)))
+                  ptypes (if pvec (collect-params pvec) {})
+                  fn-val (nth expanded-form 2 nil)]
+              (when (or ret-ann (seq ptypes))
+                (swap! annotations assoc [2] {:return-type (:type-value ret-ann)
+                                              :param-types ptypes}))
+              (doseq [i (range 3 (count children))]
+                (walk-c2 (nth children i) (nth fn-val (- i 1) nil) [2 (- i 1)]))))
+          (walk-c2 root expanded-form []))
+        @annotations))
+    {}))
+
 (let
  [semantic-late-sh06-resolution-analysis-inputs-parameter-names
   (fn
@@ -1584,12 +1688,10 @@
      (let
       [item (first remaining)]
       (cond
-       (= item ':-)
-       (recur (nnext remaining) names)
        (= item '&)
        (recur (next remaining) names)
        (symbol? item)
-       (recur (next remaining) (conj names item))
+       (recur (next remaining) (conj names (with-meta item nil)))
        :else
        (recur (next remaining) names))))))
   semantic-late-sh06-resolution-analysis-inputs-make-traversal
@@ -1608,56 +1710,30 @@
      (.valAt
       ^clojure.lang.ILookup operations
       :sh06-unique-match-binding-paths)]
-    (clojure.core/letfn
-     [(walk-types
-       [parameters scope-chain syntax]
-       (loop
-        [remaining (seq parameters)]
-        (when
-         (seq remaining)
-         (if
-          (= ':- (first remaining))
-          (do
-           (let
-            [type (second remaining)]
-            (if
-             (symbol? type)
-             (walk-form type scope-chain syntax :type)
-             (when
-              (and
-               (seq? type)
-               (= 2 (count type))
-               (every? symbol? type))
-              (doseq
-               [item type]
-               (walk-form item scope-chain syntax :type)))))
-           (recur (nnext remaining)))
-          (recur (next remaining))))))
-      (walk-function-body
-       [body scope-chain syntax]
-       (let
-        [annotated? (= ':- (first body))]
-        (when
-         annotated?
-         (let
-          [type (second body)]
-          (if
-           (and (symbol? type) (not= ':- type))
-           (walk-form type scope-chain syntax :type)
-           (when
-            (and (seq? type) (= 2 (count type)) (every? symbol? type))
-            (doseq
-             [item type]
-             (walk-form item scope-chain syntax :type))))))
-        (doseq
-         [item (if annotated? (drop 2 body) body)]
-         (walk-form item scope-chain syntax :expression))))
-      (walk-form
-       [value scope-chain syntax position]
+    (letfn
+     [(meta-type
+       [value]
+       (when-let [m (meta value)] (or (:type m) (:tag m))))
+      (walk-type-form
+       [type scope-chain syntax]
+       (when (some? type)
+         (if (symbol? type)
+           (walk-at (with-meta type nil) scope-chain syntax :type [])
+           (when (and (seq? type) (= 2 (count type)) (every? symbol? type))
+             (doseq [item type]
+               (walk-at (with-meta item nil) scope-chain syntax :type []))))))
+      (walk-types
+       [parameters fn-ann scope-chain syntax]
+       (let [ptypes (:param-types fn-ann)]
+         (doseq [[idx param] (map-indexed vector (if (sequential? parameters) parameters []))]
+           (let [t (or (get ptypes idx) (meta-type param))]
+             (walk-type-form t scope-chain syntax)))))
+      (walk-at
+       [value scope-chain syntax position path]
        (cond
         (symbol? value)
         (add-reference!
-         value
+         (with-meta value nil)
          scope-chain
          syntax
          position
@@ -1689,61 +1765,44 @@
             :operator
             (:span syntax))
            (doseq
-            [item (drop 2 value)]
-            (walk-form item scope-chain syntax :expression)))
+            [[idx item] (map-indexed vector (drop 2 value))]
+            (walk-at item scope-chain syntax :expression (conj path (+ 2 idx)))))
           (= operator 'defn)
           (let
-           [parameters
-            (nth value 2 [])
-            names
-            (parameter-names parameters)
-            scope-id
-            (add-scope!
-             (:syntax/id syntax)
-             (first scope-chain)
-             names
-             (:span syntax))]
-           (add-reference!
-            'defn
-            scope-chain
-            syntax
-            :operator
-            (:span syntax))
-           (walk-types parameters (cons scope-id scope-chain) syntax)
-           (walk-function-body
-            (drop 3 value)
-            (cons scope-id scope-chain)
-            syntax))
+           [fn-name (second value)
+            parameters (nth value 2 [])
+            names (parameter-names parameters)
+            scope-id (add-scope! (:syntax/id syntax) (first scope-chain) names (:span syntax))
+            nested (cons scope-id scope-chain)
+            fn-ann (get-in syntax [:sh06/fn-type-annotations path])
+            name-ret (meta-type fn-name)
+            params-ret (or (:return-type fn-ann) (meta-type parameters))
+            _ (when (and (some? name-ret) (some? params-ret))
+                (throw (ex-info "defn cannot specify return type on both function name and parameter vector"
+                                {:id "L4-MACRO-NOT-SYNTAX" :form value})))
+            ret-type (or name-ret params-ret)]
+           (add-reference! 'defn scope-chain syntax :operator (:span syntax))
+           (walk-type-form ret-type nested syntax)
+           (walk-types parameters fn-ann nested syntax)
+           (doseq [[idx item] (map-indexed vector (drop 3 value))]
+             (walk-at item nested syntax :expression (conj path (+ 3 idx)))))
           (= operator 'fn)
           (let
-           [named?
-            (symbol? (second value))
-            parameters
-            (if named? (nth value 2 []) (second value))
-            body
-            (if named? (drop 3 value) (drop 2 value))
-            names
-            (cond->
-             (parameter-names parameters)
-             named?
-             (conj (second value)))
-            scope-id
-            (add-scope!
-             (:syntax/id syntax)
-             (first scope-chain)
-             names
-             (:span syntax))]
-           (add-reference!
-            'fn
-            scope-chain
-            syntax
-            :operator
-            (:span syntax))
-           (walk-types parameters (cons scope-id scope-chain) syntax)
-           (walk-function-body
-            body
-            (cons scope-id scope-chain)
-            syntax))
+           [named? (symbol? (second value))
+            pidx (if named? 2 1)
+            parameters (nth value pidx [])
+            body (drop (inc pidx) value)
+            names (cond-> (parameter-names parameters)
+                    named? (conj (with-meta (second value) nil)))
+            scope-id (add-scope! (:syntax/id syntax) (first scope-chain) names (:span syntax))
+            nested (cons scope-id scope-chain)
+            fn-ann (get-in syntax [:sh06/fn-type-annotations path])
+            ret-type (or (:return-type fn-ann) (meta-type parameters))]
+           (add-reference! 'fn scope-chain syntax :operator (:span syntax))
+           (walk-type-form ret-type nested syntax)
+           (walk-types parameters fn-ann nested syntax)
+           (doseq [[idx item] (map-indexed vector body)]
+             (walk-at item nested syntax :expression (conj path (+ (inc pidx) idx)))))
           (= operator 'match)
           (do
            (add-reference!
@@ -1754,77 +1813,82 @@
             (:span syntax))
            (when-let
             [scrutinee (second value)]
-            (walk-form scrutinee scope-chain syntax :expression))
+            (walk-at scrutinee scope-chain syntax :expression (conj path 1)))
            (doseq
-            [[pattern branch] (partition 2 (drop 2 value))]
-            (cond
-             (and (symbol? pattern) (not= '_ pattern))
-             (let
-              [scope-id
-               (add-scope!
-                (:syntax/id syntax)
-                (first scope-chain)
-                [pattern]
-                (:span syntax))]
-              (walk-form
-               branch
-               (cons scope-id scope-chain)
-               syntax
-               :expression))
-             (and
-              (or (vector? pattern) (map? pattern))
-              (sh06-fixed-vector-pattern?
-               (if (map? pattern) (dissoc pattern :when) pattern)))
-             (when-let
-              [binding-paths
-               (sh06-unique-match-binding-paths pattern [])]
-              (if
-               (empty? binding-paths)
-               (do
-                (when
-                 (and (map? pattern) (contains? pattern :when))
-                 (walk-form
-                  (:when pattern)
-                  scope-chain
-                  syntax
-                  :expression))
-                (walk-form branch scope-chain syntax :expression))
+            [[pair-idx [pattern branch]] (map-indexed vector (partition 2 (drop 2 value)))]
+            (let [branch-path (conj path (+ 2 (* 2 pair-idx) 1))]
+              (cond
+               (and (symbol? pattern) (not= '_ pattern))
                (let
                 [scope-id
                  (add-scope!
                   (:syntax/id syntax)
                   (first scope-chain)
-                  (mapv :name binding-paths)
+                  [pattern]
                   (:span syntax))]
-                (when
-                 (and (map? pattern) (contains? pattern :when))
-                 (walk-form
-                  (:when pattern)
-                  (cons scope-id scope-chain)
-                  syntax
-                  :expression))
-                (walk-form
+                (walk-at
                  branch
                  (cons scope-id scope-chain)
                  syntax
-                 :expression))))
-             (or
-              (= '_ pattern)
-              (nil? pattern)
-              (true? pattern)
-              (false? pattern)
-              (number? pattern)
-              (char? pattern)
-              (string? pattern)
-              (keyword? pattern)
-              (and
-               (seq? pattern)
-               (= 2 (count pattern))
-               (= 'quote (first pattern))
-               (symbol? (second pattern))))
-             (walk-form branch scope-chain syntax :expression)
-             :else
-             nil)))
+                 :expression
+                 branch-path))
+               (and
+                (or (vector? pattern) (map? pattern))
+                (sh06-fixed-vector-pattern?
+                 (if (map? pattern) (dissoc pattern :when) pattern)))
+               (when-let
+                [binding-paths
+                 (sh06-unique-match-binding-paths pattern [])]
+                (if
+                 (empty? binding-paths)
+                 (do
+                  (when
+                   (and (map? pattern) (contains? pattern :when))
+                   (walk-at
+                    (:when pattern)
+                    scope-chain
+                    syntax
+                    :expression
+                    (conj path (+ 2 (* 2 pair-idx)))))
+                  (walk-at branch scope-chain syntax :expression branch-path))
+                 (let
+                  [scope-id
+                   (add-scope!
+                    (:syntax/id syntax)
+                    (first scope-chain)
+                    (mapv :name binding-paths)
+                    (:span syntax))]
+                  (when
+                   (and (map? pattern) (contains? pattern :when))
+                   (walk-at
+                    (:when pattern)
+                    (cons scope-id scope-chain)
+                    syntax
+                    :expression
+                    (conj path (+ 2 (* 2 pair-idx)))))
+                  (walk-at
+                   branch
+                   (cons scope-id scope-chain)
+                   syntax
+                   :expression
+                   branch-path))))
+               (or
+                (= '_ pattern)
+                (nil? pattern)
+                (true? pattern)
+                (false? pattern)
+                (number? pattern)
+                (char? pattern)
+                (string? pattern)
+                (keyword? pattern)
+                (and
+                 (seq? pattern)
+                 (= 2 (count pattern))
+                 (= 'quote (first pattern))
+                 (symbol? (second pattern))))
+               (walk-at branch scope-chain syntax :expression branch-path)
+               :else
+               nil))))
           (= operator 'try)
           (do
            (add-reference!
@@ -1834,56 +1898,59 @@
             :operator
             (:span syntax))
            (doseq
-            [item (rest value)]
-            (cond
-             (and (seq? item) (= 'catch (first item)))
-             (do
-              (add-reference!
-               'catch
-               scope-chain
-               syntax
-               :operator
-               (:span syntax))
-              (when-let
-               [error-type (second item)]
-               (walk-form error-type scope-chain syntax :type))
-              (let
-               [binding-name (nth item 2 nil)]
-               (when
-                (symbol? binding-name)
+            [[item-idx item] (map-indexed vector (rest value))]
+            (let [item-path (conj path (inc item-idx))]
+              (cond
+               (and (seq? item) (= 'catch (first item)))
+               (do
+                (add-reference!
+                 'catch
+                 scope-chain
+                 syntax
+                 :operator
+                 (:span syntax))
+                (when-let
+                 [error-type (second item)]
+                 (walk-at error-type scope-chain syntax :type (conj item-path 1)))
                 (let
-                 [scope-id
-                  (add-scope!
-                   (:syntax/id syntax)
-                   (first scope-chain)
-                   [binding-name]
-                   (:span syntax))
-                  nested
-                  (cons scope-id scope-chain)]
-                 (doseq
-                  [handler-form (drop 3 item)]
-                  (walk-form
-                   handler-form
-                   nested
-                   syntax
-                   :expression))))))
-             (and (seq? item) (= 'finally (first item)))
-             (do
-              (add-reference!
-               'finally
-               scope-chain
-               syntax
-               :operator
-               (:span syntax))
-              (doseq
-               [cleanup-form (rest item)]
-               (walk-form
-                cleanup-form
-                scope-chain
-                syntax
-                :expression)))
-             :else
-             (walk-form item scope-chain syntax :expression))))
+                 [binding-name (nth item 2 nil)]
+                 (when
+                  (symbol? binding-name)
+                  (let
+                   [scope-id
+                    (add-scope!
+                     (:syntax/id syntax)
+                     (first scope-chain)
+                     [binding-name]
+                     (:span syntax))
+                    nested
+                    (cons scope-id scope-chain)]
+                   (doseq
+                    [[hidx handler-form] (map-indexed vector (drop 3 item))]
+                    (walk-at
+                     handler-form
+                     nested
+                     syntax
+                     :expression
+                     (conj item-path (+ 3 hidx))))))))
+               (and (seq? item) (= 'finally (first item)))
+               (do
+                (add-reference!
+                 'finally
+                 scope-chain
+                 syntax
+                 :operator
+                 (:span syntax))
+                (doseq
+                 [[cidx cleanup-form] (map-indexed vector (rest item))]
+                 (walk-at
+                  cleanup-form
+                  scope-chain
+                  syntax
+                  :expression
+                  (conj item-path (inc cidx)))))
+               :else
+               (walk-at item scope-chain syntax :expression item-path)))))
           (contains? '#{let loop} operator)
           (let
            [binding-vector
@@ -1902,7 +1969,7 @@
              (:span syntax))
             nested
             (loop
-             [remaining pairs active-scope-chain scope-chain]
+             [remaining pairs idx 0 active-scope-chain scope-chain]
              (if
               (empty? remaining)
               active-scope-chain
@@ -1910,11 +1977,12 @@
                [[binding-pattern initializer]
                 (first remaining)
                 _
-                (walk-form
+                (walk-at
                  initializer
                  active-scope-chain
                  syntax
-                 :expression)
+                 :expression
+                 (conj path 1 (+ 1 (* 2 idx))))
                 binding-paths
                 (sh06-let-loop-binding-paths binding-pattern [])
                 next-scope-chain
@@ -1931,29 +1999,33 @@
                     (:span syntax))]
                   (cons scope-id active-scope-chain))
                  active-scope-chain)]
-               (recur (next remaining) next-scope-chain))))]
+               (recur (next remaining) (inc idx) next-scope-chain))))]
            (doseq
-            [item (drop 2 value)]
-            (walk-form item nested syntax :expression)))
+            [[idx item] (map-indexed vector (drop 2 value))]
+            (walk-at item nested syntax :expression (conj path (+ 2 idx)))))
           :else
           (doseq
            [[index item] (map-indexed vector value)]
-           (walk-form
+           (walk-at
             item
             scope-chain
             syntax
-            (if (zero? index) :operator position)))))
+            (if (zero? index) :operator position)
+            (conj path index)))))
         (map? value)
         (doseq
          [[key item] value]
-         (walk-form key scope-chain syntax :expression)
-         (walk-form item scope-chain syntax :expression))
+         (walk-at key scope-chain syntax :expression [])
+         (walk-at item scope-chain syntax :expression []))
         (coll? value)
         (doseq
-         [item value]
-         (walk-form item scope-chain syntax position))
+         [[index item] (map-indexed vector value)]
+         (walk-at item scope-chain syntax position (conj path index)))
         :else
-        nil))]
+        nil))
+      (walk-form
+       [value scope-chain syntax position]
+       (walk-at value scope-chain syntax position []))]
      walk-form)))]
  (defn
   analysis-inputs
@@ -2048,14 +2120,23 @@
      semantic-late-sh06-resolution-analysis-inputs-parameter-names
      add-reference!
      add-scope!
-     operations)]
+     operations)
+    c2-form-tree
+    (get-in sh05-artifact [:uniform-macro-boundary :authenticated-sh04-artifact :c2-reader-artifact :form-tree])
+    c2-forms-by-id
+    (when (seq c2-form-tree)
+      (into {} (map (juxt :form-id identity)) c2-form-tree))]
    (doseq
     [syntax (:expanded-syntax-stream sh05-artifact)]
     (let
-     [form (:form syntax)]
+     [form (:form syntax)
+      fn-annotations (when (and c2-forms-by-id (get-in syntax [:source :form-id]))
+                       (c2-collect-fn-annotations c2-forms-by-id (get-in syntax [:source :form-id]) form))
+      annotated-syntax (cond-> syntax
+                         (seq fn-annotations) (assoc :sh06/fn-type-annotations fn-annotations))]
      (when-not
       (and (seq? form) (= 'ns (first form)))
-      (walk-form form [] syntax :expression))))
+      (walk-form form [] annotated-syntax :expression))))
    {:lexical-scopes @scopes, :references @references})))
 
 
@@ -3331,7 +3412,7 @@
     ^clojure.lang.ILookup operations
     :sh06-resolution-boundary-fail!)
    validation
-   (p15-s23-trusted-carrier-validation value :default-only)]
+   (p15-s23-trusted-carrier-validation value :default-only :hosted-initializer)]
   (when-not
    (= :passed (:status validation))
    (sh06-resolution-boundary-fail!

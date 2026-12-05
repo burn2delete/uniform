@@ -2,8 +2,8 @@
   (:profile :meta) (:target :jvm) (:exports [run])
   (:effects #{}) (:capabilities #{}) (:safety :safe))
 
-(defn again [flag :- Bool value :- String] :- Bool
+(defn again ^Bool [^Bool flag ^String value]
   (if flag (recur false value) value))
 
-(defn run [] :- Bool
+(defn run ^Bool []
   (again true "done"))

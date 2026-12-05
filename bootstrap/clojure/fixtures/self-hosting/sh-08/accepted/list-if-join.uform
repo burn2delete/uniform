@@ -3,22 +3,22 @@
   (:effects #{:memory/allocate :error/throw})
   (:capabilities #{}) (:safety :safe))
 
-(defn optional-part [include :- Bool part :- String]
+(defn optional-part [^Bool include ^String part]
   (if include (list part) (list)))
-(defn optional-reverse [include :- Bool part :- String]
+(defn optional-reverse [^Bool include ^String part]
   (if include (list) (list part)))
-(defn different-widths [include :- Bool part :- String]
+(defn different-widths [^Bool include ^String part]
   (if include (list part) (list part part)))
-(defn homogeneous-left [include :- Bool parts :- (List String)]
+(defn homogeneous-left [^Bool include ^{:type (List String)} parts]
   (if include parts (list)))
-(defn homogeneous-right [include :- Bool parts :- (List String) part :- String]
+(defn homogeneous-right [^Bool include ^{:type (List String)} parts ^String part]
   (if include (list part) parts))
-(defn annotated [include :- Bool part :- String] :- (List String)
+(defn annotated ^{:type (List String)} [^Bool include ^String part]
   (if include (list part) (list)))
-(defn exact [include :- Bool part :- String]
+(defn exact [^Bool include ^String part]
   (if include (list part) (list part)))
-(defn aborted [include :- Bool problem :- String part :- String]
+(defn aborted [^Bool include ^String problem ^String part]
   (if include (throw problem) (list part)))
-(defn joined-count [include :- Bool part :- String]
+(defn joined-count [^Bool include ^String part]
   (count (optional-part include part)))
 (defn main [] (joined-count true "piece"))

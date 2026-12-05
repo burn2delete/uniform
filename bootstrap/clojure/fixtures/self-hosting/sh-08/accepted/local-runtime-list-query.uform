@@ -5,17 +5,17 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn form [value :- String] (list 'quote value))
-(defn payload [value :- String] :- String
+(defn form [^String value] (list 'quote value))
+(defn payload ^String [^String value]
   (first (rest (form value))))
 (defn empties []
   (list (first '()) (rest '()) (rest (list "only"))))
 (defn stored []
   (list (first '(false nil)) (first '(nil false))
         (first '((inert (str "x" "y")) "next"))))
-(defn head-throws [problem :- String]
+(defn head-throws [^String problem]
   (first (throw problem)))
-(defn tail-throws [problem :- String]
+(defn tail-throws [^String problem]
   (rest (throw problem)))
-(defn shadowed [first :- String rest :- String] :- String rest)
-(defn main [] :- String (payload "value"))
+(defn shadowed ^String [^String first ^String rest] rest)
+(defn main ^String [] (payload "value"))

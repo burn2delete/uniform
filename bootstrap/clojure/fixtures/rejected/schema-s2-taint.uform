@@ -9,4 +9,4 @@
   (:metadata {:package uniform/schema-stage0
               :schema {:interop {:fail :s2-taint}}}))
 
-(defn main [] :- I64 2)
+(defn main ^I64 [] 2)

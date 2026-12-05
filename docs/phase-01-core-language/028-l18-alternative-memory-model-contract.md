@@ -164,10 +164,9 @@ contract.
 Unsafe internals may back safe APIs only when the wrapper states its invariant:
 
 ```clojure
-(defn read-register
-  [mmio :- (Capability :hardware/mmio)
-   reg :- Register32]
-  :- U32
+(defn ^U32 read-register
+  [^(Capability :hardware/mmio) mmio
+   ^Register32 reg]
   (:effects #{:memory/mmio})
   (:capabilities #{:hardware/mmio})
   (:safe-wrapper {:unsafe-op :mmio/read32

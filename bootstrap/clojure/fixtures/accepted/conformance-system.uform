@@ -12,5 +12,5 @@
 
 (def conformance-phase-id 14)
 
-(defn main [] :- I64
+(defn main ^I64 []
   conformance-phase-id)

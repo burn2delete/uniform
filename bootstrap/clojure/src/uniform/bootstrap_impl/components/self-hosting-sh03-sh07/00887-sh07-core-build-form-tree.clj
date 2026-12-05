@@ -30,8 +30,11 @@
 
 (defn
  sh07-core-parameter-binding-paths
- [parameters parameter-path]
- (uniform.checked-core/parameter-binding-paths
-  parameters
-  parameter-path
-  (checked-core-stage-operations)))
+ ([parameters parameter-path]
+  (sh07-core-parameter-binding-paths parameters parameter-path nil))
+ ([parameters parameter-path type-annotations]
+  (uniform.checked-core/parameter-binding-paths
+   parameters
+   parameter-path
+   type-annotations
+   (checked-core-stage-operations))))

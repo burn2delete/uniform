@@ -95,7 +95,7 @@ kernels run in `:gpu`. A boundary record connects them:
    :target :spir-v
    :workgroup [256]
    :math {:mode :certified-approx :max-error 1e-5}}
-  [xs :- (DeviceSlice F32)]
+  [^(DeviceSlice F32) xs]
   (gpu/map! tanh xs))
 ```
 

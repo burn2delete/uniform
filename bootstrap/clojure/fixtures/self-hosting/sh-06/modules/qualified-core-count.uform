@@ -5,6 +5,6 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn plain [items :- List] (count items))
-(defn qualified [items :- uniform.core/List] (uniform.core/count items))
+(defn plain [^List items] (count items))
+(defn qualified [^uniform.core/List items] (uniform.core/count items))
 (defn main [] (uniform.core/count '(nil false "entry")))

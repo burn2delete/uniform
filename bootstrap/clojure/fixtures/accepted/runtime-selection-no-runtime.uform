@@ -11,5 +11,5 @@
 
 (def mmio-base 1073741824)
 
-(defn main [] :- I64
+(defn main ^I64 []
   mmio-base)

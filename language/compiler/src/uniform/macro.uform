@@ -84,19 +84,19 @@
                    :hygiene-context :origin-chain :facts :remediation]
    :stops [:macro-expansion :name-resolution :analysis]})
 
-(defn sh05-optional-map-datum [value :- CompilerDatum key :- Keyword]
+(defn sh05-optional-map-datum [^CompilerDatum value ^Keyword key]
   (if (= :map (native-value-kind value))
     (native-map-datum value key)
     (native-first-datum [nil])))
 
-(defn sh05-first-vector-datum [value :- CompilerDatum]
+(defn sh05-first-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (= (native-collection-count value) 0)
       (native-first-datum [nil])
       (native-vector-datum value 0))
     (native-first-datum [nil])))
 
-(defn sh05-second-vector-datum [value :- CompilerDatum]
+(defn sh05-second-vector-datum [^CompilerDatum value]
   (if (= :vector (native-value-kind value))
     (if (= (native-collection-count value) 0)
       (native-first-datum [nil])
@@ -797,7 +797,7 @@
         :artifact-binding :forbidden
         :clojure-seed-boundary? true}}])))
 
-(defn sh05-expand-macro-template [request :- CompilerDatum]
+(defn sh05-expand-macro-template [^CompilerDatum request]
   (let [rule (sh05-first-rejection-rule request)]
     (if (= rule "")
       (if (sh05-request-identity-fields-valid? request)
@@ -805,7 +805,7 @@
         (sh05-rejected-result request "C4-RETURN"))
       (sh05-rejected-result request rule))))
 
-(defn sh05-template-result-shape? [result :- CompilerDatum]
+(defn sh05-template-result-shape? [^CompilerDatum result]
   (if (exact-keyword-keys?
        result
        #{:artifact :schema-version :status :expansion-template
@@ -1044,7 +1044,7 @@
         false)
       false)))
 
-(defn sh05-legacy-expansion-cross-fields? [expansion :- CompilerDatum]
+(defn sh05-legacy-expansion-cross-fields? [^CompilerDatum expansion]
   (let [preimage (sh05-optional-map-datum expansion :identity-preimage)
         trace (sh05-first-vector-datum
                (sh05-optional-map-datum expansion :macro-expansion-trace))
@@ -1296,7 +1296,7 @@
       false)
     false))
 
-(defn sh05-verify-macro-template [expansion-template :- CompilerDatum digest-requests :- CompilerDatum]
+(defn sh05-verify-macro-template [^CompilerDatum expansion-template ^CompilerDatum digest-requests]
   (if (sh05-template-request-header-valid? digest-requests)
     (if (sh05-template-semantic-valid?
          expansion-template digest-requests)
@@ -1323,7 +1323,7 @@
        :rule "C4-TRACE"}])))
 
 (defn sh05-verify-macro-resolved
-  [resolved-expansion :- CompilerDatum digest-requests :- CompilerDatum resolved-digests :- CompilerDatum]
+  [^CompilerDatum resolved-expansion ^CompilerDatum digest-requests ^CompilerDatum resolved-digests]
   (if (sh05-digest-requests-exact? digest-requests)
     (if (= :vector (native-value-kind resolved-digests))
       (if (= (native-collection-count resolved-digests) 2)

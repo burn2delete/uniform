@@ -3,9 +3,9 @@
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
 (defn quoted [] (count '(1 2)))
-(defn bare [items :- List] (count items))
-(defn tail [items :- (List String)] (count (rest items)))
-(defn produced [] :- (List String) (list "a" "b"))
+(defn bare [^List items] (count items))
+(defn tail [^{:type (List String)} items] (count (rest items)))
+(defn produced ^{:type (List String)} [] (list "a" "b"))
 (defn from-producer [] (count (produced)))
-(defn aborting [problem :- String] (count (throw problem)))
+(defn aborting [^String problem] (count (throw problem)))
 (defn main [] (bare (list "a" "b" "c")))

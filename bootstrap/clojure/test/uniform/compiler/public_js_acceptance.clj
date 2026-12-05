@@ -400,8 +400,8 @@
       (testing "empty effects, renamed qst source, and a stale packaged JAR"
         (let [text (str "(ns renamed.public.logic\n  (:profile :hosted)\n  (:target :js-ts)\n"
                         "  (:effects #{})\n  (:capabilities #{})\n  (:safety :safe)\n  (:exports [decide]))\n"
-                        "(defn invert [answer :- Bool] (if answer false true))\n"
-                        "(defn decide [signal :- Bool]\n"
+                        "(defn invert [^Bool answer] (if answer false true))\n"
+                        "(defn decide [^Bool signal]\n"
                         "  (let [opposite (invert signal)] (if signal opposite true)))\n")]
           (with-stale-jar-root
             (fn [isolated wrapper-path jar]
@@ -438,7 +438,7 @@
             {:position [13 13]
              :facts {:missing-fact :fixed-arity-scalar-call :function 'add
                      :expected-arity 2 :actual-arity 1}}]
-           ["unused-invalid" (str source-text "\n(defn unused [flag :- Bool] (+ flag flag))\n") "C7-TYPE-MISMATCH"
+           ["unused-invalid" (str source-text "\n(defn unused [^Bool flag] (+ flag flag))\n") "C7-TYPE-MISMATCH"
             {:position [18 29]
              :facts {:missing-fact :binary-i64-add-operands
                      :expected-type [:uniform/i64 :uniform/i64]

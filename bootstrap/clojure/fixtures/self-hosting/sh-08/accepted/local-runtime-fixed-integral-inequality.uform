@@ -3,28 +3,28 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [compare-i8 compare-i16 compare-i32 compare-i64 compare-u8 compare-u16 compare-u32 compare-u64 main]))
 
-(defn compare-i8 [left :- I8 right :- I8] :- Bool
+(defn compare-i8 ^Bool [^I8 left ^I8 right]
   (not= left right))
 
-(defn compare-i16 [left :- I16 right :- I16] :- Bool
+(defn compare-i16 ^Bool [^I16 left ^I16 right]
   (not= left right))
 
-(defn compare-i32 [left :- I32 right :- I32] :- Bool
+(defn compare-i32 ^Bool [^I32 left ^I32 right]
   (not= left right))
 
-(defn compare-i64 [left :- I64 right :- I64] :- Bool
+(defn compare-i64 ^Bool [^I64 left ^I64 right]
   (not= left right))
 
-(defn compare-u8 [left :- U8 right :- U8] :- Bool
+(defn compare-u8 ^Bool [^U8 left ^U8 right]
   (not= left right))
 
-(defn compare-u16 [left :- U16 right :- U16] :- Bool
+(defn compare-u16 ^Bool [^U16 left ^U16 right]
   (not= left right))
 
-(defn compare-u32 [left :- U32 right :- U32] :- Bool
+(defn compare-u32 ^Bool [^U32 left ^U32 right]
   (not= left right))
 
-(defn compare-u64 [left :- U64 right :- U64] :- Bool
+(defn compare-u64 ^Bool [^U64 left ^U64 right]
   (not= left right))
 
-(defn main [] :- Bool (not= 7 8))
+(defn main ^Bool [] (not= 7 8))

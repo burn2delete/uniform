@@ -3,5 +3,5 @@
   (:effects #{:error/raise}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [left :- I64 right :- I64]
+(defn main [^I64 left ^I64 right]
   (* right left))

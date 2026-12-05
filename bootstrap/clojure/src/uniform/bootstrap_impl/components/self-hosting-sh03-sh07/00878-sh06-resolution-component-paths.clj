@@ -38,7 +38,7 @@
 
 (defn sh06-resolution-carrier-validation
   [value]
-  (p15-s23-trusted-carrier-validation value :default-only))
+  (p15-s23-trusted-carrier-validation value :default-only :hosted-initializer))
 
 (defn sh06-resolution-component-validations
   [artifact]

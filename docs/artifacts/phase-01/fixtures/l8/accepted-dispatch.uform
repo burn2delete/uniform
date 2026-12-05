@@ -4,7 +4,7 @@
   (:capabilities :fs/write))
 
 (defprotocol Closeable
-  (close [resource] :- Unit
+  (^Unit close [resource]
     :effects #{:resource/close}
     :capabilities #{:fs/write}))
 

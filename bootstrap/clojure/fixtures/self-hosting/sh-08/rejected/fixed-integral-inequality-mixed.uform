@@ -3,6 +3,6 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [mixed main]))
 
-(defn mixed [left :- I8 right :- U8] :- Bool
+(defn mixed ^Bool [^I8 left ^U8 right]
   (not= left right))
-(defn main [] :- Bool true)
+(defn main ^Bool [] true)

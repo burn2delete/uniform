@@ -162,10 +162,9 @@ Grant scopes are capability-specific:
 Uniform prefers explicit capability values for APIs that need authority:
 
 ```clojure
-(defn load-config
-  [fs :- (Capability :fs/read)
-   path :- Path]
-  :- (Result Config ConfigError)
+(defn ^(Result Config ConfigError) load-config
+  [^(Capability :fs/read) fs
+   ^Path path]
   (:effects #{:filesystem/read})
   (:capabilities #{:fs/read})
   (parse-config (fs/read-text fs path)))

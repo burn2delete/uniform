@@ -97,7 +97,7 @@
 (defn ae-exact-keys? [value expected]
   (exact-keyword-keys? value expected))
 
-(defn ae-exact-key-list? [value expected :- (List Keyword)]
+(defn ae-exact-key-list? [value ^{:type (List Keyword)} expected]
   (ae-exact-keys? value (set expected)))
 
 (defn ae-sha256-id? [value]
@@ -150,14 +150,14 @@
 (defn ae-push-children [children pending]
   (native-list-prepend-vector pending children))
 
-(defn ae-reverse-list [items :- List]
+(defn ae-reverse-list [^List items]
   (loop [remaining items reversed (native-rest-list [])]
     (if (= (count remaining) 0)
       reversed
       (recur (rest remaining)
              (native-list-prepend-vector reversed [(native-first-datum remaining)])))))
 
-(defn ae-map-entry-children [entries :- List]
+(defn ae-map-entry-children [^List entries]
   (loop [entries entries reversed (native-rest-list [])]
     (if (= (count entries) 0)
       (native-traversal-items (ae-reverse-list reversed))
@@ -266,7 +266,7 @@
             (native-map-datum request :key)
             (recur (native-rest-list requests))))))))
 
-(defn ae-add-digest-request [state :- Map preimage :- Map]
+(defn ae-add-digest-request [^Map state ^Map preimage]
   (let [request-vector (native-traversal-items (native-map-datum state :requests))
         requests (native-list-prepend-vector (native-rest-list []) request-vector)
         existing (ae-request-key-for-preimage requests preimage)]
@@ -314,7 +314,7 @@
           false)))
     false))
 
-(defn ae-map-entry-paths-neutral? [entries :- List]
+(defn ae-map-entry-paths-neutral? [^List entries]
   (loop [entries entries]
     (if (= (count entries) 0)
       true
@@ -652,7 +652,7 @@
 (defn ae-scalar-identity-vector? [values]
   (reference-id-vector? values))
 
-(defn ae-reference-neighbors [edges :- List node-id result]
+(defn ae-reference-neighbors [^List edges node-id result]
   (loop [edges edges result (native-traversal-items result)]
     (if (native-nonempty? edges)
       (let [edge (native-first-datum edges)]
@@ -915,7 +915,7 @@
                       :coordinator-assigns-normative-diagnostic-id]})))
 
 (defn ae-build-projection-bindings
-  [projections contract-id state :- Map result]
+  [projections contract-id ^Map state result]
   (loop [projections (native-list-prepend-vector
                       (native-rest-list []) (native-traversal-items projections))
          state state
@@ -953,7 +953,7 @@
          (conj result binding))))))
 
 (defn ae-build-fact-transition-bindings
-  [facts contract-id state :- Map result]
+  [facts contract-id ^Map state result]
   (loop [facts (native-list-prepend-vector
                 (native-rest-list []) (native-traversal-items facts))
          state state
@@ -1002,7 +1002,7 @@
          (native-first-map (native-datum-list (native-map-datum binding-request :state)))
          (conj result binding))))))
 
-(defn ae-build-identity-bindings [subjects state :- Map result checks]
+(defn ae-build-identity-bindings [subjects ^Map state result checks]
   (loop [subjects (native-list-prepend-vector
                    (native-rest-list []) (native-traversal-items subjects))
          state state
@@ -1225,16 +1225,16 @@
         :physical-provenance-separate? true
         :self-hosted? false}}))))
 
-(defn authenticated-envelope-build-template [descriptor :- CompilerDatum]
+(defn authenticated-envelope-build-template [^CompilerDatum descriptor]
   (let [validation (ae-descriptor-validation descriptor)]
     (if (scalar-id-member? [true] (native-map-datum validation :valid?))
       (ae-build-accepted-template descriptor)
       (ae-rejection descriptor (native-map-datum validation :reason) :validation))))
 
 (defn authenticated-envelope-verify-template
-  [descriptor :- CompilerDatum
-   artifact-template :- CompilerDatum
-   digest-requests :- CompilerDatum]
+  [^CompilerDatum descriptor
+   ^CompilerDatum artifact-template
+   ^CompilerDatum digest-requests]
   (let [expected
         (authenticated-envelope-build-template descriptor)]
     (if (scalar-id-member? [:rejected] (native-map-datum expected :status))

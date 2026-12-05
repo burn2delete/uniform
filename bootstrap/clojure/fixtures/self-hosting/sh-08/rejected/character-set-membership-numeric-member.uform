@@ -3,7 +3,7 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [numeric-member main]))
 
-(defn numeric-member [] :- Bool
+(defn numeric-member ^Bool []
   (contains? '#{7} \a))
 
-(defn main [] :- Bool false)
+(defn main ^Bool [] false)

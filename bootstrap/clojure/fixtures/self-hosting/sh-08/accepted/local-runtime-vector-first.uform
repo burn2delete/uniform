@@ -11,10 +11,10 @@
 (defn head-character []
   (first [\a \f]))
 
-(defn hex-head [] :- Bool
+(defn hex-head ^Bool []
   (w5-c17-hex-character? (head-character)))
 
-(defn false-head [] :- Bool
+(defn false-head ^Bool []
   (first '[false nil]))
 
 (defn nil-head []
@@ -23,9 +23,9 @@
 (defn inert-head []
   (first '[(throw "never") false]))
 
-(defn caught [] :- Bool
+(defn caught ^Bool []
   (try (first (throw "stop"))
        (catch String problem false)))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (hex-head))

@@ -3,7 +3,7 @@
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe)
   (:exports [join-parts run empty-join one-join deep-join argument-throw first-argument-throw main]))
 
-(defn join-parts [pending :- (List String) text :- String] :- String
+(defn join-parts ^String [^{:type (List String)} pending ^String text]
   (if (empty? pending)
     text
     (let [head (first pending)]
@@ -11,25 +11,25 @@
         (throw "deep")
         (join-parts (rest pending) false)))))
 
-(defn run [again :- Bool] :- String
+(defn run ^String [^Bool again]
   (if again
     (recur false)
     (join-parts (list "a" "b") "")))
 
-(defn empty-join [] :- String
+(defn empty-join ^String []
   (join-parts (list) ""))
 
-(defn one-join [] :- String
+(defn one-join ^String []
   (join-parts (list "a") ""))
 
-(defn deep-join [] :- String
+(defn deep-join ^String []
   (join-parts (list "a" "throw") ""))
 
-(defn argument-throw [] :- String
+(defn argument-throw ^String []
   (join-parts (list "a") (throw "argument")))
 
-(defn first-argument-throw [] :- String
+(defn first-argument-throw ^String []
   (join-parts (throw "first") (throw "second")))
 
-(defn main [] :- String
+(defn main ^String []
   (run true))

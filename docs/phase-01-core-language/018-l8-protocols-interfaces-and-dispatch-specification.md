@@ -17,7 +17,7 @@ A protocol declares operations and their type/effect contracts.
 
 ```clojure
 (defprotocol Closeable
-  (close [resource] :- Unit
+  (^Unit close [resource]
     :effects #{:resource/close}))
 ```
 

@@ -198,8 +198,7 @@ Gradual typing is allowed in profiles that permit runtime checks. A gradual
 boundary must be explicit in typed core:
 
 ```clojure
-(defn accept-json [value :- Dynamic]
-  :- (Result User DecodeError)
+(defn ^(Result User DecodeError) accept-json [^Dynamic value]
   (checked-cast User value))
 ```
 

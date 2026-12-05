@@ -67,7 +67,7 @@
 (def generated-unsafe
   (stage0-unsafe))
 
-(defn typed-user [id :- I64 name :- String] :- User
+(defn typed-user ^User [^I64 id ^String name]
   (let [local-score private-helper
         aliased shared/checksum
         fully shared.core/checksum

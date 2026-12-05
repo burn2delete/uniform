@@ -8,23 +8,23 @@
                \a \b \c \d \e \f}
              character))
 
-(defn present [] :- Bool
+(defn present ^Bool []
   (w5-c17-hex-character? \a))
 
-(defn absent [] :- Bool
+(defn absent ^Bool []
   (w5-c17-hex-character? \g))
 
-(defn reordered [] :- Bool
+(defn reordered ^Bool []
   (contains? #{\f \0} \f))
 
 (defn supplementary-values []
   #{\😀 \😁})
 
-(defn supplementary-hit [] :- Bool
+(defn supplementary-hit ^Bool []
   (contains? (supplementary-values) \😁))
 
 (defn empty-values []
   #{})
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (present))

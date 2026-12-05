@@ -5,5 +5,5 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn main [items :- List marks :- String] :- String
+(defn main ^String [^List items ^String marks]
   (if (empty? items) marks (recur [] (str marks "."))))

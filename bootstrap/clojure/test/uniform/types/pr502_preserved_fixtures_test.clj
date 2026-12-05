@@ -10,8 +10,8 @@
 (def ^:private fixture-digests
   {"compact-source-proof-interval" "b73cb794e6ef937a8fa786c6a6d5ae91afced2457d34367e07ce50f72306ccec"
    "compact-source-proof-minimum" "cb92409e01b28c9218c631327a104a07dcb14c4c9d867d4b97557b074e832e6b"
-   "function-verifier-qualified-map-get" "78485b120a675672be4b3828fa455fadabdbaf532fd1e0c86a723efa790fe8e5"
-   "function-verifier-work-ledger" "b4a7f92c80f2c0ab755cbedcf7a3f71ed8926bfbb2032f520fbbda7e85df6a33"
+   "function-verifier-qualified-map-get" "b439f8e6d9c61514b43f2dfdc1b9fa24098fb4b572bceaf6258b788abef3f8c2"
+   "function-verifier-work-ledger" "e6b94351a53e5be02a1471bdeeae4952a79902bf456cb940a12cadcf89712f1b"
    "local-runtime-bare-set-equality" "a65f559b1bb75251268783e6addc406a5eea5359f97ea041b008157631f0f373"})
 
 (defn- fixture-path [stem extension]

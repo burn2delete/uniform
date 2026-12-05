@@ -280,7 +280,7 @@
   ;; These supplied expanded records test collection, not C4 authentication.
   (let [ops (operations)
         syntax {:syntax/id "synthetic-expanded-owner" :span {:source "synthetic" :line-start 4}
-                :form '(fn self [items :- I64]
+                :form '(fn self [^I64 items]
                          (let [[left [right _]] items copy left]
                            (self (+ copy right))))}
         parent {:expanded-syntax-stream [syntax]}

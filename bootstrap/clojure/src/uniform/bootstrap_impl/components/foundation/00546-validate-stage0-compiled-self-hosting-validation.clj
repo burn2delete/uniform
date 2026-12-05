@@ -91,8 +91,15 @@
 
     :else nil))
 
-(defn- seed-declared-header? [{:keys [params body]}]
-  (or (and (vector? params) (some #(= :- %) params)) (= :- (first body))
+(defn- seed-meta-type
+  [value]
+  (when-let [m (meta value)]
+    (or (:type m) (:tag m))))
+
+(defn- seed-declared-header? [{:keys [name params body]}]
+  (or (some? (seed-meta-type name))
+      (some? (seed-meta-type params))
+      (and (vector? params) (some #(some? (seed-meta-type %)) params))
       (and (seq? (first body)) (= 'typed/return (ffirst body)))))
 
 (defn- normalize-seed-function-header
@@ -102,38 +109,49 @@
     (letfn [(reject! [reason]
               (fail! "L2-FUNCTION-PARAMS" "stage0 function declaration header is malformed"
                      {:source-span {:source source-path} :function name :params params
-                      :reason reason :remediation "Use fixed arity names with supported type declarations."}))
+                      :reason reason :remediation "Use fixed arity names with supported ^Type metadata declarations."}))
             (type-token? [value] (and (symbol? value) (not= '& value)))
             (parameter-type? [value]
               (or (type-token? value)
                   (and (seq? value) (= 2 (count value)) (every? type-token? value))))]
-      (loop [remaining (seq params) names []]
-        (if (seq remaining)
-          (let [parameter (first remaining) annotated? (= :- (second remaining))]
-            (when-not (symbol? parameter) (reject! :parameter-name-required))
-            (if annotated?
-              (do (when-not (parameter-type? (nth remaining 2 nil))
-                    (reject! (if (seq? (nth remaining 2 nil)) :parameter-type-shape-required :atomic-parameter-type-required)))
-                  (recur (nthnext remaining 3) (conj names parameter)))
-              (recur (next remaining) (conj names parameter))))
-          (let [return? (= :- (first body)) wrapper (first body)
-                wrapped? (and (seq? wrapper) (= 'typed/return (first wrapper)))
-                quoted (when wrapped? (second wrapper)) block (when wrapped? (nth wrapper 2 nil))]
-            (when (and wrapped?
-                       (not (and (= 1 (count body)) (= 3 (count wrapper))
-                                 (seq? quoted) (= 2 (count quoted)) (= 'quote (first quoted))
-                                 (seq? block) (= 'do (first block)))))
-              (reject! :malformed-return-declaration-wrapper))
-            (let [type (if return? (second body) (when wrapped? (second quoted)))
-                  logical-body (cond return? (nnext body) wrapped? (rest block) :else body)]
-            (when (and (or return? wrapped?) (not (parameter-type? type)))
-              (reject! :atomic-return-type-required))
-            (when (and (or return? wrapped?) (= :- (first logical-body)))
-              (reject! :repeated-return-declaration))
-            (assoc definition :params names :body logical-body
-                   :source-declarations {:parameters params
-                                         :return (cond return? (vec (take 2 body))
-                                                       wrapped? (vec (take 2 wrapper)) :else nil)}))))))
+      (let [names (loop [remaining (seq params) out []]
+                    (if (seq remaining)
+                      (let [parameter (first remaining)]
+                        (when-not (symbol? parameter) (reject! :parameter-name-required))
+                        (when-let [ptype (seed-meta-type parameter)]
+                          (when-not (parameter-type? ptype)
+                            (reject! (if (seq? ptype) :parameter-type-shape-required :atomic-parameter-type-required))))
+                        (recur (next remaining) (conj out (with-meta parameter nil))))
+                      out))
+            name-return (seed-meta-type name)
+            params-return (seed-meta-type params)
+            wrapper (first body)
+            wrapped? (and (seq? wrapper) (= 'typed/return (first wrapper)))
+            quoted (when wrapped? (second wrapper))
+            block (when wrapped? (nth wrapper 2 nil))]
+        (when (and (some? name-return) (some? params-return))
+          (reject! :repeated-return-declaration))
+        (when (and wrapped?
+                   (not (and (= 1 (count body)) (= 3 (count wrapper))
+                             (seq? quoted) (= 2 (count quoted)) (= 'quote (first quoted))
+                             (seq? block) (= 'do (first block)))))
+          (reject! :malformed-return-declaration-wrapper))
+        (let [return-type (or name-return params-return)
+              type (or return-type (when wrapped? (second quoted)))
+              logical-body (if wrapped? (rest block) body)]
+          (when (and (some? type) (not (parameter-type? type)))
+            (reject! :atomic-return-type-required))
+          (when (and (or (some? return-type) wrapped?)
+                     (and wrapped? (some? return-type)))
+            (reject! :repeated-return-declaration))
+          (assoc definition
+                 :name (with-meta name nil)
+                 :params names
+                 :body logical-body
+                 :source-declarations {:parameters params
+                                       :return (cond (some? return-type) [return-type]
+                                                     wrapped? (vec (take 2 wrapper))
+                                                     :else nil)}))))
     definition))
 
 (defn validate-function-definition!

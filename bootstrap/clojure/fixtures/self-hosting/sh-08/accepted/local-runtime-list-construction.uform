@@ -6,15 +6,15 @@
   (:safety :safe))
 
 (defn empty [] (list))
-(defn singleton [message :- String] (list message))
-(defn form [message :- String]
+(defn singleton [^String message] (list message))
+(defn form [^String message]
   (list 'quote (str "label:" message)))
 (defn nested []
   (list (list false nil false) ["vector" nil] {:stored false}
         '(inert (str "x" "y"))))
-(defn left-throws [payload :- String]
+(defn left-throws [^String payload]
   (list (throw payload) "unreachable"))
-(defn later-throws [payload :- String]
+(defn later-throws [^String payload]
   (list "first" (throw payload) "unreachable"))
-(defn shadowed [list :- String] :- String list)
+(defn shadowed ^String [^String list] list)
 (defn main [] (form "value"))

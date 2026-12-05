@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:tooling {:experience {:fail :t13002}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

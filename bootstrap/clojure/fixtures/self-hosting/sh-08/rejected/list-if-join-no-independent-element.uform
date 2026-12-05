@@ -2,5 +2,5 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe))
 
-(defn choose [include :- Bool parts :- List] :- (List String)
+(defn choose ^{:type (List String)} [^Bool include ^List parts]
   (if include parts (list)))

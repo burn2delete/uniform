@@ -62,7 +62,9 @@
   (cond
     (map? metadata-value) metadata-value
     (keyword? metadata-value) {metadata-value true}
-    (or (symbol? metadata-value) (string? metadata-value))
+    (or (symbol? metadata-value) (seq? metadata-value))
+    {:type metadata-value}
+    (string? metadata-value)
     {:tag metadata-value}
     :else
     (sh03-reader-boundary-fail!

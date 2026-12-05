@@ -5,4 +5,4 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn main [] :- String (first '(false)))
+(defn main ^String [] (first '(false)))

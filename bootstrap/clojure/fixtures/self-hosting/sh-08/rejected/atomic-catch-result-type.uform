@@ -1,5 +1,5 @@
 (ns self-hosting.sh08.atomic-catch-result-type
   (:profile :meta) (:target :jvm)
   (:effects #{:error/throw}) (:capabilities #{}) (:safety :safe))
-(defn recover [flag :- Bool problem :- String] :- String
+(defn recover ^String [^Bool flag ^String problem]
   (try (if flag (throw problem) problem) (catch String e false)))

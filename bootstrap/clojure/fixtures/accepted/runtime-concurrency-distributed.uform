@@ -12,5 +12,5 @@
 
 (def workflow-id 4)
 
-(defn main [] :- I64
+(defn main ^I64 []
   workflow-id)

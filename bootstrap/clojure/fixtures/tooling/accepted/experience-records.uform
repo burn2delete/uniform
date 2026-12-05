@@ -13,5 +13,5 @@
 
 (def tooling-phase-id 13)
 
-(defn main [] :- I64
+(defn main ^I64 []
   tooling-phase-id)

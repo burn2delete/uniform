@@ -23,12 +23,12 @@
          body (if throw? '(throw problem) 'problem)
          body-id (if throw? :throw :reference)
          body-form-id (if throw? :throw-form :body-form)
-         fn-form (list 'fn '[problem :- String] :- 'String body)
+         fn-form (list 'fn (with-meta '[^{:type String} problem] {:type 'String}) body)
          definition-form (list 'def 'identity fn-form)
          expanded [definition-form]
          source-text (str/join "\n" (map pr-str (cons ns-form expanded)))
          declaration {:type-binding-id :string :type-id :uniform.type/string :type-symbol 'String :type-form-id :type-form :type-syntax-id :type}
-         signature {:body-source-child-index 4 :parameter-source-child-indexes [0] :parameters [declaration] :return declaration}
+         signature {:body-source-child-index 2 :parameter-source-child-indexes [0] :parameters [declaration] :return declaration}
          source (fn [form-id syntax-id] {:form-id form-id :syntax-id syntax-id})
          nodes [{:node-id :reference :core-form :reference :children [] :attributes {:binding-id :parameter} :source (source :body-form :body)}
                 {:node-id :function :core-form :fn :children [body-id] :resolved-binding-ids [:parameter]
@@ -36,14 +36,19 @@
                 {:node-id :definition :core-form :def :children [:function] :source (source :definition-form :def)}]
          nodes (if throw? (conj nodes {:node-id :throw :core-form :throw :children [:reference] :source (source :throw-form :throw)}) nodes)
          forms [{:form-id :definition-form :syntax-id :def :value definition-form :child-form-ids [:def-op :name-form :function-form]}
-                {:form-id :function-form :syntax-id :fn :value fn-form :child-form-ids [:fn-op :parameter-form :return-marker :type-form body-form-id]}
-                {:form-id :parameter-form :syntax-id :parameters :value '[problem :- String] :child-form-ids [:parameter-name :parameter-marker :type-form]}
+                {:form-id :function-form :syntax-id :fn :value fn-form :child-form-ids [:fn-op :return-marker body-form-id]}
+                {:form-id :return-marker :kind :metadata-wrapper :value '[problem] :child-form-ids [:type-form :parameter-form]}
+                {:form-id :parameter-form :syntax-id :parameters :value '[problem] :child-form-ids [:parameter-marker]}
+                {:form-id :parameter-marker :kind :metadata-wrapper :value 'problem :child-form-ids [:type-form :parameter-name]}
                 {:form-id :parameter-name :syntax-id :parameter-name :value 'problem :scope-id :function-scope}
                 {:form-id :type-form :syntax-id :type :value 'String}
                 {:form-id :body-form :syntax-id :body :value 'problem}]
          forms (if throw? (conj forms {:form-id :throw-form :syntax-id :throw :value body :child-form-ids [:throw-operator :body-form]}) forms)
          forms (mapv #(assoc % :parent-form-id (case (:form-id %) :definition-form nil :function-form :definition-form
-                                                   :parameter-name :parameter-form :body-form (if throw? :throw-form :function-form)
+                                                   :return-marker :function-form
+                                                   :parameter-form :return-marker
+                                                   :parameter-marker :parameter-form
+                                                   :parameter-name :parameter-marker :body-form (if throw? :throw-form :function-form)
                                                    :function-form)) forms)
          bindings [{:binding-id :parameter :name 'problem :kind :local :binding-class :lexical
                     :definition-syntax-id :parameter-name :scope-id :function-scope}
@@ -71,7 +76,7 @@
                       :compiler-sources {:c7 {:source {:sha256 :current-c7} :plan-id :c7-plan}
                                          :lowering {:source {:sha256 :current-lowering} :plan-id :lowering-plan}}}
          definition {:name 'identity :params '[problem] :body (list body) :definition-form :def-fn :arity 1 :body-form-count 1
-                     :source-declarations {:parameters '[problem :- String] :return '[:- String]}}]
+                     :source-declarations {:parameters '[problem] :return '[String]}}]
      {:module module :input input :observation observation :definition definition})))
 
 (defn repository-root

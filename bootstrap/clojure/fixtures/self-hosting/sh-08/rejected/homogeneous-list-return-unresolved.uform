@@ -2,4 +2,4 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe))
 
-(defn main [] :- (List MissingReturnElement) (list))
+(defn main ^{:type (List MissingReturnElement)} [] (list))

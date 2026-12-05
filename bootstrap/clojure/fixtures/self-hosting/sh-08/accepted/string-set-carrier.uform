@@ -3,7 +3,7 @@
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn member-after [again :- Bool value :- String seen] :- Bool
+(defn member-after ^Bool [^Bool again ^String value seen]
   (if again
     (member-after false value (conj seen value))
     (contains? seen value)))

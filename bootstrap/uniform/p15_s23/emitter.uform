@@ -3012,8 +3012,9 @@
      [fn-node (get nodes (get record :function-core-node-id)) body (get nodes body-id)
                 fn-form (get forms (get (get fn-node :source) :form-id))
                 body-form (get forms (get (get body :source) :form-id))
-                ids (get fn-form :child-form-ids) parameter-form (get forms (get ids 1))
+                ids (get fn-form :child-form-ids)
                 marker (get forms (get declaration :marker-form-id)) application (get forms (get declaration :type-form-id))
+                parameter-form (get forms (get (get marker :child-form-ids) 1))
                 constructor (get forms (get declaration :constructor-form-id)) member (get forms (get declaration :element-form-id))
                 type-binding (get bindings (get declaration :type-binding-id))
                 element-binding (get bindings (get declaration :element-binding-id))
@@ -3022,24 +3023,25 @@
       (p15-s23-typed-all
                   [(p15-s23-lr-declaration? declaration bindings)
                    (= :fn (get fn-node :core-form)) (= [body-id] (get fn-node :children))
-                   (= :list (get fn-form :kind)) (vector? ids) (= 5 (if (vector? ids) (count ids) 0))
+                   (= :list (get fn-form :kind)) (vector? ids) (= 3 (if (vector? ids) (count ids) 0))
                    (= (get record :function-syntax-id) (get function :function-id) (get (get fn-node :source) :syntax-id))
                    (= (get record :function-core-node-id) (get function :function-core-node-id))
                    (= body-id (get function :body-core-node-id) (get body :node-id))
                    (= (get record :function-form-id) (get fn-form :form-id))
                    (= signature (get function :signature) (get (get fn-node :attributes) :signature))
                    (= declared (get function :return))
-                   (= [2 4] [(get declaration :source-child-index) (get signature :body-source-child-index)])
-                   (= [(get marker :form-id) (get application :form-id) (get body-form :form-id)]
-                      [(get ids 2) (get ids 3) (get ids 4)])
-                   (= [(get marker :kind) (get marker :value)] [:keyword ':-])
+                   (= [1 2] [(get declaration :source-child-index) (get signature :body-source-child-index)])
+                   (= [(get marker :form-id) (get body-form :form-id)] [(get ids 1) (get ids 2)])
+                   (= [(get application :form-id) (get parameter-form :form-id)] (get marker :child-form-ids))
+                   (= :metadata-wrapper (get marker :kind))
                    (= (get marker :syntax-id) (get declaration :marker-syntax-id))
                    (= :list (get application :kind))
                    (= [(get constructor :form-id) (get member :form-id)] (get application :child-form-ids))
                    (= (get application :syntax-id) (get declaration :type-syntax-id))
                    (= (get constructor :syntax-id) (get declaration :constructor-syntax-id))
                    (= (get member :syntax-id) (get declaration :element-syntax-id))
-                   (= (get fn-form :form-id) (get marker :parent-form-id) (get application :parent-form-id) (get body-form :parent-form-id))
+                   (= (get fn-form :form-id) (get marker :parent-form-id) (get body-form :parent-form-id))
+                   (= (get marker :form-id) (get application :parent-form-id) (get parameter-form :parent-form-id))
                    (= (get application :form-id) (get constructor :parent-form-id) (get member :parent-form-id))
                    (= (get application :scope-id) (get constructor :scope-id) (get member :scope-id) (get parameter-form :scope-id))
                    (= :symbol (get constructor :kind) (get member :kind))
@@ -3388,7 +3390,7 @@
         marker (get forms (get declaration :marker-form-id))]
     (p15-s23-typed-all
       [(p15-s23-lr-declaration? declaration bindings) (= type (get declaration :type-id))
-       (= :list (get form :kind)) (= [:keyword ':-] [(get marker :kind) (get marker :value)])
+       (= :list (get form :kind)) (= :metadata-wrapper (get marker :kind))
        (= (get marker :syntax-id) (get declaration :marker-syntax-id))
        (= [(get constructor :form-id) (get member :form-id)] (get form :child-form-ids))
        (= (get form :syntax-id) (get declaration :type-syntax-id))
@@ -3407,19 +3409,23 @@
         def-form (get forms (get (get def-node :source) :form-id)) fn-ids (get fn-form :child-form-ids)
         signature (get record :signature) body-index (get signature :body-source-child-index 2)
         body-form (get forms (get fn-ids body-index))
-        parameter-form (get forms (get fn-ids 1)) names (get (get fn-node :attributes) :parameters)
+        param-slot (get forms (get fn-ids 1))
+        parameter-form (if (= :metadata-wrapper (get param-slot :kind))
+                         (get forms (get (get param-slot :child-form-ids) 1))
+                         param-slot)
+        names (get (get fn-node :attributes) :parameters)
         parameter-ids (get record :parameter-binding-ids)
         raw-def (get (get context :raw-roots) (get (get def-node :source) :form-id))
         raw-fn (if (seq? raw-def) (get (vec raw-def) 2) nil)
         raw-values (if (seq? raw-fn) (vec raw-fn) [])
         raw-parameters (get raw-values 1)
         declared? (contains? record :signature)
-        return? (= body-index 4)
+        return? (= false (= nil (get signature :return)))
         definition {:name name :params names :body [(get raw-values body-index)] :definition-form :def-fn
                     :arity (count names) :body-form-count 1}
         definition (if declared? (assoc definition :source-declarations
                      {:parameters raw-parameters
-                      :return (if return? [:- (get raw-values 3)] nil)}) definition)
+                      :return (if return? [(get (get forms (get (get signature :return) :type-form-id)) :value)] nil)}) definition)
         locals (loop [ids parameter-ids remaining-names names values {}]
                  (if (= 0 (count ids)) values
                    (recur (rest ids) (rest remaining-names) (assoc values (first ids) (first remaining-names)))))
@@ -3432,13 +3438,13 @@
            (p15-s23-ni-valid-view? (get function :return))
            (p15-s23-ni-valid-view? (get (get context :types) (get record :body-core-node-id)))
            (if (seq? raw-def) (= ['def name raw-fn] (vec raw-def)) false)
-           (seq? raw-fn) (= 'fn (first raw-values)) (contains? #{2 4} body-index)
-           (= (+ body-index 1) (count raw-values) (count fn-ids))
+           (seq? raw-fn) (= 'fn (first raw-values)) (= 2 body-index)
+           (= 3 (count raw-values) (count fn-ids))
            (vector? raw-parameters) (= raw-parameters (get parameter-form :value))
-           (if return? (= [:- (get (get forms (get fn-ids 3)) :value)] [(get raw-values 2) (get raw-values 3)]) true)
+           (if return? (= :metadata-wrapper (get param-slot :kind)) true)
            (= (get fn-form :form-id) (get (get def-form :child-form-ids) 2))
            (= (get def-form :form-id) (get fn-form :parent-form-id))
-           (= (get fn-form :form-id) (get parameter-form :parent-form-id) (get body-form :parent-form-id))
+           (= (get fn-form :form-id) (get param-slot :parent-form-id) (get body-form :parent-form-id))
            (= :def (get def-node :core-form)) (= [name (get fn-form :value)] (vec (rest (get def-form :value))))
            (= (get record :function-syntax-id) (get (get fn-node :source) :syntax-id) (get function :function-id))
            (= (get record :function-core-node-id) (get function :function-core-node-id) (first (get def-node :children)))
@@ -3461,14 +3467,16 @@
                (= (get function :return) (get (get context :types) (get record :body-core-node-id)))))
            (if (= :sh07-list-return-declaration-v1 (get (get signature :return) :rule-version))
              (p15-s23-typed-all [(p15-s23-typed-return-declaration? (get signature :return) (get function :return) context)
-               (= [(get (get signature :return) :marker-form-id) (get (get signature :return) :type-form-id)]
-                  [(get fn-ids 2) (get fn-ids 3)])])
+               (= (get (get signature :return) :marker-form-id) (get fn-ids 1))])
              (p15-s23-typed-declaration? (get signature :return) (get function :return) context))
            (= (count names) (get record :fixed-arity) (get function :fixed-arity) (count parameters))
            (loop [ids parameter-ids remaining-names names ordinal 0]
              (if (= 0 (count ids)) true
                (let [binding (get bindings (first ids)) coordinate (if declared? (get (get signature :parameter-source-child-indexes) ordinal) ordinal)
-                     name-form (get forms (get (get parameter-form :child-form-ids) coordinate))]
+                     slot (get forms (get (get parameter-form :child-form-ids) coordinate))
+                     name-form (if (= :metadata-wrapper (get slot :kind))
+                                 (get forms (get (get slot :child-form-ids) 1))
+                                 slot)]
                  (if (p15-s23-typed-all [(= (first remaining-names) (get binding :name))
                          (= :lexical (get binding :binding-class)) (= :local (get binding :kind))
                          (= (get binding :name) (get name-form :value))
@@ -8503,7 +8511,7 @@
                               (let [form (get forms (get names i)) value (get values i)]
                                 (if (map? form)
                                   (let [kind (get form :kind) original (get form :value)]
-                                    (if (if (= :symbol kind)
+                                    (if (if (if (= :symbol kind) true (= :metadata-wrapper kind))
                                           (if (symbol? original) (if (symbol? value) (= original value) false) false)
                                           (if (= :keyword kind)
                                             (if (keyword? original) (if (keyword? value) (= original value) false) false) false))
@@ -8517,16 +8525,17 @@
           {:status :rejected, :reason :private-map-keys-source-mismatch})
          {:status :rejected, :reason :private-map-keys-source-mismatch})
         (let
-         [binding (get bindings (get params i)) name-form (get forms (get names coordinate))
-                        declaration (get declarations i) declared? (= false (= nil declaration))
-                        step (if declared? 3 1)]
+         [binding (get bindings (get params i))
+          slot (get forms (get names coordinate))
+          declaration (get declarations i) declared? (= false (= nil declaration))
+          name-form (if declared? (get forms (get (get slot :child-form-ids) 1)) slot)]
          (if
           (if (integer? (get coordinates i)) (= coordinate (get coordinates i)) false)
           (if
            (p15-s23-typed-all
                             [(= :symbol (get name-form :kind)) (= (get binding :name) (get name-form :value) (get (get attrs :parameters) i))
                              (= (get binding :definition-syntax-id) (get name-form :syntax-id))
-                             (= (get parameter-form :form-id) (get name-form :parent-form-id))
+                             (= (if declared? (get slot :form-id) (get parameter-form :form-id)) (get name-form :parent-form-id))
                              (if declared?
                                (if (p15-s23-pmk-fields? declaration #{:source-child-index :marker-form-id :marker-syntax-id :type-form-id :type-syntax-id :type-symbol :type-binding-id :type-id})
                                  (if (p15-s23-pmk-record-ids? declaration [:marker-form-id :marker-syntax-id :type-form-id :type-syntax-id :type-binding-id] [] [])
@@ -8538,17 +8547,19 @@
             (if
              (if declared?
                                 (p15-s23-typed-all
-                                  [(= (+ coordinate 1) (get declaration :source-child-index))
-                                   (= [(get declaration :marker-form-id) (get declaration :type-form-id)] [(get names (+ coordinate 1)) (get names (+ coordinate 2))])
-                                   (= :keyword (get marker :kind)) (= :- (get marker :value))
+                                  [(= coordinate (get declaration :source-child-index))
+                                   (= (get declaration :marker-form-id) (get names coordinate))
+                                   (= (get declaration :type-form-id) (get (get marker :child-form-ids) 0))
+                                   (= :metadata-wrapper (get marker :kind))
                                    (= (get declaration :marker-syntax-id) (get marker :syntax-id))
                                    (= (get declaration :type-syntax-id) (get type-form :syntax-id))
                                    (= :symbol (get type-form :kind)) (= (get declaration :type-symbol) (get type-form :value) (get type-binding :name))
                                    (= :core (get type-binding :binding-class)) (= :type (get type-binding :kind)) (= 'uniform.core (get type-binding :namespace))
-                                   (= (get parameter-form :form-id) (get marker :parent-form-id) (get type-form :parent-form-id))
+                                   (= (get parameter-form :form-id) (get marker :parent-form-id))
+                                   (= (get marker :form-id) (get type-form :parent-form-id))
                                    (if (= i index) (= ['Map :uniform.type/map] [(get declaration :type-symbol) (get declaration :type-id)]) true)])
                                 (= false (= i index)))
-             (recur (+ i 1) (+ coordinate step) (conj slots {:binding-id (get params i) :type (if declared? (get declaration :type-id) :uniform.type/unknown)}))
+             (recur (+ i 1) (+ coordinate 1) (conj slots {:binding-id (get params i) :type (if declared? (get declaration :type-id) :uniform.type/unknown)}))
              {:status :rejected, :reason :private-map-keys-entry-domain-required}))
            {:status :rejected, :reason :private-map-keys-source-mismatch})
           {:status :rejected, :reason :private-map-keys-source-mismatch}))))
@@ -21868,7 +21879,7 @@
                  (= [:lexical :local] [(get binding :binding-class) (get binding :kind)])
                  (= [:core :type 'uniform.core 'Map] [(get type-binding :binding-class) (get type-binding :kind)
                                                       (get type-binding :namespace) (get type-binding :name)])
-                 (= (get declaration :source-child-index) (+ 1 (get (get (get record :signature) :parameter-source-child-indexes) index -100)))
+                 (= (get declaration :source-child-index) (get (get (get record :signature) :parameter-source-child-indexes) index -100))
                  (= (get call :core-node-id) (get edge :call-core-node-id) (get node :node-id))
                  (= (get call :argument-node-ids) (get edge :argument-core-node-ids) (vec (rest (get node :children))))
                  (= argument-id (get argument :node-id))])
@@ -21921,7 +21932,7 @@
                          (if (= 0 (count members)) true
                            (if (= (first members) (get expected :element-type)) (recur (rest members)) false))) false)])
                    (= ['List :uniform.type/list] [(get declaration :type-symbol) (get declaration :type-id)]))
-                 (= (get declaration :source-child-index) (+ 1 (get (get (get record :signature) :parameter-source-child-indexes) index -100)))
+                 (= (get declaration :source-child-index) (get (get (get record :signature) :parameter-source-child-indexes) index -100))
                  (= (get call :core-node-id) (get edge :call-core-node-id) (get node :node-id))
                  (= (get call :argument-node-ids) (get edge :argument-core-node-ids) (vec (rest (get node :children))))
                  (= argument-id (get argument :node-id))])

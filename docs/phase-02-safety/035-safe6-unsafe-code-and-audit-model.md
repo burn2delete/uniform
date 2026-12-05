@@ -135,9 +135,8 @@ Unsafe internals become safe only through a wrapper whose signature prevents
 callers from violating the invariant:
 
 ```clojure
-(defn allocate-buffer
-  [n :- USize]
-  :- (Result Buffer AllocError)
+(defn ^(Result Buffer AllocError) allocate-buffer
+  [^USize n]
   (:effects #{:memory/allocate})
   (:safe-wrapper {:unsafe-islands #{:island/raw-malloc}
                   :invariant :owned-buffer-released-by-buffer-drop})

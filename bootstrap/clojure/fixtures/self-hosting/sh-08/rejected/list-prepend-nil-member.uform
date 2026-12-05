@@ -2,4 +2,4 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
-(defn main [parts :- (List String)] (conj parts nil))
+(defn main [^{:type (List String)} parts] (conj parts nil))

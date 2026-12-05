@@ -3,4 +3,4 @@
   (:effects #{:build/read-file}) (:capabilities #{}) (:safety :safe)
   (:metadata {:package uniform/runtime-stage0
               :runtime {:ai-repl-ffi {:fail :r9-capability}}}))
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

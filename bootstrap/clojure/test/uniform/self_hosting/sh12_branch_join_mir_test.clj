@@ -700,7 +700,7 @@
         reader-path (str (.resolve @root "bootstrap/uniform/src/uniform/bootstrap/reader.uform"))
         text (slurp path) binding (parameter-compiled-binding-data path)]
     (doseq [[source expected]
-            [[(str/replace text "consumer-index :- I64" "consumer-index :- Bool") "C6-VERIFY"]
+            [[(str/replace text "^I64 consumer-index" "^Bool consumer-index") "C6-VERIFY"]
              [(str/replace text "(< dependency-index consumer-index)" "(< dependency-index 4)") "C6-LOWERING-GAP"]
              [(str/replace text "dependency-index" "<") "C6-LOWERING-GAP"]]]
       (let [temporary (java.io.File/createTempFile "uniform-sh12-two-i64-order-reject-" ".uform")]
@@ -854,8 +854,8 @@
   (let [path (str (.resolve @root "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/i64_parameter_source.uform"))
         text (slurp path) binding (parameter-compiled-binding-data path)]
     (doseq [[source expected]
-            [[(str/replace text " :- I64" " :- String") "C6-VERIFY"]
-             [(str/replace text " :- I64" "") "C6-VERIFY"]
+            [[(str/replace text "^I64 child-count" "^String child-count") "C6-VERIFY"]
+             [(str/replace text "^I64 child-count" "child-count") "C6-VERIFY"]
              [(str/replace text "] child-count)" "] missing)") "C5-UNRESOLVED"]
              [(str/replace text "] child-count)" "] (if true child-count child-count))") "C6-LOWERING-GAP"]
              [(str/replace text "] child-count)" "] child-count child-count)") "C6-LOWERING-GAP"]]]
@@ -988,8 +988,8 @@
   (let [path (str (.resolve @root "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/three_bool_parameter_source.uform"))
         text (slurp path) binding (parameter-compiled-binding-data path)]
     (doseq [[label source expected]
-            [[:wrong-type (str/replace text "nil-plan? :- Bool" "nil-plan? :- I64") "C6-VERIFY"]
-             [:missing-type (str/replace text "nil-plan? :- Bool" "nil-plan?") "C6-VERIFY"]
+            [[:wrong-type (str/replace text "^Bool nil-plan?" "^I64 nil-plan?") "C6-VERIFY"]
+             [:missing-type (str/replace text "^Bool nil-plan?" "nil-plan?") "C6-VERIFY"]
              [:unresolved (str/replace text "literal-plan? nil-plan? false" "literal-plan? missing false") "C5-UNRESOLVED"]]]
       (let [temporary (java.io.File/createTempFile "uniform-sh12-three-bool-reject-" ".uform")]
         (try
@@ -1144,7 +1144,7 @@
 (deftest sh12-two-bool-parameter-ingress-rejects-wrong-annotation-and-unresolved-local
   (let [path (str (.resolve @root "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/two_bool_parameter_source.uform"))
         text (slurp path)]
-    (doseq [[label source expected] [[:wrong-bool (str/replace text "right :- Bool" "right :- I64") "C6-VERIFY"]
+    (doseq [[label source expected] [[:wrong-bool (str/replace text "^Bool right" "^I64 right") "C6-VERIFY"]
                                     [:unresolved (str/replace text "left right false" "left missing false") "C5-UNRESOLVED"]]]
       (let [temporary (java.io.File/createTempFile "uniform-sh12-two-bool-reject-" ".uform")]
         (try

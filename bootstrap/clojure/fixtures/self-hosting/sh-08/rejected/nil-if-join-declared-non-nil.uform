@@ -1,7 +1,7 @@
 (ns self-hosting.sh08.nil-if-join-declared-non-nil
   (:profile :meta) (:target :jvm)
   (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn w5-se-canonical-form [mode] :- Keyword
+(defn w5-se-canonical-form ^Keyword [mode]
   (if (= mode :artifact)
     :canonical-content-hash
     (if (= mode :manifest)

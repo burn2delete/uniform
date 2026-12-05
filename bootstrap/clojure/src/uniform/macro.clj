@@ -1980,6 +1980,22 @@
    (not= :generated-form (get-in p1__176# [:form :kind])))
   (:syntax-object-stream c3-artifact)))
 
+(defn- strip-host-meta
+  [value]
+  (let [clean
+        (cond
+          (map? value)
+          (reduce-kv
+           (fn [acc k v]
+             (assoc acc (strip-host-meta k) (strip-host-meta v)))
+           (empty value)
+           value)
+          (vector? value) (mapv strip-host-meta value)
+          (set? value) (into (empty value) (map strip-host-meta) value)
+          (seq? value) (apply list (map strip-host-meta value))
+          :else value)]
+    (if (instance? clojure.lang.IObj clean) (with-meta clean nil) clean)))
+
 (defn
  expanded-form
  [form operations]
@@ -2041,7 +2057,7 @@
       :artifact
       :uniform/expanded-syntax-object
       :form
-      (sh05-expanded-form form)
+      (strip-host-meta (sh05-expanded-form form))
       :syntax/id
       output-id
       :expanded-syntax-id
@@ -2054,7 +2070,7 @@
     :artifact
     :uniform/expanded-syntax-object
     :form
-    form
+    (strip-host-meta form)
     :expanded-syntax-id
     (:syntax/id syntax)
     :phase

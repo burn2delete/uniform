@@ -11,5 +11,5 @@
 
 (def host-value 7)
 
-(defn main [] :- I64
+(defn main ^I64 []
   host-value)

@@ -13,27 +13,27 @@
 (defn same-ordinal [expected actual]
   (= expected actual))
 
-(defn equal-count [] :- Bool
+(defn equal-count ^Bool []
   (= 7 (count (w5-stage-equivalence-modes))))
 
-(defn different-count [] :- Bool
+(defn different-count ^Bool []
   (= 6 (count (w5-stage-equivalence-modes))))
 
-(defn ordinal-different [] :- Bool
+(defn ordinal-different ^Bool []
   (same-ordinal 6 (count (w5-stage-equivalence-modes))))
 
-(defn same-i64 [left :- I64 right :- I64] :- Bool
+(defn same-i64 ^Bool [^I64 left ^I64 right]
   (= left right))
 
-(defn same-u64 [left :- U64 right :- U64] :- Bool
+(defn same-u64 ^Bool [^U64 left ^U64 right]
   (= left right))
 
-(defn caught-first [] :- Bool
+(defn caught-first ^Bool []
   (try
     (= (throw "left")
        (if true (throw "right") 7))
     (catch String problem
       (= problem "left"))))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (same-ordinal 7 (count (w5-stage-equivalence-modes))))

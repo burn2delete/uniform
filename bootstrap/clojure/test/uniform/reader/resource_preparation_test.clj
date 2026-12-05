@@ -68,7 +68,7 @@
                       sh03-extension-records-have-invocations? sh03-digest-request-summary
                       sh03-digest-request-summaries]]
           (let [[op function parameters & body] (get definitions name)
-                names (into [] (remove #{:- 'CompilerDatum}) parameters)]
+                names (mapv #(if (instance? clojure.lang.IObj %) (with-meta % nil) %) parameters)]
             (eval (list* op function names body))))
         (doseq [[name value] ports] (intern n name value)))
       (run #(ns-resolve n %))

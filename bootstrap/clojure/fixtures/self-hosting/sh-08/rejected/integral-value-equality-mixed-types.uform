@@ -10,8 +10,8 @@
 (defn w5-stage-equivalence-modes []
   w5-se-required-modes)
 
-(defn mixed-types [left :- I64 right :- U64] :- Bool
+(defn mixed-types ^Bool [^I64 left ^U64 right]
   (= left right))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   true)

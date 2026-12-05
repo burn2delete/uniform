@@ -6,10 +6,8 @@
   (loop [items (seq params) symbols []]
     (cond
       (nil? items) symbols
-      (= ':- (first items)) (recur (nnext items) symbols)
-      (and (symbol? (first items)) (= ':- (second items)))
-      (recur (nnext (next items)) (conj symbols (first items)))
-      (symbol? (first items)) (recur (next items) (conj symbols (first items)))
+      (= '& (first items)) (recur (next items) symbols)
+      (symbol? (first items)) (recur (next items) (conj symbols (with-meta (first items) nil)))
       :else (recur (next items) symbols))))
 
 (defn c5-local-bindings-from-params [module form syntax-id]

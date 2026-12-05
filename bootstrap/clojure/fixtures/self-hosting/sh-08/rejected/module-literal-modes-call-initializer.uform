@@ -12,7 +12,7 @@
 
 (def unsupported-initializer (w5-stage-equivalence-modes))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (let [first-modes (w5-stage-equivalence-modes)
         second-modes (w5-stage-equivalence-modes)]
     (<= (count first-modes) (count second-modes))))

@@ -6,10 +6,10 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn classify-map [value :- Map]
+(defn classify-map [^Map value]
   (map? value))
 
-(defn classify-keyword [value :- Keyword]
+(defn classify-keyword [^Keyword value]
   (map? value))
 
 (defn main []

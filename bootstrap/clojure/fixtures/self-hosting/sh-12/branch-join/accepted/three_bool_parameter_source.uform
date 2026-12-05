@@ -3,5 +3,5 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [implicit? :- Bool literal-plan? :- Bool nil-plan? :- Bool]
+(defn main [^Bool implicit? ^Bool literal-plan? ^Bool nil-plan?]
   (if implicit? (if literal-plan? nil-plan? false) true))

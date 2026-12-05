@@ -1261,29 +1261,29 @@
                                            :span {:source "list-parameter-projection.uform"}}]} {})]
                  (reset! references (mapv (juxt :symbol :position) (:references result)))
                  result))]
-    (let [result (walk '(fn [parts :- (uniform.core/List String) text :- String] :- String parts))]
+    (let [result (walk '(fn ^{:type String} [^{:type (uniform.core/List String)} parts ^String text] parts))]
       (is (= '[parts text] (mapv :name (:bindings (first (:lexical-scopes result)))))))
-    (is (= '[[fn :operator] [uniform.core/List :type] [String :type] [String :type]
+    (is (= '[[fn :operator] [String :type] [uniform.core/List :type] [String :type]
              [String :type] [parts :expression]] @references))
     (reset! references [])
-    (walk '(fn [parts :- (UnknownConstructor MissingElement)] parts))
+    (walk '(fn [^{:type (UnknownConstructor MissingElement)} parts] parts))
     (is (= '[[fn :operator] [UnknownConstructor :type] [MissingElement :type] [parts :expression]] @references))
     (reset! references [])
-    (walk '(fn [parts] :- (List String) parts))
+    (walk '(fn ^{:type (List String)} [parts] parts))
     (is (= '[[fn :operator] [List :type] [String :type] [parts :expression]] @references))
-    (doseq [form ['(fn named [parts :- (List String)] :- (uniform.core/List uniform.core/String) parts)
-                  '(fn [parts] :- (UnknownConstructor MissingElement) parts)]]
+    (doseq [form ['(fn named ^{:type (uniform.core/List uniform.core/String)} [^{:type (List String)} parts] parts)
+                  '(fn ^{:type (UnknownConstructor MissingElement)} [parts] parts)]]
       (let [result (walk form)]
         (is (= (if (= 'named (second form))
-                 '[[fn :operator] [List :type] [String :type] [uniform.core/List :type] [uniform.core/String :type] [parts :expression]]
+                 '[[fn :operator] [uniform.core/List :type] [uniform.core/String :type] [List :type] [String :type] [parts :expression]]
                  '[[fn :operator] [UnknownConstructor :type] [MissingElement :type] [parts :expression]]) @references))
         (is (every? #(= (:scope-id (first (:lexical-scopes result))) (first (:scope-chain %)))
                     (filter #(= :type (:position %)) (:references result))))))
     (reset! references [])
-    (walk '(fn [parts :- (List (List String))] parts))
+    (walk '(fn [^{:type (List (List String))} parts] parts))
     (is (= '[[fn :operator] [parts :expression]] @references))
-    (doseq [form ['(fn [parts] :- (List) parts) '(fn [parts] :- (List String Bool) parts)
-                  '(fn [parts] :- (List (List String)) parts)]]
+    (doseq [form ['(fn ^{:type (List)} [parts] parts) '(fn ^{:type (List String Bool)} [parts] parts)
+                  '(fn ^{:type (List (List String))} [parts] parts)]]
       (walk form)
       (is (= '[[fn :operator] [parts :expression]] @references)))))
 

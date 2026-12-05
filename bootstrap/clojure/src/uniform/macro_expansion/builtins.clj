@@ -1,25 +1,58 @@
 (ns uniform.macro-expansion.builtins
   (:require [uniform.macro-expansion.operations :as operations]))
 
+(defn- form-type-meta
+  [value]
+  (when-let [m (meta value)]
+    (or (:type m) (:tag m))))
+
 (defn defn-output
   [args call-span ops]
-  (let [[name params & body] args
-        [return-type body] (if (= ':- (first body))
-                             [(second body) (nnext body)]
-                             [nil body])
-        fn-form (if return-type
-                  (list 'fn params
-                        (list 'typed/return (list 'quote return-type)
-                              (cons 'do body)))
-                  (cons 'fn (cons params body)))]
-    (when-not (and (symbol? name) (vector? params))
+  (let [name (first args)
+        tail (rest args)
+        attrs (when (map? (first tail)) (first tail))
+        tail (if attrs (rest tail) tail)]
+    (when-not (symbol? name)
       (operations/fail!
        ops "L4-MACRO-NOT-SYNTAX"
        "defn expansion requires a symbolic name and vector parameters"
        {:source-span call-span
         :form (cons 'defn args)
         :remediation "Use (defn name [args] body...)."}))
-    (list 'def name fn-form)))
+    (let [name-return (form-type-meta name)
+          clean-name (with-meta name nil)]
+      (if (vector? (first tail))
+        (let [[params & body] tail
+              params-return (form-type-meta params)]
+          (when (and (some? name-return) (some? params-return))
+            (operations/fail!
+             ops "L4-MACRO-NOT-SYNTAX"
+             "defn cannot specify return type on both function name and parameter vector"
+             {:source-span call-span
+              :form (cons 'defn args)
+              :remediation "Place the return ^Type on either the function name or the parameter vector."}))
+          (let [clean-params (cond-> params
+                               (and (some? name-return) (nil? params-return))
+                               (vary-meta assoc :type name-return)
+                               attrs
+                               (vary-meta merge attrs))]
+            (list 'def clean-name (cons 'fn (cons clean-params body)))))
+        (let [clauses (seq tail)]
+          (when-not (and clauses (every? #(and (seq? %) (vector? (first %))) clauses))
+            (operations/fail!
+             ops "L4-MACRO-NOT-SYNTAX"
+             "defn expansion requires a symbolic name and vector parameters"
+             {:source-span call-span
+              :form (cons 'defn args)
+              :remediation "Use (defn name [args] body...) or (defn name ([args] body...) ...)."}))
+          (when (some? name-return)
+            (operations/fail!
+             ops "L4-MACRO-NOT-SYNTAX"
+             "multi-arity defn must place return types on each arity parameter vector"
+             {:source-span call-span
+              :form (cons 'defn args)
+              :remediation "Use (^Ret [args] body...) on each arity clause."}))
+          (list 'def clean-name (cons 'fn clauses)))))))
 
 (defn when-output
   [args call-span ops]

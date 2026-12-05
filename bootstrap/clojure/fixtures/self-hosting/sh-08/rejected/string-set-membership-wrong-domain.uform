@@ -3,5 +3,5 @@
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (contains? #{7} ".uform"))

@@ -69,9 +69,12 @@
       source-revision-id
       (:sh07/root-syntax-id syntax)
       path
-      (if (= :character (get-in syntax [:sh07/source-occurrences :sources path :kind]))
-        :character
-        (sh07-core-value-kind value))
+      (let [source-kind (get-in syntax [:sh07/source-occurrences :sources path :kind])]
+        (cond
+          (= :character source-kind) :character
+          (identical? :uniform.checked-core/metadata-wrapper value) :metadata-wrapper
+          (contains? (get-in syntax [:sh07/source-occurrences :type-annotations]) path) :metadata-wrapper
+          :else (sh07-core-value-kind value)))
       (get trace-by-root (:sh07/root-syntax-id syntax))))
     remember-scope!
     (fn

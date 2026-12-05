@@ -3,7 +3,7 @@
   (:effects #{:memory/allocate}) (:capabilities #{}) (:safety :safe)
   (:exports [recognized? main]))
 
-(defn recognized? [extension :- String] :- Bool
+(defn recognized? ^Bool [^String extension]
   (contains? #{".uform" ".qst"} extension))
 
 (defn main []

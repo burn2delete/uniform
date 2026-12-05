@@ -1,29 +1,53 @@
+(defn p15-s23-c6c10-c2-wrapper-type-form
+  [sources wrapper]
+  (let [ch (mapv sources (:children wrapper))
+        meta-form (first ch)]
+    (when (= 2 (count ch))
+      (cond
+        (= :symbol (:kind meta-form)) meta-form
+        (= :map (:kind meta-form))
+        (let [kvs (mapv sources (:children meta-form))]
+          (some (fn [[k v]] (when (= :type (:value k)) v))
+                (partition 2 kvs)))
+        :else nil))))
+
 (defn p15-s23-c6c10-resolved-parameter-row
-  [path parameters original projected source-rows bindings resolutions index]
-  (let [start (* 3 index) forms (subvec projected start (+ start 3))
-        source (subvec source-rows start (+ start 3)) [name-form marker type-form] forms
+  [path parameters original forms sources projected source-rows bindings resolutions index]
+  (let [marker (get projected index)
+        source-marker (get source-rows index)
+        type-form (get forms (first (:child-form-ids marker)))
+        name-form (get forms (second (:child-form-ids marker)))
+        source-name (get sources (second (:children source-marker)))
+        source-type (p15-s23-c6c10-c2-wrapper-type-form sources source-marker)
         parameter (first (filter #(= (:syntax-id name-form) (:definition-syntax-id %)) bindings))
         reference (first (filter #(= (:syntax-id type-form) (:reference-syntax-id %)) resolutions))
         type (first (filter #(= (:binding-id reference) (:binding-id %)) bindings))]
-    (when-not (and (= [:symbol :keyword :symbol] (mapv :kind source))
-                  (= (mapv :value source) (mapv :value forms)) (= :- (:value marker))
-                  (= [:lexical :local (:value name-form) (:scope-id name-form)]
-                     ((juxt :binding-class :kind :name :scope-id) parameter))
-                  (= (:scope-id parameter) (:scope-id type-form))
-                  (= [:type (:value type-form) (:binding-id type)]
-                     ((juxt :position :symbol :binding-id) reference))
-                  (= [:core :type 'uniform.core] ((juxt :binding-class :kind :namespace) type))
-                  (or (= 'Bool (:name type))
-                      (and (contains? #{3 6} (count projected)) (= 'I64 (:name type))
-                           (every? #(contains? '#{I64 uniform.core/I64} (:value (get projected %)))
-                                   (if (= 3 (count projected)) [2] [2 5])))))
+    (when-not (and (= :metadata-wrapper (:kind source-marker) (:kind marker))
+                   (= 2 (count (:child-form-ids marker)) (count (:children source-marker)))
+                   source-type source-name
+                   (= [:symbol :symbol] [(:kind source-name) (:kind source-type)]
+                      [(:kind name-form) (:kind type-form)])
+                   (= [(:value source-name) (:value source-type)]
+                      [(:value name-form) (:value type-form)])
+                   (= [:lexical :local (:value name-form) (:scope-id name-form)]
+                      ((juxt :binding-class :kind :name :scope-id) parameter))
+                   (= (:scope-id parameter) (:scope-id type-form))
+                   (= [:type (:value type-form) (:binding-id type)]
+                      ((juxt :position :symbol :binding-id) reference))
+                   (= [:core :type 'uniform.core] ((juxt :binding-class :kind :namespace) type))
+                   (or (= 'Bool (:name type))
+                       (and (contains? #{1 2} (count projected)) (= 'I64 (:name type))
+                            (every? #(contains? '#{I64 uniform.core/I64}
+                                                (:value (get forms (first (:child-form-ids %)))))
+                                    projected))))
       (p15-s23-c6c10-host-fail! "C6-VERIFY" path :resolved-single-bool-parameter {}))
     {:parameter-index index :parameter-binding parameter :type-binding type :type-resolution reference
      :coordinates (mapv (fn [role c2 form]
                           {:role role :c2-form-id (:form-id c2) :projected-form-id (:form-id form)
                            :projected-syntax-id (:syntax-id form)})
                         [:parameter-vector :parameter-name :annotation-marker :annotation-type]
-                        (into [original] source) (into [parameters] forms))}))
+                        [original source-name source-marker source-type]
+                        [parameters name-form marker type-form])}))
 
 (defn- p15-s23-c6c10-resolved-scalar-functions
   [source-path front-end c3-parent invocation]
@@ -57,17 +81,30 @@
               [(:form-id source) {:projected-form-id (:form-id projected)
                                   :projected-syntax-id (:syntax-id projected)}])
             (paired-tree [source projected]
-              (let [source (if (= :metadata-wrapper (:kind source))
-                             (get sources (last (:children source))) source)
-                    children (mapv sources (:children source))
-                    projected-children (mapv forms (:child-form-ids projected))]
-                (when-not (and source projected (= (count children) (count projected-children)))
-                  (p15-s23-c6c10-plan-shape-fail!
-                   source-path {:operation :c5-source-correspondence
-                                :source-form-id (:form-id source)
-                                :projected-form-id (:form-id projected)}))
-                (into [(coordinate source projected)]
-                      (mapcat paired-tree children projected-children))))
+              (if (and (= :metadata-wrapper (:kind source))
+                       (= :metadata-wrapper (:kind projected)))
+                (let [stype (p15-s23-c6c10-c2-wrapper-type-form sources source)
+                      starget (get sources (last (:children source)))
+                      pch (mapv forms (:child-form-ids projected))]
+                  (when-not (and stype starget (= 2 (count pch)))
+                    (p15-s23-c6c10-plan-shape-fail!
+                     source-path {:operation :c5-source-correspondence
+                                  :source-form-id (:form-id source)
+                                  :projected-form-id (:form-id projected)}))
+                  (into [(coordinate source projected)]
+                        (concat (paired-tree stype (first pch))
+                                (paired-tree starget (second pch)))))
+                (let [source (if (= :metadata-wrapper (:kind source))
+                               (get sources (last (:children source))) source)
+                      children (mapv sources (:children source))
+                      projected-children (mapv forms (:child-form-ids projected))]
+                  (when-not (and source projected (= (count children) (count projected-children)))
+                    (p15-s23-c6c10-plan-shape-fail!
+                     source-path {:operation :c5-source-correspondence
+                                  :source-form-id (:form-id source)
+                                  :projected-form-id (:form-id projected)}))
+                  (into [(coordinate source projected)]
+                        (mapcat paired-tree children projected-children)))))
             (declaration [source projected]
               (let [source (if (= :metadata-wrapper (:kind source))
                              (get sources (last (:children source))) source)
@@ -80,9 +117,14 @@
                     parameter-children (mapv forms (:child-form-ids parameters))
                     original-children (mapv sources (:children original-parameters))
                     parameter-positions
-                    (keep-indexed (fn [index form]
-                                    (when (= :lexical (:binding-class (get definitions (:syntax-id form))))
-                                      index)) parameter-children)]
+                    (keep-indexed
+                     (fn [index form]
+                       (when (and (= :metadata-wrapper (:kind form))
+                                  (= :lexical (:binding-class
+                                               (get definitions
+                                                    (:syntax-id (get forms (second (:child-form-ids form))))))))
+                         index))
+                     parameter-children)]
                 (when-not (and (= 'defn (:value (first source-children)))
                                (= 'def (:value (first projected-children)))
                                (= 'fn (:value (first function-children)))
@@ -98,8 +140,12 @@
                   :function-binding (get definitions (:syntax-id (get projected-children 1)))
                   :parameters
                   (mapv (fn [index position]
-                          (let [name-form (get parameter-children position)
-                                type-form (get parameter-children (+ position 2))
+                          (let [wrapper (get parameter-children position)
+                                type-form (get forms (first (:child-form-ids wrapper)))
+                                name-form (get forms (second (:child-form-ids wrapper)))
+                                orig-wrapper (get original-children position)
+                                orig-name (get sources (second (:children orig-wrapper)))
+                                orig-type (p15-s23-c6c10-c2-wrapper-type-form sources orig-wrapper)
                                 reference (get references (:syntax-id type-form))]
                             {:parameter-index index
                              :parameter-binding (get definitions (:syntax-id name-form))
@@ -111,10 +157,8 @@
                                       :projected-form-id (:form-id projected)
                                       :projected-syntax-id (:syntax-id projected)})
                                    [:parameter-vector :parameter-name :annotation-marker :annotation-type]
-                                   (into [original-parameters]
-                                         (map #(get original-children %) (range position (+ position 3))))
-                                   (into [parameters]
-                                         (map #(get parameter-children %) (range position (+ position 3)))))}))
+                                   [original-parameters orig-name orig-wrapper orig-type]
+                                   [parameters name-form wrapper type-form])}))
                         (range) parameter-positions)}
                  :coordinates
                  (into [(coordinate source projected)

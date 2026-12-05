@@ -12,7 +12,7 @@
 
 (def namespace-value 17)
 
-(defn typed-value [value :- I64] :- I64
+(defn typed-value ^I64 [^I64 value]
   value)
 
 (defn resolve-all [argument]

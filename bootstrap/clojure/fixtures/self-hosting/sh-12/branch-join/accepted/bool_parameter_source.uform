@@ -3,4 +3,4 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [flag :- Bool] (if flag true false))
+(defn main [^Bool flag] (if flag true false))

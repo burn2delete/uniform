@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:package {:artifacts {:fail :pkg5002}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

@@ -173,15 +173,15 @@
         source-rows (mapv sources (:children original))
         bindings (:binding-table request)
         hash (get-in request [:lineage :source-revision-id])
-        n (quot (count projected) 3)]
+        n (count projected)]
     (when-not (and (= hash (get-in front-end [:source-unit-record :bytes-hash]))
                   (= 1 (count (:top-level-form-ids request)))
-                  (contains? #{1 2 3} n) (= (* 3 n) (count projected) (count source-rows))
+                  (contains? #{1 2 3} n) (= n (count projected) (count source-rows))
                   (= :vector (:kind original)))
       (p15-s23-c6c10-host-fail! "C6-VERIFY" source-path
                                :resolved-single-bool-parameter {}))
     (let [rows (mapv #(p15-s23-c6c10-resolved-parameter-row
-                       source-path parameters original projected source-rows bindings (:resolution-table request) %)
+                       source-path parameters original forms sources projected source-rows bindings (:resolution-table request) %)
                      (range n))
           base {:source-content-hash hash :sh06-artifact-id (:artifact-id resolved)
                 :sh06-semantic-projection-id (get-in request [:lineage :sh06-semantic-projection-id])
@@ -189,7 +189,7 @@
                 :function-syntax-id (:syntax-id function) :function-scope-id (:scope-id function)}]
       (when-not (and (= n (count (set (map #(get-in % [:parameter-binding :name]) rows))))
                      (= n (count (set (map #(get-in % [:parameter-binding :binding-id]) rows))))
-                     (= (* 3 n) (count (set (map :form-id source-rows)))
+                     (= n (count (set (map :form-id source-rows)))
                         (count (set (map :syntax-id projected))))
                      (apply = (map :type-binding rows)))
         (p15-s23-c6c10-host-fail! "C6-VERIFY" source-path :distinct-resolved-bool-parameters {}))

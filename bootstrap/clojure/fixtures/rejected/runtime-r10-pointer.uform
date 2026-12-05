@@ -3,4 +3,4 @@
   (:effects #{:ffi/call :memory/raw}) (:capabilities #{:ffi/c}) (:safety :safe)
   (:metadata {:package uniform/runtime-stage0
               :runtime {:ai-repl-ffi {:fail :r10-pointer}}}))
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

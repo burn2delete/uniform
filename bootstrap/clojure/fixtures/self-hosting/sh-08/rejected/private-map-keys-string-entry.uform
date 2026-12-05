@@ -6,7 +6,7 @@
   (:safety :safe)
   (:exports [main]))
 
-(defn key-count [m :- Map]
+(defn key-count [^Map m]
   (count (keys m)))
 
 (defn main []

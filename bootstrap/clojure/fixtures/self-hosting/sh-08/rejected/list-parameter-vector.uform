@@ -5,5 +5,5 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn consume [items :- List] :- String "done")
-(defn main [] :- String (consume ["value"]))
+(defn consume ^String [^List items] "done")
+(defn main ^String [] (consume ["value"]))

@@ -10,7 +10,7 @@
 (defn w5-stage-equivalence-modes []
   w5-se-required-modes)
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (let [first-modes (w5-stage-equivalence-modes)
         second-modes (w5-stage-equivalence-modes)]
     (<= (count first-modes) (count second-modes))))

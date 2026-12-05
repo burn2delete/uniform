@@ -111,6 +111,9 @@
 (defn- function-entry [[_ name params & body]]
   (when-not (and (vector? params) (every? simple-symbol? params)
                  (not-any? #{'&} params) (= (count params) (count (set params)))
+                 (nil? (:type (meta name))) (nil? (:tag (meta name)))
+                 (nil? (:type (meta params))) (nil? (:tag (meta params)))
+                 (not-any? #(or (:type (meta %)) (:tag (meta %))) params)
                  (seq body) (not= :- (first body)))
     (unavailable [:function-header name]))
   [name {:name name :params params :arity (count params) :body body}])

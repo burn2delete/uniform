@@ -5,4 +5,4 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn main [items :- List] (first items))
+(defn main [^List items] (first items))

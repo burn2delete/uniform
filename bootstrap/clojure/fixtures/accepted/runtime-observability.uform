@@ -11,5 +11,5 @@
 
 (def observability-id 6)
 
-(defn main [] :- I64
+(defn main ^I64 []
   observability-id)

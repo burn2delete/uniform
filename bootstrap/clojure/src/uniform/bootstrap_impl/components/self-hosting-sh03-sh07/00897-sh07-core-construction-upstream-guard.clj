@@ -81,14 +81,14 @@
     binding))
 
 (defn- sh07-core-construction-carrier! [artifact]
-  (let [aggregate (p15-s23-trusted-carrier-validation artifact :default-only)]
+  (let [aggregate (p15-s23-trusted-carrier-validation artifact :default-only :hosted-initializer)]
     (when-not (= :passed (:status aggregate))
       (sh07-core-construction-fail! "<sh07-core-input>" :trusted-artifact-carrier))
     ;; The aggregate trusted-carrier guard dominates every component lookup.
     (let [components (into (sorted-map)
                       (map (fn [[component path]]
                              [component (p15-s23-trusted-carrier-validation
-                                         (get-in artifact path) :default-only)]))
+                                         (get-in artifact path) :default-only :hosted-initializer)]))
                       sh06-resolution-component-paths)]
       (when-not (every? #(= :passed (:status %)) (vals components))
         (sh07-core-construction-fail! "<sh07-core-input>" :trusted-semantic-components))

@@ -12,5 +12,5 @@
 
 (def package-phase-id 12)
 
-(defn main [] :- I64
+(defn main ^I64 []
   package-phase-id)

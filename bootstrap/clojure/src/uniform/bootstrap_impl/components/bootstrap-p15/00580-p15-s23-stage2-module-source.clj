@@ -14,13 +14,21 @@
     (p15-s23-stage2-module-fail! reason {:count (count rows)}))
   (first rows))
 
+(defn- p15-s23-stage2-module-type-annotated? [value]
+  (when-let [m (meta value)]
+    (or (contains? m :type) (contains? m :tag))))
+
 (defn p15-s23-stage2-module-fixed-definition? [form]
   (and (seq? form) (= 'defn (first form))
        (symbol? (second form)) (nil? (namespace (second form)))
+       (not (p15-s23-stage2-module-type-annotated? (second form)))
        (vector? (nth form 2 nil))
-       (every? #(and (symbol? %) (nil? (namespace %)) (not (contains? '#{:- &} %))) (nth form 2))
+       (not (p15-s23-stage2-module-type-annotated? (nth form 2 nil)))
+       (every? #(and (symbol? %) (nil? (namespace %)) (not= '& %)
+                     (not (p15-s23-stage2-module-type-annotated? %)))
+               (nth form 2))
        (= (count (nth form 2)) (count (set (nth form 2))))
-       (seq (drop 3 form)) (not= ':- (nth form 3 nil))))
+       (seq (drop 3 form))))
 
 (defn p15-s23-stage2-module-literal! [value]
   (uniform.bootstrap.module-literals/materialize! #'p15-s23-stage2-module-fail! value))

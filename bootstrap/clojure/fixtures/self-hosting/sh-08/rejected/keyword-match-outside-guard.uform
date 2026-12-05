@@ -1,7 +1,7 @@
 (ns self-hosting.sh08.keyword-match-outside-guard
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
-(defn invalid [middle :- Keyword]
+(defn invalid [^Keyword middle]
   (let [tags [:read middle :write]]
     (loop [cursor 0]
       (let [tag (nth tags cursor)]

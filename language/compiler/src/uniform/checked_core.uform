@@ -1828,22 +1828,33 @@
                (conj events [(first remaining) :binding-name false]))))))
 
 (defn sh07-source-core-parameter-events [request parameter-id]
-  (let [parameters (sh07-find-form (get request :internal-indexes) parameter-id)]
-    (loop [remaining (get parameters :child-form-ids) after-marker? false
-           events [[parameter-id :parameter-vector false]]]
+  (let [indexes (get request :internal-indexes)
+        raw-parameters (sh07-find-form indexes parameter-id)
+        actual-id (if (= (get raw-parameters :kind) :metadata-wrapper)
+                    (get (get raw-parameters :child-form-ids) 1) parameter-id)
+        parameters (sh07-find-form indexes actual-id)]
+    (loop [remaining (get parameters :child-form-ids)
+           events [[actual-id :parameter-vector false]]]
       (if (= (count remaining) 0)
         events
-        (let [form (sh07-find-form (get request :internal-indexes) (first remaining))
-              marker? (= (get form :value) :-)]
-          (recur (rest remaining) marker?
-                 (conj events [(first remaining)
-                   (if marker? :function-type-marker
-                     (if after-marker? :function-type-declaration :parameter)) after-marker?])))))))
+        (let [form (sh07-find-form indexes (first remaining))]
+          (recur (rest remaining)
+                 (if (= (get form :kind) :metadata-wrapper)
+                   (let [ch (get form :child-form-ids)]
+                     (sh07-vector-append events
+                       [[(first remaining) :function-type-marker false]
+                        [(get ch 0) :function-type-declaration true]
+                        [(get ch 1) :parameter false]]))
+                   (conj events [(first remaining) :parameter false]))))))))
 
 (defn sh07-source-core-return-events [request form]
-  (let [ids (get form :child-form-ids)]
-    (if (= (get (sh07-find-form (get request :internal-indexes) (get ids 2)) :value) :-)
-      [[(get ids 2) :function-type-marker false] [(get ids 3) :function-type-declaration true]] [])))
+  (let [indexes (get request :internal-indexes)
+        ids (get form :child-form-ids)
+        param-slot (sh07-find-form indexes (get ids 1))]
+    (if (= (get param-slot :kind) :metadata-wrapper)
+      [[(get ids 1) :function-type-marker false]
+       [(get (get param-slot :child-form-ids) 0) :function-type-declaration true]]
+      [])))
 
 (defn sh07-source-core-handler-events [request clause-ids]
   (loop [remaining clause-ids events []]
@@ -1972,21 +1983,21 @@
               [value-id :match-pattern owner-id])]))))))
 
 (defn sh07-source-core-parameter-intents [request form owner-id]
-  (loop [ids (get form :child-form-ids) index 0 result []]
-    (if (= (count ids) 0) result
-      (recur (rest ids) (+ index 1)
-        (conj result [(first ids)
-          (if (= (get (get form :value) index) :-) :function-type-marker
-            (if (= (get (get form :value) (- index 1)) :-) :function-type-declaration :parameter)) owner-id])))))
+  (let [indexes (get request :internal-indexes)]
+    (loop [ids (get form :child-form-ids) result []]
+      (if (= (count ids) 0) result
+        (let [child (sh07-find-form indexes (first ids))]
+          (recur (rest ids)
+            (conj result [(first ids)
+              (if (= (get child :kind) :metadata-wrapper) :function-type-marker :parameter) owner-id])))))))
 
 (defn sh07-source-core-function-intents [request form]
-  (let [ids (get form :child-form-ids) owner-id (get form :form-id)
-        annotated? (= (get (sh07-find-form (get request :internal-indexes) (get ids 2)) :value) :-)]
-    (sh07-vector-append [[(get ids 1) :parameter-vector owner-id]]
-      (if annotated?
-        [[(get ids 2) :function-type-marker owner-id] [(get ids 3) :function-type-declaration owner-id]
-         [(get ids 4) :core-node-source (get ids 4)]]
-        [[(get ids 2) :core-node-source (get ids 2)]]))))
+  (let [indexes (get request :internal-indexes)
+        ids (get form :child-form-ids) owner-id (get form :form-id)
+        param-slot (sh07-find-form indexes (get ids 1))
+        annotated? (= (get param-slot :kind) :metadata-wrapper)]
+    [[(get ids 1) (if annotated? :function-type-marker :parameter-vector) owner-id]
+     [(get ids 2) :core-node-source (get ids 2)]]))
 
 ; This source-intent audit is independent of the actual emission event ledger.
 ; Data contexts retain precedence over operator-looking forms inside them.
@@ -1997,7 +2008,13 @@
       (if (if (= reason :match-pattern) (sh07-source-core-root-guard? request form owner-id) false)
         (sh07-source-core-guard-pattern-intents request form owner-id)
         (sh07-source-core-data-intents children reason owner-id))
-      (if (= reason :parameter-vector)
+      (if (= reason :function-type-marker)
+        (if (= (get form :kind) :metadata-wrapper)
+          (let [target (sh07-find-form (get request :internal-indexes) (get children 1))]
+            [[(get children 0) :function-type-declaration owner-id]
+             [(get children 1) (if (= (get target :kind) :vector) :parameter-vector :parameter) owner-id]])
+          [])
+        (if (= reason :parameter-vector)
         (sh07-source-core-parameter-intents request form owner-id)
         (if (= reason :binding-vector)
           (sh07-source-core-alternating-intents children :binding-name owner-id)
@@ -2046,7 +2063,7 @@
                                      (sh07-source-core-expression-intents
                                       (vec (rest children))))))))))))))
                 (sh07-source-core-expression-intents children))
-              [])))))))
+              []))))))))
 
 (defn sh07-source-core-intents [request]
   (loop [frontier (sh07-source-core-expression-intents (get request :top-level-form-ids))
@@ -3855,9 +3872,8 @@
         resolution (sh07-find-resolution indexes (get type-form :syntax-id))
         binding (sh07-find-binding indexes (get resolution :binding-id))
         type-id (sh07-signature-type-id (get binding :name))]
-    (if (= [(get marker :kind) (get marker :value)] [:keyword :-])
-      (if (if (= (get type-form :kind) :symbol) (= (get type-form :value) ':-) true)
-        (sh07-annotation-failure marker :atomic-type-annotation-required)
+    (if (= (get marker :kind) :metadata-wrapper)
+      (if (= (get type-form :kind) :symbol)
         (if (if (= (get resolution :position) :type)
               (if (= (get resolution :symbol) (get type-form :value))
                 (sh07-resolution-binding-name-valid? indexes resolution binding) false) false)
@@ -3877,7 +3893,8 @@
                        :type-id type-id}})
             (sh07-annotation-failure type-form :unsupported-atomic-type-annotation))
           {:status :rejected :rule "C6-VERIFY" :form type-form
-           :facts {:reason :type-annotation-resolution-mismatch}}))
+           :facts {:reason :type-annotation-resolution-mismatch}})
+        (sh07-annotation-failure marker :atomic-type-annotation-required))
       (sh07-annotation-failure marker :type-annotation-marker-required))))
 
 (defn sh07-list-type-declaration [request marker type-form coordinate rule]
@@ -3926,15 +3943,16 @@
            values [] declarations [] coordinates []]
       (if (= (count remaining) 0)
         {:status :accepted :descriptors values :declarations declarations :coordinates coordinates}
-        (let [parameter (sh07-find-form indexes (first remaining))
-              marker (sh07-find-form indexes (get remaining 1))
-              annotated? (= (get marker :value) ':-)
+        (let [item (sh07-find-form indexes (first remaining))
+              annotated? (= (get item :kind) :metadata-wrapper)
+              ch (if annotated? (get item :child-form-ids) [])
+              parameter (if annotated? (sh07-find-form indexes (get ch 1)) item)
               declaration (if annotated?
-                            (sh07-parameter-type-declaration request marker
-                              (sh07-find-form indexes (get remaining 2)) (+ coordinate 1))
+                            (if (= (count ch) 2)
+                              (sh07-parameter-type-declaration request item
+                                (sh07-find-form indexes (get ch 0)) coordinate)
+                              (sh07-annotation-failure item :atomic-type-annotation-required))
                             {:status :accepted :value nil})]
-          (if (= (get parameter :value) ':-)
-            (sh07-annotation-failure parameter :fn-parameter-name-required)
           (if (= (get declaration :status) :accepted)
           (if (= (get parameter :kind) :symbol)
             (if (= (get parameter :value) '&)
@@ -3949,9 +3967,9 @@
                       (= (get binding :binding-class) :lexical)
                       false)
                   (recur
-                   (subvec (vec remaining) (if annotated? 3 1) (count remaining))
+                   (rest remaining)
                    (+ ordinal 1)
-                   (+ coordinate (if annotated? 3 1))
+                   (+ coordinate 1)
                    (conj values
                          {:ordinal ordinal
                           :name-form parameter
@@ -3967,18 +3985,22 @@
              :rule "C6-LOWERING-GAP"
              :form parameter
              :facts {:reason destructuring-reason
-                     :binding-kind (get parameter :kind)}}) declaration)))))))
+                     :binding-kind (get parameter :kind)}}) declaration))))))
 
 (defn sh07-function-header [request form]
   (let [ids (get form :child-form-ids) indexes (get request :internal-indexes)
-        params (sh07-find-form indexes (get ids 1))
-        return? (= (get (sh07-find-form indexes (get ids 2)) :value) ':-)
-        body-index (if return? 4 2)
+        param-slot (sh07-find-form indexes (get ids 1))
+        return? (= (get param-slot :kind) :metadata-wrapper)
+        ch (if return? (get param-slot :child-form-ids) [])
+        params (if return? (sh07-find-form indexes (get ch 1)) param-slot)
+        body-index 2
         result (if return?
-                 (sh07-return-type-declaration request (sh07-find-form indexes (get ids 2))
-                   (sh07-find-form indexes (get ids 3)) 2)
+                 (if (= (count ch) 2)
+                   (sh07-return-type-declaration request param-slot
+                     (sh07-find-form indexes (get ch 0)) 1)
+                   (sh07-annotation-failure param-slot :atomic-type-annotation-required))
                  {:status :accepted :value nil})]
-    (if (= (count ids) (+ body-index 1))
+    (if (= (count ids) 3)
       (if (= (get params :kind) :vector)
         (if (= (get result :status) :accepted)
           {:status :accepted :params params :body (sh07-find-form indexes (get ids body-index))
@@ -3987,7 +4009,7 @@
          :facts {:reason :fn-parameter-vector-required}})
       {:status :rejected :rule "C6-LOWERING-GAP" :form form
        :facts {:reason :fn-multiple-body-or-shape :actual-child-count (count ids)
-               :supported-child-count (+ body-index 1)}})))
+               :supported-child-count 3}})))
 
 (defn sh07-function-attributes [attributes header descriptors]
   (if (if (= (get header :return) nil)
@@ -4065,7 +4087,7 @@
             (if (= [(count parameters) (count coordinates)] [arity arity])
               (if (if (= result nil) (= (get signature :body-source-child-index) 2)
                     (if (sh07-return-type-declaration-valid? result)
-                      (= [(get result :source-child-index) (get signature :body-source-child-index)] [2 4]) false))
+                      (= [(get result :source-child-index) (get signature :body-source-child-index)] [1 2]) false))
                 (loop [declarations parameters positions coordinates coordinate 0 annotated? (if (= result nil) false true)]
                   (if (= (count declarations) 0) annotated?
                     (let [declaration (first declarations)]
@@ -4073,8 +4095,8 @@
                         (if (= declaration nil)
                           (recur (rest declarations) (rest positions) (+ coordinate 1) annotated?)
                           (if (sh07-parameter-type-declaration-valid? declaration)
-                            (if (= (get declaration :source-child-index) (+ coordinate 1))
-                              (recur (rest declarations) (rest positions) (+ coordinate 3) true) false) false)) false))))
+                            (if (= (get declaration :source-child-index) coordinate)
+                              (recur (rest declarations) (rest positions) (+ coordinate 1) true) false) false)) false))))
                 false) false) false) false)) false) false))
 
 (defn sh07-signature-record-keys [record keys]
@@ -4094,8 +4116,7 @@
                 #{:parameters :parameter-form-id :parameter-syntax-id :fixed-arity :recur-target-id})) false) false)
         (if (contains? attributes :signature)
           (= (get node :lowering-rule-version) :sh07-atomic-function-signature-v1)
-          (if (sh07-vector-contains? (get attributes :parameters) :-) false
-            (= (get node :lowering-rule-version) :sh07-b11-v12))) false)) true))
+          (= (get node :lowering-rule-version) :sh07-b11-v12)) false)) true))
 
 (defn sh07-descriptor-binding-ids [descriptors]
   (loop [remaining descriptors values []]
@@ -10993,8 +11014,7 @@
         (if (= special nil) children
           (if (contains? #{:quote :var} special) []
             (if (contains? #{:def :fn :set!} special)
-              [(get children (if (= special :fn)
-                 (if (= (get (sh07-find-form (get request :internal-indexes) (get children 2)) :value) :-) 4 2) 2))]
+              [(get children 2)]
               (if (contains? #{:let :loop} special)
                 (let [bindings (sh07-find-form (get request :internal-indexes) (get children 1))]
                   (sh07-append-vector
@@ -11080,8 +11100,21 @@
                         (if (= (get form :form-id) (get declaration :constructor-form-id)) :constructor-syntax-id :element-syntax-id)))]
           (= (get declaration field) (get form :syntax-id))) false) false)))
 
+(defn sh07-source-core-map-parameter-coordinate [indexes child-ids form-id]
+  (loop [remaining child-ids index 0]
+    (if (= (count remaining) 0) nil
+      (let [child (sh07-find-form indexes (first remaining))
+            target-id (if (= (get child :kind) :metadata-wrapper)
+                        (get (get child :child-form-ids) 1)
+                        (get child :form-id))]
+        (if (= target-id form-id) index
+          (recur (rest remaining) (+ index 1)))))))
+
 (defn sh07-source-core-map-parameter-join? [request form owner node indexes reason]
-  (let [parameters (sh07-find-form (get request :internal-indexes) (get (get owner :child-form-ids) 1))
+  (let [param-slot (sh07-find-form (get request :internal-indexes) (get (get owner :child-form-ids) 1))
+        parameters (if (= (get param-slot :kind) :metadata-wrapper)
+                     (sh07-find-form (get request :internal-indexes) (get (get param-slot :child-form-ids) 1))
+                     param-slot)
         attributes (get node :attributes)
         function (get (get indexes :functions) [(get node :node-id) nil])
         binding (sh07-definition-binding (get request :internal-indexes) (get form :syntax-id))
@@ -11102,7 +11135,8 @@
         (= (get function :body-core-node-id) (get (get node :children) 0))
         (= (get function :fixed-arity) (count coordinates))
         (if (= reason :parameter-vector) (= form parameters)
-          (let [coordinate (sh07-source-core-map-position (get parameters :child-form-ids) (get form :form-id))
+          (let [coordinate (sh07-source-core-map-parameter-coordinate
+                             (get request :internal-indexes) (get parameters :child-form-ids) (get form :form-id))
                 ordinal (sh07-source-core-map-position coordinates coordinate)]
             (if (integer? ordinal)
               (if (= (get binding :definition-syntax-id) (get form :syntax-id))

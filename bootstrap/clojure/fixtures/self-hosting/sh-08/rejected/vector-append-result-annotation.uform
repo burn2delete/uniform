@@ -5,4 +5,4 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn main [] :- String (conj [] :tail))
+(defn main ^String [] (conj [] :tail))

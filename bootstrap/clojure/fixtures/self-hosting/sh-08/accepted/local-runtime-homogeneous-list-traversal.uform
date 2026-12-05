@@ -2,13 +2,13 @@
   (:profile :meta) (:target :jvm)
   (:effects #{:memory/allocate :error/throw}) (:capabilities #{}) (:safety :safe))
 
-(defn join-parts [parts :- (List String) text :- String] :- String
+(defn join-parts ^String [^{:type (List String)} parts ^String text]
   (if (empty? parts) text
       (recur (rest parts) (str text (first parts)))))
-(defn head-or-empty [parts :- (uniform.core/List uniform.core/String)] :- String
+(defn head-or-empty ^String [^{:type (uniform.core/List uniform.core/String)} parts]
   (if (empty? parts) "" (first parts)))
-(defn relay [parts :- (List String)] :- String (join-parts parts ""))
-(defn empty [] :- String (join-parts (list) ""))
-(defn singleton [part :- String] :- String (join-parts (list part) ""))
-(defn aborting [problem :- String] :- String (join-parts (throw problem) ""))
-(defn main [] :- String (join-parts (list "alpha" "beta") ""))
+(defn relay ^String [^{:type (List String)} parts] (join-parts parts ""))
+(defn empty ^String [] (join-parts (list) ""))
+(defn singleton ^String [^String part] (join-parts (list part) ""))
+(defn aborting ^String [^String problem] (join-parts (throw problem) ""))
+(defn main ^String [] (join-parts (list "alpha" "beta") ""))

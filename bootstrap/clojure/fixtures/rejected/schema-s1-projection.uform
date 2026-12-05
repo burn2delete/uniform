@@ -9,4 +9,4 @@
   (:metadata {:package uniform/schema-stage0
               :schema {:interop {:fail :s1-projection}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

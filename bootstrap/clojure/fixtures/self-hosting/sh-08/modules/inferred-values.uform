@@ -4,7 +4,7 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe))
 
 (defn ready [] true)
-(defn identity-i64 [value :- I64] value)
+(defn identity-i64 [^I64 value] value)
 (defn identity [value] value)
 (def text-evidence (identity "ready"))
 (defn integer-base [value] value)

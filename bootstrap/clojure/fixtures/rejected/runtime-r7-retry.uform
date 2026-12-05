@@ -9,4 +9,4 @@
   (:metadata {:package uniform/runtime-stage0
               :runtime {:concurrency {:fail :r7-retry}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

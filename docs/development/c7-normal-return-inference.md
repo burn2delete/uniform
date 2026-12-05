@@ -29,7 +29,7 @@ The implementation checkpoint is
 
 ```clojure
 (defn stop [] (throw "stop"))
-(defn choose [flag :- Bool]
+(defn choose [^Bool flag]
   (if flag (do (stop) nil) :ok))
 ```
 

@@ -299,7 +299,7 @@
                 mixed (list 'quote mixed) #{mixed {:other 'value}}
                 (with-meta mixed {:doc "metadata map"})
                 (list 'defn 'packet '[key value] mixed)
-                (list 'defn 'typed '[key :- Symbol value :- String] ':- 'String (list 'quote mixed))
+                (list 'defn 'typed (with-meta [(with-meta 'key {:type 'Symbol}) (with-meta 'value {:type 'String})] {:type 'String}) (list 'quote mixed))
                 (array-map :first (java.math.BigDecimal. "1.25") :second (java.math.BigDecimal. "1.25"))]]
     (doseq [value values]
       (let [{:keys [resolution syntaxes trees]} (map-order-kernel value)

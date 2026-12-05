@@ -1529,7 +1529,7 @@
   (let [transport (ns-resolve 'uniform.bootstrap 'p15-s23-stage2-runtime-source-throw!)
         token (var-get (ns-resolve 'uniform.bootstrap 'p15-s23-stage2-runtime-source-throw-token))
         original (var-get transport)
-        expected "755e5b876b8fde5f1be48b0dce2cea96c17da24d967b4d9e641c720a46617f23"
+        expected "0f6fa7736c4d2283687d932e3731f6a1c992811c00eb6ea3d8410e9e7e86f91d"
         uniform (slurp (path (fixture "accepted" "direct-typed-throw" ".uform")))]
     (doseq [extension [".uform"]]
       (let [source (path (fixture "accepted" "direct-typed-throw" extension)) text (slurp source)
@@ -1547,7 +1547,7 @@
         (is (= uniform text))
         (is (= expected (bootstrap/sha256-hex text)))
         (is (= (str "sha256:" expected) (get-in compiled [:source :sha256])))
-        (is (= {:parameters '[flag :- Bool problem :- String] :return '[typed/return (quote String)]}
+        (is (= {:parameters '[^Bool flag ^String problem] :return '[String]}
                (get-in compiled [:functions 'choose :source-declarations])))
         (is (= '[flag problem] (get-in compiled [:functions 'choose :params])))
         (is (identical? payload normal))
@@ -1566,7 +1566,7 @@
   (let [uniform (slurp (path (fixture "accepted" "function-recur-types" ".uform")))
         qst (slurp (path (fixture "accepted" "function-recur-types" ".qst")))]
     (is (= uniform qst))
-    (is (= "c9068acec85998d8dcba1b22e165b66ca9e73f5fae04f17229611ed6ad1d63f9"
+    (is (= "f62d5a6b8b43fb366b33f3864e44c038bf4850df8b589739a526e3884c5c8ab2"
            (bootstrap/sha256-hex uniform)))
     (doseq [extension [".uform"]]
       (let [source (path (fixture "accepted" "function-recur-types" extension)) text (slurp source)
@@ -1579,7 +1579,7 @@
                      {:engine :function-recur-explicit-annotated-seed-interpreter} compiled 'run []))]
         (is (= text uniform))
         (is (= (str "sha256:" (bootstrap/sha256-hex text)) (get-in compiled [:source :sha256])))
-        (is (= {:parameters '[flag :- Bool value :- String] :return '[typed/return (quote String)]}
+        (is (= {:parameters '[^Bool flag ^String value] :return '[String]}
                (get-in compiled [:functions 'again :source-declarations])))
         (is (= '[flag value] (get-in compiled [:functions 'again :params])))
         (is (= "done" value))

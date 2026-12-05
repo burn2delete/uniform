@@ -6,7 +6,7 @@
   (:safety :safe)
   (:exports [main]))
 
-(defn matches-keys [m :- Map]
+(defn matches-keys [^Map m]
   (= (set (keys m)) #{:a :b}))
 
 (defn main []

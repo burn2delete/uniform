@@ -12,16 +12,16 @@
 (defn relay-stop []
   (stop))
 
-(defn discard [value :- String]
+(defn discard [^String value]
   nil)
 
-(defn choose-do [flag :- Bool]
+(defn choose-do [^Bool flag]
   (if flag (do (relay-stop) nil) :ok))
 
-(defn choose-let [flag :- Bool]
+(defn choose-let [^Bool flag]
   (if flag (let [ignored (stop)] nil) :ok))
 
-(defn choose-argument [flag :- Bool]
+(defn choose-argument [^Bool flag]
   (if flag (discard (stop)) :ok))
 
 (defn normal []

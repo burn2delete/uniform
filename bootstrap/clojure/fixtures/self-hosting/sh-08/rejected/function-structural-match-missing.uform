@@ -1,5 +1,5 @@
 (ns self-hosting.sh08.function-structural-match-missing
   (:profile :meta) (:target :jvm) (:effects #{}) (:capabilities #{}) (:safety :safe))
-(defn missing-key [fallback :- I64] :- I64
+(defn missing-key ^I64 [^I64 fallback]
   (let [packet {:present nil}]
     (match packet {:absent item} item _ fallback)))

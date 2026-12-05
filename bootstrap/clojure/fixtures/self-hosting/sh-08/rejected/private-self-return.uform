@@ -13,34 +13,34 @@
           (throw "deep")
           (join-parts (rest pending) (str text head)))))))
 
-(defn empty-parts [] :- (List String)
+(defn empty-parts ^{:type (List String)} []
   (list))
 
-(defn one-parts [text :- String] :- (List String)
+(defn one-parts ^{:type (List String)} [^String text]
   (list text))
 
-(defn two-parts [final-text :- String] :- (List String)
+(defn two-parts ^{:type (List String)} [^String final-text]
   (list "a" final-text))
 
-(defn run [again :- Bool] :- String
+(defn run ^String [^Bool again]
   (if again
     (recur false)
     (join-parts (two-parts "b") "")))
 
-(defn empty-join [] :- String
+(defn empty-join ^String []
   (join-parts (empty-parts) ""))
 
-(defn one-join [] :- String
+(defn one-join ^String []
   (join-parts (one-parts "a") ""))
 
-(defn deep-join [] :- String
+(defn deep-join ^String []
   (join-parts (two-parts "throw") ""))
 
-(defn argument-throw [] :- String
+(defn argument-throw ^String []
   (join-parts (one-parts "a") (throw "argument")))
 
-(defn first-argument-throw [] :- String
+(defn first-argument-throw ^String []
   (join-parts (throw "first") (throw "second")))
 
-(defn main [] :- String
+(defn main ^String []
   (run true))

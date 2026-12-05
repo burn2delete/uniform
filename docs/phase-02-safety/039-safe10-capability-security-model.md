@@ -99,10 +99,9 @@ No layer can expand authority beyond its parent policy.
 APIs should accept capability values when authority is part of their contract:
 
 ```clojure
-(defn read-config
-  [fs :- (Capability :fs/read)
-   path :- Path]
-  :- (Result Config FsError)
+(defn ^(Result Config FsError) read-config
+  [^(Capability :fs/read) fs
+   ^Path path]
   (:effects #{:filesystem/read})
   (:capabilities #{:fs/read})
   (parse-config (fs/read-text fs path)))

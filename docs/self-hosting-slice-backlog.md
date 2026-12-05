@@ -580,7 +580,7 @@ namespaces, runtime matching and authoritative migration were not run.
 ### Atomic function annotations: development increment
 
 The ordinary C5 -> C6 -> C7 path now carries fixed-arity, single-body function
-annotations such as `(defn identity-i64 [x :- I64] :- I64 x)` and checks typed
+annotations such as `(defn ^I64 identity-i64 [^I64 x] x)` and checks typed
 calls between such functions. C5 resolves annotation names in the type/protocol
 namespace before expression-binding precedence; a lexical parameter named I64
 does not capture the I64 type annotation. C6 derives concrete type IDs from the
@@ -655,9 +655,9 @@ and decision skeleton records. Supported root patterns are `true`, `false`, `_` 
 lexical binding. For example:
 
 ```clojure
-(defn select-value [b :- Bool x :- I64 y :- I64] :- I64
+(defn ^I64 select-value [^Bool b ^I64 x ^I64 y]
   (match b true x false y))
-(defn retain-bool [b :- Bool] :- Bool
+(defn ^Bool retain-bool [^Bool b]
   (match b true true remainder remainder))
 ```
 
@@ -740,7 +740,7 @@ not rejected. A present key whose value is nil is distinct from an absent key.
 For example:
 
 ```clojure
-(defn choose [flag :- Bool value :- I64 fallback :- I64] :- I64
+(defn ^I64 choose [^Bool flag ^I64 value ^I64 fallback]
   (let [packet {:extra :retained :payload [flag {:value value}]}]
     (match packet
       {:payload [true {:value item}]} item
@@ -834,8 +834,8 @@ C7 now types normally returning guards on supported constructor-derived root
 map patterns under L7's Boolean rule. For example:
 
 ```clojure
-(defn permit [flag :- Bool] :- Bool flag)
-(defn choose [flag :- Bool value :- I64 fallback :- I64] :- I64
+(defn ^Bool permit [^Bool flag] flag)
+(defn ^I64 choose [^Bool flag ^I64 value ^I64 fallback]
   (match {:ok flag :value value}
     {:ok ok :value item :when (permit ok)} item
     {:value again :when false} again
@@ -919,7 +919,7 @@ pattern bindings and authenticated immutable `let` links. An extracted
 collection can be the scrutinee of another match in its own guard or body:
 
 ```clojure
-(defn extract [flag :- Bool value :- I64] :- I64
+(defn ^I64 extract [^Bool flag ^I64 value]
   (match {:payload [flag {:value value}]}
     {:payload packet}
     (match packet
@@ -997,9 +997,9 @@ empty containers and recursively nested supported data. A quote inside an
 outer quote remains an ordinary data list. For example:
 
 ```clojure
-(defn token [] :- Symbol 'unresolved-data-name)
+(defn ^Symbol token [] 'unresolved-data-name)
 (defn inert-data [] '(throw unresolved-data-name))
-(defn extract-token [] :- Symbol
+(defn ^Symbol extract-token []
   (match '[true {:value ready}]
     [flag {:value result}] result))
 ```
@@ -8418,7 +8418,7 @@ authoritative admission and those outstanding claims.
 
 The next bounded C7/C8 increment supports fixed-arity function-target recur when
 the original parameter declarations independently establish each slot type.
-For example, an `again` function with `[flag :- Bool value :- String]`, returning
+For example, an `again` function with `[^Bool flag ^String value]`, returning
 String, accepts `(if flag (recur false value) value)`. Slots retain declaration
 order and exact types without caller specialization or implicit coercion.
 Unknown undeclared slots remain `C7-ANNOTATION`, even when callers supply known

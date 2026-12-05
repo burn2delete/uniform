@@ -3,5 +3,5 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [binding-index :- I64 consumer-index :- I64]
+(defn main [^I64 binding-index ^I64 consumer-index]
   (if (< binding-index consumer-index) true false))

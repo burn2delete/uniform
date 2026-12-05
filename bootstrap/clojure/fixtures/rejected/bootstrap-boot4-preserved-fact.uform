@@ -8,4 +8,4 @@
   (:safety :safe)
   (:metadata {:bootstrap {:self-hosting {:fail :boot4003}}}))
 
-(defn main [] :- I64 1)
+(defn main ^I64 [] 1)

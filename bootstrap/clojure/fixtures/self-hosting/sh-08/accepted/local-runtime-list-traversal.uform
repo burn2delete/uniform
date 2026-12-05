@@ -5,13 +5,13 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn tail [items :- List] :- List (rest items))
-(defn drain [items :- List marks :- String] :- String
+(defn tail ^List [^List items] (rest items))
+(defn drain ^String [^List items ^String marks]
   (if (empty? items) marks
       (recur (tail items) (str marks "."))))
-(defn relay [items :- List] :- String (drain items ""))
-(defn empty [] :- String (drain (list) ""))
-(defn singleton [value :- String] :- String (drain (list value) ""))
-(defn aborting [problem :- String] :- String (drain (throw problem) ""))
-(defn shadowed [empty? :- String] :- String empty?)
-(defn main [] :- String (drain (list 'quote "payload") ""))
+(defn relay ^String [^List items] (drain items ""))
+(defn empty ^String [] (drain (list) ""))
+(defn singleton ^String [^String value] (drain (list value) ""))
+(defn aborting ^String [^String problem] (drain (throw problem) ""))
+(defn shadowed ^String [^String empty?] empty?)
+(defn main ^String [] (drain (list 'quote "payload") ""))

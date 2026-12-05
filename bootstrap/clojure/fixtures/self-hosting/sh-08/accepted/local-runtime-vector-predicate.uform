@@ -18,7 +18,7 @@
     (w5-se-member-from? values value 0)
     false))
 
-(defn classify-keyword [value :- Keyword]
+(defn classify-keyword [^Keyword value]
   (vector? value))
 
 (defn main []

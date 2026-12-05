@@ -78,7 +78,7 @@
                                    caller (assoc syntax :syntax/id :other-owner) definition)) [:facts :reason])))
       (is (= :unsupported-map-reference-header
              (get-in (diagnostic #(bootstrap/p15-s23-stage2-module-map-reference-index
-                                   caller (assoc syntax :form '(def main (fn [x :- String] :body))) definition)) [:facts :reason])))
+                                   caller (assoc syntax :form '(def main (fn [^String x] :body))) definition)) [:facts :reason])))
       (is (= :map-source-order-mismatch
              (get-in (diagnostic #(bootstrap/p15-s23-stage2-module-map-reference-index
                                    (assoc-in caller [:map-order ['main [0 2]] :host-keys] [:wrong]) syntax definition)) [:facts :reason]))))))

@@ -5,5 +5,5 @@
   (:capabilities #{})
   (:safety :safe))
 
-(defn consume [items :- List] :- Bool (empty? items))
-(defn main [items] :- Bool (consume items))
+(defn consume ^Bool [^List items] (empty? items))
+(defn main ^Bool [items] (consume items))

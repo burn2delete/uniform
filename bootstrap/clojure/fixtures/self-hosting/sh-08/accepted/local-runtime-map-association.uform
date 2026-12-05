@@ -1,22 +1,22 @@
 (ns self-hosting.sh08.local-runtime-map-association
   (:profile :meta) (:target :jvm)
   (:effects #{:error/throw :memory/allocate}) (:capabilities #{}) (:safety :safe))
-(defn add [value :- String] (assoc {} :value value))
-(defn lookup [value :- String] :- String (:value (add value)))
-(defn replace [flag :- Bool] :- Bool
+(defn add [^String value] (assoc {} :value value))
+(defn lookup ^String [^String value] (:value (add value)))
+(defn replace ^Bool [^Bool flag]
   (let [original {:value "old"} updated (assoc original :value flag)] (:value updated)))
-(defn original [] :- String
+(defn original ^String []
   (let [data {:value "old"} updated (assoc data :value false)] (:value data)))
-(defn structural [flag :- Bool] :- String
+(defn structural ^String [^Bool flag]
   (match (assoc '{:value false} :value flag) {:value true} "yes" {:value false} "no"))
-(defn chained [flag :- Bool] :- Bool
+(defn chained ^Bool [^Bool flag]
   (let [first (assoc {} :value "first") alias first] (:value (assoc alias :value flag))))
-(defn returned [flag :- Bool] :- Bool (:value (assoc (base) :value flag)))
+(defn returned ^Bool [^Bool flag] (:value (assoc (base) :value flag)))
 (defn base [] {:value "old"})
-(defn nested [] :- String (:value (:nested (assoc {} :nested (base)))))
-(defn caught-input [first :- String second :- String] :- String
+(defn nested ^String [] (:value (:nested (assoc {} :nested (base)))))
+(defn caught-input ^String [^String first ^String second]
   (try (assoc (throw first) :value (throw second)) (catch String error error)))
-(defn caught-value [problem :- String] :- String
+(defn caught-value ^String [^String problem]
   (try (assoc {:before "retained"} :value (throw problem)) (catch String error error)))
-(defn shadowed [assoc :- String] :- String assoc)
-(defn main [] :- String (lookup "main"))
+(defn shadowed ^String [^String assoc] assoc)
+(defn main ^String [] (lookup "main"))

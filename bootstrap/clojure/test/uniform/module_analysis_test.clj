@@ -254,7 +254,7 @@
                   (:profile :hosted) (:target :js-ts)
                   (:effects #{:error/raise}) (:capabilities #{})
                   (:safety :safe) (:exports [score]))
-        source [header '(defn score [value :- I64] value)]
+        source [header '(defn score [^I64 value] value)]
         accepted (analysis/parse-module source-path source)
         replace-clause (fn [key clause]
                          (apply list (concat (take 2 header)

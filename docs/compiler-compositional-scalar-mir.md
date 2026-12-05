@@ -79,10 +79,10 @@ The following exact ordinary source was written to
   (:safety :safe)
   (:exports [score]))
 
-(defn add [left :- I64 right :- I64]
+(defn add [^I64 left ^I64 right]
   (+ left right))
 
-(defn score [choose-sum :- Bool left :- I64 right :- I64]
+(defn score [^Bool choose-sum ^I64 left ^I64 right]
   (let [sum (add left right)]
     (if choose-sum
       sum

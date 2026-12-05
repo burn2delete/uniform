@@ -8,7 +8,7 @@
   (:metadata {:doc "Reader fixture"}))
 
 ^{:doc "Entry point"}
-(defn main [name :- String] :- Nil
+(defn ^Nil main [^String name]
   (println "Hello" name))
 
 '(data not call)

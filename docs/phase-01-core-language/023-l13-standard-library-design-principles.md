@@ -247,9 +247,8 @@ contract refined by `L15`.
 For example:
 
 ```clojure
-(defn read-text
-  [fs :- (Capability :fs/read) path :- Path]
-  :- (Result String FsError)
+(defn ^(Result String FsError) read-text
+  [^(Capability :fs/read) fs ^Path path]
   (:effects #{:filesystem/read})
   (:capabilities #{:fs/read}))
 ```

@@ -97,9 +97,8 @@ Incomplete declarations are rejected in safe namespaces.
 Safe Uniform calls wrappers, not raw imports:
 
 ```clojure
-(defn safe-strlen
-  [s :- CString]
-  :- USize
+(defn ^USize safe-strlen
+  [^CString s]
   (:effects #{:ffi/call})
   (:capabilities #{:ffi/c})
   (:safe-wrapper {:foreign strlen

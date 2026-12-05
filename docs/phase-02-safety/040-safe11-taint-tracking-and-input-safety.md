@@ -78,9 +78,8 @@ declares that relation.
 Source APIs mark taint:
 
 ```clojure
-(defn request-param
-  [req :- HttpRequest key :- Keyword]
-  :- (Tainted/UserInput String)
+(defn ^(Tainted/UserInput String) request-param
+  [^HttpRequest req ^Keyword key]
   (:effects #{:io/read})
   ...)
 ```
@@ -96,9 +95,8 @@ until validated or trusted by package policy.
 A validator converts tainted data into a refined value:
 
 ```clojure
-(defn validate-user-id
-  [value :- (Tainted/UserInput String)]
-  :- (Result UserId ValidationError)
+(defn ^(Result UserId ValidationError) validate-user-id
+  [^(Tainted/UserInput String) value]
   (:clears #{Tainted/UserInput}
    :ensures #{:uuid-format}))
 ```

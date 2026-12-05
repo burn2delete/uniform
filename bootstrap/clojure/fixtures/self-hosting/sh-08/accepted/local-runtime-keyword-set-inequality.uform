@@ -6,14 +6,14 @@
 (defn declared []
   '#{:compiler/ir-transform})
 
-(defn same [] :- Bool
+(defn same ^Bool []
   (not= (declared) '#{:compiler/ir-transform}))
 
-(defn different [] :- Bool
+(defn different ^Bool []
   (not= '#{:compiler/ir-transform} '#{:compiler/read-mir}))
 
-(defn reordered [] :- Bool
+(defn reordered ^Bool []
   (not= '#{:read-mir :write-mir} '#{:write-mir :read-mir}))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (not= '#{} '#{:compiler/ir-transform}))

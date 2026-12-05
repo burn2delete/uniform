@@ -3,5 +3,5 @@
   (:effects #{}) (:capabilities #{}) (:safety :safe)
   (:exports [main]))
 
-(defn main [] :- Bool
+(defn main ^Bool []
   (symbol? 'unresolved/data 'unresolved/data))

@@ -64,7 +64,7 @@
                 sh03-extension-records-have-invocations? sh03-source-digest-requests sh03-digest-requests
                 sh03-construct-parsed-source-unit sh03-verify-reader-result]]
     (let [[op function parameters & body] (get table name)
-          names (into [] (remove #{:- 'CompilerDatum}) parameters)]
+          names (mapv #(if (instance? clojure.lang.IObj %) (with-meta % nil) %) parameters)]
       (eval (list* op function names body)))))
 
 (def ^:private policy
