@@ -43,13 +43,12 @@
 (defn- construct [extension]
   (syntax/build (request (source-path extension) "1") (build-operations)))
 (def ^:private uniform-product (delay (construct ".uform")))
-(def ^:private qst-product (delay (construct ".qst")))
 (defn- caught [thunk]
   (try (thunk) ::unexpected-success
        (catch clojure.lang.ExceptionInfo error error)))
 
-(deftest genuine-paired-products-use-the-stage-and-preserve-identity
-  (doseq [[extension product] [[".uform" uniform-product] [".qst" qst-product]]]
+(deftest genuine-uniform-product-uses-the-stage-and-preserves-identity
+  (doseq [[extension product] [[".uform" uniform-product]]]
     (let [path (source-path extension)
           artifact @product
           compatibility (bootstrap/compiler-c3-syntax-source-artifact
@@ -79,7 +78,6 @@
         artifact (syntax/build (request path text) (build-operations))
         stream (:syntax-object-stream artifact)
         generated (first (filter #(= :generated-form (get-in % [:form :kind])) stream))]
-    (is (= text (slurp (source-path ".qst"))))
     (is (= :passed (get-in artifact [:syntax-verification-report :status])))
     (is (= :complete (get-in artifact [:capability-based-proof :status])))
     (is (= 5 (count stream)))
@@ -259,7 +257,7 @@
   (let [path (source-path ".uform")
         selected-path (syntax-source-path)
         valid (syntax-invocation selected-path)
-        wrong-path (syntax-invocation (source-path ".qst"))
+        wrong-path (syntax-invocation (source-path ".uform"))
         wrong-mode (assoc valid :authenticated-envelope-options {:source :pinned})
         wrong-schema (assoc-in valid [:syntax-source-selection :schema]
                                :uniform/sh04-unknown-selection-v1)
@@ -468,7 +466,6 @@
      :view (syntax/reader-artifact-view c2 (invocation) (view-operations))}))
 
 (def ^:private literal-uniform (delay (literal-case ".uform")))
-(def ^:private literal-qst (delay (literal-case ".qst")))
 
 (defn- complete-reader-surface-path []
   (.getCanonicalPath
@@ -485,8 +482,8 @@
         source text (bootstrap/reader-project-context-for-source source)
         nil nil (reader-path) (current-syntax-invocation))})))
 
-(deftest paired-literal-views-preserve-occurrences-identity-and-provenance
-  (doseq [[extension product] [[".uform" literal-uniform] [".qst" literal-qst]]]
+(deftest literal-views-preserve-occurrences-identity-and-provenance
+  (doseq [[extension product] [[".uform" literal-uniform]]]
     (let [{:keys [source reader artifact registry view]} @product
           operations (view-operations) boundary (:uniform-syntax-boundary artifact)
           bindings (get-in view [:registered-literal-projection :bindings])]
@@ -509,14 +506,7 @@
       (is (true? (syntax/current-reader-revision-authentic? view boundary (invocation) operations)))
       (is (= :complete (syntax/verify source artifact (verification-operations))))
       (is (= :development-unadmitted
-             (get-in boundary [:authenticated-envelope :source-rule :admission-status])))))
-  (let [uniform @literal-uniform qst @literal-qst]
-    (is (= (:text uniform) (:text qst)))
-    (is (= (get-in uniform [:artifact :artifact-id]) (get-in qst [:artifact :artifact-id])))
-    (is (= (get-in uniform [:view :registered-literal-projection :projection-id])
-           (get-in qst [:view :registered-literal-projection :projection-id])))
-    (is (not= (get-in uniform [:artifact :uniform-syntax-boundary :authenticated-envelope :provenance-binding-id])
-              (get-in qst [:artifact :uniform-syntax-boundary :authenticated-envelope :provenance-binding-id])))))
+             (get-in boundary [:authenticated-envelope :source-rule :admission-status]))))))
 
 (deftest registered-occurrence-validation-rejects-real-reader-product-substitution
   (let [{:keys [source reader]} @literal-uniform operations (view-operations)
@@ -693,10 +683,9 @@
                       (assembly-operations)))))
 
 (def ^:private assembly-uniform (delay (assembly-case literal-uniform)))
-(def ^:private assembly-qst (delay (assembly-case literal-qst)))
 
 (deftest assembly-products-retain-real-stream-envelope-and-serialization-records
-  (doseq [case [assembly-uniform assembly-qst]]
+  (doseq [case [assembly-uniform]]
     (let [{:keys [source reader report artifact assembly]} @case
           operations (assembly-operations)]
       (is (= assembly

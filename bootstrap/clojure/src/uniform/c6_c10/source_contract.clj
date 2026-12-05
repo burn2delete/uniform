@@ -96,9 +96,9 @@
    {'sh03-read-source-unit {:arity 3 :params ['source-unit 'source-bytes 'reader-policy]}
     'sh03-verify-reader-result {:arity 4 :params ['source-unit 'source-bytes 'reader-policy 'result]}}
    :plan-emitter
-   {:source-content-hash "sha256:57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527"
-    :source-byte-count 128499
-    :source-rule-hash "sha256:64acc2f135aa947398fb74b395f0135517fc5099bf6412b01a26ef1f2f47394f"}
+   {:source-content-hash "sha256:bed30af5342ee323b3e8758a82fb46953bf9d7299ebbb497f38981019192d9a7"
+    :source-byte-count 128337
+    :source-rule-hash "sha256:cb3f349de47be28a381c00a077a73e66df4b6b8337d5e5a0837f00760a8820cd"}
    ;; These pre-existing plan fields are declared labels, not observations of
    ;; the separately required current expression-lowering emitter program.
    :declared-expression-labels

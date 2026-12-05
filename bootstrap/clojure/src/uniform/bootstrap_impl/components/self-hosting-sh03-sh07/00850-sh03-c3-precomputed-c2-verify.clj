@@ -92,9 +92,9 @@
   "bootstrap/uniform/src/uniform/bootstrap/syntax.uform")
 (def sh04-syntax-facade-relative-path
   "bootstrap/uniform/src/uniform/compiler/c3_syntax_object_model.uform")
-(def sh04-syntax-expected-source-byte-count 78643)
+(def sh04-syntax-expected-source-byte-count 81241)
 (def sh04-syntax-expected-source-content-hash
-  "sha256:18328f17ca08998559eb411829f27b09d2344625ddc135f38118c36caedcd07a")
+  "sha256:afcab42f39743e1609657e389ee478a79f8e98cabcc6fe331c2168106e584553")
 (def sh04-syntax-expected-plan-semantic-hash
   "sha256:be302e17f542733b5e0078f451b11ea6b8efa43b9761fb6c4035f9bb527083db")
 (def sh04-syntax-expected-plan-id

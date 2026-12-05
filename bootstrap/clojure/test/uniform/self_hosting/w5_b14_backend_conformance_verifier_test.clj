@@ -305,8 +305,8 @@
             "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.uform"
             "fixtures/w5-b14/accepted/backend-conformance.uform"]
            [accepted-qst-plan 'w5-b14-conformance-request-at
-            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.qst"
-            "fixtures/w5-b14/accepted/backend-conformance.qst"]]]
+            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.uform"
+            "fixtures/w5-b14/accepted/backend-conformance.uform"]]]
     (let [request-value
           (if (= function 'w5-b14-conformance-request)
             (request plan function)
@@ -377,9 +377,9 @@
         (request accepted-uniform-plan 'w5-b14-conformance-request)
         qst-request
         (request-at accepted-qst-plan 'w5-b14-conformance-request-at
-                    "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.qst"
+                    "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.uform"
                     "/checkout-a/bootstrap/uniform/src/uniform/backend/w5_b14_backend_conformance_verifier.uform"
-                    "fixtures/w5-b14/accepted/backend-conformance.qst")
+                    "fixtures/w5-b14/accepted/backend-conformance.uform")
         uniform-result (execute uniform-request)
         qst-result (execute qst-request)]
     (is (= :accepted (:status uniform-result)))
@@ -420,9 +420,9 @@
         (let [base
               (if (= accepted-plan accepted-qst-plan)
                 (request-at accepted-plan 'w5-b14-conformance-request-at
-                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.qst"
+                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-b14/accepted/backend-conformance.uform"
                             "/checkout-a/bootstrap/uniform/src/uniform/backend/w5_b14_backend_conformance_verifier.uform"
-                            "fixtures/w5-b14/accepted/backend-conformance.qst")
+                            "fixtures/w5-b14/accepted/backend-conformance.uform")
                 (request accepted-plan 'w5-b14-conformance-request))
               mutator (symbol function-name)
               invalid (invoke rejected-plan mutator [base])

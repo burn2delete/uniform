@@ -193,7 +193,7 @@
   (let [request (accepted-request
                  accepted-qst-plan
                  'w5-c17-sandboxed-request
-                 "/checkout-a/self-hosting/w5-c17/accepted/plugin-execution.qst")
+                 "/checkout-a/self-hosting/w5-c17/accepted/plugin-execution.uform")
         result (execute request)]
     (is (= :accepted (:status result)))
     (is (str/ends-with?
@@ -232,7 +232,7 @@
                               "/checkout-a/self-hosting/w5-c17/rejected/invalid-plugin-execution.uform")
             qst-request
             (accepted-request rejected-qst-plan function
-                              "/checkout-a/self-hosting/w5-c17/rejected/invalid-plugin-execution.qst")
+                              "/checkout-a/self-hosting/w5-c17/rejected/invalid-plugin-execution.uform")
             uniform-result (execute uniform-request)
             qst-result (execute qst-request)
             diagnostic (first (:diagnostics uniform-result))]

@@ -58,7 +58,7 @@
                 :source "examples/core-app.uform"
                 :expected-output "core-app\nuniform:19:2\n(:ok 19)\n"}
                {:extension ".qst"
-                :source "examples/core-app.qst"
+                :source "examples/core-app.uform"
                 :expected-output "core-app\nuniform:19:2\n(:ok 19)\n"}]]
         (let [output-path
               (str "target/phase-18/release/t06 test output-"

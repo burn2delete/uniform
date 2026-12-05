@@ -329,7 +329,7 @@
   (let [fixture (.getCanonicalPath
                   (io/file "bootstrap/clojure/fixtures/self-hosting/sh-06/current-cohort-unmetered.uform"))
         paired (.getCanonicalPath
-                 (io/file "bootstrap/clojure/fixtures/self-hosting/sh-06/current-cohort-unmetered.qst"))
+                 (io/file "bootstrap/clojure/fixtures/self-hosting/sh-06/current-cohort-unmetered.uform"))
         reader (.getCanonicalPath (io/file "bootstrap/uniform/src/uniform/bootstrap/reader.uform"))
         syntax (.getCanonicalPath (io/file "bootstrap/uniform/src/uniform/bootstrap/syntax.uform"))
         invocation {:reader-source-path b/sh03-reader-source-relative-path

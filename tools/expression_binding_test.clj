@@ -45,7 +45,9 @@
 ;; the legacy/overload implementation remains in 00581.  Do not reintroduce
 ;; the old inline helper or any inherited 00723 source.
 (evaluate "../backends/00640-c-backend-fail.clj"
-          (named? '#{c-backend-canonical-value}))
+          (named? '#{c-backend-canonical-key
+                     c-backend-canonical-key-compare
+                     c-backend-canonical-value}))
 (evaluate "00576-p15-s23-stage2-seed-compile-expr.clj"
           #(and (seq? %) (= 'def (first %))))
 (evaluate "00645-p15-s23-stage2-runtime-artifact-source-relative-path.clj"

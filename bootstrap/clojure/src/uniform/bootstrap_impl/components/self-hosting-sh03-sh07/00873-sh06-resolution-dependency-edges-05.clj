@@ -58,9 +58,9 @@
 ;; Final source/plan pins are filled only after the leaf's semantic matrix is
 ;; stable.  A nil pin is rejected, so an in-progress leaf cannot accidentally
 ;; receive integration credit.
-(def sh06-resolution-expected-source-byte-count 95727)
+(def sh06-resolution-expected-source-byte-count 77209)
 (def sh06-resolution-expected-source-content-hash
-  "sha256:f0583f7151373a36023851d41917a7ae82dddcd9a1412c2ac201c70b69e30d95")
+  "sha256:001ef59741f17b98b37ee5bdb21e698cb1e6e56ce76c5f5fdd5f1fc9a4caeb56")
 (def sh06-resolution-expected-plan-semantic-hash
   "sha256:ba8c292ffe3c703bbc220af0a7121496c134793d1e80a012f6fb0a0d9dc6b6fa")
 (def sh06-resolution-expected-plan-id

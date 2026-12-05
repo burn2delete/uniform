@@ -48,7 +48,7 @@
                     :macro-source-mode :development-current}
         negatives (atom [])]
     (is (str/ends-with? source (str declaration "\n")))
-    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-envelope-contract.qst") :encoding "UTF-8")))
+    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-envelope-contract.uform") :encoding "UTF-8")))
     (is (= :uniform/authenticated-envelope-contract (:artifact values)))
     (is (= 2 (:schema-version values)))
     (is (some vector? (vals values)))

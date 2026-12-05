@@ -1,4 +1,0 @@
-uniform stage0 check passed: uniform.compiler.c11-mir-specification
-uniform stage0 check passed: uniform.compiler.c12-domain-ir-architecture
-uniform stage0 check passed: uniform.compiler.c13-mir-optimization-passes
-uniform stage0 check passed: uniform.compiler.c14-target-lowering-architecture

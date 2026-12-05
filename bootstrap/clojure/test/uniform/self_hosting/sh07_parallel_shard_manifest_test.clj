@@ -147,7 +147,7 @@
    :paths ["language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform"
            "language/compiler/src/uniform/resolution.uform"
            "bootstrap/clojure/fixtures/self-hosting/sh-06/modules/shared-core.uform"
-           "bootstrap/clojure/fixtures/self-hosting/sh-06/modules/shared-core.qst"
+           "bootstrap/clojure/fixtures/self-hosting/sh-06/modules/shared-core.uform"
            "language/compiler/src/uniform/checked_core.uform"
            "bootstrap/clojure/test/uniform/self_hosting/sh07_alias_qualified_reference_test.clj"
            "bootstrap/clojure/fixtures/self-hosting/sh-07-b10"

@@ -61,7 +61,7 @@
 (def ^:private accepted-qst-plan
   (delay
     (compile-fixture
-     "bootstrap/clojure/fixtures/self-hosting/sh-11/accepted/division-bounds-safety.qst")))
+     "bootstrap/clojure/fixtures/self-hosting/sh-11/accepted/division-bounds-safety.uform")))
 
 (def ^:private rejected-uniform-plan
   (delay
@@ -71,7 +71,7 @@
 (def ^:private rejected-qst-plan
   (delay
     (compile-fixture
-     "bootstrap/clojure/fixtures/self-hosting/sh-11/rejected/invalid-division-bounds-safety.qst")))
+     "bootstrap/clojure/fixtures/self-hosting/sh-11/rejected/invalid-division-bounds-safety.uform")))
 
 (defn- prepared-two-integer-c9
   ([] (prepared-two-integer-c9 "/checkout-a/primitive.uform"))

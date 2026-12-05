@@ -257,11 +257,11 @@
  sh05-macro-facade-relative-path
  "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform")
 
-(def sh05-macro-expected-source-byte-count 54374)
+(def sh05-macro-expected-source-byte-count 56488)
 
 (def
  sh05-macro-expected-source-content-hash
- "sha256:a22fbc92dfd4a4b38a352738b34b4337b8721295bf8086c125af9d39ac5de166")
+ "sha256:19fe589efb27228b8788347439381b61c907a7b6a562a2a3ac3f7256ae77e549")
 
 (def
  sh05-macro-expected-plan-semantic-hash

@@ -25,7 +25,7 @@
         source-path (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-literal-cluster.uform")
         source (slurp source-path :encoding "UTF-8")]
     (is (str/ends-with? source (str cluster "\n")))
-    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-literal-cluster.qst") :encoding "UTF-8")))
+    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-literal-cluster.uform") :encoding "UTF-8")))
     (is (= '[sh07-literal-kind? sh07-decimal-digit? sh07-all-decimal-digits? sh07-canonical-signed-integer-string?] names))
     (println {:literal-cluster-phase :current-source-to-core}) (flush)
     (let [artifact (b/sh07-public-core-file-artifact source-path {:reader :development-current})

@@ -31,7 +31,7 @@
    "bootstrap/clojure/test/uniform/development_test_runner.clj"
    "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
    "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.uform"
-   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.qst"
+   "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-private-map-keys.uform"
    "deps.edn"])
 (def dependency-roots
   ["bootstrap/clojure/src" "bootstrap/clojure/test" "bootstrap/clojure/fixtures"

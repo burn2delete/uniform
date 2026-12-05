@@ -13,10 +13,10 @@
 (def p15-s23-c6c10-verifier-function
   'c6-c10-verify-checked-core-template)
 
-(def p15-s23-c6c10-source-byte-count 238746)
+(def p15-s23-c6c10-source-byte-count 141562)
 
 (def p15-s23-c6c10-expected-source-content-hash
-  "sha256:f249884611201fcd1657fe5184331ce2d410cd1b4f5efd63deb0c63b5f7bdba0")
+  "sha256:0299511c26c8b2a191309a4a4358528de397c88551ed98a2aed03d172067b2a5")
 
 ;; Filled from the dedicated canonical encoder below.  These pins are not the
 ;; legacy emitter's pr-str identities and are checked before either exported

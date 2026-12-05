@@ -76,7 +76,7 @@
                                               :source-path syntax}
                     :macro-source-mode :development-current}]
     (is (str/ends-with? source (str declaration "\n")))
-    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-collection-kind.qst") :encoding "UTF-8")))
+    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-collection-kind.uform") :encoding "UTF-8")))
     (is (not (some #{'sh07-collection-kind?} exports)))
     (println {:set-order-phase :current-reader-c5}) (flush)
     (let [resolved (b/compiler-c5-resolution-source-artifact source-path source

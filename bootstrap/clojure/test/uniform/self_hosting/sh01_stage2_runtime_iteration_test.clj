@@ -4451,7 +4451,7 @@
       (is (= :rejected (:status result)))
       (is (= ["C8-UNDECLARED" :function-effect-outside-source-allowance] ((juxt :rule :reason) (first (:diagnostics result))))))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-parameters.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-parameters.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-parameters.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/map-parameter-nonmap-call.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/map-parameter-undeclared-allocation.uform"] @built))))
 
@@ -4598,7 +4598,7 @@
       (is (= ["C8-UNDECLARED" :function-effect-outside-source-allowance]
              ((juxt :rule :reason) (first (:diagnostics effects))))))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-removal.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-removal.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-removal.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/map-removal-undeclared-allocation.uform"] @built))))
 
 (deftest current-uniform-collection-count-fixtures-development-kernel
@@ -4933,8 +4933,8 @@
         bodies (map #(last %) definitions)
         calls (filter #(and (seq? %) (symbol? (first %)) (or (= '= (first %)) (contains? names (first %))))
                       (mapcat #(tree-seq coll? seq %) bodies))]
-    (is (= positive (slurp (io/file root "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/nil-if-join.qst"))))
-    (is (= negative (slurp (io/file root "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/nil-if-join-declared-non-nil.qst"))))
+    (is (= positive (slurp (io/file root "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/nil-if-join.uform"))))
+    (is (= negative (slurp (io/file root "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/nil-if-join-declared-non-nil.uform"))))
     (is (every? #(< (int %) 128) (str positive negative)))
     (is (str/includes? positive reference))
     (is (str/includes? negative (str/replace-first reference "(defn w5-se-canonical-form [mode]"
@@ -5730,7 +5730,7 @@
     (is (= 3 (count @verified)))
     (is (= (vec (mapcat (fn [_] (mapv first checks)) [".uform"])) @executions))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/declared-self-values.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/declared-self-values.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/declared-self-values.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/declared-self-argument.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/declared-self-return.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/declared-self-no-effects.uform"] @built))))
@@ -5963,7 +5963,7 @@
     (is (= 3 (count @verified)))
     (is (= (vec (mapcat (fn [_] (mapv first checks)) [".uform"])) @executions))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-self-values.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-self-values.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-self-values.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/private-self-conflicting-entry.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/private-self-return.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/private-self-no-effects.uform"] @built))))
@@ -6135,7 +6135,7 @@
     (is (= 3 (count @verified)))
     (is (= (vec (mapcat (fn [_] (mapv first checks)) [".uform"])) @executions))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/integral-value-equality.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/integral-value-equality.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/integral-value-equality.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/integral-value-equality-mixed-types.uform"] @built))))
 
 (deftest current-uniform-literal-keyword-set-fixtures-development-kernel
@@ -6735,7 +6735,7 @@
     (is (= 3 (count @verified)))
     (is (= (vec (mapcat (fn [_] (mapv first checks)) [".uform"])) @executions))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/vector-value-equality.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/vector-value-equality.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/vector-value-equality.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/vector-value-equality-numeric-member.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/vector-value-equality-map-domain.uform"] @built))))
 
@@ -6879,7 +6879,7 @@
     (is (= '[main w5-stage-equivalence-modes w5-stage-equivalence-modes
              main w5-stage-equivalence-modes w5-stage-equivalence-modes] @executions))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/module-literal-modes.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/module-literal-modes.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/module-literal-modes.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/module-literal-modes-call-initializer.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/module-literal-modes-missing-allocation.uform"] @built))))
 
@@ -7029,7 +7029,7 @@
       (is (some #(= ["C7-ANNOTATION" :map-get-private-entry-presence-required]
                     ((juxt :rule :reason) %)) diagnostics) (pr-str diagnostics)))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-entry-span.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-entry-span.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/private-entry-span.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/private-entry-span-missing-key.uform"] @built))))
 
 (deftest current-uniform-nil-if-join-authenticated-composition
@@ -7196,7 +7196,7 @@
       (is (some #(= ["C7-TYPE-MISMATCH" :function-result-type-mismatch :uniform.type/keyword nk]
                     ((juxt :rule :reason :expected-type :actual-type) %)) diagnostics) (pr-str diagnostics)))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/nil-if-join.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/nil-if-join.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/nil-if-join.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/nil-if-join-declared-non-nil.uform"] @built))))
 
 (deftest current-uniform-list-if-join-authenticated-composition
@@ -10591,7 +10591,7 @@
       (is (= :rejected (get-in products [:typed :status])))
       (is (some #(= ["C7-ANNOTATION" :map-get-presence-required] ((juxt :rule :reason) %)) (get-in products [:typed :diagnostics]))))
     (is (= ["bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-present-get.uform"
-            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-present-get.qst"
+            "bootstrap/clojure/fixtures/self-hosting/sh-08/accepted/local-runtime-map-present-get.uform"
             "bootstrap/clojure/fixtures/self-hosting/sh-08/rejected/map-get-arity-two.uform"] @built))))
 
 (deftest current-uniform-map-get-authenticated-composition

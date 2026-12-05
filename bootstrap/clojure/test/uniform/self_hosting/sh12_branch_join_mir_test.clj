@@ -33,13 +33,13 @@
   {".uform"
    "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/branch_join_mir.uform"
    ".qst"
-   "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/branch_join_mir.qst"})
+   "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/accepted/branch_join_mir.uform"})
 
 (def ^:private rejected-fixtures
   {".uform"
    "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/rejected/malformed_branch_join_mir.uform"
    ".qst"
-   "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/rejected/malformed_branch_join_mir.qst"})
+   "bootstrap/clojure/fixtures/self-hosting/sh-12/branch-join/rejected/malformed_branch_join_mir.uform"})
 
 (defn- compile-plan
   [relative-path]

@@ -16907,7 +16907,7 @@
     (is (= :complete (:status results)))))
 
 (deftest b2-document-artifact-preserves-qst-source-paths
-  (let [qst-path (fixture "accepted/backend-native-lowering.qst")
+  (let [qst-path (fixture "accepted/backend-native-lowering.uform")
         artifact (bootstrap/b2-document-file-artifact qst-path)
         manifest (:c-backend-manifest artifact)]
     (is (= :uniform/stage0-b2-c-backend-document-artifact
@@ -16926,7 +16926,7 @@
                     :header])))))
 
 (deftest b11-document-artifact-preserves-qst-source-paths
-  (let [qst-path (fixture "accepted/backend-specialized-lowering.qst")
+  (let [qst-path (fixture "accepted/backend-specialized-lowering.uform")
         artifact (bootstrap/b11-document-file-artifact qst-path)
         manifest (:query-backend-manifest artifact)]
     (is (= :uniform/stage0-b11-query-relational-backend-document-artifact
@@ -18192,7 +18192,7 @@
     (is (= :complete (:status results)))))
 
 (deftest b12-document-artifact-preserves-qst-source-paths
-  (let [source-path (fixture "accepted/backend-specialized-lowering.qst")
+  (let [source-path (fixture "accepted/backend-specialized-lowering.uform")
         artifact (bootstrap/b12-document-file-artifact source-path)
         manifest (:mobile-backend-manifest artifact)]
     (is (= :uniform/stage0-b12-mobile-backend-document-artifact
@@ -18329,7 +18329,7 @@
     (is (= :complete (:status results)))))
 
 (deftest b13-document-artifact-preserves-qst-source-paths
-  (let [source-path (fixture "accepted/backend-artifact-emission.qst")
+  (let [source-path (fixture "accepted/backend-artifact-emission.uform")
         artifact (bootstrap/b13-document-file-artifact source-path)]
     (is (= :uniform/stage0-b13-artifact-emission-document-artifact
            (:kind artifact)))
@@ -18348,7 +18348,7 @@
                              [:b13-diagnostic-stream :diagnostics])))))))
 
 (deftest b13-document-rejected-qst-preserves-source-path
-  (let [source-path (fixture "rejected/backend-b13-schema.qst")
+  (let [source-path (fixture "rejected/backend-b13-schema.uform")
         diagnostic (diagnostic-data
                     #(bootstrap/b13-document-file-artifact source-path))]
     (is (= "B13-SCHEMA" (:id diagnostic)))
@@ -18882,7 +18882,7 @@
     (is (= :complete (:status results)))))
 
 (deftest b14-document-artifact-preserves-qst-source-paths
-  (let [source-path (fixture "accepted/backend-test-matrix.qst")
+  (let [source-path (fixture "accepted/backend-test-matrix.uform")
         artifact (bootstrap/b14-document-file-artifact source-path)]
     (is (= :uniform/stage0-b14-backend-conformance-document-artifact
            (:kind artifact)))
@@ -18900,7 +18900,7 @@
                              [:b14-diagnostic-stream :diagnostics])))))))
 
 (deftest b14-document-rejected-qst-preserves-source-path
-  (let [source-path (fixture "rejected/backend-matrix-b14-target.qst")
+  (let [source-path (fixture "rejected/backend-matrix-b14-target.uform")
         diagnostic (diagnostic-data
                     #(bootstrap/b14-document-file-artifact source-path))]
     (is (= "B14-TARGET" (:id diagnostic)))
@@ -23309,12 +23309,10 @@
     (is (true? (:bootstrap-hosted? proof)))
     (is (false? (:full-language-conformance? proof)))
     (is (false? (:self-hosted-conformance-runner? proof)))
-    (is (= 5 (:accepted-count artifact)))
+    (is (= 3 (:accepted-count artifact)))
     (is (= 32 (:rejected-count artifact)))
     (is (= #{"examples/hello.uform"
-             "examples/hello.qst"
              "examples/core-app.uform"
-             "examples/core-app.qst"
              "examples/nontrivial-app.uform"}
            (set (map :fixture (:accepted-test-proofs artifact)))))
     (is (set/subset?
@@ -23561,166 +23559,166 @@
                  (fixture "accepted/surface-syntax.uform"))
         surface-qst-check
         (run-bin "bin/uniform" "check"
-                 (fixture "accepted/surface-syntax.qst"))
+                 (fixture "accepted/surface-syntax.uform"))
         c2-reader-check
         (run-bin "bin/uniform" "check"
                  (fixture "accepted/compiler-c2-reader.uform"))
 	        c2-reader-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c2-reader.qst"))
+	                 (fixture "accepted/compiler-c2-reader.uform"))
 	        c3-syntax-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c3-syntax-object.uform"))
 	        c3-syntax-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c3-syntax-object.qst"))
+	                 (fixture "accepted/compiler-c3-syntax-object.uform"))
 	        c4-macro-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c4-macro-engine.uform"))
 	        c4-macro-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c4-macro-engine.qst"))
+	                 (fixture "accepted/compiler-c4-macro-engine.uform"))
 	        c5-resolution-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c5-name-resolution.uform"))
 	        c5-resolution-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c5-name-resolution.qst"))
+	                 (fixture "accepted/compiler-c5-name-resolution.uform"))
 	        c6-lowering-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c6-core-lowering.uform"))
 	        c6-lowering-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c6-core-lowering.qst"))
+	                 (fixture "accepted/compiler-c6-core-lowering.uform"))
 	        c7-type-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c7-type-checker.uform"))
 	        c7-type-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c7-type-checker.qst"))
+	                 (fixture "accepted/compiler-c7-type-checker.uform"))
 	        c8-effect-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c8-effect-checker.uform"))
 	        c8-effect-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c8-effect-checker.qst"))
+	                 (fixture "accepted/compiler-c8-effect-checker.uform"))
 	        c9-ownership-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c9-ownership-checker.uform"))
 	        c9-ownership-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c9-ownership-checker.qst"))
+	                 (fixture "accepted/compiler-c9-ownership-checker.uform"))
 	        c10-safety-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c10-safety-analysis.uform"))
 	        c10-safety-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c10-safety-analysis.qst"))
+	                 (fixture "accepted/compiler-c10-safety-analysis.uform"))
 	        c11-mir-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c11-mir-spec.uform"))
 	        c11-mir-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c11-mir-spec.qst"))
+	                 (fixture "accepted/compiler-c11-mir-spec.uform"))
 	        c12-domain-ir-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c12-domain-ir.uform"))
 	        c12-domain-ir-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c12-domain-ir.qst"))
+	                 (fixture "accepted/compiler-c12-domain-ir.uform"))
 	        c13-optimization-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c13-optimization.uform"))
 	        c13-optimization-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c13-optimization.qst"))
+	                 (fixture "accepted/compiler-c13-optimization.uform"))
 	        c14-lowering-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c14-lowering.uform"))
 	        c14-lowering-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c14-lowering.qst"))
+	                 (fixture "accepted/compiler-c14-lowering.uform"))
 	        c15-diagnostics-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c15-diagnostics.uform"))
 	        c15-diagnostics-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c15-diagnostics.qst"))
+	                 (fixture "accepted/compiler-c15-diagnostics.uform"))
 	        c16-incremental-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c16-incremental.uform"))
 	        c16-incremental-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c16-incremental.qst"))
+	                 (fixture "accepted/compiler-c16-incremental.uform"))
 	        c17-plugin-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c17-plugin.uform"))
 	        c17-plugin-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c17-plugin.qst"))
+	                 (fixture "accepted/compiler-c17-plugin.uform"))
 	        c18-verification-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/compiler-c18-verification.uform"))
 	        c18-verification-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/compiler-c18-verification.qst"))
+	                 (fixture "accepted/compiler-c18-verification.uform"))
 	        backend-interface-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/backend-interface.uform"))
 	        backend-interface-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/backend-interface.qst"))
+	                 (fixture "accepted/backend-interface.uform"))
 	        backend-native-lowering-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/backend-native-lowering.uform"))
 	        backend-native-lowering-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/backend-native-lowering.qst"))
+	                 (fixture "accepted/backend-native-lowering.uform"))
 	        backend-hosted-lowering-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/backend-hosted-lowering.uform"))
 	        backend-hosted-lowering-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/backend-hosted-lowering.qst"))
+	                 (fixture "accepted/backend-hosted-lowering.uform"))
 	        backend-specialized-lowering-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/backend-specialized-lowering.uform"))
 	        backend-specialized-lowering-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/backend-specialized-lowering.qst"))
+	                 (fixture "accepted/backend-specialized-lowering.uform"))
 	        backend-artifact-emission-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/backend-artifact-emission.uform"))
 	        backend-artifact-emission-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/backend-artifact-emission.qst"))
+	                 (fixture "accepted/backend-artifact-emission.uform"))
 	        namespace-module-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/namespace-module.uform"))
 	        namespace-module-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/namespace-module.qst"))
+	                 (fixture "accepted/namespace-module.uform"))
 	        macro-expansion-check
 	        (run-bin "bin/uniform" "check"
 	                 (fixture "accepted/macro-expansion.uform"))
 	        macro-expansion-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "accepted/macro-expansion.qst"))
+	                 (fixture "accepted/macro-expansion.uform"))
 	        proof-result (run-bin "bin/uniform" "p18-t06-final-release")
 	        sbom-result (run-bin "bin/uniform" "p18-t06-sbom")
 	        signing-result (run-bin "bin/uniform" "p18-t06-signing")
         malformed-qst-check
         (run-bin "bin/uniform" "check"
-                 (fixture "rejected/malformed.qst"))
+                 (fixture "rejected/malformed.uform"))
         c2-map-qst-check
         (run-bin "bin/uniform" "check"
-                 (fixture "rejected/compiler-c2-map.qst"))
+                 (fixture "rejected/compiler-c2-map.uform"))
         c2-string-qst-check
         (run-bin "bin/uniform" "check"
-                 (fixture "rejected/compiler-c2-string.qst"))
+                 (fixture "rejected/compiler-c2-string.uform"))
 	        c2-extension-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/compiler-c2-extension.qst"))
+	                 (fixture "rejected/compiler-c2-extension.uform"))
 	        c3-rejected-qst-checks
 	        (mapv
 	         (fn [[fixture-name expected-diagnostic]]
@@ -24414,37 +24412,37 @@
 	                 (fixture "rejected/ambiguous-alias.uform"))
 	        ambiguous-alias-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/ambiguous-alias.qst"))
+	                 (fixture "rejected/ambiguous-alias.uform"))
 	        unknown-alias-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/unknown-alias.qst"))
+	                 (fixture "rejected/unknown-alias.uform"))
 	        private-import-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/private-import.qst"))
+	                 (fixture "rejected/private-import.uform"))
 	        module-missing-capability-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/module-missing-capability.qst"))
+	                 (fixture "rejected/module-missing-capability.uform"))
 	        macro-build-effect-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-build-effect.qst"))
+	                 (fixture "rejected/macro-build-effect.uform"))
 	        macro-depth-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-depth.qst"))
+	                 (fixture "rejected/macro-depth.uform"))
 	        macro-generated-profile-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-generated-profile.qst"))
+	                 (fixture "rejected/macro-generated-profile.uform"))
 	        macro-generated-unsafe-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-generated-unsafe.qst"))
+	                 (fixture "rejected/macro-generated-unsafe.uform"))
 	        macro-hygiene-capture-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-hygiene-capture.qst"))
+	                 (fixture "rejected/macro-hygiene-capture.uform"))
 	        macro-not-syntax-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-not-syntax.qst"))
+	                 (fixture "rejected/macro-not-syntax.uform"))
 	        macro-provenance-qst-check
 	        (run-bin "bin/uniform" "check"
-	                 (fixture "rejected/macro-provenance.qst"))
+	                 (fixture "rejected/macro-provenance.uform"))
 	        invalid-compile
 	        (run-bin "bin/uniform" "compile"
 	                 (fixture "rejected/core-app-backend-release.uform")
@@ -25441,7 +25439,7 @@
   (bootstrap/p18-t02-write-packaged-jvm-cli-artifacts!)
   (bootstrap/p18-t06-write-final-release-artifacts!)
   (let [accepted-uniform (fixture "accepted/surface-syntax.uform")
-        accepted-qst (fixture "accepted/surface-syntax.qst")
+        accepted-qst (fixture "accepted/surface-syntax.uform")
         clojure-uniform-check (run-bin "clojure" "-M:uniform" "check"
                                        accepted-uniform)
         clojure-qst-check (run-bin "clojure" "-M:uniform" "check"
@@ -25526,7 +25524,7 @@
   (bootstrap/p18-t02-write-packaged-jvm-cli-artifacts!)
   (bootstrap/p18-t06-write-final-release-artifacts!)
   (let [accepted-uniform (fixture "accepted/core-semantics.uform")
-        accepted-qst (fixture "accepted/core-semantics.qst")
+        accepted-qst (fixture "accepted/core-semantics.uform")
         clojure-uniform-check (run-bin "clojure" "-M:uniform" "check"
                                        accepted-uniform)
         clojure-qst-check (run-bin "clojure" "-M:uniform" "check"
@@ -25614,7 +25612,7 @@
   (let [accepted-uniform
         (fixture "accepted/runtime-selection-no-runtime.uform")
         accepted-qst
-        (fixture "accepted/runtime-selection-no-runtime.qst")
+        (fixture "accepted/runtime-selection-no-runtime.uform")
         uniform-artifact
         (bootstrap/runtime-selection-file-artifact accepted-uniform)
         qst-artifact
@@ -25658,7 +25656,7 @@
          runtime-selection-rejected-fixtures)]
     (is (= "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
            (get-in uniform-artifact [:module :source-path])))
-    (is (= "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.qst"
+    (is (= "bootstrap/clojure/fixtures/accepted/runtime-selection-no-runtime.uform"
            (get-in qst-artifact [:module :source-path])))
     (is (= :uniform/stage0-runtime-selection-artifact
            (:kind uniform-artifact)
@@ -25717,7 +25715,7 @@
   (let [accepted-uniform
         (fixture "accepted/runtime-managed-host.uform")
         accepted-qst
-        (fixture "accepted/runtime-managed-host.qst")
+        (fixture "accepted/runtime-managed-host.uform")
         uniform-artifact
         (bootstrap/managed-runtime-file-artifact accepted-uniform)
         qst-artifact
@@ -25761,7 +25759,7 @@
          managed-runtime-rejected-fixtures)]
     (is (= "bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
            (get-in uniform-artifact [:module :source-path])))
-    (is (= "bootstrap/clojure/fixtures/accepted/runtime-managed-host.qst"
+    (is (= "bootstrap/clojure/fixtures/accepted/runtime-managed-host.uform"
            (get-in qst-artifact [:module :source-path])))
     (is (= :uniform/stage0-managed-runtime-artifact
            (:kind uniform-artifact)
@@ -26356,7 +26354,7 @@
   (let [accepted-uniform
         (fixture "accepted/backend-conformance-test-plan.uform")
         accepted-qst
-        (fixture "accepted/backend-conformance-test-plan.qst")
+        (fixture "accepted/backend-conformance-test-plan.uform")
         clojure-uniform-check (run-bin "clojure" "-M:uniform" "check"
                                        accepted-uniform)
         clojure-qst-check (run-bin "clojure" "-M:uniform" "check"
@@ -26979,8 +26977,8 @@
         outputs (mapv #(str "target/public-c-" nonce "-" %)
                       ["hello-uniform" "hello-qst"
                        "core-uniform" "core-qst"])
-        sources ["examples/hello.uform" "examples/hello.qst"
-                 "examples/core-app.uform" "examples/core-app.qst"]]
+        sources ["examples/hello.uform" "examples/hello.uform"
+                 "examples/core-app.uform" "examples/core-app.uform"]]
     (try
       (let [runs (mapv (fn [source output]
                          (let [compile-runner (if (= source
@@ -27027,7 +27025,7 @@
           (is (= (get uniform field) (get qst field)) field))
         (is (= "examples/hello.uform"
                (get-in uniform [:provenance :source :path])))
-        (is (= "examples/hello.qst"
+        (is (= "examples/hello.uform"
                (get-in qst [:provenance :source :path])))
         (is (= ".uform"
                (get-in uniform [:provenance :source :extension])))
@@ -35792,7 +35790,7 @@
   "bootstrap/clojure/fixtures/accepted/p15-s23-b3-llvm-arm64-macos.uform")
 
 (def ^:private authenticated-llvm-accepted-qst-path
-  "bootstrap/clojure/fixtures/accepted/p15-s23-b3-llvm-arm64-macos.qst")
+  "bootstrap/clojure/fixtures/accepted/p15-s23-b3-llvm-arm64-macos.uform")
 
 (def ^:private authenticated-llvm-live-source
   (slurp authenticated-llvm-accepted-uniform-path))
@@ -35801,7 +35799,7 @@
   "bootstrap/clojure/fixtures/rejected/p15-s23-b3-llvm-declared-target.uform")
 
 (def ^:private authenticated-llvm-rejected-qst-path
-  "bootstrap/clojure/fixtures/rejected/p15-s23-b3-llvm-declared-target.qst")
+  "bootstrap/clojure/fixtures/rejected/p15-s23-b3-llvm-declared-target.uform")
 
 (def ^:private authenticated-llvm-rejected-source
   (slurp authenticated-llvm-rejected-uniform-path))

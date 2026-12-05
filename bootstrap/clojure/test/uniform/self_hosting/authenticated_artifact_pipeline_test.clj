@@ -73,8 +73,7 @@
     {:inputs inputs :prefix prefix}))
 
 (defn- selected-owner-prefix! []
-  (assert (contains? #{"bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"
-                       "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"}
+  (assert (contains? #{"bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"}
                      *owner-population-source*))
   (owner-prefix! *owner-population-source*))
 
@@ -141,7 +140,7 @@
 (defn- foreign-owner-cache-control! []
   (let [{:keys [inputs prefix]} (selected-owner-prefix!)
         foreign (owner-prefix! (if (.endsWith ^String *owner-population-source* ".qst")
-                                 "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-reader-quote.qst"
+                                 "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-reader-quote.uform"
                                  "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-reader-quote.uform"))
         source (first prefix)
         cache-var (pipeline-function 'stage-cache)
@@ -197,19 +196,19 @@
 (deftest real-owner-uniform-foreign-parent-cache-is-rebuilt (foreign-owner-cache-control!))
 
 (deftest real-owner-qst-prefix-passes-fresh-replay
-  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"]
+  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"]
     (owner-prefix-replay!)))
 (deftest real-owner-qst-missing-parent-is-rejected
-  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"]
+  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"]
     (parent-mutation-controls! :missing)))
 (deftest real-owner-qst-wrong-stage-parent-is-rejected
-  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"]
+  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"]
     (parent-mutation-controls! :wrong-stage)))
 (deftest real-owner-qst-facade-domain-parent-is-rejected
-  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"]
+  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"]
     (parent-mutation-controls! :facade-domain)))
 (deftest real-owner-qst-foreign-parent-cache-is-rebuilt
-  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.qst"]
+  (binding [*owner-population-source* "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-exact-keys.uform"]
     (foreign-owner-cache-control!)))
 
 (deftest governing-contracts-resolve-to-the-canonical-inventory

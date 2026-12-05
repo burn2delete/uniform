@@ -1,4 +1,0 @@
-PASS accepted backend-native-lowering.uform :: uniform stage0 check passed: backend.native-lowering
-PASS accepted backend-native-lowering.qst :: uniform stage0 check passed: backend.native-lowering
-PASS rejected backend-b2-abi.uform B2-ABI
-PASS rejected backend-b2-abi.qst B2-ABI

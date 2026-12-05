@@ -669,7 +669,7 @@
     (is (some #(= "C5-UNRESOLVED" (:rule %)) (:diagnostics rejected)))
     ;; Both spellings also execute in the before/after artifact parity evidence.
     (is (= (slurp source :encoding "UTF-8")
-           (slurp (.getCanonicalPath (io/file "bootstrap/clojure/fixtures/self-hosting/sh-06/current-cohort-unmetered.qst"))
+           (slurp (.getCanonicalPath (io/file "bootstrap/clojure/fixtures/self-hosting/sh-06/current-cohort-unmetered.uform"))
                   :encoding "UTF-8")))))
 
 (deftest source-identities-and-pinned-admission-remain-distinct

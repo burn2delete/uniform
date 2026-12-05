@@ -42,7 +42,7 @@
                     :macro-source-mode :development-current}
         negatives (atom [])]
     (is (str/ends-with? source (str declaration "\n")))
-    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-reader-quote.qst") :encoding "UTF-8")))
+    (is (= source (slurp (path "bootstrap/clojure/fixtures/self-hosting/sh-07/compiler-reader-quote.uform") :encoding "UTF-8")))
     (is (some #{'read-source-form-records} exports))
     (is (str/includes? source "(:exports [read-source-form-records])"))
     (println {:reader-quote-phase :current-reader-c5}) (flush)

@@ -231,7 +231,7 @@
                                  (:reader-expansion-origins (expansion-facts node)))))
         (is (= :failed (:status (proof (matched-facts (changed-history plain) text))))))
       (let [source (.getCanonicalPath
-                     (io/file "bootstrap/clojure/fixtures/self-hosting/sh-04/current-reader-lossless.qst"))
+                     (io/file "bootstrap/clojure/fixtures/self-hosting/sh-04/current-reader-lossless.uform"))
             ratio (construct source (slurp source :encoding "UTF-8"))]
         ;; Completes the previously unexecuted .qst ratio handoff only.
         (is (= :complete (:status (proof ratio))))

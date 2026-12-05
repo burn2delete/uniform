@@ -1,3 +1,0 @@
-uniform stage0 check passed: uniform.compiler.c16-incremental-compilation-design
-uniform stage0 check passed: uniform.compiler.c17-compiler-plugin-pass-api
-uniform stage0 check passed: uniform.compiler.c18-compiler-verification-pass-correctness

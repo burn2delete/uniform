@@ -261,7 +261,7 @@
     (is (= :checked-core (:stage binding)))
     (is (= "bootstrap/clojure/fixtures/self-hosting/sh-07-b15/rejected/keyword-lookup-zero-arity.uform"
            (:uniform-path binding)))
-    (is (= "bootstrap/clojure/fixtures/self-hosting/sh-07-b15/rejected/keyword-lookup-zero-arity.qst"
+    (is (= "bootstrap/clojure/fixtures/self-hosting/sh-07-b15/rejected/keyword-lookup-zero-arity.uform"
            (:qst-path binding)))
     (is (re-matches #"sha256:[0-9a-f]{64}" (:fixture-sha256 binding)))
     (is (pos? (:fixture-bytes binding)))

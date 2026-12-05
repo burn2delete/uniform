@@ -222,7 +222,7 @@
   (doseq [[plan function source-path]
           [[accepted-uniform-plan 'w5-pipeline-verification-request nil]
            [accepted-qst-plan 'w5-pipeline-verification-request-at
-            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.qst"]]]
+            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.uform"]]]
     (let [request-value
           (if (= function 'w5-pipeline-verification-request)
             (request plan function)
@@ -272,7 +272,7 @@
         qst-result
         (verify (request-at accepted-qst-plan
                             'w5-pipeline-verification-request-at
-                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.qst"))]
+                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.uform"))]
     (is (= :accepted (:status uniform-result)))
     (is (= :accepted (:status qst-result)))
     (is (str/ends-with? (get-in uniform-result
@@ -292,7 +292,7 @@
               (if (= accepted-plan accepted-qst-plan)
                 (request-at accepted-plan
                             'w5-pipeline-verification-request-at
-                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.qst")
+                            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.uform")
                 (request accepted-plan 'w5-pipeline-verification-request))
               invalid (invoke rejected-plan function [base])
               result (verify invalid)
@@ -359,7 +359,7 @@
   (doseq [[accepted-plan rejected-plan source-path]
           [[accepted-uniform-plan rejected-uniform-plan nil]
            [accepted-qst-plan rejected-qst-plan
-            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.qst"]]]
+            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.uform"]]]
     (let [base (if source-path
                  (request-at accepted-plan
                              'w5-pipeline-verification-request-at source-path)
@@ -428,7 +428,7 @@
   (doseq [[accepted-plan rejected-plan source-path]
           [[accepted-uniform-plan rejected-uniform-plan nil]
            [accepted-qst-plan rejected-qst-plan
-            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.qst"]]]
+            "/checkout-a/bootstrap/clojure/fixtures/self-hosting/w5-pipeline/accepted/pipeline-verification.uform"]]]
     (let [base (if source-path
                  (request-at accepted-plan
                              'w5-pipeline-verification-request-at source-path)

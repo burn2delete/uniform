@@ -15,11 +15,11 @@ exercised with compiler source at `1c2ec05e5`.
 
 | Capability | Command and observable result |
 | --- | --- |
-| Run a hosted hello program | `clojure -M:uniform run examples/hello.uform` and the same command with `examples/hello.qst` each print `Hello Uniform`. |
-| Run a hosted app with local calls, collections, and a branch | `clojure -M:uniform run examples/core-app.uform` prints `core-app`, `uniform:19:2`, and `(:ok 19)` on separate lines. `clojure -M:uniform run-compiled examples/core-app.qst` prints the same lines through the bootstrap instruction-plan executor. |
+| Run a hosted hello program | `clojure -M:uniform run examples/hello.uform` prints `Hello Uniform`. |
+| Run a hosted app with local calls, collections, and a branch | `clojure -M:uniform run examples/core-app.uform` prints `core-app`, `uniform:19:2`, and `(:ok 19)` on separate lines. `clojure -M:uniform run-compiled examples/core-app.uform` prints the same lines through the bootstrap instruction-plan executor. |
 | Reject an invalid hosted program | `clojure -M:uniform run bootstrap/clojure/fixtures/rejected/core-app-function-arity.uform` exits 1 with `L2-FUNCTION-ARITY` for a call with too few arguments. |
 | Emit and run a C executable | `clojure -M:uniform compile examples/hello.uform --target c --lowering runtime-derived -o target/hello-c` uses the host C toolchain. `./target/hello-c` prints `Hello Uniform`. Compiling `examples/core-app.uform` through the same route with a fresh output path exits 1 with `B2-UNSUPPORTED`. |
-| Emit and run a JVM JAR | `clojure -M:uniform compile examples/hello.qst --target jvm --lowering runtime-derived -o target/hello-jvm` emits `program.jar` with class files, a manifest, a source map, and provenance. `java -jar target/hello-jvm/program.jar` prints `Hello Uniform`. |
+| Emit and run a JVM JAR | `clojure -M:uniform compile examples/hello.uform --target jvm --lowering runtime-derived -o target/hello-jvm` emits `program.jar` with class files, a manifest, a source map, and provenance. `java -jar target/hello-jvm/program.jar` prints `Hello Uniform`. |
 | Compile and call a checked JavaScript export | `bin/uniform compile examples/checked-js/acceptance.uform --target js -o target/acceptance-js` emits `program.mjs` and five companion files in a fresh directory. The [Node calls in the checked JavaScript guide](compiler-checked-js-modules.md#execute-the-exported-functions) print `10`, `7`, and `18014398509481987`. The [public CLI acceptance record](compiler-public-js-cli-receipt.edn) captured `C7-TYPE-MISMATCH` for a Boolean passed to an I64 parameter and `C8-UNDECLARED` when the source omitted `:error/raise`. |
 
 The explicit runtime-derived C and JVM routes use the Stage2 plan emitter and
@@ -38,7 +38,10 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    on `49eb3c580` reached verified Core for `:authenticated-envelope` and
    stopped at function typing with `C7-VERIFY` and
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
-   revision. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
+   revision. On current `.uform` source (`main`), a live `:compiler-probe` run
+   cleared `:current-emitter`, accepted `:authenticated-envelope` through
+   `:type-verification`, and began `:bootstrap-reader` before the multi-module
+   run was stopped prior to full 6-component completion. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the
    required source through checked effects, ownership, safety, MIR, and native
@@ -51,7 +54,7 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    [P15 seed-retirement proof](artifacts/phase-15/bootstrap/p15-s23-final-seed-retirement-proof.edn)
    remains incomplete. The [Phase 18 release requirements](phase-18-binary-distribution-and-seedless-release/README.md#phase-completion-standard)
    call for the rebuilt `uniform` executable to check, run, and compile the
-   core app in both source extensions, reject invalid source with stable
+   core app using `.uform`, reject invalid source with stable
    diagnostics, and carry reproducibility, provenance, SBOM, and signing
    records.
 

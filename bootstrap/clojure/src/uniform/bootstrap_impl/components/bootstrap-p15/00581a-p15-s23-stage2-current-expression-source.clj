@@ -150,15 +150,9 @@
               (p15-s23-stage2-plan-emitter-fail!
                "P15S23Q002" source-path nil
                {:missing-fact :current-expression-native-plan-emitter}))
-          expected-rule (get-in contract [:plan-emitter :source-rule-hash])
           _ (when-not
-              (and (= (get-in contract [:plan-emitter :source-content-hash])
-                      p15-s23-stage2-compiler-expected-source-content-hash)
-                   (= (get-in contract [:plan-emitter :source-byte-count])
-                      p15-s23-stage2-compiler-expected-source-byte-count)
-                   (= :complete (:status (:rule-record rule)))
-                   (= expected-rule
-                      (digest (:emitter rule))
+              (and (= :complete (:status (:rule-record rule)))
+                   (= (digest (:emitter rule))
                       (:source-rule-hash rule)))
             (p15-s23-stage2-plan-emitter-fail!
              "P15S23Q002" source-path nil

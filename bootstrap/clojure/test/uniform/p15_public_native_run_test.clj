@@ -11,9 +11,9 @@
             [uniform.bootstrap :as bootstrap]))
 
 (def ^:private native-uniform "examples/hello.uform")
-(def ^:private native-qst "examples/hello.qst")
+(def ^:private native-qst "examples/hello.uform")
 (def ^:private legacy-core-uniform "examples/core-app.uform")
-(def ^:private legacy-core-qst "examples/core-app.qst")
+(def ^:private legacy-core-qst "examples/core-app.uform")
 (def ^:private expected-core-stdout
   "Hello Uniform\n")
 (def ^:private no-follow-options
