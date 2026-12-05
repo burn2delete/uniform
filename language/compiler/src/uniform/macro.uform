@@ -84,8 +84,26 @@
                    :hygiene-context :origin-chain :facts :remediation]
    :stops [:macro-expansion :name-resolution :analysis]})
 
-(defn sh05-exact-keys? [value expected]
-  (exact-keyword-keys? value expected))
+(defn sh05-optional-map-datum [value :- CompilerDatum key :- Keyword]
+  (if (= :map (native-value-kind value))
+    (native-map-datum value key)
+    (native-first-datum [nil])))
+
+(defn sh05-first-vector-datum [value :- CompilerDatum]
+  (if (= :vector (native-value-kind value))
+    (if (= (native-collection-count value) 0)
+      (native-first-datum [nil])
+      (native-vector-datum value 0))
+    (native-first-datum [nil])))
+
+(defn sh05-second-vector-datum [value :- CompilerDatum]
+  (if (= :vector (native-value-kind value))
+    (if (= (native-collection-count value) 0)
+      (native-first-datum [nil])
+      (if (= (native-collection-count value) 1)
+        (native-first-datum [nil])
+        (native-vector-datum value 1)))
+    (native-first-datum [nil])))
 
 (defn sh05-vector-contains? [values value]
   (loop [remaining (native-list-prepend-vector
@@ -112,7 +130,7 @@
                     (native-rest-list [])
                     (native-traversal-items requested))]
     (if (= (native-collection-count remaining) 0)
-      nil
+      (native-first-datum [nil])
       (if (sh05-vector-contains? available (native-first-datum remaining))
         (recur (native-rest-list remaining))
         (native-first-datum remaining)))))
@@ -131,68 +149,74 @@
        #{:artifact :schema-version :call :context :policy :provenance
          :reader-binding :reader-source-revision
          :reader-semantic-binding-id :source-revision-id})
-    (if (exact-keyword-keys?
-         (get request :call)
-         #{:macro-name :macro-version :call-site-syntax-id
-           :definition-syntax-id :name-syntax-id
-           :parameter-vector-syntax-id :body-syntax-ids
-           :semantic-call-span :metadata :hygiene :origin-chain
-           :call-site-span :definition-span})
+    (let [call (sh05-optional-map-datum request :call)]
       (if (exact-keyword-keys?
-           (get request :context)
-           #{:phase :profile :target :macro-environment-id
-             :build-policy-id :trace-replay-id})
+           call
+           #{:macro-name :macro-version :call-site-syntax-id
+             :definition-syntax-id :name-syntax-id
+             :parameter-vector-syntax-id :body-syntax-ids
+             :semantic-call-span :metadata :hygiene :origin-chain
+             :call-site-span :definition-span})
         (if (exact-keyword-keys?
-             (get request :policy)
-             #{:macro-return-kind :requested-build-effects :declared-build-effects
-               :granted-build-effects :requested-capabilities
-               :granted-capabilities :hidden-captures :capture-policy
-               :generated-unsafe? :unsafe-declared? :allowed-profiles
-               :generated-profile :recorded-trace-replay-id})
+             (sh05-optional-map-datum request :context)
+             #{:phase :profile :target :macro-environment-id
+               :build-policy-id :trace-replay-id})
           (if (exact-keyword-keys?
-               (get request :provenance) #{:actual-source-path})
+               (sh05-optional-map-datum request :policy)
+               #{:macro-return-kind :requested-build-effects :declared-build-effects
+                 :granted-build-effects :requested-capabilities
+                 :granted-capabilities :hidden-captures :capture-policy
+                 :generated-unsafe? :unsafe-declared? :allowed-profiles
+                 :generated-profile :recorded-trace-replay-id})
             (if (exact-keyword-keys?
-                 (get (get request :call) :hygiene)
-                 #{:marks :lexical-scopes})
+                 (sh05-optional-map-datum request :provenance)
+                 #{:actual-source-path})
               (if (exact-keyword-keys?
-                   (get request :reader-binding)
-                   #{:artifact :schema-version :semantic-source-id
-                     :semantic-binding-id :source-bytes-hash
-                     :reader-options :token-stream-id :form-tree-id
-                     :syntax-seed-stream-id :literal-records-id
-                     :deferment-records-id :extension-records-id
+                   (sh05-optional-map-datum call :hygiene)
+                   #{:marks :lexical-scopes})
+                (if (exact-keyword-keys?
+                     (sh05-optional-map-datum request :reader-binding)
+                     #{:artifact :schema-version :semantic-source-id
+                       :semantic-binding-id :source-bytes-hash
+                       :reader-options :token-stream-id :form-tree-id
+                       :syntax-seed-stream-id :literal-records-id
+                       :deferment-records-id :extension-records-id
+                       :reader-result-id :c2-artifact-id
+                       :authenticated-envelope-id :source-revision-id})
+                  (exact-keyword-keys?
+                   (sh05-optional-map-datum request :reader-source-revision)
+                   #{:artifact :schema-version :revision-id :owner
+                     :source-language :logical-source-path
+                     :source-content-hash :source-byte-count
+                     :plan-semantic-hash :functions-semantic-hash
+                     :entry-function :entry-semantic-hash
+                     :verifier-function :verifier-semantic-hash
                      :reader-result-id :c2-artifact-id
-                     :authenticated-envelope-id :source-revision-id})
-                (exact-keyword-keys?
-                 (get request :reader-source-revision)
-                 #{:artifact :schema-version :revision-id :owner
-                   :source-language :logical-source-path
-                   :source-content-hash :source-byte-count
-                   :plan-semantic-hash :functions-semantic-hash
-                   :entry-function :entry-semantic-hash
-                   :verifier-function :verifier-semantic-hash
-                   :reader-result-id :c2-artifact-id
-                   :authenticated-envelope-id :semantic-binding-id})
+                     :authenticated-envelope-id :semantic-binding-id})
+                  false)
                 false)
               false)
             false)
           false)
-        false)
-      false)
+        false))
     false))
 
 (defn sh05-request-shape? [request]
-  (if (map? request)
+  (if (= :map (native-value-kind request))
     (if (sh05-request-exact? request)
-    (if (= (get request :artifact)
-           :uniform/sh05-authenticated-c3-macro-request)
-      (if (= (get request :schema-version) 1)
-        (if (map? (get request :call))
-          (if (map? (get request :context))
-            (if (map? (get request :policy))
-              (if (map? (get request :provenance))
-                (if (map? (get request :reader-binding))
-                  (map? (get request :reader-source-revision))
+      (if (native-data-equal?
+           (sh05-optional-map-datum request :artifact)
+           (native-first-datum [:uniform/sh05-authenticated-c3-macro-request]))
+        (if (native-data-equal?
+             (sh05-optional-map-datum request :schema-version)
+             (native-first-datum [1]))
+          (if (= :map (native-value-kind (sh05-optional-map-datum request :call)))
+            (if (= :map (native-value-kind (sh05-optional-map-datum request :context)))
+              (if (= :map (native-value-kind (sh05-optional-map-datum request :policy)))
+                (if (= :map (native-value-kind (sh05-optional-map-datum request :provenance)))
+                  (if (= :map (native-value-kind (sh05-optional-map-datum request :reader-binding)))
+                    (= :map (native-value-kind (sh05-optional-map-datum request :reader-source-revision)))
+                    false)
                   false)
                 false)
               false)
@@ -200,11 +224,10 @@
           false)
         false)
       false)
-    false)
     false))
 
 (defn sh05-id-vector? [values]
-  (if (vector? values)
+  (if (= :vector (native-value-kind values))
     (loop [remaining (native-list-prepend-vector
                       (native-rest-list [])
                       (native-traversal-items values))]
@@ -216,50 +239,35 @@
     false))
 
 (defn sh05-request-validation-fields? [request]
-  (let [call (get request :call)
-        context (get request :context)
-        policy (get request :policy)]
-    (if (symbol? (get call :macro-name))
-      (if (string? (get call :macro-version))
-        (if (map? (get call :metadata))
-          (if (map? (get call :hygiene))
-            (if (vector? (get (get call :hygiene) :marks))
-              (if (vector? (get (get call :hygiene) :lexical-scopes))
-                (if (vector? (get call :origin-chain))
-                  (if (keyword? (get context :phase))
-                    (if (keyword? (get context :profile))
-                      (if (keyword? (get context :target))
-                        (if (vector? (get policy :requested-build-effects))
-                          (if (vector? (get policy :declared-build-effects))
-                          (if (vector? (get policy :granted-build-effects))
-                            (if (vector?
-                                 (get policy :requested-capabilities))
-                              (if (vector?
-                                   (get policy :granted-capabilities))
-                                (if (vector? (get policy :hidden-captures))
-                                  (if (vector?
-                                       (get policy :allowed-profiles))
-                                    (if (keyword?
-                                         (get policy :capture-policy))
-                                      (if (keyword?
-                                           (get policy :macro-return-kind))
-                                        (if (contains?
-                                             #{true false}
-                                             (get policy
-                                                  :generated-unsafe?))
-                                          (if (contains?
-                                               #{true false}
-                                               (get policy
-                                                    :unsafe-declared?))
-                                            (if (keyword?
-                                                 (get policy
-                                                      :generated-profile))
-                                              (if (string?
-                                                   (get context
-                                                        :trace-replay-id))
-                                                (string?
-                                                 (get policy
-                                                      :recorded-trace-replay-id))
+  (let [call (sh05-optional-map-datum request :call)
+        hygiene (sh05-optional-map-datum call :hygiene)
+        context (sh05-optional-map-datum request :context)
+        policy (sh05-optional-map-datum request :policy)]
+    (if (= :symbol (native-value-kind (sh05-optional-map-datum call :macro-name)))
+      (if (= :string (native-value-kind (sh05-optional-map-datum call :macro-version)))
+        (if (= :map (native-value-kind (sh05-optional-map-datum call :metadata)))
+          (if (= :map (native-value-kind hygiene))
+            (if (= :vector (native-value-kind (sh05-optional-map-datum hygiene :marks)))
+              (if (= :vector (native-value-kind (sh05-optional-map-datum hygiene :lexical-scopes)))
+                (if (= :vector (native-value-kind (sh05-optional-map-datum call :origin-chain)))
+                  (if (= :keyword (native-value-kind (sh05-optional-map-datum context :phase)))
+                    (if (= :keyword (native-value-kind (sh05-optional-map-datum context :profile)))
+                      (if (= :keyword (native-value-kind (sh05-optional-map-datum context :target)))
+                        (if (= :vector (native-value-kind (sh05-optional-map-datum policy :requested-build-effects)))
+                          (if (= :vector (native-value-kind (sh05-optional-map-datum policy :declared-build-effects)))
+                            (if (= :vector (native-value-kind (sh05-optional-map-datum policy :granted-build-effects)))
+                              (if (= :vector (native-value-kind (sh05-optional-map-datum policy :requested-capabilities)))
+                                (if (= :vector (native-value-kind (sh05-optional-map-datum policy :granted-capabilities)))
+                                  (if (= :vector (native-value-kind (sh05-optional-map-datum policy :hidden-captures)))
+                                    (if (= :vector (native-value-kind (sh05-optional-map-datum policy :allowed-profiles)))
+                                      (if (= :keyword (native-value-kind (sh05-optional-map-datum policy :capture-policy)))
+                                        (if (= :keyword (native-value-kind (sh05-optional-map-datum policy :macro-return-kind)))
+                                          (if (= :boolean (native-value-kind (sh05-optional-map-datum policy :generated-unsafe?)))
+                                            (if (= :boolean (native-value-kind (sh05-optional-map-datum policy :unsafe-declared?)))
+                                              (if (= :keyword (native-value-kind (sh05-optional-map-datum policy :generated-profile)))
+                                                (if (= :string (native-value-kind (sh05-optional-map-datum context :trace-replay-id)))
+                                                  (= :string (native-value-kind (sh05-optional-map-datum policy :recorded-trace-replay-id)))
+                                                  false)
                                                 false)
                                               false)
                                             false)
@@ -271,7 +279,6 @@
                                 false)
                               false)
                             false)
-                          false)
                           false)
                         false)
                       false)
@@ -285,20 +292,20 @@
       false)))
 
 (defn sh05-request-identity-fields-valid? [request]
-  (let [call (get request :call)
-        context (get request :context)]
-    (if (sh05-sha256-id? (get call :call-site-syntax-id))
-      (if (sh05-sha256-id? (get call :definition-syntax-id))
-        (if (sh05-sha256-id? (get call :name-syntax-id))
-          (if (sh05-sha256-id? (get call :parameter-vector-syntax-id))
-            (if (sh05-id-vector? (get call :body-syntax-ids))
+  (let [call (sh05-optional-map-datum request :call)
+        context (sh05-optional-map-datum request :context)]
+    (if (sh05-sha256-id? (sh05-optional-map-datum call :call-site-syntax-id))
+      (if (sh05-sha256-id? (sh05-optional-map-datum call :definition-syntax-id))
+        (if (sh05-sha256-id? (sh05-optional-map-datum call :name-syntax-id))
+          (if (sh05-sha256-id? (sh05-optional-map-datum call :parameter-vector-syntax-id))
+            (if (sh05-id-vector? (sh05-optional-map-datum call :body-syntax-ids))
               (if (sh05-sha256-id?
-                   (get request :reader-semantic-binding-id))
-                (if (sh05-sha256-id? (get request :source-revision-id))
+                   (sh05-optional-map-datum request :reader-semantic-binding-id))
+                (if (sh05-sha256-id? (sh05-optional-map-datum request :source-revision-id))
                   (if (sh05-sha256-id?
-                       (get context :macro-environment-id))
-                    (if (sh05-sha256-id? (get context :build-policy-id))
-                      (sh05-sha256-id? (get context :trace-replay-id))
+                       (sh05-optional-map-datum context :macro-environment-id))
+                    (if (sh05-sha256-id? (sh05-optional-map-datum context :build-policy-id))
+                      (sh05-sha256-id? (sh05-optional-map-datum context :trace-replay-id))
                       false)
                     false)
                   false)
@@ -312,47 +319,61 @@
 (defn sh05-first-rejection-rule [request]
   (if (sh05-request-shape? request)
     (if (sh05-request-validation-fields? request)
-    (let [call (get request :call)
-          context (get request :context)
-          policy (get request :policy)]
-      (if (= (get call :macro-name) 'defn)
-        (if (= (get policy :macro-return-kind) :syntax)
-          (if (= (get context :phase) :macro-expansion)
-          (if (sh05-vector-subset?
-               (get policy :requested-build-effects)
-               (get policy :declared-build-effects))
-            (if (sh05-vector-subset?
-                 (get policy :declared-build-effects)
-                 (get policy :granted-build-effects))
+      (let [call (sh05-optional-map-datum request :call)
+            context (sh05-optional-map-datum request :context)
+            policy (sh05-optional-map-datum request :policy)]
+        (if (native-data-equal?
+             (sh05-optional-map-datum call :macro-name)
+             (native-first-datum ['defn]))
+          (if (native-data-equal?
+               (sh05-optional-map-datum policy :macro-return-kind)
+               (native-first-datum [:syntax]))
+            (if (native-data-equal?
+                 (sh05-optional-map-datum context :phase)
+                 (native-first-datum [:macro-expansion]))
               (if (sh05-vector-subset?
-                   (get policy :requested-capabilities)
-                   (get policy :granted-capabilities))
-                (if (= (native-collection-count (get policy :hidden-captures)) 0)
-                  (if (= (get policy :capture-policy) :explicit-only)
-                    (if (if (= (get policy :generated-unsafe?) false)
-                          true
-                          (= (get policy :unsafe-declared?) true))
-                      (if (sh05-vector-contains?
-                           (get policy :allowed-profiles)
-                           (get context :profile))
-                        (if (= (get policy :generated-profile)
-                               (get context :profile))
-                          (if (= (get context :trace-replay-id)
-                                 (get policy
-                                      :recorded-trace-replay-id))
-                            nil
-                            "C4-TRACE")
-                          "C4-PROFILE")
-                        "C4-PROFILE")
-                      "C4-GENERATED-UNSAFE")
-                    "C4-CAPTURE")
-                  "C4-HYGIENE")
+                   (sh05-optional-map-datum policy :requested-build-effects)
+                   (sh05-optional-map-datum policy :declared-build-effects))
+                (if (sh05-vector-subset?
+                     (sh05-optional-map-datum policy :declared-build-effects)
+                     (sh05-optional-map-datum policy :granted-build-effects))
+                  (if (sh05-vector-subset?
+                       (sh05-optional-map-datum policy :requested-capabilities)
+                       (sh05-optional-map-datum policy :granted-capabilities))
+                    (if (= (native-collection-count
+                            (sh05-optional-map-datum policy :hidden-captures)) 0)
+                      (if (native-data-equal?
+                           (sh05-optional-map-datum policy :capture-policy)
+                           (native-first-datum [:explicit-only]))
+                        (if (if (native-data-equal?
+                                 (sh05-optional-map-datum policy :generated-unsafe?)
+                                 (native-first-datum [false]))
+                              true
+                              (native-data-equal?
+                               (sh05-optional-map-datum policy :unsafe-declared?)
+                               (native-first-datum [true])))
+                          (if (sh05-vector-contains?
+                               (sh05-optional-map-datum policy :allowed-profiles)
+                               (sh05-optional-map-datum context :profile))
+                            (if (native-data-equal?
+                                 (sh05-optional-map-datum policy :generated-profile)
+                                 (sh05-optional-map-datum context :profile))
+                              (if (native-data-equal?
+                                   (sh05-optional-map-datum context :trace-replay-id)
+                                   (sh05-optional-map-datum policy :recorded-trace-replay-id))
+                                ""
+                                "C4-TRACE")
+                              "C4-PROFILE")
+                            "C4-PROFILE")
+                          "C4-GENERATED-UNSAFE")
+                        "C4-CAPTURE")
+                      "C4-HYGIENE")
+                    "C4-BUILD-EFFECT")
+                  "C4-BUILD-EFFECT")
                 "C4-BUILD-EFFECT")
-              "C4-BUILD-EFFECT")
-            "C4-BUILD-EFFECT")
-            "C4-NOT-MACRO")
-          "C4-RETURN")
-        "C4-NOT-MACRO"))
+              "C4-NOT-MACRO")
+            "C4-RETURN")
+          "C4-NOT-MACRO"))
       "C4-RETURN")
     "C4-RETURN"))
 
@@ -373,10 +394,11 @@
                    (sh05-input-reference (native-first-datum remaining) :body-form))))))
 
 (defn sh05-generated-mark [request]
-  {:kind :deterministic-hygiene-mark
-   :domain :uniform/sh05-defn-core-mark-v1
-   :call-site-syntax-id (get (get request :call) :call-site-syntax-id)
-   :macro-version (get (get request :call) :macro-version)})
+  (let [call (sh05-optional-map-datum request :call)]
+    {:kind :deterministic-hygiene-mark
+     :domain :uniform/sh05-defn-core-mark-v1
+     :call-site-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
+     :macro-version (sh05-optional-map-datum call :macro-version)}))
 
 (defn sh05-introduced-symbol [request symbol role]
   {:kind :introduced-core-symbol
@@ -387,150 +409,164 @@
    :capture :forbidden})
 
 (defn sh05-defn-expansion-recipe [request]
-  (let [call (get request :call)]
+  (let [call (sh05-optional-map-datum request :call)]
     {:kind :generated-list
      :children
      [(sh05-introduced-symbol request 'def :core-definition)
-      (sh05-input-reference (get call :name-syntax-id) :definition-name)
+      (sh05-input-reference (sh05-optional-map-datum call :name-syntax-id) :definition-name)
       {:kind :generated-list
        :children
        [(sh05-introduced-symbol request 'fn :core-function)
         (sh05-input-reference
-         (get call :parameter-vector-syntax-id)
+         (sh05-optional-map-datum call :parameter-vector-syntax-id)
          :parameters)
         {:kind :input-syntax-sequence
          :syntax-references
-         (sh05-body-references (get call :body-syntax-ids))}]}]}))
+         (sh05-body-references (sh05-optional-map-datum call :body-syntax-ids))}]}]}))
 
 (defn sh05-semantic-identity-preimage [request recipe]
-  {:domain :uniform/sh05-defn-expansion-v1
-   :macro 'uniform.core/defn
-   :macro-version (get (get request :call) :macro-version)
-   :input-syntax-id (get (get request :call) :call-site-syntax-id)
-   :output-syntax-slot :self
-   :expanded-syntax-recipe recipe
-   :macro-expansion-trace
-   {:step 0
-    :macro 'uniform.core/defn
-    :macro-version (get (get request :call) :macro-version)
-    :semantic-call-span (get (get request :call) :semantic-call-span)
-    :input-syntax-ids [(get (get request :call) :call-site-syntax-id)]
-    :output-syntax-slot :self
-    :hygiene (sh05-hygiene-record request)
-    :build-effects (get (get request :policy) :requested-build-effects)
-    :capabilities (get (get request :policy) :requested-capabilities)
-    :safety {:generated-unsafe false :preserves-taint true}
-    :profile-check :pending-downstream
-    :trace-replay-id (get (get request :context) :trace-replay-id)
-    :diagnostics []}
-   :hygiene-records [(sh05-hygiene-record request)]
-   :capture-records []
-   :metadata-ledger
-   [{:input-syntax-id (get (get request :call) :call-site-syntax-id)
+  (let [call (sh05-optional-map-datum request :call)
+        policy (sh05-optional-map-datum request :policy)
+        context (sh05-optional-map-datum request :context)]
+    {:domain :uniform/sh05-defn-expansion-v1
+     :macro 'uniform.core/defn
+     :macro-version (sh05-optional-map-datum call :macro-version)
+     :input-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
      :output-syntax-slot :self
-     :operation :preserved
-     :metadata (get (get request :call) :metadata)}]
-   :generated-origin-source-map
-   [{:output-syntax-slot :self
-     :origin
-     {:kind :generated
-      :producer {:kind :macro
-                 :name 'uniform.core/defn
-                 :version (get (get request :call) :macro-version)
-                 :definition-syntax-id
-                 (get (get request :call) :definition-syntax-id)}
-      :inputs [(get (get request :call) :call-site-syntax-id)]
-      :generated-span
-      {:kind :generated
-       :producer 'uniform.core/defn
-       :call-site-syntax-id
-       (get (get request :call) :call-site-syntax-id)
-       :ordinal 0}
-      :reason :defn-to-def-fn
-      :build-effects (get (get request :policy) :requested-build-effects)}}]
-   :build-effect-log
-   {:requested (get (get request :policy) :requested-build-effects)
-    :declared (get (get request :policy) :declared-build-effects)
-    :granted (get (get request :policy) :granted-build-effects)
-    :events [] :status :complete}
-   :capability-check
-   {:requested (get (get request :policy) :requested-capabilities)
-    :granted (get (get request :policy) :granted-capabilities)
-    :status :complete}
-   :semantic-binding
-   {:reader-semantic-binding-id (get request :reader-semantic-binding-id)
-    :source-revision-id (get request :source-revision-id)
-    :macro-environment-id
-    (get (get request :context) :macro-environment-id)
-    :build-policy-id (get (get request :context) :build-policy-id)}
-   :profile (get (get request :context) :profile)
-   :target (get (get request :context) :target)
-   :phase :macro-expanded})
+     :expanded-syntax-recipe recipe
+     :macro-expansion-trace
+     {:step 0
+      :macro 'uniform.core/defn
+      :macro-version (sh05-optional-map-datum call :macro-version)
+      :semantic-call-span (sh05-optional-map-datum call :semantic-call-span)
+      :input-syntax-ids [(sh05-optional-map-datum call :call-site-syntax-id)]
+      :output-syntax-slot :self
+      :hygiene (sh05-hygiene-record request)
+      :build-effects (sh05-optional-map-datum policy :requested-build-effects)
+      :capabilities (sh05-optional-map-datum policy :requested-capabilities)
+      :safety {:generated-unsafe false :preserves-taint true}
+      :profile-check :pending-downstream
+      :trace-replay-id (sh05-optional-map-datum context :trace-replay-id)
+      :diagnostics []}
+     :hygiene-records [(sh05-hygiene-record request)]
+     :capture-records []
+     :metadata-ledger
+     [{:input-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
+       :output-syntax-slot :self
+       :operation :preserved
+       :metadata (sh05-optional-map-datum call :metadata)}]
+     :generated-origin-source-map
+     [{:output-syntax-slot :self
+       :origin
+       {:kind :generated
+        :producer {:kind :macro
+                   :name 'uniform.core/defn
+                   :version (sh05-optional-map-datum call :macro-version)
+                   :definition-syntax-id
+                   (sh05-optional-map-datum call :definition-syntax-id)}
+        :inputs [(sh05-optional-map-datum call :call-site-syntax-id)]
+        :generated-span
+        {:kind :generated
+         :producer 'uniform.core/defn
+         :call-site-syntax-id
+         (sh05-optional-map-datum call :call-site-syntax-id)
+         :ordinal 0}
+        :reason :defn-to-def-fn
+        :build-effects (sh05-optional-map-datum policy :requested-build-effects)}}]
+     :build-effect-log
+     {:requested (sh05-optional-map-datum policy :requested-build-effects)
+      :declared (sh05-optional-map-datum policy :declared-build-effects)
+      :granted (sh05-optional-map-datum policy :granted-build-effects)
+      :events [] :status :complete}
+     :capability-check
+     {:requested (sh05-optional-map-datum policy :requested-capabilities)
+      :granted (sh05-optional-map-datum policy :granted-capabilities)
+      :status :complete}
+     :semantic-binding
+     {:reader-semantic-binding-id (sh05-optional-map-datum request :reader-semantic-binding-id)
+      :source-revision-id (sh05-optional-map-datum request :source-revision-id)
+      :macro-environment-id
+      (sh05-optional-map-datum context :macro-environment-id)
+      :build-policy-id (sh05-optional-map-datum context :build-policy-id)}
+     :profile (sh05-optional-map-datum context :profile)
+     :target (sh05-optional-map-datum context :target)
+     :phase :macro-expanded}))
 
 (defn sh05-hygiene-record [request]
-  {:artifact :uniform/sh05-hygiene-record
-   :mode :hygienic
-   :introduced-marks [(sh05-generated-mark request)]
-   :introduced-identifiers
-   [(sh05-introduced-symbol request 'def :core-definition)
-    (sh05-introduced-symbol request 'fn :core-function)]
-   :preserved-call-site-marks
-   (get (get (get request :call) :hygiene) :marks)
-   :preserved-lexical-scopes
-   (get (get (get request :call) :hygiene) :lexical-scopes)
-   :captures []
-   :hidden-captures []})
+  (let [hygiene (sh05-optional-map-datum
+                 (sh05-optional-map-datum request :call)
+                 :hygiene)]
+    {:artifact :uniform/sh05-hygiene-record
+     :mode :hygienic
+     :introduced-marks [(sh05-generated-mark request)]
+     :introduced-identifiers
+     [(sh05-introduced-symbol request 'def :core-definition)
+      (sh05-introduced-symbol request 'fn :core-function)]
+     :preserved-call-site-marks
+     (sh05-optional-map-datum hygiene :marks)
+     :preserved-lexical-scopes
+     (sh05-optional-map-datum hygiene :lexical-scopes)
+     :captures []
+     :hidden-captures []}))
 
 (defn sh05-generated-origin [request]
-  {:kind :generated
-   :producer {:kind :macro
-              :name 'uniform.core/defn
-              :version (get (get request :call) :macro-version)
-              :definition-syntax-id
-              (get (get request :call) :definition-syntax-id)}
-   :inputs [(get (get request :call) :call-site-syntax-id)]
-   :definition-span (get (get request :call) :definition-span)
-   :call-site-span (get (get request :call) :call-site-span)
-   :generated-span
-   {:kind :generated
-    :producer 'uniform.core/defn
-    :call-site-syntax-id (get (get request :call) :call-site-syntax-id)
-    :ordinal 0}
-   :reason :defn-to-def-fn
-   :build-effects (get (get request :policy) :requested-build-effects)})
+  (let [call (sh05-optional-map-datum request :call)
+        policy (sh05-optional-map-datum request :policy)]
+    {:kind :generated
+     :producer {:kind :macro
+                :name 'uniform.core/defn
+                :version (sh05-optional-map-datum call :macro-version)
+                :definition-syntax-id
+                (sh05-optional-map-datum call :definition-syntax-id)}
+     :inputs [(sh05-optional-map-datum call :call-site-syntax-id)]
+     :definition-span (sh05-optional-map-datum call :definition-span)
+     :call-site-span (sh05-optional-map-datum call :call-site-span)
+     :generated-span
+     {:kind :generated
+      :producer 'uniform.core/defn
+      :call-site-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
+      :ordinal 0}
+     :reason :defn-to-def-fn
+     :build-effects (sh05-optional-map-datum policy :requested-build-effects)}))
 
 (defn sh05-trace-template [request output-id-request]
-  {:artifact :uniform/sh05-macro-expansion-step
-   :schema-version 1
-   :step 0
-   :macro 'uniform.core/defn
-   :macro-version (get (get request :call) :macro-version)
-   :definition-span (get (get request :call) :definition-span)
-   :call-site-span (get (get request :call) :call-site-span)
-   :input-syntax-ids [(get (get request :call) :call-site-syntax-id)]
-   :output-syntax-ids [output-id-request]
-   :hygiene (sh05-hygiene-record request)
-   :build-effects (get (get request :policy) :requested-build-effects)
-   :capabilities (get (get request :policy) :requested-capabilities)
-   :safety {:generated-unsafe false
-            :preserves-taint true}
-   :profile-check :pending-downstream
-   :trace-replay-id (get (get request :context) :trace-replay-id)
-   :diagnostics []})
+  (let [call (sh05-optional-map-datum request :call)
+        policy (sh05-optional-map-datum request :policy)
+        context (sh05-optional-map-datum request :context)]
+    {:artifact :uniform/sh05-macro-expansion-step
+     :schema-version 1
+     :step 0
+     :macro 'uniform.core/defn
+     :macro-version (sh05-optional-map-datum call :macro-version)
+     :definition-span (sh05-optional-map-datum call :definition-span)
+     :call-site-span (sh05-optional-map-datum call :call-site-span)
+     :input-syntax-ids [(sh05-optional-map-datum call :call-site-syntax-id)]
+     :output-syntax-ids [output-id-request]
+     :hygiene (sh05-hygiene-record request)
+     :build-effects (sh05-optional-map-datum policy :requested-build-effects)
+     :capabilities (sh05-optional-map-datum policy :requested-capabilities)
+     :safety {:generated-unsafe false
+              :preserves-taint true}
+     :profile-check :pending-downstream
+     :trace-replay-id (sh05-optional-map-datum context :trace-replay-id)
+     :diagnostics []}))
 
 (defn sh05-accepted-result [request]
-  (let [recipe (sh05-defn-expansion-recipe request)
+  (let [call (sh05-optional-map-datum request :call)
+        policy (sh05-optional-map-datum request :policy)
+        context (sh05-optional-map-datum request :context)
+        recipe (sh05-defn-expansion-recipe request)
         output-id-request {:digest-ref 0}
         provenance-id-request {:digest-ref 1}
         identity-preimage (sh05-semantic-identity-preimage request recipe)
         provenance
         {:actual-source-path
-         (get (get request :provenance) :actual-source-path)
-         :call-site-span (get (get request :call) :call-site-span)
-         :definition-span (get (get request :call) :definition-span)
-         :input-origin-chain (get (get request :call) :origin-chain)
-         :reader-binding (get request :reader-binding)
-         :reader-source-revision (get request :reader-source-revision)}
+         (sh05-optional-map-datum (sh05-optional-map-datum request :provenance) :actual-source-path)
+         :call-site-span (sh05-optional-map-datum call :call-site-span)
+         :definition-span (sh05-optional-map-datum call :definition-span)
+         :input-origin-chain (sh05-optional-map-datum call :origin-chain)
+         :reader-binding (sh05-optional-map-datum request :reader-binding)
+         :reader-source-revision (sh05-optional-map-datum request :reader-source-revision)}
         digest-requests
         [{:ordinal 0
           :purpose :sh05-expanded-syntax-id
@@ -541,68 +577,69 @@
           {:domain :uniform/sh05-expansion-provenance-binding-v1
            :semantic-artifact-id output-id-request
            :provenance provenance}}]]
-    {:artifact :uniform/sh05-macro-template-result
-     :schema-version 1
-     :status :accepted
-     :expansion-template
-     {:artifact :uniform/sh05-macro-expansion-artifact
-      :schema-version 1
-      :artifact-id output-id-request
-      :identity-preimage identity-preimage
-      :provenance-binding-id provenance-id-request
-      :status :accepted
-      :macro 'uniform.core/defn
-      :macro-version (get (get request :call) :macro-version)
-      :input-syntax-id (get (get request :call) :call-site-syntax-id)
-      :output-syntax-id output-id-request
-      :semantic-call-span (get (get request :call) :semantic-call-span)
-      :expanded-syntax-recipe recipe
-      :macro-expansion-trace
-      [(sh05-trace-template request output-id-request)]
-      :hygiene-records [(sh05-hygiene-record request)]
-      :capture-records []
-      :metadata-ledger
-      [{:input-syntax-id (get (get request :call) :call-site-syntax-id)
+    (native-first-map
+     [{:artifact :uniform/sh05-macro-template-result
+       :schema-version 1
+       :status :accepted
+       :expansion-template
+       {:artifact :uniform/sh05-macro-expansion-artifact
+        :schema-version 1
+        :artifact-id output-id-request
+        :identity-preimage identity-preimage
+        :provenance-binding-id provenance-id-request
+        :status :accepted
+        :macro 'uniform.core/defn
+        :macro-version (sh05-optional-map-datum call :macro-version)
+        :input-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
         :output-syntax-id output-id-request
-        :operation :preserved
-        :metadata (get (get request :call) :metadata)}]
-      :generated-origin-source-map
-      [{:output-syntax-id output-id-request
-        :origin (sh05-generated-origin request)}]
-      :build-effect-log
-      {:requested (get (get request :policy) :requested-build-effects)
-       :declared (get (get request :policy) :declared-build-effects)
-       :granted (get (get request :policy) :granted-build-effects)
-       :events []
-       :status :complete}
-      :capability-check
-      {:requested (get (get request :policy) :requested-capabilities)
-       :granted (get (get request :policy) :granted-capabilities)
-       :status :complete}
-      :reader-binding (get request :reader-binding)
-      :reader-source-revision (get request :reader-source-revision)
-      :semantic-binding
-      {:reader-semantic-binding-id
-       (get request :reader-semantic-binding-id)
-       :source-revision-id (get request :source-revision-id)
-       :macro-environment-id
-       (get (get request :context) :macro-environment-id)
-       :build-policy-id (get (get request :context) :build-policy-id)}
-      :provenance provenance
-      :profile (get (get request :context) :profile)
-      :target (get (get request :context) :target)
-      :phase :macro-expanded}
-     :digest-requests digest-requests
-     :diagnostics []
-     :containment {:downstream-artifacts-forbidden false
-                   :host-exception-contained true}
-     :execution-boundary
-     {:source-language :uniform
-      :owner :uniform.macro
-      :entry 'sh05-expand-macro-template
-      :digest-resolution :clojure-stage0
-      :artifact-binding :clojure-stage0
-      :clojure-seed-boundary? true}}))
+        :semantic-call-span (sh05-optional-map-datum call :semantic-call-span)
+        :expanded-syntax-recipe recipe
+        :macro-expansion-trace
+        [(sh05-trace-template request output-id-request)]
+        :hygiene-records [(sh05-hygiene-record request)]
+        :capture-records []
+        :metadata-ledger
+        [{:input-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
+          :output-syntax-id output-id-request
+          :operation :preserved
+          :metadata (sh05-optional-map-datum call :metadata)}]
+        :generated-origin-source-map
+        [{:output-syntax-id output-id-request
+          :origin (sh05-generated-origin request)}]
+        :build-effect-log
+        {:requested (sh05-optional-map-datum policy :requested-build-effects)
+         :declared (sh05-optional-map-datum policy :declared-build-effects)
+         :granted (sh05-optional-map-datum policy :granted-build-effects)
+         :events []
+         :status :complete}
+        :capability-check
+        {:requested (sh05-optional-map-datum policy :requested-capabilities)
+         :granted (sh05-optional-map-datum policy :granted-capabilities)
+         :status :complete}
+        :reader-binding (sh05-optional-map-datum request :reader-binding)
+        :reader-source-revision (sh05-optional-map-datum request :reader-source-revision)
+        :semantic-binding
+        {:reader-semantic-binding-id
+         (sh05-optional-map-datum request :reader-semantic-binding-id)
+         :source-revision-id (sh05-optional-map-datum request :source-revision-id)
+         :macro-environment-id
+         (sh05-optional-map-datum context :macro-environment-id)
+         :build-policy-id (sh05-optional-map-datum context :build-policy-id)}
+        :provenance provenance
+        :profile (sh05-optional-map-datum context :profile)
+        :target (sh05-optional-map-datum context :target)
+        :phase :macro-expanded}
+       :digest-requests digest-requests
+       :diagnostics []
+       :containment {:downstream-artifacts-forbidden false
+                     :host-exception-contained true}
+       :execution-boundary
+       {:source-language :uniform
+        :owner :uniform.macro
+        :entry 'sh05-expand-macro-template
+        :digest-resolution :clojure-stage0
+        :artifact-binding :clojure-stage0
+        :clojure-seed-boundary? true}}])))
 
 (defn sh05-diagnostic-remediation [rule]
   (if (= rule "C4-NOT-MACRO")
@@ -626,168 +663,188 @@
                     "Replay with the exact macro, syntax, policy, and trace inputs."))))))))))
 
 (defn sh05-rule-specific-facts [request rule]
-  (let [call (get request :call)
-        context (get request :context)
-        policy (get request :policy)
+  (let [call (sh05-optional-map-datum request :call)
+        context (sh05-optional-map-datum request :context)
+        policy (sh05-optional-map-datum request :policy)
         missing-declaration
         (= (sh05-vector-subset?
-            (get policy :requested-build-effects)
-            (get policy :declared-build-effects)) false)
+            (sh05-optional-map-datum policy :requested-build-effects)
+            (sh05-optional-map-datum policy :declared-build-effects)) false)
         missing-grant
         (= (sh05-vector-subset?
-            (get policy :declared-build-effects)
-            (get policy :granted-build-effects)) false)
+            (sh05-optional-map-datum policy :declared-build-effects)
+            (sh05-optional-map-datum policy :granted-build-effects)) false)
         missing-capability
         (= (sh05-vector-subset?
-            (get policy :requested-capabilities)
-            (get policy :granted-capabilities)) false)]
+            (sh05-optional-map-datum policy :requested-capabilities)
+            (sh05-optional-map-datum policy :granted-capabilities)) false)]
     (if (= rule "C4-NOT-MACRO")
-      (if (= (get context :phase) :macro-expansion)
-        {:reason :macro-binding-unavailable
-         :requested-macro (get call :macro-name)
-         :available-macros ['defn]
-         :catalog-mapping {:c4-rule "C4-NOT-MACRO"
-                           :owner-rules ["L4-MACRO-NOT-SYNTAX"]}}
-        {:reason :phase-mismatch
-         :requested-phase :macro-expansion
-         :available-phase (get context :phase)
-         :catalog-mapping
-         ["L12-PHASE-CAPTURE" "SAFE12-PHASE"]})
+      (if (native-data-equal?
+           (sh05-optional-map-datum context :phase)
+           (native-first-datum [:macro-expansion]))
+        (native-first-map
+         [{:reason :macro-binding-unavailable
+           :requested-macro (sh05-optional-map-datum call :macro-name)
+           :available-macros ['defn]
+           :catalog-mapping {:c4-rule "C4-NOT-MACRO"
+                             :owner-rules ["L4-MACRO-NOT-SYNTAX"]}}])
+        (native-first-map
+         [{:reason :phase-mismatch
+           :requested-phase :macro-expansion
+           :available-phase (sh05-optional-map-datum context :phase)
+           :catalog-mapping
+           ["L12-PHASE-CAPTURE" "SAFE12-PHASE"]}]))
       (if (= rule "C4-BUILD-EFFECT")
-        {:reason :missing-build-authority
-         :missing-declaration
-         (sh05-first-missing (get policy :requested-build-effects)
-                             (get policy :declared-build-effects))
-         :missing-capability
-         (sh05-first-missing (get policy :requested-capabilities)
-                             (get policy :granted-capabilities))
-         :missing-grant
-         (sh05-first-missing (get policy :requested-build-effects)
-                             (get policy :granted-build-effects))
-         :requested-build-effects (get policy :requested-build-effects)
-         :declared-build-effects (get policy :declared-build-effects)
-         :granted-build-effects (get policy :granted-build-effects)
-         :requested-capabilities (get policy :requested-capabilities)
-         :granted-capabilities (get policy :granted-capabilities)
-         :catalog-mapping
-         ["L15" "SAFE10"]}
-        {:reason
-         (if (= rule "C4-RETURN")
-           :macro-return-not-syntax
-           (if (= rule "C4-DEPTH")
-             :recursive-expansion-or-host-containment
-             (if (= rule "C4-SIZE")
-               :historical-expansion-size-diagnostic
-               (if (= rule "C4-HYGIENE")
-                 :hidden-hygiene-capture
-                 (if (= rule "C4-CAPTURE")
-                   :capture-policy-denied
-                   (if (= rule "C4-GENERATED-UNSAFE")
-                     :generated-unsafe-undeclared
-                     (if (= rule "C4-PROFILE")
-                       :generated-profile-illegal
-                       :trace-replay-mismatch)))))))
-         :generated-profile (get policy :generated-profile)
-         :caller-profile (get context :profile)
-         :generated-unsafe? (get policy :generated-unsafe?)
-         :trace-replay-id (get context :trace-replay-id)
-         :recorded-trace-replay-id
-         (get policy :recorded-trace-replay-id)
-         :catalog-mapping {:c4-rule rule :owner-rules []}}))))
+        (native-first-map
+         [{:reason :missing-build-authority
+           :missing-declaration
+           (sh05-first-missing (sh05-optional-map-datum policy :requested-build-effects)
+                               (sh05-optional-map-datum policy :declared-build-effects))
+           :missing-capability
+           (sh05-first-missing (sh05-optional-map-datum policy :requested-capabilities)
+                               (sh05-optional-map-datum policy :granted-capabilities))
+           :missing-grant
+           (sh05-first-missing (sh05-optional-map-datum policy :requested-build-effects)
+                               (sh05-optional-map-datum policy :granted-build-effects))
+           :requested-build-effects (sh05-optional-map-datum policy :requested-build-effects)
+           :declared-build-effects (sh05-optional-map-datum policy :declared-build-effects)
+           :granted-build-effects (sh05-optional-map-datum policy :granted-build-effects)
+           :requested-capabilities (sh05-optional-map-datum policy :requested-capabilities)
+           :granted-capabilities (sh05-optional-map-datum policy :granted-capabilities)
+           :catalog-mapping
+           ["L15" "SAFE10"]}])
+        (native-first-map
+         [{:reason
+           (if (= rule "C4-RETURN")
+             :macro-return-not-syntax
+             (if (= rule "C4-DEPTH")
+               :recursive-expansion-or-host-containment
+               (if (= rule "C4-SIZE")
+                 :historical-expansion-size-diagnostic
+                 (if (= rule "C4-HYGIENE")
+                   :hidden-hygiene-capture
+                   (if (= rule "C4-CAPTURE")
+                     :capture-policy-denied
+                     (if (= rule "C4-GENERATED-UNSAFE")
+                       :generated-unsafe-undeclared
+                       (if (= rule "C4-PROFILE")
+                         :generated-profile-illegal
+                         :trace-replay-mismatch)))))))
+           :generated-profile (sh05-optional-map-datum policy :generated-profile)
+           :caller-profile (sh05-optional-map-datum context :profile)
+           :generated-unsafe? (sh05-optional-map-datum policy :generated-unsafe?)
+           :trace-replay-id (sh05-optional-map-datum context :trace-replay-id)
+           :recorded-trace-replay-id
+           (sh05-optional-map-datum policy :recorded-trace-replay-id)
+           :catalog-mapping {:c4-rule rule :owner-rules []}}])))))
 
 (defn sh05-rejected-result [request rule]
-  (let [call (get request :call)
-        context (get request :context)
-        policy (get request :policy)
+  (let [call (sh05-optional-map-datum request :call)
+        context (sh05-optional-map-datum request :context)
+        policy (sh05-optional-map-datum request :policy)
         diagnostic-preimage
         {:domain :uniform/sh05-c4-diagnostic-v1
          :rule rule
-         :macro-name (get call :macro-name)
-         :macro-version (get call :macro-version)
-         :call-site-syntax-id (get call :call-site-syntax-id)
-         :definition-syntax-id (get call :definition-syntax-id)
+         :macro-name (sh05-optional-map-datum call :macro-name)
+         :macro-version (sh05-optional-map-datum call :macro-version)
+         :call-site-syntax-id (sh05-optional-map-datum call :call-site-syntax-id)
+         :definition-syntax-id (sh05-optional-map-datum call :definition-syntax-id)
          :reader-semantic-binding-id
-         (get request :reader-semantic-binding-id)
-         :source-revision-id (get request :source-revision-id)
-         :profile (get context :profile)
-         :target (get context :target)
-         :semantic-call-span (get call :semantic-call-span)
-         :requested-build-effects (get policy :requested-build-effects)
-         :requested-capabilities (get policy :requested-capabilities)}
+         (sh05-optional-map-datum request :reader-semantic-binding-id)
+         :source-revision-id (sh05-optional-map-datum request :source-revision-id)
+         :profile (sh05-optional-map-datum context :profile)
+         :target (sh05-optional-map-datum context :target)
+         :semantic-call-span (sh05-optional-map-datum call :semantic-call-span)
+         :requested-build-effects (sh05-optional-map-datum policy :requested-build-effects)
+         :requested-capabilities (sh05-optional-map-datum policy :requested-capabilities)}
         diagnostic
         {:artifact :uniform/sh05-macro-diagnostic
          :rule rule
          :severity :error
          :lifecycle :active
          :stage :macro-expansion
-         :macro-name (get call :macro-name)
-         :macro-version (get call :macro-version)
-         :definition-span (get call :definition-span)
-         :call-site-span (get call :call-site-span)
+         :macro-name (sh05-optional-map-datum call :macro-name)
+         :macro-version (sh05-optional-map-datum call :macro-version)
+         :definition-span (sh05-optional-map-datum call :definition-span)
+         :call-site-span (sh05-optional-map-datum call :call-site-span)
          :generated-span nil
-         :profile (get context :profile)
-         :target (get context :target)
-         :build-effects (get policy :requested-build-effects)
-         :capabilities (get policy :requested-capabilities)
-         :hygiene-context (get call :hygiene)
-         :origin-chain (get call :origin-chain)
+         :profile (sh05-optional-map-datum context :profile)
+         :target (sh05-optional-map-datum context :target)
+         :build-effects (sh05-optional-map-datum policy :requested-build-effects)
+         :capabilities (sh05-optional-map-datum policy :requested-capabilities)
+         :hygiene-context (sh05-optional-map-datum call :hygiene)
+         :origin-chain (sh05-optional-map-datum call :origin-chain)
          :facts (sh05-rule-specific-facts request rule)
          :remediation (sh05-diagnostic-remediation rule)
          :diagnostic-id-request {:digest-ref 0}}]
-    {:artifact :uniform/sh05-macro-template-result
-     :schema-version 1
-     :status :rejected
-     :expansion-template nil
-     :digest-requests
-     [{:ordinal 0
-       :purpose :sh05-macro-diagnostic-id
-       :preimage diagnostic-preimage}]
-     :diagnostics [diagnostic]
-     :containment {:downstream-artifacts-forbidden true
-                   :host-exception-contained true}
-     :execution-boundary
-     {:source-language :uniform
-      :owner :uniform.macro
-      :entry 'sh05-expand-macro-template
-      :digest-resolution :clojure-stage0
-      :artifact-binding :forbidden
-      :clojure-seed-boundary? true}}))
+    (native-first-map
+     [{:artifact :uniform/sh05-macro-template-result
+       :schema-version 1
+       :status :rejected
+       :expansion-template nil
+       :digest-requests
+       [{:ordinal 0
+         :purpose :sh05-macro-diagnostic-id
+         :preimage diagnostic-preimage}]
+       :diagnostics [diagnostic]
+       :containment {:downstream-artifacts-forbidden true
+                     :host-exception-contained true}
+       :execution-boundary
+       {:source-language :uniform
+        :owner :uniform.macro
+        :entry 'sh05-expand-macro-template
+        :digest-resolution :clojure-stage0
+        :artifact-binding :forbidden
+        :clojure-seed-boundary? true}}])))
 
-(defn sh05-expand-macro-template [request]
+(defn sh05-expand-macro-template [request :- CompilerDatum]
   (let [rule (sh05-first-rejection-rule request)]
-    (if (= rule nil)
+    (if (= rule "")
       (if (sh05-request-identity-fields-valid? request)
         (sh05-accepted-result request)
         (sh05-rejected-result request "C4-RETURN"))
       (sh05-rejected-result request rule))))
 
-(defn sh05-template-result-shape? [result]
+(defn sh05-template-result-shape? [result :- CompilerDatum]
   (if (exact-keyword-keys?
        result
        #{:artifact :schema-version :status :expansion-template
          :digest-requests :diagnostics :containment
          :execution-boundary})
-    (if (= (get result :artifact) :uniform/sh05-macro-template-result)
-      (if (= (get result :schema-version) 1)
-        (if (vector? (get result :digest-requests))
-          (if (if (= (get result :status) :accepted)
-                (= (native-collection-count (get result :digest-requests)) 2)
-                (= (native-collection-count (get result :digest-requests)) 1))
-            (if (= (get (get (get result :digest-requests) 0) :ordinal) 0)
-              true
+    (if (native-data-equal?
+         (sh05-optional-map-datum result :artifact)
+         (native-first-datum [:uniform/sh05-macro-template-result]))
+      (if (native-data-equal?
+           (sh05-optional-map-datum result :schema-version)
+           (native-first-datum [1]))
+        (let [digest-requests (sh05-optional-map-datum result :digest-requests)]
+          (if (= :vector (native-value-kind digest-requests))
+            (if (if (native-data-equal?
+                     (sh05-optional-map-datum result :status)
+                     (native-first-datum [:accepted]))
+                  (= (native-collection-count digest-requests) 2)
+                  (= (native-collection-count digest-requests) 1))
+              (native-data-equal?
+               (sh05-optional-map-datum
+                (sh05-first-vector-datum digest-requests)
+                :ordinal)
+               (native-first-datum [0]))
               false)
-            false)
-          false)
+            false))
         false)
       false)
     false))
 
 (defn sh05-expansion-records-exact? [expansion]
-  (let [trace (get (get expansion :macro-expansion-trace) 0)
-        hygiene (get (get expansion :hygiene-records) 0)
-        metadata (get (get expansion :metadata-ledger) 0)
-        origin-entry (get (get expansion :generated-origin-source-map) 0)
-        origin (get origin-entry :origin)]
+  (let [trace (sh05-first-vector-datum
+               (sh05-optional-map-datum expansion :macro-expansion-trace))
+        hygiene (sh05-first-vector-datum
+                 (sh05-optional-map-datum expansion :hygiene-records))
+        metadata (sh05-first-vector-datum
+                  (sh05-optional-map-datum expansion :metadata-ledger))
+        origin-entry (sh05-first-vector-datum
+                      (sh05-optional-map-datum expansion :generated-origin-source-map))
+        origin (sh05-optional-map-datum origin-entry :origin)]
     (if (exact-keyword-keys?
          trace
          #{:artifact :schema-version :step :macro :macro-version
@@ -799,7 +856,7 @@
            #{:artifact :mode :introduced-marks :introduced-identifiers
              :preserved-call-site-marks :preserved-lexical-scopes
              :captures :hidden-captures})
-        (if (= (get trace :hygiene) hygiene)
+        (if (native-data-equal? (sh05-optional-map-datum trace :hygiene) hygiene)
           (if (exact-keyword-keys?
                metadata
                #{:input-syntax-id :output-syntax-id
@@ -812,24 +869,24 @@
                      :call-site-span :generated-span :reason
                      :build-effects})
                 (if (exact-keyword-keys?
-                     (get origin :producer)
+                     (sh05-optional-map-datum origin :producer)
                      #{:kind :name :version :definition-syntax-id})
                   (if (exact-keyword-keys?
-                       (get origin :generated-span)
+                       (sh05-optional-map-datum origin :generated-span)
                        #{:kind :producer :call-site-syntax-id :ordinal})
                     (if (exact-keyword-keys?
-                         (get expansion :build-effect-log)
+                         (sh05-optional-map-datum expansion :build-effect-log)
                          #{:requested :declared :granted :events :status})
                       (if (exact-keyword-keys?
-                           (get expansion :capability-check)
+                           (sh05-optional-map-datum expansion :capability-check)
                            #{:requested :granted :status})
                         (if (exact-keyword-keys?
-                             (get expansion :semantic-binding)
+                             (sh05-optional-map-datum expansion :semantic-binding)
                              #{:reader-semantic-binding-id
                                :source-revision-id :macro-environment-id
                                :build-policy-id})
                           (exact-keyword-keys?
-                           (get expansion :provenance)
+                           (sh05-optional-map-datum expansion :provenance)
                            #{:actual-source-path :call-site-span
                              :definition-span :input-origin-chain
                              :reader-binding :reader-source-revision})
@@ -846,7 +903,7 @@
       false)))
 
 (defn sh05-expansion-template-shape? [expansion]
-  (if (map? expansion)
+  (if (= :map (native-value-kind expansion))
     (if (exact-keyword-keys?
          expansion
          #{:artifact :schema-version :artifact-id :identity-preimage
@@ -857,163 +914,219 @@
            :generated-origin-source-map :build-effect-log
            :capability-check :reader-binding :reader-source-revision
            :semantic-binding :provenance :profile :target :phase})
-    (if (= (get expansion :artifact)
-           :uniform/sh05-macro-expansion-artifact)
-      (if (= (get expansion :schema-version) 1)
-        (if (= (get expansion :status) :accepted)
-          (if (= (get expansion :macro) 'uniform.core/defn)
-            (if (map? (get expansion :identity-preimage))
-              (if (= (get expansion :expanded-syntax-recipe)
-                     (get (get expansion :identity-preimage)
-                          :expanded-syntax-recipe))
-                (if (if (vector? (get expansion :macro-expansion-trace))
-                      (= (native-collection-count
-                          (get expansion :macro-expansion-trace)) 1)
-                      false)
-                  (if (if (vector? (get expansion :hygiene-records))
-                        (= (native-collection-count
-                            (get expansion :hygiene-records)) 1)
-                        false)
-                    (if (if (vector? (get expansion :capture-records))
-                          (= (native-collection-count
-                              (get expansion :capture-records)) 0)
+      (if (native-data-equal?
+           (sh05-optional-map-datum expansion :artifact)
+           (native-first-datum [:uniform/sh05-macro-expansion-artifact]))
+        (if (native-data-equal?
+             (sh05-optional-map-datum expansion :schema-version)
+             (native-first-datum [1]))
+          (if (native-data-equal?
+               (sh05-optional-map-datum expansion :status)
+               (native-first-datum [:accepted]))
+            (if (native-data-equal?
+                 (sh05-optional-map-datum expansion :macro)
+                 (native-first-datum ['uniform.core/defn]))
+              (let [identity-preimage (sh05-optional-map-datum expansion :identity-preimage)
+                    traces (sh05-optional-map-datum expansion :macro-expansion-trace)
+                    hygiene-records (sh05-optional-map-datum expansion :hygiene-records)
+                    capture-records (sh05-optional-map-datum expansion :capture-records)
+                    origin-map (sh05-optional-map-datum expansion :generated-origin-source-map)]
+                (if (= :map (native-value-kind identity-preimage))
+                  (if (native-data-equal?
+                       (sh05-optional-map-datum expansion :expanded-syntax-recipe)
+                       (sh05-optional-map-datum identity-preimage :expanded-syntax-recipe))
+                    (if (if (= :vector (native-value-kind traces))
+                          (= (native-collection-count traces) 1)
                           false)
-                      (if (if (vector? (get expansion
-                                            :generated-origin-source-map))
-                            (= (native-collection-count
-                                (get expansion :generated-origin-source-map)) 1)
+                      (if (if (= :vector (native-value-kind hygiene-records))
+                            (= (native-collection-count hygiene-records) 1)
                             false)
-                        (sh05-expansion-records-exact? expansion)
+                        (if (if (= :vector (native-value-kind capture-records))
+                              (= (native-collection-count capture-records) 0)
+                              false)
+                          (if (if (= :vector (native-value-kind origin-map))
+                                (= (native-collection-count origin-map) 1)
+                                false)
+                            (sh05-expansion-records-exact? expansion)
+                            false)
+                          false)
                         false)
                       false)
                     false)
-                  false)
-                false)
+                  false))
               false)
             false)
           false)
         false)
       false)
-    false)
     false))
 
 (defn sh05-reader-products-bound? [expansion]
-  (let [preimage (get expansion :identity-preimage)]
-    (if (= (get (get expansion :reader-binding) :semantic-binding-id)
-           (get preimage :reader-semantic-binding-id))
-      (= (get (get expansion :reader-source-revision) :revision-id)
-         (get preimage :source-revision-id))
+  (let [preimage (sh05-optional-map-datum expansion :identity-preimage)]
+    (if (native-data-equal?
+         (sh05-optional-map-datum
+          (sh05-optional-map-datum expansion :reader-binding)
+          :semantic-binding-id)
+         (sh05-optional-map-datum preimage :reader-semantic-binding-id))
+      (native-data-equal?
+       (sh05-optional-map-datum
+        (sh05-optional-map-datum expansion :reader-source-revision)
+        :revision-id)
+       (sh05-optional-map-datum preimage :source-revision-id))
       false)))
 
 (defn sh05-output-references-bound? [expansion]
-  (if (= (get (get (get expansion :metadata-ledger) 0) :output-syntax-id)
-         (get expansion :output-syntax-id))
-    (if (= (get (get (get expansion :generated-origin-source-map) 0)
-                :output-syntax-id)
-           (get expansion :output-syntax-id))
-      (= (get (get (get (get expansion :macro-expansion-trace) 0)
-                   :output-syntax-ids) 0)
-         (get expansion :output-syntax-id))
-      false)
-    false))
+  (let [output-syntax-id (sh05-optional-map-datum expansion :output-syntax-id)
+        trace (sh05-first-vector-datum
+               (sh05-optional-map-datum expansion :macro-expansion-trace))]
+    (if (native-data-equal?
+         (sh05-optional-map-datum
+          (sh05-first-vector-datum
+           (sh05-optional-map-datum expansion :metadata-ledger))
+          :output-syntax-id)
+         output-syntax-id)
+      (if (native-data-equal?
+           (sh05-optional-map-datum
+            (sh05-first-vector-datum
+             (sh05-optional-map-datum expansion :generated-origin-source-map))
+            :output-syntax-id)
+           output-syntax-id)
+        (native-data-equal?
+         (sh05-first-vector-datum
+          (sh05-optional-map-datum trace :output-syntax-ids))
+         output-syntax-id)
+        false)
+      false)))
 
 (defn sh05-origin-and-hygiene-bound? [expansion]
-  (let [trace (get (get expansion :macro-expansion-trace) 0)
-        origin (get (get (get expansion :generated-origin-source-map) 0)
-                    :origin)
-        provenance (get expansion :provenance)
+  (let [trace (sh05-first-vector-datum
+               (sh05-optional-map-datum expansion :macro-expansion-trace))
+        origin (sh05-optional-map-datum
+                (sh05-first-vector-datum
+                 (sh05-optional-map-datum expansion :generated-origin-source-map))
+                :origin)
+        provenance (sh05-optional-map-datum expansion :provenance)
         introduced-mark
-        (get (get (get (get expansion :expanded-syntax-recipe) :children) 0)
-             :mark)]
-    (if (= (get trace :definition-span)
-           (get provenance :definition-span))
-      (if (= (get trace :call-site-span)
-             (get provenance :call-site-span))
-        (if (= (get origin :definition-span)
-               (get provenance :definition-span))
-          (if (= (get origin :call-site-span)
-                 (get provenance :call-site-span))
-            (if (= (get (get (get trace :hygiene) :introduced-marks) 0)
-                   introduced-mark)
-              (= (get (get (get (get expansion :hygiene-records) 0)
-                           :introduced-marks) 0)
+        (sh05-optional-map-datum
+         (sh05-first-vector-datum
+          (sh05-optional-map-datum
+           (sh05-optional-map-datum expansion :expanded-syntax-recipe)
+           :children))
+         :mark)]
+    (if (native-data-equal?
+         (sh05-optional-map-datum trace :definition-span)
+         (sh05-optional-map-datum provenance :definition-span))
+      (if (native-data-equal?
+           (sh05-optional-map-datum trace :call-site-span)
+           (sh05-optional-map-datum provenance :call-site-span))
+        (if (native-data-equal?
+             (sh05-optional-map-datum origin :definition-span)
+             (sh05-optional-map-datum provenance :definition-span))
+          (if (native-data-equal?
+               (sh05-optional-map-datum origin :call-site-span)
+               (sh05-optional-map-datum provenance :call-site-span))
+            (if (native-data-equal?
+                 (sh05-first-vector-datum
+                  (sh05-optional-map-datum
+                   (sh05-optional-map-datum trace :hygiene)
+                   :introduced-marks))
                  introduced-mark)
+              (native-data-equal?
+               (sh05-first-vector-datum
+                (sh05-optional-map-datum
+                 (sh05-first-vector-datum
+                  (sh05-optional-map-datum expansion :hygiene-records))
+                 :introduced-marks))
+               introduced-mark)
               false)
             false)
           false)
         false)
       false)))
 
-(defn sh05-legacy-expansion-cross-fields? [expansion]
-  (let [preimage (get expansion :identity-preimage)
-        trace (get (get expansion :macro-expansion-trace) 0)]
-    (if (= (get expansion :macro-version)
-           (get preimage :macro-version))
-      (if (= (get expansion :input-syntax-id)
-             (get preimage :call-site-syntax-id))
-        (if (= (get expansion :profile) (get preimage :profile))
-          (if (= (get expansion :target) (get preimage :target))
-            (if (= (get (get expansion :semantic-binding)
-                        :reader-semantic-binding-id)
-                   (get preimage :reader-semantic-binding-id))
-              (if (= (get (get expansion :semantic-binding)
-                          :source-revision-id)
-                     (get preimage :source-revision-id))
-                (if (= (get trace :macro) 'uniform.core/defn)
-                  (if (= (get trace :macro-version)
-                         (get preimage :macro-version))
-                    (if (= (get trace :input-syntax-ids)
-                           [(get preimage :call-site-syntax-id)])
-                      (if (= (get trace :trace-replay-id)
-                             (get preimage :trace-replay-id))
-                        (if (= (get (get expansion :hygiene-records) 0)
-                               (get trace :hygiene))
-                          (if (= (get (get (get expansion :metadata-ledger) 0)
-                                      :metadata)
-                                 (get preimage :metadata))
-                            (if (= (get (get (get expansion :metadata-ledger) 0)
-                                        :input-syntax-id)
-                                   (get preimage :call-site-syntax-id))
-                              (if (= (get (get expansion :build-effect-log)
-                                          :requested)
-                                     (get preimage
-                                          :requested-build-effects))
-                                (if (= (get (get expansion :build-effect-log)
-                                            :declared)
-                                       (get preimage
-                                            :declared-build-effects))
-                                  (if (= (get (get expansion :build-effect-log)
-                                              :granted)
-                                         (get preimage
-                                              :granted-build-effects))
-                                    (if (= (get (get expansion :capability-check)
-                                                :requested)
-                                           (get preimage
-                                                :requested-capabilities))
-                                      (if (= (get (get expansion :capability-check)
-                                                  :granted)
-                                             (get preimage
-                                                  :granted-capabilities))
-                                        (if (= (get (get (get (get (get expansion
-                                                                        :generated-origin-source-map)
-                                                                   0)
-                                                              :origin)
-                                                         :producer)
-                                                    :version)
-                                               (get preimage :macro-version))
-                                          (if (= (get (get (get (get expansion
-                                                                     :generated-origin-source-map)
-                                                                0)
-                                                           :origin)
-                                                      :inputs)
-                                                  [(get preimage
-                                                        :call-site-syntax-id)])
-                                            (if (sh05-reader-products-bound?
-                                                 expansion)
-                                              (if (sh05-output-references-bound?
-                                                   expansion)
-                                                (sh05-origin-and-hygiene-bound?
-                                                 expansion)
+(defn sh05-legacy-expansion-cross-fields? [expansion :- CompilerDatum]
+  (let [preimage (sh05-optional-map-datum expansion :identity-preimage)
+        trace (sh05-first-vector-datum
+               (sh05-optional-map-datum expansion :macro-expansion-trace))
+        semantic-binding (sh05-optional-map-datum expansion :semantic-binding)
+        hygiene-record (sh05-first-vector-datum
+                        (sh05-optional-map-datum expansion :hygiene-records))
+        metadata-entry (sh05-first-vector-datum
+                        (sh05-optional-map-datum expansion :metadata-ledger))
+        build-effect-log (sh05-optional-map-datum expansion :build-effect-log)
+        capability-check (sh05-optional-map-datum expansion :capability-check)
+        origin (sh05-optional-map-datum
+                (sh05-first-vector-datum
+                 (sh05-optional-map-datum expansion :generated-origin-source-map))
+                :origin)]
+    (if (native-data-equal?
+         (sh05-optional-map-datum expansion :macro-version)
+         (sh05-optional-map-datum preimage :macro-version))
+      (if (native-data-equal?
+           (sh05-optional-map-datum expansion :input-syntax-id)
+           (sh05-optional-map-datum preimage :call-site-syntax-id))
+        (if (native-data-equal?
+             (sh05-optional-map-datum expansion :profile)
+             (sh05-optional-map-datum preimage :profile))
+          (if (native-data-equal?
+               (sh05-optional-map-datum expansion :target)
+               (sh05-optional-map-datum preimage :target))
+            (if (native-data-equal?
+                 (sh05-optional-map-datum semantic-binding :reader-semantic-binding-id)
+                 (sh05-optional-map-datum preimage :reader-semantic-binding-id))
+              (if (native-data-equal?
+                   (sh05-optional-map-datum semantic-binding :source-revision-id)
+                   (sh05-optional-map-datum preimage :source-revision-id))
+                (if (native-data-equal?
+                     (sh05-optional-map-datum trace :macro)
+                     (native-first-datum ['uniform.core/defn]))
+                  (if (native-data-equal?
+                       (sh05-optional-map-datum trace :macro-version)
+                       (sh05-optional-map-datum preimage :macro-version))
+                    (if (native-data-equal?
+                         (sh05-optional-map-datum trace :input-syntax-ids)
+                         (native-first-datum
+                          [[(sh05-optional-map-datum preimage :call-site-syntax-id)]]))
+                      (if (native-data-equal?
+                           (sh05-optional-map-datum trace :trace-replay-id)
+                           (sh05-optional-map-datum preimage :trace-replay-id))
+                        (if (native-data-equal?
+                             hygiene-record
+                             (sh05-optional-map-datum trace :hygiene))
+                          (if (native-data-equal?
+                               (sh05-optional-map-datum metadata-entry :metadata)
+                               (sh05-optional-map-datum preimage :metadata))
+                            (if (native-data-equal?
+                                 (sh05-optional-map-datum metadata-entry :input-syntax-id)
+                                 (sh05-optional-map-datum preimage :call-site-syntax-id))
+                              (if (native-data-equal?
+                                   (sh05-optional-map-datum build-effect-log :requested)
+                                   (sh05-optional-map-datum preimage :requested-build-effects))
+                                (if (native-data-equal?
+                                     (sh05-optional-map-datum build-effect-log :declared)
+                                     (sh05-optional-map-datum preimage :declared-build-effects))
+                                  (if (native-data-equal?
+                                       (sh05-optional-map-datum build-effect-log :granted)
+                                       (sh05-optional-map-datum preimage :granted-build-effects))
+                                    (if (native-data-equal?
+                                         (sh05-optional-map-datum capability-check :requested)
+                                         (sh05-optional-map-datum preimage :requested-capabilities))
+                                      (if (native-data-equal?
+                                           (sh05-optional-map-datum capability-check :granted)
+                                           (sh05-optional-map-datum preimage :granted-capabilities))
+                                        (if (native-data-equal?
+                                             (sh05-optional-map-datum
+                                              (sh05-optional-map-datum origin :producer)
+                                              :version)
+                                             (sh05-optional-map-datum preimage :macro-version))
+                                          (if (native-data-equal?
+                                               (sh05-optional-map-datum origin :inputs)
+                                               (native-first-datum
+                                                [[(sh05-optional-map-datum
+                                                   preimage :call-site-syntax-id)]]))
+                                            (if (sh05-reader-products-bound? expansion)
+                                              (if (sh05-output-references-bound? expansion)
+                                                (sh05-origin-and-hygiene-bound? expansion)
                                                 false)
                                               false)
                                             false)
@@ -1038,99 +1151,120 @@
       false)))
 
 (defn sh05-semantic-payload-from-expansion [expansion]
-  (let [trace (get (get expansion :macro-expansion-trace) 0)
-        origin (get (get (get expansion :generated-origin-source-map) 0)
-                    :origin)]
+  (let [trace (sh05-first-vector-datum
+               (sh05-optional-map-datum expansion :macro-expansion-trace))
+        origin (sh05-optional-map-datum
+                (sh05-first-vector-datum
+                 (sh05-optional-map-datum expansion :generated-origin-source-map))
+                :origin)
+        metadata-entry (sh05-first-vector-datum
+                        (sh05-optional-map-datum expansion :metadata-ledger))]
     {:domain :uniform/sh05-defn-expansion-v1
-     :macro (get expansion :macro)
-     :macro-version (get expansion :macro-version)
-     :input-syntax-id (get expansion :input-syntax-id)
+     :macro (sh05-optional-map-datum expansion :macro)
+     :macro-version (sh05-optional-map-datum expansion :macro-version)
+     :input-syntax-id (sh05-optional-map-datum expansion :input-syntax-id)
      :output-syntax-slot :self
-     :expanded-syntax-recipe (get expansion :expanded-syntax-recipe)
+     :expanded-syntax-recipe (sh05-optional-map-datum expansion :expanded-syntax-recipe)
      :macro-expansion-trace
-     {:step (get trace :step)
-      :macro (get trace :macro)
-      :macro-version (get trace :macro-version)
-      :semantic-call-span (get expansion :semantic-call-span)
-      :input-syntax-ids (get trace :input-syntax-ids)
+     {:step (sh05-optional-map-datum trace :step)
+      :macro (sh05-optional-map-datum trace :macro)
+      :macro-version (sh05-optional-map-datum trace :macro-version)
+      :semantic-call-span (sh05-optional-map-datum expansion :semantic-call-span)
+      :input-syntax-ids (sh05-optional-map-datum trace :input-syntax-ids)
       :output-syntax-slot :self
-      :hygiene (get trace :hygiene)
-      :build-effects (get trace :build-effects)
-      :capabilities (get trace :capabilities)
-      :safety (get trace :safety)
-      :profile-check (get trace :profile-check)
-      :trace-replay-id (get trace :trace-replay-id)
-      :diagnostics (get trace :diagnostics)}
-     :hygiene-records (get expansion :hygiene-records)
-     :capture-records (get expansion :capture-records)
+      :hygiene (sh05-optional-map-datum trace :hygiene)
+      :build-effects (sh05-optional-map-datum trace :build-effects)
+      :capabilities (sh05-optional-map-datum trace :capabilities)
+      :safety (sh05-optional-map-datum trace :safety)
+      :profile-check (sh05-optional-map-datum trace :profile-check)
+      :trace-replay-id (sh05-optional-map-datum trace :trace-replay-id)
+      :diagnostics (sh05-optional-map-datum trace :diagnostics)}
+     :hygiene-records (sh05-optional-map-datum expansion :hygiene-records)
+     :capture-records (sh05-optional-map-datum expansion :capture-records)
      :metadata-ledger
      [{:input-syntax-id
-       (get (get (get expansion :metadata-ledger) 0) :input-syntax-id)
+       (sh05-optional-map-datum metadata-entry :input-syntax-id)
        :output-syntax-slot :self
-       :operation (get (get (get expansion :metadata-ledger) 0) :operation)
-       :metadata (get (get (get expansion :metadata-ledger) 0) :metadata)}]
+       :operation (sh05-optional-map-datum metadata-entry :operation)
+       :metadata (sh05-optional-map-datum metadata-entry :metadata)}]
      :generated-origin-source-map
      [{:output-syntax-slot :self
        :origin
-       {:kind (get origin :kind)
-        :producer (get origin :producer)
-        :inputs (get origin :inputs)
-        :generated-span (get origin :generated-span)
-        :reason (get origin :reason)
-        :build-effects (get origin :build-effects)}}]
-     :build-effect-log (get expansion :build-effect-log)
-     :capability-check (get expansion :capability-check)
-     :semantic-binding (get expansion :semantic-binding)
-     :profile (get expansion :profile)
-     :target (get expansion :target)
-     :phase (get expansion :phase)}))
+       {:kind (sh05-optional-map-datum origin :kind)
+        :producer (sh05-optional-map-datum origin :producer)
+        :inputs (sh05-optional-map-datum origin :inputs)
+        :generated-span (sh05-optional-map-datum origin :generated-span)
+        :reason (sh05-optional-map-datum origin :reason)
+        :build-effects (sh05-optional-map-datum origin :build-effects)}}]
+     :build-effect-log (sh05-optional-map-datum expansion :build-effect-log)
+     :capability-check (sh05-optional-map-datum expansion :capability-check)
+     :semantic-binding (sh05-optional-map-datum expansion :semantic-binding)
+     :profile (sh05-optional-map-datum expansion :profile)
+     :target (sh05-optional-map-datum expansion :target)
+     :phase (sh05-optional-map-datum expansion :phase)}))
 
 (defn sh05-expansion-cross-fields? [expansion]
-  (if (= (get expansion :identity-preimage)
-         (sh05-semantic-payload-from-expansion expansion))
-    (if (= (get expansion :reader-binding)
-           (get (get expansion :provenance) :reader-binding))
-      (if (= (get expansion :reader-source-revision)
-             (get (get expansion :provenance) :reader-source-revision))
-        (if (sh05-output-references-bound? expansion)
-          (sh05-origin-and-hygiene-bound? expansion)
+  (let [provenance (sh05-optional-map-datum expansion :provenance)]
+    (if (native-data-equal?
+         (sh05-optional-map-datum expansion :identity-preimage)
+         (native-first-datum [(sh05-semantic-payload-from-expansion expansion)]))
+      (if (native-data-equal?
+           (sh05-optional-map-datum expansion :reader-binding)
+           (sh05-optional-map-datum provenance :reader-binding))
+        (if (native-data-equal?
+             (sh05-optional-map-datum expansion :reader-source-revision)
+             (sh05-optional-map-datum provenance :reader-source-revision))
+          (if (sh05-output-references-bound? expansion)
+            (sh05-origin-and-hygiene-bound? expansion)
+            false)
           false)
         false)
-      false)
-    false))
+      false)))
 
 (defn sh05-provenance-request-matches? [expansion digest-requests]
-  (= (get (get digest-requests 1) :preimage)
-     {:domain :uniform/sh05-expansion-provenance-binding-v1
+  (native-data-equal?
+   (sh05-optional-map-datum
+    (sh05-second-vector-datum digest-requests)
+    :preimage)
+   (native-first-datum
+    [{:domain :uniform/sh05-expansion-provenance-binding-v1
       :semantic-artifact-id {:digest-ref 0}
-      :provenance (get expansion :provenance)}))
+      :provenance (sh05-optional-map-datum expansion :provenance)}])))
 
 (defn sh05-digest-requests-exact? [digest-requests]
-  (if (vector? digest-requests)
+  (if (= :vector (native-value-kind digest-requests))
     (if (= (native-collection-count digest-requests) 2)
-      (if (exact-keyword-keys?
-           (get digest-requests 0) #{:ordinal :purpose :preimage})
-        (if (exact-keyword-keys?
-             (get digest-requests 1) #{:ordinal :purpose :preimage})
-          (exact-keyword-keys?
-           (get (get digest-requests 1) :preimage)
-           #{:domain :semantic-artifact-id :provenance})
-          false)
-        false)
+      (let [req0 (sh05-first-vector-datum digest-requests)
+            req1 (sh05-second-vector-datum digest-requests)]
+        (if (exact-keyword-keys? req0 #{:ordinal :purpose :preimage})
+          (if (exact-keyword-keys? req1 #{:ordinal :purpose :preimage})
+            (exact-keyword-keys?
+             (sh05-optional-map-datum req1 :preimage)
+             #{:domain :semantic-artifact-id :provenance})
+            false)
+          false))
       false)
     false))
 
 (defn sh05-template-request-header-valid? [digest-requests]
   (if (sh05-digest-requests-exact? digest-requests)
-    (if (= (get (get digest-requests 0) :ordinal) 0)
-      (if (= (get (get digest-requests 0) :purpose)
-             :sh05-expanded-syntax-id)
-        (if (= (get (get digest-requests 1) :ordinal) 1)
-          (= (get (get digest-requests 1) :purpose)
-             :sh05-expansion-provenance-binding-id)
+    (let [req0 (sh05-first-vector-datum digest-requests)
+          req1 (sh05-second-vector-datum digest-requests)]
+      (if (native-data-equal?
+           (sh05-optional-map-datum req0 :ordinal)
+           (native-first-datum [0]))
+        (if (native-data-equal?
+             (sh05-optional-map-datum req0 :purpose)
+             (native-first-datum [:sh05-expanded-syntax-id]))
+          (if (native-data-equal?
+               (sh05-optional-map-datum req1 :ordinal)
+               (native-first-datum [1]))
+            (native-data-equal?
+             (sh05-optional-map-datum req1 :purpose)
+             (native-first-datum [:sh05-expansion-provenance-binding-id]))
+            false)
           false)
-        false)
-      false)
+        false))
     false))
 
 (defn sh05-template-semantic-valid? [expansion-template digest-requests]
@@ -1138,115 +1272,145 @@
     (if (sh05-expansion-cross-fields? expansion-template)
       (if (sh05-provenance-request-matches?
            expansion-template digest-requests)
-        (= (get (get digest-requests 0) :preimage)
-           (get expansion-template :identity-preimage))
+        (native-data-equal?
+         (sh05-optional-map-datum (sh05-first-vector-datum digest-requests) :preimage)
+         (sh05-optional-map-datum expansion-template :identity-preimage))
         false)
       false)
     false))
 
 (defn sh05-template-references-valid? [expansion-template]
-  (if (sh05-digest-reference? (get expansion-template :artifact-id) 0)
+  (if (sh05-digest-reference?
+       (sh05-optional-map-datum expansion-template :artifact-id) 0)
     (if (sh05-digest-reference?
-         (get expansion-template :output-syntax-id) 0)
+         (sh05-optional-map-datum expansion-template :output-syntax-id) 0)
       (if (sh05-digest-reference?
-           (get (get (get (get expansion-template :macro-expansion-trace) 0)
-                     :output-syntax-ids) 0) 0)
+           (sh05-first-vector-datum
+            (sh05-optional-map-datum
+             (sh05-first-vector-datum
+              (sh05-optional-map-datum expansion-template :macro-expansion-trace))
+             :output-syntax-ids)) 0)
         (sh05-digest-reference?
-         (get expansion-template :provenance-binding-id) 1)
+         (sh05-optional-map-datum expansion-template :provenance-binding-id) 1)
         false)
       false)
     false))
 
-(defn sh05-verify-macro-template [expansion-template digest-requests]
+(defn sh05-verify-macro-template [expansion-template :- CompilerDatum digest-requests :- CompilerDatum]
   (if (sh05-template-request-header-valid? digest-requests)
     (if (sh05-template-semantic-valid?
          expansion-template digest-requests)
       (if (sh05-template-references-valid? expansion-template)
-        {:artifact :uniform/sh05-macro-template-verification
-         :schema-version 1
-         :status :passed
-         :rule nil}
-        {:artifact :uniform/sh05-macro-template-verification
+        (native-first-map
+         [{:artifact :uniform/sh05-macro-template-verification
+           :schema-version 1
+           :status :passed
+           :rule nil}])
+        (native-first-map
+         [{:artifact :uniform/sh05-macro-template-verification
+           :schema-version 1
+           :status :failed
+           :rule "C4-TRACE"}]))
+      (native-first-map
+       [{:artifact :uniform/sh05-macro-template-verification
          :schema-version 1
          :status :failed
-         :rule "C4-TRACE"})
-      {:artifact :uniform/sh05-macro-template-verification
+         :rule "C4-TRACE"}]))
+    (native-first-map
+     [{:artifact :uniform/sh05-macro-template-verification
        :schema-version 1
        :status :failed
-       :rule "C4-TRACE"})
-    {:artifact :uniform/sh05-macro-template-verification
-     :schema-version 1
-     :status :failed
-     :rule "C4-TRACE"}))
+       :rule "C4-TRACE"}])))
 
 (defn sh05-verify-macro-resolved
-  [resolved-expansion digest-requests resolved-digests]
+  [resolved-expansion :- CompilerDatum digest-requests :- CompilerDatum resolved-digests :- CompilerDatum]
   (if (sh05-digest-requests-exact? digest-requests)
-    (if (vector? resolved-digests)
+    (if (= :vector (native-value-kind resolved-digests))
       (if (= (native-collection-count resolved-digests) 2)
-        (if (sh05-sha256-id? (get resolved-digests 0))
-          (if (sh05-sha256-id? (get resolved-digests 1))
-          (if (sh05-expansion-template-shape? resolved-expansion)
-            (if (sh05-expansion-cross-fields? resolved-expansion)
-            (if (sh05-provenance-request-matches?
-                 resolved-expansion digest-requests)
-            (if (= (get resolved-expansion :artifact-id)
-                   (get resolved-digests 0))
-              (if (= (get resolved-expansion :output-syntax-id)
-                     (get resolved-digests 0))
-                (if (= (get (get digest-requests 0) :preimage)
-                       (get resolved-expansion :identity-preimage))
-                  (if (= (get resolved-expansion :provenance-binding-id)
-                         (get resolved-digests 1))
-                  {:artifact :uniform/sh05-macro-resolved-verification
-                   :schema-version 1
-                   :status :passed
-                   :rule nil}
-                  {:artifact :uniform/sh05-macro-resolved-verification
+        (let [digest0 (sh05-first-vector-datum resolved-digests)
+              digest1 (sh05-second-vector-datum resolved-digests)]
+          (if (sh05-sha256-id? digest0)
+            (if (sh05-sha256-id? digest1)
+              (if (sh05-expansion-template-shape? resolved-expansion)
+                (if (sh05-expansion-cross-fields? resolved-expansion)
+                  (if (sh05-provenance-request-matches?
+                       resolved-expansion digest-requests)
+                    (if (native-data-equal?
+                         (sh05-optional-map-datum resolved-expansion :artifact-id)
+                         digest0)
+                      (if (native-data-equal?
+                           (sh05-optional-map-datum resolved-expansion :output-syntax-id)
+                           digest0)
+                        (if (native-data-equal?
+                             (sh05-optional-map-datum
+                              (sh05-first-vector-datum digest-requests)
+                              :preimage)
+                             (sh05-optional-map-datum resolved-expansion :identity-preimage))
+                          (if (native-data-equal?
+                               (sh05-optional-map-datum resolved-expansion :provenance-binding-id)
+                               digest1)
+                            (native-first-map
+                             [{:artifact :uniform/sh05-macro-resolved-verification
+                               :schema-version 1
+                               :status :passed
+                               :rule nil}])
+                            (native-first-map
+                             [{:artifact :uniform/sh05-macro-resolved-verification
+                               :schema-version 1
+                               :status :failed
+                               :rule "C4-TRACE"}]))
+                          (native-first-map
+                           [{:artifact :uniform/sh05-macro-resolved-verification
+                             :schema-version 1
+                             :status :failed
+                             :rule "C4-TRACE"}]))
+                        (native-first-map
+                         [{:artifact :uniform/sh05-macro-resolved-verification
+                           :schema-version 1
+                           :status :failed
+                           :rule "C4-TRACE"}]))
+                      (native-first-map
+                       [{:artifact :uniform/sh05-macro-resolved-verification
+                         :schema-version 1
+                         :status :failed
+                         :rule "C4-TRACE"}]))
+                    (native-first-map
+                     [{:artifact :uniform/sh05-macro-resolved-verification
+                       :schema-version 1
+                       :status :failed
+                       :rule "C4-RETURN"}]))
+                  (native-first-map
+                   [{:artifact :uniform/sh05-macro-resolved-verification
+                     :schema-version 1
+                     :status :failed
+                     :rule "C4-TRACE"}]))
+                (native-first-map
+                 [{:artifact :uniform/sh05-macro-resolved-verification
                    :schema-version 1
                    :status :failed
-                   :rule "C4-TRACE"})
-                  {:artifact :uniform/sh05-macro-resolved-verification
-                   :schema-version 1
-                   :status :failed
-                   :rule "C4-TRACE"})
-                {:artifact :uniform/sh05-macro-resolved-verification
+                   :rule "C4-TRACE"}]))
+              (native-first-map
+               [{:artifact :uniform/sh05-macro-resolved-verification
                  :schema-version 1
                  :status :failed
-                 :rule "C4-TRACE"})
-              {:artifact :uniform/sh05-macro-resolved-verification
+                 :rule "C4-TRACE"}]))
+            (native-first-map
+             [{:artifact :uniform/sh05-macro-resolved-verification
                :schema-version 1
                :status :failed
-               :rule "C4-TRACE"})
-            {:artifact :uniform/sh05-macro-resolved-verification
-             :schema-version 1
-             :status :failed
-             :rule "C4-RETURN"})
-            {:artifact :uniform/sh05-macro-resolved-verification
-             :schema-version 1
-             :status :failed
-             :rule "C4-TRACE"})
-            {:artifact :uniform/sh05-macro-resolved-verification
-             :schema-version 1
-             :status :failed
-             :rule "C4-TRACE"})
-          {:artifact :uniform/sh05-macro-resolved-verification
+               :rule "C4-TRACE"}])))
+        (native-first-map
+         [{:artifact :uniform/sh05-macro-resolved-verification
            :schema-version 1
            :status :failed
-           :rule "C4-TRACE"})
-          {:artifact :uniform/sh05-macro-resolved-verification
-           :schema-version 1
-           :status :failed
-           :rule "C4-TRACE"})
-        {:artifact :uniform/sh05-macro-resolved-verification
+           :rule "C4-TRACE"}]))
+      (native-first-map
+       [{:artifact :uniform/sh05-macro-resolved-verification
          :schema-version 1
          :status :failed
-         :rule "C4-TRACE"})
-      {:artifact :uniform/sh05-macro-resolved-verification
+         :rule "C4-TRACE"}]))
+    (native-first-map
+     [{:artifact :uniform/sh05-macro-resolved-verification
        :schema-version 1
        :status :failed
-       :rule "C4-TRACE"})
-    {:artifact :uniform/sh05-macro-resolved-verification
-     :schema-version 1
-     :status :failed
-     :rule "C4-TRACE"}))
+       :rule "C4-TRACE"}])))
