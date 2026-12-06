@@ -44,10 +44,12 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:bootstrap-reader`, and (with C7 declared recursive/mutually-recursive SCC
    checking in `c7_type_checker_engine.uform` and checked-datum migration in
    `resolution.uform`) `:bootstrap-resolution` through `:type-verification`
-   (5/6 frontend components). On the remaining `:checked-core` component,
-   `compiler-probe` clears `:current-frontend` and stops in `:canonical-core`
-   at `COMPILER-PROBE-UNCLASSIFIED` / `:resource`
-   (`java.lang.OutOfMemoryError: Requested array size exceeds VM limit`). The
+   (5/6 frontend components). With streaming stage-cache I/O in
+   `tools/uniform/compiler_probe.clj`, the remaining `:checked-core` component
+   now clears `:current-frontend`, `:canonical-core`, and `:core-verification`,
+   and stops in `:function-types` at `C7-ANNOTATION` /
+   `:mutual-recursion-unsupported` on the unannotated recursive SCC in
+   `checked_core.uform`. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the

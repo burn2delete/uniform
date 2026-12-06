@@ -79,9 +79,21 @@
           (is (= {:origin :local} (meta (nth (:forms loaded) 3)))))
         (is (nil? (#'probe/read-stage-cache temp-dir component :canonical-core "different-key")))
         (is (nil? (#'probe/read-stage-cache temp-dir component :core-verification cache-key)))
-        ;; Refuse to cache unprintable host objects.
+        ;; Refuse to cache unprintable host objects or var references.
         (#'probe/write-stage-cache! temp-dir component :canonical-core "bad-key" {:obj (Object.)})
-        (is (nil? (#'probe/read-stage-cache temp-dir component :canonical-core "bad-key"))))
+        (is (nil? (#'probe/read-stage-cache temp-dir component :canonical-core "bad-key")))
+        (#'probe/write-stage-cache! temp-dir component :canonical-core "bad-var-key" {:v #'clojure.core/+})
+        (is (nil? (#'probe/read-stage-cache temp-dir component :canonical-core "bad-var-key")))
+        ;; Refuse markers split across chunk boundaries (e.g. a 7-char boundary before #').
+        (#'probe/write-stage-cache! temp-dir component :canonical-core "split-key"
+                                    {:pad "0123456" :v #'clojure.core/+})
+        (is (nil? (#'probe/read-stage-cache temp-dir component :canonical-core "split-key")))
+        ;; Streaming write and read must never materialize full stage strings.
+        (let [stream-key (#'probe/stage-cache-key "ctx-2" component :canonical-core "src-sha" "res-id")]
+          (with-redefs [clojure.core/pr-str (fn [& _] (throw (AssertionError. "pr-str must not be used")))
+                        clojure.core/slurp (fn [& _] (throw (AssertionError. "slurp must not be used")))]
+            (#'probe/write-stage-cache! temp-dir component :canonical-core stream-key payload)
+            (is (= payload (#'probe/read-stage-cache temp-dir component :canonical-core stream-key))))))
       (finally
         (doseq [f (.listFiles temp-dir)] (.delete f))
         (.delete temp-dir)))))

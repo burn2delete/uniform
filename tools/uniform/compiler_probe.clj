@@ -485,8 +485,12 @@
     (let [file (stage-cache-file cache-dir component stage cache-key)]
       (when (.isFile file)
         (try
-          (let [entry (binding [*read-eval* false]
-                        (read-string (slurp file :encoding "UTF-8")))]
+          (let [entry (with-open [reader (java.io.PushbackReader.
+                                          (java.io.BufferedReader.
+                                           (io/reader file :encoding "UTF-8")
+                                           65536))]
+                        (binding [*read-eval* false]
+                          (read {:eof nil} reader)))]
             (when (and (map? entry)
                        (= cache-key (:cache-key entry))
                        (= stage (:stage entry))
@@ -496,28 +500,72 @@
 
 (defn- write-stage-cache! [cache-dir component stage cache-key value]
   (when cache-dir
-    (try
-      (let [dir (io/file (str cache-dir))
-            _ (.mkdirs dir)
-            serialized (binding [*print-length* nil *print-level* nil
-                                 *print-dup* false *print-meta* true
-                                 *print-readably* true]
-                         (pr-str {:cache-key cache-key :stage stage :value value}))]
-        (when-not (or (str/includes? serialized "#object[")
-                      (str/includes? serialized "#'"))
-          (let [target (stage-cache-file dir component stage cache-key)
-                temp (java.io.File/createTempFile "probe-stage-" ".tmp" dir)]
-            (try
-              (spit temp serialized :encoding "UTF-8")
-              (Files/move (.toPath temp) (.toPath target)
-                          (into-array java.nio.file.CopyOption
-                                      [StandardCopyOption/REPLACE_EXISTING
-                                       StandardCopyOption/ATOMIC_MOVE]))
-              (catch Exception _
-                (.delete temp))
-              (finally
-                (when (.exists temp) (.delete temp)))))))
-      (catch Exception _ nil)))
+    (let [dir (io/file (str cache-dir))]
+      (try
+        (.mkdirs dir)
+        (let [target (stage-cache-file dir component stage cache-key)
+              temp (java.io.File/createTempFile "probe-stage-" ".tmp" dir)
+              tail (volatile! "")
+              check-chunk! (fn [^String chunk]
+                             (let [window (str @tail chunk)]
+                               (when (or (str/includes? window "#object[")
+                                         (str/includes? window "#'"))
+                                 (throw (ex-info "Stage cache entry is not readable"
+                                                 {:id ::unprintable-stage-cache})))
+                               (vreset! tail
+                                        (if (> (count window) 7)
+                                          (subs window (- (count window) 7))
+                                          window))))]
+          (try
+            (with-open [delegate (java.io.BufferedWriter.
+                                  (java.io.OutputStreamWriter.
+                                   (java.io.FileOutputStream. temp)
+                                   java.nio.charset.StandardCharsets/UTF_8)
+                                  65536)
+                        guarding-writer
+                        (proxy [java.io.Writer] []
+                          (write
+                            ([x]
+                             (cond
+                               (integer? x) (let [s (str (char (int x)))]
+                                              (check-chunk! s)
+                                              (.write delegate (int x)))
+                               (string? x) (do (check-chunk! ^String x)
+                                               (.write delegate ^String x))
+                               :else (let [^chars cs x
+                                           s (String. cs)]
+                                       (check-chunk! s)
+                                       (.write delegate cs))))
+                            ([x off len]
+                             (let [off (int off)
+                                   len (int len)]
+                               (when (pos? len)
+                                 (if (string? x)
+                                   (let [s (subs ^String x off (+ off len))]
+                                     (check-chunk! s)
+                                     (.write delegate s))
+                                   (let [^chars cs x
+                                         s (String. cs off len)]
+                                     (check-chunk! s)
+                                     (.write delegate cs off len)))))))
+                          (flush [] (.flush delegate))
+                          (close [] (.close delegate)))]
+              (binding [*out* guarding-writer
+                        *print-length* nil
+                        *print-level* nil
+                        *print-dup* false
+                        *print-meta* true
+                        *print-readably* true]
+                (pr {:cache-key cache-key :stage stage :value value})))
+            (Files/move (.toPath temp) (.toPath target)
+                        (into-array java.nio.file.CopyOption
+                                    [StandardCopyOption/REPLACE_EXISTING
+                                     StandardCopyOption/ATOMIC_MOVE]))
+            (catch Exception _
+              (.delete temp))
+            (finally
+              (when (.exists temp) (.delete temp)))))
+        (catch Exception _ nil))))
   value)
 
 (defn- type-api [function & arguments]
