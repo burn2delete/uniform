@@ -40,12 +40,15 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
    revision. On current `.uform` source (`main`), live `--component` probes with
    `compiler-probe` cleared `:current-emitter`, accepted
-   `:authenticated-envelope`, `:bootstrap-macro`, `:bootstrap-syntax`, and
-   `:bootstrap-reader` through `:type-verification`, and cleared the
-   `:map-keys-finite-keyword-map-type-required` (`keys`) frontier in
-   `:bootstrap-resolution`, which passes `:core-verification` and stops in
-   `:function-types` at `C7-ANNOTATION` / `:mutual-recursion-unsupported`.
-   `:checked-core` has not yet been probed on current `main`. The [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
+   `:authenticated-envelope`, `:bootstrap-macro`, `:bootstrap-syntax`,
+   `:bootstrap-reader`, and (with C7 declared recursive/mutually-recursive SCC
+   checking in `c7_type_checker_engine.uform` and checked-datum migration in
+   `resolution.uform`) `:bootstrap-resolution` through `:type-verification`
+   (5/6 frontend components). On the remaining `:checked-core` component,
+   `compiler-probe` clears `:current-frontend` and stops in `:canonical-core`
+   at `COMPILER-PROBE-UNCLASSIFIED` / `:resource`
+   (`java.lang.OutOfMemoryError: Requested array size exceeds VM limit`). The
+   [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the
    required source through checked effects, ownership, safety, MIR, and native

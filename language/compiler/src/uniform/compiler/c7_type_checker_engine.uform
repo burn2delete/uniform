@@ -5841,6 +5841,21 @@
                (recur (rest pending) (conj result (first pending))))))
           (recur (rest remaining) (conj values (first remaining))))))))
 
+(defn sh08-dm-pending [base-pending]
+  (let [residuals [:unbounded-recursion :recursive-captures
+                   :recursive-higher-order :recursive-polymorphism]]
+    (loop [remaining base-pending values []]
+      (if (= (count remaining) 0)
+        values
+        (if (= (first remaining) :recursive-type-annotations)
+          (recur
+           (rest remaining)
+           (loop [pending residuals result values]
+             (if (= (count pending) 0)
+               result
+               (recur (rest pending) (conj result (first pending))))))
+          (recur (rest remaining) (conj values (first remaining))))))))
+
 (defn sh08-ft-recursive-rejection-evidence [result node component]
   (if (= :accepted (get result :status))
     result
@@ -6313,6 +6328,14 @@
 (defn sh08-ds? [proof]
   (= :sh08-declared-self-value-v1 (get proof :rule-version)))
 
+(defn sh08-dm? [proof]
+  (= :sh08-declared-recursive-sccs-v1 (get proof :rule-version)))
+
+(defn sh08-dm-type? [type]
+  (if (sh08-ds-type? type)
+    true
+    (contains? #{:uniform.type/compiler-datum :uniform.type/map :uniform.type/list} type)))
+
 (defn sh08-is-cold-evidence [cold]
   {:mode (get cold :mode) :cut (get cold :cut)
    :source-argument-call-node-ids (get cold :source-argument-call-node-ids)})
@@ -6649,8 +6672,165 @@
             {:status :rejected :reason :declared-self-signature-census-or-capture :node call-node}))
         {:status :rejected :reason :declared-self-single-component-required})))
 
+(defn sh08-dm-proof [shape products bindings module]
+  (let [records (get products :function-records)
+        definitions (get products :definitions)
+        calls (get products :calls)
+        edges (get products :call-edges)
+        components (get products :recursion-components)]
+    (if (if (vector? components)
+          (if (> (count components) 0)
+            (= (count calls) (count edges))
+            false)
+          false)
+      (let [component-scan
+            (loop [remaining components
+                   id-list []
+                   internal-ordinals #{}]
+              (if (= 0 (count remaining))
+                {:status :accepted
+                 :scc-id-list id-list
+                 :internal-ordinals internal-ordinals}
+                (let [component (first remaining)
+                      ids (get component :function-syntax-ids)
+                      ordinals (get component :internal-call-edge-ordinals)]
+                  (if (if (map? component)
+                        (if (contains? #{:self-recursive :mutually-recursive} (get component :kind))
+                          (if (if (vector? ids) (> (count ids) 0) false)
+                            (if (vector? ordinals) (> (count ordinals) 0) false)
+                            false)
+                          false)
+                        false)
+                    (recur
+                     (rest remaining)
+                     (loop [r ids out id-list]
+                       (if (= 0 (count r))
+                         out
+                         (recur (rest r) (conj out (first r)))))
+                     (loop [r ordinals out internal-ordinals]
+                       (if (= 0 (count r))
+                         out
+                         (recur (rest r) (conj out (first r))))))
+                    {:status :rejected :reason :declared-recursive-sccs-signature-required}))))]
+        (if (= :accepted (get component-scan :status))
+          (let [scc-id-list (get component-scan :scc-id-list)
+                scc-id-set (set scc-id-list)
+                internal-ordinals (get component-scan :internal-ordinals)
+                member-scan
+                (loop [remaining scc-id-list
+                       members []
+                       record-by-id {}]
+                  (if (= 0 (count remaining))
+                    {:status :accepted
+                     :members members
+                     :record-by-id record-by-id}
+                    (let [id (first remaining)
+                          record (sh08-ft-function-by-syntax-id records id)
+                          definition
+                          (if (map? record)
+                            (sh08-ft-definition-by-binding-id
+                             definitions (get record :definition-binding-id))
+                            nil)
+                          signature (if (map? record) (get record :signature) nil)
+                          declarations (if (map? signature) (get signature :parameters) nil)
+                          ret (if (map? signature) (get signature :return) nil)
+                          arity (if (map? record) (get record :fixed-arity) nil)
+                          params-check
+                          (if (if (map? record)
+                                (if (map? definition)
+                                  (if (= :named-top-level (get record :definition-kind))
+                                    (if (if (integer? arity) (>= arity 0) false)
+                                      (if (map? signature)
+                                        (if (vector? declarations)
+                                          (if (= arity (count declarations) (count (get record :parameter-binding-ids)))
+                                            (if (map? ret)
+                                              (sh08-dm-type? (get ret :type-id))
+                                              false)
+                                            false)
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                            (loop [decls declarations types []]
+                              (if (= 0 (count decls))
+                                {:status :accepted :parameter-types types}
+                                (let [decl (first decls)
+                                      tid (if (map? decl) (get decl :type-id) nil)]
+                                  (if (sh08-dm-type? tid)
+                                    (recur (rest decls) (conj types tid))
+                                    {:status :rejected}))))
+                            {:status :rejected})]
+                      (if (= :accepted (get params-check :status))
+                        (recur
+                         (rest remaining)
+                         (conj members
+                               {:function-syntax-id id
+                                :function-core-node-id (get record :function-core-node-id)
+                                :definition-binding-id (get record :definition-binding-id)
+                                :definition-syntax-id (get definition :syntax-id)
+                                :body-core-node-id (get record :body-core-node-id)
+                                :parameter-binding-ids (get record :parameter-binding-ids)
+                                :parameter-types (get params-check :parameter-types)
+                                :declared-return-type (get ret :type-id)
+                                :signature signature})
+                         (assoc record-by-id id record))
+                        {:status :rejected :reason :declared-recursive-sccs-signature-required}))))]
+            (if (= :accepted (get member-scan :status))
+              (let [record-by-id (get member-scan :record-by-id)
+                    edge-scan
+                    (loop [remaining edges
+                           index 0
+                           incoming-calls []
+                           internal-calls []]
+                      (if (= 0 (count remaining))
+                        {:status :accepted
+                         :incoming-call-node-ids incoming-calls
+                         :internal-call-node-ids internal-calls}
+                        (let [edge (first remaining)
+                              call (get calls index)
+                              callee-id (get edge :callee-function-syntax-id)]
+                          (if (contains? scc-id-set callee-id)
+                            (let [callee-record (get record-by-id callee-id)
+                                  edge-ok?
+                                  (sh08-ft-all-true?
+                                   [(= index (get edge :ordinal))
+                                    (= :local-function (get edge :classification))
+                                    (= (get edge :call-core-node-id) (get call :core-node-id))
+                                    (= (get callee-record :function-core-node-id)
+                                       (get edge :callee-function-core-node-id))
+                                    (= (get callee-record :definition-binding-id)
+                                       (get edge :callee-binding-id)
+                                       (get call :operator-binding-id))
+                                    (= (get callee-record :fixed-arity)
+                                       (count (get call :argument-node-ids)))])
+                                  call-id (get edge :call-core-node-id)]
+                              (if edge-ok?
+                                (recur
+                                 (rest remaining)
+                                 (+ index 1)
+                                 (conj incoming-calls call-id)
+                                 (if (contains? internal-ordinals index)
+                                   (conj internal-calls call-id)
+                                   internal-calls))
+                                {:status :rejected :reason :declared-recursive-sccs-signature-required}))
+                            (recur (rest remaining) (+ index 1) incoming-calls internal-calls)))))]
+                (if (= :accepted (get edge-scan :status))
+                  {:status :accepted
+                   :rule-version :sh08-declared-recursive-sccs-v1
+                   :components components
+                   :members (get member-scan :members)
+                   :internal-call-node-ids (get edge-scan :internal-call-node-ids)
+                   :incoming-call-node-ids (get edge-scan :incoming-call-node-ids)
+                   :module module}
+                  {:status :rejected :reason :declared-recursive-sccs-signature-required}))
+              member-scan))
+          component-scan))
+      {:status :rejected :reason :declared-recursive-sccs-signature-required})))
+
 (defn sh08-rv? [proof]
-  (if (sh08-ds? proof) true (sh08-is? proof)))
+  (if (sh08-ds? proof) true (if (sh08-is? proof) true (sh08-dm? proof))))
 
 (defn sh08-is-proof-input [proof]
   (let [record (get proof :function-record)]
@@ -6709,9 +6889,35 @@
                                         (if (sh08-is? proof) :incoming-private-entry-call :incoming-declared-call))))
             out)))))))
 
+(defn sh08-dm-proof-input [proof]
+  {:domain :uniform/sh08-declared-recursive-sccs-proof-v1
+   :components (get proof :components)
+   :members (get proof :members)
+   :internal-call-node-ids (get proof :internal-call-node-ids)
+   :incoming-call-node-ids (get proof :incoming-call-node-ids)
+   :value-check :complete-bodies-and-all-incoming-arguments
+   :effect-error-status :pending-sh09-recursive-body})
+
+(defn sh08-dm-call-facts [proof canonical]
+  (let [incoming (set (get proof :incoming-call-node-ids))
+        internal (set (get proof :internal-call-node-ids))]
+    (loop [remaining canonical out []]
+      (if (= 0 (count remaining))
+        out
+        (let [fact (first remaining)
+              id (get fact :call-core-node-id)]
+          (recur (rest remaining)
+            (if (contains? incoming id)
+              (conj out
+                (assoc fact :role
+                  (if (contains? internal id)
+                    :recursive-scc-internal-call
+                    :incoming-declared-call)))
+              out)))))))
+
 (defn sh08-ft-recursive-complete-function
   [skeleton proof]
-  (if (sh08-ds? proof) skeleton
+  (if (if (sh08-ds? proof) true (sh08-dm? proof)) skeleton
   (let [parameter-ids (get (get proof :function-record) :parameter-binding-ids)
         parameter-types (get proof :parameter-types)
         parameters
@@ -6732,7 +6938,12 @@
      (get (get (get proof :function-node) :source) :semantic-span)))))
 
 (defn sh08-ft-recursive-proof-input [proof]
-  (if (sh08-rv? proof) (if (sh08-is? proof) (sh08-is-proof-input proof) (sh08-ds-proof-input proof))
+  (if (sh08-rv? proof)
+    (if (sh08-is? proof)
+      (sh08-is-proof-input proof)
+      (if (sh08-dm? proof)
+        (sh08-dm-proof-input proof)
+        (sh08-ds-proof-input proof)))
   (let [record (get proof :function-record)
         definition (get proof :definition)
         call (get proof :recursive-call)
@@ -6801,7 +7012,10 @@
       (sh08-ft-call-fact-by-id (rest facts) call-id))))
 
 (defn sh08-ft-recursive-call-proof-facts [proof canonical-call-facts]
-  (if (sh08-rv? proof) (sh08-ds-call-facts proof canonical-call-facts)
+  (if (sh08-rv? proof)
+    (if (sh08-dm? proof)
+      (sh08-dm-call-facts proof canonical-call-facts)
+      (sh08-ds-call-facts proof canonical-call-facts))
   (let [record (get proof :function-record)
         call (get proof :recursive-call)
         edge (get proof :recursive-edge)
@@ -6849,6 +7063,20 @@
       :dependencies (sh08-ds-proof-input proof)
       :profile (get (get proof :module) :profile) :target (get (get proof :module) :target)
       :status :solved :diagnostics []}]
+  (if (sh08-dm? proof)
+    (let [ids (loop [remaining (get proof :members) out []]
+                (if (= 0 (count remaining)) out
+                  (recur (rest remaining) (conj out (get (first remaining) :function-syntax-id)))))
+          returns (loop [remaining (get proof :members) out []]
+                    (if (= 0 (count remaining)) out
+                      (recur (rest remaining) (conj out (get (first remaining) :declared-return-type)))))]
+      [{:constraint-id-request {:domain :uniform/sh08-declared-recursive-sccs-constraint-v1
+                                :premise (sh08-dm-proof-input proof)}
+        :kind :recursive-declared-sccs :producer-rule :sh08-declared-recursive-sccs-v1
+        :lhs ids :rhs returns
+        :dependencies (sh08-dm-proof-input proof)
+        :profile (get (get proof :module) :profile) :target (get (get proof :module) :target)
+        :status :solved :diagnostics []}])
   [{:constraint-id-request
     {:domain :uniform/sh08-recursive-call-constraint-v1
      :function-syntax-id (get proof :function-syntax-id)
@@ -6862,6 +7090,7 @@
     :target (get (get proof :module) :target)
     :status :solved
     :diagnostics []}])))
+  )
 
 (defn sh08-ft-update-param-types [function-types binding-types]
   (loop [remaining (keys function-types)
@@ -25310,21 +25539,23 @@
 
 (defn sh08-ft-complete-recursive-skeletons
   [base-function-skeletons recursive-proof]
-  (if (= :accepted (get recursive-proof :status))
-    (loop [remaining (keys base-function-skeletons)
-           result base-function-skeletons]
-      (if (= (count remaining) 0)
-        result
-        (let [function-id (first remaining)
-              function (get result function-id)]
-          (if (= function-id (get recursive-proof :function-syntax-id))
-            (recur
-             (rest remaining)
-             (assoc result function-id
-                    (sh08-ft-recursive-complete-function
-                     function recursive-proof)))
-            (recur (rest remaining) result)))))
-    base-function-skeletons))
+  (if (sh08-dm? recursive-proof)
+    base-function-skeletons
+    (if (= :accepted (get recursive-proof :status))
+      (loop [remaining (keys base-function-skeletons)
+             result base-function-skeletons]
+        (if (= (count remaining) 0)
+          result
+          (let [function-id (first remaining)
+                function (get result function-id)]
+            (if (= function-id (get recursive-proof :function-syntax-id))
+              (recur
+               (rest remaining)
+               (assoc result function-id
+                      (sh08-ft-recursive-complete-function
+                       function recursive-proof)))
+              (recur (rest remaining) result)))))
+      base-function-skeletons)))
 
 (defn sh08-ft-complete-higher-order-skeletons
   [base-function-skeletons higher-order-proof]
@@ -25374,13 +25605,22 @@
   [recursive? higher-order? recursive-proof higher-order-proof
    function-skeletons]
   (if recursive?
-    (let [initial {(get (get recursive-proof :definition) :binding-id)
-                   (get function-skeletons (get recursive-proof :function-syntax-id))}]
-      (if (sh08-is? recursive-proof)
-        (loop [ids (get (get recursive-proof :function-record) :parameter-binding-ids)
-               types (get recursive-proof :parameter-types) out initial]
-          (if (= 0 (count ids)) out
-            (recur (rest ids) (rest types) (assoc out (first ids) (first types))))) initial))
+    (if (sh08-dm? recursive-proof)
+      (loop [remaining (get recursive-proof :members) out {}]
+        (if (= 0 (count remaining))
+          out
+          (let [member (first remaining)]
+            (recur (rest remaining)
+                   (assoc out
+                          (get member :definition-binding-id)
+                          (get function-skeletons (get member :function-syntax-id)))))))
+      (let [initial {(get (get recursive-proof :definition) :binding-id)
+                     (get function-skeletons (get recursive-proof :function-syntax-id))}]
+        (if (sh08-is? recursive-proof)
+          (loop [ids (get (get recursive-proof :function-record) :parameter-binding-ids)
+                 types (get recursive-proof :parameter-types) out initial]
+            (if (= 0 (count ids)) out
+              (recur (rest ids) (rest types) (assoc out (first ids) (first types))))) initial)))
     (if higher-order?
       (get higher-order-proof :initial-binding-types)
       {})))
@@ -25673,7 +25913,12 @@
                 (if (if (= :accepted (get inferred :status)) true
                       (= false (contains? #{:private-self-source-single-component-required
                                             :private-self-source-census-or-capture :private-self-fixed-arity-required}
-                                 (get inferred :reason)))) inferred legacy-recursive-proof))))
+                                 (get inferred :reason))))
+                  inferred
+                  (let [declared-sccs (sh08-dm-proof shape products bindings module)]
+                    (if (= :accepted (get declared-sccs :status))
+                      declared-sccs
+                      legacy-recursive-proof))))))
           legacy-recursive-proof)
         higher-order-proof
         (sh08-ft-higher-order-proof
@@ -25795,8 +26040,9 @@
                                 (if (sh08-is? recursive-proof)
                                   (if (= :sh08-indexed-private-self-value-v1 (get recursive-proof :rule-version))
                                     :uniform/sh08-indexed-private-self-value-typed-core-v1 :uniform/sh08-private-self-value-typed-core-v1)
-                                  (if (sh08-ds? recursive-proof) :uniform/sh08-declared-self-value-typed-core-v1
-                                    :uniform/sh08-recursive-function-typed-core-v1))
+                                  (if (sh08-dm? recursive-proof) :uniform/sh08-declared-recursive-sccs-typed-core-v1
+                                    (if (sh08-ds? recursive-proof) :uniform/sh08-declared-self-value-typed-core-v1
+                                      :uniform/sh08-recursive-function-typed-core-v1)))
                                 (if (sh08-ft-any-signature? (get products :function-records))
                                   :uniform/sh08-atomic-function-signature-typed-core-v1 :uniform/sh08-function-typed-core-v3))
                        :sh07-shaped-artifact-id
@@ -25824,8 +26070,10 @@
                         (assoc
                          (assoc identity-input-base
                                 :pending
-                                (sh08-ft-recursive-pending
-                                 (get identity-input-base :pending)))
+                                (if (sh08-dm? recursive-proof)
+                                  (sh08-dm-pending (get identity-input-base :pending))
+                                  (sh08-ft-recursive-pending
+                                   (get identity-input-base :pending))))
                          :recursive-proof
                          (sh08-ft-recursive-proof-input recursive-proof))
                         (if higher-order?
@@ -25878,8 +26126,9 @@
                    :status :accepted
                    :scope (if recursive?
                             (if (sh08-is? recursive-proof) :private-inferred-monomorphic-named-self-value
-                              (if (sh08-ds? recursive-proof) :declared-monomorphic-named-self-value
-                                :bounded-named-self-recursive-positive-fixed-arity-positional-literal-base))
+                              (if (sh08-dm? recursive-proof) :declared-recursive-sccs-value
+                                (if (sh08-ds? recursive-proof) :declared-monomorphic-named-self-value
+                                  :bounded-named-self-recursive-positive-fixed-arity-positional-literal-base)))
                             (if higher-order?
                               :capture-free-higher-order-fixed-arity-one-hop
                               :first-order-fixed-arity-functions-locals-calls))
@@ -26455,6 +26704,13 @@
      :recursive-effects-and-errors-pending-sh09 :recursive-call-facts :recursive-constraint-ledger
      :canonical-complete-function-signatures :source-syntax-origin-generated-origin-links-preserved
      :path-neutral-identity-input]
+  (if (= :declared-recursive-sccs-value (get expected :scope))
+    [:coherent-b47-function-records :coherent-b47-call-edges :coherent-b47-recursion-components
+     :coherent-b47-lexical-bindings :complete-declared-recursive-scc-signatures
+     :complete-body-and-all-incoming-argument-value-checks
+     :recursive-effects-and-errors-pending-sh09 :recursive-call-facts :recursive-constraint-ledger
+     :canonical-complete-function-signatures :source-syntax-origin-generated-origin-links-preserved
+     :path-neutral-identity-input]
   (if (= :bounded-named-self-recursive-positive-fixed-arity-positional-literal-base
          (get expected :scope))
     [:coherent-b47-function-records
@@ -26496,7 +26752,7 @@
      :constraint-ledger
      :source-syntax-origin-generated-origin-links-preserved
      :path-neutral-identity-input
-     :recursive-inference-rejected-without-annotation])))))
+     :recursive-inference-rejected-without-annotation]))))))
 
 (defn sh08-ft-verification-checks [expected]
   (if (= :direct-imported-functions-types-only (get expected :scope))
