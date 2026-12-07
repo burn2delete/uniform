@@ -228,3 +228,168 @@
       (is (= (legacy-hash sample)
              (letfn [(norm [x] (canonical/reader-canonical-value norm x))]
                (canonical/reader-canonical-hash digest/sha256-hex norm sample)))))))
+
+(deftest checked-builtin-fast-path-parity
+  (let [plan
+        {:kind :uniform/stage2-compiler-artifact-plan
+         :compiler-artifact-plan? true
+         :source {:path "checked-builtin-parity.uform"}
+         :module {:module 'checked.parity :profile :meta :target :jvm :effects #{} :capabilities #{}}
+         :functions
+         {'ok-ops
+          {:params []
+           :instructions
+           [{:op :let
+             :bindings
+             [{:name 'm0 :expr {:op :literal :value {:a 1 :b 2}}}
+              {:name 'm1 :expr {:op :builtin-call :function 'native-data-map-assoc
+                                :args [{:op :vector-literal
+                                        :items [{:op :local :name 'm0}
+                                                {:op :literal :value [:k 1]}
+                                                {:op :literal :value 42}]}]}}
+              {:name 'm2 :expr {:op :builtin-call :function 'native-data-map-assoc
+                                :args [{:op :vector-literal
+                                        :items [{:op :local :name 'm1}
+                                                {:op :literal :value [:k 2]}
+                                                {:op :literal :value 99}]}]}}
+              {:name 'ins :expr {:op :builtin-call :function 'native-data-map-insert-missing
+                                 :args [{:op :vector-literal
+                                         :items [{:op :local :name 'm2}
+                                                 {:op :literal :value [:k 1]}
+                                                 {:op :literal :value 0}]}]}}]
+             :body
+             [{:op :vector-literal
+               :items
+               [{:op :builtin-call :function 'native-map-datum
+                 :args [{:op :local :name 'm0} {:op :literal :value :b}]}
+                {:op :builtin-call :function 'native-map-ordinal
+                 :args [{:op :local :name 'm0} {:op :literal :value :a}]}
+                {:op :builtin-call :function 'native-first-datum
+                 :args [{:op :local :name 'ins}]}
+                {:op :builtin-call :function 'native-value-kind
+                 :args [{:op :local :name 'm2}]}
+                {:op :builtin-call :function 'native-collection-count
+                 :args [{:op :local :name 'm2}]}
+                {:op :builtin-call :function 'native-nonempty?
+                 :args [{:op :local :name 'm2}]}
+                {:op :builtin-call :function 'native-vector-datum
+                 :args [{:op :local :name 'ins} {:op :literal :value 1}]}
+                {:op :builtin-call :function 'native-vector-ordinal
+                 :args [{:op :local :name 'ins} {:op :literal :value 1}]}
+                {:op :builtin-call :function 'native-data-equal?
+                 :args [{:op :local :name 'm1} {:op :local :name 'm1}]}
+                {:op :builtin-call :function 'native-data-equal?
+                 :args [{:op :literal :value :x} {:op :literal :value :y}]}
+                {:op :builtin-call :function 'exact-integer-add
+                 :args [{:op :literal :value 20} {:op :literal :value 22}]}
+                {:op :builtin-call :function 'exact-integer-subtract
+                 :args [{:op :literal :value 50} {:op :literal :value 8}]}
+                {:op :builtin-call :function 'exact-integer-multiply
+                 :args [{:op :literal :value 6} {:op :literal :value 7}]}
+                {:op :builtin-call :function 'nonnegative-integer-quotient
+                 :args [{:op :literal :value 85} {:op :literal :value 2}]}
+                {:op :builtin-call :function 'unqualified-symbol?
+                 :args [{:op :literal :value 'abc}]}
+                {:op :builtin-call :function 'qualified-symbol-match-entry?
+                 :args [{:op :literal :value ['ns/x 'ns 'x]}]}
+                {:op :builtin-call :function 'canonical-signed-integer-string?
+                 :args [{:op :literal :value "-42"}]}
+                {:op :builtin-call :function 'nonnegative-integer?
+                 :args [{:op :literal :value 0}]}
+                {:op :builtin-call :function 'positive-integer?
+                 :args [{:op :literal :value 0}]}
+                {:op :builtin-call :function 'native-rest-list
+                 :args [{:op :builtin-call :function 'native-datum-list
+                         :args [{:op :literal :value :only}]}]}]}]}]}
+          'bad-map-datum
+          {:params [] :instructions [{:op :builtin-call :function 'native-map-datum
+                                      :args [{:op :literal :value [1 2]} {:op :literal :value :a}]}]}
+          'bad-vec-bounds
+          {:params [] :instructions [{:op :builtin-call :function 'native-vector-datum
+                                      :args [{:op :literal :value [1]} {:op :literal :value 5}]}]}
+          'bad-add-type
+          {:params [] :instructions [{:op :builtin-call :function 'exact-integer-add
+                                      :args [{:op :literal :value "1"} {:op :literal :value 2}]}]}
+          'bad-div-zero
+          {:params [] :instructions [{:op :builtin-call :function 'nonnegative-integer-quotient
+                                      :args [{:op :literal :value 10} {:op :literal :value 0}]}]}
+          'bad-arity
+          {:params [] :instructions [{:op :builtin-call :function 'exact-integer-add
+                                      :args [{:op :literal :value 1}]}]}}}]
+    (is (= {:status :ok
+            :value [2 1 true :map 4 true 42 42 true false 42 42 42 42 true true true true false '()]
+            :stdout ""}
+           (assert-parity plan 'ok-ops [])))
+    (is (= "L2-BUILTIN-ERROR" (:id (assert-parity plan 'bad-map-datum []))))
+    (is (= "L2-BUILTIN-ERROR" (:id (assert-parity plan 'bad-vec-bounds []))))
+    (is (= "L2-BUILTIN-ERROR" (:id (assert-parity plan 'bad-add-type []))))
+    (is (= "L2-BUILTIN-ERROR" (:id (assert-parity plan 'bad-div-zero []))))
+    (is (= "L2-BUILTIN-ARITY" (:id (assert-parity plan 'bad-arity [])))))
+
+  (let [regression-plan
+        {:kind :uniform/stage2-compiler-artifact-plan
+         :compiler-artifact-plan? true
+         :source {:path "checked-builtin-regressions.uform"}
+         :module {:module 'checked.regressions :profile :meta :target :jvm :effects #{} :capabilities #{}}
+         :functions
+         {'false-in-map
+          {:params ['m]
+           :instructions [{:op :builtin-call :function 'native-map-datum
+                           :args [{:op :local :name 'm} {:op :literal :value :a}]}]}
+          'null-name-sym
+          {:params ['s]
+           :instructions [{:op :builtin-call :function 'unqualified-symbol?
+                           :args [{:op :local :name 's}]}]}
+          'kind-of
+          {:params ['x]
+           :instructions [{:op :builtin-call :function 'native-value-kind
+                           :args [{:op :local :name 'x}]}]}
+          'data-eq
+          {:params ['a 'b]
+           :instructions [{:op :builtin-call :function 'native-data-equal?
+                           :args [{:op :local :name 'a} {:op :local :name 'b}]}]}}}]
+    (is (= {:status :ok :value false :stdout ""}
+           (assert-parity regression-plan 'false-in-map [(sorted-map :a false)])))
+    (is (= {:status :ok :value false :stdout ""}
+           (assert-parity regression-plan 'false-in-map [{:a false}])))
+    (is (= {:status :ok :value false :stdout ""}
+           (assert-parity regression-plan 'null-name-sym [(clojure.lang.Symbol/intern nil nil)])))
+    (is (= :integer (b/p15-s23-stage2-runtime-execute-function context regression-plan 'kind-of [42])))
+    (with-redefs [uniform.bootstrap/p15-s23-stage2-native-value-kind (fn [_ _] :redefined-kind)]
+      (is (= :redefined-kind (b/p15-s23-stage2-runtime-execute-function context regression-plan 'kind-of [42]))))
+    (let [backing (object-array [:a 1])
+          aliased (clojure.lang.PersistentArrayMap. backing)]
+      (is (true? (b/p15-s23-stage2-runtime-execute-function context regression-plan 'data-eq [aliased aliased])))
+      (aset backing 1 (Object.))
+      (is (= "L2-BUILTIN-ERROR"
+             (try
+               (b/p15-s23-stage2-runtime-execute-function context regression-plan 'data-eq [aliased aliased])
+               nil
+               (catch clojure.lang.ExceptionInfo ex
+                 (:id (ex-data ex))))))))
+  (let [vec-plan {:kind :uniform/stage2-compiler-artifact-plan
+                  :compiler-artifact-plan? true
+                  :source {:path "const-vec.uform"}
+                  :module {:module 'checked.const.parity :profile :meta :target :jvm :effects #{} :capabilities #{}}
+                  :functions {'const-val {:params []
+                                          :instructions [{:op :quote :value [1]}]}}}
+        list-plan {:kind :uniform/stage2-compiler-artifact-plan
+                   :compiler-artifact-plan? true
+                   :source {:path "const-list.uform"}
+                   :module {:module 'checked.const.parity :profile :meta :target :jvm :effects #{} :capabilities #{}}
+                   :functions {'const-val {:params []
+                                           :instructions [{:op :quote :value (list 1)}]}}}
+        meta-plan {:kind :uniform/stage2-compiler-artifact-plan
+                   :compiler-artifact-plan? true
+                   :source {:path "const-meta.uform"}
+                   :module {:module 'checked.const.parity :profile :meta :target :jvm :effects #{} :capabilities #{}}
+                   :functions {'const-val {:params []
+                                           :instructions [{:op :quote :value (with-meta [1] {:tag :k})}]}}}
+        v-res (b/p15-s23-stage2-runtime-execute-function context vec-plan 'const-val [])
+        l-res (b/p15-s23-stage2-runtime-execute-function context list-plan 'const-val [])
+        m-res (b/p15-s23-stage2-runtime-execute-function context meta-plan 'const-val [])]
+    (is (vector? v-res))
+    (is (list? l-res))
+    (is (vector? m-res))
+    (is (nil? (meta v-res)))
+    (is (= {:tag :k} (meta m-res)))))

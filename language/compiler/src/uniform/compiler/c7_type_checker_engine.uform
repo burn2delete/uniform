@@ -857,6 +857,16 @@
          (rest remaining)
          (assoc result (get record key-name) record))))))
 
+(defn sh08-ft-first-match-index [records key-name]
+  (loop [remaining records result {}]
+    (if (= (count remaining) 0)
+      result
+      (let [record (first remaining)
+            k (get record key-name)]
+        (if (contains? result k)
+          (recur (rest remaining) result)
+          (recur (rest remaining) (assoc result k record)))))))
+
 (defn sh08-ft-unique-records? [records key-name]
   (let [index (sh08-ft-index records key-name)]
     (= (count records) (count (keys index)))))
@@ -1966,36 +1976,36 @@
         (recur (rest remaining))))))
 
 (defn sh08-ft-build-function-records [nodes definitions]
-  (loop [remaining nodes ordinal 0 values []]
-    (if (= (count remaining) 0)
-      values
-      (let [node (first remaining)]
-        (if (= (get node :core-form) :fn)
-          (let [source (get node :source)
-                definition
-                (sh08-ft-definition-by-value-node-id
-                 definitions (get node :node-id))]
-            (recur
-             (rest remaining)
-             (+ ordinal 1)
-             (conj
-              values
-              (sh08-ft-record-signature {:ordinal ordinal
-               :function-core-node-id (get node :node-id)
-               :function-form-id (get source :form-id)
-               :function-syntax-id (get source :syntax-id)
-               :body-core-node-id (first (get node :children))
-               :parameter-binding-ids (get node :resolved-binding-ids)
-               :fixed-arity (get (get node :attributes) :fixed-arity)
-               :definition-kind
-               (if (map? definition) :named-top-level :anonymous)
-               :definition-binding-id
-               (if (map? definition) (get definition :binding-id) nil)
-               :definition-core-node-id
-               (if (map? definition) (get definition :core-node-id) nil)
-               :definition-name
-               (if (map? definition) (get definition :name) nil)} node))))
-          (recur (rest remaining) ordinal values))))))
+  (let [def-by-value-node-id (sh08-ft-first-match-index definitions :value-node-id)]
+    (loop [remaining nodes ordinal 0 values []]
+      (if (= (count remaining) 0)
+        values
+        (let [node (first remaining)]
+          (if (= (get node :core-form) :fn)
+            (let [source (get node :source)
+                  definition
+                  (get def-by-value-node-id (get node :node-id))]
+              (recur
+               (rest remaining)
+               (+ ordinal 1)
+               (conj
+                values
+                (sh08-ft-record-signature {:ordinal ordinal
+                 :function-core-node-id (get node :node-id)
+                 :function-form-id (get source :form-id)
+                 :function-syntax-id (get source :syntax-id)
+                 :body-core-node-id (first (get node :children))
+                 :parameter-binding-ids (get node :resolved-binding-ids)
+                 :fixed-arity (get (get node :attributes) :fixed-arity)
+                 :definition-kind
+                 (if (map? definition) :named-top-level :anonymous)
+                 :definition-binding-id
+                 (if (map? definition) (get definition :binding-id) nil)
+                 :definition-core-node-id
+                 (if (map? definition) (get definition :core-node-id) nil)
+                 :definition-name
+                 (if (map? definition) (get definition :name) nil)} node))))
+            (recur (rest remaining) ordinal values)))))))
 
 (defn sh08-ft-call-node-ids [nodes]
   (loop [remaining nodes values []]
@@ -2017,27 +2027,27 @@
 
 (defn sh08-ft-build-call-edges
   [nodes definitions bindings calls function-records]
-  (let [node-index (sh08-ft-node-index nodes)]
+  (let [node-index (sh08-ft-node-index nodes)
+        fn-by-syntax-id (sh08-ft-first-match-index function-records :function-syntax-id)
+        fn-by-node-id (sh08-ft-first-match-index function-records :function-core-node-id)
+        binding-by-id (sh08-ft-first-match-index bindings :binding-id)
+        def-by-binding-id (sh08-ft-first-match-index definitions :binding-id)]
     (loop [remaining calls ordinal 0 values []]
       (if (= (count remaining) 0)
         values
         (let [call (first remaining)
               call-node (get node-index (get call :core-node-id))
               caller
-              (sh08-ft-function-by-syntax-id
-               function-records
-               (get (get call-node :evaluation)
-                    :owner-function-syntax-id))
+              (get fn-by-syntax-id
+                   (get (get call-node :evaluation)
+                        :owner-function-syntax-id))
               binding
-              (sh08-ft-binding-by-id
-               bindings (get call :operator-binding-id))
+              (get binding-by-id (get call :operator-binding-id))
               definition
-              (sh08-ft-definition-by-binding-id
-               definitions (get call :operator-binding-id))
+              (get def-by-binding-id (get call :operator-binding-id))
               callee
               (if (map? definition)
-                (sh08-ft-function-by-node-id
-                 function-records (get definition :value-node-id))
+                (get fn-by-node-id (get definition :value-node-id))
                 nil)]
           (recur
            (rest remaining)
@@ -2105,16 +2115,16 @@
            (conj next-visited target)))))))
 
 (defn sh08-ft-reachable-function-syntax-ids [adjacency start]
-  (loop [frontier [start] visited #{start}]
-    (if (= (count frontier) 0)
+  (loop [frontier [start] cursor 0 visited #{start}]
+    (if (= cursor (count frontier))
       visited
-      (let [current (first frontier)
+      (let [current (get frontier cursor)
             added
             (sh08-ft-add-unvisited-call-targets
              (get adjacency current [])
-             (vec (rest frontier))
+             frontier
              visited)]
-        (recur (get added :frontier) (get added :visited))))))
+        (recur (get added :frontier) (+ cursor 1) (get added :visited))))))
 
 (defn sh08-ft-self-call-edge? [edges function-syntax-id]
   (loop [remaining edges]
@@ -2176,7 +2186,18 @@
 
 (defn sh08-ft-build-recursion-components [function-records edges]
   (let [outgoing (sh08-ft-call-edge-adjacency edges :forward)
-        incoming (sh08-ft-call-edge-adjacency edges :reverse)]
+        incoming (sh08-ft-call-edge-adjacency edges :reverse)
+        self-calls
+        (loop [remaining edges acc #{}]
+          (if (= (count remaining) 0)
+            acc
+            (let [edge (first remaining)
+                  caller (get edge :caller-function-syntax-id)]
+              (if (if (= (get edge :classification) :local-function)
+                    (= caller (get edge :callee-function-syntax-id))
+                    false)
+                (recur (rest remaining) (conj acc caller))
+                (recur (rest remaining) acc)))))]
     (loop [remaining function-records
            assigned #{}
            ordinal 0
@@ -2186,7 +2207,11 @@
         (let [record (first remaining)
               syntax-id (get record :function-syntax-id)]
           (if (if (= (get record :definition-kind) :named-top-level)
-                (if (contains? assigned syntax-id) false true)
+                (if (contains? assigned syntax-id)
+                  false
+                  (if (contains? outgoing syntax-id)
+                    (contains? incoming syntax-id)
+                    false))
                 false)
             (let [component
                   (sh08-ft-mutually-reachable-functions
@@ -2194,7 +2219,7 @@
                   cyclic?
                   (if (> (count component) 1)
                     true
-                    (sh08-ft-self-call-edge? edges syntax-id))]
+                    (contains? self-calls syntax-id))]
               (if cyclic?
                 (let [syntax-ids
                       (loop [members component result []]
@@ -7493,8 +7518,8 @@
                         (conj diagnostics (sh08-bm-error "C7-ANNOTATION" :quoted-data-evidence-invalid
                                            (first (sh08-bm-select nodes :core-form :quote)) :finite-native-quoted-data-ledger nil)))}
         (let [node (first remaining)]
-          (if (= :quote (get node :core-form))
-            (let [checked (sh08-qd-node node forms)
+            (if (= :quote (get node :core-form))
+              (let [checked (sh08-qd-node-valid-data node forms)
                   executable (if (= :accepted (get checked :status))
                                (sh08-qd-executable-data (get checked :data) executable-forms) nil)
                   result (if (= executable nil) checked
@@ -8237,38 +8262,39 @@
      (contains? (set (get binding :target-set)) :all)]))
 
 (defn sh08-io-descriptor [core node call edge nodes bindings types module]
-  (let [children (get node :children) operator (get nodes (get call :operator-node-id))
-        binding-id (get call :operator-binding-id) binding (get bindings binding-id)
-        arguments (get call :argument-node-ids)
-        args (sh08-ft-ordered-child-types arguments types)
-        normal (loop [remaining args out []]
-                 (if (= 0 (count remaining)) out
-                   (recur (rest remaining) (if (= :uniform.type/never (first remaining)) out (conj out (first remaining))))))
-        family (first normal) invoked? (= (count normal) (count args))
-        integral? (if (keyword? family)
-                    (contains? #{:uniform.type/integer :uniform.type/i8 :uniform.type/i16 :uniform.type/i32 :uniform.type/i64
-                                 :uniform.type/u8 :uniform.type/u16 :uniform.type/u32 :uniform.type/u64} family) false)
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
-        expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id binding-id
-                       :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
-                       :evaluation-order :operator-then-arguments :result-policy :call-result}
-        expected-edge {:ordinal (get edge :ordinal) :call-core-node-id (get node :node-id)
-                       :caller-function-syntax-id (get caller :function-syntax-id) :caller-function-core-node-id (get caller :function-core-node-id)
-                       :callee-binding-id binding-id :callee-definition-syntax-id (get binding :definition-syntax-id)
-                       :callee-function-syntax-id nil :callee-function-core-node-id nil
-                       :argument-core-node-ids arguments :ordered-evaluation-node-ids children
-                       :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}
-        operation (get binding :name)
-        arithmetic? (sh08-exact-integer-operation? operation)
-        result (if arithmetic? :uniform.type/integer :uniform.type/bool)]
-    (if (sh08-ft-all-true?
-          [(= :call (get node :core-form)) (= :reference (get operator :core-form))
-           (= 2 (count args)) (= expected-call call) (= expected-edge edge)
-           (sh08-io-binding? binding module)
-           (= [binding-id] (get operator :resolved-binding-ids) (get node :resolved-binding-ids))
+  (let [binding-id (get call :operator-binding-id)
+        binding (get bindings binding-id)]
+    (if (sh08-io-binding? binding module)
+      (let [children (get node :children) operator (get nodes (get call :operator-node-id))
+            arguments (get call :argument-node-ids)
+            args (sh08-ft-ordered-child-types arguments types)
+            normal (loop [remaining args out []]
+                     (if (= 0 (count remaining)) out
+                       (recur (rest remaining) (if (= :uniform.type/never (first remaining)) out (conj out (first remaining))))))
+            family (first normal) invoked? (= (count normal) (count args))
+            integral? (if (keyword? family)
+                        (contains? #{:uniform.type/integer :uniform.type/i8 :uniform.type/i16 :uniform.type/i32 :uniform.type/i64
+                                     :uniform.type/u8 :uniform.type/u16 :uniform.type/u32 :uniform.type/u64} family) false)
+            caller (loop [remaining (get core :function-records)]
+                     (if (= 0 (count remaining)) nil
+                       (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                         (first remaining) (recur (rest remaining)))))
+            expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id binding-id
+                           :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
+                           :evaluation-order :operator-then-arguments :result-policy :call-result}
+            expected-edge {:ordinal (get edge :ordinal) :call-core-node-id (get node :node-id)
+                           :caller-function-syntax-id (get caller :function-syntax-id) :caller-function-core-node-id (get caller :function-core-node-id)
+                           :callee-binding-id binding-id :callee-definition-syntax-id (get binding :definition-syntax-id)
+                           :callee-function-syntax-id nil :callee-function-core-node-id nil
+                           :argument-core-node-ids arguments :ordered-evaluation-node-ids children
+                           :evaluation-order :operator-then-arguments :classification :nonlocal-or-nonfunction}
+            operation (get binding :name)
+            arithmetic? (sh08-exact-integer-operation? operation)
+            result (if arithmetic? :uniform.type/integer :uniform.type/bool)]
+        (if (sh08-ft-all-true?
+              [(= :call (get node :core-form)) (= :reference (get operator :core-form))
+               (= 2 (count args)) (= expected-call call) (= expected-edge edge)
+               (= [binding-id] (get operator :resolved-binding-ids) (get node :resolved-binding-ids))
            (= {:symbol (get (get operator :attributes) :symbol) :position :operator :binding-id binding-id
                :binding-class :core :definition-syntax-id (get binding :definition-syntax-id)} (get operator :attributes))
            (if (= operation (get (get operator :attributes) :symbol)) true
@@ -8316,7 +8342,8 @@
        :invalidation [:calls :call-edges :binding-table :source-forms :type-table :profile :target :evaluation-order]}]
         (if arithmetic? (assoc descriptor :direct-effects (if invoked? [:memory/allocate] []))
           descriptor))
-      nil)))
+      nil))
+    nil)))
 
 (defn sh08-io-constraint [descriptor]
   (let [arithmetic? (= :uniform.type/applied-exact-integer-arithmetic (get descriptor :kind))]
@@ -8442,8 +8469,10 @@
                     (sh08-ft-last-type children type-table)
                     (if (= core-form :call)
                     (let [edge
-                          (sh08-ft-edge-by-call-id
-                           edges (get node :node-id))]
+                          (if (map? (get context :active-edges-by-call-id))
+                            (get (get context :active-edges-by-call-id) (get node :node-id))
+                            (sh08-ft-edge-by-call-id
+                             edges (get node :node-id)))]
                       (if (contains? #{:uniform.type/applied-integral-ordering :uniform.type/applied-exact-integer-arithmetic} (get (get type-table (first children)) :kind))
                         (get (get type-table (first children)) :result-type)
                       (if (if (map? edge)
@@ -10907,7 +10936,18 @@
                     :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-vector :fields [:present :previous-value :updated-map]
                       :present-map :original :missing-map :persistent-insertion}
-     :value-origin :checked-map-insert-missing}})
+     :value-origin :checked-map-insert-missing}
+    native-data-map-assoc
+    {:operator-symbols #{native-data-map-assoc uniform.core/native-data-map-assoc}
+     :input-kinds #{:uniform.type/vector}
+     :return :uniform.type/compiler-datum :effects [:memory/allocate]
+     :intrinsic :uniform.collections/checked-native-data-map-assoc
+     :query-policy {:input :native-map-key-value-entry :stored-map :native-hash-or-array-map
+                    :key-validation :complete-native-data-keys-before-hashing
+                    :operand-evaluation :once :payload-evaluation :none
+                    :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-map :update :persistent-association}
+     :value-origin :checked-map-assoc}})
 
 (defn sh08-lq-checked-operation [operation]
   (if (symbol? operation) (get sh08-lq-checked-operations operation) nil))
@@ -18241,15 +18281,19 @@
 (defn sh08-checked-text-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id? native-reference-id?} name)
+      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id? native-reference-id?
+                        unqualified-symbol? qualified-symbol-match-entry? canonical-signed-integer-string?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
 
 (defn sh08-strp-domain [arguments binding module]
-  (if (if (sh08-checked-text-operator? binding module)
-        (if (= arguments [:uniform.type/unknown]) true (= arguments [:uniform.type/compiler-datum])) false)
-    {:status :accepted}
+  (if (sh08-checked-text-operator? binding module)
+    (if (if (= arguments [:uniform.type/unknown]) true
+          (if (= arguments [:uniform.type/compiler-datum]) true
+            (= arguments [:uniform.type/never])))
+      {:status :accepted}
+      {:status :rejected :reason :checked-text-predicate-operand-type-required})
     (sh08-lc-validate-types arguments)))
 
 (defn sh08-strp-binding? [binding module]
@@ -18299,7 +18343,10 @@
              (let [names (get '{sha256-id? #{sha256-id? uniform.core/sha256-id?}
                                 logical-source-path? #{logical-source-path? uniform.core/logical-source-path?}
                                 logical-reference-id? #{logical-reference-id? uniform.core/logical-reference-id?}
-                                native-reference-id? #{native-reference-id? uniform.core/native-reference-id?}} name)]
+                                native-reference-id? #{native-reference-id? uniform.core/native-reference-id?}
+                                unqualified-symbol? #{unqualified-symbol? uniform.core/unqualified-symbol?}
+                                qualified-symbol-match-entry? #{qualified-symbol-match-entry? uniform.core/qualified-symbol-match-entry?}
+                                canonical-signed-integer-string? #{canonical-signed-integer-string? uniform.core/canonical-signed-integer-string?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{string? uniform.core/string?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -18316,7 +18363,10 @@
                     (get '{sha256-id? :uniform.text/sha256-id-classification
                            logical-source-path? :uniform.text/logical-source-path-classification
                            logical-reference-id? :uniform.text/logical-reference-id-classification
-                           native-reference-id? :uniform.collections/checked-native-reference-id} name)
+                           native-reference-id? :uniform.collections/checked-native-reference-id
+                           unqualified-symbol? :uniform.text/unqualified-symbol-classification
+                           qualified-symbol-match-entry? :uniform.text/qualified-symbol-match-classification
+                           canonical-signed-integer-string? :uniform.text/canonical-signed-integer-string-classification} name)
                     :uniform.text/string-family-classification)
        :resolution :uniform.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
@@ -18325,11 +18375,17 @@
                          {:operation (get '{sha256-id? :checked-sha256-id
                                             logical-source-path? :checked-logical-source-path
                                             logical-reference-id? :checked-logical-reference-id
-                                            native-reference-id? :checked-native-reference-id} name)
+                                            native-reference-id? :checked-native-reference-id
+                                            unqualified-symbol? :checked-unqualified-symbol
+                                            qualified-symbol-match-entry? :checked-qualified-symbol-match-entry
+                                            canonical-signed-integer-string? :checked-canonical-signed-integer-string} name)
                           :format (get '{sha256-id? :sha256-prefix-and-lowercase-hex
                                          logical-source-path? :relative-source-path
                                          logical-reference-id? :relative-reference-id
-                                         native-reference-id? :native-scalar-reference-id} name)
+                                         native-reference-id? :native-scalar-reference-id
+                                         unqualified-symbol? :unqualified-symbol
+                                         qualified-symbol-match-entry? :qualified-symbol-match-vector-3
+                                         canonical-signed-integer-string? :canonical-signed-integer-decimal-string} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :string-family-classification :operand-evaluation :once :operand-position :non-tail
@@ -24628,7 +24684,9 @@
                       intrinsic (if (sh08-ane-binding? operator-binding module) nil
                                   (sh08-io-descriptor
                                     (get context :ordering-core) node call edge nodes
-                                    (sh08-ft-binding-index (get context :lookup-bindings))
+                                    (if (map? (get context :ordering-bindings))
+                                      (get context :ordering-bindings)
+                                      (sh08-ft-binding-index (get context :lookup-bindings)))
                                     type-table module))]
                   (if (if (sh08-lq-binding? operator-binding module) true
                         (if (sh08-lc-binding? operator-binding module) true
@@ -24851,7 +24909,12 @@
                    (sh08-sm-call-context call-products (get context :prior-type-table {}))
                    {:status :accepted :prior-types (get context :prior-type-table {})})
         prepared (assoc prepared :source-core (get context :ordering-core))
-        context (assoc context :shape-call-context prepared)
+        active-edges-by-call-id (sh08-ft-first-match-index edges :call-core-node-id)
+        pass-node-index (if (map? (get context :source-node-table))
+                          (get context :source-node-table)
+                          (sh08-ft-node-index nodes))
+        context (assoc (assoc context :shape-call-context prepared)
+                       :active-edges-by-call-id active-edges-by-call-id)
         groups (sh08-sm-groups-with-call-context (get context :boolean-matches) prepared)
         binding-shapes (sh08-sm-seed-all-shapes groups
                         (get context :prior-type-table {}) initial-binding-types function-types
@@ -24860,15 +24923,13 @@
   (loop [remaining nodes
          type-table {}
          binding-types (sh08-bm-seed-bindings match-groups
-                         (sh08-ft-node-index nodes) (get context :prior-type-table {})
+                         pass-node-index (get context :prior-type-table {})
                          initial-binding-types function-types edges context)
          function-result function-types
          lookup-rows [] lookup-issues (if (= :rejected (get prepared :status)) [(assoc prepared :node {})] [])
          private-products initial-private-products]
     (if (= (count remaining) 0)
-      (let [node-index
-            (if (map? (get context :source-node-table))
-              (get context :source-node-table) (sh08-ft-node-index nodes))
+      (let [node-index pass-node-index
             lexical-types
             (sh08-ft-bind-lexical-types
              lexical-bindings type-table binding-types)
@@ -26548,27 +26609,31 @@
       (sh08-im-failure "C7-VERIFY" :imported-function-origin-mismatch origin))))
 
 (defn sh08-im-imports [request resolution producers]
-  (let [core (get resolution :core) bindings (get resolution :binding-table)]
+  (let [core (get resolution :core)
+        bindings (get resolution :binding-table)
+        binding-by-id (sh08-ft-first-match-index bindings :binding-id)]
     (loop [nodes (get core :nodes) imports {} consumed #{}]
       (if (= (count nodes) 0)
         (if (= (count consumed) (count producers)) {:status :accepted :imports imports}
           (sh08-im-failure "C7-VERIFY" :unused-module-type-request nil))
-        (let [node (first nodes) id (get (get node :attributes) :binding-id)
-              binding (sh08-ft-binding-by-id bindings id)
-              origin (get binding :semantic-span)
-              ordinary? (if (= :reference (get node :core-form))
-                          (if (= :import (get binding :binding-class)) (contains? origin :ordinary-module-artifact-id) false) false)]
-          (if ordinary?
-            (if (= :operator (get (get node :attributes) :position))
-              (if (contains? imports id) (recur (rest nodes) imports consumed)
-                (let [producer (get producers (get origin :ordinary-module-artifact-id))]
-                  (if (map? producer)
-                    (let [joined (sh08-im-origin request binding (get producer :request) (get producer :result))]
-                      (if (= :accepted (get joined :status))
-                        (recur (rest nodes) (assoc imports id joined) (conj consumed (get origin :ordinary-module-artifact-id)))
-                        (assoc joined :node node :binding binding)))
-                    (assoc (sh08-im-failure "C7-ANNOTATION" :missing-imported-function-typing (get binding :name)) :node node :binding binding))))
-              (assoc (sh08-im-failure "C7-ANNOTATION" :unsupported-higher-order-import (get binding :name)) :node node :binding binding))
+        (let [node (first nodes)]
+          (if (= :reference (get node :core-form))
+            (let [id (get (get node :attributes) :binding-id)
+                  binding (get binding-by-id id)
+                  origin (get binding :semantic-span)
+                  ordinary? (if (= :import (get binding :binding-class)) (contains? origin :ordinary-module-artifact-id) false)]
+              (if ordinary?
+                (if (= :operator (get (get node :attributes) :position))
+                  (if (contains? imports id) (recur (rest nodes) imports consumed)
+                    (let [producer (get producers (get origin :ordinary-module-artifact-id))]
+                      (if (map? producer)
+                        (let [joined (sh08-im-origin request binding (get producer :request) (get producer :result))]
+                          (if (= :accepted (get joined :status))
+                            (recur (rest nodes) (assoc imports id joined) (conj consumed (get origin :ordinary-module-artifact-id)))
+                            (assoc joined :node node :binding binding)))
+                        (assoc (sh08-im-failure "C7-ANNOTATION" :missing-imported-function-typing (get binding :name)) :node node :binding binding))))
+                  (assoc (sh08-im-failure "C7-ANNOTATION" :unsupported-higher-order-import (get binding :name)) :node node :binding binding))
+                (recur (rest nodes) imports consumed)))
             (recur (rest nodes) imports consumed)))))))
 
 (defn sh08-im-result [result imports]

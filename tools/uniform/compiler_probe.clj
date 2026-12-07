@@ -508,8 +508,8 @@
               tail (volatile! "")
               check-chunk! (fn [^String chunk]
                              (let [window (str @tail chunk)]
-                               (when (or (str/includes? window "#object[")
-                                         (str/includes? window "#'"))
+                               (when (or (>= (.indexOf window "#object[") 0)
+                                         (>= (.indexOf window "#'") 0))
                                  (throw (ex-info "Stage cache entry is not readable"
                                                  {:id ::unprintable-stage-cache})))
                                (vreset! tail
@@ -549,14 +549,16 @@
                                      (check-chunk! s)
                                      (.write delegate cs off len)))))))
                           (flush [] (.flush delegate))
-                          (close [] (.close delegate)))]
-              (binding [*out* guarding-writer
+                          (close [] (.close delegate)))
+                        buffered-out (java.io.BufferedWriter. guarding-writer 65536)]
+              (binding [*out* buffered-out
                         *print-length* nil
                         *print-level* nil
                         *print-dup* false
                         *print-meta* true
                         *print-readably* true]
-                (pr {:cache-key cache-key :stage stage :value value})))
+                (pr {:cache-key cache-key :stage stage :value value})
+                (.flush buffered-out)))
             (Files/move (.toPath temp) (.toPath target)
                         (into-array java.nio.file.CopyOption
                                     [StandardCopyOption/REPLACE_EXISTING
@@ -689,7 +691,8 @@
                              :syntax-source-selection {:schema :uniform/sh04-development-syntax-selection-v1
                                                        :source-path (canonical root syntax-path)}
                              :macro-source-mode :development-current}]
-             (with-bindings {(requiring-resolve 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter}
+             (with-bindings {(requiring-resolve 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter
+                             (requiring-resolve 'uniform.bootstrap/*application-reader-owner*) (atom nil)}
                (loop [remaining @closure resolved {}]
                  (if-let [component (first remaining)]
                    (let [component-started (System/nanoTime)

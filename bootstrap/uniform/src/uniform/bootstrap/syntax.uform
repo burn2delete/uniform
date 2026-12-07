@@ -130,17 +130,7 @@
 
 (defn c3-map-assoc-keyword [^CompilerDatum value ^Keyword key ^CompilerDatum new-val]
   (if (= :map (native-value-kind value))
-    (let [target (native-first-datum [key])
-          kept (loop [remaining (native-map-entry-list value)
-                      entries (native-traversal-items [])]
-                 (if (= (native-collection-count remaining) 0)
-                   entries
-                   (let [entry (native-first-datum remaining)]
-                     (if (native-data-equal? (c3-first-vector-datum entry) target)
-                       (recur (native-rest-list remaining) entries)
-                       (recur (native-rest-list remaining) (conj entries entry))))))
-          tail (native-list-prepend-vector (native-rest-list []) [[key new-val]])]
-      (native-entry-list-to-map (native-list-prepend-vector tail kept)))
+    (native-first-map [(native-data-map-assoc [value (native-first-datum [key]) new-val])])
     (native-first-map [{}])))
 
 (defn c3-vector-contains? [values value]
@@ -154,16 +144,28 @@
         (recur (native-rest-list remaining))))))
 
 (defn c3-all-unique? [^CompilerDatum values observed]
-  (loop [remaining (native-list-prepend-vector
-                    (native-rest-list [])
-                    (native-traversal-items values))
-         seen observed]
-    (if (= (native-collection-count remaining) 0)
-      true
-      (let [item (native-first-datum remaining)]
-        (if (c3-vector-contains? seen item)
-          false
-          (recur (native-rest-list remaining) (conj seen item)))))))
+  (let [seeded (loop [obs (native-list-prepend-vector
+                            (native-rest-list [])
+                            (native-traversal-items observed))
+                      m (native-first-map [{}])]
+                 (if (= (native-collection-count obs) 0)
+                   m
+                   (let [item (native-first-datum obs)
+                         probe (native-data-map-insert-missing [m item (native-first-datum [true])])]
+                     (recur (native-rest-list obs)
+                            (native-first-map [(native-vector-datum probe 2)])))))]
+    (loop [remaining (native-list-prepend-vector
+                      (native-rest-list [])
+                      (native-traversal-items values))
+           seen seeded]
+      (if (= (native-collection-count remaining) 0)
+        true
+        (let [item (native-first-datum remaining)
+              probe (native-data-map-insert-missing [seen item (native-first-datum [true])])]
+          (if (native-data-equal? (native-vector-datum probe 0) (native-first-datum [true]))
+            false
+            (recur (native-rest-list remaining)
+                   (native-first-map [(native-vector-datum probe 2)]))))))))
 
 (defn c3-bounded-vector? [value maximum]
   (if (= :vector (native-value-kind value))
@@ -1543,15 +1545,29 @@
          (native-traversal-items prior-ids)
          (native-traversal-items [])))])))
 
-(defn c3-references-prior? [references observed]
+(defn c3-references-prior? [^CompilerDatum references ^CompilerDatum observed]
+  (let [observed-items (native-traversal-items observed)]
+    (loop [remaining (native-list-prepend-vector
+                      (native-rest-list [])
+                      (native-traversal-items references))]
+      (if (= (native-collection-count remaining) 0)
+        true
+        (if (c3-vector-contains? observed-items (native-first-datum remaining))
+          (recur (native-rest-list remaining))
+          false)))))
+
+(defn c3-references-in-depths? [^CompilerDatum references ^Map depths]
   (loop [remaining (native-list-prepend-vector
                     (native-rest-list [])
                     (native-traversal-items references))]
     (if (= (native-collection-count remaining) 0)
       true
-      (if (c3-vector-contains? observed (native-first-datum remaining))
-        (recur (native-rest-list remaining))
-        false))))
+      (let [entry (native-data-map-insert-missing [depths (native-first-datum remaining) 0])]
+        (if (native-data-equal?
+             (native-vector-datum entry 0)
+             (native-first-datum [true]))
+          (recur (native-rest-list remaining))
+          false)))))
 
 (defn c3-reference-depth [references ^Map depths]
   (loop [remaining (native-list-prepend-vector
@@ -1606,7 +1622,6 @@
                         (native-rest-list [])
                         (native-traversal-items syntax-objects))
              index 0
-             observed (native-traversal-items [])
              depths (native-first-map [{}])
              greatest-depth 0]
         (if (= (native-collection-count remaining) 0)
@@ -1630,7 +1645,7 @@
                     (if (= (c3-all-unique? references (native-traversal-items [])) false)
                       (c3-graph-rejected syntax "C3-ORIGIN"
                                          :duplicate-reference index)
-                      (if (= (c3-references-prior? references observed) false)
+                      (if (= (c3-references-in-depths? references depths) false)
                         (c3-graph-rejected syntax "C3-ORIGIN"
                                            :reference-not-prior index)
                         (let [depth
@@ -1644,7 +1659,6 @@
                                             [depths syntax-id depth])]
                               (recur (native-rest-list remaining)
                                      (exact-integer-add index 1)
-                                     (conj observed syntax-id)
                                      (native-first-map [(native-vector-datum inserted 2)])
                                      (if (> greatest-depth depth)
                                        greatest-depth

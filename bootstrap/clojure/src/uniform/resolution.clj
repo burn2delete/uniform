@@ -3,6 +3,8 @@
  uniform.resolution
  "Uniform resolution source and plan runtime with explicit temporary seed operations.")
 
+(def ^:private ^:dynamic *verified-sh05-parent* nil)
+
 (def
  ^{:private true} namespace-contract
  '{:public-api
@@ -2970,10 +2972,11 @@
       [request
        (if
         legacy?
-        (sh06-resolution-module-request
-         source-path
-         sh05-artifact
-         (:module-inputs boundary))
+        (binding [*verified-sh05-parent* sh05-artifact]
+          (sh06-resolution-module-request
+           source-path
+           sh05-artifact
+           (:module-inputs boundary)))
         (sh06-resolution-request source-path sh05-artifact context))
        run
        (sh06-resolution-run-request! source-path binding request)]

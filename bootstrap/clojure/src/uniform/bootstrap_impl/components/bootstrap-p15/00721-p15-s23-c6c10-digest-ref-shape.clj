@@ -60,7 +60,9 @@
   ;; Validate the entire input before hashing or comparing any member, as the
   ;; original eager canonical-form pass did. No normalized trees are retained.
   (doseq [value values]
-    (p15-s23-c6c10-streaming-validation! source-path value))
+    (if (p15-s23-c6c10-streaming-scalar-value? value)
+      (p15-s23-c6c10-streaming-validate-scalar! source-path value)
+      (p15-s23-c6c10-streaming-validation! source-path value)))
   (let [scalar-only? (every? p15-s23-c6c10-streaming-scalar-value? values)
         ;; In this validated domain, host equality is exactly canonical
         ;; equality. Ratios, decimals and containers deliberately stay on the

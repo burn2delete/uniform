@@ -73,11 +73,21 @@
   [views (sh06-resolution-module-input-views! source-path inputs)]
   (uniform.resolution/module-request sh05-artifact base views)))
 
-(defn sh06-resolution-module-request
-  [source-path sh05-artifact inputs]
-  (resolution-module-request-from-base
-   source-path sh05-artifact inputs
-   (sh06-resolution-base-request-data source-path sh05-artifact {})))
+(let [default-base-request-data (.getRawRoot #'sh06-resolution-base-request-data)
+      default-verify-sh05 (.getRawRoot #'sh06-resolution-verify-sh05)
+      verified-parent-var (find-var 'uniform.resolution/*verified-sh05-parent*)]
+  (defn sh06-resolution-module-request
+    [source-path sh05-artifact inputs]
+    (resolution-module-request-from-base
+     source-path sh05-artifact inputs
+     (if (and verified-parent-var
+              (identical? sh05-artifact (var-get verified-parent-var))
+              (identical? default-base-request-data (.getRawRoot #'sh06-resolution-base-request-data))
+              (nil? (.getThreadBinding #'sh06-resolution-base-request-data))
+              (identical? default-verify-sh05 (.getRawRoot #'sh06-resolution-verify-sh05))
+              (nil? (.getThreadBinding #'sh06-resolution-verify-sh05)))
+       (resolution-base-request-from-authenticated-parent source-path sh05-artifact {})
+       (sh06-resolution-base-request-data source-path sh05-artifact {})))))
 
 ;; Install the verifier only after every late C5 callback has a bound root.
 ;; Stage and seed dependencies qualify reuse without calling replaceable code.

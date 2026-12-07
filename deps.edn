@@ -8,6 +8,7 @@
 
   :compiler-probe
   {:extra-paths ["bootstrap/clojure/test"]
+   :jvm-opts ["-Xmx8g"]
    :main-opts ["-m" "uniform.compiler-probe"]}
 
   :test
@@ -36,6 +37,7 @@
 
   :dev-test
   {:extra-paths ["bootstrap/clojure/test"]
+   :jvm-opts ["-Xmx8g"]
    :main-opts ["-m" "uniform.development-test-runner"]}
 
   :warm-dev-worker

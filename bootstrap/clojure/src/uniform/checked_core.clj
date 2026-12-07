@@ -2741,7 +2741,34 @@
    [sh07-b13-fragment-record
     (.valAt
      ^clojure.lang.ILookup operations
-     :sh07-b13-fragment-record)]
+     :sh07-b13-fragment-record)
+    fragment-by-syntax
+    (into
+     {}
+     (mapcat
+      (fn
+       [ordinal tree]
+       (map (fn [form] [(:syntax-id form) ordinal]) (:records tree)))
+      (range)
+      trees))
+    bindings-by-ordinal
+    (persistent!
+     (reduce
+      (fn [acc binding]
+        (if-some [ordinal (get fragment-by-syntax (:definition-syntax-id binding))]
+          (assoc! acc ordinal (conj (get acc ordinal []) binding))
+          acc))
+      (transient {})
+      bindings))
+    resolutions-by-ordinal
+    (persistent!
+     (reduce
+      (fn [acc resolution]
+        (if-some [ordinal (get fragment-by-syntax (:reference-syntax-id resolution))]
+          (assoc! acc ordinal (conj (get acc ordinal []) resolution))
+          acc))
+      (transient {})
+      resolutions))]
    (mapv
     (fn*
      [p1__155# p2__156#]
@@ -2750,8 +2777,8 @@
       module
       p1__155#
       p2__156#
-      bindings
-      resolutions
+      (get bindings-by-ordinal p1__155# [])
+      (get resolutions-by-ordinal p1__155# [])
       aliases))
     (range)
     trees)))
@@ -3982,47 +4009,98 @@
          (:core-template result)
          digest-requests
          (:digest-requests result)
-         template-verification
-         (sh07-core-execute!
-          source-path
-          'sh07-verify-core-template
-          [authenticated-request template digest-requests])
-         _
-         (when-not
-          (= :passed (:status template-verification))
-          (throw
-           (ex-info
-            "Uniform SH-07 template replay failed"
-            {:id "C6-VERIFY",
-             :stage :core-lowering,
-             :source-path source-path,
-             :template-verification template-verification})))
-         resolved-digests
-         (sh07-core-digest-requests source-path digest-requests)
-         resolved-template
-         (sh07-core-resolve-result
-          source-path
-          template
-          digest-requests
-          resolved-digests)
-         resolved-verification
-         (sh07-core-execute!
-          source-path
-          'sh07-verify-core-resolved
-          [authenticated-request
-           resolved-template
-           digest-requests
-           resolved-digests])
-         _
-         (when-not
-          (= :passed (:status resolved-verification))
-          (throw
-           (ex-info
-            "Uniform SH-07 resolved replay failed"
-            {:id "C6-VERIFY",
-             :stage :core-lowering,
-             :source-path source-path,
-             :resolved-verification resolved-verification})))]
+         combined?
+         (contains? (:functions (:plan core-binding))
+                    'sh07-verify-core-template-and-resolved)
+         resolved-pair
+         (when combined?
+           (try
+             (let [resolved-digests
+                   (sh07-core-digest-requests source-path digest-requests)
+                   resolved-template
+                   (sh07-core-resolve-result
+                    source-path
+                    template
+                    digest-requests
+                    resolved-digests)]
+               [resolved-digests resolved-template])
+             (catch InterruptedException interrupted
+               (.interrupt (Thread/currentThread))
+               (throw interrupted))
+             (catch Exception _ nil)))
+         [template-verification resolved-digests resolved-template resolved-verification]
+         (if resolved-pair
+           (let [[resolved-digests resolved-template] resolved-pair
+                 combined
+                 (sh07-core-execute!
+                  source-path
+                  'sh07-verify-core-template-and-resolved
+                  [authenticated-request
+                   template
+                   resolved-template
+                   digest-requests
+                   resolved-digests])
+                 tv (:template-verification combined)
+                 rv (:resolved-verification combined)]
+             (when-not (= :passed (:status tv))
+               (throw
+                (ex-info
+                 "Uniform SH-07 template replay failed"
+                 {:id "C6-VERIFY",
+                  :stage :core-lowering,
+                  :source-path source-path,
+                  :template-verification tv})))
+             (when-not (= :passed (:status rv))
+               (throw
+                (ex-info
+                 "Uniform SH-07 resolved replay failed"
+                 {:id "C6-VERIFY",
+                  :stage :core-lowering,
+                  :source-path source-path,
+                  :resolved-verification rv})))
+             [tv resolved-digests resolved-template rv])
+           (let [template-verification
+                 (sh07-core-execute!
+                  source-path
+                  'sh07-verify-core-template
+                  [authenticated-request template digest-requests])
+                 _
+                 (when-not
+                  (= :passed (:status template-verification))
+                  (throw
+                   (ex-info
+                    "Uniform SH-07 template replay failed"
+                    {:id "C6-VERIFY",
+                     :stage :core-lowering,
+                     :source-path source-path,
+                     :template-verification template-verification})))
+                 resolved-digests
+                 (sh07-core-digest-requests source-path digest-requests)
+                 resolved-template
+                 (sh07-core-resolve-result
+                  source-path
+                  template
+                  digest-requests
+                  resolved-digests)
+                 resolved-verification
+                 (sh07-core-execute!
+                  source-path
+                  'sh07-verify-core-resolved
+                  [authenticated-request
+                   resolved-template
+                   digest-requests
+                   resolved-digests])
+                 _
+                 (when-not
+                  (= :passed (:status resolved-verification))
+                  (throw
+                   (ex-info
+                    "Uniform SH-07 resolved replay failed"
+                    {:id "C6-VERIFY",
+                     :stage :core-lowering,
+                     :source-path source-path,
+                     :resolved-verification resolved-verification})))]
+             [template-verification resolved-digests resolved-template resolved-verification]))]
         {:raw-template-result result,
          :canonical-core-artifact
          (sh07-core-canonical-artifact resolved-template),
@@ -5102,6 +5180,16 @@
    (get-in artifact [:provenance :source-path])
    self-comparison?
    (identical? artifact expected)
+   exact-core
+   (when-not self-comparison?
+     (sh07-core-exact-comparison-value core))
+   exact-expected-core
+   (when-not self-comparison?
+     (sh07-core-exact-comparison-value expected-core))
+   core-equal?
+   (or self-comparison? (= exact-expected-core exact-core))
+   match-coherent?
+   (delay (boolean (sh07-core-match-products-coherent? core)))
    replay-equal?
    (fn
     [expected-value actual-value]
@@ -5109,39 +5197,49 @@
      self-comparison?
      (=
       (sh07-core-exact-comparison-value expected-value)
-      (sh07-core-exact-comparison-value actual-value))))]
+      (sh07-core-exact-comparison-value actual-value))))
+   replay-core-field?
+   (fn [k]
+     (or core-equal?
+         (= (get exact-expected-core k) (get exact-core k))))
+   auth-products-equal?
+   (or self-comparison?
+       (if (and core-equal?
+                (map? (:uniform-core-boundary expected))
+                (map? (:uniform-core-boundary artifact))
+                (contains? (:uniform-core-boundary expected) :canonical-core-artifact)
+                (contains? (:uniform-core-boundary artifact) :canonical-core-artifact))
+         (= (sh07-core-exact-comparison-value
+             (-> expected
+                 (dissoc :capability-based-proof)
+                 (update :uniform-core-boundary dissoc :canonical-core-artifact)))
+            (sh07-core-exact-comparison-value
+             (-> artifact
+                 (dissoc :capability-based-proof)
+                 (update :uniform-core-boundary dissoc :canonical-core-artifact))))
+         (replay-equal?
+          (dissoc expected :capability-based-proof)
+          (dissoc artifact :capability-based-proof))))]
   {:recursion-components-replay?
-   (replay-equal?
-    (:recursion-components expected-core)
-    (:recursion-components core)),
+   (replay-core-field? :recursion-components),
    :recur-transfers-replay?
-   (replay-equal?
-    (:recur-transfers expected-core)
-    (:recur-transfers core)),
+   (replay-core-field? :recur-transfers),
    :call-edges-replay?
-   (replay-equal? (:call-edges expected-core) (:call-edges core)),
+   (replay-core-field? :call-edges),
    :recur-targets-replay?
-   (replay-equal?
-    (:recur-targets expected-core)
-    (:recur-targets core)),
+   (replay-core-field? :recur-targets),
    :match-branch-records-replay?
    (and
-    (replay-equal?
-     (:match-branch-records expected-core)
-     (:match-branch-records core))
-    (sh07-core-match-products-coherent? core)),
+    (replay-core-field? :match-branch-records)
+    @match-coherent?),
    :authoritative-products-replay?
-   (replay-equal?
-    (dissoc expected :capability-based-proof)
-    (dissoc artifact :capability-based-proof)),
+   auth-products-equal?,
    :mutations-replay?
-   (replay-equal? (:mutations expected-core) (:mutations core)),
+   (replay-core-field? :mutations),
    :match-decision-skeletons-replay?
    (and
-    (replay-equal?
-     (:match-decision-skeletons expected-core)
-     (:match-decision-skeletons core))
-    (sh07-core-match-products-coherent? core)),
+    (replay-core-field? :match-decision-skeletons)
+    @match-coherent?),
    :wrapper-schema-current?
    (= (set (keys expected)) (set (keys artifact))),
    :authenticated-request-replays?
@@ -5153,19 +5251,13 @@
      artifact
      [:uniform-core-boundary :authenticated-core-request])),
    :reference-uses-replay?
-   (replay-equal?
-    (:reference-uses expected-core)
-    (:reference-uses core)),
+   (replay-core-field? :reference-uses),
    :error-handlers-replay?
    (and
-    (replay-equal?
-     (:error-handlers expected-core)
-     (:error-handlers core))
+    (replay-core-field? :error-handlers)
     (sh07-core-error-handlers-coherent? core)),
    :keyword-lookups-replay?
-   (replay-equal?
-    (:keyword-lookups expected-core)
-    (:keyword-lookups core)),
+   (replay-core-field? :keyword-lookups),
    :resolved-digests-replay?
    (=
     (get-in expected [:uniform-core-boundary :resolved-digests])
@@ -5174,7 +5266,7 @@
    (=
     (:capability-based-proof expected)
     (:capability-based-proof artifact)),
-   :canonical-core-replays? (replay-equal? expected-core core),
+   :canonical-core-replays? core-equal?,
    :wrapper-kind-current?
    (= :uniform/sh07-core-artifact (:kind artifact)),
    :provenance-retained?
@@ -5185,19 +5277,13 @@
    (=
     (get-in expected [:uniform-core-boundary :digest-requests])
     (get-in artifact [:uniform-core-boundary :digest-requests])),
-   :calls-replay? (replay-equal? (:calls expected-core) (:calls core)),
+   :calls-replay? (replay-core-field? :calls),
    :lexical-bindings-replay?
-   (replay-equal?
-    (:lexical-bindings expected-core)
-    (:lexical-bindings core)),
+   (replay-core-field? :lexical-bindings),
    :module-replay?
    (and
-    (replay-equal?
-     (:identity-preimage expected-core)
-     (:identity-preimage core))
-    (replay-equal?
-     (:module-assembly-manifest expected-core)
-     (:module-assembly-manifest core))
+    (replay-core-field? :identity-preimage)
+    (replay-core-field? :module-assembly-manifest)
     (=
      (sh07-core-exact-comparison-value
       (get-in core [:identity-preimage :module-assembly-manifest]))
@@ -5212,13 +5298,9 @@
       :purpose :sh07-core-artifact-id,
       :preimage (:identity-preimage core)})),
    :fragment-coverage-replay?
-   (replay-equal?
-    (:fragment-coverage expected-core)
-    (:fragment-coverage core)),
+   (replay-core-field? :fragment-coverage),
    :function-records-replay?
-   (replay-equal?
-    (:function-records expected-core)
-    (:function-records core)),
+   (replay-core-field? :function-records),
    :template-verification-passed?
    (=
     :passed
@@ -5226,9 +5308,7 @@
      artifact
      [:uniform-core-boundary :template-verification :status])),
    :declared-alias-table-replay?
-   (replay-equal?
-    (:declared-alias-table expected-core)
-    (:declared-alias-table core)),
+   (replay-core-field? :declared-alias-table),
    :resolved-verification-passed?
    (=
     :passed
@@ -5236,38 +5316,26 @@
      artifact
      [:uniform-core-boundary :resolved-verification :status])),
    :module-assembly-manifest-replay?
-   (replay-equal?
-    (:module-assembly-manifest expected-core)
-    (:module-assembly-manifest core)),
+   (replay-core-field? :module-assembly-manifest),
    :loop-bindings-replay?
-   (replay-equal?
-    (:loop-bindings expected-core)
-    (:loop-bindings core)),
+   (replay-core-field? :loop-bindings),
    :fragment-manifest-replay?
-   (replay-equal?
-    (:fragment-manifest expected-core)
-    (:fragment-manifest core)),
+   (replay-core-field? :fragment-manifest),
    :match-pattern-records-replay?
    (and
-    (replay-equal?
-     (:match-pattern-records expected-core)
-     (:match-pattern-records core))
-    (sh07-core-match-products-coherent? core)),
+    (replay-core-field? :match-pattern-records)
+    @match-coherent?),
    :uniform-template-replays?
    (=
     (get-in expected [:uniform-core-boundary :raw-template-result])
     (get-in artifact [:uniform-core-boundary :raw-template-result])),
    :control-flow-replays?
-   (replay-equal? (:control-flow expected-core) (:control-flow core)),
+   (replay-core-field? :control-flow),
    :var-references-replay?
-   (replay-equal?
-    (:var-references expected-core)
-    (:var-references core)),
+   (replay-core-field? :var-references),
    :error-transfers-replay?
    (and
-    (replay-equal?
-     (:error-transfers expected-core)
-     (:error-transfers core))
+    (replay-core-field? :error-transfers)
     (sh07-core-error-transfers-coherent? core))}))
 
 (defn

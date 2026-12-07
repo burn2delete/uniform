@@ -46,17 +46,21 @@
   ;; The second fixed field shares the read-only, sticky-denial access boundary.
   (delay (atom (p15-s23-stage2-native-arraymap-field))))
 
-(defn- p15-s23-stage2-native-arraymap-extent
+(defn- p15-s23-stage2-native-arraymap-backing
   [value]
   (let [access @p15-s23-stage2-native-arraymap-field-once]
     (when-let [^java.lang.reflect.Field field @access]
       (try
         (let [^objects backing (.get field value)]
-          (when (some? backing)
-            (let [length (alength backing)]
-              (when (even? length) (quot length 2)))))
+          (when (and (some? backing) (even? (alength backing)))
+            backing))
         (catch IllegalAccessException _ (reset! access nil) nil)
         (catch SecurityException _ (reset! access nil) nil)))))
+
+(defn- p15-s23-stage2-native-arraymap-extent
+  [value]
+  (when-let [^objects backing (p15-s23-stage2-native-arraymap-backing value)]
+    (quot (alength backing) 2)))
 
 (defn- p15-s23-stage2-native-map-extent
   [value]
@@ -74,21 +78,27 @@
   ;; Called only after an exact native IObj class branch, never on foreign IObj.
   (not (nil? (.meta ^clojure.lang.IObj value))))
 
-(def ^:private ^java.util.concurrent.atomic.AtomicReference p15-s23-stage2-last-valid-native-plan
-  (java.util.concurrent.atomic.AtomicReference. nil))
+(def ^:private ^ThreadLocal p15-s23-stage2-last-valid-native-plan
+  (ThreadLocal.))
+
+(defn- p15-s23-stage2-assert-native-plan!
+  [plan]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (let [^java.lang.ref.WeakReference ref (.get p15-s23-stage2-last-valid-native-plan)]
+      (when-not (and ref (identical? (.get ref) plan))
+        (let [module (:module plan)]
+          (when-not (and (true? (:compiler-artifact-plan? plan))
+                         (identical? :uniform/stage2-compiler-artifact-plan (:kind plan))
+                         (identical? :meta (:profile module))
+                         (identical? :jvm (:target module)))
+            (throw (IllegalArgumentException.
+                    "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"))))
+        (.set p15-s23-stage2-last-valid-native-plan (java.lang.ref.WeakReference. plan))))))
 
 (defn- p15-s23-stage2-native-carrier-header
   [plan value]
-  (let [^java.lang.ref.WeakReference ref (.get p15-s23-stage2-last-valid-native-plan)]
-    (when-not (and ref (identical? (.get ref) plan))
-      (let [module (:module plan)]
-        (when-not (and (true? (:compiler-artifact-plan? plan))
-                       (identical? :uniform/stage2-compiler-artifact-plan (:kind plan))
-                       (identical? :meta (:profile module))
-                       (identical? :jvm (:target module)))
-          (throw (IllegalArgumentException.
-                  "bootstrap-native-carrier-header requires a compiler-artifact meta/JVM plan"))))
-      (.set p15-s23-stage2-last-valid-native-plan (java.lang.ref.WeakReference. plan))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
   (let [kind (class value)]
     (cond
       (nil? value) [:nil false nil nil nil nil]

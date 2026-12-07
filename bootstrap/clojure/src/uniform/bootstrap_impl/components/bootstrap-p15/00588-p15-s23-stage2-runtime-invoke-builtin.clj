@@ -1,3 +1,8 @@
+(defonce ^:private p15-s23-stage2-verified-native-plan-token (Object.))
+(declare ^:private p15-s23-stage2-assert-native-plan!)
+(declare ^:private p15-s23-stage2-native-arraymap-backing)
+(declare ^:private p15-s23-stage2-native-arraymap-extent)
+(declare ^:private p15-s23-stage2-native-hashset-backing)
 (declare ^:private p15-s23-stage2-native-carrier-header)
 (declare ^:private p15-s23-stage2-hosted-native-data)
 (declare ^:private p15-s23-hosted-native-view-reason)
@@ -7,14 +12,27 @@
 
 (defn- p15-s23-stage2-native-nonempty?
   [plan value]
-  (let [[kind _ extent text-length] (p15-s23-stage2-native-carrier-header plan value)]
-    (case kind
-      (:vector :map :tree-map :set) (pos? extent)
-      :subvector (and (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.)))
-                      (pos? extent))
-      :string (pos? text-length)
-      :list-node true
-      false)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
+    (cond
+      (nil? value) false
+      (identical? clojure.lang.PersistentVector c) (pos? (.count ^clojure.lang.PersistentVector value))
+      (identical? clojure.lang.PersistentHashMap c) (pos? (.count ^clojure.lang.PersistentHashMap value))
+      (identical? clojure.lang.PersistentArrayMap c) (if-some [n (p15-s23-stage2-native-arraymap-extent value)] (pos? n) false)
+      (identical? String c) (pos? (.length ^String value))
+      (or (identical? clojure.lang.PersistentList c)
+          (identical? clojure.lang.Cons c)) true
+      (identical? (class clojure.lang.PersistentList/EMPTY) c) false
+      :else
+      (let [[kind _ extent text-length] (p15-s23-stage2-native-carrier-header plan value)]
+        (case kind
+          (:vector :map :tree-map :set) (pos? extent)
+          :subvector (and (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.)))
+                          (pos? extent))
+          :string (pos? text-length)
+          :list-node true
+          false)))))
 
 (defn- p15-s23-stage2-native-list-extent
   [plan values]
@@ -34,25 +52,57 @@
 
 (defn- p15-s23-stage2-native-collection-count
   [plan value]
-  (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan value)]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
     (cond
-      (and (integer? extent) (not (neg? extent))
-           (or (contains? #{:vector :map :tree-map :set :empty-list :list-node} kind)
-               (and (= :subvector kind)
-                    (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.))))))
-      extent
-      (and (= :list-node kind) (nil? extent))
-      (p15-s23-stage2-native-list-extent plan value)
-      (and (= :unsupported kind) (= :tree-set (first (p15-s23-host-carrier-header value))))
-      (.count ^clojure.lang.PersistentTreeSet value)
+      (identical? clojure.lang.PersistentVector c) (.count ^clojure.lang.PersistentVector value)
+      (identical? clojure.lang.PersistentHashMap c) (.count ^clojure.lang.PersistentHashMap value)
+      (identical? clojure.lang.PersistentList c) (.count ^clojure.lang.PersistentList value)
+      (identical? (class clojure.lang.PersistentList/EMPTY) c) 0
+      (identical? clojure.lang.PersistentTreeMap c) (.count ^clojure.lang.PersistentTreeMap value)
+      (identical? clojure.lang.PersistentArrayMap c)
+      (or (p15-s23-stage2-native-arraymap-extent value)
+          (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection")))
       :else
-      (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection")))))
+      (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan value)]
+        (cond
+          (and (integer? extent) (not (neg? extent))
+               (or (contains? #{:vector :map :tree-map :set :empty-list :list-node} kind)
+                   (and (= :subvector kind)
+                        (nil? (p15-s23-hosted-native-view-reason value (java.util.IdentityHashMap.))))))
+          extent
+          (and (= :list-node kind) (nil? extent))
+          (p15-s23-stage2-native-list-extent plan value)
+          (and (= :unsupported kind) (= :tree-set (first (p15-s23-host-carrier-header value))))
+          (.count ^clojure.lang.PersistentTreeSet value)
+          :else
+          (throw (IllegalArgumentException. "native-collection-count requires a native persistent collection")))))))
 
 (defn- p15-s23-stage2-integer-sign?
   [plan value strictly-positive?]
-  (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
-    (and (contains? #{:integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind)
-         (if strictly-positive? (pos? value) (not (neg? value))))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
+    (cond
+      (identical? Long c)
+      (let [v (.longValue ^Long value)]
+        (if strictly-positive? (pos? v) (not (neg? v))))
+      (identical? Integer c)
+      (let [v (.longValue ^Integer value)]
+        (if strictly-positive? (pos? v) (not (neg? v))))
+      (identical? Short c)
+      (let [v (.longValue ^Short value)]
+        (if strictly-positive? (pos? v) (not (neg? v))))
+      (identical? Byte c)
+      (let [v (.longValue ^Byte value)]
+        (if strictly-positive? (pos? v) (not (neg? v))))
+      (or (identical? clojure.lang.BigInt c)
+          (identical? java.math.BigInteger c))
+      (let [kind (first (p15-s23-stage2-native-carrier-header plan value))]
+        (and (or (identical? :big-int kind) (identical? :big-integer kind))
+             (if strictly-positive? (pos? value) (not (neg? value)))))
+      :else false)))
 
 (defn- p15-s23-stage2-unsigned-byte-in-range?
   [plan value lower upper]
@@ -96,20 +146,45 @@
       (p15-s23-stage2-logical-path? plan value true)
       (contains? #{:keyword :symbol :integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind))))
 
+(defn- p15-s23-stage2-scalar-id-unchecked?
+  [value]
+  (let [c (class value)]
+    (cond
+      (nil? value) true
+      (or (identical? String c)
+          (identical? Long c)
+          (identical? Boolean c)
+          (identical? Character c)
+          (identical? Integer c)
+          (identical? Short c)
+          (identical? Byte c)
+          (identical? java.math.BigInteger c)) true
+      (identical? clojure.lang.Keyword c)
+      (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword value)))
+      (identical? clojure.lang.Symbol c)
+      (nil? (.meta ^clojure.lang.IObj value))
+      (identical? clojure.lang.BigInt c)
+      (let [backing (.-bipart ^clojure.lang.BigInt value)]
+        (or (nil? backing) (identical? java.math.BigInteger (class backing))))
+      :else false)))
+
 (defn- p15-s23-stage2-scalar-id?
   [plan value]
-  (let [[kind metadata?] (p15-s23-stage2-native-carrier-header plan value)]
-    (and (not metadata?)
-         (contains? #{:nil :boolean :character :string :symbol :keyword
-                      :integer8 :integer16 :integer32 :integer64 :big-int :big-integer} kind))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (p15-s23-stage2-scalar-id-unchecked? value))
 
 (defn- p15-s23-stage2-native-vector?
   [plan values]
   ;; Inspect the physical carrier and its backing links before traversing it.
-  (let [kind (first (p15-s23-stage2-native-carrier-header plan values))]
-    (or (= :vector kind)
-        (and (= :subvector kind)
-             (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class values)]
+    (cond
+      (identical? clojure.lang.PersistentVector c) true
+      (identical? clojure.lang.APersistentVector$SubVector c)
+      (nil? (p15-s23-hosted-native-view-reason values (java.util.IdentityHashMap.)))
+      :else false)))
 
 (defn- p15-s23-stage2-native-vector-index
   [plan operation values index]
@@ -122,7 +197,18 @@
 
 (defn- p15-s23-stage2-native-vector-nth
   [plan values index]
-  (nth values (p15-s23-stage2-native-vector-index plan 'nth values index)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [vc (class values)
+        ic (class index)]
+    (if (and (identical? clojure.lang.PersistentVector vc)
+             (or (identical? Long ic) (identical? Integer ic)))
+      (let [idx (.longValue ^Number index)]
+        (if (and (not (neg? idx)) (< idx (.count ^clojure.lang.PersistentVector values)))
+          (.nth ^clojure.lang.PersistentVector values (int idx))
+          (throw (IllegalArgumentException.
+                  "nth requires a native Vector and an in-bounds Integer index"))))
+      (nth values (p15-s23-stage2-native-vector-index plan 'nth values index)))))
 
 (defn- p15-s23-stage2-native-vector-replace
   [plan entry]
@@ -141,122 +227,470 @@
    clojure.lang.PersistentHashSet :set clojure.lang.PersistentTreeSet :set
    clojure.lang.PersistentList :list clojure.lang.PersistentList$EmptyList :list clojure.lang.Cons :list})
 
+(defn- p15-s23-stage2-fast-trusted-scalar?
+  [value]
+  (let [c (class value)]
+    (or (nil? value)
+        (identical? String c)
+        (identical? Long c)
+        (identical? Boolean c)
+        (and (identical? clojure.lang.Keyword c)
+             (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword value))))
+        (and (identical? clojure.lang.Symbol c)
+             (nil? (.meta ^clojure.lang.IObj value)))
+        (identical? Character c)
+        (identical? Integer c)
+        (identical? Double c)
+        (identical? Float c)
+        (identical? Short c)
+        (identical? Byte c)
+        (identical? java.math.BigInteger c))))
+
+(defn- p15-s23-stage2-immutable-trusted-key?
+  [value]
+  (or (p15-s23-stage2-fast-trusted-scalar? value)
+      (and (identical? clojure.lang.PersistentVector (class value))
+           (nil? (.meta ^clojure.lang.IObj value))
+           (let [^clojure.lang.PersistentVector v value
+                 n (.count v)]
+             (loop [i 0]
+               (if (< i n)
+                 (if (p15-s23-stage2-fast-trusted-scalar? (.nth v i))
+                   (recur (inc i))
+                   false)
+                 true))))))
+
+(defn- p15-s23-stage2-trusted-default-only?
+  [value]
+  (or (p15-s23-stage2-immutable-trusted-key? value)
+      (identical? :passed (:status (p15-s23-trusted-carrier-validation value :default-only)))))
+
 (defn- p15-s23-stage2-native-value-kind
   [plan value]
-  (p15-s23-stage2-native-carrier-header plan nil)
-  (let [kind (first (p15-s23-host-carrier-header value))]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
     (cond
-      (= :unsupported kind) :unsupported
-      (= :nil kind) :nil
-      (and (contains? #{clojure.lang.PersistentVector clojure.lang.APersistentVector$SubVector} (class value)) (p15-s23-stage2-native-vector? plan value)) :vector
-      :else (get p15-s23-native-value-kinds (class value) :unsupported))))
+      (nil? value) :nil
+      (identical? clojure.lang.Keyword c)
+      (if (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword value))) :keyword :unsupported)
+      (identical? clojure.lang.PersistentVector c) :vector
+      (identical? clojure.lang.PersistentHashMap c) :map
+      (identical? clojure.lang.PersistentArrayMap c)
+      (if (some? (p15-s23-stage2-native-arraymap-backing value)) :map :unsupported)
+      (identical? clojure.lang.PersistentTreeMap c) :map
+      (identical? String c) :string
+      (identical? Long c) :integer
+      (identical? Boolean c) :boolean
+      (identical? clojure.lang.Symbol c) :symbol
+      (or (identical? clojure.lang.PersistentList c)
+          (identical? (class clojure.lang.PersistentList/EMPTY) c)
+          (identical? clojure.lang.Cons c)) :list
+      (identical? clojure.lang.PersistentHashSet c)
+      (let [backing (p15-s23-stage2-native-hashset-backing value)
+            bk (class backing)]
+        (if (or (identical? clojure.lang.PersistentHashMap bk)
+                (and (identical? clojure.lang.PersistentArrayMap bk)
+                     (some? (p15-s23-stage2-native-arraymap-backing backing))))
+          :set :unsupported))
+      (or (identical? Integer c)
+          (identical? Short c)
+          (identical? Byte c)
+          (identical? java.math.BigInteger c)) :integer
+      (identical? Character c) :character
+      (identical? Double c) :float64
+      (identical? Float c) :float32
+      :else
+      (let [kind (first (p15-s23-host-carrier-header value))]
+        (cond
+          (= :unsupported kind) :unsupported
+          (= :nil kind) :nil
+          (and (contains? #{clojure.lang.PersistentVector clojure.lang.APersistentVector$SubVector} c)
+               (p15-s23-stage2-native-vector? plan value)) :vector
+          :else (get p15-s23-native-value-kinds c :unsupported))))))
 
 (defn- p15-s23-stage2-native-traversal-items
   [plan value]
-  (case (p15-s23-stage2-native-value-kind plan value)
-    :vector value
-    :set (into [] value)
-    :list
-    (let [seen (java.util.IdentityHashMap.)]
-      (loop [items value result (transient [])]
-        (let [[kind _ _ _ head tail] (p15-s23-stage2-native-carrier-header plan items)]
-          (case kind
-            (:nil :empty-list) (persistent! result)
-            :list-node
-            (do
-              (when (.put seen items true)
-                (throw (IllegalArgumentException. "native-traversal-items requires a finite native List")))
-              (recur tail (conj! result head)))
-            (throw (IllegalArgumentException. "native-traversal-items requires an intact native List"))))))
-    (:map :unsupported)
-    (throw (IllegalArgumentException. "native-traversal-items requires a native non-Map datum"))
-    []))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
+    (cond
+      (identical? clojure.lang.PersistentVector c) value
+      (identical? (class clojure.lang.PersistentList/EMPTY) c) []
+      (identical? clojure.lang.PersistentList c)
+      (let [^clojure.lang.PersistentList pl value
+            n (.count pl)]
+        (if (pos? n)
+          (loop [cur pl rem n result (transient [])]
+            (let [head (.first ^clojure.lang.PersistentList cur)
+                  nxt (.next ^clojure.lang.PersistentList cur)
+                  next-result (conj! result head)]
+              (if (= 1 rem)
+                (if (nil? nxt)
+                  (persistent! next-result)
+                  (throw (IllegalArgumentException. "native-traversal-items requires an intact native List")))
+                (if (and (identical? clojure.lang.PersistentList (class nxt))
+                         (= (dec rem) (.count ^clojure.lang.PersistentList nxt)))
+                  (recur nxt (dec rem) next-result)
+                  (throw (IllegalArgumentException. "native-traversal-items requires an intact native List"))))))
+          (throw (IllegalArgumentException. "native-traversal-items requires an intact native List"))))
+      :else
+      (case (p15-s23-stage2-native-value-kind plan value)
+        :vector value
+        :set (into [] value)
+        :list
+        (let [seen (java.util.IdentityHashMap.)]
+          (loop [items value result (transient [])]
+            (let [[kind _ _ _ head tail] (p15-s23-stage2-native-carrier-header plan items)]
+              (case kind
+                (:nil :empty-list) (persistent! result)
+                :list-node
+                (do
+                  (when (.put seen items true)
+                    (throw (IllegalArgumentException. "native-traversal-items requires a finite native List")))
+                  (recur tail (conj! result head)))
+                (throw (IllegalArgumentException. "native-traversal-items requires an intact native List"))))))
+        (:map :unsupported)
+        (throw (IllegalArgumentException. "native-traversal-items requires a native non-Map datum"))
+        []))))
 
 (defn- p15-s23-stage2-native-list-to-set
   [plan values]
-  (let [[kind] (p15-s23-stage2-native-carrier-header plan values)]
-    (when-not (contains? #{:empty-list :list-node} kind)
-      (throw (IllegalArgumentException. "native-list-to-set requires a native List")))
-    (when-not (= :passed (:status (p15-s23-trusted-carrier-validation values :default-only)))
-      (throw (IllegalArgumentException. "native-list-to-set requires checked native data members")))
-    (into #{} values)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class values)]
+    (cond
+      (and (identical? (class clojure.lang.PersistentList/EMPTY) c)
+           (nil? (.meta ^clojure.lang.IObj values)))
+      #{}
+      (and (identical? clojure.lang.PersistentList c)
+           (nil? (.meta ^clojure.lang.IObj values))
+           (pos? (.count ^clojure.lang.PersistentList values)))
+      (let [^clojure.lang.PersistentList pl values
+            n (.count pl)
+            fast-res (loop [cur pl rem n acc (transient #{})]
+                       (let [head (.first ^clojure.lang.PersistentList cur)
+                             nxt (.next ^clojure.lang.PersistentList cur)]
+                         (if (p15-s23-stage2-trusted-default-only? head)
+                           (let [next-acc (conj! acc head)]
+                             (if (= 1 rem)
+                               (if (nil? nxt)
+                                 (persistent! next-acc)
+                                 ::fallback)
+                               (if (and (identical? clojure.lang.PersistentList (class nxt))
+                                        (= (dec rem) (.count ^clojure.lang.PersistentList nxt)))
+                                 (recur nxt (dec rem) next-acc)
+                                 ::fallback)))
+                           (throw (IllegalArgumentException.
+                                   "native-list-to-set requires checked native data members")))))]
+        (if (identical? ::fallback fast-res)
+          (do
+            (when-not (p15-s23-stage2-trusted-default-only? values)
+              (throw (IllegalArgumentException. "native-list-to-set requires checked native data members")))
+            (into #{} values))
+          fast-res))
+      :else
+      (do
+        (when-not (or (identical? clojure.lang.PersistentList c)
+                      (identical? (class clojure.lang.PersistentList/EMPTY) c)
+                      (identical? clojure.lang.Cons c))
+          (throw (IllegalArgumentException. "native-list-to-set requires a native List")))
+        (when-not (p15-s23-stage2-trusted-default-only? values)
+          (throw (IllegalArgumentException. "native-list-to-set requires checked native data members")))
+        (into #{} values)))))
 
 (defn- p15-s23-stage2-native-entry-list-to-map
   [plan entries operation key-valid? key-description]
-  (let [[kind] (p15-s23-stage2-native-carrier-header plan entries)]
-    (when-not (contains? #{:empty-list :list-node} kind)
-      (throw (IllegalArgumentException. (str operation " requires a native List"))))
-    (let [items (p15-s23-stage2-native-traversal-items plan entries)]
-      (doseq [entry items]
-        (when-not (and (p15-s23-stage2-native-vector? plan entry)
-                       (= 2 (count entry))
-                       (key-valid? (nth entry 0)))
-          (throw (IllegalArgumentException.
-                  (str operation " requires native [" key-description " value] entries")))))
-      (into {} items))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class entries)]
+    (cond
+      (identical? (class clojure.lang.PersistentList/EMPTY) c)
+      {}
+      (and (identical? clojure.lang.PersistentList c)
+           (pos? (.count ^clojure.lang.PersistentList entries)))
+      (let [^clojure.lang.PersistentList pl entries
+            n (.count pl)]
+        (loop [cur pl rem n acc (transient {})]
+          (let [entry (.first ^clojure.lang.PersistentList cur)
+                nxt (.next ^clojure.lang.PersistentList cur)]
+            (when-not (if (= 1 rem)
+                        (nil? nxt)
+                        (and (identical? clojure.lang.PersistentList (class nxt))
+                             (= (dec rem) (.count ^clojure.lang.PersistentList nxt))))
+              (throw (IllegalArgumentException. "native-traversal-items requires an intact native List")))
+            (when-not (and (if (identical? clojure.lang.PersistentVector (class entry))
+                             (= 2 (.count ^clojure.lang.PersistentVector entry))
+                             (and (p15-s23-stage2-native-vector? plan entry)
+                                  (= 2 (count entry))))
+                           (key-valid? (nth entry 0)))
+              (throw (IllegalArgumentException.
+                      (str operation " requires native [" key-description " value] entries"))))
+            (let [next-acc (assoc! acc (nth entry 0) (nth entry 1))]
+              (if (= 1 rem)
+                (persistent! next-acc)
+                (recur nxt (dec rem) next-acc))))))
+      :else
+      (let [[kind] (p15-s23-stage2-native-carrier-header plan entries)]
+        (when-not (contains? #{:empty-list :list-node} kind)
+          (throw (IllegalArgumentException. (str operation " requires a native List"))))
+        (let [items (p15-s23-stage2-native-traversal-items plan entries)]
+          (doseq [entry items]
+            (when-not (and (p15-s23-stage2-native-vector? plan entry)
+                           (= 2 (count entry))
+                           (key-valid? (nth entry 0)))
+              (throw (IllegalArgumentException.
+                      (str operation " requires native [" key-description " value] entries")))))
+          (into {} items))))))
+
+(defn- p15-s23-stage2-builtin-native-entry-list-to-map
+  [plan entries]
+  (p15-s23-stage2-native-entry-list-to-map
+   plan entries 'native-entry-list-to-map p15-s23-stage2-scalar-id-unchecked? "scalar-key"))
+
+(def ^:private ^ThreadLocal p15-s23-checked-data-map-slots
+  ;; 4-way set-associative cache (1024 sets x 4 ways), keyed strictly by
+  ;; PersistentHashMap identity via WeakReference (never PersistentArrayMap).
+  (ThreadLocal/withInitial
+    (reify java.util.function.Supplier
+      (get [_] (object-array 4096)))))
+
+(defn- p15-s23-stage2-cached-checked-data-map?
+  [m]
+  (let [^objects slots (.get p15-s23-checked-data-map-slots)
+        base (bit-shift-left (bit-and (System/identityHashCode m) 1023) 2)
+        ^java.lang.ref.WeakReference r0 (aget slots base)
+        ^java.lang.ref.WeakReference r1 (aget slots (+ base 1))
+        ^java.lang.ref.WeakReference r2 (aget slots (+ base 2))
+        ^java.lang.ref.WeakReference r3 (aget slots (+ base 3))]
+    (or (and r0 (identical? (.get r0) m))
+        (and r1 (identical? (.get r1) m))
+        (and r2 (identical? (.get r2) m))
+        (and r3 (identical? (.get r3) m)))))
+
+(defn- p15-s23-stage2-insert-checked-data-map-slot!
+  [m]
+  (let [^objects slots (.get p15-s23-checked-data-map-slots)
+        base (bit-shift-left (bit-and (System/identityHashCode m) 1023) 2)
+        i1 (+ base 1)
+        i2 (+ base 2)
+        i3 (+ base 3)
+        ^java.lang.ref.WeakReference r0 (aget slots base)
+        ^java.lang.ref.WeakReference r1 (aget slots i1)
+        ^java.lang.ref.WeakReference r2 (aget slots i2)
+        ^java.lang.ref.WeakReference r3 (aget slots i3)]
+    (cond
+      (or (and r0 (identical? (.get r0) m))
+          (and r1 (identical? (.get r1) m))
+          (and r2 (identical? (.get r2) m))
+          (and r3 (identical? (.get r3) m))) nil
+      (or (nil? r0) (nil? (.get r0))) (aset slots base (java.lang.ref.WeakReference. m))
+      (or (nil? r1) (nil? (.get r1))) (aset slots i1 (java.lang.ref.WeakReference. m))
+      (or (nil? r2) (nil? (.get r2))) (aset slots i2 (java.lang.ref.WeakReference. m))
+      (or (nil? r3) (nil? (.get r3))) (aset slots i3 (java.lang.ref.WeakReference. m))
+      :else
+      (do
+        (aset slots i3 r2)
+        (aset slots i2 r1)
+        (aset slots i1 r0)
+        (aset slots base (java.lang.ref.WeakReference. m))))))
+
+(defn- p15-s23-stage2-mark-checked-data-map-keys!
+  [plan m]
+  (when (and (identical? clojure.lang.PersistentHashMap (class m))
+             (> (.count ^clojure.lang.PersistentHashMap m) 16))
+    (p15-s23-stage2-insert-checked-data-map-slot! m))
+  m)
+
+(defn- p15-s23-stage2-checked-data-map-keys?
+  [plan m]
+  (let [c (class m)]
+    (if (identical? clojure.lang.PersistentHashMap c)
+      (if (p15-s23-stage2-cached-checked-data-map? m)
+        true
+        (let [cnt (.count ^clojure.lang.PersistentHashMap m)
+              it (.iterator ^Iterable m)]
+          (loop [cache-eligible (if (> cnt 16) 1 0)]
+            (if (.hasNext it)
+              (let [^java.util.Map$Entry e (.next it)
+                    k (.getKey e)]
+                (if (p15-s23-stage2-immutable-trusted-key? k)
+                  (recur cache-eligible)
+                  (if (= :passed (:status (p15-s23-trusted-carrier-validation k :default-only)))
+                    (recur 0)
+                    false)))
+              (do
+                (when (= 1 cache-eligible)
+                  (p15-s23-stage2-insert-checked-data-map-slot! m))
+                true)))))
+      (every? p15-s23-stage2-trusted-default-only? (keys m)))))
+
+(defn- p15-s23-stage2-builtin-native-data-entry-list-to-map
+  [plan entries]
+  (let [m (p15-s23-stage2-native-entry-list-to-map
+           plan entries 'native-data-entry-list-to-map p15-s23-stage2-trusted-default-only? "checked-data-key")]
+    (when (and (identical? clojure.lang.PersistentHashMap (class m))
+               (> (.count ^clojure.lang.PersistentHashMap m) 16)
+               (every? p15-s23-stage2-immutable-trusted-key? (keys m)))
+      (p15-s23-stage2-mark-checked-data-map-keys! plan m))
+    m))
+
+(defn- p15-s23-stage2-native-hash-or-array-map?
+  [value]
+  (let [c (class value)]
+    (or (identical? clojure.lang.PersistentHashMap c)
+        (and (identical? clojure.lang.PersistentArrayMap c)
+             (some? (p15-s23-stage2-native-arraymap-backing value))))))
 
 (defn- p15-s23-stage2-native-data-map-insert-missing
   [plan entry]
   (when-not (and (p15-s23-stage2-native-vector? plan entry) (= 3 (count entry)))
     (throw (IllegalArgumentException. "native-data-map-insert-missing requires a native [Map key value] entry")))
-  (let [[index key value] entry
-        checked-key? #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only)))]
-    (when-not (and (= :map (first (p15-s23-stage2-native-carrier-header plan index)))
-                   (checked-key? key)
-                   (every? checked-key? (keys index)))
+  (let [index (nth entry 0)
+        key (nth entry 1)
+        value (nth entry 2)]
+    (when-not (and (p15-s23-stage2-native-hash-or-array-map? index)
+                   (p15-s23-stage2-trusted-default-only? key)
+                   (p15-s23-stage2-checked-data-map-keys? plan index))
       (throw (IllegalArgumentException.
               "native-data-map-insert-missing requires a native hash or array Map with checked data keys")))
     (if-let [existing (find index key)]
       [true (val existing) index]
-      [false nil (assoc index key value)])))
+      (let [updated (assoc index key value)]
+        (when (and (identical? clojure.lang.PersistentHashMap (class updated))
+                   (p15-s23-stage2-immutable-trusted-key? key)
+                   (or (p15-s23-stage2-cached-checked-data-map? index)
+                       (and (<= (count index) 16)
+                            (every? p15-s23-stage2-immutable-trusted-key? (keys index)))))
+          (p15-s23-stage2-mark-checked-data-map-keys! plan updated))
+        [false nil updated]))))
+
+(defn- p15-s23-stage2-native-data-map-assoc
+  [plan entry]
+  (when-not (and (p15-s23-stage2-native-vector? plan entry) (= 3 (count entry)))
+    (throw (IllegalArgumentException. "native-data-map-assoc requires a native [Map key value] entry")))
+  (let [index (nth entry 0)
+        key (nth entry 1)
+        value (nth entry 2)]
+    (when-not (and (p15-s23-stage2-native-hash-or-array-map? index)
+                   (p15-s23-stage2-trusted-default-only? key)
+                   (p15-s23-stage2-checked-data-map-keys? plan index))
+      (throw (IllegalArgumentException.
+              "native-data-map-assoc requires a native hash or array Map with checked data keys")))
+    (let [updated (assoc index key value)]
+      (when (and (identical? clojure.lang.PersistentHashMap (class updated))
+                 (p15-s23-stage2-immutable-trusted-key? key)
+                 (or (p15-s23-stage2-cached-checked-data-map? index)
+                     (and (<= (count index) 16)
+                          (every? p15-s23-stage2-immutable-trusted-key? (keys index)))))
+        (p15-s23-stage2-mark-checked-data-map-keys! plan updated))
+      updated)))
 
 (defn- p15-s23-stage2-native-first-datum
   [plan values]
-  (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class values)]
     (cond
-      (= :list-node kind) list-head
-      (and (p15-s23-stage2-native-vector? plan values) (pos? extent)) (nth values 0)
-      :else (throw (IllegalArgumentException. "expected a nonempty native List or Vector")))))
+      (identical? clojure.lang.PersistentVector c)
+      (if (pos? (.count ^clojure.lang.PersistentVector values))
+        (.nth ^clojure.lang.PersistentVector values 0)
+        (throw (IllegalArgumentException. "expected a nonempty native List or Vector")))
+      (identical? clojure.lang.PersistentList c)
+      (.first ^clojure.lang.PersistentList values)
+      (identical? clojure.lang.Cons c)
+      (.first ^clojure.lang.Cons values)
+      :else
+      (let [[kind _ extent _ list-head] (p15-s23-stage2-native-carrier-header plan values)]
+        (cond
+          (= :list-node kind) list-head
+          (and (p15-s23-stage2-native-vector? plan values) (pos? extent)) (nth values 0)
+          :else (throw (IllegalArgumentException. "expected a nonempty native List or Vector")))))))
 
 (defn- p15-s23-stage2-native-first-map
   [plan values]
-  (let [head (p15-s23-stage2-native-first-datum plan values)]
-    (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan head)))
+  (let [head (p15-s23-stage2-native-first-datum plan values)
+        hc (class head)]
+    (when-not (or (identical? clojure.lang.PersistentHashMap hc)
+                  (identical? clojure.lang.PersistentTreeMap hc)
+                  (and (identical? clojure.lang.PersistentArrayMap hc)
+                       (some? (p15-s23-stage2-native-arraymap-backing head))))
       (throw (IllegalArgumentException. "native-first-map requires a native Map head")))
     head))
 
 (defn- p15-s23-stage2-native-rest-list
   [plan values]
-  (let [[kind _ extent _ _ tail] (p15-s23-stage2-native-carrier-header plan values)]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class values)]
     (cond
-      (= :empty-list kind) '()
-      (and (= :list-node kind) (integer? extent) (pos? extent))
-      (if (= 1 extent)
-        '()
-        (let [[tail-kind _ tail-extent] (p15-s23-stage2-native-carrier-header plan tail)]
-          (when-not (and (= :list-node tail-kind) (= (dec extent) tail-extent))
-            (throw (IllegalArgumentException. "native-rest-list requires an intact native List tail")))
-          tail))
-      (p15-s23-stage2-native-vector? plan values)
+      (identical? (class clojure.lang.PersistentList/EMPTY) c) '()
+      (identical? clojure.lang.PersistentList c)
+      (let [^clojure.lang.PersistentList pl values
+            extent (.count pl)
+            tail (.next pl)]
+        (if (= 1 extent)
+          '()
+          (if (and (identical? clojure.lang.PersistentList (class tail))
+                   (= (dec extent) (.count ^clojure.lang.PersistentList tail)))
+            tail
+            (throw (IllegalArgumentException. "native-rest-list requires an intact native List tail")))))
+      (identical? clojure.lang.PersistentVector c)
       (p15-s23-seed-readable-normalized-rest values)
       :else
-      (throw (IllegalArgumentException. "native-rest-list requires a native List or Vector")))))
+      (let [[kind _ extent _ _ tail] (p15-s23-stage2-native-carrier-header plan values)]
+        (cond
+          (= :empty-list kind) '()
+          (and (= :list-node kind) (integer? extent) (pos? extent))
+          (if (= 1 extent)
+            '()
+            (let [[tail-kind _ tail-extent] (p15-s23-stage2-native-carrier-header plan tail)]
+              (when-not (and (= :list-node tail-kind) (= (dec extent) tail-extent))
+                (throw (IllegalArgumentException. "native-rest-list requires an intact native List tail")))
+              tail))
+          (p15-s23-stage2-native-vector? plan values)
+          (p15-s23-seed-readable-normalized-rest values)
+          :else
+          (throw (IllegalArgumentException. "native-rest-list requires a native List or Vector")))))))
 
 (defn- p15-s23-stage2-native-list-prepend-vector
   [plan suffix items]
-  (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan suffix)]
-    (when-not (and (or (= :empty-list kind)
-                      (and (= :list-node kind) (integer? extent) (pos? extent)))
-                   (p15-s23-stage2-native-vector? plan items))
-      (throw (IllegalArgumentException. "native-list-prepend-vector requires a native List and Vector")))
-    (loop [index (dec (count items)) result suffix]
-      (if (neg? index) result
-        (recur (dec index) (conj result (nth items index)))))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [sc (class suffix)
+        ic (class items)]
+    (if (and (or (identical? (class clojure.lang.PersistentList/EMPTY) sc)
+                 (and (identical? clojure.lang.PersistentList sc)
+                      (pos? (.count ^clojure.lang.PersistentList suffix))))
+             (identical? clojure.lang.PersistentVector ic))
+      (let [^clojure.lang.PersistentVector v items]
+        (loop [index (dec (.count v)) result suffix]
+          (if (neg? index) result
+            (recur (dec index) (conj result (.nth v index))))))
+      (let [[kind _ extent] (p15-s23-stage2-native-carrier-header plan suffix)]
+        (when-not (and (or (= :empty-list kind)
+                           (and (= :list-node kind) (integer? extent) (pos? extent)))
+                       (p15-s23-stage2-native-vector? plan items))
+          (throw (IllegalArgumentException. "native-list-prepend-vector requires a native List and Vector")))
+        (loop [index (dec (count items)) result suffix]
+          (if (neg? index) result
+            (recur (dec index) (conj result (nth items index)))))))))
 
 (defn- p15-s23-stage2-scalar-id-vector?
   [plan values]
-  (and (p15-s23-stage2-native-vector? plan values)
-       (every? #(p15-s23-stage2-scalar-id? plan %) values)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (if (identical? clojure.lang.PersistentVector (class values))
+    (let [^clojure.lang.PersistentVector v values
+          n (.count v)]
+      (loop [i 0]
+        (if (< i n)
+          (if (p15-s23-stage2-scalar-id-unchecked? (.nth v i))
+            (recur (inc i))
+            false)
+          true)))
+    (and (p15-s23-stage2-native-vector? plan values)
+         (every? p15-s23-stage2-scalar-id-unchecked? values))))
 
 (defn- p15-s23-stage2-sha256-id?
   [plan value]
@@ -265,10 +699,25 @@
 
 (defn- p15-s23-stage2-scalar-id-member?
   [plan values needle]
-  (when-not (and (p15-s23-stage2-scalar-id? plan needle)
-                 (p15-s23-stage2-scalar-id-vector? plan values))
-    (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
-  (boolean (some #(= needle %) values)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (if (identical? clojure.lang.PersistentVector (class values))
+    (let [^clojure.lang.PersistentVector v values
+          n (.count v)]
+      (when-not (p15-s23-stage2-scalar-id-unchecked? needle)
+        (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
+      (loop [i 0 found? false]
+        (if (< i n)
+          (let [elem (.nth v i)]
+            (if (p15-s23-stage2-scalar-id-unchecked? elem)
+              (recur (inc i) (or found? (= needle elem)))
+              (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs"))))
+          found?)))
+    (do
+      (when-not (and (p15-s23-stage2-scalar-id? plan needle)
+                     (p15-s23-stage2-scalar-id-vector? plan values))
+        (throw (IllegalArgumentException. "scalar-id-member? requires a native Vector and scalar IDs")))
+      (boolean (some #(= needle %) values)))))
 
 (defn- p15-s23-stage2-scalar-ids-unique?
   [plan values observed]
@@ -312,31 +761,110 @@
 
 (defn- p15-s23-stage2-native-map-entry-list
   [plan value]
-  (when-not (contains? #{:map :tree-map} (first (p15-s23-stage2-native-carrier-header plan value)))
-    (throw (IllegalArgumentException. "native-map-entry-list requires a native persistent Map")))
-  ;; Use stored iteration order without performing key lookup or comparison.
-  (apply list (map (fn [entry] [(key entry) (val entry)]) value)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (let [c (class value)]
+    (cond
+      (identical? clojure.lang.PersistentArrayMap c)
+      (let [^objects backing (p15-s23-stage2-native-arraymap-backing value)]
+        (when (nil? backing)
+          (throw (IllegalArgumentException. "native-map-entry-list requires a native persistent Map")))
+        (loop [i (- (alength backing) 2) acc '()]
+          (if (neg? i)
+            acc
+            (recur (- i 2) (conj acc [(aget backing i) (aget backing (inc i))])))))
+      (or (identical? clojure.lang.PersistentHashMap c)
+          (identical? clojure.lang.PersistentTreeMap c))
+      (let [^clojure.lang.PersistentVector pairs
+            (loop [entries (seq value) acc (transient [])]
+              (if entries
+                (let [^java.util.Map$Entry e (first entries)]
+                  (recur (next entries) (conj! acc [(.getKey e) (.getValue e)])))
+                (persistent! acc)))]
+        (loop [i (dec (.count pairs)) acc '()]
+          (if (neg? i)
+            acc
+            (recur (dec i) (conj acc (.nth pairs i))))))
+      :else
+      (throw (IllegalArgumentException. "native-map-entry-list requires a native persistent Map")))))
 
-(defn- p15-s23-stage2-native-map-keyword-entry
+(defn- p15-s23-stage2-native-map-keyword-val
   [plan operation value expected]
-  (let [value-kind (first (p15-s23-stage2-native-carrier-header plan value))
-        expected-kind (first (p15-s23-stage2-native-carrier-header plan expected))]
-    (when-not (and (or (identical? :map value-kind) (identical? :tree-map value-kind))
-                   (identical? :keyword expected-kind))
-      (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))
-    ;; Walk stored entries so no foreign comparator or key callback can run.
-    (some (fn [entry]
-            (let [stored (key entry)]
-              (when (and (identical? clojure.lang.Keyword (class stored))
-                         (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
-                         (= expected stored))
-                entry)))
-          value)))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (identical? clojure.lang.Keyword (class expected))
+                 (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword expected))))
+    (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))
+  (let [vc (class value)]
+    (cond
+      (identical? clojure.lang.PersistentArrayMap vc)
+      (let [^objects backing (p15-s23-stage2-native-arraymap-backing value)]
+        (when (nil? backing)
+          (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))
+        (let [n (alength backing)]
+          (loop [i 0]
+            (when (< i n)
+              (let [stored (aget backing i)]
+                (if (or (identical? expected stored)
+                        (and (identical? clojure.lang.Keyword (class stored))
+                             (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
+                             (= expected stored)))
+                  (aget backing (inc i))
+                  (recur (+ i 2))))))))
+
+      (identical? clojure.lang.PersistentHashMap vc)
+      (let [^clojure.lang.PersistentHashMap hm value]
+        (if (or (> (.count hm) 16)
+                (p15-s23-stage2-cached-checked-data-map? hm))
+          (if (p15-s23-stage2-checked-data-map-keys? plan hm)
+            (when-let [e (find hm expected)]
+              (let [stored (key e)]
+                (when (and (identical? clojure.lang.Keyword (class stored))
+                           (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored))))
+                  (val e))))
+            (let [it (.iterator hm)]
+              (loop []
+                (when (.hasNext it)
+                  (let [^java.util.Map$Entry e (.next it)
+                        stored (.getKey e)]
+                    (if (or (identical? expected stored)
+                            (and (identical? clojure.lang.Keyword (class stored))
+                                 (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
+                                 (= expected stored)))
+                      (.getValue e)
+                      (recur)))))))
+          (let [it (.iterator hm)]
+            (loop []
+              (when (.hasNext it)
+                (let [^java.util.Map$Entry e (.next it)
+                      stored (.getKey e)]
+                  (if (or (identical? expected stored)
+                          (and (identical? clojure.lang.Keyword (class stored))
+                               (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
+                               (= expected stored)))
+                    (.getValue e)
+                    (recur))))))))
+
+      (identical? clojure.lang.PersistentTreeMap vc)
+      (some-> (some (fn [entry]
+                      (let [stored (key entry)]
+                        (when (and (identical? clojure.lang.Keyword (class stored))
+                                   (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword stored)))
+                                   (= expected stored))
+                          entry)))
+                    value)
+              val)
+
+      :else
+      (throw (IllegalArgumentException. (str operation " requires a native Map and Keyword"))))))
+
+(defn- p15-s23-stage2-native-map-datum
+  [plan value expected]
+  (p15-s23-stage2-native-map-keyword-val plan 'native-map-datum value expected))
 
 (defn- p15-s23-stage2-native-map-ordinal
   [plan value expected]
-  (let [entry (p15-s23-stage2-native-map-keyword-entry plan 'native-map-ordinal value expected)
-        ordinal (when entry (val entry))]
+  (let [ordinal (p15-s23-stage2-native-map-keyword-val plan 'native-map-ordinal value expected)]
     (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
       (throw (IllegalArgumentException. "native-map-ordinal requires a stored native nonnegative Integer")))
     ordinal))
@@ -353,24 +881,26 @@
 
 (defn- p15-s23-stage2-bootstrap-native-identical?
   [plan left right]
-  (let [module (:module plan)]
-    (when-not (and (true? (:compiler-artifact-plan? plan))
-                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                   (= :meta (:profile module))
-                   (= :jvm (:target module)))
-      (throw (IllegalArgumentException.
-              "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan"))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (let [module (:module plan)]
+      (when-not (and (true? (:compiler-artifact-plan? plan))
+                     (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                     (= :meta (:profile module))
+                     (= :jvm (:target module)))
+        (throw (IllegalArgumentException.
+                "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan")))))
   (identical? left right))
 
 (defn- p15-s23-stage2-bootstrap-symbol-utf16-unit-count
   [plan value]
-  (let [module (:module plan)]
-    (when-not (and (true? (:compiler-artifact-plan? plan))
-                   (= :uniform/stage2-compiler-artifact-plan (:kind plan))
-                   (= :meta (:profile module))
-                   (= :jvm (:target module)))
-      (throw (IllegalArgumentException.
-              "bootstrap-symbol-utf16-unit-count requires a compiler-artifact meta/JVM plan"))))
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (let [module (:module plan)]
+      (when-not (and (true? (:compiler-artifact-plan? plan))
+                     (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                     (= :meta (:profile module))
+                     (= :jvm (:target module)))
+        (throw (IllegalArgumentException.
+                "bootstrap-symbol-utf16-unit-count requires a compiler-artifact meta/JVM plan")))))
   (when-not (identical? clojure.lang.Symbol (class value))
     (throw (IllegalArgumentException.
             "bootstrap-symbol-utf16-unit-count requires a native Symbol")))
@@ -400,6 +930,117 @@
    :fail-call-arity! #'p15-s23-stage2-runtime-fail-call-arity!
    :readable-pr-str #'p15-s23-seed-readable-pr-str
    :normalized-rest #'p15-s23-seed-readable-normalized-rest})
+
+(defn- p15-s23-stage2-builtin-unqualified-symbol?
+  [plan v]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (and (identical? clojure.lang.Symbol (class v))
+       (let [^clojure.lang.Symbol s v
+             nm (.getName s)]
+         (and (nil? (.getNamespace s))
+              (some? nm)
+              (not (.contains nm "/"))))))
+
+(defn- p15-s23-stage2-builtin-qualified-symbol-match-entry?
+  [plan v]
+  (and (p15-s23-stage2-native-vector? plan v)
+       (= 3 (count v))
+       (p15-s23-stage2-trusted-default-only? v)
+       (let [ref-sym (nth v 0)
+             qualifier (nth v 1)
+             local-name (nth v 2)]
+         (and (symbol? ref-sym)
+              (symbol? qualifier)
+              (symbol? local-name)
+              (= (str qualifier "/" local-name) (str ref-sym))))))
+
+(defn- p15-s23-stage2-builtin-canonical-signed-integer-string?
+  [plan v]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (and (string? v)
+       (boolean (re-matches #"(?s)\A(?:0|-?[1-9][0-9]*)\z" ^String v))))
+
+(defn- p15-s23-stage2-builtin-nonnegative-integer?
+  [plan v]
+  (p15-s23-stage2-integer-sign? plan v false))
+
+(defn- p15-s23-stage2-builtin-positive-integer?
+  [plan v]
+  (p15-s23-stage2-integer-sign? plan v true))
+
+(defn- p15-s23-stage2-exact-int?
+  [plan x]
+  (let [c (class x)]
+    (if (or (identical? Long c)
+            (identical? Integer c)
+            (identical? Short c)
+            (identical? Byte c)
+            (identical? java.math.BigInteger c))
+      true
+      (= :integer (p15-s23-stage2-native-value-kind plan x)))))
+
+(defn- p15-s23-stage2-builtin-exact-integer-add
+  [plan left right]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (p15-s23-stage2-exact-int? plan left)
+                 (p15-s23-stage2-exact-int? plan right))
+    (throw (IllegalArgumentException. "exact-integer-add requires two native exact Integers")))
+  (+' left right))
+
+(defn- p15-s23-stage2-builtin-exact-integer-subtract
+  [plan left right]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (p15-s23-stage2-exact-int? plan left)
+                 (p15-s23-stage2-exact-int? plan right))
+    (throw (IllegalArgumentException. "exact-integer-subtract requires two native exact Integers")))
+  (-' left right))
+
+(defn- p15-s23-stage2-builtin-exact-integer-multiply
+  [plan left right]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (p15-s23-stage2-exact-int? plan left)
+                 (p15-s23-stage2-exact-int? plan right))
+    (throw (IllegalArgumentException. "exact-integer-multiply requires two native exact Integers")))
+  (*' left right))
+
+(defn- p15-s23-stage2-builtin-nonnegative-integer-quotient
+  [plan left right]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (p15-s23-stage2-exact-int? plan left)
+                 (p15-s23-stage2-exact-int? plan right))
+    (throw (IllegalArgumentException. "nonnegative-integer-quotient requires two native exact Integers")))
+  (if (and (not (neg? left)) (pos? right))
+    (quot left right)
+    (throw (IllegalArgumentException.
+            "nonnegative-integer-quotient requires a nonnegative dividend and a positive divisor"))))
+
+(defn- p15-s23-stage2-builtin-native-data-equal?
+  [plan a b]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (when-not (and (p15-s23-stage2-trusted-default-only? a)
+                 (p15-s23-stage2-trusted-default-only? b))
+    (throw (IllegalArgumentException. "native-data-equal? requires two checked native data values")))
+  (= a b))
+
+(defn- p15-s23-stage2-builtin-native-vector-ordinal
+  [plan values index]
+  (let [ordinal (p15-s23-stage2-native-vector-nth plan values index)]
+    (when-not (p15-s23-stage2-integer-sign? plan ordinal false)
+      (throw (IllegalArgumentException. "native-vector-ordinal requires a stored native nonnegative Integer")))
+    ordinal))
+
+(defn- p15-s23-stage2-builtin-native-datum-list
+  [plan value]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+  (list value))
 
 (defn p15-s23-stage2-runtime-invoke-builtin
   ([plan callee args]
@@ -450,6 +1091,15 @@
       logical-reference-id?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-logical-path? plan (nth args 0) true))
+      unqualified-symbol?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-builtin-unqualified-symbol? plan (nth args 0)))
+      qualified-symbol-match-entry?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-builtin-qualified-symbol-match-entry? plan (nth args 0)))
+      canonical-signed-integer-string?
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-builtin-canonical-signed-integer-string? plan (nth args 0)))
       nonnegative-integer?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-integer-sign? plan (nth args 0) false))
@@ -481,14 +1131,16 @@
           (p15-s23-stage2-native-map-ordinal plan (nth args 0) (nth args 1)))
       native-map-datum
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
-          (some-> (p15-s23-stage2-native-map-keyword-entry plan callee (nth args 0) (nth args 1)) val))
+          (p15-s23-stage2-native-map-datum plan (nth args 0) (nth args 1)))
       native-scalar-map-values
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
           (p15-s23-stage2-native-scalar-map-values plan (nth args 0) (nth args 1)))
       native-data-equal?
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
-          (p15-s23-stage2-native-carrier-header plan nil)
-          (when-not (every? #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only))) args)
+          (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (p15-s23-stage2-assert-native-plan! plan))
+          (when-not (and (p15-s23-stage2-trusted-default-only? (nth args 0))
+                         (p15-s23-stage2-trusted-default-only? (nth args 1)))
             (throw (IllegalArgumentException. "native-data-equal? requires two checked native data values")))
           (p15-s23-stage2-runtime-equal args))
       native-data-matches?
@@ -526,16 +1178,21 @@
            plan (nth args 0) callee #(p15-s23-stage2-scalar-id? plan %) "scalar-key"))
       native-data-entry-list-to-map
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
-          (p15-s23-stage2-native-entry-list-to-map
-           plan (nth args 0) callee
-           #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only)))
-           "checked-data-key"))
+          (p15-s23-stage2-mark-checked-data-map-keys!
+           plan
+           (p15-s23-stage2-native-entry-list-to-map
+            plan (nth args 0) callee
+            #(= :passed (:status (p15-s23-trusted-carrier-validation % :default-only)))
+            "checked-data-key")))
       native-vector-replace
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-vector-replace plan (nth args 0)))
       native-data-map-insert-missing
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-data-map-insert-missing plan (nth args 0)))
+      native-data-map-assoc
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-data-map-assoc plan (nth args 0)))
       native-datum-list
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan nil)

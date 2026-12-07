@@ -19,7 +19,7 @@
              :status :failed :failed-checks [:contained-failure]}))
         expected
         (try
-          (sh07-core-from-resolution-artifact upstream invocation)
+          (sh07-core-from-resolution-artifact-with-upstream upstream invocation upstream-verification)
           (catch InterruptedException interrupted
             (.interrupt (Thread/currentThread))
             (throw interrupted))

@@ -134,19 +134,19 @@
     (native-map-datum value key)
     (native-first-datum [nil])))
 
+(defn sh06-datum-ordinal [^CompilerDatum value]
+  (if (nonnegative-integer? value)
+    (native-vector-ordinal (native-first-datum [[value]]) 0)
+    0))
+
 (defn sh06-vector-datum ^CompilerDatum [^CompilerDatum value ^CompilerDatum index]
   (if (if (= :vector (native-value-kind value))
         (nonnegative-integer? index)
         false)
     (let [cnt (native-collection-count value)
-          in-bounds? (loop [i 0]
-                       (if (= i cnt)
-                         false
-                         (if (native-data-equal? (native-first-datum [i]) index)
-                           true
-                           (recur (exact-integer-add i 1)))))]
-      (if in-bounds?
-        (native-vector-datum value index)
+          idx (sh06-datum-ordinal index)]
+      (if (< idx cnt)
+        (native-vector-datum value idx)
         (native-first-datum [nil])))
     (native-first-datum [nil])))
 
@@ -186,38 +186,22 @@
   (= :nil (native-value-kind value)))
 
 (defn sh06-vector-conj ^CompilerDatum [^CompilerDatum values ^CompilerDatum item]
-  (loop [remaining (sh06-list-items values)
-         out (native-traversal-items [])]
-    (if (= (native-collection-count remaining) 0)
-      (native-first-datum [(conj out item)])
-      (recur (native-rest-list remaining)
-             (conj out (native-first-datum remaining))))))
+  (if (= :vector (native-value-kind values))
+    (native-first-datum [(conj (native-traversal-items values) item)])
+    (loop [remaining (sh06-list-items values)
+           out (native-traversal-items [])]
+      (if (= (native-collection-count remaining) 0)
+        (native-first-datum [(conj out item)])
+        (recur (native-rest-list remaining)
+               (conj out (native-first-datum remaining)))))))
 
 (defn sh06-map-assoc-datum ^CompilerDatum [^CompilerDatum value ^CompilerDatum key ^CompilerDatum new-val]
   (if (= :map (native-value-kind value))
-    (let [kept (loop [remaining (native-map-entry-list value)
-                      entries (native-traversal-items [])]
-                 (if (= (native-collection-count remaining) 0)
-                   entries
-                   (let [entry (native-first-datum remaining)]
-                     (if (native-data-equal? (native-first-datum entry) key)
-                       (recur (native-rest-list remaining) entries)
-                       (recur (native-rest-list remaining) (conj entries entry))))))
-          pair (native-traversal-items [key new-val])
-          tail (native-list-prepend-vector (native-rest-list []) [pair])]
-      (native-first-datum [(native-data-entry-list-to-map (native-list-prepend-vector tail kept))]))
+    (native-data-map-assoc [value key new-val])
     (native-first-datum [{}])))
 
 (defn sh06-datum-vector-lookup ^CompilerDatum [^CompilerDatum value ^CompilerDatum target-idx]
-  (if (= :vector (native-value-kind value))
-    (loop [remaining (sh06-list-items value)
-           i 0]
-      (if (= (native-collection-count remaining) 0)
-        (native-first-datum [nil])
-        (if (native-data-equal? (native-first-datum [i]) target-idx)
-          (native-first-datum remaining)
-          (recur (native-rest-list remaining) (exact-integer-add i 1)))))
-    (native-first-datum [nil])))
+  (sh06-vector-datum value target-idx))
 
 (defn sh06-vector-contains? ^Bool [^CompilerDatum values ^CompilerDatum value]
   (loop
@@ -242,22 +226,15 @@
    false))))
 
 (defn sh06-all-unique? ^Bool [^CompilerDatum values]
-  (loop
- [remaining
-  (sh06-list-items values)
-  observed
-  (native-traversal-items [])]
- (if
-  (= (native-collection-count remaining) 0)
-  true
-  (if
-   (sh06-vector-contains?
-    (native-first-datum [observed])
-    (native-first-datum remaining))
-   false
-   (recur
-    (native-rest-list remaining)
-    (conj observed (native-first-datum remaining)))))))
+  (loop [remaining (sh06-list-items values)
+         seen (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      true
+      (let [v (native-first-datum remaining)
+            probe (native-data-map-insert-missing [seen v (native-first-datum [true])])]
+        (if (native-data-equal? (native-vector-datum probe 0) (native-first-datum [true]))
+          false
+          (recur (native-rest-list remaining) (native-vector-datum probe 2)))))))
 
 (defn sh06-sha256-id? ^Bool [^CompilerDatum value]
   (sha256-id? value))
@@ -786,15 +763,143 @@
                    (native-vector-datum probe 2)))
           (recur (native-rest-list remaining) indexed))))))
 
+(defn sh06-type-definitions ^CompilerDatum [^CompilerDatum definitions]
+  (native-first-datum
+ [(loop
+   [remaining
+    (sh06-list-items definitions)
+    values
+    (native-traversal-items [])]
+   (if
+    (= (native-collection-count remaining) 0)
+    values
+    (recur
+     (native-rest-list remaining)
+     (if
+      (sh06-vector-contains?
+       (native-first-datum [[:type :protocol]])
+       (sh06-map-datum (native-first-datum remaining) :kind))
+      (conj values (native-first-datum remaining))
+      values))))]))
+
+(defn sh06-index-bindings-by-def ^CompilerDatum [^CompilerDatum bindings]
+  (loop [remaining (sh06-list-items bindings)
+         indexed (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      indexed
+      (let [binding (native-first-datum remaining)
+            k (native-first-datum [[(sh06-map-datum binding :binding-class)
+                                    (sh06-map-datum binding :namespace)
+                                    (sh06-map-datum binding :name)
+                                    (sh06-map-datum binding :definition-syntax-id)]])
+            probe (native-data-map-insert-missing [indexed k binding])]
+        (recur (native-rest-list remaining)
+               (native-vector-datum probe 2))))))
+
+(defn sh06-index-defs-by-ns-name ^CompilerDatum [^CompilerDatum definitions]
+  (loop [remaining (sh06-list-items definitions)
+         indexed (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      indexed
+      (let [definition (native-first-datum remaining)
+            k (native-first-datum [[(sh06-map-datum definition :namespace)
+                                    (sh06-map-datum definition :name)]])
+            probe (native-data-map-insert-missing [indexed k (native-first-datum [[definition]])])]
+        (if (native-data-equal? (native-vector-datum probe 0) (native-first-datum [true]))
+          (let [existing (native-vector-datum probe 1)]
+            (recur (native-rest-list remaining)
+                   (native-data-map-assoc [indexed k (sh06-vector-conj existing definition)])))
+          (recur (native-rest-list remaining)
+                 (native-vector-datum probe 2)))))))
+
+(defn sh06-index-def-namespaces ^CompilerDatum [^CompilerDatum definitions]
+  (loop [remaining (sh06-list-items definitions)
+         indexed (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      indexed
+      (let [definition (native-first-datum remaining)
+            ns-name (sh06-map-datum definition :namespace)
+            probe (native-data-map-insert-missing [indexed ns-name (native-first-datum [true])])]
+        (recur (native-rest-list remaining)
+               (native-vector-datum probe 2))))))
+
+(defn sh06-index-defs-by-name ^CompilerDatum [^CompilerDatum definitions]
+  (loop [remaining (sh06-list-items definitions)
+         indexed (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      indexed
+      (let [definition (native-first-datum remaining)
+            nm (sh06-map-datum definition :name)
+            probe (native-data-map-insert-missing [indexed nm (native-first-datum [[definition]])])]
+        (if (native-data-equal? (native-vector-datum probe 0) (native-first-datum [true]))
+          (let [existing (native-vector-datum probe 1)]
+            (recur (native-rest-list remaining)
+                   (native-data-map-assoc [indexed nm (sh06-vector-conj existing definition)])))
+          (recur (native-rest-list remaining)
+                 (native-vector-datum probe 2)))))))
+
+(defn sh06-index-core-var-defs-by-name ^CompilerDatum [^CompilerDatum definitions]
+  (loop [remaining (sh06-list-items definitions)
+         indexed (native-first-datum [{}])]
+    (if (= (native-collection-count remaining) 0)
+      indexed
+      (let [definition (native-first-datum remaining)]
+        (if (if (native-data-equal? (sh06-map-datum definition :namespace) (native-first-datum ['uniform.core]))
+              (if (native-data-equal? (sh06-map-datum definition :kind) (native-first-datum [:var]))
+                (native-data-equal? (sh06-map-datum definition :binding-class) (native-first-datum [:core]))
+                false)
+              false)
+          (let [nm (sh06-map-datum definition :name)
+                probe (native-data-map-insert-missing [indexed nm (native-first-datum [[definition]])])]
+            (if (native-data-equal? (native-vector-datum probe 0) (native-first-datum [true]))
+              (let [existing (native-vector-datum probe 1)]
+                (recur (native-rest-list remaining)
+                       (native-data-map-assoc [indexed nm (sh06-vector-conj existing definition)])))
+              (recur (native-rest-list remaining)
+                     (native-vector-datum probe 2))))
+          (recur (native-rest-list remaining) indexed))))))
+
 (defn sh06-lookup-context ^CompilerDatum [^CompilerDatum scope-index ^CompilerDatum bindings]
   (native-first-datum
  [{:scope-index scope-index,
-   :local-binding-index (sh06-index-local-bindings bindings)}]))
+   :local-binding-index (sh06-index-local-bindings bindings),
+   :binding-by-def-index (sh06-index-bindings-by-def bindings)}]))
+
+(defn sh06-lookup-context-for-request-with-scope-index ^CompilerDatum [^CompilerDatum request ^CompilerDatum scope-index ^CompilerDatum bindings]
+  (let [local-binding-index (sh06-index-local-bindings bindings)
+        binding-by-def-index (sh06-index-bindings-by-def bindings)
+        defs (sh06-map-datum request :definitions)
+        imps (sh06-map-datum request :import-bindings)
+        core-defs (sh06-map-datum request :core-bindings)
+        typed-defs (sh06-type-definitions defs)
+        typed-imps (sh06-type-definitions imps)
+        typed-core (sh06-type-definitions core-defs)
+        empty-map (native-first-datum [{}])]
+    (native-first-datum
+      [{:scope-index scope-index
+        :local-binding-index local-binding-index
+        :binding-by-def-index binding-by-def-index
+        :ns-defs-index (sh06-index-defs-by-ns-name defs)
+        :ns-present-index (sh06-index-def-namespaces defs)
+        :import-defs-index (sh06-index-defs-by-ns-name imps)
+        :core-defs-index (sh06-index-defs-by-name core-defs)
+        :core-var-defs-index (sh06-index-core-var-defs-by-name core-defs)
+        :typed-context
+        {:scope-index empty-map
+         :local-binding-index empty-map
+         :binding-by-def-index binding-by-def-index
+         :ns-defs-index (sh06-index-defs-by-ns-name typed-defs)
+         :ns-present-index (sh06-index-def-namespaces typed-defs)
+         :import-defs-index (sh06-index-defs-by-ns-name typed-imps)
+         :core-defs-index (sh06-index-defs-by-name typed-core)
+         :core-var-defs-index (sh06-index-core-var-defs-by-name typed-core)
+         :typed-core-ns-defs-index (sh06-index-defs-by-ns-name typed-core)}}])))
 
 (defn sh06-lookup-context-for-request ^CompilerDatum [^CompilerDatum request ^CompilerDatum bindings]
-  (sh06-lookup-context
- (sh06-index-scopes-by-id (sh06-map-datum request :lexical-scopes))
- bindings))
+  (sh06-lookup-context-for-request-with-scope-index
+    request
+    (sh06-index-scopes-by-id (sh06-map-datum request :lexical-scopes))
+    bindings))
 
 (defn sh06-scope-ancestry-valid-indexed? ^Bool [^CompilerDatum scope-index ^CompilerDatum scope-id]
   (loop [current scope-id
@@ -817,17 +922,19 @@
   (= (native-collection-count remaining) 0)
   true
   (let
-   [scope
-    (sh06-datum-map-get scope-index (native-first-datum remaining))]
+   [scope (sh06-datum-map-get scope-index (native-first-datum remaining))
+    tail (native-rest-list remaining)
+    expected-parent (if (= (native-collection-count tail) 0)
+                      (native-first-datum [nil])
+                      (native-first-datum tail))]
    (if
     (sh06-nil-datum? scope)
     false
     (if
      (native-data-equal?
       (sh06-map-datum scope :parent-scope-id)
-      (sh06-first-or-nil
-       (native-first-datum [(native-rest-list remaining)])))
-     (recur (native-rest-list remaining))
+      expected-parent)
+     (recur tail)
      false))))))
 
 (defn sh06-scope-graph-valid-indexed? ^Bool [^CompilerDatum scopes ^CompilerDatum references ^CompilerDatum scope-index]
@@ -1087,6 +1194,16 @@
    (sh06-map-datum reference :symbol)
    (sh06-map-datum reference :name))]))
 
+(defn sh06-binding-for-definition-indexed ^CompilerDatum [^CompilerDatum binding-by-def-index ^CompilerDatum bindings ^CompilerDatum definition]
+  (if (= :map (native-value-kind binding-by-def-index))
+    (sh06-datum-map-get
+      binding-by-def-index
+      (native-first-datum [[(sh06-map-datum definition :binding-class)
+                            (sh06-map-datum definition :namespace)
+                            (sh06-map-datum definition :name)
+                            (sh06-map-datum definition :definition-syntax-id)]]))
+    (sh06-binding-for-definition bindings definition)))
+
 (defn sh06-materialize-definitions ^CompilerDatum [^CompilerDatum bindings ^CompilerDatum definitions]
   (native-first-datum
  [(loop
@@ -1106,6 +1223,42 @@
       (sh06-nil-datum? binding)
       (recur (native-rest-list remaining) found)
       (recur (native-rest-list remaining) (conj found binding))))))]))
+
+(defn sh06-materialize-definitions-indexed ^CompilerDatum [^CompilerDatum binding-by-def-index ^CompilerDatum bindings ^CompilerDatum definitions]
+  (loop [remaining (sh06-list-items definitions)
+         found (native-traversal-items [])]
+    (if (= (native-collection-count remaining) 0)
+      (native-first-datum [found])
+      (let [binding (sh06-binding-for-definition-indexed binding-by-def-index bindings (native-first-datum remaining))]
+        (if (sh06-nil-datum? binding)
+          (recur (native-rest-list remaining) found)
+          (recur (native-rest-list remaining) (conj found binding)))))))
+
+(defn sh06-find-definitions-in-namespace-indexed ^CompilerDatum [^CompilerDatum ns-defs-index ^CompilerDatum definitions ^CompilerDatum namespace-name ^CompilerDatum name]
+  (if (= :map (native-value-kind ns-defs-index))
+    (let [found (sh06-datum-map-get ns-defs-index (native-first-datum [[namespace-name name]]))]
+      (if (sh06-nil-datum? found)
+        (native-first-datum [[]])
+        found))
+    (sh06-find-definitions-in-namespace definitions namespace-name name)))
+
+(defn sh06-import-binding-definitions-indexed ^CompilerDatum [^CompilerDatum import-defs-index ^CompilerDatum request ^CompilerDatum dependencies ^CompilerDatum name]
+  (loop [remaining (sh06-list-items dependencies)
+         definitions (native-traversal-items [])]
+    (if (= (native-collection-count remaining) 0)
+      (native-first-datum [definitions])
+      (let [dependency (native-first-datum remaining)
+            matching (sh06-find-definitions-in-namespace-indexed import-defs-index (sh06-map-datum request :import-bindings) (sh06-map-datum dependency :namespace) name)]
+        (recur (native-rest-list remaining)
+               (loop [records (sh06-list-items matching)
+                      accumulated definitions]
+                 (if (= (native-collection-count records) 0)
+                   accumulated
+                   (let [rec (native-first-datum records)]
+                     (recur (native-rest-list records)
+                            (if (sh06-vector-contains? (native-first-datum [accumulated]) rec)
+                              accumulated
+                              (conj accumulated rec)))))))))))
 
 (defn sh06-import-binding-definitions ^CompilerDatum [^CompilerDatum request ^CompilerDatum dependencies ^CompilerDatum name]
   (loop [remaining (sh06-list-items dependencies)
@@ -1134,6 +1287,18 @@
     (sh06-map-datum lookup-context :scope-index)
     local-binding-index
     (sh06-map-datum lookup-context :local-binding-index)
+    binding-by-def-index
+    (sh06-map-datum lookup-context :binding-by-def-index)
+    ns-defs-index
+    (sh06-map-datum lookup-context :ns-defs-index)
+    ns-present-index
+    (sh06-map-datum lookup-context :ns-present-index)
+    import-defs-index
+    (sh06-map-datum lookup-context :import-defs-index)
+    core-defs-index
+    (sh06-map-datum lookup-context :core-defs-index)
+    core-var-defs-index
+    (sh06-map-datum lookup-context :core-var-defs-index)
     qualifier
     (sh06-map-datum reference :qualifier)
     name
@@ -1179,28 +1344,17 @@
         (native-first-datum
          [(let
            [namespace-records
-            (sh06-find-definitions-in-namespace
+            (sh06-find-definitions-in-namespace-indexed
+             ns-defs-index
              namespace-definitions
              (sh06-map-datum module :namespace)
              name)]
            (if
             (> (sh06-count-datum namespace-records) 0)
-            (native-first-datum
-             [(loop
-               [remaining
-                (sh06-list-items namespace-records)
-                found
-                (native-traversal-items [])]
-               (if
-                (= (native-collection-count remaining) 0)
-                found
-                (recur
-                 (native-rest-list remaining)
-                 (conj
-                  found
-                  (sh06-binding-for-definition
-                   bindings
-                   (native-first-datum remaining))))))])
+            (sh06-materialize-definitions-indexed
+             binding-by-def-index
+             bindings
+             namespace-records)
             (native-first-datum
              [(let
                [referred
@@ -1224,49 +1378,59 @@
                 (>
                  (sh06-count-datum (native-first-datum [referred]))
                  0)
-                (sh06-materialize-definitions
+                (sh06-materialize-definitions-indexed
+                 binding-by-def-index
                  bindings
-                 (sh06-import-binding-definitions
+                 (sh06-import-binding-definitions-indexed
+                  import-defs-index
                   request
                   (native-first-datum [referred])
                   name))
-                (native-first-datum
-                 [(loop
-                   [remaining
-                    (sh06-list-items core-definitions)
-                    found
-                    (native-traversal-items [])]
-                   (if
-                    (= (native-collection-count remaining) 0)
-                    found
-                    (if
-                     (native-data-equal?
-                      (sh06-map-datum
-                       (native-first-datum remaining)
-                       :name)
-                      name)
-                     (recur
-                      (native-rest-list remaining)
-                      (conj
-                       found
-                       (sh06-binding-for-definition
-                        bindings
-                        (native-first-datum remaining))))
-                     (recur
-                      (native-rest-list remaining)
-                      found))))])))])))])))])
+                (if (= :map (native-value-kind core-defs-index))
+                  (let [matched (sh06-datum-map-get core-defs-index name)]
+                    (if (sh06-nil-datum? matched)
+                      (native-first-datum [[]])
+                      (sh06-materialize-definitions-indexed binding-by-def-index bindings matched)))
+                  (native-first-datum
+                   [(loop
+                     [remaining
+                      (sh06-list-items core-definitions)
+                      found
+                      (native-traversal-items [])]
+                     (if
+                      (= (native-collection-count remaining) 0)
+                      found
+                      (if
+                       (native-data-equal?
+                        (sh06-map-datum
+                         (native-first-datum remaining)
+                         :name)
+                        name)
+                       (recur
+                        (native-rest-list remaining)
+                        (conj
+                         found
+                         (sh06-binding-for-definition-indexed
+                          binding-by-def-index
+                          bindings
+                          (native-first-datum remaining))))
+                       (recur
+                        (native-rest-list remaining)
+                        found))))]))))])))])))])
     (native-first-datum
      [(let
        [alias-imports (sh06-find-import-by-alias imports qualifier)]
        (if
         (> (sh06-count-datum alias-imports) 0)
-        (sh06-materialize-definitions
+        (sh06-materialize-definitions-indexed
+         binding-by-def-index
          bindings
-         (sh06-import-binding-definitions request alias-imports name))
+         (sh06-import-binding-definitions-indexed import-defs-index request alias-imports name))
         (native-first-datum
          [(let
            [qualified-definitions
-            (sh06-find-definitions-in-namespace
+            (sh06-find-definitions-in-namespace-indexed
+             ns-defs-index
              namespace-definitions
              qualifier
              name)]
@@ -1276,10 +1440,13 @@
               qualifier
               (sh06-map-datum module :namespace))
              true
-             (sh06-definition-namespace-present?
-              namespace-definitions
-              qualifier))
-            (sh06-materialize-definitions
+             (if (= :map (native-value-kind ns-present-index))
+               (sh06-map-contains? ns-present-index qualifier)
+               (sh06-definition-namespace-present?
+                namespace-definitions
+                qualifier)))
+            (sh06-materialize-definitions-indexed
+             binding-by-def-index
              bindings
              qualified-definitions)
             (native-first-datum
@@ -1288,9 +1455,11 @@
                 (sh06-find-import-by-namespace imports qualifier)]
                (if
                 (> (sh06-count-datum namespace-imports) 0)
-                (sh06-materialize-definitions
+                (sh06-materialize-definitions-indexed
+                 binding-by-def-index
                  bindings
-                 (sh06-import-binding-definitions
+                 (sh06-import-binding-definitions-indexed
+                  import-defs-index
                   request
                   namespace-imports
                   name))
@@ -1304,64 +1473,51 @@
                      (native-first-datum [[:operator :expression]])
                      (sh06-map-datum reference :position))
                     false)
-                   (sh06-materialize-definitions
-                    bindings
-                    (native-first-datum
-                     [(loop
-                       [remaining
-                        (sh06-list-items core-definitions)
-                        found
-                        (native-traversal-items [])]
-                       (if
-                        (= (native-collection-count remaining) 0)
-                        found
-                        (let
-                         [definition (native-first-datum remaining)]
-                         (recur
-                          (native-rest-list remaining)
-                          (if
-                           (if
-                            (native-data-equal?
-                             (sh06-map-datum definition :namespace)
-                             (native-first-datum ['uniform.core]))
+                   (if (= :map (native-value-kind core-var-defs-index))
+                     (let [matched (sh06-datum-map-get core-var-defs-index name)]
+                       (if (sh06-nil-datum? matched)
+                         (native-first-datum [[]])
+                         (sh06-materialize-definitions-indexed binding-by-def-index bindings matched)))
+                     (sh06-materialize-definitions-indexed
+                      binding-by-def-index
+                      bindings
+                      (native-first-datum
+                       [(loop
+                         [remaining
+                          (sh06-list-items core-definitions)
+                          found
+                          (native-traversal-items [])]
+                         (if
+                          (= (native-collection-count remaining) 0)
+                          found
+                          (let
+                           [definition (native-first-datum remaining)]
+                           (recur
+                            (native-rest-list remaining)
                             (if
-                             (native-data-equal?
-                              (sh06-map-datum definition :name)
-                              name)
                              (if
                               (native-data-equal?
-                               (sh06-map-datum definition :kind)
-                               (native-first-datum [:var]))
-                              (native-data-equal?
-                               (sh06-map-datum
-                                definition
-                                :binding-class)
-                               (native-first-datum [:core]))
+                               (sh06-map-datum definition :namespace)
+                               (native-first-datum ['uniform.core]))
+                              (if
+                               (native-data-equal?
+                                (sh06-map-datum definition :name)
+                                name)
+                               (if
+                                (native-data-equal?
+                                 (sh06-map-datum definition :kind)
+                                 (native-first-datum [:var]))
+                                (native-data-equal?
+                                 (sh06-map-datum
+                                  definition
+                                  :binding-class)
+                                 (native-first-datum [:core]))
+                                false)
+                               false)
                               false)
-                             false)
-                            false)
-                           (conj found definition)
-                           found)))))]))
+                             (conj found definition)
+                             found)))))])))
                    (native-first-datum [[]]))])))])))])))])))]))
-
-(defn sh06-type-definitions ^CompilerDatum [^CompilerDatum definitions]
-  (native-first-datum
- [(loop
-   [remaining
-    (sh06-list-items definitions)
-    values
-    (native-traversal-items [])]
-   (if
-    (= (native-collection-count remaining) 0)
-    values
-    (recur
-     (native-rest-list remaining)
-     (if
-      (sh06-vector-contains?
-       (native-first-datum [[:type :protocol]])
-       (sh06-map-datum (native-first-datum remaining) :kind))
-      (conj values (native-first-datum remaining))
-      values))))]))
 
 (defn sh06-reference-candidates-indexed ^CompilerDatum [^CompilerDatum request ^CompilerDatum bindings ^CompilerDatum reference ^CompilerDatum lookup-context]
   (native-first-datum
@@ -1369,41 +1525,59 @@
    (native-data-equal?
     (sh06-map-datum reference :position)
     (native-first-datum [:type]))
-   (native-first-datum
-    [(let
-      [typed-request
-       (sh06-map-assoc-datum
-        (sh06-map-assoc-datum
-         (sh06-map-assoc-datum
-          (sh06-map-assoc-datum
+   (let [typed-context (sh06-map-datum lookup-context :typed-context)]
+     (if (= :map (native-value-kind typed-context))
+       (if (native-data-equal?
+             (sh06-map-datum reference :qualifier)
+             (native-first-datum ['uniform.core]))
+         (sh06-materialize-definitions-indexed
+           (sh06-map-datum typed-context :binding-by-def-index)
+           bindings
+           (sh06-find-definitions-in-namespace-indexed
+             (sh06-map-datum typed-context :typed-core-ns-defs-index)
+             (native-first-datum [[]])
+             (native-first-datum ['uniform.core])
+             (sh06-reference-name reference)))
+         (sh06-reference-candidates-base-indexed
            request
-           (native-first-datum [:lexical-scopes])
-           (native-first-datum [[]]))
-          (native-first-datum [:definitions])
-          (sh06-type-definitions
-           (sh06-map-datum request :definitions)))
-         (native-first-datum [:import-bindings])
-         (sh06-type-definitions
-          (sh06-map-datum request :import-bindings)))
-        (native-first-datum [:core-bindings])
-        (sh06-type-definitions
-         (sh06-map-datum request :core-bindings)))]
-      (if
-       (native-data-equal?
-        (sh06-map-datum reference :qualifier)
-        (native-first-datum ['uniform.core]))
-       (sh06-materialize-definitions
-        bindings
-        (sh06-find-definitions-in-namespace
-         (sh06-map-datum typed-request :core-bindings)
-         (native-first-datum ['uniform.core])
-         (sh06-reference-name reference)))
-       (sh06-reference-candidates-base-indexed
-        typed-request
-        bindings
-        reference
-        (native-first-datum
-         [{:scope-index {}, :local-binding-index {}}]))))])
+           bindings
+           reference
+           typed-context))
+       (native-first-datum
+        [(let
+          [typed-request
+           (sh06-map-assoc-datum
+            (sh06-map-assoc-datum
+             (sh06-map-assoc-datum
+              (sh06-map-assoc-datum
+               request
+               (native-first-datum [:lexical-scopes])
+               (native-first-datum [[]]))
+              (native-first-datum [:definitions])
+              (sh06-type-definitions
+               (sh06-map-datum request :definitions)))
+             (native-first-datum [:import-bindings])
+             (sh06-type-definitions
+              (sh06-map-datum request :import-bindings)))
+            (native-first-datum [:core-bindings])
+            (sh06-type-definitions
+             (sh06-map-datum request :core-bindings)))]
+          (if
+           (native-data-equal?
+            (sh06-map-datum reference :qualifier)
+            (native-first-datum ['uniform.core]))
+           (sh06-materialize-definitions
+            bindings
+            (sh06-find-definitions-in-namespace
+             (sh06-map-datum typed-request :core-bindings)
+             (native-first-datum ['uniform.core])
+             (sh06-reference-name reference)))
+           (sh06-reference-candidates-base-indexed
+            typed-request
+            bindings
+            reference
+            (native-first-datum
+             [{:scope-index {}, :local-binding-index {}}]))))])))
    (sh06-reference-candidates-base-indexed
     request
     bindings
@@ -1517,12 +1691,12 @@
   (loop [remaining-scopes (sh06-list-items (sh06-map-datum request :lexical-scopes))
          remaining-bindings (native-rest-list [])]
     (if (> (native-collection-count remaining-bindings) 0)
-      (let [local (native-first-datum remaining-bindings)
-            shadows (sh06-find-definitions (sh06-map-datum request :definitions) (sh06-map-datum local :name))]
-        (if (> (sh06-count-datum shadows) 0)
-          (if (native-data-equal? (sh06-map-datum local :allow-shadow?) (native-first-datum [false]))
-            true
-            (recur remaining-scopes (native-rest-list remaining-bindings)))
+      (let [local (native-first-datum remaining-bindings)]
+        (if (native-data-equal? (sh06-map-datum local :allow-shadow?) (native-first-datum [false]))
+          (let [shadows (sh06-find-definitions (sh06-map-datum request :definitions) (sh06-map-datum local :name))]
+            (if (> (sh06-count-datum shadows) 0)
+              true
+              (recur remaining-scopes (native-rest-list remaining-bindings))))
           (recur remaining-scopes (native-rest-list remaining-bindings))))
       (if (= (native-collection-count remaining-scopes) 0)
         false
@@ -1534,22 +1708,22 @@
          remaining-bindings (native-rest-list [])
          current-scope (native-first-datum [nil])]
     (if (> (native-collection-count remaining-bindings) 0)
-      (let [local (native-first-datum remaining-bindings)
-            shadows (sh06-find-definitions (sh06-map-datum request :definitions) (sh06-map-datum local :name))]
-        (if (> (sh06-count-datum shadows) 0)
-          (if (native-data-equal? (sh06-map-datum local :allow-shadow?) (native-first-datum [false]))
-            (native-first-datum
-              [{:rule "C5-SHADOW"
-                :reference {:syntax-id (sh06-map-datum local :binding-syntax-id)
-                            :symbol (sh06-map-datum local :name)
-                            :semantic-span (sh06-map-datum local :semantic-span)
-                            :source-span (sh06-map-datum local :source-span)}
-                :candidate-bindings shadows
-                :dependency-edge nil
-                :facts {:reason :illegal-lexical-shadow
-                        :scope-id (sh06-map-datum current-scope :scope-id)
-                        :allow-shadow? false}}])
-            (recur remaining-scopes (native-rest-list remaining-bindings) current-scope))
+      (let [local (native-first-datum remaining-bindings)]
+        (if (native-data-equal? (sh06-map-datum local :allow-shadow?) (native-first-datum [false]))
+          (let [shadows (sh06-find-definitions (sh06-map-datum request :definitions) (sh06-map-datum local :name))]
+            (if (> (sh06-count-datum shadows) 0)
+              (native-first-datum
+                [{:rule "C5-SHADOW"
+                  :reference {:syntax-id (sh06-map-datum local :binding-syntax-id)
+                              :symbol (sh06-map-datum local :name)
+                              :semantic-span (sh06-map-datum local :semantic-span)
+                              :source-span (sh06-map-datum local :source-span)}
+                  :candidate-bindings shadows
+                  :dependency-edge nil
+                  :facts {:reason :illegal-lexical-shadow
+                          :scope-id (sh06-map-datum current-scope :scope-id)
+                          :allow-shadow? false}}])
+              (recur remaining-scopes (native-rest-list remaining-bindings) current-scope)))
           (recur remaining-scopes (native-rest-list remaining-bindings) current-scope)))
       (if (= (native-collection-count remaining-scopes) 0)
         (native-first-datum [nil])
@@ -3283,7 +3457,7 @@
                        (conj out (native-first-datum rem-defs)))))
             locals (sh06-flatten-locals (sh06-map-datum request :module) (sh06-map-datum request :lexical-scopes))
             numbered (sh06-number-bindings (sh06-map-datum request :module) all-definitions locals)
-            lookup-context (sh06-lookup-context scope-index (sh06-map-datum numbered :bindings))
+            lookup-context (sh06-lookup-context-for-request-with-scope-index request scope-index (sh06-map-datum numbered :bindings))
             check (sh06-first-rejection-check-indexed request numbered lookup-context)]
         (if (sh06-nil-datum? check)
           (sh06-accepted-result-indexed request numbered lookup-context)

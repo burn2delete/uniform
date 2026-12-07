@@ -19,6 +19,8 @@
 (def ^:private max-direct-arity 17)
 (def ^:private compiler-ns (the-ns 'uniform.stage2-plan-compiler))
 (def ^:private ^ConcurrentHashMap plan-cache (ConcurrentHashMap.))
+(def ^:private functions-cache (atom []))
+(def ^:private functions-cache-limit 16)
 (def ^:private compile-stats
   (atom {:compiled 0 :precheck-fallback 0 :eval-fallback 0}))
 
@@ -30,6 +32,9 @@
 (defn reset-stats!
   "Resets compilation counters to zero."
   []
+  (locking plan-cache
+    (.clear plan-cache)
+    (reset! functions-cache []))
   (reset! compile-stats {:compiled 0 :precheck-fallback 0 :eval-fallback 0}))
 
 (defn rt-fail-builtin!
@@ -415,6 +420,72 @@
     (catch clojure.lang.ExceptionInfo ex (throw ex))
     (catch Exception ex (rt-fail-builtin! ops plan 'str ex))))
 
+(defn rt-plan-builtin1
+  [ops ^clojure.lang.IFn op-fn plan callee a0]
+  (try
+    (.invoke op-fn plan a0)
+    (catch clojure.lang.ExceptionInfo ex (throw ex))
+    (catch Exception ex (rt-fail-builtin! ops plan callee ex))))
+
+(defn rt-plan-builtin1-v
+  [ops ^clojure.lang.IFn op-fn vpt plan callee a0]
+  (try
+    (.invoke op-fn vpt a0)
+    (catch clojure.lang.ExceptionInfo ex (throw ex))
+    (catch Exception ex (rt-fail-builtin! ops plan callee ex))))
+
+(defn rt-plan-builtin2
+  [ops ^clojure.lang.IFn op-fn plan callee a0 a1]
+  (try
+    (.invoke op-fn plan a0 a1)
+    (catch clojure.lang.ExceptionInfo ex (throw ex))
+    (catch Exception ex (rt-fail-builtin! ops plan callee ex))))
+
+(defn rt-plan-builtin2-v
+  [ops ^clojure.lang.IFn op-fn vpt plan callee a0 a1]
+  (try
+    (.invoke op-fn vpt a0 a1)
+    (catch clojure.lang.ExceptionInfo ex (throw ex))
+    (catch Exception ex (rt-fail-builtin! ops plan callee ex))))
+
+(def ^:private plan-builtin-fast-arity1
+  {'native-first-datum :native-first-datum
+   'native-first-map :native-first-map
+   'native-value-kind :native-value-kind
+   'native-collection-count :native-collection-count
+   'native-nonempty? :native-nonempty?
+   'native-rest-list :native-rest-list
+   'native-data-map-insert-missing :native-data-map-insert-missing
+   'native-data-map-assoc :native-data-map-assoc
+   'native-datum-list :native-datum-list
+   'native-traversal-items :native-traversal-items
+   'native-map-entry-list :native-map-entry-list
+   'native-list-to-set :native-list-to-set
+   'native-entry-list-to-map :native-entry-list-to-map
+   'native-data-entry-list-to-map :native-data-entry-list-to-map
+   'nonnegative-integer? :nonnegative-integer?
+   'positive-integer? :positive-integer?
+   'sha256-id? :sha256-id?
+   'unqualified-symbol? :unqualified-symbol?
+   'qualified-symbol-match-entry? :qualified-symbol-match-entry?
+   'canonical-signed-integer-string? :canonical-signed-integer-string?})
+
+(def ^:private plan-builtin-fast-arity2
+  {'native-map-datum :native-map-datum
+   'native-map-ordinal :native-map-ordinal
+   'native-data-equal? :native-data-equal?
+   'nth :native-vector-datum
+   'native-vector-datum :native-vector-datum
+   'native-vector-ordinal :native-vector-ordinal
+   'native-list-prepend-vector :native-list-prepend-vector
+   'scalar-id-member? :scalar-id-member?
+   'exact-integer-add :exact-integer-add
+   'exact-integer-subtract :exact-integer-subtract
+   'exact-integer-multiply :exact-integer-multiply
+   'nonnegative-integer-quotient :nonnegative-integer-quotient
+   'exact-keyword-keys? :exact-keyword-keys?
+   'singleton-ordinal-map? :singleton-ordinal-map?})
+
 (def ^:private pure-unary-predicates
   {'symbol? 'clojure.core/symbol?
    'keyword? 'clojure.core/keyword?
@@ -488,13 +559,25 @@
         (.put seen value idx)
         idx))))
 
+(defn rt-aget
+  ^Object [^objects arr ^long idx]
+  (aget arr (int idx)))
+
 (defn- literal-form
   [{:keys [consts const-seen consts-sym]} value]
   (cond
     (nil? value) nil
     (true? value) true
     (false? value) false
-    :else (list 'clojure.core/aget consts-sym (add-const! consts const-seen value))))
+    (or (keyword? value)
+        (string? value)
+        (char? value)
+        (instance? Long value)
+        (instance? Double value))
+    value
+    (and (symbol? value) (nil? (meta value)))
+    (list 'quote value)
+    :else (list 'uniform.stage2-plan-compiler/rt-aget consts-sym (add-const! consts const-seen value))))
 
 (defn- eval-args-then
   [ctx arg-exprs local-env body-fn]
@@ -509,6 +592,13 @@
           (conj! arg-syms gs)))
       (list 'clojure.core/let (persistent! bindings)
             (body-fn (persistent! arg-syms))))))
+
+(defn- constant-inst?
+  [inst]
+  (and (map? inst)
+       (let [op (:op inst)]
+         (or (identical? :literal op)
+             (identical? :quote op)))))
 
 (defn- compile-builtin-call
   [ctx inst local-env emit-inst]
@@ -542,6 +632,30 @@
 
       (= 'list callee)
       (eval-args-then ctx arg-thunks local-env (fn [asyms] (apply list 'clojure.core/list asyms)))
+
+      (and (:native-plan? ctx)
+           (= 'native-first-datum callee)
+           (= 1 arg-count)
+           (let [a0 (nth args 0)]
+             (or (and (identical? :vector-literal (:op a0))
+                      (= 1 (count (:items a0))))
+                 (and (identical? :builtin-call (:op a0))
+                      (= 'vector (:function a0))
+                      (= 1 (count (:args a0)))
+                      (not (contains? a0 :compiler-internal-caller)))
+                 (and (constant-inst? a0)
+                      (identical? clojure.lang.PersistentVector (class (:value a0)))
+                      (= 1 (.count ^clojure.lang.PersistentVector (:value a0)))
+                      (nil? (meta (:value a0)))))))
+      (let [a0 (nth args 0)]
+        (cond
+          (identical? :vector-literal (:op a0))
+          (emit-inst (nth (:items a0) 0) local-env false)
+          (identical? :builtin-call (:op a0))
+          (emit-inst (nth (:args a0) 0) local-env false)
+          :else
+          (let [^clojure.lang.PersistentVector v (:value a0)]
+            (literal-form ctx (.nth v 0)))))
 
       :else
       (let [fast-form
@@ -637,7 +751,40 @@
                       2 (list 'uniform.stage2-plan-compiler/rt-str2 ops-sym pl-sym (nth asyms 0) (nth asyms 1))
                       3 (list 'uniform.stage2-plan-compiler/rt-str3 ops-sym pl-sym (nth asyms 0) (nth asyms 1) (nth asyms 2))
                       (list 'uniform.stage2-plan-compiler/rt-str-n ops-sym pl-sym asyms))
-                nil))
+                (cond
+                  (= 1 arg-count)
+                  (when-let [op-key (get plan-builtin-fast-arity1 callee)]
+                    (let [op-fn-sym (or (get @(:used-op-syms ctx) op-key)
+                                        (let [s (with-meta (gensym (str "op_" (name op-key) "__"))
+                                                           {:tag 'clojure.lang.IFn})]
+                                          (swap! (:used-op-syms ctx) assoc op-key s)
+                                          s))]
+                      (if (:vpt? ctx)
+                        (let [vpt-sym (or (get @(:used-op-syms ctx) :verified-native-plan-token)
+                                          (let [s (gensym "vpt__")]
+                                            (swap! (:used-op-syms ctx) assoc :verified-native-plan-token s)
+                                            s))]
+                          (list 'uniform.stage2-plan-compiler/rt-plan-builtin1-v
+                                ops-sym op-fn-sym vpt-sym pl-sym (list 'quote callee) (nth asyms 0)))
+                        (list 'uniform.stage2-plan-compiler/rt-plan-builtin1
+                              ops-sym op-fn-sym pl-sym (list 'quote callee) (nth asyms 0)))))
+                  (= 2 arg-count)
+                  (when-let [op-key (get plan-builtin-fast-arity2 callee)]
+                    (let [op-fn-sym (or (get @(:used-op-syms ctx) op-key)
+                                        (let [s (with-meta (gensym (str "op_" (name op-key) "__"))
+                                                           {:tag 'clojure.lang.IFn})]
+                                          (swap! (:used-op-syms ctx) assoc op-key s)
+                                          s))]
+                      (if (:vpt? ctx)
+                        (let [vpt-sym (or (get @(:used-op-syms ctx) :verified-native-plan-token)
+                                          (let [s (gensym "vpt__")]
+                                            (swap! (:used-op-syms ctx) assoc :verified-native-plan-token s)
+                                            s))]
+                          (list 'uniform.stage2-plan-compiler/rt-plan-builtin2-v
+                                ops-sym op-fn-sym vpt-sym pl-sym (list 'quote callee) (nth asyms 0) (nth asyms 1)))
+                        (list 'uniform.stage2-plan-compiler/rt-plan-builtin2
+                              ops-sym op-fn-sym pl-sym (list 'quote callee) (nth asyms 0) (nth asyms 1)))))
+                  :else nil)))
             inst-expr (literal-form ctx inst)
             callee-expr (literal-form ctx callee)]
         (eval-args-then ctx arg-thunks local-env
@@ -669,7 +816,7 @@
          ctx arg-thunks local-env
          (fn [asyms]
            (if (= actual-arity expected-arity)
-             (let [target-fn (list 'clojure.core/aget fns-sym idx)
+             (let [target-fn (list 'uniform.stage2-plan-compiler/rt-aget fns-sym idx)
                    next-scope (list 'if sc-sym
                                     (list 'clojure.core/assoc sc-sym :function callee-expr)
                                     nil)]
@@ -685,13 +832,6 @@
                         (fn [asyms]
                           (list (list :execute-function-scoped ops-sym)
                                 rt-sym pl-sym callee-expr asyms sc-sym)))))))
-
-(defn- constant-inst?
-  [inst]
-  (and (map? inst)
-       (let [op (:op inst)]
-         (or (identical? :literal op)
-             (identical? :quote op)))))
 
 (defn- compile-instruction
   [ctx inst local-env recur-kind]
@@ -888,6 +1028,14 @@
     (fn [rt pl sc args-vec]
       (fallback-fn rt pl fname args-vec sc))))
 
+(defn- native-meta-jvm-plan?
+  [plan]
+  (let [module (:module plan)]
+    (and (true? (:compiler-artifact-plan? plan))
+         (identical? :uniform/stage2-compiler-artifact-plan (:kind plan))
+         (identical? :meta (:profile module))
+         (identical? :jvm (:target module)))))
+
 (defn- compile-single-function
   [record ops fname definition]
   (let [params (:params definition)
@@ -911,6 +1059,7 @@
             sc-sym (gensym "sc__")
             consts (ArrayList.)
             const-seen (IdentityHashMap.)
+            used-op-syms (atom {})
             ctx {:ops-sym ops-sym
                  :fns-sym fns-sym
                  :consts-sym consts-sym
@@ -919,8 +1068,12 @@
                  :sc-sym sc-sym
                  :consts consts
                  :const-seen const-seen
+                 :used-op-syms used-op-syms
                  :fn-indices (:fn-indices record)
                  :fn-arities (:fn-arities record)
+                 :native-plan? (:native-plan? record)
+                 :vpt? (boolean (and (:native-plan? record)
+                                     (some? (:verified-native-plan-token ops))))
                  :vector-params? (not direct?)}
             param-syms (mapv (fn [_] (gensym "p__")) params)
             local-env (zipmap params param-syms)
@@ -935,22 +1088,30 @@
                                         (compile-instruction ctx child local-env
                                                              (when (= (inc i) n-inst) :fn)))
                                       inst-vec)))
-            fn-form (if direct?
-                      (list 'clojure.core/fn
-                            [ops-sym fns-sym consts-sym]
-                            (list 'clojure.core/fn
-                                  (into [rt-sym pl-sym sc-sym] param-syms)
-                                  body-expr))
-                      (let [av-sym (gensym "args__")
-                            destructure (into []
-                                              (mapcat (fn [i ps]
-                                                        [ps (list 'clojure.core/nth av-sym i)])
-                                                      (range) param-syms))]
-                        (list 'clojure.core/fn
-                              [ops-sym fns-sym consts-sym]
-                              (list 'clojure.core/fn
-                                    [rt-sym pl-sym sc-sym av-sym]
-                                    (list 'clojure.core/let destructure body-expr)))))]
+            inner-fn (if direct?
+                       (list 'clojure.core/fn
+                             (into [rt-sym pl-sym sc-sym] param-syms)
+                             body-expr)
+                       (let [av-sym (gensym "args__")
+                             destructure (into []
+                                               (mapcat (fn [i ps]
+                                                         [ps (list 'clojure.core/nth av-sym i)])
+                                                       (range) param-syms))]
+                         (list 'clojure.core/fn
+                               [rt-sym pl-sym sc-sym av-sym]
+                               (list 'clojure.core/let destructure body-expr))))
+            op-bindings @used-op-syms
+            wrapped-inner (if (seq op-bindings)
+                            (list 'clojure.core/let
+                                  (into []
+                                        (mapcat (fn [[op-key sym]]
+                                                  [sym (list 'clojure.core/get ops-sym op-key)])
+                                                op-bindings))
+                                  inner-fn)
+                            inner-fn)
+            fn-form (list 'clojure.core/fn
+                          [ops-sym fns-sym consts-sym]
+                          wrapped-inner)]
         (try
           (let [factory (binding [*ns* compiler-ns] (eval fn-form))
                 compiled (factory ops (:fns record) (.toArray consts))]
@@ -965,7 +1126,7 @@
   (let [^objects fns (:fns record)
         ^AtomicReferenceArray compiled (:compiled record)]
     (or (.get compiled idx)
-        (locking record
+        (locking compiled
           (or (.get compiled idx)
               (let [fname (nth (:fn-names record) idx)
                     definition (get (:functions record) fname)
@@ -1012,6 +1173,8 @@
         ^objects fns (object-array n)
         compiled (AtomicReferenceArray. n)
         record {:plan-ref (WeakReference. plan)
+                :ops ops
+                :native-plan? (boolean (native-meta-jvm-plan? plan))
                 :functions functions
                 :fn-names fn-names
                 :fn-indices fn-indices
@@ -1023,6 +1186,134 @@
             arity (get fn-arities fname)]
         (aset fns i (make-lazy-trampoline record ops i arity))))
     record))
+
+(defn- exact-scalar-map-key?
+  [k]
+  (let [c (class k)]
+    (or (nil? k)
+        (identical? clojure.lang.Keyword c)
+        (identical? String c)
+        (identical? Long c)
+        (identical? Boolean c)
+        (and (identical? clojure.lang.Symbol c)
+             (nil? (.meta ^clojure.lang.IObj k))))))
+
+(defn- exact-plan-value-equal?
+  [a b]
+  (if (identical? a b)
+    true
+    (if (or (nil? a) (nil? b))
+      false
+      (let [ca (class a)]
+        (when (identical? ca (class b))
+          (when (or (not (instance? clojure.lang.IObj a))
+                    (exact-plan-value-equal? (.meta ^clojure.lang.IObj a)
+                                             (.meta ^clojure.lang.IObj b)))
+            (cond
+              (identical? clojure.lang.PersistentVector ca)
+              (let [^clojure.lang.PersistentVector va a
+                    ^clojure.lang.PersistentVector vb b
+                    n (.count va)]
+                (when (= n (.count vb))
+                  (loop [i 0]
+                    (if (< i n)
+                      (if (exact-plan-value-equal? (.nth va i) (.nth vb i))
+                        (recur (inc i))
+                        false)
+                      true))))
+
+              (or (identical? clojure.lang.PersistentList ca)
+                  (identical? clojure.lang.Cons ca)
+                  (identical? (class clojure.lang.PersistentList/EMPTY) ca))
+              (loop [sa (seq a) sb (seq b)]
+                (cond
+                  (and (nil? sa) (nil? sb)) true
+                  (or (nil? sa) (nil? sb)) false
+                  (exact-plan-value-equal? (first sa) (first sb))
+                  (recur (next sa) (next sb))
+                  :else false))
+
+              (map? a)
+              (let [n (count a)]
+                (when (= n (count b))
+                  (let [it (.iterator ^Iterable a)]
+                    (loop []
+                      (if (.hasNext it)
+                        (let [^java.util.Map$Entry e (.next it)
+                              k (.getKey e)]
+                          (if (exact-scalar-map-key? k)
+                            (if-let [other (find b k)]
+                              (if (and (identical? (class k) (class (key other)))
+                                       (exact-plan-value-equal? (.getValue e) (val other)))
+                                (recur)
+                                false)
+                              false)
+                            false))
+                        true)))))
+
+              (set? a)
+              (let [n (count a)]
+                (when (= n (count b))
+                  (let [it (.iterator ^Iterable a)]
+                    (loop []
+                      (if (.hasNext it)
+                        (let [elem (.next it)]
+                          (if (and (exact-scalar-map-key? elem)
+                                   (contains? b elem))
+                            (recur)
+                            false))
+                        true)))))
+
+              (identical? Double ca)
+              (= (Double/doubleToRawLongBits (.doubleValue ^Double a))
+                 (Double/doubleToRawLongBits (.doubleValue ^Double b)))
+
+              (identical? Float ca)
+              (= (Float/floatToRawIntBits (.floatValue ^Float a))
+                 (Float/floatToRawIntBits (.floatValue ^Float b)))
+
+              (identical? java.math.BigDecimal ca)
+              (.equals ^java.math.BigDecimal a b)
+
+              (or (identical? clojure.lang.Keyword ca)
+                  (identical? clojure.lang.Symbol ca)
+                  (identical? String ca)
+                  (identical? Long ca)
+                  (identical? Integer ca)
+                  (identical? Short ca)
+                  (identical? Byte ca)
+                  (identical? Boolean ca)
+                  (identical? Character ca)
+                  (identical? clojure.lang.BigInt ca)
+                  (identical? java.math.BigInteger ca)
+                  (identical? clojure.lang.Ratio ca))
+              (= a b)
+
+              :else false)))))))
+
+(defn- matching-cached-functions
+  [plan ops]
+  (when (and (true? (:compiler-artifact-plan? plan))
+             (map? (:functions plan)))
+    (let [functions (:functions plan)
+          fn-names (vec (keys functions))
+          native-plan? (boolean (native-meta-jvm-plan? plan))]
+      (some (fn [entry]
+              (when (and (identical? ops (:ops entry))
+                         (= native-plan? (:native-plan? entry))
+                         (= (:fn-names entry) fn-names)
+                         (exact-plan-value-equal? (:functions entry) functions))
+                entry))
+            @functions-cache))))
+
+(defn- remember-cached-functions!
+  [record]
+  (swap! functions-cache
+         (fn [entries]
+           (let [trimmed (if (>= (count entries) functions-cache-limit)
+                           (subvec entries 1)
+                           entries)]
+             (conj trimmed record)))))
 
 (defn- cached-compiled-plan
   [plan ops]
@@ -1042,7 +1333,11 @@
                                  entry))
                              bucket2))]
             (or hit2
-                (let [record (build-compiled-plan plan ops)
+                (let [shared (matching-cached-functions plan ops)
+                      record (if shared
+                               (assoc shared :plan-ref (WeakReference. plan))
+                               (doto (build-compiled-plan plan ops)
+                                 (remember-cached-functions!)))
                       live (filterv #(some? (.get ^WeakReference (:plan-ref %))) (or bucket2 []))]
                   (.put plan-cache ihc (conj live record))
                   record)))))))

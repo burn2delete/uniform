@@ -80,6 +80,15 @@
       :reason :checked-core-operation-revision-drift})))
   artifact))
 
+(defn- sh07-core-from-resolution-artifact-with-upstream
+  [resolution-artifact invocation upstream-verification]
+  (sh07-core-with-fresh-construction
+   resolution-artifact
+   #(sh07-core-build-verified-artifact resolution-artifact
+      (or (:request %) (sh07-core-request-from-verified-upstream resolution-artifact (:report %))) %)
+   invocation
+   upstream-verification))
+
 (defn sh07-core-from-resolution-artifact
   ([resolution-artifact] (sh07-core-from-resolution-artifact resolution-artifact nil))
   ([resolution-artifact invocation]

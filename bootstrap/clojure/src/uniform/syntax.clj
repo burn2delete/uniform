@@ -820,10 +820,21 @@
     :origin-chain-graph (c3-origin-chain-graph syntax-stream),
     :source-overrides overrides,
     :uniform-origin-chain-graph (:origin-chain-graph sh04-result)}
+   captured-validation-proof
+   (atom nil)
+   captured-proof-var
+   (find-var 'uniform.c3-syntax-verification/*captured-validation-proof*)
    _
-   (c3-syntax-validate! source-path artifact-base invocation)
+   (if captured-proof-var
+     (with-bindings
+      {captured-proof-var captured-validation-proof}
+      (c3-syntax-validate! source-path artifact-base invocation))
+     (c3-syntax-validate! source-path artifact-base invocation))
    capability-proof
-   (c3-syntax-capability-proof artifact-base invocation)
+   (let [captured @captured-validation-proof]
+     (if (and captured (identical? artifact-base (first captured)))
+       (second captured)
+       (c3-syntax-capability-proof artifact-base invocation)))
    conformance
    {:task "P06-D082",
     :serialization-status :complete,
@@ -1576,6 +1587,8 @@
         :public-function-hashes
        :public-function-shapes]))))))))
 
+(def ^:private development-binding-cache (atom nil))
+
 (defn
  current-plan-binding!
  ([request-source binding-cache operations]
@@ -1600,47 +1613,90 @@
    (if
     development-current?
     (let
-     [binding
-      (build-plan-binding!
-       request-source
-       operations
-       source-mode
-       selected-source-path)
-      after
-      (read-plan-source!
-       request-source
-       operations
-       source-mode
-       selected-source-path)
-      identities
-      (sh04-syntax-plan-identities (:plan binding))]
-     (when-not
-      (and
-       (= (select-keys fresh [:source-path :source-byte-count :source-content-hash])
-          (select-keys after [:source-path :source-byte-count :source-content-hash]))
-       (= (select-keys binding
-                       [:source-path :source-byte-count :source-content-hash])
-          (select-keys after [:source-path :source-byte-count :source-content-hash]))
-       (= :development-current (:source-mode binding))
-       (= :development-unadmitted (:revision-status binding))
-       (= :development-current (:source-authority binding))
-       (= (select-keys binding
-                       [:plan-semantic-hash
-                        :functions-semantic-hash
-                        :function-count
-                        :function-names-hash
-                        :function-shapes-hash
-                        :public-function-hashes
-                        :public-function-shapes])
-          identities))
-      (sh04-syntax-boundary-fail!
-       "C3-ID"
-       request-source
-       :current-syntax-source-and-plan-binding
-       binding
-       {:source-mode source-mode,
-        :selected-source-path selected-source-path}))
-     binding)
+     [source-id
+      (select-keys fresh [:source-path :source-byte-count :source-content-hash])
+      emitter-var
+      (find-var 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*)
+      emitter-val
+      (when emitter-var (var-get emitter-var))
+      ops-snap
+      (mapv (fn [k]
+              (let [v (get operations k)]
+                [k (if (var? v) (var-get v) v)]))
+            (sort-by str (keys operations)))
+      cached
+      @development-binding-cache]
+     (if (and cached
+              (= source-id (:source-id cached))
+              (identical? emitter-val (:emitter-val cached))
+              (= (count ops-snap) (count (:ops-snap cached)))
+              (every? true?
+                      (map (fn [[k1 v1] [k2 v2]]
+                             (and (= k1 k2) (identical? v1 v2)))
+                           ops-snap (:ops-snap cached))))
+       (let [after
+             (read-plan-source!
+              request-source
+              operations
+              source-mode
+              selected-source-path)]
+         (when-not (= source-id
+                      (select-keys after [:source-path :source-byte-count :source-content-hash]))
+           (sh04-syntax-boundary-fail!
+            "C3-ID"
+            request-source
+            :current-syntax-source-and-plan-binding
+            (:binding cached)
+            {:source-mode source-mode,
+             :selected-source-path selected-source-path}))
+         (:binding cached))
+       (let
+        [binding
+         (build-plan-binding!
+          request-source
+          operations
+          source-mode
+          selected-source-path)
+         after
+         (read-plan-source!
+          request-source
+          operations
+          source-mode
+          selected-source-path)
+         identities
+         (sh04-syntax-plan-identities (:plan binding))]
+        (when-not
+         (and
+          (= (select-keys fresh [:source-path :source-byte-count :source-content-hash])
+             (select-keys after [:source-path :source-byte-count :source-content-hash]))
+          (= (select-keys binding
+                          [:source-path :source-byte-count :source-content-hash])
+             (select-keys after [:source-path :source-byte-count :source-content-hash]))
+          (= :development-current (:source-mode binding))
+          (= :development-unadmitted (:revision-status binding))
+          (= :development-current (:source-authority binding))
+          (= (select-keys binding
+                          [:plan-semantic-hash
+                           :functions-semantic-hash
+                           :function-count
+                           :function-names-hash
+                           :function-shapes-hash
+                           :public-function-hashes
+                           :public-function-shapes])
+             identities))
+         (sh04-syntax-boundary-fail!
+          "C3-ID"
+          request-source
+          :current-syntax-source-and-plan-binding
+          binding
+          {:source-mode source-mode,
+           :selected-source-path selected-source-path}))
+        (reset! development-binding-cache
+                {:source-id source-id
+                 :emitter-val emitter-val
+                 :ops-snap ops-snap
+                 :binding binding})
+        binding)))
     (let
      [binding
       @binding-cache
@@ -3799,25 +3855,40 @@
    clean
    (cond
     (map? value)
-    (let [unchanged? (volatile! true)
-          rebuilt (into
-                   (empty value)
-                   (map (fn [[key item]]
-                          (let [clean-key (sh04-syntax-strip-host-metadata key)
-                                clean-item (sh04-syntax-strip-host-metadata item)]
-                            (when-not (and (identical? key clean-key)
-                                           (identical? item clean-item))
-                              (vreset! unchanged? false))
-                            [clean-key clean-item])))
-                   value)]
-      ;; Retain clean native subtrees across an artifact boundary. Rebuilding
-      ;; still handles normalized keys in entry order and preserves map type.
-      (if (and @unchanged?
-               (identical? (class value) (class rebuilt))
-               (or (instance? clojure.lang.PersistentArrayMap value)
-                   (instance? clojure.lang.PersistentHashMap value)))
+    (or
+     (when (or (identical? clojure.lang.PersistentArrayMap (class value))
+               (identical? clojure.lang.PersistentHashMap (class value)))
+       (reduce-kv
+        (fn [result key item]
+          (let [clean-key (sh04-syntax-strip-host-metadata key)]
+            (if (identical? key clean-key)
+              (let [clean-item (sh04-syntax-strip-host-metadata item)]
+                (if (identical? item clean-item)
+                  result
+                  (assoc result key clean-item)))
+              ;; Rebuild in original entry order when normalized keys can collide.
+              (reduced nil))))
         value
-        rebuilt))
+        value))
+     (let [unchanged? (volatile! true)
+           rebuilt (into
+                    (empty value)
+                    (map (fn [[key item]]
+                           (let [clean-key (sh04-syntax-strip-host-metadata key)
+                                 clean-item (sh04-syntax-strip-host-metadata item)]
+                             (when-not (and (identical? key clean-key)
+                                            (identical? item clean-item))
+                               (vreset! unchanged? false))
+                             [clean-key clean-item])))
+                    value)]
+       ;; Retain clean native subtrees across an artifact boundary. Rebuilding
+       ;; still handles normalized keys in entry order and preserves map type.
+       (if (and @unchanged?
+                (identical? (class value) (class rebuilt))
+                (or (instance? clojure.lang.PersistentArrayMap value)
+                    (instance? clojure.lang.PersistentHashMap value)))
+         value
+         rebuilt)))
     (instance? clojure.lang.PersistentVector value)
     (reduce-kv
      (fn [result index item]

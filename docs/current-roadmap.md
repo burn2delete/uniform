@@ -39,17 +39,15 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    stopped at function typing with `C7-VERIFY` and
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
    revision. On current `.uform` source (`main`), live `--component` probes with
-   `compiler-probe` cleared `:current-emitter`, accepted
-   `:authenticated-envelope`, `:bootstrap-macro`, `:bootstrap-syntax`,
-   `:bootstrap-reader`, and (with C7 declared recursive/mutually-recursive SCC
-   checking in `c7_type_checker_engine.uform` and checked-datum migration in
-   `resolution.uform`) `:bootstrap-resolution` through `:type-verification`
-   (5/6 frontend components). With streaming stage-cache I/O in
-   `tools/uniform/compiler_probe.clj`, the remaining `:checked-core` component
-   now clears `:current-frontend`, `:canonical-core`, and `:core-verification`,
-   and stops in `:function-types` at `C7-ANNOTATION` /
-   `:mutual-recursion-unsupported` on the unannotated recursive SCC in
-   `checked_core.uform`. The
+   `compiler-probe` cleared `:current-emitter` and now accept all six
+   frontend components (`:authenticated-envelope`, `:bootstrap-reader`,
+   `:bootstrap-syntax`, `:bootstrap-macro`, `:bootstrap-resolution`, and
+   `:checked-core`) through `:type-verification` (6/6), following C7
+   declared recursive/mutually-recursive SCC checking in
+   `c7_type_checker_engine.uform`, checked-datum/C7 migration in
+   `resolution.uform` and `checked_core.uform`, streaming stage-cache I/O in
+   `tools/uniform/compiler_probe.clj`, and linear-time Stage2/carrier/C3/C5/Core/C7
+   optimizations. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the

@@ -12,6 +12,7 @@
 (def ^:private default-serialization-token (Object.))
 ;; This is a transaction-local handoff, never a cache of verification output.
 (def ^:private ^:dynamic *fresh-serialization-context* nil)
+(def ^:private ^:dynamic *captured-validation-proof* nil)
 (def ^:private namespace-contract policy/namespace-contract)
 
 (defn with-operations [operations thunk]
@@ -234,6 +235,8 @@
               (conj *active-operation-keys* :c3-syntax-validate!)]
       (operation source-path artifact))
     (let [proof (c3-syntax-capability-proof artifact)]
+      (when *captured-validation-proof*
+        (reset! *captured-validation-proof* [artifact proof]))
       (doseq [[field id]
               [[:construction-from-reader-seeds? "C3-SHAPE"]
                [:stable-syntax-ids? "C3-ID"]

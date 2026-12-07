@@ -1,8 +1,12 @@
 (ns uniform.c2-lexical-validation.primitives)
 
-(defn utf8-slice [source-bytes byte-start byte-end]
-  (String. (java.util.Arrays/copyOfRange source-bytes byte-start byte-end)
-           java.nio.charset.StandardCharsets/UTF_8))
+(defn utf8-slice [^bytes source-bytes ^long byte-start ^long byte-end]
+  (let [s (int byte-start)
+        e (int byte-end)]
+    (if (and (<= 0 s) (<= s e) (<= e (alength source-bytes)))
+      (String. source-bytes s (- e s) java.nio.charset.StandardCharsets/UTF_8)
+      (String. (java.util.Arrays/copyOfRange source-bytes s e)
+               java.nio.charset.StandardCharsets/UTF_8))))
 
 (defn span-encloses? [parent child]
   (and (map? parent) (map? child)

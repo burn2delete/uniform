@@ -526,16 +526,23 @@
    :reader-result-id
    (get-in result [:incremental-reader-hashes :reader-result])
    :semantic-value-table-id
-   (reader-canonical-hash (:semantic-value-table result))
+   (or (:semantic-value-table-id decimal-occurrence-projection)
+       (reader-canonical-hash (:semantic-value-table result)))
    :adapted-source-unit-id (:source-id source-unit)
    :adapted-token-stream-id
-   (reader-canonical-hash (c2-token-hash-input token-stream))
+   (or (:adapted-token-stream-id decimal-occurrence-projection)
+       (reader-canonical-hash (c2-token-hash-input token-stream)))
    :adapted-form-tree-id
-   (reader-canonical-hash (c2-form-hash-input form-tree))
+   (or (:adapted-form-tree-id decimal-occurrence-projection)
+       (reader-canonical-hash (c2-form-hash-input form-tree)))
    :adapted-extension-invocation-set-id
    (reader-canonical-hash (c2-extension-hash-input extension-records))
-   :token-id-projection-id (reader-canonical-hash token-id-map)
-   :form-id-projection-id (reader-canonical-hash form-id-map)
+   :token-id-projection-id
+   (or (:token-id-projection-id decimal-occurrence-projection)
+       (reader-canonical-hash token-id-map))
+   :form-id-projection-id
+   (or (:form-id-projection-id decimal-occurrence-projection)
+       (reader-canonical-hash form-id-map))
    :decimal-occurrence-projection-id
    (:projection-id decimal-occurrence-projection)}
     (reader-pure-text/raw-policy? (get-in result [:source-unit :reader-options]))

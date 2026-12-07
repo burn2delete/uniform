@@ -68,7 +68,41 @@
                   p15-s23-stage2-module-scope?
                   p15-s23-stage2-module-authorize-call!
                   p15-s23-seed-readable-normalized-rest
-                  p15-s23-seed-readable-pr-str])
+                  p15-s23-seed-readable-pr-str
+                  p15-s23-stage2-native-map-datum
+                  p15-s23-stage2-native-map-ordinal
+                  p15-s23-stage2-native-first-datum
+                  p15-s23-stage2-native-first-map
+                  p15-s23-stage2-native-value-kind
+                  p15-s23-stage2-native-collection-count
+                  p15-s23-stage2-native-nonempty?
+                  p15-s23-stage2-native-rest-list
+                  p15-s23-stage2-builtin-native-data-equal?
+                  p15-s23-stage2-native-vector-nth
+                  p15-s23-stage2-builtin-native-vector-ordinal
+                  p15-s23-stage2-native-data-map-insert-missing
+                  p15-s23-stage2-native-data-map-assoc
+                  p15-s23-stage2-builtin-native-datum-list
+                  p15-s23-stage2-native-traversal-items
+                  p15-s23-stage2-native-list-prepend-vector
+                  p15-s23-stage2-native-map-entry-list
+                  p15-s23-stage2-native-list-to-set
+                  p15-s23-stage2-builtin-native-entry-list-to-map
+                  p15-s23-stage2-builtin-native-data-entry-list-to-map
+                  p15-s23-stage2-scalar-id-member?
+                  p15-s23-stage2-builtin-exact-integer-add
+                  p15-s23-stage2-builtin-exact-integer-subtract
+                  p15-s23-stage2-builtin-exact-integer-multiply
+                  p15-s23-stage2-builtin-nonnegative-integer-quotient
+                  p15-s23-stage2-builtin-nonnegative-integer?
+                  p15-s23-stage2-builtin-positive-integer?
+                  p15-s23-stage2-exact-keyword-keys?
+                  p15-s23-stage2-singleton-ordinal-map?
+                  p15-s23-stage2-sha256-id?
+                  p15-s23-stage2-builtin-unqualified-symbol?
+                  p15-s23-stage2-builtin-qualified-symbol-match-entry?
+                  p15-s23-stage2-builtin-canonical-signed-integer-string?
+                  p15-s23-stage2-assert-native-plan!])
           ^objects hook-var-array (object-array hook-vars)
           ^objects hook-root-array (object-array (map #(.getRawRoot ^clojure.lang.Var %) hook-vars))
           hook-count (alength hook-var-array)
@@ -84,6 +118,7 @@
                 true)))
           ops (p15-s23-runtime-stage-operations)]
       {:hooks-unmodified? hooks-unmodified?
+       :verified-native-plan-token p15-s23-stage2-verified-native-plan-token
        :interpreter-fn (fn [runtime plan callee args public-invocation-scope]
                          (uniform.runtime/execute-function-scoped
                           runtime plan callee args public-invocation-scope ops))
@@ -102,7 +137,40 @@
        :invoke-compiler-internal-builtin @(resolve-bootstrap! 'p15-s23-sh07-runtime-invoke-compiler-internal-builtin)
        :authorize-external-link @(resolve-bootstrap! 'p15-s23-sh07-b51-runtime-authorize-external-link)
        :execute-external-machine @(resolve-bootstrap! 'p15-s23-sh07-b51-runtime-execute-external-machine)
-       :module-authorize-call! @(resolve-bootstrap! 'p15-s23-stage2-module-authorize-call!)})))
+       :module-authorize-call! @(resolve-bootstrap! 'p15-s23-stage2-module-authorize-call!)
+       :native-map-datum @(resolve-bootstrap! 'p15-s23-stage2-native-map-datum)
+       :native-map-ordinal @(resolve-bootstrap! 'p15-s23-stage2-native-map-ordinal)
+       :native-first-datum @(resolve-bootstrap! 'p15-s23-stage2-native-first-datum)
+       :native-first-map @(resolve-bootstrap! 'p15-s23-stage2-native-first-map)
+       :native-value-kind @(resolve-bootstrap! 'p15-s23-stage2-native-value-kind)
+       :native-collection-count @(resolve-bootstrap! 'p15-s23-stage2-native-collection-count)
+       :native-nonempty? @(resolve-bootstrap! 'p15-s23-stage2-native-nonempty?)
+       :native-rest-list @(resolve-bootstrap! 'p15-s23-stage2-native-rest-list)
+       :native-data-equal? @(resolve-bootstrap! 'p15-s23-stage2-builtin-native-data-equal?)
+       :native-vector-datum @(resolve-bootstrap! 'p15-s23-stage2-native-vector-nth)
+       :native-vector-ordinal @(resolve-bootstrap! 'p15-s23-stage2-builtin-native-vector-ordinal)
+       :native-data-map-insert-missing @(resolve-bootstrap! 'p15-s23-stage2-native-data-map-insert-missing)
+       :native-data-map-assoc @(resolve-bootstrap! 'p15-s23-stage2-native-data-map-assoc)
+       :native-datum-list @(resolve-bootstrap! 'p15-s23-stage2-builtin-native-datum-list)
+       :native-traversal-items @(resolve-bootstrap! 'p15-s23-stage2-native-traversal-items)
+       :native-list-prepend-vector @(resolve-bootstrap! 'p15-s23-stage2-native-list-prepend-vector)
+       :native-map-entry-list @(resolve-bootstrap! 'p15-s23-stage2-native-map-entry-list)
+       :native-list-to-set @(resolve-bootstrap! 'p15-s23-stage2-native-list-to-set)
+       :native-entry-list-to-map @(resolve-bootstrap! 'p15-s23-stage2-builtin-native-entry-list-to-map)
+       :native-data-entry-list-to-map @(resolve-bootstrap! 'p15-s23-stage2-builtin-native-data-entry-list-to-map)
+       :scalar-id-member? @(resolve-bootstrap! 'p15-s23-stage2-scalar-id-member?)
+       :exact-integer-add @(resolve-bootstrap! 'p15-s23-stage2-builtin-exact-integer-add)
+       :exact-integer-subtract @(resolve-bootstrap! 'p15-s23-stage2-builtin-exact-integer-subtract)
+       :exact-integer-multiply @(resolve-bootstrap! 'p15-s23-stage2-builtin-exact-integer-multiply)
+       :nonnegative-integer-quotient @(resolve-bootstrap! 'p15-s23-stage2-builtin-nonnegative-integer-quotient)
+       :nonnegative-integer? @(resolve-bootstrap! 'p15-s23-stage2-builtin-nonnegative-integer?)
+       :positive-integer? @(resolve-bootstrap! 'p15-s23-stage2-builtin-positive-integer?)
+       :exact-keyword-keys? @(resolve-bootstrap! 'p15-s23-stage2-exact-keyword-keys?)
+       :singleton-ordinal-map? @(resolve-bootstrap! 'p15-s23-stage2-singleton-ordinal-map?)
+       :sha256-id? @(resolve-bootstrap! 'p15-s23-stage2-sha256-id?)
+       :unqualified-symbol? @(resolve-bootstrap! 'p15-s23-stage2-builtin-unqualified-symbol?)
+       :qualified-symbol-match-entry? @(resolve-bootstrap! 'p15-s23-stage2-builtin-qualified-symbol-match-entry?)
+       :canonical-signed-integer-string? @(resolve-bootstrap! 'p15-s23-stage2-builtin-canonical-signed-integer-string?)})))
 
 (defn- p15-s23-stage2-runtime-execute-function-scoped
   [runtime plan callee args public-invocation-scope]

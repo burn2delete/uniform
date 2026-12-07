@@ -479,17 +479,20 @@
     (sh07-core-construction-envelope! artifact source-path invocation)))
 
 (defn- sh07-core-with-fresh-construction
-  ([artifact build] (sh07-core-with-fresh-construction artifact build nil))
+  ([artifact build] (sh07-core-with-fresh-construction artifact build nil nil))
   ([artifact build invocation]
+   (sh07-core-with-fresh-construction artifact build invocation nil))
+  ([artifact build invocation preverified-report]
   (try
    (let [carrier (sh07-core-construction-carrier! artifact)
         source-path (sh07-core-source-path-from-resolution artifact)
         _ (when invocation
             (sh03-reader-authenticated-envelope-options
              source-path (sh07-core-construction-reader-invocation invocation)))
-        report (if invocation
-                 (sh06-resolution-artifact-verification artifact ::legacy invocation)
-                 (sh06-resolution-artifact-verification artifact))]
+        report (or preverified-report
+                   (if invocation
+                     (sh06-resolution-artifact-verification artifact ::legacy invocation)
+                     (sh06-resolution-artifact-verification artifact)))]
     (if-not (= :passed (:status report))
       ;; The caller keeps its existing failed-upstream diagnostic boundary.
       (build {:artifact artifact :report report :invocation invocation})
