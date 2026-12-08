@@ -105,8 +105,10 @@
   "Validate exact native carriers without foreign callbacks or accounting.
   Shared aliases are valid; only an identity on the ancestor path is a cycle."
   ([value sorted-policy]
-   (p15-s23-trusted-carrier-validation value sorted-policy :strict-native))
+   (p15-s23-trusted-carrier-validation value sorted-policy :strict-native (java.util.IdentityHashMap.)))
   ([value sorted-policy policy]
+   (p15-s23-trusted-carrier-validation value sorted-policy policy (java.util.IdentityHashMap.)))
+  ([value sorted-policy policy ^java.util.IdentityHashMap passed]
    (when-not (or (identical? :strict-native policy)
                  (identical? :hosted-initializer policy)
                  (identical? :replay-value policy))
@@ -114,7 +116,6 @@
    (let [hosted? (identical? :hosted-initializer policy)
          views? (or hosted? (identical? :replay-value policy))
          ^java.util.IdentityHashMap active (java.util.IdentityHashMap.)
-         ^java.util.IdentityHashMap passed (java.util.IdentityHashMap.)
          ^java.util.ArrayList stack-items (java.util.ArrayList. 64)
          ^java.util.ArrayList stack-modes (java.util.ArrayList. 64)
          mode-visit (Integer/valueOf 0)
@@ -154,7 +155,9 @@
                (when-not (nil? x)
                  (.add stack-items x)
                  (.add stack-modes mode-tail)))]
-       (when-not (fast-leaf? value)
+       (when-not (or (fast-leaf? value)
+                     (and (not (and views? (identical? clojure.lang.APersistentVector$SubVector (class value))))
+                          (.containsKey passed value)))
          (.add stack-items value)
          (.add stack-modes mode-visit))
        (loop []

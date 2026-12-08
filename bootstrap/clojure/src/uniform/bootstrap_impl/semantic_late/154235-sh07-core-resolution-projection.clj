@@ -21,6 +21,8 @@
     (vec (mapcat :records trees))
     form-by-syntax
     (into {} (map (juxt :syntax-id identity)) all-records)
+    form-by-id
+    (into {} (map (juxt :form-id identity)) all-records)
     namespace-definition-syntax
     (into
      {}
@@ -30,7 +32,7 @@
        (let
         [name-form
          (get
-          (into {} (map (juxt :form-id identity)) all-records)
+          form-by-id
           (second (:child-form-ids root)))]
         (when name-form [upstream-id (:syntax-id name-form)]))))
      root-by-upstream-id)
@@ -80,6 +82,8 @@
      binding-projections)
     bindings
     (mapv :projected-binding binding-projections)
+    binding-id-set
+    (into #{} (map :binding-id) bindings)
     forms
     (mapv
      (fn [form] (assoc form :scope-id (get @scope-by-syntax-id (:syntax-id form))))
@@ -102,7 +106,7 @@
         (and
          projected-binding-id
          (get form-by-syntax (:reference-syntax-id projected-resolution))
-         (some (fn* [p1__1295#] (= projected-binding-id (:binding-id p1__1295#))) bindings))
+         (contains? binding-id-set projected-binding-id))
         (throw
          (ex-info
           "SH-07 projected resolution is dangling"
@@ -116,7 +120,7 @@
    (when-not
     (and
      (= (count binding-projections) (count projected-binding-id-by-upstream))
-     (= (count bindings) (count (set (map :binding-id bindings)))))
+     (= (count bindings) (count binding-id-set)))
     (throw
      (ex-info
       "SH-07 binding projection is not bijective"

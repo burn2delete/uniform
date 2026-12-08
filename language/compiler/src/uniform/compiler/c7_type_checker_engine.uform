@@ -24889,30 +24889,129 @@
                    :association-forms (if (map? (get context :lookup-forms)) (get context :lookup-forms)
                                         (sh08-ft-index (get context :lookup-forms) :form-id)))))
 
+(defn sh08-ft-classify-node-dispatch [node context]
+  (if (= :call (get node :core-form))
+    (if (sh08-lq-node? node context) :lq
+    (if (sh08-lc-node? node context) :lc
+    (if (sh08-vsl-node? node context) :vsl
+    (if (sh08-scv-node? node context) :scv
+    (if (sh08-cqs-node? node context) :cqs
+    (if (sh08-nq-node? node context) :nq
+    (if (sh08-sc-node? node context) :sc
+    (if (sh08-mg-node? node context) :mg
+    (if (sh08-mc-node? node context) :mc
+    (if (sh08-st-node? node context) :st
+    (if (sh08-ane-node? node context) :ane
+    (if (sh08-chp-node? node context) :chp
+    (if (sh08-nilp-node? node context) :nilp
+    (if (sh08-boolp-node? node context) :boolp
+    (if (sh08-symp-node? node context) :symp
+    (if (sh08-listp-node? node context) :listp
+    (if (sh08-setp-node? node context) :setp
+    (if (sh08-mapp-node? node context) :mapp
+    (if (sh08-kp-node? node context) :kp
+    (if (sh08-strp-node? node context) :strp
+    (if (sh08-ip-node? node context) :ip
+    (if (sh08-vp-node? node context) :vp
+    (if (sh08-nt-node? node context) :nt
+    (if (sh08-ae-node? node context) :ae
+    (if (sh08-va-node? node context) :va
+    (if (sh08-si-node? node context) :si
+    (if (sh08-vn-node? node context) :vn
+    (if (sh08-cq-node? node context) :cq
+    (if (sh08-mr-node? node context) :mr
+    (if (sh08-ma-node? node context) :ma nil))))))))))))))))))))))))))))))
+    nil))
+
+(defn sh08-ft-dispatch-special-node [tag node type-table binding-types function-result context]
+  (if (= :lq tag) (sh08-lq-step node type-table binding-types function-result context)
+  (if (= :lc tag) (sh08-lc-step node type-table binding-types function-result context)
+  (if (= :vsl tag) (sh08-vsl-step node type-table binding-types function-result context)
+  (if (= :scv tag) (sh08-scv-step node type-table binding-types function-result context)
+  (if (= :cqs tag) (sh08-cqs-step node type-table binding-types function-result context)
+  (if (= :nq tag) (sh08-nq-step node type-table binding-types function-result context)
+  (if (= :sc tag) (sh08-sc-step node type-table binding-types function-result context)
+  (if (= :mg tag) (sh08-mg-step node type-table binding-types function-result context)
+  (if (= :mc tag) (sh08-mc-step node type-table binding-types function-result context)
+  (if (= :st tag) (sh08-st-step node type-table binding-types function-result context)
+  (if (= :ane tag) (sh08-ane-step node type-table binding-types function-result context)
+  (if (= :chp tag) (sh08-chp-step node type-table binding-types function-result context)
+  (if (= :nilp tag) (sh08-nilp-step node type-table binding-types function-result context)
+  (if (= :boolp tag) (sh08-boolp-step node type-table binding-types function-result context)
+  (if (= :symp tag) (sh08-symp-step node type-table binding-types function-result context)
+  (if (= :listp tag) (sh08-listp-step node type-table binding-types function-result context)
+  (if (= :setp tag) (sh08-setp-step node type-table binding-types function-result context)
+  (if (= :mapp tag) (sh08-mapp-step node type-table binding-types function-result context)
+  (if (= :kp tag) (sh08-kp-step node type-table binding-types function-result context)
+  (if (= :strp tag) (sh08-strp-step node type-table binding-types function-result context)
+  (if (= :ip tag) (sh08-ip-step node type-table binding-types function-result context)
+  (if (= :vp tag) (sh08-vp-step node type-table binding-types function-result context)
+  (if (= :nt tag) (sh08-nt-step node type-table binding-types function-result context)
+  (if (= :ae tag) (sh08-ae-step-with-routing node type-table binding-types function-result context true)
+  (if (= :va tag) (sh08-va-step node type-table binding-types function-result context)
+  (if (= :si tag) (sh08-si-step node type-table binding-types function-result context)
+  (if (= :vn tag) (sh08-vn-step node type-table binding-types function-result context)
+  (if (= :cq tag) (sh08-cq-step node type-table binding-types function-result context)
+  (if (= :mr tag) (sh08-mr-step node type-table binding-types function-result context)
+  (sh08-ma-step node type-table binding-types function-result context)))))))))))))))))))))))))))))))
+
+(defn sh08-ft-prepare-pass-static-context [source-context nodes calls edges]
+  (let [assoc? (loop [remaining calls]
+                 (if (= 0 (count remaining)) false
+                   (let [call (first remaining)
+                         binding (get (get source-context :ordering-bindings) (get call :operator-binding-id))
+                         module (get (get source-context :ordering-core) :module)]
+                     (if (if (sh08-mr-binding? binding module) true
+                           (if (sh08-ma-binding? binding module) true
+                             (if (= 2 (count (get call :argument-node-ids))) (sh08-mg-binding? binding module) false)))
+                       true (recur (rest remaining))))))
+        demand? (if assoc? true
+                  (if (map? (get source-context :lookup-core)) true
+                    (loop [groups (get source-context :boolean-matches)]
+                      (if (= 0 (count groups)) false
+                        (if (= true (get (first groups) :structural?)) true (recur (rest groups)))))))
+        active-edges (sh08-ft-first-match-index edges :call-core-node-id)
+        dispatch-map (loop [remaining nodes out {}]
+                       (if (= 0 (count remaining))
+                         out
+                         (let [node (first remaining)
+                               tag (sh08-ft-classify-node-dispatch node source-context)]
+                           (recur (rest remaining)
+                                  (if (= nil tag) out (assoc out (get node :node-id) tag))))))]
+    (assoc (assoc (assoc source-context :precomputed-demand? demand?)
+                  :precomputed-active-edges active-edges)
+           :precomputed-node-dispatch dispatch-map)))
+
 (defn sh08-ft-infer-pass-products-prepared
   [nodes lexical-bindings definitions calls edges function-types
    initial-binding-types context initial-private-products]
-  (let [association? (loop [remaining calls]
-                       (if (= 0 (count remaining)) false
-                         (let [call (first remaining)
-                               binding (get (get context :ordering-bindings) (get call :operator-binding-id))
-                               module (get (get context :ordering-core) :module)]
-                           (if (if (sh08-mr-binding? binding module) true
-                                 (if (sh08-ma-binding? binding module) true
-                                   (if (= 2 (count (get call :argument-node-ids))) (sh08-mg-binding? binding module) false)))
-                             true (recur (rest remaining))))))
-        demand? (if association? true (if (map? (get context :lookup-core)) true
-                 (loop [groups (get context :boolean-matches)]
-                   (if (= 0 (count groups)) false (if (= true (get (first groups) :structural?)) true (recur (rest groups)))))))
+  (let [demand? (if (contains? context :precomputed-demand?)
+                  (get context :precomputed-demand?)
+                  (let [association? (loop [remaining calls]
+                                       (if (= 0 (count remaining)) false
+                                         (let [call (first remaining)
+                                               binding (get (get context :ordering-bindings) (get call :operator-binding-id))
+                                               module (get (get context :ordering-core) :module)]
+                                           (if (if (sh08-mr-binding? binding module) true
+                                                 (if (sh08-ma-binding? binding module) true
+                                                   (if (= 2 (count (get call :argument-node-ids))) (sh08-mg-binding? binding module) false)))
+                                             true (recur (rest remaining))))))]
+                    (if association? true (if (map? (get context :lookup-core)) true
+                                            (loop [groups (get context :boolean-matches)]
+                                              (if (= 0 (count groups)) false (if (= true (get (first groups) :structural?)) true (recur (rest groups)))))))))
         call-products (get context :shape-call-products)
         prepared (if (if demand? (> (count (get call-products :calls)) 0) false)
                    (sh08-sm-call-context call-products (get context :prior-type-table {}))
                    {:status :accepted :prior-types (get context :prior-type-table {})})
         prepared (assoc prepared :source-core (get context :ordering-core))
-        active-edges-by-call-id (sh08-ft-first-match-index edges :call-core-node-id)
+        active-edges-by-call-id (if (contains? context :precomputed-active-edges)
+                                  (get context :precomputed-active-edges)
+                                  (sh08-ft-first-match-index edges :call-core-node-id))
         pass-node-index (if (map? (get context :source-node-table))
                           (get context :source-node-table)
                           (sh08-ft-node-index nodes))
+        dispatch-map (get context :precomputed-node-dispatch)
+        has-dispatch? (contains? context :precomputed-node-dispatch)
         context (assoc (assoc context :shape-call-context prepared)
                        :active-edges-by-call-id active-edges-by-call-id)
         groups (sh08-sm-groups-with-call-context (get context :boolean-matches) prepared)
@@ -24963,43 +25062,14 @@
             conditional? (= :if (get node :core-form))
             if-result (if conditional? (sh08-ij-step node type-table context) {})
             lookup? (= :keyword-map-lookup (get node :core-form))
-            association? (if (if (sh08-lq-node? node context) true (sh08-lc-node? node context)) true (if (if (if (if (if (sh08-vsl-node? node context) (sh08-vsl-node? node context) (sh08-scv-node? node context)) true (sh08-cqs-node? node context)) true (sh08-nq-node? node context)) true (sh08-sc-node? node context)) true (if (sh08-mg-node? node context) true (if (sh08-mc-node? node context) true (if (if (if (if (sh08-st-node? node context) true (if (sh08-ane-node? node context) true (if (if (sh08-chp-node? node context) true (sh08-nilp-node? node context)) true (if (sh08-boolp-node? node context) true (if (sh08-symp-node? node context) true (if (if (sh08-listp-node? node context) true (sh08-setp-node? node context)) true (if (sh08-mapp-node? node context) true (if (sh08-kp-node? node context) true (if (sh08-strp-node? node context) true (sh08-ip-node? node context)))))))))) true (sh08-vp-node? node context)) true (sh08-nt-node? node context)) true (if (sh08-ae-node? node context) true (if (sh08-va-node? node context) true (if (sh08-si-node? node context) true (if (if (sh08-mr-node? node context) true (sh08-ma-node? node context)) true (if (sh08-cq-node? node context) true (sh08-vn-node? node context)))))))))))
+            dispatch-tag (if has-dispatch?
+                           (get dispatch-map (get node :node-id))
+                           (sh08-ft-classify-node-dispatch node context))
+            association? (= false (= nil dispatch-tag))
             lookup (if association?
-                     (if (if (if (sh08-lq-node? node context) true (sh08-lc-node? node context)) true (if (if (if (if (sh08-vsl-node? node context) (sh08-vsl-node? node context) (sh08-scv-node? node context)) true (sh08-cqs-node? node context)) true (sh08-nq-node? node context)) true (sh08-sc-node? node context)))
-                       (if (if (sh08-lq-node? node context) true (sh08-lc-node? node context))
-                         (if (sh08-lq-node? node context)
-                           (sh08-lq-step node type-table binding-types function-result context)
-                           (sh08-lc-step node type-table binding-types function-result context))
-                         (if (if (if (if (sh08-vsl-node? node context) (sh08-vsl-node? node context) (sh08-scv-node? node context)) true (sh08-cqs-node? node context)) true (sh08-nq-node? node context))
-                           (if (if (if (sh08-vsl-node? node context) (sh08-vsl-node? node context) (sh08-scv-node? node context)) true (sh08-cqs-node? node context)) (if (if (sh08-vsl-node? node context) (sh08-vsl-node? node context) (sh08-scv-node? node context)) (if (sh08-vsl-node? node context) (sh08-vsl-step node type-table binding-types function-result context) (sh08-scv-step node type-table binding-types function-result context)) (sh08-cqs-step node type-table binding-types function-result context)) (sh08-nq-step node type-table binding-types function-result context))
-                           (sh08-sc-step node type-table binding-types function-result context)))
-                     (if (sh08-mg-node? node context)
-                       (sh08-mg-step node type-table binding-types function-result context)
-                     (if (sh08-mc-node? node context)
-                       (sh08-mc-step node type-table binding-types function-result context)
-                     (if (if (if (if (sh08-st-node? node context) true (if (sh08-ane-node? node context) true (if (if (sh08-chp-node? node context) true (sh08-nilp-node? node context)) true (if (sh08-boolp-node? node context) true (if (sh08-symp-node? node context) true (if (if (sh08-listp-node? node context) true (sh08-setp-node? node context)) true (if (sh08-mapp-node? node context) true (if (sh08-kp-node? node context) true (if (sh08-strp-node? node context) true (sh08-ip-node? node context)))))))))) true (sh08-vp-node? node context)) true (sh08-nt-node? node context))
-                       (if (if (if (sh08-st-node? node context) true (if (sh08-ane-node? node context) true (if (if (sh08-chp-node? node context) true (sh08-nilp-node? node context)) true (if (sh08-boolp-node? node context) true (if (sh08-symp-node? node context) true (if (if (sh08-listp-node? node context) true (sh08-setp-node? node context)) true (if (sh08-mapp-node? node context) true (if (sh08-kp-node? node context) true (if (sh08-strp-node? node context) true (sh08-ip-node? node context)))))))))) true (sh08-vp-node? node context))
-                         (if (if (sh08-st-node? node context) true (if (sh08-ane-node? node context) true (if (if (sh08-chp-node? node context) true (sh08-nilp-node? node context)) true (if (sh08-boolp-node? node context) true (if (sh08-symp-node? node context) true (if (if (sh08-listp-node? node context) true (sh08-setp-node? node context)) true (if (sh08-mapp-node? node context) true (if (sh08-kp-node? node context) true (if (sh08-strp-node? node context) true (sh08-ip-node? node context))))))))))
-                           (if (sh08-st-node? node context)
-                             (sh08-st-step node type-table binding-types function-result context)
-                             (if (sh08-ane-node? node context) (sh08-ane-step node type-table binding-types function-result context) (if (if (sh08-chp-node? node context) true (sh08-nilp-node? node context)) (if (sh08-chp-node? node context) (sh08-chp-step node type-table binding-types function-result context) (sh08-nilp-step node type-table binding-types function-result context)) (if (sh08-boolp-node? node context) (sh08-boolp-step node type-table binding-types function-result context) (if (sh08-symp-node? node context) (sh08-symp-step node type-table binding-types function-result context) (if (if (sh08-listp-node? node context) true (sh08-setp-node? node context)) (if (sh08-listp-node? node context) (sh08-listp-step node type-table binding-types function-result context) (sh08-setp-step node type-table binding-types function-result context)) (if (sh08-mapp-node? node context) (sh08-mapp-step node type-table binding-types function-result context) (if (sh08-kp-node? node context) (sh08-kp-step node type-table binding-types function-result context) (if (sh08-strp-node? node context) (sh08-strp-step node type-table binding-types function-result context) (sh08-ip-step node type-table binding-types function-result context))))))))))
-                           (sh08-vp-step node type-table binding-types function-result context))
-                         (sh08-nt-step node type-table binding-types function-result context))
-                     (if (sh08-ae-node? node context)
-                       (sh08-ae-step-with-routing node type-table binding-types function-result context true)
-                     (if (sh08-va-node? node context)
-                       (sh08-va-step node type-table binding-types function-result context)
-                     (if (sh08-si-node? node context)
-                       (sh08-si-step node type-table binding-types function-result context)
-                     (if (sh08-vn-node? node context)
-                       (sh08-vn-step node type-table binding-types function-result context)
-                     (if (sh08-cq-node? node context)
-                       (sh08-cq-step node type-table binding-types function-result context)
-                       (if (sh08-mr-node? node context)
-                         (sh08-mr-step node type-table binding-types function-result context)
-                         (sh08-ma-step node type-table binding-types function-result context)))))))))))
+                     (sh08-ft-dispatch-special-node dispatch-tag node type-table binding-types function-result context)
                      (if lookup?
-                     (sh08-kl-step node type-table binding-types function-result context) {}))
+                       (sh08-kl-step node type-table binding-types function-result context) {}))
             node-type
             (if conditional?
               (if (= :accepted (get if-result :status)) (get if-result :type)
@@ -25298,7 +25368,10 @@
          current-private-products {}
          current-loop-products {}
          source-context nil]
-    (let [source-context (if (= source-context nil) (sh08-ft-source-join-context context) source-context)
+    (let [source-context (if (= source-context nil)
+                           (sh08-ft-prepare-pass-static-context
+                            (sh08-ft-source-join-context context) node-sequence calls edges)
+                           source-context)
             local-pass
             (sh08-ft-infer-pass-products-prepared
              node-sequence lexical-bindings definitions calls edges

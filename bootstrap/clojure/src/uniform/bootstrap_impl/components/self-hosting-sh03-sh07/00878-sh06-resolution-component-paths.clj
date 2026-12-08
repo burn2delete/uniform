@@ -37,19 +37,23 @@
    [:resolution-table [:resolution-table]]])
 
 (defn sh06-resolution-carrier-validation
-  [value]
-  (p15-s23-trusted-carrier-validation value :default-only :hosted-initializer))
+  ([value]
+   (sh06-resolution-carrier-validation value (java.util.IdentityHashMap.)))
+  ([value shared-passed]
+   (p15-s23-trusted-carrier-validation value :default-only :hosted-initializer shared-passed)))
 
 (defn sh06-resolution-component-validations
-  [artifact]
-  (into
-   (sorted-map)
-   (map
-    (fn [[component path]]
-      [component
-       (sh06-resolution-carrier-validation
-        (get-in artifact path))]))
-   sh06-resolution-component-paths))
+  ([artifact]
+   (sh06-resolution-component-validations artifact (java.util.IdentityHashMap.)))
+  ([artifact shared-passed]
+   (into
+    (sorted-map)
+    (map
+     (fn [[component path]]
+       [component
+        (sh06-resolution-carrier-validation
+         (get-in artifact path) shared-passed)]))
+    sh06-resolution-component-paths)))
 
 (def sh06-resolution-pass-contract
   {:name :sh06-uniform-name-resolution

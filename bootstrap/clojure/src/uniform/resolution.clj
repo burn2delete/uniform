@@ -3274,8 +3274,10 @@
     :sh06-resolution-component-validations)
    legacy?
    (= :uniform.bootstrap/legacy context)
+   shared-passed
+   (java.util.IdentityHashMap.)
    aggregate-validation
-   (sh06-resolution-carrier-validation artifact)
+   (sh06-resolution-carrier-validation artifact shared-passed)
    carrier-ok?
    (= :passed (:status aggregate-validation))
    boundary
@@ -3305,7 +3307,7 @@
    component-validations
    (when
     (empty? shape-failed)
-    (sh06-resolution-component-validations artifact))
+    (sh06-resolution-component-validations artifact shared-passed))
    components-ok?
    (and
     component-validations
