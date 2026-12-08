@@ -925,16 +925,23 @@
 (defn write-llvm-ir-lines!
   "Stream emitted B3 LLVM IR lines linearly to writer without materializing full module text."
   [llvm ^java.io.Writer writer]
-  (doseq [line (:header-lines llvm)]
-    (.write writer (str line "\n")))
-  (.write writer "\n")
-  (doseq [line (:declaration-lines llvm)]
-    (.write writer (str line "\n")))
-  (let [fns (:functions llvm)]
-    (doseq [fn-id (:function-order llvm)]
+  (if (and (empty? (:header-lines llvm))
+           (empty? (:function-order llvm))
+           (seq (:ir-lines llvm)))
+    (doseq [line (:ir-lines llvm)]
+      (.write writer (str line "\n")))
+    (do
+      (doseq [line (:header-lines llvm)]
+        (.write writer (str line "\n")))
       (.write writer "\n")
-      (doseq [line (:llvm-lines (get fns fn-id))]
-        (.write writer (str line "\n"))))))
+      (doseq [line (:declaration-lines llvm)]
+        (.write writer (str line "\n")))
+      (let [fns (:functions llvm)]
+        (doseq [fn-id (:function-order llvm)]
+          (.write writer "\n")
+          (doseq [line (or (:llvm-lines (get fns fn-id))
+                           (:ir-lines (get fns fn-id)))]
+            (.write writer (str line "\n"))))))))
 
 (defn verify-llvm-ir-with-clang!
   "Verify B3 LLVM IR syntax and SSA validity using clang targeting x86_64-unknown-linux-gnu."
@@ -1152,6 +1159,75 @@
       (finally
         (when (and temp-obj? (.exists target-obj))
           (.delete target-obj))))))
+
+(defn compile-and-run-host-native-llvm!
+  "Link emitted Uniform LLVM IR modules plus a native caller driver via host clang
+  (-x ir -O0 -Wno-override-module) and execute the resulting native binary directly
+  with zero Clojure/JVM runtime. Explicitly tagged :host-native-execution-harness
+  and never claimed as x86_64-unknown-linux-gnu release execution."
+  [{:keys [ir-modules driver-ir-lines work-dir binary-name args]
+    :or {binary-name "uniform-native-bin" args []}}]
+  (let [clang (if (.canExecute (io/file "/usr/bin/clang")) "/usr/bin/clang" "clang")
+        temp-dir? (nil? work-dir)
+        out-dir (if temp-dir?
+                  (.toFile (Files/createTempDirectory
+                            "uniform-host-native-"
+                            (make-array java.nio.file.attribute.FileAttribute 0)))
+                  (let [f (io/file work-dir)]
+                    (.mkdirs f)
+                    f))]
+    (try
+      (let [ll-files (vec
+                      (map-indexed
+                       (fn [idx m]
+                         (let [ll-file (io/file out-dir (str "mod_" idx ".ll"))]
+                           (with-open [w (io/writer ll-file :encoding "UTF-8")]
+                             (if (map? m)
+                               (write-llvm-ir-lines! m w)
+                               (doseq [line m]
+                                 (.write w (str line "\n")))))
+                           (.getAbsolutePath ll-file)))
+                       ir-modules))
+            driver-ll (io/file out-dir "driver.ll")
+            _ (with-open [w (io/writer driver-ll :encoding "UTF-8")]
+                (doseq [line driver-ir-lines]
+                  (.write w (str line "\n"))))
+            all-ll (conj ll-files (.getAbsolutePath driver-ll))
+            bin-file (io/file out-dir binary-name)
+            link-cmd (into [clang "-x" "ir" "-O0" "-Wno-override-module"
+                            "-o" (.getAbsolutePath bin-file)]
+                           all-ll)
+            link-res (apply shell/sh link-cmd)]
+        (when-not (zero? (:exit link-res))
+          (throw (ex-info "Host native clang link failed"
+                          {:id "B3-NATIVE-LINK"
+                           :reason :host-clang-link-failed
+                           :command link-cmd
+                           :exit (:exit link-res)
+                           :stderr (:err link-res)
+                           :stdout (:out link-res)})))
+        (let [pb (ProcessBuilder. ^java.util.List
+                                  (into [(.getAbsolutePath bin-file)] (map str args)))
+              proc (.start pb)
+              stdout-future (future (slurp (.getInputStream proc) :encoding "UTF-8"))
+              stderr-future (future (slurp (.getErrorStream proc) :encoding "UTF-8"))
+              exit (.waitFor proc)
+              stdout @stdout-future
+              stderr @stderr-future]
+          {:artifact :uniform/sh18-host-native-execution-result
+           :schema-version 1
+           :execution-harness :host-native-execution-harness
+           :linux-release-evidence? false
+           :tool clang
+           :binary-path (.getAbsolutePath bin-file)
+           :ll-files all-ll
+           :exit exit
+           :stdout stdout
+           :stderr stderr}))
+      (finally
+        (when temp-dir?
+          (doseq [f (reverse (file-seq out-dir))]
+            (.delete f)))))))
 
 (defn- load-or-compile-b13-plan [root cache-dir cache-context-id b13-sha]
   (let [plan-key (when cache-dir

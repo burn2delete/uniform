@@ -1,0 +1,923 @@
+; B3 executable native LLVM IR codegen and verification for scalar Core/MIR.
+; Pure Uniform/Stage2 backend module (zero C/Python host shims).
+(ns uniform.backend.b3-native-codegen
+  (:profile :meta)
+  (:target :jvm)
+  (:effects #{:memory/allocate})
+  (:capabilities #{})
+  (:safety :safe)
+  (:exports [b3-native-codegen-policy
+             b3-build-executable-runtime-llvm-module
+             b3-verify-executable-runtime-llvm-module
+             b3-lower-native-scalar-module
+             b3-verify-native-scalar-module]))
+
+(defn b3-native-codegen-policy []
+  {:artifact :uniform/b3-native-codegen-policy
+   :schema-version 1
+   :target :llvm-x86_64-linux
+   :target-triple "x86_64-unknown-linux-gnu"
+   :data-layout "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+   :abi :sysv-amd64
+   :calling-convention :sysv-amd64
+   :object-format :elf
+   :trap-exit-codes {:overflow 71
+                     :divzero 72
+                     :bounds 73
+                     :capability 74
+                     :type 75}})
+
+(defn b3-sc-ident-char? [ch]
+  (let [alphabet "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+        n (count alphabet)]
+    (loop [i 0]
+      (if (= i n)
+        false
+        (if (= ch (get alphabet i))
+          true
+          (recur (+ i 1)))))))
+
+(defn b3-sc-sanitize-prefix [s]
+  (let [n (count s)
+        out (loop [i 0 acc ""]
+              (if (= i n)
+                acc
+                (let [ch (get s i)]
+                  (recur (+ i 1)
+                         (if (b3-sc-ident-char? ch)
+                           (str acc ch)
+                           (str acc "_"))))))]
+    (if (= 0 (count out)) "module" out)))
+
+(defn b3-sc-str-slice [s start end]
+  (loop [i start out ""]
+    (if (= i end)
+      out
+      (recur (+ i 1) (str out (get s i))))))
+
+(defn b3-sc-strip-core-prefix [sym-str]
+  (let [prefix "uniform.core/"
+        plen (count prefix)
+        slen (count sym-str)]
+    (if (>= slen plen)
+      (if (= (b3-sc-str-slice sym-str 0 plen) prefix)
+        (b3-sc-str-slice sym-str plen slen)
+        sym-str)
+      sym-str)))
+
+(defn b3-build-executable-runtime-llvm-module []
+  (let [policy (b3-native-codegen-policy)
+        triple (get policy :target-triple)
+        layout (get policy :data-layout)
+        exported ["uniform_rt_trap_overflow"
+                  "uniform_rt_trap_divzero"
+                  "uniform_rt_trap_bounds"
+                  "uniform_rt_trap_capability"
+                  "uniform_rt_truthy"
+                  "uniform_rt_print_i64"]
+        ir-lines
+        ["; Uniform M5A executable native scalar runtime module"
+         "source_filename = \"uniform:uniform.runtime.native.scalar\""
+         (str "target datalayout = \"" layout "\"")
+         (str "target triple = \"" triple "\"")
+         ""
+         "declare i64 @write(i32, ptr, i64)"
+         "declare void @exit(i32) noreturn"
+         ""
+         "@.str.trap.overflow = private unnamed_addr constant [24 x i8] c\"UNIFORM_TRAP: OVERFLOW\\0A\\00\""
+         "@.str.trap.divzero = private unnamed_addr constant [23 x i8] c\"UNIFORM_TRAP: DIVZERO\\0A\\00\""
+         "@.str.trap.bounds = private unnamed_addr constant [22 x i8] c\"UNIFORM_TRAP: BOUNDS\\0A\\00\""
+         "@.str.trap.capability = private unnamed_addr constant [26 x i8] c\"UNIFORM_TRAP: CAPABILITY\\0A\\00\""
+         ""
+         "define ccc void @uniform_rt_trap_overflow(i64 %site) noreturn {"
+         "entry:"
+         "  %p = getelementptr inbounds [24 x i8], ptr @.str.trap.overflow, i64 0, i64 0"
+         "  %w = call i64 @write(i32 2, ptr %p, i64 23)"
+         "  call void @exit(i32 71)"
+         "  unreachable"
+         "}"
+         ""
+         "define ccc void @uniform_rt_trap_divzero(i64 %site) noreturn {"
+         "entry:"
+         "  %p = getelementptr inbounds [23 x i8], ptr @.str.trap.divzero, i64 0, i64 0"
+         "  %w = call i64 @write(i32 2, ptr %p, i64 22)"
+         "  call void @exit(i32 72)"
+         "  unreachable"
+         "}"
+         ""
+         "define ccc void @uniform_rt_trap_bounds(i64 %site) noreturn {"
+         "entry:"
+         "  %p = getelementptr inbounds [22 x i8], ptr @.str.trap.bounds, i64 0, i64 0"
+         "  %w = call i64 @write(i32 2, ptr %p, i64 21)"
+         "  call void @exit(i32 73)"
+         "  unreachable"
+         "}"
+         ""
+         "define ccc void @uniform_rt_trap_capability(i64 %site) noreturn {"
+         "entry:"
+         "  %p = getelementptr inbounds [26 x i8], ptr @.str.trap.capability, i64 0, i64 0"
+         "  %w = call i64 @write(i32 2, ptr %p, i64 25)"
+         "  call void @exit(i32 74)"
+         "  unreachable"
+         "}"
+         ""
+         "define ccc i1 @uniform_rt_truthy(i64 %v) {"
+         "entry:"
+         "  %nz = icmp ne i64 %v, 0"
+         "  ret i1 %nz"
+         "}"
+         ""
+         "define ccc i64 @uniform_rt_print_i64(i64 %val) {"
+         "entry:"
+         "  %buf = alloca [32 x i8], align 1"
+         "  %pos = alloca i64, align 8"
+         "  %cur = alloca i64, align 8"
+         "  %nl = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 31"
+         "  store i8 10, ptr %nl, align 1"
+         "  store i64 31, ptr %pos, align 8"
+         "  %is_neg = icmp slt i64 %val, 0"
+         "  %neg_val = sub i64 0, %val"
+         "  %abs_val = select i1 %is_neg, i64 %neg_val, i64 %val"
+         "  store i64 %abs_val, ptr %cur, align 8"
+         "  %is_zero = icmp eq i64 %abs_val, 0"
+         "  br i1 %is_zero, label %emit_zero, label %digit_loop"
+         "emit_zero:"
+         "  %z0 = load i64, ptr %pos, align 8"
+         "  %z1 = sub i64 %z0, 1"
+         "  %zp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %z1"
+         "  store i8 48, ptr %zp, align 1"
+         "  store i64 %z1, ptr %pos, align 8"
+         "  br label %after_digits"
+         "digit_loop:"
+         "  %c = load i64, ptr %cur, align 8"
+         "  %done = icmp eq i64 %c, 0"
+         "  br i1 %done, label %maybe_sign, label %digit_step"
+         "digit_step:"
+         "  %rem = urem i64 %c, 10"
+         "  %q = udiv i64 %c, 10"
+         "  %d8 = trunc i64 %rem to i8"
+         "  %ch = add i8 %d8, 48"
+         "  %p0 = load i64, ptr %pos, align 8"
+         "  %p1 = sub i64 %p0, 1"
+         "  %dp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %p1"
+         "  store i8 %ch, ptr %dp, align 1"
+         "  store i64 %p1, ptr %pos, align 8"
+         "  store i64 %q, ptr %cur, align 8"
+         "  br label %digit_loop"
+         "maybe_sign:"
+         "  br i1 %is_neg, label %emit_minus, label %after_digits"
+         "emit_minus:"
+         "  %m0 = load i64, ptr %pos, align 8"
+         "  %m1 = sub i64 %m0, 1"
+         "  %mp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %m1"
+         "  store i8 45, ptr %mp, align 1"
+         "  store i64 %m1, ptr %pos, align 8"
+         "  br label %after_digits"
+         "after_digits:"
+         "  %start = load i64, ptr %pos, align 8"
+         "  %len = sub i64 32, %start"
+         "  %out_ptr = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %start"
+         "  %w = call i64 @write(i32 1, ptr %out_ptr, i64 %len)"
+         "  ret i64 0"
+         "}"
+         ""]]
+    {:artifact :uniform/b3-x86_64-linux-executable-runtime-llvm-module
+     :schema-version 1
+     :status :accepted
+     :target (get policy :target)
+     :target-triple triple
+     :data-layout layout
+     :abi (get policy :abi)
+     :calling-convention (get policy :calling-convention)
+     :object-format (get policy :object-format)
+     :exported-symbols exported
+     :ir-lines ir-lines
+     :diagnostics []
+     :self-hosted? false
+     :release? false
+     :clojure-seed-boundary? true}))
+
+(defn b3-verify-executable-runtime-llvm-module [candidate]
+  (let [expected (b3-build-executable-runtime-llvm-module)]
+    (if (if (map? candidate)
+          (if (= :uniform/b3-x86_64-linux-executable-runtime-llvm-module (get candidate :artifact))
+            (if (= 1 (get candidate :schema-version))
+              (if (= :accepted (get candidate :status))
+                (if (= (get expected :target-triple) (get candidate :target-triple))
+                  (if (= (get expected :data-layout) (get candidate :data-layout))
+                    (= (get expected :exported-symbols) (get candidate :exported-symbols))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+      (if (= expected candidate)
+        {:artifact :uniform/b3-x86_64-linux-executable-runtime-llvm-verification
+         :status :passed
+         :checks [:pinned-x86_64-linux-target-and-datalayout
+                  :pinned-sysv-amd64-abi
+                  :complete-scalar-runtime-exports
+                  :exact-executable-runtime-recomputation]
+         :expected expected
+         :candidate candidate}
+        {:artifact :uniform/b3-x86_64-linux-executable-runtime-llvm-verification
+         :status :rejected
+         :diagnostics [{:diagnostic-id "B3-PASS"
+                        :rule "B3-PASS"
+                        :reason :executable-runtime-module-substitution}]})
+      {:artifact :uniform/b3-x86_64-linux-executable-runtime-llvm-verification
+       :status :rejected
+       :diagnostics [{:diagnostic-id "B3-MANIFEST"
+                      :rule "B3-MANIFEST"
+                      :reason :incomplete-or-invalid-executable-runtime-module}]})))
+
+(defn b3-sc-verify-inputs [core opt-mir opt-mir-ver]
+  (if (if (map? core)
+        (if (map? opt-mir)
+          (if (map? opt-mir-ver)
+            (if (= :uniform/sh07-canonical-core-artifact (get core :artifact))
+              (if (if (= :uniform/sh16-authenticated-module-optimized-mir-template (get opt-mir :artifact))
+                    (if (= :accepted (get opt-mir :status))
+                      (= [] (get opt-mir :diagnostics))
+                      false)
+                    false)
+                (if (= :uniform/sh16-authenticated-module-optimized-mir-verification (get opt-mir-ver :artifact))
+                  (if (= :passed (get opt-mir-ver :status))
+                    (if (= opt-mir (get opt-mir-ver :expected))
+                      (if (= opt-mir (get opt-mir-ver :candidate))
+                        (= (get core :artifact-id) (get opt-mir :source-core))
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+    true
+    false))
+
+(defn b3-sc-index-nodes [nodes]
+  (let [n (count nodes)]
+    (loop [i 0 m {}]
+      (if (= i n)
+        m
+        (let [nd (nth nodes i)]
+          (recur (+ i 1) (assoc m (get nd :node-id) nd)))))))
+
+(defn b3-sc-index-fns [fn-records mod-prefix]
+  (let [n (count fn-records)]
+    (loop [i 0 by-bid {} order [] sym-table {} export-map {}]
+      (if (= i n)
+        {:by-bid by-bid :order order :sym-table sym-table :export-map export-map}
+        (let [rec (nth fn-records i)
+              ord (get rec :ordinal)
+              idx (if (integer? ord) ord i)
+              bid (get rec :definition-binding-id)
+              def-name (get rec :definition-name)
+              llvm-sym (str "@uniform_m_" mod-prefix "_fn_" idx)
+              fid (str (get rec :function-syntax-id))
+              info {:symbol llvm-sym
+                    :arity (get rec :fixed-arity)
+                    :ordinal idx
+                    :name def-name
+                    :record rec}]
+          (recur (+ i 1)
+                 (assoc by-bid bid info)
+                 (conj order fid)
+                 (assoc sym-table fid llvm-sym)
+                 (assoc export-map def-name llvm-sym)))))))
+
+(defn b3-sc-fresh-reg [st]
+  (let [n (get st :next-reg)]
+    {:reg (str "%r" n)
+     :st (assoc st :next-reg (+ n 1))}))
+
+(defn b3-sc-fresh-lbl [st prefix]
+  (let [n (get st :next-lbl)]
+    {:lbl (str prefix "_" n)
+     :st (assoc st :next-lbl (+ n 1))}))
+
+(defn b3-sc-emit-line [st line]
+  (assoc st :lines (conj (get st :lines) line)))
+
+(defn b3-sc-emit-label [st lbl]
+  (assoc (assoc st :lines (conj (get st :lines) (str lbl ":")))
+         :cur-block lbl))
+
+(defn b3-sc-add-entry-alloca [st slot-name]
+  (assoc st :entry-allocas (conj (get st :entry-allocas) (str "  " slot-name " = alloca i64, align 8"))))
+
+(defn b3-sc-alloc-slots [st prefix n]
+  (loop [i 0 s st slots []]
+    (if (= i n)
+      {:slots slots :st s}
+      (let [idx (get s :next-reg)
+            sname (str "%" prefix "_" idx)
+            s0 (assoc s :next-reg (+ idx 1))
+            s1 (b3-sc-add-entry-alloca s0 sname)]
+        (recur (+ i 1) s1 (conj slots sname))))))
+
+(defn b3-sc-emit-checked-arith [st op a b]
+  (let [intrinsic (if (= "exact-integer-add" op)
+                    "@llvm.sadd.with.overflow.i64"
+                    (if (= "+" op)
+                      "@llvm.sadd.with.overflow.i64"
+                      (if (= "exact-integer-subtract" op)
+                        "@llvm.ssub.with.overflow.i64"
+                        (if (= "-" op)
+                          "@llvm.ssub.with.overflow.i64"
+                          "@llvm.smul.with.overflow.i64"))))
+        site (get st :check-count)
+        r0 (b3-sc-fresh-reg st)
+        pair-reg (get r0 :reg)
+        r1 (b3-sc-fresh-reg (get r0 :st))
+        ov-reg (get r1 :reg)
+        r2 (b3-sc-fresh-reg (get r1 :st))
+        val-reg (get r2 :reg)
+        l0 (b3-sc-fresh-lbl (get r2 :st) "ov_trap")
+        trap-lbl (get l0 :lbl)
+        l1 (b3-sc-fresh-lbl (get l0 :st) "ov_ok")
+        ok-lbl (get l1 :lbl)
+        st1 (assoc (get l1 :st) :check-count (+ site 1))
+        st2 (b3-sc-emit-line st1 (str "  " pair-reg " = call {i64, i1} " intrinsic "(i64 " a ", i64 " b ")"))
+        st3 (b3-sc-emit-line st2 (str "  " ov-reg " = extractvalue {i64, i1} " pair-reg ", 1"))
+        st4 (b3-sc-emit-line st3 (str "  br i1 " ov-reg ", label %" trap-lbl ", label %" ok-lbl))
+        st5 (b3-sc-emit-label st4 trap-lbl)
+        st6 (b3-sc-emit-line st5 (str "  call ccc void @uniform_rt_trap_overflow(i64 " site ")"))
+        st7 (b3-sc-emit-line st6 "  unreachable")
+        st8 (b3-sc-emit-label st7 ok-lbl)
+        st9 (b3-sc-emit-line st8 (str "  " val-reg " = extractvalue {i64, i1} " pair-reg ", 0"))]
+    (assoc (assoc st9 :val val-reg) :terminated? false)))
+
+(defn b3-sc-emit-checked-quot [st op a b]
+  (let [site (get st :check-count)
+        r0 (b3-sc-fresh-reg st)
+        dz-reg (get r0 :reg)
+        l0 (b3-sc-fresh-lbl (get r0 :st) "dz_trap")
+        dz-lbl (get l0 :lbl)
+        l1 (b3-sc-fresh-lbl (get l0 :st) "dz_ok")
+        dz-ok-lbl (get l1 :lbl)
+        st1 (assoc (get l1 :st) :check-count (+ site 1))
+        st2 (b3-sc-emit-line st1 (str "  " dz-reg " = icmp eq i64 " b ", 0"))
+        st3 (b3-sc-emit-line st2 (str "  br i1 " dz-reg ", label %" dz-lbl ", label %" dz-ok-lbl))
+        st4 (b3-sc-emit-label st3 dz-lbl)
+        st5 (b3-sc-emit-line st4 (str "  call ccc void @uniform_rt_trap_divzero(i64 " site ")"))
+        st6 (b3-sc-emit-line st5 "  unreachable")
+        st7 (b3-sc-emit-label st6 dz-ok-lbl)]
+    (if (= "nonnegative-integer-quotient" op)
+      (let [ra (b3-sc-fresh-reg st7)
+            neg-a (get ra :reg)
+            rb (b3-sc-fresh-reg (get ra :st))
+            neg-b (get rb :reg)
+            rc (b3-sc-fresh-reg (get rb :st))
+            bad-nn (get rc :reg)
+            rq (b3-sc-fresh-reg (get rc :st))
+            q-reg (get rq :reg)
+            ln0 (b3-sc-fresh-lbl (get rq :st) "nn_trap")
+            nn-trap (get ln0 :lbl)
+            ln1 (b3-sc-fresh-lbl (get ln0 :st) "nn_ok")
+            nn-ok (get ln1 :lbl)
+            s1 (b3-sc-emit-line (get ln1 :st) (str "  " neg-a " = icmp slt i64 " a ", 0"))
+            s2 (b3-sc-emit-line s1 (str "  " neg-b " = icmp slt i64 " b ", 0"))
+            s3 (b3-sc-emit-line s2 (str "  " bad-nn " = or i1 " neg-a ", " neg-b))
+            s4 (b3-sc-emit-line s3 (str "  br i1 " bad-nn ", label %" nn-trap ", label %" nn-ok))
+            s5 (b3-sc-emit-label s4 nn-trap)
+            s6 (b3-sc-emit-line s5 (str "  call ccc void @uniform_rt_trap_divzero(i64 " site ")"))
+            s7 (b3-sc-emit-line s6 "  unreachable")
+            s8 (b3-sc-emit-label s7 nn-ok)
+            s9 (b3-sc-emit-line s8 (str "  " q-reg " = sdiv i64 " a ", " b))]
+        (assoc (assoc s9 :val q-reg) :terminated? false))
+      (let [ra (b3-sc-fresh-reg st7)
+            is-min (get ra :reg)
+            rb (b3-sc-fresh-reg (get ra :st))
+            is-m1 (get rb :reg)
+            rc (b3-sc-fresh-reg (get rb :st))
+            ov-q (get rc :reg)
+            rq (b3-sc-fresh-reg (get rc :st))
+            q-reg (get rq :reg)
+            lo0 (b3-sc-fresh-lbl (get rq :st) "qov_trap")
+            ov-trap (get lo0 :lbl)
+            lo1 (b3-sc-fresh-lbl (get lo0 :st) "qov_ok")
+            ov-ok (get lo1 :lbl)
+            s1 (b3-sc-emit-line (get lo1 :st) (str "  " is-min " = icmp eq i64 " a ", -9223372036854775808"))
+            s2 (b3-sc-emit-line s1 (str "  " is-m1 " = icmp eq i64 " b ", -1"))
+            s3 (b3-sc-emit-line s2 (str "  " ov-q " = and i1 " is-min ", " is-m1))
+            s4 (b3-sc-emit-line s3 (str "  br i1 " ov-q ", label %" ov-trap ", label %" ov-ok))
+            s5 (b3-sc-emit-label s4 ov-trap)
+            s6 (b3-sc-emit-line s5 (str "  call ccc void @uniform_rt_trap_overflow(i64 " site ")"))
+            s7 (b3-sc-emit-line s6 "  unreachable")
+            s8 (b3-sc-emit-label s7 ov-ok)
+            s9 (b3-sc-emit-line s8 (str "  " q-reg " = sdiv i64 " a ", " b))]
+        (assoc (assoc s9 :val q-reg) :terminated? false)))))
+
+(defn b3-sc-emit-icmp [st pred a b]
+  (let [r0 (b3-sc-fresh-reg st)
+        cmp-reg (get r0 :reg)
+        r1 (b3-sc-fresh-reg (get r0 :st))
+        ext-reg (get r1 :reg)
+        s1 (b3-sc-emit-line (get r1 :st) (str "  " cmp-reg " = icmp " pred " i64 " a ", " b))
+        s2 (b3-sc-emit-line s1 (str "  " ext-reg " = zext i1 " cmp-reg " to i64"))]
+    (assoc (assoc s2 :val ext-reg) :terminated? false)))
+
+(defn b3-sc-format-arg-list [vals]
+  (let [n (count vals)]
+    (loop [i 0 out ""]
+      (if (= i n)
+        out
+        (let [sep (if (= i 0) "" ", ")]
+          (recur (+ i 1) (str out sep "i64 " (nth vals i))))))))
+
+(defn b3-sc-dispatch-builtin [st op arg-vals nid]
+  (let [argc (count arg-vals)]
+    (if (if (= op "exact-integer-add") true (= op "+"))
+      (if (= 2 argc)
+        (b3-sc-emit-checked-arith st op (nth arg-vals 0) (nth arg-vals 1))
+        {:error "B3-ABI" :reason :unexpected-arith-arity :operator op :arity argc :node-id nid})
+      (if (if (= op "exact-integer-subtract") true (= op "-"))
+        (if (= 2 argc)
+          (b3-sc-emit-checked-arith st op (nth arg-vals 0) (nth arg-vals 1))
+          (if (= 1 argc)
+            (b3-sc-emit-checked-arith st op "0" (nth arg-vals 0))
+            {:error "B3-ABI" :reason :unexpected-arith-arity :operator op :arity argc :node-id nid}))
+        (if (if (= op "exact-integer-multiply") true (= op "*"))
+          (if (= 2 argc)
+            (b3-sc-emit-checked-arith st op (nth arg-vals 0) (nth arg-vals 1))
+            {:error "B3-ABI" :reason :unexpected-arith-arity :operator op :arity argc :node-id nid})
+          (if (if (= op "nonnegative-integer-quotient") true (= op "quot"))
+            (if (= 2 argc)
+              (b3-sc-emit-checked-quot st op (nth arg-vals 0) (nth arg-vals 1))
+              {:error "B3-ABI" :reason :unexpected-quot-arity :operator op :arity argc :node-id nid})
+            (if (= op "=")
+              (b3-sc-emit-icmp st "eq" (nth arg-vals 0) (nth arg-vals 1))
+              (if (= op "not=")
+                (b3-sc-emit-icmp st "ne" (nth arg-vals 0) (nth arg-vals 1))
+                (if (= op "<")
+                  (b3-sc-emit-icmp st "slt" (nth arg-vals 0) (nth arg-vals 1))
+                  (if (= op "<=")
+                    (b3-sc-emit-icmp st "sle" (nth arg-vals 0) (nth arg-vals 1))
+                    (if (= op ">")
+                      (b3-sc-emit-icmp st "sgt" (nth arg-vals 0) (nth arg-vals 1))
+                      (if (= op ">=")
+                        (b3-sc-emit-icmp st "sge" (nth arg-vals 0) (nth arg-vals 1))
+                        (if (if (= op "not") true (= op "zero?"))
+                          (b3-sc-emit-icmp st "eq" (nth arg-vals 0) "0")
+                          (if (if (= op "pos?") true (= op "positive-integer?"))
+                            (b3-sc-emit-icmp st "sgt" (nth arg-vals 0) "0")
+                            (if (= op "neg?")
+                              (b3-sc-emit-icmp st "slt" (nth arg-vals 0) "0")
+                              (if (= op "nonnegative-integer?")
+                                (b3-sc-emit-icmp st "sge" (nth arg-vals 0) "0")
+                                (if (= op "println")
+                                  (let [r0 (b3-sc-fresh-reg st)
+                                        s1 (b3-sc-emit-line (get r0 :st)
+                                                             (str "  " (get r0 :reg) " = call ccc i64 @uniform_rt_print_i64(i64 " (nth arg-vals 0) ")"))]
+                                    (assoc (assoc s1 :val (get r0 :reg)) :terminated? false))
+                                  {:error "B1-UNSUPPORTED" :reason :unsupported-scalar-operator :operator op :node-id nid})))))))))))))))))
+
+(defn b3-sc-lower-expr [ctx st nid env loops]
+  (let [nodes (get ctx :nodes)
+        fn-by-bid (get ctx :fn-by-bid)
+        node (get nodes nid)]
+    (if (= nil node)
+      {:error "B3-UB" :reason :missing-core-node :node-id nid}
+      (let [form (get node :core-form)
+            attrs (get node :attributes)]
+        (if (= :literal form)
+          (let [lk (get attrs :literal-kind)
+                lval (get attrs :value)]
+            (if (= :integer lk)
+              (assoc (assoc st :val (str lval)) :terminated? false)
+              (if (= :boolean lk)
+                (assoc (assoc st :val (if (= true lval) "1" "0")) :terminated? false)
+                (if (= :nil lk)
+                  (assoc (assoc st :val "0") :terminated? false)
+                  {:error "B1-UNSUPPORTED" :reason :unsupported-scalar-literal :literal-kind lk :node-id nid}))))
+          (if (= :reference form)
+            (let [bid (get attrs :binding-id)
+                  reg (get env bid)]
+              (if (string? reg)
+                (assoc (assoc st :val reg) :terminated? false)
+                {:error "B3-UB" :reason :unbound-lexical-reference :binding-id bid :symbol (get attrs :symbol) :node-id nid}))
+            (if (= :do form)
+              (let [children (get node :children)
+                    nc (count children)]
+                (if (= 0 nc)
+                  (assoc (assoc st :val "0") :terminated? false)
+                  (loop [i 0 cur-st (assoc st :val "0")]
+                    (if (= i nc)
+                      cur-st
+                      (let [res (b3-sc-lower-expr ctx cur-st (nth children i) env loops)]
+                        (if (string? (get res :error))
+                          res
+                          (if (get res :terminated?)
+                            res
+                            (recur (+ i 1) res))))))))
+              (if (= :let form)
+                (let [children (get node :children)
+                      bids (get node :resolved-binding-ids)
+                      init-idxs (get attrs :initializer-child-indexes)
+                      body-idxs (get attrs :body-child-indexes)
+                      ni (count init-idxs)
+                      init-res (loop [i 0 cur-st st cur-env env]
+                                 (if (= i ni)
+                                   {:ok true :st cur-st :env cur-env}
+                                   (let [cidx (nth init-idxs i)
+                                         cnid (nth children cidx)
+                                         bid (nth bids i)
+                                         er (b3-sc-lower-expr ctx cur-st cnid cur-env loops)]
+                                     (if (string? (get er :error))
+                                       er
+                                       (if (get er :terminated?)
+                                         {:ok true :st er :env cur-env :early-term? true}
+                                         (recur (+ i 1) er (assoc cur-env bid (get er :val))))))))]
+                  (if (string? (get init-res :error))
+                    init-res
+                    (if (get init-res :early-term?)
+                      (get init-res :st)
+                      (let [nb (count body-idxs)
+                            lenv (get init-res :env)
+                            lst (get init-res :st)]
+                        (if (= 0 nb)
+                          (assoc (assoc lst :val "0") :terminated? false)
+                          (loop [bi 0 cur-st lst]
+                            (if (= bi nb)
+                              cur-st
+                              (let [bidx (nth body-idxs bi)
+                                    bnid (nth children bidx)
+                                    br (b3-sc-lower-expr ctx cur-st bnid lenv loops)]
+                                (if (string? (get br :error))
+                                  br
+                                  (if (get br :terminated?)
+                                    br
+                                    (recur (+ bi 1) br)))))))))))
+                (if (= :if form)
+                  (let [children (get node :children)
+                        cond-id (nth children (get attrs :condition-child-index))
+                        then-id (nth children (get attrs :then-child-index))
+                        else-idx (get attrs :else-child-index)
+                        else-id (if (integer? else-idx)
+                                  (if (< else-idx (count children))
+                                    (nth children else-idx)
+                                    nil)
+                                  nil)
+                        cr (b3-sc-lower-expr ctx st cond-id env loops)]
+                    (if (string? (get cr :error))
+                      cr
+                      (if (get cr :terminated?)
+                        cr
+                        (let [r0 (b3-sc-fresh-reg cr)
+                              creg (get r0 :reg)
+                              lt (b3-sc-fresh-lbl (get r0 :st) "then")
+                              then-lbl (get lt :lbl)
+                              le (b3-sc-fresh-lbl (get lt :st) "else")
+                              else-lbl (get le :lbl)
+                              lm (b3-sc-fresh-lbl (get le :st) "merge")
+                              merge-lbl (get lm :lbl)
+                              s1 (b3-sc-emit-line (get lm :st) (str "  " creg " = call ccc i1 @uniform_rt_truthy(i64 " (get cr :val) ")"))
+                              s2 (b3-sc-emit-line s1 (str "  br i1 " creg ", label %" then-lbl ", label %" else-lbl))
+                              s3 (b3-sc-emit-label s2 then-lbl)
+                              tr (b3-sc-lower-expr ctx s3 then-id env loops)]
+                          (if (string? (get tr :error))
+                            tr
+                            (let [then-term? (get tr :terminated?)
+                                  then-end-blk (get tr :cur-block)
+                                  then-val (get tr :val)
+                                  tr2 (if then-term?
+                                        tr
+                                        (b3-sc-emit-line tr (str "  br label %" merge-lbl)))
+                                  s4 (b3-sc-emit-label tr2 else-lbl)
+                                  er (if (= nil else-id)
+                                       (assoc (assoc s4 :val "0") :terminated? false)
+                                       (b3-sc-lower-expr ctx s4 else-id env loops))]
+                              (if (string? (get er :error))
+                                er
+                                (let [else-term? (get er :terminated?)
+                                      else-end-blk (get er :cur-block)
+                                      else-val (get er :val)]
+                                  (if (if then-term? else-term? false)
+                                    (assoc er :terminated? true)
+                                    (let [er2 (if else-term?
+                                                er
+                                                (b3-sc-emit-line er (str "  br label %" merge-lbl)))
+                                          s5 (b3-sc-emit-label er2 merge-lbl)]
+                                      (if then-term?
+                                        (assoc (assoc s5 :val else-val) :terminated? false)
+                                        (if else-term?
+                                          (assoc (assoc s5 :val then-val) :terminated? false)
+                                          (let [rp (b3-sc-fresh-reg s5)
+                                                phi-reg (get rp :reg)
+                                                s6 (b3-sc-emit-line (get rp :st)
+                                                                    (str "  " phi-reg " = phi i64 [ " then-val ", %" then-end-blk " ], [ " else-val ", %" else-end-blk " ]"))]
+                                            (assoc (assoc s6 :val phi-reg) :terminated? false))))))))))))))
+                  (if (= :loop form)
+                    (let [children (get node :children)
+                          bids (get node :resolved-binding-ids)
+                          init-idxs (get attrs :initializer-child-indexes)
+                          body-idxs (get attrs :body-child-indexes)
+                          tid (get attrs :target-id)
+                          ni (count init-idxs)
+                          init-res (loop [i 0 cur-st st cur-env env vals []]
+                                     (if (= i ni)
+                                       {:ok true :st cur-st :env cur-env :vals vals}
+                                       (let [cidx (nth init-idxs i)
+                                             cnid (nth children cidx)
+                                             bid (nth bids i)
+                                             er (b3-sc-lower-expr ctx cur-st cnid cur-env loops)]
+                                         (if (string? (get er :error))
+                                           er
+                                           (if (get er :terminated?)
+                                             {:ok true :st er :early-term? true}
+                                             (let [v (get er :val)]
+                                               (recur (+ i 1) er (assoc cur-env bid v) (conj vals v))))))))]
+                      (if (string? (get init-res :error))
+                        init-res
+                        (if (get init-res :early-term?)
+                          (get init-res :st)
+                          (let [init-vals (get init-res :vals)
+                                alloc-res (b3-sc-alloc-slots (get init-res :st) "ls" ni)
+                                slots (get alloc-res :slots)
+                                lh (b3-sc-fresh-lbl (get alloc-res :st) "loop_hdr")
+                                hdr-lbl (get lh :lbl)
+                                st-stored (loop [i 0 s (get lh :st)]
+                                            (if (= i ni)
+                                              s
+                                              (recur (+ i 1)
+                                                     (b3-sc-emit-line s (str "  store i64 " (nth init-vals i) ", ptr " (nth slots i) ", align 8")))))
+                                st-br (b3-sc-emit-line st-stored (str "  br label %" hdr-lbl))
+                                st-hdr (b3-sc-emit-label st-br hdr-lbl)
+                                loaded-res (loop [i 0 s st-hdr cur-env (get init-res :env)]
+                                             (if (= i ni)
+                                               {:st s :env cur-env}
+                                               (let [r0 (b3-sc-fresh-reg s)
+                                                     lreg (get r0 :reg)
+                                                     s1 (b3-sc-emit-line (get r0 :st)
+                                                                          (str "  " lreg " = load i64, ptr " (nth slots i) ", align 8"))]
+                                                 (recur (+ i 1) s1 (assoc cur-env (nth bids i) lreg)))))
+                                body-loops (assoc loops tid {:label hdr-lbl :slots slots})
+                                nb (count body-idxs)]
+                            (if (= 0 nb)
+                              (assoc (assoc (get loaded-res :st) :val "0") :terminated? false)
+                              (loop [bi 0 cur-st (get loaded-res :st)]
+                                (if (= bi nb)
+                                  cur-st
+                                  (let [bidx (nth body-idxs bi)
+                                        bnid (nth children bidx)
+                                        br (b3-sc-lower-expr ctx cur-st bnid (get loaded-res :env) body-loops)]
+                                    (if (string? (get br :error))
+                                      br
+                                      (if (get br :terminated?)
+                                        br
+                                        (recur (+ bi 1) br)))))))))))
+                    (if (= :recur form)
+                      (let [tid (get attrs :target-id)
+                            target (get loops tid)]
+                        (if (= nil target)
+                          {:error "B3-UB" :reason :missing-recur-target :target-id tid :node-id nid}
+                          (let [children (get node :children)
+                                nc (count children)
+                                slots (get target :slots)]
+                            (if (= nc (count slots))
+                              (let [eval-res (loop [i 0 cur-st st vals []]
+                                               (if (= i nc)
+                                                 {:ok true :st cur-st :vals vals}
+                                                 (let [er (b3-sc-lower-expr ctx cur-st (nth children i) env loops)]
+                                                   (if (string? (get er :error))
+                                                     er
+                                                     (if (get er :terminated?)
+                                                       {:ok true :st er :early-term? true}
+                                                       (recur (+ i 1) er (conj vals (get er :val))))))))]
+                                (if (string? (get eval-res :error))
+                                  eval-res
+                                  (if (get eval-res :early-term?)
+                                    (get eval-res :st)
+                                    (let [vals (get eval-res :vals)
+                                          st-stored (loop [i 0 s (get eval-res :st)]
+                                                      (if (= i nc)
+                                                        s
+                                                        (recur (+ i 1)
+                                                               (b3-sc-emit-line s (str "  store i64 " (nth vals i) ", ptr " (nth slots i) ", align 8")))))
+                                          st-br (b3-sc-emit-line st-stored (str "  br label %" (get target :label)))]
+                                      (assoc st-br :terminated? true)))))
+                              {:error "B3-ABI" :reason :recur-arity-mismatch :target-id tid :node-id nid}))))
+                      (if (= :call form)
+                        (let [children (get node :children)
+                              op-nid (nth children (get attrs :operator-child-index))
+                              op-node (get nodes op-nid)
+                              arg-idxs (get attrs :argument-child-indexes)
+                              na (count arg-idxs)
+                              eval-res (loop [i 0 cur-st st vals []]
+                                         (if (= i na)
+                                           {:ok true :st cur-st :vals vals}
+                                           (let [anid (nth children (nth arg-idxs i))
+                                                 er (b3-sc-lower-expr ctx cur-st anid env loops)]
+                                             (if (string? (get er :error))
+                                               er
+                                               (if (get er :terminated?)
+                                                 {:ok true :st er :early-term? true}
+                                                 (recur (+ i 1) er (conj vals (get er :val))))))))]
+                          (if (string? (get eval-res :error))
+                            eval-res
+                            (if (get eval-res :early-term?)
+                              (get eval-res :st)
+                              (let [op-attrs (if (map? op-node) (get op-node :attributes) nil)
+                                    op-bid (if (map? op-attrs) (get op-attrs :binding-id) nil)
+                                    fn-target (get fn-by-bid op-bid)
+                                    arg-vals (get eval-res :vals)
+                                    st-args (get eval-res :st)]
+                                (if (map? fn-target)
+                                  (if (= na (get fn-target :arity))
+                                    (let [r0 (b3-sc-fresh-reg st-args)
+                                          call-reg (get r0 :reg)
+                                          line (str "  " call-reg " = call ccc i64 " (get fn-target :symbol) "(" (b3-sc-format-arg-list arg-vals) ")")
+                                          s1 (b3-sc-emit-line (get r0 :st) line)]
+                                      (assoc (assoc s1 :val call-reg) :terminated? false))
+                                    {:error "B3-ABI" :reason :direct-call-arity-mismatch :callee (get fn-target :name) :node-id nid})
+                                  (let [op-name (b3-sc-strip-core-prefix (str (get op-attrs :symbol)))]
+                                    (b3-sc-dispatch-builtin st-args op-name arg-vals nid)))))))
+                        {:error "B1-UNSUPPORTED" :reason :unsupported-scalar-core-form :core-form form :node-id nid}))))))))))))
+
+(defn b3-sc-param-sig [arity]
+  (loop [i 0 out ""]
+    (if (= i arity)
+      out
+      (let [sep (if (= i 0) "" ", ")]
+        (recur (+ i 1) (str out sep "i64 %p" i))))))
+
+(defn b3-sc-lower-function [ctx fn-info]
+  (let [rec (get fn-info :record)
+        llvm-sym (get fn-info :symbol)
+        pbids (get rec :parameter-binding-ids)
+        arity (count pbids)
+        body-id (get rec :body-core-node-id)
+        fsyn-id (get rec :function-syntax-id)
+        st0 {:lines []
+             :entry-allocas []
+             :next-reg 0
+             :next-lbl 0
+             :cur-block "fn_body"
+             :terminated? false
+             :val "0"
+             :check-count 0}
+        alloc-res (b3-sc-alloc-slots st0 "fn_p" arity)
+        slots (get alloc-res :slots)
+        st1 (get alloc-res :st)
+        entry-stores (loop [i 0 out []]
+                       (if (= i arity)
+                         (conj out "  br label %fn_body")
+                         (recur (+ i 1)
+                                (conj out (str "  store i64 %p" i ", ptr " (nth slots i) ", align 8")))))
+        loaded-res (loop [i 0 s (b3-sc-emit-label st1 "fn_body") env {}]
+                     (if (= i arity)
+                       {:st s :env env}
+                       (let [r0 (b3-sc-fresh-reg s)
+                             lreg (get r0 :reg)
+                             s1 (b3-sc-emit-line (get r0 :st)
+                                                  (str "  " lreg " = load i64, ptr " (nth slots i) ", align 8"))]
+                         (recur (+ i 1) s1 (assoc env (nth pbids i) lreg)))))
+        loops {fsyn-id {:label "fn_body" :slots slots}}
+        res (b3-sc-lower-expr ctx (get loaded-res :st) body-id (get loaded-res :env) loops)]
+    (if (string? (get res :error))
+      res
+      (let [final-st (if (get res :terminated?)
+                       res
+                       (b3-sc-emit-line res (str "  ret i64 " (get res :val))))
+            header-line (str "define ccc i64 " llvm-sym "(" (b3-sc-param-sig arity) ") {")
+            entry-lines (loop [i 0 out [header-line "entry:"] allocas (get final-st :entry-allocas)]
+                          (if (= i (count allocas))
+                            out
+                            (recur (+ i 1) (conj out (nth allocas i)) allocas)))
+            with-stores (loop [i 0 out entry-lines]
+                          (if (= i (count entry-stores))
+                            out
+                            (recur (+ i 1) (conj out (nth entry-stores i)))))
+            body-lines (get final-st :lines)
+            all-lines (loop [i 0 out with-stores]
+                        (if (= i (count body-lines))
+                          (conj out "}" "")
+                          (recur (+ i 1) (conj out (nth body-lines i)))))]
+        {:status :accepted
+         :llvm-symbol llvm-sym
+         :definition-name (get fn-info :name)
+         :arity arity
+         :check-count (get final-st :check-count)
+         :llvm-lines all-lines}))))
+
+(defn b3-lower-native-scalar-module [core opt-mir opt-mir-ver]
+  (if (b3-sc-verify-inputs core opt-mir opt-mir-ver)
+    (let [policy (b3-native-codegen-policy)
+          module (get core :module)
+          mod-ns (get module :namespace)
+          mod-prefix (b3-sc-sanitize-prefix (str mod-ns))
+          fn-records (get core :function-records)
+          indexed-fns (b3-sc-index-fns fn-records mod-prefix)
+          ctx {:nodes (b3-sc-index-nodes (get core :nodes))
+               :fn-by-bid (get indexed-fns :by-bid)}
+          nf (count fn-records)
+          lowered (loop [i 0 fn-map {} total-checks 0]
+                    (if (= i nf)
+                      {:status :accepted :functions fn-map :check-count total-checks}
+                      (let [rec (nth fn-records i)
+                            bid (get rec :definition-binding-id)
+                            fn-info (get (get indexed-fns :by-bid) bid)
+                            fid (str (get rec :function-syntax-id))
+                            lf (b3-sc-lower-function ctx fn-info)]
+                        (if (= :accepted (get lf :status))
+                          (recur (+ i 1)
+                                 (assoc fn-map fid lf)
+                                 (+ total-checks (get lf :check-count)))
+                          lf))))]
+      (if (= :accepted (get lowered :status))
+        (let [triple (get policy :target-triple)
+              layout (get policy :data-layout)
+              header-lines [(str "; Uniform M5A native scalar module for " mod-ns)
+                            (str "source_filename = \"uniform:" mod-ns "\"")
+                            (str "target datalayout = \"" layout "\"")
+                            (str "target triple = \"" triple "\"")
+                            ""]
+              declaration-lines ["declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)"
+                                 "declare {i64, i1} @llvm.ssub.with.overflow.i64(i64, i64)"
+                                 "declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)"
+                                 "declare ccc void @uniform_rt_trap_overflow(i64) noreturn"
+                                 "declare ccc void @uniform_rt_trap_divzero(i64) noreturn"
+                                 "declare ccc void @uniform_rt_trap_bounds(i64) noreturn"
+                                 "declare ccc i64 @uniform_rt_print_i64(i64)"
+                                 "declare ccc i1 @uniform_rt_truthy(i64)"
+                                 ""]]
+          {:artifact :uniform/b3-native-scalar-llvm-module
+           :schema-version 1
+           :status :accepted
+           :namespace mod-ns
+           :source-core (get core :artifact-id)
+           :target (get policy :target)
+           :target-triple triple
+           :data-layout layout
+           :abi (get policy :abi)
+           :calling-convention (get policy :calling-convention)
+           :object-format (get policy :object-format)
+           :header-lines header-lines
+           :declaration-lines declaration-lines
+           :function-order (get indexed-fns :order)
+           :functions (get lowered :functions)
+           :symbol-table (get indexed-fns :sym-table)
+           :export-map (get indexed-fns :export-map)
+           :runtime-check-count (get lowered :check-count)
+           :diagnostics []
+           :self-hosted? false
+           :release? false
+           :clojure-seed-boundary? true})
+        {:artifact :uniform/b3-native-scalar-llvm-module
+         :schema-version 1
+         :status :rejected
+         :diagnostics [{:diagnostic-id (get lowered :error)
+                        :rule (get lowered :error)
+                        :reason (get lowered :reason)
+                        :operator (get lowered :operator)
+                        :node-id (get lowered :node-id)}]}))
+    {:artifact :uniform/b3-native-scalar-llvm-module
+     :schema-version 1
+     :status :rejected
+     :diagnostics [{:diagnostic-id "B1-INPUT"
+                    :rule "B1-INPUT"
+                    :reason :untrusted-or-mismatched-core-or-opt-mir}]}))
+
+(defn b3-verify-native-scalar-module [core opt-mir opt-mir-ver candidate]
+  (if (b3-sc-verify-inputs core opt-mir opt-mir-ver)
+    (let [expected (b3-lower-native-scalar-module core opt-mir opt-mir-ver)]
+      (if (if (map? candidate)
+            (if (= :uniform/b3-native-scalar-llvm-module (get candidate :artifact))
+              (if (= :accepted (get candidate :status))
+                (if (= 1 (get candidate :schema-version))
+                  (if (map? (get candidate :functions))
+                    (vector? (get candidate :function-order))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (= expected candidate)
+          {:artifact :uniform/b3-native-scalar-llvm-verification
+           :status :passed
+           :checks [:verified-core-and-opt-mir-linkage
+                    :pinned-x86_64-linux-target-and-datalayout
+                    :concrete-checked-llvm-ir-lowering
+                    :exact-scalar-codegen-recomputation]
+           :expected expected
+           :candidate candidate}
+          {:artifact :uniform/b3-native-scalar-llvm-verification
+           :status :rejected
+           :diagnostics [{:diagnostic-id "B3-PASS"
+                          :rule "B3-PASS"
+                          :reason :native-scalar-module-substitution}]})
+        {:artifact :uniform/b3-native-scalar-llvm-verification
+         :status :rejected
+         :diagnostics [{:diagnostic-id "B3-MANIFEST"
+                        :rule "B3-MANIFEST"
+                        :reason :incomplete-or-invalid-scalar-llvm-module}]}))
+    {:artifact :uniform/b3-native-scalar-llvm-verification
+     :status :rejected
+     :diagnostics [{:diagnostic-id "B1-INPUT"
+                    :rule "B1-INPUT"
+                    :reason :untrusted-or-mismatched-core-or-opt-mir}]}))

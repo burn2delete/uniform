@@ -101,6 +101,14 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    symbol-closure verification in
    `language/compiler/src/uniform/backend/b3_llvm_backend_design.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh19_native_runtime_archive_regression_test.clj`),
+   executable scalar native LLVM IR codegen and Uniform-emitted scalar runtime IR
+   (`uniform_rt_native.ll`) in
+   `language/compiler/src/uniform/backend/b3_native_codegen.uform` with
+   `x86_64-unknown-linux-gnu` ELF64 object/archive symbol-closure checks, host
+   native execution parity against Stage2 JVM, and checked overflow (exit 71) /
+   divzero (exit 72) traps (covered by
+   `bootstrap/clojure/test/uniform/self_hosting/sh18_native_scalar_execution_regression_test.clj`
+   and `compile-and-run-host-native-llvm!` in `tools/uniform/compiler_probe.clj`),
    the C3 integrity-report cache CLI fix in
    `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00836-c3-reader-integrity-call.clj`,
    streaming stage-cache I/O in `tools/uniform/compiler_probe.clj`, and linear-time
