@@ -149,39 +149,106 @@
                 digest)
 
               (map? item)
-              (let [entries (transient [])
-                    keys (transient [])
-                    changed? (volatile! false)]
-                (doseq [[k child] item]
-                  (let [rk (resolve-value k)
-                        rc (resolve-value child)]
-                    (when-not (and (identical? k rk) (identical? child rc))
-                      (vreset! changed? true))
-                    (conj! keys rk)
-                    (conj! entries [rk rc])))
-                (p15-s23-c6c10-unique-resolved-values!
-                 source-path :collision-free-resolved-map-keys (persistent! keys))
-                (if (and (not @changed?)
-                         (nil? (meta item))
-                         (or (identical? clojure.lang.PersistentArrayMap (class item))
-                             (identical? clojure.lang.PersistentHashMap (class item))))
+              (if (and (nil? (meta item))
+                       (or (identical? clojure.lang.PersistentArrayMap (class item))
+                           (identical? clojure.lang.PersistentHashMap (class item))))
+                (if (zero? (count item))
                   item
-                  (p15-s23-c6c10-reuse-resolved-container item (into {} (persistent! entries)))))
-
-              (vector? item)
-              (let [rebuilt (transient [])
-                    changed? (volatile! false)]
-                (doseq [child item]
-                  (let [rc (resolve-value child)]
-                    (when-not (identical? child rc)
-                      (vreset! changed? true))
-                    (conj! rebuilt rc)))
-                (let [out (persistent! rebuilt)]
+                  (let [keyword-keys?
+                        (loop [^java.util.Iterator it (.iterator ^Iterable item)]
+                          (if (.hasNext it)
+                            (let [^java.util.Map$Entry e (.next it)]
+                              (if (identical? clojure.lang.Keyword (class (.getKey e)))
+                                (recur it)
+                                false))
+                            true))]
+                    (if keyword-keys?
+                      (let [updated
+                            (loop [^java.util.Iterator it (.iterator ^Iterable item)
+                                   acc nil]
+                              (if (.hasNext it)
+                                (let [^java.util.Map$Entry e (.next it)
+                                      k (.getKey e)
+                                      v (.getValue e)
+                                      rc (resolve-value v)]
+                                  (if (identical? v rc)
+                                    (recur it acc)
+                                    (recur it (assoc (or acc item) k rc))))
+                                acc))]
+                        (loop [^java.util.Iterator it (.iterator ^Iterable item)]
+                          (when (.hasNext it)
+                            (let [^java.util.Map$Entry e (.next it)]
+                              (p15-s23-c6c10-streaming-validate-scalar! source-path (.getKey e))
+                              (recur it))))
+                        (or updated item))
+                      (let [entries (transient [])
+                            keys (transient [])
+                            changed? (volatile! false)]
+                        (doseq [[k child] item]
+                          (let [rk (resolve-value k)
+                                rc (resolve-value child)]
+                            (when-not (and (identical? k rk) (identical? child rc))
+                              (vreset! changed? true))
+                            (conj! keys rk)
+                            (conj! entries [rk rc])))
+                        (p15-s23-c6c10-unique-resolved-values!
+                         source-path :collision-free-resolved-map-keys (persistent! keys))
+                        (if (and (not @changed?)
+                                 (nil? (meta item))
+                                 (or (identical? clojure.lang.PersistentArrayMap (class item))
+                                     (identical? clojure.lang.PersistentHashMap (class item))))
+                          item
+                          (p15-s23-c6c10-reuse-resolved-container item (into {} (persistent! entries))))))))
+                (let [entries (transient [])
+                      keys (transient [])
+                      changed? (volatile! false)]
+                  (doseq [[k child] item]
+                    (let [rk (resolve-value k)
+                          rc (resolve-value child)]
+                      (when-not (and (identical? k rk) (identical? child rc))
+                        (vreset! changed? true))
+                      (conj! keys rk)
+                      (conj! entries [rk rc])))
+                  (p15-s23-c6c10-unique-resolved-values!
+                   source-path :collision-free-resolved-map-keys (persistent! keys))
                   (if (and (not @changed?)
                            (nil? (meta item))
-                           (identical? clojure.lang.PersistentVector (class item)))
+                           (or (identical? clojure.lang.PersistentArrayMap (class item))
+                               (identical? clojure.lang.PersistentHashMap (class item))))
                     item
-                    (p15-s23-c6c10-reuse-resolved-container item out))))
+                    (p15-s23-c6c10-reuse-resolved-container item (into {} (persistent! entries))))))
+
+              (vector? item)
+              (if (and (nil? (meta item))
+                       (identical? clojure.lang.PersistentVector (class item)))
+                (let [n (count item)]
+                  (loop [i 0 rebuilt nil]
+                    (if (= i n)
+                      (if rebuilt (persistent! rebuilt) item)
+                      (let [child (nth item i)
+                            rc (resolve-value child)]
+                        (if (or rebuilt (not (identical? child rc)))
+                          (let [acc (or rebuilt
+                                        (let [t (transient [])]
+                                          (loop [j 0]
+                                            (if (< j i)
+                                              (do (conj! t (nth item j)) (recur (inc j)))
+                                              t))))]
+                            (recur (inc i) (conj! acc rc)))
+                          (recur (inc i) nil))))))
+                (let [rebuilt (transient [])
+                      changed? (volatile! false)]
+                  (doseq [child item]
+                    (let [rc (resolve-value child)]
+                      (when-not (identical? child rc)
+                        (vreset! changed? true))
+                      (conj! rebuilt rc)))
+                  (let [out (persistent! rebuilt)]
+                    (if (and (not @changed?)
+                             (nil? (meta item))
+                             (identical? clojure.lang.PersistentVector (class item)))
+                      item
+                      (p15-s23-c6c10-reuse-resolved-container item out)))))
 
               (set? item)
               (let [items (mapv resolve-value item)]

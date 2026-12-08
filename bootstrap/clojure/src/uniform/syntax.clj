@@ -860,6 +860,8 @@
 
 (declare registered-literal-integrity-view)
 
+(def ^:private ^:dynamic *verified-sh04-syntax-reader-binding* nil)
+
 (defn
  reader-products-authentic?
  "Recompute the existing reader-to-syntax association and envelope checks."
@@ -893,19 +895,22 @@
     sh04-syntax-adapter-contract]}]
  (try
   (let
-   [ae-options
+   [captured-reader-binding (volatile! nil)
+    ae-options
     (when
      invocation
      (sh03-reader-authenticated-envelope-options
       (get-in c2-artifact [:source-unit-record :path])
       invocation))]
    (if-not
-    (apply
-     c3-current-reader-revision-authentic?
-     (cond->
-      [c2-artifact uniform-boundary]
-      invocation
-      (conj invocation)))
+    (binding
+     [*verified-sh04-syntax-reader-binding* captured-reader-binding]
+     (apply
+      c3-current-reader-revision-authentic?
+      (cond->
+       [c2-artifact uniform-boundary]
+       invocation
+       (conj invocation))))
     false
     (if
      (:registered-literal-projection c2-artifact)
@@ -988,10 +993,17 @@
           source-path
           (:source-unit-record c2-artifact))
          expected-reader-authentication
-         (sh04-syntax-reader-binding
-          source-path
-          c2-artifact
-          semantic-source-id)
+         (let [captured @captured-reader-binding]
+           (if (and captured
+                    (identical? c2-artifact (nth captured 0))
+                    (= source-path (nth captured 1))
+                    (= semantic-source-id (nth captured 2))
+                    (identical? sh04-syntax-reader-binding (nth captured 3)))
+             (nth captured 4)
+             (sh04-syntax-reader-binding
+              source-path
+              c2-artifact
+              semantic-source-id)))
          sh03-authentication
          (or
           (:sh03-reader-authentication c2-artifact)
@@ -2683,20 +2695,27 @@
      (let
       [path
        (get-in c2-artifact [:source-unit-record :path])
+       semantic-source-id
+       (sh04-syntax-semantic-source-id
+        path
+        (:source-unit-record c2-artifact))
        expected
        (sh04-syntax-reader-binding
         path
         c2-artifact
-        (sh04-syntax-semantic-source-id
-         path
-         (:source-unit-record c2-artifact)))]
-      (and
-       (=
-        (:reader-binding expected)
-        (:reader-semantic-binding boundary))
-       (=
-        (:reader-source-revision expected)
-        (:reader-source-revision boundary)))))
+        semantic-source-id)
+       ok?
+       (and
+        (=
+         (:reader-binding expected)
+         (:reader-semantic-binding boundary))
+        (=
+         (:reader-source-revision expected)
+         (:reader-source-revision boundary)))]
+      (when (and ok? *verified-sh04-syntax-reader-binding*)
+        (vreset! *verified-sh04-syntax-reader-binding*
+                 [c2-artifact path semantic-source-id sh04-syntax-reader-binding expected]))
+      ok?))
     true))))
 
 (defn

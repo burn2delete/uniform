@@ -116,40 +116,196 @@
         (.write writer (.toString ^clojure.lang.Symbol value))
         :else (pr value)))))
 
+(defn- p15-s23-fast-write-string-sb!
+  [^StringBuilder sb ^String s]
+  (.append sb \")
+  (let [n (.length s)]
+    (loop [i 0 start 0]
+      (if (= i n)
+        (when (< start i) (.append sb ^CharSequence s (int start) (int i)))
+        (let [escaped (case (.charAt s i)
+                        \newline "\\n"
+                        \tab "\\t"
+                        \return "\\r"
+                        \" "\\\""
+                        \\ "\\\\"
+                        \formfeed "\\f"
+                        \backspace "\\b"
+                        nil)]
+          (if escaped
+            (do
+              (when (< start i) (.append sb ^CharSequence s (int start) (int i)))
+              (.append sb ^String escaped)
+              (recur (inc i) (inc i)))
+            (recur (inc i) start))))))
+  (.append sb \"))
+
+(defn- p15-s23-fast-canonical-key
+  ^String [ck]
+  (let [c (class ck)]
+    (cond
+      (nil? ck) "nil"
+      (identical? clojure.lang.Keyword c) (.toString ^clojure.lang.Keyword ck)
+      (identical? String c) (let [sb (StringBuilder. (+ (.length ^String ck) 2))]
+                              (p15-s23-fast-write-string-sb! sb ^String ck)
+                              (.toString sb))
+      (identical? Boolean c) (if ck "true" "false")
+      (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
+      (.toString ^Object ck)
+      (and (identical? clojure.lang.Symbol c)
+           (nil? (.meta ^clojure.lang.IObj ck)))
+      (.toString ^clojure.lang.Symbol ck)
+      :else (pr-str ck))))
+
+(def ^:private ^java.util.Comparator p15-s23-mir-entry-comparator
+  (reify java.util.Comparator
+    (compare [_ a b]
+      (.compareTo ^String (aget ^objects a 0) ^String (aget ^objects b 0)))))
+
+(defn- p15-s23-canonical-map-key
+  [k]
+  (let [c (class k)]
+    (if (or (nil? k)
+            (identical? clojure.lang.Keyword c)
+            (identical? String c)
+            (identical? Boolean c)
+            (identical? Long c)
+            (identical? Integer c)
+            (identical? Short c)
+            (identical? Byte c)
+            (identical? clojure.lang.Symbol c))
+      k
+      (c-backend-canonical-value k))))
+
 (defn- p15-s23-write-canonical-mir-preimage!
   [value ^java.io.Writer writer fast-scalar?]
   (cond
     (map? value)
-    (let [ordered (into (sorted-map-by c-backend-canonical-key-compare)
-                        (map (fn [[key item]] [(c-backend-canonical-value key) item]))
-                        value)
-          entries (seq ordered)
-          first-key (ffirst entries)
-          lifted-namespace
-          (when (and *print-namespace-maps* (qualified-ident? first-key))
-            (let [candidate (namespace first-key)]
-              (when (every? (fn [[key]]
-                              (and (qualified-ident? key) (= candidate (namespace key))))
-                            entries)
-                candidate)))]
-      (when lifted-namespace
-        (.write writer "#:")
-        (.write writer ^String lifted-namespace))
-      (.write writer "{")
-      (when entries
-        (loop [[[key item] & remaining] entries]
-          (if lifted-namespace
-            (let [unqualified (if (symbol? key) (symbol nil (name key)) (keyword nil (name key)))]
-              (p15-s23-write-fast-scalar! writer unqualified fast-scalar?))
-            (p15-s23-write-fast-scalar! writer key fast-scalar?))
-          (.write writer " ")
-          (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
-          (when remaining
-            (.write writer ", ")
-            (recur remaining))))
-      (.write writer "}"))
+    (if (and fast-scalar? (not *print-meta*))
+      (let [n (count value)]
+        (cond
+          (zero? n)
+          (.write writer "{}")
 
-    (or (vector? value) (seq? value))
+          (= n 1)
+          (let [^java.util.Map$Entry e (.next (.iterator ^Iterable value))
+                ck (p15-s23-canonical-map-key (.getKey e))
+                v (.getValue e)
+                lifted-namespace (when (and *print-namespace-maps* (qualified-ident? ck))
+                                   (namespace ck))]
+            (when lifted-namespace
+              (.write writer "#:")
+              (.write writer ^String lifted-namespace))
+            (.write writer "{")
+            (if lifted-namespace
+              (let [unqualified (if (symbol? ck) (symbol nil (name ck)) (keyword nil (name ck)))]
+                (p15-s23-write-fast-scalar! writer unqualified true))
+              (p15-s23-write-fast-scalar! writer ck true))
+            (.write writer " ")
+            (p15-s23-write-canonical-mir-preimage! v writer fast-scalar?)
+            (.write writer "}"))
+
+          :else
+          (let [arr (object-array n)
+                ^java.util.Iterator it (.iterator ^Iterable value)]
+            (loop [i 0]
+              (when (.hasNext it)
+                (let [^java.util.Map$Entry e (.next it)
+                      ck (p15-s23-canonical-map-key (.getKey e))
+                      ks (p15-s23-fast-canonical-key ck)
+                      entry (object-array 3)]
+                  (aset entry 0 ks)
+                  (aset entry 1 ck)
+                  (aset entry 2 (.getValue e))
+                  (aset arr i entry)
+                  (recur (inc i)))))
+            (java.util.Arrays/sort arr p15-s23-mir-entry-comparator)
+            (let [m (loop [i 1 write-idx 0]
+                      (if (= i n)
+                        (inc write-idx)
+                        (let [^objects prev (aget arr write-idx)
+                              ^objects curr (aget arr i)]
+                          (if (.equals ^String (aget prev 0) ^String (aget curr 0))
+                            (do (aset prev 2 (aget curr 2))
+                                (recur (inc i) write-idx))
+                            (let [next-idx (inc write-idx)]
+                              (when (not= next-idx i)
+                                (aset arr next-idx curr))
+                              (recur (inc i) next-idx))))))
+                  first-ck (aget ^objects (aget arr 0) 1)
+                  lifted-namespace
+                  (when (and *print-namespace-maps* (qualified-ident? first-ck))
+                    (let [candidate (namespace first-ck)]
+                      (when (loop [i 1]
+                              (if (= i m)
+                                true
+                                (let [ck (aget ^objects (aget arr i) 1)]
+                                  (if (and (qualified-ident? ck) (= candidate (namespace ck)))
+                                    (recur (inc i))
+                                    false))))
+                        candidate)))]
+              (when lifted-namespace
+                (.write writer "#:")
+                (.write writer ^String lifted-namespace))
+              (.write writer "{")
+              (loop [i 0]
+                (let [^objects entry (aget arr i)
+                      ^String ks (aget entry 0)
+                      ck (aget entry 1)
+                      item (aget entry 2)]
+                  (if lifted-namespace
+                    (let [unqualified (if (symbol? ck) (symbol nil (name ck)) (keyword nil (name ck)))]
+                      (p15-s23-write-fast-scalar! writer unqualified true))
+                    (.write writer ks))
+                  (.write writer " ")
+                  (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
+                  (let [next-i (inc i)]
+                    (when (< next-i m)
+                      (.write writer ", ")
+                      (recur next-i)))))
+              (.write writer "}")))))
+      (let [ordered (into (sorted-map-by c-backend-canonical-key-compare)
+                          (map (fn [[key item]] [(c-backend-canonical-value key) item]))
+                          value)
+            entries (seq ordered)
+            first-key (ffirst entries)
+            lifted-namespace
+            (when (and *print-namespace-maps* (qualified-ident? first-key))
+              (let [candidate (namespace first-key)]
+                (when (every? (fn [[key]]
+                                (and (qualified-ident? key) (= candidate (namespace key))))
+                              entries)
+                  candidate)))]
+        (when lifted-namespace
+          (.write writer "#:")
+          (.write writer ^String lifted-namespace))
+        (.write writer "{")
+        (when entries
+          (loop [[[key item] & remaining] entries]
+            (if lifted-namespace
+              (let [unqualified (if (symbol? key) (symbol nil (name key)) (keyword nil (name key)))]
+                (p15-s23-write-fast-scalar! writer unqualified fast-scalar?))
+              (p15-s23-write-fast-scalar! writer key fast-scalar?))
+            (.write writer " ")
+            (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
+            (when remaining
+              (.write writer ", ")
+              (recur remaining))))
+        (.write writer "}")))
+
+    (vector? value)
+    (let [n (count value)]
+      (.write writer "[")
+      (when (pos? n)
+        (loop [i 0]
+          (p15-s23-write-canonical-mir-preimage! (nth value i) writer fast-scalar?)
+          (let [next-i (inc i)]
+            (when (< next-i n)
+              (.write writer " ")
+              (recur next-i)))))
+      (.write writer "]"))
+
+    (seq? value)
     (do
       (.write writer "[")
       (when-let [items (seq value)]
@@ -161,7 +317,19 @@
       (.write writer "]"))
 
     :else
-    (p15-s23-write-fast-scalar! writer (c-backend-canonical-value value) fast-scalar?)))
+    (if (and fast-scalar?
+             (let [c (class value)]
+               (or (nil? value)
+                   (identical? clojure.lang.Keyword c)
+                   (identical? String c)
+                   (identical? Boolean c)
+                   (identical? Long c)
+                   (identical? Integer c)
+                   (identical? Short c)
+                   (identical? Byte c)
+                   (identical? clojure.lang.Symbol c))))
+      (p15-s23-write-fast-scalar! writer value true)
+      (p15-s23-write-fast-scalar! writer (c-backend-canonical-value value) fast-scalar?))))
 
 (defn p15-s23-c11-mir-digest
   [value]

@@ -16,7 +16,10 @@
   (let [^objects defaults @c2-artifact-identity-hash-defaults
         ^clojure.lang.Var pr-str-var (aget defaults 7)
         ^clojure.lang.Var pr-var (aget defaults 9)]
-    (if (and (not *c2-artifact-identity-leaf-call?*)
+    (if (and (or (not *c2-artifact-identity-leaf-call?*)
+                 *c2-artifact-identity-default-ops-bound?*)
+             *print-readably*
+             (not *print-dup*)
              (identical? reader-canonical-value (aget defaults 0))
              (identical? c2-artifact-identity/reader-canonical-value (aget defaults 1))
              (identical? reader-canonical-hash (aget defaults 2))
@@ -27,7 +30,8 @@
              (identical? (.getRawRoot pr-str-var) (aget defaults 8))
              (nil? (.getThreadBinding pr-str-var))
              (identical? (.getRawRoot pr-var) (aget defaults 10))
-             (nil? (.getThreadBinding pr-var)))
+             (nil? (.getThreadBinding pr-var))
+             (identical? c2-artifact-identity-ops (aget defaults 11)))
       (uniform.c2-artifact-identity.canonical/stream-reader-canonical-hash
        digest/sha256-output-hex value)
       (c2-artifact-identity-call
@@ -47,7 +51,8 @@
       #'clojure.core/pr-str
       (.getRawRoot #'clojure.core/pr-str)
       #'clojure.core/pr
-      (.getRawRoot #'clojure.core/pr)])))
+      (.getRawRoot #'clojure.core/pr)
+      c2-artifact-identity-ops])))
 (def standard-reader-policy
   {:policy :uniform/standard-reader
    :version 1
