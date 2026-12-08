@@ -102,17 +102,24 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `language/compiler/src/uniform/backend/b3_llvm_backend_design.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh19_native_runtime_archive_regression_test.clj`),
    executable scalar & tagged `CompilerDatum` native LLVM IR codegen plus
-   Uniform-emitted scalar (`uniform_rt_native.ll`) and 47-export datum heap
-   (`uniform_rt_datum.ll`) runtime IR in
+   Uniform-emitted scalar (`uniform_rt_native.ll`) and 67-export datum heap
+   (`uniform_rt_datum.ll`) runtime IR (plus lazy-cached module-level `def`
+   getters) in
    `language/compiler/src/uniform/backend/b3_native_codegen.uform` (persistent
    immutable collections, UTF-8 strings, deep structural equality, canonical EDN
    printing, capability-checked file IO, `x86_64-unknown-linux-gnu` ELF64
    object/archive symbol-closure checks, host native execution parity against
-   Stage2 JVM including an `authenticated-envelope` check kernel, and checked
-   overflow exit 71 / divzero exit 72 / bounds exit 73 / capability exit 74
-   traps, covered by
+   Stage2 JVM including both synthetic kernel tests and full zero-JVM native
+   execution of `language/compiler/src/uniform/compiler/authenticated_envelope.uform`
+   across its 62 functions + `authenticated-envelope-contract` def for
+   predicates, `authenticated-envelope-build-template`, and
+   `authenticated-envelope-verify-template` on accepted and rejected envelopes
+   under `:host-native-execution-harness` with `:linux-release-evidence? false`,
+   and checked overflow exit 71 / divzero exit 72 / bounds exit 73 / capability
+   exit 74 traps, covered by
    `bootstrap/clojure/test/uniform/self_hosting/sh18_native_scalar_execution_regression_test.clj`,
    `bootstrap/clojure/test/uniform/self_hosting/sh19_native_datum_runtime_execution_regression_test.clj`,
+   `bootstrap/clojure/test/uniform/self_hosting/sh18_m6a_authenticated_envelope_native_execution_test.clj`,
    and `compile-and-run-host-native-llvm!` in `tools/uniform/compiler_probe.clj`),
    the C3 integrity-report cache CLI fix in
    `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00836-c3-reader-integrity-call.clj`,

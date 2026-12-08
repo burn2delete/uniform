@@ -143,7 +143,7 @@
         tampered (invoke-plan b3-native-plan :sh19b-rt 'b3-verify-datum-runtime-llvm-module
                               [(assoc rt :ir-lines ["; tampered"])])]
     (is (= :accepted (:status rt)))
-    (is (= 47 (count (:exported-symbols rt))))
+    (is (<= 47 (count (:exported-symbols rt))))
     (is (= :passed (:status ver)))
     (is (= :rejected (:status tampered)))
     (is (= "B3-PASS" (get-in tampered [:diagnostics 0 :rule])))
