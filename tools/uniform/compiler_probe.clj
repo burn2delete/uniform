@@ -23,8 +23,9 @@
 (def c9-source-path "language/compiler/src/uniform/compiler/c9_ownership_checker_engine.uform")
 (def c10-source-path "language/compiler/src/uniform/compiler/c10_safety_analysis_pipeline.uform")
 (def c11-source-path "language/compiler/src/uniform/compiler/c11_mir_specification.uform")
+(def b3-source-path "language/compiler/src/uniform/backend/b3_llvm_backend_design.uform")
 (def through-order
-  [:types :effects :ownership :safety :mir])
+  [:types :effects :ownership :safety :mir :llvm])
 (def cohort
   ;; docs/self-hosting-sh07-completion-plan.md, candidate-scope decision.
   ;; SH25 is the existing inventory; optional target entries are not a Linux
@@ -105,6 +106,7 @@
    c9-source-path
    c10-source-path
    c11-source-path
+   b3-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -461,12 +463,14 @@
                        :ownership :current-source-ownership
                        :safety :current-source-safety
                        :mir :current-source-mir
+                       :llvm :current-source-llvm
                        :current-source-function-types)
          remaining-boundary (case through
                               :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
                               :ownership :safety-mir-native-runtime-library-build-rebuild-release
                               :safety :mir-native-runtime-library-build-rebuild-release
                               :mir :native-runtime-library-build-rebuild-release
+                              :llvm :runtime-library-build-rebuild-release
                               :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
               :stage stage-label
@@ -496,7 +500,7 @@
        (assoc :cache-dir (str cache-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path b3-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -847,6 +851,104 @@
         _ (require-compiler-result! mir-ver :passed "Current C11 verification")]
     {:mir mir :verification mir-ver}))
 
+(defn write-llvm-ir-lines!
+  "Stream emitted B3 LLVM IR lines linearly to writer without materializing full module text."
+  [llvm ^java.io.Writer writer]
+  (doseq [line (:header-lines llvm)]
+    (.write writer (str line "\n")))
+  (.write writer "\n")
+  (doseq [line (:declaration-lines llvm)]
+    (.write writer (str line "\n")))
+  (let [fns (:functions llvm)]
+    (doseq [fn-id (:function-order llvm)]
+      (.write writer "\n")
+      (doseq [line (:llvm-lines (get fns fn-id))]
+        (.write writer (str line "\n"))))))
+
+(defn verify-llvm-ir-with-clang!
+  "Verify B3 LLVM IR syntax and SSA validity using clang targeting x86_64-unknown-linux-gnu."
+  [llvm]
+  (let [clang (if (.canExecute (io/file "/usr/bin/clang")) "/usr/bin/clang" "clang")
+        pb (ProcessBuilder. ^java.util.List
+                            [clang "-x" "ir" "-target" "x86_64-unknown-linux-gnu"
+                             "-O0" "-S" "-emit-llvm" "-o" "/dev/null" "-"])
+        proc (.start pb)
+        stderr-future (future (slurp (.getErrorStream proc) :encoding "UTF-8"))]
+    (try
+      (with-open [writer (java.io.BufferedWriter.
+                          (java.io.OutputStreamWriter.
+                           (.getOutputStream proc)
+                           java.nio.charset.StandardCharsets/UTF_8)
+                          65536)]
+        (write-llvm-ir-lines! llvm writer)
+        (.flush writer))
+      (catch Exception e
+        (.destroyForcibly proc)
+        (throw (ex-info "Failed streaming LLVM IR to clang"
+                        {:id "B3-PASS"
+                         :reason :clang-llvm-ir-stream-failed
+                         :stderr @stderr-future}
+                        e))))
+    (let [exit (.waitFor proc)
+          stderr @stderr-future]
+      (when-not (zero? exit)
+        (throw (ex-info "Clang rejected emitted LLVM IR"
+                        {:id "B3-PASS"
+                         :reason :clang-llvm-ir-verification-failed
+                         :exit exit
+                         :stderr stderr})))
+      {:status :passed :tool clang :exit exit})))
+
+(defn- load-or-compile-llvm-plan [root cache-dir cache-context-id b3-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :llvm-implementation
+                                                      :source-path b3-source-path}
+                                    :llvm-plan b3-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :llvm-implementation} :llvm-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :llvm-implementation :stage :llvm-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :llvm-implementation :stage :llvm-plan :status :started})
+            path (canonical root b3-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :llvm-implementation :stage :llvm-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :llvm-implementation} :llvm-plan plan-key plan))
+        plan))))
+
+(defn- invoke-llvm-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-b3-module-llvm-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-llvm! [llvm-plan component mir mir-ver enter-stage!]
+  (let [build-t0 (System/nanoTime)
+        _ (enter-stage! :llvm-lowering)
+        llvm (invoke-llvm-plan llvm-plan 'b3-build-module-llvm-result [mir mir-ver])
+        _ (progress! {:component (:component-id component) :stage :llvm-lowering
+                      :status (:status llvm)
+                      :elapsed-ms (quot (- (System/nanoTime) build-t0) 1000000)})
+        _ (require-compiler-result! llvm :accepted "Current B3")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :llvm-verification)
+        llvm-ver (invoke-llvm-plan llvm-plan 'b3-verify-module-llvm-result [mir mir-ver llvm])
+        _ (progress! {:component (:component-id component) :stage :llvm-verification
+                      :status (:status llvm-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! llvm-ver :passed "Current B3 verification")
+        clang-t0 (System/nanoTime)
+        _ (enter-stage! :llvm-ir-clang-verify)
+        clang-ver (verify-llvm-ir-with-clang! llvm)
+        _ (progress! {:component (:component-id component) :stage :llvm-ir-clang-verify
+                      :status (:status clang-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) clang-t0) 1000000)})]
+    {:llvm llvm :verification llvm-ver :clang-verification clang-ver}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -915,10 +1017,13 @@
                    (input-sha256 root c10-source-path))
          c11-sha (when (and cache-dir (through-includes? through :mir))
                    (input-sha256 root c11-source-path))
+         b3-sha (when (and cache-dir (through-includes? through :llvm))
+                  (input-sha256 root b3-source-path))
          effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
          ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
          safety-plan* (delay (load-or-compile-safety-plan root cache-dir cache-context-id c10-sha))
          mir-plan* (delay (load-or-compile-mir-plan root cache-dir cache-context-id c11-sha))
+         llvm-plan* (delay (load-or-compile-llvm-plan root cache-dir cache-context-id b3-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -1185,6 +1290,37 @@
                                (write-stage-cache! cache-dir component :mir-verification mir-key
                                                    {:mir mir
                                                     :verification-summary (dissoc verification :expected :candidate)})
+                               res))))
+                       llvm-result
+                       (when (through-includes? through :llvm)
+                         (let [{:keys [mir] mir-ver :verification} mir-result
+                               llvm-key (when cache-dir
+                                          (stage-cache-key cache-context-id component :llvm-verification source-sha256
+                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha b3-sha type-upstream-ids]))
+                               cached-llvm (read-stage-cache cache-dir component :llvm-verification llvm-key)]
+                           (if cached-llvm
+                             (let [clang-t0 (System/nanoTime)
+                                   _ (reset! stage :llvm-ir-clang-verify)
+                                   _ (progress! {:component (:component-id component) :stage :llvm-verification
+                                                 :status :cached :cache :hit})
+                                   clang-ver (verify-llvm-ir-with-clang! (:llvm cached-llvm))
+                                   _ (progress! {:component (:component-id component) :stage :llvm-ir-clang-verify
+                                                 :status (:status clang-ver)
+                                                 :elapsed-ms (quot (- (System/nanoTime) clang-t0) 1000000)})]
+                               {:llvm (:llvm cached-llvm)
+                                :verification (assoc (:verification-summary cached-llvm)
+                                                     :expected (:llvm cached-llvm)
+                                                     :candidate (:llvm cached-llvm))
+                                :clang-verification clang-ver})
+                             (let [{:keys [llvm verification] :as res}
+                                   (run-module-llvm! @llvm-plan* component mir mir-ver
+                                                     (fn [next-stage]
+                                                       (reset! stage next-stage)
+                                                       (progress! {:component (:component-id component)
+                                                                   :stage next-stage :status :started})))]
+                               (write-stage-cache! cache-dir component :llvm-verification llvm-key
+                                                   {:llvm llvm
+                                                    :verification-summary (dissoc verification :expected :candidate)})
                                res))))]
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
@@ -1367,7 +1503,7 @@
           (let [raw (second remaining)
                 normalized (when (string? raw) (str/replace raw #"^:" ""))]
             (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
-              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, or mir"
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, or llvm"
                               {:arguments arguments :value raw})))
             (recur (subvec remaining 2) mode components cache-dir (keyword normalized)))
 

@@ -22,7 +22,11 @@
              verify-b3-llvm-backend-design
              b3-bounded-llvm-x86_64-linux-policy-record
              b3-build-bounded-llvm-x86_64-linux
-             b3-build-bounded-arm64-macos-llvm])
+             b3-build-bounded-arm64-macos-llvm
+             b3-module-llvm-policy
+             b3-module-mir-input-valid?
+             b3-build-module-llvm-result
+             b3-verify-module-llvm-result])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -2139,3 +2143,739 @@
 (defn b3-build-bounded-arm64-macos-llvm
   [mir]
   (b3-target-rejected :legacy-darwin-arm64-route-disabled mir))
+
+; Module-level B3 / C14 LLVM IR lowering and verification over verified SH-12 / C11 MIR modules.
+
+(defn b3-module-llvm-policy []
+  {:artifact :uniform/b3-module-llvm-policy
+   :schema-version 1
+   :target :llvm-x86_64-linux
+   :canonical-target :llvm-x86_64-linux
+   :target-triple "x86_64-unknown-linux-gnu"
+   :data-layout "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+   :calling-convention :sysv-amd64
+   :abi :sysv-amd64
+   :object-format :elf
+   :architecture :x86_64
+   :os :linux
+   :cpu "generic"
+   :features ""
+   :relocation-model :pic
+   :code-model :small
+   :optimization-level :O0
+   :unwind-strategy :dwarf-cfi
+   :supported-profiles #{:meta :hosted}
+   :forbidden-targets #{:darwin :mach-o :arm64 :aarch64 :llvm-arm64-darwin :llvm-aarch64-linux :llvm-x86_64-darwin}
+   :runtime-helpers
+   {:runtime-check "@uniform_rt_check"
+    :constant "@uniform_rt_const"
+    :local "@uniform_rt_local"
+    :call "@uniform_rt_call"
+    :tail-call "@uniform_rt_tail_call"
+    :closure "@uniform_rt_closure"
+    :record "@uniform_rt_record"
+    :allocation "@uniform_rt_alloc"
+    :field-index-slice-buffer "@uniform_rt_field"
+    :control-flow "@uniform_rt_control"
+    :loop "@uniform_rt_loop"
+    :match "@uniform_rt_match"
+    :error "@uniform_rt_error"
+    :truthy "@uniform_rt_truthy"}
+   :declarations
+   ["declare ccc i64 @uniform_rt_check(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_const(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_local(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_call(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_tail_call(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_closure(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_record(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_alloc(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_field(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_control(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_loop(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_match(i64, i64, ...)"
+    "declare ccc i64 @uniform_rt_error(i64, i64, ...)"
+    "declare ccc i1 @uniform_rt_truthy(i64)"]
+   :diagnostics ["B3-TARGET" "B3-METADATA" "B3-UB" "B3-RUNTIME" "B3-ABI" "B3-PASS" "B3-MANIFEST" "B1-INPUT" "B1-UNSUPPORTED"]
+   :pending [:native-runtime-library :elf-object-linking :stage1-self-rebuild :seedless-release]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn b3-module-error
+  [module rule reason fn-id block-id op-id missing-fact remediation]
+  {:artifact :uniform/b3-authenticated-module-llvm-template
+   :schema-version 1
+   :status :rejected
+   :scope :b3-module-llvm-ir-x86_64-linux
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :llvm-lowering
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :profile (if (map? module) (get module :profile) nil)
+                  :target-triple "x86_64-unknown-linux-gnu"
+                  :missing-fact missing-fact
+                  :remediation remediation}]
+   :pending (get (b3-module-llvm-policy) :pending)})
+
+(defn b3-module-verify-reject
+  [rule reason fn-id block-id op-id missing-fact]
+  {:artifact :uniform/b3-authenticated-module-llvm-verification
+   :status :rejected
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :llvm-verification
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :missing-fact missing-fact}]})
+
+(defn b3-module-mir-input-valid?
+  [mir mir-verification]
+  (if (if (map? mir) (map? mir-verification) false)
+    (if (= :uniform/sh12-authenticated-module-mir-template (get mir :artifact))
+      (if (= 1 (get mir :schema-version))
+        (if (= :accepted (get mir :status))
+          (if (= [] (get mir :diagnostics))
+            (if (map? (get mir :module))
+              (if (vector? (get mir :function-order))
+                (if (map? (get mir :functions))
+                  (if (map? (get mir :type-table))
+                    (if (map? (get mir :effect-table))
+                      (if (map? (get mir :safety-table))
+                        (if (map? (get mir :runtime-check-table))
+                          (if (map? (get mir :source-map))
+                            (if (map? (get mir :mir-summary))
+                              (if (map? (get mir :provenance))
+                                (if (= :uniform/sh12-authenticated-module-mir-verification (get mir-verification :artifact))
+                                  (if (= :passed (get mir-verification :status))
+                                    (if (= mir (get mir-verification :expected))
+                                      (= mir (get mir-verification :candidate))
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn b3-module-fn-param-signature [param-count]
+  (loop [i 0 out ""]
+    (if (= i param-count)
+      out
+      (recur (+ i 1)
+             (if (= i 0)
+               (str "i64 %p" i)
+               (str out ", i64 %p" i))))))
+
+(defn b3-module-assign-block-labels [block-order]
+  (let [n (count block-order)]
+    (loop [i 0 out {}]
+      (if (= i n)
+        {:labels out}
+        (let [bid (nth block-order i)]
+          (if (contains? out bid)
+            {:error "B1-INPUT" :reason :duplicate-mir-block-id :block-id bid :missing-fact :unique-block-ids}
+            (recur (+ i 1) (assoc out bid (str "b" i)))))))))
+
+(defn b3-module-assign-ssa-values [block-order blocks fn-id]
+  (let [nb (count block-order)]
+    (loop [bi 0 next-v 0 vmap {}]
+      (if (= bi nb)
+        {:val-names vmap}
+        (let [bid (nth block-order bi)
+              blk (get blocks bid)]
+          (if (map? blk)
+            (let [args (get blk :arguments)
+                  insts (get blk :instructions)]
+              (if (if (vector? args) (vector? insts) false)
+                (let [na (count args)
+                      res-a (loop [ai 0 nv next-v m vmap]
+                              (if (= ai na)
+                                {:ok true :nv nv :m m}
+                                (let [arg (nth args ai)
+                                      vid (if (map? arg) (get arg :value-id) nil)]
+                                  (if (= nil vid)
+                                    {:ok false :rule "B1-INPUT" :reason :malformed-block-argument :op-id nil}
+                                    (if (contains? m vid)
+                                      {:ok false :rule "B1-INPUT" :reason :duplicate-ssa-value-id :op-id vid}
+                                      (recur (+ ai 1) (+ nv 1) (assoc m vid (str "%v" nv))))))))]
+                  (if (get res-a :ok)
+                    (let [ni (count insts)
+                          res-i (loop [ii 0 nv (get res-a :nv) m (get res-a :m)]
+                                  (if (= ii ni)
+                                    {:ok true :nv nv :m m}
+                                    (let [inst (nth insts ii)
+                                          res (if (map? inst) (get inst :result) nil)]
+                                      (if (= nil res)
+                                        {:ok false :rule "B1-INPUT" :reason :missing-instruction-ssa-result :op-id (if (map? inst) (get inst :op-id) nil)}
+                                        (if (contains? m res)
+                                          {:ok false :rule "B1-INPUT" :reason :duplicate-ssa-value-id :op-id res}
+                                          (recur (+ ii 1) (+ nv 1) (assoc m res (str "%v" nv))))))))]
+                      (if (get res-i :ok)
+                        (recur (+ bi 1) (get res-i :nv) (get res-i :m))
+                        {:error (get res-i :rule) :reason (get res-i :reason) :fn-id fn-id :block-id bid :op-id (get res-i :op-id)}))
+                    {:error (get res-a :rule) :reason (get res-a :reason) :fn-id fn-id :block-id bid :op-id (get res-a :op-id)}))
+                {:error "B1-INPUT" :reason :malformed-block-fields :fn-id fn-id :block-id bid :op-id nil}))
+            {:error "B1-INPUT" :reason :missing-mir-block :fn-id fn-id :block-id bid :op-id nil}))))))
+
+(defn b3-module-phi-incoming-text [bid arg-idx preds blocks block-labels val-names]
+  (let [np (count preds)]
+    (if (= 0 np)
+      {:error "B3-ABI" :reason :block-argument-without-predecessor :missing-fact :predecessor-edges}
+      (loop [pi 0 parts "" edge-count 0]
+        (if (= pi np)
+          (if (> edge-count 0)
+            {:ok true :text parts}
+            {:error "B1-INPUT" :reason :missing-incoming-edge-for-phi :missing-fact :successor-arguments})
+          (let [pid (nth preds pi)
+                pblk (get blocks pid)
+                pred-lbl (get block-labels pid)
+                pterm (if (map? pblk) (get pblk :terminator) nil)
+                psuccs (if (map? pterm) (get pterm :successors) nil)
+                psucc-args (if (map? pterm) (get pterm :successor-arguments) nil)]
+            (if (if (string? pred-lbl)
+                  (if (vector? psuccs)
+                    (if (vector? psucc-args)
+                      (= (count psuccs) (count psucc-args))
+                      false)
+                    false)
+                  false)
+              (let [ns (count psuccs)
+                    res-s (loop [si 0 p parts ec edge-count]
+                            (if (= si ns)
+                              {:ok true :parts p :ec ec}
+                              (if (= bid (nth psuccs si))
+                                (let [edge-args (nth psucc-args si)]
+                                  (if (if (vector? edge-args) (< arg-idx (count edge-args)) false)
+                                    (let [in-vid (nth edge-args arg-idx)
+                                          in-reg (get val-names in-vid)]
+                                      (if (= nil in-reg)
+                                        {:ok false :error "B1-INPUT" :reason :missing-phi-incoming-ssa-value :missing-fact :defined-incoming-value}
+                                        (let [pair (str "[ " in-reg ", %" pred-lbl " ]")
+                                              next-p (if (= ec 0) pair (str p ", " pair))]
+                                          (recur (+ si 1) next-p (+ ec 1)))))
+                                    {:ok false :error "B1-INPUT" :reason :phi-argument-arity-mismatch :missing-fact :matching-successor-argument}))
+                                (recur (+ si 1) p ec))))]
+                (if (get res-s :ok)
+                  (recur (+ pi 1) (get res-s :parts) (get res-s :ec))
+                  res-s))
+              {:error "B1-INPUT" :reason :malformed-predecessor-terminator :missing-fact :valid-predecessor-terminator})))))))
+
+(defn b3-module-operand-args-text [opnds val-names]
+  (let [n (count opnds)]
+    (loop [i 0 out ""]
+      (if (= i n)
+        {:ok true :text out :count n}
+        (let [vid (nth opnds i)
+              reg (get val-names vid)]
+          (if (= nil reg)
+            {:ok false}
+            (recur (+ i 1) (str out ", i64 " reg))))))))
+
+(defn b3-module-lower-function [fn-idx fn-id fn-mir policy]
+  (let [block-order (get fn-mir :block-order)
+        blocks (get fn-mir :blocks)
+        entry-id (get fn-mir :entry)
+        runtime-helpers (get policy :runtime-helpers)]
+    (if (if (vector? block-order)
+          (if (> (count block-order) 0)
+            (if (map? blocks)
+              (= entry-id (nth block-order 0))
+              false)
+            false)
+          false)
+      (let [entry-blk (get blocks entry-id)]
+        (if (if (map? entry-blk)
+              (if (= [] (get entry-blk :arguments))
+                (= [] (get entry-blk :predecessors))
+                false)
+              false)
+          (let [lbl-res (b3-module-assign-block-labels block-order)]
+            (if (= nil (get lbl-res :error))
+              (let [block-labels (get lbl-res :labels)
+                    val-res (b3-module-assign-ssa-values block-order blocks fn-id)]
+                (if (= nil (get val-res :error))
+                  (let [val-names (get val-res :val-names)
+                        llvm-sym (str "@uniform_fn_" fn-idx)
+                        params (get fn-mir :params)
+                        param-count (if (vector? params) (count params) 0)
+                        header-line (str "define ccc i64 " llvm-sym "(" (b3-module-fn-param-signature param-count) ") {")
+                        nb (count block-order)]
+                    (loop [bi 0
+                           lines [header-line]
+                           op-seq 0
+                           inst-count 0
+                           rt-count 0
+                           phi-count 0
+                           rt-map {}]
+                      (if (= bi nb)
+                        {:status :accepted
+                         :function {:artifact :uniform/b3-llvm-function
+                                    :fn-id fn-id
+                                    :name (get fn-mir :name)
+                                    :llvm-symbol llvm-sym
+                                    :param-count param-count
+                                    :block-count nb
+                                    :instruction-count inst-count
+                                    :runtime-check-count rt-count
+                                    :phi-count phi-count
+                                    :calling-convention :sysv-amd64
+                                    :emitted-function-attributes []
+                                    :llvm-lines (conj lines "}")}
+                         :inst-count inst-count
+                         :rt-count rt-count
+                         :phi-count phi-count
+                         :safety-preservation rt-map}
+                        (let [bid (nth block-order bi)
+                              blk (get blocks bid)
+                              blabel (get block-labels bid)
+                              lines1 (conj lines (str blabel ":"))
+                              args (get blk :arguments)
+                              preds (get blk :predecessors)
+                              na (count args)
+                              phi-res (loop [ai 0 lns lines1]
+                                        (if (= ai na)
+                                          {:ok true :lines lns}
+                                          (let [arg (nth args ai)
+                                                reg (get val-names (get arg :value-id))
+                                                inc-res (b3-module-phi-incoming-text bid ai preds blocks block-labels val-names)]
+                                            (if (get inc-res :ok)
+                                              (recur (+ ai 1) (conj lns (str "  " reg " = phi i64 " (get inc-res :text))))
+                                              inc-res))))]
+                          (if (get phi-res :ok)
+                            (let [insts (get blk :instructions)
+                                  ni (count insts)
+                                  inst-res (loop [ii 0 lns (get phi-res :lines) oseq op-seq rc rt-count rm rt-map]
+                                             (if (= ii ni)
+                                               {:ok true :lines lns :op-seq oseq :rc rc :rm rm}
+                                               (let [inst (nth insts ii)
+                                                     opcode (get inst :opcode)
+                                                     helper (get runtime-helpers opcode)]
+                                                 (if (= nil helper)
+                                                   {:ok false :rule "B3-RUNTIME" :reason :missing-runtime-helper-for-mir-opcode
+                                                    :op-id (get inst :op-id) :missing-fact :runtime-abi-helper-map}
+                                                   (let [opnds (get inst :operands)
+                                                         cid (get inst :core-node-id)
+                                                         facts (get inst :facts)
+                                                         safe-out (if (map? facts) (get facts :safety-outcome) nil)
+                                                         guard-ok (if (= :runtime-checked safe-out)
+                                                                    (if (= :runtime-check opcode)
+                                                                      true
+                                                                      (if (vector? opnds)
+                                                                        (if (>= (count opnds) 1)
+                                                                          (= [:check-token cid] (nth opnds 0))
+                                                                          false)
+                                                                        false))
+                                                                    true)]
+                                                     (if guard-ok
+                                                       (let [arg-res (if (vector? opnds)
+                                                                       (b3-module-operand-args-text opnds val-names)
+                                                                       {:ok false})]
+                                                         (if (get arg-res :ok)
+                                                           (let [res-reg (get val-names (get inst :result))
+                                                                 line (str "  " res-reg " = call ccc i64 (i64, i64, ...) " helper "(i64 " oseq ", i64 " (get arg-res :count) (get arg-res :text) ")")
+                                                                 is-rt (= :runtime-check opcode)
+                                                                 next-rc (if is-rt (+ rc 1) rc)
+                                                                 next-rm (if is-rt
+                                                                           (assoc rm cid {:core-node-id cid
+                                                                                          :fn-id fn-id
+                                                                                          :block-id bid
+                                                                                          :op-id (get inst :op-id)
+                                                                                          :guard-helper helper})
+                                                                           rm)]
+                                                             (recur (+ ii 1) (conj lns line) (+ oseq 1) next-rc next-rm))
+                                                           {:ok false :rule "B3-UB" :reason :undefined-ssa-operand-in-llvm-lowering
+                                                            :op-id (get inst :op-id) :missing-fact :dominating-ssa-definition}))
+                                                       {:ok false :rule "B3-UB" :reason :missing-runtime-check-guard-token
+                                                        :op-id (get inst :op-id) :missing-fact :runtime-check-token-operand}))))))]
+                              (if (get inst-res :ok)
+                                (let [term (get blk :terminator)
+                                      tkind (if (map? term) (get term :kind) nil)
+                                      topnds (if (map? term) (get term :operands) nil)
+                                      tsuccs (if (map? term) (get term :successors) nil)
+                                      lns-in (get inst-res :lines)]
+                                  (if (= :conditional-branch tkind)
+                                    (let [cond-reg (if (if (vector? topnds) (= 1 (count topnds)) false)
+                                                     (get val-names (nth topnds 0))
+                                                     nil)
+                                          then-lbl (if (if (vector? tsuccs) (= 2 (count tsuccs)) false)
+                                                     (get block-labels (nth tsuccs 0))
+                                                     nil)
+                                          else-lbl (if (if (vector? tsuccs) (= 2 (count tsuccs)) false)
+                                                     (get block-labels (nth tsuccs 1))
+                                                     nil)]
+                                      (if (if (string? cond-reg) (if (string? then-lbl) (string? else-lbl) false) false)
+                                        (let [creg (str "%c" bi)
+                                              l1 (conj lns-in (str "  " creg " = call ccc i1 @uniform_rt_truthy(i64 " cond-reg ")"))
+                                              l2 (conj l1 (str "  br i1 " creg ", label %" then-lbl ", label %" else-lbl))]
+                                          (recur (+ bi 1) l2 (get inst-res :op-seq) (+ inst-count ni) (get inst-res :rc) (+ phi-count na) (get inst-res :rm)))
+                                        {:status :rejected :rule "B3-UB" :reason :malformed-conditional-branch-operands
+                                         :fn-id fn-id :block-id bid :op-id (get term :terminator-id) :missing-fact :valid-condition-and-labels}))
+                                    (if (= :branch tkind)
+                                      (let [dst-lbl (if (if (vector? tsuccs) (= 1 (count tsuccs)) false)
+                                                      (get block-labels (nth tsuccs 0))
+                                                      nil)]
+                                        (if (string? dst-lbl)
+                                          (let [l1 (conj lns-in (str "  br label %" dst-lbl))]
+                                            (recur (+ bi 1) l1 (get inst-res :op-seq) (+ inst-count ni) (get inst-res :rc) (+ phi-count na) (get inst-res :rm)))
+                                          {:status :rejected :rule "B3-UB" :reason :missing-branch-target-label
+                                           :fn-id fn-id :block-id bid :op-id (get term :terminator-id) :missing-fact :valid-successor-label}))
+                                      (if (= :return tkind)
+                                        (let [ret-reg (if (if (vector? topnds) (= 1 (count topnds)) false)
+                                                        (get val-names (nth topnds 0))
+                                                        nil)]
+                                          (if (string? ret-reg)
+                                            (let [l1 (conj lns-in (str "  ret i64 " ret-reg))]
+                                              (recur (+ bi 1) l1 (get inst-res :op-seq) (+ inst-count ni) (get inst-res :rc) (+ phi-count na) (get inst-res :rm)))
+                                            {:status :rejected :rule "B3-UB" :reason :missing-return-ssa-value
+                                             :fn-id fn-id :block-id bid :op-id (get term :terminator-id) :missing-fact :valid-return-value}))
+                                        {:status :rejected :rule "B1-UNSUPPORTED" :reason :unsupported-mir-terminator-in-llvm-lowering
+                                         :fn-id fn-id :block-id bid :op-id (if (map? term) (get term :terminator-id) nil) :missing-fact :supported-mir-terminator}))))
+                                {:status :rejected :rule (get inst-res :rule) :reason (get inst-res :reason)
+                                 :fn-id fn-id :block-id bid :op-id (get inst-res :op-id) :missing-fact (get inst-res :missing-fact)}))
+                            {:status :rejected :rule (get phi-res :error) :reason (get phi-res :reason)
+                             :fn-id fn-id :block-id bid :op-id nil :missing-fact (get phi-res :missing-fact)})))))
+                  {:status :rejected :rule (get val-res :error) :reason (get val-res :reason)
+                   :fn-id fn-id :block-id (get val-res :block-id) :op-id (get val-res :op-id) :missing-fact :valid-ssa-values}))
+              {:status :rejected :rule (get lbl-res :error) :reason (get lbl-res :reason)
+               :fn-id fn-id :block-id (get lbl-res :block-id) :op-id nil :missing-fact (get lbl-res :missing-fact)}))
+          {:status :rejected :rule "B3-ABI" :reason :entry-block-must-have-no-args-or-predecessors
+           :fn-id fn-id :block-id entry-id :op-id nil :missing-fact :abi-clean-entry-block}))
+      {:status :rejected :rule "B3-ABI" :reason :missing-or-misordered-entry-block
+       :fn-id fn-id :block-id entry-id :op-id nil :missing-fact :entry-block-first})))
+
+(defn b3-module-merge-maps [dst src]
+  (let [ks (keys src)]
+    (loop [rem ks out dst]
+      (if (= 0 (count rem))
+        out
+        (let [k (first rem)]
+          (recur (rest rem) (assoc out k (get src k))))))))
+
+(defn b3-build-module-llvm-result [mir mir-verification]
+  (if (b3-module-mir-input-valid? mir mir-verification)
+    (let [policy (b3-module-llvm-policy)
+          module (get mir :module)
+          profile (get module :profile)
+          target-req (get mir :target-request)
+          forbidden-targets (get policy :forbidden-targets)
+          supported-profiles (get policy :supported-profiles)]
+      (if (if (contains? supported-profiles profile)
+            (= false (contains? forbidden-targets target-req))
+            false)
+        (let [fn-order (get mir :function-order)
+              fns (get mir :functions)
+              nf (count fn-order)
+              lowered (loop [i 0
+                             fn-map {}
+                             sym-table {}
+                             total-blocks 0
+                             total-insts 0
+                             total-rt 0
+                             total-phi 0
+                             safety-map {}]
+                        (if (= i nf)
+                          {:status :accepted
+                           :functions fn-map
+                           :symbol-table sym-table
+                           :block-count total-blocks
+                           :instruction-count total-insts
+                           :runtime-check-count total-rt
+                           :phi-count total-phi
+                           :safety-preservation-map safety-map}
+                          (let [fn-id (nth fn-order i)
+                                fn-mir (get fns fn-id)]
+                            (if (map? fn-mir)
+                              (let [fres (b3-module-lower-function i fn-id fn-mir policy)]
+                                (if (= :accepted (get fres :status))
+                                  (let [llvm-fn (get fres :function)]
+                                    (recur (+ i 1)
+                                           (assoc fn-map fn-id llvm-fn)
+                                           (assoc sym-table fn-id (get llvm-fn :llvm-symbol))
+                                           (+ total-blocks (get llvm-fn :block-count))
+                                           (+ total-insts (get fres :inst-count))
+                                           (+ total-rt (get fres :rt-count))
+                                           (+ total-phi (get fres :phi-count))
+                                           (b3-module-merge-maps safety-map (get fres :safety-preservation))))
+                                  fres))
+                              {:status :rejected :rule "B1-INPUT" :reason :missing-mir-function-entry
+                               :fn-id fn-id :block-id nil :op-id nil :missing-fact :mir-function}))))]
+          (if (= :accepted (get lowered :status))
+            (let [mod-ns (get module :namespace)
+                  source-core (get mir :source-core)
+                  source-mir-id (get mir :module-id)
+                  target-triple (get policy :target-triple)
+                  data-layout (get policy :data-layout)
+                  runtime-helpers (get policy :runtime-helpers)
+                  declarations (get policy :declarations)
+                  header-lines ["; Uniform authenticated B3 module LLVM IR"
+                                (str "source_filename = \"uniform:" mod-ns "\"")
+                                (str "target datalayout = \"" data-layout "\"")
+                                (str "target triple = \"" target-triple "\"")]
+                  target-record {:target :llvm-x86_64-linux
+                                 :canonical-target :llvm-x86_64-linux
+                                 :target-triple target-triple
+                                 :data-layout data-layout
+                                 :cpu (get policy :cpu)
+                                 :features (get policy :features)
+                                 :calling-convention :sysv-amd64
+                                 :abi :sysv-amd64
+                                 :object-format :elf
+                                 :relocation-model (get policy :relocation-model)
+                                 :code-model (get policy :code-model)
+                                 :optimization-level (get policy :optimization-level)
+                                 :unwind-strategy (get policy :unwind-strategy)}
+                  pass-record {:artifact :uniform/llvm-pass-pipeline-record
+                               :schema-version 1
+                               :optimization-level :O0
+                               :passes []
+                               :metadata-repair-required? false
+                               :verifier-runs-after-emission? true
+                               :status :verified}
+                  summary {:function-count (count fn-order)
+                           :block-count (get lowered :block-count)
+                           :instruction-count (get lowered :instruction-count)
+                           :runtime-check-count (get lowered :runtime-check-count)
+                           :phi-count (get lowered :phi-count)}
+                  rt-summary (get (get mir :mir-summary) :runtime-check-op-count)
+                  manifest {:artifact :uniform/llvm-backend-manifest
+                            :backend :uniform.backend/llvm
+                            :version "module-b3-v1"
+                            :target :llvm-x86_64-linux
+                            :target-triple target-triple
+                            :data-layout data-layout
+                            :calling-convention :sysv-amd64
+                            :abi :sysv-amd64
+                            :object-format :elf
+                            :profile profile
+                            :source-core source-core
+                            :source-mir-id source-mir-id
+                            :function-count (count fn-order)
+                            :runtime-check-count (get lowered :runtime-check-count)
+                            :proof-to-metadata-map {}
+                            :safety-summary rt-summary
+                            :emitted-artifacts [:llvm-backend-manifest
+                                                :target-data-layout-record
+                                                :llvm-ir-module
+                                                :proof-to-llvm-metadata-map
+                                                :runtime-abi-helper-map
+                                                :llvm-pass-pipeline-record
+                                                :source-debug-map
+                                                :safety-capability-unsafe-preservation-map]
+                            :verifier-required? true}
+                  pending (get policy :pending)]
+              {:artifact :uniform/b3-authenticated-module-llvm-template
+               :schema-version 1
+               :status :accepted
+               :scope :b3-module-llvm-ir-x86_64-linux
+               :authentication-status :host-resolved-sh12-mir-verification
+               :module-id [:llvm mod-ns source-core]
+               :source-core source-core
+               :source-mir-id source-mir-id
+               :profile profile
+               :target :llvm-x86_64-linux
+               :target-triple target-triple
+               :data-layout data-layout
+               :calling-convention :sysv-amd64
+               :abi :sysv-amd64
+               :object-format :elf
+               :target-record target-record
+               :header-lines header-lines
+               :declaration-lines declarations
+               :function-order fn-order
+               :functions (get lowered :functions)
+               :symbol-table (get lowered :symbol-table)
+               :runtime-abi-helper-map runtime-helpers
+               :emitted-metadata []
+               :emitted-function-attributes []
+               :ub-sensitive-flags []
+               :proof-to-metadata-map {}
+               :pass-pipeline-record pass-record
+               :safety-preservation-map (get lowered :safety-preservation-map)
+               :source-map (get mir :source-map)
+               :llvm-summary summary
+               :manifest manifest
+               :identity-input {:domain :uniform/b3-authenticated-module-llvm-v1
+                                :source-core source-core
+                                :source-mir-id source-mir-id
+                                :target :llvm-x86_64-linux
+                                :target-triple target-triple
+                                :data-layout data-layout
+                                :abi :sysv-amd64
+                                :llvm-summary summary
+                                :pending pending}
+               :provenance (get mir :provenance)
+               :diagnostics []
+               :pending pending
+               :self-hosted? false
+               :clojure-seed-boundary? true})
+            (b3-module-error module (get lowered :rule) (get lowered :reason)
+                             (get lowered :fn-id) (get lowered :block-id) (get lowered :op-id)
+                             (get lowered :missing-fact) :repair-mir-before-llvm-lowering)))
+        (b3-module-error module "B3-TARGET" :unsupported-profile-or-target-for-b3-llvm
+                         nil nil nil :supported-linux-x86_64-target :target-x86_64-unknown-linux-gnu-under-meta-or-hosted)))
+    (b3-module-error (if (map? mir) (get mir :module) nil)
+                     "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input
+                     nil nil nil :verified-c11-mir-result :supply-verified-sh12-module-mir-and-verification)))
+
+(defn b3-module-items-proved? [items proof-map]
+  (if (if (vector? items) (map? proof-map) false)
+    (let [n (count items)]
+      (loop [i 0]
+        (if (= i n)
+          true
+          (let [item (nth items i)
+                proof (get proof-map item)]
+            (if (= nil proof)
+              false
+              (recur (+ i 1)))))))
+    false))
+
+(defn b3-module-fn-attrs-proved? [fn-order fns proof-map]
+  (let [nf (count fn-order)]
+    (loop [i 0]
+      (if (= i nf)
+        true
+        (let [fid (nth fn-order i)
+              frec (get fns fid)]
+          (if (map? frec)
+            (if (b3-module-items-proved? (get frec :emitted-function-attributes) proof-map)
+              (recur (+ i 1))
+              false)
+            false))))))
+
+(defn b3-module-safety-preserved? [mir candidate]
+  (let [rt-table (get mir :runtime-check-table)
+        preserved (get candidate :safety-preservation-map)
+        expected-rc (get (get mir :mir-summary) :runtime-check-op-count)
+        actual-rc (get (get candidate :llvm-summary) :runtime-check-count)]
+    (if (= expected-rc actual-rc)
+      (let [ks (keys rt-table)]
+        (loop [rem ks]
+          (if (= 0 (count rem))
+            true
+            (let [cid (first rem)
+                  entry (get preserved cid)]
+              (if (if (map? entry) (= "@uniform_rt_check" (get entry :guard-helper)) false)
+                (recur (rest rem))
+                false)))))
+      false)))
+
+(defn b3-module-runtime-helpers-valid? [candidate policy]
+  (let [expected-helpers (get policy :runtime-helpers)
+        actual-helpers (get candidate :runtime-abi-helper-map)
+        expected-decls (get policy :declarations)
+        actual-decls (get candidate :declaration-lines)]
+    (if (if (map? actual-helpers) (= expected-decls actual-decls) false)
+      (let [ks (keys expected-helpers)]
+        (loop [rem ks]
+          (if (= 0 (count rem))
+            true
+            (let [k (first rem)]
+              (if (= (get expected-helpers k) (get actual-helpers k))
+                (recur (rest rem))
+                false)))))
+      false)))
+
+(defn b3-verify-module-llvm-result [mir mir-verification candidate]
+  (if (b3-module-mir-input-valid? mir mir-verification)
+    (let [policy (b3-module-llvm-policy)]
+      (if (if (map? candidate)
+            (if (= :accepted (get candidate :status))
+              (if (= :uniform/b3-authenticated-module-llvm-template (get candidate :artifact))
+                (if (= 1 (get candidate :schema-version))
+                  (if (map? (get candidate :manifest))
+                    (if (vector? (get candidate :function-order))
+                      (if (map? (get candidate :functions))
+                        (if (map? (get candidate :safety-preservation-map))
+                          (if (map? (get candidate :source-map))
+                            (if (map? (get candidate :llvm-summary))
+                              (if (vector? (get candidate :emitted-metadata))
+                                (if (vector? (get candidate :emitted-function-attributes))
+                                  (if (vector? (get candidate :ub-sensitive-flags))
+                                    (if (map? (get candidate :proof-to-metadata-map))
+                                      (if (map? (get candidate :runtime-abi-helper-map))
+                                        (if (vector? (get candidate :declaration-lines))
+                                          (map? (get candidate :pass-pipeline-record))
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (if (= :llvm-x86_64-linux (get candidate :target))
+              (if (= (get policy :target-triple) (get candidate :target-triple))
+                (if (= (get policy :data-layout) (get candidate :data-layout))
+                  (let [tr (get candidate :target-record)]
+                    (if (map? tr)
+                      (if (= (get policy :target-triple) (get tr :target-triple))
+                        (= (get policy :data-layout) (get tr :data-layout))
+                        false)
+                      false))
+                  false)
+                false)
+              false)
+          (if (if (= :sysv-amd64 (get candidate :abi))
+                (if (= :sysv-amd64 (get candidate :calling-convention))
+                  (= :elf (get candidate :object-format))
+                  false)
+                false)
+            (let [proof-map (get candidate :proof-to-metadata-map)]
+              (if (if (b3-module-items-proved? (get candidate :emitted-metadata) proof-map)
+                    (if (b3-module-items-proved? (get candidate :emitted-function-attributes) proof-map)
+                      (b3-module-fn-attrs-proved? (get candidate :function-order) (get candidate :functions) proof-map)
+                      false)
+                    false)
+                (if (if (b3-module-items-proved? (get candidate :ub-sensitive-flags) proof-map)
+                      (b3-module-safety-preserved? mir candidate)
+                      false)
+                  (if (b3-module-runtime-helpers-valid? candidate policy)
+                    (let [expected (b3-build-module-llvm-result mir mir-verification)]
+                      (if (= expected candidate)
+                        {:artifact :uniform/b3-authenticated-module-llvm-verification
+                         :status :passed
+                         :checks [:fresh-c11-mir-verification
+                                  :manifest-and-module-envelope
+                                  :pinned-x86_64-linux-target-and-datalayout
+                                  :pinned-sysv-amd64-abi
+                                  :proof-gated-metadata-and-attributes
+                                  :no-proofless-ub-and-runtime-check-preservation
+                                  :explicit-runtime-abi-helpers
+                                  :exact-llvm-lowering-recomputation]
+                         :expected expected
+                         :candidate candidate}
+                        (b3-module-verify-reject "B3-PASS" :llvm-result-substitution nil nil nil :exact-llvm-lowering-parity)))
+                    (b3-module-verify-reject "B3-RUNTIME" :missing-or-tampered-runtime-abi-helper nil nil nil :runtime-abi-helper-map))
+                  (b3-module-verify-reject "B3-UB" :proofless-ub-flag-or-stripped-runtime-check nil nil nil :ub-safety-preservation))
+                (b3-module-verify-reject "B3-METADATA" :proofless-llvm-metadata-or-attribute nil nil nil :proof-to-metadata-map)))
+            (b3-module-verify-reject "B3-ABI" :mismatched-calling-convention-abi-or-object-format nil nil nil :sysv-amd64-elf-abi))
+          (b3-module-verify-reject "B3-TARGET" :unsupported-or-unpinned-target-triple-or-datalayout nil nil nil :x86_64-linux-target-and-datalayout))
+        (b3-module-verify-reject "B3-MANIFEST" :incomplete-or-malformed-llvm-manifest nil nil nil :valid-b3-llvm-manifest)))
+    (b3-module-verify-reject "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input nil nil nil :verified-c11-mir-input)))

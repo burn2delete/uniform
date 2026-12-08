@@ -31,24 +31,26 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
 
 ## What the compiler still needs to build itself
 
-1. **Type-check, effect-check, ownership-check, safety-check, and build/verify MIR for the compiler's own frontend modules.** The
+1. **Type-check, effect-check, ownership-check, safety-check, build/verify MIR, and lower/verify Linux x86_64 LLVM IR for the compiler's own frontend modules.** The
    `clojure -J-Xmx2g -M:compiler-probe` command feeds the six complete frontend
    source modules and their declared inputs through resolution, checked Core,
    Core verification, function typing, SH-09 / C8 body-effect checking,
    SH-10 / C9 module-level ownership checking, SH-11 / C10 module-level safety
-   analysis and verification, and SH-12 / C11 module-level MIR construction and
-   verification. The
+   analysis and verification, SH-12 / C11 module-level MIR construction and
+   verification, and B3 / C14 module-level `x86_64-unknown-linux-gnu` LLVM IR
+   lowering, verification, and Clang IR syntax/SSA verification. The
    [archived November 13 run](../tools/seedless/evidence/2026-11-13/README.md#fresh-full-compiler-route)
    on `49eb3c580` reached verified Core for `:authenticated-envelope` and
    stopped at function typing with `C7-VERIFY` and
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
-   revision. On current `.uform` source (`main`), live `compiler-probe --through mir`
+   revision. On current `.uform` source (`main`), live `compiler-probe --through llvm`
    runs accept all six frontend components (`:authenticated-envelope`,
    `:bootstrap-reader`, `:bootstrap-syntax`, `:bootstrap-macro`,
    `:bootstrap-resolution`, and `:checked-core`) through `:type-verification`,
    `:body-effects`, `:effect-verification`, `:ownership-analysis`,
    `:ownership-verification`, `:safety-analysis`, `:safety-verification`,
-   `:mir-construction`, and `:mir-verification` (6/6), following C7 declared
+   `:mir-construction`, `:mir-verification`, `:llvm-lowering`,
+   `:llvm-verification`, and `:llvm-ir-clang-verify` (6/6), following C7 declared
    recursive/mutually-recursive SCC checking in
    `c7_type_checker_engine.uform`, checked-datum/C7 migration in
    `resolution.uform` and `checked_core.uform`, C8 qualified-binding matching,
@@ -64,11 +66,16 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    SH-12 / C11 module-level MIR construction and verification in
    `language/compiler/src/uniform/compiler/c11_mir_specification.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh12_frontend_mir_regression_test.clj`),
+   B3 / C14 module-level `x86_64-unknown-linux-gnu` LLVM IR lowering and
+   verification in
+   `language/compiler/src/uniform/backend/b3_llvm_backend_design.uform`
+   (covered by `bootstrap/clojure/test/uniform/self_hosting/sh17_b3_frontend_llvm_regression_test.clj`),
    the C3 integrity-report cache CLI fix in
    `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00836-c3-reader-integrity-call.clj`,
    streaming stage-cache I/O in `tools/uniform/compiler_probe.clj`, and linear-time
-   Stage2/carrier/SH03/C2/C3/C5/Core/C7/C8/MIR-seal optimizations. Native
-   emission, self-hosting, and seedless release remain open. The
+   Stage2/carrier/SH03/C2/C3/C5/Core/SH07/C7/C8/MIR-seal optimizations. Native
+   runtime library linking, full SH-25 build-graph self-rebuild, and seedless
+   release remain open. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the
