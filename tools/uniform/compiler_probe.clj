@@ -26,6 +26,7 @@
 (def c11-source-path "language/compiler/src/uniform/compiler/c11_mir_specification.uform")
 (def c13-source-path "language/compiler/src/uniform/compiler/c13_mir_optimization_passes.uform")
 (def b3-source-path "language/compiler/src/uniform/backend/b3_llvm_backend_design.uform")
+(def b3-native-source-path "language/compiler/src/uniform/backend/b3_native_codegen.uform")
 (def b13-source-path "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")
 (def meta-legality-source-path "bootstrap/uniform/src/uniform/self_hosting/meta_compiler_legality.uform")
 (def through-order
@@ -454,8 +455,13 @@
   (into {} (map-indexed (fn [idx stage] [stage idx])) through-order))
 
 (defn- through-includes? [through target]
-  (>= (get through-stage-index (or through :types) 0)
-      (get through-stage-index target 0)))
+  (let [t (or through :types)]
+    (if (contains? #{:native-elf :native-archive} t)
+      (or (= target :native-elf)
+          (and (= target :native-archive) (= t :native-archive))
+          (contains? #{:types :effects :ownership :safety :mir :opt-mir} target))
+      (>= (get through-stage-index t 0)
+          (get through-stage-index target 0)))))
 
 (defn route
   ([closure]
@@ -484,6 +490,8 @@
                        :elf :current-source-elf-b13
                        :meta :current-source-meta-legality
                        :archive :current-source-elf-archive
+                       :native-elf :current-source-native-datum-elf
+                       :native-archive :current-source-native-datum-archive
                        :current-source-function-types)
          remaining-boundary (case through
                               :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
@@ -495,6 +503,8 @@
                               :elf :native-runtime-linking-rebuild-release
                               :meta :native-runtime-archive-linking-rebuild-release
                               :archive :full-runtime-impl-linux-elf-linking-rebuild-release
+                              :native-elf :native-datum-elf-linking-rebuild-release
+                              :native-archive :full-native-datum-linux-executable-linking-rebuild-release
                               :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
               :stage stage-label
@@ -526,7 +536,7 @@
        (assoc :emit-dir (str emit-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path c13-source-path b3-source-path b13-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path c13-source-path b3-source-path b3-native-source-path b13-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -1560,6 +1570,201 @@
           (doseq [f (reverse (file-seq out-dir))]
             (.delete f)))))))
 
+(defn- load-or-compile-native-datum-plan [root cache-dir cache-context-id b3-native-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :native-datum-codegen
+                                                      :source-path b3-native-source-path}
+                                    :native-datum-plan b3-native-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :native-datum-codegen} :native-datum-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :native-datum-codegen :stage :native-datum-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :native-datum-codegen :stage :native-datum-plan :status :started})
+            path (canonical root b3-native-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :native-datum-codegen :stage :native-datum-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :native-datum-codegen} :native-datum-plan plan-key plan))
+        plan))))
+
+(defn- invoke-native-datum-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-b3-native-datum-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-native-datum-elf! [native-plan component core opt-mir opt-mir-ver emit-dir capture-b64? enter-stage!]
+  (let [canonical-core (or (:canonical-core-artifact core)
+                           (get-in core [:uniform-core-boundary :canonical-core-artifact]))
+        lower-t0 (System/nanoTime)
+        _ (enter-stage! :native-datum-lowering)
+        native-mod (invoke-native-datum-plan native-plan 'b3-lower-native-datum-module
+                                             [canonical-core opt-mir opt-mir-ver])
+        _ (progress! {:component (:component-id component)
+                      :stage :native-datum-lowering
+                      :status (:status native-mod)
+                      :function-count (count (:functions native-mod))
+                      :def-count (:def-count native-mod)
+                      :elapsed-ms (quot (- (System/nanoTime) lower-t0) 1000000)})
+        _ (require-compiler-result! native-mod :accepted "Current B3 native datum codegen")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :native-datum-verification)
+        native-ver (invoke-native-datum-plan native-plan 'b3-verify-native-datum-module
+                                             [canonical-core opt-mir opt-mir-ver native-mod])
+        _ (progress! {:component (:component-id component)
+                      :stage :native-datum-verification
+                      :status (:status native-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! native-ver :passed "Current B3 native datum verification")
+        elf-t0 (System/nanoTime)
+        _ (enter-stage! :native-datum-elf-emission)
+        comp-name (name (:component-id component))
+        comp-dir (when emit-dir (io/file (str emit-dir) comp-name))
+        ir-file (when comp-dir (io/file comp-dir (str comp-name ".ll")))
+        temp-obj (when (and capture-b64? (nil? comp-dir))
+                   (.toFile (Files/createTempFile "uniform-native-obj-" ".o"
+                                                  (make-array java.nio.file.attribute.FileAttribute 0))))
+        obj-file (or (when comp-dir (io/file comp-dir (str comp-name ".o"))) temp-obj)]
+    (try
+      (let [elf-record (emit-and-verify-elf64-object! native-mod (cond-> {}
+                                                                     ir-file (assoc :ir-file ir-file)
+                                                                     obj-file (assoc :obj-file obj-file)))
+            obj-b64 (when (and capture-b64? obj-file)
+                      (.encodeToString (java.util.Base64/getEncoder)
+                                       (Files/readAllBytes (.toPath obj-file))))
+            _ (progress! {:component (:component-id component)
+                          :stage :native-datum-elf-emission
+                          :status :emitted
+                          :object-bytes (:object-byte-count elf-record)
+                          :object-sha256 (:object-sha256 elf-record)
+                          :elapsed-ms (quot (- (System/nanoTime) elf-t0) 1000000)})]
+        {:native-mod native-mod
+         :verification native-ver
+         :elf-record elf-record
+         :obj-file (when comp-dir obj-file)
+         :object-b64 obj-b64
+         :function-count (count (:functions native-mod))
+         :def-count (:def-count native-mod)})
+      (finally
+        (when (and temp-obj (.exists temp-obj))
+          (.delete temp-obj))))))
+
+(defn emit-and-verify-native-datum-archive!
+  "Emit Uniform M6B datum runtime LLVM IR -> uniform_rt_datum.o, build
+  libuniform_rt_datum.a and libuniform_compiler_frontend_native.a with /usr/bin/ar rcS,
+  and inspect global ELF64 symbol closure via /usr/bin/nm."
+  [native-plan emitted-objects archive-dir enter-stage!]
+  (let [ar (if (.canExecute (io/file "/usr/bin/ar")) "/usr/bin/ar" "ar")
+        keep-files? (some? archive-dir)
+        out-dir (if keep-files?
+                  (io/file (str archive-dir))
+                  (.toFile (Files/createTempDirectory
+                            "uniform-native-datum-archive-out"
+                            (make-array java.nio.file.attribute.FileAttribute 0))))]
+    (.mkdirs out-dir)
+    (try
+      (let [rt-t0 (System/nanoTime)
+            _ (enter-stage! :native-datum-runtime-emission)
+            rt-mod (invoke-native-datum-plan native-plan 'b3-build-datum-runtime-llvm-module [])
+            _ (require-compiler-result! rt-mod :accepted "Current M6B datum runtime LLVM")
+            rt-ver (invoke-native-datum-plan native-plan 'b3-verify-datum-runtime-llvm-module [rt-mod])
+            _ (require-compiler-result! rt-ver :passed "Current M6B datum runtime verification")
+            rt-ll (io/file out-dir "uniform_rt_datum.ll")
+            rt-o (io/file out-dir "uniform_rt_datum.o")
+            rt-elf (emit-and-verify-elf64-object! rt-mod {:ir-file rt-ll :obj-file rt-o})
+            _ (progress! {:component :native-datum-runtime
+                          :stage :native-datum-runtime-emission
+                          :status :emitted
+                          :object-bytes (:object-byte-count rt-elf)
+                          :object-sha256 (:object-sha256 rt-elf)
+                          :elapsed-ms (quot (- (System/nanoTime) rt-t0) 1000000)})
+            ar-t0 (System/nanoTime)
+            _ (enter-stage! :native-datum-archive-linking)
+            rt-archive (io/file out-dir "libuniform_rt_datum.a")
+            fe-archive (io/file out-dir "libuniform_compiler_frontend_native.a")
+            _ (doseq [f [rt-archive fe-archive]]
+                (when (.exists f) (.delete f)))
+            all-obj-files (conj (mapv #(io/file (:obj-file %)) emitted-objects) rt-o)
+            rt-ar-res (shell/sh ar "rcS" (.getAbsolutePath rt-archive) (.getAbsolutePath rt-o))
+            _ (when-not (zero? (:exit rt-ar-res))
+                (throw (ex-info "Failed creating libuniform_rt_datum.a"
+                                {:id "B13-ARCHIVE-CREATE-FAILED" :result rt-ar-res})))
+            fe-ar-res (apply shell/sh ar "rcS" (.getAbsolutePath fe-archive)
+                             (mapv #(.getAbsolutePath ^java.io.File %) all-obj-files))
+            _ (when-not (zero? (:exit fe-ar-res))
+                (throw (ex-info "Failed creating libuniform_compiler_frontend_native.a"
+                                {:id "B13-ARCHIVE-CREATE-FAILED" :result fe-ar-res})))
+            fe-list (shell/sh ar "t" (.getAbsolutePath fe-archive))
+            fe-members (vec (remove str/blank? (str/split-lines (:out fe-list))))
+            _ (when-not (and (zero? (:exit fe-list))
+                             (= (count all-obj-files) (count fe-members)))
+                (throw (ex-info "Native datum archive member listing mismatch"
+                                {:id "B13-ARCHIVE-MEMBER-MISMATCH"
+                                 :expected-count (count all-obj-files)
+                                 :fe-members fe-members})))
+            rt-ar-bytes (Files/readAllBytes (.toPath rt-archive))
+            fe-ar-bytes (Files/readAllBytes (.toPath fe-archive))
+            _ (progress! {:component :native-datum-runtime
+                          :stage :native-datum-archive-linking
+                          :status :passed
+                          :member-count (count fe-members)
+                          :runtime-archive-bytes (alength rt-ar-bytes)
+                          :frontend-archive-bytes (alength fe-ar-bytes)
+                          :elapsed-ms (quot (- (System/nanoTime) ar-t0) 1000000)})
+            sym-t0 (System/nanoTime)
+            _ (enter-stage! :native-datum-archive-symbol-verification)
+            per-obj (mapv (fn [^java.io.File f]
+                            (assoc (inspect-elf64-object-symbols f) :file (.getName f)))
+                          all-obj-files)
+            all-def-vec (into [] (mapcat :defined) per-obj)
+            freq (frequencies all-def-vec)
+            duplicates (vec (sort (keep (fn [[sym c]] (when (> c 1) sym)) freq)))
+            _ (when (seq duplicates)
+                (throw (ex-info "Duplicate ELF64 defined symbols across native datum archive members"
+                                {:id "B13-ARCHIVE-DUPLICATE-SYMBOL"
+                                 :duplicates duplicates})))
+            all-defined (set all-def-vec)
+            all-undefined (into #{} (mapcat :undefined) per-obj)
+            allowed-libc #{"malloc" "memcpy" "memcmp" "write" "open" "read" "close" "exit"}
+            unresolved (vec (sort (set/difference all-undefined (set/union all-defined allowed-libc))))
+            _ (when (seq unresolved)
+                (throw (ex-info "Unresolved non-libc ELF64 symbols remain across native datum archive"
+                                {:id "B13-ARCHIVE-UNRESOLVED-SYMBOL"
+                                 :unresolved unresolved})))
+            resolved-libc (vec (sort (set/intersection all-undefined allowed-libc)))
+            summary {:artifact :uniform/m6b-native-datum-archive-verification
+                     :status :passed
+                     :runtime-object-sha256 (:object-sha256 rt-elf)
+                     :runtime-object-bytes (:object-byte-count rt-elf)
+                     :runtime-archive-sha256 (str "sha256:" (sha256 rt-ar-bytes))
+                     :runtime-archive-bytes (alength rt-ar-bytes)
+                     :frontend-archive-sha256 (str "sha256:" (sha256 fe-ar-bytes))
+                     :frontend-archive-bytes (alength fe-ar-bytes)
+                     :member-count (count fe-members)
+                     :members fe-members
+                     :defined-symbol-count (count all-defined)
+                     :duplicate-symbol-count 0
+                     :unresolved-non-libc-symbol-count 0
+                     :resolved-libc-symbols resolved-libc}
+            _ (progress! {:component :native-datum-runtime
+                          :stage :native-datum-archive-symbol-verification
+                          :status :passed
+                          :defined-symbol-count (count all-defined)
+                          :duplicate-symbol-count 0
+                          :unresolved-non-libc-symbol-count 0
+                          :elapsed-ms (quot (- (System/nanoTime) sym-t0) 1000000)})]
+        (when keep-files?
+          (spit (io/file out-dir "native-archive-manifest.edn") (pr-str summary) :encoding "UTF-8"))
+        summary)
+      (finally
+        (when-not keep-files?
+          (doseq [f (reverse (file-seq out-dir))]
+            (.delete f)))))))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -1634,25 +1839,32 @@
                    (input-sha256 root c13-source-path))
          b3-sha (when (and cache-dir (through-includes? through :llvm))
                   (input-sha256 root b3-source-path))
+         b3-native-sha (when (and cache-dir (through-includes? through :native-elf))
+                         (input-sha256 root b3-native-source-path))
          b13-sha (when (and cache-dir (through-includes? through :elf))
                    (input-sha256 root b13-source-path))
-         effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
-         ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
-         safety-plan* (delay (load-or-compile-safety-plan root cache-dir cache-context-id c10-sha))
-         mir-plan* (delay (load-or-compile-mir-plan root cache-dir cache-context-id c11-sha))
-         opt-mir-plan* (delay (load-or-compile-opt-mir-plan root cache-dir cache-context-id c13-sha))
-         llvm-plan* (delay (load-or-compile-llvm-plan root cache-dir cache-context-id b3-sha))
-         b13-plan* (delay (load-or-compile-b13-plan root cache-dir cache-context-id b13-sha))
+         native-fast-mode? (and cache-dir (nil? retain-c7!) (through-includes? through :native-elf))
+         stage-cache-dir (if native-fast-mode? nil cache-dir)
+         effects-plan* (delay (load-or-compile-effects-plan root stage-cache-dir cache-context-id effects-sha))
+         ownership-plan* (delay (load-or-compile-ownership-plan root stage-cache-dir cache-context-id c9-sha))
+         safety-plan* (delay (load-or-compile-safety-plan root stage-cache-dir cache-context-id c10-sha))
+         mir-plan* (delay (load-or-compile-mir-plan root stage-cache-dir cache-context-id c11-sha))
+         opt-mir-plan* (delay (load-or-compile-opt-mir-plan root stage-cache-dir cache-context-id c13-sha))
+         llvm-plan* (delay (load-or-compile-llvm-plan root stage-cache-dir cache-context-id b3-sha))
+         b3-native-plan* (delay (load-or-compile-native-datum-plan root cache-dir cache-context-id b3-native-sha))
+         b13-plan* (delay (load-or-compile-b13-plan root stage-cache-dir cache-context-id b13-sha))
          meta-plan* (delay (load-or-compile-meta-plan root))
          meta-modules (atom [])
          last-meta-result (atom nil)
          archive-mode? (through-includes? through :archive)
-         temp-emit-dir (when (and archive-mode? (nil? emit-dir))
+         native-archive-mode? (through-includes? through :native-archive)
+         temp-emit-dir (when (and (or archive-mode? native-archive-mode?) (nil? emit-dir))
                          (.toFile (Files/createTempDirectory
                                    "uniform-probe-archive-objs"
                                    (make-array java.nio.file.attribute.FileAttribute 0))))
          effective-emit-dir (or emit-dir (when temp-emit-dir (.getAbsolutePath temp-emit-dir)))
          emitted-objects (atom [])
+         emitted-native-objects (atom [])
          outcome
          (try
            (reset! closure (catalog root))
@@ -1697,13 +1909,62 @@
                          _ (reset! current component)
                          _ (reset! subject {:source-path (:source-path component)
                                             :source-sha256 source-sha256})
-                         _ (reset! stage :current-frontend)
-                         res-t0 (System/nanoTime)
-                         res-upstream (mapv (fn [m] [m (get-in resolved [m :artifact-id])])
-                                            (:source-imports component))
-                         res-key (when cache-dir
-                                   (stage-cache-key cache-context-id component :current-frontend source-sha256 res-upstream))
-                         cached-res (read-stage-cache cache-dir component :current-frontend res-key)
+                         native-elf-key (when (and native-fast-mode?
+                                                   (empty? (:source-imports component))
+                                                   (not (contains? remaining-imports module)))
+                                          (stage-cache-key
+                                           cache-context-id component :native-datum-elf source-sha256
+                                           [c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha c13-sha b3-native-sha]))
+                         cached-native-elf (when native-elf-key
+                                             (read-stage-cache cache-dir component :native-datum-elf native-elf-key))]
+                     (if cached-native-elf
+                       (let [comp-name (name (:component-id component))
+                             obj-bytes (.decode (java.util.Base64/getDecoder) ^String (:object-b64 cached-native-elf))
+                             header (parse-elf64-header obj-bytes)
+                             actual-sha (str "sha256:" (sha256 obj-bytes))
+                             expected-sha (get-in cached-native-elf [:elf-record :object-sha256])]
+                         (when-not (and (= :x86_64 (:elf-machine header))
+                                        (= expected-sha actual-sha))
+                           (throw (ex-info "Cached native ELF64 object failed integrity verification"
+                                           {:id "B3-NATIVE-CACHE-INTEGRITY"
+                                            :component (:component-id component)
+                                            :expected expected-sha
+                                            :actual actual-sha})))
+                         (let [obj-file (when effective-emit-dir
+                                          (let [f (io/file (str effective-emit-dir) comp-name (str comp-name ".o"))]
+                                            (when-let [p (.getParentFile f)] (.mkdirs p))
+                                            (Files/write (.toPath f) obj-bytes (make-array java.nio.file.OpenOption 0))
+                                            f))]
+                           (when (and native-archive-mode? obj-file)
+                             (swap! emitted-native-objects conj
+                                    {:component-id (:component-id component)
+                                     :obj-file obj-file
+                                     :function-count (:function-count cached-native-elf)
+                                     :def-count (:def-count cached-native-elf)
+                                     :object-sha256 actual-sha}))
+                           (swap! completed conj
+                                  {:component-id (:component-id component)
+                                   :source-path (:source-path component)
+                                   :source-sha256 source-sha256
+                                   :status :accepted
+                                   :object-sha256 actual-sha
+                                   :object-bytes (alength obj-bytes)
+                                   :function-count (:function-count cached-native-elf)
+                                   :def-count (:def-count cached-native-elf)})
+                           (reset! stage :native-datum-elf-emission)
+                           (progress! {:component (:component-id component)
+                                       :stage :native-datum-elf-emission
+                                       :status :cached :cache :hit
+                                       :object-bytes (alength obj-bytes)
+                                       :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
+                           (recur later (select-keys resolved remaining-imports))))
+                       (let [_ (reset! stage :current-frontend)
+                             res-t0 (System/nanoTime)
+                             res-upstream (mapv (fn [m] [m (get-in resolved [m :artifact-id])])
+                                                (:source-imports component))
+                             res-key (when stage-cache-dir
+                                       (stage-cache-key cache-context-id component :current-frontend source-sha256 res-upstream))
+                             cached-res (read-stage-cache stage-cache-dir component :current-frontend res-key)
                          _ (progress! (cond-> {:component (:component-id component) :stage @stage
                                                :status (if cached-res :cached :started)}
                                         cached-res (assoc :cache :hit)))
@@ -1716,16 +1977,16 @@
                                                       :status (:status r)
                                                       :elapsed-ms (quot (- (System/nanoTime) res-t0) 1000000)})
                                           (require-compiler-result! r :accepted "Current C5")
-                                          (write-stage-cache! cache-dir component :current-frontend res-key r)
+                                          (write-stage-cache! stage-cache-dir component :current-frontend res-key r)
                                           r))
                          _ (require-compiler-result! resolution :accepted "Current C5")
                          retained-resolution (select-keys (assoc resolved module resolution)
                                                           remaining-imports)
                          _ (reset! stage :canonical-core)
                          core-t0 (System/nanoTime)
-                         core-key (when cache-dir
+                         core-key (when stage-cache-dir
                                     (stage-cache-key cache-context-id component :canonical-core source-sha256 (:artifact-id resolution)))
-                         cached-core (read-stage-cache cache-dir component :canonical-core core-key)
+                         cached-core (read-stage-cache stage-cache-dir component :canonical-core core-key)
                          _ (progress! (cond-> {:component (:component-id component) :stage @stage
                                                :status (if cached-core :cached :started)}
                                         cached-core (assoc :cache :hit)))
@@ -1741,7 +2002,7 @@
                                       (throw (ex-info "Current-source frontend did not produce verified canonical Core"
                                                       {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
                                                        :core-status (:status c)})))
-                                    (write-stage-cache! cache-dir component :canonical-core core-key c)
+                                    (write-stage-cache! stage-cache-dir component :canonical-core core-key c)
                                     c))
                          _ (require-compiler-result! core :accepted "Current canonical Core")]
                      (when-not (and (= :accepted (:status resolution) (:status core))
@@ -1752,9 +2013,9 @@
                                         :core-status (:status core)})))
                      (reset! stage :core-verification)
                      (let [ver-t0 (System/nanoTime)
-                           ver-key (when cache-dir
+                           ver-key (when stage-cache-dir
                                      (stage-cache-key cache-context-id component :core-verification source-sha256 (:artifact-id core)))
-                           cached-report (read-stage-cache cache-dir component :core-verification ver-key)
+                           cached-report (read-stage-cache stage-cache-dir component :core-verification ver-key)
                            _ (progress! (cond-> {:component (:component-id component) :stage @stage
                                                  :status (if cached-report :cached :started)}
                                           cached-report (assoc :cache :hit)))
@@ -1770,7 +2031,7 @@
                                                            :upstream-verification
                                                            (select-keys (:upstream-verification rep)
                                                                         [:status :failed-checks])})))
-                                        (write-stage-cache! cache-dir component :core-verification ver-key rep)
+                                        (write-stage-cache! stage-cache-dir component :core-verification ver-key rep)
                                         rep))
                            _ (when-not (= :passed (:status report))
                                (throw (ex-info "Fresh public SH07 verification failed"
@@ -1790,11 +2051,11 @@
                                (retain-c7! {:component component :subject @subject :request request}))
                            type-upstream-ids (mapv #(get-in % [:b47-context :verified-artifact-id])
                                                    (get-in request [:module-type-inputs :module-requests]))
-                           type-key (when cache-dir
+                           type-key (when stage-cache-dir
                                       (stage-cache-key cache-context-id component :type-verification source-sha256
                                                        [(:artifact-id core) (:status report) c7-sha type-upstream-ids]))
                            cached-type (when (not retain-c7!)
-                                         (read-stage-cache cache-dir component :type-verification type-key))
+                                         (read-stage-cache stage-cache-dir component :type-verification type-key))
                            type-result (if cached-type
                                          (let [_ (reset! stage :type-verification)
                                                _ (progress! {:component (:component-id component) :stage :type-verification
@@ -1808,18 +2069,18 @@
                                                                           (reset! stage next-stage)
                                                                           (progress! {:component (:component-id component)
                                                                                       :stage next-stage :status :started})))]
-                                           (when (and cache-dir (not retain-c7!))
-                                             (write-stage-cache! cache-dir component :type-verification type-key
+                                           (when (and stage-cache-dir (not retain-c7!))
+                                             (write-stage-cache! stage-cache-dir component :type-verification type-key
                                                                  {:typed (:typed res)
                                                                   :verification-summary (dissoc (:verification res) :expected :candidate)}))
                                            res))
                        effect-result
                        (when (through-includes? through :effects)
                          (let [{:keys [typed verification]} type-result
-                               eff-key (when cache-dir
+                               eff-key (when stage-cache-dir
                                          (stage-cache-key cache-context-id component :effect-verification source-sha256
                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha type-upstream-ids]))
-                               cached-eff (read-stage-cache cache-dir component :effect-verification eff-key)]
+                               cached-eff (read-stage-cache stage-cache-dir component :effect-verification eff-key)]
                            (if cached-eff
                              (do
                                (reset! stage :effect-verification)
@@ -1835,17 +2096,17 @@
                                                         (reset! stage next-stage)
                                                         (progress! {:component (:component-id component)
                                                                     :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :effect-verification eff-key
+                               (write-stage-cache! stage-cache-dir component :effect-verification eff-key
                                                    {:effected effected
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
                        ownership-result
                        (when (through-includes? through :ownership)
                          (let [{:keys [effected verification]} effect-result
-                               own-key (when cache-dir
+                               own-key (when stage-cache-dir
                                          (stage-cache-key cache-context-id component :ownership-verification source-sha256
                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha type-upstream-ids]))
-                               cached-own (read-stage-cache cache-dir component :ownership-verification own-key)]
+                               cached-own (read-stage-cache stage-cache-dir component :ownership-verification own-key)]
                            (if cached-own
                              (do
                                (reset! stage :ownership-verification)
@@ -1861,7 +2122,7 @@
                                                             (reset! stage next-stage)
                                                             (progress! {:component (:component-id component)
                                                                         :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :ownership-verification own-key
+                               (write-stage-cache! stage-cache-dir component :ownership-verification own-key
                                                    {:owned owned
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
@@ -1869,10 +2130,10 @@
                        (when (through-includes? through :safety)
                          (let [{:keys [effected] effect-ver :verification} effect-result
                                {:keys [owned] ownership-ver :verification} ownership-result
-                               safe-key (when cache-dir
+                               safe-key (when stage-cache-dir
                                           (stage-cache-key cache-context-id component :safety-verification source-sha256
                                                            [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha type-upstream-ids]))
-                               cached-safe (read-stage-cache cache-dir component :safety-verification safe-key)]
+                               cached-safe (read-stage-cache stage-cache-dir component :safety-verification safe-key)]
                            (if cached-safe
                              (do
                                (reset! stage :safety-verification)
@@ -1888,7 +2149,7 @@
                                                          (reset! stage next-stage)
                                                          (progress! {:component (:component-id component)
                                                                      :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :safety-verification safe-key
+                               (write-stage-cache! stage-cache-dir component :safety-verification safe-key
                                                    {:safety safety
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
@@ -1897,10 +2158,10 @@
                          (let [{:keys [effected] effect-ver :verification} effect-result
                                {:keys [owned] ownership-ver :verification} ownership-result
                                {:keys [safety] safety-ver :verification} safety-result
-                               mir-key (when cache-dir
+                               mir-key (when stage-cache-dir
                                          (stage-cache-key cache-context-id component :mir-verification source-sha256
                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha type-upstream-ids]))
-                               cached-mir (read-stage-cache cache-dir component :mir-verification mir-key)]
+                               cached-mir (read-stage-cache stage-cache-dir component :mir-verification mir-key)]
                            (if cached-mir
                              (do
                                (reset! stage :mir-verification)
@@ -1916,17 +2177,17 @@
                                                       (reset! stage next-stage)
                                                       (progress! {:component (:component-id component)
                                                                   :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :mir-verification mir-key
+                               (write-stage-cache! stage-cache-dir component :mir-verification mir-key
                                                    {:mir mir
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
                        opt-mir-result
                        (when (through-includes? through :opt-mir)
                          (let [{:keys [mir] mir-ver :verification} mir-result
-                               opt-key (when cache-dir
+                               opt-key (when stage-cache-dir
                                          (stage-cache-key cache-context-id component :mir-optimization-verification source-sha256
                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha c13-sha type-upstream-ids]))
-                               cached-opt (read-stage-cache cache-dir component :mir-optimization-verification opt-key)]
+                               cached-opt (read-stage-cache stage-cache-dir component :mir-optimization-verification opt-key)]
                            (if cached-opt
                              (do
                                (reset! stage :mir-optimization-verification)
@@ -1942,17 +2203,17 @@
                                                           (reset! stage next-stage)
                                                           (progress! {:component (:component-id component)
                                                                       :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :mir-optimization-verification opt-key
+                               (write-stage-cache! stage-cache-dir component :mir-optimization-verification opt-key
                                                    {:opt-mir opt-mir
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
                        llvm-result
                        (when (through-includes? through :llvm)
                          (let [{:keys [opt-mir] opt-mir-ver :verification} opt-mir-result
-                               llvm-key (when cache-dir
+                               llvm-key (when stage-cache-dir
                                           (stage-cache-key cache-context-id component :llvm-verification source-sha256
                                                            [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha c13-sha b3-sha type-upstream-ids]))
-                               cached-llvm (read-stage-cache cache-dir component :llvm-verification llvm-key)]
+                               cached-llvm (read-stage-cache stage-cache-dir component :llvm-verification llvm-key)]
                            (if cached-llvm
                              (let [clang-t0 (System/nanoTime)
                                    _ (reset! stage :llvm-ir-clang-verify)
@@ -1973,7 +2234,7 @@
                                                        (reset! stage next-stage)
                                                        (progress! {:component (:component-id component)
                                                                    :stage next-stage :status :started})))]
-                               (write-stage-cache! cache-dir component :llvm-verification llvm-key
+                               (write-stage-cache! stage-cache-dir component :llvm-verification llvm-key
                                                    {:llvm llvm
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))
@@ -2006,6 +2267,30 @@
                                       (progress! {:component (:component-id component)
                                                   :stage next-stage :status :started})))]
                            (reset! last-meta-result res)
+                           res))
+                       native-elf-result
+                       (when (through-includes? through :native-elf)
+                         (let [{:keys [opt-mir] opt-mir-ver :verification} opt-mir-result
+                               res (run-module-native-datum-elf!
+                                    @b3-native-plan* component core opt-mir opt-mir-ver effective-emit-dir native-fast-mode?
+                                    (fn [next-stage]
+                                      (reset! stage next-stage)
+                                      (progress! {:component (:component-id component)
+                                                  :stage next-stage :status :started})))]
+                           (when native-elf-key
+                             (write-stage-cache!
+                              cache-dir component :native-datum-elf native-elf-key
+                              {:elf-record (:elf-record res)
+                               :function-count (:function-count res)
+                               :def-count (:def-count res)
+                               :object-b64 (:object-b64 res)}))
+                           (when (and native-archive-mode? effective-emit-dir)
+                             (swap! emitted-native-objects conj
+                                    {:component-id (:component-id component)
+                                     :obj-file (:obj-file res)
+                                     :function-count (:function-count res)
+                                     :def-count (:def-count res)
+                                     :object-sha256 (get-in res [:elf-record :object-sha256])}))
                            res))]
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
@@ -2017,10 +2302,15 @@
                                                       :status :accepted}
                                                elf-result
                                                (assoc :object-sha256 (get-in elf-result [:elf-record :object-sha256])
-                                                      :object-bytes (get-in elf-result [:elf-record :object-byte-count])))))
+                                                      :object-bytes (get-in elf-result [:elf-record :object-byte-count]))
+                                               native-elf-result
+                                               (assoc :object-sha256 (get-in native-elf-result [:elf-record :object-sha256])
+                                                      :object-bytes (get-in native-elf-result [:elf-record :object-byte-count])
+                                                      :function-count (:function-count native-elf-result)
+                                                      :def-count (:def-count native-elf-result)))))
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
-                     (recur later retained-resolution))
+                     (recur later retained-resolution))))
                    (let [archive-res
                          (when archive-mode?
                            (emit-and-verify-native-runtime-and-archive!
@@ -2028,6 +2318,14 @@
                             (fn [next-stage]
                               (reset! stage next-stage)
                               (progress! {:component :runtime-abi
+                                          :stage next-stage :status :started}))))
+                         native-archive-res
+                         (when native-archive-mode?
+                           (emit-and-verify-native-datum-archive!
+                            @b3-native-plan* @emitted-native-objects effective-emit-dir
+                            (fn [next-stage]
+                              (reset! stage next-stage)
+                              (progress! {:component :native-datum-runtime
                                           :stage next-stage :status :started}))))]
                      (cond-> {:status :scoped-pass}
                        @last-meta-result
@@ -2041,7 +2339,9 @@
                                  :acyclic (get-in r [:dependency-graph :acyclic])
                                  :module-order (:module-order r)}))
                        archive-res
-                       (assoc :native-archive archive-res)))))))))
+                       (assoc :native-archive archive-res)
+                       native-archive-res
+                       (assoc :native-datum-archive native-archive-res)))))))))
            (catch OutOfMemoryError exception
              (classify-failure @current @stage exception))
            (catch StackOverflowError exception
@@ -2185,7 +2485,7 @@
 (defn parse-arguments
   "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, --cache-dir <dir>, --emit-dir <dir>, and --through <stage>."
   [arguments]
-  (let [valid-through (set (map name through-order))]
+  (let [valid-through (into (set (map name through-order)) ["native-elf" "native-archive"])]
     (loop [remaining (vec arguments)
            mode :observe
            components []
@@ -2223,7 +2523,7 @@
           (let [raw (second remaining)
                 normalized (when (string? raw) (str/replace raw #"^:" ""))]
             (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
-              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, elf, meta, or archive"
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, elf, meta, archive, native-elf, or native-archive"
                               {:arguments arguments :value raw})))
             (recur (subvec remaining 2) mode components cache-dir (keyword normalized) emit-dir))
 

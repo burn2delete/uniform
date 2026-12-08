@@ -33,6 +33,10 @@
          (probe/parse-arguments ["--through" "meta"])))
   (is (= {:mode :observe :components nil :through :archive}
          (probe/parse-arguments ["--through" ":archive"])))
+  (is (= {:mode :observe :components nil :through :native-elf :emit-dir "/tmp/elf-out"}
+         (probe/parse-arguments ["--through" "native-elf" "--emit-dir" "/tmp/elf-out"])))
+  (is (= {:mode :observe :components nil :through :native-archive}
+         (probe/parse-arguments ["--through" ":native-archive"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
                         (probe/parse-arguments ["--component"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
