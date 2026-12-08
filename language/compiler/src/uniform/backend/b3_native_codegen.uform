@@ -1,4 +1,4 @@
-; B3 executable native LLVM IR codegen and verification for scalar Core/MIR.
+; B3 executable native LLVM IR codegen and verification for scalar & datum Core/MIR.
 ; Pure Uniform/Stage2 backend module (zero C/Python host shims).
 (ns uniform.backend.b3-native-codegen
   (:profile :meta)
@@ -10,7 +10,11 @@
              b3-build-executable-runtime-llvm-module
              b3-verify-executable-runtime-llvm-module
              b3-lower-native-scalar-module
-             b3-verify-native-scalar-module]))
+             b3-verify-native-scalar-module
+             b3-build-datum-runtime-llvm-module
+             b3-verify-datum-runtime-llvm-module
+             b3-lower-native-datum-module
+             b3-verify-native-datum-module]))
 
 (defn b3-native-codegen-policy []
   {:artifact :uniform/b3-native-codegen-policy
@@ -917,6 +921,2630 @@
                         :rule "B3-MANIFEST"
                         :reason :incomplete-or-invalid-scalar-llvm-module}]}))
     {:artifact :uniform/b3-native-scalar-llvm-verification
+     :status :rejected
+     :diagnostics [{:diagnostic-id "B1-INPUT"
+                    :rule "B1-INPUT"
+                    :reason :untrusted-or-mismatched-core-or-opt-mir}]}))
+
+
+;; ============================================================================
+;; Milestone 5B: Tagged CompilerDatum Native Heap, Strings, Collections & IO
+;; ============================================================================
+
+(defn b3-dt-concat-vecs [vecs]
+  (let [nv (count vecs)]
+    (loop [vi 0 out []]
+      (if (= vi nv)
+        out
+        (let [v (nth vecs vi)
+              ne (count v)]
+          (recur (+ vi 1)
+                 (loop [ei 0 acc out]
+                   (if (= ei ne)
+                     acc
+                     (recur (+ ei 1) (conj acc (nth v ei)))))))))))
+
+(defn b3-dt-rt-header-ir [triple layout]
+  ["; Uniform M5B tagged CompilerDatum heap runtime module (zero C sources)"
+   "source_filename = \"uniform:uniform.runtime.native.datum\""
+   (str "target datalayout = \"" layout "\"")
+   (str "target triple = \"" triple "\"")
+   ""
+   "; %UniformDatum = { i64 tag, i64 val_or_len, ptr data_ptr, i64 aux }"
+   "; Tags: 0=NIL 1=BOOL 2=INT 3=KEYWORD 4=SYMBOL 5=STRING 6=VECTOR 7=MAP 8=SET 9=LIST 10=CAP_GRANT"
+   "%UniformDatum = type { i64, i64, ptr, i64 }"
+   "%UniformCapPrefix = type { i64, ptr }"
+   ""
+   "declare ptr @malloc(i64)"
+   "declare ptr @memcpy(ptr, ptr, i64)"
+   "declare i32 @memcmp(ptr, ptr, i64)"
+   "declare i64 @write(i32, ptr, i64)"
+   "declare i32 @open(ptr, i32, ...)"
+   "declare i64 @read(i32, ptr, i64)"
+   "declare i32 @close(i32)"
+   "declare void @exit(i32) noreturn"
+   "declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)"
+   "declare {i64, i1} @llvm.ssub.with.overflow.i64(i64, i64)"
+   "declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)"
+   ""
+   "@.str.trap.overflow = private unnamed_addr constant [24 x i8] c\"UNIFORM_TRAP: OVERFLOW\\0A\\00\""
+   "@.str.trap.divzero = private unnamed_addr constant [23 x i8] c\"UNIFORM_TRAP: DIVZERO\\0A\\00\""
+   "@.str.trap.bounds = private unnamed_addr constant [22 x i8] c\"UNIFORM_TRAP: BOUNDS\\0A\\00\""
+   "@.str.trap.capability = private unnamed_addr constant [26 x i8] c\"UNIFORM_TRAP: CAPABILITY\\0A\\00\""
+   "@.str.trap.type = private unnamed_addr constant [20 x i8] c\"UNIFORM_TRAP: TYPE\\0A\\00\""
+   ""
+   "@.str.lit.nil = private unnamed_addr constant [4 x i8] c\"nil\\00\""
+   "@.str.lit.true = private unnamed_addr constant [5 x i8] c\"true\\00\""
+   "@.str.lit.false = private unnamed_addr constant [6 x i8] c\"false\\00\""
+   "@.str.lit.cap = private unnamed_addr constant [34 x i8] c\"#uniform/cap-grant {:op :fs/read}\\00\""
+   "@.str.lit.empty = private unnamed_addr constant [1 x i8] c\"\\00\""
+   "@.str.ch.colon = private unnamed_addr constant [2 x i8] c\":\\00\""
+   "@.str.ch.quote = private unnamed_addr constant [2 x i8] c\"\\22\\00\""
+   "@.str.ch.esc_q = private unnamed_addr constant [3 x i8] c\"\\5C\\22\\00\""
+   "@.str.ch.esc_bs = private unnamed_addr constant [3 x i8] c\"\\5C\\5C\\00\""
+   "@.str.ch.esc_nl = private unnamed_addr constant [3 x i8] c\"\\5Cn\\00\""
+   "@.str.ch.esc_cr = private unnamed_addr constant [3 x i8] c\"\\5Cr\\00\""
+   "@.str.ch.esc_tab = private unnamed_addr constant [3 x i8] c\"\\5Ct\\00\""
+   "@.str.ch.lbr = private unnamed_addr constant [2 x i8] c\"[\\00\""
+   "@.str.ch.rbr = private unnamed_addr constant [2 x i8] c\"]\\00\""
+   "@.str.ch.lcur = private unnamed_addr constant [2 x i8] c\"{\\00\""
+   "@.str.ch.rcur = private unnamed_addr constant [2 x i8] c\"}\\00\""
+   "@.str.ch.setopen = private unnamed_addr constant [3 x i8] c\"#{\\00\""
+   "@.str.ch.lparen = private unnamed_addr constant [2 x i8] c\"(\\00\""
+   "@.str.ch.rparen = private unnamed_addr constant [2 x i8] c\")\\00\""
+   "@.str.ch.space = private unnamed_addr constant [2 x i8] c\" \\00\""
+   "@.str.ch.nl = private unnamed_addr constant [2 x i8] c\"\\0A\\00\""
+   ""
+   "@.str.kind.nil = private unnamed_addr constant [4 x i8] c\"nil\\00\""
+   "@.str.kind.boolean = private unnamed_addr constant [8 x i8] c\"boolean\\00\""
+   "@.str.kind.integer = private unnamed_addr constant [8 x i8] c\"integer\\00\""
+   "@.str.kind.keyword = private unnamed_addr constant [8 x i8] c\"keyword\\00\""
+   "@.str.kind.symbol = private unnamed_addr constant [7 x i8] c\"symbol\\00\""
+   "@.str.kind.string = private unnamed_addr constant [7 x i8] c\"string\\00\""
+   "@.str.kind.vector = private unnamed_addr constant [7 x i8] c\"vector\\00\""
+   "@.str.kind.map = private unnamed_addr constant [4 x i8] c\"map\\00\""
+   "@.str.kind.set = private unnamed_addr constant [4 x i8] c\"set\\00\""
+   "@.str.kind.list = private unnamed_addr constant [5 x i8] c\"list\\00\""
+   "@.str.kind.cap = private unnamed_addr constant [11 x i8] c\"capability\\00\""
+   ""])
+
+(defn b3-dt-rt-alloc-ir []
+  ["define ccc void @uniform_rt_trap_overflow(i64 %site) noreturn {"
+   "entry:"
+   "  %p = getelementptr inbounds [24 x i8], ptr @.str.trap.overflow, i64 0, i64 0"
+   "  %w = call i64 @write(i32 2, ptr %p, i64 23)"
+   "  call void @exit(i32 71)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc void @uniform_rt_trap_divzero(i64 %site) noreturn {"
+   "entry:"
+   "  %p = getelementptr inbounds [23 x i8], ptr @.str.trap.divzero, i64 0, i64 0"
+   "  %w = call i64 @write(i32 2, ptr %p, i64 22)"
+   "  call void @exit(i32 72)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc void @uniform_rt_trap_bounds(i64 %site) noreturn {"
+   "entry:"
+   "  %p = getelementptr inbounds [22 x i8], ptr @.str.trap.bounds, i64 0, i64 0"
+   "  %w = call i64 @write(i32 2, ptr %p, i64 21)"
+   "  call void @exit(i32 73)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc void @uniform_rt_trap_capability(i64 %site) noreturn {"
+   "entry:"
+   "  %p = getelementptr inbounds [26 x i8], ptr @.str.trap.capability, i64 0, i64 0"
+   "  %w = call i64 @write(i32 2, ptr %p, i64 25)"
+   "  call void @exit(i32 74)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc void @uniform_rt_trap_type(i64 %site) noreturn {"
+   "entry:"
+   "  %p = getelementptr inbounds [20 x i8], ptr @.str.trap.type, i64 0, i64 0"
+   "  %w = call i64 @write(i32 2, ptr %p, i64 19)"
+   "  call void @exit(i32 75)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_alloc_cell(i64 %tag, i64 %val, ptr %dp, i64 %aux) {"
+   "entry:"
+   "  %p = call ptr @malloc(i64 32)"
+   "  %isnull = icmp eq ptr %p, null"
+   "  br i1 %isnull, label %oom, label %ok"
+   "oom:"
+   "  call ccc void @uniform_rt_trap_bounds(i64 0)"
+   "  unreachable"
+   "ok:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %p, i32 0, i32 0"
+   "  store i64 %tag, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %p, i32 0, i32 1"
+   "  store i64 %val, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %p, i32 0, i32 2"
+   "  store ptr %dp, ptr %f2, align 8"
+   "  %f3 = getelementptr inbounds %UniformDatum, ptr %p, i32 0, i32 3"
+   "  store i64 %aux, ptr %f3, align 8"
+   "  ret ptr %p"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_copy_bytes(ptr %src, i64 %len) {"
+   "entry:"
+   "  %empty = icmp sle i64 %len, 0"
+   "  br i1 %empty, label %ret_null, label %alloc"
+   "ret_null:"
+   "  ret ptr null"
+   "alloc:"
+   "  %dst = call ptr @malloc(i64 %len)"
+   "  %isnull = icmp eq ptr %dst, null"
+   "  br i1 %isnull, label %oom, label %copy"
+   "oom:"
+   "  call ccc void @uniform_rt_trap_bounds(i64 1)"
+   "  unreachable"
+   "copy:"
+   "  %m = call ptr @memcpy(ptr %dst, ptr %src, i64 %len)"
+   "  ret ptr %dst"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_alloc_ptr_array(i64 %n) {"
+   "entry:"
+   "  %empty = icmp sle i64 %n, 0"
+   "  br i1 %empty, label %ret_null, label %alloc"
+   "ret_null:"
+   "  ret ptr null"
+   "alloc:"
+   "  %bytes = mul i64 %n, 8"
+   "  %arr = call ptr @malloc(i64 %bytes)"
+   "  %isnull = icmp eq ptr %arr, null"
+   "  br i1 %isnull, label %oom, label %ok"
+   "oom:"
+   "  call ccc void @uniform_rt_trap_bounds(i64 2)"
+   "  unreachable"
+   "ok:"
+   "  ret ptr %arr"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_nil() {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 0, i64 0, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_bool(i64 %b) {"
+   "entry:"
+   "  %nz = icmp ne i64 %b, 0"
+   "  %v = zext i1 %nz to i64"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 1, i64 %v, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_int(i64 %n) {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 2, i64 %n, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_keyword(ptr %bytes, i64 %len) {"
+   "entry:"
+   "  %cp = call ccc ptr @uniform_rt_copy_bytes(ptr %bytes, i64 %len)"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 3, i64 %len, ptr %cp, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_symbol(ptr %bytes, i64 %len) {"
+   "entry:"
+   "  %cp = call ccc ptr @uniform_rt_copy_bytes(ptr %bytes, i64 %len)"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 4, i64 %len, ptr %cp, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_string(ptr %bytes, i64 %len) {"
+   "entry:"
+   "  %cp = call ccc ptr @uniform_rt_copy_bytes(ptr %bytes, i64 %len)"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 5, i64 %len, ptr %cp, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_vec_empty() {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 6, i64 0, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_empty() {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 7, i64 0, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_set_empty() {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 8, i64 0, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_list_empty() {"
+   "entry:"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 9, i64 0, ptr null, i64 0)"
+   "  ret ptr %c"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_cap_fs_read_grant(ptr %prefix, i64 %len) {"
+   "entry:"
+   "  %cp = call ccc ptr @uniform_rt_copy_bytes(ptr %prefix, i64 %len)"
+   "  %desc = call ptr @malloc(i64 16)"
+   "  %isnull = icmp eq ptr %desc, null"
+   "  br i1 %isnull, label %oom, label %ok"
+   "oom:"
+   "  call ccc void @uniform_rt_trap_bounds(i64 3)"
+   "  unreachable"
+   "ok:"
+   "  %dl = getelementptr inbounds %UniformCapPrefix, ptr %desc, i32 0, i32 0"
+   "  store i64 %len, ptr %dl, align 8"
+   "  %dp = getelementptr inbounds %UniformCapPrefix, ptr %desc, i32 0, i32 1"
+   "  store ptr %cp, ptr %dp, align 8"
+   "  %c = call ccc ptr @uniform_rt_alloc_cell(i64 10, i64 1, ptr %desc, i64 6146927106557239553)"
+   "  ret ptr %c"
+   "}"
+   ""])
+
+(defn b3-dt-rt-pred-arith-ir []
+  ["define ccc i1 @uniform_rt_datum_truthy(ptr %d) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %ret_false, label %check_tag"
+   "check_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_nil = icmp eq i64 %tag, 0"
+   "  br i1 %is_nil, label %ret_false, label %check_bool"
+   "check_bool:"
+   "  %is_bool = icmp eq i64 %tag, 1"
+   "  br i1 %is_bool, label %read_bool, label %ret_true"
+   "read_bool:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 1"
+   "  %bval = load i64, ptr %f1, align 8"
+   "  %nz = icmp ne i64 %bval, 0"
+   "  ret i1 %nz"
+   "ret_false:"
+   "  ret i1 false"
+   "ret_true:"
+   "  ret i1 true"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_not(ptr %d) {"
+   "entry:"
+   "  %t = call ccc i1 @uniform_rt_datum_truthy(ptr %d)"
+   "  %f = xor i1 %t, true"
+   "  %fv = zext i1 %f to i64"
+   "  %r = call ccc ptr @uniform_rt_datum_bool(i64 %fv)"
+   "  ret ptr %r"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_is_tag(ptr %d, i64 %expected) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %on_null, label %read_tag"
+   "on_null:"
+   "  %eq0 = icmp eq i64 0, %expected"
+   "  %eq0_v = zext i1 %eq0 to i64"
+   "  %r0 = call ccc ptr @uniform_rt_datum_bool(i64 %eq0_v)"
+   "  ret ptr %r0"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %eq = icmp eq i64 %tag, %expected"
+   "  %eq_v = zext i1 %eq to i64"
+   "  %r1 = call ccc ptr @uniform_rt_datum_bool(i64 %eq_v)"
+   "  ret ptr %r1"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_nonneg_int(ptr %d) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %no, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_i = icmp eq i64 %tag, 2"
+   "  br i1 %is_i, label %val, label %no"
+   "val:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 1"
+   "  %v = load i64, ptr %f1, align 8"
+   "  %nn = icmp sge i64 %v, 0"
+   "  %nn_v = zext i1 %nn to i64"
+   "  %r = call ccc ptr @uniform_rt_datum_bool(i64 %nn_v)"
+   "  ret ptr %r"
+   "no:"
+   "  %rf = call ccc ptr @uniform_rt_datum_bool(i64 0)"
+   "  ret ptr %rf"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_kind(ptr %d) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %k_nil, label %read_tag"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  switch i64 %tag, label %k_nil ["
+   "    i64 0, label %k_nil"
+   "    i64 1, label %k_bool"
+   "    i64 2, label %k_int"
+   "    i64 3, label %k_kw"
+   "    i64 4, label %k_sym"
+   "    i64 5, label %k_str"
+   "    i64 6, label %k_vec"
+   "    i64 7, label %k_map"
+   "    i64 8, label %k_set"
+   "    i64 9, label %k_list"
+   "    i64 10, label %k_cap"
+   "  ]"
+   "k_nil:"
+   "  %p0 = getelementptr inbounds [4 x i8], ptr @.str.kind.nil, i64 0, i64 0"
+   "  %r0 = call ccc ptr @uniform_rt_datum_keyword(ptr %p0, i64 3)"
+   "  ret ptr %r0"
+   "k_bool:"
+   "  %p1 = getelementptr inbounds [8 x i8], ptr @.str.kind.boolean, i64 0, i64 0"
+   "  %r1 = call ccc ptr @uniform_rt_datum_keyword(ptr %p1, i64 7)"
+   "  ret ptr %r1"
+   "k_int:"
+   "  %p2 = getelementptr inbounds [8 x i8], ptr @.str.kind.integer, i64 0, i64 0"
+   "  %r2 = call ccc ptr @uniform_rt_datum_keyword(ptr %p2, i64 7)"
+   "  ret ptr %r2"
+   "k_kw:"
+   "  %p3 = getelementptr inbounds [8 x i8], ptr @.str.kind.keyword, i64 0, i64 0"
+   "  %r3 = call ccc ptr @uniform_rt_datum_keyword(ptr %p3, i64 7)"
+   "  ret ptr %r3"
+   "k_sym:"
+   "  %p4 = getelementptr inbounds [7 x i8], ptr @.str.kind.symbol, i64 0, i64 0"
+   "  %r4 = call ccc ptr @uniform_rt_datum_keyword(ptr %p4, i64 6)"
+   "  ret ptr %r4"
+   "k_str:"
+   "  %p5 = getelementptr inbounds [7 x i8], ptr @.str.kind.string, i64 0, i64 0"
+   "  %r5 = call ccc ptr @uniform_rt_datum_keyword(ptr %p5, i64 6)"
+   "  ret ptr %r5"
+   "k_vec:"
+   "  %p6 = getelementptr inbounds [7 x i8], ptr @.str.kind.vector, i64 0, i64 0"
+   "  %r6 = call ccc ptr @uniform_rt_datum_keyword(ptr %p6, i64 6)"
+   "  ret ptr %r6"
+   "k_map:"
+   "  %p7 = getelementptr inbounds [4 x i8], ptr @.str.kind.map, i64 0, i64 0"
+   "  %r7 = call ccc ptr @uniform_rt_datum_keyword(ptr %p7, i64 3)"
+   "  ret ptr %r7"
+   "k_set:"
+   "  %p8 = getelementptr inbounds [4 x i8], ptr @.str.kind.set, i64 0, i64 0"
+   "  %r8 = call ccc ptr @uniform_rt_datum_keyword(ptr %p8, i64 3)"
+   "  ret ptr %r8"
+   "k_list:"
+   "  %p9 = getelementptr inbounds [5 x i8], ptr @.str.kind.list, i64 0, i64 0"
+   "  %r9 = call ccc ptr @uniform_rt_datum_keyword(ptr %p9, i64 4)"
+   "  ret ptr %r9"
+   "k_cap:"
+   "  %p10 = getelementptr inbounds [11 x i8], ptr @.str.kind.cap, i64 0, i64 0"
+   "  %r10 = call ccc ptr @uniform_rt_datum_keyword(ptr %p10, i64 10)"
+   "  ret ptr %r10"
+   "}"
+   ""
+   "define ccc i64 @uniform_rt_require_int(ptr %d) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %bad, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_i = icmp eq i64 %tag, 2"
+   "  br i1 %is_i, label %ok, label %bad"
+   "bad:"
+   "  call ccc void @uniform_rt_trap_type(i64 0)"
+   "  unreachable"
+   "ok:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 1"
+   "  %v = load i64, ptr %f1, align 8"
+   "  ret i64 %v"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_add(ptr %a, ptr %b) {"
+   "entry:"
+   "  %av = call ccc i64 @uniform_rt_require_int(ptr %a)"
+   "  %bv = call ccc i64 @uniform_rt_require_int(ptr %b)"
+   "  %r = call {i64, i1} @llvm.sadd.with.overflow.i64(i64 %av, i64 %bv)"
+   "  %ov = extractvalue {i64, i1} %r, 1"
+   "  br i1 %ov, label %trap, label %ok"
+   "trap:"
+   "  call ccc void @uniform_rt_trap_overflow(i64 0)"
+   "  unreachable"
+   "ok:"
+   "  %s = extractvalue {i64, i1} %r, 0"
+   "  %res = call ccc ptr @uniform_rt_datum_int(i64 %s)"
+   "  ret ptr %res"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_sub(ptr %a, ptr %b) {"
+   "entry:"
+   "  %av = call ccc i64 @uniform_rt_require_int(ptr %a)"
+   "  %bv = call ccc i64 @uniform_rt_require_int(ptr %b)"
+   "  %r = call {i64, i1} @llvm.ssub.with.overflow.i64(i64 %av, i64 %bv)"
+   "  %ov = extractvalue {i64, i1} %r, 1"
+   "  br i1 %ov, label %trap, label %ok"
+   "trap:"
+   "  call ccc void @uniform_rt_trap_overflow(i64 1)"
+   "  unreachable"
+   "ok:"
+   "  %s = extractvalue {i64, i1} %r, 0"
+   "  %res = call ccc ptr @uniform_rt_datum_int(i64 %s)"
+   "  ret ptr %res"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_mul(ptr %a, ptr %b) {"
+   "entry:"
+   "  %av = call ccc i64 @uniform_rt_require_int(ptr %a)"
+   "  %bv = call ccc i64 @uniform_rt_require_int(ptr %b)"
+   "  %r = call {i64, i1} @llvm.smul.with.overflow.i64(i64 %av, i64 %bv)"
+   "  %ov = extractvalue {i64, i1} %r, 1"
+   "  br i1 %ov, label %trap, label %ok"
+   "trap:"
+   "  call ccc void @uniform_rt_trap_overflow(i64 2)"
+   "  unreachable"
+   "ok:"
+   "  %s = extractvalue {i64, i1} %r, 0"
+   "  %res = call ccc ptr @uniform_rt_datum_int(i64 %s)"
+   "  ret ptr %res"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_quot(ptr %a, ptr %b, i64 %nonneg) {"
+   "entry:"
+   "  %av = call ccc i64 @uniform_rt_require_int(ptr %a)"
+   "  %bv = call ccc i64 @uniform_rt_require_int(ptr %b)"
+   "  %dz = icmp eq i64 %bv, 0"
+   "  br i1 %dz, label %trap_dz, label %chk_nn"
+   "trap_dz:"
+   "  call ccc void @uniform_rt_trap_divzero(i64 0)"
+   "  unreachable"
+   "chk_nn:"
+   "  %is_nn = icmp ne i64 %nonneg, 0"
+   "  br i1 %is_nn, label %do_nn, label %do_ov"
+   "do_nn:"
+   "  %na = icmp slt i64 %av, 0"
+   "  %nb = icmp slt i64 %bv, 0"
+   "  %bad = or i1 %na, %nb"
+   "  br i1 %bad, label %trap_dz, label %ok"
+   "do_ov:"
+   "  %min = icmp eq i64 %av, -9223372036854775808"
+   "  %m1 = icmp eq i64 %bv, -1"
+   "  %ov = and i1 %min, %m1"
+   "  br i1 %ov, label %trap_ov, label %ok"
+   "trap_ov:"
+   "  call ccc void @uniform_rt_trap_overflow(i64 3)"
+   "  unreachable"
+   "ok:"
+   "  %q = sdiv i64 %av, %bv"
+   "  %res = call ccc ptr @uniform_rt_datum_int(i64 %q)"
+   "  ret ptr %res"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_cmp(ptr %a, ptr %b, i64 %op) {"
+   "entry:"
+   "  %av = call ccc i64 @uniform_rt_require_int(ptr %a)"
+   "  %bv = call ccc i64 @uniform_rt_require_int(ptr %b)"
+   "  %is_lt = icmp eq i64 %op, 0"
+   "  br i1 %is_lt, label %do_lt, label %chk1"
+   "do_lt:"
+   "  %c0 = icmp slt i64 %av, %bv"
+   "  br label %done"
+   "chk1:"
+   "  %is_le = icmp eq i64 %op, 1"
+   "  br i1 %is_le, label %do_le, label %chk2"
+   "do_le:"
+   "  %c1 = icmp sle i64 %av, %bv"
+   "  br label %done"
+   "chk2:"
+   "  %is_gt = icmp eq i64 %op, 2"
+   "  br i1 %is_gt, label %do_gt, label %do_ge"
+   "do_gt:"
+   "  %c2 = icmp sgt i64 %av, %bv"
+   "  br label %done"
+   "do_ge:"
+   "  %c3 = icmp sge i64 %av, %bv"
+   "  br label %done"
+   "done:"
+   "  %res_i1 = phi i1 [ %c0, %do_lt ], [ %c1, %do_le ], [ %c2, %do_gt ], [ %c3, %do_ge ]"
+   "  %res_i64 = zext i1 %res_i1 to i64"
+   "  %d = call ccc ptr @uniform_rt_datum_bool(i64 %res_i64)"
+   "  ret ptr %d"
+   "}"
+   ""])
+
+(defn b3-dt-rt-eq-coll-ir []
+  ["define ccc i64 @uniform_rt_datum_equal(ptr %a, ptr %b) {"
+   "entry:"
+   "  %same_ptr = icmp eq ptr %a, %b"
+   "  br i1 %same_ptr, label %ret_one, label %chk_null"
+   "chk_null:"
+   "  %na = icmp eq ptr %a, null"
+   "  %nb = icmp eq ptr %b, null"
+   "  %any_null = or i1 %na, %nb"
+   "  br i1 %any_null, label %null_case, label %cmp_tags"
+   "null_case:"
+   "  %ta_n = select i1 %na, i64 0, i64 1"
+   "  %tb_n = select i1 %nb, i64 0, i64 1"
+   "  %other = select i1 %na, ptr %b, ptr %a"
+   "  %of0 = getelementptr inbounds %UniformDatum, ptr %other, i32 0, i32 0"
+   "  %otag = load i64, ptr %of0, align 8"
+   "  %is_nil = icmp eq i64 %otag, 0"
+   "  %rn = zext i1 %is_nil to i64"
+   "  ret i64 %rn"
+   "cmp_tags:"
+   "  %fa0 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 0"
+   "  %ta = load i64, ptr %fa0, align 8"
+   "  %fb0 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 0"
+   "  %tb = load i64, ptr %fb0, align 8"
+   "  %teq = icmp eq i64 %ta, %tb"
+   "  br i1 %teq, label %dispatch, label %ret_zero"
+   "dispatch:"
+   "  %fa1 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 1"
+   "  %va = load i64, ptr %fa1, align 8"
+   "  %fb1 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 1"
+   "  %vb = load i64, ptr %fb1, align 8"
+   "  switch i64 %ta, label %ret_zero ["
+   "    i64 0, label %ret_one"
+   "    i64 1, label %cmp_val"
+   "    i64 2, label %cmp_val"
+   "    i64 3, label %cmp_bytes"
+   "    i64 4, label %cmp_bytes"
+   "    i64 5, label %cmp_bytes"
+   "    i64 6, label %cmp_seq"
+   "    i64 9, label %cmp_seq"
+   "    i64 7, label %cmp_map"
+   "    i64 8, label %cmp_set"
+   "  ]"
+   "cmp_val:"
+   "  %veq = icmp eq i64 %va, %vb"
+   "  %rv = zext i1 %veq to i64"
+   "  ret i64 %rv"
+   "cmp_bytes:"
+   "  %leq = icmp eq i64 %va, %vb"
+   "  br i1 %leq, label %bytes_nonzero, label %ret_zero"
+   "bytes_nonzero:"
+   "  %zlen = icmp eq i64 %va, 0"
+   "  br i1 %zlen, label %ret_one, label %do_memcmp"
+   "do_memcmp:"
+   "  %fa2 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 2"
+   "  %pa = load ptr, ptr %fa2, align 8"
+   "  %fb2 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 2"
+   "  %pb = load ptr, ptr %fb2, align 8"
+   "  %mc = call i32 @memcmp(ptr %pa, ptr %pb, i64 %va)"
+   "  %mz = icmp eq i32 %mc, 0"
+   "  %rm = zext i1 %mz to i64"
+   "  ret i64 %rm"
+   "cmp_seq:"
+   "  %sleq = icmp eq i64 %va, %vb"
+   "  br i1 %sleq, label %seq_setup, label %ret_zero"
+   "seq_setup:"
+   "  %sa2 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 2"
+   "  %spa = load ptr, ptr %sa2, align 8"
+   "  %sb2 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 2"
+   "  %spb = load ptr, ptr %sb2, align 8"
+   "  br label %seq_loop"
+   "seq_loop:"
+   "  %si = phi i64 [ 0, %seq_setup ], [ %si_next, %seq_next ]"
+   "  %sdone = icmp eq i64 %si, %va"
+   "  br i1 %sdone, label %ret_one, label %seq_step"
+   "seq_step:"
+   "  %ap_i = getelementptr ptr, ptr %spa, i64 %si"
+   "  %bp_i = getelementptr ptr, ptr %spb, i64 %si"
+   "  %ae = load ptr, ptr %ap_i, align 8"
+   "  %be = load ptr, ptr %bp_i, align 8"
+   "  %ee = call ccc i64 @uniform_rt_datum_equal(ptr %ae, ptr %be)"
+   "  %eok = icmp ne i64 %ee, 0"
+   "  br i1 %eok, label %seq_next, label %ret_zero"
+   "seq_next:"
+   "  %si_next = add i64 %si, 1"
+   "  br label %seq_loop"
+   "cmp_map:"
+   "  %mleq = icmp eq i64 %va, %vb"
+   "  br i1 %mleq, label %map_setup, label %ret_zero"
+   "map_setup:"
+   "  %ma2 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 2"
+   "  %mpa = load ptr, ptr %ma2, align 8"
+   "  %mb2 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 2"
+   "  %mpb = load ptr, ptr %mb2, align 8"
+   "  br label %map_outer"
+   "map_outer:"
+   "  %mi = phi i64 [ 0, %map_setup ], [ %mi_next, %map_next_outer ]"
+   "  %mdone = icmp eq i64 %mi, %va"
+   "  br i1 %mdone, label %ret_one, label %map_load_a"
+   "map_load_a:"
+   "  %k_a_idx = mul i64 %mi, 2"
+   "  %v_a_idx = add i64 %k_a_idx, 1"
+   "  %ka_p = getelementptr ptr, ptr %mpa, i64 %k_a_idx"
+   "  %va_p = getelementptr ptr, ptr %mpa, i64 %v_a_idx"
+   "  %ka = load ptr, ptr %ka_p, align 8"
+   "  %vala = load ptr, ptr %va_p, align 8"
+   "  br label %map_inner"
+   "map_inner:"
+   "  %mj = phi i64 [ 0, %map_load_a ], [ %mj_next, %map_next_inner ]"
+   "  %mj_done = icmp eq i64 %mj, %vb"
+   "  br i1 %mj_done, label %ret_zero, label %map_cmp_key"
+   "map_cmp_key:"
+   "  %k_b_idx = mul i64 %mj, 2"
+   "  %kb_p = getelementptr ptr, ptr %mpb, i64 %k_b_idx"
+   "  %kb = load ptr, ptr %kb_p, align 8"
+   "  %keq = call ccc i64 @uniform_rt_datum_equal(ptr %ka, ptr %kb)"
+   "  %kmatch = icmp ne i64 %keq, 0"
+   "  br i1 %kmatch, label %map_cmp_val, label %map_next_inner"
+   "map_cmp_val:"
+   "  %v_b_idx = add i64 %k_b_idx, 1"
+   "  %vb_p = getelementptr ptr, ptr %mpb, i64 %v_b_idx"
+   "  %valb = load ptr, ptr %vb_p, align 8"
+   "  %veq_m = call ccc i64 @uniform_rt_datum_equal(ptr %vala, ptr %valb)"
+   "  %vmatch = icmp ne i64 %veq_m, 0"
+   "  br i1 %vmatch, label %map_next_outer, label %ret_zero"
+   "map_next_inner:"
+   "  %mj_next = add i64 %mj, 1"
+   "  br label %map_inner"
+   "map_next_outer:"
+   "  %mi_next = add i64 %mi, 1"
+   "  br label %map_outer"
+   "cmp_set:"
+   "  %tleq = icmp eq i64 %va, %vb"
+   "  br i1 %tleq, label %set_setup, label %ret_zero"
+   "set_setup:"
+   "  %ta2 = getelementptr inbounds %UniformDatum, ptr %a, i32 0, i32 2"
+   "  %tpa = load ptr, ptr %ta2, align 8"
+   "  %tb2 = getelementptr inbounds %UniformDatum, ptr %b, i32 0, i32 2"
+   "  %tpb = load ptr, ptr %tb2, align 8"
+   "  br label %set_outer"
+   "set_outer:"
+   "  %ti = phi i64 [ 0, %set_setup ], [ %ti_next, %set_next_outer ]"
+   "  %tdone = icmp eq i64 %ti, %va"
+   "  br i1 %tdone, label %ret_one, label %set_load_a"
+   "set_load_a:"
+   "  %tea_p = getelementptr ptr, ptr %tpa, i64 %ti"
+   "  %tea = load ptr, ptr %tea_p, align 8"
+   "  br label %set_inner"
+   "set_inner:"
+   "  %tj = phi i64 [ 0, %set_load_a ], [ %tj_next, %set_next_inner ]"
+   "  %tj_done = icmp eq i64 %tj, %vb"
+   "  br i1 %tj_done, label %ret_zero, label %set_cmp"
+   "set_cmp:"
+   "  %teb_p = getelementptr ptr, ptr %tpb, i64 %tj"
+   "  %teb = load ptr, ptr %teb_p, align 8"
+   "  %teeq = call ccc i64 @uniform_rt_datum_equal(ptr %tea, ptr %teb)"
+   "  %tematch = icmp ne i64 %teeq, 0"
+   "  br i1 %tematch, label %set_next_outer, label %set_next_inner"
+   "set_next_inner:"
+   "  %tj_next = add i64 %tj, 1"
+   "  br label %set_inner"
+   "set_next_outer:"
+   "  %ti_next = add i64 %ti, 1"
+   "  br label %set_outer"
+   "ret_one:"
+   "  ret i64 1"
+   "ret_zero:"
+   "  ret i64 0"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_eq(ptr %a, ptr %b) {"
+   "entry:"
+   "  %e = call ccc i64 @uniform_rt_datum_equal(ptr %a, ptr %b)"
+   "  %d = call ccc ptr @uniform_rt_datum_bool(i64 %e)"
+   "  ret ptr %d"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_neq(ptr %a, ptr %b) {"
+   "entry:"
+   "  %e = call ccc i64 @uniform_rt_datum_equal(ptr %a, ptr %b)"
+   "  %z = icmp eq i64 %e, 0"
+   "  %zv = zext i1 %z to i64"
+   "  %d = call ccc ptr @uniform_rt_datum_bool(i64 %zv)"
+   "  ret ptr %d"
+   "}"
+   ""
+   "define ccc i64 @uniform_rt_coll_raw_len(ptr %c) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %z, label %read_tag"
+   "z:"
+   "  ret i64 0"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_nil = icmp eq i64 %tag, 0"
+   "  br i1 %is_nil, label %z, label %chk_coll"
+   "chk_coll:"
+   "  %is_c = icmp uge i64 %tag, 5"
+   "  %is_c2 = icmp ule i64 %tag, 9"
+   "  %ok = and i1 %is_c, %is_c2"
+   "  br i1 %ok, label %len, label %bad"
+   "bad:"
+   "  call ccc void @uniform_rt_trap_type(i64 1)"
+   "  unreachable"
+   "len:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %v = load i64, ptr %f1, align 8"
+   "  ret i64 %v"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_count(ptr %c) {"
+   "entry:"
+   "  %l = call ccc i64 @uniform_rt_coll_raw_len(ptr %c)"
+   "  %r = call ccc ptr @uniform_rt_datum_int(i64 %l)"
+   "  ret ptr %r"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_nonempty(ptr %c) {"
+   "entry:"
+   "  %l = call ccc i64 @uniform_rt_coll_raw_len(ptr %c)"
+   "  %pos = icmp sgt i64 %l, 0"
+   "  %pv = zext i1 %pos to i64"
+   "  %r = call ccc ptr @uniform_rt_datum_bool(i64 %pv)"
+   "  ret ptr %r"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_empty(ptr %c) {"
+   "entry:"
+   "  %l = call ccc i64 @uniform_rt_coll_raw_len(ptr %c)"
+   "  %z = icmp eq i64 %l, 0"
+   "  %zv = zext i1 %z to i64"
+   "  %r = call ccc ptr @uniform_rt_datum_bool(i64 %zv)"
+   "  ret ptr %r"
+   "}"
+   ""
+   "define ccc i64 @uniform_rt_set_contains_raw(ptr %s, ptr %elem) {"
+   "entry:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %s, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %s, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  br label %loop"
+   "loop:"
+   "  %i = phi i64 [ 0, %entry ], [ %inext, %next ]"
+   "  %done = icmp eq i64 %i, %n"
+   "  br i1 %done, label %not_found, label %step"
+   "step:"
+   "  %ep = getelementptr ptr, ptr %arr, i64 %i"
+   "  %cur = load ptr, ptr %ep, align 8"
+   "  %eq = call ccc i64 @uniform_rt_datum_equal(ptr %cur, ptr %elem)"
+   "  %hit = icmp ne i64 %eq, 0"
+   "  br i1 %hit, label %found, label %next"
+   "next:"
+   "  %inext = add i64 %i, 1"
+   "  br label %loop"
+   "found:"
+   "  ret i64 %i"
+   "not_found:"
+   "  ret i64 -1"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_conj(ptr %c, ptr %elem) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %conj_nil, label %read_tag"
+   "conj_nil:"
+   "  %a0 = call ccc ptr @uniform_rt_alloc_ptr_array(i64 1)"
+   "  store ptr %elem, ptr %a0, align 8"
+   "  %r0 = call ccc ptr @uniform_rt_alloc_cell(i64 9, i64 1, ptr %a0, i64 0)"
+   "  ret ptr %r0"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %is_nil = icmp eq i64 %tag, 0"
+   "  br i1 %is_nil, label %conj_nil, label %chk_vec"
+   "chk_vec:"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  br i1 %is_v, label %append_seq, label %chk_set"
+   "chk_set:"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  br i1 %is_s, label %do_set, label %chk_list"
+   "do_set:"
+   "  %idx = call ccc i64 @uniform_rt_set_contains_raw(ptr %c, ptr %elem)"
+   "  %already = icmp sge i64 %idx, 0"
+   "  br i1 %already, label %ret_same, label %append_seq"
+   "ret_same:"
+   "  ret ptr %c"
+   "append_seq:"
+   "  %n1 = add i64 %n, 1"
+   "  %narr = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %n1)"
+   "  %has_old = icmp sgt i64 %n, 0"
+   "  br i1 %has_old, label %copy_old, label %store_end"
+   "copy_old:"
+   "  %ob = mul i64 %n, 8"
+   "  %mc = call ptr @memcpy(ptr %narr, ptr %arr, i64 %ob)"
+   "  br label %store_end"
+   "store_end:"
+   "  %endp = getelementptr ptr, ptr %narr, i64 %n"
+   "  store ptr %elem, ptr %endp, align 8"
+   "  %rv = call ccc ptr @uniform_rt_alloc_cell(i64 %tag, i64 %n1, ptr %narr, i64 0)"
+   "  ret ptr %rv"
+   "chk_list:"
+   "  %is_l = icmp eq i64 %tag, 9"
+   "  br i1 %is_l, label %prepend_list, label %bad"
+   "prepend_list:"
+   "  %ln1 = add i64 %n, 1"
+   "  %larr = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %ln1)"
+   "  store ptr %elem, ptr %larr, align 8"
+   "  %lhas = icmp sgt i64 %n, 0"
+   "  br i1 %lhas, label %lcopy, label %lret"
+   "lcopy:"
+   "  %lrest = getelementptr ptr, ptr %larr, i64 1"
+   "  %lob = mul i64 %n, 8"
+   "  %lmc = call ptr @memcpy(ptr %lrest, ptr %arr, i64 %lob)"
+   "  br label %lret"
+   "lret:"
+   "  %rl = call ccc ptr @uniform_rt_alloc_cell(i64 9, i64 %ln1, ptr %larr, i64 0)"
+   "  ret ptr %rl"
+   "bad:"
+   "  call ccc void @uniform_rt_trap_type(i64 2)"
+   "  unreachable"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_nth(ptr %c, ptr %idx_d) {"
+   "entry:"
+   "  %idx = call ccc i64 @uniform_rt_require_int(ptr %idx_d)"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %oob, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  %is_l = icmp eq i64 %tag, 9"
+   "  %ok_t = or i1 %is_v, %is_l"
+   "  br i1 %ok_t, label %chk_bounds, label %oob"
+   "chk_bounds:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %lt0 = icmp slt i64 %idx, 0"
+   "  %ge = icmp sge i64 %idx, %n"
+   "  %bad = or i1 %lt0, %ge"
+   "  br i1 %bad, label %oob, label %ok"
+   "oob:"
+   "  call ccc void @uniform_rt_trap_bounds(i64 %idx)"
+   "  unreachable"
+   "ok:"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %ep = getelementptr ptr, ptr %arr, i64 %idx"
+   "  %e = load ptr, ptr %ep, align 8"
+   "  ret ptr %e"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_first(ptr %c) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %ret_nil, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  %is_l = icmp eq i64 %tag, 9"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  %ok1 = or i1 %is_v, %is_l"
+   "  %ok2 = or i1 %ok1, %is_s"
+   "  %nonemp = icmp sgt i64 %n, 0"
+   "  %take = and i1 %ok2, %nonemp"
+   "  br i1 %take, label %load0, label %ret_nil"
+   "load0:"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %e0 = load ptr, ptr %arr, align 8"
+   "  ret ptr %e0"
+   "ret_nil:"
+   "  %rn = call ccc ptr @uniform_rt_datum_nil()"
+   "  ret ptr %rn"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_rest(ptr %c) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %ret_empty, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %gt1 = icmp sgt i64 %n, 1"
+   "  br i1 %gt1, label %slice, label %ret_empty"
+   "slice:"
+   "  %n1 = sub i64 %n, 1"
+   "  %narr = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %n1)"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %src1 = getelementptr ptr, ptr %arr, i64 1"
+   "  %bytes = mul i64 %n1, 8"
+   "  %mc = call ptr @memcpy(ptr %narr, ptr %src1, i64 %bytes)"
+   "  %rl = call ccc ptr @uniform_rt_alloc_cell(i64 9, i64 %n1, ptr %narr, i64 0)"
+   "  ret ptr %rl"
+   "ret_empty:"
+   "  %re = call ccc ptr @uniform_rt_datum_list_empty()"
+   "  ret ptr %re"
+   "}"
+   ""
+   "define ccc i64 @uniform_rt_map_lookup_idx(ptr %m, ptr %k) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %m, null"
+   "  br i1 %isnull, label %not_found, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_m = icmp eq i64 %tag, 7"
+   "  br i1 %is_m, label %setup, label %not_found"
+   "setup:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  br label %loop"
+   "loop:"
+   "  %i = phi i64 [ 0, %setup ], [ %inext, %next ]"
+   "  %done = icmp eq i64 %i, %n"
+   "  br i1 %done, label %not_found, label %step"
+   "step:"
+   "  %ki = mul i64 %i, 2"
+   "  %kp = getelementptr ptr, ptr %arr, i64 %ki"
+   "  %ck = load ptr, ptr %kp, align 8"
+   "  %eq = call ccc i64 @uniform_rt_datum_equal(ptr %ck, ptr %k)"
+   "  %hit = icmp ne i64 %eq, 0"
+   "  br i1 %hit, label %found, label %next"
+   "next:"
+   "  %inext = add i64 %i, 1"
+   "  br label %loop"
+   "found:"
+   "  ret i64 %i"
+   "not_found:"
+   "  ret i64 -1"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_contains(ptr %c, ptr %k) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %no, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_m = icmp eq i64 %tag, 7"
+   "  br i1 %is_m, label %do_map, label %chk_set"
+   "do_map:"
+   "  %mi = call ccc i64 @uniform_rt_map_lookup_idx(ptr %c, ptr %k)"
+   "  %mhit = icmp sge i64 %mi, 0"
+   "  %mv = zext i1 %mhit to i64"
+   "  %mr = call ccc ptr @uniform_rt_datum_bool(i64 %mv)"
+   "  ret ptr %mr"
+   "chk_set:"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  br i1 %is_s, label %do_set, label %no"
+   "do_set:"
+   "  %si = call ccc i64 @uniform_rt_set_contains_raw(ptr %c, ptr %k)"
+   "  %shit = icmp sge i64 %si, 0"
+   "  %sv = zext i1 %shit to i64"
+   "  %sr = call ccc ptr @uniform_rt_datum_bool(i64 %sv)"
+   "  ret ptr %sr"
+   "no:"
+   "  %rn = call ccc ptr @uniform_rt_datum_bool(i64 0)"
+   "  ret ptr %rn"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_get(ptr %c, ptr %k) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %ret_nil, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_m = icmp eq i64 %tag, 7"
+   "  br i1 %is_m, label %do_map, label %chk_vec"
+   "do_map:"
+   "  %idx = call ccc i64 @uniform_rt_map_lookup_idx(ptr %c, ptr %k)"
+   "  %hit = icmp sge i64 %idx, 0"
+   "  br i1 %hit, label %map_load, label %ret_nil"
+   "map_load:"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %ki = mul i64 %idx, 2"
+   "  %vi = add i64 %ki, 1"
+   "  %vp = getelementptr ptr, ptr %arr, i64 %vi"
+   "  %val = load ptr, ptr %vp, align 8"
+   "  ret ptr %val"
+   "chk_vec:"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  br i1 %is_v, label %do_vec, label %chk_set"
+   "do_vec:"
+   "  %kf0 = getelementptr inbounds %UniformDatum, ptr %k, i32 0, i32 0"
+   "  %ktag = load i64, ptr %kf0, align 8"
+   "  %is_int = icmp eq i64 %ktag, 2"
+   "  br i1 %is_int, label %vec_idx, label %ret_nil"
+   "vec_idx:"
+   "  %kf1 = getelementptr inbounds %UniformDatum, ptr %k, i32 0, i32 1"
+   "  %kv = load i64, ptr %kf1, align 8"
+   "  %vf1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %vn = load i64, ptr %vf1, align 8"
+   "  %ge0 = icmp sge i64 %kv, 0"
+   "  %lt = icmp slt i64 %kv, %vn"
+   "  %inb = and i1 %ge0, %lt"
+   "  br i1 %inb, label %vec_load, label %ret_nil"
+   "vec_load:"
+   "  %vf2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %varr = load ptr, ptr %vf2, align 8"
+   "  %vep = getelementptr ptr, ptr %varr, i64 %kv"
+   "  %ve = load ptr, ptr %vep, align 8"
+   "  ret ptr %ve"
+   "chk_set:"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  br i1 %is_s, label %do_set, label %ret_nil"
+   "do_set:"
+   "  %sidx = call ccc i64 @uniform_rt_set_contains_raw(ptr %c, ptr %k)"
+   "  %shit = icmp sge i64 %sidx, 0"
+   "  br i1 %shit, label %set_load, label %ret_nil"
+   "set_load:"
+   "  %sf2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %sarr = load ptr, ptr %sf2, align 8"
+   "  %sep = getelementptr ptr, ptr %sarr, i64 %sidx"
+   "  %se = load ptr, ptr %sep, align 8"
+   "  ret ptr %se"
+   "ret_nil:"
+   "  %rn = call ccc ptr @uniform_rt_datum_nil()"
+   "  ret ptr %rn"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_assoc(ptr %m, ptr %k, ptr %v) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %m, null"
+   "  br i1 %isnull, label %new_single, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_nil = icmp eq i64 %tag, 0"
+   "  br i1 %is_nil, label %new_single, label %chk_map"
+   "new_single:"
+   "  %a0 = call ccc ptr @uniform_rt_alloc_ptr_array(i64 2)"
+   "  store ptr %k, ptr %a0, align 8"
+   "  %p1 = getelementptr ptr, ptr %a0, i64 1"
+   "  store ptr %v, ptr %p1, align 8"
+   "  %r0 = call ccc ptr @uniform_rt_alloc_cell(i64 7, i64 1, ptr %a0, i64 0)"
+   "  ret ptr %r0"
+   "chk_map:"
+   "  %is_m = icmp eq i64 %tag, 7"
+   "  br i1 %is_m, label %do_map, label %bad"
+   "bad:"
+   "  call ccc void @uniform_rt_trap_type(i64 3)"
+   "  unreachable"
+   "do_map:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %idx = call ccc i64 @uniform_rt_map_lookup_idx(ptr %m, ptr %k)"
+   "  %hit = icmp sge i64 %idx, 0"
+   "  br i1 %hit, label %replace, label %append"
+   "replace:"
+   "  %n2 = mul i64 %n, 2"
+   "  %narr_r = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %n2)"
+   "  %bytes_r = mul i64 %n2, 8"
+   "  %mc_r = call ptr @memcpy(ptr %narr_r, ptr %arr, i64 %bytes_r)"
+   "  %ki_r = mul i64 %idx, 2"
+   "  %vi_r = add i64 %ki_r, 1"
+   "  %vp_r = getelementptr ptr, ptr %narr_r, i64 %vi_r"
+   "  store ptr %v, ptr %vp_r, align 8"
+   "  %rm_r = call ccc ptr @uniform_rt_alloc_cell(i64 7, i64 %n, ptr %narr_r, i64 0)"
+   "  ret ptr %rm_r"
+   "append:"
+   "  %nn = add i64 %n, 1"
+   "  %nn2 = mul i64 %nn, 2"
+   "  %narr_a = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %nn2)"
+   "  %has_old = icmp sgt i64 %n, 0"
+   "  br i1 %has_old, label %copy_a, label %write_end"
+   "copy_a:"
+   "  %bytes_a = mul i64 %n, 16"
+   "  %mc_a = call ptr @memcpy(ptr %narr_a, ptr %arr, i64 %bytes_a)"
+   "  br label %write_end"
+   "write_end:"
+   "  %ki_a = mul i64 %n, 2"
+   "  %vi_a = add i64 %ki_a, 1"
+   "  %kp_a = getelementptr ptr, ptr %narr_a, i64 %ki_a"
+   "  %vp_a = getelementptr ptr, ptr %narr_a, i64 %vi_a"
+   "  store ptr %k, ptr %kp_a, align 8"
+   "  store ptr %v, ptr %vp_a, align 8"
+   "  %rm_a = call ccc ptr @uniform_rt_alloc_cell(i64 7, i64 %nn, ptr %narr_a, i64 0)"
+   "  ret ptr %rm_a"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_assoc_vec(ptr %v) {"
+   "entry:"
+   "  %i0 = call ccc ptr @uniform_rt_datum_int(i64 0)"
+   "  %i1 = call ccc ptr @uniform_rt_datum_int(i64 1)"
+   "  %i2 = call ccc ptr @uniform_rt_datum_int(i64 2)"
+   "  %m = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i0)"
+   "  %k = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i1)"
+   "  %val = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i2)"
+   "  %r = call ccc ptr @uniform_rt_datum_map_assoc(ptr %m, ptr %k, ptr %val)"
+   "  ret ptr %r"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_insert_missing_vec(ptr %v) {"
+   "entry:"
+   "  %i0 = call ccc ptr @uniform_rt_datum_int(i64 0)"
+   "  %i1 = call ccc ptr @uniform_rt_datum_int(i64 1)"
+   "  %i2 = call ccc ptr @uniform_rt_datum_int(i64 2)"
+   "  %m = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i0)"
+   "  %k = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i1)"
+   "  %val = call ccc ptr @uniform_rt_datum_nth(ptr %v, ptr %i2)"
+   "  %idx = call ccc i64 @uniform_rt_map_lookup_idx(ptr %m, ptr %k)"
+   "  %exists = icmp sge i64 %idx, 0"
+   "  %out_arr = call ccc ptr @uniform_rt_alloc_ptr_array(i64 3)"
+   "  br i1 %exists, label %already, label %insert"
+   "already:"
+   "  %bf = call ccc ptr @uniform_rt_datum_bool(i64 0)"
+   "  %mf2 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 2"
+   "  %marr = load ptr, ptr %mf2, align 8"
+   "  %ki = mul i64 %idx, 2"
+   "  %vi = add i64 %ki, 1"
+   "  %evp = getelementptr ptr, ptr %marr, i64 %vi"
+   "  %ev = load ptr, ptr %evp, align 8"
+   "  store ptr %bf, ptr %out_arr, align 8"
+   "  %o1a = getelementptr ptr, ptr %out_arr, i64 1"
+   "  store ptr %ev, ptr %o1a, align 8"
+   "  %o2a = getelementptr ptr, ptr %out_arr, i64 2"
+   "  store ptr %m, ptr %o2a, align 8"
+   "  %ra = call ccc ptr @uniform_rt_alloc_cell(i64 6, i64 3, ptr %out_arr, i64 0)"
+   "  ret ptr %ra"
+   "insert:"
+   "  %bt = call ccc ptr @uniform_rt_datum_bool(i64 1)"
+   "  %nm = call ccc ptr @uniform_rt_datum_map_assoc(ptr %m, ptr %k, ptr %val)"
+   "  store ptr %bt, ptr %out_arr, align 8"
+   "  %o1b = getelementptr ptr, ptr %out_arr, i64 1"
+   "  store ptr %val, ptr %o1b, align 8"
+   "  %o2b = getelementptr ptr, ptr %out_arr, i64 2"
+   "  store ptr %nm, ptr %o2b, align 8"
+   "  %rb = call ccc ptr @uniform_rt_alloc_cell(i64 6, i64 3, ptr %out_arr, i64 0)"
+   "  ret ptr %rb"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_map_keys(ptr %m) {"
+   "entry:"
+   "  %isnull = icmp eq ptr %m, null"
+   "  br i1 %isnull, label %empty, label %chk"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_m = icmp eq i64 %tag, 7"
+   "  br i1 %is_m, label %setup, label %empty"
+   "empty:"
+   "  %ev = call ccc ptr @uniform_rt_datum_vec_empty()"
+   "  ret ptr %ev"
+   "setup:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %is_z = icmp eq i64 %n, 0"
+   "  br i1 %is_z, label %empty, label %alloc"
+   "alloc:"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %m, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %karr = call ccc ptr @uniform_rt_alloc_ptr_array(i64 %n)"
+   "  br label %loop"
+   "loop:"
+   "  %i = phi i64 [ 0, %alloc ], [ %inext, %loop ]"
+   "  %ki = mul i64 %i, 2"
+   "  %kp = getelementptr ptr, ptr %arr, i64 %ki"
+   "  %k = load ptr, ptr %kp, align 8"
+   "  %dst = getelementptr ptr, ptr %karr, i64 %i"
+   "  store ptr %k, ptr %dst, align 8"
+   "  %inext = add i64 %i, 1"
+   "  %done = icmp eq i64 %inext, %n"
+   "  br i1 %done, label %ret, label %loop"
+   "ret:"
+   "  %rv = call ccc ptr @uniform_rt_alloc_cell(i64 6, i64 %n, ptr %karr, i64 0)"
+   "  ret ptr %rv"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_to_set(ptr %c) {"
+   "entry:"
+   "  %s0 = call ccc ptr @uniform_rt_datum_set_empty()"
+   "  %isnull = icmp eq ptr %c, null"
+   "  br i1 %isnull, label %done_empty, label %chk"
+   "done_empty:"
+   "  ret ptr %s0"
+   "chk:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  %is_l = icmp eq i64 %tag, 9"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  br i1 %is_s, label %ret_self, label %chk_seq"
+   "ret_self:"
+   "  ret ptr %c"
+   "chk_seq:"
+   "  %ok = or i1 %is_v, %is_l"
+   "  br i1 %ok, label %setup, label %done_empty"
+   "setup:"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 1"
+   "  %n = load i64, ptr %f1, align 8"
+   "  %is_z = icmp eq i64 %n, 0"
+   "  br i1 %is_z, label %done_empty, label %loop"
+   "loop:"
+   "  %i = phi i64 [ 0, %setup ], [ %inext, %loop ]"
+   "  %acc = phi ptr [ %s0, %setup ], [ %nacc, %loop ]"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %c, i32 0, i32 2"
+   "  %arr = load ptr, ptr %f2, align 8"
+   "  %ep = getelementptr ptr, ptr %arr, i64 %i"
+   "  %e = load ptr, ptr %ep, align 8"
+   "  %nacc = call ccc ptr @uniform_rt_datum_conj(ptr %acc, ptr %e)"
+   "  %inext = add i64 %i, 1"
+   "  %done = icmp eq i64 %inext, %n"
+   "  br i1 %done, label %ret_acc, label %loop"
+   "ret_acc:"
+   "  ret ptr %nacc"
+   "}"
+   ""])
+
+(defn b3-dt-rt-str-edn-cap-ir []
+  ["define ccc i64 @uniform_rt_fmt_i64(i64 %val, ptr %buf) {"
+   "entry:"
+   "  %pos = alloca i64, align 8"
+   "  %cur = alloca i64, align 8"
+   "  store i64 32, ptr %pos, align 8"
+   "  %is_neg = icmp slt i64 %val, 0"
+   "  %neg_val = sub i64 0, %val"
+   "  %abs_val = select i1 %is_neg, i64 %neg_val, i64 %val"
+   "  store i64 %abs_val, ptr %cur, align 8"
+   "  %is_zero = icmp eq i64 %abs_val, 0"
+   "  br i1 %is_zero, label %emit_zero, label %digit_loop"
+   "emit_zero:"
+   "  %z0 = load i64, ptr %pos, align 8"
+   "  %z1 = sub i64 %z0, 1"
+   "  %zp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %z1"
+   "  store i8 48, ptr %zp, align 1"
+   "  store i64 %z1, ptr %pos, align 8"
+   "  br label %done"
+   "digit_loop:"
+   "  %c = load i64, ptr %cur, align 8"
+   "  %cdone = icmp eq i64 %c, 0"
+   "  br i1 %cdone, label %maybe_sign, label %digit_step"
+   "digit_step:"
+   "  %rem = urem i64 %c, 10"
+   "  %q = udiv i64 %c, 10"
+   "  %d8 = trunc i64 %rem to i8"
+   "  %ch = add i8 %d8, 48"
+   "  %p0 = load i64, ptr %pos, align 8"
+   "  %p1 = sub i64 %p0, 1"
+   "  %dp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %p1"
+   "  store i8 %ch, ptr %dp, align 1"
+   "  store i64 %p1, ptr %pos, align 8"
+   "  store i64 %q, ptr %cur, align 8"
+   "  br label %digit_loop"
+   "maybe_sign:"
+   "  br i1 %is_neg, label %emit_minus, label %done"
+   "emit_minus:"
+   "  %m0 = load i64, ptr %pos, align 8"
+   "  %m1 = sub i64 %m0, 1"
+   "  %mp = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %m1"
+   "  store i8 45, ptr %mp, align 1"
+   "  store i64 %m1, ptr %pos, align 8"
+   "  br label %done"
+   "done:"
+   "  %start = load i64, ptr %pos, align 8"
+   "  ret i64 %start"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_as_string(ptr %d) {"
+   "entry:"
+   "  %buf = alloca [32 x i8], align 1"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %on_nil, label %read_tag"
+   "on_nil:"
+   "  %e0 = getelementptr inbounds [1 x i8], ptr @.str.lit.empty, i64 0, i64 0"
+   "  %rn = call ccc ptr @uniform_rt_datum_string(ptr %e0, i64 0)"
+   "  ret ptr %rn"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 1"
+   "  %v = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 2"
+   "  %dp = load ptr, ptr %f2, align 8"
+   "  switch i64 %tag, label %on_nil ["
+   "    i64 0, label %on_nil"
+   "    i64 1, label %on_bool"
+   "    i64 2, label %on_int"
+   "    i64 3, label %on_kw"
+   "    i64 4, label %on_sym"
+   "    i64 5, label %on_str"
+   "  ]"
+   "on_str:"
+   "  ret ptr %d"
+   "on_sym:"
+   "  %rs = call ccc ptr @uniform_rt_datum_string(ptr %dp, i64 %v)"
+   "  ret ptr %rs"
+   "on_kw:"
+   "  %klen = add i64 %v, 1"
+   "  %kbuf = call ptr @malloc(i64 %klen)"
+   "  store i8 58, ptr %kbuf, align 1"
+   "  %has_b = icmp sgt i64 %v, 0"
+   "  br i1 %has_b, label %kcopy, label %kret"
+   "kcopy:"
+   "  %kdst = getelementptr i8, ptr %kbuf, i64 1"
+   "  %kmc = call ptr @memcpy(ptr %kdst, ptr %dp, i64 %v)"
+   "  br label %kret"
+   "kret:"
+   "  %rk = call ccc ptr @uniform_rt_alloc_cell(i64 5, i64 %klen, ptr %kbuf, i64 0)"
+   "  ret ptr %rk"
+   "on_bool:"
+   "  %bt = icmp ne i64 %v, 0"
+   "  br i1 %bt, label %btrue, label %bfalse"
+   "btrue:"
+   "  %pt = getelementptr inbounds [5 x i8], ptr @.str.lit.true, i64 0, i64 0"
+   "  %rt = call ccc ptr @uniform_rt_datum_string(ptr %pt, i64 4)"
+   "  ret ptr %rt"
+   "bfalse:"
+   "  %pf = getelementptr inbounds [6 x i8], ptr @.str.lit.false, i64 0, i64 0"
+   "  %rf = call ccc ptr @uniform_rt_datum_string(ptr %pf, i64 5)"
+   "  ret ptr %rf"
+   "on_int:"
+   "  %start = call ccc i64 @uniform_rt_fmt_i64(i64 %v, ptr %buf)"
+   "  %ilen = sub i64 32, %start"
+   "  %ip = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %start"
+   "  %ri = call ccc ptr @uniform_rt_datum_string(ptr %ip, i64 %ilen)"
+   "  ret ptr %ri"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_str2(ptr %a, ptr %b) {"
+   "entry:"
+   "  %sa = call ccc ptr @uniform_rt_datum_as_string(ptr %a)"
+   "  %sb = call ccc ptr @uniform_rt_datum_as_string(ptr %b)"
+   "  %la_p = getelementptr inbounds %UniformDatum, ptr %sa, i32 0, i32 1"
+   "  %la = load i64, ptr %la_p, align 8"
+   "  %pa_p = getelementptr inbounds %UniformDatum, ptr %sa, i32 0, i32 2"
+   "  %pa = load ptr, ptr %pa_p, align 8"
+   "  %lb_p = getelementptr inbounds %UniformDatum, ptr %sb, i32 0, i32 1"
+   "  %lb = load i64, ptr %lb_p, align 8"
+   "  %pb_p = getelementptr inbounds %UniformDatum, ptr %sb, i32 0, i32 2"
+   "  %pb = load ptr, ptr %pb_p, align 8"
+   "  %tot = add i64 %la, %lb"
+   "  %z = icmp sle i64 %tot, 0"
+   "  br i1 %z, label %empty, label %alloc"
+   "empty:"
+   "  %e0 = getelementptr inbounds [1 x i8], ptr @.str.lit.empty, i64 0, i64 0"
+   "  %re = call ccc ptr @uniform_rt_datum_string(ptr %e0, i64 0)"
+   "  ret ptr %re"
+   "alloc:"
+   "  %buf = call ptr @malloc(i64 %tot)"
+   "  %has_a = icmp sgt i64 %la, 0"
+   "  br i1 %has_a, label %cp_a, label %chk_b"
+   "cp_a:"
+   "  %ma = call ptr @memcpy(ptr %buf, ptr %pa, i64 %la)"
+   "  br label %chk_b"
+   "chk_b:"
+   "  %has_b = icmp sgt i64 %lb, 0"
+   "  br i1 %has_b, label %cp_b, label %done"
+   "cp_b:"
+   "  %dst_b = getelementptr i8, ptr %buf, i64 %la"
+   "  %mb = call ptr @memcpy(ptr %dst_b, ptr %pb, i64 %lb)"
+   "  br label %done"
+   "done:"
+   "  %rs = call ccc ptr @uniform_rt_alloc_cell(i64 5, i64 %tot, ptr %buf, i64 0)"
+   "  ret ptr %rs"
+   "}"
+   ""
+   "define ccc void @uniform_rt_write_escaped_str(ptr %bytes, i64 %len) {"
+   "entry:"
+   "  %qp = getelementptr inbounds [2 x i8], ptr @.str.ch.quote, i64 0, i64 0"
+   "  %wq1 = call i64 @write(i32 1, ptr %qp, i64 1)"
+   "  br label %loop"
+   "loop:"
+   "  %i = phi i64 [ 0, %entry ], [ %inext, %next ]"
+   "  %done = icmp sge i64 %i, %len"
+   "  br i1 %done, label %close_q, label %step"
+   "step:"
+   "  %cp = getelementptr i8, ptr %bytes, i64 %i"
+   "  %ch = load i8, ptr %cp, align 1"
+   "  %is_q = icmp eq i8 %ch, 34"
+   "  br i1 %is_q, label %w_q, label %c_bs"
+   "w_q:"
+   "  %eqp = getelementptr inbounds [3 x i8], ptr @.str.ch.esc_q, i64 0, i64 0"
+   "  %w1 = call i64 @write(i32 1, ptr %eqp, i64 2)"
+   "  br label %next"
+   "c_bs:"
+   "  %is_bs = icmp eq i8 %ch, 92"
+   "  br i1 %is_bs, label %w_bs, label %c_nl"
+   "w_bs:"
+   "  %ebsp = getelementptr inbounds [3 x i8], ptr @.str.ch.esc_bs, i64 0, i64 0"
+   "  %w2 = call i64 @write(i32 1, ptr %ebsp, i64 2)"
+   "  br label %next"
+   "c_nl:"
+   "  %is_nl = icmp eq i8 %ch, 10"
+   "  br i1 %is_nl, label %w_nl, label %c_cr"
+   "w_nl:"
+   "  %enlp = getelementptr inbounds [3 x i8], ptr @.str.ch.esc_nl, i64 0, i64 0"
+   "  %w3 = call i64 @write(i32 1, ptr %enlp, i64 2)"
+   "  br label %next"
+   "c_cr:"
+   "  %is_cr = icmp eq i8 %ch, 13"
+   "  br i1 %is_cr, label %w_cr, label %c_tab"
+   "w_cr:"
+   "  %ecrp = getelementptr inbounds [3 x i8], ptr @.str.ch.esc_cr, i64 0, i64 0"
+   "  %w4 = call i64 @write(i32 1, ptr %ecrp, i64 2)"
+   "  br label %next"
+   "c_tab:"
+   "  %is_tab = icmp eq i8 %ch, 9"
+   "  br i1 %is_tab, label %w_tab, label %w_raw"
+   "w_tab:"
+   "  %etabp = getelementptr inbounds [3 x i8], ptr @.str.ch.esc_tab, i64 0, i64 0"
+   "  %w5 = call i64 @write(i32 1, ptr %etabp, i64 2)"
+   "  br label %next"
+   "w_raw:"
+   "  %w6 = call i64 @write(i32 1, ptr %cp, i64 1)"
+   "  br label %next"
+   "next:"
+   "  %inext = add i64 %i, 1"
+   "  br label %loop"
+   "close_q:"
+   "  %wq2 = call i64 @write(i32 1, ptr %qp, i64 1)"
+   "  ret void"
+   "}"
+   ""
+   "define ccc void @uniform_rt_datum_write_edn(ptr %d) {"
+   "entry:"
+   "  %buf = alloca [32 x i8], align 1"
+   "  %isnull = icmp eq ptr %d, null"
+   "  br i1 %isnull, label %on_nil, label %read_tag"
+   "on_nil:"
+   "  %pn = getelementptr inbounds [4 x i8], ptr @.str.lit.nil, i64 0, i64 0"
+   "  %wn = call i64 @write(i32 1, ptr %pn, i64 3)"
+   "  ret void"
+   "read_tag:"
+   "  %f0 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 0"
+   "  %tag = load i64, ptr %f0, align 8"
+   "  %f1 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 1"
+   "  %v = load i64, ptr %f1, align 8"
+   "  %f2 = getelementptr inbounds %UniformDatum, ptr %d, i32 0, i32 2"
+   "  %dp = load ptr, ptr %f2, align 8"
+   "  switch i64 %tag, label %on_nil ["
+   "    i64 0, label %on_nil"
+   "    i64 1, label %on_bool"
+   "    i64 2, label %on_int"
+   "    i64 3, label %on_kw"
+   "    i64 4, label %on_sym"
+   "    i64 5, label %on_str"
+   "    i64 6, label %on_vec"
+   "    i64 7, label %on_map"
+   "    i64 8, label %on_set"
+   "    i64 9, label %on_list"
+   "    i64 10, label %on_cap"
+   "  ]"
+   "on_bool:"
+   "  %bt = icmp ne i64 %v, 0"
+   "  br i1 %bt, label %btrue, label %bfalse"
+   "btrue:"
+   "  %pt = getelementptr inbounds [5 x i8], ptr @.str.lit.true, i64 0, i64 0"
+   "  %wt = call i64 @write(i32 1, ptr %pt, i64 4)"
+   "  ret void"
+   "bfalse:"
+   "  %pf = getelementptr inbounds [6 x i8], ptr @.str.lit.false, i64 0, i64 0"
+   "  %wf = call i64 @write(i32 1, ptr %pf, i64 5)"
+   "  ret void"
+   "on_int:"
+   "  %st = call ccc i64 @uniform_rt_fmt_i64(i64 %v, ptr %buf)"
+   "  %ilen = sub i64 32, %st"
+   "  %ip = getelementptr inbounds [32 x i8], ptr %buf, i64 0, i64 %st"
+   "  %wi = call i64 @write(i32 1, ptr %ip, i64 %ilen)"
+   "  ret void"
+   "on_kw:"
+   "  %colp = getelementptr inbounds [2 x i8], ptr @.str.ch.colon, i64 0, i64 0"
+   "  %wcol = call i64 @write(i32 1, ptr %colp, i64 1)"
+   "  %wkw = call i64 @write(i32 1, ptr %dp, i64 %v)"
+   "  ret void"
+   "on_sym:"
+   "  %wsym = call i64 @write(i32 1, ptr %dp, i64 %v)"
+   "  ret void"
+   "on_str:"
+   "  call ccc void @uniform_rt_write_escaped_str(ptr %dp, i64 %v)"
+   "  ret void"
+   "on_vec:"
+   "  %vl = getelementptr inbounds [2 x i8], ptr @.str.ch.lbr, i64 0, i64 0"
+   "  %wvl = call i64 @write(i32 1, ptr %vl, i64 1)"
+   "  br label %seq_loop"
+   "on_set:"
+   "  %sl = getelementptr inbounds [3 x i8], ptr @.str.ch.setopen, i64 0, i64 0"
+   "  %wsl = call i64 @write(i32 1, ptr %sl, i64 2)"
+   "  br label %seq_loop"
+   "on_list:"
+   "  %ll = getelementptr inbounds [2 x i8], ptr @.str.ch.lparen, i64 0, i64 0"
+   "  %wll = call i64 @write(i32 1, ptr %ll, i64 1)"
+   "  br label %seq_loop"
+   "seq_loop:"
+   "  %si = phi i64 [ 0, %on_vec ], [ 0, %on_set ], [ 0, %on_list ], [ %sinext, %seq_elem ]"
+   "  %sdone = icmp sge i64 %si, %v"
+   "  br i1 %sdone, label %seq_close, label %seq_step"
+   "seq_step:"
+   "  %snot0 = icmp sgt i64 %si, 0"
+   "  br i1 %snot0, label %seq_sp, label %seq_elem"
+   "seq_sp:"
+   "  %spp = getelementptr inbounds [2 x i8], ptr @.str.ch.space, i64 0, i64 0"
+   "  %wsp = call i64 @write(i32 1, ptr %spp, i64 1)"
+   "  br label %seq_elem"
+   "seq_elem:"
+   "  %sep = getelementptr ptr, ptr %dp, i64 %si"
+   "  %se = load ptr, ptr %sep, align 8"
+   "  call ccc void @uniform_rt_datum_write_edn(ptr %se)"
+   "  %sinext = add i64 %si, 1"
+   "  br label %seq_loop"
+   "seq_close:"
+   "  %is_v = icmp eq i64 %tag, 6"
+   "  br i1 %is_v, label %close_vec, label %chk_close_set"
+   "close_vec:"
+   "  %vr = getelementptr inbounds [2 x i8], ptr @.str.ch.rbr, i64 0, i64 0"
+   "  %wvr = call i64 @write(i32 1, ptr %vr, i64 1)"
+   "  ret void"
+   "chk_close_set:"
+   "  %is_s = icmp eq i64 %tag, 8"
+   "  br i1 %is_s, label %close_set, label %close_list"
+   "close_set:"
+   "  %sr = getelementptr inbounds [2 x i8], ptr @.str.ch.rcur, i64 0, i64 0"
+   "  %wsr = call i64 @write(i32 1, ptr %sr, i64 1)"
+   "  ret void"
+   "close_list:"
+   "  %lr = getelementptr inbounds [2 x i8], ptr @.str.ch.rparen, i64 0, i64 0"
+   "  %wlr = call i64 @write(i32 1, ptr %lr, i64 1)"
+   "  ret void"
+   "on_map:"
+   "  %ml = getelementptr inbounds [2 x i8], ptr @.str.ch.lcur, i64 0, i64 0"
+   "  %wml = call i64 @write(i32 1, ptr %ml, i64 1)"
+   "  br label %map_loop"
+   "map_loop:"
+   "  %mi = phi i64 [ 0, %on_map ], [ %minext, %map_kv ]"
+   "  %mdone = icmp sge i64 %mi, %v"
+   "  br i1 %mdone, label %map_close, label %map_step"
+   "map_step:"
+   "  %mnot0 = icmp sgt i64 %mi, 0"
+   "  br i1 %mnot0, label %map_sp1, label %map_kv"
+   "map_sp1:"
+   "  %msp1p = getelementptr inbounds [2 x i8], ptr @.str.ch.space, i64 0, i64 0"
+   "  %wmsp1 = call i64 @write(i32 1, ptr %msp1p, i64 1)"
+   "  br label %map_kv"
+   "map_kv:"
+   "  %mki = mul i64 %mi, 2"
+   "  %mvi = add i64 %mki, 1"
+   "  %mkp = getelementptr ptr, ptr %dp, i64 %mki"
+   "  %mvp = getelementptr ptr, ptr %dp, i64 %mvi"
+   "  %mk = load ptr, ptr %mkp, align 8"
+   "  %mv = load ptr, ptr %mvp, align 8"
+   "  call ccc void @uniform_rt_datum_write_edn(ptr %mk)"
+   "  %msp2p = getelementptr inbounds [2 x i8], ptr @.str.ch.space, i64 0, i64 0"
+   "  %wmsp2 = call i64 @write(i32 1, ptr %msp2p, i64 1)"
+   "  call ccc void @uniform_rt_datum_write_edn(ptr %mv)"
+   "  %minext = add i64 %mi, 1"
+   "  br label %map_loop"
+   "map_close:"
+   "  %mr = getelementptr inbounds [2 x i8], ptr @.str.ch.rcur, i64 0, i64 0"
+   "  %wmr = call i64 @write(i32 1, ptr %mr, i64 1)"
+   "  ret void"
+   "on_cap:"
+   "  %pcap = getelementptr inbounds [34 x i8], ptr @.str.lit.cap, i64 0, i64 0"
+   "  %wcap = call i64 @write(i32 1, ptr %pcap, i64 33)"
+   "  ret void"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_datum_print_edn(ptr %d) {"
+   "entry:"
+   "  call ccc void @uniform_rt_datum_write_edn(ptr %d)"
+   "  %nlp = getelementptr inbounds [2 x i8], ptr @.str.ch.nl, i64 0, i64 0"
+   "  %wnl = call i64 @write(i32 1, ptr %nlp, i64 1)"
+   "  %rn = call ccc ptr @uniform_rt_datum_nil()"
+   "  ret ptr %rn"
+   "}"
+   ""
+   "define ccc ptr @uniform_rt_cap_read_file(ptr %grant, ptr %path_d) {"
+   "entry:"
+   "  %gnull = icmp eq ptr %grant, null"
+   "  br i1 %gnull, label %trap_cap, label %chk_grant"
+   "trap_cap:"
+   "  call ccc void @uniform_rt_trap_capability(i64 0)"
+   "  unreachable"
+   "chk_grant:"
+   "  %gf0 = getelementptr inbounds %UniformDatum, ptr %grant, i32 0, i32 0"
+   "  %gtag = load i64, ptr %gf0, align 8"
+   "  %gf1 = getelementptr inbounds %UniformDatum, ptr %grant, i32 0, i32 1"
+   "  %gperm = load i64, ptr %gf1, align 8"
+   "  %gf3 = getelementptr inbounds %UniformDatum, ptr %grant, i32 0, i32 3"
+   "  %gaux = load i64, ptr %gf3, align 8"
+   "  %ok_tag = icmp eq i64 %gtag, 10"
+   "  %ok_aux = icmp eq i64 %gaux, 6146927106557239553"
+   "  %perm_bit = and i64 %gperm, 1"
+   "  %ok_perm = icmp ne i64 %perm_bit, 0"
+   "  %ok1 = and i1 %ok_tag, %ok_aux"
+   "  %ok_grant = and i1 %ok1, %ok_perm"
+   "  br i1 %ok_grant, label %chk_path, label %trap_cap"
+   "chk_path:"
+   "  %pnull = icmp eq ptr %path_d, null"
+   "  br i1 %pnull, label %trap_cap, label %chk_pstr"
+   "chk_pstr:"
+   "  %pf0 = getelementptr inbounds %UniformDatum, ptr %path_d, i32 0, i32 0"
+   "  %ptag = load i64, ptr %pf0, align 8"
+   "  %is_str = icmp eq i64 %ptag, 5"
+   "  br i1 %is_str, label %chk_plen, label %trap_cap"
+   "chk_plen:"
+   "  %pf1 = getelementptr inbounds %UniformDatum, ptr %path_d, i32 0, i32 1"
+   "  %plen = load i64, ptr %pf1, align 8"
+   "  %nonempty = icmp sgt i64 %plen, 0"
+   "  br i1 %nonempty, label %chk_prefix, label %trap_cap"
+   "chk_prefix:"
+   "  %pf2 = getelementptr inbounds %UniformDatum, ptr %path_d, i32 0, i32 2"
+   "  %pbytes = load ptr, ptr %pf2, align 8"
+   "  %gf2 = getelementptr inbounds %UniformDatum, ptr %grant, i32 0, i32 2"
+   "  %desc = load ptr, ptr %gf2, align 8"
+   "  %dl_p = getelementptr inbounds %UniformCapPrefix, ptr %desc, i32 0, i32 0"
+   "  %pref_len = load i64, ptr %dl_p, align 8"
+   "  %no_pref = icmp sle i64 %pref_len, 0"
+   "  br i1 %no_pref, label %open_file, label %cmp_prefix"
+   "cmp_prefix:"
+   "  %long_enough = icmp sge i64 %plen, %pref_len"
+   "  br i1 %long_enough, label %mc_prefix, label %trap_cap"
+   "mc_prefix:"
+   "  %dp_p = getelementptr inbounds %UniformCapPrefix, ptr %desc, i32 0, i32 1"
+   "  %pref_bytes = load ptr, ptr %dp_p, align 8"
+   "  %mc = call i32 @memcmp(ptr %pbytes, ptr %pref_bytes, i64 %pref_len)"
+   "  %pref_ok = icmp eq i32 %mc, 0"
+   "  br i1 %pref_ok, label %open_file, label %trap_cap"
+   "open_file:"
+   "  %cp_len = add i64 %plen, 1"
+   "  %cpath = call ptr @malloc(i64 %cp_len)"
+   "  %mcp = call ptr @memcpy(ptr %cpath, ptr %pbytes, i64 %plen)"
+   "  %nul_p = getelementptr i8, ptr %cpath, i64 %plen"
+   "  store i8 0, ptr %nul_p, align 1"
+   "  %fd = call i32 (ptr, i32, ...) @open(ptr %cpath, i32 0)"
+   "  %bad_fd = icmp slt i32 %fd, 0"
+   "  br i1 %bad_fd, label %trap_cap, label %read_setup"
+   "read_setup:"
+   "  %buf = call ptr @malloc(i64 65536)"
+   "  br label %read_loop"
+   "read_loop:"
+   "  %off = phi i64 [ 0, %read_setup ], [ %next_off, %read_next ]"
+   "  %rem = sub i64 65536, %off"
+   "  %full = icmp sle i64 %rem, 0"
+   "  br i1 %full, label %read_done, label %do_read"
+   "do_read:"
+   "  %dst = getelementptr i8, ptr %buf, i64 %off"
+   "  %got = call i64 @read(i32 %fd, ptr %dst, i64 %rem)"
+   "  %eof = icmp sle i64 %got, 0"
+   "  br i1 %eof, label %read_done, label %read_next"
+   "read_next:"
+   "  %next_off = add i64 %off, %got"
+   "  br label %read_loop"
+   "read_done:"
+   "  %cr = call i32 @close(i32 %fd)"
+   "  %str_d = call ccc ptr @uniform_rt_alloc_cell(i64 5, i64 %off, ptr %buf, i64 0)"
+   "  ret ptr %str_d"
+   "}"
+   ""])
+
+(defn b3-build-datum-runtime-llvm-module []
+  (let [policy (b3-native-codegen-policy)
+        triple (get policy :target-triple)
+        layout (get policy :data-layout)
+        exported ["uniform_rt_trap_overflow"
+                  "uniform_rt_trap_divzero"
+                  "uniform_rt_trap_bounds"
+                  "uniform_rt_trap_capability"
+                  "uniform_rt_trap_type"
+                  "uniform_rt_alloc_cell"
+                  "uniform_rt_datum_nil"
+                  "uniform_rt_datum_bool"
+                  "uniform_rt_datum_int"
+                  "uniform_rt_datum_keyword"
+                  "uniform_rt_datum_symbol"
+                  "uniform_rt_datum_string"
+                  "uniform_rt_datum_vec_empty"
+                  "uniform_rt_datum_map_empty"
+                  "uniform_rt_datum_set_empty"
+                  "uniform_rt_datum_list_empty"
+                  "uniform_rt_cap_fs_read_grant"
+                  "uniform_rt_datum_truthy"
+                  "uniform_rt_datum_not"
+                  "uniform_rt_datum_is_tag"
+                  "uniform_rt_datum_nonneg_int"
+                  "uniform_rt_datum_kind"
+                  "uniform_rt_datum_add"
+                  "uniform_rt_datum_sub"
+                  "uniform_rt_datum_mul"
+                  "uniform_rt_datum_quot"
+                  "uniform_rt_datum_cmp"
+                  "uniform_rt_datum_equal"
+                  "uniform_rt_datum_eq"
+                  "uniform_rt_datum_neq"
+                  "uniform_rt_datum_count"
+                  "uniform_rt_datum_nonempty"
+                  "uniform_rt_datum_empty"
+                  "uniform_rt_datum_conj"
+                  "uniform_rt_datum_nth"
+                  "uniform_rt_datum_first"
+                  "uniform_rt_datum_rest"
+                  "uniform_rt_datum_map_contains"
+                  "uniform_rt_datum_get"
+                  "uniform_rt_datum_map_assoc"
+                  "uniform_rt_datum_map_assoc_vec"
+                  "uniform_rt_datum_map_insert_missing_vec"
+                  "uniform_rt_datum_map_keys"
+                  "uniform_rt_datum_to_set"
+                  "uniform_rt_datum_str2"
+                  "uniform_rt_datum_print_edn"
+                  "uniform_rt_cap_read_file"]
+        ir-lines (b3-dt-concat-vecs
+                  [(b3-dt-rt-header-ir triple layout)
+                   (b3-dt-rt-alloc-ir)
+                   (b3-dt-rt-pred-arith-ir)
+                   (b3-dt-rt-eq-coll-ir)
+                   (b3-dt-rt-str-edn-cap-ir)])]
+    {:artifact :uniform/b3-x86_64-linux-datum-runtime-llvm-module
+     :schema-version 1
+     :status :accepted
+     :target (get policy :target)
+     :target-triple triple
+     :data-layout layout
+     :abi (get policy :abi)
+     :calling-convention (get policy :calling-convention)
+     :object-format (get policy :object-format)
+     :exported-symbols exported
+     :ir-lines ir-lines
+     :diagnostics []
+     :self-hosted? false
+     :release? false
+     :clojure-seed-boundary? true}))
+
+(defn b3-verify-datum-runtime-llvm-module [candidate]
+  (let [expected (b3-build-datum-runtime-llvm-module)]
+    (if (if (map? candidate)
+          (if (= :uniform/b3-x86_64-linux-datum-runtime-llvm-module (get candidate :artifact))
+            (if (= 1 (get candidate :schema-version))
+              (if (= :accepted (get candidate :status))
+                (if (= (get expected :target-triple) (get candidate :target-triple))
+                  (if (= (get expected :data-layout) (get candidate :data-layout))
+                    (= (get expected :exported-symbols) (get candidate :exported-symbols))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+      (if (= expected candidate)
+        {:artifact :uniform/b3-x86_64-linux-datum-runtime-llvm-verification
+         :status :passed
+         :checks [:pinned-x86_64-linux-target-and-datalayout
+                  :pinned-sysv-amd64-abi
+                  :complete-datum-runtime-exports
+                  :exact-datum-runtime-recomputation]
+         :expected expected
+         :candidate candidate}
+        {:artifact :uniform/b3-x86_64-linux-datum-runtime-llvm-verification
+         :status :rejected
+         :diagnostics [{:diagnostic-id "B3-PASS"
+                        :rule "B3-PASS"
+                        :reason :datum-runtime-module-substitution}]})
+      {:artifact :uniform/b3-x86_64-linux-datum-runtime-llvm-verification
+       :status :rejected
+       :diagnostics [{:diagnostic-id "B3-MANIFEST"
+                      :rule "B3-MANIFEST"
+                      :reason :incomplete-or-invalid-datum-runtime-module}]})))
+
+
+(defn b3-dt-add-entry-alloca [st slot-name]
+  (assoc st :entry-allocas (conj (get st :entry-allocas) (str "  " slot-name " = alloca ptr, align 8"))))
+
+(defn b3-dt-alloc-slots [st prefix n]
+  (loop [i 0 s st slots []]
+    (if (= i n)
+      {:slots slots :st s}
+      (let [idx (get s :next-reg)
+            sname (str "%" prefix "_" idx)
+            s0 (assoc s :next-reg (+ idx 1))
+            s1 (b3-dt-add-entry-alloca s0 sname)]
+        (recur (+ i 1) s1 (conj slots sname))))))
+
+(defn b3-dt-escape-c-string [s]
+  (let [n (count s)]
+    (loop [i 0 acc ""]
+      (if (= i n)
+        acc
+        (let [ch (str (get s i))
+              esc (if (= ch "\\")
+                    "\\5C"
+                    (if (= ch "\"")
+                      "\\22"
+                      (if (= ch "\n")
+                        "\\0A"
+                        (if (= ch "\r")
+                          "\\0D"
+                          (if (= ch "\t")
+                            "\\09"
+                            ch)))))]
+          (recur (+ i 1) (str acc esc)))))))
+
+(defn b3-dt-intern-const [st raw-str]
+  (let [pool (get st :const-pool)
+        existing (get pool raw-str)]
+    (if (map? existing)
+      {:const existing :st st}
+      (let [idx (get st :next-const)
+            gname (str "@.uconst_" idx)
+            blen (count raw-str)
+            arr-len (+ blen 1)
+            esc (b3-dt-escape-c-string raw-str)
+            decl (str gname " = private unnamed_addr constant [" arr-len " x i8] c\"" esc "\\00\"")
+            rec {:global gname :len blen :arr-len arr-len :decl decl}
+            s1 (assoc st :const-pool (assoc pool raw-str rec))
+            s2 (assoc s1 :const-decls (conj (get s1 :const-decls) decl))
+            s3 (assoc s2 :next-const (+ idx 1))]
+        {:const rec :st s3}))))
+
+(defn b3-dt-emit-bytes-ctor [st raw-str ctor-fn]
+  (let [ic (b3-dt-intern-const st raw-str)
+        rec (get ic :const)
+        s0 (get ic :st)
+        r0 (b3-sc-fresh-reg s0)
+        p-reg (get r0 :reg)
+        r1 (b3-sc-fresh-reg (get r0 :st))
+        d-reg (get r1 :reg)
+        s1 (b3-sc-emit-line (get r1 :st)
+                             (str "  " p-reg " = getelementptr inbounds [" (get rec :arr-len) " x i8], ptr " (get rec :global) ", i64 0, i64 0"))
+        s2 (b3-sc-emit-line s1
+                             (str "  " d-reg " = call ccc ptr " ctor-fn "(ptr " p-reg ", i64 " (get rec :len) ")"))]
+    (assoc (assoc s2 :val d-reg) :terminated? false)))
+
+(defn b3-dt-emit-call1 [st callee a0]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "(ptr " a0 ")"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-emit-call2 [st callee a0 a1]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "(ptr " a0 ", ptr " a1 ")"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-emit-call3 [st callee a0 a1 a2]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "(ptr " a0 ", ptr " a1 ", ptr " a2 ")"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-emit-call0 [st callee]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "()"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-emit-call1-i64 [st callee a0 i-imm]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "(ptr " a0 ", i64 " i-imm ")"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-emit-call2-i64 [st callee a0 a1 i-imm]
+  (let [r0 (b3-sc-fresh-reg st)
+        res-reg (get r0 :reg)
+        s1 (b3-sc-emit-line (get r0 :st) (str "  " res-reg " = call ccc ptr " callee "(ptr " a0 ", ptr " a1 ", i64 " i-imm ")"))]
+    (assoc (assoc s1 :val res-reg) :terminated? false)))
+
+(defn b3-dt-format-ptr-args [vals]
+  (let [n (count vals)]
+    (loop [i 0 out ""]
+      (if (= i n)
+        out
+        (let [sep (if (= i 0) "" ", ")]
+          (recur (+ i 1) (str out sep "ptr " (nth vals i))))))))
+
+(defn b3-dt-lower-const-value [st v]
+  (if (= nil v)
+    (b3-dt-emit-call0 st "@uniform_rt_datum_nil")
+    (if (boolean? v)
+      (let [r0 (b3-sc-fresh-reg st)
+            s1 (b3-sc-emit-line (get r0 :st)
+                                 (str "  " (get r0 :reg) " = call ccc ptr @uniform_rt_datum_bool(i64 " (if (= true v) "1" "0") ")"))]
+        (assoc (assoc s1 :val (get r0 :reg)) :terminated? false))
+      (if (integer? v)
+        (let [r0 (b3-sc-fresh-reg st)
+              s1 (b3-sc-emit-line (get r0 :st)
+                                   (str "  " (get r0 :reg) " = call ccc ptr @uniform_rt_datum_int(i64 " v ")"))]
+          (assoc (assoc s1 :val (get r0 :reg)) :terminated? false))
+        (if (keyword? v)
+          (let [ks (str v)
+                kname (b3-sc-str-slice ks 1 (count ks))]
+            (b3-dt-emit-bytes-ctor st kname "@uniform_rt_datum_keyword"))
+          (if (symbol? v)
+            (b3-dt-emit-bytes-ctor st (str v) "@uniform_rt_datum_symbol")
+            (if (string? v)
+              (b3-dt-emit-bytes-ctor st v "@uniform_rt_datum_string")
+              (if (vector? v)
+                (let [s0 (b3-dt-emit-call0 st "@uniform_rt_datum_vec_empty")
+                      n (count v)]
+                  (loop [i 0 acc-st s0 acc-reg (get s0 :val)]
+                    (if (= i n)
+                      (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                      (let [er (b3-dt-lower-const-value acc-st (nth v i))]
+                        (if (string? (get er :error))
+                          er
+                          (let [cr (b3-dt-emit-call2 er "@uniform_rt_datum_conj" acc-reg (get er :val))]
+                            (recur (+ i 1) cr (get cr :val))))))))
+                (if (map? v)
+                  (let [s0 (b3-dt-emit-call0 st "@uniform_rt_datum_map_empty")]
+                    (loop [rem (keys v) acc-st s0 acc-reg (get s0 :val)]
+                      (if (= 0 (count rem))
+                        (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                        (let [k (first rem)
+                              kr (b3-dt-lower-const-value acc-st k)]
+                          (if (string? (get kr :error))
+                            kr
+                            (let [vr (b3-dt-lower-const-value kr (get v k))]
+                              (if (string? (get vr :error))
+                                vr
+                                (let [ar (b3-dt-emit-call3 vr "@uniform_rt_datum_map_assoc" acc-reg (get kr :val) (get vr :val))]
+                                  (recur (rest rem) ar (get ar :val))))))))))
+                  (if (set? v)
+                    (let [s0 (b3-dt-emit-call0 st "@uniform_rt_datum_set_empty")]
+                      (loop [rem v acc-st s0 acc-reg (get s0 :val)]
+                        (if (= 0 (count rem))
+                          (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                          (let [er (b3-dt-lower-const-value acc-st (first rem))]
+                            (if (string? (get er :error))
+                              er
+                              (let [cr (b3-dt-emit-call2 er "@uniform_rt_datum_conj" acc-reg (get er :val))]
+                                (recur (rest rem) cr (get cr :val))))))))
+                    (if (list? v)
+                      (let [items (loop [rem v out []]
+                                    (if (= 0 (count rem))
+                                      out
+                                      (recur (rest rem) (conj out (first rem)))))
+                            n (count items)
+                            s0 (b3-dt-emit-call0 st "@uniform_rt_datum_list_empty")]
+                        (loop [i (- n 1) acc-st s0 acc-reg (get s0 :val)]
+                          (if (< i 0)
+                            (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                            (let [er (b3-dt-lower-const-value acc-st (nth items i))]
+                              (if (string? (get er :error))
+                                er
+                                (let [cr (b3-dt-emit-call2 er "@uniform_rt_datum_conj" acc-reg (get er :val))]
+                                  (recur (- i 1) cr (get cr :val))))))))
+                      {:error "B1-UNSUPPORTED" :reason :unsupported-quoted-value})))))))))))
+
+
+(defn b3-dt-inc-check [st]
+  (assoc st :check-count (+ (get st :check-count) 1)))
+
+(defn b3-dt-dispatch-str [st arg-vals]
+  (let [n (count arg-vals)]
+    (if (= 0 n)
+      (b3-dt-emit-bytes-ctor st "" "@uniform_rt_datum_string")
+      (if (= 1 n)
+        (let [es (b3-dt-emit-bytes-ctor st "" "@uniform_rt_datum_string")]
+          (b3-dt-emit-call2 es "@uniform_rt_datum_str2" (nth arg-vals 0) (get es :val)))
+        (loop [i 1 acc-st st acc-reg (nth arg-vals 0)]
+          (if (= i n)
+            (assoc (assoc acc-st :val acc-reg) :terminated? false)
+            (let [r (b3-dt-emit-call2 acc-st "@uniform_rt_datum_str2" acc-reg (nth arg-vals i))]
+              (recur (+ i 1) r (get r :val)))))))))
+
+(defn b3-dt-cmp-code [op]
+  (get {"<" 0 "<=" 1 ">" 2 ">=" 3} op))
+
+(defn b3-dt-tag-pred-code [op]
+  (get {"nil?" 0 "boolean?" 1 "integer?" 2 "keyword?" 3 "symbol?" 4
+        "string?" 5 "vector?" 6 "map?" 7 "set?" 8 "list?" 9}
+       op))
+
+(defn b3-dt-unary-rt-helper [op]
+  (get {"not" "@uniform_rt_datum_not"
+        "nonnegative-integer?" "@uniform_rt_datum_nonneg_int"
+        "native-value-kind" "@uniform_rt_datum_kind"
+        "native-nonempty?" "@uniform_rt_datum_nonempty"
+        "empty?" "@uniform_rt_datum_empty"
+        "count" "@uniform_rt_datum_count"
+        "native-collection-count" "@uniform_rt_datum_count"
+        "first" "@uniform_rt_datum_first"
+        "native-first-datum" "@uniform_rt_datum_first"
+        "rest" "@uniform_rt_datum_rest"
+        "native-rest-list" "@uniform_rt_datum_rest"
+        "native-data-map-insert-missing" "@uniform_rt_datum_map_insert_missing_vec"
+        "keys" "@uniform_rt_datum_map_keys"
+        "set" "@uniform_rt_datum_to_set"
+        "println" "@uniform_rt_datum_print_edn"}
+       op))
+
+(defn b3-dt-binary-rt-helper [op]
+  (get {"=" "@uniform_rt_datum_eq"
+        "native-data-equal?" "@uniform_rt_datum_eq"
+        "not=" "@uniform_rt_datum_neq"
+        "conj" "@uniform_rt_datum_conj"
+        "get" "@uniform_rt_datum_get"
+        "native-map-datum" "@uniform_rt_datum_get"
+        "contains?" "@uniform_rt_datum_map_contains"}
+       op))
+
+(defn b3-dt-checked-binary-rt-helper [op]
+  (get {"exact-integer-add" "@uniform_rt_datum_add"
+        "+" "@uniform_rt_datum_add"
+        "exact-integer-multiply" "@uniform_rt_datum_mul"
+        "*" "@uniform_rt_datum_mul"
+        "nth" "@uniform_rt_datum_nth"
+        "native-vector-datum" "@uniform_rt_datum_nth"
+        "native-vector-ordinal" "@uniform_rt_datum_nth"
+        "native-cap-read-file" "@uniform_rt_cap_read_file"}
+       op))
+
+(defn b3-dt-dispatch-builtin [st op arg-vals nid]
+  (let [argc (count arg-vals)
+        cmp-code (b3-dt-cmp-code op)
+        tag-code (b3-dt-tag-pred-code op)
+        unary-fn (b3-dt-unary-rt-helper op)
+        binary-fn (b3-dt-binary-rt-helper op)
+        checked-bin-fn (b3-dt-checked-binary-rt-helper op)]
+    (if (integer? cmp-code)
+      (b3-dt-emit-call2-i64 st "@uniform_rt_datum_cmp" (nth arg-vals 0) (nth arg-vals 1) cmp-code)
+      (if (integer? tag-code)
+        (b3-dt-emit-call1-i64 st "@uniform_rt_datum_is_tag" (nth arg-vals 0) tag-code)
+        (if (string? unary-fn)
+          (b3-dt-emit-call1 st unary-fn (nth arg-vals 0))
+          (if (string? binary-fn)
+            (b3-dt-emit-call2 st binary-fn (nth arg-vals 0) (nth arg-vals 1))
+            (if (string? checked-bin-fn)
+              (b3-dt-emit-call2 (b3-dt-inc-check st) checked-bin-fn (nth arg-vals 0) (nth arg-vals 1))
+              (if (if (= op "exact-integer-subtract") true (= op "-"))
+                (if (= 2 argc)
+                  (b3-dt-emit-call2 (b3-dt-inc-check st) "@uniform_rt_datum_sub" (nth arg-vals 0) (nth arg-vals 1))
+                  (let [z (b3-dt-lower-const-value (b3-dt-inc-check st) 0)]
+                    (b3-dt-emit-call2 z "@uniform_rt_datum_sub" (get z :val) (nth arg-vals 0))))
+                (if (= op "nonnegative-integer-quotient")
+                  (b3-dt-emit-call2-i64 (b3-dt-inc-check st) "@uniform_rt_datum_quot" (nth arg-vals 0) (nth arg-vals 1) 1)
+                  (if (= op "quot")
+                    (b3-dt-emit-call2-i64 (b3-dt-inc-check st) "@uniform_rt_datum_quot" (nth arg-vals 0) (nth arg-vals 1) 0)
+                    (if (= op "native-traversal-items")
+                      (assoc (assoc st :val (nth arg-vals 0)) :terminated? false)
+                      (if (= op "assoc")
+                        (b3-dt-emit-call3 st "@uniform_rt_datum_map_assoc" (nth arg-vals 0) (nth arg-vals 1) (nth arg-vals 2))
+                        (if (= op "native-data-map-assoc")
+                          (if (= 1 argc)
+                            (b3-dt-emit-call1 st "@uniform_rt_datum_map_assoc_vec" (nth arg-vals 0))
+                            (b3-dt-emit-call3 st "@uniform_rt_datum_map_assoc" (nth arg-vals 0) (nth arg-vals 1) (nth arg-vals 2)))
+                          (if (= op "str")
+                            (b3-dt-dispatch-str st arg-vals)
+                            {:error "B1-UNSUPPORTED" :reason :unsupported-datum-operator :operator op :node-id nid}))))))))))))))
+
+(defn b3-dt-lower-expr [ctx st nid env loops]
+  (let [nodes (get ctx :nodes)
+        fn-by-bid (get ctx :fn-by-bid)
+        node (get nodes nid)]
+    (if (= nil node)
+      {:error "B3-UB" :reason :missing-core-node :node-id nid}
+      (let [form (get node :core-form)
+            attrs (get node :attributes)]
+        (if (= :literal form)
+          (let [lk (get attrs :literal-kind)
+                lval (get attrs :value)]
+            (if (contains? #{:nil :boolean :integer :keyword :symbol :string} lk)
+              (b3-dt-lower-const-value st lval)
+              {:error "B1-UNSUPPORTED" :reason :unsupported-datum-literal :literal-kind lk :node-id nid}))
+          (if (= :quote form)
+            (b3-dt-lower-const-value st (get attrs :quoted-value))
+            (if (= :collection-literal form)
+              (let [lk (get attrs :literal-kind)
+                    children (get node :children)
+                    nc (count children)
+                    eval-res (loop [i 0 cur-st st vals []]
+                               (if (= i nc)
+                                 {:ok true :st cur-st :vals vals}
+                                 (let [er (b3-dt-lower-expr ctx cur-st (nth children i) env loops)]
+                                   (if (string? (get er :error))
+                                     er
+                                     (if (get er :terminated?)
+                                       {:ok true :st er :early-term? true}
+                                       (recur (+ i 1) er (conj vals (get er :val))))))))]
+                (if (string? (get eval-res :error))
+                  eval-res
+                  (if (get eval-res :early-term?)
+                    (get eval-res :st)
+                    (let [vals (get eval-res :vals)
+                          st0 (get eval-res :st)]
+                      (if (= :vector lk)
+                        (let [s0 (b3-dt-emit-call0 st0 "@uniform_rt_datum_vec_empty")]
+                          (loop [i 0 acc-st s0 acc-reg (get s0 :val)]
+                            (if (= i nc)
+                              (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                              (let [cr (b3-dt-emit-call2 acc-st "@uniform_rt_datum_conj" acc-reg (nth vals i))]
+                                (recur (+ i 1) cr (get cr :val))))))
+                        (if (= :set lk)
+                          (let [s0 (b3-dt-emit-call0 st0 "@uniform_rt_datum_set_empty")]
+                            (loop [i 0 acc-st s0 acc-reg (get s0 :val)]
+                              (if (= i nc)
+                                (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                                (let [cr (b3-dt-emit-call2 acc-st "@uniform_rt_datum_conj" acc-reg (nth vals i))]
+                                  (recur (+ i 1) cr (get cr :val))))))
+                          (if (= :map lk)
+                            (let [s0 (b3-dt-emit-call0 st0 "@uniform_rt_datum_map_empty")]
+                              (loop [i 0 acc-st s0 acc-reg (get s0 :val)]
+                                (if (>= i nc)
+                                  (assoc (assoc acc-st :val acc-reg) :terminated? false)
+                                  (let [ar (b3-dt-emit-call3 acc-st "@uniform_rt_datum_map_assoc" acc-reg (nth vals i) (nth vals (+ i 1)))]
+                                    (recur (+ i 2) ar (get ar :val))))))
+                            {:error "B1-UNSUPPORTED" :reason :unsupported-collection-literal :literal-kind lk :node-id nid})))))))
+              (if (= :reference form)
+                (let [bid (get attrs :binding-id)
+                      reg (get env bid)]
+                  (if (string? reg)
+                    (assoc (assoc st :val reg) :terminated? false)
+                    {:error "B3-UB" :reason :unbound-lexical-reference :binding-id bid :symbol (get attrs :symbol) :node-id nid}))
+                (if (= :do form)
+                  (let [children (get node :children)
+                        nc (count children)]
+                    (if (= 0 nc)
+                      (b3-dt-lower-const-value st nil)
+                      (loop [i 0 cur-st st]
+                        (if (= i nc)
+                          cur-st
+                          (let [res (b3-dt-lower-expr ctx cur-st (nth children i) env loops)]
+                            (if (string? (get res :error))
+                              res
+                              (if (get res :terminated?)
+                                res
+                                (recur (+ i 1) res))))))))
+                  (if (= :let form)
+                    (let [children (get node :children)
+                          bids (get node :resolved-binding-ids)
+                          init-idxs (get attrs :initializer-child-indexes)
+                          body-idxs (get attrs :body-child-indexes)
+                          ni (count init-idxs)
+                          init-res (loop [i 0 cur-st st cur-env env]
+                                     (if (= i ni)
+                                       {:ok true :st cur-st :env cur-env}
+                                       (let [cidx (nth init-idxs i)
+                                             cnid (nth children cidx)
+                                             bid (nth bids i)
+                                             er (b3-dt-lower-expr ctx cur-st cnid cur-env loops)]
+                                         (if (string? (get er :error))
+                                           er
+                                           (if (get er :terminated?)
+                                             {:ok true :st er :env cur-env :early-term? true}
+                                             (recur (+ i 1) er (assoc cur-env bid (get er :val))))))))]
+                      (if (string? (get init-res :error))
+                        init-res
+                        (if (get init-res :early-term?)
+                          (get init-res :st)
+                          (let [nb (count body-idxs)
+                                lenv (get init-res :env)
+                                lst (get init-res :st)]
+                            (if (= 0 nb)
+                              (b3-dt-lower-const-value lst nil)
+                              (loop [bi 0 cur-st lst]
+                                (if (= bi nb)
+                                  cur-st
+                                  (let [bidx (nth body-idxs bi)
+                                        bnid (nth children bidx)
+                                        br (b3-dt-lower-expr ctx cur-st bnid lenv loops)]
+                                    (if (string? (get br :error))
+                                      br
+                                      (if (get br :terminated?)
+                                        br
+                                        (recur (+ bi 1) br)))))))))))
+                    (if (= :if form)
+                      (let [children (get node :children)
+                            cond-id (nth children (get attrs :condition-child-index))
+                            then-id (nth children (get attrs :then-child-index))
+                            else-idx (get attrs :else-child-index)
+                            else-id (if (integer? else-idx)
+                                      (if (< else-idx (count children))
+                                        (nth children else-idx)
+                                        nil)
+                                      nil)
+                            cr (b3-dt-lower-expr ctx st cond-id env loops)]
+                        (if (string? (get cr :error))
+                          cr
+                          (if (get cr :terminated?)
+                            cr
+                            (let [r0 (b3-sc-fresh-reg cr)
+                                  creg (get r0 :reg)
+                                  lt (b3-sc-fresh-lbl (get r0 :st) "then")
+                                  then-lbl (get lt :lbl)
+                                  le (b3-sc-fresh-lbl (get lt :st) "else")
+                                  else-lbl (get le :lbl)
+                                  lm (b3-sc-fresh-lbl (get le :st) "merge")
+                                  merge-lbl (get lm :lbl)
+                                  s1 (b3-sc-emit-line (get lm :st) (str "  " creg " = call ccc i1 @uniform_rt_datum_truthy(ptr " (get cr :val) ")"))
+                                  s2 (b3-sc-emit-line s1 (str "  br i1 " creg ", label %" then-lbl ", label %" else-lbl))
+                                  s3 (b3-sc-emit-label s2 then-lbl)
+                                  tr (b3-dt-lower-expr ctx s3 then-id env loops)]
+                              (if (string? (get tr :error))
+                                tr
+                                (let [then-term? (get tr :terminated?)
+                                      then-end-blk (get tr :cur-block)
+                                      then-val (get tr :val)
+                                      tr2 (if then-term?
+                                            tr
+                                            (b3-sc-emit-line tr (str "  br label %" merge-lbl)))
+                                      s4 (b3-sc-emit-label tr2 else-lbl)
+                                      er (if (= nil else-id)
+                                           (b3-dt-lower-const-value s4 nil)
+                                           (b3-dt-lower-expr ctx s4 else-id env loops))]
+                                  (if (string? (get er :error))
+                                    er
+                                    (let [else-term? (get er :terminated?)
+                                          else-end-blk (get er :cur-block)
+                                          else-val (get er :val)]
+                                      (if (if then-term? else-term? false)
+                                        (assoc er :terminated? true)
+                                        (let [er2 (if else-term?
+                                                    er
+                                                    (b3-sc-emit-line er (str "  br label %" merge-lbl)))
+                                              s5 (b3-sc-emit-label er2 merge-lbl)]
+                                          (if then-term?
+                                            (assoc (assoc s5 :val else-val) :terminated? false)
+                                            (if else-term?
+                                              (assoc (assoc s5 :val then-val) :terminated? false)
+                                              (let [rp (b3-sc-fresh-reg s5)
+                                                    phi-reg (get rp :reg)
+                                                    s6 (b3-sc-emit-line (get rp :st)
+                                                                        (str "  " phi-reg " = phi ptr [ " then-val ", %" then-end-blk " ], [ " else-val ", %" else-end-blk " ]"))]
+                                                (assoc (assoc s6 :val phi-reg) :terminated? false))))))))))))))
+                      (if (= :loop form)
+                        (let [children (get node :children)
+                              bids (get node :resolved-binding-ids)
+                              init-idxs (get attrs :initializer-child-indexes)
+                              body-idxs (get attrs :body-child-indexes)
+                              tid (get attrs :target-id)
+                              ni (count init-idxs)
+                              init-res (loop [i 0 cur-st st cur-env env vals []]
+                                         (if (= i ni)
+                                           {:ok true :st cur-st :env cur-env :vals vals}
+                                           (let [cidx (nth init-idxs i)
+                                                 cnid (nth children cidx)
+                                                 bid (nth bids i)
+                                                 er (b3-dt-lower-expr ctx cur-st cnid cur-env loops)]
+                                             (if (string? (get er :error))
+                                               er
+                                               (if (get er :terminated?)
+                                                 {:ok true :st er :early-term? true}
+                                                 (let [v (get er :val)]
+                                                   (recur (+ i 1) er (assoc cur-env bid v) (conj vals v))))))))]
+                          (if (string? (get init-res :error))
+                            init-res
+                            (if (get init-res :early-term?)
+                              (get init-res :st)
+                              (let [init-vals (get init-res :vals)
+                                    alloc-res (b3-dt-alloc-slots (get init-res :st) "dls" ni)
+                                    slots (get alloc-res :slots)
+                                    lh (b3-sc-fresh-lbl (get alloc-res :st) "loop_hdr")
+                                    hdr-lbl (get lh :lbl)
+                                    st-stored (loop [i 0 s (get lh :st)]
+                                                (if (= i ni)
+                                                  s
+                                                  (recur (+ i 1)
+                                                         (b3-sc-emit-line s (str "  store ptr " (nth init-vals i) ", ptr " (nth slots i) ", align 8")))))
+                                    st-br (b3-sc-emit-line st-stored (str "  br label %" hdr-lbl))
+                                    st-hdr (b3-sc-emit-label st-br hdr-lbl)
+                                    loaded-res (loop [i 0 s st-hdr cur-env (get init-res :env)]
+                                                 (if (= i ni)
+                                                   {:st s :env cur-env}
+                                                   (let [r0 (b3-sc-fresh-reg s)
+                                                         lreg (get r0 :reg)
+                                                         s1 (b3-sc-emit-line (get r0 :st)
+                                                                              (str "  " lreg " = load ptr, ptr " (nth slots i) ", align 8"))]
+                                                     (recur (+ i 1) s1 (assoc cur-env (nth bids i) lreg)))))
+                                    body-loops (assoc loops tid {:label hdr-lbl :slots slots})
+                                    nb (count body-idxs)]
+                                (if (= 0 nb)
+                                  (b3-dt-lower-const-value (get loaded-res :st) nil)
+                                  (loop [bi 0 cur-st (get loaded-res :st)]
+                                    (if (= bi nb)
+                                      cur-st
+                                      (let [bidx (nth body-idxs bi)
+                                            bnid (nth children bidx)
+                                            br (b3-dt-lower-expr ctx cur-st bnid (get loaded-res :env) body-loops)]
+                                        (if (string? (get br :error))
+                                          br
+                                          (if (get br :terminated?)
+                                            br
+                                            (recur (+ bi 1) br)))))))))))
+                        (if (= :recur form)
+                          (let [tid (get attrs :target-id)
+                                target (get loops tid)]
+                            (if (= nil target)
+                              {:error "B3-UB" :reason :missing-recur-target :target-id tid :node-id nid}
+                              (let [children (get node :children)
+                                    nc (count children)
+                                    slots (get target :slots)]
+                                (if (= nc (count slots))
+                                  (let [eval-res (loop [i 0 cur-st st vals []]
+                                                   (if (= i nc)
+                                                     {:ok true :st cur-st :vals vals}
+                                                     (let [er (b3-dt-lower-expr ctx cur-st (nth children i) env loops)]
+                                                       (if (string? (get er :error))
+                                                         er
+                                                         (if (get er :terminated?)
+                                                           {:ok true :st er :early-term? true}
+                                                           (recur (+ i 1) er (conj vals (get er :val))))))))]
+                                    (if (string? (get eval-res :error))
+                                      eval-res
+                                      (if (get eval-res :early-term?)
+                                        (get eval-res :st)
+                                        (let [vals (get eval-res :vals)
+                                              st-stored (loop [i 0 s (get eval-res :st)]
+                                                          (if (= i nc)
+                                                            s
+                                                            (recur (+ i 1)
+                                                                   (b3-sc-emit-line s (str "  store ptr " (nth vals i) ", ptr " (nth slots i) ", align 8")))))
+                                              st-br (b3-sc-emit-line st-stored (str "  br label %" (get target :label)))]
+                                          (assoc st-br :terminated? true)))))
+                                  {:error "B3-ABI" :reason :recur-arity-mismatch :target-id tid :node-id nid}))))
+                          (if (= :call form)
+                            (let [children (get node :children)
+                                  op-nid (nth children (get attrs :operator-child-index))
+                                  op-node (get nodes op-nid)
+                                  arg-idxs (get attrs :argument-child-indexes)
+                                  na (count arg-idxs)
+                                  eval-res (loop [i 0 cur-st st vals []]
+                                             (if (= i na)
+                                               {:ok true :st cur-st :vals vals}
+                                               (let [anid (nth children (nth arg-idxs i))
+                                                     er (b3-dt-lower-expr ctx cur-st anid env loops)]
+                                                 (if (string? (get er :error))
+                                                   er
+                                                   (if (get er :terminated?)
+                                                     {:ok true :st er :early-term? true}
+                                                     (recur (+ i 1) er (conj vals (get er :val))))))))]
+                              (if (string? (get eval-res :error))
+                                eval-res
+                                (if (get eval-res :early-term?)
+                                  (get eval-res :st)
+                                  (let [op-attrs (if (map? op-node) (get op-node :attributes) nil)
+                                        op-bid (if (map? op-attrs) (get op-attrs :binding-id) nil)
+                                        fn-target (get fn-by-bid op-bid)
+                                        arg-vals (get eval-res :vals)
+                                        st-args (get eval-res :st)]
+                                    (if (map? fn-target)
+                                      (if (= na (get fn-target :arity))
+                                        (let [r0 (b3-sc-fresh-reg st-args)
+                                              call-reg (get r0 :reg)
+                                              line (str "  " call-reg " = call ccc ptr " (get fn-target :symbol) "(" (b3-dt-format-ptr-args arg-vals) ")")
+                                              s1 (b3-sc-emit-line (get r0 :st) line)]
+                                          (assoc (assoc s1 :val call-reg) :terminated? false))
+                                        {:error "B3-ABI" :reason :direct-call-arity-mismatch :callee (get fn-target :name) :node-id nid})
+                                      (let [op-name (b3-sc-strip-core-prefix (str (get op-attrs :symbol)))]
+                                        (b3-dt-dispatch-builtin st-args op-name arg-vals nid)))))))
+                            {:error "B1-UNSUPPORTED" :reason :unsupported-datum-core-form :core-form form :node-id nid}))))))))))))))
+
+(defn b3-dt-param-sig [arity]
+  (loop [i 0 out ""]
+    (if (= i arity)
+      out
+      (let [sep (if (= i 0) "" ", ")]
+        (recur (+ i 1) (str out sep "ptr %p" i))))))
+
+(defn b3-dt-lower-function [ctx fn-info st-const]
+  (let [rec (get fn-info :record)
+        llvm-sym (get fn-info :symbol)
+        pbids (get rec :parameter-binding-ids)
+        arity (count pbids)
+        body-id (get rec :body-core-node-id)
+        fsyn-id (get rec :function-syntax-id)
+        st0 {:lines []
+             :entry-allocas []
+             :next-reg 0
+             :next-lbl 0
+             :cur-block "fn_body"
+             :terminated? false
+             :val "null"
+             :check-count 0
+             :const-pool (get st-const :const-pool)
+             :const-decls (get st-const :const-decls)
+             :next-const (get st-const :next-const)}
+        alloc-res (b3-dt-alloc-slots st0 "fn_p" arity)
+        slots (get alloc-res :slots)
+        st1 (get alloc-res :st)
+        entry-stores (loop [i 0 out []]
+                       (if (= i arity)
+                         (conj out "  br label %fn_body")
+                         (recur (+ i 1)
+                                (conj out (str "  store ptr %p" i ", ptr " (nth slots i) ", align 8")))))
+        loaded-res (loop [i 0 s (b3-sc-emit-label st1 "fn_body") env {}]
+                     (if (= i arity)
+                       {:st s :env env}
+                       (let [r0 (b3-sc-fresh-reg s)
+                             lreg (get r0 :reg)
+                             s1 (b3-sc-emit-line (get r0 :st)
+                                                  (str "  " lreg " = load ptr, ptr " (nth slots i) ", align 8"))]
+                         (recur (+ i 1) s1 (assoc env (nth pbids i) lreg)))))
+        loops {fsyn-id {:label "fn_body" :slots slots}}
+        res (b3-dt-lower-expr ctx (get loaded-res :st) body-id (get loaded-res :env) loops)]
+    (if (string? (get res :error))
+      res
+      (let [final-st (if (get res :terminated?)
+                       res
+                       (b3-sc-emit-line res (str "  ret ptr " (get res :val))))
+            header-line (str "define ccc ptr " llvm-sym "(" (b3-dt-param-sig arity) ") {")
+            entry-lines (loop [i 0 out [header-line "entry:"] allocas (get final-st :entry-allocas)]
+                          (if (= i (count allocas))
+                            out
+                            (recur (+ i 1) (conj out (nth allocas i)) allocas)))
+            with-stores (loop [i 0 out entry-lines]
+                          (if (= i (count entry-stores))
+                            out
+                            (recur (+ i 1) (conj out (nth entry-stores i)))))
+            body-lines (get final-st :lines)
+            all-lines (loop [i 0 out with-stores]
+                        (if (= i (count body-lines))
+                          (conj out "}" "")
+                          (recur (+ i 1) (conj out (nth body-lines i)))))]
+        {:status :accepted
+         :llvm-symbol llvm-sym
+         :definition-name (get fn-info :name)
+         :arity arity
+         :check-count (get final-st :check-count)
+         :const-pool (get final-st :const-pool)
+         :const-decls (get final-st :const-decls)
+         :next-const (get final-st :next-const)
+         :llvm-lines all-lines}))))
+
+(defn b3-dt-declaration-lines []
+  ["declare ccc ptr @uniform_rt_datum_nil()"
+   "declare ccc ptr @uniform_rt_datum_bool(i64)"
+   "declare ccc ptr @uniform_rt_datum_int(i64)"
+   "declare ccc ptr @uniform_rt_datum_keyword(ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_symbol(ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_string(ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_vec_empty()"
+   "declare ccc ptr @uniform_rt_datum_map_empty()"
+   "declare ccc ptr @uniform_rt_datum_set_empty()"
+   "declare ccc ptr @uniform_rt_datum_list_empty()"
+   "declare ccc i1 @uniform_rt_datum_truthy(ptr)"
+   "declare ccc ptr @uniform_rt_datum_not(ptr)"
+   "declare ccc ptr @uniform_rt_datum_is_tag(ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_nonneg_int(ptr)"
+   "declare ccc ptr @uniform_rt_datum_kind(ptr)"
+   "declare ccc ptr @uniform_rt_datum_add(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_sub(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_mul(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_quot(ptr, ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_cmp(ptr, ptr, i64)"
+   "declare ccc ptr @uniform_rt_datum_eq(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_neq(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_count(ptr)"
+   "declare ccc ptr @uniform_rt_datum_nonempty(ptr)"
+   "declare ccc ptr @uniform_rt_datum_empty(ptr)"
+   "declare ccc ptr @uniform_rt_datum_conj(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_nth(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_first(ptr)"
+   "declare ccc ptr @uniform_rt_datum_rest(ptr)"
+   "declare ccc ptr @uniform_rt_datum_map_contains(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_get(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_map_assoc(ptr, ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_map_assoc_vec(ptr)"
+   "declare ccc ptr @uniform_rt_datum_map_insert_missing_vec(ptr)"
+   "declare ccc ptr @uniform_rt_datum_map_keys(ptr)"
+   "declare ccc ptr @uniform_rt_datum_to_set(ptr)"
+   "declare ccc ptr @uniform_rt_datum_str2(ptr, ptr)"
+   "declare ccc ptr @uniform_rt_datum_print_edn(ptr)"
+   "declare ccc ptr @uniform_rt_cap_read_file(ptr, ptr)"
+   ""])
+
+(defn b3-lower-native-datum-module [core opt-mir opt-mir-ver]
+  (if (b3-sc-verify-inputs core opt-mir opt-mir-ver)
+    (let [policy (b3-native-codegen-policy)
+          module (get core :module)
+          mod-ns (get module :namespace)
+          mod-prefix (b3-sc-sanitize-prefix (str mod-ns))
+          fn-records (get core :function-records)
+          indexed-fns (b3-sc-index-fns fn-records mod-prefix)
+          ctx {:nodes (b3-sc-index-nodes (get core :nodes))
+               :fn-by-bid (get indexed-fns :by-bid)}
+          nf (count fn-records)
+          lowered (loop [i 0 fn-map {} total-checks 0 st-const {:const-pool {} :const-decls [] :next-const 0}]
+                    (if (= i nf)
+                      {:status :accepted :functions fn-map :check-count total-checks :const-decls (get st-const :const-decls)}
+                      (let [rec (nth fn-records i)
+                            bid (get rec :definition-binding-id)
+                            fn-info (get (get indexed-fns :by-bid) bid)
+                            fid (str (get rec :function-syntax-id))
+                            lf (b3-dt-lower-function ctx fn-info st-const)]
+                        (if (= :accepted (get lf :status))
+                          (let [next-const-st {:const-pool (get lf :const-pool)
+                                               :const-decls (get lf :const-decls)
+                                               :next-const (get lf :next-const)}
+                                clean-lf {:status :accepted
+                                          :llvm-symbol (get lf :llvm-symbol)
+                                          :definition-name (get lf :definition-name)
+                                          :arity (get lf :arity)
+                                          :check-count (get lf :check-count)
+                                          :llvm-lines (get lf :llvm-lines)}]
+                            (recur (+ i 1)
+                                   (assoc fn-map fid clean-lf)
+                                   (+ total-checks (get lf :check-count))
+                                   next-const-st))
+                          lf))))]
+      (if (= :accepted (get lowered :status))
+        (let [triple (get policy :target-triple)
+              layout (get policy :data-layout)
+              base-header [(str "; Uniform M5B native datum module for " mod-ns)
+                           (str "source_filename = \"uniform:" mod-ns "\"")
+                           (str "target datalayout = \"" layout "\"")
+                           (str "target triple = \"" triple "\"")
+                           ""]
+              const-decls (get lowered :const-decls)
+              header-lines (b3-dt-concat-vecs [base-header const-decls [""]])]
+          {:artifact :uniform/b3-native-datum-llvm-module
+           :schema-version 1
+           :status :accepted
+           :namespace mod-ns
+           :source-core (get core :artifact-id)
+           :target (get policy :target)
+           :target-triple triple
+           :data-layout layout
+           :abi (get policy :abi)
+           :calling-convention (get policy :calling-convention)
+           :object-format (get policy :object-format)
+           :header-lines header-lines
+           :declaration-lines (b3-dt-declaration-lines)
+           :function-order (get indexed-fns :order)
+           :functions (get lowered :functions)
+           :symbol-table (get indexed-fns :sym-table)
+           :export-map (get indexed-fns :export-map)
+           :runtime-check-count (get lowered :check-count)
+           :constant-count (count const-decls)
+           :diagnostics []
+           :self-hosted? false
+           :release? false
+           :clojure-seed-boundary? true})
+        {:artifact :uniform/b3-native-datum-llvm-module
+         :schema-version 1
+         :status :rejected
+         :diagnostics [{:diagnostic-id (get lowered :error)
+                        :rule (get lowered :error)
+                        :reason (get lowered :reason)
+                        :operator (get lowered :operator)
+                        :node-id (get lowered :node-id)}]}))
+    {:artifact :uniform/b3-native-datum-llvm-module
+     :schema-version 1
+     :status :rejected
+     :diagnostics [{:diagnostic-id "B1-INPUT"
+                    :rule "B1-INPUT"
+                    :reason :untrusted-or-mismatched-core-or-opt-mir}]}))
+
+(defn b3-verify-native-datum-module [core opt-mir opt-mir-ver candidate]
+  (if (b3-sc-verify-inputs core opt-mir opt-mir-ver)
+    (let [expected (b3-lower-native-datum-module core opt-mir opt-mir-ver)]
+      (if (if (map? candidate)
+            (if (= :uniform/b3-native-datum-llvm-module (get candidate :artifact))
+              (if (= :accepted (get candidate :status))
+                (if (= 1 (get candidate :schema-version))
+                  (if (map? (get candidate :functions))
+                    (vector? (get candidate :function-order))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (= expected candidate)
+          {:artifact :uniform/b3-native-datum-llvm-verification
+           :status :passed
+           :checks [:verified-core-and-opt-mir-linkage
+                    :pinned-x86_64-linux-target-and-datalayout
+                    :concrete-datum-heap-llvm-ir-lowering
+                    :exact-datum-codegen-recomputation]
+           :expected expected
+           :candidate candidate}
+          {:artifact :uniform/b3-native-datum-llvm-verification
+           :status :rejected
+           :diagnostics [{:diagnostic-id "B3-PASS"
+                          :rule "B3-PASS"
+                          :reason :native-datum-module-substitution}]})
+        {:artifact :uniform/b3-native-datum-llvm-verification
+         :status :rejected
+         :diagnostics [{:diagnostic-id "B3-MANIFEST"
+                        :rule "B3-MANIFEST"
+                        :reason :incomplete-or-invalid-datum-llvm-module}]}))
+    {:artifact :uniform/b3-native-datum-llvm-verification
      :status :rejected
      :diagnostics [{:diagnostic-id "B1-INPUT"
                     :rule "B1-INPUT"
