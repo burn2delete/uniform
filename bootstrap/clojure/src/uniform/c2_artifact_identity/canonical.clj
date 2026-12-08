@@ -4,19 +4,24 @@
   [^StringBuilder sb ^String s]
   (.append sb \")
   (let [n (.length s)]
-    (loop [i 0]
-      (when (< i n)
-        (let [ch (.charAt s i)]
-          (case ch
-            \newline (.append sb "\\n")
-            \tab (.append sb "\\t")
-            \return (.append sb "\\r")
-            \" (.append sb "\\\"")
-            \\ (.append sb "\\\\")
-            \formfeed (.append sb "\\f")
-            \backspace (.append sb "\\b")
-            (.append sb ch)))
-        (recur (inc i)))))
+    (loop [i 0 start 0]
+      (if (= i n)
+        (when (< start i) (.append sb ^CharSequence s (int start) (int i)))
+        (let [escaped (case (.charAt s i)
+                        \newline "\\n"
+                        \tab "\\t"
+                        \return "\\r"
+                        \" "\\\""
+                        \\ "\\\\"
+                        \formfeed "\\f"
+                        \backspace "\\b"
+                        nil)]
+          (if escaped
+            (do
+              (when (< start i) (.append sb ^CharSequence s (int start) (int i)))
+              (.append sb ^String escaped)
+              (recur (inc i) (inc i)))
+            (recur (inc i) start))))))
   (.append sb \"))
 
 (defn- fast-write-string!

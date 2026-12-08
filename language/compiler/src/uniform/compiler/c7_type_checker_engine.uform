@@ -9372,10 +9372,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -9449,10 +9451,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -9817,10 +9821,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -10240,10 +10246,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -10710,10 +10718,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -12978,10 +12988,12 @@
         latent (get checked :effects [])
         vector-first? (if (= 'first (get binding :name))
                         (if (map? (first arguments)) (= :uniform.type/vector (get (first arguments) :kind)) false) false)
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -13406,10 +13418,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -15227,10 +15241,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -15775,10 +15791,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -16133,10 +16151,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -16328,10 +16348,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -16527,10 +16549,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -16672,10 +16696,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -16844,10 +16870,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -17012,10 +17040,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -17158,10 +17188,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -17316,10 +17348,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -17496,10 +17530,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -17731,10 +17767,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -18157,10 +18195,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -18321,10 +18361,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -18518,10 +18560,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -18701,10 +18745,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -18866,10 +18912,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -19000,10 +19048,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -19167,10 +19217,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -19340,10 +19392,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -19622,10 +19676,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -19827,10 +19883,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -20120,10 +20178,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -21547,10 +21607,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -21873,10 +21935,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -22170,10 +22234,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -22470,10 +22536,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -22635,10 +22703,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -23192,10 +23262,12 @@
         invoked? (loop [remaining arguments]
                    (if (= 0 (count remaining)) true
                      (if (= :uniform.type/never (first remaining)) false (recur (rest remaining)))))
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -23296,10 +23368,12 @@
         elements (get vector-type :element-types) index-node (get nodes (get args 1))
         length (if (vector? elements) (count elements) nil)
         selected (if (vector? elements) (first elements) nil)
-        caller (loop [remaining (get core :function-records)]
-                 (if (= 0 (count remaining)) nil
-                   (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
-                     (first remaining) (recur (rest remaining)))))
+        caller (if (contains? core :precomputed-owner-fn-index)
+                 (get (get core :precomputed-owner-fn-index) (get (get node :evaluation) :owner-function-syntax-id))
+                 (loop [remaining (get core :function-records)]
+                   (if (= 0 (count remaining)) nil
+                     (if (= (get (first remaining) :function-syntax-id) (get (get node :evaluation) :owner-function-syntax-id))
+                       (first remaining) (recur (rest remaining))))))
         expected-call {:core-node-id (get node :node-id) :operator-node-id (first children) :operator-binding-id bid
                        :argument-node-ids (vec (rest children)) :ordered-evaluation-node-ids children
                        :evaluation-order :operator-then-arguments :result-policy :call-result}
@@ -24970,7 +25044,13 @@
   (sh08-ma-step node type-table binding-types function-result context)))))))))))))))))))))))))))))))
 
 (defn sh08-ft-prepare-pass-static-context [source-context nodes calls edges]
-  (let [assoc? (loop [remaining calls]
+  (let [oc (get source-context :ordering-core)
+        source-context (if (map? oc)
+                         (assoc source-context :ordering-core
+                                (assoc oc :precomputed-owner-fn-index
+                                       (sh08-ft-first-match-index (get oc :function-records) :function-syntax-id)))
+                         source-context)
+        assoc? (loop [remaining calls]
                  (if (= 0 (count remaining)) false
                    (let [call (first remaining)
                          binding (get (get source-context :ordering-bindings) (get call :operator-binding-id))

@@ -75,46 +75,24 @@
 (def ^:private ^clojure.lang.Var mir-pr-var #'clojure.core/pr)
 (def ^:private original-mir-pr-root (.getRawRoot mir-pr-var))
 
-(defn- p15-s23-fast-write-string!
-  [^java.io.Writer writer ^String s]
-  (.write writer "\"")
-  (let [n (.length s)]
-    (loop [i 0 start 0]
-      (if (= i n)
-        (when (< start i) (.write writer s (int start) (int (- i start))))
-        (let [escaped (case (.charAt s i)
-                        \newline "\\n"
-                        \tab "\\t"
-                        \return "\\r"
-                        \" "\\\""
-                        \\ "\\\\"
-                        \formfeed "\\f"
-                        \backspace "\\b"
-                        nil)]
-          (if escaped
-            (do
-              (when (< start i) (.write writer s (int start) (int (- i start))))
-              (.write writer ^String escaped)
-              (recur (inc i) (inc i)))
-            (recur (inc i) start))))))
-  (.write writer "\""))
+(defn- p15-s23-flush-sb!
+  [^StringBuilder sb ^chars cbuf ^java.io.Writer writer]
+  (let [len (.length sb)]
+    (when (pos? len)
+      (let [cap (alength cbuf)]
+        (loop [offset (int 0)]
+          (when (< offset len)
+            (let [end (int (min len (+ offset cap)))
+                  chunk (int (- end offset))]
+              (.getChars sb offset end cbuf 0)
+              (.write writer cbuf 0 chunk)
+              (recur end)))))
+      (.setLength sb 0))))
 
-(defn- p15-s23-write-fast-scalar!
-  [^java.io.Writer writer value fast-scalar?]
-  (if-not fast-scalar?
-    (pr value)
-    (let [c (class value)]
-      (cond
-        (nil? value) (.write writer "nil")
-        (identical? clojure.lang.Keyword c) (.write writer (.toString ^clojure.lang.Keyword value))
-        (identical? String c) (p15-s23-fast-write-string! writer ^String value)
-        (identical? Boolean c) (.write writer (if value "true" "false"))
-        (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
-        (.write writer (.toString ^Object value))
-        (and (identical? clojure.lang.Symbol c)
-             (nil? (.meta ^clojure.lang.IObj value)))
-        (.write writer (.toString ^clojure.lang.Symbol value))
-        :else (pr value)))))
+(defn- p15-s23-maybe-flush-sb!
+  [^StringBuilder sb ^chars cbuf ^java.io.Writer writer]
+  (when (>= (.length sb) 32768)
+    (p15-s23-flush-sb! sb cbuf writer)))
 
 (defn- p15-s23-fast-write-string-sb!
   [^StringBuilder sb ^String s]
@@ -139,6 +117,27 @@
               (recur (inc i) (inc i)))
             (recur (inc i) start))))))
   (.append sb \"))
+
+(defn- p15-s23-write-fast-scalar!
+  [^StringBuilder sb ^chars cbuf ^java.io.Writer writer value fast-scalar?]
+  (if-not fast-scalar?
+    (do
+      (p15-s23-flush-sb! sb cbuf writer)
+      (pr value))
+    (let [c (class value)]
+      (cond
+        (nil? value) (.append sb "nil")
+        (identical? clojure.lang.Keyword c) (.append sb (.toString ^clojure.lang.Keyword value))
+        (identical? String c) (p15-s23-fast-write-string-sb! sb ^String value)
+        (identical? Boolean c) (.append sb (if value "true" "false"))
+        (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
+        (.append sb (.toString ^Object value))
+        (and (identical? clojure.lang.Symbol c)
+             (nil? (.meta ^clojure.lang.IObj value)))
+        (.append sb (.toString ^clojure.lang.Symbol value))
+        :else (do
+                (p15-s23-flush-sb! sb cbuf writer)
+                (pr value))))))
 
 (defn- p15-s23-fast-canonical-key
   ^String [ck]
@@ -178,7 +177,7 @@
       (c-backend-canonical-value k))))
 
 (defn- p15-s23-write-small-keyword-map!
-  [value ^java.io.Writer writer fast-scalar? n write-preimage!]
+  [value ^StringBuilder sb ^chars cbuf ^java.io.Writer writer fast-scalar? n write-preimage!]
   (let [n (int n)
         ks (make-array String n)
         vs (object-array n)
@@ -205,27 +204,28 @@
                 false))
             true))
       (do
-        (.write writer "{")
+        (.append sb \{)
         (loop [i 0]
           (when (< i n)
-            (when (pos? i) (.write writer ", "))
-            (.write writer ^String (aget ^"[Ljava.lang.String;" ks i))
-            (.write writer " ")
-            (write-preimage! (aget vs i) writer fast-scalar?)
+            (when (pos? i) (.append sb ", "))
+            (.append sb ^String (aget ^"[Ljava.lang.String;" ks i))
+            (.append sb \space)
+            (write-preimage! (aget vs i) sb cbuf writer fast-scalar?)
             (recur (inc i))))
-        (.write writer "}")
+        (.append sb \})
+        (p15-s23-maybe-flush-sb! sb cbuf writer)
         true)
       false)))
 
 (defn- p15-s23-write-canonical-mir-preimage!
-  [value ^java.io.Writer writer fast-scalar?]
+  [value ^StringBuilder sb ^chars cbuf ^java.io.Writer writer fast-scalar?]
   (cond
     (map? value)
     (if (and fast-scalar? (not *print-meta*))
       (let [n (count value)]
         (cond
           (zero? n)
-          (.write writer "{}")
+          (.append sb "{}")
 
           (= n 1)
           (let [^java.util.Map$Entry e (.next (.iterator ^Iterable value))
@@ -234,19 +234,20 @@
                 lifted-namespace (when (and *print-namespace-maps* (qualified-ident? ck))
                                    (namespace ck))]
             (when lifted-namespace
-              (.write writer "#:")
-              (.write writer ^String lifted-namespace))
-            (.write writer "{")
+              (.append sb "#:")
+              (.append sb ^String lifted-namespace))
+            (.append sb \{)
             (if lifted-namespace
               (let [unqualified (if (symbol? ck) (symbol nil (name ck)) (keyword nil (name ck)))]
-                (p15-s23-write-fast-scalar! writer unqualified true))
-              (p15-s23-write-fast-scalar! writer ck true))
-            (.write writer " ")
-            (p15-s23-write-canonical-mir-preimage! v writer fast-scalar?)
-            (.write writer "}"))
+                (p15-s23-write-fast-scalar! sb cbuf writer unqualified true))
+              (p15-s23-write-fast-scalar! sb cbuf writer ck true))
+            (.append sb \space)
+            (p15-s23-write-canonical-mir-preimage! v sb cbuf writer fast-scalar?)
+            (.append sb \})
+            (p15-s23-maybe-flush-sb! sb cbuf writer))
 
           (and (<= n 16)
-               (p15-s23-write-small-keyword-map! value writer fast-scalar? n
+               (p15-s23-write-small-keyword-map! value sb cbuf writer fast-scalar? n
                                                  p15-s23-write-canonical-mir-preimage!))
           nil
 
@@ -290,9 +291,9 @@
                                     false))))
                         candidate)))]
               (when lifted-namespace
-                (.write writer "#:")
-                (.write writer ^String lifted-namespace))
-              (.write writer "{")
+                (.append sb "#:")
+                (.append sb ^String lifted-namespace))
+              (.append sb \{)
               (loop [i 0]
                 (let [^objects entry (aget arr i)
                       ^String ks (aget entry 0)
@@ -300,15 +301,16 @@
                       item (aget entry 2)]
                   (if lifted-namespace
                     (let [unqualified (if (symbol? ck) (symbol nil (name ck)) (keyword nil (name ck)))]
-                      (p15-s23-write-fast-scalar! writer unqualified true))
-                    (.write writer ks))
-                  (.write writer " ")
-                  (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
+                      (p15-s23-write-fast-scalar! sb cbuf writer unqualified true))
+                    (.append sb ks))
+                  (.append sb \space)
+                  (p15-s23-write-canonical-mir-preimage! item sb cbuf writer fast-scalar?)
                   (let [next-i (inc i)]
                     (when (< next-i m)
-                      (.write writer ", ")
+                      (.append sb ", ")
                       (recur next-i)))))
-              (.write writer "}")))))
+              (.append sb \})
+              (p15-s23-maybe-flush-sb! sb cbuf writer)))))
       (let [ordered (into (sorted-map-by c-backend-canonical-key-compare)
                           (map (fn [[key item]] [(c-backend-canonical-value key) item]))
                           value)
@@ -322,59 +324,64 @@
                               entries)
                   candidate)))]
         (when lifted-namespace
-          (.write writer "#:")
-          (.write writer ^String lifted-namespace))
-        (.write writer "{")
+          (.append sb "#:")
+          (.append sb ^String lifted-namespace))
+        (.append sb \{)
         (when entries
           (loop [[[key item] & remaining] entries]
             (if lifted-namespace
               (let [unqualified (if (symbol? key) (symbol nil (name key)) (keyword nil (name key)))]
-                (p15-s23-write-fast-scalar! writer unqualified fast-scalar?))
-              (p15-s23-write-fast-scalar! writer key fast-scalar?))
-            (.write writer " ")
-            (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
+                (p15-s23-write-fast-scalar! sb cbuf writer unqualified fast-scalar?))
+              (p15-s23-write-fast-scalar! sb cbuf writer key fast-scalar?))
+            (.append sb \space)
+            (p15-s23-write-canonical-mir-preimage! item sb cbuf writer fast-scalar?)
             (when remaining
-              (.write writer ", ")
+              (.append sb ", ")
               (recur remaining))))
-        (.write writer "}")))
+        (.append sb \})
+        (p15-s23-maybe-flush-sb! sb cbuf writer)))
 
     (vector? value)
     (let [n (count value)]
-      (.write writer "[")
+      (.append sb \[)
       (when (pos? n)
         (loop [i 0]
-          (p15-s23-write-canonical-mir-preimage! (nth value i) writer fast-scalar?)
+          (p15-s23-write-canonical-mir-preimage! (nth value i) sb cbuf writer fast-scalar?)
           (let [next-i (inc i)]
             (when (< next-i n)
-              (.write writer " ")
+              (.append sb \space)
               (recur next-i)))))
-      (.write writer "]"))
+      (.append sb \])
+      (p15-s23-maybe-flush-sb! sb cbuf writer))
 
     (seq? value)
     (do
-      (.write writer "[")
+      (.append sb \[)
       (when-let [items (seq value)]
         (loop [[item & remaining] items]
-          (p15-s23-write-canonical-mir-preimage! item writer fast-scalar?)
+          (p15-s23-write-canonical-mir-preimage! item sb cbuf writer fast-scalar?)
           (when remaining
-            (.write writer " ")
+            (.append sb \space)
             (recur remaining))))
-      (.write writer "]"))
+      (.append sb \])
+      (p15-s23-maybe-flush-sb! sb cbuf writer))
 
     :else
-    (if (and fast-scalar?
-             (let [c (class value)]
-               (or (nil? value)
-                   (identical? clojure.lang.Keyword c)
-                   (identical? String c)
-                   (identical? Boolean c)
-                   (identical? Long c)
-                   (identical? Integer c)
-                   (identical? Short c)
-                   (identical? Byte c)
-                   (identical? clojure.lang.Symbol c))))
-      (p15-s23-write-fast-scalar! writer value true)
-      (p15-s23-write-fast-scalar! writer (c-backend-canonical-value value) fast-scalar?))))
+    (do
+      (if (and fast-scalar?
+               (let [c (class value)]
+                 (or (nil? value)
+                     (identical? clojure.lang.Keyword c)
+                     (identical? String c)
+                     (identical? Boolean c)
+                     (identical? Long c)
+                     (identical? Integer c)
+                     (identical? Short c)
+                     (identical? Byte c)
+                     (identical? clojure.lang.Symbol c))))
+        (p15-s23-write-fast-scalar! sb cbuf writer value true)
+        (p15-s23-write-fast-scalar! sb cbuf writer (c-backend-canonical-value value) fast-scalar?))
+      (p15-s23-maybe-flush-sb! sb cbuf writer))))
 
 (defn p15-s23-c11-mir-digest
   [value]
@@ -393,7 +400,10 @@
                 ;; and width. Delegate the alternate formats to the original printer.
                 (if (or *print-dup* *print-level* *print-length*)
                   (pr (c-backend-canonical-value value))
-                  (p15-s23-write-canonical-mir-preimage! value writer fast-scalar?)))))))))
+                  (let [sb (StringBuilder. 33792)
+                        cbuf (char-array 32768)]
+                    (p15-s23-write-canonical-mir-preimage! value sb cbuf writer fast-scalar?)
+                    (p15-s23-flush-sb! sb cbuf writer))))))))))
 
 (defn p15-s23-c11-mir-safe-source-path
   [source-path]

@@ -734,17 +734,31 @@
 
 (defn- p15-s23-stage2-exact-keyword-keys?
   [plan value expected]
-  (let [header #(p15-s23-stage2-native-carrier-header plan %)
-        [map-kind _ map-count] (header value)
-        [set-kind _ set-count] (header expected)
-        keyword-id? #(= :keyword (first (header %)))]
-    (and (contains? #{:map :tree-map} map-kind)
-         (= :set set-kind)
+  (let [[map-kind _ map-count] (p15-s23-stage2-native-carrier-header plan value)
+        [set-kind _ set-count] (p15-s23-stage2-native-carrier-header plan expected)]
+    (and (or (identical? :map map-kind) (identical? :tree-map map-kind))
+         (identical? :set set-kind)
          (= map-count set-count)
-         (every? keyword-id? expected)
-         (let [stored-keys (keys value)]
-           (and (every? keyword-id? stored-keys)
-                (every? #(contains? expected %) stored-keys))))))
+         (let [^java.util.Iterator exp-it (.iterator ^Iterable expected)]
+           (loop []
+             (if (.hasNext exp-it)
+               (let [k (.next exp-it)]
+                 (if (and (identical? clojure.lang.Keyword (class k))
+                          (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword k))))
+                   (recur)
+                   false))
+               true)))
+         (let [^java.util.Iterator map-it (.iterator ^Iterable value)]
+           (loop []
+             (if (.hasNext map-it)
+               (let [^java.util.Map$Entry e (.next map-it)
+                     k (.getKey e)]
+                 (if (and (identical? clojure.lang.Keyword (class k))
+                          (identical? clojure.lang.Symbol (class (.-sym ^clojure.lang.Keyword k)))
+                          (contains? expected k))
+                   (recur)
+                   false))
+               true))))))
 
 (defn- p15-s23-stage2-singleton-ordinal-map?
   [plan value expected-key]

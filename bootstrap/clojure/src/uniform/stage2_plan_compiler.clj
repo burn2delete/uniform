@@ -468,7 +468,8 @@
    'sha256-id? :sha256-id?
    'unqualified-symbol? :unqualified-symbol?
    'qualified-symbol-match-entry? :qualified-symbol-match-entry?
-   'canonical-signed-integer-string? :canonical-signed-integer-string?})
+   'canonical-signed-integer-string? :canonical-signed-integer-string?
+   'bootstrap-native-carrier-header :bootstrap-native-carrier-header})
 
 (def ^:private plan-builtin-fast-arity2
   {'native-map-datum :native-map-datum
@@ -484,7 +485,8 @@
    'exact-integer-multiply :exact-integer-multiply
    'nonnegative-integer-quotient :nonnegative-integer-quotient
    'exact-keyword-keys? :exact-keyword-keys?
-   'singleton-ordinal-map? :singleton-ordinal-map?})
+   'singleton-ordinal-map? :singleton-ordinal-map?
+   'bootstrap-native-identical? :bootstrap-native-identical?})
 
 (def ^:private pure-unary-predicates
   {'symbol? 'clojure.core/symbol?

@@ -102,6 +102,8 @@
                   p15-s23-stage2-builtin-unqualified-symbol?
                   p15-s23-stage2-builtin-qualified-symbol-match-entry?
                   p15-s23-stage2-builtin-canonical-signed-integer-string?
+                  p15-s23-stage2-native-carrier-header
+                  p15-s23-stage2-bootstrap-native-identical?
                   p15-s23-stage2-assert-native-plan!])
           ^objects hook-var-array (object-array hook-vars)
           ^objects hook-root-array (object-array (map #(.getRawRoot ^clojure.lang.Var %) hook-vars))
@@ -170,7 +172,9 @@
        :sha256-id? @(resolve-bootstrap! 'p15-s23-stage2-sha256-id?)
        :unqualified-symbol? @(resolve-bootstrap! 'p15-s23-stage2-builtin-unqualified-symbol?)
        :qualified-symbol-match-entry? @(resolve-bootstrap! 'p15-s23-stage2-builtin-qualified-symbol-match-entry?)
-       :canonical-signed-integer-string? @(resolve-bootstrap! 'p15-s23-stage2-builtin-canonical-signed-integer-string?)})))
+       :canonical-signed-integer-string? @(resolve-bootstrap! 'p15-s23-stage2-builtin-canonical-signed-integer-string?)
+       :bootstrap-native-carrier-header @(resolve-bootstrap! 'p15-s23-stage2-native-carrier-header)
+       :bootstrap-native-identical? @(resolve-bootstrap! 'p15-s23-stage2-bootstrap-native-identical?)})))
 
 (defn- p15-s23-stage2-runtime-execute-function-scoped
   [runtime plan callee args public-invocation-scope]
