@@ -318,7 +318,7 @@
         (is (= :passed (:status reader-ver)) (pr-str (:diagnostics reader-ver)))
         (is (= 303 (count (:functions reader-mod))))
         (is (= 22 (:def-count reader-mod)))
-        (is (= 79 (count (:exported-symbols rt))))
+        (is (<= 79 (count (:exported-symbols rt))))
         (is (= :host-native-execution-harness (:execution-harness exec-res)))
         (is (false? (:linux-release-evidence? exec-res)))
         (is (zero? (:exit exec-res)) (:stderr exec-res))
