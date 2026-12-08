@@ -20,6 +20,7 @@
 (def c7-source-path "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
 (def effects-source-path "language/compiler/src/uniform/effects.uform")
 (def c8-source-path "language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform")
+(def c9-source-path "language/compiler/src/uniform/compiler/c9_ownership_checker_engine.uform")
 (def through-order
   [:types :effects :ownership :safety :mir])
 (def cohort
@@ -99,6 +100,7 @@
    c7-source-path
    effects-source-path
    c8-source-path
+   c9-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -490,7 +492,7 @@
        (assoc :cache-dir (str cache-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -703,6 +705,52 @@
         _ (require-compiler-result! effect-ver :passed "Current C8 verification")]
     {:effected effected :verification effect-ver :binding binding}))
 
+(defn- load-or-compile-ownership-plan [root cache-dir cache-context-id c9-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :ownership-implementation
+                                                      :source-path c9-source-path}
+                                    :ownership-plan c9-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :ownership-implementation} :ownership-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :ownership-implementation :stage :ownership-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :ownership-implementation :stage :ownership-plan :status :started})
+            path (canonical root c9-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :ownership-implementation :stage :ownership-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :ownership-implementation} :ownership-plan plan-key plan))
+        plan))))
+
+(defn- invoke-ownership-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh10-module-ownership-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-ownership! [ownership-plan component effected verification enter-stage!]
+  (let [build-t0 (System/nanoTime)
+        _ (enter-stage! :ownership-analysis)
+        owned (invoke-ownership-plan ownership-plan 'sh10-build-module-ownership-result
+                                     [effected verification])
+        _ (progress! {:component (:component-id component) :stage :ownership-analysis
+                      :status (:status owned)
+                      :elapsed-ms (quot (- (System/nanoTime) build-t0) 1000000)})
+        _ (require-compiler-result! owned :accepted "Current C9")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :ownership-verification)
+        ownership-ver (invoke-ownership-plan ownership-plan 'sh10-verify-module-ownership-result
+                                             [effected verification owned])
+        _ (progress! {:component (:component-id component) :stage :ownership-verification
+                      :status (:status ownership-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! ownership-ver :passed "Current C9 verification")]
+    {:owned owned :verification ownership-ver}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -765,7 +813,10 @@
                        (input-sha256 root effects-source-path))
          c8-sha (when (and cache-dir (through-includes? through :effects))
                   (input-sha256 root c8-source-path))
+         c9-sha (when (and cache-dir (through-includes? through :ownership))
+                  (input-sha256 root c9-source-path))
          effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
+         ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -925,7 +976,8 @@
                                              (write-stage-cache! cache-dir component :type-verification type-key
                                                                  {:typed (:typed res)
                                                                   :verification-summary (dissoc (:verification res) :expected :candidate)}))
-                                           res))]
+                                           res))
+                       effect-result
                        (when (through-includes? through :effects)
                          (let [{:keys [typed verification]} type-result
                                eff-key (when cache-dir
@@ -936,8 +988,12 @@
                              (do
                                (reset! stage :effect-verification)
                                (progress! {:component (:component-id component) :stage :effect-verification
-                                             :status :cached :cache :hit}))
-                             (let [{:keys [effected verification]}
+                                             :status :cached :cache :hit})
+                               {:effected (:effected cached-eff)
+                                :verification (assoc (:verification-summary cached-eff)
+                                                     :expected (:effected cached-eff)
+                                                     :candidate (:effected cached-eff))})
+                             (let [{:keys [effected verification] :as res}
                                    (run-body-effects! @effects-plan* component request typed verification
                                                       (fn [next-stage]
                                                         (reset! stage next-stage)
@@ -945,7 +1001,34 @@
                                                                     :stage next-stage :status :started})))]
                                (write-stage-cache! cache-dir component :effect-verification eff-key
                                                    {:effected effected
-                                                    :verification-summary (dissoc verification :expected :candidate)})))))
+                                                    :verification-summary (dissoc verification :expected :candidate)})
+                               res))))
+                       ownership-result
+                       (when (through-includes? through :ownership)
+                         (let [{:keys [effected verification]} effect-result
+                               own-key (when cache-dir
+                                         (stage-cache-key cache-context-id component :ownership-verification source-sha256
+                                                          [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha type-upstream-ids]))
+                               cached-own (read-stage-cache cache-dir component :ownership-verification own-key)]
+                           (if cached-own
+                             (do
+                               (reset! stage :ownership-verification)
+                               (progress! {:component (:component-id component) :stage :ownership-verification
+                                           :status :cached :cache :hit})
+                               {:owned (:owned cached-own)
+                                :verification (assoc (:verification-summary cached-own)
+                                                     :expected (:owned cached-own)
+                                                     :candidate (:owned cached-own))})
+                             (let [{:keys [owned verification] :as res}
+                                   (run-module-ownership! @ownership-plan* component effected verification
+                                                          (fn [next-stage]
+                                                            (reset! stage next-stage)
+                                                            (progress! {:component (:component-id component)
+                                                                        :stage next-stage :status :started})))]
+                               (write-stage-cache! cache-dir component :ownership-verification own-key
+                                                   {:owned owned
+                                                    :verification-summary (dissoc verification :expected :candidate)})
+                               res))))]
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
                        (swap! type-requests #(select-keys (assoc % module request)

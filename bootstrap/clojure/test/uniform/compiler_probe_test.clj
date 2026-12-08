@@ -66,7 +66,12 @@
             (is (= "/tmp/probe-cache" (:cache-dir cached-route))))
           (let [full-route (probe/route closure)]
             (is (= :complete-six-owner-typed-frontend-prerequisite (:scope full-route)))
-            (is (not (contains? full-route :selected-components)))))
+            (is (not (contains? full-route :selected-components))))
+          (let [ownership-route (probe/route closure probe/cohort "/tmp/probe-cache" :ownership)]
+            (is (= :current-source-ownership (:stage ownership-route)))
+            (is (= :ownership (:through ownership-route)))
+            (is (= :safety-mir-native-runtime-library-build-rebuild-release
+                   (:remaining-boundary ownership-route)))))
         (is (thrown-with-msg? clojure.lang.ExceptionInfo #"absent from the existing inventory"
                               (#'probe/source-closure "/repo" inventory [:nonexistent])))))))
 

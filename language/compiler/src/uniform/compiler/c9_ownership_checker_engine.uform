@@ -27,7 +27,11 @@
              sh10-verify-authenticated-ownership-identities
              sh10-runtime-mutable-borrow-policy
              sh10-build-runtime-mutable-borrow-analysis
-             sh10-verify-runtime-mutable-borrow-analysis])
+             sh10-verify-runtime-mutable-borrow-analysis
+             sh10-module-ownership-policy
+             sh10-module-sh09-input-valid?
+             sh10-build-module-ownership-result
+             sh10-verify-module-ownership-result])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -2712,3 +2716,367 @@
          bound scenario :runtime-mutable-borrow-candidate-carrier-bound)]
        :nonclaims
        (get (sh10-runtime-mutable-borrow-policy) :nonclaims)})))
+
+; Module-level SH-10 / C9 ownership pass consuming verified SH-09 body-effect results.
+(defn sh10-module-ownership-policy []
+  {:artifact :uniform/sh10-module-ownership-policy
+   :schema-version 1
+   :accepted-upstream-artifact :uniform/sh09-authenticated-effected-core-template
+   :accepted-verification-artifact :uniform/sh09-authenticated-body-effect-result-verification
+   :accepted-operations #{:literal :quote :reference :collection-literal :call :if :let :loop :recur :fn :def}
+   :supported-effects #{:memory/allocate}
+   :ownership-kind :persistent-immutable
+   :diagnostics ["C9-UNSAFE" "L10-UNINIT-READ" "C9-MUT-ALIAS" "C9-REGION-ESCAPE" "C9-ARENA-GENERATION" "C9-LINEAR-LEAK"]
+   :pending [:owned-mutable-module-lowering
+             :region-and-arena-module-lowering
+             :linear-resource-module-flow
+             :task-actor-and-ffi-transfer
+             :runtime-borrow-checks
+             :unsafe-audit-records
+             :mir-preservation]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh10-module-sh09-input-valid? [effected verification]
+  (if (if (map? effected) (map? verification) false)
+    (if (= :uniform/sh09-authenticated-effected-core-template (get effected :artifact))
+      (if (= 1 (get effected :schema-version))
+        (if (= :accepted (get effected :status))
+          (if (= [] (get effected :diagnostics))
+            (let [module (get effected :module)
+                  graph (get effected :effect-graph)]
+              (if (if (map? module)
+                    (if (if (= nil (get module :namespace)) false true)
+                      (if (if (= nil (get module :profile)) false true)
+                        (if (if (= nil (get module :target)) false true)
+                          (if (= nil (get module :safety)) false true)
+                          false)
+                        false)
+                      false)
+                    false)
+                (if (if (map? graph)
+                      (if (= :uniform/c8-effect-graph (get graph :artifact))
+                        (if (map? (get graph :nodes))
+                          (map? (get graph :functions))
+                          false)
+                        false)
+                      false)
+                  (if (map? (get effected :type-table))
+                    (if (vector? (get effected :local-binding-facts))
+                      (if (map? (get effected :identity-input))
+                        (if (map? (get effected :provenance))
+                          (if (= :uniform/sh09-authenticated-body-effect-result-verification (get verification :artifact))
+                            (if (= :passed (get verification :status))
+                              (if (= [:fresh-sh08-binding
+                                      :complete-canonical-node-coverage
+                                      :local-call-body-propagation
+                                      :construction-versus-latent-effects
+                                      :conditional-guard-coverage
+                                      :exact-derived-graph
+                                      :preserved-declarations-and-pending-throws
+                                      :whole-core-and-graph-identity]
+                                     (get verification :checks))
+                                (if (= effected (get verification :expected))
+                                  (= effected (get verification :candidate))
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false))
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh10-module-effect-rejection [effect-set]
+  (if (= nil effect-set)
+    nil
+    (if (set? effect-set)
+      (if (if (= 0 (count effect-set)) true (= #{:memory/allocate} effect-set))
+        nil
+        (let [items (vec effect-set)
+              n (count items)]
+          (loop [i 0]
+            (if (= i n)
+              nil
+              (let [eff (nth items i)]
+                (if (= :memory/allocate eff)
+                  (recur (+ i 1))
+                  (if (= :memory/mutate eff)
+                    {:rule "C9-MUT-ALIAS" :reason :unsupported-mutable-effect :effect eff :remediation :use-persistent-immutable-values-or-owned-mutable-boundary}
+                    (if (= :memory/region eff)
+                      {:rule "C9-REGION-ESCAPE" :reason :unsupported-region-effect :effect eff :remediation :supply-bounded-region-lifetime-analysis}
+                      (if (= :memory/arena eff)
+                        {:rule "C9-ARENA-GENERATION" :reason :unsupported-arena-effect :effect eff :remediation :supply-arena-generation-analysis}
+                        (if (= :resource/linear eff)
+                          {:rule "C9-LINEAR-LEAK" :reason :unsupported-linear-resource-effect :effect eff :remediation :supply-linear-resource-terminal-flow}
+                          {:rule "C9-UNSAFE" :reason :unsupported-ownership-effect :effect eff :remediation :restrict-module-to-supported-sh10-effects}))))))))))
+      {:rule "C9-UNSAFE" :reason :malformed-node-effect-set :remediation :supply-set-valued-effect-fields})))
+
+(defn sh10-module-node-effect-rejection [node]
+  (let [r1 (sh10-module-effect-rejection (get node :direct))]
+    (if (= nil r1)
+      (let [r2 (sh10-module-effect-rejection (get node :latent))]
+        (if (= nil r2)
+          (let [r3 (sh10-module-effect-rejection (get node :transitive))]
+            (if (= nil r3)
+              (sh10-module-effect-rejection (get node :escaping))
+              r3))
+          r2))
+      r1)))
+
+(defn sh10-module-node-deps-valid? [nodes ids]
+  (if (= nil ids)
+    true
+    (if (vector? ids)
+      (let [n (count ids)]
+        (loop [i 0]
+          (if (= i n)
+            true
+            (if (contains? nodes (nth ids i))
+              (recur (+ i 1))
+              false))))
+      false)))
+
+(defn sh10-module-error [module rule reason core-node-id source-span origin-chain remediation]
+  {:artifact :uniform/sh10-authenticated-module-ownership-core-template
+   :schema-version 1
+   :status :rejected
+   :scope :persistent-immutable-module-ownership
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :ownership-checking
+                  :reason reason
+                  :core-node-id core-node-id
+                  :source-span source-span
+                  :generated-origin-chain origin-chain
+                  :profile (if (map? module) (get module :profile) nil)
+                  :target (if (map? module) (get module :target) nil)
+                  :remediation remediation}]
+   :pending (get (sh10-module-ownership-policy) :pending)})
+
+(defn sh10-analyze-module-nodes [nodes type-table module]
+  (let [accepted-ops (get (sh10-module-ownership-policy) :accepted-operations)
+        owner-ns (get module :namespace)
+        ks (keys nodes)]
+    (loop [remaining ks owners {} lifetimes {} allocations {}]
+      (if (= 0 (count remaining))
+        {:status :accepted :owners owners :lifetimes lifetimes :allocations allocations}
+        (let [node-id (first remaining)
+              node (get nodes node-id)]
+          (if (if (map? node)
+                (if (= :uniform/c8-effect-node (get node :artifact))
+                  (= node-id (get node :core-node-id))
+                  false)
+                false)
+            (if (contains? accepted-ops (get node :operation))
+              (if (contains? type-table node-id)
+                (let [eff-rej (sh10-module-node-effect-rejection node)]
+                  (if (= nil eff-rej)
+                    (if (if (sh10-module-node-deps-valid? nodes (get node :dependencies))
+                          (sh10-module-node-deps-valid? nodes (get node :evaluated-children))
+                          false)
+                      (let [alloc (get node :allocation)
+                            op (get node :operation)
+                            owner-rec {:owner-id owner-ns
+                                       :ownership-kind :persistent-immutable
+                                       :operation op
+                                       :source-span (get node :source-span)}
+                            lifetime-rec {:owner-id owner-ns
+                                          :lifetime-kind :persistent-immutable-module-extent
+                                          :escape-destinations [:function-return :closure-capture :module-global]}
+                            next-allocs (if (map? alloc)
+                                          (assoc allocations node-id
+                                                 {:ownership :persistent-immutable
+                                                  :collection-kind (get alloc :collection-kind)
+                                                  :behavior (get alloc :behavior)
+                                                  :extent (get alloc :extent)})
+                                          allocations)]
+                        (recur (rest remaining)
+                               (assoc owners node-id owner-rec)
+                               (assoc lifetimes node-id lifetime-rec)
+                               next-allocs))
+                      {:status :rejected :rule "C9-UNSAFE" :reason :dangling-node-dependency
+                       :core-node-id node-id :source-span (get node :source-span)
+                       :origin-chain (get node :origin-chain)
+                       :remediation :ensure-all-node-dependencies-exist-in-effect-graph})
+                    {:status :rejected :rule (get eff-rej :rule) :reason (get eff-rej :reason)
+                     :core-node-id node-id :source-span (get node :source-span)
+                     :origin-chain (get node :origin-chain)
+                     :remediation (get eff-rej :remediation)}))
+                {:status :rejected :rule "C9-UNSAFE" :reason :missing-node-type-fact
+                 :core-node-id node-id :source-span (get node :source-span)
+                 :origin-chain (get node :origin-chain)
+                 :remediation :supply-complete-type-table-for-all-effect-nodes})
+              {:status :rejected :rule "C9-UNSAFE" :reason :unsupported-node-operation
+               :core-node-id node-id :source-span (get node :source-span)
+               :origin-chain (get node :origin-chain)
+               :remediation :restrict-module-to-supported-sh10-operations})
+            {:status :rejected :rule "C9-UNSAFE" :reason :malformed-effect-graph-node
+             :core-node-id node-id :source-span nil :origin-chain []
+             :remediation :supply-valid-c8-effect-nodes}))))))
+
+(defn sh10-analyze-module-locals [local-binding-facts nodes]
+  (let [n (count local-binding-facts)]
+    (loop [i 0 local-owners {}]
+      (if (= i n)
+        {:status :accepted :local-owners local-owners}
+        (let [fact (nth local-binding-facts i)
+              binding-id (if (map? fact) (get fact :binding-id) nil)
+              init-id (if (map? fact) (get fact :initializer-node-id) nil)
+              let-id (if (map? fact) (get fact :let-core-node-id) nil)]
+          (if (if (map? fact) (if (= nil binding-id) false true) false)
+            (if (contains? nodes init-id)
+              (if (contains? nodes let-id)
+                (recur (+ i 1)
+                       (assoc local-owners binding-id
+                              {:binding-id binding-id
+                               :name (get fact :name)
+                               :ownership-kind :persistent-immutable
+                               :initialization :initialized
+                               :availability :available
+                               :initializer-node-id init-id
+                               :let-core-node-id let-id
+                               :source-span (get fact :source-span)}))
+                {:status :rejected :rule "C9-UNSAFE" :reason :dangling-local-binding-scope
+                 :core-node-id let-id :source-span (get fact :source-span)
+                 :origin-chain (get fact :origin-chain)
+                 :remediation :ensure-local-binding-let-node-exists-in-effect-graph})
+              {:status :rejected :rule "L10-UNINIT-READ" :reason :uninitialized-or-dangling-local-binding
+               :core-node-id init-id :source-span (get fact :source-span)
+               :origin-chain (get fact :origin-chain)
+               :remediation :initialize-every-local-binding-with-an-effect-graph-node})
+            {:status :rejected :rule "C9-UNSAFE" :reason :malformed-local-binding-fact
+             :core-node-id nil :source-span nil :origin-chain []
+             :remediation :supply-valid-local-binding-facts}))))))
+
+(defn sh10-analyze-module-functions [functions nodes]
+  (let [ks (keys functions)]
+    (loop [remaining ks fn-summaries {}]
+      (if (= 0 (count remaining))
+        {:status :accepted :functions fn-summaries}
+        (let [fn-id (first remaining)
+              fn-rec (get functions fn-id)
+              body-id (if (map? fn-rec) (get fn-rec :body-core-node-id) nil)]
+          (if (map? fn-rec)
+            (if (contains? nodes body-id)
+              (let [decl-rej (sh10-module-effect-rejection (get fn-rec :declared))
+                    inf-rej (sh10-module-effect-rejection (get fn-rec :inferred))]
+                (if (= nil decl-rej)
+                  (if (= nil inf-rej)
+                    (recur (rest remaining)
+                           (assoc fn-summaries fn-id
+                                  {:function-id fn-id
+                                   :body-core-node-id body-id
+                                   :ownership-regime :persistent-immutable
+                                   :terminal-state :available
+                                   :source-span (get fn-rec :source-span)}))
+                    {:status :rejected :rule (get inf-rej :rule) :reason (get inf-rej :reason)
+                     :core-node-id body-id :source-span (get fn-rec :source-span)
+                     :origin-chain [] :remediation (get inf-rej :remediation)})
+                  {:status :rejected :rule (get decl-rej :rule) :reason (get decl-rej :reason)
+                   :core-node-id body-id :source-span (get fn-rec :source-span)
+                   :origin-chain [] :remediation (get decl-rej :remediation)}))
+              {:status :rejected :rule "C9-UNSAFE" :reason :dangling-function-body-node
+               :core-node-id body-id :source-span (get fn-rec :source-span)
+               :origin-chain [] :remediation :ensure-every-function-body-exists-in-effect-graph})
+            {:status :rejected :rule "C9-UNSAFE" :reason :malformed-function-effect-record
+             :core-node-id fn-id :source-span nil :origin-chain []
+             :remediation :supply-valid-c8-function-effect-records}))))))
+
+(defn sh10-build-module-ownership-result [effected verification]
+  (if (sh10-module-sh09-input-valid? effected verification)
+    (let [module (get effected :module)
+          graph (get effected :effect-graph)
+          nodes (get graph :nodes)
+          functions (get graph :functions)
+          type-table (get effected :type-table)
+          local-binding-facts (get effected :local-binding-facts)
+          node-res (sh10-analyze-module-nodes nodes type-table module)]
+      (if (= :accepted (get node-res :status))
+        (let [local-res (sh10-analyze-module-locals local-binding-facts nodes)]
+          (if (= :accepted (get local-res :status))
+            (let [fn-res (sh10-analyze-module-functions functions nodes)]
+              (if (= :accepted (get fn-res :status))
+                (let [pending (get (sh10-module-ownership-policy) :pending)
+                      ownership-graph {:artifact :uniform/ownership-analysis
+                                       :module (get module :namespace)
+                                       :owners (get node-res :owners)
+                                       :local-owners (get local-res :local-owners)
+                                       :functions (get fn-res :functions)
+                                       :lifetimes (get node-res :lifetimes)
+                                       :allocations (get node-res :allocations)
+                                       :borrows []
+                                       :moves []
+                                       :consumes []
+                                       :escapes {:status :persistent-immutable-safe
+                                                 :allowed-destinations [:function-return :closure-capture :module-global]
+                                                 :illegal-escapes []}
+                                       :regions {}
+                                       :arenas {}
+                                       :linear {}
+                                       :transfers []
+                                       :runtime-checks []
+                                       :unsafe-audit-references []
+                                       :diagnostics []}
+                      effect-graph-summary {:node-count (count nodes)
+                                            :local-count (count local-binding-facts)
+                                            :function-count (count functions)
+                                            :allocation-count (count (get node-res :allocations))}
+                      identity-input {:domain :uniform/sh10-authenticated-module-ownership-v1
+                                      :sh09-domain (get (get effected :identity-input) :domain)
+                                      :sh09-scope (get effected :scope)
+                                      :sh08-shaped-artifact-id (get effected :sh08-shaped-artifact-id)
+                                      :module module
+                                      :ownership-summary effect-graph-summary
+                                      :ownership-graph ownership-graph
+                                      :pending pending}]
+                  {:artifact :uniform/sh10-authenticated-module-ownership-core-template
+                   :schema-version 1
+                   :status :accepted
+                   :scope :persistent-immutable-module-ownership
+                   :authentication-status :host-resolved-sh09-body-effect-verification
+                   :module module
+                   :ownership-graph ownership-graph
+                   :effect-graph-summary effect-graph-summary
+                   :identity-input identity-input
+                   :identity-resolution :coordinator-digest-required
+                   :provenance (get effected :provenance)
+                   :diagnostics []
+                   :pending pending
+                   :self-hosted? false
+                   :clojure-seed-boundary? true})
+                (sh10-module-error module (get fn-res :rule) (get fn-res :reason)
+                                   (get fn-res :core-node-id) (get fn-res :source-span)
+                                   (get fn-res :origin-chain) (get fn-res :remediation))))
+            (sh10-module-error module (get local-res :rule) (get local-res :reason)
+                               (get local-res :core-node-id) (get local-res :source-span)
+                               (get local-res :origin-chain) (get local-res :remediation))))
+        (sh10-module-error module (get node-res :rule) (get node-res :reason)
+                           (get node-res :core-node-id) (get node-res :source-span)
+                           (get node-res :origin-chain) (get node-res :remediation))))
+    (sh10-module-error (if (map? effected) (get effected :module) nil)
+                       "C9-UNSAFE" :untrusted-or-malformed-sh09-body-effect-result
+                       nil nil [] :supply-accepted-sh09-effected-core-and-passed-verification)))
+
+(defn sh10-verify-module-ownership-result [effected verification candidate]
+  (let [expected (sh10-build-module-ownership-result effected verification)]
+    {:artifact :uniform/sh10-authenticated-module-ownership-verification
+     :status (if (= expected candidate) :passed :rejected)
+     :checks [:fresh-sh09-body-effect-verification
+              :complete-canonical-node-ownership-coverage
+              :local-binding-initialization-validity
+              :function-body-ownership-coverage
+              :persistent-immutable-effect-regime-legality
+              :exact-ownership-graph-recomputation
+              :path-neutral-identity-input
+              :separate-actual-path-provenance]
+     :expected expected
+     :candidate candidate}))
