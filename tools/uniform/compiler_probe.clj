@@ -7,6 +7,7 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
+            [clojure.set :as set]
             [clojure.string :as str])
   (:import [java.io OutputStream]
            [java.nio.file Files StandardCopyOption]
@@ -28,7 +29,7 @@
 (def b13-source-path "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")
 (def meta-legality-source-path "bootstrap/uniform/src/uniform/self_hosting/meta_compiler_legality.uform")
 (def through-order
-  [:types :effects :ownership :safety :mir :opt-mir :llvm :elf :meta])
+  [:types :effects :ownership :safety :mir :opt-mir :llvm :elf :meta :archive])
 (def ^:private cohort-dependencies
   {:authenticated-envelope []
    :bootstrap-reader [:authenticated-envelope]
@@ -482,6 +483,7 @@
                        :llvm :current-source-llvm
                        :elf :current-source-elf-b13
                        :meta :current-source-meta-legality
+                       :archive :current-source-elf-archive
                        :current-source-function-types)
          remaining-boundary (case through
                               :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
@@ -492,6 +494,7 @@
                               :llvm :runtime-library-build-rebuild-release
                               :elf :native-runtime-linking-rebuild-release
                               :meta :native-runtime-archive-linking-rebuild-release
+                              :archive :full-runtime-impl-linux-elf-linking-rebuild-release
                               :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
               :stage stage-label
@@ -1323,6 +1326,164 @@
      :result result
      :verification verification}))
 
+(defn- parse-nm-symbols [out]
+  (->> (str/split-lines (or out ""))
+       (map str/trim)
+       (remove str/blank?)
+       (remove #(str/ends-with? % ":"))
+       (keep (fn [line]
+               (let [tok (last (str/split line #"\s+"))]
+                 (when (and (not (str/blank? tok))
+                            (not (str/starts-with? tok ".")))
+                   tok))))
+       set))
+
+(defn inspect-elf64-object-symbols
+  "Run /usr/bin/nm to extract defined and undefined ELF64 symbol sets for an object file."
+  [obj-file]
+  (let [nm (if (.canExecute (io/file "/usr/bin/nm")) "/usr/bin/nm" "nm")
+        path (.getAbsolutePath (io/file obj-file))
+        def-res (shell/sh nm "--defined-only" path)
+        undef-res (shell/sh nm "-u" path)]
+    (when-not (and (zero? (:exit def-res)) (zero? (:exit undef-res)))
+      (throw (ex-info "nm failed while inspecting ELF64 object symbols"
+                      {:id "B13-ARCHIVE-NM-FAILED"
+                       :path path
+                       :defined def-res
+                       :undefined undef-res})))
+    (let [defined (parse-nm-symbols (:out def-res))
+          undefined (parse-nm-symbols (:out undef-res))]
+      {:defined defined
+       :undefined undefined
+       :defined-count (count defined)
+       :undefined-count (count undefined)})))
+
+(defn emit-and-verify-native-runtime-and-archive!
+  "Emit Uniform SH-19 runtime ABI LLVM IR -> uniform_rt.o, build libuniform_rt.a and
+  libuniform_compiler_frontend.a with /usr/bin/ar rcS, and verify global symbol closure."
+  [llvm-plan emitted-objects archive-dir enter-stage!]
+  (let [ar (if (.canExecute (io/file "/usr/bin/ar")) "/usr/bin/ar" "ar")
+        keep-files? (some? archive-dir)
+        out-dir (if keep-files?
+                  (io/file (str archive-dir))
+                  (.toFile (Files/createTempDirectory
+                            "uniform-archive-out"
+                            (make-array java.nio.file.attribute.FileAttribute 0))))]
+    (.mkdirs out-dir)
+    (try
+      (let [rt-t0 (System/nanoTime)
+            _ (enter-stage! :runtime-abi-emission)
+            rt-mod (invoke-llvm-plan llvm-plan 'b3-build-runtime-abi-llvm-module [])
+            _ (require-compiler-result! rt-mod :accepted "Current SH-19 runtime ABI LLVM")
+            rt-ver (invoke-llvm-plan llvm-plan 'b3-verify-runtime-abi-llvm-module [rt-mod])
+            _ (require-compiler-result! rt-ver :passed "Current SH-19 runtime ABI verification")
+            rt-ll (io/file out-dir "uniform_rt.ll")
+            rt-o (io/file out-dir "uniform_rt.o")
+            rt-elf (emit-and-verify-elf64-object!
+                    {:header-lines (:ir-lines rt-mod)
+                     :declaration-lines []
+                     :function-order []
+                     :functions {}}
+                    {:ir-file rt-ll :obj-file rt-o})
+            _ (progress! {:component :runtime-abi
+                          :stage :runtime-abi-emission
+                          :status :emitted
+                          :object-bytes (:object-byte-count rt-elf)
+                          :object-sha256 (:object-sha256 rt-elf)
+                          :elapsed-ms (quot (- (System/nanoTime) rt-t0) 1000000)})
+            ar-t0 (System/nanoTime)
+            _ (enter-stage! :archive-linking)
+            rt-archive (io/file out-dir "libuniform_rt.a")
+            fe-archive (io/file out-dir "libuniform_compiler_frontend.a")
+            _ (doseq [f [rt-archive fe-archive]]
+                (when (.exists f) (.delete f)))
+            all-obj-files (conj (mapv #(io/file (:obj-file %)) emitted-objects) rt-o)
+            rt-ar-res (shell/sh ar "rcS" (.getAbsolutePath rt-archive) (.getAbsolutePath rt-o))
+            _ (when-not (zero? (:exit rt-ar-res))
+                (throw (ex-info "Failed creating libuniform_rt.a"
+                                {:id "B13-ARCHIVE-CREATE-FAILED" :result rt-ar-res})))
+            fe-ar-res (apply shell/sh ar "rcS" (.getAbsolutePath fe-archive)
+                             (mapv #(.getAbsolutePath ^java.io.File %) all-obj-files))
+            _ (when-not (zero? (:exit fe-ar-res))
+                (throw (ex-info "Failed creating libuniform_compiler_frontend.a"
+                                {:id "B13-ARCHIVE-CREATE-FAILED" :result fe-ar-res})))
+            rt-list (shell/sh ar "t" (.getAbsolutePath rt-archive))
+            fe-list (shell/sh ar "t" (.getAbsolutePath fe-archive))
+            rt-members (vec (remove str/blank? (str/split-lines (:out rt-list))))
+            fe-members (vec (remove str/blank? (str/split-lines (:out fe-list))))
+            _ (when-not (and (zero? (:exit rt-list))
+                             (zero? (:exit fe-list))
+                             (= ["uniform_rt.o"] rt-members)
+                             (= (count all-obj-files) (count fe-members)))
+                (throw (ex-info "Archive member listing mismatch"
+                                {:id "B13-ARCHIVE-MEMBER-MISMATCH"
+                                 :expected-count (count all-obj-files)
+                                 :rt-members rt-members
+                                 :fe-members fe-members})))
+            rt-ar-bytes (Files/readAllBytes (.toPath rt-archive))
+            fe-ar-bytes (Files/readAllBytes (.toPath fe-archive))
+            _ (progress! {:component :runtime-abi
+                          :stage :archive-linking
+                          :status :passed
+                          :member-count (count fe-members)
+                          :runtime-archive-bytes (alength rt-ar-bytes)
+                          :frontend-archive-bytes (alength fe-ar-bytes)
+                          :elapsed-ms (quot (- (System/nanoTime) ar-t0) 1000000)})
+            sym-t0 (System/nanoTime)
+            _ (enter-stage! :archive-symbol-verification)
+            per-obj (mapv (fn [^java.io.File f]
+                            (assoc (inspect-elf64-object-symbols f) :file (.getName f)))
+                          all-obj-files)
+            all-def-vec (into [] (mapcat :defined) per-obj)
+            freq (frequencies all-def-vec)
+            duplicates (vec (sort (keep (fn [[sym c]] (when (> c 1) sym)) freq)))
+            _ (when (seq duplicates)
+                (throw (ex-info "Duplicate ELF64 defined symbols across archive members"
+                                {:id "B13-ARCHIVE-DUPLICATE-SYMBOL"
+                                 :duplicates duplicates})))
+            all-defined (set all-def-vec)
+            all-undefined (into #{} (mapcat :undefined) per-obj)
+            unresolved (vec (sort (set/difference all-undefined all-defined)))
+            _ (when (seq unresolved)
+                (throw (ex-info "Unresolved external ELF64 symbols remain across archive"
+                                {:id "B13-ARCHIVE-UNRESOLVED-SYMBOL"
+                                 :unresolved unresolved})))
+            expected-def-count (+ (count (:exported-symbols rt-mod))
+                                  (reduce + 0 (map :function-count emitted-objects)))
+            _ (when-not (= (count all-defined) expected-def-count)
+                (throw (ex-info "ELF64 defined symbol count mismatch against lowered modules + runtime ABI"
+                                {:id "B13-ARCHIVE-SYMBOL-COUNT"
+                                 :expected expected-def-count
+                                 :observed (count all-defined)})))
+            summary {:artifact :uniform/sh19-native-runtime-and-archive-verification
+                     :status :passed
+                     :runtime-object-sha256 (:object-sha256 rt-elf)
+                     :runtime-object-bytes (:object-byte-count rt-elf)
+                     :runtime-archive-sha256 (str "sha256:" (sha256 rt-ar-bytes))
+                     :runtime-archive-bytes (alength rt-ar-bytes)
+                     :frontend-archive-sha256 (str "sha256:" (sha256 fe-ar-bytes))
+                     :frontend-archive-bytes (alength fe-ar-bytes)
+                     :member-count (count fe-members)
+                     :members fe-members
+                     :defined-symbol-count (count all-defined)
+                     :duplicate-symbol-count 0
+                     :unresolved-symbol-count 0
+                     :resolved-runtime-symbols (vec (sort all-undefined))}
+            _ (progress! {:component :runtime-abi
+                          :stage :archive-symbol-verification
+                          :status :passed
+                          :defined-symbol-count (count all-defined)
+                          :duplicate-symbol-count 0
+                          :unresolved-symbol-count 0
+                          :elapsed-ms (quot (- (System/nanoTime) sym-t0) 1000000)})]
+        (when keep-files?
+          (spit (io/file out-dir "archive-manifest.edn") (pr-str summary) :encoding "UTF-8"))
+        summary)
+      (finally
+        (when-not keep-files?
+          (doseq [f (reverse (file-seq out-dir))]
+            (.delete f)))))))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -1409,6 +1570,13 @@
          meta-plan* (delay (load-or-compile-meta-plan root))
          meta-modules (atom [])
          last-meta-result (atom nil)
+         archive-mode? (through-includes? through :archive)
+         temp-emit-dir (when (and archive-mode? (nil? emit-dir))
+                         (.toFile (Files/createTempDirectory
+                                   "uniform-probe-archive-objs"
+                                   (make-array java.nio.file.attribute.FileAttribute 0))))
+         effective-emit-dir (or emit-dir (when temp-emit-dir (.getAbsolutePath temp-emit-dir)))
+         emitted-objects (atom [])
          outcome
          (try
            (reset! closure (catalog root))
@@ -1735,12 +1903,20 @@
                                res))))
                        elf-result
                        (when (through-includes? through :elf)
-                         (let [{:keys [llvm] llvm-ver :verification} llvm-result]
-                           (run-module-elf-and-b13! @b13-plan* component llvm llvm-ver emit-dir
-                                                    (fn [next-stage]
-                                                      (reset! stage next-stage)
-                                                      (progress! {:component (:component-id component)
-                                                                  :stage next-stage :status :started})))))
+                         (let [{:keys [llvm] llvm-ver :verification} llvm-result
+                               res (run-module-elf-and-b13! @b13-plan* component llvm llvm-ver effective-emit-dir
+                                                            (fn [next-stage]
+                                                              (reset! stage next-stage)
+                                                              (progress! {:component (:component-id component)
+                                                                          :stage next-stage :status :started})))]
+                           (when (and archive-mode? effective-emit-dir)
+                             (let [comp-name (name (:component-id component))]
+                               (swap! emitted-objects conj
+                                      {:component-id (:component-id component)
+                                       :obj-file (io/file (str effective-emit-dir) comp-name (str comp-name ".o"))
+                                       :function-count (count (get-in llvm-result [:llvm :function-order]))
+                                       :object-sha256 (get-in res [:elf-record :object-sha256])})))
+                           res))
                        meta-result
                        (when (through-includes? through :meta)
                          (let [selected-ids (into #{} (map :component-id) @closure)
@@ -1748,7 +1924,7 @@
                                modules (swap! meta-modules conj meta-mod)
                                program-id (str "uniform:sh21-cohort:" source-revision)
                                res (run-cohort-meta-legality!
-                                    @meta-plan* program-id modules emit-dir (:component-id component)
+                                    @meta-plan* program-id modules effective-emit-dir (:component-id component)
                                     (fn [next-stage]
                                       (reset! stage next-stage)
                                       (progress! {:component (:component-id component)
@@ -1769,23 +1945,37 @@
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
                      (recur later retained-resolution))
-                   (cond-> {:status :scoped-pass}
-                     @last-meta-result
-                     (assoc :meta-legality
-                            (let [r (:result @last-meta-result)]
-                              {:status (:status r)
-                               :module-count (:module-count r)
-                               :dependency-count (:dependency-count r)
-                               :hermetic (:hermetic r)
-                               :ambient-authority (:ambient-authority r)
-                               :acyclic (get-in r [:dependency-graph :acyclic])
-                               :module-order (:module-order r)})))))))))
+                   (let [archive-res
+                         (when archive-mode?
+                           (emit-and-verify-native-runtime-and-archive!
+                            @llvm-plan* @emitted-objects effective-emit-dir
+                            (fn [next-stage]
+                              (reset! stage next-stage)
+                              (progress! {:component :runtime-abi
+                                          :stage next-stage :status :started}))))]
+                     (cond-> {:status :scoped-pass}
+                       @last-meta-result
+                       (assoc :meta-legality
+                              (let [r (:result @last-meta-result)]
+                                {:status (:status r)
+                                 :module-count (:module-count r)
+                                 :dependency-count (:dependency-count r)
+                                 :hermetic (:hermetic r)
+                                 :ambient-authority (:ambient-authority r)
+                                 :acyclic (get-in r [:dependency-graph :acyclic])
+                                 :module-order (:module-order r)}))
+                       archive-res
+                       (assoc :native-archive archive-res)))))))))
            (catch OutOfMemoryError exception
              (classify-failure @current @stage exception))
            (catch StackOverflowError exception
              (classify-failure @current @stage exception))
            (catch Exception exception
-             (classify-failure @current @stage exception)))
+             (classify-failure @current @stage exception))
+           (finally
+             (when temp-emit-dir
+               (doseq [f (reverse (file-seq temp-emit-dir))]
+                 (.delete f)))))
          observation-route (route @closure target-ids cache-dir through emit-dir)
          unchanged? (and (not @source-changed?)
                          (= @execution-inputs*
@@ -1957,7 +2147,7 @@
           (let [raw (second remaining)
                 normalized (when (string? raw) (str/replace raw #"^:" ""))]
             (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
-              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, elf, or meta"
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, elf, meta, or archive"
                               {:arguments arguments :value raw})))
             (recur (subvec remaining 2) mode components cache-dir (keyword normalized) emit-dir))
 

@@ -26,7 +26,9 @@
              b3-module-llvm-policy
              b3-module-mir-input-valid?
              b3-build-module-llvm-result
-             b3-verify-module-llvm-result])
+             b3-verify-module-llvm-result
+             b3-build-runtime-abi-llvm-module
+             b3-verify-runtime-abi-llvm-module])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -2420,7 +2422,29 @@
             {:ok false}
             (recur (+ i 1) (str out ", i64 " reg))))))))
 
-(defn b3-module-lower-function [fn-idx fn-id fn-mir policy]
+(defn b3-module-ident-char? [ch]
+  (let [alphabet "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+        n (count alphabet)]
+    (loop [i 0]
+      (if (= i n)
+        false
+        (if (= ch (get alphabet i))
+          true
+          (recur (+ i 1)))))))
+
+(defn b3-module-sanitize-symbol-prefix [s]
+  (let [n (count s)
+        out (loop [i 0 acc ""]
+              (if (= i n)
+                acc
+                (let [ch (get s i)]
+                  (recur (+ i 1)
+                         (if (b3-module-ident-char? ch)
+                           (str acc ch)
+                           (str acc "_"))))))]
+    (if (= 0 (count out)) "module" out)))
+
+(defn b3-module-lower-function [fn-idx fn-id fn-mir policy mod-prefix]
   (let [block-order (get fn-mir :block-order)
         blocks (get fn-mir :blocks)
         entry-id (get fn-mir :entry)
@@ -2444,7 +2468,7 @@
                     val-res (b3-module-assign-ssa-values block-order blocks fn-id)]
                 (if (= nil (get val-res :error))
                   (let [val-names (get val-res :val-names)
-                        llvm-sym (str "@uniform_fn_" fn-idx)
+                        llvm-sym (str "@uniform_m_" mod-prefix "_fn_" fn-idx)
                         params (get fn-mir :params)
                         param-count (if (vector? params) (count params) 0)
                         header-line (str "define ccc i64 " llvm-sym "(" (b3-module-fn-param-signature param-count) ") {")
@@ -2612,7 +2636,8 @@
       (if (if (contains? supported-profiles profile)
             (= false (contains? forbidden-targets target-req))
             false)
-        (let [fn-order (get mir :function-order)
+        (let [mod-prefix (b3-module-sanitize-symbol-prefix (str (get module :namespace)))
+              fn-order (get mir :function-order)
               fns (get mir :functions)
               nf (count fn-order)
               lowered (loop [i 0
@@ -2635,7 +2660,7 @@
                           (let [fn-id (nth fn-order i)
                                 fn-mir (get fns fn-id)]
                             (if (map? fn-mir)
-                              (let [fres (b3-module-lower-function i fn-id fn-mir policy)]
+                              (let [fres (b3-module-lower-function i fn-id fn-mir policy mod-prefix)]
                                 (if (= :accepted (get fres :status))
                                   (let [llvm-fn (get fres :function)]
                                     (recur (+ i 1)
@@ -2918,3 +2943,107 @@
           (b3-module-verify-reject "B3-TARGET" :unsupported-or-unpinned-target-triple-or-datalayout nil nil nil :x86_64-linux-target-and-datalayout))
         (b3-module-verify-reject "B3-MANIFEST" :incomplete-or-malformed-llvm-manifest nil nil nil :valid-b3-llvm-manifest)))
     (b3-module-verify-reject "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input nil nil nil :verified-c11-mir-input))))
+
+(defn b3-build-runtime-abi-llvm-module []
+  (let [policy (b3-module-llvm-policy)
+        target-triple (get policy :target-triple)
+        data-layout (get policy :data-layout)
+        rt-syms ["uniform_rt_check"
+                 "uniform_rt_const"
+                 "uniform_rt_local"
+                 "uniform_rt_call"
+                 "uniform_rt_tail_call"
+                 "uniform_rt_closure"
+                 "uniform_rt_record"
+                 "uniform_rt_alloc"
+                 "uniform_rt_field"
+                 "uniform_rt_control"
+                 "uniform_rt_loop"
+                 "uniform_rt_match"
+                 "uniform_rt_error"]
+        all-syms ["uniform_rt_check"
+                  "uniform_rt_const"
+                  "uniform_rt_local"
+                  "uniform_rt_call"
+                  "uniform_rt_tail_call"
+                  "uniform_rt_closure"
+                  "uniform_rt_record"
+                  "uniform_rt_alloc"
+                  "uniform_rt_field"
+                  "uniform_rt_control"
+                  "uniform_rt_loop"
+                  "uniform_rt_match"
+                  "uniform_rt_error"
+                  "uniform_rt_truthy"]
+        header ["; Uniform SH-19 / B3 x86_64-linux native runtime ABI module"
+                "source_filename = \"uniform:uniform.runtime.abi\""
+                (str "target datalayout = \"" data-layout "\"")
+                (str "target triple = \"" target-triple "\"")
+                ""]
+        ir-lines (loop [i 0 lines header]
+                   (if (= i (count rt-syms))
+                     (conj lines
+                           "define ccc i1 @uniform_rt_truthy(i64 %v) {"
+                           "entry:"
+                           "  %nz = icmp ne i64 %v, 0"
+                           "  ret i1 %nz"
+                           "}"
+                           "")
+                     (let [sym (get rt-syms i)]
+                       (recur (+ i 1)
+                              (conj lines
+                                    (str "define ccc i64 @" sym "(i64 %op, i64 %argc, ...) {")
+                                    "entry:"
+                                    "  ret i64 %op"
+                                    "}"
+                                    "")))))]
+    {:artifact :uniform/b3-x86_64-linux-runtime-abi-llvm-module
+     :schema-version 1
+     :status :accepted
+     :scope :sh19-x86_64-linux-runtime-abi-skeleton
+     :target :llvm-x86_64-linux
+     :target-triple target-triple
+     :data-layout data-layout
+     :abi :sysv-amd64
+     :calling-convention :sysv-amd64
+     :object-format :elf
+     :exported-symbols all-syms
+     :ir-lines ir-lines
+     :diagnostics []
+     :self-hosted? false
+     :release? false
+     :clojure-seed-boundary? true
+     :pending [:full-heap-and-collection-runtime
+               :linux-elf-executable-linking
+               :stage1-self-rebuild
+               :seed-retirement]}))
+
+(defn b3-verify-runtime-abi-llvm-module [candidate]
+  (let [policy (b3-module-llvm-policy)
+        expected (b3-build-runtime-abi-llvm-module)]
+    (if (if (map? candidate)
+          (if (= :uniform/b3-x86_64-linux-runtime-abi-llvm-module (get candidate :artifact))
+            (if (= 1 (get candidate :schema-version))
+              (if (= :accepted (get candidate :status))
+                (if (= (get policy :target-triple) (get candidate :target-triple))
+                  (if (= (get policy :data-layout) (get candidate :data-layout))
+                    (if (= :sysv-amd64 (get candidate :abi))
+                      (= (get expected :exported-symbols) (get candidate :exported-symbols))
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+      (if (= expected candidate)
+        {:artifact :uniform/b3-x86_64-linux-runtime-abi-verification
+         :status :passed
+         :checks [:pinned-x86_64-linux-target-and-datalayout
+                  :pinned-sysv-amd64-abi
+                  :complete-14-runtime-abi-exports
+                  :exact-runtime-abi-llvm-recomputation]
+         :expected expected
+         :candidate candidate}
+        (b3-module-verify-reject "B3-PASS" :runtime-abi-module-substitution nil nil nil :exact-runtime-abi-parity))
+      (b3-module-verify-reject "B3-MANIFEST" :incomplete-or-invalid-runtime-abi-module nil nil nil :valid-b3-runtime-abi-module))))

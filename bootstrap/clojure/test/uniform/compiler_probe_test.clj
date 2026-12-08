@@ -31,6 +31,8 @@
          (probe/parse-arguments ["--through" "elf" "--emit-dir" "/tmp/elf-out"])))
   (is (= {:mode :observe :components nil :through :meta}
          (probe/parse-arguments ["--through" "meta"])))
+  (is (= {:mode :observe :components nil :through :archive}
+         (probe/parse-arguments ["--through" ":archive"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
                         (probe/parse-arguments ["--component"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
@@ -114,7 +116,13 @@
             (is (= :current-source-meta-legality (:stage meta-route)))
             (is (= :meta (:through meta-route)))
             (is (= :native-runtime-archive-linking-rebuild-release
-                   (:remaining-boundary meta-route)))))
+                   (:remaining-boundary meta-route))))
+          (let [archive-route (probe/route closure probe/cohort nil :archive "/tmp/ar-out")]
+            (is (= :current-source-elf-archive (:stage archive-route)))
+            (is (= :archive (:through archive-route)))
+            (is (= "/tmp/ar-out" (:emit-dir archive-route)))
+            (is (= :full-runtime-impl-linux-elf-linking-rebuild-release
+                   (:remaining-boundary archive-route)))))
         (is (thrown-with-msg? clojure.lang.ExceptionInfo #"absent from the existing inventory"
                               (#'probe/source-closure "/repo" inventory [:nonexistent])))))))
 
