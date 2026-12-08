@@ -27,6 +27,8 @@
          (probe/parse-arguments ["--through" ":opt-mir"])))
   (is (= {:mode :observe :components nil :through :llvm}
          (probe/parse-arguments ["--through" ":llvm"])))
+  (is (= {:mode :observe :components nil :through :elf :emit-dir "/tmp/elf-out"}
+         (probe/parse-arguments ["--through" "elf" "--emit-dir" "/tmp/elf-out"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
                         (probe/parse-arguments ["--component"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
@@ -35,6 +37,10 @@
                         (probe/parse-arguments ["--cache-dir"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a directory path"
                         (probe/parse-arguments ["--cache-dir" "   "])))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--emit-dir requires a directory path"
+                        (probe/parse-arguments ["--emit-dir"])))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--emit-dir requires a directory path"
+                        (probe/parse-arguments ["--emit-dir" "   "])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--through requires one of"
                         (probe/parse-arguments ["--through" "bogus"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--through requires one of"
@@ -95,7 +101,13 @@
             (is (= :current-source-llvm (:stage llvm-route)))
             (is (= :llvm (:through llvm-route)))
             (is (= :runtime-library-build-rebuild-release
-                   (:remaining-boundary llvm-route)))))
+                   (:remaining-boundary llvm-route))))
+          (let [elf-route (probe/route closure probe/cohort nil :elf "/tmp/elf-out")]
+            (is (= :current-source-elf-b13 (:stage elf-route)))
+            (is (= :elf (:through elf-route)))
+            (is (= "/tmp/elf-out" (:emit-dir elf-route)))
+            (is (= :native-runtime-linking-rebuild-release
+                   (:remaining-boundary elf-route)))))
         (is (thrown-with-msg? clojure.lang.ExceptionInfo #"absent from the existing inventory"
                               (#'probe/source-closure "/repo" inventory [:nonexistent])))))))
 

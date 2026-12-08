@@ -1,0 +1,468 @@
+; Stage1 Uniform-owned SH-20 / B13 ELF64 x86_64 module artifact bundle & provenance verifier.
+(ns uniform.backend.b13-artifact-emission-and-provenance
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [sh20-module-b13-policy
+             sh20-module-llvm-input-valid?
+             sh20-build-module-artifact-bundle
+             sh20-verify-module-artifact-bundle])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:bootstrap
+              {:stage :stage1
+               :component :b13-artifact-emitter
+               :source-language :uniform
+               :governing-documents ["B13" "B14" "C14" "D1" "D2" "D3" "D8" "D9"]}}))
+
+(def sh20-b13-diagnostic-ids
+  ["B13-SCHEMA"
+   "B13-HASH"
+   "B13-PROVENANCE"
+   "B13-SOURCEMAP"
+   "B13-EVIDENCE"
+   "B13-TARGET"
+   "B13-CONFORMANCE"
+   "B13-REPRODUCIBILITY"
+   "B13-RELEASE"
+   "B13-GRAPH"])
+
+(defn sh20-module-b13-policy []
+  {:artifact :uniform/sh20-module-b13-policy
+   :schema-version 1
+   :target :llvm-x86_64-linux
+   :target-triple "x86_64-unknown-linux-gnu"
+   :abi :sysv-amd64
+   :calling-convention :sysv-amd64
+   :object-format :elf
+   :elf-class :elf64
+   :elf-endianness :little
+   :elf-type :relocatable
+   :elf-machine :x86_64
+   :optimization-level :O0
+   :release-eligible? false
+   :diagnostics sh20-b13-diagnostic-ids
+   :pending [:native-runtime-library :elf-executable-linking :stage1-self-rebuild :seed-retirement]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh20-hex-member? [value index character]
+  (if (= index (count value))
+    false
+    (if (= character (get value index))
+      true
+      (sh20-hex-member? value (+ index 1) character))))
+
+(defn sh20-lowercase-hex-char? [character]
+  (sh20-hex-member? "0123456789abcdef" 0 character))
+
+(defn sh20-sha256-prefix? [value index]
+  (if (= index 7)
+    true
+    (if (= (get value index) (get "sha256:" index))
+      (sh20-sha256-prefix? value (+ index 1))
+      false)))
+
+(defn sh20-sha256-tail? [value index]
+  (if (= index 71)
+    true
+    (if (sh20-lowercase-hex-char? (get value index))
+      (sh20-sha256-tail? value (+ index 1))
+      false)))
+
+(defn sh20-sha256-id? [value]
+  (if (string? value)
+    (if (= 71 (count value))
+      (if (sh20-sha256-prefix? value 0)
+        (sh20-sha256-tail? value 7)
+        false)
+      false)
+    false))
+
+(defn sh20-module-error [llvm rule reason missing-fact remediation]
+  {:artifact :uniform/sh20-authenticated-module-b13-bundle-template
+   :schema-version 1
+   :status :rejected
+   :scope :sh20-module-elf64-b13-artifact-bundle
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :b13-artifact-bundle
+                  :reason reason
+                  :profile (if (map? llvm) (get llvm :profile) nil)
+                  :target-triple (if (map? llvm) (get llvm :target-triple) nil)
+                  :missing-fact missing-fact
+                  :remediation remediation}]
+   :release? false
+   :pending (get (sh20-module-b13-policy) :pending)})
+
+(defn sh20-module-verify-reject [rule reason missing-fact]
+  {:artifact :uniform/sh20-authenticated-module-b13-bundle-verification
+   :status :rejected
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :b13-bundle-verification
+                  :reason reason
+                  :missing-fact missing-fact}]})
+
+(defn sh20-module-llvm-input-valid? [llvm llvm-ver]
+  (if (if (map? llvm) (map? llvm-ver) false)
+    (if (= :uniform/b3-authenticated-module-llvm-template (get llvm :artifact))
+      (if (= 1 (get llvm :schema-version))
+        (if (= :accepted (get llvm :status))
+          (if (= [] (get llvm :diagnostics))
+            (if (map? (get llvm :manifest))
+              (if (map? (get llvm :llvm-summary))
+                (if (map? (get llvm :symbol-table))
+                  (if (vector? (get llvm :function-order))
+                    (if (map? (get llvm :source-map))
+                      (if (map? (get llvm :provenance))
+                        (if (map? (get llvm :runtime-abi-helper-map))
+                          (if (= :uniform/b3-authenticated-module-llvm-verification (get llvm-ver :artifact))
+                            (if (= :passed (get llvm-ver :status))
+                              (if (= llvm (get llvm-ver :expected))
+                                (= llvm (get llvm-ver :candidate))
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh20-module-elf-target-valid? [elf-record llvm policy]
+  (if (map? elf-record)
+    (if (= (get policy :target) (get elf-record :target))
+      (if (= (get policy :target-triple) (get elf-record :target-triple))
+        (if (= (get policy :abi) (get elf-record :abi))
+          (if (= (get policy :object-format) (get elf-record :object-format))
+            (if (= (get policy :elf-class) (get elf-record :elf-class))
+              (if (= (get policy :elf-endianness) (get elf-record :elf-endianness))
+                (if (= (get policy :elf-type) (get elf-record :elf-type))
+                  (if (= (get policy :elf-machine) (get elf-record :elf-machine))
+                    (if (= (get policy :target) (get llvm :target))
+                      (if (= (get policy :target-triple) (get llvm :target-triple))
+                        (= (get policy :abi) (get llvm :abi))
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh20-module-elf-hash-valid? [elf-record]
+  (if (map? elf-record)
+    (if (= :uniform/sh18-elf64-x86-64-object-record (get elf-record :artifact))
+      (if (= 1 (get elf-record :schema-version))
+        (if (= :emitted (get elf-record :status))
+          (if (sh20-sha256-id? (get elf-record :ir-sha256))
+            (if (sh20-sha256-id? (get elf-record :object-sha256))
+              (if (if (integer? (get elf-record :ir-byte-count)) (> (get elf-record :ir-byte-count) 0) false)
+                (if (if (integer? (get elf-record :object-byte-count)) (>= (get elf-record :object-byte-count) 64) false)
+                  (if (string? (get elf-record :tool))
+                    (= 0 (get elf-record :tool-exit))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh20-module-build-artifact-graph [source-core source-mir-id llvm-id obj-sha bundle-id]
+  (let [nodes [{:node-id :source-core :kind :uniform/canonical-core :ref source-core}
+               {:node-id :source-mir :kind :uniform/mir-module :ref source-mir-id}
+               {:node-id :llvm-ir :kind :uniform/b3-llvm-module :ref llvm-id}
+               {:node-id :elf64-object :kind :elf64/relocatable-object :ref obj-sha}
+               {:node-id :b13-manifest :kind :uniform/b13-artifact-bundle :ref bundle-id}]
+        edges [{:from :source-core :to :source-mir :relation :lowers-and-verifies}
+               {:from :source-mir :to :llvm-ir :relation :optimizes-and-lowers-to-llvm}
+               {:from :llvm-ir :to :elf64-object :relation :compiles-to-elf64-x86-64-object}
+               {:from :elf64-object :to :b13-manifest :relation :attests-hash-and-provenance}]]
+    {:artifact :uniform/b13-artifact-graph
+     :schema-version 1
+     :nodes nodes
+     :edges edges
+     :acyclic? true
+     :closed? true}))
+
+(defn sh20-build-module-artifact-bundle [llvm llvm-ver elf-record]
+  (let [policy (sh20-module-b13-policy)]
+    (if (if (sh20-module-llvm-input-valid? llvm llvm-ver) (map? elf-record) false)
+      (if (= true (get elf-record :release-attempt?))
+        (sh20-module-error llvm "B13-RELEASE" :release-emission-blocked-until-self-hosted-release-gate
+                           :release-evidence :keep-development-release-gate-non-release)
+        (if (sh20-module-elf-target-valid? elf-record llvm policy)
+          (if (sh20-module-elf-hash-valid? elf-record)
+            (let [mod-id [:b13 (get llvm :module-id)]
+                  source-core (get llvm :source-core)
+                  source-mir-id (get llvm :source-mir-id)
+                  llvm-mod-id (get llvm :module-id)
+                  ir-sha (get elf-record :ir-sha256)
+                  obj-sha (get elf-record :object-sha256)
+                  llvm-summary (get llvm :llvm-summary)
+                  b3-manifest (get llvm :manifest)
+                  provenance (get llvm :provenance)
+                  rt-count (get llvm-summary :runtime-check-count)
+                  hash-record {:artifact :uniform/b13-content-hash-record
+                               :ir-sha256 ir-sha
+                               :ir-byte-count (get elf-record :ir-byte-count)
+                               :object-sha256 obj-sha
+                               :object-byte-count (get elf-record :object-byte-count)
+                               :source-core source-core
+                               :source-mir-id source-mir-id
+                               :llvm-module-id llvm-mod-id}
+                  target-summary {:artifact :uniform/b13-target-runtime-abi-summary
+                                  :target :llvm-x86_64-linux
+                                  :target-triple (get policy :target-triple)
+                                  :data-layout (get llvm :data-layout)
+                                  :abi :sysv-amd64
+                                  :calling-convention :sysv-amd64
+                                  :object-format :elf
+                                  :elf-class :elf64
+                                  :elf-endianness :little
+                                  :elf-type :relocatable
+                                  :elf-machine :x86_64
+                                  :runtime-abi-helpers (count (get llvm :runtime-abi-helper-map))}
+                  source-debug-map {:artifact :uniform/b13-source-debug-map
+                                    :function-count (count (get llvm :function-order))
+                                    :function-order (get llvm :function-order)
+                                    :symbol-table (get llvm :symbol-table)
+                                    :source-map-entry-count (count (get llvm :source-map))}
+                  safety-bundle {:artifact :uniform/b13-safety-proof-certificate-bundle
+                                 :safety-preserved? true
+                                 :runtime-check-count rt-count
+                                 :safety-summary (get b3-manifest :safety-summary)
+                                 :emitted-metadata (get llvm :emitted-metadata)
+                                 :emitted-function-attributes (get llvm :emitted-function-attributes)
+                                 :ub-sensitive-flags (get llvm :ub-sensitive-flags)
+                                 :proof-to-metadata-map (get llvm :proof-to-metadata-map)}
+                  conf-ref {:artifact :uniform/b13-conformance-evidence-reference
+                            :b3-verification-status (get llvm-ver :status)
+                            :b3-verification-artifact (get llvm-ver :artifact)
+                            :clang-elf-emission-exit (get elf-record :tool-exit)
+                            :tool (get elf-record :tool)}
+                  repro-rec {:artifact :uniform/b13-reproducibility-record
+                             :deterministic-ir? true
+                             :optimization-level :O0
+                             :target-triple (get policy :target-triple)
+                             :data-layout (get llvm :data-layout)
+                             :tool (get elf-record :tool)
+                             :nondeterminism-policy :fixed-target-triple-datalayout-and-O0}
+                  release-gate {:artifact :uniform/b13-release-gate-record
+                                :release-attempt? false
+                                :release-eligible? false
+                                :blocked? true
+                                :blocking-reasons [:native-runtime-library-unlinked :stage1-self-rebuild-pending]}
+                  artifact-graph (sh20-module-build-artifact-graph source-core source-mir-id llvm-mod-id obj-sha mod-id)
+                  manifest {:artifact :uniform/b13-module-common-manifest
+                            :schema-version 1
+                            :module-id mod-id
+                            :profile (get llvm :profile)
+                            :target :llvm-x86_64-linux
+                            :target-triple (get policy :target-triple)
+                            :abi :sysv-amd64
+                            :object-format :elf
+                            :elf-class :elf64
+                            :source-core source-core
+                            :source-mir-id source-mir-id
+                            :ir-sha256 ir-sha
+                            :object-sha256 obj-sha
+                            :object-byte-count (get elf-record :object-byte-count)
+                            :runtime-check-count rt-count
+                            :release-eligible? false}
+                  pending (get policy :pending)]
+              {:artifact :uniform/sh20-authenticated-module-b13-bundle-template
+               :schema-version 1
+               :status :accepted
+               :scope :sh20-module-elf64-b13-artifact-bundle
+               :authentication-status :host-resolved-b3-llvm-and-elf64-verification
+               :module-id mod-id
+               :source-core source-core
+               :source-mir-id source-mir-id
+               :profile (get llvm :profile)
+               :target :llvm-x86_64-linux
+               :manifest manifest
+               :hash-record hash-record
+               :target-runtime-abi-layout-summary target-summary
+               :source-debug-map source-debug-map
+               :safety-proof-certificate-bundle safety-bundle
+               :conformance-evidence-reference conf-ref
+               :reproducibility-record repro-rec
+               :release-gate-record release-gate
+               :artifact-graph artifact-graph
+               :provenance provenance
+               :identity-input {:domain :uniform/sh20-authenticated-module-b13-bundle-v1
+                                :module-id mod-id
+                                :source-core source-core
+                                :source-mir-id source-mir-id
+                                :ir-sha256 ir-sha
+                                :object-sha256 obj-sha
+                                :target-triple (get policy :target-triple)
+                                :abi :sysv-amd64
+                                :runtime-check-count rt-count
+                                :pending pending}
+               :diagnostics []
+               :pending pending
+               :release? false
+               :self-hosted? false
+               :clojure-seed-boundary? true})
+            (sh20-module-error llvm "B13-HASH" :invalid-or-incomplete-elf64-hash-and-byte-record
+                               :elf64-content-hashes :supply-valid-sha256-and-byte-counts-for-ir-and-elf64))
+          (sh20-module-error llvm "B13-TARGET" :unsupported-target-abi-or-elf64-architecture
+                             :x86_64-linux-elf64-sysv-amd64 :emit-elf64-little-endian-relocatable-x86_64-object)))
+      (sh20-module-error llvm "B13-SCHEMA" :untrusted-llvm-artifact-or-missing-elf-record
+                         :verified-b3-llvm-and-elf-record :supply-verified-b3-llvm-and-elf-record))))
+
+(defn sh20-module-artifact-graph-valid? [graph source-core obj-sha]
+  (if (map? graph)
+    (if (= :uniform/b13-artifact-graph (get graph :artifact))
+      (if (= true (get graph :closed?))
+        (if (= true (get graph :acyclic?))
+          (let [nodes (get graph :nodes)
+                edges (get graph :edges)]
+            (if (if (vector? nodes) (= 5 (count nodes)) false)
+              (if (if (vector? edges) (= 4 (count edges)) false)
+                (if (= source-core (get (get nodes 0) :ref))
+                  (= obj-sha (get (get nodes 3) :ref))
+                  false)
+                false)
+              false))
+          false)
+        false)
+      false)
+    false))
+
+(defn sh20-verify-module-artifact-bundle [llvm llvm-ver elf-record candidate]
+  (let [policy (sh20-module-b13-policy)]
+    (if (if (sh20-module-llvm-input-valid? llvm llvm-ver)
+          (if (map? elf-record)
+            (if (map? candidate)
+              (if (= :uniform/sh20-authenticated-module-b13-bundle-template (get candidate :artifact))
+                (if (= 1 (get candidate :schema-version))
+                  (if (= :accepted (get candidate :status))
+                    (map? (get candidate :manifest))
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+      (let [rg (get candidate :release-gate-record)]
+        (if (if (= false (get candidate :release?))
+              (if (= false (= true (get elf-record :release-attempt?)))
+                (if (map? rg)
+                  (if (= false (get rg :release-attempt?))
+                    (= false (get rg :release-eligible?))
+                    false)
+                  false)
+                false)
+              false)
+          (let [ts (get candidate :target-runtime-abi-layout-summary)]
+            (if (if (= (get policy :target) (get candidate :target))
+                  (if (sh20-module-elf-target-valid? elf-record llvm policy)
+                    (if (map? ts)
+                      (if (= (get policy :target-triple) (get ts :target-triple))
+                        (if (= :elf64 (get ts :elf-class))
+                          (if (= :x86_64 (get ts :elf-machine))
+                            (= :sysv-amd64 (get ts :abi))
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+              (let [hr (get candidate :hash-record)]
+                (if (if (sh20-module-elf-hash-valid? elf-record)
+                      (if (map? hr)
+                        (if (= (get elf-record :ir-sha256) (get hr :ir-sha256))
+                          (if (= (get elf-record :object-sha256) (get hr :object-sha256))
+                            (= (get elf-record :object-byte-count) (get hr :object-byte-count))
+                            false)
+                          false)
+                        false)
+                      false)
+                  (if (= (get llvm :provenance) (get candidate :provenance))
+                    (let [sdm (get candidate :source-debug-map)]
+                      (if (if (map? sdm)
+                            (if (= (get llvm :symbol-table) (get sdm :symbol-table))
+                              (if (= (get llvm :function-order) (get sdm :function-order))
+                                (= (count (get llvm :source-map)) (get sdm :source-map-entry-count))
+                                false)
+                              false)
+                            false)
+                        (let [sb (get candidate :safety-proof-certificate-bundle)]
+                          (if (if (map? sb)
+                                (if (= true (get sb :safety-preserved?))
+                                  (if (= (get (get llvm :llvm-summary) :runtime-check-count) (get sb :runtime-check-count))
+                                    (if (= [] (get sb :emitted-metadata))
+                                      (if (= [] (get sb :ub-sensitive-flags))
+                                        (= {} (get sb :proof-to-metadata-map))
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                            (let [cr (get candidate :conformance-evidence-reference)]
+                              (if (if (map? cr)
+                                    (if (= :passed (get cr :b3-verification-status))
+                                      (= 0 (get cr :clang-elf-emission-exit))
+                                      false)
+                                    false)
+                                (let [rr (get candidate :reproducibility-record)]
+                                  (if (if (map? rr)
+                                        (if (= true (get rr :deterministic-ir?))
+                                          (if (= :O0 (get rr :optimization-level))
+                                            (if (= (get policy :target-triple) (get rr :target-triple))
+                                              (= (get elf-record :tool) (get rr :tool))
+                                              false)
+                                            false)
+                                          false)
+                                        false)
+                                    (if (sh20-module-artifact-graph-valid? (get candidate :artifact-graph)
+                                                                           (get llvm :source-core)
+                                                                           (get elf-record :object-sha256))
+                                      (let [expected (sh20-build-module-artifact-bundle llvm llvm-ver elf-record)]
+                                        (if (= expected candidate)
+                                          {:artifact :uniform/sh20-authenticated-module-b13-bundle-verification
+                                           :status :passed
+                                           :checks [:verified-b3-llvm-and-elf64-inputs
+                                                    :b13-non-release-gate
+                                                    :pinned-x86_64-linux-elf64-abi
+                                                    :cryptographic-ir-and-elf64-hashes
+                                                    :preserved-module-provenance
+                                                    :source-debug-symbol-map
+                                                    :safety-and-zero-proofless-ub-evidence
+                                                    :clang-and-b3-conformance-links
+                                                    :reproducible-O0-build-record
+                                                    :closed-b13-artifact-graph
+                                                    :exact-bundle-recomputation]
+                                           :expected expected
+                                           :candidate candidate}
+                                          (sh20-module-verify-reject "B13-HASH" :b13-bundle-substitution :exact-b13-recomputation-parity)))
+                                      (sh20-module-verify-reject "B13-GRAPH" :incomplete-or-unclosed-b13-artifact-graph :closed-b13-artifact-graph))
+                                    (sh20-module-verify-reject "B13-REPRODUCIBILITY" :missing-or-mismatched-reproducibility-record :b13-reproducibility-record)))
+                                (sh20-module-verify-reject "B13-CONFORMANCE" :missing-or-failed-conformance-evidence :b13-conformance-evidence-reference)))
+                            (sh20-module-verify-reject "B13-EVIDENCE" :missing-or-tampered-safety-proof-bundle :b13-safety-proof-certificate-bundle)))
+                        (sh20-module-verify-reject "B13-SOURCEMAP" :missing-or-tampered-source-debug-map :b13-source-debug-map)))
+                    (sh20-module-verify-reject "B13-PROVENANCE" :missing-or-tampered-provenance-record :b13-provenance))
+                (sh20-module-verify-reject "B13-HASH" :mismatched-or-invalid-elf64-content-hash :b13-hash-record)))
+            (sh20-module-verify-reject "B13-TARGET" :mismatched-target-abi-or-elf64-header-summary :b13-target-runtime-abi-summary)))
+        (sh20-module-verify-reject "B13-RELEASE" :illegal-release-claim-or-release-gate-tampered :b13-non-release-gate)))
+      (sh20-module-verify-reject "B13-SCHEMA" :malformed-candidate-bundle-or-untrusted-llvm-input :valid-b13-bundle-schema))))

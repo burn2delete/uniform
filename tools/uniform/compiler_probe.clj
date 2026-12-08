@@ -25,8 +25,9 @@
 (def c11-source-path "language/compiler/src/uniform/compiler/c11_mir_specification.uform")
 (def c13-source-path "language/compiler/src/uniform/compiler/c13_mir_optimization_passes.uform")
 (def b3-source-path "language/compiler/src/uniform/backend/b3_llvm_backend_design.uform")
+(def b13-source-path "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")
 (def through-order
-  [:types :effects :ownership :safety :mir :opt-mir :llvm])
+  [:types :effects :ownership :safety :mir :opt-mir :llvm :elf])
 (def cohort
   ;; docs/self-hosting-sh07-completion-plan.md, candidate-scope decision.
   ;; SH25 is the existing inventory; optional target entries are not a Linux
@@ -109,6 +110,7 @@
    c11-source-path
    c13-source-path
    b3-source-path
+   b13-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -453,6 +455,8 @@
   ([closure selected-ids cache-dir]
    (route closure selected-ids cache-dir :types))
   ([closure selected-ids cache-dir through]
+   (route closure selected-ids cache-dir through nil))
+  ([closure selected-ids cache-dir through emit-dir]
    (let [through (or through :types)
          target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
          full-cohort? (= target-ids (vec cohort))
@@ -467,6 +471,7 @@
                        :mir :current-source-mir
                        :opt-mir :current-source-opt-mir
                        :llvm :current-source-llvm
+                       :elf :current-source-elf-b13
                        :current-source-function-types)
          remaining-boundary (case through
                               :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
@@ -475,6 +480,7 @@
                               :mir :native-runtime-library-build-rebuild-release
                               :opt-mir :llvm-native-runtime-library-build-rebuild-release
                               :llvm :runtime-library-build-rebuild-release
+                              :elf :native-runtime-linking-rebuild-release
                               :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
               :stage stage-label
@@ -501,10 +507,12 @@
        (not full-cohort?)
        (assoc :selected-components target-ids)
        (some? cache-dir)
-       (assoc :cache-dir (str cache-dir))))))
+       (assoc :cache-dir (str cache-dir))
+       (some? emit-dir)
+       (assoc :emit-dir (str emit-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path c13-source-path b3-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path c13-source-path b3-source-path b13-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -998,6 +1006,202 @@
                       :elapsed-ms (quot (- (System/nanoTime) clang-t0) 1000000)})]
     {:llvm llvm :verification llvm-ver :clang-verification clang-ver}))
 
+(defn parse-elf64-header
+  "Validate and decode a little-endian ELF64 relocatable x86_64 object header."
+  [^bytes bs]
+  (let [n (if bs (alength bs) 0)]
+    (when (< n 64)
+      (throw (ex-info "ELF64 header shorter than 64 bytes"
+                      {:id "B3-ABI" :reason :invalid-elf64-x86-64-object-header :byte-count n})))
+    (let [b0 (bit-and 255 (int (aget bs 0)))
+          b1 (bit-and 255 (int (aget bs 1)))
+          b2 (bit-and 255 (int (aget bs 2)))
+          b3 (bit-and 255 (int (aget bs 3)))
+          ei-class (bit-and 255 (int (aget bs 4)))
+          ei-data (bit-and 255 (int (aget bs 5)))
+          u16 (fn [off]
+                (bit-or (bit-and 255 (int (aget bs off)))
+                        (bit-shift-left (bit-and 255 (int (aget bs (inc off)))) 8)))
+          e-type (u16 16)
+          e-machine (u16 18)]
+      (when-not (and (= [0x7f (int \E) (int \L) (int \F)] [b0 b1 b2 b3])
+                     (= 2 ei-class)
+                     (= 1 ei-data)
+                     (= 1 e-type)
+                     (= 62 e-machine))
+        (throw (ex-info "Object file is not ELF64 little-endian relocatable x86_64"
+                        {:id "B3-ABI"
+                         :reason :invalid-elf64-x86-64-object-header
+                         :magic [b0 b1 b2 b3]
+                         :ei-class ei-class
+                         :ei-data ei-data
+                         :e-type e-type
+                         :e-machine e-machine})))
+      {:elf-class :elf64
+       :elf-endianness :little
+       :elf-type :relocatable
+       :elf-machine :x86_64
+       :byte-count n})))
+
+(defn emit-and-verify-elf64-object!
+  "Compile verified B3 LLVM IR to an x86_64 ELF64 relocatable object (.o) via clang,
+  verify its ELF64 header, and return a :uniform/sh18-elf64-x86-64-object-record."
+  [llvm & [{:keys [obj-file ir-file]}]]
+  (let [clang (if (.canExecute (io/file "/usr/bin/clang")) "/usr/bin/clang" "clang")
+        temp-obj? (nil? obj-file)
+        target-obj (if temp-obj?
+                     (.toFile (Files/createTempFile "uniform-b3-" ".o"
+                                                    (make-array java.nio.file.attribute.FileAttribute 0)))
+                     (let [f (io/file obj-file)]
+                       (when-let [p (.getParentFile f)]
+                         (.mkdirs p))
+                       f))
+        _ (when ir-file
+            (when-let [p (.getParentFile (io/file ir-file))]
+              (.mkdirs p)))
+        pb (ProcessBuilder. ^java.util.List
+                            [clang "-x" "ir" "-target" "x86_64-unknown-linux-gnu"
+                             "-O0" "-c" "-o" (.getAbsolutePath target-obj) "-"])
+        proc (.start pb)
+        stderr-future (future (slurp (.getErrorStream proc) :encoding "UTF-8"))
+        md (MessageDigest/getInstance "SHA-256")
+        byte-count (long-array 1)]
+    (try
+      (try
+        (let [^java.io.OutputStream ir-out (when ir-file (java.io.FileOutputStream. (io/file ir-file)))
+              proc-out (.getOutputStream proc)
+              tee-out (proxy [java.io.OutputStream] []
+                        (write
+                          ([x]
+                           (let [b (int x)]
+                             (aset byte-count 0 (inc (aget byte-count 0)))
+                             (.update md (unchecked-byte b))
+                             (.write proc-out b)
+                             (when ir-out (.write ir-out b))))
+                          ([^bytes bs off len]
+                           (let [off (int off)
+                                 len (int len)]
+                             (when (pos? len)
+                               (aset byte-count 0 (+ (aget byte-count 0) (long len)))
+                               (.update md bs off len)
+                               (.write proc-out bs off len)
+                               (when ir-out (.write ir-out bs off len))))))
+                        (flush []
+                          (.flush proc-out)
+                          (when ir-out (.flush ir-out)))
+                        (close []
+                          (try (.close proc-out)
+                               (finally
+                                 (when ir-out (.close ir-out))))))]
+          (with-open [writer (java.io.BufferedWriter.
+                              (java.io.OutputStreamWriter.
+                               tee-out
+                               java.nio.charset.StandardCharsets/UTF_8)
+                              65536)]
+            (write-llvm-ir-lines! llvm writer)
+            (.flush writer)))
+        (catch Exception e
+          (.destroyForcibly proc)
+          (throw (ex-info "Failed streaming LLVM IR for ELF64 emission"
+                          {:id "B3-PASS"
+                           :reason :clang-elf-stream-failed
+                           :stderr @stderr-future}
+                          e))))
+      (let [exit (.waitFor proc)
+            stderr @stderr-future]
+        (when-not (zero? exit)
+          (throw (ex-info "Clang rejected LLVM IR during ELF64 emission"
+                          {:id "B3-PASS"
+                           :reason :clang-elf-emission-failed
+                           :exit exit
+                           :stderr stderr})))
+        (let [obj-bytes (Files/readAllBytes (.toPath target-obj))
+              hdr (parse-elf64-header obj-bytes)]
+          {:artifact :uniform/sh18-elf64-x86-64-object-record
+           :schema-version 1
+           :status :emitted
+           :target :llvm-x86_64-linux
+           :target-triple "x86_64-unknown-linux-gnu"
+           :abi :sysv-amd64
+           :object-format :elf
+           :elf-class (:elf-class hdr)
+           :elf-endianness (:elf-endianness hdr)
+           :elf-type (:elf-type hdr)
+           :elf-machine (:elf-machine hdr)
+           :ir-sha256 (str "sha256:" (digest-hex (.digest md)))
+           :ir-byte-count (aget byte-count 0)
+           :object-sha256 (str "sha256:" (sha256 obj-bytes))
+           :object-byte-count (:byte-count hdr)
+           :tool clang
+           :tool-exit exit
+           :release-attempt? false}))
+      (finally
+        (when (and temp-obj? (.exists target-obj))
+          (.delete target-obj))))))
+
+(defn- load-or-compile-b13-plan [root cache-dir cache-context-id b13-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :b13-implementation
+                                                      :source-path b13-source-path}
+                                    :b13-plan b13-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :b13-implementation} :b13-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :b13-implementation :stage :b13-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :b13-implementation :stage :b13-plan :status :started})
+            path (canonical root b13-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :b13-implementation :stage :b13-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :b13-implementation} :b13-plan plan-key plan))
+        plan))))
+
+(defn- invoke-b13-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh20-b13-bundle-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-elf-and-b13! [b13-plan component llvm llvm-ver emit-dir enter-stage!]
+  (let [comp-name (name (:component-id component))
+        comp-dir (when emit-dir (io/file (str emit-dir) comp-name))
+        ir-file (when comp-dir (io/file comp-dir (str comp-name ".ll")))
+        obj-file (when comp-dir (io/file comp-dir (str comp-name ".o")))
+        elf-t0 (System/nanoTime)
+        _ (enter-stage! :elf-emission)
+        elf-record (emit-and-verify-elf64-object! llvm {:obj-file obj-file :ir-file ir-file})
+        _ (progress! {:component (:component-id component) :stage :elf-emission
+                      :status (:status elf-record)
+                      :object-bytes (:object-byte-count elf-record)
+                      :object-sha256 (:object-sha256 elf-record)
+                      :elapsed-ms (quot (- (System/nanoTime) elf-t0) 1000000)})
+        b13-t0 (System/nanoTime)
+        _ (enter-stage! :b13-artifact-bundle)
+        bundle (invoke-b13-plan b13-plan 'sh20-build-module-artifact-bundle [llvm llvm-ver elf-record])
+        _ (progress! {:component (:component-id component) :stage :b13-artifact-bundle
+                      :status (:status bundle)
+                      :elapsed-ms (quot (- (System/nanoTime) b13-t0) 1000000)})
+        _ (require-compiler-result! bundle :accepted "Current B13")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :b13-bundle-verification)
+        bundle-ver (invoke-b13-plan b13-plan 'sh20-verify-module-artifact-bundle [llvm llvm-ver elf-record bundle])
+        _ (progress! {:component (:component-id component) :stage :b13-bundle-verification
+                      :status (:status bundle-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! bundle-ver :passed "Current B13 verification")]
+    (when comp-dir
+      (.mkdirs comp-dir)
+      (spit (io/file comp-dir "manifest.edn") (pr-str (:manifest bundle)) :encoding "UTF-8")
+      (spit (io/file comp-dir "b13-bundle.edn")
+            (pr-str (assoc bundle :emitted-files {:llvm-ir (.getPath ir-file)
+                                                  :elf64-object (.getPath obj-file)}))
+            :encoding "UTF-8"))
+    {:elf-record elf-record :bundle bundle :verification bundle-ver}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -1029,12 +1233,14 @@
 
 (defn- observe-with-c7
   ([root retain-c7!]
-   (observe-with-c7 root retain-c7! cohort nil :types))
+   (observe-with-c7 root retain-c7! cohort nil :types nil))
   ([root retain-c7! selected-ids]
-   (observe-with-c7 root retain-c7! selected-ids nil :types))
+   (observe-with-c7 root retain-c7! selected-ids nil :types nil))
   ([root retain-c7! selected-ids cache-dir]
-   (observe-with-c7 root retain-c7! selected-ids cache-dir :types))
+   (observe-with-c7 root retain-c7! selected-ids cache-dir :types nil))
   ([root retain-c7! selected-ids cache-dir through]
+   (observe-with-c7 root retain-c7! selected-ids cache-dir through nil))
+  ([root retain-c7! selected-ids cache-dir through emit-dir]
    (let [through (or through :types)
          target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
          revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
@@ -1070,12 +1276,15 @@
                    (input-sha256 root c13-source-path))
          b3-sha (when (and cache-dir (through-includes? through :llvm))
                   (input-sha256 root b3-source-path))
+         b13-sha (when (and cache-dir (through-includes? through :elf))
+                   (input-sha256 root b13-source-path))
          effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
          ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
          safety-plan* (delay (load-or-compile-safety-plan root cache-dir cache-context-id c10-sha))
          mir-plan* (delay (load-or-compile-mir-plan root cache-dir cache-context-id c11-sha))
          opt-mir-plan* (delay (load-or-compile-opt-mir-plan root cache-dir cache-context-id c13-sha))
          llvm-plan* (delay (load-or-compile-llvm-plan root cache-dir cache-context-id b3-sha))
+         b13-plan* (delay (load-or-compile-b13-plan root cache-dir cache-context-id b13-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -1399,15 +1608,26 @@
                                (write-stage-cache! cache-dir component :llvm-verification llvm-key
                                                    {:llvm llvm
                                                     :verification-summary (dissoc verification :expected :candidate)})
-                               res))))]
+                               res))))
+                       elf-result
+                       (when (through-includes? through :elf)
+                         (let [{:keys [llvm] llvm-ver :verification} llvm-result]
+                           (run-module-elf-and-b13! @b13-plan* component llvm llvm-ver emit-dir
+                                                    (fn [next-stage]
+                                                      (reset! stage next-stage)
+                                                      (progress! {:component (:component-id component)
+                                                                  :stage next-stage :status :started})))))]
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
                        (swap! type-requests #(select-keys (assoc % module request)
-                                                          remaining-imports)))
-                     (swap! completed conj {:component-id (:component-id component)
-                                            :source-path (:source-path component)
-                                            :source-sha256 source-sha256
-                                            :status :accepted})
+                                                          remaining-imports))
+                       (swap! completed conj (cond-> {:component-id (:component-id component)
+                                                      :source-path (:source-path component)
+                                                      :source-sha256 source-sha256
+                                                      :status :accepted}
+                                               elf-result
+                                               (assoc :object-sha256 (get-in elf-result [:elf-record :object-sha256])
+                                                      :object-bytes (get-in elf-result [:elf-record :object-byte-count])))))
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
                      (recur later retained-resolution))
@@ -1418,7 +1638,7 @@
              (classify-failure @current @stage exception))
            (catch Exception exception
              (classify-failure @current @stage exception)))
-         observation-route (route @closure target-ids cache-dir through)
+         observation-route (route @closure target-ids cache-dir through emit-dir)
          unchanged? (and (not @source-changed?)
                          (= @execution-inputs*
                             (execution-inputs root {:route observation-route}))
@@ -1446,9 +1666,9 @@
   "Run the declared development route. Full source is never replaced by an
   extracted helper; stop at the first failed producer/consumer handoff."
   ([root]
-   (observe-with-c7 root nil cohort nil :types))
-  ([root {:keys [components cache-dir through]}]
-   (observe-with-c7 root nil (or (seq components) cohort) cache-dir (or through :types))))
+   (observe-with-c7 root nil cohort nil :types nil))
+  ([root {:keys [components cache-dir through emit-dir]}]
+   (observe-with-c7 root nil (or (seq components) cohort) cache-dir (or through :types) emit-dir)))
 
 (defn- replay-inputs [root paths]
   ;; Whole source trees cover dynamic loads and source selection in the seed.
@@ -1549,18 +1769,19 @@
        (get-in observation [:terminal :exit])))))
 
 (defn parse-arguments
-  "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, --cache-dir <dir>, and --through <stage>."
+  "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, --cache-dir <dir>, --emit-dir <dir>, and --through <stage>."
   [arguments]
   (let [valid-through (set (map name through-order))]
     (loop [remaining (vec arguments)
            mode :observe
            components []
            cache-dir nil
-           through nil]
+           through nil
+           emit-dir nil]
       (if-let [arg (first remaining)]
         (case arg
           "--type-replay"
-          (recur (subvec remaining 1) :type-replay components cache-dir through)
+          (recur (subvec remaining 1) :type-replay components cache-dir through emit-dir)
 
           "--component"
           (let [raw (second remaining)
@@ -1568,36 +1789,45 @@
             (when (or (< (count remaining) 2) (str/blank? normalized))
               (throw (ex-info "compiler-probe --component requires a component id"
                               {:arguments arguments})))
-            (recur (subvec remaining 2) mode (conj components (keyword normalized)) cache-dir through))
+            (recur (subvec remaining 2) mode (conj components (keyword normalized)) cache-dir through emit-dir))
 
           "--cache-dir"
           (let [raw (second remaining)]
             (when (or (< (count remaining) 2) (str/blank? raw))
               (throw (ex-info "compiler-probe --cache-dir requires a directory path"
                               {:arguments arguments})))
-            (recur (subvec remaining 2) mode components raw through))
+            (recur (subvec remaining 2) mode components raw through emit-dir))
+
+          "--emit-dir"
+          (let [raw (second remaining)]
+            (when (or (< (count remaining) 2) (str/blank? raw))
+              (throw (ex-info "compiler-probe --emit-dir requires a directory path"
+                              {:arguments arguments})))
+            (recur (subvec remaining 2) mode components cache-dir through raw))
 
           "--through"
           (let [raw (second remaining)
                 normalized (when (string? raw) (str/replace raw #"^:" ""))]
             (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
-              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, or llvm"
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, or elf"
                               {:arguments arguments :value raw})))
-            (recur (subvec remaining 2) mode components cache-dir (keyword normalized)))
+            (recur (subvec remaining 2) mode components cache-dir (keyword normalized) emit-dir))
 
-          (throw (ex-info "compiler-probe accepts only --type-replay, --component <id>, --cache-dir <dir>, and --through <stage>"
+          (throw (ex-info "compiler-probe accepts only --type-replay, --component <id>, --cache-dir <dir>, --emit-dir <dir>, and --through <stage>"
                           {:arguments arguments :unexpected arg})))
         (cond-> {:mode mode :components (not-empty components)}
           cache-dir (assoc :cache-dir cache-dir)
-          through (assoc :through through))))))
+          through (assoc :through through)
+          emit-dir (assoc :emit-dir emit-dir))))))
 
 (defn -main [& arguments]
   (let [root (System/getProperty "user.dir")
-        {:keys [mode components cache-dir through]} (parse-arguments arguments)
+        {:keys [mode components cache-dir through emit-dir]} (parse-arguments arguments)
         exit (case mode
                :observe (let [observation (observe root {:components components
                                                          :cache-dir cache-dir
-                                                         :through through})]
+                                                         :through through
+                                                         :emit-dir emit-dir})]
                           (prn observation)
                           (flush)
                           (get-in observation [:terminal :exit]))
