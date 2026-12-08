@@ -71,7 +71,12 @@
             (is (= :current-source-ownership (:stage ownership-route)))
             (is (= :ownership (:through ownership-route)))
             (is (= :safety-mir-native-runtime-library-build-rebuild-release
-                   (:remaining-boundary ownership-route)))))
+                   (:remaining-boundary ownership-route))))
+          (let [safety-route (probe/route closure probe/cohort "/tmp/probe-cache" :safety)]
+            (is (= :current-source-safety (:stage safety-route)))
+            (is (= :safety (:through safety-route)))
+            (is (= :mir-native-runtime-library-build-rebuild-release
+                   (:remaining-boundary safety-route)))))
         (is (thrown-with-msg? clojure.lang.ExceptionInfo #"absent from the existing inventory"
                               (#'probe/source-closure "/repo" inventory [:nonexistent])))))))
 

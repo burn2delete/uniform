@@ -21,6 +21,7 @@
 (def effects-source-path "language/compiler/src/uniform/effects.uform")
 (def c8-source-path "language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform")
 (def c9-source-path "language/compiler/src/uniform/compiler/c9_ownership_checker_engine.uform")
+(def c10-source-path "language/compiler/src/uniform/compiler/c10_safety_analysis_pipeline.uform")
 (def through-order
   [:types :effects :ownership :safety :mir])
 (def cohort
@@ -101,6 +102,7 @@
    effects-source-path
    c8-source-path
    c9-source-path
+   c10-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -492,7 +494,7 @@
        (assoc :cache-dir (str cache-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -751,6 +753,52 @@
         _ (require-compiler-result! ownership-ver :passed "Current C9 verification")]
     {:owned owned :verification ownership-ver}))
 
+(defn- load-or-compile-safety-plan [root cache-dir cache-context-id c10-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :safety-implementation
+                                                      :source-path c10-source-path}
+                                    :safety-plan c10-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :safety-implementation} :safety-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :safety-implementation :stage :safety-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :safety-implementation :stage :safety-plan :status :started})
+            path (canonical root c10-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :safety-implementation :stage :safety-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :safety-implementation} :safety-plan plan-key plan))
+        plan))))
+
+(defn- invoke-safety-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh11-module-safety-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-safety! [safety-plan component effected effect-ver owned ownership-ver enter-stage!]
+  (let [build-t0 (System/nanoTime)
+        _ (enter-stage! :safety-analysis)
+        safety (invoke-safety-plan safety-plan 'sh11-build-module-safety-result
+                                   [effected effect-ver owned ownership-ver])
+        _ (progress! {:component (:component-id component) :stage :safety-analysis
+                      :status (:status safety)
+                      :elapsed-ms (quot (- (System/nanoTime) build-t0) 1000000)})
+        _ (require-compiler-result! safety :accepted "Current C10")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :safety-verification)
+        safety-ver (invoke-safety-plan safety-plan 'sh11-verify-module-safety-result
+                                       [effected effect-ver owned ownership-ver safety])
+        _ (progress! {:component (:component-id component) :stage :safety-verification
+                      :status (:status safety-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! safety-ver :passed "Current C10 verification")]
+    {:safety safety :verification safety-ver}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -815,8 +863,11 @@
                   (input-sha256 root c8-source-path))
          c9-sha (when (and cache-dir (through-includes? through :ownership))
                   (input-sha256 root c9-source-path))
+         c10-sha (when (and cache-dir (through-includes? through :safety))
+                   (input-sha256 root c10-source-path))
          effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
          ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
+         safety-plan* (delay (load-or-compile-safety-plan root cache-dir cache-context-id c10-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -1027,6 +1078,33 @@
                                                                         :stage next-stage :status :started})))]
                                (write-stage-cache! cache-dir component :ownership-verification own-key
                                                    {:owned owned
+                                                    :verification-summary (dissoc verification :expected :candidate)})
+                               res))))
+                       safety-result
+                       (when (through-includes? through :safety)
+                         (let [{:keys [effected] effect-ver :verification} effect-result
+                               {:keys [owned] ownership-ver :verification} ownership-result
+                               safe-key (when cache-dir
+                                          (stage-cache-key cache-context-id component :safety-verification source-sha256
+                                                           [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha type-upstream-ids]))
+                               cached-safe (read-stage-cache cache-dir component :safety-verification safe-key)]
+                           (if cached-safe
+                             (do
+                               (reset! stage :safety-verification)
+                               (progress! {:component (:component-id component) :stage :safety-verification
+                                           :status :cached :cache :hit})
+                               {:safety (:safety cached-safe)
+                                :verification (assoc (:verification-summary cached-safe)
+                                                     :expected (:safety cached-safe)
+                                                     :candidate (:safety cached-safe))})
+                             (let [{:keys [safety verification] :as res}
+                                   (run-module-safety! @safety-plan* component effected effect-ver owned ownership-ver
+                                                       (fn [next-stage]
+                                                         (reset! stage next-stage)
+                                                         (progress! {:component (:component-id component)
+                                                                     :stage next-stage :status :started})))]
+                               (write-stage-cache! cache-dir component :safety-verification safe-key
+                                                   {:safety safety
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))]
                        ;; Future imports need authenticated products. Completed

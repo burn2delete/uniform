@@ -31,7 +31,11 @@
              sh11-authenticated-overflow-cast-policy
              sh11-authenticated-overflow-cast-check-request
              sh11-classify-authenticated-overflow-cast
-             sh11-verify-authenticated-overflow-cast-result])
+             sh11-verify-authenticated-overflow-cast-result
+             sh11-module-safety-policy
+             sh11-module-sh09-sh10-input-valid?
+             sh11-build-module-safety-result
+             sh11-verify-module-safety-result])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -4495,3 +4499,408 @@
          descriptor "C10-NO-OUTCOME" (get candidate-preflight :reason)
          :authenticated-result-carrier
          :supply-a-schema-valid-sequence-free-result)]})))
+
+; Module-level SH-11 / C10 safety pipeline enforcing D8 four-outcome partition.
+(defn sh11-module-safety-policy []
+  {:artifact :uniform/sh11-module-safety-policy
+   :schema-version 1
+   :outcomes #{:proven-safe :runtime-checked :rejected :unsafe-island}
+   :runtime-check-forbidden-profiles #{:formal :kernel :firmware}
+   :allocation-forbidden-profiles #{:kernel :firmware}
+   :bounds-ops '#{native-vector-datum native-vector-ordinal nth subvec}
+   :division-ops '#{nonnegative-integer-quotient quot rem /}
+   :checked-carrier-ops '#{native-first-datum native-first-map native-map-datum native-map-ordinal native-rest-list native-map-entry-list native-vector-replace native-data-map-assoc native-data-map-insert-missing native-entry-list-to-map native-data-entry-list-to-map}
+   :diagnostics ["C10-NO-OUTCOME" "C10-PROOF" "C10-CHECK" "C10-UNSAFE" "C10-CAPABILITY" "C10-NUMERIC" "C10-OPTIMIZATION"]
+   :pending [:solver-certificate-discharge
+             :taint-flow-module-analysis
+             :ffi-boundary-module-analysis
+             :concurrency-race-module-analysis
+             :mir-safety-lowering]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh11-module-error [module rule reason core-node-id source-span origin-chain remediation]
+  {:artifact :uniform/sh11-authenticated-module-safety-core-template
+   :schema-version 1
+   :status :rejected
+   :scope :d8-four-outcome-module-safety
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :safety-analysis
+                  :reason reason
+                  :core-node-id core-node-id
+                  :source-span source-span
+                  :generated-origin-chain origin-chain
+                  :profile (if (map? module) (get module :profile) nil)
+                  :target (if (map? module) (get module :target) nil)
+                  :remediation remediation}]
+   :pending (get (sh11-module-safety-policy) :pending)})
+
+(defn sh11-module-sh09-sh10-input-valid? [effected effect-verification owned ownership-verification]
+  (if (if (map? effected)
+        (if (map? effect-verification)
+          (if (map? owned) (map? ownership-verification) false)
+          false)
+        false)
+    (let [mod (get effected :module)
+          eff-graph (get effected :effect-graph)
+          own-graph (get owned :ownership-graph)
+          own-sum (get owned :effect-graph-summary)]
+      (if (if (= :uniform/sh09-authenticated-effected-core-template (get effected :artifact))
+            (if (= 1 (get effected :schema-version))
+              (if (= :accepted (get effected :status))
+                (if (= [] (get effected :diagnostics))
+                  (if (map? mod)
+                    (if (if (map? eff-graph) (map? (get eff-graph :nodes)) false)
+                      (if (vector? (get effected :call-type-facts))
+                        (if (map? (get effected :identity-input))
+                          (map? (get effected :provenance))
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (if (= :uniform/sh09-authenticated-body-effect-result-verification (get effect-verification :artifact))
+              (if (= :passed (get effect-verification :status))
+                (if (= [:fresh-sh08-binding
+                        :complete-canonical-node-coverage
+                        :local-call-body-propagation
+                        :construction-versus-latent-effects
+                        :conditional-guard-coverage
+                        :exact-derived-graph
+                        :preserved-declarations-and-pending-throws
+                        :whole-core-and-graph-identity]
+                       (get effect-verification :checks))
+                  (if (= effected (get effect-verification :expected))
+                    (= effected (get effect-verification :candidate))
+                    false)
+                  false)
+                false)
+              false)
+          (if (if (= :uniform/sh10-authenticated-module-ownership-core-template (get owned :artifact))
+                (if (= 1 (get owned :schema-version))
+                  (if (= :accepted (get owned :status))
+                    (if (= [] (get owned :diagnostics))
+                      (if (= mod (get owned :module))
+                        (if (if (map? own-graph) (map? (get own-graph :owners)) false)
+                          (if (if (map? own-sum)
+                                (= (count (get eff-graph :nodes)) (get own-sum :node-count))
+                                false)
+                            (map? (get owned :provenance))
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+            (if (= :uniform/sh10-authenticated-module-ownership-verification (get ownership-verification :artifact))
+              (if (= :passed (get ownership-verification :status))
+                (if (= owned (get ownership-verification :expected))
+                  (= owned (get ownership-verification :candidate))
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn sh11-module-cap-set [caps]
+  (if (= nil caps)
+    {}
+    (let [items (vec caps)
+          n (count items)]
+      (loop [i 0 out {}]
+        (if (= i n)
+          out
+          (recur (+ i 1) (assoc out (nth items i) true)))))))
+
+(defn sh11-module-caps-covered? [allowed-caps required-caps]
+  (if (= nil required-caps)
+    true
+    (let [items (vec required-caps)
+          n (count items)]
+      (loop [i 0]
+        (if (= i n)
+          true
+          (if (contains? allowed-caps (nth items i))
+            (recur (+ i 1))
+            false))))))
+
+(defn sh11-index-module-calls [call-type-facts nodes owners allowed-caps]
+  (let [n (count call-type-facts)]
+    (loop [i 0 call-index {}]
+      (if (= i n)
+        {:status :accepted :call-index call-index}
+        (let [fact (nth call-type-facts i)
+              node-id (if (map? fact) (get fact :call-core-node-id) nil)]
+          (if (if (map? fact)
+                (if (contains? nodes node-id)
+                  (contains? owners node-id)
+                  false)
+                false)
+            (if (sh11-module-caps-covered? allowed-caps (get fact :capabilities))
+              (recur (+ i 1) (assoc call-index node-id fact))
+              {:status :rejected :rule "C10-CAPABILITY" :reason :missing-capability-proof
+               :core-node-id node-id :source-span (get fact :source-span)
+               :origin-chain (get fact :origin-chain)
+               :remediation :declare-and-authenticate-required-capabilities})
+            {:status :rejected :rule "C10-NO-OUTCOME" :reason :dangling-call-safety-node
+             :core-node-id node-id :source-span (if (map? fact) (get fact :source-span) nil)
+             :origin-chain (if (map? fact) (get fact :origin-chain) [])
+             :remediation :bind-every-call-type-fact-to-an-owned-effect-node}))))))
+
+(defn sh11-module-unsafe-island-valid? [island module]
+  (if (= :unsafe-audited (get module :safety))
+    (if (map? island)
+      (if (= nil (get island :audit-id))
+        false
+        (if (= nil (get island :owner))
+          false
+          (if (= nil (get island :reason))
+            false
+            (if (= nil (get island :invariants))
+              false
+              (if (= nil (get island :safe-wrapper))
+                false
+                (if (= nil (get island :review)) false true))))))
+      false)
+    false))
+
+(defn sh11-classify-module-nodes [nodes owners call-index module]
+  (let [policy (sh11-module-safety-policy)
+        runtime-forbidden (get policy :runtime-check-forbidden-profiles)
+        alloc-forbidden (get policy :allocation-forbidden-profiles)
+        bounds-ops (get policy :bounds-ops)
+        division-ops (get policy :division-ops)
+        carrier-ops (get policy :checked-carrier-ops)
+        profile (get module :profile)
+        target (get module :target)
+        forbid-rt? (contains? runtime-forbidden profile)
+        forbid-alloc? (contains? alloc-forbidden profile)
+        ks (keys nodes)]
+    (loop [remaining ks
+           outcomes {}
+           runtime-checks []
+           unsafe-islands []
+           proven-count 0
+           checked-count 0
+           unsafe-count 0]
+      (if (= 0 (count remaining))
+        {:status :accepted
+         :outcomes outcomes
+         :runtime-checks runtime-checks
+         :unsafe-islands unsafe-islands
+         :proven-count proven-count
+         :checked-count checked-count
+         :unsafe-count unsafe-count}
+        (let [node-id (first remaining)
+              node (get nodes node-id)]
+          (if (contains? owners node-id)
+            (let [island (get node :unsafe-island)]
+              (if (if (= nil island) false true)
+                (if (sh11-module-unsafe-island-valid? island module)
+                  (recur (rest remaining)
+                         (assoc outcomes node-id {:outcome :unsafe-island :kind :unsafe-island :condition :audited-unsafe-island :audit-id (get island :audit-id)})
+                         runtime-checks
+                         (conj unsafe-islands (assoc island :core-node-id node-id))
+                         proven-count
+                         checked-count
+                         (+ unsafe-count 1))
+                  {:status :rejected :rule "C10-UNSAFE" :reason :incomplete-or-disallowed-unsafe-island
+                   :core-node-id node-id :source-span (get node :source-span)
+                   :origin-chain (get node :origin-chain)
+                   :remediation :provide-complete-audited-unsafe-island-under-unsafe-audited-safety})
+                (let [op (get node :operation)]
+                  (if (if (= :call op) (contains? call-index node-id) false)
+                    (let [call-fact (get call-index node-id)
+                          req (get call-fact :fact-id-request)
+                          app (if (map? req) (get req :application) nil)
+                          op-sym (if (map? app) (get app :operation) nil)
+                          dispatch (get call-fact :dispatch)
+                          overflow-mode (if (map? app) (get app :overflow-mode) nil)]
+                      (if (= :unchecked-wrap overflow-mode)
+                        {:status :rejected :rule "C10-NUMERIC" :reason :unchecked-numeric-overflow-forbidden
+                         :core-node-id node-id :source-span (get node :source-span)
+                         :origin-chain (get node :origin-chain)
+                         :remediation :use-checked-or-proven-exact-numeric-semantics}
+                        (let [bounds? (if (= :direct-vector-nth dispatch) true (contains? bounds-ops op-sym))
+                              division? (contains? division-ops op-sym)
+                              carrier? (contains? carrier-ops op-sym)]
+                          (if (if bounds? true (if division? true carrier?))
+                            (if forbid-rt?
+                              {:status :rejected :rule "C10-CHECK" :reason :runtime-check-forbidden-by-profile
+                               :core-node-id node-id :source-span (get node :source-span)
+                               :origin-chain (get node :origin-chain)
+                               :remediation :supply-static-proof-or-use-runtime-check-capable-profile}
+                              (let [kind (if bounds? :index (if division? :division :load))
+                                    condition (if bounds? :bounds (if division? :nonzero-divisor :checked-carrier-shape))
+                                    failure-behavior (if bounds? :error/index-out-of-bounds (if division? :error/divide-by-zero :error/invalid-carrier))
+                                    rt-rec {:artifact :uniform/c10-runtime-check-record
+                                            :core-node-id node-id
+                                            :kind kind
+                                            :condition condition
+                                            :failure-behavior failure-behavior
+                                            :profile profile
+                                            :target target
+                                            :source-span (get node :source-span)
+                                            :origin-chain (get node :origin-chain)}]
+                                (recur (rest remaining)
+                                       (assoc outcomes node-id {:outcome :runtime-checked :kind kind :condition condition :failure-behavior failure-behavior})
+                                       (conj runtime-checks rt-rec)
+                                       unsafe-islands
+                                       proven-count
+                                       (+ checked-count 1)
+                                       unsafe-count)))
+                            (let [kind (if (= :direct-exact-integer-arithmetic dispatch) :numeric-overflow :call)
+                                  condition (if (= :direct-exact-integer-arithmetic dispatch) :exact-integer-no-overflow :verified-typed-effected-owned-call)]
+                              (recur (rest remaining)
+                                     (assoc outcomes node-id {:outcome :proven-safe :kind kind :condition condition})
+                                     runtime-checks
+                                     unsafe-islands
+                                     (+ proven-count 1)
+                                     checked-count
+                                     unsafe-count))))))
+                    (if (map? (get node :allocation))
+                      (if forbid-alloc?
+                        {:status :rejected :rule "C10-CHECK" :reason :allocation-forbidden-by-profile
+                         :core-node-id node-id :source-span (get node :source-span)
+                         :origin-chain (get node :origin-chain)
+                         :remediation :eliminate-heap-allocation-in-no-alloc-profile}
+                        (recur (rest remaining)
+                               (assoc outcomes node-id {:outcome :proven-safe :kind :allocation :condition :persistent-immutable-declared-allocation})
+                               runtime-checks
+                               unsafe-islands
+                               (+ proven-count 1)
+                               checked-count
+                               unsafe-count))
+                      (let [kind (if (= :reference op) :load op)
+                            condition (if (= :reference op) :initialized-persistent-immutable-load :verified-safe-core-operation)]
+                        (recur (rest remaining)
+                               (assoc outcomes node-id {:outcome :proven-safe :kind kind :condition condition})
+                               runtime-checks
+                               unsafe-islands
+                               (+ proven-count 1)
+                               checked-count
+                               unsafe-count)))))))
+            {:status :rejected :rule "C10-NO-OUTCOME" :reason :missing-ownership-fact-for-node
+             :core-node-id node-id :source-span (get node :source-span)
+             :origin-chain (get node :origin-chain)
+             :remediation :run-sh10-ownership-before-sh11-safety}))))))
+
+(defn sh11-build-module-safety-result [effected effect-verification owned ownership-verification]
+  (if (sh11-module-sh09-sh10-input-valid? effected effect-verification owned ownership-verification)
+    (let [module (get effected :module)
+          nodes (get (get effected :effect-graph) :nodes)
+          owners (get (get owned :ownership-graph) :owners)
+          allowed-caps (sh11-module-cap-set (get module :capabilities))
+          calls-res (sh11-index-module-calls (get effected :call-type-facts) nodes owners allowed-caps)]
+      (if (= :accepted (get calls-res :status))
+        (let [cls-res (sh11-classify-module-nodes nodes owners (get calls-res :call-index) module)]
+          (if (= :accepted (get cls-res :status))
+            (let [proven-count (get cls-res :proven-count)
+                  checked-count (get cls-res :checked-count)
+                  unsafe-count (get cls-res :unsafe-count)
+                  runtime-checks (get cls-res :runtime-checks)
+                  unsafe-islands (get cls-res :unsafe-islands)
+                  summary {:total-operations (count (get cls-res :outcomes))
+                           :proven-safe-count proven-count
+                           :runtime-checked-count checked-count
+                           :rejected-count 0
+                           :unsafe-island-count unsafe-count
+                           :runtime-check-count (count runtime-checks)}
+                  pending (get (sh11-module-safety-policy) :pending)
+                  identity-input {:domain :uniform/sh11-authenticated-module-safety-v1
+                                  :sh09-domain (get (get effected :identity-input) :domain)
+                                  :sh09-scope (get effected :scope)
+                                  :sh08-shaped-artifact-id (get effected :sh08-shaped-artifact-id)
+                                  :sh10-scope (get owned :scope)
+                                  :module module
+                                  :safety-summary summary
+                                  :runtime-checks runtime-checks
+                                  :unsafe-islands unsafe-islands
+                                  :pending pending}]
+              {:artifact :uniform/sh11-authenticated-module-safety-core-template
+               :schema-version 1
+               :status :accepted
+               :scope :d8-four-outcome-module-safety
+               :authentication-status :host-resolved-sh09-sh10-verification
+               :module module
+               :safety-summary summary
+               :outcomes (get cls-res :outcomes)
+               :runtime-checks runtime-checks
+               :proof-obligations {:discharged-static-count proven-count
+                                   :residual-check-count checked-count}
+               :unsafe-islands unsafe-islands
+               :identity-input identity-input
+               :identity-resolution :coordinator-digest-required
+               :provenance (get effected :provenance)
+               :diagnostics []
+               :pending pending
+               :self-hosted? false
+               :clojure-seed-boundary? true})
+            (sh11-module-error module (get cls-res :rule) (get cls-res :reason)
+                               (get cls-res :core-node-id) (get cls-res :source-span)
+                               (get cls-res :origin-chain) (get cls-res :remediation))))
+        (sh11-module-error module (get calls-res :rule) (get calls-res :reason)
+                           (get calls-res :core-node-id) (get calls-res :source-span)
+                           (get calls-res :origin-chain) (get calls-res :remediation))))
+    (sh11-module-error (if (map? effected) (get effected :module) nil)
+                       "C10-NO-OUTCOME" :untrusted-or-mismatched-sh09-sh10-input
+                       nil nil [] :supply-verified-sh09-and-sh10-module-results)))
+
+(defn sh11-module-outcomes-valid? [outcomes allowed-outcomes]
+  (let [ks (keys outcomes)]
+    (loop [remaining ks]
+      (if (= 0 (count remaining))
+        true
+        (let [entry (get outcomes (first remaining))]
+          (if (map? entry)
+            (if (contains? allowed-outcomes (get entry :outcome))
+              (recur (rest remaining))
+              false)
+            false))))))
+
+(defn sh11-verify-reject [rule reason]
+  {:artifact :uniform/sh11-authenticated-module-safety-verification
+   :status :rejected
+   :diagnostics [{:diagnostic-id rule :rule rule :severity :error :stage :safety-verification :reason reason}]})
+
+(defn sh11-verify-module-safety-result [effected effect-verification owned ownership-verification candidate]
+  (let [expected (sh11-build-module-safety-result effected effect-verification owned ownership-verification)
+        allowed (get (sh11-module-safety-policy) :outcomes)]
+    (if (= :accepted (get expected :status))
+      (if (if (map? candidate) (map? (get candidate :outcomes)) false)
+        (let [cand-outcomes (get candidate :outcomes)]
+          (if (sh11-module-outcomes-valid? cand-outcomes allowed)
+            (if (= (count (get expected :outcomes)) (count cand-outcomes))
+              (if (= (get expected :runtime-checks) (get candidate :runtime-checks))
+                (if (= expected candidate)
+                  {:artifact :uniform/sh11-authenticated-module-safety-verification
+                   :status :passed
+                   :checks [:fresh-sh09-and-sh10-verification
+                            :complete-operation-inventory
+                            :exact-d8-four-outcome-partition
+                            :runtime-check-preservation
+                            :capability-and-profile-legality
+                            :unsafe-island-audit-validation
+                            :exact-safety-recomputation
+                            :path-neutral-identity-input]
+                   :expected expected
+                   :candidate candidate}
+                  (sh11-verify-reject "C10-OPTIMIZATION" :safety-result-substitution))
+                (sh11-verify-reject "C10-OPTIMIZATION" :runtime-check-erasure-or-substitution))
+              (sh11-verify-reject "C10-NO-OUTCOME" :outcome-count-mismatch))
+            (sh11-verify-reject "C10-NO-OUTCOME" :illegal-d8-outcome)))
+        (sh11-verify-reject "C10-NO-OUTCOME" :malformed-candidate-safety-result))
+      {:artifact :uniform/sh11-authenticated-module-safety-verification
+       :status (if (= expected candidate) :passed :rejected)
+       :checks [:fresh-sh09-and-sh10-verification
+                :exact-safety-recomputation]
+       :expected expected
+       :candidate candidate})))
