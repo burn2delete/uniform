@@ -31,7 +31,7 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
 
 ## What the compiler still needs to build itself
 
-1. **Type-check, effect-check, ownership-check, safety-check, build/optimize/verify MIR, lower/verify Linux x86_64 LLVM IR, and emit/verify ELF64 relocatable objects + B13 bundles for the compiler's own frontend modules.** The
+1. **Type-check, effect-check, ownership-check, safety-check, build/optimize/verify MIR, lower/verify Linux x86_64 LLVM IR, emit/verify ELF64 relocatable objects + B13 bundles, and verify SH-21 meta-compiler legality for the compiler's own frontend modules.** The
    `clojure -J-Xmx2g -M:compiler-probe` command feeds the six complete frontend
    source modules and their declared inputs through resolution, checked Core,
    Core verification, function typing, SH-09 / C8 body-effect checking,
@@ -40,15 +40,17 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    verification, SH-16 / C13 module-level MIR optimization (pure DCE with
    proof-gated runtime-check and effect preservation) and verification,
    B3 / C14 module-level `x86_64-unknown-linux-gnu` LLVM IR lowering,
-   verification, and Clang IR syntax/SSA verification, and SH-18 / SH-20 / B13
+   verification, and Clang IR syntax/SSA verification, SH-18 / SH-20 / B13
    real `x86_64-unknown-linux-gnu` ELF64 `.o` relocatable object emission,
    ELF64 header/hash verification, and B13 provenance bundle emission and
-   verification (with `--through elf` and optional `--emit-dir <dir>`). The
+   verification (with `--through elf` and optional `--emit-dir <dir>`), and
+   SH-21 live hermetic meta-compiler legality and topological dependency-closure
+   verification (with `--through meta`). The
    [archived November 13 run](../tools/seedless/evidence/2026-11-13/README.md#fresh-full-compiler-route)
    on `49eb3c580` reached verified Core for `:authenticated-envelope` and
    stopped at function typing with `C7-VERIFY` and
    `:map-keys-finite-keyword-map-type-required`. This result is bound to that
-   revision. On current `.uform` source (`main`), live `compiler-probe --through elf`
+   revision. On current `.uform` source (`main`), live `compiler-probe --through meta`
    runs accept all six frontend components (`:authenticated-envelope`,
    `:bootstrap-reader`, `:bootstrap-syntax`, `:bootstrap-macro`,
    `:bootstrap-resolution`, and `:checked-core`) through `:type-verification`,
@@ -57,7 +59,9 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `:mir-construction`, `:mir-verification`, `:mir-optimization`,
    `:mir-optimization-verification`, `:llvm-lowering`,
    `:llvm-verification`, `:llvm-ir-clang-verify`, `:elf-emission`,
-   `:b13-artifact-bundle`, and `:b13-bundle-verification` (6/6), following C7 declared
+   `:b13-artifact-bundle`, `:b13-bundle-verification`, `:meta-legality`, and
+   `:meta-legality-verification` (6/6, 15 topological dependency edges),
+   following C7 declared
    recursive/mutually-recursive SCC checking in
    `c7_type_checker_engine.uform`, checked-datum/C7 migration in
    `resolution.uform` and `checked_core.uform`, C8 qualified-binding matching,
@@ -84,12 +88,15 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    provenance/manifest bundle verification in
    `language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh20_b13_frontend_elf_regression_test.clj`),
+   SH-21 live meta-compiler legality verification in
+   `bootstrap/uniform/src/uniform/self_hosting/meta_compiler_legality.uform`
+   (covered by `bootstrap/clojure/test/uniform/self_hosting/sh21_frontend_meta_legality_regression_test.clj`),
    the C3 integrity-report cache CLI fix in
    `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00836-c3-reader-integrity-call.clj`,
    streaming stage-cache I/O in `tools/uniform/compiler_probe.clj`, and linear-time
    Stage2/carrier/SH03/C2/C3/C5/Core/SH07/C7/C8/00727 optimizations. Native
-   runtime library linking, ELF executable linking, full SH-25 build-graph
-   self-rebuild, and seedless release remain open. The
+   runtime archive emission and linking, ELF executable linking, full SH-25
+   build-graph self-rebuild, and seedless release remain open. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the

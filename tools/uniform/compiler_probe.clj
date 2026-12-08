@@ -26,8 +26,16 @@
 (def c13-source-path "language/compiler/src/uniform/compiler/c13_mir_optimization_passes.uform")
 (def b3-source-path "language/compiler/src/uniform/backend/b3_llvm_backend_design.uform")
 (def b13-source-path "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")
+(def meta-legality-source-path "bootstrap/uniform/src/uniform/self_hosting/meta_compiler_legality.uform")
 (def through-order
-  [:types :effects :ownership :safety :mir :opt-mir :llvm :elf])
+  [:types :effects :ownership :safety :mir :opt-mir :llvm :elf :meta])
+(def ^:private cohort-dependencies
+  {:authenticated-envelope []
+   :bootstrap-reader [:authenticated-envelope]
+   :bootstrap-syntax [:authenticated-envelope :bootstrap-reader]
+   :bootstrap-macro [:authenticated-envelope :bootstrap-reader :bootstrap-syntax]
+   :bootstrap-resolution [:authenticated-envelope :bootstrap-reader :bootstrap-syntax :bootstrap-macro]
+   :checked-core [:authenticated-envelope :bootstrap-reader :bootstrap-syntax :bootstrap-macro :bootstrap-resolution]})
 (def cohort
   ;; docs/self-hosting-sh07-completion-plan.md, candidate-scope decision.
   ;; SH25 is the existing inventory; optional target entries are not a Linux
@@ -111,6 +119,7 @@
    c13-source-path
    b3-source-path
    b13-source-path
+   meta-legality-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -472,6 +481,7 @@
                        :opt-mir :current-source-opt-mir
                        :llvm :current-source-llvm
                        :elf :current-source-elf-b13
+                       :meta :current-source-meta-legality
                        :current-source-function-types)
          remaining-boundary (case through
                               :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
@@ -481,6 +491,7 @@
                               :opt-mir :llvm-native-runtime-library-build-rebuild-release
                               :llvm :runtime-library-build-rebuild-release
                               :elf :native-runtime-linking-rebuild-release
+                              :meta :native-runtime-archive-linking-rebuild-release
                               :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
               :stage stage-label
@@ -1202,6 +1213,116 @@
             :encoding "UTF-8"))
     {:elf-record elf-record :bundle bundle :verification bundle-ver}))
 
+(defn build-sh21-meta-module
+  "Construct an authentic :uniform/meta-compiler-module record from live
+  verified Core and ELF64/B13 artifacts for SH-21 meta-compiler legality checks."
+  [component core-artifact elf-result source-sha256 source-bytes selected-id-set]
+  (let [profile (or (get-in elf-result [:bundle :profile])
+                    (get-in core-artifact [:module :profile]))
+        effects (set (get-in core-artifact [:module :effects]))
+        capabilities (set (get-in core-artifact [:module :capabilities]))
+        core-id (:artifact-id core-artifact)
+        ir-sha (get-in elf-result [:elf-record :ir-sha256])
+        obj-sha (get-in elf-result [:elf-record :object-sha256])
+        lineage (vec (distinct (remove nil? [source-sha256 core-id ir-sha obj-sha])))
+        deps (filterv selected-id-set
+                      (get cohort-dependencies (:component-id component) []))
+        span {:source-id source-sha256
+              :start 0
+              :end (long (max 0 (or source-bytes 0)))}]
+    {:artifact :uniform/meta-compiler-module
+     :module-id (:component-id component)
+     :profile profile
+     :source-content-id source-sha256
+     :compiler-artifact-id core-id
+     :compiler-lineage lineage
+     :effects effects
+     :capabilities capabilities
+     :dependencies deps
+     :build-inputs []
+     :pass-contract {:pass-id :sh21-frontend-to-elf64-b13-pipeline
+                     :profile profile
+                     :input :uniform/authenticated-source-module
+                     :output :uniform/sh20-authenticated-module-b13-bundle-template
+                     :requires #{:source-bytes :declared-profile-meta :canonical-core}
+                     :preserves #{:source-spans :origin-chain :safety-runtime-checks :module-provenance}
+                     :invalidates #{:unverified-surface-forms}
+                     :regenerates #{:typed-core :verified-effects :verified-ownership
+                                    :verified-safety :verified-mir :optimized-mir
+                                    :x86_64-linux-llvm-ir :elf64-relocatable-object
+                                    :b13-provenance-bundle}
+                     :artifacts (vec (remove nil? [core-id ir-sha obj-sha]))}
+     :generated-code [{:generated-id obj-sha
+                       :target-profile profile
+                       :recheck-boundary :ordinary-compiler-pipeline
+                       :recheck-required true
+                       :safety-provenance {:generator-id :uniform/b3-llvm-x86_64-linux-elf64
+                                           :safety-outcome :runtime-checked}
+                       :source-span span
+                       :origin-chain lineage}]
+     :runtime-assumptions #{:bounded-allocation
+                            :runtime-provider-descriptors-only
+                            :no-ambient-authority}
+     :compile-time-captures []
+     :source-span span
+     :origin-chain (vec (remove nil? [source-sha256 core-id]))
+     :actual-source-path (:source-path component)}))
+
+(defn- load-or-compile-meta-plan [root]
+  (let [t0 (System/nanoTime)
+        _ (progress! {:component :meta-implementation :stage :meta-plan :status :started})
+        path (canonical root meta-legality-source-path)
+        plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+        elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+    (progress! {:component :meta-implementation :stage :meta-plan :status :ready
+                :elapsed-ms elapsed-ms})
+    plan))
+
+(defn- invoke-meta-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh21-meta-legality-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn run-cohort-meta-legality!
+  "Execute SH-21 meta-compiler legality check and verification over accumulated
+  modules through the Uniform-authored meta_compiler_legality.uform Stage2 plan."
+  [meta-plan program-id modules emit-dir component-id enter-stage!]
+  (let [modules (vec modules)
+        program {:artifact :uniform/sh21-meta-program
+                 :program-id program-id
+                 :hermetic true
+                 :module-order (mapv :module-id modules)
+                 :modules modules}
+        t0 (System/nanoTime)
+        _ (enter-stage! :meta-legality)
+        result (invoke-meta-plan meta-plan 'sh21-check-program [program])
+        _ (progress! {:component component-id
+                      :stage :meta-legality
+                      :status (:status result)
+                      :module-count (count modules)
+                      :elapsed-ms (quot (- (System/nanoTime) t0) 1000000)})
+        _ (require-compiler-result! result :accepted "Current SH-21 meta-legality")
+        v0 (System/nanoTime)
+        _ (enter-stage! :meta-legality-verification)
+        verification (invoke-meta-plan meta-plan 'sh21-verify-result [program result])
+        _ (progress! {:component component-id
+                      :stage :meta-legality-verification
+                      :status (:status verification)
+                      :elapsed-ms (quot (- (System/nanoTime) v0) 1000000)})
+        _ (require-compiler-result! verification :passed "Current SH-21 meta-legality verification")]
+    (when emit-dir
+      (let [out-dir (io/file (str emit-dir))]
+        (.mkdirs out-dir)
+        (spit (io/file out-dir "sh21-meta-legality.edn")
+              (pr-str {:program-id program-id
+                       :result result
+                       :verification verification})
+              :encoding "UTF-8")))
+    {:program program
+     :result result
+     :verification verification}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -1285,6 +1406,9 @@
          opt-mir-plan* (delay (load-or-compile-opt-mir-plan root cache-dir cache-context-id c13-sha))
          llvm-plan* (delay (load-or-compile-llvm-plan root cache-dir cache-context-id b3-sha))
          b13-plan* (delay (load-or-compile-b13-plan root cache-dir cache-context-id b13-sha))
+         meta-plan* (delay (load-or-compile-meta-plan root))
+         meta-modules (atom [])
+         last-meta-result (atom nil)
          outcome
          (try
            (reset! closure (catalog root))
@@ -1616,7 +1740,21 @@
                                                     (fn [next-stage]
                                                       (reset! stage next-stage)
                                                       (progress! {:component (:component-id component)
-                                                                  :stage next-stage :status :started})))))]
+                                                                  :stage next-stage :status :started})))))
+                       meta-result
+                       (when (through-includes? through :meta)
+                         (let [selected-ids (into #{} (map :component-id) @closure)
+                               meta-mod (build-sh21-meta-module component core elf-result source-sha256 (alength ^bytes bytes) selected-ids)
+                               modules (swap! meta-modules conj meta-mod)
+                               program-id (str "uniform:sh21-cohort:" source-revision)
+                               res (run-cohort-meta-legality!
+                                    @meta-plan* program-id modules emit-dir (:component-id component)
+                                    (fn [next-stage]
+                                      (reset! stage next-stage)
+                                      (progress! {:component (:component-id component)
+                                                  :stage next-stage :status :started})))]
+                           (reset! last-meta-result res)
+                           res))]
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
                        (swap! type-requests #(select-keys (assoc % module request)
@@ -1631,7 +1769,17 @@
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
                      (recur later retained-resolution))
-                   {:status :scoped-pass}))))))
+                   (cond-> {:status :scoped-pass}
+                     @last-meta-result
+                     (assoc :meta-legality
+                            (let [r (:result @last-meta-result)]
+                              {:status (:status r)
+                               :module-count (:module-count r)
+                               :dependency-count (:dependency-count r)
+                               :hermetic (:hermetic r)
+                               :ambient-authority (:ambient-authority r)
+                               :acyclic (get-in r [:dependency-graph :acyclic])
+                               :module-order (:module-order r)})))))))))
            (catch OutOfMemoryError exception
              (classify-failure @current @stage exception))
            (catch StackOverflowError exception
@@ -1809,7 +1957,7 @@
           (let [raw (second remaining)
                 normalized (when (string? raw) (str/replace raw #"^:" ""))]
             (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
-              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, or elf"
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, mir, opt-mir, llvm, elf, or meta"
                               {:arguments arguments :value raw})))
             (recur (subvec remaining 2) mode components cache-dir (keyword normalized) emit-dir))
 
