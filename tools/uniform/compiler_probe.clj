@@ -22,6 +22,7 @@
 (def c8-source-path "language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform")
 (def c9-source-path "language/compiler/src/uniform/compiler/c9_ownership_checker_engine.uform")
 (def c10-source-path "language/compiler/src/uniform/compiler/c10_safety_analysis_pipeline.uform")
+(def c11-source-path "language/compiler/src/uniform/compiler/c11_mir_specification.uform")
 (def through-order
   [:types :effects :ownership :safety :mir])
 (def cohort
@@ -103,6 +104,7 @@
    c8-source-path
    c9-source-path
    c10-source-path
+   c11-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -494,7 +496,7 @@
        (assoc :cache-dir (str cache-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path}
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path c9-source-path c10-source-path c11-source-path}
                               frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
@@ -799,6 +801,52 @@
         _ (require-compiler-result! safety-ver :passed "Current C10 verification")]
     {:safety safety :verification safety-ver}))
 
+(defn- load-or-compile-mir-plan [root cache-dir cache-context-id c11-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :mir-implementation
+                                                      :source-path c11-source-path}
+                                    :mir-plan c11-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :mir-implementation} :mir-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :mir-implementation :stage :mir-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :mir-implementation :stage :mir-plan :status :started})
+            path (canonical root c11-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :mir-implementation :stage :mir-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :mir-implementation} :mir-plan plan-key plan))
+        plan))))
+
+(defn- invoke-mir-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh12-module-mir-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-module-mir! [mir-plan component effected effect-ver owned ownership-ver safety safety-ver enter-stage!]
+  (let [build-t0 (System/nanoTime)
+        _ (enter-stage! :mir-construction)
+        mir (invoke-mir-plan mir-plan 'sh12-build-module-mir-result
+                             [effected effect-ver owned ownership-ver safety safety-ver])
+        _ (progress! {:component (:component-id component) :stage :mir-construction
+                      :status (:status mir)
+                      :elapsed-ms (quot (- (System/nanoTime) build-t0) 1000000)})
+        _ (require-compiler-result! mir :accepted "Current C11")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :mir-verification)
+        mir-ver (invoke-mir-plan mir-plan 'sh12-verify-module-mir-result
+                                 [effected effect-ver owned ownership-ver safety safety-ver mir])
+        _ (progress! {:component (:component-id component) :stage :mir-verification
+                      :status (:status mir-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! mir-ver :passed "Current C11 verification")]
+    {:mir mir :verification mir-ver}))
+
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
     (merge (select-keys data [:id :reason :operator :function :expected-arity :actual-arity
@@ -865,9 +913,12 @@
                   (input-sha256 root c9-source-path))
          c10-sha (when (and cache-dir (through-includes? through :safety))
                    (input-sha256 root c10-source-path))
+         c11-sha (when (and cache-dir (through-includes? through :mir))
+                   (input-sha256 root c11-source-path))
          effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
          ownership-plan* (delay (load-or-compile-ownership-plan root cache-dir cache-context-id c9-sha))
          safety-plan* (delay (load-or-compile-safety-plan root cache-dir cache-context-id c10-sha))
+         mir-plan* (delay (load-or-compile-mir-plan root cache-dir cache-context-id c11-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -1105,6 +1156,34 @@
                                                                      :stage next-stage :status :started})))]
                                (write-stage-cache! cache-dir component :safety-verification safe-key
                                                    {:safety safety
+                                                    :verification-summary (dissoc verification :expected :candidate)})
+                               res))))
+                       mir-result
+                       (when (through-includes? through :mir)
+                         (let [{:keys [effected] effect-ver :verification} effect-result
+                               {:keys [owned] ownership-ver :verification} ownership-result
+                               {:keys [safety] safety-ver :verification} safety-result
+                               mir-key (when cache-dir
+                                         (stage-cache-key cache-context-id component :mir-verification source-sha256
+                                                          [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha c9-sha c10-sha c11-sha type-upstream-ids]))
+                               cached-mir (read-stage-cache cache-dir component :mir-verification mir-key)]
+                           (if cached-mir
+                             (do
+                               (reset! stage :mir-verification)
+                               (progress! {:component (:component-id component) :stage :mir-verification
+                                           :status :cached :cache :hit})
+                               {:mir (:mir cached-mir)
+                                :verification (assoc (:verification-summary cached-mir)
+                                                     :expected (:mir cached-mir)
+                                                     :candidate (:mir cached-mir))})
+                             (let [{:keys [mir verification] :as res}
+                                   (run-module-mir! @mir-plan* component effected effect-ver owned ownership-ver safety safety-ver
+                                                    (fn [next-stage]
+                                                      (reset! stage next-stage)
+                                                      (progress! {:component (:component-id component)
+                                                                  :stage next-stage :status :started})))]
+                               (write-stage-cache! cache-dir component :mir-verification mir-key
+                                                   {:mir mir
                                                     :verification-summary (dissoc verification :expected :candidate)})
                                res))))]
                        ;; Future imports need authenticated products. Completed

@@ -48,7 +48,11 @@
              c11-verify-scalar-functions-mir
              c11-scalar-functions-passed
              sh13-run-scalar-functions-mir
-             sh13-verify-scalar-functions-execution])
+             sh13-verify-scalar-functions-execution
+             sh12-module-mir-policy
+             sh12-module-upstream-valid?
+             sh12-build-module-mir-result
+             sh12-verify-module-mir-result])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -12776,3 +12780,1006 @@
        :entry-function exported-function :diagnostics []}
       (c11-scalar-rejected checked-core mir "C11-VERIFY" :scalar-execution-result-substitution
         {} :fresh-reference-execution :altered-execution))))
+
+; Module-level SH-12 / C11 MIR construction and verification for current compiler modules.
+(defn sh12-module-mir-policy []
+  {:artifact :uniform/sh12-module-mir-policy
+   :schema-version 1
+   :allowed-mir-opcodes #{:constant :local :call :tail-call :closure :record :allocation :field-index-slice-buffer :control-flow :loop :match :error :runtime-check}
+   :forbidden-target-opcodes #{:llvm-ir :llvm-call :x86-mov :x86-syscall :arm64-svc :wasm-i64 :gpu-warp :hdl-wire}
+   :allowed-terminators #{:branch :conditional-branch :return :throw :panic :tail-call}
+   :diagnostics ["C11-MODULE" "C11-BLOCK" "C11-DOMINANCE" "C11-TYPE" "C11-EFFECT" "C11-SAFETY" "C11-ORIGIN" "C11-DOMAIN" "C11-TARGET-LEAK" "C11-VERIFY"]
+   :pending [:mir-optimization-passes :efir-domain-lowering :llvm-target-lowering :native-runtime-linking]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh12-module-error [module rule reason fn-id block-id op-id source-span origin-chain missing-fact remediation]
+  {:artifact :uniform/sh12-authenticated-module-mir-template
+   :schema-version 1
+   :status :rejected
+   :scope :c11-target-independent-module-mir
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :mir-construction
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :source-span source-span
+                  :origin-chain origin-chain
+                  :profile (if (map? module) (get module :profile) nil)
+                  :target-request (if (map? module) (get module :target) nil)
+                  :missing-fact missing-fact
+                  :remediation remediation}]
+   :pending (get (sh12-module-mir-policy) :pending)})
+
+(defn sh12-module-upstream-valid? [effected effect-verification owned ownership-verification safety safety-verification]
+  (if (if (map? effected)
+        (if (map? effect-verification)
+          (if (map? owned)
+            (if (map? ownership-verification)
+              (if (map? safety) (map? safety-verification) false)
+              false)
+            false)
+          false)
+        false)
+    (let [mod (get effected :module)
+          eff-graph (get effected :effect-graph)
+          own-graph (get owned :ownership-graph)]
+      (if (if (= :uniform/sh09-authenticated-effected-core-template (get effected :artifact))
+            (if (= 1 (get effected :schema-version))
+              (if (= :accepted (get effected :status))
+                (if (= [] (get effected :diagnostics))
+                  (if (map? mod)
+                    (if (if (map? eff-graph)
+                          (if (map? (get eff-graph :nodes))
+                            (map? (get eff-graph :functions))
+                            false)
+                          false)
+                      (if (map? (get effected :type-table))
+                        (if (vector? (get effected :function-type-table))
+                          (if (vector? (get effected :call-type-facts))
+                            (if (map? (get effected :identity-input))
+                              (map? (get effected :provenance))
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (if (= :uniform/sh09-authenticated-body-effect-result-verification (get effect-verification :artifact))
+              (if (= :passed (get effect-verification :status))
+                (if (= effected (get effect-verification :expected))
+                  (= effected (get effect-verification :candidate))
+                  false)
+                false)
+              false)
+          (if (if (= :uniform/sh10-authenticated-module-ownership-core-template (get owned :artifact))
+                (if (= 1 (get owned :schema-version))
+                  (if (= :accepted (get owned :status))
+                    (if (= [] (get owned :diagnostics))
+                      (if (= mod (get owned :module))
+                        (if (if (map? own-graph) (map? (get own-graph :owners)) false)
+                          (map? (get owned :provenance))
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+            (if (if (= :uniform/sh10-authenticated-module-ownership-verification (get ownership-verification :artifact))
+                  (if (= :passed (get ownership-verification :status))
+                    (if (= owned (get ownership-verification :expected))
+                      (= owned (get ownership-verification :candidate))
+                      false)
+                    false)
+                  false)
+              (if (if (= :uniform/sh11-authenticated-module-safety-core-template (get safety :artifact))
+                    (if (= 1 (get safety :schema-version))
+                      (if (= :accepted (get safety :status))
+                        (if (= [] (get safety :diagnostics))
+                          (if (= mod (get safety :module))
+                            (if (map? (get safety :outcomes))
+                              (if (vector? (get safety :runtime-checks))
+                                (if (vector? (get safety :unsafe-islands))
+                                  (map? (get safety :provenance))
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                (if (= :uniform/sh11-authenticated-module-safety-verification (get safety-verification :artifact))
+                  (if (= :passed (get safety-verification :status))
+                    (if (= safety (get safety-verification :expected))
+                      (= safety (get safety-verification :candidate))
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false))
+    false))
+
+(defn sh12-module-core-opcode [op alloc]
+  (if (contains? #{:literal :quote} op)
+    :constant
+    (if (contains? #{:reference :def :let} op)
+      :local
+      (if (= :call op)
+        :call
+        (if (= :fn op)
+          :closure
+          (if (contains? #{:if :do} op)
+            :control-flow
+            (if (= :loop op)
+              :loop
+              (if (= :recur op)
+                :tail-call
+                (if (contains? #{:throw :try} op)
+                  :error
+                  (if (= :collection-literal op)
+                    (if (map? alloc) :allocation :record)
+                    (if (= :keyword-map-lookup op)
+                      :field-index-slice-buffer
+                      (if (= :match op) :match nil))))))))))))
+
+(defn sh12-module-node-children [node]
+  (if (= :fn (get node :operation))
+    []
+    (let [kids (get node :evaluated-children)]
+      (if (vector? kids) kids []))))
+
+(defn sh12-module-node-source [node]
+  {:core-node-id (get node :core-node-id)
+   :source-span (get node :source-span)
+   :origin-chain (get node :origin-chain)
+   :generated-origin (get node :generated-origin)})
+
+(defn sh12-module-block-dataflow [args insts term]
+  (let [na (count args)
+        defs0 (loop [i 0 out []]
+                (if (= i na)
+                  out
+                  (recur (+ i 1) (conj out (get (nth args i) :value-id)))))
+        ni (count insts)
+        df (loop [i 0 defs defs0 uses []]
+             (if (= i ni)
+               {:definitions defs :uses uses}
+               (let [inst (nth insts i)
+                     res (get inst :result)
+                     opnds (get inst :operands)
+                     no (count opnds)
+                     next-uses (loop [j 0 u uses]
+                                 (if (= j no)
+                                   u
+                                   (recur (+ j 1) (conj u (nth opnds j)))))]
+                 (recur (+ i 1)
+                        (if (= nil res) defs (conj defs res))
+                        next-uses))))
+        t-opnds (get term :operands)
+        nt (count t-opnds)
+        final-uses (loop [j 0 u (get df :uses)]
+                     (if (= j nt)
+                       u
+                       (recur (+ j 1) (conj u (nth t-opnds j)))))]
+    {:definitions (get df :definitions) :uses final-uses}))
+
+(defn sh12-module-add-pred [preds target src]
+  (let [existing (get preds target)]
+    (assoc preds target (if (= nil existing) [src] (conj existing src)))))
+
+(defn sh12-module-seal-block [blocks preds idoms block-id args insts term source]
+  (let [p (get preds block-id)]
+    (assoc blocks block-id
+           {:artifact :uniform/mir-block
+            :block-id block-id
+            :arguments args
+            :instructions insts
+            :terminator term
+            :predecessors (if (= nil p) [] p)
+            :successors (get term :successors)
+            :immediate-dominator (get idoms block-id)
+            :data-flow (sh12-module-block-dataflow args insts term)
+            :source source})))
+
+(defn sh12-push-frame [stack frame]
+  {:head frame :tail stack})
+
+(defn sh12-push-children-eval [stack children]
+  (loop [i (- (count children) 1) s stack]
+    (if (< i 0)
+      s
+      (recur (- i 1) {:head {:kind :eval :node-id (nth children i)} :tail s}))))
+
+(defn sh12-child-val-operands [children]
+  (let [n (count children)]
+    (loop [i 0 out []]
+      (if (= i n)
+        out
+        (recur (+ i 1) (conj out [:val (nth children i)]))))))
+
+(defn sh12-lower-module-function [fn-rec fn-eff nodes type-table owners outcomes module forbidden-ops]
+  (let [fn-id (get fn-rec :function-id)
+        body-id (get fn-rec :body-core-node-id)
+        profile (get module :profile)]
+    (if (if (= nil fn-id) true (= nil body-id))
+      {:status :rejected :rule "C11-MODULE" :reason :missing-function-or-body-id
+       :fn-id fn-id :block-id nil :op-id nil :source-span nil :origin-chain []
+       :missing-fact :function-body-core-node-id :remediation :provide-valid-function-type-table-record}
+      (let [body-node (get nodes body-id)]
+        (if (= nil body-node)
+          {:status :rejected :rule "C11-MODULE" :reason :missing-function-body-node
+           :fn-id fn-id :block-id nil :op-id body-id :source-span nil :origin-chain []
+           :missing-fact :effect-graph-body-node :remediation :ensure-function-body-node-exists}
+          (let [entry-id [:block fn-id :entry]
+                entry-source (sh12-module-node-source body-node)]
+            (loop [stack {:head {:kind :eval :node-id body-id} :tail nil}
+                   visited {}
+                   blocks {}
+                   block-order [entry-id]
+                   cur-block entry-id
+                   cur-args []
+                   cur-insts []
+                   cur-source entry-source
+                   preds {}
+                   idoms {entry-id nil}
+                   branch-count 0
+                   guard-count 0
+                   inst-count 0]
+              (if (= nil stack)
+                (let [ret-term {:artifact :uniform/mir-terminator
+                                :terminator-id [:term cur-block]
+                                :kind :return
+                                :operands [[:val body-id]]
+                                :successors []
+                                :successor-arguments []
+                                :effects #{}
+                                :source cur-source
+                                :profile profile
+                                :facts {:safety-outcome-id body-id}
+                                :verifier-status :verified}
+                      final-blocks (sh12-module-seal-block blocks preds idoms cur-block cur-args cur-insts ret-term cur-source)
+                      fn-core-id (get fn-rec :function-core-node-id)
+                      fn-node (if (= nil fn-core-id) nil (get nodes fn-core-id))]
+                  {:status :accepted
+                   :function {:artifact :uniform/mir-function
+                              :fn-id fn-id
+                              :name (get fn-rec :definition-name)
+                              :function-core-node-id fn-core-id
+                              :body-core-node-id body-id
+                              :params (get fn-rec :parameter-binding-ids)
+                              :returns (get fn-rec :return)
+                              :latent-effects (if (map? fn-eff) (get fn-eff :inferred) #{})
+                              :entry entry-id
+                              :block-order block-order
+                              :blocks final-blocks
+                              :source (if (map? fn-node) (sh12-module-node-source fn-node) entry-source)
+                              :facts {:type-summary (get fn-rec :return)
+                                      :effect-summary (if (map? fn-eff) (get fn-eff :inferred) #{})
+                                      :ownership-summary {:regime :persistent-immutable :body-core-node-id body-id}
+                                      :safety-summary (get outcomes body-id)
+                                      :profile profile}}
+                   :branch-count branch-count
+                   :guard-count guard-count
+                   :inst-count inst-count})
+                (let [frame (get stack :head)
+                      rest-stack (get stack :tail)
+                      fkind (get frame :kind)]
+                  (if (= :eval fkind)
+                    (let [nid (get frame :node-id)
+                          node (get nodes nid)]
+                      (if (= nil node)
+                        {:status :rejected :rule "C11-MODULE" :reason :missing-core-node-in-effect-graph
+                         :fn-id fn-id :block-id cur-block :op-id nid :source-span nil :origin-chain []
+                         :missing-fact :c8-effect-node :remediation :ensure-all-ast-children-exist-in-effect-graph}
+                        (if (contains? visited nid)
+                          {:status :rejected :rule "C11-BLOCK" :reason :cyclic-or-duplicate-ast-node
+                           :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                           :origin-chain (get node :origin-chain) :missing-fact :acyclic-ast-node
+                           :remediation :ensure-function-body-children-are-acyclic}
+                          (if (if (contains? type-table nid) (= nil (get type-table nid)) true)
+                            {:status :rejected :rule "C11-TYPE" :reason :missing-node-type-in-mir-lowering
+                             :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                             :origin-chain (get node :origin-chain) :missing-fact :node-type
+                             :remediation :run-c7-type-checking-before-mir}
+                            (if (= false (contains? outcomes nid))
+                              {:status :rejected :rule "C11-SAFETY" :reason :missing-safety-outcome-in-mir-lowering
+                               :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                               :origin-chain (get node :origin-chain) :missing-fact :safety-outcome
+                               :remediation :run-c10-safety-before-mir}
+                              (if (if (= nil (get node :source-span)) (= nil (get node :origin-chain)) false)
+                                {:status :rejected :rule "C11-ORIGIN" :reason :missing-node-source-provenance
+                                 :fn-id fn-id :block-id cur-block :op-id nid :source-span nil
+                                 :origin-chain [] :missing-fact :source-span-or-origin-chain
+                                 :remediation :preserve-source-provenance-through-frontend}
+                                (let [op (get node :operation)
+                                      next-visited (assoc visited nid true)]
+                                  (if (= :if op)
+                                    (let [eval-kids (get node :evaluated-children)
+                                          cond-cov (get node :conditional-coverage)]
+                                      (if (if (vector? eval-kids)
+                                            (if (>= (count eval-kids) 1)
+                                              (if (vector? cond-cov) (= 2 (count cond-cov)) false)
+                                              false)
+                                            false)
+                                        (let [cond-id (nth eval-kids 0)
+                                              then-id (get (nth cond-cov 0) :node-id)
+                                              else-id (get (nth cond-cov 1) :node-id)
+                                              s1 (sh12-push-frame rest-stack {:kind :if-branch :node-id nid :cond-id cond-id :then-id then-id :else-id else-id})
+                                              s2 (sh12-push-frame s1 {:kind :eval :node-id cond-id})]
+                                          (recur s2 next-visited blocks block-order cur-block cur-args cur-insts cur-source preds idoms branch-count guard-count inst-count))
+                                        {:status :rejected :rule "C11-BLOCK" :reason :malformed-if-conditional-coverage
+                                         :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                                         :origin-chain (get node :origin-chain) :missing-fact :two-arm-conditional-coverage
+                                         :remediation :emit-condition-then-else-nodes-for-if}))
+                                    (let [opcode (sh12-module-core-opcode op (get node :allocation))]
+                                      (if (= nil opcode)
+                                        (if (contains? forbidden-ops op)
+                                          {:status :rejected :rule "C11-TARGET-LEAK" :reason :target-specific-opcode-in-core
+                                           :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                                           :origin-chain (get node :origin-chain) :missing-fact :target-independent-opcode
+                                           :remediation :remove-target-specific-operation-from-generic-mir}
+                                          {:status :rejected :rule "C11-MODULE" :reason :unsupported-core-operation-for-mir
+                                           :fn-id fn-id :block-id cur-block :op-id nid :source-span (get node :source-span)
+                                           :origin-chain (get node :origin-chain) :missing-fact :supported-mir-opcode
+                                           :remediation :add-mir-lowering-for-core-operation})
+                                        (let [children (sh12-module-node-children node)
+                                              s1 (sh12-push-frame rest-stack {:kind :emit-op :node-id nid :opcode opcode :children children})
+                                              s2 (sh12-push-children-eval s1 children)]
+                                          (recur s2 next-visited blocks block-order cur-block cur-args cur-insts cur-source preds idoms branch-count guard-count inst-count))))))))))))
+                    (if (= :if-branch fkind)
+                      (let [nid (get frame :node-id)
+                            cond-id (get frame :cond-id)
+                            then-id (get frame :then-id)
+                            else-id (get frame :else-id)
+                            node (get nodes nid)
+                            nsrc (sh12-module-node-source node)
+                            cond-block cur-block
+                            b-then [:block fn-id nid :then]
+                            b-else [:block fn-id nid :else]
+                            b-join [:block fn-id nid :join]
+                            cond-term {:artifact :uniform/mir-terminator
+                                       :terminator-id [:term cond-block]
+                                       :kind :conditional-branch
+                                       :operands [[:val cond-id]]
+                                       :successors [b-then b-else]
+                                       :successor-arguments [[] []]
+                                       :effects #{}
+                                       :source nsrc
+                                       :profile profile
+                                       :facts {:safety-outcome-id nid}
+                                       :verifier-status :verified}
+                            next-blocks (sh12-module-seal-block blocks preds idoms cond-block cur-args cur-insts cond-term cur-source)
+                            next-preds (sh12-module-add-pred (sh12-module-add-pred preds b-then cond-block) b-else cond-block)
+                            next-idoms (assoc (assoc (assoc idoms b-then cond-block) b-else cond-block) b-join cond-block)
+                            then-src (let [tn (get nodes then-id)] (if (map? tn) (sh12-module-node-source tn) nsrc))
+                            else-src (let [en (get nodes else-id)] (if (map? en) (sh12-module-node-source en) nsrc))
+                            s1 (sh12-push-frame rest-stack {:kind :if-join :node-id nid :join-block b-join})
+                            s2 (sh12-push-frame s1 {:kind :finish-arm :arm-id else-id :join-block b-join :source else-src})
+                            s3 (sh12-push-frame s2 {:kind :eval :node-id else-id})
+                            s4 (sh12-push-frame s3 {:kind :start-block :block-id b-else :source else-src})
+                            s5 (sh12-push-frame s4 {:kind :finish-arm :arm-id then-id :join-block b-join :source then-src})
+                            s6 (sh12-push-frame s5 {:kind :eval :node-id then-id})
+                            s7 (sh12-push-frame s6 {:kind :start-block :block-id b-then :source then-src})]
+                        (recur s7 visited next-blocks block-order cur-block cur-args cur-insts cur-source next-preds next-idoms (+ branch-count 1) guard-count inst-count))
+                      (if (= :start-block fkind)
+                        (let [next-bid (get frame :block-id)]
+                          (recur rest-stack visited blocks (conj block-order next-bid) next-bid [] [] (get frame :source) preds idoms branch-count guard-count inst-count))
+                        (if (= :finish-arm fkind)
+                          (let [arm-id (get frame :arm-id)
+                                join-block (get frame :join-block)
+                                arm-term {:artifact :uniform/mir-terminator
+                                          :terminator-id [:term cur-block]
+                                          :kind :branch
+                                          :operands [[:val arm-id]]
+                                          :successors [join-block]
+                                          :successor-arguments [[[:val arm-id]]]
+                                          :effects #{}
+                                          :source (get frame :source)
+                                          :profile profile
+                                          :facts {:safety-outcome-id arm-id}
+                                          :verifier-status :verified}
+                                next-blocks (sh12-module-seal-block blocks preds idoms cur-block cur-args cur-insts arm-term cur-source)
+                                next-preds (sh12-module-add-pred preds join-block cur-block)]
+                            (recur rest-stack visited next-blocks block-order cur-block cur-args cur-insts cur-source next-preds idoms branch-count guard-count inst-count))
+                          (if (= :if-join fkind)
+                            (let [nid (get frame :node-id)
+                                  join-block (get frame :join-block)
+                                  node (get nodes nid)
+                                  nsrc (sh12-module-node-source node)
+                                  join-arg {:value-id [:val nid]
+                                            :kind :block-argument
+                                            :core-node-id nid
+                                            :type (get type-table nid)
+                                            :source nsrc
+                                            :ownership (get owners nid)
+                                            :effects (get node :transitive)
+                                            :safety (get outcomes nid)}]
+                              (recur rest-stack visited blocks (conj block-order join-block) join-block [join-arg] [] nsrc preds idoms branch-count guard-count inst-count))
+                            (let [nid (get frame :node-id)
+                                  opcode (get frame :opcode)
+                                  children (get frame :children)
+                                  node (get nodes nid)
+                                  nsrc (sh12-module-node-source node)
+                                  out-rec (get outcomes nid)
+                                  outcome (get out-rec :outcome)
+                                  rt? (= :runtime-checked outcome)
+                                  base-operands (sh12-child-val-operands children)
+                                  insts1 (if rt?
+                                           (conj cur-insts
+                                                 {:artifact :uniform/mir-instruction
+                                                  :op-id [:check-op nid]
+                                                  :core-node-id nid
+                                                  :opcode :runtime-check
+                                                  :operands base-operands
+                                                  :result [:check-token nid]
+                                                  :constant-payload nil
+                                                  :type :uniform/runtime-check-token
+                                                  :effects #{}
+                                                  :ordering (get node :ordering)
+                                                  :source (assoc nsrc :generated-origin {:kind :runtime-check-generated
+                                                                                        :producer :c11-module-mir-builder
+                                                                                        :guarded-core-node-id nid})
+                                                  :profile profile
+                                                  :facts {:type-fact-id nid
+                                                          :effect-fact-id nid
+                                                          :ownership-fact-id nid
+                                                          :safety-outcome-id nid
+                                                          :safety-outcome :runtime-checked
+                                                          :runtime-check-id nid
+                                                          :check-kind (get out-rec :kind)
+                                                          :check-condition (get out-rec :condition)
+                                                          :failure-behavior (get out-rec :failure-behavior)}
+                                                  :domain-anchor nil
+                                                  :verifier-status :verified})
+                                           cur-insts)
+                                  inst-operands (if rt?
+                                                  (loop [i 0 out [[:check-token nid]]]
+                                                    (if (= i (count base-operands))
+                                                      out
+                                                      (recur (+ i 1) (conj out (nth base-operands i)))))
+                                                  base-operands)
+                                  op-inst {:artifact :uniform/mir-instruction
+                                           :op-id [:op nid]
+                                           :core-node-id nid
+                                           :opcode opcode
+                                           :operands inst-operands
+                                           :result [:val nid]
+                                           :constant-payload nil
+                                           :type (get type-table nid)
+                                           :effects (get node :direct)
+                                           :ordering (get node :ordering)
+                                           :source nsrc
+                                           :profile profile
+                                           :facts {:type-fact-id nid
+                                                   :effect-fact-id nid
+                                                   :ownership-fact-id nid
+                                                   :safety-outcome-id nid
+                                                   :safety-outcome outcome
+                                                   :runtime-check-id (if rt? nid nil)}
+                                           :domain-anchor nil
+                                           :verifier-status :verified}
+                                  insts2 (conj insts1 op-inst)
+                                  next-guards (if rt? (+ guard-count 1) guard-count)
+                                  next-insts (+ inst-count (if rt? 2 1))]
+                              (recur rest-stack visited blocks block-order cur-block cur-args insts2 cur-source preds idoms branch-count next-guards next-insts))))))))))))))))
+
+(defn sh12-build-compact-tables [nodes owners outcomes runtime-checks]
+  (let [ks (keys nodes)
+        t0 (loop [rem ks eff-t {} src-m {} globs {}]
+             (if (= 0 (count rem))
+               {:effect-table eff-t :source-map src-m :globals globs}
+               (let [nid (first rem)
+                     node (get nodes nid)
+                     ord (get node :ordering)
+                     next-eff (assoc eff-t nid
+                                     {:direct (get node :direct)
+                                      :transitive (get node :transitive)
+                                      :latent (get node :latent)
+                                      :escaping (get node :escaping)
+                                      :ordering-kind (if (map? ord) (get ord :kind) nil)})
+                     next-src (assoc src-m nid
+                                     {:core-node-id nid
+                                      :source-span (get node :source-span)
+                                      :origin-chain (get node :origin-chain)})
+                     next-globs (if (= :def (get node :operation))
+                                  (assoc globs nid
+                                         {:global-id nid
+                                          :core-node-id nid
+                                          :type (get node :type)
+                                          :effects (get node :direct)
+                                          :ownership (get owners nid)
+                                          :safety (get outcomes nid)
+                                          :source (sh12-module-node-source node)})
+                                  globs)]
+                 (recur (rest rem) next-eff next-src next-globs))))
+        nr (count runtime-checks)
+        rt-table (loop [i 0 out {}]
+                   (if (= i nr)
+                     out
+                     (let [rt (nth runtime-checks i)]
+                       (recur (+ i 1) (assoc out (get rt :core-node-id) rt)))))]
+    {:effect-table (get t0 :effect-table)
+     :source-map (get t0 :source-map)
+     :globals (get t0 :globals)
+     :runtime-check-table rt-table}))
+
+(defn sh12-build-module-mir-result [effected effect-verification owned ownership-verification safety safety-verification]
+  (if (sh12-module-upstream-valid? effected effect-verification owned ownership-verification safety safety-verification)
+    (let [policy (sh12-module-mir-policy)
+          forbidden-ops (get policy :forbidden-target-opcodes)
+          module (get effected :module)
+          eff-graph (get effected :effect-graph)
+          nodes (get eff-graph :nodes)
+          eff-fns (get eff-graph :functions)
+          fn-table (get effected :function-type-table)
+          type-table (get effected :type-table)
+          owners (get (get owned :ownership-graph) :owners)
+          outcomes (get safety :outcomes)
+          runtime-checks (get safety :runtime-checks)
+          nf (count fn-table)
+          lowered (loop [i 0 fn-order [] fn-map {} total-blocks 0 total-insts 0 total-guards 0 total-branches 0]
+                    (if (= i nf)
+                      {:status :accepted
+                       :function-order fn-order
+                       :functions fn-map
+                       :block-count total-blocks
+                       :instruction-count total-insts
+                       :runtime-check-op-count total-guards
+                       :conditional-branch-count total-branches}
+                      (let [fn-rec (nth fn-table i)
+                            fn-id (get fn-rec :function-id)
+                            fn-eff (get eff-fns fn-id)
+                            fres (sh12-lower-module-function fn-rec fn-eff nodes type-table owners outcomes module forbidden-ops)]
+                        (if (= :accepted (get fres :status))
+                          (let [fn-mir (get fres :function)]
+                            (recur (+ i 1)
+                                   (conj fn-order fn-id)
+                                   (assoc fn-map fn-id fn-mir)
+                                   (+ total-blocks (count (get fn-mir :block-order)))
+                                   (+ total-insts (get fres :inst-count))
+                                   (+ total-guards (get fres :guard-count))
+                                   (+ total-branches (get fres :branch-count))))
+                          fres))))]
+      (if (= :accepted (get lowered :status))
+        (let [tables (sh12-build-compact-tables nodes owners outcomes runtime-checks)
+              source-core (get effected :sh08-shaped-artifact-id)
+              mod-id [:mir (get module :namespace) source-core]
+              pending (get policy :pending)
+              fn-order (get lowered :function-order)
+              summary {:function-count (count fn-order)
+                       :block-count (get lowered :block-count)
+                       :instruction-count (get lowered :instruction-count)
+                       :runtime-check-op-count (get lowered :runtime-check-op-count)
+                       :conditional-branch-count (get lowered :conditional-branch-count)
+                       :global-count (count (get tables :globals))
+                       :domain-anchor-count 0}
+              identity-input {:domain :uniform/sh12-authenticated-module-mir-v1
+                              :source-core source-core
+                              :sh09-domain (get (get effected :identity-input) :domain)
+                              :sh10-scope (get owned :scope)
+                              :sh11-scope (get safety :scope)
+                              :module module
+                              :mir-summary summary
+                              :function-order fn-order
+                              :runtime-check-count (count (get tables :runtime-check-table))
+                              :pending pending}]
+          {:artifact :uniform/sh12-authenticated-module-mir-template
+           :schema-version 1
+           :status :accepted
+           :scope :c11-target-independent-module-mir
+           :authentication-status :host-resolved-sh09-sh10-sh11-verification
+           :module-id mod-id
+           :source-core source-core
+           :profile (get module :profile)
+           :target-request (get module :target)
+           :module module
+           :function-order fn-order
+           :functions (get lowered :functions)
+           :globals (get tables :globals)
+           :type-table type-table
+           :effect-table (get tables :effect-table)
+           :ownership-table owners
+           :capability-table (get module :capabilities)
+           :safety-table outcomes
+           :runtime-check-table (get tables :runtime-check-table)
+           :source-map (get tables :source-map)
+           :domain-anchors []
+           :mir-summary summary
+           :identity-input identity-input
+           :identity-resolution :coordinator-digest-required
+           :provenance (get effected :provenance)
+           :diagnostics []
+           :pending pending
+           :self-hosted? false
+           :clojure-seed-boundary? true})
+        (sh12-module-error module (get lowered :rule) (get lowered :reason)
+                           (get lowered :fn-id) (get lowered :block-id) (get lowered :op-id)
+                           (get lowered :source-span) (get lowered :origin-chain)
+                           (get lowered :missing-fact) (get lowered :remediation))))
+    (sh12-module-error (if (map? effected) (get effected :module) nil)
+                       "C11-MODULE" :untrusted-or-mismatched-sh09-sh10-sh11-input
+                       nil nil nil nil [] :verified-frontend-artifacts
+                       :supply-verified-sh09-sh10-and-sh11-module-results)))
+
+(defn sh12-verify-reject [rule reason fn-id block-id op-id missing-fact]
+  {:artifact :uniform/sh12-authenticated-module-mir-verification
+   :status :rejected
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :mir-verification
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :missing-fact missing-fact}]})
+
+(defn sh12-domain-anchors-valid? [anchors]
+  (if (vector? anchors)
+    (let [n (count anchors)]
+      (loop [i 0]
+        (if (= i n)
+          true
+          (let [a (nth anchors i)]
+            (if (if (map? a)
+                  (if (= false (= nil (get a :domain)))
+                    (if (= false (= nil (get a :anchor-id)))
+                      (if (vector? (get a :mir-ops))
+                        (if (> (count (get a :mir-ops)) 0)
+                          (if (= false (= nil (get a :semantic-artifact)))
+                            (= false (= nil (get a :fallback)))
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+              (recur (+ i 1))
+              false)))))
+    false))
+
+(defn sh12-runtime-check-table-complete? [runtime-checks rt-table]
+  (if (map? rt-table)
+    (let [n (count runtime-checks)]
+      (loop [i 0]
+        (if (= i n)
+          true
+          (let [expected (nth runtime-checks i)
+                cid (get expected :core-node-id)
+                actual (get rt-table cid)]
+            (if (if (map? actual)
+                  (if (= (get expected :condition) (get actual :condition))
+                    (= (get expected :failure-behavior) (get actual :failure-behavior))
+                    false)
+                  false)
+              (recur (+ i 1))
+              false)))))
+    false))
+
+(defn sh12-value-dominates? [block-defs idoms bid val-id max-steps]
+  (loop [cur bid steps 0]
+    (let [defs (get block-defs cur)]
+      (if (if (map? defs) (contains? defs val-id) false)
+        true
+        (if (>= steps max-steps)
+          false
+          (let [next-dom (get idoms cur)]
+            (if (= nil next-dom)
+              false
+              (recur next-dom (+ steps 1)))))))))
+
+(defn sh12-operands-dominate? [block-defs idoms bid operands max-steps]
+  (if (vector? operands)
+    (let [n (count operands)]
+      (loop [i 0]
+        (if (= i n)
+          true
+          (if (sh12-value-dominates? block-defs idoms bid (nth operands i) max-steps)
+            (recur (+ i 1))
+            false))))
+    false))
+
+(defn sh12-preds-match? [cand-preds expected-preds-map]
+  (if (vector? cand-preds)
+    (let [expected-count (if (map? expected-preds-map) (count expected-preds-map) 0)]
+      (if (= expected-count (count cand-preds))
+        (let [n (count cand-preds)]
+          (loop [i 0 seen {}]
+            (if (= i n)
+              (= (count seen) expected-count)
+              (let [p (nth cand-preds i)]
+                (if (if (map? expected-preds-map)
+                      (if (contains? expected-preds-map p)
+                        (= false (contains? seen p))
+                        false)
+                      false)
+                  (recur (+ i 1) (assoc seen p true))
+                  false)))))
+        false))
+    false))
+
+(defn sh12-verify-block-precompute [fn-id fn-mir policy]
+  (let [entry (get fn-mir :entry)
+        block-order (get fn-mir :block-order)
+        blocks (get fn-mir :blocks)
+        allowed-terms (get policy :allowed-terminators)]
+    (if (if (vector? block-order)
+          (if (> (count block-order) 0)
+            (if (map? blocks)
+              (if (= entry (nth block-order 0))
+                (if (contains? blocks entry)
+                  (= (count block-order) (count blocks))
+                  false)
+                false)
+              false)
+            false)
+          false)
+      (let [nb (count block-order)
+            pre (loop [i 0 expected-preds {} block-defs {} idoms {}]
+                  (if (= i nb)
+                    {:status :accepted :expected-preds expected-preds :block-defs block-defs :idoms idoms}
+                    (let [bid (nth block-order i)
+                          blk (get blocks bid)]
+                      (if (if (map? blk)
+                            (if (vector? (get blk :arguments))
+                              (if (vector? (get blk :instructions))
+                                (if (vector? (get blk :predecessors))
+                                  (vector? (get blk :successors))
+                                  false)
+                                false)
+                              false)
+                            false)
+                        (let [term (get blk :terminator)
+                              tkind (if (map? term) (get term :kind) nil)
+                              succs (if (map? term) (get term :successors) nil)
+                              succ-args (if (map? term) (get term :successor-arguments) nil)
+                              expected-succ-n (if (= :conditional-branch tkind) 2 (if (= :branch tkind) 1 0))]
+                          (if (if (map? term)
+                                (if (contains? allowed-terms tkind)
+                                  (if (vector? succs)
+                                    (if (vector? succ-args)
+                                      (if (= expected-succ-n (count succs))
+                                        (if (= (count succs) (count succ-args))
+                                          (= succs (get blk :successors))
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                            (let [succ-ok (loop [si 0 ep expected-preds]
+                                            (if (= si expected-succ-n)
+                                              {:ok true :expected-preds ep}
+                                              (let [sid (nth succs si)
+                                                    sblk (get blocks sid)
+                                                    sargs (nth succ-args si)]
+                                                (if (if (map? sblk)
+                                                      (if (vector? (get sblk :arguments))
+                                                        (if (vector? sargs)
+                                                          (= (count (get sblk :arguments)) (count sargs))
+                                                          false)
+                                                        false)
+                                                      false)
+                                                  (let [prev-m (get ep sid)
+                                                        next-m (if (map? prev-m) (assoc prev-m bid true) {bid true})]
+                                                    (recur (+ si 1) (assoc ep sid next-m)))
+                                                  {:ok false}))))]
+                              (if (get succ-ok :ok)
+                                (let [args (get blk :arguments)
+                                      na (count args)
+                                      d0 (loop [ai 0 dm {} ok true]
+                                           (if (= ai na)
+                                             (if ok dm nil)
+                                             (let [a (nth args ai)]
+                                               (if (if (map? a) (= false (= nil (get a :value-id))) false)
+                                                 (recur (+ ai 1) (assoc dm (get a :value-id) true) true)
+                                                 (recur na dm false)))))]
+                                  (if (= nil d0)
+                                    (sh12-verify-reject "C11-BLOCK" :malformed-block-argument fn-id bid nil :block-argument-value-id)
+                                    (let [insts (get blk :instructions)
+                                          ni (count insts)
+                                          d1 (loop [ii 0 dm d0 ok true]
+                                               (if (= ii ni)
+                                                 (if ok dm nil)
+                                                 (let [inst (nth insts ii)]
+                                                   (if (map? inst)
+                                                     (let [res (get inst :result)]
+                                                       (recur (+ ii 1) (if (= nil res) dm (assoc dm res true)) true))
+                                                     (recur ni dm false)))))]
+                                      (if (= nil d1)
+                                        (sh12-verify-reject "C11-BLOCK" :malformed-instruction-record fn-id bid nil :mir-instruction)
+                                        (recur (+ i 1)
+                                               (get succ-ok :expected-preds)
+                                               (assoc block-defs bid d1)
+                                               (assoc idoms bid (get blk :immediate-dominator)))))))
+                                (sh12-verify-reject "C11-BLOCK" :invalid-cfg-successor-edge fn-id bid nil :valid-successor-block-and-args)))
+                            (sh12-verify-reject "C11-BLOCK" :invalid-or-missing-block-terminator fn-id bid nil :valid-block-terminator)))
+                        (sh12-verify-reject "C11-BLOCK" :malformed-mir-block fn-id bid nil :mir-block-fields)))))]
+        (if (= :accepted (get pre :status))
+          (let [expected-preds (get pre :expected-preds)]
+            (loop [i 0]
+              (if (= i nb)
+                {:status :accepted
+                 :block-defs (get pre :block-defs)
+                 :idoms (get pre :idoms)
+                 :max-steps nb}
+                (let [bid (nth block-order i)
+                      blk (get blocks bid)]
+                  (if (sh12-preds-match? (get blk :predecessors) (get expected-preds bid))
+                    (recur (+ i 1))
+                    (sh12-verify-reject "C11-BLOCK" :predecessor-successor-mismatch fn-id bid nil :matching-predecessor-edges))))))
+          pre))
+      (sh12-verify-reject "C11-BLOCK" :invalid-function-cfg-entry-or-blocks fn-id nil nil :entry-and-block-order))))
+
+(defn sh12-verify-function-mir [fn-id fn-mir candidate policy]
+  (let [type-table (get candidate :type-table)
+        safety-table (get candidate :safety-table)
+        rt-table (get candidate :runtime-check-table)
+        source-map (get candidate :source-map)
+        allowed-opcodes (get policy :allowed-mir-opcodes)
+        forbidden-ops (get policy :forbidden-target-opcodes)
+        pre (sh12-verify-block-precompute fn-id fn-mir policy)]
+    (if (= :accepted (get pre :status))
+      (let [block-order (get fn-mir :block-order)
+            blocks (get fn-mir :blocks)
+            block-defs (get pre :block-defs)
+            idoms (get pre :idoms)
+            max-steps (get pre :max-steps)
+            nb (count block-order)]
+        (loop [bi 0]
+          (if (= bi nb)
+            {:status :passed}
+            (let [bid (nth block-order bi)
+                  blk (get blocks bid)
+                  args (get blk :arguments)
+                  na (count args)
+                  args-chk
+                  (loop [ai 0]
+                    (if (= ai na)
+                      {:status :passed}
+                      (let [a (nth args ai)
+                            cid (get a :core-node-id)]
+                        (if (if (contains? type-table cid) (= (get type-table cid) (get a :type)) false)
+                          (if (if (map? (get a :source)) (contains? source-map cid) false)
+                            (recur (+ ai 1))
+                            (sh12-verify-reject "C11-ORIGIN" :missing-block-argument-origin fn-id bid cid :source-map-entry))
+                          (sh12-verify-reject "C11-TYPE" :block-argument-type-mismatch fn-id bid cid :matching-c7-type)))))]
+              (if (= :passed (get args-chk :status))
+                (let [insts (get blk :instructions)
+                      ni (count insts)
+                      defs-in-blk (get block-defs bid)
+                      insts-chk
+                      (loop [ii 0]
+                        (if (= ii ni)
+                          {:status :passed}
+                          (let [inst (nth insts ii)
+                                op-id (get inst :op-id)
+                                cid (get inst :core-node-id)
+                                opcode (get inst :opcode)
+                                opnds (get inst :operands)
+                                effs (get inst :effects)
+                                src (get inst :source)
+                                facts (get inst :facts)]
+                            (if (if (contains? forbidden-ops opcode) true (= false (contains? allowed-opcodes opcode)))
+                              (sh12-verify-reject "C11-TARGET-LEAK" :disallowed-or-target-specific-opcode fn-id bid op-id :target-independent-mir-opcode)
+                              (let [type-ok (if (= :runtime-check opcode)
+                                              (= :uniform/runtime-check-token (get inst :type))
+                                              (if (contains? type-table cid) (= (get type-table cid) (get inst :type)) false))]
+                                (if type-ok
+                                  (let [eff-ok (if (set? effs)
+                                                 (if (> (count effs) 0)
+                                                   (= false (= nil (get inst :ordering)))
+                                                   true)
+                                                 false)]
+                                    (if eff-ok
+                                      (if (if (map? src) (contains? source-map cid) false)
+                                        (let [expected-safe (get safety-table cid)
+                                              safe-outcome (if (map? facts) (get facts :safety-outcome) nil)
+                                              safe-base-ok (if (map? facts)
+                                                             (if (map? expected-safe)
+                                                               (= (get expected-safe :outcome) safe-outcome)
+                                                               false)
+                                                             false)
+                                              rt-guard-ok (if safe-base-ok
+                                                            (if (= :runtime-checked safe-outcome)
+                                                              (if (= :runtime-check opcode)
+                                                                true
+                                                                (if (vector? opnds)
+                                                                  (if (>= (count opnds) 1)
+                                                                    (if (= [:check-token cid] (nth opnds 0))
+                                                                      (if (contains? defs-in-blk [:check-token cid])
+                                                                        (contains? rt-table cid)
+                                                                        false)
+                                                                      false)
+                                                                    false)
+                                                                  false))
+                                                              true)
+                                                            false)]
+                                          (if rt-guard-ok
+                                            (if (sh12-operands-dominate? block-defs idoms bid opnds max-steps)
+                                              (recur (+ ii 1))
+                                              (sh12-verify-reject "C11-DOMINANCE" :operand-use-not-dominated-by-definition fn-id bid op-id :dominating-definition))
+                                            (sh12-verify-reject "C11-SAFETY" :missing-safety-outcome-or-runtime-check-guard fn-id bid op-id :safety-outcome-and-guard-token)))
+                                        (sh12-verify-reject "C11-ORIGIN" :missing-instruction-source-or-origin fn-id bid op-id :source-and-origin-chain))
+                                      (sh12-verify-reject "C11-EFFECT" :missing-effect-set-or-ordering-constraint fn-id bid op-id :effect-and-ordering)))
+                                  (sh12-verify-reject "C11-TYPE" :instruction-type-mismatch fn-id bid op-id :matching-c7-type)))))))]
+                  (if (= :passed (get insts-chk :status))
+                    (let [term (get blk :terminator)
+                          topnds (get term :operands)]
+                      (if (sh12-operands-dominate? block-defs idoms bid topnds max-steps)
+                        (recur (+ bi 1))
+                        (sh12-verify-reject "C11-DOMINANCE" :terminator-operand-not-dominated fn-id bid (get term :terminator-id) :dominating-definition)))
+                    insts-chk))
+                args-chk)))))
+      pre)))
+
+(defn sh12-verify-module-mir-result [effected effect-verification owned ownership-verification safety safety-verification candidate]
+  (if (sh12-module-upstream-valid? effected effect-verification owned ownership-verification safety safety-verification)
+    (let [policy (sh12-module-mir-policy)]
+      (if (if (map? candidate)
+            (if (= :accepted (get candidate :status))
+              (if (= :uniform/sh12-authenticated-module-mir-template (get candidate :artifact))
+                (if (vector? (get candidate :function-order))
+                  (if (map? (get candidate :functions))
+                    (if (map? (get candidate :type-table))
+                      (if (map? (get candidate :effect-table))
+                        (if (map? (get candidate :ownership-table))
+                          (if (map? (get candidate :safety-table))
+                            (map? (get candidate :source-map))
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (if (sh12-domain-anchors-valid? (get candidate :domain-anchors))
+          (if (sh12-runtime-check-table-complete? (get safety :runtime-checks) (get candidate :runtime-check-table))
+            (let [fn-order (get candidate :function-order)
+                  fns (get candidate :functions)
+                  nf (count fn-order)
+                  fns-chk (loop [i 0]
+                            (if (= i nf)
+                              {:status :passed}
+                              (let [fid (nth fn-order i)
+                                    fn-mir (get fns fid)]
+                                (if (map? fn-mir)
+                                  (let [r (sh12-verify-function-mir fid fn-mir candidate policy)]
+                                    (if (= :passed (get r :status))
+                                      (recur (+ i 1))
+                                      r))
+                                  (sh12-verify-reject "C11-MODULE" :missing-mir-function-entry fid nil nil :mir-function)))))]
+              (if (= :passed (get fns-chk :status))
+                (let [expected (sh12-build-module-mir-result effected effect-verification owned ownership-verification safety safety-verification)]
+                  (if (= expected candidate)
+                    {:artifact :uniform/sh12-authenticated-module-mir-verification
+                     :status :passed
+                     :checks [:fresh-sh09-sh10-sh11-verification
+                              :module-identity-and-tables
+                              :cfg-terminators-and-predecessor-edges
+                              :dominance-and-use-def-closure
+                              :type-effect-ownership-and-origin-tables
+                              :safety-outcomes-and-runtime-check-guards
+                              :domain-anchors-and-target-independence
+                              :exact-mir-recomputation]
+                     :expected expected
+                     :candidate candidate}
+                    (sh12-verify-reject "C11-VERIFY" :mir-result-substitution nil nil nil :exact-mir-parity)))
+                fns-chk))
+            (sh12-verify-reject "C11-SAFETY" :incomplete-or-tampered-runtime-check-table nil nil nil :runtime-check-table))
+          (sh12-verify-reject "C11-DOMAIN" :unanchored-or-malformed-domain-anchor nil nil nil :valid-domain-anchors))
+        (sh12-verify-reject "C11-MODULE" :malformed-candidate-mir-module nil nil nil :mir-module-shape)))
+    (sh12-verify-reject "C11-MODULE" :untrusted-or-mismatched-upstream-artifacts nil nil nil :verified-upstream-artifacts)))
