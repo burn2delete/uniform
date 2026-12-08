@@ -1729,7 +1729,7 @@
                                  :duplicates duplicates})))
             all-defined (set all-def-vec)
             all-undefined (into #{} (mapcat :undefined) per-obj)
-            allowed-libc #{"malloc" "memcpy" "memcmp" "write" "open" "read" "close" "exit"}
+            allowed-libc #{"malloc" "memcpy" "memcmp" "write" "open" "read" "close" "exit" "fopen" "fwrite" "fclose" "realloc" "system"}
             unresolved (vec (sort (set/difference all-undefined (set/union all-defined allowed-libc))))
             _ (when (seq unresolved)
                 (throw (ex-info "Unresolved non-libc ELF64 symbols remain across native datum archive"

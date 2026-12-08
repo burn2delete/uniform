@@ -179,7 +179,7 @@
                 rt-syms (probe/inspect-elf64-object-symbols rt-o)
                 all-def (set/union (:defined mod-syms) (:defined rt-syms))
                 all-undef (set/union (:undefined mod-syms) (:undefined rt-syms))
-                allowed-libc #{"malloc" "memcpy" "memcmp" "write" "open" "read" "close" "exit"}
+                allowed-libc #{"malloc" "memcpy" "memcmp" "write" "open" "read" "close" "exit" "fopen" "fwrite" "fclose" "realloc" "system"}
                 unresolved (set/difference all-undef (set/union all-def allowed-libc))]
             (is (= :x86_64 (:elf-machine mod-elf)))
             (is (= :relocatable (:elf-type mod-elf)))
