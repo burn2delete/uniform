@@ -200,17 +200,153 @@
 
     :else (write-fast-scalar! writer value)))
 
+(def ^:private ^ThreadLocal canonical-sb-tl
+  (proxy [ThreadLocal] []
+    (initialValue [] (StringBuilder. 4096))))
+
+(defn- maybe-flush-sb! [^StringBuilder sb ^java.io.OutputStream output]
+  (when (>= (.length sb) 4096)
+    (let [bs (.getBytes (.toString sb) java.nio.charset.StandardCharsets/UTF_8)]
+      (.write output bs))
+    (.setLength sb 0)))
+
+(defn- write-fast-scalar-sb! [^StringBuilder sb value]
+  (let [c (class value)]
+    (cond
+      (nil? value) (.append sb "nil")
+      (identical? clojure.lang.Keyword c) (.append sb (.toString ^clojure.lang.Keyword value))
+      (identical? String c) (fast-append-string! sb ^String value)
+      (identical? Boolean c) (.append sb (if value "true" "false"))
+      (or (identical? Long c) (identical? Integer c) (identical? Short c) (identical? Byte c))
+      (.append sb (.toString ^Object value))
+      (and (identical? clojure.lang.Symbol c)
+           (nil? (.meta ^clojure.lang.IObj value)))
+      (.append sb (.toString ^clojure.lang.Symbol value))
+      :else (.append sb (pr-str value)))))
+
+(defn- write-separated-sb! [^StringBuilder sb ^java.io.OutputStream output items write-item!]
+  (loop [remaining (seq items)]
+    (when remaining
+      (write-item! (first remaining))
+      (when-let [tail (next remaining)]
+        (.append sb \space)
+        (maybe-flush-sb! sb output)
+        (recur tail)))))
+
+(defn- write-canonical-buffered! [^StringBuilder sb ^java.io.OutputStream output value]
+  (cond
+    (map? value)
+    (let [n (count value)]
+      (if (zero? n)
+        (.append sb "[:map []]")
+        (if (<= n 16)
+          (let [ks (make-array String n)
+                vs (object-array n)
+                ^java.util.Iterator it (.iterator ^Iterable value)]
+            (if (loop [i 0]
+                  (if (.hasNext it)
+                    (let [^java.util.Map$Entry e (.next it)
+                          k (.getKey e)]
+                      (if (and (identical? clojure.lang.Keyword (class k))
+                               (nil? (.getNamespace ^clojure.lang.Keyword k)))
+                        (let [kstr (.toString ^clojure.lang.Keyword k)
+                              v (.getValue e)]
+                          (loop [j i]
+                            (if (and (> j 0)
+                                     (pos? (.compareTo ^String (aget ^"[Ljava.lang.String;" ks (dec j)) kstr)))
+                              (do
+                                (aset ^"[Ljava.lang.String;" ks j (aget ^"[Ljava.lang.String;" ks (dec j)))
+                                (aset vs j (aget vs (dec j)))
+                                (recur (dec j)))
+                              (do
+                                (aset ^"[Ljava.lang.String;" ks j kstr)
+                                (aset vs j v))))
+                          (recur (inc i)))
+                        false))
+                    true))
+              (do
+                (.append sb "[:map [")
+                (loop [i 0]
+                  (when (< i n)
+                    (when (pos? i) (.append sb \space))
+                    (.append sb \[)
+                    (.append sb ^String (aget ^"[Ljava.lang.String;" ks i))
+                    (.append sb \space)
+                    (write-canonical-buffered! sb output (aget vs i))
+                    (.append sb \])
+                    (recur (inc i))))
+                (.append sb "]]"))
+              (let [entries (mapv (fn [[key item]]
+                                    (let [ck (canonical-value key)
+                                          kstr (if (identical? clojure.lang.Keyword (class ck))
+                                                 (.toString ^clojure.lang.Keyword ck)
+                                                 (fast-pr-str ck))
+                                          prefix (str "[" kstr " ")]
+                                      [prefix item]))
+                                  value)]
+                (.append sb "[:map [")
+                (write-separated-sb! sb output (sort compare-entry-prefixes entries)
+                                     (fn [[^String prefix item]]
+                                       (.append sb prefix)
+                                       (write-canonical-buffered! sb output item)
+                                       (.append sb \])))
+                (.append sb "]]"))))
+          (let [entries (mapv (fn [[key item]]
+                                (let [ck (canonical-value key)
+                                      kstr (if (identical? clojure.lang.Keyword (class ck))
+                                             (.toString ^clojure.lang.Keyword ck)
+                                             (fast-pr-str ck))
+                                      prefix (str "[" kstr " ")]
+                                  [prefix item]))
+                              value)]
+            (.append sb "[:map [")
+            (write-separated-sb! sb output (sort compare-entry-prefixes entries)
+                                 (fn [[^String prefix item]]
+                                   (.append sb prefix)
+                                   (write-canonical-buffered! sb output item)
+                                   (.append sb \])))
+            (.append sb "]]")))))
+
+    (set? value)
+    (do
+      (.append sb "[:set [")
+      (write-separated-sb! sb output (sort (map #(fast-pr-str (canonical-value %)) value))
+                           (fn [^String item] (.append sb item)))
+      (.append sb "]]"))
+
+    (or (vector? value) (seq? value))
+    (do
+      (.append sb (if (vector? value) "[:vector [" "[:list ["))
+      (write-separated-sb! sb output value #(write-canonical-buffered! sb output %))
+      (.append sb "]]"))
+
+    :else (write-fast-scalar-sb! sb value))
+  (maybe-flush-sb! sb output))
+
 (defn stream-reader-canonical-hash
   "Hash the standard projection of trusted native reader data without building
   the full projected tree. Callers retain the ordinary route for overrides."
   [sha256-output-hex value]
   (str "sha256:"
        (sha256-output-hex
-        (fn [output]
-          (with-open [writer (java.io.BufferedWriter.
-                              (java.io.OutputStreamWriter.
-                               output java.nio.charset.StandardCharsets/UTF_8))]
-            (binding [*out* writer *print-length* nil *print-level* nil *print-meta* true]
-              (if *print-dup*
-                (pr (canonical-value value))
-                (write-canonical! writer value))))))))
+        (fn [^java.io.OutputStream output]
+          (if (and (not *print-dup*) (fast-printing-allowed?)
+                   *print-readably* (nil? *print-length*) (nil? *print-level*))
+            (let [^StringBuilder sb (.get canonical-sb-tl)]
+              (.setLength sb 0)
+              (try
+                (binding [*print-length* nil *print-level* nil *print-meta* true]
+                  (write-canonical-buffered! sb output value))
+                (when (pos? (.length sb))
+                  (.write output (.getBytes (.toString sb) java.nio.charset.StandardCharsets/UTF_8)))
+                (finally
+                  (.setLength sb 0)
+                  (when (> (.capacity sb) 65536)
+                    (.set canonical-sb-tl (StringBuilder. 4096))))))
+            (with-open [writer (java.io.BufferedWriter.
+                                (java.io.OutputStreamWriter.
+                                 output java.nio.charset.StandardCharsets/UTF_8))]
+              (binding [*out* writer *print-length* nil *print-level* nil *print-meta* true]
+                (if *print-dup*
+                  (pr (canonical-value value))
+                  (write-canonical! writer value)))))))))

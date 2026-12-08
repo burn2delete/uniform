@@ -5209,14 +5209,25 @@
                 (map? (:uniform-core-boundary artifact))
                 (contains? (:uniform-core-boundary expected) :canonical-core-artifact)
                 (contains? (:uniform-core-boundary artifact) :canonical-core-artifact))
-         (= (sh07-core-exact-comparison-value
-             (-> expected
-                 (dissoc :capability-based-proof)
-                 (update :uniform-core-boundary dissoc :canonical-core-artifact)))
-            (sh07-core-exact-comparison-value
-             (-> artifact
-                 (dissoc :capability-based-proof)
-                 (update :uniform-core-boundary dissoc :canonical-core-artifact))))
+         (let [exp-b (:uniform-core-boundary expected)
+               act-b (:uniform-core-boundary artifact)
+               skip-top-res? (and (contains? expected :sh06-resolution-artifact)
+                                  (contains? artifact :sh06-resolution-artifact)
+                                  (identical? (:sh06-resolution-artifact expected)
+                                              (:sh06-resolution-artifact artifact)))
+               skip-bnd-res? (and (contains? exp-b :authenticated-sh06-resolution-artifact)
+                                  (contains? act-b :authenticated-sh06-resolution-artifact)
+                                  (identical? (:authenticated-sh06-resolution-artifact exp-b)
+                                              (:authenticated-sh06-resolution-artifact act-b)))
+               trim-side (fn [side b]
+                           (let [b1 (cond-> (dissoc b :canonical-core-artifact)
+                                      skip-bnd-res? (dissoc :authenticated-sh06-resolution-artifact))]
+                             (cond-> (-> side
+                                         (dissoc :capability-based-proof)
+                                         (assoc :uniform-core-boundary b1))
+                               skip-top-res? (dissoc :sh06-resolution-artifact))))]
+           (= (sh07-core-exact-comparison-value (trim-side expected exp-b))
+              (sh07-core-exact-comparison-value (trim-side artifact act-b))))
          (replay-equal?
           (dissoc expected :capability-based-proof)
           (dissoc artifact :capability-based-proof))))]

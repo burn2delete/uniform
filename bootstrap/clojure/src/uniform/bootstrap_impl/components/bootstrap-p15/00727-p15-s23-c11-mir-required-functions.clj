@@ -177,6 +177,46 @@
       k
       (c-backend-canonical-value k))))
 
+(defn- p15-s23-write-small-keyword-map!
+  [value ^java.io.Writer writer fast-scalar? n write-preimage!]
+  (let [n (int n)
+        ks (make-array String n)
+        vs (object-array n)
+        ^java.util.Iterator it (.iterator ^Iterable value)]
+    (if (loop [i 0]
+          (if (.hasNext it)
+            (let [^java.util.Map$Entry e (.next it)
+                  k (.getKey e)]
+              (if (and (identical? clojure.lang.Keyword (class k))
+                       (nil? (.getNamespace ^clojure.lang.Keyword k)))
+                (let [kstr (.toString ^clojure.lang.Keyword k)
+                      v (.getValue e)]
+                  (loop [j i]
+                    (if (and (> j 0)
+                             (pos? (.compareTo ^String (aget ^"[Ljava.lang.String;" ks (dec j)) kstr)))
+                      (do
+                        (aset ^"[Ljava.lang.String;" ks j (aget ^"[Ljava.lang.String;" ks (dec j)))
+                        (aset vs j (aget vs (dec j)))
+                        (recur (dec j)))
+                      (do
+                        (aset ^"[Ljava.lang.String;" ks j kstr)
+                        (aset vs j v))))
+                  (recur (inc i)))
+                false))
+            true))
+      (do
+        (.write writer "{")
+        (loop [i 0]
+          (when (< i n)
+            (when (pos? i) (.write writer ", "))
+            (.write writer ^String (aget ^"[Ljava.lang.String;" ks i))
+            (.write writer " ")
+            (write-preimage! (aget vs i) writer fast-scalar?)
+            (recur (inc i))))
+        (.write writer "}")
+        true)
+      false)))
+
 (defn- p15-s23-write-canonical-mir-preimage!
   [value ^java.io.Writer writer fast-scalar?]
   (cond
@@ -204,6 +244,11 @@
             (.write writer " ")
             (p15-s23-write-canonical-mir-preimage! v writer fast-scalar?)
             (.write writer "}"))
+
+          (and (<= n 16)
+               (p15-s23-write-small-keyword-map! value writer fast-scalar? n
+                                                 p15-s23-write-canonical-mir-preimage!))
+          nil
 
           :else
           (let [arr (object-array n)

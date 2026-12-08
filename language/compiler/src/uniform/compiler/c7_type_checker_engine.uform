@@ -24581,20 +24581,56 @@
         false))
     false))
 
+(defn sh08-ft-special-call-binding? [operator-binding module]
+  (if (sh08-lq-binding? operator-binding module) true
+    (if (sh08-lc-binding? operator-binding module) true
+      (if (sh08-vsl-binding? operator-binding module) true
+        (if (sh08-scv-binding? operator-binding module) true
+          (if (sh08-cqs-binding? operator-binding module) true
+            (if (sh08-nq-binding? operator-binding module) true
+              (if (sh08-sc-binding? operator-binding module) true
+                (if (sh08-mg-operator? operator-binding module) true
+                  (if (sh08-mc-binding? operator-binding module) true
+                    (if (sh08-st-binding? operator-binding module) true
+                      (if (sh08-ane-binding? operator-binding module) true
+                        (if (sh08-chp-binding? operator-binding module) true
+                          (if (sh08-nilp-binding? operator-binding module) true
+                            (if (sh08-boolp-binding? operator-binding module) true
+                              (if (sh08-symp-binding? operator-binding module) true
+                                (if (sh08-listp-binding? operator-binding module) true
+                                  (if (sh08-setp-binding? operator-binding module) true
+                                    (if (sh08-mapp-binding? operator-binding module) true
+                                      (if (sh08-kp-binding? operator-binding module) true
+                                        (if (sh08-strp-binding? operator-binding module) true
+                                          (if (sh08-ip-binding? operator-binding module) true
+                                            (if (sh08-vp-binding? operator-binding module) true
+                                              (if (sh08-nt-binding? operator-binding module) true
+                                                (if (sh08-ae-operator? operator-binding module) true
+                                                  (if (sh08-pl-operator? operator-binding module) true
+                                                    (if (sh08-si-binding? operator-binding module) true
+                                                      (if (sh08-mr-binding? operator-binding module) true
+                                                        (if (sh08-ma-binding? operator-binding module) true
+                                                          (if (sh08-cq-binding? operator-binding module) true
+                                                            (if (sh08-vn-binding? operator-binding module) true false)))))))))))))))))))))))))))))))
+
 (defn sh08-ft-call-constraints-with-routing
   [calls edges nodes type-table binding-types function-types context inference?]
-  (loop [remaining calls remaining-edges edges next-bindings binding-types
-         constraints [] diagnostics []]
-    (if (= 0 (count remaining))
-      {:binding-types next-bindings :constraints constraints
-       :diagnostics diagnostics}
-      (let [call (first remaining)
-            edge (first remaining-edges)
-            node (if (sh08-sse-ids? [(get call :core-node-id)] 1)
-                   (get nodes (get call :core-node-id)) nil)
-            operator-binding (get (get context :ordering-bindings)
-                                  (get call :operator-binding-id))
-            module (get (get context :ordering-core) :module)]
+  (let [has-special? (contains? context :precomputed-special-bindings)
+        special-bids (get context :precomputed-special-bindings)
+        has-io? (contains? context :precomputed-io-bindings)
+        io-bids (get context :precomputed-io-bindings)]
+    (loop [remaining calls remaining-edges edges next-bindings binding-types
+           constraints [] diagnostics []]
+      (if (= 0 (count remaining))
+        {:binding-types next-bindings :constraints constraints
+         :diagnostics diagnostics}
+        (let [call (first remaining)
+              edge (first remaining-edges)
+              node (if (sh08-sse-ids? [(get call :core-node-id)] 1)
+                     (get nodes (get call :core-node-id)) nil)
+              op-bid (get call :operator-binding-id)
+              operator-binding (get (get context :ordering-bindings) op-bid)
+              module (get (get context :ordering-core) :module)]
         (if (if inference?
               (sh08-bka-inference-entry? node call nodes (get context :ordering-bindings) type-table module)
               (sh08-bka-entry? node call nodes (get context :ordering-bindings) type-table module))
@@ -24663,67 +24699,45 @@
                           constraints (conj diagnostics issue))
                         {:binding-types next-bindings :constraints constraints
                          :diagnostics (conj diagnostics issue)}))))
-                (let [imported (sh08-im-callee edge context)
-                      callee (if (map? edge)
-                               (get function-types (get edge :callee-function-syntax-id)) nil)
-                      args (loop [ids (get call :argument-node-ids) values []]
-                             (if (= 0 (count ids)) values
-                               (recur (rest ids)
-                                 (conj values (get type-table (first ids)
-                                                    :uniform.type/unknown)))))
-                      higher-order-call? (if (= :accepted (get context :status))
-                                           (= (get call :core-node-id)
-                                              (get context :inner-call-core-node-id))
-                                           false)
-                      parameters (if higher-order-call?
-                                   [{:binding-id (get context :apply-value-binding-id)
-                                     :type (get context :value-type
-                                                :uniform.type/unknown)}]
-                                   (if (map? callee) (get callee :parameters) []))
-                      arity-ok (= (count args) (count parameters))
-                      intrinsic (if (sh08-ane-binding? operator-binding module) nil
-                                  (sh08-io-descriptor
-                                    (get context :ordering-core) node call edge nodes
-                                    (if (map? (get context :ordering-bindings))
-                                      (get context :ordering-bindings)
-                                      (sh08-ft-binding-index (get context :lookup-bindings)))
-                                    type-table module))]
-                  (if (if (sh08-lq-binding? operator-binding module) true
-                        (if (sh08-lc-binding? operator-binding module) true
-                          (if (sh08-vsl-binding? operator-binding module) true
-                            (if (sh08-scv-binding? operator-binding module) true
-                              (if (sh08-cqs-binding? operator-binding module) true
-                                (if (sh08-nq-binding? operator-binding module) true
-                                  (if (sh08-sc-binding? operator-binding module) true
-                                    (if (sh08-mg-operator? operator-binding module) true
-                                      (if (sh08-mc-binding? operator-binding module) true
-                                        (if (sh08-st-binding? operator-binding module) true
-                                          (if (sh08-ane-binding? operator-binding module) true
-                                            (if (sh08-chp-binding? operator-binding module) true
-                                              (if (sh08-nilp-binding? operator-binding module) true
-                                                (if (sh08-boolp-binding? operator-binding module) true
-                                                  (if (sh08-symp-binding? operator-binding module) true
-                                                    (if (sh08-listp-binding? operator-binding module) true
-                                                      (if (sh08-setp-binding? operator-binding module) true
-                                                        (if (sh08-mapp-binding? operator-binding module) true
-                                                          (if (sh08-kp-binding? operator-binding module) true
-                                                            (if (sh08-strp-binding? operator-binding module) true
-                                                              (if (sh08-ip-binding? operator-binding module) true
-                                                                (if (sh08-vp-binding? operator-binding module) true
-                                                                  (if (sh08-nt-binding? operator-binding module) true
-                                                                    (if (sh08-ae-operator? operator-binding module) true
-                                                                      (if (sh08-pl-operator? operator-binding module) true
-                                                                        (if (sh08-si-binding? operator-binding module) true
-                                                                          (if (sh08-mr-binding? operator-binding module) true
-                                                                            (if (sh08-ma-binding? operator-binding module) true
-                                                                              (if (sh08-cq-binding? operator-binding module) true
-                                                                                (if (sh08-vn-binding? operator-binding module) true false))))))))))))))))))))))))))))))
-                    (recur (rest remaining) (rest remaining-edges) next-bindings
-                      constraints diagnostics)
+                (if (if has-special?
+                      (contains? special-bids op-bid)
+                      (sh08-ft-special-call-binding? operator-binding module))
+                  (recur (rest remaining) (rest remaining-edges) next-bindings
+                    constraints diagnostics)
+                  (let [io-binding? (if has-io?
+                                      (contains? io-bids op-bid)
+                                      (sh08-io-binding? operator-binding module))
+                        intrinsic (if io-binding?
+                                    (if (sh08-ane-binding? operator-binding module) nil
+                                      (sh08-io-descriptor
+                                        (get context :ordering-core) node call edge nodes
+                                        (if (map? (get context :ordering-bindings))
+                                          (get context :ordering-bindings)
+                                          (sh08-ft-binding-index (get context :lookup-bindings)))
+                                        type-table module))
+                                    nil)]
                     (if (map? intrinsic)
                       (recur (rest remaining) (rest remaining-edges) next-bindings
                         (conj constraints (sh08-io-constraint intrinsic)) diagnostics)
-                      (if (sh08-io-binding? operator-binding module)
+                      (let [imported (sh08-im-callee edge context)
+                            callee (if (map? edge)
+                                     (get function-types (get edge :callee-function-syntax-id)) nil)
+                            args (loop [ids (get call :argument-node-ids) values []]
+                                   (if (= 0 (count ids)) values
+                                     (recur (rest ids)
+                                       (conj values (get type-table (first ids)
+                                                          :uniform.type/unknown)))))
+                            higher-order-call? (if (= :accepted (get context :status))
+                                                 (= (get call :core-node-id)
+                                                    (get context :inner-call-core-node-id))
+                                                 false)
+                            parameters (if higher-order-call?
+                                         [{:binding-id (get context :apply-value-binding-id)
+                                           :type (get context :value-type
+                                                      :uniform.type/unknown)}]
+                                         (if (map? callee) (get callee :parameters) []))
+                            arity-ok (= (count args) (count parameters))]
+                        (if io-binding?
                         (let [arithmetic? (sh08-exact-integer-operation? (get operator-binding :name))
                               issue {:call call :rule "C7-TYPE-MISMATCH"
                                      :reason (if (= 2 (count args))
@@ -24846,7 +24860,7 @@
                              (conj diagnostics {:call call :rule "C7-ANNOTATION"
                                                 :reason :unsupported-nonlocal-call
                                                 :expected :supported-local-first-order-call
-                                                :actual (get edge :classification)})}))))))))))))))
+                                                :actual (get edge :classification)})}))))))))))))))))
 
 (defn sh08-ft-call-constraints-with-context
   [calls edges nodes type-table binding-types function-types context]
@@ -24977,10 +24991,24 @@
                          (let [node (first remaining)
                                tag (sh08-ft-classify-node-dispatch node source-context)]
                            (recur (rest remaining)
-                                  (if (= nil tag) out (assoc out (get node :node-id) tag))))))]
-    (assoc (assoc (assoc source-context :precomputed-demand? demand?)
-                  :precomputed-active-edges active-edges)
-           :precomputed-node-dispatch dispatch-map)))
+                                  (if (= nil tag) out (assoc out (get node :node-id) tag))))))
+        ob (get source-context :ordering-bindings)
+        mod (get (get source-context :ordering-core) :module)
+        ctx1 (assoc (assoc (assoc source-context :precomputed-demand? demand?)
+                           :precomputed-active-edges active-edges)
+                    :precomputed-node-dispatch dispatch-map)]
+    (if (if (map? ob) (map? mod) false)
+      (let [pre-b (loop [ks (keys ob) sb {} ib {}]
+                    (if (= 0 (count ks))
+                      {:special sb :io ib}
+                      (let [bid (first ks)
+                            b (get ob bid)]
+                        (recur (rest ks)
+                               (if (sh08-ft-special-call-binding? b mod) (assoc sb bid true) sb)
+                               (if (sh08-io-binding? b mod) (assoc ib bid true) ib)))))]
+        (assoc (assoc ctx1 :precomputed-special-bindings (get pre-b :special))
+               :precomputed-io-bindings (get pre-b :io)))
+      ctx1)))
 
 (defn sh08-ft-infer-pass-products-prepared
   [nodes lexical-bindings definitions calls edges function-types

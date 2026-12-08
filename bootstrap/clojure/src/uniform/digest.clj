@@ -46,9 +46,21 @@
    :clojure-seed-boundary? true
    :self-hosted? false})
 
+(def ^:private hex-digits
+  (.toCharArray "0123456789abcdef"))
+
 (defn- lowercase-hex
-  [bytes]
-  (apply str (map #(format "%02x" (bit-and % 0xff)) bytes)))
+  [^bytes bytes]
+  (let [n (alength bytes)
+        ^chars out (char-array (bit-shift-left n 1))
+        ^chars digits hex-digits]
+    (loop [i 0 j 0]
+      (if (< i n)
+        (let [b (bit-and (aget bytes i) 0xff)]
+          (aset out j (aget digits (unsigned-bit-shift-right b 4)))
+          (aset out (unchecked-inc-int j) (aget digits (bit-and b 0x0f)))
+          (recur (unchecked-inc-int i) (unchecked-add-int j 2)))
+        (String. out)))))
 
 (defn sha256-hex
   "Return the SHA-256 digest of a String's UTF-8 bytes as lowercase hex.
