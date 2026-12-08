@@ -23,6 +23,8 @@
                                  "--component" "authenticated-envelope"])))
   (is (= {:mode :observe :components nil :through :mir}
          (probe/parse-arguments ["--through" ":mir"])))
+  (is (= {:mode :observe :components nil :through :opt-mir}
+         (probe/parse-arguments ["--through" ":opt-mir"])))
   (is (= {:mode :observe :components nil :through :llvm}
          (probe/parse-arguments ["--through" ":llvm"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
@@ -84,6 +86,11 @@
             (is (= :mir (:through mir-route)))
             (is (= :native-runtime-library-build-rebuild-release
                    (:remaining-boundary mir-route))))
+          (let [opt-mir-route (probe/route closure probe/cohort "/tmp/probe-cache" :opt-mir)]
+            (is (= :current-source-opt-mir (:stage opt-mir-route)))
+            (is (= :opt-mir (:through opt-mir-route)))
+            (is (= :llvm-native-runtime-library-build-rebuild-release
+                   (:remaining-boundary opt-mir-route))))
           (let [llvm-route (probe/route closure probe/cohort "/tmp/probe-cache" :llvm)]
             (is (= :current-source-llvm (:stage llvm-route)))
             (is (= :llvm (:through llvm-route)))

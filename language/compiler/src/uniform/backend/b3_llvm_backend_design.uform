@@ -2235,9 +2235,8 @@
                   :operation-id op-id
                   :missing-fact missing-fact}]})
 
-(defn b3-module-mir-input-valid?
-  [mir mir-verification]
-  (if (if (map? mir) (map? mir-verification) false)
+(defn b3-module-mir-template-valid? [mir]
+  (if (map? mir)
     (if (= :uniform/sh12-authenticated-module-mir-template (get mir :artifact))
       (if (= 1 (get mir :schema-version))
         (if (= :accepted (get mir :status))
@@ -2251,15 +2250,7 @@
                         (if (map? (get mir :runtime-check-table))
                           (if (map? (get mir :source-map))
                             (if (map? (get mir :mir-summary))
-                              (if (map? (get mir :provenance))
-                                (if (= :uniform/sh12-authenticated-module-mir-verification (get mir-verification :artifact))
-                                  (if (= :passed (get mir-verification :status))
-                                    (if (= mir (get mir-verification :expected))
-                                      (= mir (get mir-verification :candidate))
-                                      false)
-                                    false)
-                                  false)
-                                false)
+                              (map? (get mir :provenance))
                               false)
                             false)
                           false)
@@ -2274,6 +2265,46 @@
         false)
       false)
     false))
+
+(defn b3-module-unwrap-verified-mir [mir-or-opt mir-verification]
+  (if (if (map? mir-or-opt) (map? mir-verification) false)
+    (if (= :uniform/sh12-authenticated-module-mir-template (get mir-or-opt :artifact))
+      (if (b3-module-mir-template-valid? mir-or-opt)
+        (if (= :uniform/sh12-authenticated-module-mir-verification (get mir-verification :artifact))
+          (if (= :passed (get mir-verification :status))
+            (if (= mir-or-opt (get mir-verification :expected))
+              (if (= mir-or-opt (get mir-verification :candidate))
+                mir-or-opt
+                nil)
+              nil)
+            nil)
+          nil)
+        nil)
+      (if (= :uniform/sh16-authenticated-module-optimized-mir-template (get mir-or-opt :artifact))
+        (if (= 1 (get mir-or-opt :schema-version))
+          (if (= :accepted (get mir-or-opt :status))
+            (if (= [] (get mir-or-opt :diagnostics))
+              (let [opt-mir (get mir-or-opt :optimized-mir)]
+                (if (b3-module-mir-template-valid? opt-mir)
+                  (if (= :uniform/sh16-authenticated-module-optimized-mir-verification (get mir-verification :artifact))
+                    (if (= :passed (get mir-verification :status))
+                      (if (= mir-or-opt (get mir-verification :expected))
+                        (if (= mir-or-opt (get mir-verification :candidate))
+                          opt-mir
+                          nil)
+                        nil)
+                      nil)
+                    nil)
+                  nil))
+              nil)
+            nil)
+          nil)
+        nil))
+    nil))
+
+(defn b3-module-mir-input-valid?
+  [mir-or-opt mir-verification]
+  (= false (= nil (b3-module-unwrap-verified-mir mir-or-opt mir-verification))))
 
 (defn b3-module-fn-param-signature [param-count]
   (loop [i 0 out ""]
@@ -2569,9 +2600,10 @@
         (let [k (first rem)]
           (recur (rest rem) (assoc out k (get src k))))))))
 
-(defn b3-build-module-llvm-result [mir mir-verification]
-  (if (b3-module-mir-input-valid? mir mir-verification)
-    (let [policy (b3-module-llvm-policy)
+(defn b3-build-module-llvm-result [mir-or-opt mir-verification]
+  (let [mir (b3-module-unwrap-verified-mir mir-or-opt mir-verification)]
+    (if (= false (= nil mir))
+      (let [policy (b3-module-llvm-policy)
           module (get mir :module)
           profile (get module :profile)
           target-req (get mir :target-request)
@@ -2731,9 +2763,15 @@
                              (get lowered :missing-fact) :repair-mir-before-llvm-lowering)))
         (b3-module-error module "B3-TARGET" :unsupported-profile-or-target-for-b3-llvm
                          nil nil nil :supported-linux-x86_64-target :target-x86_64-unknown-linux-gnu-under-meta-or-hosted)))
-    (b3-module-error (if (map? mir) (get mir :module) nil)
+    (b3-module-error (if (map? mir-or-opt)
+                       (if (map? (get mir-or-opt :module))
+                         (get mir-or-opt :module)
+                         (if (map? (get mir-or-opt :optimized-mir))
+                           (get (get mir-or-opt :optimized-mir) :module)
+                           nil))
+                       nil)
                      "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input
-                     nil nil nil :verified-c11-mir-result :supply-verified-sh12-module-mir-and-verification)))
+                     nil nil nil :verified-c11-mir-result :supply-verified-sh12-module-mir-and-verification))))
 
 (defn b3-module-items-proved? [items proof-map]
   (if (if (vector? items) (map? proof-map) false)
@@ -2794,9 +2832,10 @@
                 false)))))
       false)))
 
-(defn b3-verify-module-llvm-result [mir mir-verification candidate]
-  (if (b3-module-mir-input-valid? mir mir-verification)
-    (let [policy (b3-module-llvm-policy)]
+(defn b3-verify-module-llvm-result [mir-or-opt mir-verification candidate]
+  (let [mir (b3-module-unwrap-verified-mir mir-or-opt mir-verification)]
+    (if (= false (= nil mir))
+      (let [policy (b3-module-llvm-policy)]
       (if (if (map? candidate)
             (if (= :accepted (get candidate :status))
               (if (= :uniform/b3-authenticated-module-llvm-template (get candidate :artifact))
@@ -2857,7 +2896,7 @@
                       (b3-module-safety-preserved? mir candidate)
                       false)
                   (if (b3-module-runtime-helpers-valid? candidate policy)
-                    (let [expected (b3-build-module-llvm-result mir mir-verification)]
+                    (let [expected (b3-build-module-llvm-result mir-or-opt mir-verification)]
                       (if (= expected candidate)
                         {:artifact :uniform/b3-authenticated-module-llvm-verification
                          :status :passed
@@ -2878,4 +2917,4 @@
             (b3-module-verify-reject "B3-ABI" :mismatched-calling-convention-abi-or-object-format nil nil nil :sysv-amd64-elf-abi))
           (b3-module-verify-reject "B3-TARGET" :unsupported-or-unpinned-target-triple-or-datalayout nil nil nil :x86_64-linux-target-and-datalayout))
         (b3-module-verify-reject "B3-MANIFEST" :incomplete-or-malformed-llvm-manifest nil nil nil :valid-b3-llvm-manifest)))
-    (b3-module-verify-reject "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input nil nil nil :verified-c11-mir-input)))
+    (b3-module-verify-reject "B1-INPUT" :untrusted-or-mismatched-sh12-mir-input nil nil nil :verified-c11-mir-input))))

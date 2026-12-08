@@ -2723,7 +2723,7 @@
    :schema-version 1
    :accepted-upstream-artifact :uniform/sh09-authenticated-effected-core-template
    :accepted-verification-artifact :uniform/sh09-authenticated-body-effect-result-verification
-   :accepted-operations #{:literal :quote :reference :collection-literal :call :if :let :loop :recur :fn :def}
+   :accepted-operations #{:literal :quote :reference :collection-literal :keyword-map-lookup :call :if :do :let :loop :recur :fn :def}
    :supported-effects #{:memory/allocate}
    :ownership-kind :persistent-immutable
    :diagnostics ["C9-UNSAFE" "L10-UNINIT-READ" "C9-MUT-ALIAS" "C9-REGION-ESCAPE" "C9-ARENA-GENERATION" "C9-LINEAR-LEAK"]

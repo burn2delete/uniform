@@ -23,7 +23,11 @@
              sh16-c13-build-literal-bool-translation-validation
              sh16-c13-evidence-input-valid?
              sh16-build-c13-evidence-boundary
-             sh16-verify-c13-evidence-boundary])
+             sh16-verify-c13-evidence-boundary
+             sh16-module-opt-policy
+             sh16-module-mir-input-valid?
+             sh16-optimize-module-mir-result
+             sh16-verify-module-mir-result])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe)
@@ -3907,3 +3911,630 @@
        :scope :c12-evidence-preservation-only
        :diagnostics [{:diagnostic-id "C13-CONTRACT"
                       :reason :request-carrier-bound}]})))
+
+; Module-level SH-16 / C13 MIR optimization and post-pass verification over verified C11 MIR modules.
+
+(defn sh16-module-opt-policy []
+  {:artifact :uniform/sh16-module-optimization-policy
+   :schema-version 1
+   :pass-order [:c13-pure-dead-code-elimination :c13-runtime-check-and-effect-audit]
+   :pure-dce-opcodes #{:constant :local :record :closure}
+   :diagnostics ["C13-CONTRACT" "C13-PRESERVE" "C13-INVALIDATE" "C13-PROOF" "C13-CHECK-ELISION" "C13-EFFECT" "C13-SAFETY" "C13-DOMAIN" "C13-NONDETERMINISM" "C13-VERIFY"]
+   :determinism-policy :deterministic-pass-order-and-operand-order
+   :pending [:constant-folding :loop-invariant-code-motion :check-elision-with-perf10-proof :efir-domain-fusion]
+   :self-hosted? false
+   :clojure-seed-boundary? true})
+
+(defn sh16-module-error [module rule reason fn-id block-id op-id missing-fact remediation]
+  {:artifact :uniform/sh16-authenticated-module-optimized-mir-template
+   :schema-version 1
+   :status :rejected
+   :scope :c13-module-mir-optimization
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :mir-optimization
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :profile (if (map? module) (get module :profile) nil)
+                  :target-request (if (map? module) (get module :target) nil)
+                  :missing-fact missing-fact
+                  :remediation remediation}]
+   :pending (get (sh16-module-opt-policy) :pending)})
+
+(defn sh16-module-verify-reject [rule reason fn-id block-id op-id missing-fact]
+  {:artifact :uniform/sh16-authenticated-module-optimized-mir-verification
+   :status :rejected
+   :diagnostics [{:diagnostic-id rule
+                  :rule rule
+                  :severity :error
+                  :stage :mir-optimization-verification
+                  :reason reason
+                  :function fn-id
+                  :block block-id
+                  :operation-id op-id
+                  :missing-fact missing-fact}]})
+
+(defn sh16-module-mir-input-valid? [mir mir-verification]
+  (if (if (map? mir) (map? mir-verification) false)
+    (if (= :uniform/sh12-authenticated-module-mir-template (get mir :artifact))
+      (if (= 1 (get mir :schema-version))
+        (if (= :accepted (get mir :status))
+          (if (= [] (get mir :diagnostics))
+            (if (map? (get mir :module))
+              (if (vector? (get mir :function-order))
+                (if (map? (get mir :functions))
+                  (if (map? (get mir :type-table))
+                    (if (map? (get mir :effect-table))
+                      (if (map? (get mir :ownership-table))
+                        (if (map? (get mir :safety-table))
+                          (if (map? (get mir :runtime-check-table))
+                            (if (map? (get mir :source-map))
+                              (if (vector? (get mir :domain-anchors))
+                                (if (map? (get mir :mir-summary))
+                                  (if (map? (get mir :provenance))
+                                    (if (= :uniform/sh12-authenticated-module-mir-verification (get mir-verification :artifact))
+                                      (if (= :passed (get mir-verification :status))
+                                        (if (= mir (get mir-verification :expected))
+                                          (= mir (get mir-verification :candidate))
+                                          false)
+                                        false)
+                                      false)
+                                    false)
+                                  false)
+                                false)
+                              false)
+                            false)
+                          false)
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn sh16-module-inc-uses [uses vals-vec delta]
+  (if (vector? vals-vec)
+    (let [n (count vals-vec)]
+      (loop [i 0 m uses]
+        (if (= i n)
+          m
+          (let [v (nth vals-vec i)
+                prev (get m v)
+                cur (if (= nil prev) 0 prev)]
+            (recur (+ i 1) (assoc m v (+ cur delta)))))))
+    uses))
+
+(defn sh16-module-fn-use-analysis [fn-mir pure-opcodes]
+  (let [block-order (get fn-mir :block-order)
+        blocks (get fn-mir :blocks)
+        nb (count block-order)]
+    (loop [bi 0 uses {} pdefs {}]
+      (if (= bi nb)
+        {:uses uses :pure-defs pdefs}
+        (let [bid (nth block-order bi)
+              blk (get blocks bid)
+              insts (get blk :instructions)
+              ni (count insts)
+              r1 (loop [ii 0 m uses pd pdefs]
+                   (if (= ii ni)
+                     {:uses m :pure-defs pd}
+                     (let [inst (nth insts ii)
+                           m1 (sh16-module-inc-uses m (get inst :operands) 1)
+                           res (get inst :result)
+                           facts (get inst :facts)
+                           pd1 (if (= false (= nil res))
+                                 (if (contains? pure-opcodes (get inst :opcode))
+                                   (if (= #{} (get inst :effects))
+                                     (if (if (map? facts) (= :proven-safe (get facts :safety-outcome)) false)
+                                       (assoc pd res true)
+                                       pd)
+                                     pd)
+                                   pd)
+                                 pd)]
+                       (recur (+ ii 1) m1 pd1))))
+              term (get blk :terminator)
+              u2 (sh16-module-inc-uses (get r1 :uses) (get term :operands) 1)
+              sargs (get term :successor-arguments)
+              u3 (if (vector? sargs)
+                   (let [ns (count sargs)]
+                     (loop [si 0 m u2]
+                       (if (= si ns)
+                         m
+                         (recur (+ si 1) (sh16-module-inc-uses m (nth sargs si) 1)))))
+                   u2)]
+          (recur (+ bi 1) u3 (get r1 :pure-defs)))))))
+
+(defn sh16-module-rebuild-block-dataflow [args insts term]
+  (let [na (count args)
+        defs0 (loop [i 0 out []]
+                (if (= i na)
+                  out
+                  (recur (+ i 1) (conj out (get (nth args i) :value-id)))))
+        ni (count insts)
+        df (loop [i 0 defs defs0 uses []]
+             (if (= i ni)
+               {:defs defs :uses uses}
+               (let [inst (nth insts i)
+                     res (get inst :result)
+                     opnds (get inst :operands)
+                     no (count opnds)
+                     u1 (loop [j 0 u uses]
+                          (if (= j no)
+                            u
+                            (recur (+ j 1) (conj u (nth opnds j)))))]
+                 (recur (+ i 1) (if (= nil res) defs (conj defs res)) u1))))
+        topnds (get term :operands)
+        nt (count topnds)
+        final-uses (loop [j 0 u (get df :uses)]
+                     (if (= j nt)
+                       u
+                       (recur (+ j 1) (conj u (nth topnds j)))))]
+    {:definitions (get df :defs) :uses final-uses}))
+
+(defn sh16-module-reverse-vec [v]
+  (loop [i (- (count v) 1) out []]
+    (if (< i 0)
+      out
+      (recur (- i 1) (conj out (nth v i))))))
+
+(defn sh16-module-pure-dce-eligible? [inst use-counts pure-opcodes]
+  (let [res (get inst :result)
+        uc (if (= nil res) 1 (get use-counts res))
+        u (if (= nil uc) 0 uc)]
+    (if (= 0 u)
+      (if (contains? pure-opcodes (get inst :opcode))
+        (if (= #{} (get inst :effects))
+          (let [facts (get inst :facts)]
+            (if (map? facts) (= :proven-safe (get facts :safety-outcome)) false))
+          false)
+        false)
+      false)))
+
+(defn sh16-module-trim-do-inst [inst u pure-defs]
+  (if (= :control-flow (get inst :opcode))
+    (let [opnds (get inst :operands)
+          facts (get inst :facts)
+          safe? (if (map? facts) (= :proven-safe (get facts :safety-outcome)) false)]
+      (if (if safe? (if (vector? opnds) (>= (count opnds) 2) false) false)
+        (let [last-idx (- (count opnds) 1)]
+          (loop [i 0 kept [] u-cur u trimmed? false]
+            (if (> i last-idx)
+              (if trimmed?
+                {:inst (assoc inst :operands kept) :uses u-cur :trimmed? true}
+                {:inst inst :uses u :trimmed? false})
+              (let [vid (nth opnds i)]
+                (if (if (< i last-idx) (contains? pure-defs vid) false)
+                  (recur (+ i 1) kept (sh16-module-inc-uses u-cur [vid] -1) true)
+                  (recur (+ i 1) (conj kept vid) u-cur trimmed?))))))
+        {:inst inst :uses u :trimmed? false}))
+    {:inst inst :uses u :trimmed? false}))
+
+(defn sh16-module-optimize-function [fn-id fn-mir policy]
+  (let [block-order (get fn-mir :block-order)
+        blocks (get fn-mir :blocks)
+        pure-opcodes (get policy :pure-dce-opcodes)]
+    (if (if (vector? block-order) (map? blocks) false)
+      (let [analysis (sh16-module-fn-use-analysis fn-mir pure-opcodes)
+            uses0 (get analysis :uses)
+            pure-defs (get analysis :pure-defs)
+            nb (count block-order)]
+        (loop [bi (- nb 1)
+               out-blocks blocks
+               uses uses0
+               elim []
+               inst-total 0
+               rt-total 0]
+          (if (< bi 0)
+            {:status :accepted
+             :function (assoc fn-mir :blocks out-blocks)
+             :changed? (> (count elim) 0)
+             :eliminated elim
+             :inst-count inst-total
+             :rt-count rt-total}
+            (let [bid (nth block-order bi)
+                  blk (get blocks bid)]
+              (if (if (map? blk)
+                    (if (vector? (get blk :instructions))
+                      (map? (get blk :terminator))
+                      false)
+                    false)
+                (let [raw-insts (get blk :instructions)
+                      ni (count raw-insts)
+                      tres (loop [ii 0 u uses out-i [] any-trimmed? false]
+                             (if (= ii ni)
+                               {:insts out-i :uses u :trimmed? any-trimmed?}
+                               (let [tr (sh16-module-trim-do-inst (nth raw-insts ii) u pure-defs)]
+                                 (recur (+ ii 1) (get tr :uses) (conj out-i (get tr :inst))
+                                        (if any-trimmed? true (get tr :trimmed?))))))
+                      insts (if (get tres :trimmed?) (get tres :insts) raw-insts)
+                      bres (loop [ii (- ni 1)
+                                  u (get tres :uses)
+                                  kept-rev []
+                                  el elim
+                                  ic inst-total
+                                  rc rt-total]
+                             (if (< ii 0)
+                               {:uses u :kept-rev kept-rev :elim el :ic ic :rc rc}
+                               (let [inst (nth insts ii)]
+                                 (if (sh16-module-pure-dce-eligible? inst u pure-opcodes)
+                                   (let [u1 (sh16-module-inc-uses u (get inst :operands) -1)
+                                         entry {:fn-id fn-id
+                                                :block-id bid
+                                                :op-id (get inst :op-id)
+                                                :opcode (get inst :opcode)
+                                                :core-node-id (get inst :core-node-id)
+                                                :effects (get inst :effects)
+                                                :reason :unused-pure-proven-safe-value
+                                                :proof {:uses 0 :effects #{} :safety-outcome :proven-safe}}]
+                                     (recur (- ii 1) u1 kept-rev (conj el entry) ic rc))
+                                   (recur (- ii 1)
+                                          u
+                                          (conj kept-rev inst)
+                                          el
+                                          (+ ic 1)
+                                          (if (= :runtime-check (get inst :opcode)) (+ rc 1) rc))))))
+                      kept-rev (get bres :kept-rev)
+                      next-blocks (if (if (= (count kept-rev) ni) (= false (get tres :trimmed?)) false)
+                                    out-blocks
+                                    (let [kept (sh16-module-reverse-vec kept-rev)
+                                          df (sh16-module-rebuild-block-dataflow (get blk :arguments) kept (get blk :terminator))]
+                                      (assoc out-blocks bid (assoc (assoc blk :instructions kept) :data-flow df))))]
+                  (recur (- bi 1) next-blocks (get bres :uses) (get bres :elim) (get bres :ic) (get bres :rc)))
+                {:status :rejected :rule "C13-CONTRACT" :reason :malformed-mir-block-in-optimization
+                 :fn-id fn-id :block-id bid :op-id nil :missing-fact :valid-mir-block})))))
+      {:status :rejected :rule "C13-CONTRACT" :reason :malformed-mir-function-in-optimization
+       :fn-id fn-id :block-id nil :op-id nil :missing-fact :valid-mir-function})))
+
+(defn sh16-optimize-module-mir-result [mir mir-verification]
+  (if (sh16-module-mir-input-valid? mir mir-verification)
+    (let [policy (sh16-module-opt-policy)
+          module (get mir :module)
+          fn-order (get mir :function-order)
+          fns (get mir :functions)
+          nf (count fn-order)
+          res (loop [i 0
+                     opt-fns {}
+                     elim-all []
+                     changed-fns []
+                     total-insts 0
+                     total-rt 0]
+                (if (= i nf)
+                  {:status :accepted
+                   :functions opt-fns
+                   :eliminated elim-all
+                   :changed-fns changed-fns
+                   :total-insts total-insts
+                   :total-rt total-rt}
+                  (let [fn-id (nth fn-order i)
+                        fn-mir (get fns fn-id)]
+                    (if (map? fn-mir)
+                      (let [fres (sh16-module-optimize-function fn-id fn-mir policy)]
+                        (if (= :accepted (get fres :status))
+                          (let [next-changed (if (get fres :changed?) (conj changed-fns fn-id) changed-fns)
+                                fn-elim (get fres :eliminated)]
+                            (recur (+ i 1)
+                                   (assoc opt-fns fn-id (get fres :function))
+                                   (if (= 0 (count fn-elim)) elim-all (loop [j 0 acc elim-all]
+                                                                       (if (= j (count fn-elim)) acc (recur (+ j 1) (conj acc (nth fn-elim j))))))
+                                   next-changed
+                                   (+ total-insts (get fres :inst-count))
+                                   (+ total-rt (get fres :rt-count))))
+                          fres))
+                      {:status :rejected :rule "C13-CONTRACT" :reason :missing-mir-function-entry
+                       :fn-id fn-id :block-id nil :op-id nil :missing-fact :mir-function}))))]
+      (if (= :accepted (get res :status))
+        (let [elim (get res :eliminated)
+              elim-count (count elim)
+              changed-fns (get res :changed-fns)
+              orig-summary (get mir :mir-summary)
+              orig-inst-count (get orig-summary :instruction-count)
+              orig-rt-count (get orig-summary :runtime-check-op-count)
+              opt-summary (assoc orig-summary :instruction-count (get res :total-insts))
+              opt-mir (assoc (assoc mir :functions (get res :functions)) :mir-summary opt-summary)
+              rt-table (get mir :runtime-check-table)
+              pass-order (get policy :pass-order)
+              pass-contracts
+              [{:artifact :uniform/c13-pass-contract
+                :pass-id :c13-pure-dead-code-elimination
+                :family :dead-code-elimination
+                :version 1
+                :input-ir :uniform/c11-mir
+                :output-ir :uniform/c13-optimized-mir
+                :required-analyses [:c11-use-def-closure :c8-effects :c10-safety]
+                :preconditions [:mir-verifier-passed :pure-effect-empty :proven-safe-outcome]
+                :preserves [:source-map :type-table :effect-table :ownership-table :safety-table :runtime-check-table :domain-anchors]
+                :invalidates [:instruction-count]
+                :regenerates [:block-dataflow]
+                :proof-obligations [:zero-use-count :empty-effect-set :proven-safe-outcome]
+                :profile-constraints [(get mir :profile)]
+                :target-assumptions []
+                :effect-ordering-policy :unchanged
+                :safety-policy :unchanged
+                :domain-policy :unchanged
+                :emits [:decision-record :invalidation-ledger :residual-check-report]}
+               {:artifact :uniform/c13-pass-contract
+                :pass-id :c13-runtime-check-and-effect-audit
+                :family :safety-preservation
+                :version 1
+                :input-ir :uniform/c13-optimized-mir
+                :output-ir :uniform/c13-optimized-mir
+                :required-analyses [:c10-safety :c12-domain-anchors]
+                :preconditions [:no-proofless-check-elision]
+                :preserves [:runtime-check-table :domain-anchors :safety-table]
+                :invalidates []
+                :regenerates []
+                :proof-obligations [:all-runtime-checks-retained]
+                :profile-constraints [(get mir :profile)]
+                :target-assumptions []
+                :effect-ordering-policy :unchanged
+                :safety-policy :unchanged
+                :domain-policy :unchanged
+                :emits [:residual-check-report]}]
+              decision-log
+              [{:artifact :uniform/optimization-decision
+                :pass-id :c13-pure-dead-code-elimination
+                :decision (if (> elim-count 0) :apply :unchanged)
+                :changed? (> elim-count 0)
+                :changed-operations elim
+                :reason :remove-only-unused-pure-proven-safe-instructions
+                :proofs-used [:zero-use-count :empty-effect-set :proven-safe-outcome]}
+               {:artifact :uniform/optimization-decision
+                :pass-id :c13-runtime-check-and-effect-audit
+                :decision :verified-retained
+                :changed? false
+                :changed-operations []
+                :reason :all-runtime-checks-and-effects-preserved
+                :proofs-used [:complete-runtime-check-table]}]
+              invalidation-ledger
+              {:artifact :uniform/c13-invalidation-ledger
+               :analysis-invalidated (if (> elim-count 0) [:mir-data-flow] [])
+               :facts-invalidated (if (> elim-count 0) [:instruction-count] [])
+               :facts-regenerated (if (> elim-count 0) [:block-data-flow] [])
+               :proofs-invalidated []
+               :runtime-checks-restored []
+               :passes-to-rerun []
+               :caches-cleared []
+               :diagnostics-affected []}
+              residual-check-report
+              {:artifact :uniform/c13-residual-check-report
+               :status :all-runtime-checks-retained
+               :retained-runtime-checks (loop [ks (keys rt-table) out {}]
+                                          (if (= 0 (count ks))
+                                            out
+                                            (let [k (first ks)]
+                                              (recur (rest ks) (assoc out k true)))))
+               :elided-runtime-checks []
+               :runtime-check-count (get res :total-rt)
+               :expected-runtime-check-count orig-rt-count}
+              determinism-record
+              {:artifact :uniform/c13-nondeterminism-replay
+               :policy (get policy :determinism-policy)
+               :pass-order pass-order
+               :function-order fn-order
+               :deterministic? true
+               :nondeterministic-choices []}
+              source-core (get mir :source-core)
+              mod-ns (get module :namespace)
+              opt-summary-record
+              {:function-count (count fn-order)
+               :changed-function-count (count changed-fns)
+               :original-instruction-count orig-inst-count
+               :optimized-instruction-count (get res :total-insts)
+               :eliminated-pure-instruction-count elim-count
+               :retained-runtime-check-count (get res :total-rt)
+               :elided-runtime-check-count 0}
+              pending (get policy :pending)]
+          {:artifact :uniform/sh16-authenticated-module-optimized-mir-template
+           :schema-version 1
+           :status :accepted
+           :scope :c13-module-mir-optimization
+           :authentication-status :host-resolved-sh12-mir-verification
+           :input-mir-id (get mir :module-id)
+           :output-mir-id [:opt-mir mod-ns source-core]
+           :source-core source-core
+           :profile (get mir :profile)
+           :target-request (get mir :target-request)
+           :pass-order pass-order
+           :pass-contracts pass-contracts
+           :decision-log decision-log
+           :invalidation-ledger invalidation-ledger
+           :residual-check-report residual-check-report
+           :determinism-record determinism-record
+           :eliminated-operations elim
+           :changed-functions changed-fns
+           :optimization-summary opt-summary-record
+           :optimized-mir opt-mir
+           :identity-input {:domain :uniform/sh16-authenticated-module-optimized-mir-v1
+                            :input-mir-id (get mir :module-id)
+                            :source-core source-core
+                            :pass-order pass-order
+                            :optimization-summary opt-summary-record
+                            :pending pending}
+           :provenance (get mir :provenance)
+           :diagnostics []
+           :pending pending
+           :self-hosted? false
+           :clojure-seed-boundary? true})
+        (sh16-module-error module (get res :rule) (get res :reason)
+                           (get res :fn-id) (get res :block-id) (get res :op-id)
+                           (get res :missing-fact) :repair-mir-before-optimization)))
+    (sh16-module-error (if (map? mir) (get mir :module) nil)
+                       "C13-CONTRACT" :untrusted-or-mismatched-sh12-mir-input
+                       nil nil nil :verified-c11-mir-input :supply-verified-sh12-module-mir-and-verification)))
+
+(defn sh16-module-eliminated-ops-audit [elim policy]
+  (if (vector? elim)
+    (let [pure-opcodes (get policy :pure-dce-opcodes)
+          n (count elim)]
+      (loop [i 0]
+        (if (= i n)
+          {:ok true}
+          (let [e (nth elim i)]
+            (if (map? e)
+              (if (= #{} (get e :effects))
+                (let [proof (get e :proof)]
+                  (if (if (contains? pure-opcodes (get e :opcode))
+                        (if (map? proof)
+                          (if (= 0 (get proof :uses))
+                            (if (= #{} (get proof :effects))
+                              (= :proven-safe (get proof :safety-outcome))
+                              false)
+                            false)
+                          false)
+                        false)
+                    (recur (+ i 1))
+                    {:ok false :rule "C13-PROOF" :reason :missing-or-invalid-dce-proof :op-id (get e :op-id)}))
+                {:ok false :rule "C13-EFFECT" :reason :effectful-instruction-eliminated-without-proof :op-id (get e :op-id)})
+              {:ok false :rule "C13-CONTRACT" :reason :malformed-eliminated-operation-entry :op-id nil})))))
+    {:ok false :rule "C13-CONTRACT" :reason :missing-eliminated-operations-vector :op-id nil}))
+
+(defn sh16-module-residual-checks-valid? [mir rcr]
+  (if (map? rcr)
+    (if (= [] (get rcr :elided-runtime-checks))
+      (let [expected-rc (get (get mir :mir-summary) :runtime-check-op-count)
+            rt-table (get mir :runtime-check-table)
+            retained (get rcr :retained-runtime-checks)]
+        (if (if (= expected-rc (get rcr :runtime-check-count))
+              (if (= expected-rc (get rcr :expected-runtime-check-count))
+                (map? retained)
+                false)
+              false)
+          (loop [ks (keys rt-table)]
+            (if (= 0 (count ks))
+              true
+              (if (= true (get retained (first ks)))
+                (recur (rest ks))
+                false)))
+          false))
+      false)
+    false))
+
+(defn sh16-module-safety-preserved? [opt-mir mir]
+  (let [opt-fns (get opt-mir :functions)
+        fn-order (get mir :function-order)
+        safety-table (get mir :safety-table)
+        nf (count fn-order)]
+    (if (= (get mir :safety-table) (get opt-mir :safety-table))
+      (loop [fi 0]
+        (if (= fi nf)
+          true
+          (let [fid (nth fn-order fi)
+                fmir (get opt-fns fid)
+                bo (if (map? fmir) (get fmir :block-order) nil)
+                blks (if (map? fmir) (get fmir :blocks) nil)]
+            (if (if (vector? bo) (map? blks) false)
+              (let [nb (count bo)
+                    b-ok (loop [bi 0]
+                           (if (= bi nb)
+                             true
+                             (let [blk (get blks (nth bo bi))
+                                   insts (if (map? blk) (get blk :instructions) nil)]
+                               (if (vector? insts)
+                                 (let [ni (count insts)
+                                       i-ok (loop [ii 0]
+                                              (if (= ii ni)
+                                                true
+                                                (let [inst (nth insts ii)
+                                                      cid (get inst :core-node-id)
+                                                      facts (get inst :facts)
+                                                      expected (get safety-table cid)]
+                                                  (if (if (map? facts)
+                                                        (if (map? expected)
+                                                          (= (get expected :outcome) (get facts :safety-outcome))
+                                                          false)
+                                                        false)
+                                                    (recur (+ ii 1))
+                                                    false))))]
+                                   (if i-ok (recur (+ bi 1)) false))
+                                 false))))]
+                (if b-ok (recur (+ fi 1)) false))
+              false))))
+      false)))
+
+(defn sh16-verify-module-mir-result [mir mir-verification candidate]
+  (let [policy (sh16-module-opt-policy)]
+    (if (sh16-module-mir-input-valid? mir mir-verification)
+      (if (if (map? candidate)
+            (if (= :accepted (get candidate :status))
+              (if (= :uniform/sh16-authenticated-module-optimized-mir-template (get candidate :artifact))
+                (if (= 1 (get candidate :schema-version))
+                  (if (vector? (get candidate :pass-contracts))
+                    (if (vector? (get candidate :decision-log))
+                      (if (map? (get candidate :optimization-summary))
+                        (map? (get candidate :optimized-mir))
+                        false)
+                      false)
+                    false)
+                  false)
+                false)
+              false)
+            false)
+        (let [det (get candidate :determinism-record)]
+          (if (if (= (get policy :pass-order) (get candidate :pass-order))
+                (if (map? det)
+                  (if (= true (get det :deterministic?))
+                    (if (= (get policy :determinism-policy) (get det :policy))
+                      (= [] (get det :nondeterministic-choices))
+                      false)
+                    false)
+                  false)
+                false)
+            (let [inv (get candidate :invalidation-ledger)]
+              (if (if (map? inv)
+                    (if (= :uniform/c13-invalidation-ledger (get inv :artifact))
+                      (if (vector? (get inv :analysis-invalidated))
+                        (if (vector? (get inv :facts-invalidated))
+                          (vector? (get inv :facts-regenerated))
+                          false)
+                        false)
+                      false)
+                    false)
+                (let [opt-mir (get candidate :optimized-mir)]
+                  (if (if (= (get mir :module) (get opt-mir :module))
+                        (if (= (get mir :function-order) (get opt-mir :function-order))
+                          (if (= (get mir :source-map) (get opt-mir :source-map))
+                            (if (= (get mir :type-table) (get opt-mir :type-table))
+                              (= (get mir :ownership-table) (get opt-mir :ownership-table))
+                              false)
+                            false)
+                          false)
+                        false)
+                    (if (= (get mir :domain-anchors) (get opt-mir :domain-anchors))
+                      (if (sh16-module-safety-preserved? opt-mir mir)
+                        (if (sh16-module-residual-checks-valid? mir (get candidate :residual-check-report))
+                          (let [audit (sh16-module-eliminated-ops-audit (get candidate :eliminated-operations) policy)]
+                            (if (get audit :ok)
+                              (let [expected (sh16-optimize-module-mir-result mir mir-verification)]
+                                (if (= expected candidate)
+                                  {:artifact :uniform/sh16-authenticated-module-optimized-mir-verification
+                                   :status :passed
+                                   :checks [:fresh-c11-mir-verification
+                                            :c13-pass-contracts-and-envelope
+                                            :deterministic-pass-and-operand-order
+                                            :invalidation-and-regeneration-ledger
+                                            :source-type-ownership-preservation
+                                            :domain-anchor-preservation
+                                            :safety-outcome-preservation
+                                            :no-proofless-check-elision
+                                            :effect-and-dce-proof-audit
+                                            :exact-optimization-recomputation]
+                                   :expected expected
+                                   :candidate candidate}
+                                  (sh16-module-verify-reject "C13-VERIFY" :optimization-result-substitution nil nil nil :exact-c13-parity)))
+                              (sh16-module-verify-reject (get audit :rule) (get audit :reason) nil nil (get audit :op-id) :valid-effect-and-dce-proof)))
+                          (sh16-module-verify-reject "C13-CHECK-ELISION" :runtime-check-elided-or-missing-from-residual-report nil nil nil :complete-residual-check-report))
+                        (sh16-module-verify-reject "C13-SAFETY" :safety-table-or-outcome-tampered-in-optimized-mir nil nil nil :preserved-safety-outcomes))
+                      (sh16-module-verify-reject "C13-DOMAIN" :domain-anchors-altered-in-optimized-mir nil nil nil :preserved-domain-anchors))
+                    (sh16-module-verify-reject "C13-PRESERVE" :module-source-type-or-ownership-altered nil nil nil :preserved-module-tables)))
+                (sh16-module-verify-reject "C13-INVALIDATE" :missing-or-malformed-invalidation-ledger nil nil nil :valid-c13-invalidation-ledger)))
+            (sh16-module-verify-reject "C13-NONDETERMINISM" :non-deterministic-pass-order-or-replay-gap nil nil nil :deterministic-pass-order)))
+        (sh16-module-verify-reject "C13-CONTRACT" :malformed-optimized-mir-candidate-or-contracts nil nil nil :valid-optimized-mir-envelope))
+      (sh16-module-verify-reject "C13-CONTRACT" :untrusted-or-mismatched-sh12-mir-input nil nil nil :verified-c11-mir-input))))
