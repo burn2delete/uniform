@@ -18,6 +18,10 @@
 (def syntax-path "bootstrap/uniform/src/uniform/bootstrap/syntax.uform")
 (def emitter-path "bootstrap/uniform/p15_s23/emitter.uform")
 (def c7-source-path "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
+(def effects-source-path "language/compiler/src/uniform/effects.uform")
+(def c8-source-path "language/compiler/src/uniform/compiler/c8_effect_checker_engine.uform")
+(def through-order
+  [:types :effects :ownership :safety :mir])
 (def cohort
   ;; docs/self-hosting-sh07-completion-plan.md, candidate-scope decision.
   ;; SH25 is the existing inventory; optional target entries are not a Linux
@@ -87,10 +91,14 @@
   ;; authenticated source import closure contributes the selected modules.
   ["deps.edn" "tools/uniform/compiler_probe.clj"
    catalog-path reader-path syntax-path emitter-path
+   "language/compiler/src/uniform/macro.uform"
+   "language/compiler/src/uniform/resolution.uform"
    "language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform"
    "language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform"
    "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform"
    c7-source-path
+   effects-source-path
+   c8-source-path
    "language/compiler/src/uniform/checked_core.uform"
    "language/compiler/src/uniform/compiler/l2_core_language_semantics.uform"])
 
@@ -420,20 +428,43 @@
                                 :module module :component (:component-id component)}))))
          (:source-imports component))})
 
+(def ^:private through-stage-index
+  (into {} (map-indexed (fn [idx stage] [stage idx])) through-order))
+
+(defn- through-includes? [through target]
+  (>= (get through-stage-index (or through :types) 0)
+      (get through-stage-index target 0)))
+
 (defn route
   ([closure]
    (route closure cohort))
   ([closure selected-ids]
    (route closure selected-ids nil))
   ([closure selected-ids cache-dir]
-   (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
+   (route closure selected-ids cache-dir :types))
+  ([closure selected-ids cache-dir through]
+   (let [through (or through :types)
+         target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
          full-cohort? (= target-ids (vec cohort))
          scope (cond
                  (some? cache-dir) :development-cached-observation
                  full-cohort? :complete-six-owner-typed-frontend-prerequisite
-                 :else :targeted-component-subset)]
+                 :else :targeted-component-subset)
+         stage-label (case through
+                       :effects :current-source-body-effects
+                       :ownership :current-source-ownership
+                       :safety :current-source-safety
+                       :mir :current-source-mir
+                       :current-source-function-types)
+         remaining-boundary (case through
+                              :effects :ownership-safety-mir-native-runtime-library-build-rebuild-release
+                              :ownership :safety-mir-native-runtime-library-build-rebuild-release
+                              :safety :mir-native-runtime-library-build-rebuild-release
+                              :mir :native-runtime-library-build-rebuild-release
+                              :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release)]
      (cond-> {:command command
-              :stage :current-source-function-types
+              :stage stage-label
+              :through through
               :target :llvm-x86_64-linux
               :triple "x86_64-unknown-linux-gnu"
               :abi :sysv-amd64
@@ -451,7 +482,7 @@
               :closure closure
               :scope scope
               :closure-basis "docs/self-hosting-sh07-completion-plan.md: candidate-scope decision"
-              :remaining-boundary :effects-ownership-safety-mir-native-runtime-library-build-rebuild-release
+              :remaining-boundary remaining-boundary
               :build-graph-status :actual-native-compiler-build-recipe-unresolved}
        (not full-cohort?)
        (assoc :selected-components target-ids)
@@ -459,7 +490,8 @@
        (assoc :cache-dir (str cache-dir))))))
 
 (defn- stage-cache-context-id [root frontend-host-id]
-  (let [support-paths (remove #{c7-source-path} frontend-support-input-paths)]
+  (let [support-paths (remove #{c7-source-path effects-source-path c8-source-path}
+                              frontend-support-input-paths)]
     (digest {:schema 1
              :frontend-host-input-id frontend-host-id
              :support-inputs (mapv (fn [path]
@@ -605,13 +637,71 @@
                               :diagnostic diagnostic}))))))
 
 (defn- run-function-types! [invoke request enter-stage!]
-  (enter-stage! :function-types)
-  (let [typed (invoke 'sh08-function-type-core-artifact [request])]
-    (require-compiler-result! typed :accepted "Current C7")
-    (enter-stage! :type-verification)
-    (require-compiler-result!
-     (invoke 'sh08-verify-function-type-result [request typed]) :passed "Current C7 verification")
-    typed))
+  (let [t0 (System/nanoTime)]
+    (enter-stage! :function-types)
+    (let [typed (invoke 'sh08-function-type-core-artifact [request])]
+      (progress! {:stage :function-types
+                  :status (:status typed)
+                  :elapsed-ms (quot (- (System/nanoTime) t0) 1000000)})
+      (require-compiler-result! typed :accepted "Current C7")
+      (let [t1 (System/nanoTime)]
+        (enter-stage! :type-verification)
+        (let [verification (invoke 'sh08-verify-function-type-result [request typed])]
+          (progress! {:stage :type-verification
+                      :status (:status verification)
+                      :elapsed-ms (quot (- (System/nanoTime) t1) 1000000)})
+          (require-compiler-result! verification :passed "Current C7 verification")
+          {:typed typed :verification verification})))))
+
+(defn- load-or-compile-effects-plan [root cache-dir cache-context-id effects-sha]
+  (let [plan-key (when cache-dir
+                   (stage-cache-key cache-context-id {:component-id :effects-implementation
+                                                      :source-path effects-source-path}
+                                    :effects-plan effects-sha nil))
+        cached (read-stage-cache cache-dir {:component-id :effects-implementation} :effects-plan plan-key)]
+    (if cached
+      (do
+        (progress! {:component :effects-implementation :stage :effects-plan :status :cached :cache :hit :elapsed-ms 0})
+        cached)
+      (let [t0 (System/nanoTime)
+            _ (progress! {:component :effects-implementation :stage :effects-plan :status :started})
+            path (canonical root effects-source-path)
+            plan (compile-source-plan path (slurp path :encoding "UTF-8"))
+            elapsed-ms (quot (- (System/nanoTime) t0) 1000000)]
+        (progress! {:component :effects-implementation :stage :effects-plan :status :ready
+                    :elapsed-ms elapsed-ms})
+        (when (> elapsed-ms 15000)
+          (write-stage-cache! cache-dir {:component-id :effects-implementation} :effects-plan plan-key plan))
+        plan))))
+
+(defn- invoke-effects-plan [plan function arguments]
+  (api 'p15-s23-stage2-runtime-execute-function
+       {:engine :uniform-sh09-body-effect-probe
+        :compiler-artifact-plan? true}
+       plan function arguments))
+
+(defn- run-body-effects! [effects-plan component request typed verification enter-stage!]
+  (let [seal-t0 (System/nanoTime)
+        binding (type-api 'seal-binding request typed verification)
+        _ (progress! {:component (:component-id component) :stage :effect-binding :status :ready
+                      :elapsed-ms (quot (- (System/nanoTime) seal-t0) 1000000)})
+        build-t0 (System/nanoTime)
+        _ (enter-stage! :body-effects)
+        effected (invoke-effects-plan effects-plan 'build-body-effect-result
+                                      [typed verification binding])
+        _ (progress! {:component (:component-id component) :stage :body-effects
+                      :status (:status effected)
+                      :elapsed-ms (quot (- (System/nanoTime) build-t0) 1000000)})
+        _ (require-compiler-result! effected :accepted "Current C8")
+        ver-t0 (System/nanoTime)
+        _ (enter-stage! :effect-verification)
+        effect-ver (invoke-effects-plan effects-plan 'verify-body-effect-result
+                                        [typed verification binding effected])
+        _ (progress! {:component (:component-id component) :stage :effect-verification
+                      :status (:status effect-ver)
+                      :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
+        _ (require-compiler-result! effect-ver :passed "Current C8 verification")]
+    {:effected effected :verification effect-ver :binding binding}))
 
 (defn- diagnostic [exception]
   (let [data (ex-data exception)]
@@ -644,11 +734,14 @@
 
 (defn- observe-with-c7
   ([root retain-c7!]
-   (observe-with-c7 root retain-c7! cohort nil))
+   (observe-with-c7 root retain-c7! cohort nil :types))
   ([root retain-c7! selected-ids]
-   (observe-with-c7 root retain-c7! selected-ids nil))
+   (observe-with-c7 root retain-c7! selected-ids nil :types))
   ([root retain-c7! selected-ids cache-dir]
-   (let [target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
+   (observe-with-c7 root retain-c7! selected-ids cache-dir :types))
+  ([root retain-c7! selected-ids cache-dir through]
+   (let [through (or through :types)
+         target-ids (if (seq selected-ids) (vec (distinct selected-ids)) cohort)
          revision-result (shell/sh "git" "rev-parse" "HEAD" :dir root)
          source-revision (str/trim (:out revision-result))
          _ (when-not (and (zero? (:exit revision-result))
@@ -667,6 +760,12 @@
          frontend-host-input-id* (atom (frontend-host-input-id root))
          cache-context-id (when cache-dir
                             (stage-cache-context-id root @frontend-host-input-id*))
+         c7-sha (when cache-dir (input-sha256 root c7-source-path))
+         effects-sha (when (and cache-dir (through-includes? through :effects))
+                       (input-sha256 root effects-source-path))
+         c8-sha (when (and cache-dir (through-includes? through :effects))
+                  (input-sha256 root c8-source-path))
+         effects-plan* (delay (load-or-compile-effects-plan root cache-dir cache-context-id effects-sha))
          outcome
          (try
            (reset! closure (catalog root))
@@ -693,7 +792,9 @@
                              :macro-source-mode :development-current}]
              (with-bindings {(requiring-resolve 'uniform.bootstrap/*p15-s23-stage2-compiler-artifact-binding*) emitter
                              (requiring-resolve 'uniform.bootstrap/*application-reader-owner*) (atom nil)}
-               (loop [remaining @closure resolved {}]
+               (api 'p15-s23-with-stage2-plan-emission-context
+                    (fn []
+                      (loop [remaining @closure resolved {}]
                  (if-let [component (first remaining)]
                    (let [component-started (System/nanoTime)
                          later (next remaining)
@@ -710,6 +811,7 @@
                          _ (reset! subject {:source-path (:source-path component)
                                             :source-sha256 source-sha256})
                          _ (reset! stage :current-frontend)
+                         res-t0 (System/nanoTime)
                          res-upstream (mapv (fn [m] [m (get-in resolved [m :artifact-id])])
                                             (:source-imports component))
                          res-key (when cache-dir
@@ -723,6 +825,9 @@
                                                      path text
                                                      (module-inputs component resolved)
                                                      reader invocation)]
+                                          (progress! {:component (:component-id component) :stage @stage
+                                                      :status (:status r)
+                                                      :elapsed-ms (quot (- (System/nanoTime) res-t0) 1000000)})
                                           (require-compiler-result! r :accepted "Current C5")
                                           (write-stage-cache! cache-dir component :current-frontend res-key r)
                                           r))
@@ -730,6 +835,7 @@
                          retained-resolution (select-keys (assoc resolved module resolution)
                                                           remaining-imports)
                          _ (reset! stage :canonical-core)
+                         core-t0 (System/nanoTime)
                          core-key (when cache-dir
                                     (stage-cache-key cache-context-id component :canonical-core source-sha256 (:artifact-id resolution)))
                          cached-core (read-stage-cache cache-dir component :canonical-core core-key)
@@ -738,6 +844,9 @@
                                         cached-core (assoc :cache :hit)))
                          core (or cached-core
                                   (let [c (api 'sh07-core-from-resolution-artifact resolution invocation)]
+                                    (progress! {:component (:component-id component) :stage @stage
+                                                :status (:status c)
+                                                :elapsed-ms (quot (- (System/nanoTime) core-t0) 1000000)})
                                     (require-compiler-result! c :accepted "Current canonical Core")
                                     (when-not (and (= :accepted (:status resolution) (:status c))
                                                    (= :passed (get-in c [:uniform-core-boundary :template-verification :status])
@@ -755,7 +864,8 @@
                                        {:id "COMPILER-PROBE-CORE" :resolution-status (:status resolution)
                                         :core-status (:status core)})))
                      (reset! stage :core-verification)
-                     (let [ver-key (when cache-dir
+                     (let [ver-t0 (System/nanoTime)
+                           ver-key (when cache-dir
                                      (stage-cache-key cache-context-id component :core-verification source-sha256 (:artifact-id core)))
                            cached-report (read-stage-cache cache-dir component :core-verification ver-key)
                            _ (progress! (cond-> {:component (:component-id component) :stage @stage
@@ -763,6 +873,9 @@
                                           cached-report (assoc :cache :hit)))
                            report (or cached-report
                                       (let [rep (api 'sh07-core-artifact-verification core invocation)]
+                                        (progress! {:component (:component-id component) :stage @stage
+                                                    :status (:status rep)
+                                                    :elapsed-ms (quot (- (System/nanoTime) ver-t0) 1000000)})
                                         (when-not (= :passed (:status rep))
                                           (throw (ex-info "Fresh public SH07 verification failed"
                                                           {:id "COMPILER-PROBE-CORE-VERIFICATION"
@@ -785,14 +898,54 @@
                                     :recursion-components (get-in core [:uniform-core-boundary :canonical-core-artifact :recursion-components])
                                     :functions (mapv #(select-keys % [:ordinal :definition-name :function-syntax-id :function-core-node-id])
                                                      (get-in core [:uniform-core-boundary :canonical-core-artifact :function-records])))
-                           request (type-request component core report @type-requests)]
-                       (when retain-c7!
-                         (retain-c7! {:component component :subject @subject :request request}))
-                       (run-function-types! (partial type-api 'invoke-c7) request
-                                            (fn [next-stage]
-                                              (reset! stage next-stage)
-                                              (progress! {:component (:component-id component)
-                                                          :stage next-stage :status :started})))
+                           request (type-request component core report @type-requests)
+                           _ (when retain-c7!
+                               (retain-c7! {:component component :subject @subject :request request}))
+                           type-upstream-ids (mapv #(get-in % [:b47-context :verified-artifact-id])
+                                                   (get-in request [:module-type-inputs :module-requests]))
+                           type-key (when cache-dir
+                                      (stage-cache-key cache-context-id component :type-verification source-sha256
+                                                       [(:artifact-id core) (:status report) c7-sha type-upstream-ids]))
+                           cached-type (when (not retain-c7!)
+                                         (read-stage-cache cache-dir component :type-verification type-key))
+                           type-result (if cached-type
+                                         (let [_ (reset! stage :type-verification)
+                                               _ (progress! {:component (:component-id component) :stage :type-verification
+                                                             :status :cached :cache :hit})
+                                               typed (:typed cached-type)
+                                               summary (:verification-summary cached-type)]
+                                           {:typed typed
+                                            :verification (assoc summary :expected typed :candidate typed)})
+                                         (let [res (run-function-types! (partial type-api 'invoke-c7) request
+                                                                        (fn [next-stage]
+                                                                          (reset! stage next-stage)
+                                                                          (progress! {:component (:component-id component)
+                                                                                      :stage next-stage :status :started})))]
+                                           (when (and cache-dir (not retain-c7!))
+                                             (write-stage-cache! cache-dir component :type-verification type-key
+                                                                 {:typed (:typed res)
+                                                                  :verification-summary (dissoc (:verification res) :expected :candidate)}))
+                                           res))]
+                       (when (through-includes? through :effects)
+                         (let [{:keys [typed verification]} type-result
+                               eff-key (when cache-dir
+                                         (stage-cache-key cache-context-id component :effect-verification source-sha256
+                                                          [(:artifact-id core) (:status report) c7-sha effects-sha c8-sha type-upstream-ids]))
+                               cached-eff (read-stage-cache cache-dir component :effect-verification eff-key)]
+                           (if cached-eff
+                             (do
+                               (reset! stage :effect-verification)
+                               (progress! {:component (:component-id component) :stage :effect-verification
+                                             :status :cached :cache :hit}))
+                             (let [{:keys [effected verification]}
+                                   (run-body-effects! @effects-plan* component request typed verification
+                                                      (fn [next-stage]
+                                                        (reset! stage next-stage)
+                                                        (progress! {:component (:component-id component)
+                                                                    :stage next-stage :status :started})))]
+                               (write-stage-cache! cache-dir component :effect-verification eff-key
+                                                   {:effected effected
+                                                    :verification-summary (dissoc verification :expected :candidate)})))))
                        ;; Future imports need authenticated products. Completed
                        ;; independent owners leave only their observation rows.
                        (swap! type-requests #(select-keys (assoc % module request)
@@ -804,14 +957,14 @@
                      (progress! {:component (:component-id component) :stage @stage :status :accepted
                                  :elapsed-ms (quot (- (System/nanoTime) component-started) 1000000)})
                      (recur later retained-resolution))
-                   {:status :scoped-pass}))))
+                   {:status :scoped-pass}))))))
            (catch OutOfMemoryError exception
              (classify-failure @current @stage exception))
            (catch StackOverflowError exception
              (classify-failure @current @stage exception))
            (catch Exception exception
              (classify-failure @current @stage exception)))
-         observation-route (route @closure target-ids cache-dir)
+         observation-route (route @closure target-ids cache-dir through)
          unchanged? (and (not @source-changed?)
                          (= @execution-inputs*
                             (execution-inputs root {:route observation-route}))
@@ -839,9 +992,9 @@
   "Run the declared development route. Full source is never replaced by an
   extracted helper; stop at the first failed producer/consumer handoff."
   ([root]
-   (observe-with-c7 root nil cohort nil))
-  ([root {:keys [components cache-dir]}]
-   (observe-with-c7 root nil (or (seq components) cohort) cache-dir)))
+   (observe-with-c7 root nil cohort nil :types))
+  ([root {:keys [components cache-dir through]}]
+   (observe-with-c7 root nil (or (seq components) cohort) cache-dir (or through :types))))
 
 (defn- replay-inputs [root paths]
   ;; Whole source trees cover dynamic loads and source selection in the seed.
@@ -886,7 +1039,7 @@
                                   {:engine :uniform-sh08-function-call-type-leaf :compiler-artifact-plan? true}
                                   plan function arguments))]
                 (swap! compiler assoc :plan-id (:plan-id plan))
-                (let [typed (run-function-types! invoke request #(reset! stage %))]
+                (let [{:keys [typed]} (run-function-types! invoke request #(reset! stage %))]
                   {:status :scoped-pass
                    :typed-result-id (api 'p15-s23-c11-mir-digest (:artifact-id-request typed))}))
               (finally
@@ -942,43 +1095,55 @@
        (get-in observation [:terminal :exit])))))
 
 (defn parse-arguments
-  "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, and --cache-dir <dir>."
+  "Parse compiler-probe CLI arguments supporting --type-replay, --component <id>, --cache-dir <dir>, and --through <stage>."
   [arguments]
-  (loop [remaining (vec arguments)
-         mode :observe
-         components []
-         cache-dir nil]
-    (if-let [arg (first remaining)]
-      (case arg
-        "--type-replay"
-        (recur (subvec remaining 1) :type-replay components cache-dir)
+  (let [valid-through (set (map name through-order))]
+    (loop [remaining (vec arguments)
+           mode :observe
+           components []
+           cache-dir nil
+           through nil]
+      (if-let [arg (first remaining)]
+        (case arg
+          "--type-replay"
+          (recur (subvec remaining 1) :type-replay components cache-dir through)
 
-        "--component"
-        (let [raw (second remaining)
-              normalized (when (string? raw) (str/replace raw #"^:" ""))]
-          (when (or (< (count remaining) 2) (str/blank? normalized))
-            (throw (ex-info "compiler-probe --component requires a component id"
-                            {:arguments arguments})))
-          (recur (subvec remaining 2) mode (conj components (keyword normalized)) cache-dir))
+          "--component"
+          (let [raw (second remaining)
+                normalized (when (string? raw) (str/replace raw #"^:" ""))]
+            (when (or (< (count remaining) 2) (str/blank? normalized))
+              (throw (ex-info "compiler-probe --component requires a component id"
+                              {:arguments arguments})))
+            (recur (subvec remaining 2) mode (conj components (keyword normalized)) cache-dir through))
 
-        "--cache-dir"
-        (let [raw (second remaining)]
-          (when (or (< (count remaining) 2) (str/blank? raw))
-            (throw (ex-info "compiler-probe --cache-dir requires a directory path"
-                            {:arguments arguments})))
-          (recur (subvec remaining 2) mode components raw))
+          "--cache-dir"
+          (let [raw (second remaining)]
+            (when (or (< (count remaining) 2) (str/blank? raw))
+              (throw (ex-info "compiler-probe --cache-dir requires a directory path"
+                              {:arguments arguments})))
+            (recur (subvec remaining 2) mode components raw through))
 
-        (throw (ex-info "compiler-probe accepts only --type-replay, --component <id>, and --cache-dir <dir>"
-                        {:arguments arguments :unexpected arg})))
-      (cond-> {:mode mode :components (not-empty components)}
-        cache-dir (assoc :cache-dir cache-dir)))))
+          "--through"
+          (let [raw (second remaining)
+                normalized (when (string? raw) (str/replace raw #"^:" ""))]
+            (when (or (< (count remaining) 2) (not (contains? valid-through normalized)))
+              (throw (ex-info "compiler-probe --through requires one of types, effects, ownership, safety, or mir"
+                              {:arguments arguments :value raw})))
+            (recur (subvec remaining 2) mode components cache-dir (keyword normalized)))
+
+          (throw (ex-info "compiler-probe accepts only --type-replay, --component <id>, --cache-dir <dir>, and --through <stage>"
+                          {:arguments arguments :unexpected arg})))
+        (cond-> {:mode mode :components (not-empty components)}
+          cache-dir (assoc :cache-dir cache-dir)
+          through (assoc :through through))))))
 
 (defn -main [& arguments]
   (let [root (System/getProperty "user.dir")
-        {:keys [mode components cache-dir]} (parse-arguments arguments)
+        {:keys [mode components cache-dir through]} (parse-arguments arguments)
         exit (case mode
                :observe (let [observation (observe root {:components components
-                                                         :cache-dir cache-dir})]
+                                                         :cache-dir cache-dir
+                                                         :through through})]
                           (prn observation)
                           (flush)
                           (get-in observation [:terminal :exit]))

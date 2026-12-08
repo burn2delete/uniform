@@ -718,7 +718,7 @@
     (= 'uniform.resolution (get-in raw-plan [:module :module]))
     (= :meta (get-in raw-plan [:module :profile]))
     (= :jvm (get-in raw-plan [:module :target]))
-    (= #{} (get-in raw-plan [:module :effects]))
+    (contains? #{#{} #{:memory/allocate}} (get-in raw-plan [:module :effects]))
     (= #{} (get-in raw-plan [:module :capabilities]))
     (= :safe (get-in raw-plan [:module :safety]))
     (=
@@ -1637,16 +1637,22 @@
                       (when (or ret-ann (seq ptypes))
                         (swap! annotations assoc path {:return-type (:type-value ret-ann)
                                                        :param-types ptypes}))
-                      (doseq [i (range (inc pidx) (count children))]
-                        (walk-c2 (nth children i) (nth val i nil) (conj path i))))
+                      (loop [i (int (inc pidx))
+                             vs (drop (inc pidx) val)]
+                        (when (and (< i (count children)) vs)
+                          (walk-c2 (nth children i) (first vs) (conj path i))
+                          (recur (inc i) (next vs)))))
 
                     (and (coll? val) (= :vector (:kind c2-node)))
                     (dotimes [i (min (count children) (count val))]
                       (walk-c2 (nth children i) (nth val i nil) (conj path i)))
 
                     (and (seq? val) (= :list (:kind c2-node)))
-                    (dotimes [i (min (count children) (count val))]
-                      (walk-c2 (nth children i) (nth val i nil) (conj path i)))
+                    (loop [i 0
+                           vs (seq val)]
+                      (when (and (< i (count children)) vs)
+                        (walk-c2 (nth children i) (first vs) (conj path i))
+                        (recur (inc i) (next vs))))
 
                     :else nil)))]
         (if (and (= :list (:kind root))

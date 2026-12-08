@@ -44,7 +44,8 @@
                  (.getCanonicalFile (java.io.File. path))))
             (= 'uniform.checked-core (:module module))
             (= :meta (:profile module)) (= :jvm (:target module))
-            (= #{} (:effects module)) (= #{} (:capabilities module))
+            (contains? #{#{} #{:memory/allocate}} (:effects module))
+            (= #{} (:capabilities module))
             (= :safe (:safety module)))
         (p15-s23-sh07-source-authority-fail!
          "compiler-internal builtins require checked-core source"
@@ -144,7 +145,9 @@
        (p15-s23-sh07-form-contains-symbol? (:body definition) callee)
        (= :meta (:profile module))
        (= :jvm (:target module))
-       (= #{} (:effects module))
+       (if (= 'uniform.checked-core (:module module))
+         (contains? #{#{} #{:memory/allocate}} (:effects module))
+         (= #{} (:effects module)))
        (= #{} (:capabilities module))
        (= :safe (:safety module))
        (symbol? caller)

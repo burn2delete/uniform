@@ -5,8 +5,13 @@
   merely contain :digest-ref alongside another key remain ordinary semantic
   maps and are traversed normally."
   [value]
-  (and (map? value)
-       (= #{:digest-ref} (set (keys value)))))
+  (let [c (class value)]
+    (if (or (identical? clojure.lang.PersistentArrayMap c)
+            (identical? clojure.lang.PersistentHashMap c))
+      (and (= 1 (count value))
+           (contains? value :digest-ref))
+      (and (map? value)
+           (= #{:digest-ref} (set (keys value)))))))
 
 (defn p15-s23-c6c10-exact-digest-ref-ordinal!
   [source-path value request-count consumer-ordinal]
@@ -144,17 +149,39 @@
                 digest)
 
               (map? item)
-              (let [entries
-                    (mapv (fn [[key child]]
-                            [(resolve-value key) (resolve-value child)])
-                          item)
-                    keys (mapv first entries)]
+              (let [entries (transient [])
+                    keys (transient [])
+                    changed? (volatile! false)]
+                (doseq [[k child] item]
+                  (let [rk (resolve-value k)
+                        rc (resolve-value child)]
+                    (when-not (and (identical? k rk) (identical? child rc))
+                      (vreset! changed? true))
+                    (conj! keys rk)
+                    (conj! entries [rk rc])))
                 (p15-s23-c6c10-unique-resolved-values!
-                 source-path :collision-free-resolved-map-keys keys)
-                (p15-s23-c6c10-reuse-resolved-container item (into {} entries)))
+                 source-path :collision-free-resolved-map-keys (persistent! keys))
+                (if (and (not @changed?)
+                         (nil? (meta item))
+                         (or (identical? clojure.lang.PersistentArrayMap (class item))
+                             (identical? clojure.lang.PersistentHashMap (class item))))
+                  item
+                  (p15-s23-c6c10-reuse-resolved-container item (into {} (persistent! entries)))))
 
               (vector? item)
-              (p15-s23-c6c10-reuse-resolved-container item (mapv resolve-value item))
+              (let [rebuilt (transient [])
+                    changed? (volatile! false)]
+                (doseq [child item]
+                  (let [rc (resolve-value child)]
+                    (when-not (identical? child rc)
+                      (vreset! changed? true))
+                    (conj! rebuilt rc)))
+                (let [out (persistent! rebuilt)]
+                  (if (and (not @changed?)
+                           (nil? (meta item))
+                           (identical? clojure.lang.PersistentVector (class item)))
+                    item
+                    (p15-s23-c6c10-reuse-resolved-container item out))))
 
               (set? item)
               (let [items (mapv resolve-value item)]

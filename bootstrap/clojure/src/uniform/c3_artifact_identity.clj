@@ -203,7 +203,6 @@
     (cond->
      (-> artifact
          (dissoc :artifact-id)
-         (update :c2-reader-artifact c3-path-neutral-reader-artifact-view)
          (update :syntax-object-stream
                  #(mapv c3-path-neutral-syntax-object (or % [])))
          (update-in [:origin-chain-graph :nodes]
@@ -224,6 +223,8 @@
                                                        origin))
                                              (or origins []))))
                             (or nodes [])))))
+      (not boundary)
+      (update :c2-reader-artifact c3-path-neutral-reader-artifact-view)
       boundary
       (assoc :c2-reader-artifact (:reader-semantic-binding boundary)
              :uniform-syntax-boundary

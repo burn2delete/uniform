@@ -30,7 +30,7 @@
              reader-verify-resource-preparation
              reader-complete-resources
              reader-verify-resource-result])
-  (:effects #{})
+  (:effects #{:memory/allocate})
   (:capabilities #{})
   (:safety :safe)
   (:metadata {:bootstrap

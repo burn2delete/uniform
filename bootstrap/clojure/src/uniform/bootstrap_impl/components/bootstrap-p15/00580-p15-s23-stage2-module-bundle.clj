@@ -6,20 +6,28 @@
 
 (defn p15-s23-stage2-module-routes [caller callees]
   (let [bindings (into {} (map (juxt :binding-id identity) (get-in caller [:artifact :binding-table :bindings])))
+        ns-bindings-by-name (group-by :name (filter #(= :namespace (:binding-class %)) (vals bindings)))
+        syntax-by-id (group-by :syntax/id (:syntax caller))
         resolutions (into {} (map (juxt :syntax-id identity)
                                   (get-in caller [:artifact :uniform-resolution-boundary :resolved-analysis :resolution-table])))
-        refs (get-in caller [:request :references])]
+        refs (get-in caller [:request :references])
+        refs-by-span (group-by :source-span refs)
+        map-order-owners (into #{} (map ffirst) (:map-order caller))
+        callees (into {} (map (fn [[id callee]]
+                                [id (assoc callee :p15-s23-stage2-binding-by-id
+                                           (group-by :binding-id (get-in callee [:artifact :binding-table :bindings])))]))
+                      callees)]
     (vec
      (mapcat
       (fn [[name definition]]
         (let [owner (p15-s23-stage2-module-one!
-                     (filterv #(and (= :namespace (:binding-class %)) (= name (:name %))) (vals bindings)) :caller-function-binding)
+                     (vec (get ns-bindings-by-name name)) :caller-function-binding)
               syntax (p15-s23-stage2-module-one!
-                      (filterv #(= (:syntax/id %) (:definition-syntax-id owner)) (:syntax caller)) :caller-function-syntax)
-              owned (filterv #(= (:source-span %) (:span syntax)) refs)
+                      (vec (get syntax-by-id (:definition-syntax-id owner))) :caller-function-syntax)
+              owned (vec (get refs-by-span (:span syntax)))
               imported (filterv #(= :import (:binding-class (get bindings (:binding-id (get resolutions (:syntax-id %)))))) owned)
               sites (p15-s23-stage2-module-call-sites (assoc definition :source-path (:source-path caller) :p15-s23-stage2-map-order (:map-order caller)))
-              map-index (when (and (seq sites) (some (fn [[[owner _] _]] (= name owner)) (:map-order caller)))
+              map-index (when (and (seq sites) (contains? map-order-owners name))
                           (p15-s23-stage2-module-map-reference-index caller syntax definition))
               candidates (group-by :symbol imported)
               counters (atom {})]

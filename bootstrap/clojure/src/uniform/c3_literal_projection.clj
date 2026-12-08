@@ -99,93 +99,96 @@
 (defn c3-index-operations-current? [expected] (indexes/operations-current? *operations* expected))
 (definterposable c3-lossless-literal-descriptor
   [seed form-record c2-artifact integrity-report]
-  (let [integrity-report
-        (or integrity-report
-            (invoke :c3-c2-reader-integrity-report c2-artifact))
-        forms-by-id (c3-form-index c2-artifact)
-        tokens-by-id (c3-token-index c2-artifact)
-        root-form-id (:form-id form-record)
-        ratio-form
-        (case (:kind form-record)
-          :ratio form-record
-          :metadata-wrapper
-          (let [ratio-children
-                (filterv #(= :ratio (:kind %))
-                         (keep forms-by-id (:children form-record)))]
-            (when (= 1 (count ratio-children)) (first ratio-children)))
-          nil)
-        ratio-token (when ratio-form (tokens-by-id (:open-token ratio-form)))
-        descriptor (when ratio-token
-                     (c3-ratio-descriptor-from-raw (:raw ratio-token)))
-        literal-records
-        (filterv #(= (:form-id ratio-form) (:form-id %))
-                 (:literal-decoding-records c2-artifact))
-        deferred-records
-        (filterv #(= (:form-id ratio-form) (:form-id %))
-                 (get-in c2-artifact
-                         [:semantic-error-deferment-record
-                          :deferred-literal-records]))
-        wrapper? (= :metadata-wrapper (:kind form-record))
-        expected-seed-span (spans/expected-seed-span seed form-record c2-artifact)]
-    (when
-     (and (:authentic? integrity-report)
-          descriptor ratio-form ratio-token
-          (= root-form-id (:form-id seed))
-          (if (= :deferred (:semantic-validation descriptor))
-            (and (= descriptor (:form seed))
-                 (= descriptor (:value ratio-form) (:decoded ratio-token)))
-            (= (:form seed) (:value ratio-form) (:decoded ratio-token)))
-          (= :ratio (:kind ratio-form) (:kind ratio-token))
-          (= (:open-token ratio-form) (:close-token ratio-form)
-             (:token-id ratio-token))
-          (= (:raw ratio-form) (:raw ratio-token) (:lexeme ratio-token)
-             (:raw descriptor))
-          (= (:span ratio-form) (:span ratio-token))
-          (= 1 (count literal-records))
-          (= (if (= :deferred (:semantic-validation descriptor))
-               descriptor
-               (:form seed))
-             (:decoded (first literal-records)))
-          (= (:raw descriptor) (:raw (first literal-records)))
-          (= (:span ratio-form) (:span (first literal-records)))
-          (= {:numerator-spelling (:numerator-spelling descriptor)
-              :denominator-spelling (:denominator-spelling descriptor)
-              :exact? true}
-             (:facts (first literal-records)))
-          (if (= :deferred (:semantic-validation descriptor))
-            (and (= 1 (count deferred-records))
-                 (= descriptor (:value (first deferred-records)))
-                 (= (:raw descriptor) (:raw (first deferred-records)))
-                 (= (:span ratio-form) (:span (first deferred-records))))
-            (and (empty? deferred-records)
-                 (= (:form seed) (:decoded (first literal-records))
-                    (:value ratio-form) (:decoded ratio-token))))
-          (and expected-seed-span (= expected-seed-span (:span seed)))
-          (= (:raw form-record) (get-in seed [:reader-origin :raw-excerpt]))
-          (= (:kind form-record)
-             (get-in seed [:reader-origin :raw-form-kind]))
-          (if wrapper?
-            (and (= :metadata (:abbrev form-record)
-                    (get-in seed [:reader-origin :abbreviation]))
-                 (= (if (= :deferred (:semantic-validation descriptor))
-                      descriptor
-                      (:form seed))
-                    (:value form-record)
-                    (:expanded-form form-record)
-                    (get-in seed [:generated-origin 0 :expanded-form]))
-                 (= :metadata
-                    (get-in seed [:generated-origin 0 :reader-abbreviation]))
-                 (= (:surface-span form-record)
-                    (get-in seed [:generated-origin 0 :from]))
-                 (= (:form-id ratio-form)
-                    (get-in form-record [:generated-origin 0 :child-form-id])))
-            (and (= (if (= :deferred (:semantic-validation descriptor))
-                      descriptor
-                      (:form seed))
-                    (:value form-record))
-                 (nil? (:abbrev form-record))
-                 (empty? (:generated-origin seed)))))
-     descriptor)))
+  (when (or (= :ratio (:kind form-record))
+            (= :metadata-wrapper (:kind form-record)))
+    (let [integrity-report
+          (or integrity-report
+              (invoke :c3-c2-reader-integrity-report c2-artifact))
+          forms-by-id (c3-form-index c2-artifact)
+          tokens-by-id (c3-token-index c2-artifact)
+          root-form-id (:form-id form-record)
+          ratio-form
+          (case (:kind form-record)
+            :ratio form-record
+            :metadata-wrapper
+            (let [ratio-children
+                  (filterv #(= :ratio (:kind %))
+                           (keep forms-by-id (:children form-record)))]
+              (when (= 1 (count ratio-children)) (first ratio-children)))
+            nil)
+          ratio-token (when ratio-form (tokens-by-id (:open-token ratio-form)))
+          descriptor (when ratio-token
+                       (c3-ratio-descriptor-from-raw (:raw ratio-token)))]
+      (when (and (:authentic? integrity-report)
+                 descriptor ratio-form ratio-token
+                 (= root-form-id (:form-id seed)))
+        (let [literal-records
+              (filterv #(= (:form-id ratio-form) (:form-id %))
+                       (:literal-decoding-records c2-artifact))
+              deferred-records
+              (filterv #(= (:form-id ratio-form) (:form-id %))
+                       (get-in c2-artifact
+                               [:semantic-error-deferment-record
+                                :deferred-literal-records]))
+              wrapper? (= :metadata-wrapper (:kind form-record))
+              expected-seed-span (spans/expected-seed-span seed form-record c2-artifact)]
+          (when
+           (and
+            (if (= :deferred (:semantic-validation descriptor))
+              (and (= descriptor (:form seed))
+                   (= descriptor (:value ratio-form) (:decoded ratio-token)))
+              (= (:form seed) (:value ratio-form) (:decoded ratio-token)))
+            (= :ratio (:kind ratio-form) (:kind ratio-token))
+            (= (:open-token ratio-form) (:close-token ratio-form)
+               (:token-id ratio-token))
+            (= (:raw ratio-form) (:raw ratio-token) (:lexeme ratio-token)
+               (:raw descriptor))
+            (= (:span ratio-form) (:span ratio-token))
+            (= 1 (count literal-records))
+            (= (if (= :deferred (:semantic-validation descriptor))
+                 descriptor
+                 (:form seed))
+               (:decoded (first literal-records)))
+            (= (:raw descriptor) (:raw (first literal-records)))
+            (= (:span ratio-form) (:span (first literal-records)))
+            (= {:numerator-spelling (:numerator-spelling descriptor)
+                :denominator-spelling (:denominator-spelling descriptor)
+                :exact? true}
+               (:facts (first literal-records)))
+            (if (= :deferred (:semantic-validation descriptor))
+              (and (= 1 (count deferred-records))
+                   (= descriptor (:value (first deferred-records)))
+                   (= (:raw descriptor) (:raw (first deferred-records)))
+                   (= (:span ratio-form) (:span (first deferred-records))))
+              (and (empty? deferred-records)
+                   (= (:form seed) (:decoded (first literal-records))
+                      (:value ratio-form) (:decoded ratio-token))))
+            (and expected-seed-span (= expected-seed-span (:span seed)))
+            (= (:raw form-record) (get-in seed [:reader-origin :raw-excerpt]))
+            (= (:kind form-record)
+               (get-in seed [:reader-origin :raw-form-kind]))
+            (if wrapper?
+              (and (= :metadata (:abbrev form-record)
+                      (get-in seed [:reader-origin :abbreviation]))
+                   (= (if (= :deferred (:semantic-validation descriptor))
+                        descriptor
+                        (:form seed))
+                      (:value form-record)
+                      (:expanded-form form-record)
+                      (get-in seed [:generated-origin 0 :expanded-form]))
+                   (= :metadata
+                      (get-in seed [:generated-origin 0 :reader-abbreviation]))
+                   (= (:surface-span form-record)
+                      (get-in seed [:generated-origin 0 :from]))
+                   (= (:form-id ratio-form)
+                      (get-in form-record [:generated-origin 0 :child-form-id])))
+              (and (= (if (= :deferred (:semantic-validation descriptor))
+                        descriptor
+                        (:form seed))
+                      (:value form-record))
+                   (nil? (:abbrev form-record))
+                   (empty? (:generated-origin seed)))))
+           descriptor))))))
 
 (definterposable c3-tagged-literal-descriptor
   [seed form-record c2-artifact integrity-report]

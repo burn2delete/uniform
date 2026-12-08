@@ -11,7 +11,7 @@
    sh07-verify-core-resolved
    sh07-resolve-source-core-map-preimage
    sh07-verify-source-core-map])
- (:effects #{})
+ (:effects #{:memory/allocate})
  (:capabilities #{})
  (:safety :safe)
  (:metadata

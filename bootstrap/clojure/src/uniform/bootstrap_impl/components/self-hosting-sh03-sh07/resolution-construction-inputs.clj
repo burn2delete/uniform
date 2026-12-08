@@ -50,7 +50,7 @@
          :resolver (resolution-construction-binding-view (sh06-resolution-current-binding! source-path))
          :resolver-inputs (sh06-resolution-current-source-key)
          :envelope-source (resolution-construction-envelope-source source-path)}]
-    (when-not (= :passed (:status (p15-s23-trusted-carrier-validation dependencies :default-only)))
+    (when-not (= :passed (:status (p15-s23-trusted-carrier-validation dependencies :default-only :hosted-initializer)))
       (resolution-construction-fail! source-path :construction-dependency-carrier))
     dependencies))
 
@@ -225,6 +225,46 @@
          #'resolution-construction-observe #'resolution-construction-roots
          #'resolution-construction-check!]))
 
+(defn- resolution-construction-exact-equal?
+  [a b]
+  (if (identical? a b)
+    true
+    (if (or (nil? a) (nil? b))
+      false
+      (let [ca (class a)]
+        (when (identical? ca (class b))
+          (when (or (not (instance? clojure.lang.IObj a))
+                    (resolution-construction-exact-equal?
+                     (.meta ^clojure.lang.IObj a)
+                     (.meta ^clojure.lang.IObj b)))
+            (cond
+              (map? a)
+              (and (= (count a) (count b))
+                   (every? (fn [[k v]]
+                             (when-let [e (find b k)]
+                               (and (resolution-construction-exact-equal? k (key e))
+                                    (resolution-construction-exact-equal? v (val e)))))
+                           a))
+              (vector? a)
+              (and (= (count a) (count b))
+                   (every? true? (map resolution-construction-exact-equal? a b)))
+              (set? a)
+              (and (= (count a) (count b))
+                   (every? (fn [x]
+                             (let [hit (get b x ::missing)]
+                               (and (not= ::missing hit)
+                                    (resolution-construction-exact-equal? x hit))))
+                           a))
+              (seq? a)
+              (loop [sa (seq a) sb (seq b)]
+                (cond
+                  (and (nil? sa) (nil? sb)) true
+                  (or (nil? sa) (nil? sb)) false
+                  (resolution-construction-exact-equal? (first sa) (first sb))
+                  (recur (next sa) (next sb))
+                  :else false))
+              :else (= a b))))))))
+
 (defn- resolution-construction-check!
   [source-path parent environment roots before]
   (when-not (and (every? (fn [[v value]] (identical? value (var-get v))) roots)
@@ -235,7 +275,7 @@
           ;; This rule is trusted only AFTER the unchanged full parent gate.
           rule (get-in parent [:uniform-macro-boundary :authenticated-envelope :source-rule])
           observed (:envelope-source before)]
-      (when-not (and (= before after)
+      (when-not (and (resolution-construction-exact-equal? before after)
                      (= (:byte-count observed) (:source-byte-count rule))
                      (= (:bytes-hash observed) (:source-content-hash rule))
                      (every? (fn [[v value]] (identical? value (var-get v))) roots)

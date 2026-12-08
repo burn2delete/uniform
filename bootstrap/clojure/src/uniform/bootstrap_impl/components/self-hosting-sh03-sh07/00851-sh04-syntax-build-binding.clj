@@ -48,11 +48,9 @@
  (get-in invocation [:syntax-source-selection :source-path]))
 
 (defn-
- sh04-development-syntax-data!
- [request-source source]
- (let [forms (binding [*read-eval* false]
-               (vec (read-forms (:source-path source) (:source-text source))))
-       expected {'c3-syntax-object-contract sh04-development-syntax-contract
+ sh04-development-syntax-data-from-forms!
+ [request-source forms]
+ (let [expected {'c3-syntax-object-contract sh04-development-syntax-contract
                  'c3-syntax-diagnostic-catalog sh04-development-syntax-diagnostics}]
    (into {}
          (for [[name value] expected]
@@ -74,6 +72,13 @@
              [name actual])))))
 
 (defn-
+ sh04-development-syntax-data!
+ [request-source source]
+ (let [forms (binding [*read-eval* false]
+               (vec (read-forms (:source-path source) (:source-text source))))]
+   (sh04-development-syntax-data-from-forms! request-source forms)))
+
+(defn-
  sh04-development-syntax-interface!
  [request-source plan public-data identities]
  (let [exports (get-in plan [:module :exports])
@@ -83,9 +88,10 @@
     (and (= :uniform/stage2-compiler-artifact-plan (:kind plan))
          (true? (:compiler-artifact-plan? plan))
          (= {:module 'uniform.bootstrap.syntax :profile :meta :target :jvm
-             :effects #{} :capabilities #{} :safety :safe}
+             :capabilities #{} :safety :safe}
             (select-keys (:module plan)
-                         [:module :profile :target :effects :capabilities :safety]))
+                         [:module :profile :target :capabilities :safety]))
+         (contains? #{#{} #{:memory/allocate}} (get-in plan [:module :effects]))
          (= :passed (:status (p15-s23-trusted-carrier-validation
                               exports :default-only)))
          (= required (set exports))

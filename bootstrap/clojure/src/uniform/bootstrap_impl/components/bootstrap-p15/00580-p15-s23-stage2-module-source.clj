@@ -47,14 +47,16 @@
 
 (defn p15-s23-stage2-module-declarations! [source forms]
   (let [bindings (get-in source [:artifact :binding-table :bindings])
+        ns-bindings-by-name (group-by :name (filter #(= :namespace (:binding-class %)) bindings))
+        syntax-by-id (group-by :syntax/id (:syntax source))
         module (:module source)]
     (doseq [form forms]
       (let [name (second form)
             binding (p15-s23-stage2-module-one!
-                     (filterv #(and (= :namespace (:binding-class %)) (= name (:name %))) bindings)
+                     (vec (get ns-bindings-by-name name))
                      :unique-declaration-binding)
             syntax (p15-s23-stage2-module-one!
-                    (filterv #(= (:syntax/id %) (:definition-syntax-id binding)) (:syntax source))
+                    (vec (get syntax-by-id (:definition-syntax-id binding)))
                     :declaration-syntax)]
         (when-not (and (= form (:form syntax))
                        (= (if (contains? (:functions source) name) :function :var) (:kind binding))
@@ -136,11 +138,12 @@
                                       {:symbol (:symbol reference) :binding-id (:binding-id binding)}))))))
 
 (defn p15-s23-stage2-module-exports [source]
-  (let [artifact (:artifact source) module (:module source)]
+  (let [artifact (:artifact source) module (:module source)
+        ns-bindings-by-name (group-by :name (filter #(= :namespace (:binding-class %))
+                                                    (get-in artifact [:binding-table :bindings])))]
     (mapv (fn [name]
             (let [binding (p15-s23-stage2-module-one!
-                           (filterv #(and (= :namespace (:binding-class %)) (= name (:name %)))
-                                    (get-in artifact [:binding-table :bindings])) :unique-export-binding)]
+                           (vec (get ns-bindings-by-name name)) :unique-export-binding)]
               (when-not (and (= :public (:visibility binding))
                              (case (:kind binding)
                                :function (contains? (:functions source) name)
@@ -188,8 +191,11 @@
 (defn p15-s23-stage2-module-origin! [caller binding callee]
   (let [origin (:semantic-span binding)
         original (p15-s23-stage2-module-one!
-                   (filterv #(= (:binding-id %) (:origin-binding-id origin))
-                            (get-in callee [:artifact :binding-table :bindings])) :original-binding)
+                   (if-let [by-id (:p15-s23-stage2-binding-by-id callee)]
+                     (vec (get by-id (:origin-binding-id origin)))
+                     (filterv #(= (:binding-id %) (:origin-binding-id origin))
+                              (get-in callee [:artifact :binding-table :bindings])))
+                   :original-binding)
         module (:module callee)]
     (when-not (and (= :import (:binding-class binding))
                    (= (:module-id callee) (:ordinary-module-artifact-id origin) (:definition-artifact-id binding))

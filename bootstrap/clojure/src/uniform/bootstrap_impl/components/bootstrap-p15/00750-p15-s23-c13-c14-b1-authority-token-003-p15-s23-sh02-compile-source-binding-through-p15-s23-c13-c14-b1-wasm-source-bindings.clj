@@ -41,10 +41,13 @@
           (= p15-s23-sh02-expected-functions-semantic-hash functions-hash)
           (= p15-s23-sh02-expected-builder-semantic-hash builder-hash)
                    (= p15-s23-sh02-expected-verifier-semantic-hash verifier-hash)))
-          (= [:uniform/stage2-compiler-artifact-plan :meta :jvm #{} #{} :safe]
+          (= [:uniform/stage2-compiler-artifact-plan :meta :jvm #{} :safe]
              [(:kind plan) (get-in plan [:module :profile]) (get-in plan [:module :target])
-              (get-in plan [:module :effects]) (get-in plan [:module :capabilities])
+              (get-in plan [:module :capabilities])
               (get-in plan [:module :safety])])
+          (if development-current?
+            (contains? #{#{} #{:memory/allocate}} (get-in plan [:module :effects]))
+            (= #{} (get-in plan [:module :effects])))
           (= p15-s23-sh02-required-functions
              (select-keys complete-shapes
                           (keys p15-s23-sh02-required-functions))))

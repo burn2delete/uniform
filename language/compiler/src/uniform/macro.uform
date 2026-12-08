@@ -7,7 +7,7 @@
              sh05-expand-macro-template
              sh05-verify-macro-template
              sh05-verify-macro-resolved])
-  (:effects #{})
+  (:effects #{:memory/allocate})
   (:capabilities #{})
   (:safety :safe)
   (:metadata {:bootstrap

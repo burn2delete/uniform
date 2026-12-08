@@ -18,6 +18,11 @@
   (is (= {:mode :observe :components [:authenticated-envelope] :cache-dir "/tmp/probe-cache"}
          (probe/parse-arguments ["--cache-dir" "/tmp/probe-cache"
                                  "--component" "authenticated-envelope"])))
+  (is (= {:mode :observe :components [:authenticated-envelope] :through :effects}
+         (probe/parse-arguments ["--through" "effects"
+                                 "--component" "authenticated-envelope"])))
+  (is (= {:mode :observe :components nil :through :mir}
+         (probe/parse-arguments ["--through" ":mir"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
                         (probe/parse-arguments ["--component"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a component id"
@@ -26,6 +31,10 @@
                         (probe/parse-arguments ["--cache-dir"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"requires a directory path"
                         (probe/parse-arguments ["--cache-dir" "   "])))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--through requires one of"
+                        (probe/parse-arguments ["--through" "bogus"])))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"--through requires one of"
+                        (probe/parse-arguments ["--through"])))
   (is (thrown-with-msg? clojure.lang.ExceptionInfo #"accepts only"
                         (probe/parse-arguments ["--unknown-flag"]))))
 

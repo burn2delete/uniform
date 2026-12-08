@@ -96,21 +96,26 @@
                       (doseq [[slot item child] (map vector (range) items value)]
                         (walk item child function (conj path slot))))
                   (seq items) (fail :map-source-atomic-children record))))]
-      (doseq [[name definition] (:functions source)]
-        (let [syntaxes (filterv #(and (seq? (:form %)) (= 'def (first (:form %))) (= name (second (:form %)))) (:syntax source))
-              syntax (first syntaxes) record (unwrap (get index (get-in syntax [:source :form-id])))
-              items (children record) original (:value record)
-              expected (list 'def name (apply list 'fn (:params definition) (:body definition)))
-              trace (filterv #(and (= 'defn (:macro %)) (= (:syntax/id syntax) (:output-syntax-id %)))
-                             (get-in source [:artifact :sh05-macro-artifact :macro-expansion-trace]))]
-          (when-not (and (= 1 (count syntaxes) (count trace)) (= :list (:kind record))
-                         (seq? original) (= 'defn (first original)) (= name (second original))
-                         (= (:params definition) (nth original 2 nil))
-                         (= (vec (drop 3 original)) (:body definition)) (= expected (:form syntax))
-                         (= (count items) (+ 3 (count (:body definition)))))
-            (fail :map-source-defn-transfer record))
-          (doseq [[slot item value] (map vector (range) (drop 3 items) (:body definition))]
-            (walk item value name [slot])))))
+      (let [def-syntaxes-by-name (group-by #(second (:form %))
+                                           (filter #(and (seq? (:form %)) (= 'def (first (:form %))))
+                                                   (:syntax source)))
+            defn-traces-by-output-id (group-by :output-syntax-id
+                                               (filter #(= 'defn (:macro %))
+                                                       (get-in source [:artifact :sh05-macro-artifact :macro-expansion-trace])))]
+        (doseq [[name definition] (:functions source)]
+          (let [syntaxes (vec (get def-syntaxes-by-name name))
+                syntax (first syntaxes) record (unwrap (get index (get-in syntax [:source :form-id])))
+                items (children record) original (:value record)
+                expected (list 'def name (apply list 'fn (:params definition) (:body definition)))
+                trace (vec (get defn-traces-by-output-id (:syntax/id syntax)))]
+            (when-not (and (= 1 (count syntaxes) (count trace)) (= :list (:kind record))
+                           (seq? original) (= 'defn (first original)) (= name (second original))
+                           (= (:params definition) (nth original 2 nil))
+                           (= (vec (drop 3 original)) (:body definition)) (= expected (:form syntax))
+                           (= (count items) (+ 3 (count (:body definition)))))
+              (fail :map-source-defn-transfer record))
+            (doseq [[slot item value] (map vector (range) (drop 3 items) (:body definition))]
+              (walk item value name [slot]))))))
     @orders))
 
 (defn p15-s23-stage2-module-map-entries [module form path]

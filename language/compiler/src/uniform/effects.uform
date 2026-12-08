@@ -476,6 +476,90 @@
         (if (= nil result) (recur (rest remaining) (first remaining)) nil)
         (recur (rest remaining) result)))))
 
+(defn body-by-index [records field]
+  (if (vector? records)
+    (loop [remaining records result {}]
+      (if (= 0 (count remaining)) result
+        (let [record (first remaining) id (get record field)]
+          (recur (rest remaining)
+            (if (contains? result id) (assoc result id :sh09/ambiguous) (assoc result id record))))))
+    {}))
+
+(defn body-group-by [records field]
+  (if (vector? records)
+    (loop [remaining records result {}]
+      (if (= 0 (count remaining)) result
+        (let [record (first remaining) key (get record field)
+              bucket (get result key [])]
+          (recur (rest remaining) (assoc result key (conj bucket record))))))
+    {}))
+
+(defn body-ledger-rule-lhs-index [ledger-by-rule]
+  (loop [remaining (keys ledger-by-rule) out {}]
+    (if (= 0 (count remaining)) out
+      (let [rule (first remaining)]
+        (recur (rest remaining) (assoc out rule (body-group-by (get ledger-by-rule rule) :lhs)))))))
+
+(defn body-loop-body-ids-table [transfers targets nodes]
+  (if (if (vector? transfers) (if (map? targets) (map? nodes) false) false)
+    (loop [remaining transfers out {}]
+      (if (= 0 (count remaining)) out
+        (let [transfer (first remaining)
+              id (get transfer :recur-core-node-id)
+              node (get nodes id)
+              target (get targets (get (get node :attributes) :target-id))
+              owner (get nodes (get target :owner-core-node-id))
+              ids (loop [indexes (if (= :function (get target :target-kind)) [0]
+                                   (get (get owner :attributes) :body-child-indexes))
+                         acc []]
+                    (if (= 0 (count indexes)) acc
+                      (recur (rest indexes) (conj acc (get (get owner :children) (first indexes))))))]
+          (recur (rest remaining) (assoc out id ids)))))
+    {}))
+
+(defn body-build-sh09-indexes [core facts]
+  (let [nodes (body-index (get core :nodes) :node-id)
+        targets (body-index (get core :recur-targets) :target-id)
+        ledger-by-rule (body-group-by (get facts :constraint-ledger) :producer-rule)]
+    {:nodes-by-id nodes
+     :defs-by-binding-id (body-by-index (get core :definitions) :binding-id)
+     :calls-by-id (body-index (get core :calls) :core-node-id)
+     :edges-by-id (body-index (get core :call-edges) :call-core-node-id)
+     :functions-by-id (body-index (get facts :function-type-table) :function-id)
+     :records-by-fn-id (body-index (get core :function-records) :function-syntax-id)
+     :targets-by-id targets
+     :transfers-by-recur-id (body-index (get core :recur-transfers) :recur-core-node-id)
+     :loop-body-ids-by-recur-id (body-loop-body-ids-table (get core :recur-transfers) targets nodes)
+     :call-fact-by-id (body-by-index (get facts :call-type-facts) :call-core-node-id)
+     :ledger-by-rule ledger-by-rule
+     :ledger-by-rule-lhs (body-ledger-rule-lhs-index ledger-by-rule)}))
+
+(defn body-ledger-rule-rows [facts rule]
+  (let [idx (get facts :sh09-indexes)]
+    (if (map? idx)
+      (get (get idx :ledger-by-rule) rule [])
+      (loop [remaining (get facts :constraint-ledger) out []]
+        (if (= 0 (count remaining)) out
+          (recur (rest remaining) (if (= rule (get (first remaining) :producer-rule)) (conj out (first remaining)) out)))))))
+
+(defn body-ledger-rows [facts rule lhs]
+  (let [idx (get facts :sh09-indexes)]
+    (if (map? idx)
+      (get (get (get idx :ledger-by-rule-lhs) rule {}) lhs [])
+      (loop [remaining (get facts :constraint-ledger) out []]
+        (if (= 0 (count remaining)) out
+          (let [row (first remaining)]
+            (recur (rest remaining)
+              (if (if (= rule (get row :producer-rule)) (= lhs (get row :lhs)) false)
+                (conj out row) out))))))))
+
+(defn body-call-fact [facts id]
+  (let [idx (get facts :sh09-indexes)]
+    (if (map? idx)
+      (let [v (get (get idx :call-fact-by-id) id)]
+        (if (= :sh09/ambiguous v) nil v))
+      (body-by (get facts :call-type-facts) :call-core-node-id id))))
+
 (defn body-error [typed reason node]
   {:artifact :uniform/sh09-authenticated-effected-core-template :schema-version 1 :status :rejected
    :scope :local-first-order-body-effects-with-thrown-effects-pending
@@ -513,12 +597,19 @@
 (defn body-ds? [facts]
   (= :uniform/sh08-declared-self-value-proof-v1 (get (get facts :recursive-proof) :domain)))
 
+(defn body-dm? [facts]
+  (= :uniform/sh08-declared-recursive-sccs-proof-v1 (get (get facts :recursive-proof) :domain)))
+
 (defn body-ds-type? [type]
   (if (body-hl-type? type) true
     (contains? #{:uniform.type/i8 :uniform.type/i16 :uniform.type/i32 :uniform.type/i64
                 :uniform.type/u8 :uniform.type/u16 :uniform.type/u32 :uniform.type/u64
                 :uniform.type/f32 :uniform.type/f64 :uniform.type/bool :uniform.type/string
                 :uniform.type/symbol :uniform.type/keyword :uniform.type/ratio} type)))
+
+(defn body-dm-type? [type]
+  (if (body-ds-type? type) true
+    (contains? #{:uniform.type/compiler-datum :uniform.type/map :uniform.type/list} type)))
 
 (defn body-ss-type? [type]
   ; Closed inferred carrier v1: String members, no extent or presence fact.
@@ -551,14 +642,20 @@
     (if (keyword? type) (body-ds-type? type) false)))
 
 (defn body-ds-call-facts [facts]
-  (let [proof (get facts :recursive-proof) incoming (set (get proof :incoming-call-node-ids))]
+  (let [proof (get facts :recursive-proof)
+        incoming (set (get proof :incoming-call-node-ids))
+        dm? (body-dm? facts)
+        internal (if dm? (set (get proof :internal-call-node-ids)) #{})]
     (loop [remaining (get facts :call-type-facts) out []]
       (if (= 0 (count remaining)) out
         (let [fact (first remaining) id (get fact :call-core-node-id)]
           (recur (rest remaining)
             (if (contains? incoming id)
-              (conj out (assoc fact :role (if (= id (get proof :self-call-core-node-id)) :self-recursive-call
-                                          (if (body-is? facts) :incoming-private-entry-call :incoming-declared-call))))
+              (conj out (assoc fact :role
+                          (if dm?
+                            (if (contains? internal id) :recursive-scc-internal-call :incoming-declared-call)
+                            (if (= id (get proof :self-call-core-node-id)) :self-recursive-call
+                              (if (body-is? facts) :incoming-private-entry-call :incoming-declared-call)))))
               out)))))))
 
 (defn body-ds-proof-valid? [core facts]
@@ -625,6 +722,139 @@
                     (recur (rest remaining)
                       (if (= id (get (first remaining) :caller-function-syntax-id) (get (first remaining) :callee-function-syntax-id))
                         (+ count 1) count))))) ])) false)))
+
+(defn body-dm-proof-valid? [core facts]
+  (let [proof (get facts :recursive-proof)
+        components (get core :recursion-components)
+        calls (get core :calls)
+        edges (get core :call-edges)]
+    (if (if (vector? components)
+          (if (> (count components) 0)
+            (if (vector? calls) (if (vector? edges) (= (count calls) (count edges)) false) false)
+            false)
+          false)
+      (let [component-scan
+            (loop [remaining components id-list [] internal-ordinals #{}]
+              (if (= 0 (count remaining))
+                {:status :accepted :scc-id-list id-list :internal-ordinals internal-ordinals}
+                (let [component (first remaining)
+                      ids (get component :function-syntax-ids)
+                      ordinals (get component :internal-call-edge-ordinals)]
+                  (if (if (map? component)
+                        (if (contains? #{:self-recursive :mutually-recursive} (get component :kind))
+                          (if (if (vector? ids) (> (count ids) 0) false)
+                            (if (vector? ordinals) (> (count ordinals) 0) false)
+                            false)
+                          false)
+                        false)
+                    (recur
+                     (rest remaining)
+                     (loop [r ids out id-list]
+                       (if (= 0 (count r)) out (recur (rest r) (conj out (first r)))))
+                     (loop [r ordinals out internal-ordinals]
+                       (if (= 0 (count r)) out (recur (rest r) (conj out (first r))))))
+                    {:status :rejected}))))]
+        (if (= :accepted (get component-scan :status))
+          (let [scc-id-list (get component-scan :scc-id-list)
+                scc-id-set (set scc-id-list)
+                internal-ordinals (get component-scan :internal-ordinals)
+                records (body-index (get core :function-records) :function-syntax-id)
+                definitions (body-index (get core :definitions) :binding-id)
+                functions (body-index (get facts :function-type-table) :function-id)
+                member-scan
+                (loop [remaining scc-id-list members [] record-by-id {}]
+                  (if (= 0 (count remaining))
+                    {:status :accepted :members members :record-by-id record-by-id}
+                    (let [id (first remaining)
+                          record (get records id)
+                          function (get functions id)
+                          definition (if (map? record) (get definitions (get record :definition-binding-id)) nil)
+                          signature (if (map? record) (get record :signature) nil)
+                          declarations (if (map? signature) (get signature :parameters) nil)
+                          ret (if (map? signature) (get signature :return) nil)
+                          arity (if (map? record) (get record :fixed-arity) nil)
+                          params
+                          (if (body-all?
+                               [(map? record) (map? definition) (map? function)
+                                (= :named-top-level (get record :definition-kind))
+                                (if (integer? arity) (>= arity 0) false)
+                                (map? signature) (vector? declarations)
+                                (= arity (count declarations) (count (get record :parameter-binding-ids)))
+                                (map? ret) (body-dm-type? (get ret :type-id))
+                                (= (get function :return) (get ret :type-id))
+                                (= [:pending-sh09] (get function :thrown-error-effects))])
+                            (loop [decls declarations fn-params (get function :parameters) types []]
+                              (if (= 0 (count decls))
+                                {:status (if (= 0 (count fn-params)) :accepted :rejected) :parameter-types types}
+                                (let [decl (first decls)
+                                      tid (if (map? decl) (get decl :type-id) nil)
+                                      ft-param (first fn-params)]
+                                  (if (if (body-dm-type? tid)
+                                        (if (map? ft-param) (= tid (get ft-param :type)) false)
+                                        false)
+                                    (recur (rest decls) (rest fn-params) (conj types tid))
+                                    {:status :rejected}))))
+                            {:status :rejected})]
+                      (if (= :accepted (get params :status))
+                        (recur
+                         (rest remaining)
+                         (conj members
+                               {:function-syntax-id id
+                                :function-core-node-id (get record :function-core-node-id)
+                                :definition-binding-id (get record :definition-binding-id)
+                                :definition-syntax-id (get definition :syntax-id)
+                                :body-core-node-id (get record :body-core-node-id)
+                                :parameter-binding-ids (get record :parameter-binding-ids)
+                                :parameter-types (get params :parameter-types)
+                                :declared-return-type (get ret :type-id)
+                                :signature signature})
+                         (assoc record-by-id id record))
+                        {:status :rejected}))))]
+            (if (= :accepted (get member-scan :status))
+              (let [record-by-id (get member-scan :record-by-id)
+                    edge-scan
+                    (loop [remaining edges index 0 incoming-calls [] internal-calls []]
+                      (if (= 0 (count remaining))
+                        {:status :accepted :incoming-call-node-ids incoming-calls :internal-call-node-ids internal-calls}
+                        (let [edge (first remaining)
+                              call (get calls index)
+                              callee-id (get edge :callee-function-syntax-id)]
+                          (if (contains? scc-id-set callee-id)
+                            (let [callee-record (get record-by-id callee-id)
+                                  edge-ok?
+                                  (body-all?
+                                   [(= index (get edge :ordinal))
+                                    (= :local-function (get edge :classification))
+                                    (= (get edge :call-core-node-id) (get call :core-node-id))
+                                    (= (get callee-record :function-core-node-id) (get edge :callee-function-core-node-id))
+                                    (= (get callee-record :definition-binding-id)
+                                       (get edge :callee-binding-id)
+                                       (get call :operator-binding-id))
+                                    (= (get callee-record :fixed-arity) (count (get call :argument-node-ids)))])
+                                  call-id (get edge :call-core-node-id)]
+                              (if edge-ok?
+                                (recur
+                                 (rest remaining)
+                                 (+ index 1)
+                                 (conj incoming-calls call-id)
+                                 (if (contains? internal-ordinals index)
+                                   (conj internal-calls call-id)
+                                   internal-calls))
+                                {:status :rejected}))
+                            (recur (rest remaining) (+ index 1) incoming-calls internal-calls)))))]
+                (if (= :accepted (get edge-scan :status))
+                  (let [expected {:domain :uniform/sh08-declared-recursive-sccs-proof-v1
+                                  :components components
+                                  :members (get member-scan :members)
+                                  :internal-call-node-ids (get edge-scan :internal-call-node-ids)
+                                  :incoming-call-node-ids (get edge-scan :incoming-call-node-ids)
+                                  :value-check :complete-bodies-and-all-incoming-arguments
+                                  :effect-error-status :pending-sh09-recursive-body}]
+                    (= expected proof))
+                  false))
+              false))
+          false))
+      false)))
 
 (defn body-ds-captures-valid? [core facts bindings]
   (let [proof (get facts :recursive-proof) id (get proof :function-syntax-id)
@@ -1281,7 +1511,7 @@
     (get (get facts :recursive-proof) :domain)))
 
 (defn body-rv? [facts]
-  (if (body-ds? facts) true (body-is? facts)))
+  (if (body-ds? facts) true (if (body-is? facts) true (body-dm? facts))))
 
 (defn body-is-proof-valid? [core facts]
   (let [proof (get facts :recursive-proof)
@@ -1458,6 +1688,7 @@
 
 (defn body-recursive? [typed]
   (if (contains? #{:private-inferred-monomorphic-named-self-value :declared-monomorphic-named-self-value
+                   :declared-recursive-sccs-value
                    :bounded-named-self-recursive-positive-fixed-arity-positional-literal-base} (get typed :scope))
     true (if (body-imported? typed) (contains? typed :recursive-proof) false)))
 
@@ -1479,8 +1710,9 @@
                (assoc base :domain (if (body-is? typed)
                                   (if (= :uniform/sh08-indexed-private-self-value-proof-v1 (get (get typed :recursive-proof) :domain))
                                     :uniform/sh08-indexed-private-self-value-typed-core-v1 :uniform/sh08-private-self-value-typed-core-v1)
-                                    (if (body-ds? typed) :uniform/sh08-declared-self-value-typed-core-v1
-                                      :uniform/sh08-recursive-function-typed-core-v1)) :recursive-proof (get typed :recursive-proof)) base)]
+                                    (if (body-dm? typed) :uniform/sh08-declared-recursive-sccs-typed-core-v1
+                                      (if (body-ds? typed) :uniform/sh08-declared-self-value-typed-core-v1
+                                        :uniform/sh08-recursive-function-typed-core-v1))) :recursive-proof (get typed :recursive-proof)) base)]
     (if (body-imported? typed)
       (assoc base :domain :uniform/sh08-direct-imported-function-types-v1
                   :module-type-producers (get typed :module-type-producers)
@@ -1526,6 +1758,13 @@
      :recursive-effects-and-errors-pending-sh09 :recursive-call-facts :recursive-constraint-ledger
      :canonical-complete-function-signatures :source-syntax-origin-generated-origin-links-preserved
      :path-neutral-identity-input]
+  (if (if (= false (body-imported? typed)) (body-dm? typed) false)
+    [:coherent-b47-function-records :coherent-b47-call-edges :coherent-b47-recursion-components
+     :coherent-b47-lexical-bindings :complete-declared-recursive-scc-signatures
+     :complete-body-and-all-incoming-argument-value-checks
+     :recursive-effects-and-errors-pending-sh09 :recursive-call-facts :recursive-constraint-ledger
+     :canonical-complete-function-signatures :source-syntax-origin-generated-origin-links-preserved
+     :path-neutral-identity-input]
   (if (body-imported? typed)
     [:fresh-authenticated-module-type-producers :exact-original-upstream-projected-definition-function-join
      :complete-immutable-imported-signatures :imported-operator-and-call-types :local-inference-remains-separate
@@ -1544,7 +1783,7 @@
     [:coherent-b47-function-records :coherent-b47-call-edges :coherent-b47-recursion-components
      :coherent-b47-lexical-bindings :fixed-arity-first-order-inference :local-binding-facts
      :call-type-facts :constraint-ledger :source-syntax-origin-generated-origin-links-preserved
-     :path-neutral-identity-input :recursive-inference-rejected-without-annotation]))))))
+     :path-neutral-identity-input :recursive-inference-rejected-without-annotation])))))))
 
 (defn body-import-tables-valid? [typed]
   (loop [tables [(get typed :module-type-producers) (get typed :imported-function-types)]]
@@ -1563,7 +1802,8 @@
            (= 3 (get typed :schema-version)) (= :accepted (get typed :status))
            (contains? #{:first-order-fixed-arity-functions-locals-calls :direct-imported-functions-types-only
                         :bounded-named-self-recursive-positive-fixed-arity-positional-literal-base
-                        :declared-monomorphic-named-self-value :private-inferred-monomorphic-named-self-value
+                        :declared-monomorphic-named-self-value :declared-recursive-sccs-value
+                        :private-inferred-monomorphic-named-self-value
                         :capture-free-higher-order-fixed-arity-one-hop} (get typed :scope))
            (= :host-resolved-b47-verification-boundary (get typed :authentication-status))
            (= [] (get typed :diagnostics))
@@ -1588,11 +1828,16 @@
         (body-caller-request-valid? (body-path binding [:digest-resolution :preimage :request]) typed) false) false) false) false) false) false))
 
 (defn body-reachable [roots nodes]
-  (loop [pending roots seen #{}]
-    (if (= 0 (count pending)) seen
-      (let [id (first pending) node (get nodes id)]
-        (if (contains? seen id) (recur (rest pending) seen)
-          (if (map? node) (recur (body-add (get node :children) (vec (rest pending))) (conj seen id)) nil))))))
+  (loop [queue (vec roots) idx 0 seen #{}]
+    (if (= idx (count queue)) seen
+      (let [id (get queue idx) node (get nodes id)]
+        (if (contains? seen id) (recur queue (+ idx 1) seen)
+          (if (map? node)
+            (recur (loop [cs (get node :children) q queue]
+                     (if (= 0 (count cs)) q (recur (rest cs) (conj q (first cs)))))
+                   (+ idx 1)
+                   (conj seen id))
+            nil))))))
 
 (defn body-node-shapes? [nodes]
   (loop [remaining nodes]
@@ -1959,6 +2204,7 @@
 
 (defn body-recursive-proof-valid? [core facts]
   (if (body-is? facts) (body-is-proof-valid? core facts)
+  (if (body-dm? facts) (body-dm-proof-valid? core facts)
   (if (body-ds? facts) (body-ds-proof-valid? core facts)
   (let [proof (get facts :recursive-proof) components (get core :recursion-components)]
     (if (body-recursive-input-shapes? core facts)
@@ -2035,7 +2281,7 @@
                    (if (if (= id (get (get node :evaluation) :owner-function-syntax-id))
                          (if (= :reference (get node :core-form))
                            (contains? (conj (set (get record :parameter-binding-ids)) (get record :definition-binding-id)) binding) true) true)
-              (recur (rest remaining)) false))))]) false)) false)))))
+              (recur (rest remaining)) false))))]) false)) false))))))
 
 ; C6 semantic identity replaces the authenticated SH06 occurrence id with its
 ; existing semantic projection id. All other throw fields remain exact.
@@ -2079,22 +2325,29 @@
                       (body-maps? records) (body-maps? edges) (body-maps? calls)
                       (body-maps? locals) (body-maps? (get core :definitions))
                       (body-maps? (get core :match-branch-records))])
+      (let [node-index (body-index nodes :node-id)
+            fn-index (body-index functions :function-id)
+            rec-fn-index (body-index records :function-syntax-id)
+            rec-node-index (body-index records :function-core-node-id)
+            call-index (body-index calls :core-node-id)
+            edge-index (body-index edges :call-core-node-id)
+            call-fact-index (body-index (get typed :call-type-facts) :call-core-node-id)]
       (body-all?
         [(> (count nodes) 0)
-         (= (count nodes) (count (body-index nodes :node-id)) (count (get typed :type-table)))
-         (= (set (keys (body-index nodes :node-id))) (set (keys (get typed :type-table))))
-         (= (count records) (count functions) (count (body-index functions :function-id)))
-         (= (count records) (count (body-index records :function-syntax-id))
-            (count (body-index records :function-core-node-id)))
-         (= (set (keys (body-index records :function-syntax-id))) (set (keys (body-index functions :function-id))))
+         (= (count nodes) (count node-index) (count (get typed :type-table)))
+         (= (set (keys node-index)) (set (keys (get typed :type-table))))
+         (= (count records) (count functions) (count fn-index))
+         (= (count records) (count rec-fn-index)
+            (count rec-node-index))
+         (= (set (keys rec-fn-index)) (set (keys fn-index)))
          (= (set (keys (body-index (body-select nodes :core-form :fn) :node-id)))
-            (set (keys (body-index records :function-core-node-id))))
+            (set (keys rec-node-index)))
          (= (count (get core :root-core-node-ids)) (count (set (get core :root-core-node-ids))))
-         (= (set (keys (body-index nodes :node-id)))
-            (body-reachable (get core :root-core-node-ids) (body-index nodes :node-id)))
+         (= (set (keys node-index))
+            (body-reachable (get core :root-core-node-ids) node-index))
          (= (count calls) (count edges) (count (get typed :call-type-facts))
-            (count (body-index calls :core-node-id)) (count (body-index edges :call-core-node-id))
-            (count (body-index (get typed :call-type-facts) :call-core-node-id)))
+            (count call-index) (count edge-index)
+            (count call-fact-index))
          (if (contains? typed :recursive-proof) (body-recursive-proof-valid? core typed)
            (= [] (get core :recursion-components)))
          (= (body-project typed [:function-records :call-edges :recursion-components :lexical-bindings])
@@ -2111,11 +2364,33 @@
          (= (get (get core :identity-preimage) :match-branch-records) (get core :match-branch-records))
          (= (get (get core :identity-preimage) :match-decision-skeletons) (get core :match-decision-skeletons))
          (= (get (get core :identity-preimage) :match-pattern-records) (get core :match-pattern-records))
-         (= (get core :module) (get typed :module))]) false) false)))
+         (= (get core :module) (get typed :module))])) false) false)))
+
+(defn body-definition-binding-matches? [binding declared-name]
+  ; C5 stores qualified declarations as a namespace and a simple name.
+  ; Core retains the declaration spelling from source.
+  (if (symbol? declared-name)
+    (if (map? binding)
+      (let [binding-name (get binding :name)
+            binding-namespace (get binding :namespace)]
+        (if (= binding-name declared-name)
+          true
+          (if (= :namespace (get binding :binding-class))
+            (if (symbol? binding-name)
+              (if (symbol? binding-namespace)
+                (= (str binding-namespace "/" binding-name) (str declared-name))
+                false)
+              false)
+            false)))
+      false)
+    false))
 
 (defn body-function-valid? [record function nodes definitions bindings module]
   (let [node (get nodes (get record :function-core-node-id)) source (get node :source)
-        definition (body-by definitions :binding-id (get record :definition-binding-id))
+        definition (if (map? definitions)
+                     (let [entry (get definitions (get record :definition-binding-id))]
+                       (if (= :sh09/ambiguous entry) nil entry))
+                     (body-by definitions :binding-id (get record :definition-binding-id)))
         def-node (get nodes (get record :definition-core-node-id))
         binding (get bindings (get record :definition-binding-id))]
     (body-all?
@@ -2126,7 +2401,8 @@
        (= (get record :body-core-node-id) (get function :body-core-node-id) (first (get node :children)))
        (= 1 (count (get node :children)))
        (= (get record :function-form-id) (get source :form-id))
-       (= (get record :definition-name) (get function :definition-name) (get definition :name) (get binding :name))
+       (= (get record :definition-name) (get function :definition-name) (get definition :name))
+       (body-definition-binding-matches? binding (get record :definition-name))
        (= (get record :parameter-binding-ids) (get function :parameter-binding-ids) (get node :resolved-binding-ids))
        (= (get record :fixed-arity) (get function :fixed-arity) (count (get function :parameters)))
        (if (contains? record :signature) (= (get record :signature) (get function :signature))
@@ -2281,7 +2557,7 @@
                  (= (get fn-node :source) (body-lr-source fn-form))
                  (= (get body :source) (body-lr-source body-form))
                  (= (get record :definition-binding-id) (get definition-binding :binding-id))
-                 (= (get record :definition-name) (get definition-binding :name))])
+                 (body-definition-binding-matches? definition-binding (get record :definition-name))])
             {:status :accepted
              :premise
              {:checked-element-count (get validation :checked-member-count)
@@ -2547,7 +2823,7 @@
                     (if (body-all?
                           [(map? function) (= owner (get function :function-syntax-id))
                            (= (get function :definition-binding-id) (get binding :binding-id))
-                           (= (get function :definition-name) (get binding :name))
+                           (body-definition-binding-matches? binding (get function :definition-name))
                            (= [:namespace :function (get (get core :module) :namespace)]
                               [(get binding :binding-class) (get binding :kind) (get binding :namespace)])
                            (= :list (get form :kind)) (vector? ids) (= 4 (count ids))
@@ -2645,15 +2921,18 @@
                 (recur (rest remaining) expected premises)))))))
 
 (defn body-function-joins-valid? [core typed bindings]
-  (let [nodes (body-index (get core :nodes) :node-id) types (get typed :type-table)
-        functions (body-index (get typed :function-type-table) :function-id)]
+  (let [idx (get typed :sh09-indexes)
+        nodes (if (map? idx) (get idx :nodes-by-id) (body-index (get core :nodes) :node-id))
+        definitions (if (map? idx) (get idx :defs-by-binding-id) (get core :definitions))
+        types (get typed :type-table)
+        functions (if (map? idx) (get idx :functions-by-id) (body-index (get typed :function-type-table) :function-id))]
     (loop [remaining (get core :function-records) ordinal 0]
       (if (= 0 (count remaining)) true
         (let [record (first remaining) function (get functions (get record :function-syntax-id))]
           (if (map? (get types (get record :function-core-node-id)))
           (if (body-all?
                 [(= ordinal (get record :ordinal))
-                 (body-function-valid? record function nodes (get core :definitions) bindings (get typed :module))
+                 (body-function-valid? record function nodes definitions bindings (get typed :module))
                  (= function (assoc (get types (get record :function-core-node-id))
                                      :source-span (get function :source-span) :syntax-id (get function :syntax-id)
                                      :origin-chain (get function :origin-chain) :generated-origin (get function :generated-origin)
@@ -3115,22 +3394,25 @@
   (let [types (get facts :type-table)
         descriptor (body-io-descriptor core node call edge nodes bindings types (get core :module))
         constraint (body-io-constraint descriptor)
-        rows (body-select (get facts :constraint-ledger) :producer-rule (get constraint :producer-rule))
-        selected (body-select rows :lhs (get constraint :lhs))]
+        selected (body-ledger-rows facts (get constraint :producer-rule) (get constraint :lhs))]
     (if (map? descriptor)
       (body-all? [(= descriptor (get types (get call :operator-node-id)))
                   (= (get descriptor :result-type) (get types (get node :node-id)))
                   (= (body-io-call-fact descriptor (get core :module))
-                     (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+                     (body-call-fact facts (get node :node-id)))
                   (= [constraint] selected)]) false)))
 
 (defn body-io-node? [node facts core]
-  (let [descriptor (get (get facts :type-table) (first (get node :children)))
-        id (get node :node-id) call (body-by (get core :calls) :core-node-id id)
-        edge (body-by (get core :call-edges) :call-core-node-id id)]
+  (let [descriptor (get (get facts :type-table) (first (get node :children)))]
     (if (contains? #{:uniform.type/applied-integral-ordering :uniform.type/applied-exact-integer-arithmetic} (get descriptor :kind))
-      (= descriptor (body-io-descriptor core node call edge (body-index (get core :nodes) :node-id)
-        {(get descriptor :operator-binding-id) (get descriptor :source-binding)} (get facts :type-table) (get core :module))) false)))
+      (let [id (get node :node-id)
+            idx (get facts :sh09-indexes)
+            call (if (map? idx) (get (get idx :calls-by-id) id) (body-by (get core :calls) :core-node-id id))
+            edge (if (map? idx) (get (get idx :edges-by-id) id) (body-by (get core :call-edges) :call-core-node-id id))
+            nodes (if (map? idx) (get idx :nodes-by-id) (body-index (get core :nodes) :node-id))]
+        (= descriptor (body-io-descriptor core node call edge nodes
+          {(get descriptor :operator-binding-id) (get descriptor :source-binding)} (get facts :type-table) (get core :module))))
+      false)))
 
 (defn body-ma-binding? [binding module]
   (if (if (vector? (get binding :profile-set)) (vector? (get binding :target-set)) false)
@@ -4098,8 +4380,7 @@
         header (body-va-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :append-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-vector-append-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :vector-append})]
+        rows (body-ledger-rows facts :sh08-vector-append-v1 {:core-node-id (get node :node-id) :projection :vector-append})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-va-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -4114,7 +4395,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-va-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-va-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-va-constraint descriptor)] rows)]) false)))
 
 (defn body-va-node? [node facts core]
@@ -4536,7 +4817,18 @@
                     :invalid-carrier :reject :safety :runtime-checked}
      :storage-policy {:representation :persistent-vector :fields [:present :previous-value :updated-map]
                       :present-map :original :missing-map :persistent-insertion}
-     :value-origin :checked-map-insert-missing}})
+     :value-origin :checked-map-insert-missing}
+    native-data-map-assoc
+    {:operator-symbols #{native-data-map-assoc uniform.core/native-data-map-assoc}
+     :input-kinds #{:uniform.type/vector}
+     :return :uniform.type/compiler-datum :effects [:memory/allocate]
+     :intrinsic :uniform.collections/checked-native-data-map-assoc
+     :query-policy {:input :native-map-key-value-entry :stored-map :native-hash-or-array-map
+                    :key-validation :complete-native-data-keys-before-hashing
+                    :operand-evaluation :once :payload-evaluation :none
+                    :invalid-carrier :reject :safety :runtime-checked}
+     :storage-policy {:representation :persistent-map :update :persistent-association}
+     :value-origin :checked-map-assoc}})
 
 (defn body-lq-checked-operation [operation]
   (if (symbol? operation) (get body-lq-checked-operations operation) nil))
@@ -6082,6 +6374,7 @@
 (defn body-vrest-allocation [node graph]
   (let [descriptor (get (get graph (first (get node :children))) :type)
         insertion? (= 'native-data-map-insert-missing (get descriptor :operation))
+        map-assoc? (= 'native-data-map-assoc (get descriptor :operation))
         entries? (= 'native-map-entry-list (get descriptor :operation))
         traversal? (= 'native-traversal-items (get descriptor :operation))
         list-to-set? (= 'native-list-to-set (get descriptor :operation))
@@ -6089,14 +6382,19 @@
                               (get descriptor :operation))]
     (if (if (= :call (get node :core-form))
           (if (= :uniform.type/applied-list-query (get descriptor :kind))
-            (if insertion? true (= 'native-vector-replace (get descriptor :operation))) false) false)
+            (if insertion? true (if map-assoc? true (= 'native-vector-replace (get descriptor :operation)))) false) false)
       {:rule-version (if insertion? :sh09-checked-native-map-insert-missing-allocation-v1
-                         :sh09-checked-native-vector-replacement-allocation-v1)
-       :collection-kind :vector :value-kind :vector
-       :behavior (if insertion? :result-vector-and-possible-map-insertion :possible-persistent-vector-replacement)
-       :condition (if insertion? :normal-validated-map-key-value-entry :normal-validated-vector-index-entry)
+                       (if map-assoc? :sh09-checked-native-map-assoc-allocation-v1
+                         :sh09-checked-native-vector-replacement-allocation-v1))
+       :collection-kind (if map-assoc? :map :vector) :value-kind (if map-assoc? :map :vector)
+       :behavior (if insertion? :result-vector-and-possible-map-insertion
+                   (if map-assoc? :persistent-map-association
+                     :possible-persistent-vector-replacement))
+       :condition (if (if insertion? true map-assoc?) :normal-validated-map-key-value-entry :normal-validated-vector-index-entry)
        :normal-completion-possible? (= :normal (get descriptor :application))
-       :extent (if insertion? :three-elements :same-as-input-vector) :storage-policy (get descriptor :storage-policy)
+       :extent (if insertion? :three-elements
+                 (if map-assoc? :map-plus-at-most-one-entry :same-as-input-vector))
+       :storage-policy (get descriptor :storage-policy)
        :placement :pending-profile-representation :provider :pending-runtime-provider :ownership :pending-ownership-analysis}
     (if (if (= :call (get node :core-form)) (= :uniform.type/applied-vector-rest (get descriptor :kind)) false)
       {:rule-version :sh09-vector-rest-allocation-v1 :collection-kind :list :value-kind :list
@@ -6720,7 +7018,7 @@
         binding (if (body-sse-ids? [(get call :operator-binding-id)] 1)
                   (get bindings (get call :operator-binding-id)) nil)
         name (if (map? binding) (get binding :name) nil)
-        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing} name) false)
+        query? (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing native-data-map-assoc} name) false)
         unary-value-query? (if (if (symbol? name) (contains? '#{keys empty? rest} name) false)
                               (if (vector? args) (= 1 (count args)) false) false)
         node (get nodes (get call :core-node-id))
@@ -6806,7 +7104,7 @@
                              (if (body-sse-ids? [bid] 1)
                                (let [binding (get bindings bid)
                                      name (if (map? binding) (get binding :name) nil)]
-                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing} name) false)
+                                 (if (if (symbol? name) (contains? '#{keys first rest empty? native-first-map native-rest-list native-map-entry-list native-first-datum native-traversal-items native-list-to-set native-entry-list-to-map native-data-entry-list-to-map native-vector-replace native-data-map-insert-missing native-data-map-assoc} name) false)
                                    (if (if (if (= 'keys name) true (= 'rest name))
                                          (if (keyword? (get binding :binding-class))
                                            (if (contains? #{:lexical :namespace :import} (get binding :binding-class)) false true)
@@ -6895,9 +7193,8 @@
         header (body-lq-source core node call edge nodes bindings types (get core :module) validation)
         forms (get (get facts :list-query-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule
-                                     (if (= :uniform.type/applied-vector-first (get descriptor :kind)) :sh08-vector-first-v1 :sh08-list-query-v1))
-                          :lhs {:core-node-id (get node :node-id) :projection
+        rows (body-ledger-rows facts (if (= :uniform.type/applied-vector-first (get descriptor :kind)) :sh08-vector-first-v1 :sh08-list-query-v1)
+                               {:core-node-id (get node :node-id) :projection
                                 (if (= :uniform.type/applied-vector-first (get descriptor :kind)) :vector-first :list-query)})]
     (if (map? header)
       (body-all?
@@ -6913,7 +7210,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-lq-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-lq-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-lq-constraint descriptor)] rows)]) false))
         ))))))))
 
@@ -9078,13 +9375,12 @@
                                                (= (get entry :argument-types) (body-io-child-types args types))])
                                            (recur (rest remaining) (rest calls)) false))))) paid nil) nil))
                          paid) nil))) nil)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-get-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :map-get})]
+        rows (body-ledger-rows facts :sh08-map-get-v1 {:core-node-id (get node :node-id) :projection :map-get})]
     (if (map? expected)
       (body-all? [(= expected descriptor) (= (get expected :result-type) (get types (get node :node-id)))
                   (body-mg-present-forms? node nodes forms header)
                   (= (body-mg-call-fact expected (get core :module))
-                     (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+                     (body-call-fact facts (get node :node-id)))
                   (= [(body-mg-constraint expected)] rows)]) false)))
 
 (defn body-mg-present-call-valid? [core facts bindings node call edge nodes]
@@ -9106,8 +9402,7 @@
         header (body-mg-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :map-get-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-get-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :map-get})]
+        rows (body-ledger-rows facts :sh08-map-get-v1 {:core-node-id (get node :node-id) :projection :map-get})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-mg-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -9122,7 +9417,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-mg-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-mg-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-mg-constraint descriptor)] rows)]) false))))))
 
 (defn body-mg-node? [node facts core]
@@ -9708,11 +10003,11 @@
         header (body-ksm-source core node call edge nodes bindings types (get core :module) validation)
         forms (get (get facts :map-contains-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule (if (= :uniform.type/applied-scalar-id-membership (get descriptor :kind)) :sh08-scalar-id-membership-v1
+        rows (body-ledger-rows facts (if (= :uniform.type/applied-scalar-id-membership (get descriptor :kind)) :sh08-scalar-id-membership-v1
                        (if (= :uniform.type/applied-integer-set-contains (get descriptor :kind)) :sh08-integer-set-contains-v1
                      (if (= :uniform.type/applied-symbol-set-contains (get descriptor :kind)) :sh08-symbol-set-contains-v2
-                     (if (= :uniform.type/applied-character-set-contains (get descriptor :kind)) :sh08-character-set-contains-v1 (if (= :uniform.type/applied-string-set-contains (get descriptor :kind)) :sh08-string-set-contains-v2 :sh08-keyword-set-contains-v1))))))
-                          :lhs {:core-node-id (get node :node-id) :projection (if (= :uniform.type/applied-scalar-id-membership (get descriptor :kind)) :scalar-id-membership
+                     (if (= :uniform.type/applied-character-set-contains (get descriptor :kind)) :sh08-character-set-contains-v1 (if (= :uniform.type/applied-string-set-contains (get descriptor :kind)) :sh08-string-set-contains-v2 :sh08-keyword-set-contains-v1)))))
+                               {:core-node-id (get node :node-id) :projection (if (= :uniform.type/applied-scalar-id-membership (get descriptor :kind)) :scalar-id-membership
                      (if (= :uniform.type/applied-integer-set-contains (get descriptor :kind)) :integer-set-contains
                      (if (= :uniform.type/applied-symbol-set-contains (get descriptor :kind)) :symbol-set-contains
                      (if (= :uniform.type/applied-character-set-contains (get descriptor :kind)) :character-set-contains (if (= :uniform.type/applied-string-set-contains (get descriptor :kind)) :string-set-contains :keyword-set-contains)))))})]
@@ -9730,7 +10025,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-ksm-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-ksm-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-ksm-constraint descriptor)] rows)]) false))
     false))
 
@@ -12112,14 +12407,17 @@
 (defn body-checked-text-operator? [binding module]
   (let [name (get binding :name)]
     (if (symbol? name)
-      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id? native-reference-id?} name)
+      (if (contains? '#{sha256-id? logical-source-path? logical-reference-id? native-reference-id?
+                        unqualified-symbol? qualified-symbol-match-entry? canonical-signed-integer-string?} name)
         (= [:meta :jvm] [(get module :profile) (get module :target)])
         false)
       false)))
 
 (defn body-strp-domain [arguments binding module]
   (if (if (body-checked-text-operator? binding module)
-        (if (= arguments [:uniform.type/unknown]) true (= arguments [:uniform.type/compiler-datum])) false)
+        (if (= arguments [:uniform.type/unknown]) true
+          (if (= arguments [:uniform.type/compiler-datum]) true
+            (= arguments [:uniform.type/never]))) false)
     {:status :accepted}
     (body-lc-validate-types arguments)))
 
@@ -12170,7 +12468,10 @@
              (let [names (get '{sha256-id? #{sha256-id? uniform.core/sha256-id?}
                                 logical-source-path? #{logical-source-path? uniform.core/logical-source-path?}
                                 logical-reference-id? #{logical-reference-id? uniform.core/logical-reference-id?}
-                                native-reference-id? #{native-reference-id? uniform.core/native-reference-id?}} name)]
+                                native-reference-id? #{native-reference-id? uniform.core/native-reference-id?}
+                                unqualified-symbol? #{unqualified-symbol? uniform.core/unqualified-symbol?}
+                                qualified-symbol-match-entry? #{qualified-symbol-match-entry? uniform.core/qualified-symbol-match-entry?}
+                                canonical-signed-integer-string? #{canonical-signed-integer-string? uniform.core/canonical-signed-integer-string?}} name)]
                (contains? names (get (get operator :attributes) :symbol)))
              (contains? '#{string? uniform.core/string?} (get (get operator :attributes) :symbol)))
            (= :operator-then-arguments (get (get node :evaluation) :kind))
@@ -12187,7 +12488,10 @@
                     (get '{sha256-id? :uniform.text/sha256-id-classification
                            logical-source-path? :uniform.text/logical-source-path-classification
                            logical-reference-id? :uniform.text/logical-reference-id-classification
-                           native-reference-id? :uniform.collections/checked-native-reference-id} name)
+                           native-reference-id? :uniform.collections/checked-native-reference-id
+                           unqualified-symbol? :uniform.text/unqualified-symbol-classification
+                           qualified-symbol-match-entry? :uniform.text/qualified-symbol-match-classification
+                           canonical-signed-integer-string? :uniform.text/canonical-signed-integer-string-classification} name)
                     :uniform.text/string-family-classification)
        :resolution :uniform.core-compatibility :operator-node-id (get operator :node-id) :operator-binding-id bid
        :call-core-node-id (get node :node-id) :source (get node :source) :operator-source (get operator :source)
@@ -12196,11 +12500,17 @@
                          {:operation (get '{sha256-id? :checked-sha256-id
                                             logical-source-path? :checked-logical-source-path
                                             logical-reference-id? :checked-logical-reference-id
-                                            native-reference-id? :checked-native-reference-id} name)
+                                            native-reference-id? :checked-native-reference-id
+                                            unqualified-symbol? :checked-unqualified-symbol
+                                            qualified-symbol-match-entry? :checked-qualified-symbol-match-entry
+                                            canonical-signed-integer-string? :checked-canonical-signed-integer-string} name)
                           :format (get '{sha256-id? :sha256-prefix-and-lowercase-hex
                                          logical-source-path? :relative-source-path
                                          logical-reference-id? :relative-reference-id
-                                         native-reference-id? :native-scalar-reference-id} name)
+                                         native-reference-id? :native-scalar-reference-id
+                                         unqualified-symbol? :unqualified-symbol
+                                         qualified-symbol-match-entry? :qualified-symbol-match-vector-3
+                                         canonical-signed-integer-string? :canonical-signed-integer-decimal-string} name)
                           :invalid-carrier-result false :operand-evaluation :once :operand-position :non-tail
                           :construction :none :payload-evaluation :none :mutation :none :refinement :none}
                          {:operation :string-family-classification :operand-evaluation :once :operand-position :non-tail
@@ -12275,8 +12585,7 @@
                  (body-strp-source core node call edge nodes bindings types (get core :module) (get check :validation)) nil)
         forms (get (get facts :string-predicate-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-string-predicate-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :string-predicate})]
+        rows (body-ledger-rows facts :sh08-string-predicate-v1 {:core-node-id (get node :node-id) :projection :string-predicate})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-strp-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -12291,7 +12600,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-strp-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-strp-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-strp-constraint descriptor)] rows)]) false)))
 
 (defn body-strp-node? [node facts core]
@@ -13014,8 +13323,7 @@
         header (body-ie-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :equality-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-integral-equality-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :integral-equality})]
+        rows (body-ledger-rows facts :sh08-integral-equality-v1 {:core-node-id (get node :node-id) :projection :integral-equality})]
     (if (map? header)
       (body-all?
         [(= descriptor header) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -13030,7 +13338,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-ie-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-ie-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-ie-constraint descriptor)] rows)]) false)))
 
 (defn body-kse-domain [arguments]
@@ -13202,10 +13510,12 @@
 (defn effects-set-equality-data? [value]
   ; Validate complete native DATA before any structural equality or ID hashing.
   ; Metadata is inert but unsupported at this compiler evidence boundary.
-  (loop [pending [[value []]]]
-    (if (= 0 (count pending)) true
-      (let [frame (get pending (- (count pending) 1)) value (get frame 0)
-            ancestors (get frame 1) tail (subvec pending 0 (- (count pending) 1))
+  ; The internal [frame tail] stack keeps the same LIFO visit order without
+  ; copying the remaining pending frames for every native value.
+  (loop [pending [[value []] nil]]
+    (if (= nil pending) true
+      (let [frame (get pending 0) value (get frame 0)
+            ancestors (get frame 1) tail (get pending 1)
             header (bootstrap-native-carrier-header value) kind (get header 0)]
         (if (get header 1) false
           (if (contains? #{:nil :boolean :character :integer8 :integer16 :integer32 :integer64
@@ -13236,7 +13546,7 @@
                 (if (= nil items) false
                   (recur (loop [remaining items out tail]
                            (if (= 0 (count remaining)) out
-                             (recur (rest remaining) (conj out [(first remaining) next-ancestors]))))))))))))))
+                             (recur (rest remaining) [[(first remaining) next-ancestors] out])))))))))))))
 
 (defn effects-set-equality-type? [arguments]
   (if (if (vector? arguments) (= 2 (count arguments)) false)
@@ -13873,9 +14183,7 @@
      :profile (get module :profile) :target (get module :target) :effects (get descriptor :direct-effects) :capabilities [] :status :inferred
      :dispatch :direct-bare-keyword-anchor-set-equality :applied-bare-keyword-anchor-set-equality descriptor :effect-facts-source :audited-bare-keyword-anchor-set-value-equality}))
 
-(defn body-bka-entry? [node call nodes bindings types module]
-  (if (effects-set-equality-entry? node call nodes bindings types module)
-    true
+(defn body-bka-anchor-entry? [node call nodes bindings types module]
   ; Routing only. Neither the bare Set nor an empty anchor establishes a domain.
   (if (if (map? call) (if (vector? (get call :argument-node-ids)) (= 2 (count (get call :argument-node-ids))) false) false)
     (if (body-sse-ids? [(get call :operator-binding-id)] 1)
@@ -13889,7 +14197,34 @@
               (if (body-bka-bare? left)
                 (if (body-bka-bare? right) true (map? right))
                 (if (body-bka-bare? right) (map? left) false))) true)
-          false)) false) false)))
+          false)) false) false))
+
+(defn body-bka-entry? [node call nodes bindings types module]
+  (if (effects-set-equality-entry? node call nodes bindings types module)
+    true
+    (body-bka-anchor-entry? node call nodes bindings types module)))
+
+(defn body-bka-guarded-entry? [node call nodes bindings types module]
+  ; The module analyzer owns this table and its Core IDs. Rule out unrelated
+  ; calls from their local operands before walking complete native DATA.
+  ; Potential Set applications still take the original validation path.
+  (let [args (if (map? call) (get call :argument-node-ids) nil)
+        bid (if (map? call) (get call :operator-binding-id) nil)]
+    (if (if (vector? args) (= 2 (count args)) false)
+      (if (if (body-sse-ids? args 2) (body-sse-ids? [bid] 1) false)
+        (let [binding (if (map? bindings) (get bindings bid) nil)
+              name (if (map? binding) (get binding :name) nil)]
+          (if (if (symbol? name) (= '= name) false)
+            (let [left (if (map? types) (get types (get args 0)) nil)
+                  right (if (map? types) (get types (get args 1)) nil)]
+              (if (if (keyword? left)
+                    (if (keyword? right) (effects-set-equality-type? [left right]) false)
+                    false)
+                (body-bka-entry? node call nodes bindings types module)
+                (body-bka-anchor-entry? node call nodes bindings types module)))
+            false))
+        (body-bka-entry? node call nodes bindings types module))
+      false)))
 
 (defn body-bka-originals [rows field target]
   (if (vector? rows)
@@ -14234,6 +14569,37 @@
        (vector? (get row :diagnostics)) (keyword? (get row :profile))
        (keyword? (get row :target))])))
 
+(defn body-ledger-declared-recursive-sccs-provenance? [row producer]
+  (let [request (get row :constraint-id-request)
+        premise (if (map? request) (get request :premise) nil)
+        members (if (map? premise) (get premise :members) nil)
+        expected-lhs (if (vector? members)
+                       (loop [remaining members out []]
+                         (if (= 0 (count remaining)) out
+                           (recur (rest remaining) (conj out (get (first remaining) :function-syntax-id)))))
+                       nil)
+        expected-rhs (if (vector? members)
+                       (loop [remaining members out []]
+                         (if (= 0 (count remaining)) out
+                           (recur (rest remaining) (conj out (get (first remaining) :declared-return-type)))))
+                       nil)]
+    (body-all?
+      [(= :sh08-declared-recursive-sccs-v1 producer)
+       (body-pmk-fields? request #{:domain :premise})
+       (= :uniform/sh08-declared-recursive-sccs-constraint-v1 (get request :domain))
+       (map? premise) (= premise (get row :dependencies))
+       (body-pmk-fields? premise
+         #{:domain :components :members :internal-call-node-ids :incoming-call-node-ids
+           :value-check :effect-error-status})
+       (= :uniform/sh08-declared-recursive-sccs-proof-v1 (get premise :domain))
+       (vector? (get premise :components)) (vector? members) (> (count members) 0)
+       (vector? (get premise :internal-call-node-ids)) (vector? (get premise :incoming-call-node-ids))
+       (= expected-lhs (get row :lhs))
+       (= expected-rhs (get row :rhs))
+       (= :recursive-declared-sccs (get row :kind)) (= :solved (get row :status))
+       (vector? (get row :diagnostics)) (keyword? (get row :profile))
+       (keyword? (get row :target))])))
+
 (defn body-ledger-imported-reference? [reference]
   (if (body-pmk-fields? reference
         #{:binding-id :producer-sh07-artifact-id :producer-sh06-artifact-id
@@ -14418,7 +14784,9 @@
           (body-ledger-signature-provenance? row producer)
           (if (= :sh08-declared-self-value-v1 producer)
             (body-ledger-declared-self-provenance? row producer)
-            (if (= :sh08-imported-function-call-v1 producer)
+            (if (= :sh08-declared-recursive-sccs-v1 producer)
+              (body-ledger-declared-recursive-sccs-provenance? row producer)
+              (if (= :sh08-imported-function-call-v1 producer)
               (body-ledger-imported-call-provenance? row producer)
               (if (body-ledger-return-provenance? row producer)
                 true
@@ -14426,7 +14794,7 @@
                   true
                   (if (body-ledger-premise-provenance? row producer)
                     true
-                    (body-ledger-application-provenance? row producer)))))))))
+                    (body-ledger-application-provenance? row producer))))))))))
     false))
 
 (defn body-ledger-dse-dispatch? [fact dispatch]
@@ -14665,7 +15033,7 @@
   (body-normal-or-never-result-finish header))
 
 (defn body-kse-call-valid? [core facts bindings node call edge nodes]
-  (if (if (body-bka-entry? node call nodes bindings (get facts :type-table) (get core :module)) true
+  (if (if (body-bka-guarded-entry? node call nodes bindings (get facts :type-table) (get core :module)) true
     (if (body-sse-call-ids? node call)
       (if (keyword? (get (get (get facts :type-table) (get call :operator-node-id)) :kind))
         (= :uniform.type/applied-bare-keyword-anchor-set-equality (get (get (get facts :type-table) (get call :operator-node-id)) :kind)) false) false))
@@ -15266,7 +15634,7 @@
                 (let
                  [node (get nodes (get call :core-node-id))]
                  (if
-                  (body-bka-entry?
+                  (body-bka-guarded-entry?
                    node
                    call
                    nodes
@@ -15477,7 +15845,7 @@
   (body-failure :body-atomic-equality-source-identities-required)))
 
 (defn body-ae-call-valid? [core facts bindings node call edge nodes]
-  (if (if (body-bka-entry? node call nodes bindings (get facts :type-table) (get core :module)) true
+  (if (if (body-bka-guarded-entry? node call nodes bindings (get facts :type-table) (get core :module)) true
     (if (body-sse-call-ids? node call)
       (if (keyword? (get (get (get facts :type-table) (get call :operator-node-id)) :kind))
         (= :uniform.type/applied-bare-keyword-anchor-set-equality (get (get (get facts :type-table) (get call :operator-node-id)) :kind)) false) false))
@@ -15501,8 +15869,7 @@
         header (body-ae-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :equality-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-atomic-equality-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :atomic-equality})]
+        rows (body-ledger-rows facts :sh08-atomic-equality-v1 {:core-node-id (get node :node-id) :projection :atomic-equality})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-ae-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -15517,7 +15884,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-ae-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-ae-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-ae-constraint descriptor)] rows)]) false)))))) false)))
 
 (defn body-ae-node? [node facts core]
@@ -15699,8 +16066,8 @@
         header (body-cq-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :count-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-collection-count-v1)
-                          :lhs {:core-node-id (get node :node-id)
+        rows (body-ledger-rows facts :sh08-collection-count-v1
+                               {:core-node-id (get node :node-id)
                                 :projection (if (= 'native-string-code-unit-count (get header :operation))
                                               :string-code-unit-count :collection-cardinality)})]
     (if (map? header)
@@ -15717,7 +16084,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-cq-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-cq-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-cq-constraint descriptor)] rows)]) false)))
 
 (defn body-cq-node? [node facts core]
@@ -19859,8 +20226,7 @@
         addition? (= '+ (get header :operation))
         forms (get (get facts :successor-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule (get (body-si-constraint descriptor) :producer-rule))
-                          :lhs (get (body-si-constraint descriptor) :lhs))]
+        rows (body-ledger-rows facts (get (body-si-constraint descriptor) :producer-rule) (get (body-si-constraint descriptor) :lhs))]
     (if (if (map? header)
           (if (body-si-proof-closed? (get descriptor :range-proof) core node nodes bindings types)
             (body-si-step-forms-valid? (get descriptor :range-proof) core nodes forms) false) false)
@@ -19878,7 +20244,7 @@
                      (= (get child :source) (get (body-ma-form-node {} form) :source))
                      (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-si-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-si-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-si-constraint descriptor)] rows)]) false))))
 
 (defn body-si-node? [node facts core]
@@ -20173,8 +20539,7 @@
   (let [types (get facts :type-table) descriptor (get types (get call :operator-node-id))
         forms (get (get facts :vector-nth-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule (get (body-vn-constraint descriptor) :producer-rule))
-                          :lhs (get (body-vn-constraint descriptor) :lhs))
+        rows (body-ledger-rows facts (get (body-vn-constraint descriptor) :producer-rule) (get (body-vn-constraint descriptor) :lhs))
         index-binding (get bindings (get (get descriptor :bounds-proof) :slot-binding-id))]
     (if (if (body-vl-proof-valid? descriptor core node nodes bindings types)
           (body-si-step-forms-valid? (get (get (get descriptor :bounds-proof) :loop-invariant) :range-proof) core nodes forms) false)
@@ -20191,7 +20556,7 @@
                     (if (= i 0) (= (get form :value) (get (get child :attributes) :symbol)) true)
                     (if (= i 2) (if (= :symbol (get form :kind)) (= (get form :value) (get index-binding :name)) false) true)])
                 (recur (+ i 1)) false))))
-        (= (body-vn-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+        (= (body-vn-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
         (= [(body-vn-constraint descriptor)] rows)]) false)))
 
 
@@ -20204,8 +20569,7 @@
         header (body-vn-source core node call edge nodes bindings types (get core :module))
         forms (get (get facts :vector-nth-context) :forms)
         owner (get forms (get (get node :source) :form-id)) ids (get owner :child-form-ids)
-        rows (body-select (body-select (get facts :constraint-ledger) :producer-rule :sh08-vector-nth-v1)
-                          :lhs {:core-node-id (get node :node-id) :projection :vector-element})]
+        rows (body-ledger-rows facts :sh08-vector-nth-v1 {:core-node-id (get node :node-id) :projection :vector-element})]
     (if (map? header)
       (body-all?
         [(= descriptor (body-vn-finish header)) (= (get descriptor :result-type) (get types (get node :node-id)))
@@ -20225,7 +20589,7 @@
                          (if (= :integer (get form :kind))
                            (= (get form :value) (get (get child :attributes) :value)) false)) true)])
                  (recur (+ i 1)) false))))
-         (= (body-vn-call-fact descriptor (get core :module)) (body-by (get facts :call-type-facts) :call-core-node-id (get node :node-id)))
+         (= (body-vn-call-fact descriptor (get core :module)) (body-call-fact facts (get node :node-id)))
          (= [(body-vn-constraint descriptor)] rows)]) false))) )
 
 (defn body-vn-node? [node facts core]
@@ -20348,99 +20712,123 @@
       (body-mr-call-valid? core facts (get context :bindings) node (get (get context :calls) id)
                           (get (get context :edges) id) (get context :nodes)) false)))
 
+(defn body-intrinsic-node-uncached? [node facts core]
+  (if (body-io-node? node facts core) true
+    (if (if (body-ma-node? node facts core) true (body-mr-node? node facts core)) true
+      (if (body-cq-node? node facts core) true
+        (if (body-vn-node? node facts core) true
+          (if (body-va-node? node facts core) true
+            (if (if (if (if (if (if (if (body-lq-node? node facts core) true (body-lc-node? node facts core)) true
+                                    (if (if (if (if (body-vsl-node? node facts core) (body-vsl-node? node facts core) (body-scv-node? node facts core))
+                                              (if (body-vsl-node? node facts core) (body-vsl-node? node facts core) (body-scv-node? node facts core))
+                                              (body-cqs-node? node facts core)) true
+                                          (body-nq-node? node facts core)) true (body-sc-node? node facts core))) true
+                              (body-mg-node? node facts core)) true
+                        (body-mc-node? node facts core)) true
+                  (if (if (if (body-st-node? node facts core) true
+                            (if (body-ane-node? node facts core) true
+                              (if (if (body-chp-node? node facts core) true (body-nilp-node? node facts core)) true
+                                (if (body-boolp-node? node facts core) true
+                                  (if (body-symp-node? node facts core) true
+                                    (if (if (body-listp-node? node facts core) true (body-setp-node? node facts core)) true
+                                      (if (body-mapp-node? node facts core) true
+                                        (if (body-kp-node? node facts core) true
+                                          (if (body-strp-node? node facts core) true (body-ip-node? node facts core)))))))))) true
+                        (body-vp-node? node facts core)) true (body-nt-node? node facts core))) true
+              (body-ae-node? node facts core)) true
+              (body-si-node? node facts core))))))))
+
+(defn body-intrinsic-node? [node facts core]
+  (let [idx (get facts :sh09-indexes)
+        cached (if (map? idx) (get idx :intrinsic-call-ids) nil)]
+    (if (set? cached)
+      (contains? cached (get node :node-id))
+      (body-intrinsic-node-uncached? node facts core))))
+
+(defn body-precompute-intrinsic-call-ids [core facts]
+  (let [idx (get facts :sh09-indexes)
+        edges (if (map? idx) (get idx :edges-by-id) (body-index (get core :call-edges) :call-core-node-id))]
+    (loop [remaining (get core :nodes) out #{}]
+      (if (= 0 (count remaining)) out
+        (let [node (first remaining)
+              id (get node :node-id)]
+          (recur (rest remaining)
+            (if (= :call (get node :core-form))
+              (let [edge (get edges id)]
+                (if (= :local-function (get edge :classification))
+                  out
+                  (if (body-intrinsic-node-uncached? node facts core) (conj out id) out)))
+              out)))))))
+
 (defn body-call-joins-with-foreign-valid? [core facts bindings foreign]
-  (let [nodes (get (body-vemp-index (get core :nodes) :node-id) :index)
-        functions (get (body-vemp-index (get facts :function-type-table) :function-id) :index)
-        records (get (body-vemp-index (get core :function-records) :function-syntax-id) :index)
-        calls (get (body-vemp-index (get core :calls) :core-node-id) :index)
-        call-facts (get (body-vemp-index (get facts :call-type-facts) :call-core-node-id) :index)]
+  (let [idx (get facts :sh09-indexes)
+        nodes (if (map? idx) (get idx :nodes-by-id) (get (body-vemp-index (get core :nodes) :node-id) :index))
+        functions (if (map? idx) (get idx :functions-by-id) (get (body-vemp-index (get facts :function-type-table) :function-id) :index))
+        records (if (map? idx) (get idx :records-by-fn-id) (get (body-vemp-index (get core :function-records) :function-syntax-id) :index))
+        calls (if (map? idx) (get idx :calls-by-id) (get (body-vemp-index (get core :calls) :core-node-id) :index))
+        call-facts (if (map? idx) (get idx :call-fact-by-id) (get (body-vemp-index (get facts :call-type-facts) :call-core-node-id) :index))]
     (if (body-all? [(map? nodes) (map? functions) (map? records) (map? calls) (map? call-facts)])
     (loop [remaining (get core :call-edges) ordinal 0 used #{} intrinsic-rows [] association-rows [] removal-rows [] count-rows [] nth-rows [] successor-rows [] append-rows [] equality-rows [] not-rows [] contains-rows [] get-rows [] concat-rows [] list-rows [] query-rows [] vector-predicate-rows [] integer-predicate-rows [] string-predicate-rows [] keyword-predicate-rows [] map-predicate-rows [] set-predicate-rows [] list-predicate-rows [] symbol-predicate-rows [] boolean-predicate-rows [] atomic-inequality-rows [] nil-predicate-rows [] character-predicate-rows [] set-conversion-rows []]
       (if (= 0 (count remaining))
+        (let [scanned
+              (loop [rows (get facts :constraint-ledger)
+                     exp-intrinsic [] exp-nth [] exp-succ [] exp-append [] exp-eq []
+                     exp-ineq [] exp-set-conv [] exp-contains [] exp-concat [] exp-query []]
+                (if (= 0 (count rows))
+                  {:intrinsic exp-intrinsic :nth exp-nth :succ exp-succ :append exp-append :eq exp-eq
+                   :ineq exp-ineq :set-conv exp-set-conv :contains exp-contains :concat exp-concat :query exp-query}
+                  (let [row (first rows)
+                        rule (if (map? row) (get row :producer-rule) nil)
+                        valid-set-conv? (if (map? row)
+                                          (if (keyword? rule) true
+                                            (if (= nil rule)
+                                              (let [request (get row :constraint-id-request)]
+                                                (if (map? request)
+                                                  (if (keyword? (get request :domain))
+                                                    (= :uniform/sh08-function-call-constraint-v1 (get request :domain)) false) false)) false)) false)]
+                    (recur (rest rows)
+                      (if (contains? #{:sh08-integral-ordering-v1 :sh08-exact-integer-arithmetic-v1} rule) (conj exp-intrinsic row) exp-intrinsic)
+                      (if (contains? #{:sh08-vector-nth-v1 :sh08-vector-get-v1 :sh08-vector-get-indexed-private-self-v1} rule) (conj exp-nth row) exp-nth)
+                      (if (contains? #{:sh08-bounded-successor-v1 :sh08-bounded-successor-v2 :sh08-bounded-unit-addition-v1 :sh08-indexed-private-self-unit-addition-v1} rule) (conj exp-succ row) exp-succ)
+                      (if (contains? #{:sh08-vector-append-v1 :sh08-list-prepend-v1 :sh08-string-set-insertion-v2 :sh08-keyword-set-insertion-v1 :sh08-symbol-set-insertion-v2} rule) (conj exp-append row) exp-append)
+                      (if (contains? #{:sh08-list-equality-v1 :sh08-atomic-equality-v1 :sh08-vector-equality-v1 :sh08-flat-integer-vector-equality-v1 :sh08-flat-keyword-set-vector-equality-v1 :sh08-integral-equality-v1 :sh08-keyword-set-equality-v1 :sh08-bare-keyword-anchor-set-equality-v1 :sh08-string-set-equality-v1 :sh08-string-set-carrier-equality-v1} rule) (conj exp-eq row) exp-eq)
+                      (if (if (= :sh08-atomic-inequality-v1 rule) true (= :sh08-string-set-carrier-inequality-v1 rule)) (conj exp-ineq row) exp-ineq)
+                      (if (= :invalid-set-conversion-ledger exp-set-conv) :invalid-set-conversion-ledger
+                        (if valid-set-conv?
+                          (if (contains? #{:sh08-set-conversion-v1 :sh08-list-set-conversion-v1} rule) (conj exp-set-conv row) exp-set-conv)
+                          :invalid-set-conversion-ledger))
+                      (if (contains? #{:sh08-map-contains-v1 :sh08-keyword-set-contains-v1 :sh08-character-set-contains-v1 :sh08-string-set-contains-v2 :sh08-symbol-set-contains-v2 :sh08-integer-set-contains-v1 :sh08-scalar-id-membership-v1} rule) (conj exp-contains row) exp-contains)
+                      (if (contains? #{:sh08-string-concat-v1 :sh08-nonnegative-integer-quotient-v1 :sh08-vector-slice-v1 :sh08-string-character-vector-v1 :sh08-count-quotient-scaling-v1} rule) (conj exp-concat row) exp-concat)
+                      (if (if (keyword? rule) (contains? #{:sh08-list-query-v1 :sh08-vector-first-v1 :sh08-vector-empty-v1 :sh08-vector-rest-v1 :sh08-map-keys-v1 :sh08-private-map-keys-v1} rule) false) (conj exp-query row) exp-query)))))]
         (body-all? [(= (count used) (count foreign))
-                    (if (body-rv? facts) (body-ds-captures-valid? core facts bindings) true)
-                    (= intrinsic-rows
-                       (loop [rows (get facts :constraint-ledger) out []]
-                         (if (= 0 (count rows)) out
-                           (let [row (first rows)]
-                             (recur (rest rows)
-                               (if (contains? #{:sh08-integral-ordering-v1 :sh08-exact-integer-arithmetic-v1}
-                                              (get row :producer-rule))
-                                 (conj out row) out))))))
-                    (= association-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-association-v1))
-                    (= removal-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-removal-v1))
-                    (= count-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-collection-count-v1))
-                    (= nth-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                  (if (= 0 (count remaining)) out
-                                    (let [row (first remaining)]
-                                      (recur (rest remaining)
-                                        (if (contains? #{:sh08-vector-nth-v1 :sh08-vector-get-v1 :sh08-vector-get-indexed-private-self-v1} (get row :producer-rule))
-                                          (conj out row) out))))))
-                    (= successor-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                       (if (= 0 (count remaining)) out
-                                         (let [row (first remaining)]
-                                           (recur (rest remaining)
-                                             (if (contains? #{:sh08-bounded-successor-v1 :sh08-bounded-successor-v2 :sh08-bounded-unit-addition-v1 :sh08-indexed-private-self-unit-addition-v1}
-                                                   (get row :producer-rule)) (conj out row) out))))))
-                    (= append-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                     (if (= 0 (count remaining)) out
-                                       (let [row (first remaining)]
-                                         (recur (rest remaining)
-                                           (if (contains? #{:sh08-vector-append-v1 :sh08-list-prepend-v1 :sh08-string-set-insertion-v2 :sh08-keyword-set-insertion-v1 :sh08-symbol-set-insertion-v2} (get row :producer-rule))
-                                             (conj out row) out))))))
-                    (= equality-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                       (if (= 0 (count remaining)) out
-                                         (let [row (first remaining)]
-                                           (recur (rest remaining)
-                                             (if (contains? #{:sh08-list-equality-v1 :sh08-atomic-equality-v1 :sh08-vector-equality-v1 :sh08-flat-integer-vector-equality-v1 :sh08-flat-keyword-set-vector-equality-v1 :sh08-integral-equality-v1 :sh08-keyword-set-equality-v1 :sh08-bare-keyword-anchor-set-equality-v1 :sh08-string-set-equality-v1 :sh08-string-set-carrier-equality-v1} (get row :producer-rule))
-                                               (conj out row) out))))))
-                    (= not-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-not-v1))
-                    (= vector-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-vector-predicate-v1))
-                    (= integer-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-integer-predicate-v1))
-                    (= string-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-string-predicate-v1))
-                    (= keyword-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-keyword-predicate-v1))
-                    (= map-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-predicate-v1))
-                    (= set-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-set-predicate-v1))
-                    (= list-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-list-predicate-v1))
-                    (= symbol-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-symbol-predicate-v1))
-                    (= boolean-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-boolean-predicate-v1))
-                    (= atomic-inequality-rows (loop [remaining (get facts :constraint-ledger) out []] (if (= 0 (count remaining)) out (recur (rest remaining) (if (if (= :sh08-atomic-inequality-v1 (get (first remaining) :producer-rule)) true (= :sh08-string-set-carrier-inequality-v1 (get (first remaining) :producer-rule))) (conj out (first remaining)) out)))))
-                    (= nil-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-nil-predicate-v1))
-                    (= character-predicate-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-character-predicate-v1))
-                    (= set-conversion-rows (loop [remaining (get facts :constraint-ledger) out []]
-                      (if (= 0 (count remaining)) out
-                        (let [row (first remaining)]
-                          (if (if (map? row)
-                                (if (keyword? (get row :producer-rule)) true
-                                  (if (= nil (get row :producer-rule))
-                                    (let [request (get row :constraint-id-request)]
-                                      (if (map? request)
-                                        (if (keyword? (get request :domain))
-                                          (= :uniform/sh08-function-call-constraint-v1 (get request :domain)) false) false)) false)) false)
-                            (recur (rest remaining)
-                              (if (contains? #{:sh08-set-conversion-v1 :sh08-list-set-conversion-v1} (get row :producer-rule)) (conj out row) out))
-                            :invalid-set-conversion-ledger)))))
-                    (= contains-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                       (if (= 0 (count remaining)) out
-                                         (let [row (first remaining)]
-                                           (recur (rest remaining)
-                                             (if (contains? #{:sh08-map-contains-v1 :sh08-keyword-set-contains-v1 :sh08-character-set-contains-v1 :sh08-string-set-contains-v2 :sh08-symbol-set-contains-v2 :sh08-integer-set-contains-v1 :sh08-scalar-id-membership-v1} (get row :producer-rule))
-                                               (conj out row) out))))))
-                    (= get-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-map-get-v1))
-                    (= concat-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                    (if (= 0 (count remaining)) out
-                                      (let [row (first remaining)]
-                                        (recur (rest remaining)
-                                          (if (contains? #{:sh08-string-concat-v1 :sh08-nonnegative-integer-quotient-v1 :sh08-vector-slice-v1 :sh08-string-character-vector-v1 :sh08-count-quotient-scaling-v1} (get row :producer-rule))
-                                            (conj out row) out))))))
-                    (= list-rows (body-select (get facts :constraint-ledger) :producer-rule :sh08-list-construction-v1))
-                    (= query-rows (loop [remaining (get facts :constraint-ledger) out []]
-                                    (if (= 0 (count remaining)) out
-                                      (let [row (first remaining)]
-                                        (recur (rest remaining)
-                                          (if (if (keyword? (get row :producer-rule))
-                                                (contains? #{:sh08-list-query-v1 :sh08-vector-first-v1 :sh08-vector-empty-v1 :sh08-vector-rest-v1 :sh08-map-keys-v1 :sh08-private-map-keys-v1} (get row :producer-rule)) false)
-                                            (conj out row) out))))))])
+                    (if (if (body-ds? facts) true (body-is? facts)) (body-ds-captures-valid? core facts bindings) true)
+                    (= intrinsic-rows (get scanned :intrinsic))
+                    (= association-rows (body-ledger-rule-rows facts :sh08-map-association-v1))
+                    (= removal-rows (body-ledger-rule-rows facts :sh08-map-removal-v1))
+                    (= count-rows (body-ledger-rule-rows facts :sh08-collection-count-v1))
+                    (= nth-rows (get scanned :nth))
+                    (= successor-rows (get scanned :succ))
+                    (= append-rows (get scanned :append))
+                    (= equality-rows (get scanned :eq))
+                    (= not-rows (body-ledger-rule-rows facts :sh08-not-v1))
+                    (= vector-predicate-rows (body-ledger-rule-rows facts :sh08-vector-predicate-v1))
+                    (= integer-predicate-rows (body-ledger-rule-rows facts :sh08-integer-predicate-v1))
+                    (= string-predicate-rows (body-ledger-rule-rows facts :sh08-string-predicate-v1))
+                    (= keyword-predicate-rows (body-ledger-rule-rows facts :sh08-keyword-predicate-v1))
+                    (= map-predicate-rows (body-ledger-rule-rows facts :sh08-map-predicate-v1))
+                    (= set-predicate-rows (body-ledger-rule-rows facts :sh08-set-predicate-v1))
+                    (= list-predicate-rows (body-ledger-rule-rows facts :sh08-list-predicate-v1))
+                    (= symbol-predicate-rows (body-ledger-rule-rows facts :sh08-symbol-predicate-v1))
+                    (= boolean-predicate-rows (body-ledger-rule-rows facts :sh08-boolean-predicate-v1))
+                    (= atomic-inequality-rows (get scanned :ineq))
+                    (= nil-predicate-rows (body-ledger-rule-rows facts :sh08-nil-predicate-v1))
+                    (= character-predicate-rows (body-ledger-rule-rows facts :sh08-character-predicate-v1))
+                    (= set-conversion-rows (get scanned :set-conv))
+                    (= contains-rows (get scanned :contains))
+                    (= get-rows (body-ledger-rule-rows facts :sh08-map-get-v1))
+                    (= concat-rows (get scanned :concat))
+                    (= list-rows (body-ledger-rule-rows facts :sh08-list-construction-v1))
+                    (= query-rows (get scanned :query))]))
         (let [edge (first remaining)]
           (if (if (map? edge)
                 (if (body-sse-ids? [(get edge :call-core-node-id) (get edge :callee-binding-id)] 2)
@@ -20464,7 +20852,7 @@
                       (body-import-call-valid? edge (get calls id) (get call-facts id) nodes records imported (get facts :type-table))
                       (let [binding (get bindings (get edge :callee-binding-id))]
                       (if (if (map? binding) (if (symbol? (get binding :name)) (keyword? (get binding :binding-class)) false) false)
-                        (if (body-bka-entry? (get nodes id) (get calls id) nodes bindings (get facts :type-table) (get core :module))
+                        (if (body-bka-guarded-entry? (get nodes id) (get calls id) nodes bindings (get facts :type-table) (get core :module))
 (body-ae-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)
 (if (body-lset-entry? (get nodes id) (get calls id) nodes bindings (get facts :type-table) (get core :module))
 (body-st-call-valid? core facts bindings (get nodes id) (get calls id) edge nodes)
@@ -22052,12 +22440,13 @@ true
   (assoc (body-failure reason) :node node :expected expected :actual actual))
 
 (defn body-eh-tree [nodes root]
-  (loop [pending [root] seen #{}]
-    (if (= 0 (count pending)) seen
-      (let [id (first pending) rest-ids (vec (rest pending))]
-        (if (contains? seen id) (recur rest-ids seen)
-          (recur (loop [children (get (get nodes id) :children) out rest-ids]
+  (loop [queue [root] idx 0 seen #{}]
+    (if (= idx (count queue)) seen
+      (let [id (get queue idx)]
+        (if (contains? seen id) (recur queue (+ idx 1) seen)
+          (recur (loop [children (get (get nodes id) :children) out queue]
                    (if (= 0 (count children)) out (recur (rest children) (conj out (first children)))))
+                 (+ idx 1)
                  (conj seen id)))))))
 
 (defn body-eh-uses [nodes tree binding-id]
@@ -22896,9 +23285,10 @@ true
         (assoc base :error-transfer {:source-transfer transfer :payload-type payload-type
           :normal-transfer? (= false (= payload-type :uniform.type/never)) :ordered-steps [:evaluate-value :transfer-error]}))
     (if (= :recur (get node :core-form))
-      (let [bodies (body-loop-body-ids node core)
-            transfer (body-by (get core :recur-transfers) :recur-core-node-id (get node :node-id))
-            target-record (body-by (get core :recur-targets) :target-id (get transfer :target-id))
+      (let [idx (get facts :sh09-indexes)
+            bodies (if (map? idx) (get (get idx :loop-body-ids-by-recur-id) (get node :node-id) []) (body-loop-body-ids node core))
+            transfer (if (map? idx) (get (get idx :transfers-by-recur-id) (get node :node-id)) (body-by (get core :recur-transfers) :recur-core-node-id (get node :node-id)))
+            target-record (if (map? idx) (get (get idx :targets-by-id) (get transfer :target-id)) (body-by (get core :recur-targets) :target-id (get transfer :target-id)))
             effects (body-add (body-node-effects bodies graph) (get base :transitive))]
         (assoc base :dependencies (body-add bodies (get base :dependencies))
           :loop-backedge {:target-id (get transfer :target-id) :body-core-node-ids bodies
@@ -22917,11 +23307,26 @@ true
                     (vector? (get summary :escaping-thrown-error-types))])
       (= (get summary :escaping-thrown-errors) (set (get summary :escaping-thrown-error-types))) false) false))
 
+(defn body-dm-summaries-valid? [summary recursive]
+  (if (map? summary)
+    (loop [remaining (get recursive :members)]
+      (if (= 0 (count remaining)) true
+        (if (body-ds-summary-valid? (get summary (get (first remaining) :function-syntax-id)))
+          (recur (rest remaining))
+          false)))
+    false))
+
 (defn body-derive-nodes-pass [core typed foreign recursive summary]
-  (if (if (contains? #{:uniform/sh08-declared-self-value-proof-v1 :uniform/sh08-private-self-value-proof-v1 :uniform/sh08-indexed-private-self-value-proof-v1} (get recursive :domain))
-        (body-ds-summary-valid? summary) true)
-  (let [edges (body-index (get core :call-edges) :call-core-node-id)
-        functions (body-index (get typed :function-type-table) :function-id)]
+  (let [dm? (= :uniform/sh08-declared-recursive-sccs-proof-v1 (get recursive :domain))
+        declared? (contains? #{:uniform/sh08-declared-self-value-proof-v1 :uniform/sh08-private-self-value-proof-v1 :uniform/sh08-indexed-private-self-value-proof-v1} (get recursive :domain))]
+  (if (if dm?
+        (body-dm-summaries-valid? summary recursive)
+        (if declared? (body-ds-summary-valid? summary) true))
+  (let [idx (get typed :sh09-indexes)
+        edges (if (map? idx) (get idx :edges-by-id) (body-index (get core :call-edges) :call-core-node-id))
+        functions (if (map? idx) (get idx :functions-by-id) (body-index (get typed :function-type-table) :function-id))
+        body-ids-map (if (map? idx) (get idx :loop-body-ids-by-recur-id) nil)
+        internal-set (if dm? (set (get recursive :internal-call-node-ids)) #{})]
     (loop [pending (get core :nodes) deferred [] graph {} progress 0 rounds 0]
       (if (= 0 (count pending))
         (if (= 0 (count deferred))
@@ -22934,22 +23339,22 @@ true
               imported (get foreign (get edge :callee-binding-id))
               target (if (if (= kind :call) (body-call-invokes? node (get typed :type-table)) false)
                        (if (= imported nil) (get function :body-core-node-id) nil) nil)
-              declared? (contains? #{:uniform/sh08-declared-self-value-proof-v1 :uniform/sh08-private-self-value-proof-v1 :uniform/sh08-indexed-private-self-value-proof-v1} (get recursive :domain))
-              backedge? (= id (if declared? (get recursive :self-call-core-node-id) (get recursive :recursive-call-core-node-id)))
-              bodies (if (= kind :recur) (body-loop-body-ids node core) [])
+              backedge? (if dm? (contains? internal-set id)
+                          (= id (if declared? (get recursive :self-call-core-node-id) (get recursive :recursive-call-core-node-id))))
+              callee-summary (if dm? (get summary (get edge :callee-function-syntax-id))
+                               (if declared? summary {:transitive summary}))
+              bodies (if (= kind :recur)
+                       (if (map? body-ids-map) (get body-ids-map id []) (body-loop-body-ids node core))
+                       [])
               loop-cut? (if (= kind :recur) (contains? recursive :loop-summaries) false)
               deps (if (if (= target nil) true backedge?) (get node :children) (conj (get node :children) target))
               deps (if loop-cut? deps (body-add bodies deps))
               effective-graph (body-loop-summary-graph
-                                (if backedge? (assoc graph target (if declared? summary {:transitive summary})) graph)
+                                (if backedge? (assoc graph target callee-summary) graph)
                                 (if loop-cut? bodies []) (get recursive :loop-summaries))]
           (if (if (body-node-supported? node) (body-order-valid? node) false)
             (if (if (= kind :call) (if (map? imported) true (if (map? function) true
-                                           (if (body-io-node? node typed core) true
-                                             (if (if (body-ma-node? node typed core) true (body-mr-node? node typed core)) true
-                                               (if (body-cq-node? node typed core) true (if (body-vn-node? node typed core) true
-                                                 (if (body-va-node? node typed core) true
-                                                   (if (if (if (if (if (if (if (body-lq-node? node typed core) true (body-lc-node? node typed core)) true (if (if (if (if (body-vsl-node? node typed core) (body-vsl-node? node typed core) (body-scv-node? node typed core)) (if (body-vsl-node? node typed core) (body-vsl-node? node typed core) (body-scv-node? node typed core)) (body-cqs-node? node typed core)) true (body-nq-node? node typed core)) true (body-sc-node? node typed core))) true (body-mg-node? node typed core)) true (body-mc-node? node typed core)) true (if (if (if (body-st-node? node typed core) true (if (body-ane-node? node typed core) true (if (if (body-chp-node? node typed core) true (body-nilp-node? node typed core)) true (if (body-boolp-node? node typed core) true (if (body-symp-node? node typed core) true (if (if (body-listp-node? node typed core) true (body-setp-node? node typed core)) true (if (body-mapp-node? node typed core) true (if (body-kp-node? node typed core) true (if (body-strp-node? node typed core) true (body-ip-node? node typed core)))))))))) true (body-vp-node? node typed core)) true (body-nt-node? node typed core))) true (body-ae-node? node typed core)) true (body-si-node? node typed core)))))))))
+                                           (body-intrinsic-node? node typed core)))
                     (if (= kind :match) (body-match-valid? node core (get typed :type-table)) true))
               (if (body-ready? deps graph)
                 (recur (rest pending) deferred
@@ -22963,14 +23368,16 @@ true
                 (recur (rest pending) (conj deferred node) graph progress rounds))
               {:status :rejected :reason :unsupported-nonlocal-or-higher-order-call :node node})
               {:status :rejected :reason :unsupported-body-operation :node node})))))
-    (body-failure :malformed-declared-self-summary)))
+    (body-failure :malformed-declared-self-summary))))
 
 (defn body-derive-nodes-with-foreign [core facts foreign]
   (body-derive-nodes-pass core facts foreign {} #{}))
 
 (defn body-graph-equations-valid? [core facts foreign graph]
-  (let [edges (body-index (get core :call-edges) :call-core-node-id)
-        functions (body-index (get facts :function-type-table) :function-id)]
+  (let [idx (get facts :sh09-indexes)
+        edges (if (map? idx) (get idx :edges-by-id) (body-index (get core :call-edges) :call-core-node-id))
+        functions (if (map? idx) (get idx :functions-by-id) (body-index (get facts :function-type-table) :function-id))
+        body-ids-map (if (map? idx) (get idx :loop-body-ids-by-recur-id) nil)]
     (loop [remaining (get core :nodes)]
       (if (= 0 (count remaining)) true
         (let [node (first remaining) id (get node :node-id) edge (get edges id)
@@ -22978,14 +23385,12 @@ true
               target (if (if (= :call (get node :core-form)) (body-call-invokes? node (get facts :type-table)) false)
                        (if (= imported nil) (get (body-selected-function edge facts functions) :body-core-node-id) nil) nil)
               deps (if (= target nil) (get node :children) (conj (get node :children) target))
-              deps (if (= :recur (get node :core-form)) (body-add (body-loop-body-ids node core) deps) deps)]
+              deps (if (= :recur (get node :core-form))
+                     (body-add (if (map? body-ids-map) (get body-ids-map id []) (body-loop-body-ids node core)) deps)
+                     deps)]
           (if (if (if (= :call (get node :core-form))
                      (if (= imported nil) (if (map? (body-selected-function edge facts functions)) true
-                                            (if (body-io-node? node facts core) true
-                                              (if (if (body-ma-node? node facts core) true (body-mr-node? node facts core)) true
-                                                (if (body-cq-node? node facts core) true (if (body-vn-node? node facts core) true
-                                                  (if (body-va-node? node facts core) true
-                                                    (if (if (if (if (if (if (if (body-lq-node? node facts core) true (body-lc-node? node facts core)) true (if (if (if (if (body-vsl-node? node facts core) (body-vsl-node? node facts core) (body-scv-node? node facts core)) (if (body-vsl-node? node facts core) (body-vsl-node? node facts core) (body-scv-node? node facts core)) (body-cqs-node? node facts core)) true (body-nq-node? node facts core)) true (body-sc-node? node facts core))) true (body-mg-node? node facts core)) true (body-mc-node? node facts core)) true (if (if (if (body-st-node? node facts core) true (if (body-ane-node? node facts core) true (if (if (body-chp-node? node facts core) true (body-nilp-node? node facts core)) true (if (body-boolp-node? node facts core) true (if (body-symp-node? node facts core) true (if (if (body-listp-node? node facts core) true (body-setp-node? node facts core)) true (if (body-mapp-node? node facts core) true (if (body-kp-node? node facts core) true (if (body-strp-node? node facts core) true (body-ip-node? node facts core)))))))))) true (body-vp-node? node facts core)) true (body-nt-node? node facts core))) true (body-ae-node? node facts core)) true (body-si-node? node facts core)))))))) true) true)
+                                            (body-intrinsic-node? node facts core)) true) true)
                 (if (body-ready? deps graph)
                 (= (get graph id)
                    (if (= imported nil) (body-control-node-record node target graph (get (get facts :type-table) id) facts edge core
@@ -23030,7 +23435,8 @@ true
           (body-failure :missing-recursive-body-summary))))))
 
 (defn body-ds-derive-recursive-nodes [core facts foreign]
-  (let [proof (get facts :recursive-proof) bottom (body-ds-summaries facts nil)]
+  (let [proof (get facts :recursive-proof) bottom (body-ds-summaries facts nil)
+        dm? (body-dm? facts)]
     (if (body-recursive-proof-valid? core facts)
       (let [classified (body-classify-nodes core facts)]
         (if (= :accepted (get classified :status))
@@ -23038,12 +23444,12 @@ true
             (if (contains? seen summaries)
               (body-failure :recursive-effect-error-equations-mismatch)
               (let [derived (body-derive-nodes-pass core facts foreign proof
-                              (get summaries (get proof :function-syntax-id)))
+                              (if dm? summaries (get summaries (get proof :function-syntax-id))))
                     next (if (= :accepted (get derived :status)) (body-ds-summaries facts (get derived :nodes)) derived)]
                 (if (= :accepted (get next :status))
                   (if (= summaries (get next :functions))
                     (let [final (body-derive-nodes-pass core facts foreign proof
-                                  (get (get next :functions) (get proof :function-syntax-id)))
+                                  (if dm? (get next :functions) (get (get next :functions) (get proof :function-syntax-id))))
                           checked (if (= :accepted (get final :status)) (body-ds-summaries facts (get final :nodes)) final)]
                       (if (= :accepted (get checked :status))
                         (if (if (= (get next :functions) (get checked :functions))
@@ -23073,28 +23479,36 @@ true
                            (body-function-summary facts (get derived :nodes)) {})]
                 (if (= :accepted (get derived :status))
                   (if (= summaries next)
-                    (let [final (body-derive-nodes-pass core facts foreign proof
-                                  (get next (get proof :function-syntax-id)))]
-                      (if (= :accepted (get final :status))
-                        (if (if (= next (body-function-summary facts (get final :nodes)))
-                              (body-graph-equations-valid? core facts foreign (get final :nodes))
-                              false)
-                          (assoc final :fixed-point-rounds (+ rounds 1))
-                          (body-failure :recursive-effect-equations-mismatch))
-                        final))
+                    (if (body-graph-equations-valid? core facts foreign (get derived :nodes))
+                      (assoc derived :fixed-point-rounds (+ rounds 1))
+                      (body-failure :recursive-effect-equations-mismatch))
                     (recur next (+ rounds 1) (conj seen summaries)))
                   derived))))
           classified)
         (body-failure :untrusted-recursive-body-proof)))))
 
+(defn body-loop-summary-with-facts [core facts graph]
+  (let [idx (get facts :sh09-indexes)
+        body-ids-map (if (map? idx) (get idx :loop-body-ids-by-recur-id) nil)
+        nodes-by-id (if (map? idx) (get idx :nodes-by-id) nil)]
+    (if (if (map? body-ids-map) (map? nodes-by-id) false)
+      (loop [remaining (get core :recur-transfers) out {}]
+        (if (= 0 (count remaining)) out
+          (let [ids (get body-ids-map (get (first remaining) :recur-core-node-id) [])
+                out (loop [ids ids out out]
+                      (if (= 0 (count ids)) out
+                        (recur (rest ids) (assoc out (first ids) (get (get graph (first ids)) :transitive #{})))))]
+            (recur (rest remaining) out))))
+      (loop [remaining (get core :recur-transfers) out {}]
+        (if (= 0 (count remaining)) out
+          (let [node (body-by (get core :nodes) :node-id (get (first remaining) :recur-core-node-id))
+                out (loop [ids (body-loop-body-ids node core) out out]
+                      (if (= 0 (count ids)) out
+                        (recur (rest ids) (assoc out (first ids) (get (get graph (first ids)) :transitive #{})))))]
+            (recur (rest remaining) out)))))))
+
 (defn body-loop-summary [core graph]
-  (loop [remaining (get core :recur-transfers) out {}]
-    (if (= 0 (count remaining)) out
-      (let [node (body-by (get core :nodes) :node-id (get (first remaining) :recur-core-node-id))
-            out (loop [ids (body-loop-body-ids node core) out out]
-                  (if (= 0 (count ids)) out
-                    (recur (rest ids) (assoc out (first ids) (get (get graph (first ids)) :transitive #{})))))]
-        (recur (rest remaining) out)))))
+  (body-loop-summary-with-facts core {} graph))
 
 ; Caller loops keep the existing lexical-child error rule. Their effect
 ; summaries compose with declared function effect/error records as a product.
@@ -23134,14 +23548,15 @@ true
     (if (body-recursive-proof-valid? core facts)
       (if (= :accepted (get joined :status))
         (if (body-loop-values-valid? core facts)
-          (let [bottom (body-ds-loop-state core facts nil)]
+          (let [bottom (body-ds-loop-state core facts nil)
+                dm? (body-dm? facts)]
             (loop [state bottom rounds 0 seen #{}]
               (if (contains? seen state)
                 (body-failure :declared-self-loop-effect-error-equations-mismatch)
                 (let [derived (body-derive-nodes-pass
                                core facts foreign
                                (assoc proof :loop-summaries (get state :loops))
-                               (get (get state :functions) (get proof :function-syntax-id)))
+                               (if dm? (get state :functions) (get (get state :functions) (get proof :function-syntax-id))))
                       next (if (= :accepted (get derived :status))
                              (body-ds-loop-state core facts (get derived :nodes))
                              derived)]
@@ -23150,7 +23565,7 @@ true
                       (let [final (body-derive-nodes-pass
                                    core facts foreign
                                    (assoc proof :loop-summaries (get next :loops))
-                                   (get (get next :functions) (get proof :function-syntax-id)))
+                                   (if dm? (get next :functions) (get (get next :functions) (get proof :function-syntax-id))))
                             checked (if (= :accepted (get final :status))
                                       (body-ds-loop-state core facts (get final :nodes))
                                       final)]
@@ -23183,7 +23598,7 @@ true
         (if (= :accepted (get joined :status))
           (if (body-loop-values-valid? core facts)
             (loop [functions (body-function-bottom facts)
-                   summaries (body-loop-summary core {})
+                   summaries (body-loop-summary-with-facts core facts {})
                    rounds 0
                    seen #{}]
               (if (contains? seen [functions summaries])
@@ -23195,21 +23610,13 @@ true
                                        (body-function-summary facts (get derived :nodes))
                                        {})
                       next (if (= :accepted (get derived :status))
-                             (body-loop-summary core (get derived :nodes))
+                             (body-loop-summary-with-facts core facts (get derived :nodes))
                              {})]
                   (if (= :accepted (get derived :status))
                     (if (if (= summaries next) (= functions next-functions) false)
-                      (let [final (body-derive-nodes-pass core facts foreign
-                                    (assoc proof :loop-summaries next)
-                                    (get next-functions (get proof :function-syntax-id)))]
-                        (if (= :accepted (get final :status))
-                          (if (body-all?
-                                [(= next (body-loop-summary core (get final :nodes)))
-                                 (= next-functions (body-function-summary facts (get final :nodes)))
-                                 (body-graph-equations-valid? core facts foreign (get final :nodes))])
-                            (assoc final :fixed-point-rounds (+ rounds 1))
-                            (body-failure :loop-effect-equations-mismatch))
-                          final))
+                      (if (body-graph-equations-valid? core facts foreign (get derived :nodes))
+                        (assoc derived :fixed-point-rounds (+ rounds 1))
+                        (body-failure :loop-effect-equations-mismatch))
                       (recur next-functions next (+ rounds 1)
                              (conj seen [functions summaries])))
                     derived))))
@@ -23305,29 +23712,26 @@ true
        (= (body-project transfer shared) (body-project attrs shared))])))
 
 (defn body-tc-scope-with-types [core direct facts]
-  (let [nodes (body-index (get core :nodes) :node-id)
+  (let [idx (get facts :sh09-indexes)
+        nodes (if (map? idx) (get idx :nodes-by-id) (body-index (get core :nodes) :node-id))
         owners (loop [remaining (get core :error-handlers) out #{}]
                  (if (= 0 (count remaining)) out
                    (recur (rest remaining) (conj out (get (first remaining) :evaluation-owner-function-syntax-id)))))
         initial (loop [remaining (keys direct) out owners]
                   (if (= 0 (count remaining)) out (recur (rest remaining) (conj out (first remaining)))))]
+  (if (= 0 (count initial))
+    {:status :accepted :scope #{} :active? false}
   (loop [scope initial next initial edges (get core :call-edges) touched owners]
     (if (= 0 (count edges))
       (if (= scope next) {:status :accepted :scope touched :active? (> (count touched) 0)}
         (recur next next (get core :call-edges) touched))
       (let [edge (first edges) caller (get edge :caller-function-syntax-id) callee (get edge :callee-function-syntax-id)
               local? (= :local-function (get edge :classification))
-              intrinsic? (if (body-io-node? (get nodes (get edge :call-core-node-id)) facts core) true
-                             (if (if (body-ma-node? (get nodes (get edge :call-core-node-id)) facts core) true (body-mr-node? (get nodes (get edge :call-core-node-id)) facts core)) true
-                               (if (body-cq-node? (get nodes (get edge :call-core-node-id)) facts core) true
-                                 (if (body-vn-node? (get nodes (get edge :call-core-node-id)) facts core) true
-                                   (if (body-va-node? (get nodes (get edge :call-core-node-id)) facts core) true
-                                     (if (if (if (if (if (if (if (body-lq-node? (get nodes (get edge :call-core-node-id)) facts core) true (body-lc-node? (get nodes (get edge :call-core-node-id)) facts core)) true (if (if (if (if (body-vsl-node? (get nodes (get edge :call-core-node-id)) facts core) (body-vsl-node? (get nodes (get edge :call-core-node-id)) facts core) (body-scv-node? (get nodes (get edge :call-core-node-id)) facts core)) (if (body-vsl-node? (get nodes (get edge :call-core-node-id)) facts core) (body-vsl-node? (get nodes (get edge :call-core-node-id)) facts core) (body-scv-node? (get nodes (get edge :call-core-node-id)) facts core)) (body-cqs-node? (get nodes (get edge :call-core-node-id)) facts core)) true (body-nq-node? (get nodes (get edge :call-core-node-id)) facts core)) true (body-sc-node? (get nodes (get edge :call-core-node-id)) facts core))) true (body-mg-node? (get nodes (get edge :call-core-node-id)) facts core)) true (body-mc-node? (get nodes (get edge :call-core-node-id)) facts core)) true (if (if (if (body-st-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (body-ane-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (if (body-chp-node? (get nodes (get edge :call-core-node-id)) facts core) true (body-nilp-node? (get nodes (get edge :call-core-node-id)) facts core)) true (if (body-boolp-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (body-symp-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (if (body-listp-node? (get nodes (get edge :call-core-node-id)) facts core) true (body-setp-node? (get nodes (get edge :call-core-node-id)) facts core)) true (if (body-mapp-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (body-kp-node? (get nodes (get edge :call-core-node-id)) facts core) true (if (body-strp-node? (get nodes (get edge :call-core-node-id)) facts core) true (body-ip-node? (get nodes (get edge :call-core-node-id)) facts core)))))))))) true (body-vp-node? (get nodes (get edge :call-core-node-id)) facts core)) true (body-nt-node? (get nodes (get edge :call-core-node-id)) facts core))) true (body-ae-node? (get nodes (get edge :call-core-node-id)) facts core)) true
-                                       (body-si-node? (get nodes (get edge :call-core-node-id)) facts core)))))))
               touches? (if (contains? scope caller) true (if local? (contains? scope callee) false))]
-          (if (if touches? (if local? false (= false intrinsic?)) false) (body-failure :unsupported-throwing-call-component)
+          (if (if touches? (if local? false (= false (body-intrinsic-node? (get nodes (get edge :call-core-node-id)) facts core))) false)
+            (body-failure :unsupported-throwing-call-component)
             (recur scope (if touches? (if local? (conj (conj next caller) callee) (conj next caller)) next) (rest edges)
-                   (if touches? (if local? (conj (conj touched caller) callee) (conj touched caller)) touched))))))))
+                   (if touches? (if local? (conj (conj touched caller) callee) (conj touched caller)) touched)))))))))
 
 (defn body-tc-scope [core direct]
   (body-tc-scope-with-types core direct {}))
@@ -23454,7 +23858,9 @@ true
                                (recur (rest ids) (body-error-type-union out (body-error-types graph (first ids))))))
                   callee (if (if invoked? (= false (= target nil)) false) (body-error-types graph target) [])
                   errors (body-error-type-union operands callee)
-                  premise {:version (if (body-is? facts) :sh09-private-self-error-equation-v1 :sh09-declared-self-error-equation-v1)
+                  premise {:version (if (body-is? facts) :sh09-private-self-error-equation-v1
+                                      (if (body-dm? facts) :sh09-declared-recursive-sccs-error-equation-v1
+                                        :sh09-declared-self-error-equation-v1))
                            :analysis :conservative-source-error-potential
                            :recursive-proof-domain (get proof :domain)
                            :source-node node :source-call (get calls id) :source-edge edge
@@ -23474,14 +23880,14 @@ true
 (defn body-tc-verify [core facts bindings graph joined]
   (if (body-rv? facts)
     (body-ds-error-equations core facts bindings graph)
-    (let [actual (body-select (get facts :constraint-ledger) :producer-rule
-                              :sh08-acyclic-local-thrown-errors-v1)
-          scope (get joined :scope #{})
-          nodes (body-index (get core :nodes) :node-id)
-          records (body-index (get core :function-records) :function-syntax-id)
-          calls (body-index (get core :calls) :core-node-id)
-          functions (body-index (get facts :function-type-table) :function-id)]
+    (let [actual (body-ledger-rule-rows facts :sh08-acyclic-local-thrown-errors-v1)]
       (if (= true (get joined :active?))
+        (let [scope (get joined :scope #{})
+              idx (get facts :sh09-indexes)
+              nodes (if (map? idx) (get idx :nodes-by-id) (body-index (get core :nodes) :node-id))
+              records (if (map? idx) (get idx :records-by-fn-id) (body-index (get core :function-records) :function-syntax-id))
+              calls (if (map? idx) (get idx :calls-by-id) (body-index (get core :calls) :core-node-id))
+              functions (if (map? idx) (get idx :functions-by-id) (body-index (get facts :function-type-table) :function-id))]
         (if (body-all?
               [(loop [remaining (get core :nodes)]
                  (if (= 0 (count remaining))
@@ -23556,7 +23962,7 @@ true
                             (= :accepted (get summaries :status))])
               summaries
               (body-failure :incoherent-call-error-propagation-ledger)))
-          (body-failure :unsupported-throwing-call-component))
+          (body-failure :unsupported-throwing-call-component)))
         (if (= [] actual)
           {:status :accepted :functions {}}
           (body-failure :unexpected-call-error-propagation-ledger))))))
@@ -23612,6 +24018,7 @@ true
                         (if (= :accepted (get private :status))
                           (get private :parameter-value-premise)
                           nil))
+            facts (assoc facts :sh09-indexes (body-build-sh09-indexes core facts))
             request (assoc request :canonical-core-artifact core)
             associations (if (= :accepted (get private :status))
                            (body-ma-context request facts bindings)
@@ -23760,7 +24167,10 @@ true
                     false)
                   false)
                 false)
-            (let [handlers (body-eh-source-products core source-forms
+            (let [facts (assoc facts :sh09-indexes
+                          (assoc (get facts :sh09-indexes)
+                            :intrinsic-call-ids (body-precompute-intrinsic-call-ids core facts)))
+                  handlers (body-eh-source-products core source-forms
                                                     (body-path request [:b47-context :authenticated-core-request
                                                                         :binding-table]))
                   facts (assoc facts :atomic-typed-handlers (get handlers :groups {}))
@@ -23789,16 +24199,18 @@ true
                                           graph)]
                               (if (contains? facts :recursive-proof)
                                 (assoc graph :recursive-fixed-point
-                                  {:algorithm (if (body-rv? facts)
-                                                :bottom-initialized-bounded-effect-and-error-union
-                                                :bottom-initialized-bounded-effect-union)
-                                   :round-count (get derived :fixed-point-rounds)
-                                   :equations :checked
-                                   :recursive-call-core-node-id
-                                   (if (body-rv? facts)
-                                     (get (get facts :recursive-proof) :self-call-core-node-id)
-                                     (get (get facts :recursive-proof)
-                                          :recursive-call-core-node-id))})
+                                  (let [base {:algorithm (if (body-rv? facts)
+                                                           :bottom-initialized-bounded-effect-and-error-union
+                                                           :bottom-initialized-bounded-effect-union)
+                                              :round-count (get derived :fixed-point-rounds)
+                                              :equations :checked}]
+                                    (if (body-dm? facts)
+                                      (assoc base :internal-call-node-ids
+                                        (get (get facts :recursive-proof) :internal-call-node-ids))
+                                      (assoc base :recursive-call-core-node-id
+                                        (if (body-rv? facts)
+                                          (get (get facts :recursive-proof) :self-call-core-node-id)
+                                          (get (get facts :recursive-proof) :recursive-call-core-node-id))))))
                                 graph))
                       graph (if (body-rv? facts)
                               (assoc graph
@@ -23854,7 +24266,8 @@ true
           (if (if (contains? foreign id) false (body-all? [(map? joined) (map? summary)
                  (= (get joined :body-core-node-id) (get summary :body-core-node-id))
                  (= (get (get joined :function) :function-id) (get summary :function-id))
-                 (set? (get summary :inferred)) (= [:pending-sh09] (get summary :throws))]))
+                 (set? (get summary :inferred))
+                 (if (= [:pending-sh09] (get summary :throws)) true (= [] (get summary :throws)))]))
             (recur (rest remaining) (assoc foreign id (assoc joined :summary summary)) (conj used key))
             (body-failure :imported-body-origin-or-summary-mismatch)))))))
 

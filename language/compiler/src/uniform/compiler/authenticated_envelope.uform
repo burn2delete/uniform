@@ -5,7 +5,7 @@
   (:exports [authenticated-envelope-contract
              authenticated-envelope-build-template
              authenticated-envelope-verify-template])
-  (:effects #{})
+  (:effects #{:memory/allocate})
   (:capabilities #{})
   (:safety :safe)
   (:metadata {:bootstrap
@@ -289,6 +289,45 @@
          :ref (ae-digest-ref (native-first-datum (native-datum-list ordinal)))})
       {:state state
        :ref (ae-digest-ref existing)})))
+
+(defn ae-find-indexed-request-key [entries intern-key]
+  (loop [remaining (native-list-prepend-vector (native-rest-list []) entries)]
+    (if (= (native-collection-count remaining) 0)
+      (native-first-datum (native-datum-list nil))
+      (let [entry (native-first-map remaining)]
+        (if (native-data-equal? (native-map-datum entry :intern-key) intern-key)
+          (native-map-datum entry :key)
+          (recur (native-rest-list remaining)))))))
+
+(defn ae-add-digest-request-indexed [^Map state ^Map preimage]
+  (if (contains? state :intern-entries)
+    (let [intern-entries (native-traversal-items (native-map-datum state :intern-entries))
+          intern-key (ae-digest-intern-key (native-first-datum (native-datum-list preimage)))
+          existing (ae-find-indexed-request-key intern-entries intern-key)]
+      (if (= :nil (native-value-kind existing))
+        (let [request-vector (native-traversal-items (native-map-datum state :requests))
+              requests (native-list-prepend-vector (native-rest-list []) request-vector)
+              ordinal (native-map-ordinal state :next-ordinal)
+              dependencies
+              (ae-order-digest-dependencies
+               requests
+               (ae-collect-digest-refs preimage []))
+              request {:key ordinal
+                       :ordinal ordinal
+                       :algorithm :sha256
+                       :encoding :uniform/canonical-edn-v1
+                       :depends-on dependencies
+                       :preimage preimage}
+              updated-requests (conj request-vector request)
+              updated-entries (conj intern-entries {:key ordinal :intern-key intern-key})
+              next-state {:next-ordinal (native-collection-count updated-requests)
+                          :requests updated-requests
+                          :intern-entries updated-entries}]
+          {:state (native-first-map (native-list-prepend-vector (native-rest-list []) [next-state]))
+           :ref (ae-digest-ref (native-first-datum (native-datum-list ordinal)))})
+        {:state state
+         :ref (ae-digest-ref existing)}))
+    (ae-add-digest-request state preimage)))
 
 (defn ae-value-entry-count [value]
   (let [kind (native-value-kind value)]
@@ -924,7 +963,7 @@
       {:state state :bindings result}
       (let [projection (native-first-datum projections)
             content-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              state
              {:domain :uniform/authenticated-envelope-projection-content-v1
               :projection-name (native-map-datum projection :name)
@@ -932,7 +971,7 @@
               :semantic-value (native-map-datum projection :value)})
             content-id (native-map-datum content-request :ref)
             binding-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              (native-first-map (native-datum-list (native-map-datum content-request :state)))
              {:domain :uniform/authenticated-envelope-projection-binding-v1
               :contract-id contract-id
@@ -962,21 +1001,21 @@
       {:state state :bindings result}
       (let [fact (native-first-datum facts)
             input-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              state
              {:domain :uniform/authenticated-envelope-fact-input-v1
               :fact-name (native-map-datum fact :name)
               :semantic-value (native-map-datum fact :input)})
             input-id (native-map-datum input-request :ref)
             output-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              (native-first-map (native-datum-list (native-map-datum input-request :state)))
              {:domain :uniform/authenticated-envelope-fact-output-v1
               :fact-name (native-map-datum fact :name)
               :semantic-value (native-map-datum fact :output)})
             output-id (native-map-datum output-request :ref)
             binding-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              (native-first-map (native-datum-list (native-map-datum output-request :state)))
              {:domain :uniform/authenticated-envelope-fact-transition-v1
               :contract-id contract-id
@@ -1012,13 +1051,13 @@
       {:state state :bindings result :checks checks}
       (let [subject (native-first-datum subjects)
             identity-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              state
              {:domain (native-map-datum subject :domain)
               :semantic-input (native-map-datum subject :preimage)})
             computed-id (native-map-datum identity-request :ref)
             binding-request
-            (ae-add-digest-request
+            (ae-add-digest-request-indexed
              (native-first-map (native-datum-list (native-map-datum identity-request :state)))
              {:domain :uniform/authenticated-envelope-identity-binding-v1
               :identity-name (native-map-datum subject :name)
@@ -1042,15 +1081,15 @@
          (conj checks check))))))
 
 (defn ae-build-accepted-template [descriptor]
-  (let [initial-state {:next-ordinal 0 :requests []}
+  (let [initial-state {:next-ordinal 0 :requests [] :intern-entries []}
         contract-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          initial-state
          {:domain :uniform/authenticated-envelope-contract-v1
           :projection-contract (native-map-datum descriptor :projection-contract)})
         contract-id (native-map-datum contract-request :ref)
         source-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum contract-request :state)))
          {:domain :uniform/authenticated-envelope-source-revision-v1
           :source-revision (native-map-datum descriptor :source-revision)})
@@ -1061,7 +1100,7 @@
          contract-id (native-first-map (native-datum-list (native-map-datum source-request :state))) [])
         projection-bindings (native-map-datum projection-product :bindings)
         projection-set-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum projection-product :state)))
          {:domain :uniform/authenticated-envelope-projection-set-v1
           :contract-id contract-id
@@ -1073,14 +1112,14 @@
          contract-id (native-first-map (native-datum-list (native-map-datum projection-set-request :state))) [])
         fact-bindings (native-map-datum fact-product :bindings)
         fact-set-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum fact-product :state)))
          {:domain :uniform/authenticated-envelope-fact-transition-set-v1
           :contract-id contract-id
           :bindings fact-bindings})
         fact-set-id (native-map-datum fact-set-request :ref)
         relation-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum fact-set-request :state)))
          {:domain
           :uniform/authenticated-envelope-effect-capability-relation-v1
@@ -1088,14 +1127,14 @@
           :fact-transition-set-id fact-set-id})
         relation-id (native-map-datum relation-request :ref)
         proof-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum relation-request :state)))
          {:domain :uniform/authenticated-envelope-proof-composite-v1
           :proof-composite (native-map-datum descriptor :proof-composite)
           :effect-capability-relation-id relation-id})
         proof-composite-id (native-map-datum proof-request :ref)
         preservation-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum proof-request :state)))
          {:domain :uniform/authenticated-envelope-preservation-v1
           :preservation (native-map-datum descriptor :preservation)
@@ -1109,26 +1148,26 @@
         identity-bindings (native-map-datum identity-product :bindings)
         identity-checks (native-map-datum identity-product :checks)
         identity-set-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum identity-product :state)))
          {:domain :uniform/authenticated-envelope-identity-set-v1
           :contract-id contract-id
           :bindings identity-bindings})
         identity-set-id (native-map-datum identity-set-request :ref)
         lineage-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum identity-set-request :state)))
          {:domain :uniform/authenticated-envelope-lineage-v1
           :lineage (native-map-datum descriptor :lineage)})
         lineage-id (native-map-datum lineage-request :ref)
         reference-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum lineage-request :state)))
          {:domain :uniform/authenticated-envelope-reference-closure-v1
           :reference-closure (native-map-datum descriptor :reference-closure)})
         reference-closure-id (native-map-datum reference-request :ref)
         semantic-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum reference-request :state)))
          {:domain :uniform/authenticated-envelope-semantic-identity-v1
           :schema-version 2
@@ -1146,7 +1185,7 @@
           :reference-closure-id reference-closure-id})
         semantic-id (native-map-datum semantic-request :ref)
         artifact-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum semantic-request :state)))
          {:domain :uniform/authenticated-envelope-artifact-v1
           :schema-version 2
@@ -1183,13 +1222,13 @@
          :self-hosted? false
          :clojure-seed-boundary? true}
         semantic-root-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum artifact-request :state)))
          {:domain :uniform/authenticated-envelope-semantic-root-v1
           :semantic-envelope semantic-template-base})
         semantic-root (native-map-datum semantic-root-request :ref)
         provenance-request
-        (ae-add-digest-request
+        (ae-add-digest-request-indexed
          (native-first-map (native-datum-list (native-map-datum semantic-root-request :state)))
          {:domain :uniform/authenticated-envelope-provenance-binding-v1
           :semantic-envelope-id semantic-root

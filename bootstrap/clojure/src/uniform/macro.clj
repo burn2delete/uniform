@@ -9,6 +9,49 @@
   [uniform.macro-run-storage :as macro-run-storage]))
 
 (def ^:private ^:dynamic *captured-construction-proof-ok* nil)
+(def ^:private invariant-request-hashes-cache (atom {}))
+
+(defn- cached-invariant-request-hashes
+  [reader-canonical-hash macro-version profile]
+  (let [cache-key [reader-canonical-hash macro-version profile]]
+    (or (get @invariant-request-hashes-cache cache-key)
+        (let [macro-environment-id
+              (reader-canonical-hash
+               {:domain :uniform/sh05-bootstrap-macro-environment-v1,
+                :macros
+                [{:name 'defn,
+                  :version macro-version,
+                  :phase :macro-expansion,
+                  :build-effects [],
+                  :capabilities []}]})
+              base-policy
+              {:granted-build-effects [],
+               :generated-profile profile,
+               :requested-capabilities [],
+               :granted-capabilities [],
+               :declared-build-effects [],
+               :hidden-captures [],
+               :generated-unsafe? false,
+               :capture-policy :explicit-only,
+               :requested-build-effects [],
+               :allowed-profiles [profile],
+               :unsafe-declared? false,
+               :macro-return-kind :syntax}
+              build-policy-id
+              (reader-canonical-hash
+               {:domain :uniform/sh05-build-policy-v1, :policy base-policy})
+              definition-syntax-id
+              (reader-canonical-hash
+               {:domain :uniform/sh05-defn-macro-definition-v1,
+                :macro-version macro-version})
+              computed
+              {:macro-environment-id macro-environment-id,
+               :base-policy base-policy,
+               :build-policy-id build-policy-id,
+               :definition-syntax-id definition-syntax-id}]
+          (swap! invariant-request-hashes-cache
+                 (fn [m] (assoc (if (>= (count m) 32) {} m) cache-key computed)))
+          computed))))
 
 (def
  ^{:private true} namespace-contract
@@ -1180,7 +1223,9 @@
     (= 'uniform.macro (get-in raw-plan [:module :module]))
     (= :meta (get-in raw-plan [:module :profile]))
     (= :jvm (get-in raw-plan [:module :target]))
-    (= #{} (get-in raw-plan [:module :effects]))
+    (if development-current?
+     (contains? #{#{} #{:memory/allocate}} (get-in raw-plan [:module :effects]))
+     (= #{} (get-in raw-plan [:module :effects])))
     (= #{} (get-in raw-plan [:module :capabilities]))
     (= :safe (get-in raw-plan [:module :safety]))
     plan-shape-valid?
@@ -1338,7 +1383,9 @@
        (= 'uniform.macro (get-in binding [:plan :module :module]))
        (= :meta (get-in binding [:plan :module :profile]))
        (= :jvm (get-in binding [:plan :module :target]))
-       (= #{} (get-in binding [:plan :module :effects]))
+       (if (= :development-current source-mode)
+        (contains? #{#{} #{:memory/allocate}} (get-in binding [:plan :module :effects]))
+        (= #{} (get-in binding [:plan :module :effects])))
        (= #{} (get-in binding [:plan :module :capabilities]))
        (= :safe (get-in binding [:plan :module :safety])))
       binding-identities
@@ -1876,31 +1923,19 @@
    (get-in
     c3-artifact
     [:uniform-syntax-boundary :reader-source-revision])
+   invariant-hashes
+   (cached-invariant-request-hashes
+    reader-canonical-hash
+    macro-version
+    (:profile module))
    macro-environment-id
-   (reader-canonical-hash
-    {:domain :uniform/sh05-bootstrap-macro-environment-v1,
-     :macros
-     [{:name 'defn,
-       :version macro-version,
-       :phase :macro-expansion,
-       :build-effects [],
-       :capabilities []}]})
+   (:macro-environment-id invariant-hashes)
    base-policy
-   {:granted-build-effects [],
-    :generated-profile (:profile module),
-    :requested-capabilities [],
-    :granted-capabilities [],
-    :declared-build-effects [],
-    :hidden-captures [],
-    :generated-unsafe? false,
-    :capture-policy :explicit-only,
-    :requested-build-effects [],
-    :allowed-profiles [(:profile module)],
-    :unsafe-declared? false,
-    :macro-return-kind :syntax}
+   (:base-policy invariant-hashes)
    build-policy-id
-   (reader-canonical-hash
-    {:domain :uniform/sh05-build-policy-v1, :policy base-policy})
+   (:build-policy-id invariant-hashes)
+   definition-syntax-id
+   (:definition-syntax-id invariant-hashes)
    trace-replay-id
    (reader-canonical-hash
     {:domain :uniform/sh05-trace-replay-v1,
@@ -1951,10 +1986,7 @@
      parameters),
     :call-site-span (:span syntax),
     :macro-name 'defn,
-    :definition-syntax-id
-    (reader-canonical-hash
-     {:domain :uniform/sh05-defn-macro-definition-v1,
-      :macro-version macro-version}),
+    :definition-syntax-id definition-syntax-id,
     :metadata (or (:metadata syntax) {})},
    :reader-source-revision reader-source-revision,
    :schema-version 1,
@@ -3137,7 +3169,7 @@
     captured-proof
     (atom nil)
     proof
-    (binding
+    (clojure.core/binding
      [*captured-construction-proof-ok* captured-proof]
      (sh05-macro-capability-based-proof-for-construction
       artifact-with-envelope
@@ -3515,20 +3547,38 @@
        (catch Throwable _ nil))
       descriptor-current?
       (= expected-descriptor embedded-descriptor)
+      default-c3-proof-ops?
+      (and (some? (:c2-reader-artifact c3-artifact))
+           (identical? c3-syntax-capability-proof
+                       (find-var 'uniform.bootstrap/c3-syntax-capability-proof))
+           (identical? c3-syntax-stream-reader-products-authentic?
+                       (find-var 'uniform.bootstrap/c3-syntax-stream-reader-products-authentic?)))
+      cached-c3-proof
+      (when default-c3-proof-ops?
+        (try
+         (c3-syntax-capability-proof c3-artifact invocation)
+         (catch
+          InterruptedException
+          interrupted
+          (.interrupt (Thread/currentThread))
+          (throw interrupted))
+         (catch Throwable _ ::c3-proof-failed)))
       sh03-current?
-      (try
-       (true?
-        (c3-syntax-stream-reader-products-authentic?
-         (:syntax-object-stream c3-artifact)
-         (:c2-reader-artifact c3-artifact)
-         c3-boundary
-         invocation))
-       (catch
-        InterruptedException
-        interrupted
-        (.interrupt (Thread/currentThread))
-        (throw interrupted))
-       (catch Throwable _ false))
+      (if (and default-c3-proof-ops? (map? cached-c3-proof))
+       (true? (:reader-products-authentic? cached-c3-proof))
+       (try
+        (true?
+         (c3-syntax-stream-reader-products-authentic?
+          (:syntax-object-stream c3-artifact)
+          (:c2-reader-artifact c3-artifact)
+          c3-boundary
+          invocation))
+        (catch
+         InterruptedException
+         interrupted
+         (.interrupt (Thread/currentThread))
+         (throw interrupted))
+        (catch Throwable _ false)))
       sh04-current?
       (try
        (and
@@ -3536,7 +3586,11 @@
         (=
          :complete
          (:status
-          (c3-syntax-capability-proof c3-artifact invocation))))
+          (if default-c3-proof-ops?
+           (if (= ::c3-proof-failed cached-c3-proof)
+            nil
+            cached-c3-proof)
+           (c3-syntax-capability-proof c3-artifact invocation)))))
        (catch
         InterruptedException
         interrupted

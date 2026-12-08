@@ -13,7 +13,7 @@
              c3-syntax-serialize-template
              c3-syntax-deserialize-template
              c3-syntax-graph-verify-template])
-  (:effects #{})
+  (:effects #{:memory/allocate})
   (:capabilities #{})
   (:safety :safe)
   (:metadata {:bootstrap

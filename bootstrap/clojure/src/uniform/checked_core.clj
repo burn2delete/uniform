@@ -990,7 +990,7 @@
     (= 'uniform.checked-core (get-in plan [:module :module]))
     (= :meta (get-in plan [:module :profile]))
     (= :jvm (get-in plan [:module :target]))
-    (= #{} (get-in plan [:module :effects]))
+    (contains? #{#{} #{:memory/allocate}} (get-in plan [:module :effects]))
     (= #{} (get-in plan [:module :capabilities]))
     (= :safe (get-in plan [:module :safety])))
    (throw

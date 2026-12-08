@@ -5,7 +5,9 @@
        (= :uniform/stage2-compiler-artifact-plan (:kind plan))
        (= :meta (:profile (:module plan)))
        (= :jvm (:target (:module plan)))
-       (= #{} (:effects (:module plan)))
+       (if (= 'uniform.checked-core (get-in plan [:module :module]))
+         (contains? #{#{} #{:memory/allocate}} (:effects (:module plan)))
+         (= #{} (:effects (:module plan))))
        (= #{} (:capabilities (:module plan)))
        (= :safe (:safety (:module plan)))
        (= :p15-s23-stage2-expression-lowering

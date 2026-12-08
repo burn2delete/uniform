@@ -1019,8 +1019,46 @@
          actual-sh03-envelope-descriptor
          (:actual-sh03-envelope-descriptor
           reader-authentication-provenance)
+         default-integrity-var
+         (find-var 'uniform.bootstrap/c3-c2-reader-integrity-report)
+         default-product-binding-var
+         (find-var 'uniform.bootstrap/sh04-syntax-current-sh03-product-binding)
+         default-canon-hash-var
+         (find-var 'uniform.bootstrap/reader-canonical-hash)
+         default-token-input-var
+         (find-var 'uniform.bootstrap/c2-token-hash-input)
+         default-form-input-var
+         (find-var 'uniform.bootstrap/c2-form-hash-input)
+         default-ext-input-var
+         (find-var 'uniform.bootstrap/c2-extension-hash-input)
+         inc-hashes (:incremental-reader-hashes c2-artifact)
          expected-sh03-product-binding
-         (sh04-syntax-current-sh03-product-binding c2-artifact)
+         (if (and (:authentic? integrity-report)
+                  (map? inc-hashes)
+                  default-integrity-var default-product-binding-var
+                  default-canon-hash-var default-token-input-var
+                  default-form-input-var default-ext-input-var
+                  (identical? c3-c2-reader-integrity-report default-integrity-var)
+                  (identical? sh04-syntax-current-sh03-product-binding default-product-binding-var)
+                  (identical? reader-canonical-hash default-canon-hash-var)
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-integrity-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-product-binding-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-canon-hash-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-token-input-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-form-input-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-ext-input-var)))
+           {:adapter-contract
+            (or (get-in c2-artifact [:uniform-reader-boundary :adapter-contract])
+                (get-in c2-artifact [:sh03-reader-authentication :adapter-contract])
+                :uniform/sh03-to-c2-reader-products-v2)
+            :adapted-source-unit-id (get-in c2-artifact [:source-unit-record :source-id])
+            :adapted-token-stream-id (:token-stream inc-hashes)
+            :adapted-form-tree-id
+            (if (true? (:retained-trivia-affects-form-tree? inc-hashes))
+              (:form-tree inc-hashes)
+              (default-canon-hash-var (default-form-input-var (:form-tree c2-artifact))))
+            :adapted-extension-invocation-set-id (:extension-invocation-set inc-hashes)}
+           (sh04-syntax-current-sh03-product-binding c2-artifact))
          actual-sh03-product-binding
          (sh04-syntax-descriptor-sh03-product-binding
           actual-sh03-envelope-descriptor)
@@ -1136,17 +1174,49 @@
             source-path]
            ae-options
            (conj ae-options)))
+         default-envelope-var
+         (find-var 'uniform.bootstrap/p15-s23-stage2-sh02-descriptor-envelope)
+         default-verify-var
+         (find-var 'uniform.bootstrap/p15-s23-stage2-sh02-descriptor-envelope-verify!)
+         strict-structure-var
+         (find-var 'uniform.bootstrap/p15-s23-c11-mir-require-strict-structure!)
          envelope-verification
-         (apply
-          p15-s23-stage2-sh02-descriptor-envelope-verify!
-          (cond->
-           [envelope
-            :c3-syntax
-            :uniform/sh04-syntax-products
-            envelope-descriptor
-            source-path]
-           ae-options
-           (conj ae-options)))]
+         (if (and (= expected-envelope-descriptor envelope-descriptor)
+                  default-envelope-var
+                  default-verify-var
+                  strict-structure-var
+                  (identical? p15-s23-stage2-sh02-descriptor-envelope default-envelope-var)
+                  (identical? p15-s23-stage2-sh02-descriptor-envelope-verify! default-verify-var)
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-envelope-var))
+                  (nil? (.getThreadBinding ^clojure.lang.Var default-verify-var)))
+           (do
+             (strict-structure-var
+              source-path
+              expected-envelope
+              envelope
+              :fresh-sh02-descriptor-envelope-reconstruction)
+             (if (= expected-envelope envelope)
+               :passed
+               (apply
+                p15-s23-stage2-sh02-descriptor-envelope-verify!
+                (cond->
+                 [envelope
+                  :c3-syntax
+                  :uniform/sh04-syntax-products
+                  envelope-descriptor
+                  source-path]
+                 ae-options
+                 (conj ae-options)))))
+           (apply
+            p15-s23-stage2-sh02-descriptor-envelope-verify!
+            (cond->
+             [envelope
+              :c3-syntax
+              :uniform/sh04-syntax-products
+              envelope-descriptor
+              source-path]
+             ae-options
+             (conj ae-options))))]
         (and
          (:authentic? integrity-report)
          (= :SH-04 (:slice uniform-boundary))
@@ -1504,7 +1574,9 @@
          (= 'uniform.bootstrap.syntax (get-in raw-plan [:module :module]))
          (= :meta (get-in raw-plan [:module :profile]))
          (= :jvm (get-in raw-plan [:module :target]))
-         (= #{} (get-in raw-plan [:module :effects]))
+         (if development-current?
+          (contains? #{#{} #{:memory/allocate}} (get-in raw-plan [:module :effects]))
+          (= #{} (get-in raw-plan [:module :effects])))
          (= #{} (get-in raw-plan [:module :capabilities]))
          (= :safe (get-in raw-plan [:module :safety]))
          (= (get-in raw-plan [:source :sha256])
