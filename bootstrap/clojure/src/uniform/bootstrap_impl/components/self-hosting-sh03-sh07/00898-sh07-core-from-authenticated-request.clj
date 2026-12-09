@@ -92,9 +92,19 @@
 (defn sh07-core-from-resolution-artifact
   ([resolution-artifact] (sh07-core-from-resolution-artifact resolution-artifact nil))
   ([resolution-artifact invocation]
-  (sh07-core-with-fresh-construction resolution-artifact
-    #(sh07-core-build-verified-artifact resolution-artifact
-       (or (:request %) (sh07-core-request-from-verified-upstream resolution-artifact (:report %))) %) invocation)))
+   (let [run!
+         (fn []
+           (p15-s23-with-stage2-plan-emission-context
+            #(sh07-core-with-fresh-construction resolution-artifact
+               (fn [ctx]
+                 (sh07-core-build-verified-artifact resolution-artifact
+                   (or (:request ctx) (sh07-core-request-from-verified-upstream resolution-artifact (:report ctx)))
+                   ctx))
+               invocation)))]
+     (if *application-reader-owner*
+       (run!)
+       (binding [*application-reader-owner* (atom nil)]
+         (run!))))))
 
 (def ^:private sh07-core-verification-session-schema-version 2)
 (def ^:private sh07-core-verification-session-kind

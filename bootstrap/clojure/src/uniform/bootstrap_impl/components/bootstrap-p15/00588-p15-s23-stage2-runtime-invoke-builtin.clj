@@ -905,6 +905,26 @@
                 "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan")))))
   (identical? left right))
 
+(defn p15-s23-stage2-native-string-utf8-bytes
+  [plan value]
+  (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
+    (let [module (:module plan)]
+      (when-not (and (true? (:compiler-artifact-plan? plan))
+                     (= :uniform/stage2-compiler-artifact-plan (:kind plan))
+                     (= :meta (:profile module))
+                     (= :jvm (:target module)))
+        (throw (IllegalArgumentException.
+                "native-string-utf8-bytes requires a compiler-artifact meta/JVM plan")))))
+  (when-not (string? value)
+    (throw (IllegalArgumentException.
+            "native-string-utf8-bytes requires a native String")))
+  (let [^bytes bs (.getBytes ^String value java.nio.charset.StandardCharsets/UTF_8)
+        n (alength bs)]
+    (loop [i 0 acc (transient [])]
+      (if (= i n)
+        (persistent! acc)
+        (recur (inc i) (conj! acc (long (bit-and (int (aget bs i)) 0xff))))))))
+
 (defn- p15-s23-stage2-bootstrap-symbol-utf16-unit-count
   [plan value]
   (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
@@ -1244,6 +1264,9 @@
       bootstrap-native-carrier-header
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-native-carrier-header plan (nth args 0)))
+      native-string-utf8-bytes
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-string-utf8-bytes plan (nth args 0)))
       bootstrap-symbol-utf16-unit-count
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-bootstrap-symbol-utf16-unit-count plan (nth args 0)))

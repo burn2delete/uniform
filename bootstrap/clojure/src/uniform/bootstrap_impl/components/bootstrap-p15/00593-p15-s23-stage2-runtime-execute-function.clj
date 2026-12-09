@@ -174,7 +174,8 @@
        :qualified-symbol-match-entry? @(resolve-bootstrap! 'p15-s23-stage2-builtin-qualified-symbol-match-entry?)
        :canonical-signed-integer-string? @(resolve-bootstrap! 'p15-s23-stage2-builtin-canonical-signed-integer-string?)
        :bootstrap-native-carrier-header @(resolve-bootstrap! 'p15-s23-stage2-native-carrier-header)
-       :bootstrap-native-identical? @(resolve-bootstrap! 'p15-s23-stage2-bootstrap-native-identical?)})))
+       :bootstrap-native-identical? @(resolve-bootstrap! 'p15-s23-stage2-bootstrap-native-identical?)
+       :native-string-utf8-bytes @(resolve-bootstrap! 'p15-s23-stage2-native-string-utf8-bytes)})))
 
 (defn- p15-s23-stage2-runtime-execute-function-scoped
   [runtime plan callee args public-invocation-scope]

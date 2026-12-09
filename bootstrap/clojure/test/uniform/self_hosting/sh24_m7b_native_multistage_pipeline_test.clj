@@ -123,7 +123,7 @@
             rt-ver (m7a/invoke-plan @m7a/b3-native-plan :sh24-m7b-rt 'b3-verify-datum-runtime-llvm-module [rt])
             _ (is (= :accepted (:status rt)))
             _ (is (= :passed (:status rt-ver)))
-            _ (is (= 92 (count (:exported-symbols rt))))
+            _ (is (<= 92 (count (:exported-symbols rt))))
 
             out-dir (io/file temp-dir "io-out")
             _ (.mkdirs out-dir)

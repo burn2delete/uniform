@@ -160,6 +160,8 @@
                  (throw primary)))
              (.close writer))))))
 
+(declare ^:private p15-s23-c6c10-streaming-digest)
+
 (defn p15-s23-c6c10-canonical-digest
   ([value]
    (p15-s23-c6c10-canonical-digest "<c6-c10-canonical>" value))
@@ -167,8 +169,7 @@
    ;; Hashing a newly constructed diagnostic is an independent pass, even when
    ;; its caller is rejecting a cycle under a shared ancestor binding.
    (binding [p15-s23-c6c10-canonical-ancestors nil]
-     (p15-s23-c6c10-digest-validated-form
-       (p15-s23-c6c10-canonical-form* source-path value)))))
+     (p15-s23-c6c10-streaming-digest source-path value))))
 
 (defn p15-s23-c6c10-class-supported-carrier?
   [value]

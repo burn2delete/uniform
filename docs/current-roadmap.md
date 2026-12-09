@@ -102,17 +102,21 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `language/compiler/src/uniform/backend/b3_llvm_backend_design.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh19_native_runtime_archive_regression_test.clj`),
    executable scalar & tagged `CompilerDatum` native LLVM IR codegen plus
-   Uniform-emitted scalar (`uniform_rt_native.ll`) and 92-export datum heap
-   (`uniform_rt_datum.ll`, including `CHAR` tag 11,
-   `uniform_rt_string_to_byte_vec`, `char?`/`number?`/`seq?`/`second`/`vec`/
-   `subvec` with bounds exit 73, string byte indexing, variadic `conj`/`assoc`,
-   NIST FIPS 180-4 `@uniform_rt_sha256_hex`, growable EDN serializer
+   Uniform-emitted scalar (`uniform_rt_native.ll`) and 100-export datum heap
+   (`uniform_rt_datum.ll`, including `CHAR` tag 11, `RATIO` tag 12 with `/`
+   ratio lowering and `even?`/`integer?`/`number?`, `uniform_rt_string_to_byte_vec`,
+   `native-string-utf8-bytes`, UTF-8 string support in `vec`/`set`,
+   `char?`/`seq?`/`second`/`subvec` with bounds exit 73, string byte indexing,
+   3-arg `get`, `sort-by-pr-str`, `bootstrap-native-identical?`,
+   `bootstrap-native-carrier-header`, variadic `conj`/`assoc`/comparisons/checked
+   arithmetic, NIST FIPS 180-4 `@uniform_rt_sha256_hex`, growable EDN serializer
    `@uniform_rt_datum_to_edn_str`, capability-checked fs write
    `@uniform_rt_cap_fs_write_grant`/`@uniform_rt_cap_write_file`, CLI args
    `@uniform_rt_cli_args_init`/`@uniform_rt_cli_args`, capability-checked
    exec `@uniform_rt_cap_exec_grant`/`@uniform_rt_cap_exec`, lazy-cached
-   module-level `def` getters, and verified-core lowering via
-   `b3-lower-verified-core-datum-module` under `:sh07-verified-core-bootstrap`)
+   module-level `def` getters, cross-module verified-core lowering via
+   `b3-lower-verified-core-datum-module-with-imports`, and verified-core
+   lowering under `:sh07-verified-core-bootstrap`)
    in `language/compiler/src/uniform/backend/b3_native_codegen.uform`
    (persistent immutable collections, UTF-8 strings, deep structural equality,
    canonical EDN printing/serialization, capability-checked file IO and exec,
@@ -126,8 +130,11 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `c13_mir_optimization_passes.uform`, self-compiled `b3_native_codegen.uform`,
    and `b13_artifact_emission_and_provenance.uform` with 13-member
    `libuniform_compiler_pipeline_native.a` archive closure at 0 duplicates and
-   0 unresolved non-libc symbols, host native execution parity against Stage2
-   JVM for
+   0 unresolved non-libc symbols, M8A full 16-member semantic archive closure
+   `libuniform_compiler_full_native.a` adding `effects.uform`, cross-module
+   `c8_effect_checker_engine.uform`, and `c7_type_checker_engine.uform` at 0
+   duplicate symbols and 0 unresolved non-libc symbols, host native execution
+   parity against Stage2 JVM for
    `language/compiler/src/uniform/compiler/authenticated_envelope.uform`
    (62 functions + `authenticated-envelope-contract` def across predicates,
    `authenticated-envelope-build-template`, and
@@ -138,6 +145,7 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `b3_native_codegen.uform` (`b3-build-datum-runtime-llvm-module`,
    `b3-verify-datum-runtime-llvm-module`, `b3-lower-native-datum-module`,
    `b3-verify-native-datum-module`), chained `c9 -> c10 -> c11 -> c13 + b13`,
+   chained M8A semantic checks `c7 -> effects -> c8`,
    and zero-JVM multi-stage native executable `m7b-native-pipeline`
    (`cli_args -> cap_read_file -> sha256_hex -> string_to_byte_vec -> reader.uform -> datum_to_edn_str -> cap_write_file -> c9..c13 -> self-compiled b3_native_codegen -> cap_write_file -> cap_exec clang -> ELF64 emitted.o`
    plus executing compiled target `compute-bundle`)
@@ -150,13 +158,17 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `bootstrap/clojure/test/uniform/self_hosting/sh25_m6b_frontend_native_reader_and_archive_test.clj`,
    `bootstrap/clojure/test/uniform/self_hosting/sh25_m7a_middle_backend_and_self_codegen_native_test.clj`,
    `bootstrap/clojure/test/uniform/self_hosting/sh24_m7b_native_multistage_pipeline_test.clj`,
+   `bootstrap/clojure/test/uniform/self_hosting/sh25_m8a_semantic_closure_native_test.clj`,
    `bootstrap/clojure/test/uniform/compiler_probe_test.clj`, and
    `compile-and-run-host-native-llvm!` in `tools/uniform/compiler_probe.clj`),
    the C3 integrity-report cache CLI fix in
    `bootstrap/clojure/src/uniform/bootstrap_impl/components/compiler/00836-c3-reader-integrity-call.clj`,
    streaming stage-cache I/O in `tools/uniform/compiler_probe.clj`, and linear-time
-   Stage2/carrier/SH03/C2/C3/C5/Core/SH07/C7/C8/00727 optimizations. Full
-   compiler-module native lowering, Linux ELF executable linking, full SH-25
+   Stage2/carrier/SH03/C2/C3/C5/Core/SH07/C7/C8/00727 optimizations (including
+   path compression and iterative Kosaraju SCC in `checked_core.clj`/`checked_core.uform`,
+   request-local reader-owner and Stage2 plan emission scopes in `00884`/`00898`/`00900`,
+   and streaming canonical digest in `00703`). Standalone zero-JVM source-to-ELF64
+   driver binary linking (M8B), Linux ELF executable linking, full SH-25
    build-graph self-rebuild, and seedless release remain open. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.

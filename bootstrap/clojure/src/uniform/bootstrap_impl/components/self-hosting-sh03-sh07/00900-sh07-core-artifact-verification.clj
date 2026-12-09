@@ -3,29 +3,36 @@
 (defn- sh07-core-artifact-verification*
   ([artifact] (sh07-core-artifact-verification* artifact nil))
   ([artifact invocation]
-  (let [source-path (or (get-in artifact [:provenance :source-path])
-                        "<sh07-core-verification>")
-        upstream (:sh06-resolution-artifact artifact)
-        upstream-verification
-        (try
-          (if invocation
-            (sh06-resolution-artifact-verification upstream ::legacy invocation)
-            (sh06-resolution-artifact-verification upstream))
-          (catch InterruptedException interrupted
-            (.interrupt (Thread/currentThread))
-            (throw interrupted))
-          (catch Throwable _
-            {:artifact :uniform/sh06-resolution-artifact-verification
-             :status :failed :failed-checks [:contained-failure]}))
-        expected
-        (try
-          (sh07-core-from-resolution-artifact-with-upstream upstream invocation upstream-verification)
-          (catch InterruptedException interrupted
-            (.interrupt (Thread/currentThread))
-            (throw interrupted))
-          (catch Throwable _ nil))]
-    (sh07-core-verification-report
-     artifact expected upstream-verification))))
+   (let [run!
+         (fn []
+           (p15-s23-with-stage2-plan-emission-context
+            #(let [source-path (or (get-in artifact [:provenance :source-path])
+                                   "<sh07-core-verification>")
+                   upstream (:sh06-resolution-artifact artifact)
+                   upstream-verification
+                   (try
+                     (if invocation
+                       (sh06-resolution-artifact-verification upstream ::legacy invocation)
+                       (sh06-resolution-artifact-verification upstream))
+                     (catch InterruptedException interrupted
+                       (.interrupt (Thread/currentThread))
+                       (throw interrupted))
+                     (catch Throwable _
+                       {:artifact :uniform/sh06-resolution-artifact-verification
+                        :status :failed :failed-checks [:contained-failure]}))
+                   expected
+                   (try
+                     (sh07-core-from-resolution-artifact-with-upstream upstream invocation upstream-verification)
+                     (catch InterruptedException interrupted
+                       (.interrupt (Thread/currentThread))
+                       (throw interrupted))
+                     (catch Throwable _ nil))]
+               (sh07-core-verification-report
+                artifact expected upstream-verification))))]
+     (if *application-reader-owner*
+       (run!)
+       (binding [*application-reader-owner* (atom nil)]
+         (run!))))))
 
 (let
  [canonical-core-operations

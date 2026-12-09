@@ -1841,21 +1841,39 @@
       (native-rest-list remaining)
       (sh07-vector-conj result alias-name))))))))
 
-(defn sh07-b13-form-root-with-cache ^CompilerDatum [^CompilerDatum indexes ^CompilerDatum root-map ^CompilerDatum form]
+(defn sh07-b13-fill-root-map ^CompilerDatum [^CompilerDatum indexes ^CompilerDatum root-map ^CompilerDatum form]
   (loop [current form
-         seen (native-first-datum [{}])]
+         seen (native-first-datum [{}])
+         path (native-first-datum [[]])]
     (let [form-id (sh07-map-datum current :form-id)]
       (if (sh07-map-contains? root-map form-id)
-        (sh07-datum-map-get root-map form-id)
+        (let [found (sh07-datum-map-get root-map form-id)
+              n (sh07-count-datum path)
+              next-map (loop [i 0 rm root-map]
+                         (if (= i n)
+                           rm
+                           (recur (exact-integer-add i 1)
+                                  (sh07-map-assoc-datum rm (native-vector-datum path i) found))))]
+          (native-first-datum [{:root found :root-map next-map}]))
         (if (sh07-map-contains? seen form-id)
-          (native-first-datum [:sh07/invalid-root])
-          (let [parent-id (sh07-map-datum current :parent-form-id)]
+          (native-first-datum [{:root (native-first-datum [:sh07/invalid-root]) :root-map root-map}])
+          (let [parent-id (sh07-map-datum current :parent-form-id)
+                next-path (sh07-vector-conj path form-id)]
             (if (sh07-nil-datum? parent-id)
-              form-id
+              (let [n (sh07-count-datum next-path)
+                    next-map (loop [i 0 rm root-map]
+                               (if (= i n)
+                                 rm
+                                 (recur (exact-integer-add i 1)
+                                        (sh07-map-assoc-datum rm (native-vector-datum next-path i) form-id))))]
+                (native-first-datum [{:root form-id :root-map next-map}]))
               (let [parent (sh07-find-form indexes parent-id)]
                 (if (= :map (native-value-kind parent))
-                  (recur parent (sh07-set-add seen form-id))
-                  (native-first-datum [:sh07/invalid-root]))))))))))
+                  (recur parent (sh07-set-add seen form-id) next-path)
+                  (native-first-datum [{:root (native-first-datum [:sh07/invalid-root]) :root-map root-map}]))))))))))
+
+(defn sh07-b13-form-root-with-cache ^CompilerDatum [^CompilerDatum indexes ^CompilerDatum root-map ^CompilerDatum form]
+  (sh07-map-datum (sh07-b13-fill-root-map indexes root-map form) :root))
 
 (defn sh07-b13-build-root-map ^CompilerDatum [^CompilerDatum request ^CompilerDatum indexes]
   (loop [remaining (sh07-list-items (sh07-map-datum request :forms))
@@ -1864,9 +1882,11 @@
       root-map
       (let [form (native-first-datum remaining)
             form-id (sh07-map-datum form :form-id)
-            root-id (sh07-b13-form-root-with-cache indexes root-map form)]
+            filled (sh07-b13-fill-root-map indexes root-map form)
+            root-id (sh07-map-datum filled :root)
+            next-map (sh07-map-datum filled :root-map)]
         (recur (native-rest-list remaining)
-               (sh07-map-assoc-datum root-map form-id root-id))))))
+               (sh07-map-assoc-datum next-map form-id root-id))))))
 
 (defn sh07-b13-group-bindings-by-root ^CompilerDatum [^CompilerDatum request ^CompilerDatum indexes ^CompilerDatum root-map]
   (loop [remaining (sh07-list-items (sh07-map-datum request :binding-table))
@@ -10638,108 +10658,190 @@
           (recur (native-rest-list remaining) (sh07-set-add self-calls caller))
           (recur (native-rest-list remaining) self-calls))))))
 
+(defn sh07-kosaraju-postorder ^CompilerDatum [^CompilerDatum function-records ^CompilerDatum outgoing]
+  (loop [rem-roots (sh07-list-items function-records)
+         visited (native-first-datum [{}])
+         order (native-first-datum [[]])]
+    (if (= (native-collection-count rem-roots) 0)
+      order
+      (let [root (sh07-map-datum (native-first-datum rem-roots) :function-syntax-id)]
+        (if (sh07-map-contains? visited root)
+          (recur (native-rest-list rem-roots) visited order)
+          (let [enter-root (native-first-datum [[0 root]])
+                res
+                (loop [stack (native-list-prepend-vector (native-rest-list []) (native-traversal-items [enter-root]))
+                       vis visited
+                       ord order]
+                  (if (= (native-collection-count stack) 0)
+                    (native-first-datum [{:visited vis :order ord}])
+                    (let [frame (native-first-datum stack)
+                          tail (native-rest-list stack)
+                          phase (native-vector-ordinal frame 0)
+                          sid (native-vector-datum frame 1)]
+                      (if (= phase 1)
+                        (recur tail vis (sh07-vector-conj ord sid))
+                        (if (sh07-map-contains? vis sid)
+                          (recur tail vis ord)
+                          (let [next-vis (sh07-set-add vis sid)
+                                exit-frame (native-first-datum [[1 sid]])
+                                stack1 (native-list-prepend-vector tail (native-traversal-items [exit-frame]))
+                                targets (if (sh07-map-contains? outgoing sid)
+                                          (sh07-datum-map-get outgoing sid)
+                                          (native-first-datum [[]]))
+                                to-push (loop [rem-t (sh07-list-items targets)
+                                               acc (native-traversal-items [])]
+                                          (if (= (native-collection-count rem-t) 0)
+                                            acc
+                                            (let [tgt (native-first-datum rem-t)]
+                                              (if (sh07-map-contains? next-vis tgt)
+                                                (recur (native-rest-list rem-t) acc)
+                                                (recur (native-rest-list rem-t)
+                                                       (conj acc (native-first-datum [[0 tgt]])))))))]
+                            (recur (native-list-prepend-vector stack1 to-push)
+                                   next-vis
+                                   ord)))))))]
+            (recur (native-rest-list rem-roots)
+                   (sh07-map-datum res :visited)
+                   (sh07-map-datum res :order))))))))
+
+(defn sh07-kosaraju-collect-scc ^CompilerDatum [^CompilerDatum incoming ^CompilerDatum comp-of ^CompilerDatum start ^CompilerDatum cid]
+  (loop [frontier (native-list-prepend-vector (native-rest-list []) (native-traversal-items [start]))
+         assigned (sh07-map-assoc-datum comp-of start cid)]
+    (if (= (native-collection-count frontier) 0)
+      assigned
+      (let [cur (native-first-datum frontier)
+            tail (native-rest-list frontier)
+            targets (if (sh07-map-contains? incoming cur)
+                      (sh07-datum-map-get incoming cur)
+                      (native-first-datum [[]]))
+            added (loop [rem-t (sh07-list-items targets)
+                         to-push (native-traversal-items [])
+                         next-map assigned]
+                    (if (= (native-collection-count rem-t) 0)
+                      (native-first-datum [{:to-push (native-first-datum [to-push]) :assigned next-map}])
+                      (let [tgt (native-first-datum rem-t)]
+                        (if (sh07-map-contains? next-map tgt)
+                          (recur (native-rest-list rem-t) to-push next-map)
+                          (recur (native-rest-list rem-t)
+                                 (conj to-push tgt)
+                                 (sh07-map-assoc-datum next-map tgt cid))))))]
+        (recur (native-list-prepend-vector tail (native-traversal-items (sh07-map-datum added :to-push)))
+               (sh07-map-datum added :assigned))))))
+
+(defn sh07-kosaraju-comp-map ^CompilerDatum [^CompilerDatum order ^CompilerDatum incoming]
+  (loop [idx (exact-integer-subtract (sh07-count-datum order) 1)
+         cid 0
+         comp-of (native-first-datum [{}])]
+    (if (< idx 0)
+      comp-of
+      (let [sid (native-vector-datum order idx)]
+        (if (sh07-map-contains? comp-of sid)
+          (recur (exact-integer-subtract idx 1) cid comp-of)
+          (recur (exact-integer-subtract idx 1)
+                 (exact-integer-add cid 1)
+                 (sh07-kosaraju-collect-scc incoming comp-of sid (native-first-datum [cid]))))))))
+
 (defn sh07-build-recursion-components ^CompilerDatum [^CompilerDatum function-records ^CompilerDatum edges]
   (let
- [outgoing
-  (sh07-call-edge-adjacency edges (native-first-datum [:forward]))
-  incoming
-  (sh07-call-edge-adjacency edges (native-first-datum [:reverse]))
-  self-call-set
-  (sh07-build-self-call-set edges)]
- (loop
-  [remaining
-   (sh07-list-items function-records)
-   assigned
-   (native-first-datum [{}])
-   ordinal
-   0
-   values
-   (native-first-datum [[]])]
-  (if
-   (= (native-collection-count remaining) 0)
-   values
-   (let
-    [record
-     (native-first-datum remaining)
-     syntax-id
-     (sh07-map-datum record :function-syntax-id)]
-    (if
-     (if
-      (native-data-equal?
-       (sh07-map-datum record :definition-kind)
-       (native-first-datum [:named-top-level]))
-      (if (sh07-map-contains? assigned syntax-id)
-        false
-        (if (sh07-map-contains? outgoing syntax-id)
-          (sh07-map-contains? incoming syntax-id)
-          false))
-      false)
-     (let
-      [component
-       (sh07-mutually-reachable-functions
-        function-records
-        outgoing
-        incoming
-        syntax-id)
-       cyclic?
-       (if
-        (> (sh07-count-datum component) 1)
-        true
-        (sh07-map-contains? self-call-set syntax-id))]
-      (if
-       cyclic?
-       (let
-        [syntax-ids
-         (loop
-          [members
-           (sh07-list-items component)
-           result
-           (native-first-datum [[]])]
-          (if
-           (= (native-collection-count members) 0)
-           result
-           (recur
-            (native-rest-list members)
-            (sh07-vector-conj
-             result
-             (sh07-map-datum
-              (native-first-datum members)
-              :function-syntax-id)))))
-         node-ids
-         (loop
-          [members
-           (sh07-list-items component)
-           result
-           (native-first-datum [[]])]
-          (if
-           (= (native-collection-count members) 0)
-           result
-           (recur
-            (native-rest-list members)
-            (sh07-vector-conj
-             result
-             (sh07-map-datum
-              (native-first-datum members)
-              :function-core-node-id)))))]
-        (recur
-         (native-rest-list remaining)
-         (sh07-add-values-to-set syntax-ids assigned)
-         (exact-integer-add ordinal 1)
-         (sh07-vector-conj
-          values
-          (native-first-datum
-           [{:ordinal ordinal,
-             :kind
-             (if
-              (= (sh07-count-datum component) 1)
-              (native-first-datum [:self-recursive])
-              (native-first-datum [:mutually-recursive])),
-             :function-syntax-ids syntax-ids,
-             :function-core-node-ids node-ids,
-             :internal-call-edge-ordinals
-             (sh07-component-edge-ordinals edges syntax-ids)}]))))
-       (recur (native-rest-list remaining) assigned ordinal values)))
-     (recur (native-rest-list remaining) assigned ordinal values)))))))
+ [outgoing (sh07-call-edge-adjacency edges (native-first-datum [:forward]))
+  incoming (sh07-call-edge-adjacency edges (native-first-datum [:reverse]))
+  self-call-set (sh07-build-self-call-set edges)
+  order (sh07-kosaraju-postorder function-records outgoing)
+  comp-of (sh07-kosaraju-comp-map order incoming)
+  named-sids (loop [rem (sh07-list-items function-records)
+                    s (native-first-datum [{}])]
+               (if (= (native-collection-count rem) 0)
+                 s
+                 (let [rec (native-first-datum rem)]
+                   (if (native-data-equal? (sh07-map-datum rec :definition-kind) (native-first-datum [:named-top-level]))
+                     (recur (native-rest-list rem) (sh07-set-add s (sh07-map-datum rec :function-syntax-id)))
+                     (recur (native-rest-list rem) s)))))
+  comp-members (loop [rem (sh07-list-items function-records)
+                      sids-by-c (native-first-datum [{}])
+                      nids-by-c (native-first-datum [{}])]
+                 (if (= (native-collection-count rem) 0)
+                   (native-first-datum [{:sids sids-by-c :nids nids-by-c}])
+                   (let [rec (native-first-datum rem)
+                         sid (sh07-map-datum rec :function-syntax-id)]
+                     (if (if (native-data-equal? (sh07-map-datum rec :definition-kind) (native-first-datum [:named-top-level]))
+                           (sh07-map-contains? comp-of sid)
+                           false)
+                       (let [cid (sh07-datum-map-get comp-of sid)
+                             cur-s (if (sh07-map-contains? sids-by-c cid)
+                                     (sh07-datum-map-get sids-by-c cid)
+                                     (native-first-datum [[]]))
+                             cur-n (if (sh07-map-contains? nids-by-c cid)
+                                     (sh07-datum-map-get nids-by-c cid)
+                                     (native-first-datum [[]]))]
+                         (recur (native-rest-list rem)
+                                (sh07-map-assoc-datum sids-by-c cid (sh07-vector-conj cur-s sid))
+                                (sh07-map-assoc-datum nids-by-c cid (sh07-vector-conj cur-n (sh07-map-datum rec :function-core-node-id)))))
+                       (recur (native-rest-list rem) sids-by-c nids-by-c)))))
+  sids-by-c (sh07-map-datum comp-members :sids)
+  nids-by-c (sh07-map-datum comp-members :nids)
+  edges-by-c (loop [rem (sh07-list-items edges)
+                    acc (native-first-datum [{}])]
+               (if (= (native-collection-count rem) 0)
+                 acc
+                 (let [edge (native-first-datum rem)]
+                   (if (native-data-equal? (sh07-map-datum edge :classification) (native-first-datum [:local-function]))
+                     (let [caller (sh07-map-datum edge :caller-function-syntax-id)
+                           callee (sh07-map-datum edge :callee-function-syntax-id)]
+                       (if (if (sh07-map-contains? named-sids caller)
+                             (sh07-map-contains? named-sids callee)
+                             false)
+                         (let [cid-a (sh07-datum-map-get comp-of caller)
+                               cid-b (sh07-datum-map-get comp-of callee)]
+                           (if (native-data-equal? cid-a cid-b)
+                             (let [cur-e (if (sh07-map-contains? acc cid-a)
+                                           (sh07-datum-map-get acc cid-a)
+                                           (native-first-datum [[]]))]
+                               (recur (native-rest-list rem)
+                                      (sh07-map-assoc-datum acc cid-a (sh07-vector-conj cur-e (sh07-map-datum edge :ordinal)))))
+                             (recur (native-rest-list rem) acc)))
+                         (recur (native-rest-list rem) acc)))
+                     (recur (native-rest-list rem) acc)))))]
+ (loop [remaining (sh07-list-items function-records)
+        assigned (native-first-datum [{}])
+        ordinal 0
+        values (native-first-datum [[]])]
+   (if (= (native-collection-count remaining) 0)
+     values
+     (let [record (native-first-datum remaining)
+           syntax-id (sh07-map-datum record :function-syntax-id)]
+       (if (if (sh07-map-contains? named-sids syntax-id)
+             (if (sh07-map-contains? assigned syntax-id)
+               false
+               (if (sh07-map-contains? outgoing syntax-id)
+                 (sh07-map-contains? incoming syntax-id)
+                 false))
+             false)
+         (let [cid (sh07-datum-map-get comp-of syntax-id)
+               syntax-ids (sh07-datum-map-get sids-by-c cid)
+               node-ids (sh07-datum-map-get nids-by-c cid)
+               comp-cnt (sh07-count-datum syntax-ids)
+               cyclic? (if (> comp-cnt 1)
+                         true
+                         (sh07-map-contains? self-call-set syntax-id))]
+           (if cyclic?
+             (let [edge-ords (if (sh07-map-contains? edges-by-c cid)
+                               (sh07-datum-map-get edges-by-c cid)
+                               (native-first-datum [[]]))]
+               (recur (native-rest-list remaining)
+                      (sh07-add-values-to-set syntax-ids assigned)
+                      (exact-integer-add ordinal 1)
+                      (sh07-vector-conj
+                       values
+                       (native-first-datum
+                        [{:ordinal ordinal,
+                          :kind (if (= comp-cnt 1)
+                                  (native-first-datum [:self-recursive])
+                                  (native-first-datum [:mutually-recursive])),
+                          :function-syntax-ids syntax-ids,
+                          :function-core-node-ids node-ids,
+                          :internal-call-edge-ordinals edge-ords}]))))
+             (recur (native-rest-list remaining) assigned ordinal values)))
+         (recur (native-rest-list remaining) assigned ordinal values)))))))
 
 (defn sh07-call-record-node-coherent? ^Bool [^CompilerDatum call ^CompilerDatum call-node]
   (let

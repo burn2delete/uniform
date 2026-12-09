@@ -1716,6 +1716,12 @@
     (into {} (map (juxt :form-id identity)) sources)
     literals
     (group-by :form-id (:literal-decoding-records c2))
+    defn-trace-counts
+    (frequencies
+     (keep (fn [step]
+             (when (= 'defn (:macro step))
+               (:output-syntax-id step)))
+           (get-in resolution-artifact [:sh05-macro-artifact :macro-expansion-trace])))
     fail
     (fn
      [reason source]
@@ -1932,31 +1938,42 @@
                     (= (count matched) (count (set matched))))))
                  (fail :map-source-entry-bijection source))
                 (swap! orders assoc path (when-not inert? matched))
-                (doseq
-                 [[index [key value]] (map-indexed vector entries)]
-                 (let
-                  [pair
-                   (last
-                    (filter
-                     (fn*
-                      [p1__159#]
-                      (and
-                       (= key (:value (first p1__159#)))
-                       (= value (:value (second p1__159#)))))
-                     pairs))]
-                  (when-not
-                   pair
-                   (fail :map-source-entry-bijection source))
-                  (walk
-                   (first pair)
-                   key
-                   (conj path (* 2 index))
-                   inert?)
-                  (walk
-                   (second pair)
-                   value
-                   (conj path (inc (* 2 index)))
-                   inert?))))
+                (let [inv-pairs (when-not inert?
+                                  (reduce-kv
+                                   (fn [acc pidx eidx] (assoc acc eidx (nth pairs pidx)))
+                                   (vec (repeat (count entries) nil))
+                                   matched))]
+                  (doseq
+                   [[index [key value]] (map-indexed vector entries)]
+                   (let
+                    [pair
+                     (if inert?
+                       (last
+                        (filter
+                         (fn*
+                          [p1__159#]
+                          (and
+                           (= key (:value (first p1__159#)))
+                           (= value (:value (second p1__159#)))))
+                         pairs))
+                       (let [p (nth inv-pairs index)]
+                         (when (and p
+                                    (= key (:value (first p)))
+                                    (= value (:value (second p))))
+                           p)))]
+                    (when-not
+                     pair
+                     (fail :map-source-entry-bijection source))
+                    (walk
+                     (first pair)
+                     key
+                     (conj path (* 2 index))
+                     inert?)
+                    (walk
+                     (second pair)
+                     value
+                     (conj path (inc (* 2 index)))
+                     inert?)))))
                (set? value)
                (let
                 [values
@@ -2103,20 +2120,10 @@
             [children
              (children! source)
              fn-value
-             (nth value 2 nil)
-             trace
-             (filter
-              (fn*
-               [p1__161#]
-               (and
-                (= 'defn (:macro p1__161#))
-                (= (:syntax/id syntax) (:output-syntax-id p1__161#))))
-              (get-in
-               resolution-artifact
-               [:sh05-macro-artifact :macro-expansion-trace]))]
+             (nth value 2 nil)]
             (when-not
              (and
-              (= 1 (count trace))
+              (= 1 (get defn-trace-counts (:syntax/id syntax) 0))
               (seq? value)
               (= 'def (first value))
               (= 3 (count value))
@@ -2297,6 +2304,8 @@
     (let
      [root (walk (:form syntax) [] nil)]
      {:root root, :records @records}))))
+(def ^:private ^:dynamic *precomputed-occurrence-cache* nil)
+
  (defn
   source-map-order
   [resolution-artifact syntaxes trees operations]
@@ -2310,7 +2319,13 @@
      ^clojure.lang.ILookup operations
      :sh07-core-source-occurrence-context)
     contexts
-    (sh07-core-source-occurrence-context resolution-artifact syntaxes)
+    (let [cached *precomputed-occurrence-cache*]
+      (if (and cached
+               (identical? resolution-artifact (:resolution-artifact cached))
+               (identical? syntaxes (:syntaxes cached))
+               (identical? sh07-core-source-occurrence-context (:op cached)))
+        (:contexts cached)
+        (sh07-core-source-occurrence-context resolution-artifact syntaxes)))
     records
     (vec (mapcat :records trees))
     projected
@@ -3019,19 +3034,24 @@
     trace-by-output
     (into {} (map (juxt :output-def-syntax-id identity)) traces)
     trees
-    (sh07-core-source-map-order
-     resolution-artifact
-     executable-syntax
-     (mapv
-      (fn*
-       [p1__157#]
-       (sh07-core-build-form-tree
-        source-path
-        (:source-revision-id lineage)
-        decimal-evidence
-        p1__157#
-        (get trace-by-output (:sh07/root-syntax-id p1__157#))))
-      executable-syntax))
+    (binding [*precomputed-occurrence-cache*
+              {:resolution-artifact resolution-artifact
+               :syntaxes executable-syntax
+               :op sh07-core-source-occurrence-context
+               :contexts source-occurrences}]
+      (sh07-core-source-map-order
+       resolution-artifact
+       executable-syntax
+       (mapv
+        (fn*
+         [p1__157#]
+         (sh07-core-build-form-tree
+          source-path
+          (:source-revision-id lineage)
+          decimal-evidence
+          p1__157#
+          (get trace-by-output (:sh07/root-syntax-id p1__157#))))
+        executable-syntax)))
     _
     (sh07-core-decimal-evidence-complete! source-path decimal-evidence)
     authenticated-sh06-request

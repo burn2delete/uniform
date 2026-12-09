@@ -2268,6 +2268,51 @@
           :facts {:reason :duplicate-namespace-alias, :alias alias}}])
        (recur (native-rest-list remaining) (conj observed alias)))))))]))
 
+(defn sh06-first-rejection-check-after-shapes-indexed ^CompilerDatum [^CompilerDatum request ^CompilerDatum numbered ^CompilerDatum lookup-context]
+  (native-first-datum
+   [(if
+     (=
+      (sh06-request-binding-valid-indexed?
+       request
+       (sh06-map-datum lookup-context :scope-index))
+      false)
+     (native-first-datum
+      [{:rule "C5-UNRESOLVED",
+        :reference nil,
+        :candidate-bindings [],
+        :dependency-edge nil,
+        :facts {:reason :c4-resolution-input-binding-mismatch}}])
+     (native-first-datum
+      [(let
+        [alias-check
+         (sh06-duplicate-alias-context
+          (sh06-map-datum request :imports))]
+        (if
+         (sh06-nil-datum? alias-check)
+         (native-first-datum
+          [(let
+            [shadow-check (sh06-illegal-shadow-context request)]
+            (if
+             (sh06-nil-datum? shadow-check)
+             (native-first-datum
+              [(if
+                (sh06-dependency-cycle?
+                 (sh06-map-datum request :dependency-edges))
+                (native-first-datum
+                 [{:rule "C5-CYCLE",
+                   :reference nil,
+                   :candidate-bindings [],
+                   :dependency-edge
+                   (sh06-first-or-nil
+                    (sh06-map-datum request :dependency-edges)),
+                   :facts
+                   {:reason :namespace-dependency-cycle,
+                    :dependency-edges
+                    (sh06-map-datum request :dependency-edges)}}])
+                (sh06-invalid-import-check request))])
+             shadow-check))])
+         alias-check))]))]))
+
 (defn sh06-first-rejection-check-before-references-indexed ^CompilerDatum [^CompilerDatum request ^CompilerDatum numbered ^CompilerDatum lookup-context]
   (native-first-datum
  [(if
@@ -2287,49 +2332,7 @@
          :candidate-bindings [],
          :dependency-edge nil,
          :facts {:reason :malformed-authoritative-record}}])
-      (native-first-datum
-       [(if
-         (=
-          (sh06-request-binding-valid-indexed?
-           request
-           (sh06-map-datum lookup-context :scope-index))
-          false)
-         (native-first-datum
-          [{:rule "C5-UNRESOLVED",
-            :reference nil,
-            :candidate-bindings [],
-            :dependency-edge nil,
-            :facts {:reason :c4-resolution-input-binding-mismatch}}])
-         (native-first-datum
-          [(let
-            [alias-check
-             (sh06-duplicate-alias-context
-              (sh06-map-datum request :imports))]
-            (if
-             (sh06-nil-datum? alias-check)
-             (native-first-datum
-              [(let
-                [shadow-check (sh06-illegal-shadow-context request)]
-                (if
-                 (sh06-nil-datum? shadow-check)
-                 (native-first-datum
-                  [(if
-                    (sh06-dependency-cycle?
-                     (sh06-map-datum request :dependency-edges))
-                    (native-first-datum
-                     [{:rule "C5-CYCLE",
-                       :reference nil,
-                       :candidate-bindings [],
-                       :dependency-edge
-                       (sh06-first-or-nil
-                        (sh06-map-datum request :dependency-edges)),
-                       :facts
-                       {:reason :namespace-dependency-cycle,
-                        :dependency-edges
-                        (sh06-map-datum request :dependency-edges)}}])
-                    (sh06-invalid-import-check request))])
-                 shadow-check))])
-             alias-check))]))]))]))]))
+      (sh06-first-rejection-check-after-shapes-indexed request numbered lookup-context))]))]))
 
 (defn sh06-first-rejection-check-indexed ^CompilerDatum [^CompilerDatum request ^CompilerDatum numbered ^CompilerDatum lookup-context]
   (let [pre-check (sh06-first-rejection-check-before-references-indexed request numbered lookup-context)]
@@ -3570,7 +3573,7 @@
             locals (sh06-flatten-locals (sh06-map-datum request :module) (sh06-map-datum request :lexical-scopes))
             numbered (sh06-number-bindings (sh06-map-datum request :module) all-definitions locals)
             lookup-context (sh06-lookup-context-for-request-with-scope-index request scope-index (sh06-map-datum numbered :bindings))
-            pre-check (sh06-first-rejection-check-before-references-indexed request numbered lookup-context)]
+            pre-check (sh06-first-rejection-check-after-shapes-indexed request numbered lookup-context)]
         (if (sh06-nil-datum? pre-check)
           (let [ref-result (sh06-check-and-resolve-references-indexed request (sh06-map-datum numbered :bindings) lookup-context)]
             (if (native-data-equal? (sh06-map-datum ref-result :status) (native-first-datum [:rejected]))

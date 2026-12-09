@@ -7,8 +7,8 @@
   tree-walking interpreter whenever dynamic hooks or unsupported contexts apply."
   (:require [clojure.string :as str]
             [uniform.runtime :as runtime])
-  (:import [java.lang.ref WeakReference]
-           [java.util ArrayList IdentityHashMap]
+  (:import [java.lang.ref ReferenceQueue WeakReference]
+           [java.util ArrayList Collections IdentityHashMap]
            [java.util.concurrent ConcurrentHashMap]
            [java.util.concurrent.atomic AtomicReferenceArray]))
 
@@ -19,6 +19,8 @@
 (def ^:private max-direct-arity 17)
 (def ^:private compiler-ns (the-ns 'uniform.stage2-plan-compiler))
 (def ^:private ^ConcurrentHashMap plan-cache (ConcurrentHashMap.))
+(def ^:private ^ReferenceQueue plan-ref-queue (ReferenceQueue.))
+(def ^:private plan-ref-buckets (Collections/synchronizedMap (IdentityHashMap.)))
 (def ^:private functions-cache (atom []))
 (def ^:private functions-cache-limit 16)
 (def ^:private compile-stats
@@ -34,6 +36,8 @@
   []
   (locking plan-cache
     (.clear plan-cache)
+    (.clear plan-ref-buckets)
+    (while (.poll plan-ref-queue))
     (reset! functions-cache []))
   (reset! compile-stats {:compiled 0 :precheck-fallback 0 :eval-fallback 0}))
 
@@ -469,6 +473,7 @@
    'unqualified-symbol? :unqualified-symbol?
    'qualified-symbol-match-entry? :qualified-symbol-match-entry?
    'canonical-signed-integer-string? :canonical-signed-integer-string?
+   'native-string-utf8-bytes :native-string-utf8-bytes
    'bootstrap-native-carrier-header :bootstrap-native-carrier-header})
 
 (def ^:private plan-builtin-fast-arity2
@@ -1313,9 +1318,23 @@
   (swap! functions-cache
          (fn [entries]
            (let [trimmed (if (>= (count entries) functions-cache-limit)
-                           (subvec entries 1)
+                           (into [] (subvec entries 1))
                            entries)]
              (conj trimmed record)))))
+
+(defn- purge-cleared-plan-refs!
+  []
+  (loop []
+    (when-let [dead-ref (.poll plan-ref-queue)]
+      (when-let [dead-ihc (.remove plan-ref-buckets dead-ref)]
+        (when-let [bucket (.get plan-cache dead-ihc)]
+          (let [live (filterv #(and (not (identical? dead-ref (:plan-ref %)))
+                                    (some? (.get ^WeakReference (:plan-ref %))))
+                              bucket)]
+            (if (seq live)
+              (.put plan-cache dead-ihc live)
+              (.remove plan-cache dead-ihc)))))
+      (recur))))
 
 (defn- cached-compiled-plan
   [plan ops]
@@ -1328,6 +1347,7 @@
                     bucket))]
     (or hit
         (locking plan-cache
+          (purge-cleared-plan-refs!)
           (let [bucket2 (.get plan-cache ihc)
                 hit2 (when bucket2
                        (some (fn [entry]
@@ -1335,12 +1355,15 @@
                                  entry))
                              bucket2))]
             (or hit2
-                (let [shared (matching-cached-functions plan ops)
+                (let [plan-ref (WeakReference. plan plan-ref-queue)
+                      shared (matching-cached-functions plan ops)
                       record (if shared
-                               (assoc shared :plan-ref (WeakReference. plan))
-                               (doto (build-compiled-plan plan ops)
-                                 (remember-cached-functions!)))
+                               (assoc shared :plan-ref plan-ref)
+                               (assoc (doto (build-compiled-plan plan ops)
+                                        (remember-cached-functions!))
+                                      :plan-ref plan-ref))
                       live (filterv #(some? (.get ^WeakReference (:plan-ref %))) (or bucket2 []))]
+                  (.put plan-ref-buckets plan-ref ihc)
                   (.put plan-cache ihc (conj live record))
                   record)))))))
 
