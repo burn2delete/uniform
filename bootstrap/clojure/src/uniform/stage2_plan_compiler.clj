@@ -474,6 +474,14 @@
    'qualified-symbol-match-entry? :qualified-symbol-match-entry?
    'canonical-signed-integer-string? :canonical-signed-integer-string?
    'native-string-utf8-bytes :native-string-utf8-bytes
+   'native-to-edn-str :native-to-edn-str
+   'native-canonical-edn-str :native-canonical-edn-str
+   'native-sha256-hex :native-sha256-hex
+   'native-canonical-sha256-id :native-canonical-sha256-id
+   'native-codepoints->string :native-codepoints->string
+   'native-codepoints->keyword :native-codepoints->keyword
+   'native-codepoints->symbol :native-codepoints->symbol
+   'native-codepoint->char :native-codepoint->char
    'bootstrap-native-carrier-header :bootstrap-native-carrier-header})
 
 (def ^:private plan-builtin-fast-arity2

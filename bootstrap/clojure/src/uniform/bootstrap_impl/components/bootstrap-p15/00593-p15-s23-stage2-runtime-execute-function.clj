@@ -175,7 +175,15 @@
        :canonical-signed-integer-string? @(resolve-bootstrap! 'p15-s23-stage2-builtin-canonical-signed-integer-string?)
        :bootstrap-native-carrier-header @(resolve-bootstrap! 'p15-s23-stage2-native-carrier-header)
        :bootstrap-native-identical? @(resolve-bootstrap! 'p15-s23-stage2-bootstrap-native-identical?)
-       :native-string-utf8-bytes @(resolve-bootstrap! 'p15-s23-stage2-native-string-utf8-bytes)})))
+       :native-string-utf8-bytes @(resolve-bootstrap! 'p15-s23-stage2-native-string-utf8-bytes)
+       :native-to-edn-str @(resolve-bootstrap! 'p15-s23-stage2-native-to-edn-str)
+       :native-canonical-edn-str @(resolve-bootstrap! 'p15-s23-stage2-native-canonical-edn-str)
+       :native-sha256-hex @(resolve-bootstrap! 'p15-s23-stage2-native-sha256-hex)
+       :native-canonical-sha256-id @(resolve-bootstrap! 'p15-s23-stage2-native-canonical-sha256-id)
+       :native-codepoints->string @(resolve-bootstrap! 'p15-s23-stage2-native-codepoints-to-string)
+       :native-codepoints->keyword @(resolve-bootstrap! 'p15-s23-stage2-native-codepoints-to-keyword)
+       :native-codepoints->symbol @(resolve-bootstrap! 'p15-s23-stage2-native-codepoints-to-symbol)
+       :native-codepoint->char @(resolve-bootstrap! 'p15-s23-stage2-native-codepoint-to-char)})))
 
 (defn- p15-s23-stage2-runtime-execute-function-scoped
   [runtime plan callee args public-invocation-scope]

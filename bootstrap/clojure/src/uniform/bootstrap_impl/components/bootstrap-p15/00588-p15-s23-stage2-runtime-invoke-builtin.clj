@@ -905,6 +905,9 @@
                 "bootstrap-native-identical? requires a compiler-artifact meta/JVM plan")))))
   (identical? left right))
 
+(declare p15-s23-c11-mir-digest)
+(declare c-backend-canonical-value)
+
 (defn p15-s23-stage2-native-string-utf8-bytes
   [plan value]
   (when-not (identical? plan p15-s23-stage2-verified-native-plan-token)
@@ -924,6 +927,69 @@
       (if (= i n)
         (persistent! acc)
         (recur (inc i) (conj! acc (long (bit-and (int (aget bs i)) 0xff))))))))
+
+(defn p15-s23-stage2-native-codepoints-to-string
+  [_plan cps]
+  (let [^StringBuilder sb (StringBuilder.)]
+    (doseq [cp cps]
+      (.appendCodePoint sb (int cp)))
+    (.toString sb)))
+
+(defn p15-s23-stage2-native-codepoints-to-keyword
+  [plan cps]
+  (keyword (p15-s23-stage2-native-codepoints-to-string plan cps)))
+
+(defn p15-s23-stage2-native-codepoints-to-symbol
+  [plan cps]
+  (symbol (p15-s23-stage2-native-codepoints-to-string plan cps)))
+
+(defn p15-s23-stage2-native-codepoint-to-char
+  [_plan cp]
+  (char (int cp)))
+
+(defn p15-s23-stage2-native-to-edn-str
+  [_plan value]
+  (pr-str value))
+
+(defn p15-s23-stage2-native-canonical-edn-str
+  [_plan value]
+  (let [^java.io.StringWriter sw (java.io.StringWriter.)]
+    (binding [*out* sw *print-namespace-maps* true]
+      (pr (c-backend-canonical-value value)))
+    (.toString sw)))
+
+(defn p15-s23-stage2-native-sha256-hex
+  [_plan value]
+  (when-not (string? value)
+    (throw (IllegalArgumentException. "native-sha256-hex requires a String")))
+  (digest/sha256-hex value))
+
+(defn p15-s23-stage2-native-canonical-sha256-id
+  [_plan value]
+  (p15-s23-c11-mir-digest value))
+
+(defn p15-s23-stage2-native-driver-only-0
+  [_plan]
+  (throw (ex-info "native-cli-args is only executable in native LLVM binaries"
+                  {:builtin 'native-cli-args})))
+
+(defn p15-s23-stage2-native-driver-only-1
+  [builtin]
+  (fn [_plan _a]
+    (throw (ex-info (str builtin " is only executable in native LLVM binaries")
+                    {:builtin builtin}))))
+
+(defn p15-s23-stage2-native-driver-only-2
+  [builtin]
+  (fn [_plan _a _b]
+    (throw (ex-info (str builtin " is only executable in native LLVM binaries")
+                    {:builtin builtin}))))
+
+(defn p15-s23-stage2-native-driver-only-3
+  [builtin]
+  (fn [_plan _a _b _c]
+    (throw (ex-info (str builtin " is only executable in native LLVM binaries")
+                    {:builtin builtin}))))
 
 (defn- p15-s23-stage2-bootstrap-symbol-utf16-unit-count
   [plan value]
@@ -1270,6 +1336,42 @@
       bootstrap-symbol-utf16-unit-count
       (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
           (p15-s23-stage2-bootstrap-symbol-utf16-unit-count plan (nth args 0)))
+      native-to-edn-str
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-to-edn-str plan (nth args 0)))
+      native-canonical-edn-str
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-canonical-edn-str plan (nth args 0)))
+      native-sha256-hex
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-sha256-hex plan (nth args 0)))
+      native-canonical-sha256-id
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-canonical-sha256-id plan (nth args 0)))
+      native-codepoints->string
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-codepoints-to-string plan (nth args 0)))
+      native-codepoints->keyword
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-codepoints-to-keyword plan (nth args 0)))
+      native-codepoints->symbol
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-codepoints-to-symbol plan (nth args 0)))
+      native-codepoint->char
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          (p15-s23-stage2-native-codepoint-to-char plan (nth args 0)))
+      native-cli-args
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 0)
+          (p15-s23-stage2-native-driver-only-0 plan))
+      (native-cap-fs-read-grant native-cap-fs-write-grant native-cap-exec-grant)
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 1)
+          ((p15-s23-stage2-native-driver-only-1 callee) plan (nth args 0)))
+      (native-cap-read-file native-cap-exec)
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 2)
+          ((p15-s23-stage2-native-driver-only-2 callee) plan (nth args 0) (nth args 1)))
+      native-cap-write-file
+      (do (p15-s23-stage2-runtime-assert-exact-arity! plan callee args 3)
+          ((p15-s23-stage2-native-driver-only-3 callee) plan (nth args 0) (nth args 1) (nth args 2)))
       (uniform.runtime/hosted-builtin plan callee args p15-s23-runtime-builtin-operations))
     (catch clojure.lang.ExceptionInfo ex
       (throw ex))

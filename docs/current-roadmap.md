@@ -102,7 +102,7 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `language/compiler/src/uniform/backend/b3_llvm_backend_design.uform`
    (covered by `bootstrap/clojure/test/uniform/self_hosting/sh19_native_runtime_archive_regression_test.clj`),
    executable scalar & tagged `CompilerDatum` native LLVM IR codegen plus
-   Uniform-emitted scalar (`uniform_rt_native.ll`) and 100-export datum heap
+   Uniform-emitted scalar (`uniform_rt_native.ll`) and 109-export datum heap
    (`uniform_rt_datum.ll`, including `CHAR` tag 11, `RATIO` tag 12 with `/`
    ratio lowering and `even?`/`integer?`/`number?`, `uniform_rt_string_to_byte_vec`,
    `native-string-utf8-bytes`, UTF-8 string support in `vec`/`set`,
@@ -110,7 +110,12 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    3-arg `get`, `sort-by-pr-str`, `bootstrap-native-identical?`,
    `bootstrap-native-carrier-header`, variadic `conj`/`assoc`/comparisons/checked
    arithmetic, NIST FIPS 180-4 `@uniform_rt_sha256_hex`, growable EDN serializer
-   `@uniform_rt_datum_to_edn_str`, capability-checked fs write
+   `@uniform_rt_datum_to_edn_str`, canonical EDN v1 serializer and SHA-256
+   identity (`native-canonical-edn-str`, `native-canonical-sha256-id`), UTF-8
+   codepoint/char/keyword/symbol decoders (`native-codepoints->string`,
+   `native-codepoints->keyword`, `native-codepoints->symbol`,
+   `native-codepoint->char`), growable `realloc` file read (`> 65536` bytes),
+   capability-checked fs write and datum grants
    `@uniform_rt_cap_fs_write_grant`/`@uniform_rt_cap_write_file`, CLI args
    `@uniform_rt_cli_args_init`/`@uniform_rt_cli_args`, capability-checked
    exec `@uniform_rt_cap_exec_grant`/`@uniform_rt_cap_exec`, lazy-cached
@@ -119,8 +124,8 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    lowering under `:sh07-verified-core-bootstrap`)
    in `language/compiler/src/uniform/backend/b3_native_codegen.uform`
    (persistent immutable collections, UTF-8 strings, deep structural equality,
-   canonical EDN printing/serialization, capability-checked file IO and exec,
-   `x86_64-unknown-linux-gnu` ELF64 object/archive symbol-closure checks,
+   canonical EDN printing/serialization/hashing, capability-checked file IO and
+   exec, `x86_64-unknown-linux-gnu` ELF64 object/archive symbol-closure checks,
    full 6-module frontend cohort native ELF64 lowering and 7-member archive
    closure in `libuniform_compiler_frontend_native.a` with 1,214 defined symbols,
    0 duplicates, and 0 unresolved non-libc symbols via
@@ -133,8 +138,17 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    0 unresolved non-libc symbols, M8A full 16-member semantic archive closure
    `libuniform_compiler_full_native.a` adding `effects.uform`, cross-module
    `c8_effect_checker_engine.uform`, and `c7_type_checker_engine.uform` at 0
-   duplicate symbols and 0 unresolved non-libc symbols, host native execution
-   parity against Stage2 JVM for
+   duplicate symbols and 0 unresolved non-libc symbols, M8B standalone Uniform
+   compiler driver `language/compiler/src/uniform/backend/native_driver.uform`
+   compiled through C5 -> SH07 -> `b3-lower-verified-core-datum-module-with-imports`,
+   17-member Linux `x86_64` ELF64 archive closure
+   `libuniform_compiler_full_native_m8b.a` (6 frontend + 3 semantic + 6
+   middle/backend + `native_driver.o` + `uniform_rt_datum.o`) at 0 duplicates
+   and 0 unresolved non-libc symbols, standalone zero-JVM host-linked
+   `uniform-nativec` compiling raw `.uform` source end-to-end
+   (`sh03 -> c3 -> sh05 -> sh06 -> sh07 -> authenticated_envelope -> c7 -> effects/c8 -> c9 -> c10 -> c11 -> c13 -> b3/b13 -> clang -> emitted.ll + emitted.o`)
+   with Stage2 JVM execution parity and fail-closed rejections, host native
+   execution parity against Stage2 JVM for
    `language/compiler/src/uniform/compiler/authenticated_envelope.uform`
    (62 functions + `authenticated-envelope-contract` def across predicates,
    `authenticated-envelope-build-template`, and
@@ -159,6 +173,7 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    `bootstrap/clojure/test/uniform/self_hosting/sh25_m7a_middle_backend_and_self_codegen_native_test.clj`,
    `bootstrap/clojure/test/uniform/self_hosting/sh24_m7b_native_multistage_pipeline_test.clj`,
    `bootstrap/clojure/test/uniform/self_hosting/sh25_m8a_semantic_closure_native_test.clj`,
+   `bootstrap/clojure/test/uniform/self_hosting/sh24_m8b_full_native_source_to_elf_test.clj`,
    `bootstrap/clojure/test/uniform/compiler_probe_test.clj`, and
    `compile-and-run-host-native-llvm!` in `tools/uniform/compiler_probe.clj`),
    the C3 integrity-report cache CLI fix in
@@ -167,9 +182,8 @@ nonrecursive calls. The emitted Node module accepts its own runtime inputs.
    Stage2/carrier/SH03/C2/C3/C5/Core/SH07/C7/C8/00727 optimizations (including
    path compression and iterative Kosaraju SCC in `checked_core.clj`/`checked_core.uform`,
    request-local reader-owner and Stage2 plan emission scopes in `00884`/`00898`/`00900`,
-   and streaming canonical digest in `00703`). Standalone zero-JVM source-to-ELF64
-   driver binary linking (M8B), Linux ELF executable linking, full SH-25
-   build-graph self-rebuild, and seedless release remain open. The
+   and streaming canonical digest in `00703`). Linux ELF executable linking,
+   full SH-25 build-graph self-rebuild, and seedless release remain open. The
    [development workflow](development-verification.md#compiler-feedback-used-by-seedless)
    describes how to measure the frontier on current source.
 2. **Build and run the compiler on the staged Linux LLVM path.** Carry the

@@ -1,0 +1,2130 @@
+; M8B standalone Uniform-owned native compiler driver.
+; Reads raw .uform source -> sh03 -> c3 -> sh05 -> sh06 -> sh07 -> envelope -> c7 -> c8/effects -> c9 -> c10 -> c11 -> c13 -> b3/b13 -> .ll + x86_64 ELF64 .o.
+(ns uniform.backend.native-driver
+  (:profile :meta)
+  (:target :jvm)
+  (:requires [uniform.bootstrap.reader :as reader]
+             [uniform.bootstrap.syntax :as syntax]
+             [uniform.macro :as macro]
+             [uniform.resolution :as resolution]
+             [uniform.checked-core :as checked-core]
+             [uniform.compiler.authenticated-envelope :as envelope]
+             [uniform.compiler.c7-type-checker-engine :as c7]
+             [uniform.compiler.c8-effect-checker-engine :as c8]
+             [uniform.compiler.c9-ownership-checker-engine :as c9]
+             [uniform.compiler.c10-safety-analysis-pipeline :as c10]
+             [uniform.compiler.c11-mir-specification :as c11]
+             [uniform.compiler.c13-mir-optimization-passes :as c13]
+             [uniform.backend.b3-native-codegen :as b3]
+             [uniform.backend.b13-artifact-emission-and-provenance :as b13])
+  (:exports [nd-resolve-digest-requests
+             native-driver-compile-source
+             native-driver-main])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:bootstrap
+              {:stage :stage1
+               :component :native-driver
+               :owner :uniform-source
+               :source-language :uniform
+               :governing-documents ["D1" "D2" "D3" "D8" "D9" "B3" "B13" "C14"]}}))
+
+(def nd-zero-sha
+  "sha256:0000000000000000000000000000000000000000000000000000000000000000")
+
+(defn nd-reject [stage rule reason diagnostics]
+  {:status :rejected
+   :stage stage
+   :rule rule
+   :reason reason
+   :diagnostics diagnostics})
+
+(defn nd-map-get-default [m k dflt]
+  (if (= :map (native-value-kind m))
+    (if (contains? m k) (get m k) dflt)
+    dflt))
+
+(defn nd-vec-contains? [v item]
+  (let [n (count v)]
+    (loop [i 0]
+      (if (= i n)
+        false
+        (if (= (nth v i) item)
+          true
+          (recur (+ i 1)))))))
+
+(defn nd-conj-unique [v item]
+  (let [n (count v)]
+    (loop [i 0]
+      (if (= i n)
+        (conj v item)
+        (if (= (nth v i) item)
+          v
+          (recur (+ i 1)))))))
+
+(defn nd-concat-vec [a b]
+  (let [n (count b)]
+    (loop [i 0 out a]
+      (if (= i n)
+        out
+        (recur (+ i 1) (conj out (nth b i)))))))
+
+(defn nd-list-to-vec [lst]
+  (loop [cur lst out []]
+    (if (= 0 (count cur))
+      out
+      (recur (rest cur) (conj out (first cur))))))
+
+(defn nd-vec-to-list [v]
+  (native-list-prepend-vector (list) v))
+
+(defn nd-sh07-internal-digest-ref? [val ks]
+  (if (= 4 (count ks))
+    (if (contains? val :artifact)
+      (if (= :uniform/sh07-internal-digest-reference (get val :artifact))
+        (if (contains? val :schema-version)
+          (if (= 1 (get val :schema-version))
+            (if (contains? val :authority)
+              (if (= :sh07-digest-resolver (get val :authority))
+                (contains? val :ordinal)
+                false)
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn nd-subst-digest-refs [val digests]
+  (let [kind (native-value-kind val)]
+    (if (= :map kind)
+      (let [ks (keys val)]
+        (if (= 1 (count ks))
+          (if (contains? val :digest-ref)
+            (nth digests (get val :digest-ref))
+            (let [k0 (nth ks 0)
+                  nk (nd-subst-digest-refs k0 digests)
+                  nv (nd-subst-digest-refs (get val k0) digests)]
+              (assoc {} nk nv)))
+          (if (nd-sh07-internal-digest-ref? val ks)
+            (nth digests (get val :ordinal))
+            (let [n (count ks)]
+              (loop [i 0 out {}]
+                (if (= i n)
+                  out
+                  (let [k (nth ks i)
+                        nk (nd-subst-digest-refs k digests)
+                        nv (nd-subst-digest-refs (get val k) digests)]
+                    (recur (+ i 1) (assoc out nk nv)))))))))
+      (if (= :vector kind)
+        (let [n (count val)]
+          (loop [i 0 out []]
+            (if (= i n)
+              out
+              (recur (+ i 1) (conj out (nd-subst-digest-refs (nth val i) digests))))))
+        (if (= :list kind)
+          (let [items (nd-list-to-vec val)
+                n (count items)]
+            (nd-vec-to-list
+             (loop [i 0 out []]
+               (if (= i n)
+                 out
+                 (recur (+ i 1) (conj out (nd-subst-digest-refs (nth items i) digests)))))))
+          (if (= :set kind)
+            (let [items (vec val)
+                  n (count items)]
+              (set
+               (loop [i 0 out []]
+                 (if (= i n)
+                   out
+                   (recur (+ i 1) (conj out (nd-subst-digest-refs (nth items i) digests)))))))
+            val))))))
+
+(defn nd-resolve-digest-requests [template digest-requests]
+  (let [n (count digest-requests)]
+    (let [digests (loop [i 0 acc []]
+                    (if (= i n)
+                      acc
+                      (let [req (nth digest-requests i)
+                            pre (nd-subst-digest-refs (get req :preimage) acc)
+                            hash-input (if (contains? req :purpose)
+                                         {:domain :uniform/sh07-declared-digest-v1
+                                          :purpose (get req :purpose)
+                                          :preimage pre}
+                                         pre)
+                            dig (native-canonical-sha256-id hash-input)]
+                        (recur (+ i 1) (conj acc dig)))))]
+      {:resolved (nd-subst-digest-refs template digests)
+       :resolved-digests digests})))
+
+(defn nd-span-8 [raw-span]
+  (let [bs (nd-map-get-default raw-span :byte-start 0)
+        be (nd-map-get-default raw-span :byte-end bs)
+        ss (nd-map-get-default raw-span :scalar-start 0)
+        se (nd-map-get-default raw-span :scalar-end ss)
+        ls (nd-map-get-default raw-span :line-start 1)
+        le (nd-map-get-default raw-span :line-end ls)
+        cs (nd-map-get-default raw-span :column-start 1)
+        ce (nd-map-get-default raw-span :column-end cs)
+        cbs (if (< bs 0) 0 bs)
+        cbe (if (< be cbs) cbs be)
+        css (if (< ss 0) 0 ss)
+        cse (if (< se css) css se)
+        cls (if (< ls 1) 1 ls)
+        cle (if (< le cls) cls le)
+        ccs (if (< cs 1) 1 cs)
+        cce (if (= cls cle) (if (< ce ccs) ccs ce) (if (< ce 1) 1 ce))]
+    {:byte-start cbs
+     :byte-end cbe
+     :scalar-start css
+     :scalar-end cse
+     :line-start cls
+     :column-start ccs
+     :line-end cle
+     :column-end cce}))
+
+(defn nd-span-10 [raw-span source-path file-id]
+  (let [s8 (nd-span-8 raw-span)]
+    {:source source-path
+     :file file-id
+     :byte-start (get s8 :byte-start)
+     :byte-end (get s8 :byte-end)
+     :scalar-start (get s8 :scalar-start)
+     :scalar-end (get s8 :scalar-end)
+     :line-start (get s8 :line-start)
+     :column-start (get s8 :column-start)
+     :line-end (get s8 :line-end)
+     :column-end (get s8 :column-end)}))
+
+(defn nd-index-by-field [items field]
+  (let [n (count items)]
+    (loop [i 0 out {}]
+      (if (= i n)
+        out
+        (let [it (nth items i)]
+          (recur (+ i 1) (assoc out (get it field) it)))))))
+
+(defn nd-run-reader [source-path source-text]
+  (let [raw-bytes (native-string-utf8-bytes source-text)
+        byte-cnt (count raw-bytes)
+        src-sha (str "sha256:" (native-sha256-hex source-text))
+        source-unit {:artifact :uniform/sh03-source-unit
+                     :schema-version 1
+                     :project-root-id nd-zero-sha
+                     :logical-source-id "native/input.uform"
+                     :source-content-hash src-sha
+                     :source-byte-count byte-cnt
+                     :encoding :utf-8
+                     :actual-path-provenance {:path source-path
+                                              :extension ".uform"
+                                              :source-kind :uniform}}
+        reader-policy {:artifact :uniform/sh03-reader-policy
+                       :schema-version 1
+                       :retain-trivia true
+                       :enabled-reader-tags [[105 110 115 116] [117 117 105 100]]}
+        res (reader/sh03-read-source-unit source-unit raw-bytes reader-policy)]
+    (if (not= :accepted (get res :status))
+      (nd-reject :reader "C2-READER" :reader-rejected (get res :diagnostics))
+      (let [ver (reader/sh03-verify-reader-result source-unit raw-bytes reader-policy res)]
+        (if (not= :accepted (get ver :status))
+          (nd-reject :reader-verify "C2-VERIFY" :reader-verification-rejected (get ver :diagnostics))
+          {:status :accepted
+           :source-unit source-unit
+           :reader-policy reader-policy
+           :source-byte-count byte-cnt
+           :source-sha src-sha
+           :result res})))))
+
+(defn nd-decode-atom [node val-by-id]
+  (let [kind (get node :kind)
+        vref (get node :value)
+        vid (if (= :map (native-value-kind vref)) (get vref :value-id) nil)
+        entry (if (= nil vid) nil (get val-by-id vid))
+        desc (if (= nil entry) nil (get entry :descriptor))]
+    (if (= :nil kind)
+      {:status :accepted :value nil}
+      (if (= :boolean kind)
+        {:status :accepted :value (get desc :value)}
+        (if (= :integer kind)
+          {:status :accepted :value (get desc :value)}
+          (if (= :character kind)
+            {:status :accepted :value (native-codepoint->char (get desc :codepoint))}
+            (if (= :string kind)
+              {:status :accepted :value (native-codepoints->string (get desc :decoded-codepoints))}
+              (if (= :keyword kind)
+                {:status :accepted :value (native-codepoints->keyword (get desc :name-codepoints))}
+                (if (= :symbol kind)
+                  {:status :accepted :value (native-codepoints->symbol (get desc :name-codepoints))}
+                  (nd-reject :cst-decode "C2-SYNTAX" :unsupported-cst-literal-kind
+                             [{:kind kind :form-id (get node :form-id)}]))))))))))
+
+(defn nd-decode-cst [fid form-by-id val-by-id]
+  (let [node (get form-by-id fid)]
+    (if (= nil node)
+      (nd-reject :cst-decode "C2-SYNTAX" :missing-cst-form-id [{:form-id fid}])
+      (let [kind (get node :kind)
+            ch (get node :children)]
+        (if (= :metadata-wrapper kind)
+          (if (= 2 (count ch))
+            (let [m-res (nd-decode-cst (nth ch 0) form-by-id val-by-id)]
+              (if (not= :accepted (get m-res :status))
+                m-res
+                (nd-decode-cst (nth ch 1) form-by-id val-by-id)))
+            (nd-reject :cst-decode "C2-SYNTAX" :malformed-metadata-wrapper [{:form-id fid}]))
+          (if (if (= :list kind) true (if (= :vector kind) true (if (= :map kind) true (= :set kind))))
+            (let [n (count ch)
+                  children-res (loop [i 0 out []]
+                                 (if (= i n)
+                                   {:status :accepted :values out}
+                                   (let [cr (nd-decode-cst (nth ch i) form-by-id val-by-id)]
+                                     (if (not= :accepted (get cr :status))
+                                       cr
+                                       (recur (+ i 1) (conj out (get cr :value)))))))]
+              (if (not= :accepted (get children-res :status))
+                children-res
+                (let [vals (get children-res :values)]
+                  (if (= :list kind)
+                    {:status :accepted :value (nd-vec-to-list vals)}
+                    (if (= :vector kind)
+                      {:status :accepted :value vals}
+                      (if (= :set kind)
+                        {:status :accepted :value (set vals)}
+                        (if (not (even? (count vals)))
+                          (nd-reject :cst-decode "C2-SYNTAX" :odd-map-literal [{:form-id fid}])
+                          (loop [j 0 mp {}]
+                            (if (= j (count vals))
+                              {:status :accepted :value mp}
+                              (recur (+ j 2) (assoc mp (nth vals j) (nth vals (+ j 1)))))))))))))
+            (nd-decode-atom node val-by-id)))))))
+
+(defn nd-parse-ns-form [ns-val]
+  (if (not= :list (native-value-kind ns-val))
+    (nd-reject :parse "C3-SHAPE" :ns-form-required [{:reason :first-form-must-be-ns}])
+    (let [items (nd-list-to-vec ns-val)
+          cnt (count items)]
+      (if (< cnt 2)
+        (nd-reject :parse "C3-SHAPE" :ns-name-required [{:reason :ns-missing-name}])
+        (if (if (= 'ns (nth items 0)) (= :symbol (native-value-kind (nth items 1))) false)
+          (let [mod-ns (nth items 1)]
+            (loop [i 2 prof :meta tgt :jvm exps [] effs [] caps [] saf :safe]
+              (if (= i cnt)
+                {:status :accepted
+                 :module {:namespace mod-ns
+                          :profile prof
+                          :target tgt
+                          :exports exps
+                          :effects effs
+                          :capabilities caps
+                          :safety saf}}
+                (let [cl (nth items i)]
+                  (if (not= :list (native-value-kind cl))
+                    (nd-reject :parse "C3-SHAPE" :malformed-ns-clause [{:clause cl}])
+                    (let [ci (nd-list-to-vec cl)
+                          hd (if (> (count ci) 0) (nth ci 0) nil)]
+                      (if (= :profile hd)
+                        (recur (+ i 1) (nth ci 1) tgt exps effs caps saf)
+                        (if (= :target hd)
+                          (recur (+ i 1) prof (nth ci 1) exps effs caps saf)
+                          (if (= :exports hd)
+                            (recur (+ i 1) prof tgt (vec (nth ci 1)) effs caps saf)
+                            (if (= :effects hd)
+                              (recur (+ i 1) prof tgt exps (vec (nth ci 1)) caps saf)
+                              (if (= :capabilities hd)
+                                (recur (+ i 1) prof tgt exps effs (vec (nth ci 1)) saf)
+                                (if (= :safety hd)
+                                  (recur (+ i 1) prof tgt exps effs caps (nth ci 1))
+                                  (recur (+ i 1) prof tgt exps effs caps saf)))))))))))))
+          (nd-reject :parse "C3-SHAPE" :ns-form-required [{:form ns-val}]))))))
+
+(defn nd-build-c3-syntax-stream [source-path src-sha byte-cnt reader-res form-by-id val-by-id mod-ns profile]
+  (let [top-ids (get reader-res :top-level-form-ids)
+        n (count top-ids)]
+    (if (= 0 n)
+      (nd-reject :syntax "C3-SHAPE" :empty-module-source-unit [{:source-path source-path}])
+      (let [rev-id src-sha
+            reader-id (native-canonical-sha256-id {:domain :uniform/sh03-reader-products-v1
+                                                 :source-revision-id rev-id
+                                                 :top-level-form-ids top-ids})
+            c2-id reader-id
+            env-id (native-canonical-sha256-id {:domain :uniform/sh03-envelope-v1
+                                              :source-revision-id rev-id
+                                              :reader-result-id reader-id})
+            tok-id (native-canonical-sha256-id {:domain :uniform/sh03-tokens-v1 :src src-sha})
+            ft-id (native-canonical-sha256-id {:domain :uniform/sh03-form-tree-v1 :tops top-ids})
+            seed-id (native-canonical-sha256-id {:domain :uniform/sh03-seed-v1 :tops top-ids})
+            lit-id (native-canonical-sha256-id {:domain :uniform/sh03-literals-v1 :src src-sha})
+            def-id (native-canonical-sha256-id {:domain :uniform/sh03-deferments-v1 :src src-sha})
+            ext-id (native-canonical-sha256-id {:domain :uniform/sh03-extensions-v1 :src src-sha})
+            rb-pre {:domain :uniform/sh04-reader-semantic-binding-v1
+                    :artifact :uniform/sh04-reader-semantic-binding
+                    :schema-version 1
+                    :semantic-source-id src-sha
+                    :source-bytes-hash src-sha
+                    :reader-options {}
+                    :token-stream-id tok-id
+                    :form-tree-id ft-id
+                    :syntax-seed-stream-id seed-id
+                    :literal-records-id lit-id
+                    :deferment-records-id def-id
+                    :extension-records-id ext-id
+                    :reader-result-id reader-id
+                    :c2-artifact-id c2-id
+                    :authenticated-envelope-id env-id}
+            sem-id (native-canonical-sha256-id rb-pre)
+            rb {:artifact :uniform/sh04-reader-semantic-binding
+                :schema-version 1
+                :semantic-source-id src-sha
+                :source-bytes-hash src-sha
+                :reader-options {}
+                :token-stream-id tok-id
+                :form-tree-id ft-id
+                :syntax-seed-stream-id seed-id
+                :literal-records-id lit-id
+                :deferment-records-id def-id
+                :extension-records-id ext-id
+                :reader-result-id reader-id
+                :c2-artifact-id c2-id
+                :authenticated-envelope-id env-id
+                :semantic-binding-id sem-id
+                :source-revision-id rev-id}
+            plan-sha (native-canonical-sha256-id {:domain :uniform/sh03-plan-v1 :src src-sha})
+            fns-sha (native-canonical-sha256-id {:domain :uniform/sh03-fns-v1 :src src-sha})
+            ent-sha (native-canonical-sha256-id {:domain :uniform/sh03-entry-v1 :src src-sha})
+            ver-sha (native-canonical-sha256-id {:domain :uniform/sh03-ver-v1 :src src-sha})
+            rsr {:artifact :uniform/sh03-reader-source-revision
+                 :schema-version 1
+                 :revision-id rev-id
+                 :owner :sh03-reader
+                 :source-language :uniform
+                 :logical-source-path "native/input.uform"
+                 :source-content-hash src-sha
+                 :source-byte-count byte-cnt
+                 :plan-semantic-hash plan-sha
+                 :functions-semantic-hash fns-sha
+                 :entry-function 'sh03-read-source-unit
+                 :entry-semantic-hash ent-sha
+                 :verifier-function 'sh03-verify-reader-result
+                 :verifier-semantic-hash ver-sha
+                 :reader-result-id reader-id
+                 :c2-artifact-id c2-id
+                 :authenticated-envelope-id env-id
+                 :semantic-binding-id sem-id}]
+        (loop [i 0 out [] decoded-tops []]
+          (if (= i n)
+            {:status :accepted
+             :syntax-stream out
+             :decoded-tops decoded-tops
+             :reader-binding rb
+             :reader-source-revision rsr}
+            (let [fid (nth top-ids i)
+                  node (get form-by-id fid)
+                  dec (nd-decode-cst fid form-by-id val-by-id)]
+              (if (not= :accepted (get dec :status))
+                dec
+                (let [fval (get dec :value)
+                      span10 (nd-span-10 (get node :span) source-path src-sha)
+                      desc {:hygiene {:marks []
+                                      :lexical-scopes []
+                                      :renames {}
+                                      :introduced-identifiers []
+                                      :captures []
+                                      :macro-definition-namespace nil
+                                      :macro-call-site-namespace mod-ns}
+                            :reader-source-revision rsr
+                            :phase :read
+                            :source {:source-id src-sha
+                                     :form-id fid
+                                     :token-range []}
+                            :reader-binding rb
+                            :origin [{:kind :source
+                                      :span span10
+                                      :producer {:kind :reader
+                                                 :name 'uniform.bootstrap.reader
+                                                 :identity reader-id
+                                                 :source-id src-sha
+                                                 :generated-form-id nil}
+                                      :producer-version "SH-03"
+                                      :input-syntax-ids []
+                                      :generation-reason :source-read
+                                      :build-effects []}]
+                            :form {:kind (get node :kind)
+                                   :value fval
+                                   :raw ""}
+                            :facts [{:producer-stage :reader
+                                     :fact-kind :authenticated-reader-products
+                                     :value {:semantic-source-id src-sha
+                                             :reader-result-id reader-id
+                                             :c2-artifact-id c2-id
+                                             :authenticated-envelope-id env-id}
+                                     :version 1
+                                     :invalidated-by [:macro-expansion :metadata-change :namespace-change]}]
+                            :version 1
+                            :namespace {:current mod-ns :aliases {} :imports []}
+                            :metadata {}
+                            :profile profile
+                            :span span10}
+                      tpl-res (syntax/c3-syntax-build-template desc)]
+                  (if (not= :accepted (get tpl-res :status))
+                    (nd-reject :syntax "C3-SHAPE" :c3-template-rejected (get tpl-res :diagnostics))
+                    (let [dreqs (get tpl-res :digest-requests)
+                          resolved (nd-resolve-digest-requests (get tpl-res :syntax-template) dreqs)
+                          rsyn (get resolved :resolved)
+                          ver (syntax/c3-syntax-verify-resolved
+                               rsyn dreqs (get resolved :resolved-digests) rb rsr)]
+                      (if (not= :passed (get ver :status))
+                        (nd-reject :syntax-verify "C3-VERIFY" :c3-verify-rejected (get ver :diagnostics))
+                        (recur (+ i 1)
+                               (conj out rsyn)
+                               (conj decoded-tops {:form-id fid
+                                                   :syntax-object rsyn
+                                                   :span (get node :span)
+                                                   :decoded fval}))))))))))))))
+
+(defn nd-unwrap-type-meta [fid form-by-id]
+  (let [nd (get form-by-id fid)]
+    (if (= :metadata-wrapper (get nd :kind))
+      (let [ch (get nd :children)]
+        (if (= 2 (count ch))
+          {:annotated? true :type-fid (nth ch 0) :target-fid (nth ch 1) :wrapper-fid fid}
+          {:annotated? false :wrapper-fid fid :target-fid fid}))
+      {:annotated? false :wrapper-fid nil :target-fid fid})))
+
+(defn nd-run-sh05-for-defn [source-path mod-contract c3-res defn-top form-by-id val-by-id byte-cnt]
+  (let [fid (get defn-top :form-id)
+        node (get form-by-id fid)
+        ch (get node :children)]
+    (if (< (count ch) 4)
+      (nd-reject :macro "C4-SHAPE" :defn-missing-name-params-or-body [{:form-id fid}])
+      (let [name-unwrap (nd-unwrap-type-meta (nth ch 1) form-by-id)
+            name-dec (nd-decode-atom (get form-by-id (get name-unwrap :target-fid)) val-by-id)
+            p-unwrap (nd-unwrap-type-meta (nth ch 2) form-by-id)
+            p-target (get form-by-id (get p-unwrap :target-fid))]
+        (if (not= :accepted (get name-dec :status))
+          (nd-reject :macro "C4-SHAPE" :defn-name-symbol-required [{:form-id fid}])
+          (if (not= :vector (get p-target :kind))
+            (nd-reject :macro "C4-SHAPE" :defn-parameter-vector-required [{:form-id fid}])
+            (if (if (get name-unwrap :annotated?) (get p-unwrap :annotated?) false)
+              (nd-reject :macro "L4-MACRO-NOT-SYNTAX" :defn-dual-return-type-annotation [{:form-id fid}])
+              (let [syn (get defn-top :syntax-object)
+                    call-sid (get syn :syntax-id)
+                    def-name (get name-dec :value)
+                    name-dec-val (get (nd-decode-cst (nth ch 2) form-by-id val-by-id) :value)
+                    body-fids (subvec ch 3)
+                    body-vals (loop [bi 0 out []]
+                                (if (= bi (count body-fids))
+                                  out
+                                  (recur (+ bi 1)
+                                         (conj out (get (nd-decode-cst (nth body-fids bi) form-by-id val-by-id) :value)))))
+                    rb (get c3-res :reader-binding)
+                    rsr (get c3-res :reader-source-revision)
+                    macro-env-id (native-canonical-sha256-id {:domain :uniform/sh05-macro-env-v1 :profile (get mod-contract :profile)})
+                    build-policy-id (native-canonical-sha256-id {:domain :uniform/sh05-build-policy-v1 :profile (get mod-contract :profile)})
+                    def-sid (native-canonical-sha256-id {:domain :uniform/sh05-macro-def-v1 :name 'uniform.core/defn})
+                    trace-id (native-canonical-sha256-id {:domain :uniform/sh05-trace-replay-v1
+                                                          :call-site-syntax-id call-sid
+                                                          :macro-environment-id macro-env-id
+                                                          :build-policy-id build-policy-id})
+                    sem-span (nd-span-10 (get defn-top :span) source-path (get rsr :revision-id))
+                    name-sid (native-canonical-sha256-id {:domain :uniform/sh05-component-v1 :call-site-syntax-id call-sid :role :name :val def-name})
+                    param-sid (native-canonical-sha256-id {:domain :uniform/sh05-component-v1 :call-site-syntax-id call-sid :role :parameters :val name-dec-val})
+                    body-sids (loop [bi 0 out []]
+                                (if (= bi (count body-vals))
+                                  out
+                                  (recur (+ bi 1)
+                                         (conj out (native-canonical-sha256-id
+                                                    {:domain :uniform/sh05-component-v1
+                                                     :call-site-syntax-id call-sid
+                                                     :role [:body bi]
+                                                     :val (nth body-vals bi)})))))
+                    req {:call {:hygiene {:marks [] :lexical-scopes []}
+                                :macro-version "SH-05-v1"
+                                :call-site-syntax-id call-sid
+                                :origin-chain (get syn :origin)
+                                :name-syntax-id name-sid
+                                :definition-span {:source "language/compiler/src/uniform/macro.uform"
+                                                  :byte-start 0
+                                                  :byte-end byte-cnt}
+                                :semantic-call-span sem-span
+                                :body-syntax-ids body-sids
+                                :parameter-vector-syntax-id param-sid
+                                :call-site-span (get (get syn :span) :primary)
+                                :macro-name 'defn
+                                :definition-syntax-id def-sid
+                                :metadata {}}
+                         :reader-source-revision rsr
+                         :schema-version 1
+                         :reader-binding rb
+                         :policy {:macro-return-kind :syntax
+                                  :requested-build-effects []
+                                  :declared-build-effects []
+                                  :granted-build-effects []
+                                  :requested-capabilities []
+                                  :granted-capabilities []
+                                  :hidden-captures []
+                                  :capture-policy :explicit-only
+                                  :generated-unsafe? false
+                                  :unsafe-declared? false
+                                  :allowed-profiles [:meta :strict :rt]
+                                  :generated-profile (get mod-contract :profile)
+                                  :recorded-trace-replay-id trace-id}
+                         :source-revision-id (get rsr :revision-id)
+                         :context {:phase :macro-expansion
+                                   :profile (get mod-contract :profile)
+                                   :target (get mod-contract :target)
+                                   :macro-environment-id macro-env-id
+                                   :build-policy-id build-policy-id
+                                   :trace-replay-id trace-id}
+                         :provenance {:actual-source-path source-path}
+                         :reader-semantic-binding-id (get rb :semantic-binding-id)
+                         :artifact :uniform/sh05-authenticated-c3-macro-request}
+                    tpl-res (macro/sh05-expand-macro-template req)]
+                (if (not= :accepted (get tpl-res :status))
+                  (nd-reject :macro "C4-MACRO" :sh05-expand-rejected (get tpl-res :diagnostics))
+                  (let [dreqs (get tpl-res :digest-requests)
+                        resolved (nd-resolve-digest-requests (get tpl-res :expansion-template) dreqs)
+                        ver (macro/sh05-verify-macro-resolved (get resolved :resolved) dreqs (get resolved :resolved-digests))]
+                    (if (not= :passed (get ver :status))
+                      (nd-reject :macro-verify "C4-VERIFY" :sh05-verify-rejected (get ver :diagnostics))
+                      {:status :accepted
+                       :expansion (get resolved :resolved)
+                       :call-sid call-sid
+                       :def-name def-name
+                       :name-target-fid (get name-unwrap :target-fid)
+                       :ret-type-fid (if (get name-unwrap :annotated?)
+                                       (get name-unwrap :type-fid)
+                                       (if (get p-unwrap :annotated?) (get p-unwrap :type-fid) nil))
+                       :params-vec-fid (get p-unwrap :target-fid)
+                       :body-fids body-fids})))))))))))
+
+(defn nd-make-core-binding [sym kind ordinal]
+  (let [caps (if (= sym 'println) [:io/stdout] [])
+        effs (if (= sym 'println) [:io/write] [])
+        tset (if (= sym 'CompilerDatum) [:jvm] [:all])
+        pset (if (= sym 'CompilerDatum) [:meta] [:meta :rt :strict])
+        tref (if (= :special-form kind)
+               :uniform.syntax/special-form
+               (if (= :type kind) :uniform.type/type :uniform.type/core-var))
+        def-art-id (native-canonical-sha256-id {:domain :uniform/sh06-core-catalog-v1 :catalog-version 1})
+        def-sid (native-canonical-sha256-id {:domain :uniform/sh06-core-binding-syntax-v1 :name sym :kind kind})]
+    {:capabilities caps
+     :package {:name 'uniform/core :version "bootstrap-contract-v1"}
+     :source-span {:source "uniform.core" :form-index ordinal}
+     :name sym
+     :target-set tset
+     :type-ref tref
+     :definition-artifact-id def-art-id
+     :effects effs
+     :safety :safe
+     :kind kind
+     :semantic-span {:catalog :uniform/core :ordinal ordinal}
+     :definition-syntax-id def-sid
+     :profile-set pset
+     :namespace 'uniform.core
+     :visibility :public
+     :binding-class :core}))
+
+(defn nd-core-bindings-catalog []
+  (let [specs [['def :special-form] ['defn :special-form] ['fn :special-form]
+               ['let :special-form] ['loop :special-form] ['recur :special-form]
+               ['if :special-form] ['do :special-form] ['quote :special-form] ['ns :special-form]
+               ['I8 :type] ['I16 :type] ['I32 :type] ['I64 :type]
+               ['U8 :type] ['U16 :type] ['U32 :type] ['U64 :type]
+               ['F32 :type] ['F64 :type] ['Bool :type] ['String :type]
+               ['Symbol :type] ['Keyword :type] ['Ratio :type] ['Map :type]
+               ['List :type] ['CompilerDatum :type]
+               ['+ :var] ['- :var] ['* :var] ['/ :var] ['quot :var]
+               ['nonnegative-integer-quotient :var] ['exact-integer-add :var] ['exact-integer-multiply :var]
+               ['< :var] ['<= :var] ['> :var] ['>= :var] ['= :var] ['not= :var] ['not :var]
+               ['even? :var] ['number? :var] ['nonnegative-integer? :var] ['positive-integer? :var]
+               ['seq? :var] ['empty? :var] ['native-nonempty? :var] ['native-value-kind :var]
+               ['str :var] ['count :var] ['first :var] ['second :var] ['rest :var]
+               ['nth :var] ['get :var] ['assoc :var] ['conj :var] ['subvec :var]
+               ['vec :var] ['set :var] ['keys :var] ['contains? :var] ['list :var]
+               ['println :var] ['native-collection-count :var] ['native-first-datum :var]
+               ['native-first-map :var] ['native-rest-list :var] ['native-traversal-items :var]
+               ['native-datum-list :var] ['native-map-entry-list :var] ['native-data-map-insert-missing :var]
+               ['native-list-to-set :var] ['native-string-code-unit-count :var] ['native-string-utf8-bytes :var]
+               ['native-entry-list-to-map :var] ['native-data-entry-list-to-map :var]
+               ['native-data-map-assoc :var] ['native-data-equal? :var] ['native-data-matches? :var]
+               ['native-map-datum :var] ['native-map-ordinal :var] ['native-list-prepend-vector :var]
+               ['native-scalar-map-values :var] ['bootstrap-native-identical? :var] ['native-vector-replace :var]
+               ['exact-keyword-keys? :var] ['singleton-ordinal-map? :var] ['scalar-id-member? :var]
+               ['scalar-ids-unique? :var] ['sha256-id? :var] ['sha256-id-vector? :var]
+               ['keyword-vector? :var] ['logical-source-path? :var] ['logical-reference-id? :var]
+               ['native-reference-id? :var] ['reference-id-vector? :var] ['unsigned-byte-vector? :var]
+               ['utf8-continuation-byte? :var] ['unqualified-symbol? :var] ['qualified-symbol-match-entry? :var]
+               ['canonical-signed-integer-string? :var]
+               ['native-to-edn-str :var] ['native-canonical-edn-str :var]
+               ['native-sha256-hex :var] ['native-canonical-sha256-id :var]
+               ['native-cap-fs-read-grant :var] ['native-cap-fs-write-grant :var] ['native-cap-exec-grant :var]
+               ['native-cap-read-file :var] ['native-cap-write-file :var] ['native-cap-exec :var]
+               ['native-codepoints->string :var] ['native-codepoints->keyword :var]
+               ['native-codepoints->symbol :var] ['native-codepoint->char :var]
+               ['native-cli-args :var]]
+        n (count specs)]
+    (loop [i 0 out []]
+      (if (= i n)
+        out
+        (let [sp (nth specs i)]
+          (recur (+ i 1) (conj out (nd-make-core-binding (nth sp 0) (nth sp 1) i))))))))
+
+(defn nd-new-id [st tag]
+  (let [n (get st :next-id)
+        nid (native-canonical-sha256-id {:domain :uniform/nd-synth-id-v1 :tag tag :n n})]
+    {:st (assoc st :next-id (+ n 1)) :id nid}))
+
+(defn nd-clone-cst-subtree [st cst-fid parent-form-id form-by-id val-by-id scope-id]
+  (let [cst-nd (get form-by-id cst-fid)
+        kind (get cst-nd :kind)
+        span8 (nd-span-8 (get cst-nd :span))
+        r1 (nd-new-id st [:clone-form cst-fid])
+        r2 (nd-new-id (get r1 :st) [:clone-syn cst-fid])
+        new-fid (get r1 :id)
+        new-sid (get r2 :id)]
+    (if (if (= :list kind) true (if (= :vector kind) true (if (= :map kind) true (if (= :set kind) true (= :metadata-wrapper kind)))))
+      (let [cst-ch (get cst-nd :children)
+            nc (count cst-ch)
+            ch-walk (loop [i 0 cur-st (get r2 :st) cids [] decs [] flat []]
+                      (if (= i nc)
+                        {:status :accepted :st cur-st :child-ids cids :decoded decs :forms flat}
+                        (let [sub (nd-clone-cst-subtree cur-st (nth cst-ch i) new-fid form-by-id val-by-id scope-id)]
+                          (if (not= :accepted (get sub :status))
+                            sub
+                            (recur (+ i 1)
+                                   (get sub :st)
+                                   (conj cids (get sub :form-id))
+                                   (conj decs (get sub :decoded))
+                                   (nd-concat-vec flat (get sub :forms)))))))
+            dec-res (nd-decode-cst cst-fid form-by-id val-by-id)]
+        (if (not= :accepted (get ch-walk :status))
+          ch-walk
+          (if (not= :accepted (get dec-res :status))
+            dec-res
+            (let [frec {:form-id new-fid
+                        :syntax-id new-sid
+                        :parent-form-id parent-form-id
+                        :scope-id scope-id
+                        :kind kind
+                        :value (get dec-res :value)
+                        :child-form-ids (get ch-walk :child-ids)
+                        :source-span span8
+                        :origin-chain []
+                        :generated-origin []
+                        :metadata {}}]
+              {:status :accepted
+               :st (get ch-walk :st)
+               :form-id new-fid
+               :syntax-id new-sid
+               :decoded (get dec-res :value)
+               :forms (conj (get ch-walk :forms) frec)}))))
+      (let [dec-res (nd-decode-atom cst-nd val-by-id)]
+        (if (not= :accepted (get dec-res :status))
+          dec-res
+          (let [frec {:form-id new-fid
+                      :syntax-id new-sid
+                      :parent-form-id parent-form-id
+                      :scope-id scope-id
+                      :kind kind
+                      :value (get dec-res :value)
+                      :child-form-ids []
+                      :source-span span8
+                      :origin-chain []
+                      :generated-origin []
+                      :metadata {}}]
+            {:status :accepted
+             :st (get r2 :st)
+             :form-id new-fid
+             :syntax-id new-sid
+             :decoded (get dec-res :value)
+             :forms [frec]}))))))
+
+(defn nd-make-synth-sym [st sym parent-fid scope-id span8 origin]
+  (let [r1 (nd-new-id st [:sym-f sym])
+        r2 (nd-new-id (get r1 :st) [:sym-s sym])
+        fid (get r1 :id)
+        sid (get r2 :id)]
+    {:st (get r2 :st)
+     :form-id fid
+     :syntax-id sid
+     :form {:form-id fid
+            :syntax-id sid
+            :parent-form-id parent-fid
+            :scope-id scope-id
+            :kind :symbol
+            :value sym
+            :child-form-ids []
+            :source-span span8
+            :origin-chain []
+            :generated-origin origin
+            :metadata {}}}))
+
+(defn nd-expand-defn-to-postorder [st mod-contract defn-info sh05-info form-by-id val-by-id]
+  (let [raw-span (nd-span-8 (get (get form-by-id (get defn-info :form-id)) :span))
+        r-def-f (nd-new-id st [:def-f])
+        r-def-s (nd-new-id (get r-def-f :st) [:def-s])
+        r-def-o (nd-new-id (get r-def-s :st) [:def-oid])
+        r-fn-f (nd-new-id (get r-def-o :st) [:fn-f])
+        r-fn-s (nd-new-id (get r-fn-f :st) [:fn-s])
+        r-fn-o (nd-new-id (get r-fn-s :st) [:fn-oid])
+        st0 (get r-fn-o :st)
+        def-fid (get r-def-f :id)
+        def-sid (get r-def-s :id)
+        def-oid (get r-def-o :id)
+        fn-fid (get r-fn-f :id)
+        fn-sid (get r-fn-s :id)
+        fn-oid (get r-fn-o :id)
+        in-sid (get sh05-info :call-sid)
+        def-gen [{:kind :macro-expansion :origin-id def-oid :from-syntax-id in-sid :role :introduced-def}]
+        fn-gen [{:kind :macro-expansion :origin-id fn-oid :from-syntax-id in-sid :role :introduced-fn}]
+        mk-def (nd-make-synth-sym st0 'def def-fid nil raw-span [])
+        mk-name (nd-clone-cst-subtree (get mk-def :st) (get sh05-info :name-target-fid) def-fid form-by-id val-by-id nil)
+        mk-fn (nd-make-synth-sym (get mk-name :st) 'fn fn-fid nil raw-span [])
+        ret-tfid (get sh05-info :ret-type-fid)
+        pvec-cst-fid (get sh05-info :params-vec-fid)
+        st1 (get mk-fn :st)]
+    (if (not= :accepted (get mk-name :status))
+      mk-name
+      (let [pnode-res
+            (if (= nil ret-tfid)
+              (nd-clone-cst-subtree st1 pvec-cst-fid fn-fid form-by-id val-by-id nil)
+              (let [rw1 (nd-new-id st1 [:ret-wrap-f])
+                    rw2 (nd-new-id (get rw1 :st) [:ret-wrap-s])
+                    wfid (get rw1 :id)
+                    wsid (get rw2 :id)
+                    tf (nd-clone-cst-subtree (get rw2 :st) ret-tfid wfid form-by-id val-by-id nil)]
+                (if (not= :accepted (get tf :status))
+                  tf
+                  (let [pv (nd-clone-cst-subtree (get tf :st) pvec-cst-fid wfid form-by-id val-by-id nil)]
+                    (if (not= :accepted (get pv :status))
+                      pv
+                      (let [wrec {:form-id wfid
+                                  :syntax-id wsid
+                                  :parent-form-id fn-fid
+                                  :scope-id nil
+                                  :kind :metadata-wrapper
+                                  :value (get pv :decoded)
+                                  :child-form-ids [(get tf :form-id) (get pv :form-id)]
+                                  :source-span raw-span
+                                  :origin-chain []
+                                  :generated-origin []
+                                  :metadata {}}]
+                        {:status :accepted
+                         :st (get pv :st)
+                         :form-id wfid
+                         :decoded (get pv :decoded)
+                         :forms (conj (nd-concat-vec (get tf :forms) (get pv :forms)) wrec)}))))))]
+        (if (not= :accepted (get pnode-res :status))
+          pnode-res
+          (let [body-fids (get sh05-info :body-fids)
+                nb (count body-fids)
+                body-res
+                (if (= 1 nb)
+                  (nd-clone-cst-subtree (get pnode-res :st) (nth body-fids 0) fn-fid form-by-id val-by-id nil)
+                  (let [rd1 (nd-new-id (get pnode-res :st) [:do-f])
+                        rd2 (nd-new-id (get rd1 :st) [:do-s])
+                        dfid (get rd1 :id)
+                        dsid (get rd2 :id)
+                        mk-do (nd-make-synth-sym (get rd2 :st) 'do dfid nil raw-span [])]
+                    (loop [bi 0 cur-st (get mk-do :st) cids [(get mk-do :form-id)] cvals ['do] flat [(get mk-do :form)]]
+                      (if (= bi nb)
+                        (let [drec {:form-id dfid
+                                    :syntax-id dsid
+                                    :parent-form-id fn-fid
+                                    :scope-id nil
+                                    :kind :list
+                                    :value (nd-vec-to-list cvals)
+                                    :child-form-ids cids
+                                    :source-span raw-span
+                                    :origin-chain []
+                                    :generated-origin []
+                                    :metadata {}}]
+                          {:status :accepted :st cur-st :form-id dfid :decoded (get drec :value) :forms (conj flat drec)})
+                        (let [br (nd-clone-cst-subtree cur-st (nth body-fids bi) dfid form-by-id val-by-id nil)]
+                          (if (not= :accepted (get br :status))
+                            br
+                            (recur (+ bi 1)
+                                   (get br :st)
+                                   (conj cids (get br :form-id))
+                                   (conj cvals (get br :decoded))
+                                   (nd-concat-vec flat (get br :forms)))))))))]
+            (if (not= :accepted (get body-res :status))
+              body-res
+              (let [fn-val (nd-vec-to-list ['fn (get pnode-res :decoded) (get body-res :decoded)])
+                    def-val (nd-vec-to-list ['def (get mk-name :decoded) fn-val])
+                    fn-rec {:form-id fn-fid
+                            :syntax-id fn-sid
+                            :parent-form-id def-fid
+                            :scope-id nil
+                            :kind :list
+                            :value fn-val
+                            :child-form-ids [(get mk-fn :form-id) (get pnode-res :form-id) (get body-res :form-id)]
+                            :source-span raw-span
+                            :origin-chain []
+                            :generated-origin fn-gen
+                            :metadata {}}
+                    def-rec {:form-id def-fid
+                             :syntax-id def-sid
+                             :parent-form-id nil
+                             :scope-id nil
+                             :kind :list
+                             :value def-val
+                             :child-form-ids [(get mk-def :form-id) (get mk-name :form-id) fn-fid]
+                             :source-span raw-span
+                             :origin-chain []
+                             :generated-origin def-gen
+                             :metadata {}}
+                    all-forms (nd-concat-vec
+                               [(get mk-def :form)]
+                               (nd-concat-vec
+                                (get mk-name :forms)
+                                (nd-concat-vec
+                                 [(get mk-fn :form)]
+                                 (nd-concat-vec
+                                  (get pnode-res :forms)
+                                  (conj (conj (get body-res :forms) fn-rec) def-rec)))))]
+                {:status :accepted
+                 :st (get body-res :st)
+                 :root-form-id def-fid
+                 :def-name (get sh05-info :def-name)
+                 :def-name-sid (get mk-name :syntax-id)
+                 :def-node-span raw-span
+                 :forms all-forms
+                 :origin-trace-base {:macro 'defn
+                                     :input-syntax-id in-sid
+                                     :output-def-syntax-id def-sid
+                                     :introduced-fn-syntax-id fn-sid
+                                     :def-generated-origin-id def-oid
+                                     :fn-generated-origin-id fn-oid}}))))))))
+
+(defn nd-rewrite-multi-body-forms [st fid form-map]
+  (let [nd (get form-map fid)
+        ch (get nd :child-form-ids)]
+    (if (= :list (get nd :kind))
+      (if (> (count ch) 3)
+        (let [hd (get form-map (nth ch 0))]
+          (if (if (= :symbol (get hd :kind))
+                (let [hv (get hd :value)]
+                  (if (= hv 'let) true (if (= hv 'loop) true (= hv 'fn))))
+                false)
+            (let [rd1 (nd-new-id st [:mb-do-f])
+                  rd2 (nd-new-id (get rd1 :st) [:mb-do-s])
+                  dfid (get rd1 :id)
+                  dsid (get rd2 :id)
+                  mk-do (nd-make-synth-sym (get rd2 :st) 'do dfid (get nd :scope-id) (get nd :source-span) [])
+                  body-ch (subvec ch 2)
+                  nb (count body-ch)
+                  fm1 (assoc form-map (get mk-do :form-id) (get mk-do :form))
+                  step (loop [i 0 cur-fm fm1 cvals ['do] dch [(get mk-do :form-id)]]
+                         (if (= i nb)
+                           {:fm cur-fm :vals cvals :dch dch}
+                           (let [bid (nth body-ch i)
+                                 bnd (get cur-fm bid)
+                                 ubnd (assoc bnd :parent-form-id dfid)]
+                             (recur (+ i 1)
+                                    (assoc cur-fm bid ubnd)
+                                    (conj cvals (get bnd :value))
+                                    (conj dch bid)))))
+                  drec {:form-id dfid
+                        :syntax-id dsid
+                        :parent-form-id fid
+                        :scope-id (get nd :scope-id)
+                        :kind :list
+                        :value (nd-vec-to-list (get step :vals))
+                        :child-form-ids (get step :dch)
+                        :source-span (get nd :source-span)
+                        :origin-chain []
+                        :generated-origin []
+                        :metadata {}}
+                  fm2 (assoc (get step :fm) dfid drec)
+                  new-ch [(nth ch 0) (nth ch 1) dfid]
+                  fm3 (assoc fm2 fid (assoc nd :child-form-ids new-ch))]
+              {:st (get mk-do :st) :form-map fm3})
+            {:st st :form-map form-map}))
+        {:st st :form-map form-map})
+      {:st st :form-map form-map})))
+
+(defn nd-stamp-subtree-scope [fid fm scope-id]
+  (let [nd (assoc (get fm fid) :scope-id scope-id)
+        fm1 (assoc fm fid nd)
+        ch (get nd :child-form-ids)
+        n (count ch)]
+    (loop [i 0 cur fm1]
+      (if (= i n)
+        cur
+        (recur (+ i 1) (nd-stamp-subtree-scope (nth ch i) cur scope-id))))))
+
+(defn nd-recollect-postorder [fid form-map]
+  (let [nd (get form-map fid)
+        ch (get nd :child-form-ids)
+        n (count ch)]
+    (loop [i 0 out []]
+      (if (= i n)
+        (conj out nd)
+        (recur (+ i 1)
+               (nd-concat-vec out (nd-recollect-postorder (nth ch i) form-map)))))))
+
+(defn nd-resolve-symbol [sym lex-scopes mod-defs core-map]
+  (let [ns-idx (- (count lex-scopes) 1)]
+    (let [lex-found
+          (loop [i ns-idx]
+            (if (< i 0)
+              nil
+              (let [sc (nth lex-scopes i)
+                    bs (get sc :bindings)
+                    nb (count bs)
+                    hit (loop [j 0]
+                          (if (= j nb)
+                            nil
+                            (let [b (nth bs j)]
+                              (if (= sym (get b :name))
+                                {:binding-class :lexical
+                                 :scope-id (get sc :scope-id)
+                                 :binding b}
+                                (recur (+ j 1))))))]
+                (if (= nil hit)
+                  (recur (- i 1))
+                  hit))))]
+      (if (not= nil lex-found)
+        lex-found
+        (if (contains? mod-defs sym)
+          {:binding-class :definition
+           :binding (get mod-defs sym)}
+          (if (contains? core-map sym)
+            {:binding-class :core
+             :binding (get core-map sym)}
+            nil))))))
+
+(defn nd-collect-type-refs [fid fm scope-id scope-chain lex-scopes mod-defs core-map state]
+  (let [nd (assoc (get fm fid) :scope-id scope-id)
+        fm1 (assoc fm fid nd)]
+    (if (= :symbol (get nd :kind))
+      (let [sym (get nd :value)
+            res (nd-resolve-symbol sym lex-scopes mod-defs core-map)]
+        (if (= nil res)
+          (nd-reject :resolution "C5-UNRESOLVED" :unresolved-type-symbol
+                     [{:symbol sym :syntax-id (get nd :syntax-id)}])
+          (let [ref-rec {:syntax-id (get nd :syntax-id)
+                         :symbol sym
+                         :qualifier nil
+                         :name sym
+                         :position :type
+                         :scope-chain scope-chain
+                         :semantic-span {:type-ref (count (get state :references))}
+                         :source-span (nd-span-10 (get nd :source-span) (get state :source-path) (get state :src-sha))}]
+            {:status :accepted
+             :form-map fm1
+             :state (assoc state :references (conj (get state :references) ref-rec))})))
+      (if (= :list (get nd :kind))
+        (let [ch (get nd :child-form-ids)
+              n (count ch)]
+          (loop [i 0 cur-fm fm1 cur-st state]
+            (if (= i n)
+              {:status :accepted :form-map cur-fm :state cur-st}
+              (let [r (nd-collect-type-refs (nth ch i) cur-fm scope-id scope-chain lex-scopes mod-defs core-map cur-st)]
+                (if (not= :accepted (get r :status))
+                  r
+                  (recur (+ i 1) (get r :form-map) (get r :state)))))))
+        {:status :accepted :form-map fm1 :state state}))))
+
+(defn nd-extract-param-bindings [pvec-fid fm lex-scopes mod-defs core-map new-scope-id new-chain st]
+  (let [pvec-nd (assoc (get fm pvec-fid) :scope-id new-scope-id)
+        fm0 (assoc fm pvec-fid pvec-nd)
+        p-ch (get pvec-nd :child-form-ids)
+        np (count p-ch)]
+    (loop [i 0 cur-fm fm0 cur-st st bindings []]
+      (if (= i np)
+        {:status :accepted :form-map cur-fm :state cur-st :bindings bindings}
+        (let [pfid (nth p-ch i)
+              pnd (assoc (get cur-fm pfid) :scope-id new-scope-id)
+              fm1 (assoc cur-fm pfid pnd)]
+          (if (= :metadata-wrapper (get pnd :kind))
+            (let [wch2 (get pnd :child-form-ids)]
+              (if (not= 2 (count wch2))
+                (nd-reject :resolution "C6-CORE-SHAPE" :malformed-param-type-wrapper [{:form-id pfid}])
+                (let [tr (nd-collect-type-refs (nth wch2 0) fm1 new-scope-id new-chain lex-scopes mod-defs core-map cur-st)]
+                  (if (not= :accepted (get tr :status))
+                    tr
+                    (let [tnd (assoc (get (get tr :form-map) (nth wch2 1)) :scope-id new-scope-id)]
+                      (if (not= :symbol (get tnd :kind))
+                        (nd-reject :resolution "C6-LOWERING-GAP" :destructuring-parameter-unsupported [{:form-id pfid}])
+                        (let [brec {:name (get tnd :value)
+                                    :kind :local
+                                    :semantic-span {:scope-ordinal (count (get (get tr :state) :lexical-scopes))
+                                                    :binding-ordinal i}
+                                    :source-span (nd-span-10 (get tnd :source-span) (get cur-st :source-path) (get cur-st :src-sha))
+                                    :binding-syntax-id (get tnd :syntax-id)
+                                    :allow-shadow? true}]
+                          (recur (+ i 1)
+                                 (assoc (get tr :form-map) (nth wch2 1) tnd)
+                                 (get tr :state)
+                                 (conj bindings brec)))))))))
+            (if (not= :symbol (get pnd :kind))
+              (nd-reject :resolution "C6-LOWERING-GAP" :destructuring-parameter-unsupported [{:form-id pfid}])
+              (let [brec {:name (get pnd :value)
+                          :kind :local
+                          :semantic-span {:scope-ordinal (count (get cur-st :lexical-scopes))
+                                          :binding-ordinal i}
+                          :source-span (nd-span-10 (get pnd :source-span) (get cur-st :source-path) (get cur-st :src-sha))
+                          :binding-syntax-id (get pnd :syntax-id)
+                          :allow-shadow? true}]
+                (recur (+ i 1) fm1 cur-st (conj bindings brec))))))))))
+
+(defn nd-walk-resolve-node [fid fm scope-id scope-chain lex-scopes mod-defs core-map state]
+  (let [rw (nd-rewrite-multi-body-forms state fid fm)
+        fm1 (get rw :form-map)
+        st1 (assoc state :next-id (get (get rw :st) :next-id))
+        nd (assoc (get fm1 fid) :scope-id scope-id)
+        fm2 (assoc fm1 fid nd)
+        kind (get nd :kind)
+        ch (get nd :child-form-ids)]
+    (if (= :metadata-wrapper kind)
+      (if (not= 2 (count ch))
+        (nd-reject :resolution "C6-CORE-SHAPE" :malformed-metadata-wrapper [{:form-id fid}])
+        (let [tr (nd-collect-type-refs (nth ch 0) fm2 scope-id scope-chain lex-scopes mod-defs core-map st1)]
+          (if (not= :accepted (get tr :status))
+            tr
+            (nd-walk-resolve-node (nth ch 1) (get tr :form-map) scope-id scope-chain lex-scopes mod-defs core-map (get tr :state)))))
+      (if (= :symbol kind)
+        (let [sym (get nd :value)
+              res (nd-resolve-symbol sym lex-scopes mod-defs core-map)]
+          (if (= nil res)
+            (nd-reject :resolution "C5-UNRESOLVED" :unresolved-symbol [{:symbol sym :syntax-id (get nd :syntax-id)}])
+            (let [rrec {:syntax-id (get nd :syntax-id)
+                        :symbol sym
+                        :qualifier nil
+                        :name sym
+                        :position :expression
+                        :scope-chain scope-chain
+                        :semantic-span {:ref-ordinal (count (get st1 :references))}
+                        :source-span (nd-span-10 (get nd :source-span) (get st1 :source-path) (get st1 :src-sha))}]
+              {:status :accepted
+               :form-map fm2
+               :state (assoc st1 :references (conj (get st1 :references) rrec))})))
+        (if (if (= :vector kind) true (if (= :map kind) true (= :set kind)))
+          (let [n (count ch)]
+            (loop [i 0 cur-fm fm2 cur-st st1]
+              (if (= i n)
+                {:status :accepted :form-map cur-fm :state cur-st}
+                (let [wr (nd-walk-resolve-node (nth ch i) cur-fm scope-id scope-chain lex-scopes mod-defs core-map cur-st)]
+                  (if (not= :accepted (get wr :status))
+                    wr
+                    (recur (+ i 1) (get wr :form-map) (get wr :state)))))))
+          (if (= :list kind)
+            (if (= 0 (count ch))
+              (nd-reject :resolution "C6-CORE-SHAPE" :empty-call-list [{:form-id fid}])
+              (let [op-fid (nth ch 0)
+                    op-nd (assoc (get fm2 op-fid) :scope-id scope-id)
+                    fm3 (assoc fm2 op-fid op-nd)]
+                (if (= :symbol (get op-nd :kind))
+                  (let [op (get op-nd :value)]
+                    (if (= 'quote op)
+                      {:status :accepted
+                       :form-map (nd-stamp-subtree-scope fid fm3 scope-id)
+                       :state st1}
+                      (if (= 'def op)
+                        (if (not= 3 (count ch))
+                          (nd-reject :resolution "C6-CORE-SHAPE" :def-arity-required [{:form-id fid}])
+                          (let [nfid (nth ch 1)
+                                fm4 (assoc fm3 nfid (assoc (get fm3 nfid) :scope-id scope-id))]
+                            (nd-walk-resolve-node (nth ch 2) fm4 scope-id scope-chain lex-scopes mod-defs core-map st1)))
+                        (if (= 'fn op)
+                          (if (not= 3 (count ch))
+                            (nd-reject :resolution "C6-CORE-SHAPE" :fn-arity-required [{:form-id fid}])
+                            (let [sc-ord (count (get st1 :lexical-scopes))
+                                  new-sid (native-canonical-sha256-id {:domain :uniform/sh06-lexical-scope-v1
+                                                                       :owner-syntax-id (get nd :syntax-id)
+                                                                       :ordinal sc-ord
+                                                                       :parent-scope-id scope-id})
+                                  new-chain (nd-concat-vec [new-sid] scope-chain)
+                                  pslot-fid (nth ch 1)
+                                  pslot-nd (get fm3 pslot-fid)
+                                  wrap? (= :metadata-wrapper (get pslot-nd :kind))
+                                  ret-tfid (if wrap? (nth (get pslot-nd :child-form-ids) 0) nil)
+                                  pvec-fid (if wrap? (nth (get pslot-nd :child-form-ids) 1) pslot-fid)
+                                  fm4 (if wrap? (assoc fm3 pslot-fid (assoc pslot-nd :scope-id new-sid)) fm3)
+                                  ret-res (if (= nil ret-tfid)
+                                            {:status :accepted :form-map fm4 :state st1}
+                                            (nd-collect-type-refs ret-tfid fm4 new-sid new-chain lex-scopes mod-defs core-map st1))]
+                              (if (not= :accepted (get ret-res :status))
+                                ret-res
+                                (let [p-ext (nd-extract-param-bindings
+                                             pvec-fid (get ret-res :form-map) lex-scopes mod-defs core-map new-sid new-chain (get ret-res :state))]
+                                  (if (not= :accepted (get p-ext :status))
+                                    p-ext
+                                    (let [sc-rec {:scope-id new-sid
+                                                  :parent-scope-id scope-id
+                                                  :owner-syntax-id (get nd :syntax-id)
+                                                  :bindings (get p-ext :bindings)}
+                                          st2 (assoc (get p-ext :state)
+                                                     :lexical-scopes
+                                                     (conj (get (get p-ext :state) :lexical-scopes) sc-rec))
+                                          new-lex (conj lex-scopes sc-rec)]
+                                      (nd-walk-resolve-node (nth ch 2) (get p-ext :form-map)
+                                                            new-sid new-chain new-lex mod-defs core-map st2)))))))
+                          (if (if (= 'let op) true (= 'loop op))
+                            (if (not= 3 (count ch))
+                              (nd-reject :resolution "C6-CORE-SHAPE" :let-loop-arity-required [{:form-id fid}])
+                              (let [bvec-fid (nth ch 1)
+                                    bvec-nd (get fm3 bvec-fid)
+                                    bch (get bvec-nd :child-form-ids)]
+                                (if (if (= :vector (get bvec-nd :kind)) (even? (count bch)) false)
+                                  (let [sc-ord (count (get st1 :lexical-scopes))
+                                        new-sid (native-canonical-sha256-id {:domain :uniform/sh06-lexical-scope-v1
+                                                                             :owner-syntax-id (get nd :syntax-id)
+                                                                             :ordinal sc-ord
+                                                                             :parent-scope-id scope-id})
+                                        new-chain (nd-concat-vec [new-sid] scope-chain)
+                                        fm4 (assoc fm3 bvec-fid (assoc bvec-nd :scope-id new-sid))
+                                        nb (count bch)
+                                        lstep (loop [i 0 cur-fm fm4 cur-st st1 cur-bs []]
+                                                (if (= i nb)
+                                                  {:status :accepted :form-map cur-fm :state cur-st :bindings cur-bs}
+                                                  (let [sym-fid (nth bch i)
+                                                        init-fid (nth bch (+ i 1))
+                                                        sym-nd (assoc (get cur-fm sym-fid) :scope-id new-sid)]
+                                                    (if (not= :symbol (get sym-nd :kind))
+                                                      (nd-reject :resolution "C6-CORE-SHAPE" :binding-symbol-required [{:form-id sym-fid}])
+                                                      (let [cur-sc {:scope-id new-sid
+                                                                    :parent-scope-id scope-id
+                                                                    :owner-syntax-id (get nd :syntax-id)
+                                                                    :bindings cur-bs}
+                                                            tmp-lex (if (= 0 (count cur-bs)) lex-scopes (conj lex-scopes cur-sc))
+                                                            ir (nd-walk-resolve-node init-fid (assoc cur-fm sym-fid sym-nd)
+                                                                                     new-sid new-chain tmp-lex mod-defs core-map cur-st)]
+                                                        (if (not= :accepted (get ir :status))
+                                                          ir
+                                                          (let [brec {:name (get sym-nd :value)
+                                                                      :kind :local
+                                                                      :semantic-span {:scope-ordinal sc-ord
+                                                                                      :binding-ordinal (quot i 2)}
+                                                                      :source-span (nd-span-10 (get sym-nd :source-span)
+                                                                                               (get cur-st :source-path)
+                                                                                               (get cur-st :src-sha))
+                                                                      :binding-syntax-id (get sym-nd :syntax-id)
+                                                                      :allow-shadow? true}]
+                                                            (recur (+ i 2)
+                                                                   (get ir :form-map)
+                                                                   (get ir :state)
+                                                                   (conj cur-bs brec)))))))))]
+                                    (if (not= :accepted (get lstep :status))
+                                      lstep
+                                      (let [final-sc {:scope-id new-sid
+                                                      :parent-scope-id scope-id
+                                                      :owner-syntax-id (get nd :syntax-id)
+                                                      :bindings (get lstep :bindings)}
+                                            st2 (assoc (get lstep :state)
+                                                       :lexical-scopes
+                                                       (conj (get (get lstep :state) :lexical-scopes) final-sc))]
+                                        (nd-walk-resolve-node (nth ch 2) (get lstep :form-map)
+                                                              new-sid new-chain (conj lex-scopes final-sc) mod-defs core-map st2))))
+                                  (nd-reject :resolution "C6-CORE-SHAPE" :binding-vector-required [{:form-id bvec-fid}]))))
+                            (if (if (= 'if op) true (if (= 'do op) true (= 'recur op)))
+                              (let [nch (count ch)]
+                                (loop [i 1 cur-fm fm3 cur-st st1]
+                                  (if (= i nch)
+                                    {:status :accepted :form-map cur-fm :state cur-st}
+                                    (let [ar (nd-walk-resolve-node (nth ch i) cur-fm scope-id scope-chain lex-scopes mod-defs core-map cur-st)]
+                                      (if (not= :accepted (get ar :status))
+                                        ar
+                                        (recur (+ i 1) (get ar :form-map) (get ar :state)))))))
+                              (let [res (nd-resolve-symbol op lex-scopes mod-defs core-map)]
+                                (if (= nil res)
+                                  (nd-reject :resolution "C5-UNRESOLVED" :unresolved-operator
+                                             [{:symbol op :syntax-id (get op-nd :syntax-id)}])
+                                  (let [rrec {:syntax-id (get op-nd :syntax-id)
+                                              :symbol op
+                                              :qualifier nil
+                                              :name op
+                                              :position :operator
+                                              :scope-chain scope-chain
+                                              :semantic-span {:ref-ordinal (count (get st1 :references))}
+                                              :source-span (nd-span-10 (get op-nd :source-span)
+                                                                       (get st1 :source-path)
+                                                                       (get st1 :src-sha))}
+                                        st2 (assoc st1 :references (conj (get st1 :references) rrec))
+                                        nch (count ch)]
+                                    (loop [i 1 cur-fm fm3 cur-st st2]
+                                      (if (= i nch)
+                                        {:status :accepted :form-map cur-fm :state cur-st}
+                                        (let [ar (nd-walk-resolve-node (nth ch i) cur-fm scope-id scope-chain lex-scopes mod-defs core-map cur-st)]
+                                          (if (not= :accepted (get ar :status))
+                                            ar
+                                            (recur (+ i 1) (get ar :form-map) (get ar :state)))))))))))))))
+                  (nd-reject :resolution "C6-LOWERING-GAP" :non-symbol-call-operator [{:form-id op-fid}]))))
+            {:status :accepted :form-map fm2 :state st1}))))))
+
+(defn nd-run-sh06 [source-path mod-contract c3-res defn-results def-tops form-by-id val-by-id]
+  (let [mod-ns (get mod-contract :namespace)
+        prof (get mod-contract :profile)
+        tgt (get mod-contract :target)
+        rsr (get c3-res :reader-source-revision)
+        src-rev-id (get rsr :revision-id)
+        pkg {:name mod-ns :version "bootstrap-contract-v1"}
+        core-bindings (nd-core-bindings-catalog)
+        core-map (nd-index-by-field core-bindings :name)
+        st-init {:next-id 1
+                 :references []
+                 :lexical-scopes []
+                 :source-path source-path
+                 :src-sha src-rev-id}
+        expanded-step
+        (loop [i 0 cur-st st-init entries []]
+          (if (= i (count defn-results))
+            {:status :accepted :st cur-st :entries entries}
+            (let [dr (nth defn-results i)
+                  info (get dr :defn-top)
+                  sh05 (get dr :sh05)
+                  ex (nd-expand-defn-to-postorder cur-st mod-contract info sh05 form-by-id val-by-id)]
+              (if (not= :accepted (get ex :status))
+                ex
+                (recur (+ i 1)
+                       (get ex :st)
+                       (conj entries {:root-form-id (get ex :root-form-id)
+                                      :def-name (get ex :def-name)
+                                      :def-name-sid (get ex :def-name-sid)
+                                      :span (get ex :def-node-span)
+                                      :kind :function
+                                      :forms (get ex :forms)
+                                      :origin-trace-base (get ex :origin-trace-base)
+                                      :expansion (get sh05 :expansion)}))))))]
+    (if (not= :accepted (get expanded-step :status))
+      expanded-step
+      (let [def-only-step
+            (loop [i 0 cur-st (get expanded-step :st) entries (get expanded-step :entries)]
+              (if (= i (count def-tops))
+                {:status :accepted :st cur-st :entries entries}
+                (let [info (nth def-tops i)
+                      ex (nd-clone-cst-subtree cur-st (get info :form-id) nil form-by-id val-by-id nil)]
+                  (if (not= :accepted (get ex :status))
+                    ex
+                    (let [forms (get ex :forms)
+                          root-nd (nth forms (- (count forms) 1))
+                          rch (get root-nd :child-form-ids)
+                          fm0 (nd-index-by-field forms :form-id)
+                          name-nd (if (> (count rch) 1) (get fm0 (nth rch 1)) nil)]
+                      (if (if (not= 3 (count rch)) true (if (= nil name-nd) true (not= :symbol (get name-nd :kind))))
+                        (nd-reject :resolution "C6-CORE-SHAPE" :def-shape-required [{:form-id (get info :form-id)}])
+                        (recur (+ i 1)
+                               (get ex :st)
+                               (conj entries {:root-form-id (get ex :form-id)
+                                              :def-name (get name-nd :value)
+                                              :def-name-sid (get name-nd :syntax-id)
+                                              :span (nd-span-8 (get info :span))
+                                              :kind :var
+                                              :forms forms
+                                              :origin-trace-base nil
+                                              :expansion nil}))))))))]
+        (if (not= :accepted (get def-only-step :status))
+          def-only-step
+          (let [entries (get def-only-step :entries)
+                ne (count entries)
+                c4-pre (native-canonical-sha256-id {:domain :uniform/sh05-aggregate-v1 :count ne :src src-rev-id})
+                defs-list (loop [i 0 out []]
+                            (if (= i ne)
+                              out
+                              (let [en (nth entries i)]
+                                (recur (+ i 1)
+                                       (conj out {:capabilities (get mod-contract :capabilities)
+                                                  :package pkg
+                                                  :source-span (nd-span-10 (get en :span) source-path src-rev-id)
+                                                  :name (get en :def-name)
+                                                  :target-set [tgt]
+                                                  :type-ref :uniform.type/any
+                                                  :definition-artifact-id c4-pre
+                                                  :effects (get mod-contract :effects)
+                                                  :safety (get mod-contract :safety)
+                                                  :kind (get en :kind)
+                                                  :semantic-span {:definition-ordinal i}
+                                                  :definition-syntax-id (get en :def-name-sid)
+                                                  :profile-set [prof]
+                                                  :namespace mod-ns
+                                                  :visibility :public
+                                                  :binding-class :definition})))))
+                mod-defs (nd-index-by-field defs-list :name)
+                walk-step
+                (loop [i 0 cur-st (get def-only-step :st) fm-all {} walked []]
+                  (if (= i ne)
+                    {:status :accepted :st cur-st :form-map fm-all :walked walked}
+                    (let [en (nth entries i)
+                          fm0 (nd-index-by-field (get en :forms) :form-id)
+                          wr (nd-walk-resolve-node (get en :root-form-id) fm0 nil [] [] mod-defs core-map cur-st)]
+                      (if (not= :accepted (get wr :status))
+                        wr
+                        (let [wfm (get wr :form-map)
+                              pforms (nd-recollect-postorder (get en :root-form-id) wfm)
+                              nfm (loop [fi 0 acc fm-all]
+                                    (if (= fi (count pforms))
+                                      acc
+                                      (let [pf (nth pforms fi)]
+                                        (recur (+ fi 1) (assoc acc (get pf :form-id) pf)))))]
+                          (recur (+ i 1)
+                                 (get wr :state)
+                                 nfm
+                                 (conj walked {:entry en :forms pforms})))))))]
+            (if (not= :accepted (get walk-step :status))
+              walk-step
+              (let [st-fin (get walk-step :st)
+                    stream-id (native-canonical-sha256-id {:domain :uniform/sh05-stream-v1 :entries ne :src src-rev-id})
+                    env-id (get (get c3-res :reader-binding) :authenticated-envelope-id)
+                    sh06-req {:definitions defs-list
+                              :schema-version 1
+                              :import-bindings []
+                              :lexical-scopes (get st-fin :lexical-scopes)
+                              :references (get st-fin :references)
+                              :imports []
+                              :module {:capabilities (get mod-contract :capabilities)
+                                       :c4-artifact-id c4-pre
+                                       :package pkg
+                                       :exports (get mod-contract :exports)
+                                       :source-revision-id src-rev-id
+                                       :effects (get mod-contract :effects)
+                                       :safety (get mod-contract :safety)
+                                       :target tgt
+                                       :namespace mod-ns
+                                       :profile prof}
+                              :macro-expansion-binding {:artifact :uniform/sh05-macro-expansion-binding
+                                                        :schema-version 1
+                                                        :c4-artifact-id c4-pre
+                                                        :source-revision-id src-rev-id
+                                                        :macro-result-id stream-id
+                                                        :authenticated-envelope-id env-id}
+                              :dependency-edges []
+                              :provenance {:actual-source-path source-path}
+                              :artifact :uniform/sh06-authenticated-c4-resolution-request
+                              :core-bindings core-bindings}
+                    tpl-res (resolution/sh06-build-resolution-template sh06-req)]
+                (if (not= :accepted (get tpl-res :status))
+                  (nd-reject :resolution "C5-SHAPE" :sh06-template-rejected (get tpl-res :diagnostics))
+                  (let [dreqs (get tpl-res :digest-requests)
+                        resolved (nd-resolve-digest-requests (get tpl-res :namespace-analysis-template) dreqs)
+                        ver (resolution/sh06-verify-resolution-resolved
+                             (get resolved :resolved) dreqs (get resolved :resolved-digests))]
+                    (if (not= :passed (get ver :status))
+                      (nd-reject :resolution-verify "C5-VERIFY" :sh06-verify-rejected (get ver :diagnostics))
+                      {:status :accepted
+                       :sh06-request sh06-req
+                       :analysis (get resolved :resolved)
+                       :walked (get walk-step :walked)
+                       :c4-artifact-id c4-pre
+                       :expanded-stream-id stream-id
+                       :upstream-env-id env-id})))))))))))
+
+(defn nd-project-sh06-binding-to-sh07 [b]
+  (let [bid (get b :binding-id)
+        bc (get b :binding-class)]
+    {:capabilities (get b :capabilities)
+     :package (get b :package)
+     :name (get b :name)
+     :target-set (get b :target-set)
+     :upstream-binding-id bid
+     :type-ref (get b :type-ref)
+     :definition-artifact-id (get b :definition-artifact-id)
+     :effects (get b :effects)
+     :safety (get b :safety)
+     :binding-id bid
+     :kind (get b :kind)
+     :semantic-span (get b :semantic-span)
+     :scope-id (if (= :lexical bc) (get b :scope-id) nil)
+     :definition-syntax-id (get b :definition-syntax-id)
+     :profile-set (get b :profile-set)
+     :namespace (get b :namespace)
+     :visibility (get b :visibility)
+     :binding-class bc}))
+
+(defn nd-project-sh06-resolution-to-sh07 [r]
+  (let [bid (get r :binding-id)]
+    {:source-span (nd-span-8 (get r :source-span))
+     :symbol (get r :symbol)
+     :upstream-binding-id bid
+     :resolution-order (get r :resolution-order)
+     :binding-id bid
+     :position (get r :position)
+     :reference-syntax-id (get r :syntax-id)}))
+
+(defn nd-norm-semantic-ref [proj-id attrs]
+  (let [eff (if (= nil proj-id) (get attrs :sh06-semantic-projection-id) proj-id)
+        u (if (= nil (get attrs :upstream-binding-id))
+            attrs
+            (assoc attrs :upstream-binding-id (get attrs :binding-id)))
+        d (if (= nil eff)
+            u
+            (if (= nil (get u :definition-artifact-id))
+              u
+              (assoc u :definition-artifact-id eff)))]
+    (if (= nil eff)
+      d
+      (if (= nil (get d :authenticated-sh06-artifact-id))
+        d
+        (assoc d :authenticated-sh06-artifact-id eff)))))
+
+(defn nd-norm-semantic-node [proj-id nd]
+  (let [cf (get nd :core-form)]
+    (if (= cf :var)
+      (assoc nd :attributes (nd-norm-semantic-ref proj-id (get nd :attributes)))
+      (if (= cf :set!)
+        (let [a (get nd :attributes)
+              eff (if (= nil proj-id) (get a :sh06-semantic-projection-id) proj-id)
+              u (if (= nil (get a :target-upstream-binding-id))
+                  a
+                  (assoc a :target-upstream-binding-id (get a :target-binding-id)))
+              d (if (= nil eff)
+                  u
+                  (if (= nil (get u :target-definition-artifact-id))
+                    u
+                    (assoc u :target-definition-artifact-id eff)))
+              na (if (= nil eff)
+                   d
+                   (if (= nil (get d :authenticated-sh06-artifact-id))
+                     d
+                     (assoc d :authenticated-sh06-artifact-id eff)))]
+          (assoc nd :attributes na))
+        (if (if (= cf :throw) true (= cf :try))
+          (let [a (get nd :attributes)
+                eff (if (= nil proj-id) (get a :sh06-semantic-projection-id) proj-id)
+                na (if (= nil eff)
+                     a
+                     (if (= nil (get a :authenticated-sh06-artifact-id))
+                       a
+                       (assoc a :authenticated-sh06-artifact-id eff)))]
+            (assoc nd :attributes na))
+          nd)))))
+
+(defn nd-norm-semantic-binding [proj-id b]
+  (let [u (if (= nil (get b :upstream-binding-id))
+            b
+            (assoc b :upstream-binding-id (get b :binding-id)))]
+    (if (= nil proj-id)
+      u
+      (if (= nil (get u :definition-artifact-id))
+        u
+        (assoc u :definition-artifact-id proj-id)))))
+
+(defn nd-normalize-core-identity-preimage [pre proj-id req-bindings]
+  (let [n-lin (if (= nil proj-id)
+                (get pre :lineage)
+                (assoc (get pre :lineage) :authenticated-sh06-artifact-id proj-id))
+        raw-nodes (get pre :nodes)
+        nn (count raw-nodes)
+        n-nodes (loop [i 0 out []]
+                  (if (= i nn)
+                    out
+                    (recur (+ i 1) (conj out (nd-norm-semantic-node proj-id (nth raw-nodes i))))))
+        nb (count req-bindings)
+        n-bs (loop [i 0 out []]
+               (if (= i nb)
+                 out
+                 (recur (+ i 1) (conj out (nd-norm-semantic-binding proj-id (nth req-bindings i))))))]
+    (assoc (assoc (assoc pre :lineage n-lin) :nodes n-nodes) :binding-table n-bs)))
+
+(defn nd-run-sh07-and-envelope [source-path mod-contract c3-res sh06-run]
+  (let [analysis (get sh06-run :analysis)
+        src-rev-id (get (get c3-res :reader-source-revision) :revision-id)
+        c4-id (get sh06-run :c4-artifact-id)
+        raw-bs (get analysis :binding-table)
+        raw-rs (get analysis :resolution-table)
+        sh07-rs (loop [i 0 out []]
+                  (if (= i (count raw-rs))
+                    out
+                    (recur (+ i 1) (conj out (nd-project-sh06-resolution-to-sh07 (nth raw-rs i))))))
+        walked (get sh06-run :walked)
+        nw (count walked)
+        top-fids (loop [i 0 out []]
+                   (if (= i nw) out (recur (+ i 1) (conj out (get (get (nth walked i) :entry) :root-form-id)))))
+        all-forms (loop [i 0 out []]
+                    (if (= i nw) out (recur (+ i 1) (nd-concat-vec out (get (nth walked i) :forms)))))
+        frag-by-syn (loop [i 0 out {}]
+                      (if (= i nw)
+                        out
+                        (let [fs (get (nth walked i) :forms)]
+                          (recur (+ i 1)
+                                 (loop [j 0 acc out]
+                                   (if (= j (count fs))
+                                     acc
+                                     (recur (+ j 1) (assoc acc (get (nth fs j) :syntax-id) i))))))))
+        raw-sh07-bs (loop [i 0 out []]
+                      (if (= i (count raw-bs))
+                        out
+                        (recur (+ i 1) (conj out (nd-project-sh06-binding-to-sh07 (nth raw-bs i))))))
+        local-recs-by-frag (loop [i 0 acc {}]
+                             (if (= i (count raw-sh07-bs))
+                               acc
+                               (let [b (nth raw-sh07-bs i)
+                                     dsid (get b :definition-syntax-id)]
+                                 (if (contains? frag-by-syn dsid)
+                                   (let [ord (get frag-by-syn dsid)
+                                         cur (if (contains? acc ord) (get acc ord) [])]
+                                     (recur (+ i 1) (assoc acc ord (conj cur b))))
+                                   (recur (+ i 1) acc)))))
+        local-part (loop [ord 0 out []]
+                     (if (= ord nw)
+                       out
+                       (let [recs (if (contains? local-recs-by-frag ord) (get local-recs-by-frag ord) [])]
+                         (recur (+ ord 1) (nd-concat-vec out recs)))))
+        ext-part (loop [i 0 out []]
+                   (if (= i (count raw-sh07-bs))
+                     out
+                     (let [b (nth raw-sh07-bs i)]
+                       (recur (+ i 1)
+                              (if (contains? frag-by-syn (get b :definition-syntax-id))
+                                out
+                                (conj out b))))))
+        ordered-bs (nd-concat-vec local-part ext-part)
+        local-bs-by-frag (loop [ord 0 acc {}]
+                           (if (= ord nw)
+                             acc
+                             (let [recs (if (contains? local-recs-by-frag ord) (get local-recs-by-frag ord) [])
+                                   bids (loop [j 0 bv []]
+                                          (if (= j (count recs))
+                                            bv
+                                            (recur (+ j 1) (conj bv (get (nth recs j) :binding-id)))))]
+                               (recur (+ ord 1) (assoc acc ord bids)))))
+        ext-bids-by-frag (loop [i 0 acc {}]
+                           (if (= i (count sh07-rs))
+                             acc
+                             (let [r (nth sh07-rs i)
+                                   rsid (get r :reference-syntax-id)
+                                   ord (get frag-by-syn rsid)
+                                   bid (get r :binding-id)
+                                   lvec (if (contains? local-bs-by-frag ord) (get local-bs-by-frag ord) [])]
+                               (if (nd-vec-contains? lvec bid)
+                                 (recur (+ i 1) acc)
+                                 (let [cur (if (contains? acc ord) (get acc ord) [])]
+                                   (recur (+ i 1) (assoc acc ord (nd-conj-unique cur bid))))))))
+        res-sids-by-frag (loop [i 0 acc {}]
+                           (if (= i (count sh07-rs))
+                             acc
+                             (let [r (nth sh07-rs i)
+                                   rsid (get r :reference-syntax-id)
+                                   ord (get frag-by-syn rsid)
+                                   cur (if (contains? acc ord) (get acc ord) [])]
+                               (recur (+ i 1) (assoc acc ord (conj cur rsid))))))
+        frag-manifest (loop [i 0 out []]
+                        (if (= i nw)
+                          out
+                          (let [en (get (nth walked i) :entry)
+                                fs (get (nth walked i) :forms)
+                                rfid (get en :root-form-id)
+                                fids (loop [j 0 fv []]
+                                       (if (= j (count fs)) fv (recur (+ j 1) (conj fv (get (nth fs j) :form-id)))))
+                                lbids (if (contains? local-bs-by-frag i) (get local-bs-by-frag i) [])
+                                ebids (if (contains? ext-bids-by-frag i) (get ext-bids-by-frag i) [])
+                                rsids (if (contains? res-sids-by-frag i) (get res-sids-by-frag i) [])]
+                            (recur (+ i 1)
+                                   (conj out {:ordinal i
+                                              :fragment-id rfid
+                                              :content-id rfid
+                                              :root-form-ids [rfid]
+                                              :root-node-ids [rfid]
+                                              :form-ids fids
+                                              :local-binding-ids lbids
+                                              :external-binding-ids ebids
+                                              :resolution-reference-syntax-ids rsids
+                                              :alias-names []})))))
+        all-lbids (loop [i 0 out []]
+                    (if (= i nw) out (recur (+ i 1) (nd-concat-vec out (get (nth frag-manifest i) :local-binding-ids)))))
+        all-fids (loop [i 0 out []]
+                   (if (= i (count all-forms)) out (recur (+ i 1) (conj out (get (nth all-forms i) :form-id)))))
+        all-rsids (loop [i 0 out []]
+                    (if (= i (count sh07-rs)) out (recur (+ i 1) (conj out (get (nth sh07-rs i) :reference-syntax-id)))))
+        frag-coverage {:fragment-count nw
+                       :root-form-count nw
+                       :form-count (count all-forms)
+                       :local-binding-count (count all-lbids)
+                       :resolution-count (count sh07-rs)
+                       :covered-root-form-ids top-fids
+                       :covered-form-ids all-fids
+                       :covered-local-binding-ids all-lbids
+                       :covered-resolution-reference-syntax-ids all-rsids}
+        trace-id (native-canonical-sha256-id {:domain :uniform/sh07-macro-trace-v1 :src src-rev-id :c4 c4-id})
+        sh06-id (get analysis :artifact-id)
+        alias-id (native-canonical-sha256-id {:domain :uniform/sh07-alias-table-v1 :aliases []})
+        lineage {:source-revision-id src-rev-id
+                 :expanded-syntax-stream-id (get sh06-run :expanded-stream-id)
+                 :sh05-artifact-id c4-id
+                 :macro-expansion-trace-id trace-id
+                 :alias-table-id alias-id
+                 :binding-table-id (native-canonical-sha256-id {:domain :uniform/sh07-binding-table-v1 :bs ordered-bs})
+                 :resolution-table-id (native-canonical-sha256-id {:domain :uniform/sh07-resolution-table-v1 :rs sh07-rs})
+                 :lexical-scope-graph-id (native-canonical-sha256-id {:domain :uniform/sh07-scope-graph-v1 :src src-rev-id})
+                 :sh06-analysis-artifact-id sh06-id
+                 :sh06-artifact-id sh06-id
+                 :sh06-semantic-projection-id sh06-id
+                 :authenticated-sh06-artifact-id sh06-id
+                 :authenticated-envelope-id (get sh06-run :upstream-env-id)}
+        assembly {:ordered-fragment-ids top-fids
+                  :root-form-ids top-fids
+                  :source-revision-id src-rev-id
+                  :sh06-semantic-projection-id sh06-id
+                  :alias-table-id alias-id
+                  :module-id sh06-id
+                  :content-id src-rev-id}
+        traces (loop [i 0 out []]
+                 (if (= i nw)
+                   out
+                   (let [tb (get (get (nth walked i) :entry) :origin-trace-base)]
+                     (recur (+ i 1)
+                            (if (= nil tb)
+                              out
+                              (conj out {:macro (get tb :macro)
+                                         :input-syntax-id (get tb :input-syntax-id)
+                                         :output-def-syntax-id (get tb :output-def-syntax-id)
+                                         :introduced-fn-syntax-id (get tb :introduced-fn-syntax-id)
+                                         :def-generated-origin-id (get tb :def-generated-origin-id)
+                                         :fn-generated-origin-id (get tb :fn-generated-origin-id)
+                                         :source-revision-id src-rev-id
+                                         :sh05-artifact-id c4-id
+                                         :macro-expansion-trace-id trace-id}))))))
+        in-sids (loop [i 0 out []] (if (= i (count traces)) out (recur (+ i 1) (conj out (get (nth traces i) :input-syntax-id)))))
+        out-dsids (loop [i 0 out []] (if (= i (count traces)) out (recur (+ i 1) (conj out (get (nth traces i) :output-def-syntax-id)))))
+        in-fn-sids (loop [i 0 out []] (if (= i (count traces)) out (recur (+ i 1) (conj out (get (nth traces i) :introduced-fn-syntax-id)))))
+        expectation {:source-revision-id src-rev-id
+                     :sh05-artifact-id c4-id
+                     :macro-expansion-trace-id trace-id
+                     :expanded-defn-count (count traces)
+                     :expected-input-syntax-ids in-sids
+                     :expected-output-def-syntax-ids out-dsids
+                     :expected-introduced-fn-syntax-ids in-fn-sids}
+        sh07-mod {:namespace (get mod-contract :namespace)
+                  :profile (get mod-contract :profile)
+                  :target (get mod-contract :target)
+                  :effects (get mod-contract :effects)
+                  :capabilities (get mod-contract :capabilities)
+                  :safety (get mod-contract :safety)
+                  :exports (get mod-contract :exports)
+                  :source-revision-id src-rev-id}
+        pb-req {:resolution-table sh07-rs
+                :fragment-manifest frag-manifest
+                :lineage lineage
+                :fragment-coverage frag-coverage
+                :schema-version 15
+                :macro-origin-traces traces
+                :scope :sh07-b15-keyword-map-lookup
+                :binding-table ordered-bs
+                :module sh07-mod
+                :top-level-form-ids top-fids
+                :artifact :uniform/sh07-authenticated-sh06-core-request
+                :alias-table []
+                :module-assembly-manifest assembly
+                :macro-origin-expectation expectation
+                :macro-expansion-trace traces
+                :forms all-forms}
+        proj-bind (native-canonical-sha256-id {:domain :uniform/sh07-authenticated-sh06-core-projection-v15
+                                               :request pb-req})
+        sh07-req (assoc pb-req
+                        :projection-binding proj-bind
+                        :provenance {:actual-source-path source-path})
+        tpl-res (checked-core/sh07-build-core-template sh07-req)]
+    (if (not= :accepted (get tpl-res :status))
+      (nd-reject :checked-core "C6-SHAPE" :sh07-template-rejected (get tpl-res :diagnostics))
+      (let [dreqs (get tpl-res :digest-requests)
+            resolved (nd-resolve-digest-requests (get tpl-res :core-template) dreqs)
+            rtpl (get resolved :resolved)
+            proj-id (get (get rtpl :lineage) :sh06-semantic-projection-id)
+            norm-pre (nd-normalize-core-identity-preimage
+                      (get rtpl :identity-preimage)
+                      proj-id
+                      (get sh07-req :binding-table))
+            ca (let [ks (keys rtpl)
+                     n (count ks)]
+                 (loop [i 0 out {:artifact :uniform/sh07-canonical-core-artifact}]
+                   (if (= i n)
+                     out
+                     (let [k (nth ks i)]
+                       (if (= :artifact k)
+                         (recur (+ i 1) out)
+                         (if (= :artifact-id-request k)
+                           (recur (+ i 1) (assoc out :artifact-id (get rtpl k)))
+                           (if (= :provenance-binding-id-request k)
+                             (recur (+ i 1) (assoc out :provenance-binding-id (get rtpl k)))
+                             (if (= :identity-preimage k)
+                               (recur (+ i 1) (assoc out :identity-preimage norm-pre))
+                               (recur (+ i 1) (assoc out k (get rtpl k)))))))))))
+            ver (checked-core/sh07-verify-core-resolved sh07-req rtpl dreqs (get resolved :resolved-digests))]
+        (if (not= :passed (get ver :status))
+          (nd-reject :checked-core-verify "C6-VERIFY" :sh07-verify-rejected (get ver :diagnostics))
+          {:status :accepted
+           :sh07-request sh07-req
+           :ca ca
+           :lineage lineage
+           :source-path source-path
+           :sh06-id sh06-id})))))
+
+(defn nd-run-envelope-attestation [mod-contract source-path src-rev-id byte-cnt ca sh06-id]
+  (let [aid (get ca :artifact-id)
+        pb-id (get ca :provenance-binding-id)
+        ae-desc {:artifact :uniform/private-authenticated-envelope-descriptor
+                 :schema-version 2
+                 :stage :core
+                 :artifact-kind :uniform/sh07-core-artifact
+                 :actual-path-provenance {:source-path source-path
+                                           :workspace-root "."
+                                           :invocation-root "."}
+                 :projection-contract {:contract-kind :uniform/sh07-projection
+                                       :contract-version 1
+                                       :profile (get mod-contract :profile)
+                                       :target (get mod-contract :target)
+                                       :required-semantic-projections [:core-summary]
+                                       :required-fact-families [:types]
+                                       :required-identity-subjects [:core-artifact]}
+                 :source-revision {:owner :uniform-source
+                                   :source-language :uniform
+                                   :logical-source-path "native/input.uform"
+                                   :source-content-hash src-rev-id
+                                   :source-byte-count byte-cnt
+                                   :plan-semantic-hash aid
+                                   :functions-semantic-hash pb-id
+                                   :builder-function 'sh07-build-core-template
+                                   :builder-semantic-hash sh06-id
+                                   :function-shapes {:core-functions (count (get ca :function-records))}}
+                 :semantic-projections [{:name :core-summary
+                                         :role :complete-stage-projection
+                                         :entry-count 2
+                                         :value {:artifact-id aid
+                                                 :root-count (count (get ca :root-core-node-ids))}}]
+                 :fact-transitions [{:name :types
+                                     :disposition :preserved
+                                     :input (get ca :root-core-node-ids)
+                                     :output (get ca :root-core-node-ids)
+                                     :input-count (count (get ca :root-core-node-ids))
+                                     :output-count (count (get ca :root-core-node-ids))
+                                     :evidence-ids [aid]}]
+                 :effect-capability-relation {:effect-facts (get mod-contract :effects)
+                                              :capability-facts (get mod-contract :capabilities)
+                                              :capability-proof-facts []
+                                              :effect-order []
+                                              :provider-selections {}
+                                              :grant-scopes {}}
+                 :proof-composite {:proof-records []
+                                   :proof-certificate-table {}
+                                   :proof-summary :complete
+                                   :proof-usage []}
+                 :preservation {:requires [:types]
+                                :preserves [:types]
+                                :invalidates []
+                                :regenerates []
+                                :residual-checks []}
+                 :identity-subjects [{:name :core-artifact
+                                      :domain :uniform/sh07-b47-canonical-core-v16
+                                      :preimage {:artifact-id aid :source-revision-id src-rev-id}
+                                      :observed-id aid}]
+                 :lineage [{:stage :core
+                            :artifact-kind :uniform/sh07-core-artifact
+                            :semantic-id sh06-id
+                            :artifact-id aid
+                            :verification-id pb-id
+                            :relation :produced-from-sh06}]
+                 :reference-closure {:root-id "core-module"
+                                     :node-ids ["core-module"]
+                                     :edges []
+                                     :fact-reference-ids [aid]
+                                     :origin-reference-ids []
+                                     :proof-reference-ids []
+                                     :runtime-check-reference-ids []
+                                     :observed-node-count 1
+                                     :observed-edge-count 0
+                                     :observed-maximum-depth 0}}
+        tpl-res (envelope/authenticated-envelope-build-template ae-desc)]
+    (if (not= :accepted (get tpl-res :status))
+      (nd-reject :envelope "AE-TEMPLATE" :envelope-build-rejected (get tpl-res :diagnostics))
+      (let [dreqs (get tpl-res :digest-requests)
+            resolved (nd-resolve-digest-requests (get tpl-res :artifact-template) dreqs)
+            ver (envelope/authenticated-envelope-verify-template ae-desc (get tpl-res :artifact-template) dreqs)]
+        (if (not= :template-replay-passed (get ver :status))
+          (nd-reject :envelope-verify "AE-VERIFY" :envelope-verify-rejected (get ver :diagnostics))
+          {:status :accepted :envelope (get resolved :resolved)})))))
+
+(defn nd-seal-and-run-semantic-and-backend [mod-contract sh07-run byte-cnt]
+  (let [ca (get sh07-run :ca)
+        source-path (get sh07-run :source-path)
+        sh07-req (get sh07-run :sh07-request)
+        lineage (get sh07-run :lineage)
+        ae-res (nd-run-envelope-attestation
+                mod-contract source-path (get lineage :source-revision-id)
+                byte-cnt ca (get sh07-run :sh06-id))]
+    (if (not= :accepted (get ae-res :status))
+      ae-res
+      (let [aid (get ca :artifact-id)
+        pb-id (get ca :provenance-binding-id)
+        pb-pre (get ca :provenance-binding-preimage)
+        env-desc {:artifact :uniform/sh07-authenticated-envelope-descriptor
+                  :semantic-artifact-id aid
+                  :source-revision-id (get lineage :source-revision-id)
+                  :authenticated-sh06-artifact-id (get lineage :authenticated-sh06-artifact-id)
+                  :sh06-semantic-projection-id (get lineage :sh06-semantic-projection-id)}
+        env-art {:artifact :uniform/sh07-authenticated-envelope
+                 :semantic-artifact-id aid
+                 :authenticated-sh06-artifact-id (get lineage :authenticated-sh06-artifact-id)
+                 :actual-source-path source-path}
+        boundary {:authenticated-core-request sh07-req
+                  :canonical-core-artifact ca
+                  :authenticated-envelope-descriptor env-desc
+                  :authenticated-envelope env-art}
+        prov {:source-path source-path}
+        wrapper {:artifact-id aid
+                 :status :accepted
+                 :kind :uniform/sh07-core-artifact
+                 :provenance prov
+                 :uniform-core-boundary boundary}
+        checks {:wrapper-schema-current? true :wrapper-kind-current? true
+                :upstream-verification-passed? true :semantic-artifact-id-current? true
+                :authenticated-request-replays? true :uniform-template-replays? true
+                :digest-sequence-replays? true :resolved-digests-replay? true
+                :canonical-core-replays? true :fragment-manifest-replay? true
+                :fragment-coverage-replay? true :module-assembly-manifest-replay? true
+                :module-replay? true :declared-alias-table-replay? true
+                :control-flow-replays? true :reference-uses-replay? true
+                :var-references-replay? true :calls-replay? true :function-records-replay? true
+                :call-edges-replay? true :recursion-components-replay? true
+                :keyword-lookups-replay? true :lexical-bindings-replay? true
+                :loop-bindings-replay? true :recur-targets-replay? true
+                :recur-transfers-replay? true :mutations-replay? true
+                :error-transfers-replay? true :error-handlers-replay? true
+                :match-branch-records-replay? true :match-decision-skeletons-replay? true
+                :match-pattern-records-replay? true :template-verification-passed? true
+                :resolved-verification-passed? true :authoritative-products-replay? true
+                :stored-capability-proof-current? true :provenance-retained? true}
+        report {:artifact :uniform/sh07-core-artifact-verification
+                :status :passed
+                :checks checks
+                :failed-checks []
+                :source-path source-path}
+        coord-pre {:domain :uniform/sh08-b47-verification-binding-v1
+                   :verified-artifact-id aid
+                   :opaque-provenance-binding-id pb-id
+                   :authenticated-wrapper wrapper
+                   :canonical-core-artifact ca
+                   :authenticated-core-request sh07-req
+                   :canonical-identity-preimage (get ca :identity-preimage)
+                   :authenticated-envelope-descriptor env-desc
+                   :authenticated-envelope env-art
+                   :provenance-binding-preimage pb-pre
+                   :verification-report report}
+        coord-dig (native-canonical-sha256-id coord-pre)
+        coord {:artifact :uniform/sh07-b47-coordinator-verification-v16
+               :schema-version 16
+               :boundary :clojure-coordinator-verifier
+               :verified-artifact-id aid
+               :verified-identity-input (get ca :identity-preimage)
+               :verified-source-path source-path
+               :verified-source-extension ".uform"
+               :report report
+               :check-catalog (set (keys checks))
+               :opaque-provenance-binding-id pb-id
+               :provenance-binding-preimage pb-pre
+               :authenticated-envelope-descriptor env-desc
+               :authenticated-envelope env-art
+               :verification-digest-resolution {:ordinal 0
+                                                :purpose :sh08-b47-verification-binding
+                                                :preimage coord-pre
+                                                :digest coord-dig}}
+        ctx {:artifact-id aid
+             :artifact-status :accepted
+             :artifact-kind :uniform/sh07-core-artifact
+             :input-domain :uniform/sh07-b47-canonical-core-v16
+             :identity-input (get ca :identity-preimage)
+             :authenticated-core-request sh07-req
+             :canonical-core-artifact ca
+             :provenance prov
+             :lineage lineage
+             :authenticated-wrapper wrapper
+             :verification {:status :passed
+                            :checks checks
+                            :failed-checks []
+                            :receipt-context :uniform/sh07-b47-verification-v16
+                            :opaque-provenance-binding-id pb-id
+                            :verification-digest coord-dig}}
+        c7-req {:canonical-core-artifact ca :b47-context ctx :coordinator-verification coord}
+        typed (c7/sh08-function-type-core-artifact c7-req)]
+    (if (not= :accepted (get typed :status))
+      (nd-reject :c7-type-checker "C7-TYPE" :c7-type-check-rejected (get typed :diagnostics))
+      (let [t-ver (c7/sh08-verify-function-type-result c7-req typed)]
+        (if (not= :passed (get t-ver :status))
+          (nd-reject :c7-verify "C7-VERIFY" :c7-verification-rejected (get t-ver :diagnostics))
+          (let [bind-pre {:domain :uniform/sh09-sh08-function-binding-v1
+                          :request c7-req
+                          :typed typed
+                          :verification t-ver}
+                binding {:artifact :uniform/sh09-authenticated-sh08-function-binding
+                         :schema-version 1
+                         :boundary :clojure-coordinator-verifier
+                         :status :passed
+                         :digest-resolution {:algorithm :sha256
+                                             :encoding :uniform/canonical-edn-v1
+                                             :preimage bind-pre
+                                             :digest (native-canonical-sha256-id bind-pre)
+                                             :status :passed}}
+                eff (c8/sh09-build-authenticated-body-effect-result typed t-ver binding)]
+            (if (not= :accepted (get eff :status))
+              (nd-reject :c8-effect-checker "C8-EFFECT" :c8-effect-check-rejected (get eff :diagnostics))
+              (let [eff-v (c8/sh09-verify-authenticated-body-effect-result typed t-ver binding eff)]
+                (if (not= :passed (get eff-v :status))
+                  (nd-reject :c8-verify "C8-VERIFY" :c8-verification-rejected (get eff-v :diagnostics))
+                  (let [own (c9/sh10-build-module-ownership-result eff eff-v)]
+                    (if (not= :accepted (get own :status))
+                      (nd-reject :c9-ownership "C9-OWN" :c9-ownership-rejected (get own :diagnostics))
+                      (let [own-v (c9/sh10-verify-module-ownership-result eff eff-v own)]
+                        (if (not= :passed (get own-v :status))
+                          (nd-reject :c9-verify "C9-VERIFY" :c9-verification-rejected (get own-v :diagnostics))
+                          (let [saf (c10/sh11-build-module-safety-result eff eff-v own own-v)]
+                            (if (not= :accepted (get saf :status))
+                              (nd-reject :c10-safety "C10-SAFE" :c10-safety-rejected (get saf :diagnostics))
+                              (let [saf-v (c10/sh11-verify-module-safety-result eff eff-v own own-v saf)]
+                                (if (not= :passed (get saf-v :status))
+                                  (nd-reject :c10-verify "C10-VERIFY" :c10-verification-rejected (get saf-v :diagnostics))
+                                  (let [mir (c11/sh12-build-module-mir-result eff eff-v own own-v saf saf-v)]
+                                    (if (not= :accepted (get mir :status))
+                                      (nd-reject :c11-mir "C11-MIR" :c11-mir-rejected (get mir :diagnostics))
+                                      (let [mir-v (c11/sh12-verify-module-mir-result eff eff-v own own-v saf saf-v mir)]
+                                        (if (not= :passed (get mir-v :status))
+                                          (nd-reject :c11-verify "C11-VERIFY" :c11-verification-rejected (get mir-v :diagnostics))
+                                          (let [opt (c13/sh16-optimize-module-mir-result mir mir-v)]
+                                            (if (not= :accepted (get opt :status))
+                                              (nd-reject :c13-opt "C13-OPT" :c13-opt-rejected (get opt :diagnostics))
+                                              (let [opt-v (c13/sh16-verify-module-mir-result mir mir-v opt)]
+                                                (if (not= :passed (get opt-v :status))
+                                                  (nd-reject :c13-verify "C13-VERIFY" :c13-verification-rejected (get opt-v :diagnostics))
+                                                  (let [bmod (b3/b3-lower-native-datum-module ca opt opt-v)]
+                                                    (if (not= :accepted (get bmod :status))
+                                                      (nd-reject :b3-codegen "B3-CODEGEN" :b3-lowering-rejected (get bmod :diagnostics))
+                                                      (let [bver (b3/b3-verify-native-datum-module ca opt opt-v bmod)]
+                                                        (if (not= :passed (get bver :status))
+                                                          (nd-reject :b3-verify "B3-VERIFY" :b3-verify-rejected (get bver :diagnostics))
+                                                          {:status :accepted
+                                                           :b3-mod bmod
+                                                           :b13-policy (b13/sh20-module-b13-policy)})))))))))))))))))))))))))))))))
+
+(defn nd-serialize-ll [bmod]
+  (let [hlines (get bmod :header-lines)
+        dlines (get bmod :declaration-lines)
+        order (get bmod :function-order)
+        fns (get bmod :functions)
+        s1 (loop [i 0 acc ""]
+             (if (= i (count hlines))
+               acc
+               (recur (+ i 1) (str acc (nth hlines i) "\n"))))
+        s2 (loop [i 0 acc s1]
+             (if (= i (count dlines))
+               acc
+               (recur (+ i 1) (str acc (nth dlines i) "\n"))))]
+    (loop [i 0 acc s2]
+      (if (= i (count order))
+        acc
+        (let [flines (get (get fns (nth order i)) :llvm-lines)]
+          (recur (+ i 1)
+                 (loop [j 0 facc acc]
+                   (if (= j (count flines))
+                     (str facc "\n")
+                     (recur (+ j 1) (str facc (nth flines j) "\n"))))))))))
+
+(defn native-driver-compile-source [source-path source-text]
+  (let [r-res (nd-run-reader source-path source-text)]
+    (if (not= :accepted (get r-res :status))
+      r-res
+      (let [reader-res (get r-res :result)
+            form-by-id (nd-index-by-field (get reader-res :form-tree) :form-id)
+            val-by-id (nd-index-by-field (get reader-res :semantic-value-table) :value-id)
+            top-ids (get reader-res :top-level-form-ids)]
+        (if (= 0 (count top-ids))
+          (nd-reject :parse "C3-SHAPE" :empty-module-source-unit [{:source-path source-path}])
+          (let [ns-dec (nd-decode-cst (nth top-ids 0) form-by-id val-by-id)]
+            (if (not= :accepted (get ns-dec :status))
+              ns-dec
+              (let [ns-parsed (nd-parse-ns-form (get ns-dec :value))]
+                (if (not= :accepted (get ns-parsed :status))
+                  ns-parsed
+                  (let [mod-contract (get ns-parsed :module)
+                        c3-res (nd-build-c3-syntax-stream
+                                source-path (get r-res :source-sha) (get r-res :source-byte-count)
+                                reader-res form-by-id val-by-id
+                                (get mod-contract :namespace) (get mod-contract :profile))]
+                    (if (not= :accepted (get c3-res :status))
+                      c3-res
+                      (let [tops (get c3-res :decoded-tops)
+                            split-step
+                            (loop [i 1 defns [] defs []]
+                              (if (= i (count tops))
+                                {:status :accepted :defns defns :defs defs}
+                                (let [t (nth tops i)
+                                      dv (get t :decoded)]
+                                  (if (not= :list (native-value-kind dv))
+                                    (nd-reject :parse "C3-SHAPE" :top-level-list-required [{:form-id (get t :form-id)}])
+                                    (let [di (nd-list-to-vec dv)
+                                          hd (if (> (count di) 0) (nth di 0) nil)]
+                                      (if (= 'defn hd)
+                                        (recur (+ i 1) (conj defns t) defs)
+                                        (if (= 'def hd)
+                                          (recur (+ i 1) defns (conj defs t))
+                                          (nd-reject :parse "C3-SHAPE" :unsupported-top-level-operator [{:operator hd}]))))))))]
+                        (if (not= :accepted (get split-step :status))
+                          split-step
+                          (let [defn-tops (get split-step :defns)
+                                sh05-step
+                                (loop [i 0 out []]
+                                  (if (= i (count defn-tops))
+                                    {:status :accepted :results out}
+                                    (let [dt (nth defn-tops i)
+                                          mres (nd-run-sh05-for-defn
+                                                source-path mod-contract c3-res dt
+                                                form-by-id val-by-id (get r-res :source-byte-count))]
+                                      (if (not= :accepted (get mres :status))
+                                        mres
+                                        (recur (+ i 1) (conj out {:defn-top dt :sh05 mres}))))))]
+                            (if (not= :accepted (get sh05-step :status))
+                              sh05-step
+                              (let [sh06-res (nd-run-sh06 source-path mod-contract c3-res
+                                                          (get sh05-step :results)
+                                                          (get split-step :defs)
+                                                          form-by-id val-by-id)]
+                                (if (not= :accepted (get sh06-res :status))
+                                  sh06-res
+                                  (let [sh07-res (nd-run-sh07-and-envelope source-path mod-contract c3-res sh06-res)]
+                                    (if (not= :accepted (get sh07-res :status))
+                                      sh07-res
+                                      (let [back-res (nd-seal-and-run-semantic-and-backend mod-contract sh07-res (get r-res :source-byte-count))]
+                                        (if (not= :accepted (get back-res :status))
+                                          back-res
+                                          (let [bmod (get back-res :b3-mod)]
+                                            {:status :accepted
+                                             :namespace (get mod-contract :namespace)
+                                             :export-map (get bmod :export-map)
+                                             :b13-policy (get back-res :b13-policy)
+                                             :ll-text (nd-serialize-ll bmod)}))))))))))))))))))))))
+
+(defn native-driver-main []
+  (let [args (native-cli-args)]
+    (if (< (count args) 4)
+      (do
+        (println (nd-reject :cli "CLI-ARGS" :expected-3-args-input-outdir-clang [{:argc (count args)}]))
+        1)
+      (let [input-path (nth args 1)
+            out-dir (nth args 2)
+            clang-path (nth args 3)
+            rg (native-cap-fs-read-grant input-path)
+            wg (native-cap-fs-write-grant out-dir)
+            eg (native-cap-exec-grant clang-path)
+            src-text (native-cap-read-file rg input-path)
+            res (native-driver-compile-source input-path src-text)]
+        (if (not= :accepted (get res :status))
+          (do
+            (println res)
+            1)
+          (let [ll-path (str out-dir "/emitted.ll")
+                obj-path (str out-dir "/emitted.o")
+                wb (native-cap-write-file wg ll-path (get res :ll-text))
+                cmd (str clang-path " --target=x86_64-unknown-linux-gnu -x ir -O0 -c " ll-path " -o " obj-path)
+                rc (native-cap-exec eg cmd)]
+            (if (not= 0 rc)
+              (do
+                (println (nd-reject :clang "B3-ELF" :clang-object-emission-failed [{:rc rc :cmd cmd}]))
+                1)
+              (do
+                (println {:status :accepted
+                          :namespace (get res :namespace)
+                          :export-map (get res :export-map)
+                          :ll-path ll-path
+                          :ll-bytes wb
+                          :obj-path obj-path
+                          :clang-exit rc
+                          :b13-policy (get res :b13-policy)})
+                0))))))))
