@@ -78,6 +78,22 @@
   (is (= "RC-MISSING-VERSION" (:id (refusal (jvm nil) "#?(:jvm fallback :jvm/v22 exact)"))))
   (is (= "RC-MISSING-VERSION" (:id (refusal (jvm nil) "#?([:linux :jvm/v22] exact :default fallback)")))))
 
+(deftest diagnostic-sites-distinguish-the-group-from-the-whole-dispatch
+  (let [dispatch "#?(:jvm any [:jvm/v17 _] modern :linux linux :jvm/v22 exact)"
+        source (str "; prefix\n" dispatch)
+        failure (refusal (jvm nil) source)
+        slice (fn [text span] (subs text (get-in span [:start :char]) (get-in span [:end :char])))]
+    (is (= "RC-MISSING-VERSION" (:id failure)))
+    (is (= :jvm (get-in failure [:facts :platform])))
+    (is (= 1 (get-in failure [:facts :index])))
+    (is (= "[:jvm/v17 _]" (slice source (:source-span failure))))
+    (is (= dispatch (slice source (get-in failure [:facts :conditional-span]))))
+    (let [unmatched "; prefix\n#?(:js-ts other)"
+          error (refusal (jvm "23") unmatched)]
+      (is (= "RC-NO-MATCH" (:id error)))
+      (is (= "#?(:js-ts other)" (slice unmatched (:source-span error))))
+      (is (= "23" (get-in error [:facts :descriptor :platforms :jvm]))))))
+
 (deftest preserve-both-views-and-original-locations
   (let [input "; λ🙂\r\n[0 #?@(:jvm [1 2] :js-ts [3]) #?(:linux :yes :default unbound)]"
         product (read-at (jvm "22") input)

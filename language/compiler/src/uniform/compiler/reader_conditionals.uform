@@ -1137,7 +1137,7 @@
 
 (defn
  rc-first-branch-of-kind
- [branches kind]
+ [branches kinds]
  (loop
   [remaining branches]
   (if
@@ -1146,7 +1146,7 @@
    (let
     [branch (first remaining)]
     (if
-     (= kind (get (get branch :canonical-selector) :version-kind))
+     (contains? kinds (get (get branch :canonical-selector) :version-kind))
      branch
      (recur (rest remaining)))))))
 
@@ -1242,34 +1242,18 @@
    {:status :accepted, :selected nil}
    (if
     (= nil (get platforms platform))
-    (let
-     [versioned (rc-first-branch-of-kind branches :exact)]
-     (if
-      (if (= nil versioned) false true)
-      (rc-reject-at
-       "RC-MISSING-VERSION"
-       (get versioned :index)
-       "Visited platform group requires a missing version.")
-      (let
-       [versioned
-        (rc-first-branch-of-kind branches :inclusive-minimum)]
-       (if
-        (if (= nil versioned) false true)
-        (rc-reject-at
-         "RC-MISSING-VERSION"
-         (get versioned :index)
-         "Visited platform group requires a missing version.")
-        {:status :accepted,
-         :selected
-         (let
-          [bare (rc-first-branch-of-kind branches :any)]
-          (if
-           (if (= nil bare) false true)
-           (assoc
-            bare
-            :match
-            {:strategy :bare-platform, :platform platform})
-           nil))}))))
+    (let [versioned (rc-first-branch-of-kind branches #{:exact :inclusive-minimum})]
+     (if (= nil versioned)
+      (let [bare (rc-first-branch-of-kind branches #{:any})]
+       {:status :accepted
+        :selected (if (= nil bare) nil
+                    (assoc bare :match {:strategy :bare-platform :platform platform}))})
+      {:status :rejected
+       :id "RC-MISSING-VERSION"
+       :index (get versioned :index)
+       :source-span (get versioned :span)
+       :platform platform
+       :message "Visited platform group requires a missing version."}))
     (let
      [exact (rc-select-exact branches descriptor)]
      (if
@@ -1288,7 +1272,7 @@
         {:status :accepted,
          :selected
          (let
-          [bare (rc-first-branch-of-kind branches :any)]
+          [bare (rc-first-branch-of-kind branches #{:any})]
           (if
            (if (= nil bare) false true)
            (assoc

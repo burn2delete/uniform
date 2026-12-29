@@ -277,6 +277,13 @@
               {:selector :default}]
    :values [:legacy :compatible :portable]
    :expect {:status :rejected :id "RC-MISSING-VERSION" :index 1}}
+  {:id "missing-version-points-to-first-versioned-selector-in-group"
+   :descriptor :jvm-no-version :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _] :span {:start 19 :end 31}}
+              {:selector :linux} {:selector :jvm/v22 :span {:start 51 :end 59}}]
+   :values [:legacy :compatible :linux :exact]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 1
+            :selector [:jvm/v17 _] :source-span {:start 19 :end 31} :platform :jvm}}
   {:id "unknown-platform-is-rejected" :descriptor :jvm-20 :mode :reproducible
    :branches [{:selector :cuda} {:selector :default}]
    :values [:cuda :portable]
