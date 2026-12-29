@@ -444,9 +444,17 @@
     (is (= 35 (reduce + (map #(get-in % [:outside :local-calls]) families))))))
 
 (deftest source-body-family-walk-distinguishes-bindings-and-quoted-data
-  (let [body '[(let [x (quote (try (set! x bad)))]
-                {:result x :data (quote (fn [x] (match x)))})]
+  (let [text (str "(ns sh07.c01.body (:profile :meta) (:target :jvm))\n"
+                  "(defn probe [] (let [x (quote (try (set! x bad)))] "
+                  "{:result x :data (quote (fn [x] (match x)))}))\n")
+        records (b/read-source-form-records "sh07-c01-body.uform" text)
+        body (vec (drop 3 (:form (second records))))
         walk (body-source-map body) rows (:occurrences walk)]
+    (is (= [:result 'x :data '(quote (fn [x] (match x)))]
+           (collection-values (last (first body)))))
+    (is (= :ordered-collection-join
+           (try (body-source-map [{:result 'x :data nil}]) nil
+                (catch clojure.lang.ExceptionInfo e (:reason (ex-data e))))))
     (is (= {'let 1 'quote 2} (frequencies (keep second rows))))
     (is (= [{:path [0 1 0] :kind :symbol}] (:binding-patterns walk)))
     (is (= 1 (count (filter #(= :symbol (first %)) rows))))
