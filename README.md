@@ -151,6 +151,10 @@ For SH-07, the semantic owner is
 transport boundary only. Follow the owning-path table and paired-source rules
 in [Development Verification](docs/development-verification.md).
 
+## Simulated OS startup
+
+The [boot compiler](proofs/sim-boot/README.md) checks one bounded kernel entry against the simulated board grant and emits a scalar expression for the Silicon assembler. This experiment is independent of the hosted and self-hosting entry points.
+
 ## Validation
 
 Documentation and roadmap changes use:
