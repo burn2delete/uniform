@@ -241,6 +241,7 @@
   [record dependency-index]
   (let [owners (:standalone-test-owners record)
         dependencies (:standalone-tests dependency-index)
+        helpers (group-by (comp :test-path val) (:production-helper-associations record))
         dependencies-by-path (into {} (map (juxt :path identity)) dependencies)
         owner-paths (set (keys owners))
         dependency-paths (set (keys dependencies-by-path))]
@@ -260,12 +261,22 @@
              (let [owner (get owners relative)
                    dependency (get dependencies-by-path relative)
                    slice (:slice owner)
+                   ;; A shared slice can have several target owners. An exact
+                   ;; helper association must also agree with the source owner.
+                   matches (get helpers relative)
+                   [source helper] (first matches)
                    expected-owner
-                   (get-in record [:slice-owners slice :leaf-owner])]
+                   (if matches
+                     (when (and (= 1 (count matches))
+                                (= slice (:slice helper))
+                                (= (:owner helper) (get-in record [:module-owners source])))
+                       (:owner helper))
+                     (get-in record [:slice-owners slice :leaf-owner]))]
                (when-not (and (= #{:namespace :slice :owner}
                                  (set (keys owner)))
                               (= (:namespace owner) (:namespace dependency))
                               (valid-slice? slice)
+                              (keyword? expected-owner)
                               (= expected-owner (:owner owner)))
                  (throw
                   (ex-info
@@ -557,6 +568,12 @@
   [record relative]
   (let [standalone-owner (get (:standalone-test-owners record) relative)
         module-owner (get (:module-owners record) relative)
+        helper (get-in record [:production-helper-associations relative])
+        helper-test (get-in record [:standalone-test-owners (:test-path helper)])
+        helper-slice (when (and module-owner helper-test
+                                (= module-owner (:owner helper) (:owner helper-test))
+                                (= (:slice helper) (:slice helper-test)))
+                       (:slice helper))
         slice-owners (:slice-owners record)
         owner-slices
         (when module-owner
@@ -565,10 +582,8 @@
                  :when (= module-owner (:leaf-owner ownership))]
              slice)))
         dedicated-slice (path-slice relative)
-        component-metadata (stage0-component-metadata
-                            record
-                            relative
-                            module-owner)
+        component-metadata (cond-> (stage0-component-metadata record relative module-owner)
+                             helper-slice (assoc :helper-test-path (:test-path helper)))
         coordinator?
         (or
          (contains? (coordinator-exact-paths record) relative)
@@ -600,11 +615,12 @@
         :slices (vec (sort (all-slices)))}
        component-metadata)
 
-      (seq owner-slices)
+      (or (seq owner-slices) helper-slice)
       (merge
        {:path relative
         :classification :module
-        :slices (vec (sort owner-slices))}
+        :slices (vec (sort (cond-> (or owner-slices #{})
+                             helper-slice (conj helper-slice))))}
        component-metadata)
 
       component-metadata
@@ -892,9 +908,11 @@
                                  :cache-closure
                                  :cache-closure-valid?])]
            :test-namespaces [(:namespace test-entry)]}
-          (let [component
-                (get-in dependency-index
-                        [:by-component-id test-id])]
+          ;; A removed standalone path has no paired component. Leave its
+          ;; owning slice in the plan instead of selecting an empty test set.
+          (when-let [component (and (:component-id test-entry)
+                                    (get-in dependency-index
+                                            [:by-component-id test-id]))]
             {:selection :reviewed-component-dependencies
              :reason :deleted-reviewed-component-test
              :component-id test-id
@@ -917,6 +935,12 @@
 (defn- development-selection
   [dependency-index catalog entry]
   (or (reviewed-component-selection dependency-index entry)
+      ;; A helper's exact regression supplements its existing slice closure.
+      ;; It must never prune sibling or coordinator coverage.
+      (when-let [test-path (:helper-test-path entry)]
+        (when-let [selection (reviewed-component-selection dependency-index
+                                                          {:path test-path})]
+          (assoc selection :selection :slice-closure :reason :reviewed-helper-source)))
       (exact-dedicated-selection catalog entry)))
 
 (defn- enrich-development-selections
@@ -1162,13 +1186,49 @@
                 {:slice "SH-06" :owner :sh-resolution}
                 (= 'uniform.self-hosting.private-collection-chain-test namespace)
                 {:slice "SH-08" :owner :sh-types})]
-    (when owner
-      (merge owner
-             {:id "SH01-IMPACT-EXTERNAL-WRAPPER"
-              :namespace namespace
-              :execution :unsupported
-              :reason :missing-committed-resource-wrapper
-              :required-guards [:common-host-broker :host-exclusive :canonical-heavy-lock]}))))
+    (if (= component-dependencies/ci-script-namespace namespace)
+      {:id "SH01-IMPACT-EXTERNAL-WRAPPER"
+       :namespace namespace :slice "SH-01" :owner :master-coordinator
+       :execution :unsupported :reason :separate-ci-process
+       :required-guards [:separate-process]}
+      (when owner
+        (merge owner
+               {:id "SH01-IMPACT-EXTERNAL-WRAPPER"
+                :namespace namespace
+                :execution :unsupported
+                :reason :missing-committed-resource-wrapper
+                :required-guards [:common-host-broker :host-exclusive :canonical-heavy-lock]})))))
+
+(defn- exact-standalone
+  "Resolve explicitly registered tests outside the dedicated discovery root.
+  A registration cannot bring a deleted or undiscovered dedicated test back."
+  [context namespace]
+  (let [entry (get-in context [:standalone-test-index :by-namespace namespace])]
+    (when (and entry
+               (not (str/starts-with? (:path entry)
+                                      "bootstrap/clojure/test/uniform/self_hosting/"))
+               (repository-path-exists? (:path entry)))
+      entry)))
+
+(def ^:private bootstrap-free-tests
+  ;; These tests assert that the process has never loaded uniform.bootstrap.
+  ;; Ordinary SH-01 and SH-03 siblings can require it at namespace load time.
+  '#{uniform.self-hosting.sh01-parallel-test-runner-test
+     uniform.self-hosting.sh01-stage0-leaf-test-runner-test
+     uniform.self-hosting.sh03-decode-reference-test})
+
+(defn- namespace-shard
+  [context namespace catalog-slice]
+  (let [entry (get-in context [:standalone-test-index :by-namespace namespace])
+        slice (or catalog-slice (:slice entry))]
+    (merge {:namespace namespace :slice slice :resource-class (resource-class slice)}
+           (when entry
+             {:component-id (:test-id entry)
+              :batch-key (str "component/" (:test-id entry) "/" (:jvm-group entry))
+              :test-policy (:test-policy entry)})
+           (when (contains? bootstrap-free-tests namespace)
+             {:batch-key (str "bootstrap-free/" slice)})
+           (unsupported-execution namespace))))
 
 (defn- build-iteration-plan
   [context classified changed-paths requested]
@@ -1242,11 +1302,7 @@
         (->> namespaces
              (mapv
               (fn [namespace]
-                (let [slice (get catalog-by-namespace namespace)]
-                  (merge {:namespace namespace
-                          :slice slice
-                          :resource-class (resource-class slice)}
-                         (unsupported-execution namespace))))))]
+                (namespace-shard context namespace (get catalog-by-namespace namespace)))))]
     (when (seq invalid-slices)
       (throw
        (ex-info
@@ -1500,13 +1556,8 @@
                  (mapv
                   (fn [namespace]
                     (let [slice (get catalog-by-namespace namespace)]
-                      (cond->
-                       (merge {:namespace namespace
-                               :slice slice
-                               :resource-class (resource-class slice)}
-                              (unsupported-execution namespace))
-                        (contains? job-metadata-by-namespace namespace)
-                        (merge (get job-metadata-by-namespace namespace)))))))]
+                      (merge (namespace-shard context namespace slice)
+                             (get job-metadata-by-namespace namespace))))))]
         (merge
          (cond->
           {:schema :uniform/sh01-impact-test-plan-v1
@@ -1618,9 +1669,8 @@
 (defn build-namespace-plan
   "Builds a non-authoritative plan for exact dedicated test namespaces.
 
-  This leaf iteration mode validates names against the same discovered catalog
-  as slice planning but deliberately does not expand to sibling namespaces or
-  downstream slices."
+  Validate against dedicated discovery and exact standalone registrations.
+  This mode does not expand to sibling namespaces or downstream slices."
   ([requested]
    (build-namespace-plan requested (planning-context)))
   ([requested context]
@@ -1656,7 +1706,11 @@
      (let [catalog (validate-test-catalog
                     (context-catalog context)
                     (:standalone-test-index context))
-           by-namespace (into {} (map (juxt :namespace identity)) catalog)
+           by-namespace (into (into {} (map (juxt :namespace identity)) catalog)
+                              (keep (fn [namespace]
+                                      (when-let [entry (exact-standalone context namespace)]
+                                        [namespace entry])))
+                              namespaces)
            unknown (vec (sort (remove #(contains? by-namespace %) namespaces)))
            invalid-slice-namespaces
            (->> namespaces
@@ -1669,7 +1723,7 @@
                 vec)]
        (when (seq unknown)
          (throw
-          (ex-info "Requested namespace is not in the dedicated test catalog"
+          (ex-info "Requested namespace has no dedicated or standalone test registration"
                    {:id "SH01-IMPACT-NAMESPACE"
                     :namespaces unknown})))
        (when (seq invalid-slice-namespaces)
@@ -1681,11 +1735,7 @@
              shards
              (mapv
               (fn [namespace]
-                (let [slice (:slice (get by-namespace namespace))]
-                  (merge {:namespace namespace
-                          :slice slice
-                          :resource-class (resource-class slice)}
-                         (unsupported-execution namespace))))
+                (namespace-shard context namespace (get-in by-namespace [namespace :slice])))
               namespaces)
              slices (vec (sort (distinct (map :slice shards))))]
          {:schema :uniform/sh01-impact-test-plan-v1

@@ -1,6 +1,7 @@
 (ns uniform.self-hosting.sh01-parallel-test-runner-test
   (:require [clojure.test :refer [deftest is testing]]
             [uniform.process-supervision :as process-supervision]
+            [uniform.self-hosting.sh01-impact-test-planner :as planner]
             [uniform.self-hosting.sh01-parallel-test-runner :as runner]))
 
 (defn- plan
@@ -1201,6 +1202,40 @@
       (is (< elapsed-ms 3000))
       (finally
         (java.nio.file.Files/deleteIfExists pid-file)))))
+
+(deftest bootstrap-free-runner-checks-never-share-the-warm-worker-jvm
+  (let [planning (planner/planning-context)
+        warm 'uniform.self-hosting.sh01-exact-tree-warm-worker-test
+        cold 'uniform.self-hosting.sh01-parallel-test-runner-test
+        paths ["bootstrap/clojure/test/uniform/self_hosting/sh01_exact_tree_warm_worker_test.clj"
+               "bootstrap/clojure/test/uniform/self_hosting/sh01_parallel_test_runner_test.clj"]]
+    (doseq [selection [(planner/build-namespace-plan [cold warm] planning)
+                       (planner/build-plan {:context planning :changed-paths paths})]]
+      (is (= #{cold warm} (set (:namespaces selection))))
+      (is (= 2 (:planned-jvms (runner/schedule-plan selection {:normal-batch-size 8})))))
+    ;; An explicit iteration slice includes its other tests. Even in that
+    ;; larger batch, the bootstrap-free tests must remain isolated.
+    (let [iteration (planner/build-plan {:context planning :changed-paths paths
+                                         :iteration-slices ["SH-01"]})
+          schedule (runner/schedule-plan iteration {:normal-batch-size 8})
+          batches (map #(set (map :namespace (:batch-jobs %)))
+                       (get-in schedule [:parallel-phase :normal-batches]))
+          cold-batch (first (filter #(contains? % cold) batches))]
+      (is (some #(contains? % warm) batches))
+      (is (= #{cold 'uniform.self-hosting.sh01-stage0-leaf-test-runner-test}
+             cold-batch)))))
+
+(deftest process-owning-ci-script-cannot-be-forced-into-a-test-worker
+  (let [starts (atom 0)
+        options {:worker (fn [_] (swap! starts inc) {:exit-code 0})
+                 :process-launcher (fn [& _] (swap! starts inc))}]
+    (doseq [job [{:namespaces ['ci.run-test]}
+                 (plan [{:namespace 'ci.run-test :slice "SH-01"
+                         :resource-class :normal :execution :supported}])]]
+      (let [data (exception-data #(runner/execute-plan job options))]
+        (is (= "SH01-IMPACT-EXTERNAL-WRAPPER" (:id data)))
+        (is (= :separate-ci-process (:reason data)))))
+    (is (zero? @starts))))
 
 (deftest runtime-module-read-owner-wrapper-is-required-before-scheduling
   (doseq [namespace ['uniform.self-hosting.runtime-module-reads-test

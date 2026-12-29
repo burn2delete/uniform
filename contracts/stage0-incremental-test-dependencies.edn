@@ -188,7 +188,25 @@
      :test-policy {:deterministic? true :performance? false
                    :proof? false :freshness-required? true}}]}]
  :standalone-tests
- [{:test-id "types-native-checks"
+ [{:test-id "compiler-checked-core-application"
+   :path "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+   :namespace uniform.compiler.checked-core-application-test
+   :jvm-group "compiler-checked-core-application"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "compiler-checked-core-export"
+   :path "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+   :namespace uniform.compiler.checked-core-export-test
+   :jvm-group "compiler-checked-core-export"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "compiler-scalar-source"
+   :path "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"
+   :namespace uniform.compiler.scalar-source-test
+   :jvm-group "compiler-scalar-source"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "types-native-checks"
    :path "bootstrap/clojure/test/uniform/types/pipeline_test.clj"
    :namespace uniform.types.pipeline-test
    :jvm-group "types-native-checks"
@@ -200,6 +218,180 @@
    :jvm-group "effects-native-checks"
    :test-policy {:deterministic? true :performance? false
                  :proof? false :freshness-required? true}}
+  {:test-id "backend-c-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/c/pipeline_test.clj"
+   :namespace uniform.backend.c.pipeline-test
+   :jvm-group "backend-c-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-gpu-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/gpu/pipeline_test.clj"
+   :namespace uniform.backend.gpu.pipeline-test
+   :jvm-group "backend-gpu-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-hdl-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/hdl/pipeline_test.clj"
+   :namespace uniform.backend.hdl.pipeline-test
+   :jvm-group "backend-hdl-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-js-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/js/pipeline_test.clj"
+   :namespace uniform.backend.js.pipeline-test
+   :jvm-group "backend-js-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-jvm-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/jvm/pipeline_test.clj"
+   :namespace uniform.backend.jvm.pipeline-test
+   :jvm-group "backend-jvm-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-llvm-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/llvm/pipeline_test.clj"
+   :namespace uniform.backend.llvm.pipeline-test
+   :jvm-group "backend-llvm-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-mlir-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/mlir/pipeline_test.clj"
+   :namespace uniform.backend.mlir.pipeline-test
+   :jvm-group "backend-mlir-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-mobile-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/mobile/pipeline_test.clj"
+   :namespace uniform.backend.mobile.pipeline-test
+   :jvm-group "backend-mobile-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-query-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/query/pipeline_test.clj"
+   :namespace uniform.backend.query.pipeline-test
+   :jvm-group "backend-query-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-wasm-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/wasm/pipeline_test.clj"
+   :namespace uniform.backend.wasm.pipeline-test
+   :jvm-group "backend-wasm-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "backend-workflow-pipeline"
+   :path "bootstrap/clojure/test/uniform/backend/workflow/pipeline_test.clj"
+   :namespace uniform.backend.workflow.pipeline-test
+   :jvm-group "backend-workflow-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "bootstrap-module-literals"
+   :path "bootstrap/clojure/test/uniform/bootstrap/module_literals_test.clj"
+   :namespace uniform.bootstrap.module-literals-test
+   :jvm-group "bootstrap-module-literals"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "build-pipeline"
+   :path "bootstrap/clojure/test/uniform/build/pipeline_test.clj"
+   :namespace uniform.build.pipeline-test
+   :jvm-group "build-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "checked-core-pipeline"
+   :path "bootstrap/clojure/test/uniform/checked_core/pipeline_test.clj"
+   :namespace uniform.checked-core.pipeline-test
+   :jvm-group "checked-core-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "lowering-pipeline"
+   :path "bootstrap/clojure/test/uniform/lowering/pipeline_test.clj"
+   :namespace uniform.lowering.pipeline-test
+   :jvm-group "lowering-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "macro-pipeline"
+   :path "bootstrap/clojure/test/uniform/macro/pipeline_test.clj"
+   :namespace uniform.macro.pipeline-test
+   :jvm-group "macro-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "mir-pipeline"
+   :path "bootstrap/clojure/test/uniform/mir/pipeline_test.clj"
+   :namespace uniform.mir.pipeline-test
+   :jvm-group "mir-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "optimization-pipeline"
+   :path "bootstrap/clojure/test/uniform/optimization/pipeline_test.clj"
+   :namespace uniform.optimization.pipeline-test
+   :jvm-group "optimization-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "ownership-pipeline"
+   :path "bootstrap/clojure/test/uniform/ownership/pipeline_test.clj"
+   :namespace uniform.ownership.pipeline-test
+   :jvm-group "ownership-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "package-pipeline"
+   :path "bootstrap/clojure/test/uniform/package/pipeline_test.clj"
+   :namespace uniform.package.pipeline-test
+   :jvm-group "package-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "reader-artifact"
+   :path "bootstrap/clojure/test/uniform/reader/artifact_test.clj"
+   :namespace uniform.reader.artifact-test
+   :jvm-group "reader-artifact"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "release-pipeline"
+   :path "bootstrap/clojure/test/uniform/release/pipeline_test.clj"
+   :namespace uniform.release.pipeline-test
+   :jvm-group "release-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "resolution-pipeline"
+   :path "bootstrap/clojure/test/uniform/resolution/pipeline_test.clj"
+   :namespace uniform.resolution.pipeline-test
+   :jvm-group "resolution-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "runtime-pipeline"
+   :path "bootstrap/clojure/test/uniform/runtime/pipeline_test.clj"
+   :namespace uniform.runtime.pipeline-test
+   :jvm-group "runtime-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "safety-pipeline"
+   :path "bootstrap/clojure/test/uniform/safety/pipeline_test.clj"
+   :namespace uniform.safety.pipeline-test
+   :jvm-group "safety-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "standard-library-pipeline"
+   :path "bootstrap/clojure/test/uniform/standard_library/pipeline_test.clj"
+   :namespace uniform.standard-library.pipeline-test
+   :jvm-group "standard-library-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "syntax-pipeline"
+   :path "bootstrap/clojure/test/uniform/syntax/pipeline_test.clj"
+   :namespace uniform.syntax.pipeline-test
+   :jvm-group "syntax-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "tooling-pipeline"
+   :path "bootstrap/clojure/test/uniform/tooling/pipeline_test.clj"
+   :namespace uniform.tooling.pipeline-test
+   :jvm-group "tooling-pipeline"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "ci-run"
+   :path "tools/ci/run_test.clj"
+   :namespace ci.run-test
+   :jvm-group "ci-run"
+   :test-policy {:deterministic? false :performance? false
+                 :proof? false :freshness-required? true}}
   {:test-id "reader-dispatch"
    :path "bootstrap/clojure/test/uniform/reader/dispatch_test.clj"
    :namespace uniform.reader.dispatch-test
@@ -210,6 +402,102 @@
    :path "bootstrap/clojure/test/uniform/reader/normal_dispatch_test.clj"
    :namespace uniform.reader.normal-dispatch-test
    :jvm-group "reader-normal-dispatch"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "c2-canonical-default-dispatch"
+   :path "bootstrap/clojure/test/uniform/self_hosting/c2_canonical_default_dispatch_test.clj"
+   :namespace uniform.self-hosting.c2-canonical-default-dispatch-test
+   :jvm-group "c2-canonical-default-dispatch"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "c6-fresh-construction-current"
+   :path "bootstrap/clojure/test/uniform/self_hosting/c6_fresh_construction_current_test.clj"
+   :namespace uniform.self-hosting.c6-fresh-construction-current-test
+   :jvm-group "c6-fresh-construction-current"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "descriptor-reconstruction"
+   :path "bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj"
+   :namespace uniform.self-hosting.descriptor-reconstruction-test
+   :jvm-group "descriptor-reconstruction"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "downstream-selection"
+   :path "bootstrap/clojure/test/uniform/self_hosting/downstream_selection_test.clj"
+   :namespace uniform.self-hosting.downstream-selection-test
+   :jvm-group "downstream-selection"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "hosted-native-data-preflight"
+   :path "bootstrap/clojure/test/uniform/self_hosting/hosted_native_data_preflight_test.clj"
+   :namespace uniform.self-hosting.hosted-native-data-preflight-test
+   :jvm-group "hosted-native-data-preflight"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "list-construction-admission-current"
+   :path "bootstrap/clojure/test/uniform/self_hosting/list_construction_admission_current_test.clj"
+   :namespace uniform.self-hosting.list-construction-admission-current-test
+   :jvm-group "list-construction-admission-current"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "list-construction-contract"
+   :path "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj"
+   :namespace uniform.self-hosting.list-construction-contract-test
+   :jvm-group "list-construction-contract"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "list-join-width-current-port"
+   :path "bootstrap/clojure/test/uniform/self_hosting/list_join_width_current_port_test.clj"
+   :namespace uniform.self-hosting.list-join-width-current-port-test
+   :jvm-group "list-join-width-current-port"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "list-query-contract"
+   :path "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj"
+   :namespace uniform.self-hosting.list-query-contract-test
+   :jvm-group "list-query-contract"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "native-carrier-record-current"
+   :path "bootstrap/clojure/test/uniform/self_hosting/native_carrier_record_current_test.clj"
+   :namespace uniform.self-hosting.native-carrier-record-current-test
+   :jvm-group "native-carrier-record-current"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "p18-t06-release-binary"
+   :path "bootstrap/clojure/test/uniform/self_hosting/p18_t06_release_binary_test.clj"
+   :namespace uniform.self-hosting.p18-t06-release-binary-test
+   :jvm-group "p18-t06-release-binary"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "pr453-current-source-handoff"
+   :path "bootstrap/clojure/test/uniform/self_hosting/pr453_current_source_handoff_test.clj"
+   :namespace uniform.self-hosting.pr453-current-source-handoff-test
+   :jvm-group "pr453-current-source-handoff"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "predicate-descriptor-family"
+   :path "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
+   :namespace uniform.self-hosting.predicate-descriptor-family-test
+   :jvm-group "predicate-descriptor-family"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "private-map-route-contract"
+   :path "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj"
+   :namespace uniform.self-hosting.private-map-route-contract-test
+   :jvm-group "private-map-route-contract"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "resolution-alias-diagnostic"
+   :path "bootstrap/clojure/test/uniform/self_hosting/resolution_alias_diagnostic_test.clj"
+   :namespace uniform.self-hosting.resolution-alias-diagnostic-test
+   :jvm-group "resolution-alias-diagnostic"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "seed-readable-printer"
+   :path "bootstrap/clojure/test/uniform/self_hosting/seed_readable_printer_test.clj"
+   :namespace uniform.self-hosting.seed-readable-printer-test
+   :jvm-group "seed-readable-printer"
    :test-policy {:deterministic? true :performance? false
                  :proof? false :freshness-required? true}}
   {:test-id "private-collection-chain"
