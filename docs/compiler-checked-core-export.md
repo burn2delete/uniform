@@ -17,7 +17,12 @@ both targets, no effects, no capabilities, safe mode, and the single export
 `convergence.scalar/choose`. Its parameters have types Bool, I64, I64 in
 that order. Its result has type I64. The body admits Boolean and signed
 64-bit integer literals, resolved parameter and local reads, sequential
-`let` and three-operand `if`. Both arms must check even when the condition
+`let` and three-operand `if`. This export path checks the exact source
+token for an integer against its minimal signed decimal text. Use `7` and
+`42` here. The reader can also parse `+7` and `0x2a`, but those spellings
+fail the export check with `U02-SOURCE-SPELLING`.
+
+Both arms must check even when the condition
 is constant. A binding becomes visible after its initializer and can shadow
 a previous binding. The [L1 symbol rules](phase-01-core-language/011-l1-surface-syntax-specification.md)
 allow `/` itself as a local spelling. Reading that local performs no division.
@@ -89,6 +94,8 @@ selector changes the Core.
    bindings, checks closed tables and links, and serializes the package.
    Each authorization commitment includes the header and exact request
    with null seal, binding all four identities, target and grants.
+   Both requests require an empty grant array. The function span must
+   enclose its body, and each expression span must enclose its children.
 4. `verify-checked-core-export!` checks the candidate against a fresh
    export of the specified source, including the local producer record.
    Use it for offline reproduction. The in-memory package check alone
