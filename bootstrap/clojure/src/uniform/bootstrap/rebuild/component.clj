@@ -18,10 +18,10 @@
 (def ^:private helper-source-path
   "bootstrap/uniform/p15_s23/native_plan_c_emitter.uform")
 (def ^:private helper-source-sha256
-  "sha256:04645a82e66d024c6505ea3ec80c9789a7d0545ef8e7222c5d78cad68fc92adc")
+  "sha256:975a451c84e2722c338e5d26631dcb85cbe93f78e0dbb037b855e95cb76e1953")
 (def ^:private accepted-fixture
   {:path "bootstrap/clojure/fixtures/accepted/hello.uform"
-   :sha256 "sha256:eb28603def64689a2e4d7018c1f356ea0cffd840600588843f29b1b30574b219"
+   :sha256 "sha256:e7f98bf995f926cf1ce5aeff8fbe8138ce43e025c7dcbb3b75dd0e81a54465de"
    :expect :accepted
    :expected-output "Hello Uniform\n"
    :expected-source-fragment "Hello Uniform"})

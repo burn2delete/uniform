@@ -67,6 +67,12 @@
                                [:identities :source-content-hash]
                                "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     (is (= payload valid))
+    (is (= #{:memory/allocate} (get-in valid [:plan :module :effects])))
+    (doseq [effects [#{} #{:memory/allocate :io/read}]]
+      (let [changed (assoc-in payload [:plan :module :effects] effects)]
+        (is (= :plan-shape
+               (:reason (ex-data (caught #(macro-plan/validate-persisted-plan!
+                                           changed))))))))
     (is (= :plan-identities
            (:reason (ex-data (caught #(macro-plan/validate-persisted-plan!
                                        tampered)))))
@@ -325,8 +331,8 @@
         plan-file (.getCanonicalFile
                    (io/file root (:output-plan-path component)))
         source {:path macro-source
-                :byte-count 69132
-                :sha256 "sha256:89a3da54ea31d86eb3615cae0d32af3032ec8a6f52593fc9b328a7aed5e07be2"}
+                :byte-count 69148
+                :sha256 "sha256:10c5d5c619b9cc7baed23fb186f5b63e0bcb49d6a8d9b2779879927d72838ec8"}
         revision {:commit "commit" :tree "tree" :tracked-source-state :clean
                   :tracked-source-status ""}
         toolchain {:version "toolchain"}

@@ -18,8 +18,8 @@
 (def schema :uniform/bootstrap-inputs-v2)
 
 (def ^:private expected-source-revision
-  {:commit "d351310d5821a983fac2ad0fee4c0be96711b4b4"
-   :tree "1d7c95cf054bbc3e1719bc39cb35ac7bbaf13049"})
+  {:commit "735e10aafc837e9f708cca4ef65ac34ec92badbe"
+   :tree "42bddf9c87cdc6622403c532d1a60c5ba0b25759"})
 
 (def ^:private expected-scope
   {:compiler-profiles [:meta]
@@ -50,33 +50,33 @@
 (def ^:private expected-direct-inputs
   [{:path "deps.edn"
     :role :build-lock
-    :sha256 "sha256:a578c91e5980690b28f92f1f324abf55bca56e2386dc384fe3368f204b6628d2"}
+    :sha256 "sha256:4a7a4dd75a98e77cb4f7dcfaabf63418226f02eaa25005e1c8cb04c7e9a32da4"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
     :role :load-order
-    :sha256 "sha256:b17383213ccc7eb95b6acf038ba63f2163ada45809f88159e11d11e1b48b8c66"}
+    :sha256 "sha256:21f398c8a2333b7f8ed62cefee4aeaa0e37145c0fe916f261989aeed308a901a"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_early_order.edn"
     :role :load-order
-    :sha256 "sha256:5206a4347700e91d8f852181bf2c5077119060587287f3bdba352dea02074699"}
+    :sha256 "sha256:fb0ccf5180130629e777e5fdd654f46bf4a53df55e2ea7d007596b9490ca0a52"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_mid_order.edn"
     :role :load-order
-    :sha256 "sha256:9965cc33a27d60eac78b07de9e6a8ccabcf2c2f54a5d3ca3128e0948e4a5a07b"}
+    :sha256 "sha256:eb18aa4d28ab0e4a75a1dca1a306cefd5516b06b85526151e3e334e2f3cf2dcd"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late_order.edn"
     :role :load-order
-    :sha256 "sha256:a8412e332493fde52bcebf349b441887811ef95d1f06f2b085c7cb6d58ee31e9"}
+    :sha256 "sha256:271b602570cb24cad629c303c9c9b93c1154de93b0c4c3a88ebb9cc68d6ea754"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_tail_order.edn"
     :role :load-order
-    :sha256 "sha256:2ae1d76a2feefb39afbe7c571c4c4b0bd4e158963a279f5ae4e671dc4c60965d"}
+    :sha256 "sha256:54dcc3dac786b9d9bd02e1254dab26242d52a764c16d02e7580649bdceb683d6"}
    {:path "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_llvm_order.edn"
     :role :load-order
-    :sha256 "sha256:4be1a0c9205b198566ed239d43837c848acd9f45dbfbdefce69d650a5d199a5e"}])
+    :sha256 "sha256:cacc7815f26b831526654c9ee6ef58e7b54cd96c4301002580ad1ce3e1aa40cf"}])
 
 (def ^:private expected-source-graph-sha256
-  "sha256:c78ccb773f2e89ee3c7aaf7190703d2a3ed23f301ed76fd0bf75135a08556c50")
+  "sha256:5ea87f150f91f3536eca4cca00fbf2279f9da93373de9e9e523a65dccb7ecf0e")
 
 ;; This binds every field of the checked-in declaration, including nested
 ;; inventories and boundary data, before any source path is consumed.
 (def ^:private expected-manifest-sha256
-  "sha256:ced6c4ac05c3215a627f1bdac5d8e6f3cd966ad9be0f35fe9dbb555457c6b808")
+  "sha256:e972b0e6cbe96f9dce751ed4af255e556d30fd24ea76679bd36af36ee28c1512")
 
 (def ^:private expected-classpath
   {:paths ["bootstrap/clojure/src" "tools"]

@@ -39,9 +39,16 @@ temporary directory with `git archive` and the host `tar` extractor. It then
 walks that snapshot and compares the complete source graph with the declared
 SHA-256 identity.
 
+The development declaration selects [the Uniform snapshot](https://github.com/burn2delete/uniform/tree/735e10aafc837e9f708cca4ef65ac34ec92badbe)
+with 2,270 graph entries. Its source roots, commands, fixture paths and
+direct-input hashes come from that one tree. The [earlier declaration](https://github.com/burn2delete/uniform/blob/94b6cef039b3adcee61e08e80349a812a54a9106/contracts/bootstrap-inputs.edn)
+describes a separate 2,225-entry graph. Replaying that declaration requires
+its original inputs. Substituting renamed paths into the earlier snapshot
+invalidates its manifest.
+
 The input-boundary tests are an opt-in development check, not part of ordinary
 `-M:test` or default namespace selection. The CI `bootstrap-input-controls`
-command invokes this namespace explicitly against the same bounded historical
+command invokes this namespace explicitly against the same pinned development
 snapshot. Run the focused check with:
 
 ```bash
