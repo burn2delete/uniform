@@ -85,7 +85,19 @@
        :current-runtime-development? current-runtime-development?,
        :dialect dialect}
       state-1
-      (semantic-late-c-backend-source-artifact-packet state-0)
+      ;; Runtime-derived backends can share a packet carrier. Its target
+      ;; belongs to that producer. Only the direct C build requests C here.
+      (if (or runtime-derived? (= :runtime-derived lowering-mode))
+        (semantic-late-c-backend-source-artifact-packet state-0)
+        (reader-conditionals/with-request source-path :c
+          #(semantic-late-c-backend-source-artifact-packet state-0)))
+      _
+      (when compile?
+        (reader-conditionals/require-host-c-target!
+         source-path
+         (or (reader-conditionals/destination-for source-path)
+             (get-in state-1 [:plan :reader-selection :descriptor])
+             (get-in state-1 [:shared-packet :reader-build :reader-selection :descriptor]))))
       state-2
       (semantic-late-c-backend-source-artifact-runtime state-1)
       state-3
@@ -101,56 +113,11 @@
       state-8
       (semantic-late-c-backend-source-artifact-artifact-base state-7)
       state-9
-      (semantic-late-c-backend-source-artifact-publish-records state-8)]
-     (clojure.core/let
-      [{:keys
-        [source-path
-         source-text
-         target
-         dialect
-         emit-dir
-         compile?
-         lowering-mode
-         runtime-derived?
-         executable-path
-         c-source-path
-         manifest-path
-         source-map-path
-         provenance-path
-         shared-packet
-         macro-artifact
-         module
-         stage2-rule
-         stage2-compiler-artifact-record
-         stage2-compiler-artifact-source-path
-         stage2-runtime-rule
-         stage2-driver-rule
-         plan
-         stage2-driver-run
-         stage2-runtime-execution
-         closed-plan-validation
-         closed-plan-execution
-         closed-plan-invocation
-         closed-plan-target-record
-         clojure-stage0-output
-         stdout
-         c-source
-         source-hash
-         plan-input
-         plan-hash
-         stage2-runtime-execution-record
-         c-source-hash
-         output-hash
-         source-map
-         source-map-hash
-         manifest-input
-         manifest-hash
-         provenance
-         provenance-hash
-         identity-input
-         artifact-base
-         artifact]}
-       state-9]
+      (semantic-late-c-backend-source-artifact-publish-records state-8)
+      {:keys [source-path target emit-dir compile? runtime-derived?
+              executable-path c-source-path manifest-path source-map-path
+              provenance-path stage2-runtime-rule stage2-runtime-execution
+              c-source artifact]} state-9]
       (c-backend-validate-output-paths!
        source-path
        target
@@ -217,4 +184,4 @@
         compile?
         (assoc :compiled-executable? true)
         (and compile? runtime-derived?)
-        (assoc :compiled-execution-output (:runtime-out compile-result))))))))))
+        (assoc :compiled-execution-output (:runtime-out compile-result)))))))))

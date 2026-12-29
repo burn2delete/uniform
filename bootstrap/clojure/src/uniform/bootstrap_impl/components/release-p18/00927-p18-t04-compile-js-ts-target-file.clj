@@ -31,6 +31,7 @@
         manifest (:manifest artifact)]
     (merge
      (select-keys artifact [:artifact :status :paths :artifact-inventory])
+     (select-keys manifest [:reader-selection :portable-api])
      {:source (:source manifest)
       :source-target (:source-target manifest)
       :requested-target (get-in artifact [:provenance :requested-target])
@@ -42,8 +43,9 @@
       :public-current-source? true :lowering-mode :checked-scalar-mir
       :lowering-requested? false :compiled-module? true
       :command-boundary
-      {:compile-command ["uniform" "compile" source-path
-                         "--target" target-argument "-o" output-path]
+      {:compile-command (p18-t04-reported-compile-command
+                         ["uniform" "compile" source-path
+                          "--target" target-argument "-o" output-path])
        :artifact-kind :importable-javascript-module
        :module-path (get-in artifact [:paths :javascript])
        :execution :node-esm-import-and-call-exports
@@ -86,12 +88,10 @@
       (assoc artifact
              :command-boundary
              {:compile-command
-              (cond-> ["uniform" "compile" source-path
-                       "--target" (name target)]
-                lowering-mode
-                (into ["--lowering" (name lowering-mode)])
-                true
-                (into ["-o" output-path]))
+              (p18-t04-reported-compile-command
+               (cond-> ["uniform" "compile" source-path "--target" (name target)]
+                 lowering-mode (into ["--lowering" (name lowering-mode)])
+                 true (into ["-o" output-path])))
               :run-command ["node"
                             (get-in artifact
                                     [:provenance :actual-paths :outputs
@@ -143,8 +143,9 @@
     (assoc artifact
            :command-boundary
            {:compile-command
-            ["uniform" "compile" source-path "--target" "jvm"
-             "--lowering" "runtime-derived" "-o" output-path]
+            (p18-t04-reported-compile-command
+             ["uniform" "compile" source-path "--target" "jvm"
+              "--lowering" "runtime-derived" "-o" output-path])
             :run-command
             ["java" "-jar"
              (get-in artifact [:provenance :actual-paths :outputs :jar])]

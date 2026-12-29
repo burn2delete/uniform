@@ -1,9 +1,7 @@
-(require '[uniform.c11-mir.source-interface :as c11-source-interface])
+(require '[uniform.c11-mir.source-interface :as c11-source-interface]
+         '[uniform.compiler.reader-application :as reader-application])
 
 (let [opaque-c11-construction-token (nth __uniform_bootstrap_lexical_values_119416 0)
-      opaque-c11-upstream-diagnostic-owner (nth __uniform_bootstrap_lexical_values_119416 1)
-      classify-checked-core-ingress-pair __uniform_bootstrap_lexical_119416_classify-checked-core-ingress-pair
-      invoke-checked-core-verifier! __uniform_bootstrap_lexical_119416_invoke-checked-core-verifier
       authenticate-checked-core-ingress! __uniform_bootstrap_lexical_119416_authenticate-checked-core-ingress
       invoke-pinned-c11-builder! __uniform_bootstrap_lexical_119416_invoke-pinned-c11-builder
       construct-authenticated-c11-mir! __uniform_bootstrap_lexical_119416_construct-authenticated-c11-mir
@@ -156,12 +154,26 @@
        request before the C2/SH03 path can run."
       [source-path source-text requested-target]
       (let [{:keys [forms]} (application-stage0-syntax
-                             source-path source-text)]
-        (if (application-has-plural-targets? forms)
+                             source-path source-text)
+            selection (reader-conditionals/receipt-for source-path source-text)]
+        (cond
+          ;; Only an R2 projection admits a general plural declaration.
+          ;; The projection owner rejects D-12's shared M1 target pair.
+          (and (:portable? selection) (application-has-plural-targets? forms))
+          (when (and requested-target
+                     (not= requested-target (get-in selection [:descriptor :target])))
+            (diagnostics/fail! "RC-TARGET" "Destination differs from the requested target."
+                               {:source-span (source-span/source-span source-path 0)
+                                :facts {:requested-target requested-target
+                                        :descriptor (:descriptor selection)}}))
+
+          (application-has-plural-targets? forms)
           (if (some? requested-target)
             (reader-namespace/validate-source-target-request!
              source-path forms requested-target)
             (reader-namespace/source-target-policy source-path forms))
+
+          :else
           (reader-namespace/reject-legacy-target-declarations! source-path forms))))
 
     (defn- application-compiler-policy
@@ -420,6 +432,7 @@
                      source (:target request) source-policy-admission))))
             _ (when-not discover-policy?
                 (p15-s23-application-request! source-path policy))
+            stage0-selection (reader-conditionals/receipt-for path (:text source))
             ;; Ingress and replay both authenticate SH-02's source and emitter.
             ;; Share the compiled owner within this request; both passes still
             ;; execute the builder and verifier on their own inputs.
@@ -433,6 +446,9 @@
                           (p15-s23-c11-mir-diagnostic-context checked-core context {})]
                   (construct-current-scalar-mir!
                    checked-core context opaque-c11-construction-token))
+            selection (reader-conditionals/receipt-for path (:text source))
+            _ (reader-application/check-selection!
+               path stage0-selection selection (get-in fresh [:source-policy-receipt :policy :target]))
             result
             {:artifact :uniform/compiler-application :schema-version 1 :status :accepted
              :source (dissoc source :text)
@@ -444,7 +460,8 @@
              :compiler-bindings {:c6-c10 (:source-binding fresh) :c11 (:source-binding mir)}
              :compiler-host {:implementation :clojure-stage0-seed :target :jvm :self-hosted? false}
              :nonclaims [:target-emission
-                         :independent-acceptance :self-hosting :seed-retirement]}]
+                         :independent-acceptance :self-hosting :seed-retirement]}
+            result (cond-> result selection (assoc :reader-selection selection))]
         (p15-s23-c11-mir-require-strict-structure!
          path source (p15-s23-application-source-snapshot! path) :application-stable-source)
         (p15-s23-c6c10-recheck-application-owners!
@@ -454,13 +471,61 @@
                (p15-s23-c6c10-canonical-digest
                 path {:domain :uniform/compiler-application-v1 :artifact result})))))
 
-    (defn p15-s23-current-source-to-verified-mir
-      "Build from source under C11 authority, discovering source policy by arity.
-       No accepted artifact, report, binding, plan or token is a caller input."
-      ([source-path]
-       (p15-s23-current-source-to-verified-mir* source-path nil true))
-      ([source-path policy]
-       (p15-s23-current-source-to-verified-mir* source-path policy false)))
+    (let [construct! p15-s23-current-source-to-verified-mir*
+          compare! reader-application/portable-evidence!]
+      (letfn [(build! [source-path policy discover?]
+                (let [primary (construct! source-path policy discover?)
+                      path (get-in primary [:source :path])]
+                  (if-not (get-in primary [:reader-selection :portable?])
+                    primary
+                    (let [evidence (compare! path primary construct!)
+                          product (assoc (dissoc primary :artifact-id) :portable-api evidence)]
+                      (p15-s23-c11-mir-require-strict-structure!
+                       path (:source primary)
+                       (dissoc (p15-s23-application-source-snapshot! path) :text)
+                       :application-stable-source)
+                      (p15-s23-c6c10-recheck-application-owners!
+                       path (get-in primary [:source-policy-receipt :owner-sources]))
+                      (p15-s23-application-recheck-c11! path (get-in primary [:compiler-bindings :c11]))
+                      (assoc product :artifact-id
+                             (p15-s23-c6c10-canonical-digest
+                              path {:domain :uniform/compiler-application-v1 :artifact product}))))))]
+        (defn p15-s23-current-source-to-verified-mir
+          "Build each configuration from source under C11 authority.
+           No accepted artifact, report, binding, plan or token is a caller input."
+          ([source-path]
+           (reader-conditionals/with-fresh-receipts #(build! source-path nil true)))
+          ([source-path policy]
+           (if (and (string? source-path) (target-policy-plain-policy-map? policy)
+                    (keyword? (:target policy)))
+             (reader-conditionals/with-request source-path (:target policy)
+               (fn [] (reader-conditionals/with-fresh-receipts
+                        #(build! source-path policy false))))
+             (build! source-path policy false))))))
+
+    (let [construct-source p15-s23-current-source-to-verified-mir]
+      (defn- p15-s23-confirm-reader-build!
+        "Bind hosted compilation and execution to the same source and matrix
+         as the checked application. No caller-provided export table can
+         satisfy the portable API check."
+        [path source-text]
+        (when-let [selection (reader-conditionals/receipt-for path source-text)]
+          (reader-application/recheck-owners! path selection)
+          (if-not (:portable? selection)
+            {:reader-selection selection}
+            (let [matrix (reader-application/coverage! path selection)
+                  mode (if (get-in selection [:descriptor :locked?]) :reproducible :local)
+                  product
+                  (binding [*authenticated-source-form-records* nil]
+                    (reader-conditionals/with-build path matrix mode
+                      #(construct-source path)))
+                  replay (:reader-selection product)]
+              (reader-application/check-selection!
+               path selection replay (:source-target product))
+              (when-not (= :passed (get-in product [:portable-api :status]))
+                (diagnostics/fail! "RC-PORTABILITY" "Missing portable API verification."
+                                   {:source-span (source-span/source-span path 0)}))
+              (select-keys product [:reader-selection :portable-api]))))))
 
     (defn p15-s23-authenticate-current-source-mir-handoff!
       "Authenticate an invocation-local source construction handoff.
@@ -501,6 +566,7 @@
                path (get-in product [:source-policy-receipt :owner-sources]))
               (p15-s23-application-recheck-c11!
                path (get-in product [:compiler-bindings :c11]))
+              (reader-application/recheck-owners! path (:reader-selection product))
               candidate)]
         (locking live-application-handoffs
           (.put live-application-handoffs authenticate! authenticate!))

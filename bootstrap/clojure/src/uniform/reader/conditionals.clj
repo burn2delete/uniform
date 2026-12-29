@@ -23,6 +23,15 @@
   (and (or *subject* *request*)
        (= (source-key path) (or *subject* (:path *request*)))))
 
+(defn requested-target-for
+  "Return the target of a scoped backend request or explicit build. This
+   does not depend on a reader receipt or the presence of any dispatch."
+  [path]
+  (when (or *subject* *request*)
+    (let [key (source-key path)]
+      (or (when (= key *subject*) (:target *destination*))
+          (when (= key (:path *request*)) (:target *request*))))))
+
 (defn destination-for
   "A compiler support module read during a cross-build has its own target."
   [path]

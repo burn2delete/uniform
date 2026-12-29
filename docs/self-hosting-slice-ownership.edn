@@ -53,6 +53,7 @@
    "bootstrap/clojure/src/uniform/compiler/application.clj"
    "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
    "bootstrap/clojure/src/uniform/compiler/portability.clj"
+   "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
    "bootstrap/clojure/src/uniform/reader/conditionals.clj"
    "bootstrap/clojure/src/uniform/reader/selectors.clj"
    "bootstrap/clojure/src/uniform/cli/destination.clj"

@@ -142,3 +142,22 @@
                  uses))
           (is (= ["b1" "b3" "b4"]
                  (mapv #(get-in x [:package "core" "nodes" % "data" "binding"]) [1 4 6]))))))))
+
+(deftest shared-selector-graph-rejects-reader-specialization
+  (let [text (str/replace (slurp selector :encoding "UTF-8")
+                          "(if flag left right)" "#?(:js-ts left :default right)")]
+    (with-source text
+      (fn [path]
+        ;; No branch choice is authorized for the one shared M1 graph,
+        ;; including when the caller supplies an explicit JS descriptor.
+        (doseq [target [:js-ts :silicon-i64]]
+          (is (= "RC-TARGET"
+                 (:id (refusal #(application/authorize-source-target path target))))))
+        (is (= "RC-TARGET" (:id (refusal #(application/export-checked-core path)))))
+        (is (= "RC-TARGET"
+               (:id (refusal
+                     #(application/with-destinations
+                       path [{:schema-version 1 :registry "uniform.platforms/1"
+                              :target :js-ts :platforms {:js-ts nil :node "20"}
+                              :locked? true}]
+                       (fn [] (application/export-checked-core path)))))))))))

@@ -14,6 +14,17 @@
 (def ^:private commands
   #{"compile" "check" "run" "run-compiled" "inspect" "fmt" "read"})
 
+(def ^:private ^:dynamic *locked-compile-arguments* nil)
+
+(defn reported-compile-command
+  "Preserve a command's explicit destination file in the execution record.
+   Compilation uses the frozen descriptors, never this presentation string."
+  [[launcher command source :as fallback]]
+  (if (and *locked-compile-arguments*
+           (= [command source] (subvec *locked-compile-arguments* 0 2)))
+    (into [launcher] *locked-compile-arguments*)
+    fallback))
+
 (defn split-options!
   "Remove only a complete --destination path pair. Preserve existing option
    validation and argument ordering for the underlying command."
@@ -102,9 +113,10 @@
              (when (and requested (not= target requested))
                (refuse! "RC-TARGET" "Command and locked destination must request the same target."
                         {:requested-target requested :destination target :path path}))
-             (dispatch (if (and (= "compile" command) (nil? flag))
-                         (conj arguments "--target" (name target))
-                         arguments))))))
+             (binding [*locked-compile-arguments* (when (= "compile" command) (vec input))]
+               (dispatch (if (and (= "compile" command) (nil? flag))
+                           (conj arguments "--target" (name target))
+                           arguments)))))))
 
       (and (commands command) (string? source))
       ((requiring-resolve 'uniform.reader.conditionals/with-request)

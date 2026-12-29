@@ -6,6 +6,9 @@
       (:release-artifact-candidate
        (p18-t03-write-self-hosted-release-artifacts!))))
 
+(defn- p18-t04-reported-compile-command [arguments]
+  ((requiring-resolve 'uniform.cli.destination/reported-compile-command) arguments))
+
 (defn p18-t04-executable-script
   [record stdout]
   (str "#!/usr/bin/env bash\n"
@@ -18,7 +21,7 @@
        "# final-seedless-release: false\n"
        "printf '%s' " (p18-shell-single-quote stdout) "\n"))
 
-(defn p18-t04-compile-executable-file!
+(defn- p18-t04-compile-executable-file*
   [source-path output-path]
   (when-not (p18-t04-output-path-allowed? output-path)
     (p18-t04-fail! "P18T04002"
@@ -61,8 +64,8 @@
               :runtime-path-id (:runtime-path-id release-candidate)
               :release-compiler-id (:release-compiler-id release-candidate)
               :command-boundary
-              {:compile-command ["bin/uniform" "compile" source-path "-o"
-                                 output-path]
+              {:compile-command (p18-t04-reported-compile-command
+                                 ["bin/uniform" "compile" source-path "-o" output-path])
                :run-command [output-path]
                :public-command "bin/uniform"
                :bootstrap-recovery-command "bin/uniform-bootstrap"
@@ -78,6 +81,7 @@
               :seedless-release? false
               :final-release-boundary? false
               :diagnostics []}
+        base (merge base (select-keys compiled-plan [:reader-selection :portable-api]))
         script (p18-t04-executable-script base stdout)
         _ (spit output-path script)
         _ (.setExecutable output-file true false)
@@ -88,6 +92,11 @@
                         :artifact-id (c4-artifact-id artifact-base))]
     (p18-t02-write-edn! sidecar-path artifact)
     artifact))
+
+(defn p18-t04-compile-executable-file!
+  [source-path output-path]
+  (reader-conditionals/with-request source-path :jvm
+    #(p18-t04-compile-executable-file* source-path output-path)))
 
 (defn p18-t04-compile-c-target-file!
   "Compile the current source unit through the real C backend boundary.
@@ -157,12 +166,10 @@
                       (assoc :lowering-mode lowering-mode)))]
       (assoc artifact
              :command-boundary
-             {:compile-command (cond-> ["uniform" "compile" source-path
-                                        "--target" (name target)]
-                                 lowering-mode
-                                 (into ["--lowering" (name lowering-mode)])
-                                 true
-                                 (into ["-o" output-path]))
+             {:compile-command (p18-t04-reported-compile-command
+                                (cond-> ["uniform" "compile" source-path "--target" (name target)]
+                                  lowering-mode (into ["--lowering" (name lowering-mode)])
+                                  true (into ["-o" output-path])))
               :run-command [output-path]
               :public-command "uniform"
               :bootstrap-hosted? true

@@ -69,3 +69,14 @@
     (is (= "RC-TARGET"
            (failure #(destination/with-options! ["run" example "--destination" node] identity))))
     (is (nil? (reader/destination)))))
+
+(deftest explicit-command-can-reproduce-the-same-configuration
+  (let [args ["compile" example "--destination" node "-o" "target/codec"]
+        inferred ["uniform" "compile" example "--target" "js-ts" "-o" "target/codec"]
+        other ["uniform" "compile" "different.uform" "-o" "target/other"]]
+    (destination/with-options! args
+      (fn [forwarded]
+        (is (= (conj (vec (remove #{"--destination" node} args)) "--target" "js-ts") forwarded))
+        (is (= (into ["uniform"] args) (destination/reported-compile-command inferred)))
+        (is (= other (destination/reported-compile-command other)))))
+    (is (= inferred (destination/reported-compile-command inferred)))))
