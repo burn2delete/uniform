@@ -51,7 +51,9 @@
         macro-entry (operations/operation ops :macro-namespace-entry registry/namespace-entry)
         build-record (operations/operation ops :macro-build-effect-record registry/build-effect-record)
         macro-entries (mapv macro-entry macro-definitions)
-        occurrence-stream (collection/occurrence-stream expanded-syntax trace-records
+        ;; Diagnostic trace hooks can replace records. Only the engine's own
+        ;; expansion records bind the ordered stream to its actual ancestry.
+        occurrence-stream (collection/occurrence-stream expanded-syntax expansion-records
                                                          module source-text macro-registry)
         body-forms (with-meta body-forms
                      (assoc (meta body-forms) collection/occurrence-stream-key occurrence-stream))]

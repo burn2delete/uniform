@@ -165,7 +165,7 @@
           (with-meta expanded (merge (meta expanded) inherited-meta))
           expanded)))))
 
-(defn- trace-record-with-digests [module macro syntax generated-origin depth digests expansion-id]
+(defn- trace-record-with-digests [macro syntax generated-origin depth digests expansion-id]
   {:expansion-id expansion-id
    :parent-expansion-id (peek (:expansion-path syntax))
    :macro (:identity macro) :macro-version (:version macro)
@@ -182,11 +182,11 @@
    :hygiene-policy (:hygiene-policy macro) :hygiene-marks (:hygiene syntax)
    :metadata (:metadata syntax) :diagnostics []})
 
-(defn trace-record [module macro syntax input output generated-origin depth ops]
+(defn trace-record [_module macro syntax input output generated-origin depth ops]
   (let [expansion-id (collection/expansion-id (peek (:expansion-path syntax))
                                               (:syntax-id syntax) (:identity macro)
                                               (:version macro))]
-    (trace-record-with-digests module macro syntax generated-origin depth
+    (trace-record-with-digests macro syntax generated-origin depth
                                (expansion-digests-for-context input output ops)
                                expansion-id)))
 
@@ -250,7 +250,7 @@
                                      (canonical-expansion-digests input output)
                                      (expansion-digests-for-context input output ops)))
                             canonical-record (trace-record-with-digests
-                                              module macro syntax origin depth ds expansion-id)
+                                              macro syntax origin depth ds expansion-id)
                             custom-record (when trace-record-op
                                             (trace-record-op module macro syntax input output
                                                              origin depth))]

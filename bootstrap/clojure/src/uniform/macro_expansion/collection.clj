@@ -9,7 +9,7 @@
 (def node-id-key :uniform.macro-expansion/node-id)
 (def collection-duplicate-diagnostic-extension
   {:id "C4-COLLECTION-DUPLICATE"
-   :extension :uniform.macro-expansion/ordered-collection-diagnostic/v0.1
+   :extension :uniform.macro-expansion/ordered-collection-diagnostic-v0.1
    :owner 'uniform.macro-expansion.collection
    :phase :post-expansion-ordered-collection-validation
    :legacy-c4-catalog-change? false

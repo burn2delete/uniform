@@ -283,6 +283,21 @@
     (is (re-find #"^sha256:" (:input-hash origin)))
     (is (re-find #"^sha256:" (:output-hash origin)))))
 
+(deftest diagnostic-trace-override-cannot-redirect-ordered-expansions
+  (let [module {:module 'example.core :profile :hosted :target :jvm
+                :effects #{} :capabilities #{} :safety :safe :metadata {}}
+        records [(syntax "ns" '(ns example.core) 0)
+                 (syntax "macro" '(defmacro twice [x]
+                                    (syntax-quote (+ (unquote x) (unquote x)))) 1)
+                 (syntax "call" '(twice 4) 2)]
+        artifact #(macro-artifact/from-records "macro.uform" "" records module records {} %)
+        expected (:ordered-occurrence-stream (artifact {}))
+        forged {:expansion-id :wrong :output-node-ids [:wrong]}
+        changed (artifact {:expansion-trace-record (constantly forged)})]
+    (is (= [forged] (:macro-expansion-trace changed)))
+    (is (seq (get-in expected [:expansions 0 :output-node-ids])))
+    (is (= expected (:ordered-occurrence-stream changed)))))
+
 (deftest empty-custom-origin-hook-still-rejects-provenance
   (let [module {:module 'example.core
                 :profile :hosted

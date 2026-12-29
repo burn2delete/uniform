@@ -225,7 +225,7 @@
       (fixed-parameter? macro form)
       (unquote-form form)
 
-      (and (or (map? form) (set? form)))
+      (or (map? form) (set? form))
       (normalize-collection-constructor macro form ops)
 
       :else

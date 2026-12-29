@@ -118,6 +118,10 @@
 ;; this exact host-reader contract out of ordinary invocation products.
 (def ^:dynamic ^:private *h6-seed-data-input* nil)
 
+;; Keep the seed dependency at this compatibility seam, before the first
+;; ordered reader use. The stage never loads the orchestrator.
+(clojure.core/require 'uniform.reader)
+
 (declare c2-reader-products-clojure-oracle
          reader-project-context-for-source
          standard-reader-options)
@@ -246,10 +250,6 @@
 (declare l1-source-unit-artifacts
          reader-project-context-for-source
          standard-reader-options)
-
-;; Keep the seed dependency at this compatibility seam, outside active reader
-;; adapter work in bootstrap.clj. The stage never loads the orchestrator.
-(clojure.core/require 'uniform.reader)
 
 (defn read-source-artifact
   ([source-path source-text]
