@@ -1,0 +1,301 @@
+(ns uniform.reader.conditionals
+  "Seed transport between the complete C2 occurrence graph and the Uniform
+   selector and projection owners. The source bytes are never rewritten."
+  (:require [uniform.diagnostics :as diagnostics]
+            [uniform.digest :as digest]
+            [uniform.reader :as reader]))
+
+(def ^:private ^:dynamic *destination* nil)
+(def ^:private ^:dynamic *subject* nil)
+(def ^:private ^:dynamic *matrix* [])
+(def ^:private ^:dynamic *receipt-index* nil)
+(def ^:private ^:dynamic *request* nil)
+
+(defn destination [] *destination*)
+(defn destinations [] *matrix*)
+
+(defn- source-key [path]
+  (when (string? path)
+    (try (.getCanonicalPath (java.io.File. ^String path))
+         (catch java.io.IOException _ nil))))
+
+(defn current-request? [path]
+  (and (or *subject* *request*)
+       (= (source-key path) (or *subject* (:path *request*)))))
+
+(defn destination-for
+  "A compiler support module read during a cross-build has its own target."
+  [path]
+  (cond
+    *destination* (when (or (nil? *subject*) (= (source-key path) *subject*))
+                    *destination*)
+    (and *request* *receipt-index* (= (source-key path) (:path *request*)))
+    (get-in @*receipt-index* [(:path *request*) :descriptor])))
+
+(defn with-request
+  "Scope a local command to its input. Defer inference until the reader sees
+   an actual dispatch, so ordinary inputs keep their original policy route."
+  [path target thunk]
+  (if-let [key (source-key path)]
+    (binding [*request* {:path key :target (or target (when (= key (:path *request*))
+                                                        (:target *request*)))}
+              *receipt-index* (or *receipt-index* (atom {}))]
+      (thunk))
+    (thunk)))
+
+;; The plan builder reads its R1 source through the same reader. Load the
+;; stage2 bridge only on the R2 path, after the seed is initialized.
+(defn- registry []
+  (binding [*destination* nil] ((requiring-resolve 'uniform.reader.selectors/registry))))
+(defn identities []
+  (binding [*destination* nil] ((requiring-resolve 'uniform.reader.selectors/identities))))
+(defn- select! [function args]
+  (binding [*destination* nil]
+    ((requiring-resolve 'uniform.reader.selectors/invoke!) function args)))
+(defn- project! [function args]
+  (binding [*destination* nil]
+    ((requiring-resolve 'uniform.reader.selectors/project!) function args)))
+
+(defn- require-accepted! [result span facts]
+  (when-not (= :accepted (:status result))
+    (diagnostics/fail! (or (:id result) "RC-DESCRIPTOR")
+                       (or (:message result) "Invalid reader conditional")
+                       {:source-span span :stage :read-source
+                        :facts (merge facts (dissoc result :status :message :id))}))
+  result)
+
+(defn validate-destination!
+  "Return a canonical destination. Reproducible builds cannot infer fields."
+  [descriptor mode]
+  (:descriptor
+   (require-accepted!
+    (select! 'rc-descriptor-validate [descriptor (registry) mode])
+    nil {:descriptor descriptor :mode mode})))
+
+(defn with-destination
+  "Run under one validated destination and restore the prior target on exit."
+  [descriptor thunk]
+  (binding [*destination* (validate-destination! descriptor :local)
+            *subject* nil *matrix* [] *request* nil
+            *receipt-index* (or *receipt-index* (atom {}))]
+    (thunk)))
+
+(defn with-build
+  "The first descriptor is the requested product. The remaining descriptors
+   are independently checked configurations of the same source."
+  [source-path descriptors mode thunk]
+  (when-not (and (source-key source-path) (vector? descriptors) (seq descriptors))
+    (diagnostics/fail! "RC-DESCRIPTOR" "Supply a nonempty vector of destinations." {}))
+  (let [matrix (mapv #(validate-destination! % mode) descriptors)]
+    (when-not (= (count matrix) (count (set matrix)))
+      (diagnostics/fail! "RC-DESCRIPTOR" "Duplicate normalized build destination." {}))
+    (binding [*destination* (first matrix) *matrix* matrix *subject* (source-key source-path)
+              *request* nil *receipt-index* (atom {})]
+      (thunk))))
+
+(defn local-destination
+  "Only the local JVM inherits machine facts. For a JS request the current
+   checked producer targets Node 20 and does not assume a destination OS."
+  [target]
+  (let [os (System/getProperty "os.name")
+        system (cond (= os "Mac OS X") :macos
+                     (= os "Linux") :linux
+                     (.startsWith os "Windows") :windows)
+        arch (case (System/getProperty "os.arch")
+               ("aarch64" "arm64") :arm64
+               ("amd64" "x86_64") :x86-64
+               nil)]
+    {:schema-version 1 :registry "uniform.platforms/1" :locked? false
+     :target target
+     :platforms
+     (case target
+       :jvm (cond-> {:jvm (re-find #"^[0-9]+(?:\.[0-9]+)*"
+                                   (System/getProperty "java.version"))}
+              system (assoc system (re-find #"^[0-9]+(?:\.[0-9]+)*"
+                                            (System/getProperty "os.version")))
+              arch (assoc arch nil))
+       :js-ts {:js-ts nil :node "20"}
+       {target nil})}))
+
+(defn with-receipts [thunk]
+  (if *receipt-index* (thunk)
+    (binding [*receipt-index* (atom {})] (thunk))))
+
+(defn with-fresh-receipts [thunk]
+  (binding [*receipt-index* (atom {})] (thunk)))
+
+(defn selection-key [receipt]
+  (-> (select-keys receipt [:source-hash :descriptor :owner-identities :declared-targets
+                            :portable? :selected-occurrences :decisions])
+      (update :decisions #(mapv (fn [choice] (dissoc choice :span)) %))))
+
+(defn record-selection!
+  "Remember the full authenticated C2 receipt when the later seed plan reads
+   the same source again. Never carry it to a different snapshot or target."
+  [path receipt]
+  (when *receipt-index*
+    (swap! *receipt-index* update (source-key path)
+           (fn [previous]
+             (if (and (:identity previous) (nil? (:identity receipt))
+                      (= (selection-key receipt) (selection-key previous)))
+               previous
+               receipt))))
+  receipt)
+
+(defn receipt-for [path text]
+  (when *receipt-index*
+    (let [receipt (get @*receipt-index* (source-key path))]
+      (when (and receipt (= (:source-hash receipt) (str "sha256:" (digest/sha256-hex text))))
+        receipt))))
+
+(def ^:private dispatch-kinds #{:reader-conditional :reader-splice})
+
+(defn- occurrence-graph [form-tree]
+  (into {}
+        (map (fn [{:keys [form-id children kind abbrev value]}]
+               [form-id {:kind kind :children children :abbrev abbrev
+                         :scalar (when (#{:keyword :symbol} kind) value)}]))
+        form-tree))
+
+(defn- selector-datum [nodes id]
+  ;; A quoted value, metadata wrapper or tag may have a keyword as its host
+  ;; value. Only literal occurrences belong to the selector grammar.
+  (let [{:keys [kind value span children]} (nodes id)]
+    (case kind
+      :vector (mapv #(selector-datum nodes %) children)
+      (:symbol :keyword) value
+      (diagnostics/fail! "RC-SELECTOR" "Use a literal platform selector."
+                         {:source-span span :stage :read-source :form-id id}))))
+
+(defn- branches! [nodes {:keys [kind children span form-id]}]
+  (let [args (nodes (first children))
+        ids (:children args)]
+    (when-not (and (= 1 (count children)) (= :list (:kind args))
+                   (seq ids) (even? (count ids)))
+      (diagnostics/fail! "RC-PAIRS" "Expected a nonempty list of selector and form pairs."
+                         {:source-span span :stage :read-source :form-id form-id}))
+    (mapv (fn [[selector body]]
+            (when (and (= kind :reader-splice)
+                       (not (#{:list :vector} (:kind (nodes body)))))
+              (diagnostics/fail! "RC-SPLICE" "Each splice body must be a list or a vector."
+                                 {:source-span (:span (nodes body)) :stage :read-source
+                                  :form-id body}))
+            {:selector (selector-datum nodes selector)
+             :span (:span (nodes selector))})
+          (partition 2 ids))))
+
+(defn- branch-result! [result branches span descriptor]
+  (let [branch (get branches (:index result))]
+    (require-accepted! result
+                       (or (:span branch) span)
+                       (cond-> {:descriptor descriptor :conditional-span span}
+                         branch (assoc :selector (:selector branch))))))
+
+(defn- select-occurrences! [products dispatch]
+  (let [tree (:form-tree products)
+        nodes (into {} (map (juxt :form-id identity)) tree)
+        graph (occurrence-graph tree)
+        roots (:root-form-ids products)
+        pairs (mapv (fn [node] [(:form-id node) (branches! nodes node)]) dispatch)
+        authority (project! 'rc-authority [graph roots (or (:target *destination*)
+                                                          (:target *request*))])
+        _ (require-accepted! authority (or (:span (nodes (:form-id authority)))
+                                           (:span (nodes (first roots))))
+                             {:descriptor *destination*})
+        platforms (registry)
+        _ (doseq [target (sort-by str (:targets authority))]
+            (when-not (contains? (:backends platforms) target)
+              (diagnostics/fail!
+               (if (contains? (:platforms platforms) target) "RC-UNSUPPORTED" "RC-UNKNOWN")
+               "Declare only registered targets with reader support."
+               {:stage :read-source :source-span (:span (nodes (first roots)))
+                :facts {:target target :declared-targets (:targets authority)}})))
+        descriptor (or *destination* (validate-destination!
+                                      (local-destination (:target authority)) :local))
+        _ (doseq [[id branches] pairs]
+            (branch-result! (select! 'rc-validate-branches [branches descriptor platforms])
+                            branches (:span (nodes id)) descriptor))
+        ;; These are pure decision results, never branch payloads. Only an
+        ;; occurrence reached by the Uniform walk can demand a decision or
+        ;; propagate a missing-version or no-match diagnostic.
+        choices (into {} (map (fn [[id branches]]
+                                [id (select! 'rc-select-branches [branches descriptor platforms])]))
+                      pairs)
+        result (project! 'rc-project [graph roots choices])
+        bad-id (:form-id result)]
+    (when-not (= :accepted (:status result))
+      (branch-result! result (get (into {} pairs) bad-id)
+                      (:span (nodes bad-id)) descriptor))
+    (assoc result :descriptor descriptor :declared-targets (:targets authority)
+                  :portable? (true? (:portable? authority))
+                  :nodes nodes)))
+
+(defn- selected-tree [{:keys [edges selected-occurrences nodes]}]
+  (let [parents (reduce-kv
+                 (fn [m parent children]
+                   (reduce #(assoc %1 %2 parent) m children))
+                 {} (dissoc edges :root))
+        ;; Reverse preorder supplies each child's selected value before
+        ;; its parent. A child keeps its original source ID after a splice.
+        rebuilt
+        (reduce (fn [m id]
+                  (let [node (nodes id)
+                        children (edges id)
+                        changed? (or (not= children (:children node))
+                                     (some #(not (identical? (nodes %) (m %))) children))
+                        selected (if changed?
+                                   (reader/project-selected-node node children m)
+                                   node)]
+                    (assoc m id (if (= (:parent-form-id selected) (parents id))
+                                  selected
+                                  (assoc selected :parent-form-id (parents id))))))
+                {} (rseq selected-occurrences))
+        roots (:root edges)
+        records (mapv (fn [i id]
+                        (let [{:keys [kind value span]} (rebuilt id)]
+                          {:form-id id :parent-form-id nil :kind kind :form value
+                           :span (assoc span :form-index i)}))
+                      (range) roots)]
+    {:form-tree (mapv rebuilt selected-occurrences)
+     :root-form-ids roots :parsed-records records :parsed-values (mapv :form records)}))
+
+(defn select-products!
+  "Produce the ordinary C2 shape over selected occurrences. Retain the
+   lossless product for authentication, tooling and source diagnostics."
+  [source-path source-text products]
+  (if-not (.contains ^String source-text "#?") products
+    (let [dispatch (filterv #(dispatch-kinds (:kind %)) (:form-tree products))]
+      (if (empty? dispatch) products
+        (let [owners (identities)
+              {:keys [descriptor selected-occurrences decisions nodes declared-targets]
+               :as selection} (binding [*destination* (destination-for source-path)
+                                        *request* (when (and *request*
+                                                              (= (source-key source-path)
+                                                                 (:path *request*)))
+                                                    *request*)]
+                                (select-occurrences! products dispatch))
+              selected (selected-tree selection)
+              receipt {:reader-revision :r2 :registry-revision (:registry descriptor)
+                       :owner-identities owners :descriptor descriptor
+                       :declared-targets declared-targets
+                       :portable? (:portable? selection)
+                       :source-hash (str "sha256:" (digest/sha256-hex source-text))
+                       :selected-occurrences selected-occurrences
+                       :decisions (mapv #(assoc % :span (:span (nodes (:form-id %)))
+                                                 :inserted (into [] (:inserted %)))
+                                        decisions)}]
+          (when-not (= owners (identities))
+            (diagnostics/fail! "RC-DESCRIPTOR" "Reader owners changed during selection."
+                               {:source-span (:span (first dispatch))}))
+          (record-selection! source-path receipt)
+          (assoc (merge products selected)
+                 :reader-selection receipt :unselected-products products))))))
+
+(defn read-views!
+  "Tooling entrypoint for an immutable, already decoded source snapshot.
+   No compiler artifact or authority can be supplied through this entrypoint."
+  [source-path source-text]
+  (let [read! (requiring-resolve 'uniform.bootstrap/c2-reader-products-clojure-oracle)
+        options @(requiring-resolve 'uniform.bootstrap/standard-reader-options)]
+    (reader/with-stage0-host-numeric-literals
+      #(read! source-path source-text options))))

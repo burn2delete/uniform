@@ -1,7 +1,7 @@
 (ns uniform.compiler.reader-projection
   (:profile :meta)
   (:target :jvm)
-  (:exports [rc-authority rc-project])
+  (:exports [rc-authority rc-project rc-compare-apis])
   (:effects #{})
   (:capabilities #{})
   (:safety :safe))
@@ -17,9 +17,15 @@
 (defn rc-scalar [nodes id]
   (get (get nodes id) :scalar))
 
+(defn rc-operator [nodes id]
+  (loop [ref id]
+    (if (= :metadata-wrapper (rc-kind nodes ref))
+      (recur (second (rc-kids nodes ref)))
+      (rc-scalar nodes ref))))
+
 (defn rc-head [nodes id]
   (if (= :list (rc-kind nodes id))
-    (rc-scalar nodes (first (rc-kids nodes id)))
+    (rc-operator nodes (first (rc-kids nodes id)))
     nil))
 
 (defn rc-dispatch? [kind]
@@ -65,10 +71,12 @@
     (if (= [] stack) false
       (let [n (- (count stack) 1) ref (get stack n)
             tail (subvec stack 0 n) key (rc-scalar nodes ref)]
-        (if (rc-dispatch? (rc-kind nodes ref))
-          (recur (rc-push-reverse tail (rc-alternatives nodes ref)))
-          (if (if header? (rc-protected? key) (= 'ns key))
-            true (recur tail)))))))
+        (if (= :metadata-wrapper (rc-kind nodes ref))
+          (recur (conj tail (second (rc-kids nodes ref))))
+          (if (rc-dispatch? (rc-kind nodes ref))
+            (recur (rc-push-reverse tail (rc-alternatives nodes ref)))
+            (if (if header? (rc-protected? key) (= 'ns key))
+              true (recur tail))))))))
 
 (defn rc-hidden-authority [nodes roots header?]
   (loop [stack (rc-push-reverse [] roots)]
@@ -125,7 +133,9 @@
   (let [fields (rc-kids nodes ns-id)]
     (if (= :symbol (rc-kind nodes (get fields 1)))
       (loop [i 2 declaration nil targets #{}]
-        (if (>= i (count fields)) (rc-check-target declaration targets requested)
+        (if (>= i (count fields))
+          (assoc (rc-check-target declaration targets requested)
+                 :portable? (= :targets (rc-head nodes declaration)))
           (let [clause (get fields i) key (rc-head nodes clause)
                 illegal (if (rc-protected? key)
                           (rc-first-dispatch nodes clause)
@@ -161,7 +171,7 @@
       (if quoted true
         (if (= i 0) false
           (if (contains? (set ['if 'quote 'var 'set! 'throw 'def 'syntax-quote]) head) false
-            (if (= 'defn head) (> i 2)
+            (if (contains? (set ['defn 'defmacro]) head) (> i 2)
               (if (contains? (set ['let 'loop 'fn 'ns]) head) (> i 1)
                 (if (contains? #{:effects :exports :doc :metadata} head) false true))))))
       false)))
@@ -174,8 +184,21 @@
                            (if (= kind :abbreviation) (= head :quote)
                              (if (= 'quote head) (> i 0) false)))]
         (recur (conj out {:id (get children i) :parent parent
+                          :operator-slot (if quoted nil
+                                           (if (= :list kind)
+                                             (if (= nil head) i nil) nil))
                           :many (rc-many? kind head i quoted)
                           :quoted child-quoted}) i)))))
+
+; A conditional in operator position can select a fixed-arity special form
+; or quote. Its following operands must see that selected operator.
+(defn rc-adjust-operand [nodes edges item]
+  (let [i (get item :operator-slot)]
+    (if (= nil i) item
+      (if (= 0 i) item
+        (let [head (rc-operator nodes (first (get edges (get item :parent))))]
+          (assoc (assoc item :many (rc-many? :list head i false))
+                 :quoted (= 'quote head)))))))
 
 (defn rc-check-container [nodes edges id quoted]
   (let [children (get edges id) kind (rc-kind nodes id)]
@@ -184,7 +207,7 @@
         (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
       (if quoted nil
         (if (= :list kind)
-          (let [head (rc-scalar nodes (first children)) bindings (get children 1)]
+          (let [head (rc-operator nodes (first children)) bindings (get children 1)]
             (if (if (= head 'let) true (= head 'loop))
               (if (= :vector (rc-kind nodes bindings))
                 (if (even? (count (get edges bindings))) nil
@@ -230,7 +253,8 @@
          edges {:root []} order [] decisions []]
     (if (= [] stack)
       {:status :accepted :edges edges :selected-occurrences order :decisions decisions}
-      (let [n (- (count stack) 1) item (get stack n) tail (subvec stack 0 n)
+      (let [n (- (count stack) 1) item (rc-adjust-operand nodes edges (get stack n))
+            tail (subvec stack 0 n)
             id (get item :id) parent (get item :parent) quoted (get item :quoted)
             kind (rc-kind nodes id)]
         (if (contains? item :finish)
@@ -252,3 +276,82 @@
                     updated (assoc edges parent (conj (get edges parent) id))]
                 (recur (rc-push-children next children id kind head quoted)
                   (assoc updated id []) (conj order id) decisions)))))))))
+
+(defn rc-api-keyword-set? [value]
+  (if (set? value)
+    (loop [remaining (vec value)]
+      (if (= 0 (count remaining)) true
+        (if (keyword? (first remaining))
+          (recur (vec (rest remaining))) false)))
+    false))
+
+(defn rc-api-signature-valid? [signature]
+  (if (map? signature)
+    (let [name (get signature :name)
+          parameter-types (get signature :parameter-types)
+          result-type (get signature :result-type)
+          arity (get signature :arity)]
+      (if (symbol? name)
+        (if (vector? parameter-types)
+          (if (contains? signature :result-type)
+            (if (= nil result-type) false
+              (if (integer? arity)
+                (if (= arity (count parameter-types))
+                  (if (rc-api-keyword-set? (get signature :latent-effects))
+                    (if (rc-api-keyword-set? (get signature :throws))
+                      (rc-api-keyword-set? (get signature :capabilities)) false)
+                    false)
+                  false)
+                false))
+            false)
+          false)
+        false))
+    false))
+
+(defn rc-api-signatures-valid? [exports]
+  (loop [i 0 names #{}]
+    (if (= i (count exports)) true
+      (let [signature (get exports i) name (get signature :name)]
+        (if (rc-api-signature-valid? signature)
+          (if (contains? names name) false
+            (recur (+ i 1) (conj names name)))
+          false)))))
+
+(defn rc-api-valid? [application targets]
+  (if (map? application)
+    (let [target (get application :target)
+          exports (get application :exports)]
+      (if (keyword? target)
+        (if (contains? targets target) false
+          (if (vector? exports)
+            (rc-api-signatures-valid? exports) false))
+        false))
+    false))
+
+(defn rc-compare-apis [target-apis]
+  (if (vector? target-apis)
+    (if (> (count target-apis) 0)
+      (loop [i 0 targets #{} reference nil]
+        (if (= i (count target-apis))
+          {:status :accepted :signatures reference}
+          (let [application (get target-apis i)
+                target (get application :target)
+                exports (get application :exports)]
+            (if (rc-api-valid? application targets)
+              (if (= i 0)
+                (recur (+ i 1) (conj targets target) exports)
+                (if (= reference exports)
+                  (recur (+ i 1) (conj targets target) reference)
+                  {:status :rejected :id "RC-PORTABILITY"
+                   :message "Exported names, argument and result types, arities, effects, and capabilities must match across portable targets."
+                   :facts {:target target :reference-signatures reference
+                           :observed-signatures exports}}))
+              {:status :rejected :id "RC-PORTABILITY"
+               :message "Every checked target must have unique named exports with complete typed effect and capability signatures."
+               :facts {:target-index i :target target}}))))
+      {:status :rejected :id "RC-PORTABILITY"
+       :message "Portable API comparison requires checked applications for at least one target."
+       :facts {:observed target-apis}})
+    {:status :rejected :id "RC-PORTABILITY"
+     :message "Portable API comparison requires checked applications for at least one target."
+     :facts {:observed target-apis}}))

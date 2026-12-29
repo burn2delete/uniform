@@ -1,0 +1,150 @@
+(ns uniform.reader.conditionals-test
+  "Exercise Uniform selection through the ordered seed and actual syntax,
+   collection, macro, resolution and evaluation boundaries."
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is testing]]
+            [uniform.bootstrap :as bootstrap]
+            [uniform.reader.conditionals :as rc]))
+
+(def ^:private path "examples/reader-conditionals/version.uform")
+
+(defn- jvm [version]
+  {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+   :platforms {:jvm version :linux nil :arm64 nil} :locked? true})
+
+(def ^:private js
+  {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+   :platforms {:js-ts nil :node "20.10" :linux nil :x86-64 nil} :locked? true})
+
+(defn- read-at [descriptor source]
+  (rc/with-build path [descriptor] :reproducible
+    #(rc/read-views! path source)))
+
+(defn- selected [descriptor source]
+  (:parsed-values (read-at descriptor source)))
+
+(defn- refusal [descriptor source]
+  (try (read-at descriptor source) nil
+       (catch clojure.lang.ExceptionInfo error (ex-data error))))
+
+(def ^:private jvm-dispatch
+  "#?(:jvm/v22 exact [:jvm/v21 _] modern [:jvm/v17 _] compatible :jvm legacy :default portable)")
+
+(deftest requested-version-table
+  (doseq [[version implementation] [["11" 'legacy] ["17" 'compatible]
+                                    ["20" 'compatible] ["21" 'modern]
+                                    ["22.0.0" 'exact] ["23" 'modern]]]
+    (is (= [implementation] (selected (jvm version) jvm-dispatch)) version))
+  (is (= ['portable] (selected js jvm-dispatch)))
+  (is (= ['high] (selected js "#?([:node/v20.9 _] low [:node/v20.10 _] high)")))
+  (is (= ['exact] (selected js "#?([:node/v20.10 _] catch :node/v20.10.0 exact)"))))
+
+(deftest source-position-and-recursive-selection
+  (is (= ['node] (selected js "#?(:node/v18 old :js-ts js [:node/v20 _] node)")))
+  (is (= ['js] (selected js "#?(:js-ts js :node/v18 old [:node/v20 _] node)")))
+  (is (= ['and] (selected js "#?([[:node/v20 _] :linux] and :default other)")))
+  (is (= ['or] (selected js "#?([[:macos :arm64] [:linux :x86-64]] or :default other)")))
+  (is (= ['yes] (selected (jvm nil) "#?(:linux yes :jvm/v1 nope :default other)")))
+  (is (= ['ok] (selected (jvm nil) "#?([[:linux] [:jvm/v99]] ok)")))
+  (is (= ['ok] (selected (jvm nil) "#?([:macos :jvm/v99] no :default ok)")))
+  (is (= ['active] (selected (jvm nil)
+                              "#?(:jvm #?(:linux active) :default #?(:jvm/v22 irrelevant))")))
+  (is (= "RC-MISSING-VERSION" (:id (refusal (jvm nil) "#?(:jvm fallback :jvm/v22 exact)"))))
+  (is (= "RC-MISSING-VERSION" (:id (refusal (jvm nil) "#?([:linux :jvm/v22] exact :default fallback)")))))
+
+(deftest preserve-both-views-and-original-locations
+  (let [input "; λ🙂\r\n[0 #?@(:jvm [1 2] :js-ts [3]) #?(:linux :yes :default unbound)]"
+        product (read-at (jvm "22") input)
+        raw (:unselected-products product)
+        receipt (:reader-selection product)
+        by-id (into {} (map (juxt :form-id identity) (:form-tree raw)))
+        [splice choice] (:decisions receipt)]
+    (is (= [[0 1 2 :yes]] (:parsed-values product)))
+    (is (= 2 (count (:inserted splice))))
+    (is (= [:yes] (mapv (comp :value by-id) (:inserted choice))))
+    (is (= 2 (get-in splice [:span :start :line])))
+    (is (= 4 (get-in splice [:span :start :column])))
+    (is (= 1 (count (filter #(= 'unbound (:value %)) (:form-tree raw)))))
+    (is (not-any? #(= 'unbound (:value %)) (:form-tree product)))
+    (is (= (:selected-occurrences receipt) (mapv :form-id (:form-tree product))))
+    (doseq [node (:form-tree product)]
+      (is (= (:span node) (:span (by-id (:form-id node))))))))
+
+(deftest projection-obeys-context-and-container-rules
+  (let [read-jvm #(selected (jvm "21") %)]
+    (is (= '[(def a 1) (def b 2)] (read-jvm "#?@(:jvm [(def a 1) (def b 2)])")))
+    (is (= [] (read-jvm "#?@(:jvm [])")))
+    (is (= '[(f a 1 2 z)] (read-jvm "(f a #?@(:jvm (1 2)) z)")))
+    (is (= '[(let [x 1 y 2] y)] (read-jvm "(let [x 1 #?@(:jvm [y 2])] y)")))
+    (is (= [{:a 1 :b 2}] (read-jvm "{:a 1 #?@(:jvm [:b 2])}")))
+    (is (= [#{:a :b}] (read-jvm "#{#?@(:jvm [:a :b])}")))
+    (is (= '[(quote [x y])] (read-jvm "'[#?(:jvm x) #?@(:jvm [y])]")))
+    (is (= '[(quote (let [odd]))] (read-jvm "'(let [#?@(:jvm [odd])])")))
+    (is (= '[(quote (let [odd]))]
+           (read-jvm "(#?(:jvm quote :default f) (let [#?@(:jvm [odd])]))")))
+    (is (= '[(quote x)] (read-jvm "'#?(:jvm x :default other)")))
+    (is (= "[#?@(:jvm [1])] ; #?()" (first (read-jvm "\"[#?@(:jvm [1])] ; #?()\""))))
+    (is (nil? (:reader-selection (read-at (jvm "21") "; #?(:jvm x)\n42"))))))
+
+(deftest validate-the-whole-source-before-matching
+  (doseq [[form id]
+          [["#?()" "RC-PAIRS"]
+           ["#?(:jvm)" "RC-PAIRS"]
+           ["#?(:default :x :jvm :y)" "RC-DEFAULT"]
+           ["#?(:jvm 1 :jvm 2)" "RC-DUPLICATE"]
+           ["#?(:jvm/v020.10 1 :jvm/v20.10.0 2)" "RC-DUPLICATE"]
+           ["#?([:jvm/v20.10 _] 1 [:jvm/v20.10.0 _] 2)" "RC-DUPLICATE"]
+           ["#?(:jvm 1 :default #?(:flag 2))" "RC-UNKNOWN"]
+           ["#?(:jvm 1 :wasm 2)" "RC-UNSUPPORTED"]
+           ["#?((not :jvm) 1 :default 2)" "RC-SELECTOR"]
+           ["#?([:linux [:jvm]] 1)" "RC-SELECTOR"]
+           ["#?(:jvm :ok :default #?((eval x) nope))" "RC-SELECTOR"]
+           ["#?@(:jvm [1] :default nope)" "RC-SPLICE"]
+           ["#?@(:js-ts [])" "RC-NO-MATCH"]
+           ["#?(:js-ts :js)" "RC-NO-MATCH"]
+           ["'#?@(:jvm [1])" "RC-POSITION"]
+           ["(if flag #?@(:jvm [1]) 2)" "RC-POSITION"]
+           ["(#?(:jvm if :default f) #?@(:jvm [true]) 1 2)" "RC-POSITION"]
+           ["(let [#?@(:jvm [x])] x)" "RC-BINDING"]
+           ["{:x 1 #?@(:jvm [:y])}" "RC-MAP"]]]
+    (let [error (refusal (jvm "20") form)]
+      (is (= id (:id error)) form)
+      (is (map? (:source-span error)) form)))
+  (is (some? (refusal (jvm "21") "#?(:jvm valid :default [not-closed)"))))
+
+(deftest authority-cannot-be-introduced-or-changed
+  (doseq [form ["(ns #?(:jvm injected) (:target :jvm))"
+                "(ns example (:target #?(:jvm :jvm)))"
+                "(ns example (:targets #{:jvm #?(:jvm :js-ts)}))"
+                "(ns example (:safety #?(:jvm :safe)))"
+                "(ns example (:capabilities #{#?@(:jvm [:io/stdout])}))"
+                "(ns example #?(:jvm (:requires) :default (:providers [:io/stdout])))"
+                "(ns example #?@(:jvm [] :default [(:target :jvm)]))"
+                "(ns example) #?(:jvm 1 :default (ns hidden))"
+                "(ns example) #?(:jvm 1 :default (^:flag ns hidden))"
+                "(#?(:jvm ns :default f) hidden)"
+                "#?@(:jvm [(ns hidden)])"]]
+    (is (= "RC-AUTHORITY" (:id (refusal (jvm "21") form))) form))
+  (doseq [form ["(ns example (:target :js-ts)) #?(:jvm 1)"
+                "(ns example (:target :jvm) (:targets #{:jvm})) #?(:jvm 1)"
+                "(ns example (:targets #{:jvm :jvm})) #?(:jvm 1)"]]
+    (is (= "RC-TARGET" (:id (refusal (jvm "21") form))) form))
+  (is (= "RC-TARGET" (:id (refusal js
+           "(ns example (:profile :core) (:targets #{:js-ts :silicon-i64})) #?(:js-ts 1)")))))
+
+(deftest names-and-macros-in-inactive-forms-are-unobservable
+  (let [source (str "(ns r2.example (:profile :hosted) (:target :jvm) "
+                    "(:exports [main]) (:effects #{}) (:capabilities #{}) (:safety :safe))\n"
+                    "#?(:js-ts (defmacro never [x] (unsupported x)) :default (defn ok [] 7))\n"
+                    "(defn main [] #?(:jvm (ok) :default (unresolved (never))))")
+        compiled (rc/with-build path [(jvm "21")] :reproducible
+                   #(bootstrap/compile-source path source))
+        syntax (:syntax-object-stream compiled)
+        expanded (mapv :form syntax)
+        symbols (filter symbol? (tree-seq coll? seq compiled))]
+    (is (= :uniform/stage0-hosted-artifact (:kind compiled)))
+    (is (= '[(def ok (fn [] 7)) (def main (fn [] (ok)))] (subvec expanded 1)))
+    (is (not-any? #{'unresolved 'never 'unsupported} symbols))
+    ;; The enclosing form's original text remains available to source tools.
+    (is (some #(and (string? %) (str/includes? % "(unresolved (never))"))
+              (tree-seq coll? seq syntax)))))

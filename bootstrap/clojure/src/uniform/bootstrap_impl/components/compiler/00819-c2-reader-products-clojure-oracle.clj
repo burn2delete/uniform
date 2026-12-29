@@ -1,4 +1,4 @@
-
+(require '[uniform.reader.conditionals :as reader-conditionals])
 
 (defn c2-reader-products-clojure-oracle
   ([source-path source-text reader-options]
@@ -6,16 +6,18 @@
     source-path source-text reader-options
     (reader-project-context-for-source source-path)))
   ([source-path source-text reader-options project-context]
-   (uniform.reader/compatibility-reader-products
-    source-path source-text reader-options project-context
-    {:source-unit-record-var #'c2-source-unit-record
-     :reader-table-var #'stage1-reader-table
-     :token-stream-var #'stage1-reader-token-stream
-     :token-record-var #'c2-token-record
-     :parsed-products-var #'stage1-reader-products-from-token-stream
-     :form-record-var #'c2-form-record
-     :reader-fail-var #'c2-reader-fail!
-     :source-span-var #'source-span})))
+   (reader-conditionals/select-products!
+    source-path source-text
+    (uniform.reader/compatibility-reader-products
+     source-path source-text reader-options project-context
+     {:source-unit-record-var #'c2-source-unit-record
+      :reader-table-var #'stage1-reader-table
+      :token-stream-var #'stage1-reader-token-stream
+      :token-record-var #'c2-token-record
+      :parsed-products-var #'stage1-reader-products-from-token-stream
+      :form-record-var #'c2-form-record
+      :reader-fail-var #'c2-reader-fail!
+      :source-span-var #'source-span}))))
 
 (defn c2-reader-products
   ([source-path source-text reader-options]
