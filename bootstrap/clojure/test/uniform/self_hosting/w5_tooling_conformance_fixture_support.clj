@@ -55,18 +55,10 @@
   (delay
    (compile-plan
     (fixture-path "accepted" "tooling-conformance" ".uform"))))
-(def accepted-qst-plan
-  (delay
-   (compile-plan
-    (fixture-path "accepted" "tooling-conformance" ".qst"))))
 (def rejected-uniform-plan
   (delay
    (compile-plan
     (fixture-path "rejected" "invalid-tooling-conformance" ".uform"))))
-(def rejected-qst-plan
-  (delay
-   (compile-plan
-    (fixture-path "rejected" "invalid-tooling-conformance" ".qst"))))
 
 (defn invoke [plan function arguments]
   (bootstrap/p15-s23-stage2-runtime-execute-function

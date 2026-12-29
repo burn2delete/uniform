@@ -917,7 +917,7 @@
           (is (nil? (:execution private-call))
               "The external entry selection must honor the actual export list"))))))
 
-(deftest scalar-functions-compose-renamed-qst
+(deftest scalar-functions-compose-renamed-uform
   (with-source-file "renamed-functions.uform" composed-source
     (fn [path]
       (let [result (application/current-source-to-verified-mir path add-policy)
