@@ -1300,3 +1300,59 @@
             (record-rejection label data)
             (is (some? data) (str label " is outside this increment"))
             (is (string? (:id data)) (pr-str data))))))))
+
+(deftest source-target-cli-keeps-command-and-reader-error-owners
+  (letfn [(compile-error [path flags]
+            (failure #(cli-dispatch/dispatch!
+                       (fn [operation] (ns-resolve 'uniform.bootstrap operation))
+                       (into ["compile" path] flags))))]
+    ;; A disabled route never opens the input, including a missing source.
+    (is (= "GOV7006"
+           (:id (compile-error "missing-governed.uform"
+                               ["--target" "c" "--lowering" "verified-mir"
+                                "-o" "target/missing-governed-bundle"]))))
+    (with-source-file
+      "malformed.uform" "(ns cli.malformed)\n(defn main [] ["
+      (fn [path]
+        (let [out (str (.getName (.getParentFile (io/file path))) "-malformed-out")]
+          (doseq [[expected flags]
+                  [["L1-DELIMITER" []]
+                   ["L1-DELIMITER" ["--target" "jvm"]]
+                   ["L1-DELIMITER" ["--target" "jvm" "-o" out]]
+                   ["C14-INPUT" ["--target" "c"]]
+                   ["L1-DELIMITER" ["--target" "c" "-o" out]]
+                   ["L1-DELIMITER" ["--target" "c-hosted" "-o" out]]
+                   ["L1-DELIMITER" ["--target" "c11" "-o" out]]
+                   ["P18T04002" ["--target" "js"]]
+                   ["C2-DELIMITER" ["--target" "js" "-o" out]]
+                   ["C2-DELIMITER" ["--target" "js-ts" "-o" out]]
+                   ["P18T04002" ["--target" "c" "--lowering" "verified-mir" "-o" out]]
+                   ["B6-TARGET" ["--target" "js" "--lowering" "verified-mir" "-o" out]]
+                   ["L1-DELIMITER" ["--target" "c" "--lowering" "runtime-derived" "-o" out]]
+                   ["L1-DELIMITER" ["--target" "jvm" "--lowering" "runtime-derived" "-o" out]]]]
+            (let [data (compile-error path flags)]
+              (is (= expected (:id data)) (str flags " " (pr-str data)))))
+          (let [flags ["--target" "js" "--lowering" "runtime-derived" "-o" out]]
+            (with-redefs [bootstrap/js-ts-backend-node-version!
+                          (fn [_] (throw (ex-info "Node unavailable" {:id "B6-TARGET"})))]
+              (is (= "B6-TARGET" (:id (compile-error path flags)))))
+            (with-redefs [bootstrap/js-ts-backend-node-version! (constantly "v20.0.0")]
+              (is (= "L1-DELIMITER" (:id (compile-error path flags))))))
+          (is (not (.exists (io/file out)))))))))
+
+(deftest source-target-runtime-packet-binds-actual-text
+  (with-source-file
+    "choose.uform" (selector-source-with-policy :hosted "(:target :jvm)")
+    (fn [path]
+      (is (nil? (bootstrap/p15-s23-preflight-compile-source-target! path :jvm)))
+      ;; Neither an earlier path preflight nor a legitimate file can authorize
+      ;; caller-supplied text on the pinned or current source packet route.
+      (doseq [[target options text expected]
+              [[:js-ts {} scalar-select-policy-source "U01-DOWNSTREAM-NOT-AVAILABLE"]
+               [:jvm {:current-runtime-development? true}
+                scalar-select-policy-source "U01-TARGET-REQUEST-UNSUPPORTED"]
+               [:c {:current-runtime-development? true}
+                (selector-source-with-policy :hosted "(:target :jvm) (:target :jvm)")
+                "U01-TARGET-DUPLICATE-CLAUSE"]]]
+        (let [data (failure #(bootstrap/stage2-runtime-derived-packet path text target options))]
+          (is (= expected (:id data)) (pr-str data)))))))

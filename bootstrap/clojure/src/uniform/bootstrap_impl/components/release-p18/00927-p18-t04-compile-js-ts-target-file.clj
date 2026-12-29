@@ -1,19 +1,5 @@
 
 
-(defn p18-t04-check-js-lowering!
-  "Keep CLI option faults ahead of source I/O. Also called directly by the
-   checked producer, which must reject every explicit lowering request."
-  [source-path lowering-mode]
-  (when lowering-mode
-    (js-ts-backend-fail!
-     "B6-TARGET" "requested JS/TS lowering mode is unsupported"
-     source-path {:source-span {:source "bin/uniform"}}
-     {:option "--lowering"
-      :lowering-mode lowering-mode
-      :supported-lowering-modes [:runtime-derived]
-      :missing-fact :js-ts-lowering-mode
-      :remediation "Omit --lowering for checked modules, or select the legacy --lowering runtime-derived route explicitly."})))
-
 (defn p18-t04-compile-checked-js-target-file!
   "Connect the parsed public JS request to the source-only checked producer.
    Command presentation never becomes an input to artifact identity."
@@ -22,7 +8,15 @@
     (js-ts-backend-fail!
      "B6-TARGET" "public checked JavaScript target is unsupported"
      source-path nil {:requested-target target :missing-fact :supported-target}))
-  (p18-t04-check-js-lowering! source-path lowering-mode)
+  (when lowering-mode
+    (js-ts-backend-fail!
+     "B6-TARGET" "requested JS/TS lowering mode is unsupported"
+     source-path {:source-span {:source "bin/uniform"}}
+     {:option "--lowering"
+      :lowering-mode lowering-mode
+      :supported-lowering-modes [:runtime-derived]
+      :missing-fact :js-ts-lowering-mode
+      :remediation "Omit --lowering for checked modules, or select the legacy --lowering runtime-derived route explicitly."}))
   (when-not output-path
     (p18-t04-fail!
      "P18T04002"

@@ -17,14 +17,16 @@
         request (invoke resolve-operation
                         'p18-t04-parse-compile-request arguments)
         {:keys [source-path target output-path target-requested? lowering-mode]} request]
-    ;; Reject an invalid command before opening the source. Reuse the checked
-    ;; JS command's own diagnostic, without invoking a compiler or emitter.
-    (when (and (= :js-ts target) lowering-mode (not= :runtime-derived lowering-mode))
-      (invoke resolve-operation 'p18-t04-check-js-lowering! source-path lowering-mode))
-    ;; Every well-shaped request passes the source gate before dispatch.
-    ;; The producer remains responsible for its own authenticated snapshot.
-    (invoke resolve-operation 'p15-s23-preflight-compile-source-target!
-            source-path (when target-requested? target))
+    ;; Option, output and governance errors belong to their existing command.
+    ;; In particular the disabled verified-MIR C route cannot observe source.
+    ;; Runtime-derived JS checks Node before its packet checks the actual text.
+    (when (and (or (nil? lowering-mode) (= :runtime-derived lowering-mode))
+               (not (and (= :js-ts target) (= :runtime-derived lowering-mode)))
+               (or output-path
+                   (and (nil? lowering-mode)
+                        (not (contains? #{:js-ts :c :c-hosted :c11} target)))))
+      (invoke resolve-operation 'p15-s23-preflight-compile-source-target!
+              source-path (when target-requested? target)))
     (if (and (= :verified-mir lowering-mode) (not= :js-ts target))
       (prn
        (invoke resolve-operation

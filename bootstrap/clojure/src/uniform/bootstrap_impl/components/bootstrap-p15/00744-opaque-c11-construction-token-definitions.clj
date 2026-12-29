@@ -169,9 +169,9 @@
        refusal replay the current C2 owner on the same snapshot. If C2 finds
        no fault the preflight refusal still stands. Never continue to C3 or
        a backend after either failure."
-      [source-path source-text]
+      [source-path source-text requested-target]
       (try
-        (p15-s23-application-policy-preflight source-path source-text nil)
+        (p15-s23-application-policy-preflight source-path source-text requested-target)
         (catch clojure.lang.ExceptionInfo failure
           (when-let [id (:id (ex-data failure))]
             (when (some #(= id (:remapped-from %))
@@ -256,6 +256,15 @@
                 :product :not-built}
         :remediation "Use target-policy for policy-only admission; target construction requires the separately integrated target compiler."}))
 
+    (defn- p15-s23-preflight-runtime-source-target!
+      "Recheck the actual runtime packet input, including in-memory callers.
+       An earlier CLI path check cannot authorize changed or substituted text."
+      [source-path source-text requested-target]
+      (when-let [policy (p15-s23-application-policy-preflight
+                         source-path source-text requested-target)]
+        (p15-s23-reject-admitted-policy-downstream!
+         {:path source-path} requested-target policy)))
+
     (defn p15-s23-preflight-compile-source-target!
       "Preflight an actual compile request before C2/SH03. Legacy singular and
        omitted-target source remains on its existing path; an admitted plural
@@ -263,8 +272,11 @@
        refusal because this entrypoint does not yet build either target."
       [source-path requested-target]
       (let [source (p15-s23-application-source-snapshot! source-path)
-            policy (p15-s23-application-policy-preflight
-                    (:path source) (:text source) requested-target)]
+            policy (if (= requested-target :js-ts)
+                     (p15-s23-application-compiler-policy
+                      (:path source) (:text source) requested-target)
+                     (p15-s23-application-policy-preflight
+                      (:path source) (:text source) requested-target))]
         (when policy
           (p15-s23-reject-admitted-policy-downstream!
            source requested-target policy))))
@@ -381,7 +393,7 @@
       (let [source (p15-s23-application-source-snapshot! source-path)
             path (:path source)
             source-policy-admission
-            (p15-s23-application-compiler-policy path (:text source))
+            (p15-s23-application-compiler-policy path (:text source) nil)
             _ (when source-policy-admission
                 (if discover-policy?
                   (p15-s23-u01-request-mismatch! path :missing-target)

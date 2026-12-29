@@ -372,12 +372,6 @@
             (fn [operation]
               (case operation
                 p18-t04-parse-compile-request #'bootstrap/p18-t04-parse-compile-request
-                p18-t04-check-js-lowering!
-                (fn [path mode]
-                  (is (= [source (:lowering-mode request)] [path mode]))
-                  ;; Continue after the diagnostic guard to exercise the
-                  ;; injected dispatch graph with every option shape below.
-                  nil)
                 p15-s23-preflight-compile-source-target!
                 (fn [& values]
                   (swap! calls conj [operation (vec values)])
@@ -390,12 +384,14 @@
             stdout (with-out-str
                      (reset! selected? (dispatch/dispatch! resolver arguments)))]
         (is (true? @selected?) (str arguments))
-        (is (= [['p15-s23-preflight-compile-source-target!
-                 [source (when (:target-requested? request) (:target request))]]
-                [expected-operation
-                 (if (= :request expected-arguments) [request] expected-arguments)]]
-               @calls)
-            (str arguments))
+        (let [output-call [expected-operation
+                           (if (= :request expected-arguments) [request] expected-arguments)]
+              preflight ['p15-s23-preflight-compile-source-target!
+                         [source (when (:target-requested? request) (:target request))]]
+              direct? (or (= :verified-mir (:lowering-mode request))
+                          (and (= :js-ts (:target request)) (:lowering-mode request)))]
+          (is (= (if direct? [output-call] [preflight output-call]) @calls)
+              (str arguments)))
         (is (= {:operation expected-operation} (edn/read-string stdout)))))))
 
 (deftest extracted-entrypoint-owns-error-exits
