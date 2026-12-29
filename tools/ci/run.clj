@@ -44,6 +44,7 @@
 
 (def ^:private b6-guard-test-paths
   #{"bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+    "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
     "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
 (def ^:private public-js-smoke-paths

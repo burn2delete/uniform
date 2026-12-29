@@ -103,16 +103,32 @@
 
 (deftest stage2-builtin-declarations-match-the-complete-seed-population
   ;; Read source DATA only: no Bootstrap, Uniform compiler or runtime load.
-  (let [seed (second (definition
-                      (source-forms
-                       "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00516-defn-form.clj")
-                      'stage0-builtin-functions))
+  (let [root "bootstrap/clojure/src/uniform/"
+        boot (source-forms (str root "bootstrap.clj"))
+        seed-declaration (definition
+                          (source-forms
+                           (str root "bootstrap_impl/components/foundation/00516-defn-form.clj"))
+                          'stage0-builtin-functions)
+        ordered (source-forms (str root "bootstrap/collection_order.clj"))
+        program (source-forms (str root "bootstrap/ordered_plan.clj"))
+        declaration (definition program 'builtins)
+        seed (second declaration)
         compiler (source-forms "bootstrap/uniform/p15_s23/compiler.uform")
         emitter (definition compiler 'p15-s23-stage2-plan-emitter)
         runtime (definition compiler 'p15-s23-stage2-runtime-executor)
         complete? (fn [functions]
                     (and (= seed (set functions))
                          (= (count functions) (count (set functions)))))]
+    ;; Inspect the two actual links instead of treating a Var name as the set.
+    (is (some #{'[uniform.bootstrap.collection-order :as collection-order]}
+              (tree-seq sequential? seq (first boot))))
+    (is (= 'collection-order/builtins seed-declaration))
+    (is (some #{'[uniform.bootstrap.ordered-plan :as program]}
+              (tree-seq sequential? seq (first ordered))))
+    (is (= 'program/builtins (definition ordered 'builtins)))
+    (is (= 'uniform.bootstrap.ordered-plan (second (first program))))
+    (is (= (list 'quote seed) declaration))
+    (is (set? seed))
     (is (contains? seed 'build-read-declared-input))
     (doseq [functions [(get-in emitter [:call-rules :builtin-functions])
                        (get-in runtime [:builtin-rules :functions])]]

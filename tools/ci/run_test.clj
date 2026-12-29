@@ -3832,6 +3832,7 @@
          [(change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
           (change "README.md")])
         guard-test-paths ["bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+                          "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
                           "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"]
         full-selection {:kind :full :reason :non-pull-request :paths []}
         checked-ids

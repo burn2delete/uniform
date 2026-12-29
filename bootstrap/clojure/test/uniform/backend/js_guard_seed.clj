@@ -4,12 +4,13 @@
   "Operation-level B6 test harness for the ordinary single-module stage2 seed."
   (:require [clojure.set :as set]
             [clojure.string :as str]
+            [uniform.backend.js-guard-reader :as ordered-reader]
+            [uniform.bootstrap.collection-order]
             [uniform.bootstrap.module-literals :as literals]
             [uniform.build.reader-bridge :as declared-reader-bridge]
             [uniform.diagnostics :refer [fail!]]
             [uniform.digest :as digest]
             [uniform.module-analysis :as modules]
-            [uniform.reader-host-oracle :as reader]
             [uniform.reader-namespace :as reader-ns]
             [uniform.runtime :as runtime]))
 
@@ -37,7 +38,8 @@
 
 ;; The shared pin and reader components call these host ports directly.
 (def sha256-bytes-hex digest/sha256-bytes-hex)
-(def read-source-form-records reader/read-source-form-records-host-oracle)
+(alias 'collection-order 'uniform.bootstrap.collection-order)
+(def read-source-form-records ordered-reader/read-source-form-records)
 (def validate-ns-syntax! reader-ns/validate-ns-syntax!)
 (def parse-module modules/parse-module)
 

@@ -870,6 +870,22 @@
     (is (not= (:macro-environment-sha256 stream)
               (collection/macro-environment-sha256 unused-registry)))))
 
+(deftest expansion-outputs-retain-trace-order-and-direct-node-order
+  ;; Direct ownership can return to the enclosing macro after an inner
+  ;; expansion. Equal literals are separate nodes and unowned nodes stay out.
+  (let [owners [:outer :inner nil :outer :inner :outer]
+        forms (mapv (fn [i owner]
+                      (assoc (syntax (str "node-" i) :same i) :direct-expansion-id owner))
+                    (range) owners)
+        records (mapv #(hash-map :expansion-id %) [:inner :empty :outer])
+        project #(collection/occurrence-stream forms % {:module 'example.core} "" {})
+        stream (project records)]
+    (is (= [:inner :empty :outer] (mapv :expansion-id (:expansions stream))))
+    (is (= [["node-1" "node-4"] [] ["node-0" "node-3" "node-5"]]
+           (mapv :output-node-ids (:expansions stream))))
+    (is (= (mapv :syntax-id forms) (mapv :id (:nodes stream))))
+    (is (empty? (:expansions (project []))))))
+
 (deftest macro-environment-binds-ordered-bodies-numeric-families-and-dependencies
   (let [macro-record (fn [identity body dependencies]
                        {:identity identity :version "1" :kind :source

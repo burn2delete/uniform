@@ -482,6 +482,15 @@
               (:direct-expansion-id syntax) (:expansion-path syntax)
               (:generated-origin syntax) (:span syntax)))
       (let [node-table @nodes
+            ;; Visit nodes once in stream order. An expansion that only
+            ;; produces another macro call keeps its own empty output vector.
+            outputs (when (seq expansion-trace)
+                      (reduce (fn [by-expansion {:keys [id direct-expansion-id]}]
+                                (if-some [ids (get by-expansion direct-expansion-id)]
+                                  (assoc by-expansion direct-expansion-id (conj ids id))
+                                  by-expansion))
+                              (zipmap (map :expansion-id expansion-trace) (repeat []))
+                              node-table))
             ;; Bind the artifact to the effective registry actually used by
             ;; expansion, including definitions that were not invoked.
             env-hash (macro-environment-sha256 registry)
@@ -491,10 +500,7 @@
                                        :call-site-span (:call-span record)
                                        :macro-environment-sha256 env-hash
                                        :expansion-algorithm :uniform.macro-expansion/v0.1
-                                       :output-node-ids
-                                       (mapv :id (filter #(= expansion-id
-                                                             (:direct-expansion-id %))
-                                                         node-table)))))
+                                       :output-node-ids (get outputs expansion-id))))
                             expansion-trace)]
         {:schema :uniform.collection-occurrences/v0.1
          :expansion-algorithm :uniform.macro-expansion/v0.1
