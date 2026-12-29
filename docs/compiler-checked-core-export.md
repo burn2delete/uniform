@@ -19,7 +19,10 @@ that order. Its result has type I64. The body admits Boolean and signed
 64-bit integer literals, resolved parameter and local reads, sequential
 `let` and three-operand `if`. Both arms must check even when the condition
 is constant. A binding becomes visible after its initializer and can shadow
-a previous binding. Unsupported code, imports, services, arbitrary target
+a previous binding. The [L1 symbol rules](phase-01-core-language/011-l1-surface-syntax-specification.md)
+allow `/` itself as a local spelling. Reading that local performs no division.
+Qualified names such as `a/b` remain invalid here.
+Unsupported code, imports, services, arbitrary target
 policies and caller-supplied intermediate products do not enter this route.
 
 Run this at the repository root. The last expression writes a new file

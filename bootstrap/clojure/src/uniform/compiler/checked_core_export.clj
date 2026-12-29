@@ -120,8 +120,10 @@
 (defn- stable-name! [value where]
   ;; The reader owns spelling. Carry the unqualified token unchanged, including
   ;; Unicode, and derive identity exclusively from the resolved lexical edge.
+  ;; L1 permits the unqualified symbol / itself. A slash in a longer name
+  ;; would be a namespace separator, which this fragment does not admit.
   (require! (and (string? value) (not (str/blank? value))
-                 (not (str/includes? value "/"))
+                 (or (= "/" value) (not (str/includes? value "/")))
                  (not (#{"if" "let" "true" "false" "nil"} value)))
             :identifier {:where where :value value})
   value)

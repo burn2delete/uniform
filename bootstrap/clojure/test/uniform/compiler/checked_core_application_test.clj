@@ -89,6 +89,7 @@
              ["(:profile :core)" "(:profile :hosted)"]
              ["(:targets" "(:target :jvm) (:targets"]
              ["(:effects #{})" "(:effects #{:io})"]
+             ["chosen" "a/b"]
              ["(if flag left right)" "(if true left missing)"]
              ["(if flag left right)" "(if true left false)"]
              ["(if flag left right)" "(if flag left 9223372036854775808)"]]]
@@ -96,6 +97,17 @@
         (fn [path]
           (let [error (refusal #(application/export-checked-core path))]
             (is (str/starts-with? (str (:id error)) "U01-") (str before " -> " after))))))))
+
+(deftest unqualified-slash-is-a-local-spelling
+  (with-source (str/replace (slurp selector :encoding "UTF-8") "chosen" "/")
+    (fn [path]
+      (let [{:keys [package producer]} (application/export-checked-core path)
+            body (get-in producer [:checked-core :function :body])]
+        (is (= (get-in body [:bindings 0 :binding]) (get-in body [:body :use])))
+        (is (= "/" (get-in package ["provenance" "origins" 6 "spelling"])))
+        (is (= "b3" (get-in package ["core" "nodes" 5 "data" "binding"])))
+        (is (= "sha256:111fe477debd3218e4b9dce79e907780a4e1aa0b351ee558f13168f79185eed9"
+               (get-in package ["integrity" "coreId"])))))))
 
 (deftest uniform-replay-catches-a-consistently-rehashed-false-definition
   (let [invoke bootstrap/p15-s23-c6c10-invoke-pinned-source-function!
