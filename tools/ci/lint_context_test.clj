@@ -1,5 +1,6 @@
 (ns ci.lint-context-test
   (:require [clojure.java.io :as io]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is]])
   (:import [java.util.zip ZipEntry ZipOutputStream]))
 
@@ -124,3 +125,33 @@
                   (str context/c2-pass-cache-prefix "unregistered.clj")]]
       (is (thrown? clojure.lang.ExceptionInfo
                    (context/selected-plan! context/local-bytes! [path]))))))
+
+(deftest bootstrap-post-load-read-follows-definitions-and-retains-source-row
+  (let [directory (.toFile (java.nio.file.Files/createTempDirectory
+                            "uniform-bootstrap-tail-" (make-array java.nio.file.attribute.FileAttribute 0)))
+        header (str "(ns uniform.bootstrap)\n"
+                    "(clojure.core/require 'uniform.bootstrap-impl.loader)\n"
+                    "(uniform.bootstrap-impl.loader/load-components! \"uniform/bootstrap_impl/load_order.edn\")\n")
+        read-op "@p15-s23-stage2-plan-compiler-ops"
+        plan (fn [entry]
+               (context/plan!
+                (reader-for (assoc bootstrap-base
+                                   context/bootstrap (utf8 entry)
+                                   old-path (utf8 "(def p15-s23-stage2-plan-compiler-ops (delay 1))\n")))))]
+    (try
+      (is (= [context/bootstrap old-path] (:paths (plan header))))
+      (doseq [newline ["\n" "\r\n"]]
+        (let [entry (str/replace (str header read-op "\n") "\n" newline)
+              view (context/assemble! directory (plan entry))
+              text (slurp (:file view))
+              row (:start (last (:spans view)))
+              source (context/remap! view {:row row :end-row row :col 2 :end-col 10})]
+          (is (< 0 (.indexOf text "(def p15-s23") (.indexOf text read-op)))
+          (is (= (.indexOf text read-op) (.lastIndexOf text read-op)))
+          (is (= [context/bootstrap 4 4 2 10] ((juxt :filename :row :end-row :col :end-col) source)))))
+      (doseq [other ["@different" (str read-op "\n" read-op) (str read-op "\n(println 1)")]]
+        (is (thrown-with-msg? clojure.lang.ExceptionInfo #"Bootstrap entrypoint changed"
+                              (plan (str header other "\n")))))
+      (is (nil? (find-ns 'uniform.bootstrap)))
+      (finally
+        (doseq [file (reverse (file-seq directory))] (.delete file))))))

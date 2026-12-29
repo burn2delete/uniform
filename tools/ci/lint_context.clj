@@ -12,9 +12,10 @@
 (def semantic-mid-manifest (str source-root "uniform/bootstrap_impl/semantic_mid_order.edn"))
 (def semantic-late-manifest (str source-root "uniform/bootstrap_impl/semantic_late_order.edn"))
 (def loader (str source-root "uniform/bootstrap_impl/loader.clj"))
-(def loader-sha "3b399b57cc68325ea710d28454261f61ffa466ff7bc15bd37f8c1c1e9c0be56c")
+(def loader-sha "269cfdedf754e958ac513fb25642ca47fb7103dad6e208d4ba38927e9e9a9205")
 (def reviewed-loader-shas
   #{"ac79eb7b09a0ad5cef2b67e92e8669e555ec26877caa50e2599a2b6ec200aee7"
+    "3b399b57cc68325ea710d28454261f61ffa466ff7bc15bd37f8c1c1e9c0be56c"
     loader-sha})
 (def facade (str source-root "uniform/authenticated_artifact_pipeline.clj"))
 (def facade-prefix (str source-root "uniform/authenticated_artifact_pipeline/"))
@@ -236,12 +237,18 @@
         (throw (ex-info "Malformed or trailing Bootstrap load manifest" {})))
       result)))
 
+;; The entrypoint forces the compiler delay after the manifest has loaded.
+;; Lint that exact read in the same order, without evaluating the loader.
+(def ^:private post-load-line "@p15-s23-stage2-plan-compiler-ops")
+(def ^:private post-load-suffix #"\r?\n@p15-s23-stage2-plan-compiler-ops(?:\r?\n)?\z")
+
 (defn bootstrap-shape! [bytes]
-  (let [[header & tail :as forms] (source-forms! bootstrap bytes)]
-    (when-not (and (= 3 (count forms)) (= '(ns uniform.bootstrap) (take 2 header))
-                   (= '[(clojure.core/require 'uniform.bootstrap-impl.loader)
-                        (uniform.bootstrap-impl.loader/load-components! "uniform/bootstrap_impl/load_order.edn")]
-                      tail))
+  (let [[header & tail] (source-forms! bootstrap bytes)
+        after? (re-find post-load-suffix (source-text! bootstrap bytes))
+        expected (cond-> '[(clojure.core/require 'uniform.bootstrap-impl.loader)
+                           (uniform.bootstrap-impl.loader/load-components! "uniform/bootstrap_impl/load_order.edn")]
+                   after? (conj '(clojure.core/deref p15-s23-stage2-plan-compiler-ops)))]
+    (when-not (and (= '(ns uniform.bootstrap) (take 2 header)) (= expected tail))
       (throw (ex-info "Bootstrap entrypoint changed; unsupported lint assembly recipe" {})))))
 
 (defn sha256 [bytes]
@@ -439,6 +446,7 @@
 
 (defn assemble! [directory {:keys [paths inputs namespace-by-path entrypoints]}]
   (let [target (io/file directory "uniform/bootstrap.clj")
+        post-load (atom nil)
         spans (atom [])
         row (atom 1)]
     (io/make-parents target)
@@ -448,13 +456,21 @@
           ;; load-component! binds *ns* afresh for EVERY resource.
           (.write writer (str "(in-ns '" (get namespace-by-path path 'uniform.bootstrap) ")\n"))
           (swap! row inc))
-        (let [text (source-text! path (get inputs path))
+        (let [source (source-text! path (get inputs path))
+              suffix (when (= bootstrap path) (re-find post-load-suffix source))
+              text (if suffix (subs source 0 (- (count source) (count suffix))) source)
               lines (str/split text #"\r?\n" -1)
               start @row]
+          (when suffix (reset! post-load (count lines)))
           (.write writer text)
           (.write writer "\n")
           (swap! row + (count lines))
-          (swap! spans conj {:path path :start start :end @row :lines lines}))))
+          (swap! spans conj {:path path :start start :end @row :lines lines})))
+      (when-let [offset @post-load]
+        (.write writer "(in-ns 'uniform.bootstrap)\n")
+        (.write writer (str post-load-line "\n"))
+        (swap! spans conj {:path bootstrap :start (inc @row) :end (+ @row 2)
+                           :source-offset offset :lines [post-load-line]})))
     (let [result {:file (.getPath target)
                   :sha256 (sha256 (java.nio.file.Files/readAllBytes (.toPath target))) :spans @spans
                   :inputs (into (sorted-map) (for [[path bytes] inputs]
@@ -472,7 +488,8 @@
                    (<= end-col (inc (count (nth (:lines span) (- end-row (:start span)))))))
       (throw (ex-info "Lint finding has no exact single-source context span" {:finding finding})))
     (assoc finding :filename (:path span)
-           :row (inc (- row (:start span))) :end-row (inc (- end-row (:start span))))))
+           :row (+ 1 (:source-offset span 0) (- row (:start span)))
+           :end-row (+ 1 (:source-offset span 0) (- end-row (:start span))))))
 
 (defn archived-plan!
   ([archive inventory] (archived-plan! archive inventory [bootstrap]))
