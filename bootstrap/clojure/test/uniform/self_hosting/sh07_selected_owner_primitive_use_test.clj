@@ -133,8 +133,17 @@
               "<sh07-c01>" {:source-path source :bytes (.getBytes text java.nio.charset.StandardCharsets/UTF_8)
                             :source-byte-count (:bytes (file-id relative))
                             :source-content-hash (:sha256 (file-id relative))}))
-      "bootstrap/uniform/src/uniform/bootstrap/syntax.uform" (:plan (b/sh04-syntax-build-binding! "<sh07-c01>"))
-      "language/compiler/src/uniform/macro.uform" (:plan (b/sh05-macro-build-binding! "<sh07-c01>"))
+      ;; Map the actual checkout. The default historical builders must still
+      ;; refuse changed source and cannot supply identities for this survey.
+      "bootstrap/uniform/src/uniform/bootstrap/syntax.uform"
+      (:plan (b/sh04-syntax-build-binding!
+              "<sh07-c01>"
+              {:reader-source-path (path b/sh03-reader-source-relative-path)
+               :authenticated-envelope-options {:source :development-current}
+               :syntax-source-selection {:schema :uniform/sh04-development-syntax-selection-v1
+                                         :source-path source}}))
+      "language/compiler/src/uniform/macro.uform"
+      (:plan (b/sh05-macro-build-binding! "<sh07-c01>" :development-current))
       "language/compiler/src/uniform/resolution.uform" (:plan (b/sh06-resolution-build-binding! "<sh07-c01>"))
       "language/compiler/src/uniform/checked_core.uform" (:plan (b/sh07-core-build-binding!))
       ;; Same raw seed plan as SH02 source binding before its byte-count augmentation.
@@ -431,7 +440,11 @@
 (deftest full-source-body-families-retain-uncompiled-reader-definitions
   (let [owners @current-owners families (full-body-family-map owners)]
     (is (= owner-paths (mapv #(get-in % [:input :path]) families)))
-    (is (= [964 44 61087 455]
+    ;; Cross-checked by walking the six source bodies independently (skip
+    ;; quoted children and binding names). Keep the reader remainder separate.
+    (is (= [[62 3062] [237 13182] [106 5471] [44 3252] [150 8913] [437 38389]]
+           (mapv (comp (juxt :functions :source-positions) :selected) families)))
+    (is (= [1036 44 72269 469]
            (mapv (fn [ks] (reduce + (map #(get-in % ks) families)))
                  [[:selected :functions] [:outside :functions] [:selected :source-positions] [:outside :source-positions]])))
     (doseq [[owner family] (map vector owners families)]
@@ -440,7 +453,9 @@
              (set (map :function (:outside-functions family)))))
       (is (every? #(and (:definition-span %) (:definition-hash %)
                        (= (:fixed-arity %) (count (:parameters %)))) (:outside-functions family))))
-    (is (= 0 (reduce + (map #(get-in % [:outside :builtin-calls]) families))))
+    (is (= 7 (reduce + (map #(get-in % [:outside :builtin-calls]) families))))
+    (is (= 7 (count (filter #(= 'native-first-map (second %))
+                            (mapcat :occurrences (mapcat :outside-functions families))))))
     (is (= 35 (reduce + (map #(get-in % [:outside :local-calls]) families))))))
 
 (deftest source-body-family-walk-distinguishes-bindings-and-quoted-data
@@ -465,8 +480,8 @@
 (deftest all-source-data-declarations-and-selected-leaves-are-joined
   (let [owners @current-owners rows (source-declaration-and-leaf-map owners)]
     (is (= owner-paths (mapv #(get-in % [:input :path]) rows)))
-    (is (= 37 (reduce + (map #(count (get-in % [:source-declarations :data])) rows))))
-    (is (= {:literal 21902 :local 14750 :quote 78} (apply merge-with + (map :leaf-checks rows))))
+    (is (= [1 22 2 2 2 2] (mapv #(count (get-in % [:source-declarations :data])) rows)))
+    (is (= {:literal 21351 :local 16082 :quote 120} (apply merge-with + (map :leaf-checks rows))))
     (doseq [[owner row] (map vector owners rows)]
       (is (= (get-in owner [:plan :module]) (get-in row [:source-declarations :namespace :normalized-module])))
       (is (get-in row [:source-declarations :namespace :span]))
@@ -503,12 +518,15 @@
 (deftest selected-owner-observed-arity-runtime-cases
   ;; The reviewed map supplies actual required arities, not runtime authority.
   ;; Normal values below exercise those arities; source value domains stay open.
-  (let [report (edn/read-string (slurp (path "docs/artifacts/phase-15/reports/sh07-c01-selected-owner-use-map-v1.edn")))
-        uses (mapcat #(mapcat :uses (:functions %)) (:owners report))
-        required (set (map (juxt :callee :arity) (filter #(= :builtin-call (:op %)) uses)))
-        plan {:compiler-artifact-plan? true :kind :uniform/stage2-compiler-artifact-plan
-              :module {:profile :meta} :compiler {:stage :p15-s23-stage2-expression-lowering}
-              :source {:path "sh07-c01-observed-arities.uform"}}
+  (let [archive "docs/artifacts/phase-15/reports/sh07-c01-selected-owner-use-map-v1.edn"
+        historical (edn/read-string (slurp (path archive)))
+        report (selected-owner-use-map)
+        observed (fn [survey]
+                   (let [uses (mapcat #(mapcat :uses (:functions %)) (:owners survey))]
+                     (set (map (juxt :callee :arity) (filter #(= :builtin-call (:op %)) uses)))))
+        required (observed historical)
+        current (observed report)
+        plan (:plan (second @current-owners))
         generic #(b/p15-s23-stage2-runtime-invoke-builtin plan %1 %2)
         interpreted #(b/p15-s23-stage2-runtime-execute-instruction
                        {:engine :sh07-c01-observed-arities} plan {}
@@ -521,11 +539,24 @@
         cases (into [['<= [1 2] true] ['<= [2 1] false] ['> [2 1] true] ['> [1 2] false]
                      ['>= [2 2] true] ['>= [1 2] false] ['conj [[] :new] [:new]]
                      ['conj [#{:seen} :new] #{:seen :new}] ['conj ['() :new] '(:new)] ['list [] '()]] assoc-cases)]
+    ;; Archived paths and their source identities belong to that report.
+    ;; Join live bytes only to plans actually built from this checkout.
+    (is (= "sha256:cefc9fed5df45f2e4182224f597d28fb544727357b76dcb7460faae6782640ab"
+           (:sha256 (file-id archive))))
+    (is (= owner-paths (mapv #(get-in % [:input :path]) (:owners report))))
+    (is (= :SH-03 (get-in plan [:sh03-reader :slice])))
     (doseq [owner (:owners report)] (is (= (:input owner) (file-id (get-in owner [:input :path])))))
     (is (= '#{[<= 2] [> 2] [>= 2] [assoc 7] [assoc 9] [assoc 19] [assoc 21] [conj 2] [list 0]}
            (set (map (fn [[callee args]] [callee (count args)]) cases))))
     (doseq [[callee args expected] cases]
       (is (contains? required [callee (count args)]) [callee :not-an-observed-source-arity])
+      (is (= expected (generic callee args)) [callee args :generic])
+      (is (= expected (interpreted callee args)) [callee args :interpreted]))
+    (is (= '#{[<= 2] [> 2] [>= 2] [assoc 3] [conj 2]}
+           (set (filter #(contains? '#{<= > >= assoc conj list} (first %)) current))))
+    (doseq [[callee args expected] [['assoc [{} :new 1] {:new 1}]
+                                    ['native-first-map [[{:current 1}]] {:current 1}]]]
+      (is (contains? current [callee (count args)]) [callee :missing-from-current-owners])
       (is (= expected (generic callee args)) [callee args :generic])
       (is (= expected (interpreted callee args)) [callee args :interpreted]))
     (doseq [[callee args] (into [['<= [7]] ['> [7]] ['>= [7]] ['conj []]]

@@ -32,10 +32,11 @@
         previous "hash-map list pr-str rest second str vector]"
         old-text (str/replace text current previous)
         old-bytes (.getBytes old-text java.nio.charset.StandardCharsets/UTF_8)]
-    ;; Authenticate the authored preimage before deriving the new input binding.
+    ;; The parent of 5949ef468 with just the 905391042 namespace and
+    ;; fixture-suffix substitutions. Neither declaration is in this preimage.
     (is (= 2 (count (re-seq (re-pattern (java.util.regex.Pattern/quote current)) text))))
-    (is (= 128447 (alength old-bytes)))
-    (is (= "be4ba46088d413322ba5cf86156bb22bb79aeb7bec1fcf3899d8b081019ef854"
+    (is (= 128285 (alength old-bytes)))
+    (is (= "1e1548f653567307cb2caa73744ffb19eca43b4e1861e5934e977ae3958e92c6"
            (hash-bytes old-bytes)))
     (is (= text (str/replace old-text previous current)))
     {:bytes (.getBytes text java.nio.charset.StandardCharsets/UTF_8)
@@ -82,7 +83,7 @@
             (with-redefs-fn
               {(ns-resolve (:ns (meta authenticate))
                            'p15-s23-stage2-compiler-expected-source-content-hash)
-               "sha256:be4ba46088d413322ba5cf86156bb22bb79aeb7bec1fcf3899d8b081019ef854"}
+               (str "sha256:" (hash-bytes previous-bytes))}
               #(is (= :stage2-compiler-source-content-hash
                       (:missing-fact (try (read!) nil
                                          (catch clojure.lang.ExceptionInfo ex (ex-data ex)))))))
