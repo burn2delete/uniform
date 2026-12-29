@@ -45,6 +45,8 @@
    "  uniform run <file.uform>\n"
    "  uniform run <file.uform> --target c --lowering runtime-derived\n"
    "  uniform compile <file.uform>\n"
+   "  uniform target-policy <file.uform> --target js-ts|silicon-i64\n"
+   "    (source-policy admission only; does not build a target product)\n"
    "  uniform compile <file.uform> -o <executable>\n"
    "  uniform compile <file.uform> --target js|js-ts -o <fresh-directory>\n"
    "    (checked hosted/safe scalar module; Node 20 / ES2022 ESM)\n"
@@ -370,6 +372,12 @@
             (fn [operation]
               (case operation
                 p18-t04-parse-compile-request #'bootstrap/p18-t04-parse-compile-request
+                p18-t04-check-js-lowering!
+                (fn [path mode]
+                  (is (= [source (:lowering-mode request)] [path mode]))
+                  ;; Continue after the diagnostic guard to exercise the
+                  ;; injected dispatch graph with every option shape below.
+                  nil)
                 p15-s23-preflight-compile-source-target!
                 (fn [& values]
                   (swap! calls conj [operation (vec values)])

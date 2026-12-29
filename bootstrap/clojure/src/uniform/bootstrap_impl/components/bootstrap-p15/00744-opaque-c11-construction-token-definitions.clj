@@ -164,6 +164,24 @@
             (reader-namespace/source-target-policy source-path forms))
           (reader-namespace/reject-legacy-target-declarations! source-path forms))))
 
+    (defn- p15-s23-application-compiler-policy
+      "The policy reader cannot confer a compiler diagnostic. On a lexical
+       refusal replay the current C2 owner on the same snapshot. If C2 finds
+       no fault the preflight refusal still stands. Never continue to C3 or
+       a backend after either failure."
+      [source-path source-text]
+      (try
+        (p15-s23-application-policy-preflight source-path source-text nil)
+        (catch clojure.lang.ExceptionInfo failure
+          (when-let [id (:id (ex-data failure))]
+            (when (some #(= id (:remapped-from %))
+                        (vals p15-s23-stage2-reader-compatibility-diagnostic-map))
+              (p15-s23-with-stage2-plan-emission-context
+               #(compiler-c2-reader-source-artifact
+                 source-path source-text (reader-project-context-for-source source-path)
+                 nil nil (sh03-reader-resolve-source-path)))))
+          (throw failure))))
+
     (defn- p15-s23-u01-request-mismatch!
       [source-path reason]
       (diagnostics/fail!
@@ -363,8 +381,7 @@
       (let [source (p15-s23-application-source-snapshot! source-path)
             path (:path source)
             source-policy-admission
-            (p15-s23-application-policy-preflight
-             path (:text source) nil)
+            (p15-s23-application-compiler-policy path (:text source))
             _ (when source-policy-admission
                 (if discover-policy?
                   (p15-s23-u01-request-mismatch! path :missing-target)

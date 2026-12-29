@@ -17,9 +17,12 @@
         request (invoke resolve-operation
                         'p18-t04-parse-compile-request arguments)
         {:keys [source-path target output-path target-requested? lowering-mode]} request]
-    ;; This policy-only preflight uses the same source snapshot and Stage0
-    ;; ordered reader as the application boundary. It intentionally runs before
-    ;; any backend, C2/SH03 check, or compile product is selected.
+    ;; Reject an invalid command before opening the source. Reuse the checked
+    ;; JS command's own diagnostic, without invoking a compiler or emitter.
+    (when (and (= :js-ts target) lowering-mode (not= :runtime-derived lowering-mode))
+      (invoke resolve-operation 'p18-t04-check-js-lowering! source-path lowering-mode))
+    ;; Every well-shaped request passes the source gate before dispatch.
+    ;; The producer remains responsible for its own authenticated snapshot.
     (invoke resolve-operation 'p15-s23-preflight-compile-source-target!
             source-path (when target-requested? target))
     (if (and (= :verified-mir lowering-mode) (not= :js-ts target))
