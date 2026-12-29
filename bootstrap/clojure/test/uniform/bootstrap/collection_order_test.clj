@@ -272,3 +272,21 @@
                           (catch Throwable ex ex)))]
         (is (identical? error actual))
         (is (= [:collection-enter :key-start :transfer] @events))))))
+
+(deftest legacy-set-refusal-includes-recursively-closed-members
+  (doseq [literal ["#{{:a 1} {:a 1}}" "#{{:a [1]} {:a [1]}}"
+                   "#{{:z true :b :y} {:b :y :z true}}"
+                   "#{#{:a :b} #{:b :a}}" "#{[true] [true]}"
+                   "#{'x 'x}" "#{1.5 1.5}" "#{:x/y :x/y}"]]
+    (let [text (source (str "(do (println \"unreachable\") " literal ")"))
+          failure (refused #(expand text))]
+      (is (= "C2-SET" (:id failure)) (str literal " " (pr-str failure)))
+      (is (= :legacy-hosted-static (:rule failure)) literal)
+      (is (= path (get-in failure [:source-span :source])) literal)
+      (is (= :first-literal (get-in failure [:related 0 :role])) literal)
+      (is (= path (get-in failure [:related 0 :span :source])) literal)
+      (is (not= (:first-form-id failure) (:form-id failure)) literal)))
+  ;; A literal-looking enclosing map must not conceal a computation.
+  (doseq [literal ["#{{:a (do :x)} {:a (do :x)}}" "#{[(do true)] [(do true)]}"
+                   "#{x x}" "#{@x @x}" "#{^:a x ^:a x}"]]
+    (is (some? (:forms (expand (source literal)))) literal)))

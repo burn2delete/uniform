@@ -308,13 +308,31 @@
     (walk datum [] span origin)
     datum))
 
+(defn- legacy-literal-member?
+  "Preserve legacy C2-SET refusals outside the narrow equality rule. Demand
+   literal evidence for every occurrence, including values hidden by an
+   equal map key. A repeated call, reference or dereference is never proof."
+  [value]
+  (cond
+    (symbol? value) false
+    ;; Explicit quotation is inert. Its contents were independently checked
+    ;; as Datum by walk before testing this enclosing member.
+    (seq? value) (and (= 'quote (first value)) (= 2 (count value)))
+    (or (map? value) (set? value) (vector? value))
+    (if-some [edges (ordered-occurrences value)]
+      (every? #(legacy-literal-member? (:value %)) edges)
+      (and (vector? value) (every? legacy-literal-member? value)))
+    :else (or (nil? value) (boolean? value) (keyword? value) (string? value)
+              (number? value) (char? value)
+              (instance? java.util.UUID value) (instance? java.util.Date value))))
+
 (defn- static-set-key [value]
   (if-let [key (static-e0-key value)]
     [key :S00-static-literal]
-    (when-let [key (or (when (boolean? value) [:boolean value])
-                       (when (string? value) [:string value])
-                       (when (keyword? value) [:keyword (namespace value) (name value)]))]
-      [key :legacy-hosted-static])))
+    (when (legacy-literal-member? value)
+      ;; The compatibility reader used host equality on literal members.
+      ;; Keep this test disjoint from both E0 and the Map-key judgment.
+      [[:legacy-hosted value] :legacy-hosted-static])))
 
 (defn check-static-duplicates! [forms fail!]
   (letfn [(walk [form form-id span origin path]
