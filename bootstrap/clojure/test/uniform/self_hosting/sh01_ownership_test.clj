@@ -174,7 +174,11 @@
       (is (= :master-coordinator (:integration-owner record)))
       (is (= expected-slice-ids slice-ids))
       (is (= actual-uniform-modules declared-uniform-modules))
-      (is (= 71 (count actual-uniform-modules)))
+      (is (= 74 (count actual-uniform-modules)))
+      (is (= :sh-artifact-emission
+             (module-owners "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")))
+      (is (= :sh-target-llvm
+             (module-owners "language/compiler/src/uniform/backend/b3_native_codegen.uform")))
       (is (= (set/difference (stage0-test-paths) support-paths auxiliary-paths)
              actual-stage0-tests))
       (is (= all-direct-stage0-tests
@@ -182,11 +186,15 @@
       (is (empty? (set/intersection actual-stage0-tests support-paths)))
       (is (= (+ 110 (count direct-helper-paths)) (count actual-stage0-paths)))
       (is (= actual-stage0-paths declared-stage0-paths))
-      (is (= (+ 206 (count helper-paths)) (count module-owners)))
+      (is (= (+ 209 (count helper-paths)) (count module-owners)))
       (is (every? keyword? (vals module-owners))))
     (testing "coordinator support paths stay reserved outside paired Stage0"
-      (is (= 16 (count support-paths)))
-      (doseq [relative ["bootstrap/clojure/test/uniform/native_syntax_invocation_test.clj"
+      (is (= 20 (count support-paths)))
+      (doseq [relative ["bootstrap/clojure/src/uniform/stage0_output.clj"
+                        "bootstrap/clojure/src/uniform/stage2_plan_compiler.clj"
+                        "bootstrap/clojure/test/uniform/compiler_probe_test.clj"
+                        "bootstrap/clojure/test/uniform/stage2_plan_compiler_test.clj"
+                        "bootstrap/clojure/test/uniform/native_syntax_invocation_test.clj"
                         "bootstrap/clojure/test/uniform/reader_invocation_test.clj"]]
         (is (contains? support-paths relative))
         (is (some #{relative} (get-in record [:coordinator-owned :central-routing]))))

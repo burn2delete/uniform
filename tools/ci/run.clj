@@ -1253,6 +1253,10 @@
                          "--namespace" "uniform.c3-reader-expansions-test"
                          "--namespace" "uniform.cli.launcher-test"
                          "--namespace" "uniform.self-hosting.seed-readable-printer-test")]
+               ["compiler-controls" 240
+                (command "2g" "-M:dev-test"
+                         "--namespace" "uniform.compiler-probe-test"
+                         "--namespace" "uniform.stage2-plan-compiler-test")]
                ["syntax-regression" 600
                 (command "2g" "-M:dev-test"
                          "--namespace" "uniform.syntax.pipeline-test"

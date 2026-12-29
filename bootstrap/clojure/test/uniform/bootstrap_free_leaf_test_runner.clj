@@ -33,6 +33,10 @@
   #{"bootstrap_test.clj"
     "cli_test.clj"
     "diagnostics_test.clj"
+    ;; Tooling probe (loads the bootstrap on demand) and its Stage 2 compiler
+    ;; have a dedicated compiler-controls command in the bootstrap job.
+    "compiler_probe_test.clj"
+    "stage2_plan_compiler_test.clj"
     ;; Require uniform.bootstrap; run explicitly through :dev-test instead.
     "native_syntax_invocation_test.clj"
     "reader_invocation_test.clj"
@@ -766,7 +770,7 @@
    "Usage: clojure -M:leaf-test [options]\n"
    "\n"
    "Runs each reviewed bootstrap-free top-level Stage 0 test in a fresh JVM.\n"
-   "With no selector, all 52 catalog entries run in canonical order.\n"
+   "With no selector, all " expected-catalog-count " catalog entries run in canonical order.\n"
    "\n"
    "Options (repeatable):\n"
    "  --namespace NAME  select one namespace exactly\n"

@@ -1106,15 +1106,18 @@
 
 (deftest actual-C13-compatibility-source-is-inert-and-keeps-late-Vars
   (let [path (str context/source-root "uniform/bootstrap_impl/components/bootstrap-p15/00750-p15-s23-c13-comparison-fold-reconstruction.clj")
-        base (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510^:" path))
-        pinned (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510:" path))
+        historical-path (str/replace-first path "src/uniform/" "src/gravity/")
+        base (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510^:" historical-path))
+        pinned (sh/sh "git" "show" (str "41ab1c357e4d96a510fae4cf5a46e903fe340510:" historical-path))
         current (context/local-bytes! path) before (set (map ns-name (all-ns)))
         forms (context/source-forms! path current)
         output (first (filter #(and (seq? %) (= 'output-id (second %))) forms))]
     (is (zero? (:exit base)))
     (is (zero? (:exit pinned)))
-    (is (= (:out pinned) (String. ^bytes current "UTF-8")))
-    (is (seq (context/source-forms! path (utf8 (:out base)))))
+    ;; The historical forms moved and only the three namespace qualifiers changed.
+    (is (= 3 (count (re-seq #"gravity\." (:out pinned)))))
+    (is (= (str/replace (:out pinned) "gravity." "uniform.") (String. ^bytes current "UTF-8")))
+    (is (seq (context/source-forms! historical-path (utf8 (:out base)))))
     (is (= '(alias (quote bootstrap) (quote uniform.bootstrap)) (second forms)))
     (is (= '(optimization/output-id (var bootstrap/p15-s23-c11-mir-digest)
                                     (var bootstrap/p15-s23-c11-mir-path-neutral-value) output)

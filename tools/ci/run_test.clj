@@ -4788,6 +4788,11 @@
           ordinary-commands (mapv first ordinary-catalog)]
       (is (some #{"reader-regression"} ordinary-commands))
       (is (some #{"syntax-regression"} ordinary-commands))
+      (is (= [["compiler-controls" 240
+               (ci/command "2g" "-M:dev-test"
+                           "--namespace" "uniform.compiler-probe-test"
+                           "--namespace" "uniform.stage2-plan-compiler-test")]]
+             (filterv #(= "compiler-controls" (first %)) ordinary-catalog)))
       (is (not (has-input-controls? ordinary-reader)))
       (let [[syntax-id syntax-timeout syntax-argv]
             (some #(when (= "syntax-regression" (first %)) %) ordinary-catalog)]
