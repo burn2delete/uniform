@@ -18,6 +18,15 @@
   [source-path policy]
   (bootstrap/p15-s23-current-source-to-verified-mir source-path policy))
 
+(defn authorize-source-target
+  "Check one requested target against the source-owned scalar-select policy.
+
+   This source-only policy boundary accepts one request per call and returns
+   an admission record. It does not construct or relabel Checked Core, MIR,
+   executable code, a program image, or runtime authority."
+  [source-path requested-target]
+  (bootstrap/p15-s23-authorize-source-target source-path requested-target))
+
 (defn current-source-to-js-module
   "Compile hosted/safe :js-ts source and atomically publish a standalone module.
 

@@ -129,6 +129,7 @@
            archived))
     (is (= (cli/p18-cli-help-text false) source))
     (is (str/includes? source "uniform compile <file.uform> --target js|js-ts"))
+    (is (str/includes? source "uniform target-policy <file.uform> --target js-ts|silicon-i64"))
     (is (str/includes? source ":delegates-to \"clojure -M:uniform\""))
     (is (str/includes? archived ":packaged-jvm-cli? true"))
     (is (str/includes? archived
@@ -294,6 +295,44 @@
     (is (false? @result))
     (is (empty? output))))
 
+(deftest target-policy-command-forwards-one-source-owned-request-only
+  (let [calls (atom [])
+        resolver
+        (fn [operation]
+          (case operation
+            p15-s23-authorize-source-target
+            (fn [path target]
+              (swap! calls conj [path target])
+              {:artifact :uniform/source-target-admission
+               :status :admitted
+               :request {:target target :product :not-built}})
+            (throw (ex-info "unexpected target-policy operation"
+                            {:operation operation}))))
+        output (with-out-str
+                 (dispatch/dispatch!
+                  resolver
+                  ["target-policy" "choose.uform" "--target" "silicon-i64"]))]
+    (is (= [["choose.uform" :silicon-i64]] @calls))
+    (is (= {:artifact :uniform/source-target-admission
+            :status :admitted
+            :request {:target :silicon-i64 :product :not-built}}
+           (edn/read-string output))))
+  (let [failure (ex-info "invalid target-policy CLI request"
+                         {:id "U01-CLI-REQUEST"})
+        resolver
+        (fn [operation]
+          (case operation
+            fail! (fn [& _] (throw failure))
+            (throw (ex-info "unexpected target-policy operation"
+                            {:operation operation}))))]
+    (is (= failure
+           (try
+             (dispatch/dispatch! resolver
+                                 ["target-policy" "choose.uform" "--target"
+                                  "js-ts" "extra"])
+             nil
+             (catch clojure.lang.ExceptionInfo error error))))))
+
 (deftest public-compile-preserves-operation-resolution-and-target-boundaries
   (let [source "module.uform"
         output "target/public-compile-dispatch"]
@@ -331,6 +370,10 @@
             (fn [operation]
               (case operation
                 p18-t04-parse-compile-request #'bootstrap/p18-t04-parse-compile-request
+                p15-s23-preflight-compile-source-target!
+                (fn [& values]
+                  (swap! calls conj [operation (vec values)])
+                  nil)
                 js-ts-backend-target #'bootstrap/js-ts-backend-target
                 c-backend-supported-targets #'bootstrap/c-backend-supported-targets
                 (fn [& values]
@@ -339,7 +382,9 @@
             stdout (with-out-str
                      (reset! selected? (dispatch/dispatch! resolver arguments)))]
         (is (true? @selected?) (str arguments))
-        (is (= [[expected-operation
+        (is (= [['p15-s23-preflight-compile-source-target!
+                 [source (when (:target-requested? request) (:target request))]]
+                [expected-operation
                  (if (= :request expected-arguments) [request] expected-arguments)]]
                @calls)
             (str arguments))

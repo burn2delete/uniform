@@ -97,15 +97,285 @@
                   (p15-s23-c11-mir-contain-exception! source-path :contained-public-c11-verifier-diagnostic error))
                 (catch Exception error
                   (p15-s23-c11-mir-contain-exception! source-path :contained-public-c11-verifier-host-failure error)))))]
+    (defn- p15-s23-application-syntax-preserves-reader-records?
+      [records syntax]
+      (and (= (count records) (count syntax))
+           (every?
+            true?
+            (map
+             (fn [record syntax-record]
+               (and (identical? (:form record) (:form syntax-record))
+                    (identical? (:span record) (:span syntax-record))
+                    (identical? (:metadata record) (:metadata syntax-record))
+                    (identical? (:reader-origin record)
+                                (:reader-origin syntax-record))
+                    (identical? (:generated-origin record)
+                                (:generated-origin syntax-record))
+                    (= (contains? record :form-id)
+                       (contains? syntax-record :form-id))
+                    (or (not (contains? record :form-id))
+                        (= (:form-id record) (:form-id syntax-record)))))
+             records syntax))))
+    (defn- p15-s23-application-stage0-syntax
+      "Read one immutable source snapshot through the ordinary ordered Stage0
+       reader and its Stage0 syntax-object projection. This is a preflight
+       seam only: it does not claim C2/C3 owner authentication or downstream
+       compiler evidence."
+      [source-path source-text]
+      (binding [*authenticated-source-form-records* nil
+                *read-eval* false]
+        (let [records (read-source-form-records source-path source-text)
+              forms (mapv :form records)
+              _ (validate-ns-syntax! source-path forms)
+              module-context (reader-module-context forms)
+              syntax (syntax-object-stream source-path records module-context)
+              syntax-forms (mapv :form syntax)]
+          (when-not (p15-s23-application-syntax-preserves-reader-records?
+                     records syntax)
+            (diagnostics/fail!
+             "U01-STAGE0-SYNTAX"
+             "Stage0 syntax projection did not preserve each exact reader form by identity"
+             {:source-span (source-span/source-span source-path 0)
+              :facts {:record-count (count records)
+                      :syntax-count (count syntax)}}))
+          {:records records
+           :forms syntax-forms
+           :syntax syntax
+           :module-context module-context})))
+
+    (defn- p15-s23-application-has-plural-targets?
+      [forms]
+      (let [ns-form (first forms)]
+        (and (reader-namespace/ns-form? ns-form)
+             (some #(and (seq? %) (= :targets (first %)))
+                   (drop 2 ns-form)))))
+
+    (defn- p15-s23-application-policy-preflight
+      "Return nil for the legacy singular/no-target route. For a plural source
+       declaration, validate the complete source policy and optional target
+       request before the C2/SH03 path can run."
+      [source-path source-text requested-target]
+      (let [{:keys [forms]} (p15-s23-application-stage0-syntax
+                             source-path source-text)]
+        (if (p15-s23-application-has-plural-targets? forms)
+          (if (some? requested-target)
+            (reader-namespace/validate-source-target-request!
+             source-path forms requested-target)
+            (reader-namespace/source-target-policy source-path forms))
+          (reader-namespace/reject-legacy-target-declarations! source-path forms))))
+
+    (defn- p15-s23-u01-request-mismatch!
+      [source-path reason]
+      (diagnostics/fail!
+       "U01-REQUEST-MISMATCH"
+       "application request must be a closed plain policy record and match the source-owned request"
+       {:source-span (source-span/source-span source-path 0)
+        :facts {:reason reason}
+        :remediation "For the P2 scalar-select request, provide exactly :profile :core, one declared :target, empty :effects and :capabilities, and :safety :safe."}))
+
+    (defn- p15-s23-u01-plain-policy-map?
+      [policy]
+      (contains? #{clojure.lang.PersistentArrayMap
+                   clojure.lang.PersistentHashMap}
+                 (class policy)))
+
+    (defn- p15-s23-u01-plain-keyword-set?
+      [value]
+      (and (= clojure.lang.PersistentHashSet (class value))
+           (every? keyword? value)))
+
+    (defn- p15-s23-u01-check-request-shape!
+      "Reject custom carriers before reading any application-policy field.
+       Returns the original immutable request after a closed, keyword-keyed
+       shape check so existing singular handling can preserve its semantics."
+      [source-path policy]
+      (when-not (p15-s23-u01-plain-policy-map? policy)
+        (p15-s23-u01-request-mismatch! source-path :non-plain-request))
+      (let [policy-keys (vec (keys policy))]
+        (when-not (and (nil? (meta policy))
+                       (= 5 (count policy-keys))
+                       (every? keyword? policy-keys)
+                       (= #{:profile :target :effects :capabilities :safety}
+                          (set policy-keys)))
+          (p15-s23-u01-request-mismatch! source-path :request-shape)))
+      (let [profile (get policy :profile)
+            target (get policy :target)
+            effects (get policy :effects)
+            capabilities (get policy :capabilities)
+            safety (get policy :safety)]
+        (when-not (and (keyword? profile)
+                       (keyword? target)
+                       (p15-s23-u01-plain-keyword-set? effects)
+                       (p15-s23-u01-plain-keyword-set? capabilities)
+                       (keyword? safety))
+          (p15-s23-u01-request-mismatch! source-path :request-shape)))
+      policy)
+
+    (defn- p15-s23-u01-require-source-request-match!
+      [source-path source-policy request]
+      (when-not (= (:profile source-policy) (:profile request))
+        (p15-s23-u01-request-mismatch! source-path :profile-mismatch))
+      (when-not (some #{(:target request)} (:declared-targets source-policy))
+        (p15-s23-u01-request-mismatch! source-path :target-mismatch))
+      (when-not (= (:effects source-policy) (:effects request))
+        (p15-s23-u01-request-mismatch! source-path :effects-mismatch))
+      (when-not (= (:capabilities source-policy) (:capabilities request))
+        (p15-s23-u01-request-mismatch! source-path :capabilities-mismatch))
+      (when-not (= (:safety source-policy) (:safety request))
+        (p15-s23-u01-request-mismatch! source-path :safety-mismatch))
+      nil)
+
+    (defn- p15-s23-reject-admitted-policy-downstream!
+      [source requested-target policy]
+      (diagnostics/fail!
+       "U01-DOWNSTREAM-NOT-AVAILABLE"
+       "source target policy is admitted, but production target construction is not available at this boundary"
+       {:source-span (source-span/source-span (:path source) 0)
+        :facts {:module (:module policy)
+                :fragment (:fragment policy)
+                :declared-targets (:declared-targets policy)
+                :requested-target requested-target
+                :product :not-built}
+        :remediation "Use target-policy for policy-only admission; target construction requires the separately integrated target compiler."}))
+
+    (defn p15-s23-preflight-compile-source-target!
+      "Preflight an actual compile request before C2/SH03. Legacy singular and
+       omitted-target source remains on its existing path; an admitted plural
+       scalar-select request receives a distinct downstream-unavailable
+       refusal because this entrypoint does not yet build either target."
+      [source-path requested-target]
+      (let [source (p15-s23-application-source-snapshot! source-path)
+            policy (p15-s23-application-policy-preflight
+                    (:path source) (:text source) requested-target)]
+        (when policy
+          (p15-s23-reject-admitted-policy-downstream!
+           source requested-target policy))))
+
+    (defn p15-s23-authorize-source-target
+      "Admit one source-declared scalar-select target request at the ordered
+       Stage0 policy boundary. This is source-policy evidence only. It stops
+       before the current C2/SH03 owner check, C6-C10, C11, backend lowering,
+       executable construction, image installation and execution."
+      [source-path requested-target]
+      (binding [*print-length* nil *print-level* nil *print-meta* false
+                *print-dup* false *print-readably* true
+                *print-namespace-maps* false]
+        (when-not (and (string? source-path)
+                       (p15-s23-c6c10-valid-unicode-string? source-path)
+                       (str/ends-with? source-path ".uform")
+                       (uniform-source? source-path))
+          (diagnostics/fail!
+           "U01-SOURCE-PATH"
+           "target policy admission requires an actual .uform source path"
+           {:source-span (source-span/source-span
+                          (if (string? source-path) source-path "<target-policy>") 0)
+            :requested-source-path source-path
+            :remediation "Provide one existing .uform source file."}))
+        (let [raw-before (c2-pass-cache/source-snapshot! source-path)
+              source (p15-s23-application-source-snapshot! source-path)
+              path (:path source)
+              raw-before-bytes (:bytes raw-before)
+              raw-before-text
+              (sh03-reader-strict-source-text!
+               path path raw-before-bytes)
+              source-bound-to-raw-before?
+              (and (= path (:canonical-path raw-before))
+                   (= (:content-hash source) (:bytes-hash raw-before))
+                   (= (:byte-count source) (:byte-count raw-before))
+                   (= (:text source) raw-before-text))
+              _ (when-not source-bound-to-raw-before?
+                  (diagnostics/fail!
+                   "U01-SOURCE-IDENTITY"
+                   "source reader input does not match the captured source bytes"
+                   {:source-span (source-span/source-span path 0)
+                    :facts {:source-content-hash (:content-hash source)
+                            :captured-byte-hash (:bytes-hash raw-before)
+                            :source-byte-count (:byte-count source)
+                            :captured-byte-count (:byte-count raw-before)
+                            :same-strict-utf8-text? (= (:text source) raw-before-text)}}))
+              owner-sources (p15-s23-c6c10-application-owner-sources)
+              syntax-products (p15-s23-application-stage0-syntax
+                               path (:text source))
+              policy
+              (reader-namespace/validate-source-target-request!
+               path (:forms syntax-products) requested-target)
+              raw-after (c2-pass-cache/source-snapshot! path)
+              after (p15-s23-application-source-snapshot! path)
+              raw-bytes-stable?
+              (java.util.Arrays/equals
+               ^bytes raw-before-bytes ^bytes (:bytes raw-after))
+              source-stable?
+              (and raw-bytes-stable?
+                   (= path (:canonical-path raw-after))
+                   (= (:path source) (:path after))
+                   (= (:content-hash source) (:content-hash after))
+                   (= (:bytes-hash raw-before) (:bytes-hash raw-after))
+                   (= (:byte-count source) (:byte-count after))
+                   (= (:byte-count raw-before) (:byte-count raw-after))
+                   (= (:text source) (:text after)))
+              _ (when-not source-stable?
+                  (diagnostics/fail!
+                   "U01-SOURCE-IDENTITY"
+                   "source bytes changed during target policy admission"
+                   {:source-span (source-span/source-span path 0)
+                    :facts {:before-content-hash (:content-hash source)
+                            :after-content-hash (:content-hash after)
+                            :before-byte-count (:byte-count source)
+                            :after-byte-count (:byte-count after)
+                            :same-raw-bytes? raw-bytes-stable?
+                            :same-strict-utf8-text? (= (:text source) (:text after))}}))
+              _ (p15-s23-c6c10-recheck-application-owners!
+                 path owner-sources)]
+          ;; Resolve the caller's requested path again at the end. If an alias
+          ;; was rebound while admission ran, do not issue a receipt for a
+          ;; different current path than the one captured at entry.
+          (let [requested-after (c2-pass-cache/source-snapshot! source-path)
+                requested-path-stable?
+                (= path (:canonical-path requested-after))
+                requested-bytes-stable?
+                (java.util.Arrays/equals
+                 ^bytes raw-before-bytes ^bytes (:bytes requested-after))]
+            (when-not (and requested-path-stable? requested-bytes-stable?)
+              (diagnostics/fail!
+               "U01-SOURCE-IDENTITY"
+               "requested source path no longer names the admitted source snapshot"
+               {:source-span (source-span/source-span path 0)
+                :facts {:same-canonical-path? requested-path-stable?
+                        :same-raw-bytes? requested-bytes-stable?
+                        :captured-byte-count (:byte-count raw-before)
+                        :requested-byte-count (:byte-count requested-after)}})))
+          {:artifact :uniform/source-target-admission
+           :schema-version 1
+           :status :admitted
+           :source {:content-hash (:content-hash source)
+                    :byte-count (:byte-count source)}
+           :policy policy
+           :request {:target requested-target
+                     :product :not-built}
+           :rechecks {:source :same-bytes
+                      :compiler-owners :same}})))
+
     (defn- p15-s23-current-source-to-verified-mir*
       [source-path policy discover-policy?]
       (binding [*print-length* nil *print-level* nil *print-meta* false
                 *print-dup* false *print-readably* true *print-namespace-maps* false
                 *application-reader-owner* (atom nil)]
-      (when-not discover-policy?
-        (p15-s23-application-request! source-path policy))
       (let [source (p15-s23-application-source-snapshot! source-path)
             path (:path source)
+            source-policy-admission
+            (p15-s23-application-policy-preflight
+             path (:text source) nil)
+            _ (when source-policy-admission
+                (if discover-policy?
+                  (p15-s23-u01-request-mismatch! path :missing-target)
+                  (let [request
+                        (p15-s23-u01-check-request-shape! path policy)]
+                    (p15-s23-u01-require-source-request-match!
+                     path source-policy-admission request)
+                    (p15-s23-reject-admitted-policy-downstream!
+                     source (:target request) source-policy-admission))))
+            _ (when-not discover-policy?
+                (p15-s23-application-request! source-path policy))
             ;; Ingress and replay both authenticate SH-02's source and emitter.
             ;; Share the compiled owner within this request; both passes still
             ;; execute the builder and verifier on their own inputs.

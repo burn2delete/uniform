@@ -1,6 +1,7 @@
 (ns uniform.cli.compile-command
   "Dispatch for the bootstrap compile command."
-  (:refer-clojure :exclude [run!]))
+  (:refer-clojure :exclude [run!])
+  (:require [clojure.string :as str]))
 
 (defn- operation-value
   [resolve-operation operation]
@@ -15,7 +16,12 @@
   (let [path (second arguments)
         request (invoke resolve-operation
                         'p18-t04-parse-compile-request arguments)
-        {:keys [target output-path target-requested? lowering-mode]} request]
+        {:keys [source-path target output-path target-requested? lowering-mode]} request]
+    ;; This policy-only preflight uses the same source snapshot and Stage0
+    ;; ordered reader as the application boundary. It intentionally runs before
+    ;; any backend, C2/SH03 check, or compile product is selected.
+    (invoke resolve-operation 'p15-s23-preflight-compile-source-target!
+            source-path (when target-requested? target))
     (if (and (= :verified-mir lowering-mode) (not= :js-ts target))
       (prn
        (invoke resolve-operation
@@ -73,3 +79,24 @@
                        'p18-t04-compile-executable-file!
                        path output-path))
           (prn (invoke resolve-operation 'compile-file path)))))))
+
+(defn run-target-policy!
+  "Run a policy-only check for one source-declared target request.
+
+  This command does not dispatch a backend or build an executable product."
+  [resolve-operation arguments]
+  (let [[_ path option target & extra] arguments]
+    (when-not (and (= 4 (count arguments))
+                   (string? path) (not (str/blank? path))
+                   (= "--target" option)
+                   (string? target) (not (str/blank? target))
+                   (empty? extra))
+      (invoke resolve-operation
+              'fail!
+              "U01-CLI-REQUEST"
+              "target-policy command requires one source path and one --target value"
+              {:source-span {:source (or path "bin/uniform")}
+               :command arguments
+               :remediation "Use uniform target-policy <file.uform> --target js-ts|silicon-i64."}))
+    (prn (invoke resolve-operation 'p15-s23-authorize-source-target
+                 path (keyword target)))))

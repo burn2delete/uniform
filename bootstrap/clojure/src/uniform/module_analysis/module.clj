@@ -1,11 +1,39 @@
 (ns uniform.module-analysis.module)
 
+(defn- reject-legacy-target-declarations!
+  [source-path ns-form fail! source-span]
+  (let [clauses (drop 2 ns-form)
+        singular (filterv #(= :target (first %)) clauses)
+        plural (filterv #(= :targets (first %)) clauses)]
+    (when (or (> (count singular) 1) (> (count plural) 1))
+      (fail! "U01-TARGET-DUPLICATE-CLAUSE"
+             "legacy source target declarations must not be repeated"
+             {:source-span (source-span source-path 0)
+              :singular-count (count singular)
+              :plural-count (count plural)
+              :remediation "Use one singular target declaration on the legacy path."}))
+    (when (and (seq singular) (seq plural))
+      (fail! "U01-TARGET-CONFLICT"
+             "source cannot declare both singular and plural targets"
+             {:source-span (source-span source-path 0)
+              :singular-count (count singular)
+              :plural-count (count plural)
+              :remediation "Use one source-owned target policy declaration."}))
+    (when (seq plural)
+      (fail! "U01-TARGET-LEGACY-PLURAL"
+             "plural target declarations require the target-policy admission entrypoint"
+             {:source-span (source-span source-path 0)
+              :plural-count (count plural)
+              :remediation "Use the policy-only target admission entrypoint."}))))
+
 (defn parse-module
   [{:keys [require-ns parse-clause single-clause-value clause-args
            parse-dependencies fail! source-span known-source-profiles
            supported-profiles supported-targets bootstrap-target-supported?]}
    source-path forms]
   (let [ns-form (require-ns source-path forms)
+        _ (reject-legacy-target-declarations!
+           source-path ns-form fail! source-span)
         module-name (second ns-form)
         clauses (map #(parse-clause source-path %) (drop 2 ns-form))
         clause-map (reduce (fn [acc [k v]] (update acc k (fnil conj []) v))

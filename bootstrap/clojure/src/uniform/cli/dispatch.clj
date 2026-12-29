@@ -13,7 +13,7 @@
 
 (def ^:private special-commands
   #{"help" "--help" "-h" "--version" "version"
-    "--assert-seedless-release" "assert-seedless-release"
+    "--assert-seedless-release" "assert-seedless-release" "target-policy"
     "test" "self-host" "compile" "check" "run" "run-compiled" "build"})
 
 (defn- invoke
@@ -93,6 +93,8 @@
           (invoke resolve-operation
                   'p18-t04-public-self-host-verify-command! arguments)
           "compile" (compile-command/run! resolve-operation arguments)
+          "target-policy"
+          (compile-command/run-target-policy! resolve-operation arguments)
           "check"
           (let [artifact (invoke resolve-operation 'check-file-artifact path)]
             (println "uniform stage0 check passed:"

@@ -1,9 +1,12 @@
 (ns uniform.compiler.application-test
   (:require [clojure.java.io :as io]
+            [clojure.edn :as edn]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
             [uniform.compiler.application :as application]
+            [uniform.cli.dispatch :as cli-dispatch]
+            [uniform.reader-namespace :as reader-namespace]
             [uniform.compiler.public-js-acceptance :as public-js-acceptance])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files]
@@ -50,6 +53,18 @@
          "      sum\n"
          "      left)))")))
 
+(def ^:private scalar-select-policy-source
+  (str "(ns convergence.scalar\n"
+       "  (:profile :core)\n"
+       "  (:targets #{:js-ts :silicon-i64})\n"
+       "  (:effects #{})\n"
+       "  (:capabilities #{})\n"
+       "  (:safety :safe)\n"
+       "  (:exports [choose]))\n\n"
+       "(defn choose [^Bool flag ^I64 left ^I64 right]\n"
+       "  (let [chosen (if flag left right)]\n"
+       "    chosen))\n"))
+
 (def ^:private composed-source
   (module-source 'renamed.scalar.composition '[evaluate] #{:error/raise}
     (str "(defn evaluate [^Bool enabled ^I64 first-value ^I64 second-value]\n"
@@ -74,6 +89,116 @@
         (Files/deleteIfExists path)
         (Files/deleteIfExists directory)))))
 
+(defn- selector-source-with-policy
+  [profile target-clauses]
+  (-> scalar-select-policy-source
+      (str/replace "(:profile :core)" (str "(:profile " profile ")"))
+      (str/replace "(:targets #{:js-ts :silicon-i64})" target-clauses)))
+
+(declare failure)
+
+(deftest scalar-select-source-target-policy-admission-is-independent-and-policy-only
+  (with-source-file
+    "choose.uform" scalar-select-policy-source
+    (fn [path]
+      (let [js (application/authorize-source-target path :js-ts)
+            silicon (application/authorize-source-target path :silicon-i64)]
+        (is (= :admitted (:status js)))
+        (is (= :admitted (:status silicon)))
+        (is (= :uniform/source-target-admission (:artifact js) (:artifact silicon)))
+        (is (= (:source js) (:source silicon)))
+        (is (= (:policy js) (:policy silicon)))
+        (is (= :scalar-select.0 (get-in js [:policy :fragment])))
+        (is (= {:package "convergence"
+                :version "0.1.0"
+                :phase :run
+                :source-path "src/convergence/scalar.uform"}
+               (select-keys (:policy js)
+                            [:package :version :phase :source-path])))
+        (is (= [:js-ts :silicon-i64]
+               (get-in silicon [:policy :declared-targets])))
+        (is (= :js-ts (get-in js [:request :target])))
+        (is (= :silicon-i64 (get-in silicon [:request :target])))
+        (is (= :not-built (get-in js [:request :product])))
+        (is (= :not-built (get-in silicon [:request :product])))
+        (let [unsupported
+              (failure #(application/authorize-source-target path :jvm))]
+          (is (= "U01-TARGET-REQUEST-UNSUPPORTED" (:id unsupported)))
+          (is (not (contains? unsupported :mir-module))))
+        (is (not (contains? js :checked-core)))
+        (is (not (contains? js :mir-module)))
+        (is (not (contains? silicon :checked-core)))
+        (is (not (contains? silicon :mir-module)))
+        (is (not (identical? js silicon)))
+        (is (= :js-ts (get-in js [:request :target]))
+            "a later request cannot mutate an earlier receipt")))))
+
+(deftest source-target-policy-admits-the-s01-expression-fragment-through-application
+  (let [old-body "  (let [chosen (if flag left right)]\n    chosen))"
+        accepted-bodies
+        [["direct-if" "  (if flag left right))"]
+         ["swapped-if" "  (if flag right left))"]
+         ["empty-let" "  (let [] left))"]
+         ["sequential-shadowing"
+          "  (let [left left picked (if flag left right) left picked]\n    left))"]
+         ["i64-maximum" "  9223372036854775807)"]
+         ["i64-minimum" "  -9223372036854775808)"]
+         ["nested-boolean-if"
+          "  (let [ignored (if flag true false)] left))"]]]
+    (doseq [[label body] accepted-bodies]
+      (testing label
+        (let [source (str/replace scalar-select-policy-source old-body body)]
+          (with-source-file
+            "choose.uform" source
+            (fn [path]
+              (let [receipt (application/authorize-source-target path :js-ts)]
+                (is (= :admitted (:status receipt)) (pr-str receipt))
+                (is (= :scalar-select.0
+                       (get-in receipt [:policy :fragment])))))))))))
+
+(deftest source-target-policy-rejects-real-malformed-fragment-and-member-types
+  (let [old-body "  (let [chosen (if flag left right)]\n    chosen))"
+        cases
+        [["missing-else" (str/replace scalar-select-policy-source old-body
+                                      "  (if flag left))")
+          "U01-IF-ARITY"]
+         ["unbound-dead-arm"
+          (str/replace scalar-select-policy-source "(if flag left right)"
+                       "(if flag left missing)")
+          "U01-BINDING-UNRESOLVED"]
+         ["mixed-target-member"
+          (str/replace scalar-select-policy-source
+                       "#{:js-ts :silicon-i64}"
+                       "#{:js-ts \"silicon-i64\"}")
+          "U01-TARGET-MEMBER-TYPE"]
+         ["unsafe-parameter-metadata"
+          (str/replace scalar-select-policy-source "^Bool flag"
+                       "^:unsafe ^Bool flag")
+          "U01-FRAGMENT-METADATA"]
+         ["reserved-location-metadata"
+          (str/replace scalar-select-policy-source "^Bool flag"
+                       "^:line ^Bool flag")
+          "U01-ENTRY-ANNOTATION"]
+         ["target-set-metadata"
+          (str/replace scalar-select-policy-source
+                       "(:targets #{:js-ts :silicon-i64})"
+                       "(:targets ^:unsafe #{:js-ts :silicon-i64})")
+          "U01-TARGET-METADATA"]
+         ["effect-set-metadata"
+          (str/replace scalar-select-policy-source "(:effects #{})"
+                       "(:effects ^:io #{})")
+          "U01-MODULE-METADATA"]]]
+    (doseq [[label source expected] cases]
+      (testing label
+        (with-source-file
+          "choose.uform" source
+          (fn [path]
+            (let [data (failure
+                        #(application/authorize-source-target path :js-ts))]
+              (is (= expected (:id data)) (pr-str data))
+              (is (some? (get-in data [:facts :source-origin]))
+                  "source-origin is retained for the first refusal"))))))))
+
 (defn- sha256 [^bytes bytes]
   (str "sha256:"
        (apply str
@@ -86,6 +211,327 @@
 (defn- failure [operation]
   (try (operation) nil
        (catch clojure.lang.ExceptionInfo error (ex-data error))))
+
+(deftest source-target-policy-covers-the-nineteen-historical-controls
+  (let [cases
+        [{:name :baseline :profile ":hosted"
+          :targets "(:target :js-ts)" :request :js-ts :expected :legacy}
+         {:name :tab :profile ":hosted"
+          :targets "(:target :js-ts)" :request :js-ts :expected :legacy}
+         {:name :silicon :profile ":hosted"
+          :targets "(:target :js-ts)" :request :silicon-i64 :expected :legacy}
+         {:name :unauthorized :profile ":hosted"
+          :targets "(:target :js-ts)" :request :jvm :expected :legacy}
+         {:name :candidate :profile ":scalar-select"
+          :targets "(:targets [:js-ts :silicon-i64])" :request :js-ts
+          :expected "L1-NS-SHAPE"}
+         {:name :candidate-profile :profile ":scalar-select"
+          :targets "(:targets [:js-ts :silicon-i64])" :request :js-ts
+          :expected "L1-NS-SHAPE"}
+         {:name :baseline2 :profile ":hosted"
+          :targets "(:target :js-ts)" :request :js-ts :expected :legacy}
+         {:name :new-profile :profile ":scalar-select"
+          :targets "(:target :js-ts)" :request :js-ts :expected :legacy}
+         {:name :new-targets :profile ":hosted"
+          :targets "(:targets [:js-ts :silicon-i64])" :request :js-ts
+          :expected "L1-NS-SHAPE"}
+         {:name :single-vector :profile ":hosted"
+          :targets "(:target [:js-ts :silicon-i64])" :request :js-ts
+          :expected :legacy}
+         {:name :new-target :profile ":hosted"
+          :targets "(:target :silicon-i64)" :request :js-ts :expected :legacy}
+         {:name :set-js :profile ":hosted"
+          :targets "(:targets #{:js-ts :silicon-i64})" :request :js-ts
+          :expected "U01-PROFILE"}
+         {:name :set-jvm :profile ":hosted"
+          :targets "(:targets #{:js-ts :silicon-i64})" :request :jvm
+          :expected "U01-PROFILE"}
+         {:name :core-set-js :profile ":core"
+          :targets "(:targets #{:js-ts :silicon-i64})" :request :js-ts
+          :expected "U01-DOWNSTREAM-NOT-AVAILABLE"}
+         {:name :core-set-profile :profile ":core"
+          :targets "(:targets #{:js-ts :silicon-i64})" :request :js-ts
+          :expected "U01-DOWNSTREAM-NOT-AVAILABLE"}
+         {:name :core-js :profile ":core"
+          :targets "(:target :js-ts)" :request :js-ts :expected :legacy}
+         {:name :set-coexist :profile ":core"
+          :targets (str "(:target :js-ts)\n  "
+                        "(:targets #{:js-ts :silicon-i64})")
+          :request :js-ts :expected "U01-TARGET-CONFLICT"}
+         {:name :mixed :profile ":core"
+          :targets (str "(:target :js-ts)\n  "
+                        "(:targets #{:jvm})")
+          :request :js-ts :expected "U01-TARGET-CONFLICT"}
+         {:name :only-js-set :profile ":core"
+          :targets "(:targets #{:js-ts})" :request :jvm
+          :expected "U01-TARGET-SET"}]]
+    (is (= 19 (count cases)))
+    (doseq [{:keys [name profile targets request expected]} cases]
+      (testing (clojure.core/name name)
+        (let [source (selector-source-with-policy profile targets)
+              source (if (= :tab name)
+                       (str/replace source "  " "\t")
+                       source)]
+          (with-source-file
+            "target-policy-control.uform" source
+          (fn [path]
+            (let [data (failure
+                        #(bootstrap/p15-s23-preflight-compile-source-target!
+                          path request))]
+              (if (= :legacy expected)
+                (is (nil? data) (pr-str data))
+                (is (= expected (:id data)) (pr-str data)))))))))))
+
+(deftest source-target-policy-uses-ordered-set-occurrences-and-fresh-source-bytes
+  (let [duplicate-source
+        (str/replace scalar-select-policy-source
+                     "#{:js-ts :silicon-i64}"
+                     "#{:js-ts :js-ts :silicon-i64}")
+        duplicate-failure
+        (with-source-file
+          "duplicate-targets.uform" duplicate-source
+          (fn [path]
+            (failure #(application/authorize-source-target path :js-ts))))]
+    (is (= "U01-TARGET-DUPLICATE-MEMBER" (:id duplicate-failure)))
+    (with-source-file
+      "mutable-policy.uform" scalar-select-policy-source
+      (fn [path]
+        (let [first-receipt (application/authorize-source-target path :js-ts)
+              moved-source (str/replace scalar-select-policy-source
+                                        "(:targets #{:js-ts :silicon-i64})"
+                                        "(:targets #{:silicon-i64 :js-ts})")]
+          (spit path moved-source :encoding "UTF-8")
+          (let [second-receipt (application/authorize-source-target path :js-ts)]
+            (is (not= (get-in first-receipt [:source :content-hash])
+                      (get-in second-receipt [:source :content-hash])))
+            (is (= 256 (get-in first-receipt [:source :byte-count])))
+            (is (= :js-ts (get-in first-receipt [:request :target])))
+            (is (= :js-ts (get-in second-receipt [:request :target])))
+            (is (= [:js-ts :silicon-i64]
+                   (get-in first-receipt [:policy :declared-targets])))
+            (is (= [:js-ts :silicon-i64]
+                   (get-in second-receipt [:policy :declared-targets])))))))))
+
+(deftest source-target-policy-logical-path-is-independent-of-physical-location
+  (let [[first-physical first-receipt]
+        (with-source-file
+          "one-choose.uform" scalar-select-policy-source
+          (fn [path] [path (application/authorize-source-target path :js-ts)]))
+        [second-physical second-receipt]
+        (with-source-file
+          "elsewhere-choose.uform" scalar-select-policy-source
+          (fn [path] [path (application/authorize-source-target path :js-ts)]))]
+    (is (not= first-physical second-physical))
+    (is (= "src/convergence/scalar.uform"
+           (get-in first-receipt [:policy :source-path])))
+    (is (= (get-in first-receipt [:policy :source-path])
+           (get-in second-receipt [:policy :source-path])))
+    (is (= (get-in first-receipt [:source :content-hash])
+           (get-in second-receipt [:source :content-hash])))
+    (is (not (.contains (pr-str first-receipt) first-physical)))
+    (is (not (.contains (pr-str second-receipt) second-physical)))))
+
+(deftest source-target-policy-rejects-alias-and-in-place-rebinding
+  (let [directory (Files/createTempDirectory
+                   "uniform-policy-alias-" (make-array FileAttribute 0))
+        primary (.resolve directory "physical-a.uform")
+        alias-path (.resolve directory "selector.uform")
+        attrs (make-array FileAttribute 0)]
+    (try
+      (spit (.toFile primary) scalar-select-policy-source :encoding "UTF-8")
+      (Files/createSymbolicLink alias-path primary attrs)
+      (let [alias-data (failure
+                        #(application/authorize-source-target
+                          (.toString alias-path) :js-ts))]
+        (is (= "C16-KEY" (:id alias-data)) (pr-str alias-data))
+        (is (true? (get-in alias-data [:symbolic-link?])) (pr-str alias-data)))
+      (let [original reader-namespace/validate-source-target-request!
+            changed? (atom false)
+            data
+            (with-redefs
+              [reader-namespace/validate-source-target-request!
+               (fn [path forms target]
+                 (let [result (original path forms target)]
+                   (when (compare-and-set! changed? false true)
+                     (spit (.toFile primary) "(ns rebound.module)\n"
+                           :encoding "UTF-8"))
+                   result))]
+              (failure
+               #(application/authorize-source-target
+                 (.toString primary) :js-ts)))]
+        (is @changed?)
+        (is (= "U01-SOURCE-IDENTITY" (:id data)) (pr-str data))
+        (is (false? (get-in data [:facts :same-raw-bytes?]))
+            (pr-str data)))
+      (finally
+        (Files/deleteIfExists alias-path)
+        (Files/deleteIfExists primary)
+        (Files/deleteIfExists directory)))))
+
+(deftest current-compiler-application-stops-after-source-policy-preflight
+  (with-source-file
+    "choose.uform" scalar-select-policy-source
+    (fn [path]
+      (let [data (failure
+                  #(application/current-source-to-verified-mir
+                    path {:profile :core :target :js-ts :effects #{}
+                          :capabilities #{} :safety :safe}))]
+        (is (= "U01-DOWNSTREAM-NOT-AVAILABLE" (:id data)) (pr-str data))
+        (is (= :scalar-select.0 (get-in data [:facts :fragment])))
+        (is (= :js-ts (get-in data [:facts :requested-target])))
+        (is (= :not-built (get-in data [:facts :product])))
+        (let [resolver
+              (fn [operation]
+                (or (ns-resolve 'uniform.bootstrap operation)
+                    (throw (ex-info "missing compile operation"
+                                    {:operation operation}))))
+              target-policy-record
+              (edn/read-string
+               (with-out-str
+                 (cli-dispatch/dispatch!
+                  resolver ["target-policy" path "--target" "js-ts"])))
+              cli-data
+              (failure
+               #(cli-dispatch/dispatch!
+                 resolver ["compile" path "--target" "silicon-i64"]))]
+          (is (= :admitted (:status target-policy-record)))
+          (is (= :js-ts (get-in target-policy-record [:request :target])))
+          (is (= :not-built (get-in target-policy-record [:request :product])))
+          (is (= "U01-DOWNSTREAM-NOT-AVAILABLE" (:id cli-data))
+              (pr-str cli-data))
+          (is (= :silicon-i64
+                 (get-in cli-data [:facts :requested-target]))))))))
+
+(deftest repeated-singular-targets-stop-before-legacy-construction
+  (doseq [other [":jvm" ":js-ts"]]
+    (with-source-file
+      "choose.uform"
+      (selector-source-with-policy :hosted (str "(:target :jvm) (:target " other ")"))
+      (fn [path]
+        (let [compile-fn #(cli-dispatch/dispatch!
+                           (fn [operation] (ns-resolve 'uniform.bootstrap operation))
+                           ["compile" path "--target" "jvm"])]
+          (doseq [run [compile-fn
+                       #(application/current-source-to-verified-mir path bool-policy)
+                       #(application/authorize-source-target path :js-ts)]]
+            (let [data (failure run)]
+              (is (= "U01-TARGET-DUPLICATE-CLAUSE" (:id data)) (pr-str data))
+              (is (= 2 (get-in data [:facts :singular-count]))))))))))
+
+(deftest raw-reader-and-stage0-context-preserve-unselected-target-sets
+  (with-source-file
+    "choose.uform" scalar-select-policy-source
+    (fn [path]
+      (let [stage0-var
+            (ns-resolve 'uniform.bootstrap
+                        'p15-s23-application-stage0-syntax)
+            stage0-products ((var-get stage0-var) path
+                             scalar-select-policy-source)
+            raw-context
+            (reader-namespace/reader-module-context
+             (mapv :form (:records stage0-products)))
+            stage0-context (:module-context stage0-products)]
+        (doseq [context [raw-context stage0-context]]
+          (is (nil? (:target context)) (pr-str context))
+          (is (= #{:js-ts :silicon-i64} (:targets context))
+              (pr-str context))
+          (is (= [:targets]
+                 (mapv :clause (:target-declarations context)))
+              (pr-str context))
+          (is (some? (get-in context
+                             [:target-declarations 0 :clause-occurrence
+                              :occurrence-id]))
+              (pr-str context))
+          (is (= 2 (count (get-in context
+                                  [:target-declarations 0 :member-occurrences])))
+              (pr-str context)))
+        (is (= (:target-declarations raw-context)
+               (:target-declarations stage0-context)))))))
+
+(deftest current-compiler-application-requires-an-exact-p2-request
+  (with-source-file
+    "choose.uform" scalar-select-policy-source
+    (fn [path]
+      (let [base {:profile :core :target :js-ts :effects #{}
+                  :capabilities #{} :safety :safe}
+            requests
+            [["profile substitution" (assoc base :profile :hosted)
+              :profile-mismatch]
+             ["missing target field" (dissoc base :target)
+              :request-shape]
+             ["out-of-set target" (assoc base :target :jvm)
+              :target-mismatch]
+             ["extra authority field" (assoc base :grants #{:state/write})
+              :request-shape]
+             ["effects" (assoc base :effects #{:io/write})
+              :effects-mismatch]
+             ["capabilities" (assoc base :capabilities #{:io/stdout})
+              :capabilities-mismatch]
+             ["unsafe" (assoc base :safety :unsafe)
+              :safety-mismatch]
+             ["malformed collection field" (assoc base :effects [:io/write])
+              :request-shape]]]
+        (doseq [[label request reason] requests]
+          (testing label
+            (let [data (failure
+                        #(application/current-source-to-verified-mir path request))]
+              (is (= "U01-REQUEST-MISMATCH" (:id data)) (pr-str data))
+              (is (= reason (get-in data [:facts :reason])) (pr-str data))
+              (is (not= "U01-DOWNSTREAM-NOT-AVAILABLE" (:id data))))))
+        (let [non-plain (java.util.HashMap.)]
+          (.put non-plain :profile :core)
+          (.put non-plain :target :js-ts)
+          (.put non-plain :effects #{})
+          (.put non-plain :capabilities #{})
+          (.put non-plain :safety :safe)
+          (let [data (failure
+                      #(application/current-source-to-verified-mir path non-plain))]
+            (is (= "U01-REQUEST-MISMATCH" (:id data)) (pr-str data))
+            (is (= :non-plain-request (get-in data [:facts :reason]))
+                (pr-str data))))
+        (let [data (failure
+                    #(bootstrap/p15-s23-current-source-to-verified-mir path))]
+          (is (= "U01-REQUEST-MISMATCH" (:id data)) (pr-str data))
+          (is (= :missing-target (get-in data [:facts :reason]))
+              (pr-str data)))
+        (doseq [target [:js-ts :silicon-i64]]
+          (let [request (assoc base :target target)
+                data (failure
+                      #(application/current-source-to-verified-mir path request))]
+            (is (= "U01-DOWNSTREAM-NOT-AVAILABLE" (:id data)) (pr-str data))
+            (is (= target (get-in data [:facts :requested-target]))
+                (pr-str data))))))))
+
+(deftest source-target-policy-rejects-closure-and-declaration-mutations
+  (doseq [[label source expected]
+          [[:extra-top-level
+            (str scalar-select-policy-source "\n(defn extra [] nil)\n")
+            "U01-SOURCE-CLOSURE"]
+           [:extra-namespace-clause
+            (str/replace scalar-select-policy-source
+                         "(:profile :core)"
+                         "(:profile :core)\n  (:imports [other.module])")
+            "U01-MODULE-CLOSED"]
+           [:duplicate-target-clause
+            (str/replace scalar-select-policy-source
+                         "(:targets #{:js-ts :silicon-i64})"
+                         (str "(:targets #{:js-ts :silicon-i64})\n  "
+                              "(:targets #{:js-ts :silicon-i64})"))
+            "U01-TARGET-DUPLICATE-CLAUSE"]
+           [:untyped-flag
+            (str/replace scalar-select-policy-source "^Bool flag" "flag")
+            "U01-ENTRY-ANNOTATION"]
+           [:wrong-module
+            (str/replace scalar-select-policy-source
+                         "convergence.scalar" "other.scalar")
+            "U01-MODULE-ENTRY"]]]
+    (testing (clojure.core/name label)
+      (with-source-file
+        "mutated-policy.uform" source
+        (fn [path]
+          (let [data (failure
+                      #(application/authorize-source-target path :js-ts))]
+            (is (= expected (:id data)) (pr-str data))))))))
 
 (defn- diagnostic-source [data]
   (or (get-in data [:source-span :source])
@@ -270,7 +716,7 @@
    (doseq [[filename module parameters body names operand-order]
           [["add.uform" 'compiler.integration.add "^I64 left ^I64 right"
             "(+ left right)" '[left right] [0 1]]
-           ["renamed-sum.qst" 'example.renamed.sum "^I64 augend ^I64 addend"
+           ["renamed-sum.uform" 'example.renamed.sum "^I64 augend ^I64 addend"
             "(+ addend augend)" '[augend addend] [1 0]]]]
     (testing filename
       (let [text (source-text module parameters body #{:error/raise})]
@@ -472,7 +918,7 @@
               "The external entry selection must honor the actual export list"))))))
 
 (deftest scalar-functions-compose-renamed-qst
-  (with-source-file "renamed-functions.qst" composed-source
+  (with-source-file "renamed-functions.uform" composed-source
     (fn [path]
       (let [result (application/current-source-to-verified-mir path add-policy)
             core (:checked-core result)
@@ -841,7 +1287,7 @@
 
 (deftest current-source-rejects-source-and-binding-substitution
   (assert-source-and-binding-substitution "substitution.uform" add-source)
-  (assert-source-and-binding-substitution "scalar-substitution.qst" scalar-source))
+  (assert-source-and-binding-substitution "scalar-substitution.uform" scalar-source))
 
 (deftest current-source-keeps-the-increment-scope
   (doseq [[label text]
