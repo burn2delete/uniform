@@ -50,7 +50,8 @@
              {:source-span {:source (get-in plan [:source :path])}
               :params params
               :remediation "Use (defn main [] ...)."}))
-    (with-out-str
-      (collection-order/with-validated-plan
-        plan valid-stage2-comparison-plan?
-        #(execute-stage0-instructions plan {} (:instructions main-function))))))
+    (stage0-output/capture
+     (fn []
+       (collection-order/with-validated-plan
+         plan valid-stage2-comparison-plan?
+         #(execute-stage0-instructions plan {} (:instructions main-function)))))))

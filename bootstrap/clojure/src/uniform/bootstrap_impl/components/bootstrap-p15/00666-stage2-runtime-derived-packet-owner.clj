@@ -136,6 +136,7 @@
                   source-path requested-target nil
                   {:cause-message (.getMessage ex)
                    :missing-fact :current-runtime-development-plan-emission})))
+        _ (p15-s23-stage2-require-ordered-profile! plan requested-target)
         _ (when validate-plan! (validate-plan! plan))
         _ (when-not (and
                      (= :uniform/stage2-hosted-core-compiled-plan (:kind plan))

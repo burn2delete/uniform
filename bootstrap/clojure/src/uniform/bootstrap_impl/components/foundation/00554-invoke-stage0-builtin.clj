@@ -140,8 +140,8 @@
       (validate-module-effects! module)
       (collection-order/occurrence-record module)
       (ordered-admission/check! module stage0-builtin-functions)
-      (with-out-str
-        (collection-order/with-invocation #(eval-do module {} body))))))
+      (stage0-output/capture
+       (fn [] (collection-order/with-invocation #(eval-do module {} body)))))))
 
 (defn compile-stage0-collection
   [module locals form]

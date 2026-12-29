@@ -2,6 +2,8 @@
   (:require [clojure.edn :as edn]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as b]
+            [uniform.stage0-output :as output]
+            [uniform.cli.dispatch :as dispatch]
             [uniform.bootstrap.collection-order :as order]
             [uniform.bootstrap.occurrence-record :as record]
             [uniform.bootstrap.quoted-datum :as quoted]))
@@ -290,3 +292,81 @@
   (doseq [literal ["#{{:a (do :x)} {:a (do :x)}}" "#{[(do true)] [(do true)]}"
                    "#{x x}" "#{@x @x}" "#{^:a x ^:a x}"]]
     (is (some? (:forms (expand (source literal)))) literal)))
+
+(deftest main-is-not-a-resealable-choice
+  (let [text (str header "(defn other [] (println \"wrong\"))\n(defn main [] (println \"right\"))\n")
+        plan (compile-text text)
+        redirected (reseal (assoc plan :entrypoint 'other))
+        calls (atom [])]
+    (is (= "right\n" (b/execute-stage0-compiled-plan plan)))
+    (binding [output/*on-transfer* #(swap! calls conj %)]
+      (is (= "C16-STALE" (:id (refused #(b/execute-stage0-compiled-plan redirected))))))
+    (is (= [""] @calls))))
+
+(deftest omitted-else-retains-the-literal-nil-instruction
+  (let [text (source "(println [(if false 1) (if true 2)])")
+        plan (compile-text text)]
+    (is (= {:op :literal :value nil}
+           (get-in plan [:functions 'main :instructions 0 :args 0 :items 0 :else])))
+    (is (= "[nil 2]\n" (b/run-main (expand text))
+           (b/execute-stage0-compiled-plan plan)))))
+
+(deftest public-calls-report-the-transfer-prefix-exactly-once
+  (let [text (source "{:k (println \"first\") (do :k) (do (println \"second\") (/ 1 0))
+                      :other (println \"never\")}")
+        mod (expand text)
+        plan (compile-text text)]
+    (doseq [run [#(b/run-main mod) #(b/execute-stage0-compiled-plan plan)]]
+      (let [prefixes (atom [])]
+        (binding [output/*on-transfer* #(swap! prefixes conj %)]
+          (is (= "L2-BUILTIN-ERROR" (:id (refused run)))))
+        (is (= ["first\nsecond\n"] @prefixes)))
+      (binding [output/*on-transfer* (fn [_] (throw (ex-info "sink failed" {:id "SINK"})))]
+        (is (= "L2-BUILTIN-ERROR" (:id (refused run))))))
+    (let [file (java.io.File/createTempFile "ordered-prefix-" ".uform")
+          resolver #(ns-resolve 'uniform.bootstrap %)
+          error (atom nil)]
+      (try
+        (spit file text :encoding "UTF-8")
+        (is (= "first\nsecond\n"
+               (with-out-str
+                 (reset! error (refused #(dispatch/dispatch!
+                                          resolver ["run" (.getCanonicalPath file)]))))))
+        (is (= "L2-BUILTIN-ERROR" (:id @error)))
+        (spit file (source "(println \"once\")") :encoding "UTF-8")
+        (is (= "once\n" (with-out-str
+                          (dispatch/dispatch! resolver ["run" (.getCanonicalPath file)]))))
+        (finally (.delete file))))))
+
+(deftest legacy-emitter-refuses-map-or-set-before-any-execution
+  (doseq [op [:map-literal :set-literal]]
+    (let [unsupported (if (= op :map-literal) {:op op :entries []} {:op op :items []})
+          expression {:op :if :test {:op :literal :value true}
+                      :then {:op :literal :value 1}
+                      :else {:op :vector-literal :items [unsupported]}}
+          base {:kind :uniform/stage2-hosted-core-compiled-plan
+                :entrypoint 'main :source {:path path} :module {:target :jvm}
+                :compiler {:rule-source :p15-s23-stage2-plan-emitter
+                           :plan-assembly-owner :uniform-source :plan-assembly-invoked? true}
+                :instruction-summary {:literal 1}
+                :functions {'main {:params [] :instructions
+                                   [{:op :println :args [{:op :literal :value "never"}]}
+                                    expression]}}}
+          sealed (assoc base :plan-id
+                        (b/c4-artifact-id
+                         (b/c-backend-canonical-value (update base :source dissoc :path))))
+          seen (atom [])]
+      (is (= unsupported (order/unordered-emitter-instruction sealed)))
+      (is (nil? (order/unordered-emitter-instruction
+                 (assoc-in sealed [:functions 'main :instructions 1]
+                           {:op :quote :value unsupported}))))
+      (binding [output/*on-transfer* #(swap! seen conj %)]
+        (let [error (refused #(b/execute-stage0-compiled-plan sealed))]
+          (is (= "C16-STALE" (:id error)))
+          (is (= :missing-stage2-source-schedule (:reason error)) (pr-str error))))
+      (is (= [""] @seen))
+      (doseq [run [#(b/p15-s23-stage2-runtime-execute-plan {} sealed)
+                   #(b/p15-s23-stage2-runtime-execute-function {} sealed 'main [])]]
+        (let [error (refused run)]
+          (is (= "P15S23X002" (:id error)))
+          (is (= op (:unsupported-operation error))))))))

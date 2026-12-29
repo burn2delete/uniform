@@ -253,6 +253,7 @@
   [plan]
   (let [{:keys [request request-id occurrence-record]} plan]
     (when-not (and (= plan-kind (:kind plan))
+                   (= 'main (:entrypoint plan))
                    (= plan-version (:schema-version plan) (:schema-version request))
                    (= contract (:contract request))
                    (= (:source plan) (:source request))
@@ -286,11 +287,37 @@
   (if (contains? *constants* id) (get *constants* id)
       (invalid! :unknown-quoted-datum {})))
 
+(defn unordered-emitter-instruction
+  "The archived Uniform assembler sorts Map and Set expressions. Its output
+  is inspectable, but those two instructions lack a source schedule. Scan
+  executable children only, including unreachable arms. Neither summary
+  totals nor quoted data can confer or remove admission. Compiler artifact
+  plans and C5 bundles are different products with their own owners."
+  [plan]
+  (when (= :uniform/stage2-hosted-core-compiled-plan (:kind plan))
+    (loop [pending (seq (mapcat :instructions (vals (:functions plan))))]
+      (when pending
+        (let [{:keys [op args body bindings items] :as instruction} (first pending)]
+          (if (#{:map-literal :set-literal} op)
+            instruction
+            (let [children
+                  (case op
+                    (:println :builtin-call :function-call :compiler-module-call :recur) args
+                    :vector-literal items
+                    :do body
+                    :if [(:test instruction) (:then instruction) (:else instruction)]
+                    (:let :loop) (concat (map :expr bindings) body)
+                    :throw [(:value instruction)]
+                    [])]
+              (recur (seq (concat children (rest pending)))))))))))
+
 (defn with-validated-plan [plan stage2-check f]
   (if (and (some? plan) (identical? plan *validated-plan*))
     (f)
     (let [constants (if (= :uniform/stage2-hosted-core-compiled-plan (:kind plan))
-                      (when-not (stage2-check plan) (invalid! :unrecognized-stage2-plan {}))
+                      (do (when-not (stage2-check plan) (invalid! :unrecognized-stage2-plan {}))
+                          (when-let [bad (unordered-emitter-instruction plan)]
+                            (invalid! :missing-stage2-source-schedule {:op (:op bad)})))
                       (prepare! plan))]
       (binding [*validated-plan* plan *constants* constants]
         (with-invocation f)))))
@@ -303,13 +330,10 @@
     (cond
       (and (identical? *validated-plan* plan)
            (= :uniform/stage2-hosted-core-compiled-plan (:kind plan)))
-      ;; Separate development comparison route. Its producer owns admission.
-      (case op
-        :vector-literal (mapv execute children)
-        :set-literal (into #{} (map execute) children)
-        :map-literal (reduce (fn [m {:keys [key value]}]
-                               (assoc m (execute key) (execute value)))
-                             {} (:entries instruction)))
+      ;; Only the inherently sequential Vector is admissible here.
+      (if (= :vector-literal op)
+        (mapv execute children)
+        (invalid! :missing-stage2-source-schedule {:op op}))
       (and (some? plan) (identical? *validated-plan* plan))
       (fold op container-id occurrences children execute)
       :else (invalid! :unvalidated-execution {}))))
