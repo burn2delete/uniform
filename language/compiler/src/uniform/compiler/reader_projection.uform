@@ -1,0 +1,254 @@
+(ns uniform.compiler.reader-projection
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [rc-authority rc-project])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe))
+
+; Only symbol and keyword leaves carry a scalar here. No host Map or Set
+; value supplies an occurrence order.
+(defn rc-kind [nodes id]
+  (get (get nodes id) :kind))
+
+(defn rc-kids [nodes id]
+  (get (get nodes id) :children))
+
+(defn rc-scalar [nodes id]
+  (get (get nodes id) :scalar))
+
+(defn rc-head [nodes id]
+  (if (= :list (rc-kind nodes id))
+    (rc-scalar nodes (first (rc-kids nodes id)))
+    nil))
+
+(defn rc-dispatch? [kind]
+  (if (= kind :reader-conditional) true (= kind :reader-splice)))
+
+(defn rc-fail [code id message]
+  {:status :rejected :id code :form-id id :message message})
+
+(defn rc-authority-error [id]
+  (rc-fail "RC-AUTHORITY" id
+    "Keep the namespace, profile, target, providers, capabilities and safety unconditional."))
+
+(defn rc-push-reverse [stack ids]
+  (loop [out stack n (count ids)]
+    (if (= n 0) out
+      (recur (conj out (get ids (- n 1))) (- n 1)))))
+
+(defn rc-first-dispatch [nodes root]
+  (loop [stack [root]]
+    (if (= [] stack) nil
+      (let [n (- (count stack) 1) id (get stack n)]
+        (if (rc-dispatch? (rc-kind nodes id)) id
+          (recur (rc-push-reverse (subvec stack 0 n) (rc-kids nodes id))))))))
+
+(defn rc-protected? [key]
+  (contains? #{:profile :profiles :target :targets :providers :capabilities :safety} key))
+
+; Inspect all alternatives capable of introducing a declaration, even
+; an inactive or spliced one. Expression bodies are opaque here.
+(defn rc-alternatives [nodes id]
+  (let [pairs (rc-kids nodes (first (rc-kids nodes id)))]
+    (loop [out [] i 1]
+      (if (>= i (count pairs)) out
+        (let [body (get pairs i)]
+          (recur
+            (if (= :reader-splice (rc-kind nodes id))
+              (rc-push-reverse out (rc-kids nodes body))
+              (conj out body))
+            (+ i 2)))))))
+
+(defn rc-forbidden-head? [nodes id header?]
+  (loop [stack [id]]
+    (if (= [] stack) false
+      (let [n (- (count stack) 1) ref (get stack n)
+            tail (subvec stack 0 n) key (rc-scalar nodes ref)]
+        (if (rc-dispatch? (rc-kind nodes ref))
+          (recur (rc-push-reverse tail (rc-alternatives nodes ref)))
+          (if (if header? (rc-protected? key) (= 'ns key))
+            true (recur tail)))))))
+
+(defn rc-hidden-authority [nodes roots header?]
+  (loop [stack (rc-push-reverse [] roots)]
+    (if (= [] stack) nil
+      (let [n (- (count stack) 1) id (get stack n)
+            tail (subvec stack 0 n) kind (rc-kind nodes id)]
+        (if (rc-dispatch? kind)
+          (recur (rc-push-reverse tail (rc-alternatives nodes id)))
+          (if (= kind :metadata-wrapper)
+            (recur (conj tail (second (rc-kids nodes id))))
+            (if (= kind :list)
+              (if (rc-forbidden-head? nodes (first (rc-kids nodes id)) header?)
+                id (recur tail))
+              (recur tail))))))))
+
+(defn rc-target-error [id]
+  (rc-fail "RC-TARGET" id
+    "Request one declared destination. Shared M1 sources retain their own policy."))
+
+(defn rc-target-members [nodes ids]
+  (loop [i 0 targets #{}]
+    (if (= i (count ids)) targets
+      (let [name (rc-scalar nodes (get ids i))]
+        (if (keyword? name)
+          (if (contains? targets name) nil
+            (recur (+ i 1) (conj targets name)))
+          nil)))))
+
+(defn rc-target-clause [nodes clause]
+  (let [fields (rc-kids nodes clause) value (second fields)]
+    (if (= 2 (count fields))
+      (if (= :target (rc-head nodes clause))
+        (rc-target-members nodes [value])
+        (if (= :set (rc-kind nodes value))
+          (rc-target-members nodes (rc-kids nodes value)) nil))
+      nil)))
+
+(defn rc-check-target [declaration targets requested]
+  (if (= declaration nil)
+    (if (= requested nil)
+      {:status :accepted :target :jvm :targets #{:jvm}}
+      (if (= requested :jvm)
+        {:status :accepted :target :jvm :targets #{:jvm}}
+        (rc-target-error declaration)))
+    (if (= targets #{:js-ts :silicon-i64}) (rc-target-error declaration)
+      (let [target (if (= requested nil)
+                     (if (= 1 (count targets)) (first (vec targets)) nil)
+                     requested)]
+        (if (contains? targets target)
+          {:status :accepted :target target :targets targets}
+          (rc-target-error declaration))))))
+
+(defn rc-header-authority [nodes ns-id requested]
+  (let [fields (rc-kids nodes ns-id)]
+    (if (= :symbol (rc-kind nodes (get fields 1)))
+      (loop [i 2 declaration nil targets #{}]
+        (if (>= i (count fields)) (rc-check-target declaration targets requested)
+          (let [clause (get fields i) key (rc-head nodes clause)
+                illegal (if (rc-protected? key)
+                          (rc-first-dispatch nodes clause)
+                          (rc-hidden-authority nodes [clause] true))]
+            (if (= nil illegal)
+              (if (contains? #{:target :targets} key)
+                (let [members (rc-target-clause nodes clause)]
+                  (if (= nil declaration)
+                    (if (= 0 (count members)) (rc-target-error clause)
+                      (recur (+ i 1) clause members))
+                    (rc-target-error clause)))
+                (recur (+ i 1) declaration targets))
+              (rc-authority-error illegal)))))
+      (rc-authority-error ns-id))))
+
+(defn rc-authority [nodes roots requested-target]
+  (let [id (first roots)
+        header (= 'ns (rc-head nodes id))
+        illegal (rc-hidden-authority nodes
+                  (if header (subvec roots 1 (count roots)) roots) false)]
+    (if (= nil illegal)
+      (if header
+        (rc-header-authority nodes id requested-target)
+        (let [target (if (= nil requested-target) :jvm requested-target)]
+          {:status :accepted :target target :targets (set [target])}))
+      (rc-authority-error illegal))))
+
+; A splice may replace an argument sequence, but never an abbreviation
+; operand, an identifier, an if arm or another single-form slot.
+(defn rc-many? [kind head i quoted]
+  (if (contains? #{:vector :map :set} kind) true
+    (if (= :list kind)
+      (if quoted true
+        (if (= i 0) false
+          (if (contains? (set ['if 'quote 'var 'set! 'throw 'def 'syntax-quote]) head) false
+            (if (= 'defn head) (> i 2)
+              (if (contains? (set ['let 'loop 'fn 'ns]) head) (> i 1)
+                (if (contains? #{:effects :exports :doc :metadata} head) false true))))))
+      false)))
+
+(defn rc-push-children [stack children parent kind head quoted]
+  (loop [out stack n (count children)]
+    (if (= 0 n) out
+      (let [i (- n 1)
+            child-quoted (if quoted true
+                           (if (= kind :abbreviation) (= head :quote)
+                             (if (= 'quote head) (> i 0) false)))]
+        (recur (conj out {:id (get children i) :parent parent
+                          :many (rc-many? kind head i quoted)
+                          :quoted child-quoted}) i)))))
+
+(defn rc-check-container [nodes edges id quoted]
+  (let [children (get edges id) kind (rc-kind nodes id)]
+    (if (= :map kind)
+      (if (even? (count children)) nil
+        (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
+      (if quoted nil
+        (if (= :list kind)
+          (let [head (rc-scalar nodes (first children)) bindings (get children 1)]
+            (if (if (= head 'let) true (= head 'loop))
+              (if (= :vector (rc-kind nodes bindings))
+                (if (even? (count (get edges bindings))) nil
+                  (rc-fail "RC-BINDING" bindings "A binding needs an initializer."))
+                (rc-fail "RC-BINDING" id "Supply a selected binding vector."))
+              nil))
+          nil)))))
+
+; Only the chosen branch is put on the work stack. A finish marker
+; captures exactly which children the conditional inserted, even when
+; another conditional occurs at the root of a branch.
+(defn rc-dispatch-step [nodes item choice stack edges decisions]
+  (let [id (get item :id) parent (get item :parent)
+        splice (= :reader-splice (rc-kind nodes id))]
+    (if (if splice (= false (get item :many)) false)
+      (rc-fail "RC-POSITION" id "A splice requires a sequence of forms.")
+      (if (= :accepted (get choice :status))
+        (let [pairs (rc-kids nodes (first (rc-kids nodes id)))
+              pos (* 2 (get choice :index))
+              branch (get pairs (+ pos 1))
+              entry {:form-id id :selector-id (get pairs pos)
+                     :index (get choice :index) :branch-id branch :splice? splice}
+              started (conj stack {:finish (count decisions) :parent parent
+                                   :offset (count (get edges parent))})
+              quoted (get item :quoted)]
+          (if splice
+            (if (contains? #{:list :vector} (rc-kind nodes branch))
+              {:stack (rc-push-children started (rc-kids nodes branch) parent :vector nil quoted)
+               :decisions (conj decisions entry)}
+              (rc-fail "RC-SPLICE" branch "Supply a list or vector for a splice."))
+            {:stack (conj started {:id branch :parent parent :many false :quoted quoted})
+             :decisions (conj decisions entry)}))
+        (assoc choice :form-id id)))))
+
+(defn rc-finish [item edges decisions]
+  (let [index (get item :finish)
+        siblings (get edges (get item :parent))
+        inserted (subvec siblings (get item :offset) (count siblings))]
+    (assoc decisions index (assoc (get decisions index) :inserted inserted))))
+
+(defn rc-project [nodes roots choices]
+  (loop [stack (rc-push-children [] roots :root :vector nil false)
+         edges {:root []} order [] decisions []]
+    (if (= [] stack)
+      {:status :accepted :edges edges :selected-occurrences order :decisions decisions}
+      (let [n (- (count stack) 1) item (get stack n) tail (subvec stack 0 n)
+            id (get item :id) parent (get item :parent) quoted (get item :quoted)
+            kind (rc-kind nodes id)]
+        (if (contains? item :finish)
+          (recur tail edges order (rc-finish item edges decisions))
+          (if (contains? item :check)
+            (let [error (rc-check-container nodes edges id quoted)]
+              (if (= nil error) (recur tail edges order decisions) error))
+            (if (rc-dispatch? kind)
+              (let [result (rc-dispatch-step nodes item (get choices id) tail edges decisions)]
+                (if (= :rejected (get result :status))
+                  result
+                  (recur (get result :stack) edges order (get result :decisions))))
+              (let [children (rc-kids nodes id)
+                    head (if (= :abbreviation kind)
+                           (get (get nodes id) :abbrev)
+                           (rc-head nodes id))
+                    next (if (contains? #{:list :map} kind)
+                           (conj tail {:check true :id id :quoted quoted}) tail)
+                    updated (assoc edges parent (conj (get edges parent) id))]
+                (recur (rc-push-children next children id kind head quoted)
+                  (assoc updated id []) (conj order id) decisions)))))))))
