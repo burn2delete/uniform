@@ -77,7 +77,7 @@
                    :seed-retirement
                    :downstream-profile-type-effect-or-safety-checks]}
    :dependency-direction
-   {:requires ['clojure.core 'clojure.set 'uniform.digest]
+   {:requires ['clojure.core 'clojure.set 'uniform.digest 'uniform.reader]
     :forbids ['uniform.bootstrap 'uniform.diagnostics]}
    :bootstrap-hosted? true
    :clojure-seed-boundary? true

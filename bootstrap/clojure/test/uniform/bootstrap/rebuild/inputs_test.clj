@@ -71,13 +71,13 @@
             entries (get-in loaded [:source-graph :entries])]
         (is (= :uniform/bootstrap-inputs-v2
                (get-in loaded [:manifest :schema])))
-        (is (= "d351310d5821a983fac2ad0fee4c0be96711b4b4"
+        (is (= "735e10aafc837e9f708cca4ef65ac34ec92badbe"
                (get-in loaded [:manifest :source-revision :commit])))
-        (is (= "sha256:ced6c4ac05c3215a627f1bdac5d8e6f3cd966ad9be0f35fe9dbb555457c6b808"
+        (is (= "sha256:e972b0e6cbe96f9dce751ed4af255e556d30fd24ea76679bd36af36ee28c1512"
                (:manifest-sha256 loaded)))
-        (is (= "sha256:c78ccb773f2e89ee3c7aaf7190703d2a3ed23f301ed76fd0bf75135a08556c50"
+        (is (= "sha256:5ea87f150f91f3536eca4cca00fbf2279f9da93373de9e9e523a65dccb7ecf0e"
                (get-in loaded [:source-graph :sha256])))
-        (is (< 2000 (count entries)))
+        (is (= 2270 (count entries)))
         (is (= (get-in loaded [:source-graph :sha256])
                (inputs/source-graph-sha256 entries)))))))
 
@@ -245,9 +245,9 @@
         rejected (some #(when (= :rejected (:expect %)) %) fixtures)]
     (is (= (get-in inputs [:source-graph :sha256])
            (:source-graph-sha256 result)))
-    (is (= "d351310d5821a983fac2ad0fee4c0be96711b4b4"
+    (is (= "735e10aafc837e9f708cca4ef65ac34ec92badbe"
            (get-in result [:source-revision :commit])))
-    (is (= "sha256:ced6c4ac05c3215a627f1bdac5d8e6f3cd966ad9be0f35fe9dbb555457c6b808"
+    (is (= "sha256:e972b0e6cbe96f9dce751ed4af255e556d30fd24ea76679bd36af36ee28c1512"
            (:manifest-sha256 result)))
     (is (= "sha256:dfdee131460216a84fef22e537bb0d0579965f8f70338d748323dff26f8e5a8b"
            (get-in result [:toolchain :seed-artifact-id])))

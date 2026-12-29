@@ -100,7 +100,8 @@
          selected-functions)
         audit (sh03-reader-plan-instruction-summary source-path functions)
         plan-base
-        {:kind :uniform/stage2-compiler-artifact-plan
+        (uniform.reader/strip-reader-internal-metadata
+         {:kind :uniform/stage2-compiler-artifact-plan
          :compiler-artifact-plan? true
          :entrypoint sh03-reader-entrypoint
          :source {:sha256 source-content-hash
@@ -132,7 +133,7 @@
           :verifier sh03-reader-verifier
           :target-source-reread? false
           :clojure-seed-boundary? true
-          :self-hosted? false}}
+          :self-hosted? false}})
         plan (assoc plan-base :plan-id (sh03-reader-trusted-plan-hash plan-base))]
     {:plan plan
      :source-path source-path

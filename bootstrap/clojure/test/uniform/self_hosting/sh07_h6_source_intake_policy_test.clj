@@ -157,7 +157,9 @@
         expected (bootstrap/read-source-form-records-host-oracle path text)
         first-result (intake! args)
         second-result (intake! args)]
-    (is (= 1670330 (alength raw)))
+    (is (= 1648259 (alength raw)))
+    (is (= "82c3a6b498c7cb6bee619046aad065820c77585d52c6c4b4252bbe4a85553f10"
+           (bootstrap/sha256-bytes-hex raw)))
     (is (> (count text) 524288))
     (is (= (alength raw) (:source-byte-count first-result)))
     (is (= expected (:records first-result) (:records second-result)))
@@ -205,8 +207,8 @@
                             (apply raw-reader args)))
         fabricated {:source-path path :source-text (:source-text pinned)
                     :records [{:form :fabricated-ambient-record}]}]
-    (is (= 128499 (:source-byte-count pinned)))
-    (is (= "sha256:57c13e44b46726a136ecd237dde5e85d86cd55b82bd8ac6033afce2fb87bf527"
+    (is (= 128337 (:source-byte-count pinned)))
+    (is (= "sha256:bed30af5342ee323b3e8758a82fb46953bf9d7299ebbb497f38981019192d9a7"
            (:source-content-hash pinned)))
     (binding [bootstrap/*authenticated-source-form-records* fabricated]
       (with-redefs-fn operations
@@ -241,6 +243,6 @@
                                      "<h6-tamper-control>" :jvm)))]
            (is (= "P15S23Q001" (:id error)))
            (is (= :stage2-compiler-source-content-hash (:missing-fact error)))
-           (is (= 128499 (alength changed)))))
+           (is (= 128337 (alength changed)))))
       (is (= [:authentication-started] @events))
       (finally (java.nio.file.Files/deleteIfExists path)))))

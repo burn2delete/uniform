@@ -70,6 +70,7 @@
       (nil? value) :nil
       scalar-kind scalar-kind
       collection-kind collection-kind
+      (quoted-datum/carrier-kind value) (quoted-datum/carrier-kind value)
       :else
       (p15-s23-seed-readable-printer-fail!
        source-path :unsupported-value-carrier

@@ -8,6 +8,8 @@ Usage:
   uniform run <file.uform>
   uniform run <file.uform> --target c --lowering runtime-derived
   uniform compile <file.uform>
+  uniform target-policy <file.uform> --target js-ts|silicon-i64
+    (source-policy admission only; does not build a target product)
   uniform compile <file.uform> -o <executable>
   uniform compile <file.uform> --target js|js-ts -o <fresh-directory>
     (checked hosted/safe scalar module; Node 20 / ES2022 ESM)

@@ -20,9 +20,9 @@
              w5-tooling-conformance-replay-substitution-request
              w5-tooling-conformance-narrative-substitution-request
              w5-tooling-conformance-invalid-uniform-path-suffix-request
-             w5-tooling-conformance-invalid-qst-path-suffix-request
+             w5-tooling-conformance-invalid-backup-path-suffix-request
              w5-tooling-conformance-invalid-source-path-uniform-request
-             w5-tooling-conformance-invalid-source-path-qst-request
+             w5-tooling-conformance-invalid-source-path-backup-request
              w5-tooling-conformance-invalid-top-provenance-cross-kind-request
              w5-tooling-conformance-invalid-nested-source-provenance-cross-kind-request
              w5-tooling-conformance-invalid-source-span-missing-request
@@ -79,7 +79,7 @@
    :source-id :tooling-source-v1
    :profile :meta
    :target :jvm
-   :extension-policy [".qst" ".uform"]
+   :extension-policy [".uform"]
    :source-kind source-kind
    :source-content-status :pending
    :hash-final? false
@@ -287,21 +287,21 @@
   [request]
   (tc-invalid-source-path
    request
-   "/substituted/tooling-conformance.qst"))
+   "/substituted/tooling-conformance.txt"))
 
-(defn w5-tooling-conformance-invalid-qst-path-suffix-request
+(defn w5-tooling-conformance-invalid-backup-path-suffix-request
   [request]
   (tc-invalid-source-path
    request
-   "/substituted/tooling-conformance.uform"))
+   "/substituted/tooling-conformance.uform.bak"))
 
 (defn w5-tooling-conformance-invalid-source-path-uniform-request
   [request]
   (w5-tooling-conformance-invalid-uniform-path-suffix-request request))
 
-(defn w5-tooling-conformance-invalid-source-path-qst-request
+(defn w5-tooling-conformance-invalid-source-path-backup-request
   [request]
-  (w5-tooling-conformance-invalid-qst-path-suffix-request request))
+  (w5-tooling-conformance-invalid-backup-path-suffix-request request))
 
 (defn tc-cross-kind-provenance [provenance extension source-kind path]
   (assoc provenance
@@ -316,11 +316,8 @@
          :replay-artifact-path (str path ".tooling-replay.pending")))
 
 (defn tc-opposite-provenance [provenance]
-  (if (= ".uform" (get provenance :actual-source-extension))
-    (tc-cross-kind-provenance
-     provenance ".qst" :qst "/cross-kind/tooling-conformance.qst")
-    (tc-cross-kind-provenance
-     provenance ".uform" :uniform "/cross-kind/tooling-conformance.uform")))
+  (tc-cross-kind-provenance
+   provenance ".txt" :other "/cross-kind/tooling-conformance.txt"))
 
 (defn w5-tooling-conformance-invalid-top-provenance-cross-kind-request
   [request]

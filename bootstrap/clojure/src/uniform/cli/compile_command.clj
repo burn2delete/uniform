@@ -1,6 +1,7 @@
 (ns uniform.cli.compile-command
   "Dispatch for the bootstrap compile command."
-  (:refer-clojure :exclude [run!]))
+  (:refer-clojure :exclude [run!])
+  (:require [clojure.string :as str]))
 
 (defn- operation-value
   [resolve-operation operation]
@@ -15,7 +16,17 @@
   (let [path (second arguments)
         request (invoke resolve-operation
                         'p18-t04-parse-compile-request arguments)
-        {:keys [target output-path target-requested? lowering-mode]} request]
+        {:keys [source-path target output-path target-requested? lowering-mode]} request]
+    ;; Option, output and governance errors belong to their existing command.
+    ;; In particular the disabled verified-MIR C route cannot observe source.
+    ;; Runtime-derived JS checks Node before its packet checks the actual text.
+    (when (and (or (nil? lowering-mode) (= :runtime-derived lowering-mode))
+               (not (and (= :js-ts target) (= :runtime-derived lowering-mode)))
+               (or output-path
+                   (and (nil? lowering-mode)
+                        (not (contains? #{:js-ts :c :c-hosted :c11} target)))))
+      (invoke resolve-operation 'preflight-compile-source-target!
+              source-path (when target-requested? target)))
     (if (and (= :verified-mir lowering-mode) (not= :js-ts target))
       (prn
        (invoke resolve-operation
@@ -73,3 +84,24 @@
                        'p18-t04-compile-executable-file!
                        path output-path))
           (prn (invoke resolve-operation 'compile-file path)))))))
+
+(defn run-target-policy!
+  "Run a policy-only check for one source-declared target request.
+
+  This command does not dispatch a backend or build an executable product."
+  [resolve-operation arguments]
+  (let [[_ path option target & extra] arguments]
+    (when-not (and (= 4 (count arguments))
+                   (string? path) (not (str/blank? path))
+                   (= "--target" option)
+                   (string? target) (not (str/blank? target))
+                   (empty? extra))
+      (invoke resolve-operation
+              'fail!
+              "U01-CLI-REQUEST"
+              "target-policy command requires one source path and one --target value"
+              {:source-span {:source (or path "bin/uniform")}
+               :command arguments
+               :remediation "Use uniform target-policy <file.uform> --target js-ts|silicon-i64."}))
+    (prn (invoke resolve-operation 'authorize-source-target
+                 path (keyword target)))))

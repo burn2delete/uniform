@@ -90,6 +90,8 @@
     :else nil))
 
 (defn source-metadata
-  "Return form metadata without Clojure reader location coordinates."
+  "Return user metadata without reader coordinates or internal occurrence fields."
   [form]
-  (apply dissoc (or (meta form) {}) [:line :column :end-line :end-column]))
+  (apply dissoc (or (meta form) {})
+         [:line :column :end-line :end-column
+          :uniform.reader/form-id :uniform.reader/ordered-occurrences]))

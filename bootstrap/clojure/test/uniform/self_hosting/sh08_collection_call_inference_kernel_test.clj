@@ -1,6 +1,7 @@
 (ns uniform.self-hosting.sh08-collection-call-inference-kernel-test
   "L5/C7 inference kernels execute current Uniform on normalized DATA."
   (:require [clojure.test :refer [deftest is]]
+            [uniform.bootstrap :as bootstrap]
             [uniform.self-hosting.sh08-function-call-kernel-support :as support]))
 
 (def ^:private finite-map
@@ -207,9 +208,12 @@
                      family "/" basename extension)))
 
 (deftest collection-caller-source-extension-parity
-  (doseq [[family basenames]
-          [["accepted" ["collection-caller-inference"]]
-           ["rejected" ["collection-caller-string-key"]]]
-          basename basenames]
-    (is (= (slurp (fixture family basename ".uform"))
-           (slurp (fixture family basename ".qst"))))))
+  (doseq [[family basename] [["accepted" "collection-caller-inference"]
+                             ["rejected" "collection-caller-string-key"]]
+          :let [path (fixture family basename ".uform")
+                text (bootstrap/read-uniform-source-text path)]]
+    (is (= (slurp path :encoding "UTF-8") text))
+    (is (= (symbol (str "self-hosting.sh08." basename))
+           (second (first (bootstrap/read-forms path text)))))
+    (doseq [extension [".txt" ".UFORM" ".uform.bak"]]
+      (is (false? (bootstrap/uniform-source? (fixture family basename extension)))))))

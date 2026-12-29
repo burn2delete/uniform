@@ -623,7 +623,19 @@
     (is (= (expected/resolution-preimage accepted)
            (resolution/artifact-identity-input accepted (operations))))
     (is (= (expected/resolution-id accepted) (:artifact-id accepted)))
-    (is (= 276 (count (get-in accepted [:binding-table :bindings]))))
+    ;; The fixture owns its declarations and locals. Every current core
+    ;; binding must also occur exactly once, in canonical catalog order.
+    (let [bindings (get-in accepted [:binding-table :bindings])
+          by-class (group-by :binding-class bindings)
+          catalog (sort (input :sh06-resolution-all-core-symbols))]
+      (is (= {:namespace 3 :lexical 10 :core (count catalog)}
+             (frequencies (map :binding-class bindings))))
+      (is (= '[nested-pair sequential-values matched-pair]
+             (mapv :name (:namespace by-class))))
+      (is (= '[items left right copy value earlier later items left right]
+             (mapv :name (:lexical by-class))))
+      (is (= catalog (map :name (:core by-class))))
+      (is (every? #(= 'uniform.core (:namespace %)) (:core by-class))))
     (is (= 21 (count (:resolution-table accepted))))
     (is (= :passed (:status (b/sh06-resolution-artifact-verification accepted :uniform.bootstrap/legacy invocation))))
     (is (= "C5-UNRESOLVED" (:id (ex-data rejected))))
@@ -989,28 +1001,44 @@
 (deftest verifier-preflight-retains-shape-and-component-order
   ;; Isolated admission port records dispatch only, never owner acceptance.
   (let [calls (atom [])
-        boundary (zipmap ((:sh06-resolution-boundary-keys-for (operations)) {}) (repeat nil))
+        previous (atom nil)
+        ports (operations)
+        boundary (zipmap ((:sh06-resolution-boundary-keys-for ports) {}) (repeat nil))
         artifact (assoc (zipmap @(seed-var 'sh06-resolution-artifact-keys) (repeat nil))
                         :uniform-resolution-boundary boundary)
-        ops (assoc (operations)
-                   :sh06-resolution-component-validations
-                   (fn [_] (swap! calls conj :components) {:unit {:status :passed}})
+        components (fn [status]
+                     (fn [candidate shared]
+                       (is (identical? artifact candidate))
+                       (is (identical? @previous shared))
+                       (swap! calls conj :components)
+                       {:unit {:status status}}))
+        ops (assoc ports
+                   :sh06-resolution-carrier-validation
+                   (fn [candidate shared]
+                     (is (instance? java.util.IdentityHashMap shared))
+                     (is (not (identical? @previous shared)))
+                     (is (empty? shared))
+                     (reset! previous shared)
+                     (swap! calls conj :carrier)
+                     ((:sh06-resolution-carrier-validation ports) candidate shared))
+                   :sh06-resolution-component-validations (components :passed)
                    :sh06-resolution-artifact-verification-bounded*
                    (fn [& args] (swap! calls conj [:semantic args]) unit-report))]
     (is (= :failed (:status (#'resolution/verify* (dissoc artifact :kind) false :uniform.bootstrap/legacy ops))))
-    (is (empty? @calls))
+    (is (= [:carrier] @calls))
+    (reset! calls [])
     (is (= unit-report (#'resolution/verify* artifact false :uniform.bootstrap/legacy ops)))
-    (is (= [:components [:semantic (list artifact false)]] @calls))
+    (is (= [:carrier :components [:semantic (list artifact false)]] @calls))
     (reset! calls [])
     (is (= unit-report (#'resolution/verify* artifact true {:context :unit} ops)))
-    (is (= [:components [:semantic (list artifact true {:context :unit})]] @calls))
+    (is (= [:carrier :components [:semantic (list artifact true {:context :unit})]] @calls))
     (reset! calls [])
     (let [report (#'resolution/verify* artifact false :uniform.bootstrap/legacy
                                     (assoc ops :sh06-resolution-component-validations
-                                           (fn [_] (swap! calls conj :components) {:unit {:status :failed}})))]
+                                           (components :failed)))]
       (is (= :failed (:status report)))
       (is (= [:trusted-semantic-components?] (:failed-checks report)))
-      (is (= [:components] @calls)))))
+      (is (= [:carrier :components] @calls)))))
 
 (deftest verifier-contained-failures-preserve-the-original-host-boundary
   (doseq [error [(Exception. "unit") (AssertionError. "unit")

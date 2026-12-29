@@ -636,8 +636,14 @@
     (is (= (:plan-id plan)
            (str "sha256:" (b/sha256-hex (pr-str (b/c-backend-canonical-value (dissoc plan :plan-id)))))))
     (if (= "accepted" disposition)
-      (doseq [[callee expected] '[[vector0 []] [vector1 [7]] [vector2 [1 2]] [vector3 [1 2 3]] [vector5 [1 2 3 4 5]] [set-values #{1 3 2}] [map0 {}] [map1 {:a 7}] [map-collision {:a 1}] [nested-map {:a [1 2 3 4], :b {:c 7}}] [call0 0] [call1 7] [call2 3] [call3 6] [call4 10] [call5 15] [do0 nil] [do1 7] [do4 4] [sequential-bindings [1 2 3 4]] [loop-sum 10] [loop-four 10] [function-recur 6]]]
-        (is (= expected (b/p15-s23-stage2-runtime-execute-function context plan callee [])) (str callee)))
+      (do
+        ;; The local key evaluates to :a before the literal :a. Inspect the
+        ;; emitted order as well as the last completed value at runtime.
+        (let [entries (get-in plan [:functions 'map-collision :instructions 0 :body 0 :entries])]
+          (is (= [{:op :local :name 'key} {:op :literal :value :a}] (mapv :key entries)))
+          (is (= [1 2] (mapv #(get-in % [:value :value]) entries))))
+        (doseq [[callee expected] '[[vector0 []] [vector1 [7]] [vector2 [1 2]] [vector3 [1 2 3]] [vector5 [1 2 3 4 5]] [set-values #{1 3 2}] [map0 {}] [map1 {:a 7}] [map-collision {:a 2}] [nested-map {:a [1 2 3 4], :b {:c 7}}] [call0 0] [call1 7] [call2 3] [call3 6] [call4 10] [call5 15] [do0 nil] [do1 7] [do4 4] [sequential-bindings [1 2 3 4]] [loop-sum 10] [loop-four 10] [function-recur 6]]]
+          (is (= expected (b/p15-s23-stage2-runtime-execute-function context plan callee [])) (str callee))))
       (doseq [[callee builtin id] '[[vector-first + "L2-BUILTIN-ERROR"] [vector-third / "L2-BUILTIN-ERROR"] [map-key-first / "L2-BUILTIN-ERROR"] [map-value-first / "L2-BUILTIN-ERROR"] [sequence-first + "L2-BUILTIN-ERROR"] [binding-first + "L2-BUILTIN-ERROR"] [argument-first + "L2-BUILTIN-ERROR"] [loop-initializer / "L2-BUILTIN-ERROR"]]]
         (let [error (diagnostic #(b/p15-s23-stage2-runtime-execute-function context plan callee []))]
           (is (= id (:id error)) (str callee))
@@ -1240,7 +1246,7 @@
  (let [value (Object.) predicate (clojure.lang.Var/create (constantly false))]
   (is (identical? value (runtime/nontail-value! {} value :reason {:recur-signal? predicate}))))
  (let [signal (b/p15-s23-stage2-runtime-recur-signal [nil false])
-       data (diagnostic #(b/p15-s23-stage2-runtime-nontail-value! {:source {:path "actual.qst"}} signal :nontail))]
+       data (diagnostic #(b/p15-s23-stage2-runtime-nontail-value! {:source {:path "actual.uform"}} signal :nontail))]
   (is (= "L2-RECUR-TARGET" (:id data)))
   (is (= :nontail (:reason data)))
   (is (= 2 (:actual-arity data)))

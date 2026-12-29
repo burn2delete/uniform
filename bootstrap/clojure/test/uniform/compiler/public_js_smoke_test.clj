@@ -4,3 +4,6 @@
 
 (deftest public-js-compiler-smoke
   (public-js/run-smoke!))
+
+(deftest public-js-stale-jar
+  (public-js/run-stale-jar!))

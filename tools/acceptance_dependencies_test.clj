@@ -8,6 +8,9 @@
 (binding [*command-line-args* nil] (load-file "tools/acceptance_dependencies.clj"))
 (require '[acceptance-dependencies :as dependencies])
 
+;; Keep the parsed fixture immutable. Negative cases derive independent values.
+(def ^:private captured-crosswalk (delay (dependencies/read-crosswalk!)))
+
 (defn phase [n deps ids]
   (str "## Phase " n " - Fixture\n\nDependencies: " deps "\n\nTasks:\n\n"
        (apply str (map #(str "- [ ] `" % "` Fixture outcome\n") ids))))
@@ -231,8 +234,16 @@
     (is (thrown? Exception (dependencies/current-task-body! locator (constantly changed))))
     (is (thrown? Exception (dependencies/current-task-body! locator (constantly duplicated))))))
 
+(deftest migrated-task-row-may-not-coexist-with-its-predecessor
+  (let [old "Build Gravity on sample.gravity"
+        current "Build Uniform on sample.uform"
+        locator {:path "fixture.md" :sha256 (dependencies/sha256 old) :raw old}]
+    (is (nil? (dependencies/current-task-body! locator (constantly current))))
+    (doseq [bad [old (str current "\n" old) (str current "\n" current)]]
+      (is (thrown? Exception (dependencies/current-task-body! locator (constantly bad)))))))
+
 (deftest normalized-source-snapshot-tampering-rejects
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         reference (get-in source [:requirements 0 :acceptance-source :source-snapshot-ref])
         forged (assoc source :source-snapshots
                       (assoc (:source-snapshots source) reference "forged acceptance"))
@@ -241,8 +252,22 @@
     (is (thrown? Exception (dependencies/task-sh-view forged slurp)))
     (is (thrown? Exception (dependencies/task-sh-view missing slurp)))))
 
+(deftest renamed-checkout-does-not-retarget-a-captured-span
+  (let [path dependencies/milestone-path
+        old (dependencies/captured-source! slurp path)
+        current (slurp path)]
+    (is (not= old current))
+    (is (= (dependencies/renamed-text old) current))
+    (doseq [other [old (str current "\n") (str/replace current "Uniform" "Other")]]
+      (is (thrown-with-msg? clojure.lang.ExceptionInfo
+                            #"not bound to the checked-out current source"
+                            (dependencies/captured-source! (constantly other) path))))
+    (is (thrown? java.io.FileNotFoundException
+                 (dependencies/captured-source!
+                  (fn [_] (throw (java.io.FileNotFoundException. path))) path)))))
+
 (deftest navigation-roadmap-drift-does-not-rebind-sh-history
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         roadmap "docs/component-roadmaps/runtime.md"
         task "specs/runtime-workflow/tasks.md"
         roadmap-read (fn [path]
@@ -346,7 +371,8 @@
                      (requirement-sources/git-source "." ref path dependencies/require!))
           validate (fn [transition]
                      (requirement-sources/validate-crosswalk-source-transition!
-                      transition contract read-ref slurp dependencies/sha256 dependencies/require!))]
+                      transition contract read-ref (dependencies/crosswalk-source-reader slurp)
+                      dependencies/sha256 dependencies/require!))]
       (is (= (if (= requirement-sources/constitution-path (:path contract))
                :historical-source-transition-only :current-source-interface-only)
              (:authority (validate contract))))
@@ -381,7 +407,7 @@
 (deftest current-source-transition-history-preserves-auth-predecessor
   (let [history (:current-source-transition-history
                  (edn/read-string
-                  (slurp "specs/sh-family-crosswalk/implementation-readiness-current-source-version.edn")))
+                  (dependencies/captured-source! slurp "specs/sh-family-crosswalk/implementation-readiness-current-source-version.edn")))
         read-ref (fn [ref path]
                    (requirement-sources/git-source "." ref path dependencies/require!))
         validate (fn [value]
@@ -402,7 +428,7 @@
       (is (thrown? Exception (validate mutated))))))
 
 (deftest stdlib-task-source-transition-authenticates-current-criteria
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         rows (vec (get-in source [:task-authorities "stdlib"]))
         snapshots (:source-snapshots source)
         transition dependencies/stdlib-task-source-transition
@@ -452,7 +478,7 @@
       (is (thrown? Exception (dependencies/task-sh-view mutated slurp))))))
 
 (deftest historical-sh-routing-drift-stays-unassessed
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         path "docs/self-hosting-slice-ownership.edn"
         ;; The live ownership manifest is intentionally newer than the
         ;; crosswalk's historical pin. Keep that pin untouched and use an
@@ -481,7 +507,7 @@
     (is (= :structural-only (:authority drifted)))))
 
 (deftest complete-sh-task-view-conserves-sources-and-refuses-credit-forgeries
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         source-checks (atom 0)
         cycle-inputs (atom [])
         original-transition-view dependencies/current-source-transition-view
@@ -533,7 +559,7 @@
 
 (deftest structural-refusals-precede-stale-or-missing-current-source
   (let [read-text slurp
-        source (edn/read-string (read-text dependencies/sh-crosswalk-path))
+        source @captured-crosswalk
         path "docs/acceptance-dependencies.md"
         foreign-paths #{"/untrusted-task-source" "../untrusted-task-source"}
         original-transition-view dependencies/current-source-transition-view
@@ -636,7 +662,7 @@
                                                    "<!-- future-composition-dependencies:end -->")))))))
 
 (deftest future-task-projection-retains-gaps-and-selected-result-boundaries
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         current (into {} (for [rows (vals (:task-authorities source)) row rows] [(:id row) row]))
         future (:future-task-authorities source)
         snapshots (:source-snapshots source)
@@ -783,7 +809,7 @@
                 (get-in with-backedge [:dependency-review :declared-output-cycles]))))))
 
 (deftest math-output-joins-retain-exact-criterion-spans-and-independent-boundaries
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         tasks (into {} (for [rows (concat (vals (:task-authorities source)) (vals (:future-task-authorities source)))
                             row rows] [(:id row) row]))
         snapshots (:source-snapshots source)
@@ -845,7 +871,7 @@
                     [(:from %) (:to %) (:kind %)]) (:typed-edges result))))))
 
 (deftest release-source-criteria-and-staged-admission-remain-distinct
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         snapshots (:source-snapshots source)
         rows (get-in source [:future-task-authorities "release-testing-proposals"])
         view (dependencies/release-source-view rows snapshots)
@@ -899,7 +925,7 @@
                                       :dependency-review]))))))
 
 (deftest finish-line-retains-original-stages-proof-roots-and-first-release-scope
-  (let [p (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [p @captured-crosswalk
         sources (:finish-line-sources p)
         tasks (into {} (for [rs (concat (vals (:task-authorities p)) (vals (:future-task-authorities p))) r rs] [(:id r) r]))
         v (dependencies/finish-line-view sources tasks (:source-snapshots p) slurp)
@@ -926,7 +952,8 @@
     (is (= :unassessed (get-in nodes ["P18-T02/acceptance" :state])))
     (is (= "complete" (get-in nodes ["P18-T02/acceptance" :recorded-status])))
     (doseq [row sources]
-      (is (nil? (dependencies/source-bound! (:source row) (:source-snapshots p) slurp)) (:id row)))
+      (is (nil? (dependencies/source-bound! (:source row) (:source-snapshots p)
+                                            (dependencies/crosswalk-source-reader slurp))) (:id row)))
     (let [conditional (filter #(= :platform-product-adopted (:condition %)) edges)
           disabled (dependencies/typed-adjacency nodes edges {:platform-product-adopted false})
           frontier (dependencies/advisory-frontier nodes edges (:condition-values v))]
@@ -959,7 +986,7 @@
         read-ref #(requirement-sources/git-source "." %1 %2 dependencies/require!)
         before (read-ref (:baseline-ref t) path)
         after (read-ref (:applying-ref t) path)
-        source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+        source @captured-crosswalk
         original (read-ref "0f4dbda97c69fc67dad7eb8824702ae44959607b" path)
         original-before (read-ref "895dea1ddbce13b8deae461144e57b8245caefc8" path)
         ids ["evolution/library-admission" "evolution/stabilization-decision" "ui"
@@ -992,7 +1019,7 @@
     (is (= t (:successor-of current-transition)))
     (is (= current-transition (:successor-of live-transition)))
     (is (= (read-ref (:applying-ref current-transition) path) (read-ref (:baseline-ref live-transition) path)))
-    (is (= (read-ref (:applying-ref live-transition) path) (slurp path)))
+    (is (= (dependencies/renamed-text (read-ref (:applying-ref live-transition) path)) (slurp path)))
     (is (every? #(str/includes? % " | none | ") inserted))
     (is (= :current-source-interface-only (:authority (validate t))))
     (is (= :unassessed (:implementation-acceptance (validate t))))
@@ -1018,7 +1045,7 @@
                     t t read-ref #(if (= path %) current (slurp %)) dependencies/sha256 dependencies/require!))))))
 
 (deftest auth-crypto-request-interface-does-not-become-a-start-gate
-  (let [source (edn/read-string (slurp dependencies/sh-crosswalk-path))
+  (let [source @captured-crosswalk
         current (into {} (for [rows (vals (:task-authorities source)) row rows] [(:id row) row]))
         future (:future-task-authorities source)
         ids (set (concat (keys current) (map :id (mapcat val future))))
@@ -1029,7 +1056,7 @@
         history requirement-sources/auth-crypto-source-document-history-contract
         predecessor (:predecessor-frame history)
         before-text (requirement-sources/git-source "." (:commit predecessor) dependencies/future-dependency-path dependencies/require!)
-        before (dependencies/future-dependency-routes before-text ids ids)
+        before (dependencies/future-dependency-routes (dependencies/renamed-text before-text) ids ids)
         old-selected (first (filter #(= consumer (:consumer %)) before))
         result (dependencies/future-task-view future current (:source-snapshots source) slurp)
         edges (:typed-edges result)
@@ -1053,5 +1080,10 @@
       (is (= (remove-crypto edges) (remove-crypto (:typed-edges altered))))
       (is (nil? (get-in altered [:nodes selected-id]))))))
 
-(let [result (run-tests 'acceptance-dependencies-test)]
+;; The read-only suite repeats the same pinned commits across drift cases.
+;; Share only immutable Git object reads within this process. The working
+;; tree and all injected read functions remain live for every assertion.
+(let [result (with-redefs [requirement-sources/git-source (memoize requirement-sources/git-source)
+                           requirement-sources/git-commit-tree (memoize requirement-sources/git-commit-tree)]
+               (run-tests 'acceptance-dependencies-test))]
   (when (pos? (+ (:fail result) (:error result))) (System/exit 1)))

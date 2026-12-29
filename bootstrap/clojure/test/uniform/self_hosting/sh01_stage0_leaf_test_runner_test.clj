@@ -85,7 +85,8 @@
 
 (deftest catalog-is-exactly-the-owned-bootstrap-free-top-level-surface
   (is (nil? (find-ns 'uniform.bootstrap)))
-  (doseq [filename ["native_syntax_invocation_test.clj" "reader_invocation_test.clj"]]
+  (doseq [filename ["native_syntax_invocation_test.clj" "reader_invocation_test.clj"
+                    "compiler_probe_test.clj" "stage2_plan_compiler_test.clj"]]
     (is (contains? runner/excluded-top-level-test-files filename))
     (is (not-any? #(str/ends-with? (:test-path %) (str "/" filename))
                   runner/catalog)))

@@ -152,17 +152,21 @@
              (fn [value] (swap! calls conj [:syntax value]) :syntax-view)
              :c3-uniform-syntax-boundary-identity-view
              (fn [value] (swap! calls conj [:boundary value]) :boundary-view)})
-     #(let [preimage
-            (identity/c3-artifact-identity-input
-             {:artifact-id :old
-              :c2-reader-artifact :reader
-              :syntax-object-stream [:syntax]
-              :origin-chain-graph {:nodes []}
-              :uniform-origin-chain-graph {:nodes []}
-              :uniform-syntax-boundary {:reader-semantic-binding :binding}})]
+     #(let [artifact {:artifact-id :old
+                      :c2-reader-artifact :reader
+                      :syntax-object-stream [:syntax]
+                      :origin-chain-graph {:nodes []}
+                      :uniform-origin-chain-graph {:nodes []}}
+            preimage (identity/c3-artifact-identity-input
+                      (assoc artifact :uniform-syntax-boundary
+                             {:reader-semantic-binding :binding}))]
         (is (= :binding (:c2-reader-artifact preimage)))
-        (is (= :boundary-view (:uniform-syntax-boundary preimage)))))
-    (is (= #{:reader :syntax :boundary} (set (map first @calls))))))
+        (is (= :boundary-view (:uniform-syntax-boundary preimage)))
+        (is (= [:syntax :boundary] (mapv first @calls)))
+        (reset! calls [])
+        (is (= :reader-view
+               (:c2-reader-artifact (identity/c3-artifact-identity-input artifact))))))
+    (is (= [[:syntax :syntax] [:reader :reader]] @calls))))
 
 (deftest contract-is-path-neutral_bootstrap_free_and_nonauthoritative
   (let [contract-var (get (ns-interns 'uniform.c3-artifact-identity)

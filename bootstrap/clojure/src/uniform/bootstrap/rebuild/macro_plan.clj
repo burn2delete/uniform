@@ -22,9 +22,9 @@
 
 (def ^:private macro-source-path
   "language/compiler/src/uniform/macro.uform")
-(def ^:private macro-source-byte-count 69132)
+(def ^:private macro-source-byte-count 69148)
 (def ^:private macro-source-sha256
-  "sha256:89a3da54ea31d86eb3615cae0d32af3032ec8a6f52593fc9b328a7aed5e07be2")
+  "sha256:10c5d5c619b9cc7baed23fb186f5b63e0bcb49d6a8d9b2779879927d72838ec8")
 (def ^:private macro-function 'sh05-expand-macro-template)
 (def ^:private macro-function-shape
   {:arity 1 :params ['request]})
@@ -235,7 +235,7 @@
          (= 'uniform.macro (get-in plan [:module :module]))
          (= :meta (get-in plan [:module :profile]))
          (= :jvm (get-in plan [:module :target]))
-         (= #{} (get-in plan [:module :effects]))
+         (= #{:memory/allocate} (get-in plan [:module :effects]))
          (= #{} (get-in plan [:module :capabilities]))
          (= :safe (get-in plan [:module :safety]))
          (= macro-function-shape (select-keys definition [:arity :params]))

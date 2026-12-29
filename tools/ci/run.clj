@@ -44,6 +44,7 @@
 
 (def ^:private b6-guard-test-paths
   #{"bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+    "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
     "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
 (def ^:private public-js-smoke-paths
@@ -1252,6 +1253,10 @@
                          "--namespace" "uniform.c3-reader-expansions-test"
                          "--namespace" "uniform.cli.launcher-test"
                          "--namespace" "uniform.self-hosting.seed-readable-printer-test")]
+               ["compiler-controls" 240
+                (command "2g" "-M:dev-test"
+                         "--namespace" "uniform.compiler-probe-test"
+                         "--namespace" "uniform.stage2-plan-compiler-test")]
                ["syntax-regression" 600
                 (command "2g" "-M:dev-test"
                          "--namespace" "uniform.syntax.pipeline-test"
@@ -1346,6 +1351,9 @@
                                  "--namespace" "uniform.backend.js-checked-mir-test"
                                  "--namespace" "uniform.backend.js-checked-guard-test"
                                  "--exact" "scalar-module-target-execution"
+                                 "--exact" "scalar-module-composed-and-shadowed-call"
+                                 "--exact" "scalar-module-discovery-and-explicit-policy-ordering"
+                                 "--exact" "scalar-module-rejects-unsupported-source-extension"
                                  "--exact" "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "--exact" "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"
                                  "--progress")]))]
@@ -1354,7 +1362,8 @@
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"
                         "--namespace" "uniform.compiler.public-js-smoke-test"
-                        "--exact" "public-js-compiler-smoke")])
+                        "--exact" "public-js-compiler-smoke"
+                        "--exact" "public-js-stale-jar")])
         (c7-source-change? selection)
         (conj ["c7-uniform-source-consumers" 1800
                (apply command "2g" "-M:dev-test"

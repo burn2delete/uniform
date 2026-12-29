@@ -3832,6 +3832,7 @@
          [(change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
           (change "README.md")])
         guard-test-paths ["bootstrap/clojure/test/uniform/backend/js_checked_guard_test.clj"
+                          "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
                           "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"]
         full-selection {:kind :full :reason :non-pull-request :paths []}
         checked-ids
@@ -3883,6 +3884,9 @@
                            (ci/commands-for-selection "checked-core-runtime" c7-selection))
           c7-tests (dev-test-command-selection (nth c7-command 2))
           required-owner-tests #{"uniform.backend.js-checked-mir-test/scalar-module-target-execution"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-composed-and-shadowed-call"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-discovery-and-explicit-policy-ordering"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-rejects-unsupported-source-extension"
                                  "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
       (is (:progress? c7-tests))
@@ -3923,7 +3927,8 @@
                           (when (= "public-js-compiler-smoke" id)
                             (:selected (dev-test-command-selection argv))))
                         (ci/commands-for-selection "checked-core-runtime" selection)))
-        expected ["uniform.compiler.public-js-smoke-test/public-js-compiler-smoke"]]
+        expected ["uniform.compiler.public-js-smoke-test/public-js-compiler-smoke"
+                  "uniform.compiler.public-js-smoke-test/public-js-stale-jar"]]
     (doseq [path ["bin/uniform"
                   "bootstrap/clojure/src/uniform/cli/compile_command.clj"
                   "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj"
@@ -3931,11 +3936,11 @@
                   "examples/checked-js/acceptance.uform"]
             :let [selection (selection-for path)
                   outputs (set (ci/selection-output-lines selection))]]
-      (is (= expected (smoke selection)) path)
+      (is (= expected (sort (smoke selection))) path)
       (is (every? outputs ["checked-core-runtime=true" "checked-js-owner-required=true"]) path))
     (doseq [selection [{:kind :full :reason :path-discovery-failed :paths []}
                        {:kind :full :reason :non-pull-request}]]
-      (is (= expected (smoke selection)))
+      (is (= expected (sort (smoke selection))))
       (is (every? (set (ci/selection-output-lines selection))
                   ["checked-core-runtime=true" "checked-js-owner-required=true"])))
     (is (empty? (smoke (selection-for "tools/advance/src/advance/workflow.clj"))))
@@ -4787,6 +4792,11 @@
           ordinary-commands (mapv first ordinary-catalog)]
       (is (some #{"reader-regression"} ordinary-commands))
       (is (some #{"syntax-regression"} ordinary-commands))
+      (is (= [["compiler-controls" 240
+               (ci/command "2g" "-M:dev-test"
+                           "--namespace" "uniform.compiler-probe-test"
+                           "--namespace" "uniform.stage2-plan-compiler-test")]]
+             (filterv #(= "compiler-controls" (first %)) ordinary-catalog)))
       (is (not (has-input-controls? ordinary-reader)))
       (let [[syntax-id syntax-timeout syntax-argv]
             (some #(when (= "syntax-regression" (first %)) %) ordinary-catalog)]

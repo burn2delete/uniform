@@ -249,6 +249,42 @@
     (is (= "B1-TARGET-UNSUPPORTED" (:id rejected)))
     (is (= supported-targets (:supported rejected)))))
 
+(deftest malformed-namespace-clauses-retain-their-own-diagnostic
+  (doseq [bad [:not-a-clause 7 nil [:targets :jvm] '()]]
+    (let [forms [(list 'ns 'demo.main '(:profile :hosted) bad)]
+          failure (diagnostic #(analysis/parse-module source-path forms))]
+      (is (= "L3-NS-CLAUSE" (:id failure)) bad)
+      (is (= bad (:clause failure)) bad))))
+
+(deftest parse-module-rejects-plural-targets-before-legacy-defaulting
+  (let [plural-only
+        ['(ns demo.main (:profile :hosted)
+          (:targets #{:js-ts :silicon-i64}))]
+        mixed
+        ['(ns demo.main (:profile :hosted) (:target :js-ts)
+          (:targets #{:js-ts :silicon-i64}))]
+        single-vector
+        ['(ns demo.main (:profile :hosted)
+          (:target [:js-ts :silicon-i64]))]
+        duplicate
+        ['(ns demo.main (:profile :hosted)
+          (:targets #{:js-ts}) (:targets #{:silicon-i64}))]]
+    (is (= "U01-TARGET-LEGACY-PLURAL"
+           (diagnostic-id #(analysis/parse-module source-path plural-only))))
+    (is (= "U01-TARGET-CONFLICT"
+           (diagnostic-id #(analysis/parse-module source-path mixed))))
+    (is (= "B1-TARGET-UNSUPPORTED"
+           (diagnostic-id #(analysis/parse-module source-path single-vector))))
+    (is (= "U01-TARGET-DUPLICATE-CLAUSE"
+           (diagnostic-id #(analysis/parse-module source-path duplicate))))
+    (is (= :jvm
+           (:target (analysis/parse-module
+                     source-path ['(ns demo.main (:profile :hosted))]))))
+    (is (= :js-ts
+           (:target (analysis/parse-module
+                     source-path
+                     ['(ns demo.main (:profile :hosted) (:target :js-ts))]))))))
+
 (deftest parse-module-js-scalar-policy
   (let [header '(ns scalar.js
                   (:profile :hosted) (:target :js-ts)

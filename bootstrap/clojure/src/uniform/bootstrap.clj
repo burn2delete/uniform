@@ -6,6 +6,10 @@
   as diagnostics instead of pretending to be the final compiler."
   (:require [uniform.release]
             [uniform.build]
+            [uniform.bootstrap.collection-order :as collection-order]
+            [uniform.stage0-output :as stage0-output]
+            [uniform.bootstrap.ordered-admission :as ordered-admission]
+            [uniform.bootstrap.quoted-datum :as quoted-datum]
             [uniform.bootstrap.module-literals]
             [uniform.checked-core]
             [uniform.mir]

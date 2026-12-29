@@ -1,4 +1,4 @@
-(declare p15-s23-stage2-module-map-entries)
+(declare p15-s23-stage2-module-map-entries stage2-module-set-items)
 (defn- p15-s23-stage2-seed-throw-arity! [module form]
   (when-not (= 2 (count form))
     (fail! "L2-THROW-ILLEGAL" "seed throw requires exactly one operand"
@@ -16,6 +16,7 @@
       (let [[current current-target current-tail? path] (peek pending)
             pending (pop pending)
             map-items (when (map? current) (p15-s23-stage2-module-map-entries module current path))
+            set-items (when (set? current) (stage2-module-set-items module current path))
             tasks
             (cond
               (seq? current)
@@ -134,7 +135,7 @@
 
               (set? current)
               (mapv #(vector % current-target false)
-                    (sort-by pr-str current))
+                    set-items)
 
               :else
               [])
@@ -147,6 +148,7 @@
                                        (map #(conj path %) (range 2 (count current))))
                       (mapv #(conj path %) (range 1 (count current))))
                     (map? current) (vec (mapcat (fn [[index _ _]] [(conj path (* 2 index)) (conj path (inc (* 2 index)))]) map-items))
+                    (set? current) (mapv #(conj path %) (range (count set-items)))
                     (coll? current) (mapv #(conj path %) (range (count current)))
                     :else [])
             tasks (mapv (fn [task child-path] (conj task child-path)) tasks paths)]

@@ -238,7 +238,9 @@
         (is (= 65 (:class-major product)))
         (is (= 64 (:altered-class-major product)))
         (is (true? (:repeated-jar-bytes-equal? product)))
-        (is (= {:entries ["META-INF/MANIFEST.MF" "uniform/stage2/Program.class" "module-info.class"]
+        ;; jar-record sorts its inventory. The writer's physical order is
+        ;; checked separately in jar-entry-order-late-interposition-and-create-new.
+        (is (= {:entries ["META-INF/MANIFEST.MF" "module-info.class" "uniform/stage2/Program.class"]
                 :main-class "uniform.stage2.Program" :module-name "uniform.stage"}
                (:jar-record product)))
         (is (= 0 (get-in product [:execution :exit]) (get-in product [:compiler-result :exit])))
@@ -423,7 +425,7 @@
                        (make-array java.nio.file.attribute.FileAttribute 0)))
         parent (io/file root "new-parent")
         output (io/file parent "artifact")
-        source "source.qst"]
+        source "source.uform"]
     (try
       (let [result (native "preflight-output!" (.getPath output) source)]
         (is (= {:output output :parent parent} result))

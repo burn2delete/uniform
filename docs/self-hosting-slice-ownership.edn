@@ -8,6 +8,8 @@
  {:central-routing
   ["deps.edn"
    "bootstrap/clojure/src/uniform/authenticated_artifact_pipeline.clj"
+   "bootstrap/clojure/src/uniform/stage0_output.clj"
+   "bootstrap/clojure/src/uniform/stage2_plan_compiler.clj"
    "bin/uniform"
    "bin/uniform-bootstrap"
    "bootstrap/clojure/java/uniform/cli/Main.java"
@@ -38,6 +40,8 @@
    "bootstrap/clojure/test/uniform/development_test_runner.clj"
    ;; Bootstrap-backed invocation integration tests: select explicitly with
    ;; :dev-test --namespace; these are not paired bootstrap-free components.
+   "bootstrap/clojure/test/uniform/compiler_probe_test.clj"
+   "bootstrap/clojure/test/uniform/stage2_plan_compiler_test.clj"
    "bootstrap/clojure/test/uniform/native_syntax_invocation_test.clj"
    "bootstrap/clojure/test/uniform/reader_invocation_test.clj"
    "bootstrap/clojure/test/uniform/self_hosting/p18_t00_orchestration_test.clj"
@@ -59,6 +63,7 @@
    "bootstrap/clojure/fixtures/rejected/"]
   :integration-surfaces
   ["bootstrap/uniform/p15_s23/compiler.uform"
+   "language/compiler/src/uniform/backend/native_driver.uform"
    "bootstrap/uniform/p15_s23/emitter.uform"
    "bootstrap/uniform/p15_s23/runtime.uform"
    "language/compiler/src/uniform/backend/b1_backend_interface_specification.uform"
@@ -261,9 +266,12 @@
   "language/compiler/src/uniform/backend/b10_workflow_graph_backend_design.uform" :sh-target-workflow
   "language/compiler/src/uniform/backend/b11_query_relational_backend_design.uform" :sh-target-query
   "language/compiler/src/uniform/backend/b12_mobile_backend_design.uform" :sh-target-mobile
+  "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform" :sh-artifact-emission
   "language/compiler/src/uniform/backend/b1_backend_interface_specification.uform" :master-coordinator
   "language/compiler/src/uniform/backend/b2_c_backend_design.uform" :sh-target-c
   "language/compiler/src/uniform/backend/b3_llvm_backend_design.uform" :sh-target-llvm
+  "language/compiler/src/uniform/backend/b3_native_codegen.uform" :sh-target-llvm
+  "language/compiler/src/uniform/backend/native_driver.uform" :master-coordinator
   "language/compiler/src/uniform/backend/b4_wasm_backend_design.uform" :sh-target-wasm
   "language/compiler/src/uniform/backend/b5_jvm_backend_design.uform" :sh-target-jvm
   "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform" :sh-target-js

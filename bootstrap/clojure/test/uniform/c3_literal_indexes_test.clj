@@ -26,6 +26,11 @@
           (try (l/with-operations
                 {:c3-form-index (fn [_] (swap! calls conj :forms) {})
                  :c3-token-index (fn [_] (swap! calls conj :tokens) (throw error))}
-                #(l/c3-lossless-literal-descriptor {} {:kind :list} {} {:authentic? false}))
+                #(do
+                   (is (nil? (l/c3-lossless-literal-descriptor
+                              {} {:kind :list} {} {:authentic? false})))
+                   (is (empty? @calls))
+                   (l/c3-lossless-literal-descriptor
+                    {} {:kind :ratio} {} {:authentic? false})))
                nil (catch Throwable t t))))
     (is (= [:forms :tokens] @calls))))

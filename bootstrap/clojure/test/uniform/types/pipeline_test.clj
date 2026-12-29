@@ -66,7 +66,7 @@
                                               (apply original-return args))]
           [(b/typed-file-artifact path)
            (b/typed-source-artifact "annotations.uform" text)
-           (b/typed-source-artifact "annotations.qst" text)])]
+           (b/typed-source-artifact "relocated/annotations.uform" text)])]
     (is (every? pos? (map @calls [:assert :value :return])))
     (doseq [artifact products]
       (is (= :uniform/stage0-typed-core-artifact (:kind artifact)))
@@ -76,7 +76,7 @@
     (is (= 'typed.core (get-in (first products) [:module :module])))
     (is (= (mapv :type (:type-facts (second products)))
            (mapv :type (:type-facts (nth products 2)))))
-    (doseq [[artifact source] (map vector products [path "annotations.uform" "annotations.qst"])]
+    (doseq [[artifact source] (map vector products [path "annotations.uform" "relocated/annotations.uform"])]
       (is (every? #(= source (get-in % [:source-span :source])) (:type-facts artifact))))))
 
 (deftest actual-source-refusals-retain-l5-identity-and-source-spans
@@ -94,16 +94,16 @@
            ["(typed/return (quote Integer))" "L5-ANNOTATION-REQUIRED"]]]
     (let [text (str "(ns annotations.bad (:profile :hosted) (:target :jvm)"
                     " (:effects #{}) (:capabilities #{}) (:safety :safe))\n(def bad " expression ")\n")
-          result (diagnostic #(b/typed-source-artifact "annotations-bad.qst" text))]
+          result (diagnostic #(b/typed-source-artifact "annotations-bad.uform" text))]
       (is (= expected (:id result)))
       (is (= :typed-effected-core (:analyzer-stage result)))
-      (is (= "annotations-bad.qst" (get-in result [:source-span :source])))
+      (is (= "annotations-bad.uform" (get-in result [:source-span :source])))
       (is (string? (:remediation result))))))
 
 (deftest paired-real-plans-retain-native-type-facts-and-deterministic-c-text
   (let [products
-        (mapv (fn [extension]
-                (let [path (.getCanonicalPath (io/file (str "examples/hello" extension)))
+        (mapv (fn [source-file]
+                (let [path (.getCanonicalPath (io/file source-file))
                       text (slurp path :encoding "UTF-8")
                       typed (b/typed-source-artifact path text)
                       actual (first (filter #(= "String" (:type %)) (:type-facts typed)))
@@ -120,7 +120,7 @@
                     (is (str/includes? source "fwrite("))
                     (is (= source (b/c-backend-runtime-source plan)))
                     {:plan-id (:plan-id plan) :source source})))
-              [".uform"])]
+              (repeat 2 "examples/hello.uform"))]
     (is (= (first products) (second products)))))
 
 (deftest native-assert-value-and-return-retain-their-distinct-compatibility

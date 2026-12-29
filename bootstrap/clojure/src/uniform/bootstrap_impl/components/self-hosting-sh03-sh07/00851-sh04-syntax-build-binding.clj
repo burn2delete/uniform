@@ -76,7 +76,10 @@
  [request-source source]
  (let [forms (binding [*read-eval* false]
                (vec (read-forms (:source-path source) (:source-text source))))]
-   (sh04-development-syntax-data-from-forms! request-source forms)))
+   ;; Public DATA is a literal carrier. Drop the local parse indexes only
+   ;; on this internally read projection, before strict carrier validation.
+   (sh04-development-syntax-data-from-forms!
+    request-source (uniform.reader/strip-reader-internal-metadata forms))))
 
 (defn-
  sh04-development-syntax-interface!
@@ -117,7 +120,8 @@
                                        (:source-text source))))
        source-module (parse-module (:source-path source) source-forms)
        interface-plan (assoc-in plan [:module :exports]
-                                (:exports source-module))
+                                (uniform.reader/strip-reader-internal-metadata
+                                 (:exports source-module)))
        identities (select-keys
                    binding
                    [:plan-semantic-hash

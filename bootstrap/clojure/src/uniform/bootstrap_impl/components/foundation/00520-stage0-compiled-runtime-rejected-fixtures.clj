@@ -232,4 +232,5 @@
     :invariants :safe-boundary :review})
 
 (declare eval-expr compile-source compile-stage0-expr
+         c-backend-canonical-value valid-stage2-comparison-plan?
          execute-stage0-instruction execute-stage0-compiled-function)

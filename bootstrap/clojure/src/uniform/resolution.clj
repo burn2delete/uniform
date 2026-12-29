@@ -1,7 +1,8 @@
 ^{:line 87, :column 18}
 (ns
  uniform.resolution
- "Uniform resolution source and plan runtime with explicit temporary seed operations.")
+ "Uniform resolution source and plan runtime with explicit temporary seed operations."
+ (:require [uniform.reader]))
 
 (def ^:private ^:dynamic *verified-sh05-parent* nil)
 
@@ -355,7 +356,7 @@
     :source-span
     :system-property],
    :dependency-direction
-   {:requires [clojure.core], :forbids [uniform.bootstrap]},
+   {:requires [clojure.core uniform.reader], :forbids [uniform.bootstrap]},
    :seed-lifetime
    [:cache-atom
     :scoped-operation-binding
@@ -1722,6 +1723,53 @@
      [(meta-type
        [value]
        (when-let [m (meta value)] (or (:type m) (:tag m))))
+      (ordered-collection-values
+       [value kind]
+       (let [m (meta value)
+             sidecar-present?
+             (and (map? m)
+                  (or (contains? m :uniform.reader/ordered-occurrences)
+                      (contains? m :uniform.macro-expansion/node-id)
+                      (contains? m :uniform.reader/form-id)))
+             parent (or (:uniform.macro-expansion/node-id m) (:uniform.reader/form-id m))
+             occurrences
+             (when sidecar-present?
+               (uniform.reader/ordered-occurrences value))
+             values (when (vector? occurrences) (mapv :value occurrences))
+             ;; The host projection coalesces equal expressions. Only the
+             ;; child identities must be distinct. Static duplicate admission
+             ;; belongs to expansion, before this reference walk.
+             valid?
+             (and (some? parent) (vector? occurrences)
+                  (= (count occurrences) (count (into #{} (map :child-form-id) occurrences)))
+                  (every? true?
+                          (map-indexed
+                           (fn [ordinal edge]
+                             (and (map? edge) (contains? edge :value)
+                                  (= ordinal (:ordinal edge))
+                                  (= [parent ordinal] (:occurrence-id edge))
+                                  (some? (:child-form-id edge))
+                                  (= (:child-form-id edge)
+                                     (or (:expanded-node-id edge) (:form-id edge)))
+                                  (case kind
+                                    :map (and (= (if (even? ordinal) :map-key :map-value)
+                                                 (:role edge))
+                                              (= (quot ordinal 2) (:pair-ordinal edge)))
+                                    :set (= :set-item (:role edge)))))
+                           occurrences))
+                  (case kind
+                    :map (and (even? (count values))
+                              (= (into {} (map vec (partition 2 values))) value))
+                    :set (= (set values) value)))]
+         (when (and sidecar-present? (not valid?))
+           (throw (ex-info "reader collection occurrence sidecar is malformed"
+                           {:id "C2-HASH" :reason :invalid-ordered-occurrences
+                            :collection-kind kind})))
+         (if sidecar-present?
+           values
+           (case kind
+             :map (vec (mapcat identity value))
+             :set (vec value)))))
       (walk-type-form
        [type scope-chain syntax]
        (when (some? type)
@@ -2022,8 +2070,12 @@
             (conj path index)))))
         (map? value)
         (doseq
-         [[key item] value]
+         [[key item] (partition 2 (ordered-collection-values value :map))]
          (walk-at key scope-chain syntax :expression [])
+         (walk-at item scope-chain syntax :expression []))
+        (set? value)
+        (doseq
+         [item (ordered-collection-values value :set)]
          (walk-at item scope-chain syntax :expression []))
         (coll? value)
         (doseq

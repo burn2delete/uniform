@@ -3,8 +3,8 @@
             [clojure.test :refer [deftest is testing]]
             [uniform.self-hosting.w5-tooling-conformance-fixture-support
              :refer [path fixture-path engine-plan
-                     accepted-uniform-plan accepted-qst-plan
-                     rejected-uniform-plan rejected-qst-plan invoke request
+                     accepted-uniform-plan
+                     rejected-uniform-plan invoke request
                      request-at verify rejected-cases span-rejected-cases
                      provenance-binding-rejected-cases]]))
 
@@ -15,9 +15,9 @@
               [[accepted-uniform-plan rejected-uniform-plan
                 (fixture-path "accepted" "tooling-conformance" ".uform")
                 ".uform" :uniform]
-               [accepted-qst-plan rejected-qst-plan
-                (fixture-path "accepted" "tooling-conformance" ".qst")
-                ".qst" :qst]]]
+               [accepted-uniform-plan rejected-uniform-plan
+                "/relocated/tooling-conformance.uform"
+                ".uform" :uniform]]]
         (let [base (request-at accepted-plan source-path extension source-kind)
               invalid (invoke rejected-plan function [base])
               result (verify invalid)
@@ -36,9 +36,9 @@
               [[accepted-uniform-plan rejected-uniform-plan
                 (fixture-path "accepted" "tooling-conformance" ".uform")
                 ".uform" :uniform]
-               [accepted-qst-plan rejected-qst-plan
-                (fixture-path "accepted" "tooling-conformance" ".qst")
-                ".qst" :qst]]]
+               [accepted-uniform-plan rejected-uniform-plan
+                "/relocated/tooling-conformance.uform"
+                ".uform" :uniform]]]
         (let [base (request-at accepted-plan source-path extension source-kind)
               invalid (invoke rejected-plan function [base])
               result (verify invalid)
@@ -51,8 +51,8 @@
           (is (= :llvm-x86_64-linux (:target diagnostic))))))))
 
 (deftest w5-tooling-conformance-engine-and-fixtures-compile
-  (doseq [plan [engine-plan accepted-uniform-plan accepted-qst-plan
-                rejected-uniform-plan rejected-qst-plan]]
+  (doseq [plan [engine-plan accepted-uniform-plan
+                rejected-uniform-plan]]
     (is (= :uniform/stage2-compiler-artifact-plan (:kind @plan))))
   (doseq [function
           '[w5-tooling-conformance-policy
@@ -81,18 +81,17 @@
   (doseq [[family basename]
           [["accepted" "tooling-conformance"]
            ["rejected" "invalid-tooling-conformance"]]]
-    (is (= (slurp (path (fixture-path family basename ".uform")))
-           (slurp (path (fixture-path family basename ".qst")))))))
+    (is (not (str/blank? (slurp (path (fixture-path family basename ".uform"))))))))
 
 (deftest w5-tooling-conformance-path-suffix-helper-binds-extension
   (is (true? (invoke engine-plan 'w5-tc-path-ends-with?
                            [".uform" ".uform"])))
   (is (true? (invoke engine-plan 'w5-tc-path-ends-with?
-                           ["x.qst" ".qst"])))
+                           ["x.uform" ".uform"])))
   (is (false? (invoke engine-plan 'w5-tc-path-ends-with?
-                            ["x.qst.tmp" ".qst"])))
+                            ["x.uform.tmp" ".uform"])))
   (is (false? (invoke engine-plan 'w5-tc-path-ends-with?
-                            ["x" ".qst"]))))
+                            ["x" ".uform"]))))
 
 (deftest w5-tooling-conformance-policy-is-static-and-nonauthority
   (let [policy (request engine-plan 'w5-tooling-conformance-policy)
@@ -132,9 +131,9 @@
           [[accepted-uniform-plan
             (fixture-path "accepted" "tooling-conformance" ".uform")
             ".uform" :uniform]
-           [accepted-qst-plan
-            (fixture-path "accepted" "tooling-conformance" ".qst")
-            ".qst" :qst]]]
+           [accepted-uniform-plan
+            "/relocated/tooling-conformance.uform"
+            ".uform" :uniform]]]
     (let [request-value
           (request-at plan source-path extension source-kind)
           result (verify request-value)]
@@ -161,19 +160,17 @@
   (let [uniform (request-at accepted-uniform-plan
                             (fixture-path "accepted" "tooling-conformance"
                                           ".uform")
-                            ".uform" :uniform)
-        qst (request-at accepted-qst-plan
-                        (fixture-path "accepted" "tooling-conformance" ".qst")
-                        ".qst" :qst)]
+                            ".uform" :uniform)]
     (is (= ".uform"
            (:actual-source-extension (:provenance uniform))))
     (is (= :uniform (:source-kind (:provenance uniform))))
-    (is (= ".qst" (:actual-source-extension (:provenance qst))))
-    (is (= :qst (:source-kind (:provenance qst))))
     (is (str/ends-with?
          (:actual-source-path (:provenance uniform)) ".uform"))
-    (is (str/ends-with?
-         (:actual-source-path (:provenance qst)) ".qst"))))
+    (is (= [".uform"] (get-in uniform [:source :extension-policy])))
+    (doseq [[file extension kind] [["entry.txt" ".txt" :other]
+                                  ["entry.uform" ".uform" :other]
+                                  ["entry.uform.bak" ".uform" :uniform]]]
+      (is (= :rejected (:status (verify (request-at accepted-uniform-plan file extension kind))))))))
 
 (deftest w5-tooling-conformance-identity-is-path-neutral
   (let [left-request
@@ -202,11 +199,11 @@
           [[accepted-uniform-plan rejected-uniform-plan
             (fixture-path "accepted" "tooling-conformance" ".uform")
             ".uform" :uniform
-            'w5-tooling-conformance-invalid-uniform-path-suffix-request ".qst"]
-           [accepted-qst-plan rejected-qst-plan
-            (fixture-path "accepted" "tooling-conformance" ".qst")
-            ".qst" :qst
-            'w5-tooling-conformance-invalid-qst-path-suffix-request ".uform"]]]
+            'w5-tooling-conformance-invalid-uniform-path-suffix-request ".txt"]
+           [accepted-uniform-plan rejected-uniform-plan
+            (fixture-path "accepted" "tooling-conformance" ".uform")
+            ".uform" :uniform
+            'w5-tooling-conformance-invalid-backup-path-suffix-request ".uform.bak"]]]
     (let [base (request-at accepted-plan source-path extension source-kind)
           invalid (invoke rejected-plan function [base])
           result (verify invalid)
@@ -227,9 +224,9 @@
               [[accepted-uniform-plan rejected-uniform-plan
                 (fixture-path "accepted" "tooling-conformance" ".uform")
                 ".uform" :uniform]
-               [accepted-qst-plan rejected-qst-plan
-                (fixture-path "accepted" "tooling-conformance" ".qst")
-                ".qst" :qst]]]
+               [accepted-uniform-plan rejected-uniform-plan
+                "/relocated/tooling-conformance.uform"
+                ".uform" :uniform]]]
         (let [base (request-at accepted-plan source-path extension source-kind)
               invalid (invoke rejected-plan function-name [base])
               result (verify invalid)

@@ -4,7 +4,8 @@
             [uniform.cli.commands.bootstrap :as bootstrap-commands]
             [uniform.cli.commands.compiler :as compiler-commands]
             [uniform.cli.commands.platform :as platform-commands]
-            [uniform.cli.compile-command :as compile-command]))
+            [uniform.cli.compile-command :as compile-command]
+            [uniform.stage0-output :as stage0-output]))
 
 (def ^:private path-commands
   (merge compiler-commands/commands
@@ -13,7 +14,7 @@
 
 (def ^:private special-commands
   #{"help" "--help" "-h" "--version" "version"
-    "--assert-seedless-release" "assert-seedless-release"
+    "--assert-seedless-release" "assert-seedless-release" "target-policy"
     "test" "self-host" "compile" "check" "run" "run-compiled" "build"})
 
 (defn- invoke
@@ -58,6 +59,11 @@
     (print-artifact! resolve-operation
                      'p18-t04-public-test-command-artifact! [])))
 
+(defn- run-stage0!
+  [resolve-operation operation path]
+  (binding [stage0-output/*on-transfer* #(do (print %) (flush))]
+    (print (invoke resolve-operation operation path))))
+
 (defn- run-command!
   [resolve-operation arguments]
   (let [path (second arguments)
@@ -66,7 +72,7 @@
       (print (:stdout
               (invoke resolve-operation
                       'p18-t04-run-runtime-derived-c-file! request)))
-      (print (invoke resolve-operation 'run-file path)))))
+      (run-stage0! resolve-operation 'run-file path))))
 
 (defn dispatch!
   "Dispatches arguments. Returns false only when the command is unknown."
@@ -93,6 +99,8 @@
           (invoke resolve-operation
                   'p18-t04-public-self-host-verify-command! arguments)
           "compile" (compile-command/run! resolve-operation arguments)
+          "target-policy"
+          (compile-command/run-target-policy! resolve-operation arguments)
           "check"
           (let [artifact (invoke resolve-operation 'check-file-artifact path)]
             (println "uniform stage0 check passed:"
@@ -100,6 +108,6 @@
                              'check-artifact-module-name artifact)))
           "run" (run-command! resolve-operation arguments)
           "run-compiled"
-          (print (invoke resolve-operation 'run-compiled-file path)))
+          (run-stage0! resolve-operation 'run-compiled-file path))
         true)
       (dispatch-generic! resolve-operation command path))))

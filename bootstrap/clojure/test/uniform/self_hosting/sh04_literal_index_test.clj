@@ -51,8 +51,10 @@
         (b/c3-form-index a) (b/c3-token-index a)
         (let [result (with-redefs [b/c3-c2-reader-integrity-report
                                   (fn [_] (if (= 2 (swap! calls inc)) (throw owner) {:authentic? false}))]
-                       [(outcome #(b/c3-lossless-literal-descriptor {} {:kind :list} a nil))
-                        (outcome #(b/c3-lossless-literal-descriptor {} {:kind :list} a nil))])]
+                       (is (nil? (b/c3-lossless-literal-descriptor {} {:kind :list} a nil)))
+                       (is (zero? @calls))
+                       [(outcome #(b/c3-lossless-literal-descriptor {} {:kind :ratio} a nil))
+                        (outcome #(b/c3-lossless-literal-descriptor {} {:kind :metadata-wrapper} a nil))])]
           (is (= [:returned nil] (first result)))
           (is (identical? owner (second (second result))))
           (is (= 2 @calls)))))))

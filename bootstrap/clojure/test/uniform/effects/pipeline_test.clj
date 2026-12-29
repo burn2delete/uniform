@@ -93,8 +93,8 @@
 
 (deftest actual-paired-plans-keep-effect-summary-and-deterministic-c-emission
   (let [products
-        (mapv (fn [extension]
-                (let [path (.getCanonicalPath (io/file (str "examples/hello" extension)))
+        (mapv (fn [source-file]
+                (let [path (.getCanonicalPath (io/file source-file))
                       text (slurp path :encoding "UTF-8")
                       typed (b/typed-source-artifact path text)
                       emitter (:emitter (b/c-backend-stage2-plan-emitter-source-rule! path :jvm))
@@ -124,7 +124,7 @@
                     (is (= source (b/c-backend-runtime-source plan)))
                     {:plan-id (:plan-id plan) :typed-summary summary
                      :non-authoritative-seed-summary (:effect-summary plan) :source source})))
-              [".uform"])]
+              (repeat 2 "examples/hello.uform"))]
     (is (= (first products) (second products)))))
 
 (deftest native-build-and-replay-records-preserve-order-and-labels

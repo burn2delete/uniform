@@ -2,6 +2,7 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.bootstrap.collection-order :as collection-order]
             [uniform.tooling :as tooling]
             [uniform.self-hosting.w5-tooling-conformance-fixture-support
              :as fixture-support]))
@@ -170,7 +171,8 @@
           module (assoc (:module artifact) :forms (:expanded-forms artifact))
           plan (bootstrap/stage0-compiled-core-plan path source module)]
       (is (= "tooling-metadata\n" (bootstrap/execute-stage0-compiled-plan plan)))
-      (is (= (:plan-id plan) (str "sha256:" (bootstrap/sha256-hex (pr-str (dissoc plan :plan-id))))))
+      (is (= 2 (:schema-version plan)))
+      (is (= (:plan-id plan) (collection-order/plan-id plan)))
       (is (= (str "sha256:" (bootstrap/sha256-hex source)) (get-in plan [:source :sha256])))))
   (doseq [{:keys [fixture diagnostic]} bootstrap/stage0-compiled-tooling-rejected-fixtures]
     (let [executions (atom 0)
@@ -184,10 +186,9 @@
 
 (defn- original-request [extension]
   (fixture-support/request-at
-   (if (= extension ".uform") fixture-support/accepted-uniform-plan
-       fixture-support/accepted-qst-plan)
+   fixture-support/accepted-uniform-plan
    (fixture-support/fixture-path "accepted" "tooling-conformance" extension)
-   extension (if (= extension ".uform") :uniform :qst)))
+   extension :uniform))
 
 (deftest explicit-contract-does-not-promote-coverage-labels
   (doseq [operation [#'tooling/coverage-record #'tooling/check-evidence
@@ -215,9 +216,7 @@
     (let [original (original-request extension)
           bound (tooling/execute-evidence invoke original)
           result (:result bound)
-          rejected-plan (if (= extension ".uform")
-                         fixture-support/rejected-uniform-plan
-                         fixture-support/rejected-qst-plan)]
+          rejected-plan fixture-support/rejected-uniform-plan]
       (is (= :accepted (:status result)))
       (is (= :incomplete (:completion-status result)))
       (is (= :blocked (get-in result [:verifier-gate :decision])))
@@ -311,8 +310,7 @@
         (is (= [:old :new :new] @calls))))))
 
 (deftest missing-line-fixture-retains-every-other-map-entry
-  (doseq [plan [fixture-support/rejected-uniform-plan
-                fixture-support/rejected-qst-plan]]
+  (doseq [plan [fixture-support/rejected-uniform-plan]]
     (let [span {:source-id :fixture/unbound :line 1 :column 1 :start-byte 0 :end-byte 8
                 :extra {:ai/human-review :required} :nil-value nil}
       result (fixture-support/invoke plan 'tc-span-without-line [span])]

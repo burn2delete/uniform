@@ -14,10 +14,53 @@
        (not (contains? p15-s23-stage2-expression-map-key-forbidden-operators
                        (first value)))))
 
+(defn- reader-ordered-children [record index fail]
+  ;; SH03's authenticated, flat C2 projection has ordered child IDs but
+  ;; no host metadata. Derive local edges only from this explicit sequence.
+  ;; The original C2/C5 artifacts are neither rewritten nor resealed.
+  (let [parent (:form-id record)
+        kind (:kind record)
+        begin (get-in record [:span :byte-start])
+        end (get-in record [:span :byte-end])
+        children (:children record)]
+    (when-not (and (some? parent) (some? (:source-id record))
+                   (= :uniform-sh03-reader (get-in record [:origin :reader]))
+                   (= :clojure-c2-compatibility-adapter (get-in record [:origin :projection]))
+                   (vector? children)
+                   (integer? begin) (integer? end) (<= 0 begin) (< begin end))
+      (fail :map-source-child-link record))
+    (loop [i 0 previous begin edges []]
+      (if (= i (count children))
+        edges
+        (let [id (nth children i)
+              child (get index id)
+              from (get-in child [:span :byte-start])
+              to (get-in child [:span :byte-end])]
+          (when-not (and (some? id) (contains? child :value)
+                         (= (:source-id record) (:source-id child))
+                         (= parent (:parent-form-id child))
+                         (integer? from) (integer? to) (<= previous from) (< from to) (<= to end))
+            (fail :map-source-child-link record))
+          (recur (inc i) to
+                 (conj edges
+                       (cond-> {:occurrence-id [parent i] :ordinal i
+                                :form-id id :child-form-id id :value (:value child)
+                                :span (:span child) :origin (:origin child)
+                                :role (case kind
+                                        :map (if (even? i) :map-key :map-value)
+                                        :set :set-item
+                                        :vector :vector-item
+                                        :list (if (zero? i) :operator :operand)
+                                        :metadata-wrapper (if (zero? i) :metadata :target)
+                                        :operand)}
+                         (= :map kind) (assoc :pair-ordinal (quot i 2))))))))))
+
 (defn p15-s23-stage2-module-map-order [source]
   (let [c2 (get-in source [:artifact :sh05-macro-artifact :uniform-macro-boundary
                            :authenticated-sh04-artifact :c2-reader-artifact])
         records (:form-tree c2) index (into {} (map (juxt :form-id identity)) records)
+        sh03? (and (= :uniform/stage0-c2-reader-document-artifact (:kind c2))
+                   (not-any? #(contains? % :ordered-occurrences) records))
         orders (atom {}) used (atom #{})
         fail (fn [reason record]
                (p15-s23-stage2-module-fail! reason {:source-path (:source-path source)
@@ -25,11 +68,25 @@
     (when-not (and (vector? records) (= (count records) (count index)))
       (fail :map-source-form-bijection nil))
     (letfn [(children [record]
-              (let [ids (:children record)]
+              (let [ids (:children record)
+                    occurrences (if sh03? (reader-ordered-children record index fail)
+                                    (:ordered-occurrences record))]
                 (when-not (and (vector? ids) (= (count ids) (count (set ids)))
+                               (vector? occurrences) (= (count occurrences) (count ids))
                                (every? #(= (:form-id record) (:parent-form-id (get index %))) ids))
                   (fail :map-source-child-link record))
-                (mapv index ids)))
+                (mapv (fn [ordinal id occurrence]
+                        (let [child (get index id)]
+                          (when-not (and (= ordinal (:ordinal occurrence))
+                                         (= [(:form-id record) ordinal] (:occurrence-id occurrence))
+                                         (= id (:form-id occurrence) (:child-form-id occurrence))
+                                         (= (:value child) (:value occurrence)))
+                            (fail :map-source-occurrence-link record))
+                          (assoc child :occurrence occurrence)))
+                      (range) ids occurrences)))
+            (edge-role? [item role ordinal]
+              (and (= role (get-in item [:occurrence :role]))
+                   (= ordinal (get-in item [:occurrence :ordinal]))))
             (unwrap [record]
               (loop [record record seen #{}]
                 (when (or (nil? record) (contains? seen (:form-id record)))
@@ -50,11 +107,21 @@
                                      (and (= :list kind) (= 2 (count items)))))
                     (fail :map-source-quote-shape record))
                   (map? value)
-                  (let [entries (vec value) pairs (mapv vec (partition 2 items))
+                  (let [pairs (mapv vec (partition 2 items))
                         keys (mapv #(get-in % [0 :value]) pairs)
-                        slots (zipmap (map first entries) (range)) order (mapv slots keys)]
+                        values (mapv #(get-in % [1 :value]) pairs)
+                        source-entries (mapv vector keys values)
+                        order (vec (range (count pairs)))]
                     (when-not (and (= :map kind) (even? (count items))
-                                   (= (count keys) (count entries) (count (set keys)))
+                                   (= (count keys) (count value) (count (set keys)))
+                                   (= (into {} (map vector keys values)) value)
+                                   (every? true? (map-indexed
+                                                  (fn [pair-ordinal [key-item value-item]]
+                                                    (and (edge-role? key-item :map-key (* 2 pair-ordinal))
+                                                         (edge-role? value-item :map-value (inc (* 2 pair-ordinal)))
+                                                         (= pair-ordinal (get-in key-item [:occurrence :pair-ordinal])
+                                                            (get-in value-item [:occurrence :pair-ordinal]))))
+                                                  pairs))
                                    (every? #(case (:kind %)
                                               :keyword (keyword? (:value %))
                                               :string (string? (:value %))
@@ -74,22 +141,28 @@
                                               ;; structural and never host-evaluates
                                               ;; a key or whitelists a callee.
                                               :list (p15-s23-stage2-expression-map-key? (:value %))
-                                              false) (map first pairs))
-                                   (every? some? order) (= (set order) (set (range (count entries)))))
+                                              false) (map first pairs)))
                       (fail :map-source-distinct-literal-key-bijection record))
                     (swap! orders assoc [function path]
                            {:source-form-id (:form-id record) :source-children (:children record)
-                            :host-keys (mapv first entries) :entry-order order})
-                    (doseq [[pair slot] (map vector pairs order)]
-                      (walk (first pair) (get-in entries [slot 0]) function (conj path (* 2 slot)))
-                      (walk (second pair) (get-in entries [slot 1]) function (conj path (inc (* 2 slot))))))
+                            :host-keys keys :entry-order order
+                            :source-entries source-entries})
+                    (doseq [[pair slot [key value]] (map vector pairs order source-entries)]
+                      (walk (first pair) key
+                            function (conj path (* 2 slot)))
+                      (walk (second pair) value
+                            function (conj path (inc (* 2 slot))))))
                   (set? value)
-                  (let [values (vec (sort-by pr-str value)) slots (zipmap values (range))
-                        positions (mapv #(get slots (:value %)) items)]
-                    (when-not (and (= :set kind) (= (count items) (count values) (count (set positions)))
-                                   (every? some? positions)) (fail :map-source-set-bijection record))
-                    (doseq [[item slot] (map vector items positions)]
-                      (walk item (get values slot) function (conj path slot))))
+                  (let [values (mapv :value items)]
+                    (when-not (and (= :set kind) (= (count items) (count value) (count (set values)))
+                                   (= (set values) value)
+                                   (every? true? (map-indexed #(edge-role? %2 :set-item %1) items)))
+                      (fail :map-source-set-bijection record))
+                    (swap! orders assoc [function path]
+                           {:source-form-id (:form-id record) :source-children (:children record)
+                            :source-items values})
+                    (doseq [[ordinal item] (map-indexed vector items)]
+                      (walk item (get values ordinal) function (conj path ordinal))))
                   (or (seq? value) (vector? value))
                   (do (when-not (and (= (if (vector? value) :vector :list) kind) (= (count items) (count value)))
                         (fail :map-source-sequence-shape record))
@@ -118,16 +191,73 @@
               (walk item value name [slot]))))))
     @orders))
 
+(defn- stage2-map-occurrences [form path kind]
+  (let [parent (or (:uniform.macro-expansion/node-id (meta form))
+                   (:uniform.reader/form-id (meta form)))
+        occurrences (uniform.reader/ordered-occurrences form)
+        expected-role (case kind :map (fn [ordinal] (if (even? ordinal) :map-key :map-value))
+                         :set (constantly :set-item))]
+    (when-not (and (some? parent) (vector? occurrences)
+                   (= (count occurrences) (count (set (map :child-form-id occurrences))))
+                   (or (= :set kind) (even? (count occurrences)))
+                   (= (mapv :ordinal occurrences) (vec (range (count occurrences))))
+                   (every? true? (map-indexed
+                                  (fn [ordinal occurrence]
+                                    (and (= (expected-role ordinal) (:role occurrence))
+                                         (= [parent ordinal] (:occurrence-id occurrence))
+                                         (some? (:child-form-id occurrence))
+                                         (= (:child-form-id occurrence)
+                                            (or (:expanded-node-id occurrence) (:form-id occurrence)))
+                                         (contains? occurrence :value)
+                                         (if (= :set kind)
+                                           (not (contains? occurrence :pair-ordinal))
+                                           (= (quot ordinal 2) (:pair-ordinal occurrence)))))
+                                  occurrences)))
+      (p15-s23-stage2-module-fail! :map-source-order-missing {:callsite path :collection-kind kind}))
+    occurrences))
+
+(defn- stage2-map-occurrence-entries [form path]
+  (let [occurrences (stage2-map-occurrences form path :map)]
+    (mapv (fn [[key-occurrence value-occurrence]]
+            [(:value key-occurrence) (:value value-occurrence)])
+          (partition 2 occurrences))))
+
 (defn p15-s23-stage2-module-map-entries [module form path]
-  (if (contains? module :p15-s23-stage2-map-order)
-    (let [entries (vec form) row (get (:p15-s23-stage2-map-order module)
-                                     [(:p15-s23-sh07-enclosing-function module) path])
-          order (:entry-order row)]
-      (when-not (and (map? row) (vector? order) (= (:host-keys row) (mapv first entries))
-                     (= (count order) (count entries)) (= (set order) (set (range (count entries)))))
-        (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
-      (mapv (fn [slot] (into [slot] (get entries slot))) order))
-    (mapv (fn [slot [k v]] [slot k v]) (range) (sort-by (fn [[k v]] (pr-str [k v])) form))))
+  (let [has-context? (contains? module :p15-s23-stage2-map-order)
+        row (when has-context?
+              (get (:p15-s23-stage2-map-order module)
+                   [(:p15-s23-sh07-enclosing-function module) path]))
+        source-entries (if has-context?
+                         (if (map? row) (:source-entries row)
+                             (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
+                         (stage2-map-occurrence-entries form path))]
+    (when-not (and (map? form) (vector? source-entries)
+                   (= (count source-entries) (count form))
+                   (= (count (map first source-entries)) (count (set (map first source-entries))))
+                   (= (into {} source-entries) form)
+                   (or (not has-context?)
+                       (and (= source-entries (:source-entries row))
+                            (= (mapv first source-entries) (:host-keys row))
+                            (= (vec (range (count source-entries))) (:entry-order row)))))
+      (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
+    (mapv (fn [ordinal [key value]] [ordinal key value]) (range) source-entries)))
+
+(defn stage2-module-set-items [module form path]
+  (let [has-context? (contains? module :p15-s23-stage2-map-order)
+        row (when has-context?
+              (get (:p15-s23-stage2-map-order module)
+                   [(:p15-s23-sh07-enclosing-function module) path]))
+        items (if has-context?
+                (if (map? row) (:source-items row)
+                    (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
+                (let [occurrences (stage2-map-occurrences form path :set)]
+                  (mapv :value occurrences)))]
+    (when-not (and (set? form) (vector? items)
+                   (= (count items) (count form) (count (set items)))
+                   (= (set items) form)
+                   (or (not has-context?) (= items (:source-items row))))
+      (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
+    items))
 
 (defn p15-s23-stage2-module-map-reference-index [caller syntax definition]
   ;; Index actual C5 enumeration, not source evaluation order or name counts.
@@ -163,25 +293,43 @@
                     :else (doseq [slot (range 1 (count actual))]
                             (walk (nth actual slot) (nth seed slot) (when path (conj path slot)) position))))
                 (map? actual)
-                (let [entries (if (map? seed) (vec seed) []) host-keys (mapv first entries) slots (zipmap host-keys (range))]
+                (let [entries (when (map? seed) (p15-s23-stage2-module-map-entries module seed path))
+                      host-keys (mapv second entries)
+                      slots (into {} (map (fn [[ordinal key _]] [key ordinal]) entries))]
                   (when-not (and (map? seed) (= (count actual) (count seed))
                                  (every? #(or (keyword? %) (string? %) (symbol? %)
                                               (p15-s23-stage2-expression-map-key? %))
                                           (keys actual))
                                  (= (set (keys actual)) (set host-keys))) (fail :map-reference-key-bijection))
-                  (when path (p15-s23-stage2-module-map-entries module seed path))
-                  (doseq [[key value] actual]
-                    (let [slot (get slots key)]
-                      (walk key key (when path (conj path (* 2 slot))) :expression)
-                      (walk value (get seed key) (when path (conj path (inc (* 2 slot)))) :expression))))
+                  ;; Match the reference issuer's enumeration, then map its
+                  ;; ordinals back to the *source* paths. A metadata-free C5
+                  ;; projection enumerates materialized values for references.
+                  ;; This index cannot supply execution order.
+                  (let [source? (some? (uniform.reader/ordered-occurrences actual))
+                        reference-keys (if source? host-keys (keys actual))]
+                    (doseq [key reference-keys]
+                      (let [slot (get slots key)]
+                        (walk key key (when path (conj path (* 2 slot))) :expression)
+                        (walk (get actual key) (get seed key)
+                              (when path (conj path (inc (* 2 slot)))) :expression)))))
                 (vector? actual)
                 (do (when-not (and (vector? seed) (= (count actual) (count seed))) (fail :map-reference-vector-shape))
                     (doseq [slot (range (count actual))]
                       (walk (get actual slot) (get seed slot) (when path (conj path slot)) position)))
                 (set? actual)
-                (do (when-not (and (set? seed) (= actual seed)) (fail :map-reference-set-shape))
-                    ;; Imports here were already rejected by the inherited Set fence.
-                    (doseq [item actual] (walk item item nil position)))
+                (let [actual-items (uniform.reader/ordered-occurrences actual)
+                      seed-items (when (set? seed) (stage2-module-set-items module seed path))]
+                  (when-not (and (set? seed) (= actual seed)
+                                 (or (nil? actual-items)
+                                     (and (vector? actual-items)
+                                          (= (mapv :ordinal actual-items)
+                                             (vec (range (count actual-items))))
+                                          (every? #(= :set-item (:role %)) actual-items)
+                                          (= (mapv :value actual-items) seed-items))))
+                    (fail :map-reference-set-shape))
+                  ;; Imports here were already rejected by the inherited Set fence.
+                  (doseq [item (if actual-items seed-items actual)]
+                    (walk item item nil position)))
                 (not= actual seed) (fail :map-reference-value-mismatch)))]
       (let [form (:form syntax) function (when (seq? form) (nth form 2 nil)) params (:params definition)
             owned (filterv #(= (:span syntax) (:source-span (second %))) (mapv vector (range 1 (inc (count refs))) refs))]
@@ -229,7 +377,8 @@
                          :value (p15-s23-stage2-seed-compile-expr emitter (child-module (inc (* 2 index))) locals v)})
                       (p15-s23-stage2-module-map-entries module form path))}
       (set? form)
-      {:op (get-in rules [:set :op] :set-literal)
-       :items (mapv (fn [index item] (p15-s23-stage2-seed-compile-expr emitter (child-module index) locals item))
-                    (range) (sort-by pr-str form))}
+      (let [items (stage2-module-set-items module form path)]
+        {:op (get-in rules [:set :op] :set-literal)
+         :items (mapv (fn [index item] (p15-s23-stage2-seed-compile-expr emitter (child-module index) locals item))
+                      (range) items)})
       :else {:op (get-in rules [:literal :op] :literal) :value form})))

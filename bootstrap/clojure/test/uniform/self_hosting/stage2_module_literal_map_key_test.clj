@@ -16,6 +16,15 @@
   ;; Supplied records only: fill the real C2 String kind absent in old helper.
   (update-in ((ns-resolve 'uniform.self-hosting.stage2-module-map-call-test 'supplied-source) body keys)
              records-path #(mapv (fn [record] (if (string? (:value record)) (assoc record :kind :string) record)) %)))
+(defn- ordered-map [value ordered-keys]
+  ((ns-resolve 'uniform.self-hosting.stage2-module-map-call-test 'ordered-map) value ordered-keys))
+(defn- change-map-child-value [input map-index child-index value]
+  (let [map-record (get-in input (conj records-path map-index))
+        child-id (get-in input (conj records-path child-index :form-id))
+        ordinal (first (keep-indexed #(when (= child-id %2) %1) (:children map-record)))]
+    (-> input
+        (assoc-in (conj records-path child-index :value) value)
+        (assoc-in (conj records-path map-index :ordered-occurrences ordinal :value) value))))
 (defn- definition [source]
   (merge (get-in source [:functions 'main]) {:source-path (:source-path source)
           :p15-s23-stage2-map-order (bootstrap/p15-s23-stage2-module-map-order source)}))
@@ -29,11 +38,11 @@
       :source-path (.getCanonicalPath (io/file syntax))}
      :macro-source-mode :development-current}))
 
-(deftest stage2-module-literal-map-key-fixture-parity
+(deftest stage2-module-literal-map-key-uform-fixtures
   (doseq [[family name] [["modules" "root"] ["modules" "leaf"] ["rejected" "private"]]]
-    (let [g (fixture family name ".uform") q (fixture family name ".qst")]
-      (is (= (slurp g) (slurp q)))
-      (is (= (bootstrap/read-forms g (slurp g)) (bootstrap/read-forms q (slurp q))))))
+    (let [path (fixture family name ".uform") text (slurp path)]
+      (is (seq text))
+      (is (seq (bootstrap/read-forms path text)))))
   (let [original (path "bootstrap/uniform/src/uniform/self_hosting/w5_trust_provenance_verifier.uform")
         subject (fixture "modules" "leaf" ".uform")
         select (fn [file name] (filterv #(and (seq? %) (= name (second %))) (bootstrap/read-forms file (slurp file))))]
@@ -47,8 +56,9 @@
     (doseq [keys families
             :let [pairs (mapv #(vector % (list 'leaf/identity (list 'do (list 'println "value") 'local))) keys)
                   ;; Default sorted-map is valid only for the String-only family.
-                  maps (cond-> [(into {} pairs) (apply array-map (mapcat identity pairs))]
-                         (every? string? keys) (conj (into (sorted-map) pairs)))]
+                  raw-maps (cond-> [(into {} pairs) (apply array-map (mapcat identity pairs))]
+                             (every? string? keys) (conj (into (sorted-map) pairs)))
+                  maps (mapv #(ordered-map % keys) raw-maps)]
             seed maps actual maps]
       (let [body (list 'let ['local :local] seed) input (source body keys)
             [caller syntax] ((ns-resolve 'uniform.self-hosting.stage2-module-map-call-test 'reference-input)
@@ -56,20 +66,21 @@
             sites (bootstrap/p15-s23-stage2-module-call-sites (definition input))
             index (bootstrap/p15-s23-stage2-module-map-reference-index caller syntax (definition input))
             refs (filterv #(= 'leaf/identity (:symbol %)) (get-in caller [:request :references]))
-            by-key (zipmap (map first actual) refs) slots (zipmap (map first seed) (range))]
+            by-key (zipmap keys refs) slots (zipmap keys (range))]
         (is (= (into {} (map (fn [key] [[0 2 (inc (* 2 (get slots key)))] (get by-key key)])) keys) index))
         (is (= (mapv #(vector 0 2 (inc (* 2 (get slots %)))) keys) (mapv :path sites)))
         (is (= (mapv by-key keys) (mapv #(get index (:path %)) sites)))
         (is (= (count keys) (count index) (count (set (map :syntax-id (vals index))))))))
-    (let [value {":tag" :string :tag :keyword "\uD83D\uDE00" :smile "\uD83D\uDE01" :beam}
-          input (source value [":tag" :tag "\uD83D\uDE00" "\uD83D\uDE01"])
+    (let [keys [":tag" :tag "\uD83D\uDE00" "\uD83D\uDE01"]
+          value (ordered-map {":tag" :string :tag :keyword "\uD83D\uDE00" :smile "\uD83D\uDE01" :beam} keys)
+          input (source value keys)
           order (:p15-s23-stage2-map-order (definition input)) row (get order ['main [0]])]
       (is (= [":tag" :tag "\uD83D\uDE00" "\uD83D\uDE01"] (mapv #(get (:host-keys row) %) (:entry-order row))))
       (is (= 4 (count (:host-keys row)))))
     (let [keys ['entry 'choice]
           body (list 'let ['entry :entry 'choice :choice]
-                     {'entry (list 'leaf/identity :a)
-                      'choice (list 'leaf/identity :b)})
+                     (ordered-map {'entry (list 'leaf/identity :a)
+                                   'choice (list 'leaf/identity :b)} keys))
           input (source body keys)
           [caller syntax] ((ns-resolve 'uniform.self-hosting.stage2-module-map-call-test 'reference-input)
                            input body)
@@ -80,7 +91,7 @@
       (is (= 2 (count (filter #(= 'leaf/identity (:symbol %))
                               (get-in caller [:request :references]))))))))
   (let [key '(get token :value-id)
-        body {key (list 'leaf/identity :value)}
+        body (ordered-map {key (list 'leaf/identity :value)} [key])
         input (source body [key])
         [caller syntax] ((ns-resolve 'uniform.self-hosting.stage2-module-map-call-test 'reference-input)
                          input body)
@@ -109,7 +120,7 @@
                                       (assoc-in (conj records-path (key-index "b") :raw) "\"\\u0061\""))]]]
       (is (= "BOOT2006" (:id (diagnostic #(definition changed)))) label))
     (is (= :map-source-distinct-literal-key-bijection
-           (get-in (diagnostic #(definition (assoc-in input (conj records-path (key-index "b") :value) "a"))) [:facts :reason]))))
+           (get-in (diagnostic #(definition (change-map-child-value input map-index (key-index "b") "a"))) [:facts :reason]))))
   (doseq [key [0 [:key] {:key :value} '(let [computed "computed"] computed)]]
     (is (= :map-source-distinct-literal-key-bijection
            (get-in (diagnostic #(definition (source {key :value} []))) [:facts :reason]))))
@@ -118,13 +129,14 @@
                'other ['other] 'join ['entry 'choice 'join]}
         input (source value keys)
         row (get (:p15-s23-stage2-map-order (definition input)) ['main [0]])
+        map-index (first (keep-indexed #(when (= :map (:kind %2)) %1) (get-in input records-path)))
         symbol-index (first (keep-indexed #(when (= 'entry (:value %2)) %1)
                                           (get-in input records-path)))]
     (is (= keys (mapv #(get (:host-keys row) %) (:entry-order row))))
     (is (= keys (:host-keys row)))
     (is (= :map-source-distinct-literal-key-bijection
            (get-in (diagnostic #(definition
-                                 (assoc-in input (conj records-path symbol-index :value) 'other)))
+                                 (change-map-child-value input map-index symbol-index 'other)))
                    [:facts :reason]))))
   (doseq [body ['#{ {"key" (leaf/identity :blocked)} } '(fn [] {"key" (leaf/identity :blocked)})]]
     (is (= :unsupported-nested-module-call
@@ -232,11 +244,20 @@
         (is (= [:artifact :schema-version :diagnostics :remediation]
                (mapv #(get-in % [:key :value]) (:entries compiled))))
         (is (= :map-literal (:op compiled)))
-        (is (= :map-source-order-mismatch
-               (get-in (diagnostic #(bootstrap/p15-s23-stage2-module-map-entries
-                                    {:p15-s23-stage2-map-order (:map-order selected)
-                                     :p15-s23-sh07-enclosing-function 'main}
-                                    actual [0])) [:facts :reason]))))
+        ;; Both host projections must use the authenticated occurrence order.
+        ;; A changed entry or a forged ordinal still invalidates the handoff.
+        (let [context {:p15-s23-stage2-map-order (:map-order selected)
+                       :p15-s23-sh07-enclosing-function 'main}
+              entries #(bootstrap/p15-s23-stage2-module-map-entries %1 %2 [0])]
+          (is (= (entries context seed) (entries context actual)))
+          (is (= [:artifact :schema-version :diagnostics :remediation]
+                 (mapv second (entries context actual))))
+          (doseq [[ctx form] [[context (assoc actual :artifact :forged)]
+                              [(assoc-in context [:p15-s23-stage2-map-order
+                                                  ['main [0]] :entry-order] [3 2 1 0])
+                               actual]]]
+            (is (= :map-source-order-mismatch
+                   (get-in (diagnostic #(entries ctx form)) [:facts :reason]))))))
       (finally
         (.delete temporary)))))
 

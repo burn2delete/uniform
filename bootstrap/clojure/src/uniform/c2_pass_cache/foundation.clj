@@ -1,6 +1,6 @@
 ;; Semantic C2 pass-cache component loaded by uniform.c2-pass-cache.
 ;; It deliberately evaluates in the facade namespace to retain private test seams.
-(def ^:private cache-schema-version 1)
+(def ^:private cache-schema-version 2)
 (def ^:private canonicalizer-version 1)
 (def ^:private cache-stage :c2-reader)
 (def ^:private maximum-encoded-bytes (* 32 1024 1024))

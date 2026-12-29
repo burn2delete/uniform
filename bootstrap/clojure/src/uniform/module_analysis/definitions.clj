@@ -1,4 +1,5 @@
-(ns uniform.module-analysis.definitions)
+(ns uniform.module-analysis.definitions
+  (:require [uniform.reader :as reader]))
 
 (defn top-level-definition
   [syntax]
@@ -37,6 +38,8 @@
   (cond
     (symbol? form) [form]
     (seq? form) (mapcat recur-collect form)
+    (reader/ordered-occurrences form)
+    (mapcat (comp recur-collect :value) (reader/ordered-occurrences form))
     (coll? form) (mapcat recur-collect form)
     :else []))
 
@@ -47,5 +50,7 @@
     (seq? form) (if (= 'quote (first form))
                   (if (symbol? (first form)) [(first form)] [])
                   (mapcat recur-collect form))
+    (reader/ordered-occurrences form)
+    (mapcat (comp recur-collect :value) (reader/ordered-occurrences form))
     (coll? form) (mapcat recur-collect form)
     :else []))

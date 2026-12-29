@@ -78,7 +78,7 @@
      :compiler-binding {:compiler-id (hash-id :compiler-v1)
                         :sh03-binding-id (hash-id :sh03-v1)
                         :adapter-contract
-                        :uniform/sh03-to-c2-reader-products-v2}
+                        :uniform/sh03-to-c2-reader-products-v3}
      :pass-binding {:pass-contract-id (hash-id :c2-pass-v1)
                     :pass :c2-reader}
      :dependency-binding {:identity (hash-id :c2-no-dependencies)
@@ -94,7 +94,7 @@
      :boundary-binding
      (let [base {:slice :SH-03
                  :owner :uniform-source
-                 :adapter-contract :uniform/sh03-to-c2-reader-products-v2
+                 :adapter-contract :uniform/sh03-to-c2-reader-products-v3
                  :plan-binding-id (hash-id :sh03-plan-v1)
                  :semantic-value-table-contract-id
                  (hash-id :semantic-value-table-contract-v1)
@@ -109,7 +109,7 @@
                  :clojure-adapter-residual? true
                  :self-hosted? false}]
        (assoc base :identity
-              (hash-id {:domain :uniform/c2-pass-cache-boundary-binding-v1
+              (hash-id {:domain :uniform/c2-pass-cache-boundary-binding-v2
                         :binding base})))
      :path-provenance {:canonical-path (:canonical-path snapshot)}}))
 
@@ -121,7 +121,7 @@
               :uniform-reader-boundary
               {:slice :SH-03
                :owner :uniform-source
-               :adapter-contract :uniform/sh03-to-c2-reader-products-v2
+               :adapter-contract :uniform/sh03-to-c2-reader-products-v3
                :target-source-reread? false
                :clojure-adapter-residual? true
                :self-hosted? false
@@ -1676,6 +1676,37 @@
                   (Files/getPosixFilePermissions
                    (:root store) (make-array LinkOption 0))))))))))
 
+(defn- current-reader-operations []
+  ;; Select the real development source through the existing SH-03 boundary.
+  ;; Neither public entry point falls back to it on a pin failure.
+  (let [reader-path ((requiring-resolve 'uniform.bootstrap/sh03-reader-resolve-source-path))
+        fresh (ns-resolve 'uniform.bootstrap 'read-file-with-reader-owner!)
+        cached (ns-resolve 'uniform.bootstrap 'local-reader-cache-result!)]
+    {:read! #(fresh % reader-path)
+     :lookup! #(cached %1 %2 reader-path)
+     :fresh-var fresh
+     :lookup-var cached}))
+
+(deftest pinned-cache-paths-cannot-accept-a-changed-owner
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "pinned.uform")
+          _ (spit (.toFile source) "(ns pinned.cache (:profile :hosted))\n")
+          ordinary (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
+          cached (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
+          resolve-reader (ns-resolve 'uniform.bootstrap 'sh03-reader-resolve-source-path)
+          selected (ns-resolve 'uniform.bootstrap 'local-reader-cache-result!)]
+      ;; Supply a different regular file so the negative control remains
+      ;; meaningful even if a later migration admits the checkout's reader.
+      (doseq [attempt [#(ordinary (str source))
+                       #(cached (str source) (str directory))]]
+        (let [failure (try (with-redefs-fn {resolve-reader (constantly (str source))} attempt)
+                           nil (catch clojure.lang.ExceptionInfo ex (ex-data ex)))]
+          (is (= "C2-HASH" (:id failure)))
+          (is (= [:exact-regular-pinned-sh03-reader-source] (:missing-fields failure)))))
+      (let [failure (try (selected (str source) (str directory) (str source)) nil
+                         (catch clojure.lang.ExceptionInfo ex (ex-data ex)))]
+        (is (= [:selected-current-sh03-reader-source] (:missing-fields failure)))))))
+
 (deftest ordinary-bootstrap-c2-path-reuses-without-reader-execution
   ;; Keep this existing selector while distinguishing the fresh front door
   ;; from reuse explicitly requested through the local cache API.
@@ -1715,24 +1746,24 @@
                          (.getBytes "(ns ordinary.cache (:profile :hosted))\n" StandardCharsets/UTF_8)
                          (into-array OpenOption [StandardOpenOption/CREATE_NEW StandardOpenOption/WRITE]))
           source-path (str source)
-          cached-var (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
-          ordinary-var (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
-          uncached-var (ns-resolve 'uniform.bootstrap 'compiler-c2-reader-file-artifact-uncached)
+          {:keys [read! lookup! lookup-var] uncached-var :fresh-var} (current-reader-operations)
           uncached (var-get uncached-var)
           validate-var (ns-resolve 'uniform.bootstrap 'c2-pass-cache-revalidate-artifact!)
           validate (var-get validate-var)
-          first-artifact (ordinary-var source-path)
-          first-evidence (cached-var source-path (str directory))
+          first-artifact (read! source-path)
+          first-evidence (lookup! source-path (str directory))
           _ (Files/setLastModifiedTime source (FileTime/fromMillis 1234567890000))
           executions (atom 0) validations (atom 0)
           second-artifact (with-redefs-fn
-                            {uncached-var (fn [path] (swap! executions inc) (uncached path))
-                             cached-var (fn [& _] (throw (ex-info "implicit cache access" {:id "CACHE-DEFAULT-TRIPWIRE"})))}
-                            #(ordinary-var source-path))
+                            {uncached-var (fn [path owner] (swap! executions inc) (uncached path owner))
+                             lookup-var (fn [& _] (throw (ex-info "implicit cache access" {:id "CACHE-DEFAULT-TRIPWIRE"})))}
+                            #(read! source-path))
           second-evidence (with-redefs-fn
                             {uncached-var (fn [& _] (throw (ex-info "reader executed on explicit cache hit" {:id "CACHE-READER-TRIPWIRE"})))
                              validate-var (fn [& arguments] (swap! validations inc) (apply validate arguments))}
-                            #(cached-var source-path (str directory)))]
+                            #(lookup! source-path (str directory)))]
+      (is (= :uniform/sh03-current-source-reader-plan-binding
+             (get-in first-artifact [:uniform-reader-boundary :plan-binding :artifact])))
       (is (= 1 @executions))
       (is (= 1 @validations))
       (is (= :stored (get-in first-evidence [:cache-evidence :status])))
@@ -1749,7 +1780,7 @@
       (is (= source-path (get-in second-artifact [:source-unit-record :path])
              (get-in second-artifact [:uniform-reader-boundary :resolved-reader-result :actual-path-provenance :path])))
       (is (= :SH-03 (get-in second-artifact [:uniform-reader-boundary :slice])))
-      (is (= :uniform/sh03-to-c2-reader-products-v2 (get-in second-artifact [:uniform-reader-boundary :adapter-contract])))
+      (is (= :uniform/sh03-to-c2-reader-products-v3 (get-in second-artifact [:uniform-reader-boundary :adapter-contract])))
       (is (false? (get-in second-artifact [:uniform-reader-boundary :target-source-reread?])))
       (is (true? (:clojure-adapter-residual? second-evidence)))
       (is (false? (:self-hosted? second-evidence)))
@@ -1764,21 +1795,19 @@
                           (Files/write source (.getBytes text StandardCharsets/UTF_8) (into-array OpenOption options)))
           _ (write-source! "(ns changed.one (:profile :hosted))\n" [StandardOpenOption/CREATE_NEW StandardOpenOption/WRITE])
           source-path (str source)
-          cached-var (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
-          ordinary-var (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
-          uncached-var (ns-resolve 'uniform.bootstrap 'compiler-c2-reader-file-artifact-uncached)
+          {:keys [read! lookup!] uncached-var :fresh-var} (current-reader-operations)
           uncached (var-get uncached-var)
-          first-artifact (ordinary-var source-path)
-          first-evidence (cached-var source-path (str directory))
+          first-artifact (read! source-path)
+          first-evidence (lookup! source-path (str directory))
           _ (write-source! "(ns changed.two (:profile :hosted))\n" [StandardOpenOption/TRUNCATE_EXISTING StandardOpenOption/WRITE])
           executions (atom 0)
           second-artifact (with-redefs-fn
-                            {uncached-var (fn [path] (swap! executions inc) (uncached path))}
-                            #(ordinary-var source-path))
-          second-evidence (cached-var source-path (str directory))
+                            {uncached-var (fn [path owner] (swap! executions inc) (uncached path owner))}
+                            #(read! source-path))
+          second-evidence (lookup! source-path (str directory))
           hit (with-redefs-fn
                 {uncached-var (fn [& _] (throw (ex-info "changed source cache hit executed reader" {:id "CACHE-READER-TRIPWIRE"})))}
-                #(cached-var source-path (str directory)))]
+                #(lookup! source-path (str directory)))]
       (is (= 1 @executions))
       (is (not= (:artifact-id first-artifact) (:artifact-id second-artifact)))
       (is (not= (get-in first-evidence [:cache-evidence :semantic-key-id])
@@ -1794,7 +1823,7 @@
       (is (false? (:release-authority? second-evidence)))
       (is (false? (:proof-authority? second-evidence)))
       (write-source! "(" [StandardOpenOption/TRUNCATE_EXISTING StandardOpenOption/WRITE])
-      (let [rejection (try (ordinary-var source-path) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
+      (let [rejection (try (read! source-path) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
         (is (= "C2-DELIMITER" (:id rejection)))))))
 
 (deftest generic-v2-adapter-reuses-validated-output-envelope-identity

@@ -441,56 +441,51 @@
                           :compile-elapsed-ms elapsed-ms}))))))
 
 (deftest scalar-module-discovery-and-explicit-policy-ordering
-  (with-source "malformed-discovery.uform" (str scalar-source "[")
-    (fn [path directory]
-      (let [frontend-products bootstrap/p15-s23-stage2-c2-c3-front-end-products
-            frontend-count (atom 0)
-            output (.resolve directory "discovery-rejected")
-            data (with-redefs [bootstrap/p15-s23-stage2-c2-c3-front-end-products
-                               (fn [source-path & args]
-                                 (when (= path source-path)
-                                   (swap! frontend-count inc))
-                                 (apply frontend-products source-path args))]
-                   (failure #(application/current-source-to-js-module path (options output))))]
-        (is (= "C2-DELIMITER" (:id data)) (pr-str data))
-        (is (= 1 @frontend-count)
-            "Malformed actual source rejects during its first ingress without entering replay")
-        (is (not (.exists (.toFile output)))))))
-  (with-source "malformed-explicit.uform" (str scalar-source "[")
-    (fn [path directory]
-      (let [frontend-products bootstrap/p15-s23-stage2-c2-c3-front-end-products
-            frontend-count (atom 0)
-            invalid-policy (assoc scalar-policy :profile :native)
-            output (.resolve directory "explicit-rejected")
-            data (with-redefs [bootstrap/p15-s23-stage2-c2-c3-front-end-products
-                               (fn [source-path & args]
-                                 (when (= path source-path)
-                                   (swap! frontend-count inc))
-                                 (apply frontend-products source-path args))]
-                   (failure #(application/current-source-to-js-module
-                              path invalid-policy (options output))))]
-        (is (= "C11-MODULE" (:id data)) (pr-str data))
-        (is (= :application-explicit-hosted-safe-scalar-policy (:missing-fact data))
-            (pr-str data))
-        (is (zero? @frontend-count)
-            "An invalid explicit policy retains precedence over malformed source")
-        (is (not (.exists (.toFile output)))))))
-  (with-source "explicit-discovery-keyword.uform" scalar-source
-    (fn [path directory]
-      (let [frontend-products bootstrap/p15-s23-stage2-c2-c3-front-end-products
-            frontend-count (atom 0)
-            output (.resolve directory "keyword-rejected")
-            data (with-redefs [bootstrap/p15-s23-stage2-c2-c3-front-end-products
-                               (fn [source-path & args]
-                                 (when (= path source-path)
-                                   (swap! frontend-count inc))
-                                 (apply frontend-products source-path args))]
-                   (failure #(application/current-source-to-js-module
-                              path :uniform/source-policy-discovery (options output))))]
-        (is (= "C11-MODULE" (:id data)) (pr-str data))
-        (is (zero? @frontend-count)
-            "Source discovery is selected by API arity, never an explicit caller data value")
-        (is (not (.exists (.toFile output))))))))
+  (let [malformed (str scalar-source "[")
+        malformed-plural (str "(ns convergence.scalar (:profile :core)"
+                              " (:targets #{:js-ts :silicon-i64})"
+                              " (:effects #{}) (:capabilities #{}) (:safety :safe)"
+                              " (:exports [choose]))\n(defn choose [")
+        core (assoc boolean-policy :profile :core)
+        invalid (assoc scalar-policy :profile :native)]
+    (doseq [[label text discover? policy expected-id expected-calls]
+            [["malformed-discovery" malformed true nil "C2-DELIMITER" [:reader]]
+             ["malformed-valid-request" malformed false scalar-policy "C2-DELIMITER" [:reader]]
+             ["malformed-explicit" malformed false invalid "C11-MODULE" []]
+             ["malformed-plural" malformed-plural false core "C2-DELIMITER" [:reader]]
+             ["malformed-plural-request" malformed-plural false (dissoc core :target)
+              "U01-REQUEST-MISMATCH" []]
+             ["explicit-discovery-keyword" scalar-source false :uniform/source-policy-discovery
+              "C11-MODULE" []]]]
+      (testing label
+        (with-source (str label ".uform") text
+          (fn [path directory]
+            (let [calls (atom [])
+                  output (.resolve directory "rejected")
+                  observe (fn [stage operation]
+                            (fn [source-path source-text & args]
+                              (when (= path source-path)
+                                (is (= text source-text))
+                                (swap! calls conj stage))
+                              (apply operation source-path source-text args)))
+                  data (with-redefs
+                         [bootstrap/c2-reader-products
+                          (observe :reader bootstrap/c2-reader-products)
+                          bootstrap/p15-s23-stage2-c2-c3-front-end-products
+                          (observe :front-end bootstrap/p15-s23-stage2-c2-c3-front-end-products)]
+                         (failure #(if discover?
+                                     (application/current-source-to-js-module path (options output))
+                                     (application/current-source-to-js-module path policy (options output)))))]
+              (is (= expected-id (:id data)) (pr-str data))
+              (is (= path (diagnostic-source data)) (pr-str data))
+              (when (= "U01-REQUEST-MISMATCH" expected-id)
+                (is (= :request-shape (get-in data [:facts :reason])) (pr-str data)))
+              (when (= invalid policy)
+                (is (= :application-explicit-hosted-safe-scalar-policy (:missing-fact data))
+                    (pr-str data)))
+              (is (= expected-calls @calls)
+                  "An invalid explicit request cannot enter C2. Reader failure cannot enter C3 or replay.")
+              (is (not (.exists (.toFile output)))))))))))
 
 (deftest scalar-module-runtime-rejections
   (with-source "runtime-rejections.uform" scalar-source
@@ -591,9 +586,9 @@
           (is (empty? (get-in result [:application :mir-module :runtime-check-table])))
           (println "checked Boolean Node20 execution" (pr-str (get report "results"))))))))
 
-(deftest scalar-module-composed-qst-and-shadowed-call
+(deftest scalar-module-composed-and-shadowed-call
   (doseq [[filename text policy exported inputs script expected]
-          [["renamed.qst" composed-source scalar-policy 'evaluate [[true 3 7] [false 3 7]]
+          [["renamed.uform" composed-source scalar-policy 'evaluate [[true 3 7] [false 3 7]]
             "console.log(JSON.stringify({exports:Object.keys(m),results:[m.evaluate(true,3n,7n).toString(),m.evaluate(false,3n,7n).toString()]}));"
             ["20" "10"]]
            ["shadowed.uform"
@@ -625,6 +620,16 @@
             (is (= :js-ts (get-in result [:provenance :canonical-target])
                    (get-in result [:application :source-policy-receipt :policy :target]))))
           (println "checked scalar alternate module" (pr-str {:file filename :results expected})))))))
+
+(deftest scalar-module-rejects-unsupported-source-extension
+  (with-source "renamed.uform.txt" composed-source
+    (fn [path directory]
+      (let [output (.resolve directory "rejected")
+            data (failure #(application/current-source-to-js-module path scalar-policy (options output)))]
+        (is (= "C11-MODULE" (:id data)) (pr-str data))
+        (is (= :application-actual-source-path (:missing-fact data)))
+        (is (= path (diagnostic-source data)))
+        (is (not (.exists (.toFile output))) "A rejected source cannot publish a module")))))
 
 (deftest scalar-module-rejects-source-and-target-mismatch
   (doseq [[label text policy emission expected-id]
