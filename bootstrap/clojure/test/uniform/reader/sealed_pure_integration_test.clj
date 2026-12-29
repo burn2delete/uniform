@@ -4,7 +4,8 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
-            [uniform.reader.pure-text :as pure]))
+            [uniform.reader.pure-text :as pure]
+            [uniform.reader.dispatch :as reader-dispatch]))
 
 (defn- inputs [stem extension]
   (let [root (.getCanonicalPath (io/file "."))
@@ -77,3 +78,17 @@
     (let [{:keys [path text context reader]} (inputs stem extension)]
       (is (= "C2-EXTENSION"
              (:id (diagnostic #(bootstrap/reader-pure-source-artifact path text context reader))))))))
+
+(deftest conditional-pure-text-refuses-before-any-branch-handler
+  (let [{:keys [path context reader]} (inputs "normal-pure" ".uform")
+        source "#?(:jvm #text \"active\" :default #text \"inactive\")"
+        calls (atom 0)
+        original reader-dispatch/dispatch-pure-tag
+        failure
+        (with-redefs [reader-dispatch/dispatch-pure-tag
+                      (fn [& args]
+                        (swap! calls inc)
+                        (apply original args))]
+          (diagnostic #(bootstrap/reader-pure-source-artifact path source context reader)))]
+    (is (= "C2-EXTENSION" (:id failure)))
+    (is (zero? @calls))))

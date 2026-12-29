@@ -90,6 +90,20 @@
         sealed? (reader-pure-text/options? (:reader-options source-unit))
         sealed-data (when sealed? (reader-pure-text/returned-data! verified-result))
         pure? (reader-dispatch/pure-source? source-unit)
+        _ (when (or resource? sealed? pure?)
+            (when-let [conditional
+                       (first (filter #(contains? #{:reader-conditional :reader-splice} (:kind %))
+                                      form-tree))]
+              ;; The closed SH03 extension policies do not yet carry an
+              ;; authenticated R2 selection receipt. Refuse before visiting
+              ;; any branch's tagged literal or dispatching its handler.
+              (c2-reader-fail!
+               "C2-EXTENSION" source-path
+               {:stage :read-source :source-span (:span conditional)
+                :reader-options (:reader-options source-unit)}
+               {:reason :r2-selection-not-authorized
+                :extension-policy (get-in source-unit [:reader-options :extension-policy])
+                :form-id (:form-id conditional)})))
         tags (mapv #(symbol (sh03-reader-codepoints-text!
                              source-path (:tag-codepoints %)))
                    (filter #(= :tagged-literal (:kind %)) form-tree))
