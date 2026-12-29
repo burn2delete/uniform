@@ -1,6 +1,7 @@
-(ns uniform.module-analysis-portability-test
+(ns uniform.reader.portable-api-test
+  "The Uniform comparator executes a Stage2 plan and loads the compiler."
   (:require [clojure.test :refer [deftest is]]
-            [uniform.module-analysis :as module-analysis]))
+            [uniform.compiler.portability :as portability]))
 
 (defn- app [target function-name parameter-types result-type effects capabilities]
   (let [core-id (str "sha256:core-" (name target))
@@ -29,7 +30,7 @@
                                 #{:error/raise} #{:io/stdout})
                       :js-ts (app :js-ts 'encode [:uniform/i64] :uniform/i64
                                   #{:error/raise} #{:io/stdout})}
-        result (module-analysis/compare-portable-checked-applications
+        result (portability/compare-portable-checked-applications
                 #{:jvm :js-ts} applications)]
     (is (= :accepted (:status result)))
     (is (= :comparison-only (:authority result)))
@@ -46,13 +47,13 @@
         unchecked (assoc js :status :rejected)
         no-types (assoc-in js [:mir-module :functions 'encode :param-types] nil)
         result-unchecked
-        (module-analysis/compare-portable-checked-applications
+        (portability/compare-portable-checked-applications
          #{:jvm :js-ts} {:jvm jvm :js-ts unchecked})
         result-incomplete
-        (module-analysis/compare-portable-checked-applications
+        (portability/compare-portable-checked-applications
          #{:jvm :js-ts} {:jvm jvm :js-ts no-types})
         missing-target
-        (module-analysis/compare-portable-checked-applications
+        (portability/compare-portable-checked-applications
          #{:jvm :js-ts} {:jvm jvm})]
     (is (= :rejected (:status result-unchecked)))
     (is (= "RC-PORTABILITY" (get-in result-unchecked [:diagnostic :id])))
@@ -64,7 +65,7 @@
   (let [jvm (app :jvm 'encode [:uniform/i64] :uniform/i64
                  #{:error/raise} #{})
         js (app :js-ts 'encode [:uniform/i64] :uniform/i64 #{} #{})
-        result (module-analysis/compare-portable-checked-applications
+        result (portability/compare-portable-checked-applications
                 #{:jvm :js-ts} {:jvm jvm :js-ts js})]
     (is (= :rejected (:status result)))
     (is (= "RC-PORTABILITY" (get-in result [:diagnostic :id])))))
@@ -81,7 +82,7 @@
              :throws (assoc-in js [:mir-module :functions 'encode :throws] #{:error/overflow})
              :source (assoc-in js [:source :content-hash] "sha256:changed")
              :linkage (assoc-in js [:mir-verification :checked-core-artifact-id] "other")}]
-      (let [result (module-analysis/compare-portable-checked-applications
+      (let [result (portability/compare-portable-checked-applications
                     #{:jvm :js-ts} {:jvm jvm :js-ts candidate})]
         (is (= :rejected (:status result)) component)
         (is (= "RC-PORTABILITY" (get-in result [:diagnostic :id])) component)))))

@@ -1,4 +1,4 @@
-(ns uniform.module-analysis.portability)
+(ns uniform.compiler.portability)
 
 (defn- rejected [message data]
   {:artifact :uniform/portable-api-comparison
