@@ -1,0 +1,163 @@
+; Pure Checked Core for the closed selector module. The only inputs are a
+; freshly authenticated C2/C5 projection, its source policy and parent pins.
+; The source syntax tree determines order. C5 identifies declarations and
+; uses. Lexical lookup independently requires the nearest such identity.
+(ns uniform.compiler.scalar-select-checked-core
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [c6-c10-build-checked-core-template
+             c6-c10-verify-checked-core-template])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe))
+
+(defn scalar-refusal [form reason]
+  {:status :rejected :reason reason :form (get form :id) :span (get form :span)})
+
+(defn scalar-facts [form type]
+  {:form (get form :id) :syntax (get form :syntax) :span (get form :span)
+   :type type :effects [] :capabilities [] :exits [] :ownership :copy
+   :lifetime :activation :safety :proven-safe :checks []})
+
+(defn scalar-binding [form ordinal type]
+  {:name (get form :value) :ordinal ordinal :binding (get form :definition)
+   :facts (scalar-facts form type)})
+
+(defn scalar-parameter [forms wrapper ordinal expected]
+  (let [ids (get wrapper :children)
+        annotation (get forms (get ids 0))
+        name (get forms (get ids 1))]
+    (if (= [:metadata-wrapper 2 :symbol expected :type :symbol]
+           [(get wrapper :kind) (count ids) (get annotation :kind)
+            (get annotation :value) (get annotation :role) (get name :kind)])
+      (if (= (get name :definition) nil) nil
+        (scalar-binding name ordinal expected))
+      nil)))
+
+(defn scalar-leaf [form next-binding type]
+  {:status :accepted :next-binding next-binding
+   :node {:op :literal :value (get form :value) :facts (scalar-facts form type)}})
+
+(defn scalar-read [form env next-binding]
+  (let [name (get form :value) binding (get env name)]
+    (if (= nil binding) (scalar-refusal form :unbound-local)
+      (if (= [:expression (get binding :binding)] [(get form :role) (get form :use)])
+        {:status :accepted :next-binding next-binding
+         :node {:op :local :name name :ordinal (get binding :ordinal) :use (get form :use)
+                :facts (scalar-facts form (get (get binding :facts) :type))}}
+        (scalar-refusal form :wrong-lexical-identity)))))
+
+(defn scalar-branch [forms form env next-binding]
+  (let [ids (get form :children)]
+    (if (= 4 (count ids))
+      (let [test (scalar-expression forms (get ids 1) env next-binding)]
+        (if (= :rejected (get test :status)) test
+          (if (= 'Bool (get (get (get test :node) :facts) :type))
+            (let [yes (scalar-expression forms (get ids 2) env (get test :next-binding))]
+              (if (= :rejected (get yes :status)) yes
+                (let [no (scalar-expression forms (get ids 3) env (get yes :next-binding))
+                      type (get (get (get yes :node) :facts) :type)]
+                  (if (= :rejected (get no :status)) no
+                    (if (= type (get (get (get no :node) :facts) :type))
+                      {:status :accepted :next-binding (get no :next-binding)
+                       :node {:op :if :facts (scalar-facts form type)
+                              :test (get test :node) :then (get yes :node) :else (get no :node)}}
+                      (scalar-refusal form :branch-type))))))
+            (scalar-refusal form :boolean-test))))
+      (scalar-refusal form :if-arity))))
+
+; Reserve the ordinal before checking the initializer. Publish the binding
+; only after it is checked. Nested lexical scopes never escape the initializer.
+(defn scalar-let [forms form env next-binding]
+  (let [ids (get form :children) pairs (get forms (get ids 1))]
+    (if (= [3 :vector] [(count ids) (get pairs :kind)])
+      (loop [remaining (get pairs :children) visible env ordinal next-binding bindings []]
+        (if (= 0 (count remaining))
+          (let [body (scalar-expression forms (get ids 2) visible ordinal)]
+            (if (= :rejected (get body :status)) body
+              {:status :accepted :next-binding (get body :next-binding)
+               :node {:op :let :bindings bindings :body (get body :node)
+                      :facts (scalar-facts form (get (get (get body :node) :facts) :type))}}))
+          (let [name (get forms (first remaining))]
+            (if (= 1 (count remaining)) (scalar-refusal name :let-pair)
+              (if (= nil (get name :definition)) (scalar-refusal name :missing-definition)
+                (let [init (scalar-expression forms (first (rest remaining)) visible (+ ordinal 1))]
+                  (if (= :rejected (get init :status)) init
+                    (let [binding (scalar-binding name ordinal (get (get (get init :node) :facts) :type))]
+                      (recur (rest (rest remaining)) (assoc visible (get name :value) binding)
+                             (get init :next-binding)
+                             (conj bindings (assoc binding :init (get init :node))))))))))))
+      (scalar-refusal form :let-shape))))
+
+(defn scalar-expression [forms id env next-binding]
+  (let [form (get forms id) kind (get form :kind) value (get form :value)]
+    (if (= :symbol kind) (scalar-read form env next-binding)
+      (if (= :boolean kind) (scalar-leaf form next-binding 'Bool)
+        (if (= :integer kind)
+          (if (<= -9223372036854775808 value)
+            (if (<= value 9223372036854775807)
+              (scalar-leaf form next-binding 'I64)
+              (scalar-refusal form :i64-range))
+            (scalar-refusal form :i64-range))
+          (if (= :list kind)
+            (let [op (get forms (first (get form :children)))]
+              (if (= :operator (get op :role))
+                (if (= 'if (get op :value)) (scalar-branch forms form env next-binding)
+                  (if (= 'let (get op :value)) (scalar-let forms form env next-binding)
+                    (scalar-refusal op :operator)))
+                (scalar-refusal op :resolution)))
+            (scalar-refusal form :expression)))))))
+
+(defn scalar-complete [input function params body]
+  (let [record {:kind :uniform/checked-core-selector :schema-version 1
+                :scope {:family :scalar-select.0 :whole-language? false}
+                :parents (get input :parents) :policy (get input :policy)
+                :function {:form (get function :id) :syntax (get input :function-syntax)
+                           :span (get function :span) :binding (get input :function-binding)
+                           :name 'choose :parameters params :result 'I64
+                           :effects [] :capabilities [] :exits [] :captures []
+                           :body (get body :node)}
+                :binding-count (get body :next-binding)}
+        root {:digest-ref 0}]
+    {:status :accepted :artifact-template (assoc record :artifact-id root)
+     :digest-requests [{:key 0 :ordinal 0 :algorithm :sha256
+                        :encoding :uniform/canonical-edn-v1 :depends-on []
+                        :preimage {:domain :uniform/c6-c10-checked-core-artifact-v1 :semantic-artifact record}}]
+     :digest-graph-roots [root] :digest-graph-root root :diagnostics []
+     :authority {:semantic-owner :uniform-source :scope :bounded-pure-c6-c10
+                 :host-role :generic-validation-hashing-and-instantiation :self-hosted? false}}))
+
+(defn c6-c10-build-checked-core-template [input]
+  (let [forms (get input :forms) function (get forms (get input :function-id))
+        ids (get function :children) name (get forms (get ids 1))
+        params (get forms (get ids 2)) wrappers (get params :children)]
+    (if (= {:module 'convergence.scalar :profile :core :declared-targets [:js-ts :silicon-i64]
+            :safety :safe :effects #{} :capabilities #{} :exports ['choose]}
+           (get input :policy))
+      (if (= [4 'defn 'choose (get input :function-binding) :vector 3]
+             [(count ids) (get (get forms (get ids 0)) :value) (get name :value)
+              (get name :definition) (get params :kind) (count wrappers)])
+        (let [a (scalar-parameter forms (get forms (get wrappers 0)) 0 'Bool)
+              b (scalar-parameter forms (get forms (get wrappers 1)) 1 'I64)
+              c (scalar-parameter forms (get forms (get wrappers 2)) 2 'I64)
+              env (assoc (assoc (assoc {} (get a :name) a) (get b :name) b) (get c :name) c)]
+          (if (= [false false false 3] [(= a nil) (= b nil) (= c nil) (count env)])
+            (let [body (scalar-expression forms (get ids 3) env 3)]
+              (if (= :rejected (get body :status)) body
+                (if (= 'I64 (get (get (get body :node) :facts) :type))
+                  (scalar-complete input function [a b c] body)
+                  (scalar-refusal function :return-type))))
+            (scalar-refusal params :signature)))
+        (scalar-refusal function :declaration))
+      (scalar-refusal function :policy))))
+
+(defn c6-c10-verify-checked-core-template [input template requests]
+  (let [fresh (c6-c10-build-checked-core-template input)]
+    (if (= [:accepted template requests]
+           [(get fresh :status) (get fresh :artifact-template) (get fresh :digest-requests)])
+      {:status :passed :semantic-authority :uniform-source
+       :checks [:fresh-template-replay :exact-digest-request-replay :bounded-pure-c6-c10-scope]
+       :artifact-template (get fresh :artifact-template) :request-count (count requests)
+       :digest-graph-root (get fresh :digest-graph-root)
+       :digest-graph-roots (get fresh :digest-graph-roots) :diagnostics []}
+      (scalar-refusal {} :replay))))

@@ -42,13 +42,15 @@
      :result-contract-id (:result-contract-id executor-request)
      :shard (:shard executor-request)}))
 
+;; The warm worker loads uniform.bootstrap. Use the adapter's declared pins
+;; for this simulated result, independently of its bootstrap-free fallbacks.
 (def cached-context
   {:request-schema-version 15
    :adapter :uniform/sh07-to-c6-core-products-v16
    :checked-core-source-content-hash
-   "sha256:3e15d5707cf4ea37ef37b8e6089ad6ff62712efc5f6c3659a94edf62bae3f092"
+   "sha256:4155b0a656bfd21bd432d8d0f45b38b85c316f6e842abf1bfbb187d17f2a6f94"
    :checked-core-plan-semantic-hash
-   "sha256:5bc9aeebb830350031c42814a3b47495205bd6108a617fcea977f8c0b918aebd"
+   "sha256:bf16573f21fd7efb26549ce958fc3e6b672e1d49d5f8c9a2c72a7b60fb986829"
    :java-runtime-version (System/getProperty "java.runtime.version")
    :clojure-version (clojure-version)})
 
@@ -556,6 +558,14 @@
             (assoc-in (cached-result "accepted")
                       [:cache-context :authority] :authoritative)
             "WARM-CACHED-CONTEXT-KEYS"]
+           ["unrelated source identity"
+            (assoc-in (cached-result "accepted") [:cache-context :checked-core-source-content-hash]
+                      (str "sha256:" (apply str (repeat 64 "0"))))
+            "WARM-CACHED-CONTEXT"]
+           ["unrelated plan identity"
+            (assoc-in (cached-result "accepted") [:cache-context :checked-core-plan-semantic-hash]
+                      (str "sha256:" (apply str (repeat 64 "0"))))
+            "WARM-CACHED-CONTEXT"]
            ["cache counter keys"
             (update (cached-result "accepted") :cache dissoc :core-misses)
             "WARM-CACHED-CACHE-KEYS"]
@@ -627,44 +637,39 @@
                        (catch clojure.lang.ExceptionInfo error error))]
         (is (= expected-id (:id (ex-data error))))))))
 
-(deftest artifact-path-snapshot-binds-both-peer-bytes-and-rejects-symlinks
+(deftest artifact-snapshot-binds-reviewed-bytes-and-rejects-symlinks
   (let [root (java.nio.file.Files/createTempDirectory
               "warm-artifact-" (make-array java.nio.file.attribute.FileAttribute 0))
         family (.resolve root "fixtures/accepted")
         uniform (.resolve family "sample.uform")
-        qst (.resolve family "sample.qst")]
+        bytes (.getBytes "(ns sample)\n")
+        binding {:uniform-path "fixtures/accepted/sample.uform"
+                 :fixture-sha256 (str "sha256:" (uniform.digest/sha256-bytes-hex bytes))
+                 :fixture-bytes (alength bytes)}
+        error-id (fn [b]
+                   (try (#'worker/artifact-bound-snapshot root b)
+                        nil
+                        (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))]
     (try
       (java.nio.file.Files/createDirectories family
                                              (make-array java.nio.file.attribute.FileAttribute 0))
-      (java.nio.file.Files/write uniform (.getBytes "(ns sample)\n")
+      (java.nio.file.Files/write uniform bytes (make-array java.nio.file.OpenOption 0))
+      (let [snapshot (#'worker/artifact-bound-snapshot root binding)]
+        (is (= (:fixture-bytes binding) (:bytes-count snapshot)))
+        (is (= (:fixture-sha256 binding) (:bytes-sha256 snapshot))))
+      (is (= "WARM-ARTIFACT-BINDING" (error-id (update binding :fixture-bytes inc))))
+      ;; Same length, different content.
+      (java.nio.file.Files/write uniform (.getBytes "(ns change)\n")
                                 (make-array java.nio.file.OpenOption 0))
-      (java.nio.file.Files/write qst (.getBytes "(ns sample)\n")
-                                (make-array java.nio.file.OpenOption 0))
-      (let [snapshot (#'worker/artifact-pair-snapshot
-                      root {:uniform-path "fixtures/accepted/sample.uform"
-                            :qst-path "fixtures/accepted/sample.qst"})]
-        (is (= (:pair-bytes snapshot) (:bytes-count (:uniform snapshot))))
-        (is (= (:pair-sha256 snapshot) (:bytes-sha256 (:uniform snapshot))))
-        (java.nio.file.Files/write qst (.getBytes "(ns changed)\n")
-                                  (make-array java.nio.file.OpenOption 0))
-        (let [error (try (#'worker/artifact-pair-snapshot
-                          root {:uniform-path "fixtures/accepted/sample.uform"
-                                :qst-path "fixtures/accepted/sample.qst"})
-                         nil
-                         (catch clojure.lang.ExceptionInfo error error))]
-          (is (= "WARM-ARTIFACT-PAIR" (:id (ex-data error))))))
+      (is (= "WARM-ARTIFACT-BINDING" (error-id binding)))
       (let [outside (.resolve root "outside")
             link-parent (.resolve root "fixtures-link")]
         (java.nio.file.Files/createDirectories outside
                                                (make-array java.nio.file.attribute.FileAttribute 0))
         (java.nio.file.Files/createSymbolicLink link-parent outside
                                                 (make-array java.nio.file.attribute.FileAttribute 0))
-        (let [error (try (#'worker/artifact-pair-snapshot
-                          root {:uniform-path "fixtures-link/sample.uform"
-                                :qst-path "fixtures-link/sample.qst"})
-                         nil
-                         (catch clojure.lang.ExceptionInfo error error))]
-          (is (= "WARM-ARTIFACT-SYMLINK" (:id (ex-data error))))))
+        (is (= "WARM-ARTIFACT-SYMLINK"
+               (error-id (assoc binding :uniform-path "fixtures-link/sample.uform")))))
       (finally
         (with-open [paths (java.nio.file.Files/walk root
                                                   (make-array java.nio.file.FileVisitOption 0))]
@@ -678,11 +683,9 @@
               "warm-artifact-runner-" (make-array java.nio.file.attribute.FileAttribute 0))
         family (.resolve root "fixtures/accepted")
         uniform (.resolve family "sample.uform")
-        qst (.resolve family "sample.qst")
         bytes (.getBytes "(ns sample)\n")
         hash (str "sha256:" (uniform.digest/sha256-bytes-hex bytes))
         fixture-binding {:uniform-path "fixtures/accepted/sample.uform"
-                 :qst-path "fixtures/accepted/sample.qst"
                  :fixture-sha256 hash :fixture-bytes (alength bytes)
                  :binding-id "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
         request {:stage :source}
@@ -691,7 +694,6 @@
       (java.nio.file.Files/createDirectories family
                                              (make-array java.nio.file.attribute.FileAttribute 0))
       (java.nio.file.Files/write uniform bytes (make-array java.nio.file.OpenOption 0))
-      (java.nio.file.Files/write qst bytes (make-array java.nio.file.OpenOption 0))
       (let [id "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             fake-result {:kind :uniform/authenticated-artifact-pipeline-result
                          :mode :fast :requested-stage :source

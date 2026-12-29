@@ -49,7 +49,7 @@
 (deftest reviewed-table-has-exact-scope
   (let [value (table/table)]
     (is (= table/table-schema (:schema value)))
-    (is (= 1 (:version value)))
+    (is (= 2 (:version value)))
     (is (= table/expected-suite-ids (:suite-order value)))
     (is (= 14 (count (:suites value))))
     (is (= {:suite-count 14
@@ -81,7 +81,7 @@
            (:oracle (first (filter #(= "sh07-b11/duplicate-map-bindings" (:id %))
                                    rejected)))))
     (is (every? #(and (= (str (:basename %) ".uform") (:uniform %))
-                       (= (str (:basename %) ".qst") (:qst %)))
+                       (re-matches #"sha256:[0-9a-f]{64}" (:sha256 %)))
                 all-rows))
     (is (every? #(and (keyword? (:profile %))
                        (keyword? (:target %)))
@@ -99,7 +99,7 @@
     (is (= "sh07-b15/keyword-lookup-zero-arity" (:row-id binding)))
     (is (= :rejected (:status binding)))
     (is (re-matches #"sha256:[0-9a-f]{64}" (:sha256 binding)))
-    (is (<= 1 (:bytes binding) table/maximum-fixture-peer-bytes))
+    (is (<= 1 (:bytes binding) table/maximum-fixture-bytes))
     (is (true? (:authenticated? binding)))
     (is (= {:schema table/fixture-pair-binding-schema
             :suite-id "sh07-b2" :row-id required-id :status :accepted
@@ -167,6 +167,14 @@
     (testing "unknown fields are rejected"
       (is (= "SH07-CONFORMANCE-TABLE-KEYS"
              (error-id #(table/validate-table (assoc value :unexpected true))))))
+    (testing "missing, malformed and stale fixture pins are rejected"
+      (is (= "SH07-CONFORMANCE-ROW-KEYS"
+             (error-id #(table/validate-table
+                         (update-in value [:suites 0 :accepted 0] dissoc :sha256)))))
+      (doseq [digest [nil "sha256:0" (str "sha256:" (apply str (repeat 64 "0")))]]
+        (is (= "SH07-CONFORMANCE-FIXTURE-DIGEST"
+               (error-id #(table/validate-table
+                           (assoc-in value [:suites 0 :accepted 0 :sha256] digest)))))))
     (testing "unsafe fixture names are rejected"
       (is (= "SH07-CONFORMANCE-BASENAME"
              (error-id #(table/validate-table
@@ -227,7 +235,7 @@
         (delete-tree! root)
         (delete-tree! outside)))))
 
-(deftest fixture-census-rejects-one-sided-peers
+(deftest fixture-census-recognizes-only-uniform-sources
   (let [root (java.nio.file.Files/createTempDirectory
               "sh07-conformance-census-probe"
               (make-array java.nio.file.attribute.FileAttribute 0))
@@ -237,7 +245,9 @@
       (java.nio.file.Files/createDirectories family
                                               (make-array java.nio.file.attribute.FileAttribute 0))
       (spit (.toFile (.resolve family "orphan.uform")) "(orphan)")
-      (is (= "SH07-CONFORMANCE-FIXTURE-PAIR"
+      (is (= #{"orphan"} (census (fixture-parent root) "accepted" "probe-census")))
+      (spit (.toFile (.resolve family "other.txt")) "(other)")
+      (is (= "SH07-CONFORMANCE-FIXTURE-NAME"
              (error-id #(census (fixture-parent root) "accepted" "probe-census"))))
       (finally
         (delete-tree! root)))))
@@ -248,19 +258,25 @@
               (make-array java.nio.file.attribute.FileAttribute 0))
         family (.resolve (fixture-parent root) "probe/accepted")
         validate-pair (private-fn 'validate-pair!)
-        oversized (byte-array (inc table/maximum-fixture-peer-bytes))
+        oversized (byte-array (inc table/maximum-fixture-bytes))
         suite {:id "probe"
                :fixture-root "bootstrap/clojure/fixtures/self-hosting/probe"}
         row {:id "probe/oversized" :basename "oversized"
-             :uniform "oversized.uform" :qst "oversized.qst"}]
+             :uniform "oversized.uform"}]
     (try
       (java.nio.file.Files/createDirectories
        family (make-array java.nio.file.attribute.FileAttribute 0))
-      (doseq [name ["oversized.uform" "oversized.qst"]]
-        (java.nio.file.Files/write (.resolve family name) oversized
-                                   (make-array java.nio.file.OpenOption 0)))
+      (java.nio.file.Files/write (.resolve family "oversized.uform") oversized
+                                 (make-array java.nio.file.OpenOption 0))
       (with-probe-root root
         #(is (= "SH07-CONFORMANCE-FIXTURE-BOUND"
                 (error-id (fn [] (validate-pair suite :accepted row))))))
+      ;; A changed source must fail its pin before any declaration is read.
+      (spit (.toFile (.resolve family "oversized.uform")) "(")
+      (with-probe-root root
+        #(is (= "SH07-CONFORMANCE-FIXTURE-DIGEST"
+                (error-id (fn [] (validate-pair suite :accepted
+                                               (assoc row :sha256
+                                                      (str "sha256:" (apply str (repeat 64 "0"))))))))))
       (finally
         (delete-tree! root)))))

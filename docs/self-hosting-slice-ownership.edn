@@ -44,6 +44,22 @@
    "bootstrap/clojure/test/uniform/stage2_plan_compiler_test.clj"
    "bootstrap/clojure/test/uniform/native_syntax_invocation_test.clj"
    "bootstrap/clojure/test/uniform/reader_invocation_test.clj"
+   "bootstrap/clojure/test/uniform/build/producer_git_observation.clj"
+   ;; Exact compiler and verification interfaces cross slice boundaries.
+   "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00716-p15-s23-c6c10-normalize-deferred-ratios-in-plan.clj"
+   "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00744a-selector-checked-core-export.clj"
+   "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00010-assert-namespace-effect-and-capability.clj"
+   "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
+   "bootstrap/clojure/src/uniform/compiler/application.clj"
+   "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+   "bootstrap/clojure/src/uniform/compiler/scalar_source.clj"
+   "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
+   "bootstrap/clojure/src/uniform/compiler/uc01.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan.clj"
+   "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan_test.clj"
+   "contracts/verification-catalog.edn"
+   "examples/checked-core/choose.uform"
+   "tools/ci/run.clj"
    "bootstrap/clojure/test/uniform/self_hosting/p18_t00_orchestration_test.clj"
    "bootstrap/clojure/test/uniform/self_hosting/p18_t00_semantics_test.clj"
    "bootstrap/clojure/test/uniform/self_hosting/sh01_component_test_dependencies.clj"
@@ -68,6 +84,7 @@
    "bootstrap/uniform/p15_s23/runtime.uform"
    "language/compiler/src/uniform/backend/b1_backend_interface_specification.uform"
    "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform"
+   "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
    "language/compiler/src/uniform/compiler/c14_target_lowering_architecture.uform"]
   :p15-coordinator-integration-reservations
   ["bootstrap/clojure/src/uniform/p15_native_packet_binding.clj"
@@ -309,6 +326,7 @@
   "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform" :sh-macro
   "language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform" :sh-resolution
   "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform" :master-coordinator
+  "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform" :master-coordinator
   "language/compiler/src/uniform/compiler/c6_call_arity_legality.uform" :sh-core
   "language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform" :sh-core
   "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform" :sh-types
@@ -487,7 +505,13 @@
   "bootstrap/clojure/test/uniform/syntax_origin_test.clj" :sh-syntax}
 
  :standalone-test-owners
- {"bootstrap/clojure/test/uniform/types/pipeline_test.clj"
+ {"bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+  {:namespace uniform.compiler.checked-core-application-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+  {:namespace uniform.compiler.checked-core-export-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"
+  {:namespace uniform.compiler.scalar-source-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/types/pipeline_test.clj"
   {:namespace uniform.types.pipeline-test :slice "SH-08" :owner :sh-types}
   "bootstrap/clojure/test/uniform/effects/pipeline_test.clj"
   {:namespace uniform.effects.pipeline-test :slice "SH-09" :owner :sh-effects}
@@ -557,6 +581,54 @@
   "bootstrap/clojure/test/uniform/reader/dispatch_test.clj"
   {:namespace uniform.reader.dispatch-test
    :slice "SH-03" :owner :sh-reader}
+  "bootstrap/clojure/test/uniform/self_hosting/c2_canonical_default_dispatch_test.clj"
+  {:namespace uniform.self-hosting.c2-canonical-default-dispatch-test
+   :slice "SH-03" :owner :sh-reader}
+  "bootstrap/clojure/test/uniform/self_hosting/c6_fresh_construction_current_test.clj"
+  {:namespace uniform.self-hosting.c6-fresh-construction-current-test
+   :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/self_hosting/descriptor_reconstruction_test.clj"
+  {:namespace uniform.self-hosting.descriptor-reconstruction-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/downstream_selection_test.clj"
+  {:namespace uniform.self-hosting.downstream-selection-test
+   :slice "SH-17" :owner :master-coordinator}
+  "bootstrap/clojure/test/uniform/self_hosting/hosted_native_data_preflight_test.clj"
+  {:namespace uniform.self-hosting.hosted-native-data-preflight-test
+   :slice "SH-19" :owner :sh-runtime}
+  "bootstrap/clojure/test/uniform/self_hosting/list_construction_admission_current_test.clj"
+  {:namespace uniform.self-hosting.list-construction-admission-current-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/list_construction_contract_test.clj"
+  {:namespace uniform.self-hosting.list-construction-contract-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/list_join_width_current_port_test.clj"
+  {:namespace uniform.self-hosting.list-join-width-current-port-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/list_query_contract_test.clj"
+  {:namespace uniform.self-hosting.list-query-contract-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/native_carrier_record_current_test.clj"
+  {:namespace uniform.self-hosting.native-carrier-record-current-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/p18_t06_release_binary_test.clj"
+  {:namespace uniform.self-hosting.p18-t06-release-binary-test
+   :slice "SH-29" :owner :master-coordinator}
+  "bootstrap/clojure/test/uniform/self_hosting/pr453_current_source_handoff_test.clj"
+  {:namespace uniform.self-hosting.pr453-current-source-handoff-test
+   :slice "SH-02" :owner :sh-envelope}
+  "bootstrap/clojure/test/uniform/self_hosting/predicate_descriptor_family_test.clj"
+  {:namespace uniform.self-hosting.predicate-descriptor-family-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/private_map_route_contract_test.clj"
+  {:namespace uniform.self-hosting.private-map-route-contract-test
+   :slice "SH-08" :owner :sh-types}
+  "bootstrap/clojure/test/uniform/self_hosting/resolution_alias_diagnostic_test.clj"
+  {:namespace uniform.self-hosting.resolution-alias-diagnostic-test
+   :slice "SH-15" :owner :master-coordinator}
+  "bootstrap/clojure/test/uniform/self_hosting/seed_readable_printer_test.clj"
+  {:namespace uniform.self-hosting.seed-readable-printer-test
+   :slice "SH-01" :owner :sh-01-leaf}
   "bootstrap/clojure/test/uniform/self_hosting/private_collection_chain_test.clj"
   {:namespace uniform.self-hosting.private-collection-chain-test
    :slice "SH-08" :owner :sh-types}

@@ -27,6 +27,20 @@
   [source-path requested-target]
   (bootstrap/authorize-source-target source-path requested-target))
 
+(defn export-checked-core
+  "Export a freshly checked scalar-select.0 source file. Returns the unsigned
+   UC01 :package, exact :bytes, :digest, two :request-ids, and a local
+   :producer record and :producer-id. Only :bytes are the interchange file.
+   Neither the file nor the record authorizes execution."
+  [source-path]
+  (bootstrap/export-selector-checked-core source-path))
+
+(defn verify-checked-core-export!
+  "Check an export against a fresh build from source. Refuse stale or modified
+   packages, source or producer evidence. This is an offline replay."
+  [source-path candidate]
+  (bootstrap/verify-selector-checked-core! source-path candidate))
+
 (defn current-source-to-js-module
   "Compile hosted/safe :js-ts source and atomically publish a standalone module.
 

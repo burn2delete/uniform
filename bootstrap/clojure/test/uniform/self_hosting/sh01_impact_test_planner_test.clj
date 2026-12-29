@@ -485,6 +485,105 @@
       (is (nil? (:cache-closure shard)) relative)
       (is (false? (:authoritative? plan)) relative))))
 
+(deftest standalone-planning-preserves-owner-policy-and-resource-class
+  (let [context (planner/planning-context)
+        entries (get-in context [:standalone-test-index :by-path])
+        owners (get-in context [:ownership :standalone-test-owners])
+        dependency-paths (map :path (get-in context [:component-dependencies :standalone-tests]))
+        paths (keys entries)
+        plan (planner/build-plan {:changed-paths paths :context context})
+        jobs (into {} (map (juxt :namespace identity)) (:shards plan))
+        external (remove #(str/starts-with? (:path %) "bootstrap/clojure/test/uniform/self_hosting/")
+                         (vals entries))
+        selected (planner/build-namespace-plan (mapv :namespace external) context)]
+    (is (= (set paths) (set (keys owners)) (set dependency-paths)))
+    (is (= (set (map :namespace (vals entries))) (set (:namespaces plan))))
+    (is (= (set (map :namespace external)) (set (:namespaces selected))))
+    (doseq [{:keys [namespace slice test-policy test-id path]} (vals entries)]
+      (let [job (get jobs namespace)]
+        (is (= slice (:slice job)) path)
+        (is (= test-id (:component-id job)) path)
+        (is (= test-policy (:test-policy job)) path)
+        (is (nil? (:cache-closure job)) path)))
+    (doseq [job (:shards selected)]
+      (is (= job (get jobs (:namespace job))) (:namespace job)))
+    (is (= :memory-heavy (:resource-class (get jobs 'uniform.checked-core.pipeline-test))))))
+
+(deftest checked-core-compiler-changes-keep-integration-and-exact-test-coverage
+  (let [context (planner/planning-context)
+        paths ["bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+               "bootstrap/clojure/src/uniform/compiler/uc01.clj"
+               "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan.clj"
+               "contracts/verification-catalog.edn"]
+        tests ["bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+               "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+               "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"]
+        plan (planner/build-plan {:changed-paths (into paths tests) :context context})
+        selected (planner/build-plan {:changed-paths tests :context context})]
+    (is (= 30 (count (:direct-slices plan))))
+    (is (empty? (:ignored-paths plan)))
+    (is (= '[uniform.compiler.checked-core-application-test
+             uniform.compiler.checked-core-export-test
+             uniform.compiler.scalar-source-test]
+           (:namespaces selected)))
+    (is (every? (set (:namespaces plan)) (:namespaces selected)))
+    (is (every? #(and (= :memory-heavy (:resource-class %))
+                      (true? (get-in % [:test-policy :freshness-required?])))
+                (:shards selected)))
+    (is (= :unowned (:classification
+                     (planner/classify-path (:ownership context)
+                       "bootstrap/clojure/src/uniform/compiler/unregistered.clj"))))))
+
+(deftest helper-selection-keeps-the-slice-and-the-reviewed-target-owner
+  (let [context (planner/planning-context)
+        owner (:ownership context)
+        source "bootstrap/clojure/src/uniform/backend/c.clj"
+        test "bootstrap/clojure/test/uniform/backend/c/pipeline_test.clj"
+        target 'uniform.backend.c.pipeline-test
+        plan (planner/build-plan {:changed-paths [source] :context context})
+        slice (planner/build-plan {:direct-slices ["SH-18"] :context context})
+        selected (set (:namespaces plan))]
+    (is (= ["SH-18"] (:direct-slices plan)))
+    (is (contains? selected target))
+    (is (every? selected (:namespaces slice)))
+    (is (= :slice-closure (get-in plan [:classifications 0 :development-selection])))
+    (is (= :sh-target-c (get-in context [:standalone-test-index :by-path test :owner])))
+    (doseq [bad [(assoc-in owner [:standalone-test-owners test :owner] :sh-target-native)
+                 (assoc-in owner [:production-helper-associations source :slice] "SH-00")
+                 (assoc-in owner [:module-owners source] :sh-target-js)]]
+      (is (= "SH01-STANDALONE-TEST-CONTRACT"
+             (try (planner/planning-context {:ownership bad})
+                  nil (catch clojure.lang.ExceptionInfo e (:id (ex-data e)))))))
+    (let [exists? (ns-resolve 'uniform.self-hosting.sh01-impact-test-planner
+                              'repository-path-exists?)]
+      (with-redefs-fn {exists? (constantly false)}
+        (fn []
+          (is (= (:namespaces slice)
+                 (:namespaces (planner/build-plan {:changed-paths [test] :context context}))))
+          (is (= "SH01-IMPACT-NAMESPACE"
+                 (try (planner/build-namespace-plan [target] context)
+                      nil (catch clojure.lang.ExceptionInfo e (:id (ex-data e)))))))))))
+
+(deftest ci-script-is-planned-but-never-required-by-the-shared-runner
+  (let [context (planner/planning-context)
+        path "tools/ci/run_test.clj"
+        namespace 'ci.run-test
+        plan (planner/build-plan {:changed-paths [path] :context context})]
+    (is (= [namespace] (:namespaces plan)))
+    (is (= :separate-ci-process (get-in plan [:shards 0 :reason])))
+    (is (= :unsupported (get-in plan [:shards 0 :execution])))
+    (is (= "SH01-TEST-NAMESPACE"
+           (try (runner/select-tests ["--namespace" (str namespace)])
+                nil (catch clojure.lang.ExceptionInfo e (:id (ex-data e))))))
+    (let [contract (component-dependencies/read-contract)
+          tests (:standalone-tests contract)
+          i (.indexOf tests (first (filter #(= path (:path %)) tests)))]
+      (doseq [[k v] [[:path "tools/other/run_test.clj"] [:namespace 'ci.other-test]]]
+        (is (= "SH01-COMPONENT-DEPENDENCY-CONTRACT"
+               (try (component-dependencies/validate-contract
+                     (assoc-in contract [:standalone-tests i k] v))
+                    nil (catch clojure.lang.ExceptionInfo e (:id (ex-data e))))))))))
+
 (deftest reader-dispatch-standalone-registration-is-exact-and-fresh
   (let [path "bootstrap/clojure/test/uniform/reader/dispatch_test.clj"
         namespace 'uniform.reader.dispatch-test
@@ -863,7 +962,11 @@
         source "bootstrap/clojure/src/uniform/c2_artifact_identity.clj"
         plan (planner/build-plan {:changed-paths [source]})
         shard (first (:shards plan))]
+    (is (some #{{:role :transitive
+                 :path "bootstrap/clojure/src/uniform/process_supervision.clj"}}
+              production))
     (is (= #{source "bootstrap/clojure/src/uniform/digest.clj"
+             "bootstrap/clojure/src/uniform/process_supervision.clj"
              "bootstrap/clojure/src/uniform/c2_lexical_validation.clj"
              "bootstrap/clojure/src/uniform/c2_lexical_validation/operations.clj"
              "bootstrap/clojure/src/uniform/c2_lexical_validation/primitives.clj"
@@ -879,6 +982,11 @@
     (is (true? (get-in shard [:test-policy :freshness-required?])))
     (is (false? (:cache-closure-authorized? shard)))
     (is (true? (owned? ownership "c2-artifact-identity" closure)))
+    (let [helper "bootstrap/clojure/test/uniform/build/producer_git_observation.clj"
+          stale (update-in ownership [:coordinator-owned :central-routing]
+                           #(filterv (partial not= helper) %))]
+      (is (= :coordinator (:classification (planner/classify-path ownership helper))))
+      (is (false? (owned? stale "c2-artifact-identity" closure))))
     (is (false? (owned? ownership "c11-mir" closure)))
     (is (false? (owned? (update ownership :module-owners dissoc source)
                         "c2-artifact-identity" closure)))

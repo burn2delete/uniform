@@ -16,7 +16,7 @@
            (java.nio.file Files LinkOption Paths)
            (java.security MessageDigest)))
 
-(def parity-schema :uniform/sh07-conformance-parity-v1)
+(def parity-schema :uniform/sh07-conformance-parity-v2)
 (def result-schema :uniform/sh07-conformance-row-result-v1)
 (def maximum-batch-size 16)
 (def default-batch-size 8)
@@ -97,7 +97,7 @@
   [suite row extension]
   (ensure! (contains? supported-extensions extension)
            "SH07-PARITY-EXTENSION"
-           "Only reviewed .uform and .qst peers may execute"
+           "Only reviewed .uform fixtures may execute"
            {:extension extension :row-id (:id row)})
   (let [root (safe-relative-path (:fixture-root suite)
                                  "SH07-PARITY-FIXTURE-ROOT")
@@ -112,70 +112,50 @@
     (ensure! (Files/isRegularFile path
                                   (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))
              "SH07-PARITY-FIXTURE-MISSING"
-             "Fixture peer is missing or not a regular file"
+             "Fixture is missing or not a regular file"
              {:row-id (:id row) :path (str path)})
     (ensure! (not (Files/isSymbolicLink path))
              "SH07-PARITY-FIXTURE-SYMLINK"
-             "Symlinked fixture peers are not accepted"
+             "Symlinked fixtures are not accepted"
              {:row-id (:id row) :path (str path)})
     path))
 
 (defn- fixture-identity
   [suite row]
   (let [uniform (fixture-path suite row ".uform")
-        qst (fixture-path suite row ".qst")
-        uniform-size (Files/size uniform)
-        qst-size (Files/size qst)
-        max-bytes (* 4 1024 1024)
-        _ (ensure! (and (<= uniform-size max-bytes)
-                        (<= qst-size max-bytes))
-                   "SH07-PARITY-FIXTURE-BOUND"
-                   "Fixture exceeds the bounded parity input size"
-                   {:row-id (:id row) :uniform-bytes uniform-size :qst-bytes qst-size})
-        uniform-bytes (Files/readAllBytes uniform)
-        qst-bytes (Files/readAllBytes qst)
-        content-id (sha256-id uniform-bytes)]
-    (ensure! (java.util.Arrays/equals uniform-bytes qst-bytes)
-             "SH07-PARITY-PAIR-BYTES"
-             "Co-canonical fixture peers differ in bytes"
-             {:row-id (:id row)})
-    {:fixture-id content-id
-     :pair-id content-id
-     :source-content-hash content-id
-     :byte-count (alength uniform-bytes)
-     :paths {:uniform (str (.relativize (repository-root) uniform))
-             :qst (str (.relativize (repository-root) qst))}}))
+        {:keys [sha256 bytes]} (table/fixture-content-binding uniform row)]
+    {:fixture-id sha256
+     :pair-id sha256
+     :source-content-hash sha256
+     :byte-count bytes
+     :paths {:uniform (str (.relativize (repository-root) uniform))}}))
 
 (defn- nofollow-snapshot
-  "Capture bounded no-follow attributes for both fixture peers and components."
+  "Capture no-follow attributes for the fixture and check its path components."
   [suite row]
-  (let [paths [(fixture-path suite row ".uform")
-               (fixture-path suite row ".qst")]
-        root (repository-root)]
-    (mapv (fn [path]
-            (let [relative (.relativize root path)]
-              (loop [current root
-                     names (seq (iterator-seq (.iterator relative)))]
-                (when (Files/isSymbolicLink current)
-                  (fail! "SH07-PARITY-FIXTURE-SYMLINK"
-                         "Fixture path component is symbolic"
-                         {:row-id (:id row) :path (str current)}))
-                (if-let [name (first names)]
-                  (recur (.resolve current name) (next names))
-                  (let [attrs (Files/readAttributes
-                               current java.nio.file.attribute.BasicFileAttributes
-                               (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))]
-                    {:path (str relative)
-                     :size (.size attrs)
-                     :modified (.lastModifiedTime attrs)
-                     :file-key (str (.fileKey attrs))})))))
-          paths)))
+  (let [root (repository-root)
+        relative (.relativize root (fixture-path suite row ".uform"))]
+    (loop [current root
+           names (seq (iterator-seq (.iterator relative)))]
+      (when (Files/isSymbolicLink current)
+        (fail! "SH07-PARITY-FIXTURE-SYMLINK"
+               "Fixture path component is symbolic"
+               {:row-id (:id row) :path (str current)}))
+      (if-let [name (first names)]
+        (recur (.resolve current name) (next names))
+        (let [attrs (Files/readAttributes
+                     current java.nio.file.attribute.BasicFileAttributes
+                     (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))]
+          {:path (str relative)
+           :size (.size attrs)
+           :modified (.lastModifiedTime attrs)
+           :file-key (str (.fileKey attrs))})))))
 
 (defn- source-span
   [value]
   (if (map? value)
     ;; Actual source paths are provenance, not semantic identity.  Existing
-    ;; legacy tests use this same co-canonical placeholder for pair parity.
+    ;; legacy tests use this same placeholder for semantic comparisons.
     (assoc value :source "<co-canonical-source>")
     value))
 
@@ -183,8 +163,7 @@
   "Normalize one legacy diagnostic without dropping its stable facts.
 
   The vector order in the enclosing result is semantic.  Source paths are
-  replaced with the existing co-canonical marker so `.uform` and `.qst`
-  peers compare equal while their actual paths remain in `:fixture`."
+  normalized for semantic comparison. Keep the actual path in `:fixture`."
   [diagnostic]
   (ensure! (map? diagnostic)
            "SH07-PARITY-DIAGNOSTIC"
@@ -644,17 +623,16 @@
 (defn- pair-row
   [suite row options]
   (let [uniform (run-row suite row (assoc options :extension ".uform"))
-        qst (run-row suite row (assoc options :extension ".qst"))
+        replay (run-row suite row (assoc options :extension ".uform"))
         left (:outcome uniform)
-        right (:outcome qst)]
+        right (:outcome replay)]
     {:row-id (:id row)
      :fixture (:fixture uniform)
      :legacy uniform
-     :co-canonical qst
+     :replay replay
      :table-parity (table-parity row left)
      :table-contract-match? (boolean (get-in (table-parity row left) [:exact?]))
-     :co-canonical? (same-semantic-outcome? left right)
-     :co-canonical-full-outcome? (same-semantic-outcome? left right)
+     :replay-match? (same-semantic-outcome? left right)
      :simulated-parity? (and (get-in uniform [:outcome :status])
                              (get-in uniform [:outcome :artifact-id])
                              (get-in uniform [:outcome :artifact-kind])
@@ -712,11 +690,10 @@
   "Execute one exact suite batch and produce non-authoritative parity evidence.
 
   `row-ids` must belong to exactly one suite and contain at most
-  `maximum-batch-size` rows.  `:paired?` defaults true, executing both
-  co-canonical extensions so artifact and ordered-diagnostic identities are
-  compared.  The default legacy oracle is intentionally expensive; ordinary
-  iteration should pass a tiny row vector and the existing resource broker
-  should own process/timeout coordination."
+  `maximum-batch-size` rows.  `:paired?` defaults true, replaying the pinned
+  source twice to compare artifact and ordered-diagnostic identities.
+  Use small batches with the legacy oracle. The existing resource broker
+  coordinates processes and timeouts."
   ([suite-id row-ids] (prove-exact-batch suite-id row-ids {}))
   ([suite-id row-ids {:keys [oracle oracle-id paired? simulated?]
                       :or {oracle legacy-semantic-oracle
@@ -751,9 +728,9 @@
                        {:row-id (:id row)
                         :fixture (:fixture legacy)
                         :legacy legacy
-                        :co-canonical nil
+                        :replay nil
                         :table-parity (table-parity row (:outcome legacy))
-                        :co-canonical? nil
+                        :replay-match? nil
                         :exact? (get-in (table-parity row (:outcome legacy))
                                         [:exact?])})))
                  rows)

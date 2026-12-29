@@ -115,6 +115,10 @@ command. [Verification](docs/compiler-checked-js-modules.md#verification)
 
 ## Normal compiler development
 
+The [Checked Core export guide](docs/compiler-checked-core-export.md) shows
+how to export and replay one multi-target scalar source as unsigned UC01
+bytes. The existing single-target compilation APIs keep their own policies.
+
 Start with [Development Verification](docs/development-verification.md). The
 normal loop is:
 

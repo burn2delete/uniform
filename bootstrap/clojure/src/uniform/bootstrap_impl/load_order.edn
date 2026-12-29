@@ -1159,6 +1159,7 @@
  {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00744-opaque-c11-construction-token-helper-05-construct-authenticated-c11-mir.clj", :reader-line 119621, :owner :bootstrap-p15, :lexical-region 119416, :stage :helper-holder, :helper "construct-authenticated-c11-mir!"}
  {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00744-opaque-c11-construction-token-definitions.clj", :reader-line 119638, :owner :bootstrap-p15, :lexical-region 119416, :stage :definitions}
  {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00744-opaque-c11-construction-token-cleanup.clj", :reader-line 119416, :owner :bootstrap-p15, :lexical-region 119416, :stage :cleanup}
+ {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00744a-selector-checked-core-export.clj", :reader-line 119820, :owner :bootstrap-p15, :first-form "selector-export-owner-sha256"}
  {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00745-p15-s23-b3-llvm-source-relative-path.clj", :reader-line 119821, :owner :bootstrap-p15, :first-form "p15-s23-b3-llvm-source-relative-path"}
  {:resource "uniform/bootstrap_impl/components/bootstrap-p15/00746-p15-s23-b3-llvm-safe-fact-keys.clj", :reader-line 120046, :owner :bootstrap-p15, :first-form "p15-s23-b3-llvm-safe-fact-keys"}
  {:resource "uniform/bootstrap_impl/semantic_llvm/000-authority-holder.clj", :reader-line 120224}
