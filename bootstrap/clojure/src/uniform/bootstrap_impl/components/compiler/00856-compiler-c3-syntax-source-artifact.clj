@@ -22,6 +22,7 @@
   :c3-syntax-validate-overrides! #'c3-syntax-validate-overrides!,
   :c3-syntax-verification-report #'c3-syntax-verification-report,
   :c3-validate-c2-reader-artifact! #'c3-validate-c2-reader-artifact!,
+  :active-c2-reader-view #'active-c2-reader-view,
   :compiler-c2-reader-source-artifact
   #'compiler-c2-reader-source-artifact,
   :sh03-c3-precomputed-c2-verify! #'sh03-c3-precomputed-c2-verify!,
@@ -66,8 +67,16 @@
 
 (defn compiler-c3-syntax-file-artifact
   [path]
-  (let [c2-artifact (compiler-c2-reader-file-artifact path)
+  (let [current-reader-request?
+        ((requiring-resolve 'uniform.reader.conditionals/current-request?) path)
+        c2-artifact (compiler-c2-reader-file-artifact path)
         source-text (c2-reader-artifact-source-text path c2-artifact)]
-    (compiler-c3-syntax-source-artifact
-     path source-text (reader-project-context-for-source path) c2-artifact
-     sh03-reader-internal-product-authority)))
+    (if current-reader-request?
+      (compiler-c3-syntax-source-artifact
+       path source-text (reader-project-context-for-source path) c2-artifact
+       sh03-reader-internal-product-authority nil
+       {:reader-source-path sh03-reader-source-relative-path
+        :authenticated-envelope-options {:source :development-current}})
+      (compiler-c3-syntax-source-artifact
+       path source-text (reader-project-context-for-source path) c2-artifact
+       sh03-reader-internal-product-authority))))

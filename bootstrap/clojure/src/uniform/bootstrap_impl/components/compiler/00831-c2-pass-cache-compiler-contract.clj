@@ -2,9 +2,9 @@
 
 (def ^:private c2-pass-cache-compiler-contract
   {:implementation :uniform-stage0-clojure-bootstrap
-   :implementation-contract-version 2
-   :c2-artifact-schema-version 2
-   :c2-artifact-identity-version 2
+   :implementation-contract-version 3
+   :c2-artifact-schema-version 3
+   :c2-artifact-identity-version 3
    :canonical-reader :uniform-sh03-reader
    :adapter-contract :uniform/sh03-to-c2-reader-products-v3
    :clojure-adapter-residual? true
@@ -115,7 +115,7 @@
                       :pass-contract-id pass-contract-id}
         entry-binding
         {:artifact :uniform/c2-pass-cache-producer-binding
-         :schema-version 2
+         :schema-version 3
          :compiler-id compiler-id
          :pass-contract-id pass-contract-id
          :sh03-binding-id sh03-binding-id
@@ -200,6 +200,15 @@
           :facet-binding facet-binding
           :profile-binding {:applicability :not-applicable-at-c2}
           :target-binding {:applicability :not-applicable-at-c2}
+          ;; The persistent cache stores complete, target-independent SH03/C2
+          ;; products. R2 selection is applied to the cache result and carries
+          ;; its own descriptor-bound receipt at the active-view layer.
+          :reader-selection-binding
+          {:applicability :not-applicable-at-r2
+           :identity
+           (c2-pass-cache/canonical-content-id
+            {:domain :uniform/c2-reader-selection-cache-binding-v1
+             :applicability :not-applicable-at-r2})}
           :boundary-binding (:boundary-binding current-binding)
           :path-provenance
           {:canonical-path (:canonical-path snapshot)

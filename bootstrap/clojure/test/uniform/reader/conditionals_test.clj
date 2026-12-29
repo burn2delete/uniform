@@ -4,6 +4,7 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.reader :as reader]
             [uniform.reader.conditionals :as rc]))
 
 (def ^:private path "examples/reader-conditionals/version.uform")
@@ -26,6 +27,31 @@
 (defn- refusal [descriptor source]
   (try (read-at descriptor source) nil
        (catch clojure.lang.ExceptionInfo error (ex-data error))))
+
+(deftest selected-flat-graph-restores-source-order-for-expansion
+  (let [source (str "'#?(:jvm [{:a 3 #?@(:jvm [:b 5 :a 6] :default [])} "
+                    "#{:z :a :z}] :js-ts missing)")
+        view (read-at (jvm "22") source)
+        ;; A flat Uniform product carries IDs, not host-specific sidecars.
+        flat (mapv #(dissoc % :ordered-occurrences :expanded-occurrences)
+                   (:form-tree view))
+        records (bootstrap/c2-reader-artifact-top-level-records
+                 (assoc view :top-level-form-ids (:root-form-ids view)
+                        :form-tree flat))
+        form (:form (first records))
+        [m s] (second form)
+        entries (reader/ordered-occurrences m)
+        members (reader/ordered-occurrences s)]
+    (is (= (:parsed-values view) [form]))
+    (is (= [:operator :operand] (mapv :role (reader/ordered-occurrences form))))
+    (is (= [:a 3 :b 5 :a 6] (mapv :value entries)))
+    (is (= [0 0 1 1 2 2] (mapv :pair-ordinal entries)))
+    (is (= [:z :a :z] (mapv :value members)))
+    (is (apply distinct? (map :form-id members)))
+    (is (every? (fn [{:keys [raw span]}]
+                  (= raw (subs source (get-in span [:start :char])
+                               (get-in span [:end :char]))))
+                (concat entries members)))))
 
 (def ^:private jvm-dispatch
   "#?(:jvm/v22 exact [:jvm/v21 _] modern [:jvm/v17 _] compatible :jvm legacy :default portable)")

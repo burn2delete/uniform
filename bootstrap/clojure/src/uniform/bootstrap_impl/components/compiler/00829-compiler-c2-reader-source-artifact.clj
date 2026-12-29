@@ -83,6 +83,9 @@
           top-level-form-ids (:root-form-ids products)
           _records (:parsed-records products)
           forms (:parsed-values products)
+          reader-conditionals?
+          (boolean (some #(#{:reader-conditional :reader-splice} (:kind %))
+                          form-tree))
           decimal-occurrence-projection
           (sh03-reader-decimal-occurrence-projection-from-products!
            source-path products)
@@ -95,11 +98,19 @@
                 :reader-options reader-options}
                {:missing-fields
                 [:internal-sh03-c2-decimal-occurrence-projection]}))
-          _ (validate-ns-syntax! source-path forms)
-          module-context (reader-module-context forms)
-          overrides (c2-reader-overrides-from-forms forms)
-          _ (c2-reader-validate-overrides! source-path overrides source-unit
-                                           token-stream)
+          ;; R2 changes the semantic module before namespace validation. Keep
+          ;; the cached C2 artifact as the complete, target-independent SH03
+          ;; product; validate the selected view at the C3 handoff below.
+          _ (when-not reader-conditionals?
+              (validate-ns-syntax! source-path forms))
+          module-context (when-not reader-conditionals?
+                           (reader-module-context forms))
+          overrides (if reader-conditionals?
+                      []
+                      (c2-reader-overrides-from-forms forms))
+          _ (when-not reader-conditionals?
+              (c2-reader-validate-overrides! source-path overrides source-unit
+                                             token-stream))
           syntax-seeds (c2-syntax-seed-stream source-path products
                                               module-context)
           deferred-literals (or (:deferred-literal-records products)
@@ -156,20 +167,137 @@
             :pure-text-options-var #'reader-pure-text/options?
             :resource-options-var #'reader-resource-options? :artifact-id-var #'c2-reader-artifact-id})
           artifact-with-bridge
-          (-> (:artifact projection)
-              (assoc :sh07-decimal-occurrence-projection
-                     decimal-occurrence-projection)
-              (assoc-in [:uniform-reader-boundary
-                         :decimal-occurrence-projection-id]
-                        (:projection-id decimal-occurrence-projection))
-              (update-in [:pass :emits]
-                         (fnil conj [])
-                         :sh07-decimal-occurrence-projection))
+          (cond-> (-> (:artifact projection)
+                      (assoc :sh07-decimal-occurrence-projection
+                             decimal-occurrence-projection)
+                      (assoc-in [:uniform-reader-boundary
+                                 :decimal-occurrence-projection-id]
+                                (:projection-id decimal-occurrence-projection))
+                      (update-in [:pass :emits]
+                                 (fnil conj [])
+                                 :sh07-decimal-occurrence-projection))
+            reader-conditionals?
+            (update-in [:pass :preserves]
+                       (fnil conj [])
+                       :complete-source-branches))
           artifact (assoc artifact-with-bridge
                           :artifact-id (c2-reader-artifact-id artifact-with-bridge))]
       artifact)
      (catch clojure.lang.ExceptionInfo ex
-       (c2-reader-remap-exception! source-path ex)))))
+       (if (and (string? (:id (ex-data ex)))
+                (.startsWith ^String (:id (ex-data ex)) "RC-"))
+         (throw ex)
+         (c2-reader-remap-exception! source-path ex))))))
+
+(clojure.core/require 'uniform.c2-reader-product-projection.scalar-spans)
+
+(defn active-c2-reader-view
+  "Select a verified target view over the complete C2 artifact.
+
+  Original C2 products stay nested and retain their SH03 identity. Selected
+  records keep their original form IDs and source spans while dense selected
+  positions are assigned only to syntax seeds."
+  ([source-path source-text c2-artifact]
+   (active-c2-reader-view source-path source-text c2-artifact nil))
+  ([source-path source-text c2-artifact descriptor]
+  (let [full-c2-artifact (or (:full-c2-artifact c2-artifact) c2-artifact)
+        dispatch?
+        (boolean (some #(#{:reader-conditional :reader-splice} (:kind %))
+                        (:form-tree full-c2-artifact)))
+        products
+        (when dispatch?
+          (let [nodes-by-id (into {} (map (juxt :form-id identity))
+                                  (:form-tree full-c2-artifact))]
+            {:source-unit (:source-unit-record full-c2-artifact)
+             :token-stream (:token-stream full-c2-artifact)
+             :form-tree (:form-tree full-c2-artifact)
+             :root-form-ids (:top-level-form-ids full-c2-artifact)
+             :parsed-records
+             (mapv (fn [form-id]
+                     (let [node (get nodes-by-id form-id)]
+                       {:form-id form-id :form (:value node) :span (:span node)}))
+                   (:top-level-form-ids full-c2-artifact))
+             :parsed-values (:parsed-semantic-values full-c2-artifact)}))
+        select-products! (when dispatch?
+                           (requiring-resolve
+                            'uniform.reader.conditionals/select-products!))
+        destination-for (when dispatch?
+                          (requiring-resolve
+                           'uniform.reader.conditionals/destination-for))
+        descriptor (when dispatch?
+                     (or descriptor
+                         (get-in c2-artifact [:reader-selection :descriptor])
+                         (destination-for source-path)))
+        selected-products
+        (if-not dispatch?
+          products
+          (if descriptor
+            ((requiring-resolve 'uniform.reader.conditionals/with-destination)
+             descriptor #(select-products! source-path source-text products))
+            (select-products! source-path source-text products)))
+        selection (:reader-selection selected-products)]
+    (if-not selection
+      full-c2-artifact
+      (let [forms (:parsed-values selected-products)
+            _ (validate-ns-syntax! source-path forms)
+            module-context (reader-module-context forms)
+            overrides (c2-reader-overrides-from-forms forms)
+            _ (c2-reader-validate-overrides!
+               source-path overrides (:source-unit products) (:token-stream products))
+            syntax-seeds
+            (uniform.c2-reader-product-projection.scalar-spans/selected-seeds
+             source-text (c2-syntax-seed-stream source-path selected-products module-context))
+            selected-products
+            (assoc selected-products :syntax-seed-stream syntax-seeds)
+            selected-projection-id
+            (reader-canonical-hash
+             {:domain :uniform/c2-reader-selected-products-v1
+              :root-form-ids (:root-form-ids selected-products)
+              :form-tree (c2-form-hash-input (:form-tree selected-products))
+              :syntax-seed-stream (c2-syntax-seed-hash-input syntax-seeds)})
+            receipt
+            (assoc selection
+                   :source-artifact-id (:artifact-id full-c2-artifact)
+                   :selected-projection-id selected-projection-id)
+            receipt-for-identity
+            (-> receipt
+                (dissoc :identity)
+                (update :decisions
+                        (fn [decisions]
+                          (mapv #(update % :span c2-path-neutral-span)
+                                decisions))))
+            selection-id
+            (reader-canonical-hash
+             {:domain :uniform/c2-reader-selection-receipt-v1
+              :receipt receipt-for-identity})
+            receipt (assoc receipt :identity selection-id)
+            _ ((requiring-resolve 'uniform.reader.conditionals/record-selection!)
+               source-path receipt)
+            active-id
+            (reader-canonical-hash
+             {:domain :uniform/c2-reader-active-view-v1
+              :source-artifact-id (:artifact-id full-c2-artifact)
+              :reader-selection-id selection-id})]
+        (-> full-c2-artifact
+            (assoc :kind :uniform/stage0-c2-reader-active-view
+                   :artifact-id active-id
+                   :full-c2-artifact full-c2-artifact
+                   :reader-selection receipt
+                   :unselected-products products
+                   :selected-products
+                   (select-keys selected-products
+                                [:form-tree :root-form-ids :parsed-records
+                                 :parsed-values :syntax-seed-stream])
+                   :form-tree (:form-tree selected-products)
+                   :top-level-form-ids (:root-form-ids selected-products)
+                   :parsed-records (:parsed-records selected-products)
+                   :parsed-semantic-values (:parsed-values selected-products)
+                   :syntax-seed-stream syntax-seeds
+                   :reader-source-map
+                   (mapv #(select-keys % [:syntax-id :form-id :span]) syntax-seeds)
+                   :source-overrides overrides
+                   :module (assoc (dissoc module-context :namespace-clause-syntax)
+                                  :source-path source-path))))))))
 
 (defn reader-pure-source-artifact
   "Construct the fixed Uniform-owned text-only variant from current source.

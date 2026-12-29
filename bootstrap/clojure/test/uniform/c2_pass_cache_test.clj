@@ -91,6 +91,12 @@
                      :facets (:enabled-features options)}
      :profile-binding {:applicability :not-applicable-at-c2}
      :target-binding {:applicability :not-applicable-at-c2}
+     :reader-selection-binding
+     {:applicability :not-applicable-at-r2
+      :identity
+      (cache/canonical-content-id
+       {:domain :uniform/c2-reader-selection-cache-binding-v1
+        :applicability :not-applicable-at-r2})}
      :boundary-binding
      (let [base {:slice :SH-03
                  :owner :uniform-source
@@ -1064,43 +1070,43 @@
           task (fn []
                  (.countDown ready)
                  (.await start 10 TimeUnit/SECONDS)
-                 (cache/lookup-or-compute! store key ops))]
-      (let [{:keys [ready? results]}
-            (with-semantic-validation-trace
-             validations
-             (fn []
-               (let [left (future (task))
-                     right (future (task))
-                     ready? (.await ready 10 TimeUnit/SECONDS)]
-                 (.countDown start)
-                 {:ready? ready?
-                  :results [(deref left 30000 ::timeout)
-                            (deref right 30000 ::timeout)]})))
-            by-status (into {} (map (juxt #(get-in % [:cache-evidence :status])
-                                          identity)
-                                    results))
-            by-role (into {} (map (juxt :validation-role identity)
-                                  @validations))]
-        (is ready?)
-        (is (not-any? #{::timeout} results))
-        (is (= #{:hit :stored} (set (keys by-status))))
-        (is (= 1 @calls))
-        (is (= #{:fresh-requested-artifact :requested-retained-artifact}
-               (set (keys by-role))))
-        (is (= [expected-cache-key-id]
-               (distinct (map :requested-cache-key-id @validations))))
-        (is (= [(:artifact-id artifact)]
-               (distinct (map :artifact-id @validations))))
-        (is (identical? artifact
-                        (get-in by-role
-                                [:fresh-requested-artifact :object])))
-        (is (identical?
-             (get-in by-status [:hit :artifact])
-             (get-in by-role [:requested-retained-artifact :object])))
-        (is (not (identical?
-                  (get-in by-role [:fresh-requested-artifact :object])
-                  (get-in by-role [:requested-retained-artifact :object]))))
-        (is (= 2 (count (distinct (map :object-tag @validations)))))))))
+                 (cache/lookup-or-compute! store key ops))
+          {:keys [ready? results]}
+          (with-semantic-validation-trace
+           validations
+           (fn []
+             (let [left (future (task))
+                   right (future (task))
+                   ready? (.await ready 10 TimeUnit/SECONDS)]
+               (.countDown start)
+               {:ready? ready?
+                :results [(deref left 30000 ::timeout)
+                          (deref right 30000 ::timeout)]})))
+          by-status (into {} (map (juxt #(get-in % [:cache-evidence :status])
+                                        identity)
+                                  results))
+          by-role (into {} (map (juxt :validation-role identity)
+                                @validations))]
+      (is ready?)
+      (is (not-any? #{::timeout} results))
+      (is (= #{:hit :stored} (set (keys by-status))))
+      (is (= 1 @calls))
+      (is (= #{:fresh-requested-artifact :requested-retained-artifact}
+             (set (keys by-role))))
+      (is (= [expected-cache-key-id]
+             (distinct (map :requested-cache-key-id @validations))))
+      (is (= [(:artifact-id artifact)]
+             (distinct (map :artifact-id @validations))))
+      (is (identical? artifact
+                      (get-in by-role
+                              [:fresh-requested-artifact :object])))
+      (is (identical?
+           (get-in by-status [:hit :artifact])
+           (get-in by-role [:requested-retained-artifact :object])))
+      (is (not (identical?
+                (get-in by-role [:fresh-requested-artifact :object])
+                (get-in by-role [:requested-retained-artifact :object]))))
+      (is (= 2 (count (distinct (map :object-tag @validations))))))))
 
 (deftest c2-semantic-validation-trace-separates-requested-and-recovery-roles
   (with-temporary-directory [directory]
@@ -1628,7 +1634,7 @@
 
 (deftest leaf-contract-is-explicitly-local-and-nonauthoritative
   (let [contract (cache/cache-contract)]
-    (is (= :hosted-c2-local-pass-cache-v2-adapter
+    (is (= :hosted-c2-local-pass-cache-v3-adapter
            (:contract-boundary contract)))
     (is (= ".cpcache/compiler-pass/v2" (:storage-root contract)))
     (is (= ".cpcache/compiler-pass/v1" (:legacy-storage-root contract)))
@@ -1686,6 +1692,11 @@
      :lookup! #(cached %1 %2 reader-path)
      :fresh-var fresh
      :lookup-var cached}))
+
+(defn- r2-jvm-destination
+  [version]
+  {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+   :platforms {:jvm version :linux nil :arm64 nil} :locked? true})
 
 (deftest pinned-cache-paths-cannot-accept-a-changed-owner
   (with-temporary-directory [directory]
@@ -1764,6 +1775,8 @@
                             #(lookup! source-path (str directory)))]
       (is (= :uniform/sh03-current-source-reader-plan-binding
              (get-in first-artifact [:uniform-reader-boundary :plan-binding :artifact])))
+      (is (not (contains? (set (get-in first-artifact [:pass :preserves]))
+                          :complete-source-branches)))
       (is (= 1 @executions))
       (is (= 1 @validations))
       (is (= :stored (get-in first-evidence [:cache-evidence :status])))
@@ -1825,6 +1838,73 @@
       (write-source! "(" [StandardOpenOption/TRUNCATE_EXISTING StandardOpenOption/WRITE])
       (let [rejection (try (read! source-path) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
         (is (= "C2-DELIMITER" (:id rejection)))))))
+
+(deftest current-r2-cache-keeps-raw-c2-independent-from-selection
+  (with-temporary-directory [directory]
+    (let [source-path (.getCanonicalPath
+                       (java.io.File. "examples/reader-conditionals/version.uform"))
+          cache-base (.toString directory)
+          cached (requiring-resolve
+                  'uniform.bootstrap/compiler-c2-reader-file-artifact-current-cached)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          key-context-var (ns-resolve 'uniform.bootstrap 'c2-pass-cache-key-context!)
+          original-key-context (var-get key-context-var)
+          semantic-preimages (atom [])
+          read-at (fn [descriptor]
+                    (with-build source-path [descriptor] :reproducible
+                      #(with-redefs-fn
+                        {key-context-var
+                         (fn [& arguments]
+                           (let [context (apply original-key-context arguments)]
+                             (swap! semantic-preimages conj
+                                    (get-in context [:key :semantic-preimage]))
+                             context))}
+                        (fn [] (cached source-path cache-base)))))
+          v21 (r2-jvm-destination "21")
+          v22 (r2-jvm-destination "22")
+          first-view (read-at v21)
+          second-view (read-at v22)
+          repeated-view (read-at v22)
+          first-preimage (first @semantic-preimages)
+          second-preimage (second @semantic-preimages)
+          changed-key-fields
+          (into #{}
+                (filter #(not= (get first-preimage %) (get second-preimage %)))
+                (keys first-preimage))
+          first-raw (:raw-c2-reader-artifact first-view)
+          second-raw (:raw-c2-reader-artifact second-view)
+          first-active (:c2-reader-artifact first-view)
+          second-active (:c2-reader-artifact second-view)
+          repeated-active (:c2-reader-artifact repeated-view)
+          first-selected-text (pr-str (:parsed-semantic-values first-active))
+          second-selected-text (pr-str (:parsed-semantic-values second-active))]
+      (is (= :stored (get-in first-view [:cache-evidence :status])))
+      (is (= :hit (get-in second-view [:cache-evidence :status])))
+      (is (= :hit (get-in repeated-view [:cache-evidence :status])))
+      (is (= (get-in first-view [:cache-evidence :semantic-key-id])
+             (get-in second-view [:cache-evidence :semantic-key-id])
+             (get-in repeated-view [:cache-evidence :semantic-key-id])))
+      (is (= #{} changed-key-fields)
+          (str "Changed semantic C2 cache key fields: " changed-key-fields))
+      (is (= (:artifact-id first-raw) (:artifact-id second-raw)))
+      (is (= (:artifact-id first-raw)
+             (get-in first-active [:full-c2-artifact :artifact-id])
+             (get-in second-active [:full-c2-artifact :artifact-id])))
+      (is (nil? (:reader-selection first-raw)))
+      (is (contains? (set (get-in first-raw [:pass :preserves]))
+                     :complete-source-branches))
+      (is (= v21 (get-in first-active [:reader-selection :descriptor])))
+      (is (= v22 (get-in second-active [:reader-selection :descriptor])))
+      (is (not= (get-in first-active [:reader-selection :identity])
+                (get-in second-active [:reader-selection :identity])))
+      (is (not= (:artifact-id first-active) (:artifact-id second-active)))
+      (is (str/includes? first-selected-text "modern"))
+      (is (not (str/includes? first-selected-text "exact")))
+      (is (str/includes? second-selected-text "exact"))
+      (is (not (str/includes? second-selected-text "modern")))
+      (is (= (:artifact-id second-active) (:artifact-id repeated-active)))
+      (is (= (:identity (:reader-selection second-active))
+             (:identity (:reader-selection repeated-active)))))))
 
 (deftest generic-v2-adapter-reuses-validated-output-envelope-identity
   (with-temporary-directory [directory]

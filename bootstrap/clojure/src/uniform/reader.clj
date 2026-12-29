@@ -418,6 +418,24 @@
                                     {:form-id form-id})))
                   (let [children (mapv node-value (:children node))
                         kind (:kind node)
+                        ;; The Uniform reader retains child IDs in lexical
+                        ;; order, without the seed's host-only sidecars.
+                        ;; Restore those only at the expansion boundary.
+                        edges
+                        (case kind
+                          :abbreviation
+                          (or (:expanded-occurrences node)
+                              (let [child (nodes (last (:children node)))]
+                                (compatibility-form-generated-abbreviation-occurrences
+                                 form-id (:abbrev node) (:surface-span node)
+                                 (:form-id child) (:value child)
+                                 (:span child) (:origin child))))
+                          (:map :set :list :vector)
+                          (or (:ordered-occurrences node)
+                              (compatibility-form-ordered-occurrences
+                               {:nodes (delay nodes)} form-id kind (:children node)
+                               (mapv #(:value (nodes %)) (:children node))))
+                          nil)
                         value
                         (case kind
                           :list (apply list children)
@@ -437,8 +455,7 @@
                           :reader-splice
                           (assoc (:value node) :arguments (first children))
                           :abbreviation
-                          (let [edges (:expanded-occurrences node)
-                                values (mapv (fn [edge]
+                          (let [values (mapv (fn [edge]
                                                (let [child-id (:child-form-id edge)]
                                                  (if (contains? nodes child-id)
                                                    (node-value child-id)
@@ -455,10 +472,7 @@
                         value
                         (if (and (contains? #{:list :vector :map :set :abbreviation} kind)
                                  (instance? clojure.lang.IObj value))
-                          (let [edges (if (= kind :abbreviation)
-                                        (:expanded-occurrences node)
-                                        (:ordered-occurrences node))
-                                full-edges
+                          (let [full-edges
                                 (mapv (fn [edge]
                                         (let [child-id (:child-form-id edge)]
                                           (if (contains? nodes child-id)

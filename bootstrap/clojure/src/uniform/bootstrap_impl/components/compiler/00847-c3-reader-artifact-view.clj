@@ -11,6 +11,8 @@
   (c3-current-reader-revision-authentic? c2-artifact boundary nil))
  ([c2-artifact boundary invocation]
   (uniform.syntax/current-reader-revision-authentic?
+   ;; Rebuild SH04's binding from the very view that supplied the syntax.
+   ;; Its SH03 envelope authenticates the full, independently verified input.
    c2-artifact
    boundary
    invocation
@@ -19,10 +21,22 @@
  c3-reader-artifact-view
  ([c2-artifact] (c3-reader-artifact-view c2-artifact nil))
  ([c2-artifact invocation]
-  (uniform.syntax/reader-artifact-view
-   c2-artifact
-   invocation
-   (syntax-stage-reader-view-operations))))
+  (let [full-c2-artifact (or (:full-c2-artifact c2-artifact) c2-artifact)
+        base (uniform.syntax/reader-artifact-view
+              full-c2-artifact
+              invocation
+              (syntax-stage-reader-view-operations))]
+    (if (identical? full-c2-artifact c2-artifact)
+      base
+      (merge base
+             (select-keys c2-artifact
+                          [:kind :artifact-id :full-c2-artifact
+                           :reader-selection :unselected-products
+                           :selected-products :form-tree
+                           :top-level-form-ids :parsed-records
+                           :parsed-semantic-values
+                           :syntax-seed-stream :reader-source-map
+                           :source-overrides :module]))))))
 
 (declare c3-path-neutral-reader-artifact-view
          c3-path-neutral-syntax-object
