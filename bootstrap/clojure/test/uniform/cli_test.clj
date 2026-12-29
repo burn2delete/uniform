@@ -45,6 +45,7 @@
           "  uniform fmt <file.uform> [--destination <file.edn>]\n"
           "    (print formatted source with all branches and comments)\n"
           "  Add --destination <file.edn> to read, check, run, run-compiled or compile.\n"
+          "    Also supported by module, macro, core, typed and compiler C2-C5 commands.\n"
           "    (one locked R2 destination or a vector with the primary destination first)\n"))
    "  uniform check <file.uform>\n"
    "  uniform sh07-core <file.uform>\n"

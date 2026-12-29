@@ -7,6 +7,7 @@ Usage:
   uniform fmt <file.uform> [--destination <file.edn>]
     (print formatted source with all branches and comments)
   Add --destination <file.edn> to read, check, run, run-compiled or compile.
+    Also supported by module, macro, core, typed and compiler C2-C5 commands.
     (one locked R2 destination or a vector with the primary destination first)
   uniform check <file.uform>
   uniform sh07-core <file.uform>

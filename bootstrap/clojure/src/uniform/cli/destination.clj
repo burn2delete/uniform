@@ -11,8 +11,19 @@
   (throw (ex-info message (merge {:id id :message message :stage :target-selection}
                                  facts))))
 
-(def ^:private commands
+(def ^:private request-commands
   #{"compile" "check" "run" "run-compiled" "inspect" "fmt" "read"})
+
+;; These source artifact tools can consume the active C2 selection when a
+;; caller supplies a locked destination. Keep their no-option invocation on
+;; its existing dispatch path.
+(def ^:private locked-tooling-commands
+  #{"module" "macro" "core" "typed"
+    "compiler-c2-reader" "compiler-c3-syntax"
+    "compiler-c4-macro" "compiler-c5-resolution"})
+
+(def ^:private destination-commands
+  (into request-commands locked-tooling-commands))
 
 (def ^:private ^:dynamic *locked-compile-arguments* nil)
 
@@ -39,7 +50,8 @@
 
       :else
       (let [i (first indices) path (get arguments (inc i))]
-        (when-not (and (commands command) (= 1 (count indices)) (>= i 2)
+        (when-not (and (destination-commands command)
+                       (= 1 (count indices)) (>= i 2)
                        (string? source) (not (str/blank? source))
                        (not (str/starts-with? source "-"))
                        (string? path) (not (str/blank? path))
@@ -93,7 +105,9 @@
         flag (target-key (option arguments "--target"))
         requested (or flag (when (#{"run" "run-compiled"} command) :jvm))]
     (when (and (or (#{"inspect" "fmt"} command)
-                   (and path (#{"read" "check" "run-compiled"} command)))
+                   (and path
+                        (or (#{"read" "check" "run-compiled"} command)
+                            (locked-tooling-commands command))))
                (not (and (= 2 (count arguments)) (string? source)
                          (str/ends-with? source ".uform"))))
       (refuse! "RC-DESCRIPTOR" "Supply one .uform source and an optional --destination file."
@@ -118,7 +132,7 @@
                            (conj arguments "--target" (name target))
                            arguments)))))))
 
-      (and (commands command) (string? source))
+      (and (request-commands command) (string? source))
       ((requiring-resolve 'uniform.reader.conditionals/with-request)
        source (or requested (when (= "compile" command) :jvm))
        #(dispatch arguments))

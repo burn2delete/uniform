@@ -1,6 +1,9 @@
 (ns uniform.cli.destination-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.edn :as edn]
+            [clojure.test :refer [deftest is testing]]
+            [uniform.bootstrap]
             [uniform.cli.compile-request :as compile]
+            [uniform.cli.dispatch :as dispatch]
             [uniform.cli.destination :as destination]
             [uniform.reader.conditionals :as reader]))
 
@@ -18,6 +21,13 @@
     (is (= node path))
     (is (= ["compile" example "--target" "js" "-o" "target/reader-js"] arguments))
     (is (true? (compile/validate! arguments))))
+  (doseq [command ["module" "macro" "core" "typed"
+                   "compiler-c2-reader" "compiler-c3-syntax"
+                   "compiler-c4-macro" "compiler-c5-resolution"]]
+    (let [{:keys [arguments path]}
+          (destination/split-options! [command example "--destination" node])]
+      (is (= node path) command)
+      (is (= [command example] arguments) command)))
   (doseq [args [["compile" example "--destination"]
                 ["compile" example "--destination" "--target" "js"]
                 ["compile" "--destination" "missing-source"]
@@ -25,6 +35,7 @@
                 ["run" example "--destination" node "--destination" jvm]
                 ["target-policy" example "--destination" jvm]
                 ["build" example "--destination" jvm]
+                ["compiler-c6-lowering" example "--destination" node]
                 ["fmt" example "extra"] ["inspect"]]]
     (is (= "RC-DESCRIPTOR"
            (failure #(destination/with-options! args identity))) (pr-str args)))
@@ -69,6 +80,58 @@
     (is (= "RC-TARGET"
            (failure #(destination/with-options! ["run" example "--destination" node] identity))))
     (is (nil? (reader/destination)))))
+
+(deftest locked-tooling-command-reads-the-selected-r2-view
+  (let [output
+        (with-out-str
+          (dispatch/dispatch!
+           #(ns-resolve 'uniform.bootstrap %)
+           ["compiler-c2-reader" example "--destination" node]))
+        view (edn/read-string output)
+        descriptor (first (destination/read-descriptors! node))]
+    (is (= :uniform/stage0-c2-reader-active-view (:kind view)))
+    (is (= :r2 (get-in view [:reader-selection :reader-revision])))
+    (is (= descriptor (get-in view [:reader-selection :descriptor])))
+    (is (= :js-ts (get-in view [:reader-selection :descriptor :target])))
+    (is (seq (get-in view [:reader-selection :decisions])))))
+
+(deftest destination-does-not-change-r1-or-delegated-errors
+  (let [source "examples/core-app.uform"
+        result
+        (destination/with-options!
+         ["module" source "--destination" jvm]
+         (fn [arguments]
+           (let [view (reader/read-views! source (slurp source))]
+             {:arguments arguments
+              :reader-selection (:reader-selection view)
+              :selected-destination (reader/selected-destination-for source)})))
+        delegated (ex-info "frozen C5 diagnostic"
+                           {:id "C5-UNRESOLVED" :stage :name-resolution})
+        observed
+        (try
+          (destination/with-options!
+           ["compiler-c5-resolution" example "--destination" node]
+           (fn [_] (throw delegated)))
+          nil
+          (catch clojure.lang.ExceptionInfo failure failure))]
+    (is (= ["module" source] (:arguments result)))
+    (is (nil? (:reader-selection result)))
+    (is (nil? (:selected-destination result)))
+    (is (identical? delegated observed))
+    (is (= (ex-data delegated) (ex-data observed)))))
+
+(deftest tooling-command-without-destination-keeps-its-existing-dispatch
+  (let [source "examples/core-app.uform"
+        observed
+        (destination/with-options!
+         ["module" source]
+         (fn [arguments]
+           {:arguments arguments
+            :current-request? (reader/current-request? source)
+            :destination (reader/destination)}))]
+    (is (= ["module" source] (:arguments observed)))
+    (is (not (:current-request? observed)))
+    (is (nil? (:destination observed)))))
 
 (deftest explicit-command-can-reproduce-the-same-configuration
   (let [args ["compile" example "--destination" node "-o" "target/codec"]
