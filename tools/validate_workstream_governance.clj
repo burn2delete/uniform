@@ -892,6 +892,15 @@
     (catch Throwable exception
       {:error (manifest-issue location (.getMessage exception))})))
 
+(defn migration-source-contract-id
+  "Only the exact frozen pre-rename v1 file carries the historical id.
+  A new v1 source must use the current contract."
+  [source-sha256]
+  (if (= "4f975c2d8fe0d8b0842e9b255e4d00ed4fdee9c788a3003e4bd3677ba1968d6d"
+         source-sha256)
+    "gravity/workstream-ledger-v1"
+    "uniform/workstream-ledger-v1"))
+
 (defn- manifest-shape-errors [manifest]
   (let [shape (closed-errors manifest sharded-ledger-keys "ledger" "WG001")]
     (if (seq shape)
@@ -944,7 +953,8 @@
            (when-not (= 1 (get-in manifest ["migration" "source_schema_version"]))
              [(manifest-issue "ledger.migration.source_schema_version"
                               "must be 1")])
-           (when-not (= "uniform/workstream-ledger-v1"
+           (when-not (= (migration-source-contract-id
+                         (get-in manifest ["migration" "source_sha256"]))
                         (get-in manifest ["migration" "source_contract_id"]))
              [(manifest-issue "ledger.migration.source_contract_id"
                               "must name the v1 aggregate contract")])
@@ -952,11 +962,15 @@
                       (get-in manifest ["migration" "decoded_aggregate_sha256"]))
              [(manifest-issue "ledger.migration.decoded_aggregate_sha256"
                               "must be lowercase SHA-256")])
-           (when-not (and (= "exact" (get-in manifest ["migration" "parity"]))
-                          (= (get manifest "record_count")
-                             (get-in manifest ["migration" "decoded_record_count"])))
-             [(manifest-issue "ledger.migration.parity"
-                              "decoded aggregate parity must be exact")]))
+           ;; The migration count describes the frozen v1 input. Later v2
+           ;; publications grow the ledger. Check exact v1 parity on file read.
+           (let [migrated (get-in manifest ["migration" "decoded_record_count"])
+                 current (get manifest "record_count")]
+             (when-not (and (= "exact" (get-in manifest ["migration" "parity"]))
+                            (integer? migrated) (integer? current)
+                            (<= 0 migrated current))
+               [(manifest-issue "ledger.migration.parity"
+                                "decoded aggregate parity must be exact")]))))
         (let [records (get manifest "records")]
           (if-not (vector? records)
             [(manifest-issue "ledger.records" "must be a list")]
@@ -1002,7 +1016,7 @@
                                               "must be a non-negative integer")]))))))]
                  (into errors entry-errors)))
              []
-             (map-indexed vector records))))))))))
+             (map-indexed vector records)))))))))
 
 (defn- shard-entry-read [entry index]
   (let [location (str "ledger.records[" index "]")
@@ -1125,7 +1139,11 @@
             semantic-errors (if (seq errors) [] (validate-v1-ledger aggregate))
             source-parity-errors
             (if (and (map? source-value)
-                     (or (not= (sha256-text
+                     (or (not= (get source-value "contract_id")
+                               (get-in manifest ["migration" "source_contract_id"]))
+                         (not= (get source-value "schema_version")
+                               (get-in manifest ["migration" "source_schema_version"]))
+                         (not= (sha256-text
                                 (canonical-json (get source-value "workstreams")))
                                (get-in manifest ["migration" "decoded_aggregate_sha256"]))
                          (not= (count (get source-value "workstreams"))

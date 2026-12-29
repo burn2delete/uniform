@@ -46,6 +46,19 @@
         changed-path (assoc-in manifest ["records" 0 "path"] "../outside.json")]
     (is (errors-have? (governance/validate-ledger changed-path) "WG013"))))
 
+(deftest historical-source-id-is-specific-to-the-retained-v1-bytes
+  (let [manifest (governance/load-json manifest-path)]
+    (is (= "gravity/workstream-ledger-v1" (get-in manifest ["migration" "source_contract_id"])))
+    (doseq [[field change] [["source_path" "../unrelated.json"]
+                            ["parity" "unchecked"]
+                            ["decoded_record_count" -1]
+                            ["decoded_record_count" (inc (get manifest "record_count"))]
+                            ["source_sha256" (apply str (repeat 64 "0"))]
+                            ["source_contract_id" "uniform/workstream-ledger-v1"]]]
+      (is (errors-have? (governance/validate-ledger
+                         (assoc-in manifest ["migration" field] change))
+                        "WG013")))))
+
 (deftest content-tamper-is-detected-through-filesystem-validation
   (let [manifest (governance/load-json manifest-path)
         tampered (assoc manifest "aggregate_sha256" (apply str (repeat 64 "0")))

@@ -61,10 +61,18 @@ clojure -M tools/migrate_workstream_ledger.clj \
   --manifest contracts/workstream-ledger.json
 ```
 
-The v1 aggregate is retained as a migration source and audit reference, but
-normal governance validation reads the compact v2 manifest and its shards. The
-migration proof is a frozen snapshot: later terminal publications advance the
-manifest aggregate digest without rewriting the v1 source or its proof.
+The v1 aggregate is a frozen migration source. Governance validation reads
+the compact v2 manifest and its shards, then checks the source bytes, header,
+record count and decoded digest against the migration proof. Later v2
+publications advance the manifest aggregate without rewriting that proof.
+
+The repository rename changed historical text without changing the hashes
+that authenticate it. The v1 source and the original 185 shard files retain
+the names and bytes from [the pre-rename tree](https://github.com/burn2delete/uniform/tree/94b6cef039b3adcee61e08e80349a812a54a9106/contracts).
+Only the exact v1 file identified by the frozen SHA-256 can use its historical
+contract id. New inputs use the Uniform id. The live manifest identifies
+`uniform/workstream-ledger-v2`. Historical filenames and source references
+convey no current language support or change in workstream status.
 
 The record's `candidate_commit` pins immutable source content. Later lifecycle
 metadata has its own complete commit/tree identity; it never embeds its own

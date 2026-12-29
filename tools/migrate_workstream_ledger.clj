@@ -169,9 +169,16 @@
       ;; malformed or semantically invalid source data cannot create one shard.
       (let [source-path (path-for source)
             source-snapshot (read-json-file source-path)
+            source-hash (sha256-bytes (:bytes source-snapshot))
             legacy (:value source-snapshot)
             items (get legacy "workstreams")
-            source-errors (governance/validate-ledger legacy)]
+            ;; Validate the source id before projecting the retained records
+            ;; into the current validator. Never modify the source or its hash.
+            source-id (governance/migration-source-contract-id source-hash)
+            _ (when-not (= source-id (get legacy "contract_id"))
+                (throw (ex-info "migration source contract does not match source bytes" {})))
+            source-errors (governance/validate-ledger
+                           (assoc legacy "contract_id" "uniform/workstream-ledger-v1"))]
         (when (seq source-errors)
           (throw (ex-info "source ledger fails v1 governance"
                           {:diagnostics source-errors})))
@@ -203,9 +210,9 @@
                "active_count" active-count
                "aggregate_sha256" aggregate-digest
                "migration" {"source_path" source-relative
-                             "source_sha256" (sha256-bytes (:bytes source-snapshot))
+                             "source_sha256" source-hash
                              "source_schema_version" 1
-                             "source_contract_id" "uniform/workstream-ledger-v1"
+                             "source_contract_id" source-id
                              "decoded_aggregate_sha256" aggregate-digest
                              "decoded_record_count" (count items)
                              "parity" "exact"}
