@@ -68,6 +68,7 @@
    "bootstrap/uniform/p15_s23/runtime.uform"
    "language/compiler/src/uniform/backend/b1_backend_interface_specification.uform"
    "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform"
+   "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
    "language/compiler/src/uniform/compiler/c14_target_lowering_architecture.uform"]
   :p15-coordinator-integration-reservations
   ["bootstrap/clojure/src/uniform/p15_native_packet_binding.clj"
@@ -309,6 +310,7 @@
   "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform" :sh-macro
   "language/compiler/src/uniform/compiler/c5_name_resolution_namespace_analyzer.uform" :sh-resolution
   "language/compiler/src/uniform/compiler/c6_c10_checked_core_pipeline.uform" :master-coordinator
+  "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform" :master-coordinator
   "language/compiler/src/uniform/compiler/c6_call_arity_legality.uform" :sh-core
   "language/compiler/src/uniform/compiler/c6_core_lowering_engine.uform" :sh-core
   "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform" :sh-types
