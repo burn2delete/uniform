@@ -16,6 +16,13 @@
   [thunk]
   (:id (diagnostic thunk)))
 
+(defn with-reader-destination
+  [descriptor thunk]
+  (with-redefs-fn
+    {(ns-resolve 'uniform.module-analysis.module 'reader-destination)
+     (constantly descriptor)}
+    thunk))
+
 (defn source-span
   [source form-index]
   {:source source :form-index form-index})
@@ -285,6 +292,91 @@
                      source-path
                      ['(ns demo.main (:profile :hosted) (:target :js-ts))]))))))
 
+(deftest r2-plural-targets-require-source-bound-destination
+  (let [forms ['(ns demo.portable (:profile :hosted)
+                 (:targets #{:jvm :js-ts}) (:effects #{})
+                 (:capabilities #{}) (:safety :safe))]
+        descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :js-ts :platforms {:js-ts nil :node "20"}
+                    :locked? false}
+        accepted (with-reader-destination
+                   descriptor #(analysis/parse-module source-path forms))
+        outside (with-reader-destination
+                  (assoc descriptor :target :wasm :platforms {:wasm nil})
+                  (fn [] (diagnostic #(analysis/parse-module source-path forms))))
+        unsupported (with-reader-destination
+                      (assoc descriptor :target :jvm :platforms {:jvm "21"})
+                      (fn []
+                        (diagnostic
+                         #(analysis/parse-module
+                           source-path
+                           ['(ns demo.portable (:profile :hosted)
+                              (:targets #{:jvm :silicon-i64})
+                              (:effects #{}) (:capabilities #{})
+                              (:safety :safe))]))))]
+    (is (= :js-ts (:target accepted)))
+    (is (= [:jvm :js-ts] (:declared-targets accepted)))
+    (is (= :portable-target-set (get-in accepted [:target-authorization :kind])))
+    (is (= descriptor (get-in accepted [:target-authorization :descriptor])))
+    (is (= "RC-TARGET" (:id outside)))
+    (is (= "RC-UNSUPPORTED" (:id unsupported))))
+  (let [descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :js-ts :platforms {:js-ts nil :node "20"}
+                    :locked? false}
+        singular (with-reader-destination
+                   descriptor
+                   (fn []
+                     (diagnostic
+                      (fn []
+                        (analysis/parse-module
+                         source-path
+                         ['(ns demo.singular (:profile :hosted) (:target :jvm))])))))
+        malformed (with-reader-destination
+                    (assoc descriptor :schema-version 2)
+                    (fn []
+                      (diagnostic
+                       (fn []
+                         (analysis/parse-module
+                          source-path
+                          ['(ns demo.singular (:profile :hosted) (:target :jvm))])))))]
+    (is (= "RC-TARGET" (:id singular)))
+    (is (= "RC-DESCRIPTOR" (:id malformed))))
+  (is (= "U01-TARGET-LEGACY-PLURAL"
+         (diagnostic-id #(analysis/parse-module
+                          source-path
+                          ['(ns demo.legacy (:profile :hosted)
+                             (:targets #{:jvm :js-ts}))])))))
+
+(deftest r2-c-target-remains-singular-and-backend-gated
+  (let [descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :c :platforms {:c nil} :locked? false}
+        backend-targets #{:jvm :js-ts :c}
+        parse-with-c (fn [forms backend-supported?]
+                       (with-reader-destination
+                        descriptor
+                        #(analysis/with-operations
+                          {:supported-targets backend-targets
+                           :bootstrap-target-supported? backend-supported?}
+                          (fn [] (analysis/parse-module source-path forms)))))
+        singular (parse-with-c
+                  ['(ns demo.c (:profile :hosted) (:target :c))]
+                  #(contains? backend-targets %))
+        unavailable (diagnostic
+                     #(parse-with-c
+                       ['(ns demo.c (:profile :hosted) (:target :c))]
+                       (constantly false)))
+        portable (diagnostic
+                  (fn []
+                    (parse-with-c
+                     ['(ns demo.c (:profile :hosted)
+                        (:targets #{:jvm :js-ts :c}))]
+                     (fn [target] (contains? backend-targets target)))))]
+    (is (= :c (:target singular)))
+    (is (= :singular-target (get-in singular [:target-authorization :kind])))
+    (is (= "RC-UNSUPPORTED" (:id unavailable)))
+    (is (= "RC-UNSUPPORTED" (:id portable)))))
+
+
 (deftest parse-module-js-scalar-policy
   (let [header '(ns scalar.js
                   (:profile :hosted) (:target :js-ts)
@@ -320,6 +412,41 @@
     (is (= "B1-TARGET-UNSUPPORTED" (:id data)))
     (is (= :js (:target data)))
     (is (= #{:jvm :js-ts} (:supported data)))))
+
+(deftest portable-js-selection-keeps-js-admission-policy
+  (let [descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :js-ts :platforms {:js-ts nil :node "20"}
+                    :locked? false}
+        header '(ns portable.js
+                  (:profile :hosted) (:targets #{:jvm :js-ts})
+                  (:effects #{:error/raise}) (:capabilities #{})
+                  (:safety :safe)
+                  (:requires [demo.util :as util :profile :hosted])
+                  (:imports [host.api :as host]))
+        replace-clause (fn [key clause]
+                         (apply list (concat (take 2 header)
+                                             (remove #(= key (first %)) (drop 2 header))
+                                             [clause])))
+        accepted (with-reader-destination
+                   descriptor #(analysis/parse-module source-path [header]))
+        unsafe (with-reader-destination
+                 descriptor
+                 #(diagnostic
+                   (fn []
+                     (analysis/parse-module
+                      source-path [(replace-clause :safety '(:safety :unsafe))]))))
+        capability (with-reader-destination
+                    descriptor
+                    #(diagnostic
+                      (fn []
+                        (analysis/parse-module
+                         source-path
+                         [(replace-clause :capabilities
+                                          '(:capabilities #{:io/stdout}))]))))]
+    (is (= 1 (count (:requires accepted))))
+    (is (= 1 (count (:imports accepted))))
+    (is (= "B1-TARGET-UNSUPPORTED" (:id unsafe)))
+    (is (= "B1-TARGET-UNSUPPORTED" (:id capability)))))
 
 (deftest quoted-symbols-do-not-trigger-alias-resolution
   (let [module (analysis/parse-module source-path valid-forms)

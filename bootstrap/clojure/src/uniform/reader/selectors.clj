@@ -71,7 +71,6 @@
                 (bootstrap/p15-s23-stage2-compiler-artifact-plan
                  emitter source-path source-text)
                 source-after (source-snapshot (:path owner))
-                functions (:functions plan)
                 expected-module (:module owner)]
             (when-not (= source-hash (:bytes-hash source-after))
               (throw

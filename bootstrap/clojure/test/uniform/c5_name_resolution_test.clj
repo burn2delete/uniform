@@ -1,7 +1,8 @@
 (ns uniform.c5-name-resolution-test
   (:require [clojure.set :as set]
             [clojure.test :refer [deftest is]]
-            [uniform.c5-name-resolution :as c5]))
+            [uniform.c5-name-resolution :as c5]
+            [uniform.module-analysis :as module-analysis]))
 
 (def module
   {:module 'demo.main
@@ -190,6 +191,74 @@
     (is (= :stable (get-in artifact [:incremental-invalidation-keys :status])))
     (is (= :passed (get-in artifact [:resolution-verification-report :status])))
     (is (= :complete (:status (:capability-based-proof artifact))))))
+
+(deftest selected-record-c5-path-projects-only-selected-requires-and-imports
+  (let [records [{:form-id 101
+                  :form '(ns demo.main (:profile :hosted)
+                           (:targets #{:jvm :js-ts})
+                           (:effects #{}) (:capabilities #{})
+                           (:requires [demo.jvm :as shared :profile :hosted]
+                                      [demo.jvm.extra :as extra :profile :hosted])
+                           (:imports [host.clock :as clock :profile :hosted]
+                                     [host.fs :as fs :profile :hosted])
+                           (:exports [main]) (:safety :safe))
+                  :span {:source "demo.uform" :form-index 0}}
+                 {:form-id 202
+                  :form '(defn main [x] (let [y x] (do y shared/checksum demo.main/value I64 m +)))
+                  :span {:source "demo.uform" :form-index 1}}]
+        seen-records (atom nil)
+        parsed-forms (atom nil)
+        active-view {:parsed-records records
+                     :top-level-form-ids [101 202]
+                     :reader-selection {:descriptor {:target :jvm}}
+                     :syntax-seed-stream [{:syntax-id "original-syntax-202"
+                                           :form-id 202}]
+                     :form-tree [{:form-id 202 :kind :list}]
+                     :source-unit-record {:source-path "demo.uform"}
+                     :full-c2-artifact {:kind :uniform/stage0-c2-reader-artifact
+                                        :artifact-id "sha256:full-c2"}}
+        operations (assoc injected-operations
+                          :read-source-form-records
+                          (fn [& _] (throw (ex-info "selected C5 reread source" {})))
+                          :compiler-c4-macro-source-artifact
+                          (fn [& _] (throw (ex-info "selected C5 rebuilt C4" {})))
+                          :parse-module (fn [path forms]
+                                          (reset! parsed-forms forms)
+                                          (module-analysis/parse-module path forms))
+                          :supported-targets #{:jvm :js-ts}
+                          :module-source-artifact-from-records
+                          (fn [_ _ selected]
+                            (reset! seen-records selected)
+                            module-artifact))
+        artifact
+        (with-redefs-fn
+          {(ns-resolve 'uniform.module-analysis.module 'reader-destination)
+           (constantly {:schema-version 1 :registry "uniform.platforms/1"
+                        :target :js-ts :platforms {:js-ts nil :node "20"}
+                        :locked? false})}
+          #(c5/with-operations
+             operations
+             (fn []
+               (c5/compiler-c5-resolution-selected-records-artifact
+                "demo.uform" "original complete source" active-view c4-artifact))))
+        dependency-modules
+        (set (map :namespace (get-in artifact [:dependency-graph :dependencies])))]
+    (is (= records @seen-records))
+    (is (= (mapv :form records) @parsed-forms))
+    (is (= #{'demo.jvm 'demo.jvm.extra 'host.clock 'host.fs}
+           dependency-modules))
+    (is (= #{'demo.jvm 'demo.jvm.extra}
+           (set (map :module (get-in artifact [:import-export-table :requires])))))
+    (is (= #{'host.clock 'host.fs}
+           (set (map :module (get-in artifact [:import-export-table :foreign-imports])))))
+    (is (= [101 202]
+           (get-in artifact [:reader-provenance :active-top-level-form-ids])))
+    (is (= "original-syntax-202"
+           (get-in artifact [:reader-provenance :active-syntax-seed-stream 0 :syntax-id])))
+    (is (= [{:form-id 202 :kind :list}]
+           (get-in artifact [:reader-provenance :selected-form-tree])))
+    (is (= "sha256:full-c2"
+           (get-in artifact [:reader-provenance :full-c2-artifact :artifact-id])))))
 
 (deftest cross-profile-report-preserves-precedence-and-graph-edges
   (let [requesting-module (assoc module

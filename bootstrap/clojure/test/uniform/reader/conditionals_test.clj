@@ -2,7 +2,7 @@
   "Exercise Uniform selection through the ordered seed and actual syntax,
    collection, macro, resolution and evaluation boundaries."
   (:require [clojure.string :as str]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is]]
             [uniform.bootstrap :as bootstrap]
             [uniform.reader.conditionals :as rc]))
 
@@ -148,3 +148,21 @@
     ;; The enclosing form's original text remains available to source tools.
     (is (some #(and (string? %) (str/includes? % "(unresolved (never))"))
               (tree-seq coll? seq syntax)))))
+
+(deftest descriptor-alone-never-grants-plural-authority
+  (let [descriptor (jvm "22")
+        r1 "(ns ordinary (:profile :hosted) (:targets #{:jvm :js-ts}))"
+        r2 (str r1 "\n#?(:jvm 1 :default 2)")]
+    (rc/with-build path [descriptor] :reproducible
+      (fn []
+        (is (nil? (rc/selected-destination-for path)))
+        (is (= "RC-DESCRIPTOR"
+               (try
+                 (rc/record-selection! path {:reader-revision :r2 :descriptor descriptor})
+                 nil
+                 (catch clojure.lang.ExceptionInfo failure (:id (ex-data failure))))))
+        (is (nil? (rc/selected-destination-for path)))
+        (rc/read-views! path r2)
+        (is (= descriptor (rc/selected-destination-for path)))
+        (rc/read-views! path r1)
+        (is (nil? (rc/selected-destination-for path)))))))

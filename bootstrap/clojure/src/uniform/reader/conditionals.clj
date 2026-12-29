@@ -37,10 +37,15 @@
    an actual dispatch, so ordinary inputs keep their original policy route."
   [path target thunk]
   (if-let [key (source-key path)]
-    (binding [*request* {:path key :target (or target (when (= key (:path *request*))
-                                                        (:target *request*)))}
-              *receipt-index* (or *receipt-index* (atom {}))]
-      (thunk))
+    (let [requested (or target (when (= key (:path *request*)) (:target *request*)))
+          locked (when (or (nil? *subject*) (= key *subject*)) *destination*)]
+      (when (and requested locked (not= requested (:target locked)))
+        (diagnostics/fail! "RC-TARGET" "Requested target differs from the build destination."
+                           {:source-span {:source path} :stage :target-selection
+                            :facts {:requested-target requested :descriptor locked}}))
+      (binding [*request* {:path key :target requested}
+                *receipt-index* (or *receipt-index* (atom {}))]
+        (thunk)))
     (thunk)))
 
 ;; The plan builder reads its R1 source through the same reader. Load the
@@ -117,6 +122,21 @@
        :js-ts {:js-ts nil :node "20"}
        {target nil})}))
 
+(defn require-host-c-target!
+  "The existing hosted C producer invokes a native compiler. It may lower
+   selected source for another system but cannot publish its executable."
+  [path descriptor]
+  (when (= :c (:target descriptor))
+    (let [host (get (local-destination :jvm) :platforms)
+          requested (:platforms descriptor)
+          dimensions (select-keys requested [:linux :macos :windows :arm64 :x86-64])]
+      (when-not (every? #(contains? host %) (keys dimensions))
+        (diagnostics/fail!
+         "RC-UNSUPPORTED"
+         "Hosted C can emit source for this destination but has no cross-linker."
+         {:stage :target-selection :source-span {:source path}
+          :facts {:descriptor descriptor :host-platforms (dissoc host :jvm)}})))))
+
 (defn with-receipts [thunk]
   (if *receipt-index* (thunk)
     (binding [*receipt-index* (atom {})] (thunk))))
@@ -129,7 +149,7 @@
                             :portable? :selected-occurrences :decisions])
       (update :decisions #(mapv (fn [choice] (dissoc choice :span)) %))))
 
-(defn record-selection!
+(defn- remember-selection!
   "Remember the full authenticated C2 receipt when the later seed plan reads
    the same source again. Never carry it to a different snapshot or target."
   [path receipt]
@@ -142,11 +162,41 @@
                receipt))))
   receipt)
 
+(defn record-selection!
+  "Complete an existing selection with authenticated C2 identity fields.
+   A C2 replay can never create, replace or repoint an authority receipt."
+  [path receipt]
+  (when *receipt-index*
+    (swap! *receipt-index* update (source-key path)
+           (fn [selection]
+             (when-not (and selection
+                            (= (selection-key selection) (selection-key receipt))
+                            (every? #(string? (get receipt %))
+                                    [:identity :source-artifact-id :selected-projection-id]))
+               (diagnostics/fail!
+                "RC-DESCRIPTOR" "Cannot bind C2 identities without the same reader selection."
+                {:stage :read-source :source-span {:source path}}))
+             (merge selection (select-keys receipt
+                                           [:identity :source-artifact-id
+                                            :selected-projection-id])))))
+  receipt)
+
 (defn receipt-for [path text]
   (when *receipt-index*
     (let [receipt (get @*receipt-index* (source-key path))]
       (when (and receipt (= (:source-hash receipt) (str "sha256:" (digest/sha256-hex text))))
         receipt))))
+
+(defn selected-destination-for
+  "Module analysis may consume a destination only after actual R2 selection.
+   Supplying a descriptor never changes the authority of ordinary R1 source."
+  [path]
+  (when *receipt-index*
+    (let [selection (get @*receipt-index* (source-key path))
+          descriptor (:descriptor selection)]
+      (when (and (= :r2 (:reader-revision selection))
+                 (= descriptor (destination-for path)))
+        descriptor))))
 
 (def ^:private dispatch-kinds #{:reader-conditional :reader-splice})
 
@@ -263,6 +313,11 @@
   "Produce the ordinary C2 shape over selected occurrences. Retain the
    lossless product for authentication, tooling and source diagnostics."
   [source-path source-text products]
+  (when (and *receipt-index* (seq @*receipt-index*))
+    (let [key (source-key source-path)]
+      (when (and (contains? @*receipt-index* key)
+                 (nil? (receipt-for source-path source-text)))
+        (swap! *receipt-index* dissoc key))))
   (if-not (.contains ^String source-text "#?") products
     (let [dispatch (filterv #(dispatch-kinds (:kind %)) (:form-tree products))]
       (if (empty? dispatch) products
@@ -287,7 +342,7 @@
           (when-not (= owners (identities))
             (diagnostics/fail! "RC-DESCRIPTOR" "Reader owners changed during selection."
                                {:source-span (:span (first dispatch))}))
-          (record-selection! source-path receipt)
+          (remember-selection! source-path receipt)
           (assoc (merge products selected)
                  :reader-selection receipt :unselected-products products))))))
 

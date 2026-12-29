@@ -6,6 +6,7 @@
 (def operation-keys
   #{:fail! :source-span :sha256-hex :c4-artifact-id :read-source-form-records
     :validate-ns-syntax! :parse-module :module-source-artifact
+    :module-source-artifact-from-records
     :compiler-c4-macro-source-artifact :collect-code-symbols :ns-form?
     :known-source-profiles :supported-targets :c5-resolution-diagnostic-ids
     :c5-resolution-governing-document :c5-resolution-rejected-designs
@@ -13,6 +14,7 @@
     :c5-core-auto-imports :c5-type-auto-imports :c5-resolution-source-overrides
     :c5-resolution-message :c5-resolution-fail! :c5-resolution-validate-overrides!
     :compiler-c5-resolution-source-artifact :c5-package-record :c5-binding-id
+    :compiler-c5-resolution-selected-records-artifact
     :c5-binding-identity :c5-definition-binding :c5-special-form-binding
     :c5-core-binding :c5-type-binding :c5-import-binding :c5-alias-table
     :c5-import-export-table :c5-definition-bindings :c5-macro-bindings
@@ -73,6 +75,10 @@
   ((op-fn :parse-module (unsupported-host-operation :parse-module)) source-path forms))
 (defn module-source-artifact [source-path source-text]
   ((op-fn :module-source-artifact (unsupported-host-operation :module-source-artifact)) source-path source-text))
+(defn module-source-artifact-from-records [source-path source-text records]
+  ((op-fn :module-source-artifact-from-records
+          (unsupported-host-operation :module-source-artifact-from-records))
+   source-path source-text records))
 (defn compiler-c4-macro-source-artifact [source-path source-text]
   ((op-fn :compiler-c4-macro-source-artifact
           (unsupported-host-operation :compiler-c4-macro-source-artifact)) source-path source-text))

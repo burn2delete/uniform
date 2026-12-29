@@ -33,7 +33,9 @@
    'uses-println? {:arglists '([form])}
    'validate-module-effects! {:arglists '([module])}
    'module-source-artifact-from-records
-   {:arglists '([source-path source-text records])}})
+   {:arglists '([source-path source-text records])}
+   'compare-portable-checked-applications
+   {:arglists '([declared-targets applications-by-target])}})
 
 (defn namespace-contract
   [operation-keys]

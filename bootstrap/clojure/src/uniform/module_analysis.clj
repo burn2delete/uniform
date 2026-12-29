@@ -15,6 +15,7 @@
             [uniform.module-analysis.effects :as effects]
             [uniform.module-analysis.module :as module]
             [uniform.module-analysis.policy :as policy]
+            [uniform.module-analysis.portability :as portability]
             [uniform.source-input :as source-input]))
 
 (def ^:private ^:dynamic *operations* {})
@@ -164,6 +165,13 @@
             *bypass-next-operation-keys* (conj *bypass-next-operation-keys* operation-key)]
     (apply operation args)))
 
-(def public-api contract/public-api)
+(def public-api
+  (assoc contract/public-api
+         'compare-portable-checked-applications
+         {:arglists '([declared-targets applications-by-target])}))
 (defn module-analysis-engine-contract []
   (assoc namespace-contract :public-api public-api))
+
+(def ^{:arglists '([declared-targets applications-by-target])}
+  compare-portable-checked-applications
+  portability/compare-portable-checked-applications)
