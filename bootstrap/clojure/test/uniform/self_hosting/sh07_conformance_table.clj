@@ -2,7 +2,7 @@
   "Static, data-driven SH-07 fixture census.
 
   This namespace deliberately stops at the conformance-table boundary.  It
-  authenticates fixture ownership, pair bytes, source declarations, and
+  checks fixture ownership, reviewed source digests, declarations, and
   expected diagnostic metadata, but it does not compile, execute, or dispatch
   a Uniform fixture.  The old semantic, mutation, concurrency, cancellation,
   and security tests therefore remain the execution oracle while this table is
@@ -18,13 +18,13 @@
            (java.security MessageDigest)))
 
 (def catalog-path "contracts/verification-catalog.edn")
-(def table-schema :uniform/sh07-conformance-table-v1)
+(def table-schema :uniform/sh07-conformance-table-v2)
 (def expected-suite-ids
   ["sh07-b1" "sh07-b2" "sh07-b3" "sh07-b4" "sh07-b5" "sh07-b6"
    "sh07-b7" "sh07-b8" "sh07-b9" "sh07-b10" "sh07-b11" "sh07-b12"
    "sh07-b13" "sh07-b15"])
 (def expected-module-id "sh07-checked-core")
-(def maximum-fixture-peer-bytes (* 256 1024))
+(def maximum-fixture-bytes (* 256 1024))
 
 (def ^:private table-keys
   #{:schema :version :authority :authoritative? :complete? :source-of-truth
@@ -36,7 +36,7 @@
   #{:source-path :accepted-declaration :rejected-declaration
     :oracle-declaration :directory-parity? :excluded})
 (def ^:private row-keys
-  #{:id :basename :uniform :qst :status :profile :target :oracle})
+  #{:id :basename :uniform :sha256 :status :profile :target :oracle})
 (def ^:private fixture-pair-binding-keys
   #{:schema :suite-id :row-id :status :sha256 :bytes :authenticated?})
 (def fixture-pair-binding-schema
@@ -139,9 +139,9 @@
 
 (defn- read-bounded-fixture-bytes
   [path row-id extension]
-  (read-bounded-bytes path maximum-fixture-peer-bytes
+  (read-bounded-bytes path maximum-fixture-bytes
                       "SH07-CONFORMANCE-FIXTURE-BOUND"
-                      "Fixture peer exceeds the reviewed byte bound"
+                      "Fixture exceeds the reviewed byte bound"
                       {:row-id row-id :extension extension}))
 
 (defn- sha256-id
@@ -226,18 +226,20 @@
              {:suite-id suite-id :path (str path)})
     path))
 
+(defn- read-forms [input]
+  (with-open [reader (clojure.lang.LineNumberingPushbackReader. input)]
+    (binding [*read-eval* false]
+      (loop [forms []]
+        (let [form (read {:eof ::eof} reader)]
+          (if (= ::eof form)
+            forms
+            (recur (conj forms form))))))))
+
 (defn- source-forms
   [relative]
   (let [path (relative-path relative "SH07-CONFORMANCE-LEGACY-PATH")]
     (regular-file-path! path "SH07-CONFORMANCE-LEGACY-PATH" {})
-    (with-open [reader (clojure.lang.LineNumberingPushbackReader.
-                        (io/reader (.toFile path)))]
-      (binding [*read-eval* false]
-        (loop [forms []]
-          (let [form (read {:eof ::eof} reader)]
-            (if (= ::eof form)
-              forms
-              (recur (conj forms form)))))))))
+    (read-forms (io/reader (.toFile path)))))
 
 (defn- definition-value
   [forms name]
@@ -279,22 +281,16 @@
           (fail! "SH07-CONFORMANCE-FIXTURE-SYMLINK"
                  "Fixture census cannot follow symlinked entries"
                  {:suite-id suite-id :family family :path (.getName entry)})))
-      (let [pairs
-            (reduce (fn [acc entry]
-                      (let [name (.getName entry)]
-                        (if-let [[_ basename extension]
-                                 (re-matches #"(.+)\.(uniform|qst)" name)]
-                          (update acc basename (fnil conj #{}) extension)
-                          acc)))
-                    {}
-                    (filter #(.isFile %) entries))]
-        (doseq [[basename extensions] pairs]
-          (ensure! (= #{"uniform" "qst"} extensions)
-                   "SH07-CONFORMANCE-FIXTURE-PAIR"
-                   "Fixture census contains a one-sided or orphan peer"
-                   {:suite-id suite-id :family family :basename basename
-                    :extensions extensions}))
-        (set (keys pairs))))))
+      (into #{}
+            (map (fn [entry]
+                   (let [name (.getName entry)
+                         [_ basename] (re-matches #"(.+)\.uform" name)]
+                     (ensure! (and (.isFile entry) basename)
+                              "SH07-CONFORMANCE-FIXTURE-NAME"
+                              "Unexpected entry in a fixture family"
+                              {:suite-id suite-id :family family :path name})
+                     basename)))
+            entries))))
 
 (defn- row-map
   [suite status]
@@ -313,9 +309,8 @@
         (drop 2 ns-form)))
 
 (defn- uniform-declaration
-  [path]
-  (let [forms (source-forms
-               (str (.relativize (root-path) path)))
+  [path bytes]
+  (let [forms (read-forms (java.io.StringReader. (String. ^bytes bytes StandardCharsets/UTF_8)))
         ns-form (first forms)]
     (ensure! (and (seq? ns-form) (= 'ns (first ns-form)))
              "SH07-CONFORMANCE-FIXTURE-SOURCE"
@@ -326,9 +321,8 @@
      :metadata (or (ns-clause ns-form :metadata) {})}))
 
 (defn- fixture-oracle
-  [path suite-key]
-  (let [metadata (:metadata (uniform-declaration path))
-        raw (get metadata suite-key)]
+  [declaration suite-key]
+  (let [raw (get (:metadata declaration) suite-key)]
     (when (map? raw)
       (cond-> {}
         (contains? raw :expected-rule) (assoc :rule (:expected-rule raw))
@@ -358,7 +352,7 @@
     (keyword (:id suite))))
 
 (defn- validate-oracle!
-  [suite row path]
+  [suite row declaration]
   (let [oracle (:oracle row)]
     (ensure! (map? oracle) "SH07-CONFORMANCE-ORACLE"
              "Rejected fixture rows require an oracle map"
@@ -374,7 +368,7 @@
                "SH07-CONFORMANCE-ORACLE-FIELD"
                "Oracle is missing a required stable field"
                {:row-id (:id row) :field key}))
-    (let [expected (fixture-oracle path (fixture-oracle-key suite))]
+    (let [expected (fixture-oracle declaration (fixture-oracle-key suite))]
       (when (seq expected)
         (doseq [[key value] expected]
           (ensure! (= value (get oracle key))
@@ -396,11 +390,12 @@
              {:path row-path :id (:id row)})
     (ensure! (= (str (:basename row) ".uform") (:uniform row))
              "SH07-CONFORMANCE-UNIFORM-NAME"
-             "Uniform peer name is not derived from the basename"
+             "Uniform fixture name is not derived from the basename"
              {:row-id (:id row)})
-    (ensure! (= (str (:basename row) ".qst") (:qst row))
-             "SH07-CONFORMANCE-QST-NAME"
-             "QST peer name is not derived from the basename"
+    (ensure! (and (string? (:sha256 row))
+                  (re-matches #"sha256:[0-9a-f]{64}" (:sha256 row)))
+             "SH07-CONFORMANCE-FIXTURE-DIGEST"
+             "Fixture row must pin the reviewed source bytes"
              {:row-id (:id row)})
     (ensure! (= status (:status row)) "SH07-CONFORMANCE-STATUS"
              "Fixture row status disagrees with its table"
@@ -409,47 +404,56 @@
              "Fixture row profile must be a keyword" {:row-id (:id row)})
     (ensure! (keyword? (:target row)) "SH07-CONFORMANCE-TARGET"
              "Fixture row target must be a keyword" {:row-id (:id row)})
-    (if (= :rejected status)
-      (validate-oracle! suite row
-                        (.resolve (fixture-root-path! (:fixture-root suite)
-                                                      suite-id)
-                                  (str "rejected/" (:uniform row))))
+    (when (= :accepted status)
       (ensure! (nil? (:oracle row)) "SH07-CONFORMANCE-ACCEPTED-ORACLE"
                "Accepted fixture rows cannot carry a rejection oracle"
                {:row-id (:id row)}))
     row))
+
+(defn- verified-fixture-bytes
+  [path row]
+  (let [bytes (read-bounded-fixture-bytes path (:id row) ".uform")
+        digest (sha256-id bytes)]
+    (ensure! (= (:sha256 row) digest)
+             "SH07-CONFORMANCE-FIXTURE-DIGEST"
+             "Fixture bytes differ from the reviewed digest"
+             {:row-id (:id row) :uniform (str path)
+              :expected (:sha256 row) :actual digest})
+    bytes))
+
+(defn fixture-content-binding
+  "Verify the reviewed digest on a bounded read of a path checked by the caller."
+  [path row]
+  (let [bytes (verified-fixture-bytes path row)]
+    {:sha256 (:sha256 row) :bytes (alength bytes)}))
 
 (defn- validate-pair!
   [suite status row]
   (let [root-path (fixture-root-path! (:fixture-root suite) (:id suite))
         family (if (= :accepted status) "accepted" "rejected")
         family-path (.resolve root-path family)
+        _ (ensure! (Files/isDirectory family-path (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))
+                   "SH07-CONFORMANCE-FIXTURE-DIRECTORY"
+                   "Fixture family must be a real directory" {:row-id (:id row)})
         uniform (regular-file-path! (.resolve family-path (:uniform row))
                                     "SH07-CONFORMANCE-FIXTURE-MISSING"
                                     {:row-id (:id row) :extension ".uform"})
-        qst (regular-file-path! (.resolve family-path (:qst row))
-                                "SH07-CONFORMANCE-FIXTURE-MISSING"
-                                {:row-id (:id row) :extension ".qst"})
-        uniform-bytes (read-bounded-fixture-bytes uniform (:id row) ".uform")
-        qst-bytes (read-bounded-fixture-bytes qst (:id row) ".qst")]
-    (ensure! (java.util.Arrays/equals uniform-bytes qst-bytes)
-             "SH07-CONFORMANCE-PAIR-BYTES"
-             "Uniform and QST fixture peers are not byte-identical"
-             {:row-id (:id row) :uniform (str uniform) :qst (str qst)})
-    (let [declaration (uniform-declaration uniform)]
-      (ensure! (= (:profile row) (:profile declaration))
-               "SH07-CONFORMANCE-PROFILE-MISMATCH"
-               "Fixture profile is not the reviewed declaration"
-               {:row-id (:id row) :expected (:profile declaration)
-                :actual (:profile row)})
-      (ensure! (= (:target row) (:target declaration))
-               "SH07-CONFORMANCE-TARGET-MISMATCH"
-               "Fixture target is not the reviewed declaration"
-               {:row-id (:id row) :expected (:target declaration)
-                :actual (:target row)}))
-    (assoc row :fixture-pair-binding
-           {:sha256 (sha256-id uniform-bytes)
-            :bytes (alength uniform-bytes)})))
+        ;; Parse only the bounded bytes whose digest was just checked.
+        bytes (verified-fixture-bytes uniform row)
+        declaration (uniform-declaration uniform bytes)]
+    (when (= :rejected status)
+      (validate-oracle! suite row declaration))
+    (ensure! (= (:profile row) (:profile declaration))
+             "SH07-CONFORMANCE-PROFILE-MISMATCH"
+             "Fixture profile is not the reviewed declaration"
+             {:row-id (:id row) :expected (:profile declaration)
+              :actual (:profile row)})
+    (ensure! (= (:target row) (:target declaration))
+             "SH07-CONFORMANCE-TARGET-MISMATCH"
+             "Fixture target is not the reviewed declaration"
+             {:row-id (:id row) :expected (:target declaration)
+              :actual (:target row)})
+    (assoc row :fixture-pair-binding {:sha256 (:sha256 row) :bytes (alength bytes)})))
 
 (defn- validate-legacy!
   [suite]
@@ -574,7 +578,7 @@
    (exact-keys! table table-keys "SH07-CONFORMANCE-TABLE-KEYS" [])
    (ensure! (= table-schema (:schema table)) "SH07-CONFORMANCE-SCHEMA"
             "Conformance table schema is not recognized" {:schema (:schema table)})
-   (ensure! (= 1 (:version table)) "SH07-CONFORMANCE-VERSION"
+   (ensure! (= 2 (:version table)) "SH07-CONFORMANCE-VERSION"
             "Conformance table version is not recognized" {:version (:version table)})
    (ensure! (= :non-authoritative (:authority table))
             "SH07-CONFORMANCE-AUTHORITY"
@@ -633,8 +637,8 @@
 (defn fixture-census
   "Return one authenticated, table-owned fixture census.
 
-  Pair entries are exposed only after this suite has validated both peer files,
-  their exact bytes, declarations, reviewed rows, and legacy directory parity.
+  Each pair binds a .uform source to its reviewed digest. Validate exact bytes,
+  declarations, reviewed rows, and legacy directory parity before exposing it.
   This is static accounting evidence and grants no execution authority."
   [suite-id]
   (let [table-value (conformance-value (read-catalog))
@@ -657,7 +661,7 @@
   "Return a bounded content binding for one reviewed fixture row.
 
   The table is validated before the row is selected, so the existing
-  no-follow, pair-presence, byte-bound, declaration, and byte-identity checks
+  no-follow, source-presence, byte-bound, declaration, and digest checks
   remain the sole file-authentication implementation.  The selected pair is
   then read once more to expose its content hash to a downstream plan
   projection; this helper performs no compilation or execution.

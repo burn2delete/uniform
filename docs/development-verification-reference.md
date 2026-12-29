@@ -8047,6 +8047,26 @@ load the bootstrap facade. The plan and execution report are explicitly
 non-authoritative and cannot satisfy authoritative migration, release,
 self-hosting, or seed-retirement gates.
 
+For a standalone test, keep its path and namespace in both the
+[ownership record](self-hosting-slice-ownership.edn) and the
+[dependency catalog](../contracts/stage0-incremental-test-dependencies.edn).
+An exact production helper association must agree with the source owner and
+test slice. A helper change adds its named regression to the existing slice
+coverage. A deleted standalone test falls back to its slice. Bootstrap-free
+runner checks use separate batches from tests that load the bootstrap.
+Run `clojure -Srepro -M tools/ci/run_test.clj` in a separate process. That
+script exits its process, so the planner reports it as an external job and
+the shared test runner refuses to load it.
+
+The [verification catalog](../contracts/verification-catalog.edn) binds each
+SH-07 row to one `.uform` file in its accepted or rejected directory. Each
+pair in the v2 census means a source file and its reviewed SHA-256 digest.
+When changing a fixture, review the source, intended outcome and diagnostic
+metadata together before updating that row's digest. The bounded replay
+checks two runs of the same source for consistent outcomes. The catalog
+digest contributes to plan and receipt identities. These checks provide
+development evidence only.
+
 The SH-01 impact runner batches only normal namespaces from the same slice in
 warm JVMs, with a reviewed maximum batch size of eight. `:memory-heavy` work
 retains its capacity-one fresh-process lane, and `:exclusive` work remains

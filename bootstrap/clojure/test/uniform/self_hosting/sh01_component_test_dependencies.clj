@@ -13,6 +13,11 @@
 (def ^:private contract-relative-path
   "contracts/stage0-incremental-test-dependencies.edn")
 
+;; This script owns its process exit. It can be planned, but requiring it
+;; inside a shared test JVM would terminate the runner.
+(def ci-script-namespace 'ci.run-test)
+(def ^:private ci-script-path "tools/ci/run_test.clj")
+
 (defn- repository-root
   []
   (let [resource
@@ -261,7 +266,9 @@
         (contract-error "Incremental standalone test entry is malformed"
                         {:test test-entry}))
       (when-not (= (:namespace test-entry)
-                   (expected-test-namespace (:path test-entry)))
+                   (if (= ci-script-path (:path test-entry))
+                     ci-script-namespace
+                     (expected-test-namespace (:path test-entry))))
         (contract-error "Incremental standalone test path and namespace disagree"
                         {:test test-entry})))
     (doseq [[kind values]
@@ -340,6 +347,7 @@
       :selectable-namespaces
       (->> (concat (mapcat :tests components) standalone-tests)
            (map :namespace)
+           (remove #{ci-script-namespace})
            distinct
            sort
            vec)})))

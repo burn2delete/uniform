@@ -174,7 +174,10 @@
       (is (= :master-coordinator (:integration-owner record)))
       (is (= expected-slice-ids slice-ids))
       (is (= actual-uniform-modules declared-uniform-modules))
-      (is (= 74 (count actual-uniform-modules)))
+      (is (= 75 (count actual-uniform-modules)))
+      (let [selector "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"]
+        (is (= :master-coordinator (module-owners selector)))
+        (is (some #{selector} (get-in record [:coordinator-owned :integration-surfaces]))))
       (is (= :sh-artifact-emission
              (module-owners "language/compiler/src/uniform/backend/b13_artifact_emission_and_provenance.uform")))
       (is (= :sh-target-llvm
@@ -186,7 +189,7 @@
       (is (empty? (set/intersection actual-stage0-tests support-paths)))
       (is (= (+ 110 (count direct-helper-paths)) (count actual-stage0-paths)))
       (is (= actual-stage0-paths declared-stage0-paths))
-      (is (= (+ 209 (count helper-paths)) (count module-owners)))
+      (is (= (+ 210 (count helper-paths)) (count module-owners)))
       (is (every? keyword? (vals module-owners))))
     (testing "coordinator support paths stay reserved outside paired Stage0"
       (is (= 20 (count support-paths)))

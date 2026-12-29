@@ -77,10 +77,10 @@
 (def ^:private artifact-stage-rank
   (zipmap artifact-stage-order (range)))
 (def ^:private fixture-source-binding-schema
-  :uniform/fixture-source-binding-v1)
+  :uniform/fixture-source-binding-v2)
 (def ^:private fixture-source-binding-keys
   #{:schema :plan-id :catalog-id :route-id :suite-id :row-id :status
-    :module-id :module-owner :stage :uniform-path :qst-path
+    :module-id :module-owner :stage :uniform-path
     :fixture-sha256 :fixture-bytes :authenticated? :binding-id})
 (def ^:private artifact-request-keys
   #{:module-id :module-owner :stage :source-path})
@@ -822,16 +822,16 @@
                   :suite (:id suite) :suite-module-id (:module-id suite)}))
       (doseq [suite (filter #(contains? (set suite-ids) (:id %)) suites)
               row (concat (:accepted suite) (:rejected suite))]
-        (doseq [key [:uniform :qst]]
-          (let [name (get row key)]
-            (ensure! (and (string? name)
-                          (= name (.. (java.io.File. name) getName))
-                          (not (str/includes? name ".."))
-                          (not (str/includes? name "/"))
-                          (not (str/includes? name "\\")))
-                     "UEP-CATALOG-CLOSURE-FIXTURES"
-                     "Fixture row contains an unsafe path component"
-                     {:route route-id :suite (:id suite) :key key :value name})))))))
+        (let [name (:uniform row)]
+          (ensure! (and (string? name)
+                        (= name (.. (java.io.File. name) getName))
+                        (str/ends-with? name ".uform")
+                        (not (str/includes? name ".."))
+                        (not (str/includes? name "/"))
+                        (not (str/includes? name "\\")))
+                   "UEP-CATALOG-CLOSURE-FIXTURES"
+                   "Fixture row contains an unsafe path component"
+                   {:route route-id :suite (:id suite) :key :uniform :value name}))))))
 
 (defn validate-catalog
   "Validate and return a closed verification catalog.
@@ -974,7 +974,7 @@
              "Verification catalog must include a reviewed conformance table" {})
     (exact-keys! conformance conformance-keys "UEP-CATALOG-CONFORMANCE-KEYS"
                  [:conformance])
-    (ensure! (= :uniform/sh07-conformance-table-v1 (:schema conformance))
+    (ensure! (= conformance/table-schema (:schema conformance))
              "UEP-CATALOG-CONFORMANCE" "Conformance table schema is unknown" {})
     (ensure! (= :reviewed-fixture-rows (:source-of-truth conformance))
              "UEP-CATALOG-CONFORMANCE" "Conformance table source is not reviewed" {})
@@ -1643,13 +1643,13 @@
              "UEP-ARTIFACT-BINDING" "Artifact binding owner is invalid" {})
     (ensure! (contains? #{:accepted :rejected} (:status binding))
              "UEP-ARTIFACT-BINDING" "Artifact binding status is invalid" {})
-    (doseq [key [:uniform-path :qst-path]]
-      (ensure! (normalized-repository-relative-path? (get binding key))
-               "UEP-ARTIFACT-BINDING-PATH" "Artifact binding path is unsafe"
-               {:key key}))
+    (ensure! (and (normalized-repository-relative-path? (:uniform-path binding))
+                  (str/ends-with? (:uniform-path binding) ".uform"))
+             "UEP-ARTIFACT-BINDING-PATH" "Artifact binding path is unsafe"
+             {:key :uniform-path})
     (ensure! (and (integer? (:fixture-bytes binding))
                   (pos? (:fixture-bytes binding))
-                  (<= (:fixture-bytes binding) conformance/maximum-fixture-peer-bytes))
+                  (<= (:fixture-bytes binding) conformance/maximum-fixture-bytes))
              "UEP-ARTIFACT-BINDING" "Artifact fixture byte count is invalid" {})
     (ensure! (true? (:authenticated? binding))
              "UEP-ARTIFACT-BINDING" "Artifact binding is not authenticated" {}))
@@ -1875,6 +1875,23 @@
        :sha256 (str "sha256:" (apply str (map #(format "%02x" (bit-and % 0xff))
                                               (.digest digest))))})))
 
+(defn- fixture-source-binding-path
+  [suite row]
+  (let [file (:uniform row)
+        root (:fixture-root suite)
+        status (:status row)]
+    (ensure! (and (normalized-repository-relative-path? root)
+                  (contains? #{:accepted :rejected} status)
+                  (string? file)
+                  (= file (str (:basename row) ".uform"))
+                  (not (str/includes? file ".."))
+                  (not (str/includes? file "/"))
+                  (not (str/includes? file "\\")))
+             "UEP-SNAPSHOT-FIXTURE-PATH"
+             "Conformance fixture path is unsafe"
+             {:suite (:id suite) :row-id (:id row) :value file})
+    (str root "/" (name status) "/" file)))
+
 (defn- conformance-fixture-paths
   [suite-ids]
   (if (seq suite-ids)
@@ -1888,21 +1905,9 @@
       (let [paths
             (mapcat
              (fn [suite-id]
-               (let [suite (get by-id suite-id)
-                     root (:fixture-root suite)]
-                 (mapcat
-                  (fn [row]
-                    (for [key [:uniform :qst]]
-                      (let [name (get row key)]
-                        (ensure! (and (string? root) (string? name)
-                                      (= name (.. (java.io.File. name) getName))
-                                      (not (str/includes? name ".."))
-                                      (not (str/includes? name "\\")))
-                                 "UEP-SNAPSHOT-FIXTURE-PATH"
-                                 "Conformance fixture path is unsafe"
-                                 {:suite suite-id :key key :value name})
-                        (str root "/" name))))
-                  (concat (:accepted suite) (:rejected suite)))))
+               (let [suite (get by-id suite-id)]
+                 (map #(fixture-source-binding-path suite %)
+                      (concat (:accepted suite) (:rejected suite)))))
              suite-ids)
             paths (vec paths)]
         (ensure! (= (count paths) (count (distinct paths)))
@@ -2210,23 +2215,14 @@
                 :fixture-suite-ids fixture-suite-ids})
       (first matches))))
 
-(defn- fixture-source-binding-path
-  [suite row key]
-  (let [path (str (:fixture-root suite) "/" (name (:status row)) "/" (get row key))]
-    (ensure! (normalized-repository-relative-path? path)
-             "UEP-FIXTURE-BINDING-PATH"
-             "Fixture source binding path is not normalized and repository-relative"
-             {:row-id (:id row) :key key :path path})
-    path))
-
 (defn fixture-source-binding
   "Derive one authenticated, static fixture-source binding from a closed plan.
 
   The caller supplies only the reviewed row id and the earliest requested
   compiler-artifact stage.  The plan is validated against the canonical route
   and closure first; the canonical conformance table then revalidates fixture
-  ownership, pair presence, no-follow path handling, bounded peer bytes, and
-  byte identity.  The returned binding id includes the plan id, row, stage,
+  ownership, source presence, no-follow path handling, bounded reads, and
+  the reviewed source digest.  The returned binding id includes the plan id, row, stage,
   and all derived binding fields.  This projection performs no compilation,
   execution, cache access, or authority admission.
   "
@@ -2262,8 +2258,7 @@
           module-id (:module-id route-value)
           artifact-request (:artifact-request plan-value)
           module (get-in catalog [:modules module-id])
-          uniform-path (fixture-source-binding-path suite row :uniform)
-          qst-path (fixture-source-binding-path suite row :qst)]
+          uniform-path (fixture-source-binding-path suite row)]
       (ensure! (= module-id (:module-id artifact-request))
                "UEP-FIXTURE-BINDING-OWNER"
                "Fixture source binding module does not match the plan"
@@ -2296,7 +2291,7 @@
                     (re-matches #"sha256:[0-9a-f]{64}" (:sha256 pair))
                     (integer? (:bytes pair))
                     (pos? (:bytes pair))
-                    (<= (:bytes pair) conformance/maximum-fixture-peer-bytes))
+                    (<= (:bytes pair) conformance/maximum-fixture-bytes))
                "UEP-FIXTURE-BINDING-PAIR"
                "Fixture source binding pair content identity is malformed"
                {:row-id row-id :pair pair})
@@ -2307,7 +2302,6 @@
                             :module-owner (:module-owner artifact-request)
                             :stage requested-stage
                             :uniform-path uniform-path
-                            :qst-path qst-path
                             :fixture-sha256 (:sha256 pair)
                             :fixture-bytes (:bytes pair)}
             binding-id (identity-of {:plan-id (:plan-id plan-value)

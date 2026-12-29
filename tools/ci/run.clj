@@ -47,6 +47,23 @@
     "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
     "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
+(def ^:private selector-export-paths
+  #{"examples/checked-core/choose.uform"
+    "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
+    "bootstrap/clojure/src/uniform/reader_namespace.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00010-assert-namespace-effect-and-capability.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00716-p15-s23-c6c10-normalize-deferred-ratios-in-plan.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00744a-selector-checked-core-export.clj"
+    "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+    "bootstrap/clojure/src/uniform/compiler/scalar_source.clj"
+    "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
+    "bootstrap/clojure/src/uniform/compiler/uc01.clj"
+    "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+    "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+    "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"})
+
 (def ^:private public-js-smoke-paths
   #{"bin/uniform"
     "bootstrap/clojure/src/uniform/cli/launcher.clj"
@@ -1364,6 +1381,13 @@
                                  "--exact" "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"
                                  "--progress")]))]
       (cond-> base
+        (or (nil? selection) (= :full (:kind selection))
+            (some selector-export-paths (selection-paths selection)))
+        (conj ["checked-core-export" 900
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.compiler.checked-core-application-test"
+                        "--namespace" "uniform.compiler.checked-core-export-test"
+                        "--namespace" "uniform.compiler.scalar-source-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"
