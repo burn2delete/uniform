@@ -79,9 +79,9 @@
 (defn- append-vector! [^StringBuilder out value]
   (.append out "[")
   (loop [remaining (seq value) first? true]
-    (when-let [v (first remaining)]
+    (when remaining
       (when-not first? (.append out ","))
-      (append-value! out v)
+      (append-value! out (first remaining))
       (recur (next remaining) false)))
   (.append out "]"))
 

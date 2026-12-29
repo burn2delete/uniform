@@ -782,12 +782,15 @@
                      (= source-size-text (get module-origin "end")))
                 :source-span-bounds {}))
     (let [origin-index (into {} (map (juxt #(get % "site") clojure.core/identity) origins))
+          body (get-in core ["functions" 0 "cases" 0 "body"])
           span-of (fn [site]
                     (let [origin (get origin-index site)]
                       [(parse-natural! (get origin "start") :origin-span "origin.start")
                        (parse-natural! (get origin "end") :origin-span "origin.end")]))
           contains-span? (fn [[parent-start parent-end] [child-start child-end]]
                            (and (<= parent-start child-start) (<= child-end parent-end)))]
+      (require! (contains-span? (span-of "f0") (span-of body))
+                :origin-containment {:site "f0" :child body})
       (doseq [binder binders]
         (let [owner (if (= "param" (get binder "role"))
                       "f0" (get binder "site"))]
@@ -879,7 +882,7 @@
                               (= "review-only" (get % "authority"))
                               (= "e0" (get % "entry"))
                               (= "0" (get % "generation"))
-                              (empty? (get % "grants"))
+                              (= [] (get % "grants"))
                               (nil? (get % "lock")) (nil? (get % "seal"))) requests)
                 :request-authority {:requests requests})
       (require! (= computed-requests request-ids) :request-identities

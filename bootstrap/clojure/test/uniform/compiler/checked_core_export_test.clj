@@ -95,6 +95,15 @@
      :request-ids (mapv #(uc01/identity "request" %) requests)}))
 
 (deftest uc01-canonical-value-domain-is-deterministic
+  (testing "false and null occupy array positions without hiding later values"
+    (doseq [[value expected] [[[false "tail"] "[false,\"tail\"]"]
+                              [[nil "tail"] "[null,\"tail\"]"]
+                              [[true [false nil] "tail" false] "[true,[false,null],\"tail\",false]"]]]
+      (is (= expected (String. ^bytes (uc01/canonical-bytes value)
+                               java.nio.charset.StandardCharsets/UTF_8))))
+    (is (apply distinct? (map #(uc01/identity "request" %)
+                              [[] [false "tail"] [nil "tail"]])))
+    (is (catches-u02? "U02-NUMBER-TOKEN" #(uc01/canonical-bytes [false 0]))))
   (testing "object keys use unsigned UTF-8 order and strings retain Unicode scalars"
     (let [value {"😀" "line\n\"\\" "é" "raw" "a" "first"}
           encoded (String. ^bytes (uc01/canonical-bytes value)
@@ -165,6 +174,9 @@
 
 (deftest package-verification-rejects-rehashed-nested-contradictions
   (let [package (:package (export/project (selector-input)))
+        origins (get-in package ["provenance" "origins"])
+        body (get-in package ["core" "functions" 0 "cases" 0 "body"])
+        root (.indexOf (mapv #(get % "site") origins) body)
         cases [["U02-CORE-CONTRACT"
                 #(assoc-in % ["core" "rules" "types"] "unclosed.0")]
                ["U02-CORE-CONTRACT"
@@ -179,10 +191,19 @@
                 #(assoc-in % ["provenance" "origins" 0 "end"] "999999")]
                ["U02-ORIGIN-CONTAINMENT"
                 #(assoc-in % ["provenance" "origins" 8 "start"] "100")]
+               ["U02-ORIGIN-CONTAINMENT"
+                #(assoc-in % ["provenance" "origins" root "start"] "0")]
+               ["U02-ORIGIN-CONTAINMENT"
+                #(assoc-in % ["provenance" "origins" root "end"] (get (first origins) "end"))]
                ["U02-REQUEST-ORDER"
                 #(assoc-in % ["requests" 1 "profile"] "silicon.other.0")]
                ["U02-SOURCE-RECORD"
                 #(assoc-in % ["provenance" "sources" 0 "path"] "src/convergence/scalar.txt")]]]
+    (doseq [target [0 1] grants [nil {} "" ["extra"]]]
+      (is (catches-u02? "U02-REQUEST-AUTHORITY"
+                        #(export/verify-package
+                          (rehashed-result (assoc-in package ["requests" target "grants"] grants))))
+          (pr-str {:target target :grants grants})))
     (doseq [[expected mutate] cases]
       (is (catches-u02? expected #(export/verify-package
                                    (rehashed-result (mutate package))))
