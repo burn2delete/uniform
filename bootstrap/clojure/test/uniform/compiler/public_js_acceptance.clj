@@ -362,6 +362,29 @@
       (operation directory wrapper jar)
       (finally (delete-tree! directory)))))
 
+(defn run-stale-jar! []
+  (testing "empty effects, renamed .uform source, and a stale packaged JAR"
+    (let [text (str "(ns renamed.public.logic\n  (:profile :hosted)\n  (:target :js-ts)\n"
+                    "  (:effects #{})\n  (:capabilities #{})\n  (:safety :safe)\n  (:exports [decide]))\n"
+                    "(defn invert [^Bool answer] (if answer false true))\n"
+                    "(defn decide [^Bool signal]\n"
+                    "  (let [opposite (invert signal)] (if signal opposite true)))\n")]
+      (with-stale-jar-root
+        (fn [isolated wrapper-path jar]
+          (let [renamed (write-source! isolated "examples/renamed-logic.uform" text)
+                jar-hash (sha256 (.toFile jar))
+                output "target/renamed-boolean"
+                result (compile! [(str wrapper-path)] isolated
+                                 ["compile" renamed "--target" "js" "-o" output]
+                                 {"UNIFORM_BOOTSTRAP_ONLY" "0" "UNIFORM_PACKAGED_CLI_ONLY" "0"})]
+            (is (= 0 (:exit result)) (pr-str result))
+            (when (zero? (:exit result))
+              (let [artifact (assert-artifacts! isolated output renamed :js #{} result)]
+                (is (= {"exports" ["decide"] "values" [false true]}
+                       (node-report! (:directory artifact)
+                                     "console.log(JSON.stringify({exports:Object.keys(m),values:[m.decide(true),m.decide(false)]}));")))))
+            (is (= jar-hash (sha256 (.toFile jar))) "The stale package fixture is untouched")))))))
+
 (defn run-acceptance! []
   (let [relative-root (str "target/development-loop-batches/public-js-" (UUID/randomUUID))
         directory (.toPath (io/file (root) relative-root))
@@ -397,27 +420,7 @@
                   (is (= (:success observation) (node-report! outside success-script)))
                   (is (= (:errors observation) (node-report! outside errors-script)))
                   (finally (delete-tree! outside))))))))
-      (testing "empty effects, renamed qst source, and a stale packaged JAR"
-        (let [text (str "(ns renamed.public.logic\n  (:profile :hosted)\n  (:target :js-ts)\n"
-                        "  (:effects #{})\n  (:capabilities #{})\n  (:safety :safe)\n  (:exports [decide]))\n"
-                        "(defn invert [^Bool answer] (if answer false true))\n"
-                        "(defn decide [^Bool signal]\n"
-                        "  (let [opposite (invert signal)] (if signal opposite true)))\n")]
-          (with-stale-jar-root
-            (fn [isolated wrapper-path jar]
-              (let [renamed (write-source! isolated "examples/renamed-logic.qst" text)
-                    jar-hash (sha256 (.toFile jar))
-                    output "target/renamed-boolean"
-                    result (compile! [(str wrapper-path)] isolated
-                                     ["compile" renamed "--target" "js" "-o" output]
-                                     {"UNIFORM_BOOTSTRAP_ONLY" "0" "UNIFORM_PACKAGED_CLI_ONLY" "0"})]
-                (is (= 0 (:exit result)) (pr-str result))
-                (when (zero? (:exit result))
-                  (let [artifact (assert-artifacts! isolated output renamed :js #{} result)]
-                    (is (= {"exports" ["decide"] "values" [false true]}
-                           (node-report! (:directory artifact)
-                                         "console.log(JSON.stringify({exports:Object.keys(m),values:[m.decide(true),m.decide(false)]}));")))))
-                (is (= jar-hash (sha256 (.toFile jar))) "The stale package fixture is untouched"))))))
+      (run-stale-jar!)
       (testing "owned semantic failures survive the public process boundary"
         (parallel-pairs!
           (fn [[label text expected-id detail]]

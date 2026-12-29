@@ -591,9 +591,9 @@
           (is (empty? (get-in result [:application :mir-module :runtime-check-table])))
           (println "checked Boolean Node20 execution" (pr-str (get report "results"))))))))
 
-(deftest scalar-module-composed-qst-and-shadowed-call
+(deftest scalar-module-composed-and-shadowed-call
   (doseq [[filename text policy exported inputs script expected]
-          [["renamed.qst" composed-source scalar-policy 'evaluate [[true 3 7] [false 3 7]]
+          [["renamed.uform" composed-source scalar-policy 'evaluate [[true 3 7] [false 3 7]]
             "console.log(JSON.stringify({exports:Object.keys(m),results:[m.evaluate(true,3n,7n).toString(),m.evaluate(false,3n,7n).toString()]}));"
             ["20" "10"]]
            ["shadowed.uform"
@@ -625,6 +625,16 @@
             (is (= :js-ts (get-in result [:provenance :canonical-target])
                    (get-in result [:application :source-policy-receipt :policy :target]))))
           (println "checked scalar alternate module" (pr-str {:file filename :results expected})))))))
+
+(deftest scalar-module-rejects-unsupported-source-extension
+  (with-source "renamed.uform.txt" composed-source
+    (fn [path directory]
+      (let [output (.resolve directory "rejected")
+            data (failure #(application/current-source-to-js-module path scalar-policy (options output)))]
+        (is (= "C11-MODULE" (:id data)) (pr-str data))
+        (is (= :application-actual-source-path (:missing-fact data)))
+        (is (= path (diagnostic-source data)))
+        (is (not (.exists (.toFile output))) "A rejected source cannot publish a module")))))
 
 (deftest scalar-module-rejects-source-and-target-mismatch
   (doseq [[label text policy emission expected-id]

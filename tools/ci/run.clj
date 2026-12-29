@@ -1351,6 +1351,8 @@
                                  "--namespace" "uniform.backend.js-checked-mir-test"
                                  "--namespace" "uniform.backend.js-checked-guard-test"
                                  "--exact" "scalar-module-target-execution"
+                                 "--exact" "scalar-module-composed-and-shadowed-call"
+                                 "--exact" "scalar-module-rejects-unsupported-source-extension"
                                  "--exact" "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "--exact" "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"
                                  "--progress")]))]
@@ -1359,7 +1361,8 @@
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"
                         "--namespace" "uniform.compiler.public-js-smoke-test"
-                        "--exact" "public-js-compiler-smoke")])
+                        "--exact" "public-js-compiler-smoke"
+                        "--exact" "public-js-stale-jar")])
         (c7-source-change? selection)
         (conj ["c7-uniform-source-consumers" 1800
                (apply command "2g" "-M:dev-test"

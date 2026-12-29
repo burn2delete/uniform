@@ -3884,6 +3884,8 @@
                            (ci/commands-for-selection "checked-core-runtime" c7-selection))
           c7-tests (dev-test-command-selection (nth c7-command 2))
           required-owner-tests #{"uniform.backend.js-checked-mir-test/scalar-module-target-execution"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-composed-and-shadowed-call"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-rejects-unsupported-source-extension"
                                  "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
       (is (:progress? c7-tests))
@@ -3924,7 +3926,8 @@
                           (when (= "public-js-compiler-smoke" id)
                             (:selected (dev-test-command-selection argv))))
                         (ci/commands-for-selection "checked-core-runtime" selection)))
-        expected ["uniform.compiler.public-js-smoke-test/public-js-compiler-smoke"]]
+        expected ["uniform.compiler.public-js-smoke-test/public-js-compiler-smoke"
+                  "uniform.compiler.public-js-smoke-test/public-js-stale-jar"]]
     (doseq [path ["bin/uniform"
                   "bootstrap/clojure/src/uniform/cli/compile_command.clj"
                   "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj"
@@ -3932,11 +3935,11 @@
                   "examples/checked-js/acceptance.uform"]
             :let [selection (selection-for path)
                   outputs (set (ci/selection-output-lines selection))]]
-      (is (= expected (smoke selection)) path)
+      (is (= expected (sort (smoke selection))) path)
       (is (every? outputs ["checked-core-runtime=true" "checked-js-owner-required=true"]) path))
     (doseq [selection [{:kind :full :reason :path-discovery-failed :paths []}
                        {:kind :full :reason :non-pull-request}]]
-      (is (= expected (smoke selection)))
+      (is (= expected (sort (smoke selection))))
       (is (every? (set (ci/selection-output-lines selection))
                   ["checked-core-runtime=true" "checked-js-owner-required=true"])))
     (is (empty? (smoke (selection-for "tools/advance/src/advance/workflow.clj"))))
