@@ -392,6 +392,42 @@
 ;; crosswalk routes are incidence, not a second editable task/status graph.
 (def sh-crosswalk-path "specs/sh-family-crosswalk/crosswalk.edn")
 
+;; The published crosswalk contains historical UTF-8 offsets, file identities
+;; and snapshot keys. 905391042 renamed their *payloads* as well as the living
+;; documents. Check the entire forward migration before using original bytes
+;; for any historical comparison. Never reverse-substitute untrusted text.
+(def ^:private captured-ref "94b6cef039b3adcee61e08e80349a812a54a9106")
+(def ^:private annotation-ref "9f15a5e6f9825d215889622323df948223f38ff1")
+
+(defn renamed-text [text]
+  (-> text
+      (str/replace #"\.gravity(?![\w-])" ".uform")
+      (str/replace "GRAVITY" "UNIFORM")
+      (str/replace "Gravity" "Uniform")
+      (str/replace "gravity" "uniform")))
+
+(defn captured-source!
+  "Read the live input first. A stale, missing or partial migration is fatal.
+  Only the slice backlog subsequently changed its type annotation examples."
+  [read-text path]
+  (let [current (read-text path)
+        old (requirement-sources/git-source "." captured-ref path require!)
+        successor (if (= path "docs/self-hosting-slice-backlog.md")
+                    (requirement-sources/git-source "." annotation-ref path require!)
+                    (renamed-text old))]
+    (require! (= current successor)
+              "Current source transition is not bound to the checked-out current source")
+    old))
+
+(defn crosswalk-source-reader [read-text]
+  (fn [path]
+    (if (= path requirement-sources/constitution-path)
+      (read-text path)
+      (captured-source! read-text path))))
+
+(defn read-crosswalk! []
+  (edn/read-string (captured-source! slurp sh-crosswalk-path)))
+
 (defn navigation-source-path? [path]
   ;; Component roadmaps and task-ledger preambles are navigation-only views of
   ;; the exact task rows. Their captured digests stay in the crosswalk as
@@ -572,7 +608,7 @@
             current-row (platform-task-row current id)]
         (require! (= raw historical-row)
                   (str "Historical Platform task body is not the frozen source row: " id))
-        (require! (= current-row current-source-row)
+        (require! (= current-row (renamed-text current-source-row))
                   (str "Changed or unauthenticated current Platform task row: " id))))
     {:kind (:kind transition)
      :path path
@@ -716,7 +752,7 @@
             current-row (stdlib-task-row current id)]
         (require! (= raw historical-row)
                   (str "Historical Stdlib task body is not the frozen source row: " id))
-        (require! (= current-row current-source-row)
+        (require! (= current-row (renamed-text current-source-row))
                   (str "Changed or unauthenticated current Stdlib task row: " id))))
     {:kind (:kind transition)
      :path path
@@ -758,7 +794,7 @@
                            [path (requirement-sources/validate-crosswalk-source-transition!
                                   actual contract
                                   #(requirement-sources/git-source "." %1 %2 require!)
-                                  read-text sha256 require!)]))]
+                                  (crosswalk-source-reader read-text) sha256 require!)]))]
       {:kind requirement-sources/current-source-transition-kind
        :paths (vec (keys (dissoc verified requirement-sources/constitution-path)))
        :historical-source-applicability (select-keys verified [requirement-sources/constitution-path])
@@ -769,20 +805,19 @@
 (defn current-task-body!
   "Check a current task row's captured body without rebinding its history.
   Task-ledger preambles are navigation layout, so their edits can shift a row;
-  the row itself must remain one unique exact captured byte sequence."
+  require exactly one forward projection and no pre-rename duplicate."
   ([source read-text] (current-task-body! source nil read-text))
   ([{:keys [path sha256] :as source} snapshots read-text]
    (let [raw (source-raw source snapshots)
+         migrated (renamed-text raw)
          text (read-text path)
-        occurrence-count (loop [offset 0 occurrences 0]
-                           (let [found (.indexOf text raw offset)]
-                             (if (neg? found)
-                               occurrences
-                               (recur (+ found (max 1 (clojure.core/count raw)))
-                                      (inc occurrences)))))]
+         start (.indexOf text migrated)]
      (require! (= sha256 (acceptance-dependencies/sha256 raw))
                (str "Forged current task body digest: " path))
-     (require! (= 1 occurrence-count)
+     (require! (and (seq migrated)
+                    (not (neg? start))
+                    (= start (.lastIndexOf text migrated))
+                    (or (= raw migrated) (not (str/includes? text raw))))
                (str "Changed or ambiguous current task body: " path)))))
 
 (defn typed-adjacency [nodes edges condition-values]
@@ -1091,6 +1126,7 @@
         consumers (set/union fl-ids p18-ids terminal-sh gates)
         _ (require! (= 56 (count sources) (count by-id)) "Changed finish-line source population")
         _ (require-population! (set/union consumers contexts) (keys by-id) "finish-line source")
+        captured (memoize (partial captured-source! read-text))
         _ (doseq [row sources
                   :let [id (:id row) kind (cond (fl-ids id) :full-language-task (p18-ids id) :phase18-task
                                                              (terminal-sh id) :self-hosting-milestone (gates id) :existing-terminal-gate
@@ -1101,7 +1137,7 @@
                                    "docs/phase-18-binary-distribution-and-seedless-release/IMPLEMENTATION-ROADMAP.md"
                                    :else roadmap-path)]]
             (require! (= [kind path] [(:kind row) (:path row)]) "Misowned finish-line source")
-            (source-bound! (:source row) snapshots read-text)
+            (source-bound! (:source row) snapshots captured)
             (let [raw (source-raw (:source row) snapshots)
                   status (or (second (re-find #"(?m)^Status: ([^\n]+)" raw))
                              (when-let [[_ checked] (re-find #"^- \[([ xX])\]" raw)]
@@ -1109,7 +1145,8 @@
                              "source-declared-only")]
               (require! (= status (:recorded-status row)) "Changed recorded finish-line status")))
         _ (doseq [[path rows] (group-by :path sources)]
-            (require! (every? #(= (:sha256 %) (sha256 (read-text path))) rows) "Stale finish-line source file"))
+            (let [digest (sha256 (captured path))]
+              (require! (every? #(= (:sha256 %) digest) rows) "Stale finish-line source file")))
         routes (finish-line-routes (read-text future-dependency-path) (set (keys tasks)) consumers)
         graph (full-language-graph (read-text roadmap-path))
         _ (require-population! fl-ids (keys graph) "full-language dependency")
@@ -1183,7 +1220,8 @@
         snapshots (:source-snapshots crosswalk)
         source-text #(source-raw % snapshots)
         shared-rule (:shared-completion-rule crosswalk)
-        _ (source-bound! (:source shared-rule) snapshots read-text)
+        captured (memoize (partial captured-source! read-text))
+        _ (source-bound! (:source shared-rule) snapshots captured)
         _ (require! (and (= :sh03-and-later-uniform-completion (:id shared-rule))
                          (str/starts-with? (source-text (:source shared-rule))
                                            "## Three boundaries and one shared completion rule"))
@@ -1267,10 +1305,10 @@
         finish (finish-line-view (:finish-line-sources crosswalk)
                  (into task-map (for [rows (vals (:future-task-authorities crosswalk)) row rows] [(:id row) row])) snapshots read-text)
         _ (doseq [r requirements]
-            (source-bound! (:acceptance-source r) snapshots read-text)
-            (source-bound! (:context-source r) snapshots read-text)
+            (source-bound! (:acceptance-source r) snapshots captured)
+            (source-bound! (:context-source r) snapshots captured)
             (when-let [history (get-in r [:historical-completion :evidence-source])]
-              (source-bound! history snapshots read-text)))
+              (source-bound! history snapshots captured)))
         historical-source-applicability
         (into (sorted-map)
               (for [[path digest] (:source-digests crosswalk)
@@ -1287,7 +1325,7 @@
                   :when (not (or (navigation-source-path? path)
                                  (historical-sh-source-path? path)
                                  (contains? current-source-transition-paths path)))]
-            (require! (= digest (sha256 (read-text path))) (str "Stale SH input: " path)))
+            (require! (= digest (sha256 (captured path))) (str "Stale SH input: " path)))
         ;; Contract declarations permit interface work; they do not attest an
         ;; implementation. Acceptance facets remain unknown without exact receipts.
         interface-nodes (into {} (for [[id row] task-map]
@@ -1307,7 +1345,7 @@
                                {:state :unassessed :scope :selected-acceptance-facet
                                 :task-id (:id t) :criterion (:id r)}]))
         _ (doseq [r sequence]
-            (source-bound! (:source r) snapshots read-text))
+            (source-bound! (:source r) snapshots captured))
         sequence-nodes (into {} (for [r sequence] [(:id r) {:state :unassessed :scope :original-implementation-sequence}]))
         composition-nodes (into {} (for [[id _] task-map]
                                       [(str "task:" id "/composition")
@@ -1406,7 +1444,7 @@
                   :edge-class :document-links-not-acceptance-prerequisites}
      :canonical-contract-source-digests contract-inputs
      :spec-kit-task-self-hosting
-     (task-sh-view (edn/read-string (slurp sh-crosswalk-path)) slurp)
+     (task-sh-view (read-crosswalk!) slurp)
      :retained-spec-kit (retained-packages (slurp ".specify/contract-mapping.md") inventory slurp)
      :limits [:no-semantic-acceptance :no-task-status-change :no-receipt-authentication
               :interfaces-do-not-satisfy-composition :proof-gates-remain-required]}))
