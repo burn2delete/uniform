@@ -47,6 +47,20 @@
     "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
     "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
+(def ^:private checked-reader-paths
+  #{"bootstrap/clojure/src/uniform/reader.clj"
+    "bootstrap/clojure/src/uniform/reader/conditionals.clj"
+    "bootstrap/clojure/src/uniform/reader/selectors.clj"
+    "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
+    "bootstrap/clojure/src/uniform/compiler/portability.clj"
+    "bootstrap/clojure/src/uniform/backend/js_checked_mir.clj"
+    "bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+    "contracts/reader-platforms.edn"
+    "language/compiler/src/uniform/compiler/reader_conditionals.uform"
+    "language/compiler/src/uniform/compiler/reader_projection.uform"
+    "bootstrap/uniform/src/uniform/bootstrap/reader.uform"})
+
 (def ^:private selector-export-paths
   #{"examples/checked-core/choose.uform"
     "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
@@ -469,9 +483,17 @@
               (some #(prefix-path? path %) reader-plan-hash-path-prefixes))
             (selection-paths selection))))
 
+(defn- checked-reader-required? [selection]
+  (let [paths (selection-paths selection)]
+    (or (nil? selection)
+        (and (= :full (:kind selection)) (empty? paths))
+        (some checked-reader-paths paths)
+        (some #(str/starts-with? % "examples/reader-conditionals/") paths))))
+
 (defn- checked-js-owner-required? [selection]
   (boolean (or (nil? selection)
                (= :full (:kind selection))
+               (checked-reader-required? selection)
                (b6-source-change? selection)
                (some b6-guard-test-paths (selection-paths selection)))))
 
@@ -1274,6 +1296,8 @@
                          "--namespace" "uniform.reader.conditionals-test"
                          "--namespace" "uniform.reader.projection-test"
                          "--namespace" "uniform.reader.portable-api-test"
+                         "--namespace" "uniform.reader.hosted-build-test"
+                         "--namespace" "uniform.reader.compiler-source-test"
                          "--namespace" "uniform.cli.destination-test"
                          "--namespace" "uniform.tooling.reader-conditionals-test")]
                ["compiler-controls" 240
@@ -1388,6 +1412,10 @@
                         "--namespace" "uniform.compiler.checked-core-application-test"
                         "--namespace" "uniform.compiler.checked-core-export-test"
                         "--namespace" "uniform.compiler.scalar-source-test")])
+        (checked-reader-required? selection)
+        (conj ["checked-reader-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.checked-build-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"

@@ -213,11 +213,12 @@
         (assoc-in [:effect-summary :source-operation-occurrences] {:throw (get-in plan [:instruction-summary :throw])})
         (assoc-in [:effect-summary :legality] :not-checked))
     plan))
-(defn p15-s23-stage2-compiler-artifact-plan-raw
-  ([emitter artifact-source artifact-text module-routes]
-   (p15-s23-stage2-compiler-artifact-plan-raw emitter artifact-source artifact-text module-routes nil))
-  ([emitter artifact-source artifact-text module-routes map-order]
+
+(defn- p15-s23-stage2-compiler-plan-from-source
+  [emitter artifact-source artifact-text module-routes map-order]
   (let [records (read-source-form-records artifact-source artifact-text)
+        {:keys [reader-selection portable-api]}
+        (p15-s23-confirm-reader-build! artifact-source artifact-text)
         macro-artifact (macro-source-artifact-from-records artifact-source artifact-text records)
         module (assoc (:module macro-artifact)
                       :forms (:expanded-forms macro-artifact))
@@ -270,6 +271,15 @@
          :effect-summary {:declared (:effects module)
                           :inferred #{}
                           :capabilities (:capabilities module)}}
+        ;; Bind a path-neutral destination even if the same arm wins. Replay
+        ;; may start from either an authenticated C2 view or the ordered seed.
+        plan-base
+        (cond-> plan-base
+          reader-selection
+          (assoc :reader-selection
+                 (merge (reader-conditionals/selection-key reader-selection)
+                        (select-keys reader-selection [:reader-revision :registry-revision])))
+          portable-api (assoc :portable-api portable-api))
         ;; Occurrences have become explicitly scheduled instruction vectors.
         ;; Do not export transient reader metadata into the trusted carrier.
         plan-base (uniform.reader/strip-reader-internal-metadata
@@ -277,7 +287,17 @@
     (assoc plan-base
            :plan-id (str "sha256:"
                          (sha256-hex
-                          (pr-str (c-backend-canonical-value plan-base))))))))
+                          (pr-str (c-backend-canonical-value plan-base)))))))
+
+(defn p15-s23-stage2-compiler-artifact-plan-raw
+  ([emitter artifact-source artifact-text module-routes]
+   (p15-s23-stage2-compiler-artifact-plan-raw emitter artifact-source artifact-text module-routes nil))
+  ([emitter artifact-source artifact-text module-routes map-order]
+   (let [compile! #(p15-s23-stage2-compiler-plan-from-source
+                    emitter artifact-source artifact-text module-routes map-order)]
+     (if (and (string? artifact-text) (.contains ^String artifact-text "#?"))
+       (reader-conditionals/with-request artifact-source nil compile!)
+       (compile!)))))
 
 (defn p15-s23-stage2-compiler-artifact-plan
   ([emitter artifact-source artifact-text]

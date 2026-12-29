@@ -3936,6 +3936,24 @@
     (is (checks nil))
     (is (checks {:kind :full :reason :non-pull-request}))))
 
+(deftest checked-reader-builds-have-node-and-run-on-reader-changes
+  (let [command (fn [selection]
+                  (some (fn [[id _ args]]
+                          (when (= "checked-reader-build" id) (set args)))
+                        (ci/commands-for-selection "checked-core-runtime" selection)))]
+    (doseq [path ["bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+                  "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
+                  "language/compiler/src/uniform/compiler/reader_projection.uform"
+                  "contracts/reader-platforms.edn"
+                  "examples/reader-conditionals/node.edn"]
+            :let [selection (ci/stage-selection [{:path path :status "M"
+                                                  :old-mode "100644" :new-mode "100644"}])]]
+      (is (every? (set (ci/selection-output-lines selection))
+                  ["checked-core-runtime=true" "checked-js-owner-required=true"]) path)
+      (is (contains? (command selection) "uniform.reader.checked-build-test") path))
+    (is (command nil))
+    (is (command {:kind :full :reason :non-pull-request}))))
+
 (deftest public-js-smoke-executes-on-the-node-equipped-job
   (let [selection-for (fn [path]
                         (ci/stage-selection [{:path path :status "M"
@@ -4814,6 +4832,8 @@
                                 "uniform.reader.conditionals-test"
                                 "uniform.reader.projection-test"
                                 "uniform.reader.portable-api-test"
+                                "uniform.reader.hosted-build-test"
+                                "uniform.reader.compiler-source-test"
                                 "uniform.cli.destination-test"
                                 "uniform.tooling.reader-conditionals-test"])))
       (is (some #{"syntax-regression"} ordinary-commands))
