@@ -22,12 +22,14 @@
         _ (collection/check-static-duplicates!
            (mapv :form raw-expanded-syntax)
            (fn [id message data] (operations/fail! ops id message data)))
-        origins-by-syntax-id (group-by :input-syntax-id trace-records)
+        ;; A diagnostic hook may even name a different, existing syntax ID.
+        ;; Its payload belongs only in :macro-expansion-trace.
+        origins-by-syntax-id (group-by :input-syntax-id expansion-records)
         hygiene-by-syntax-id
         (reduce (fn [acc record]
                   (update acc (:input-syntax-id record) (fnil conj [])
                           {:macro (:macro record) :policy (:hygiene-policy record)}))
-                {} trace-records)
+                {} expansion-records)
         distinct-op (operations/operation ops :distinct-by-pr-str engine/distinct-by-pr-str)
         expanded-syntax
         (mapv (fn [syntax-object]

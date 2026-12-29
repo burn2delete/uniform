@@ -291,11 +291,16 @@
                                     (syntax-quote (+ (unquote x) (unquote x)))) 1)
                  (syntax "call" '(twice 4) 2)]
         artifact #(macro-artifact/from-records "macro.uform" "" records module records {} %)
-        expected (:ordered-occurrence-stream (artifact {}))
-        forged {:expansion-id :wrong :output-node-ids [:wrong]}
+        baseline (artifact {})
+        expected (:ordered-occurrence-stream baseline)
+        forged {:expansion-id :wrong :output-node-ids [:wrong]
+                :input-syntax-id "ns" :macro 'wrong :hygiene-policy :wrong
+                :generated-origin [{:kind :forged}]}
         changed (artifact {:expansion-trace-record (constantly forged)})]
     (is (= [forged] (:macro-expansion-trace changed)))
     (is (seq (get-in expected [:expansions 0 :output-node-ids])))
+    (is (= (:generated-origin-source-map baseline) (:generated-origin-source-map changed)))
+    (is (= (:hygiene-marks baseline) (:hygiene-marks changed)))
     (is (= expected (:ordered-occurrence-stream changed)))))
 
 (deftest empty-custom-origin-hook-still-rejects-provenance
