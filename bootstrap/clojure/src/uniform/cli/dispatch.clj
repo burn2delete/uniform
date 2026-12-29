@@ -59,6 +59,11 @@
     (print-artifact! resolve-operation
                      'p18-t04-public-test-command-artifact! [])))
 
+(defn- run-stage0!
+  [resolve-operation operation path]
+  (binding [stage0-output/*on-transfer* #(do (print %) (flush))]
+    (print (invoke resolve-operation operation path))))
+
 (defn- run-command!
   [resolve-operation arguments]
   (let [path (second arguments)
@@ -67,8 +72,7 @@
       (print (:stdout
               (invoke resolve-operation
                       'p18-t04-run-runtime-derived-c-file! request)))
-      (binding [stage0-output/*on-transfer* #(do (print %) (flush))]
-        (print (invoke resolve-operation 'run-file path))))))
+      (run-stage0! resolve-operation 'run-file path))))
 
 (defn dispatch!
   "Dispatches arguments. Returns false only when the command is unknown."
@@ -104,6 +108,6 @@
                              'check-artifact-module-name artifact)))
           "run" (run-command! resolve-operation arguments)
           "run-compiled"
-          (print (invoke resolve-operation 'run-compiled-file path)))
+          (run-stage0! resolve-operation 'run-compiled-file path))
         true)
       (dispatch-generic! resolve-operation command path))))

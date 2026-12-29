@@ -327,15 +327,19 @@
           resolver #(ns-resolve 'uniform.bootstrap %)
           error (atom nil)]
       (try
-        (spit file text :encoding "UTF-8")
-        (is (= "first\nsecond\n"
-               (with-out-str
-                 (reset! error (refused #(dispatch/dispatch!
-                                          resolver ["run" (.getCanonicalPath file)]))))))
-        (is (= "L2-BUILTIN-ERROR" (:id @error)))
-        (spit file (source "(println \"once\")") :encoding "UTF-8")
-        (is (= "once\n" (with-out-str
-                          (dispatch/dispatch! resolver ["run" (.getCanonicalPath file)]))))
+        (doseq [command ["run" "run-compiled"]]
+          (let [args [command (.getCanonicalPath file)]]
+            (doseq [program [text (source "#{(println \"first\")
+                                           (do (println \"second\") (/ 1 0))
+                                           (println \"never\")}")]]
+              (spit file program :encoding "UTF-8")
+              (is (= "first\nsecond\n"
+                     (with-out-str
+                       (reset! error (refused #(dispatch/dispatch! resolver args)))))
+                  command)
+              (is (= "L2-BUILTIN-ERROR" (:id @error)) command))
+            (spit file (source "(println \"once\")") :encoding "UTF-8")
+            (is (= "once\n" (with-out-str (dispatch/dispatch! resolver args))) command)))
         (finally (.delete file))))))
 
 (deftest legacy-emitter-refuses-map-or-set-before-any-execution
