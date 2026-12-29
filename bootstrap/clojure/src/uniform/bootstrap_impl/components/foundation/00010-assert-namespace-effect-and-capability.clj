@@ -15,9 +15,20 @@
 #_{:clj-kondo/ignore [:unused-private-var]}
 (def ^:private bootstrap-default-parse-module bootstrap-parse-module)
 
+(def ^:private ^:dynamic *selector-module-context* nil)
+
 (defn parse-module
   [source-path forms]
-  (source-input/module bootstrap-parse-module source-path forms))
+  ;; Only the exporter's authenticated C4/C5 call has this context. Their
+  ;; current scope keys require a keyword. Use a private policy domain,
+  ;; never a selected backend, for both the original and expanded module.
+  (if (and *selector-module-context*
+           (= source-path (:source-path *selector-module-context*))
+           (= (first forms) (:ns-form *selector-module-context*)))
+    (-> *selector-module-context*
+        (dissoc :ns-form)
+        (assoc :target :policy/scalar-select.0 :forms (vec (rest forms))))
+    (source-input/module bootstrap-parse-module source-path forms)))
 
 (defn uses-println?
   [form]

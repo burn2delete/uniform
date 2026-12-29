@@ -1,0 +1,11 @@
+(ns convergence.scalar
+  (:profile :core)
+  (:targets #{:js-ts :silicon-i64})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:exports [choose]))
+
+(defn choose [^Bool flag ^I64 left ^I64 right]
+  (let [chosen (if flag left right)]
+    chosen))
