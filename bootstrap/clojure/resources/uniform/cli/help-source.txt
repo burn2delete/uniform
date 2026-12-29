@@ -3,6 +3,11 @@ uniform bootstrap-hosted command
 Usage:
   uniform --version
   uniform help
+  uniform inspect <file.uform> [--destination <file.edn>]
+  uniform fmt <file.uform> [--destination <file.edn>]
+    (print formatted source with all branches and comments)
+  Add --destination <file.edn> to read, check, run, run-compiled or compile.
+    (one locked R2 destination or a vector with the primary destination first)
   uniform check <file.uform>
   uniform sh07-core <file.uform>
   uniform run <file.uform>

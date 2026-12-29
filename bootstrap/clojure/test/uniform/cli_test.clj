@@ -40,6 +40,12 @@
    "Usage:\n"
    "  uniform --version\n"
    "  uniform help\n"
+   (when-not packaged?
+     (str "  uniform inspect <file.uform> [--destination <file.edn>]\n"
+          "  uniform fmt <file.uform> [--destination <file.edn>]\n"
+          "    (print formatted source with all branches and comments)\n"
+          "  Add --destination <file.edn> to read, check, run, run-compiled or compile.\n"
+          "    (one locked R2 destination or a vector with the primary destination first)\n"))
    "  uniform check <file.uform>\n"
    "  uniform sh07-core <file.uform>\n"
    "  uniform run <file.uform>\n"
@@ -396,13 +402,18 @@
 
 (deftest extracted-entrypoint-owns-error-exits
   (let [statuses (atom [])
+        shutdowns (atom 0)
         stderr (java.io.StringWriter.)]
-    (binding [*err* stderr]
-      (entrypoint/run!
-       ["not-a-command"]
-       {:resolve-operation fake-resolver
-        :print-diagnostic! (fn [_] (throw (AssertionError.)))
-        :exit! #(swap! statuses conj %)}))
+    ;; The injected exit returns in the test. Verify cleanup without closing
+    ;; the worker pool used by the following launcher subprocess tests.
+    (with-redefs [shutdown-agents #(swap! shutdowns inc)]
+      (binding [*err* stderr]
+        (entrypoint/run!
+         ["not-a-command"]
+         {:resolve-operation fake-resolver
+          :print-diagnostic! (fn [_] (throw (AssertionError.)))
+          :exit! #(swap! statuses conj %)})))
+    (is (= 1 @shutdowns))
     (is (= [2] @statuses))
     (is (str/starts-with? (str stderr) "usage: clojure -M:uniform ")))
   (let [statuses (atom [])

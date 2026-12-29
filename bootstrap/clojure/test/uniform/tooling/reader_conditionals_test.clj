@@ -1,0 +1,238 @@
+(ns uniform.tooling.reader-conditionals-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [uniform.reader.conditionals :as reader-conditionals]
+            [uniform.tooling.reader-conditionals :as tooling]))
+
+(defn- span [source text]
+  (let [start (.indexOf ^String source ^String text)]
+    {:char-start start :char-end (+ start (.length ^String text))}))
+
+(def ^:private source
+  "(ns codec (:requires #?(:jvm [impl.jvm] :default [impl.portable])) (:exports [encode]) (def encode 1))")
+
+(def ^:private conditional-source
+  (str "(ns tooling.codec\n"
+       "  (:target :jvm)\n"
+       "  (:requires #?(:jvm [impl.jvm :as impl]\n"
+       "                 :default [impl.portable :as impl]))\n"
+       "  (:exports [encode]))\n"
+       "(defn encode [x] (impl/encode x))\n"
+       "#?(:jvm (def label \"jvm\")\n"
+       "   :default (def label \"portable\")) ; preserved comment\n"))
+
+(def ^:private jvm-destination
+  {:schema-version 1
+   :registry "uniform.platforms/1"
+   :target :jvm
+   :platforms {:jvm "21"}
+   :locked? false})
+
+(def ^:private raw-product
+  (let [jvm-span (span source "impl.jvm")
+        portable-span (span source "impl.portable")]
+    {:form-tree
+     [{:form-id :top :kind :list :children [:conditional]
+       :span {:char-start 0 :char-end (.length ^String source)}}
+      {:form-id :conditional :kind :reader-conditional :children [:branches]
+       :span (let [start (.indexOf ^String source "#?")]
+               {:char-start start
+                :char-end (+ (str/last-index-of source ")") 1)})}
+      {:form-id :branches :kind :list
+       :children [:jvm-selector :jvm-payload :default-selector :default-payload]
+       :span {:char-start (.indexOf ^String source "(")
+              :char-end (.length ^String source)}}
+      {:form-id :jvm-selector :kind :keyword :span (span source ":jvm")}
+      {:form-id :jvm-payload :kind :vector :children [:jvm-symbol]
+       :span jvm-span}
+      {:form-id :jvm-symbol :kind :symbol :span jvm-span}
+      {:form-id :default-selector :kind :keyword :span (span source ":default")}
+      {:form-id :default-payload :kind :vector :children [:portable-symbol]
+       :span portable-span}
+      {:form-id :portable-symbol :kind :symbol :span portable-span}]
+     :top-level-form-ids [:top]
+     :parsed-values []}))
+
+(def ^:private selected-product
+  {:form-tree [{:form-id :top :kind :list :children [:conditional]
+                :span {:char-start 0 :char-end (.length ^String source)}}
+               {:form-id :conditional :kind :reader-conditional
+                :children [:branches] :span (span source "#?(:jvm [impl.jvm] :default [impl.portable])")}
+               {:form-id :jvm-payload :kind :vector :children [:jvm-symbol]
+                :span (span source "impl.jvm")}
+               {:form-id :jvm-symbol :kind :symbol :span (span source "impl.jvm")}]
+   :top-level-form-ids [:top]
+   :parsed-values [(list 'ns 'codec
+                         (list :requires '[impl.jvm])
+                         (list :exports '[encode]))
+                   '(def encode impl.jvm/encode)]
+   :reader-selection
+   {:descriptor {:target :jvm :platforms {:jvm "21"} :locked? true}
+    :selected-occurrences [:top :conditional :jvm-payload :jvm-symbol]
+    :decisions [{:form-id :conditional :selector-id :jvm-selector
+                 :branch-id :jvm-payload :inserted [:jvm-payload]
+                 :span (span source "#?(:jvm [impl.jvm] :default [impl.portable])")}]}
+   :unselected-products raw-product})
+
+(deftest semantic-tokens-mark-selectors-and-inactive-branches
+  (let [tokens (tooling/semantic-tokens source selected-product)
+        by-text (into {} (map (juxt :text identity) tokens))]
+    (is (= [:reader-active] (:modifiers (get by-text "#?"))))
+    (is (= [:conditional-selector] (:modifiers (get by-text ":jvm"))))
+    (is (= [:conditional-selector] (:modifiers (get by-text ":default"))))
+    (is (= [:reader-active] (:modifiers (get by-text "impl.jvm"))))
+    (is (= [:reader-inactive] (:modifiers (get by-text "impl.portable"))))
+    (is (= :reader-conditional (:type (get by-text "#?"))))
+    (is (= 0 (:line (get by-text "ns"))))))
+
+(deftest inspection-exposes-selected-dependencies-exports-and-repl-forms
+  (let [inspection (tooling/inspect-view "codec.uform" source selected-product)]
+    (is (= :accepted (:status inspection)))
+    (is (= :jvm (get-in inspection [:target-descriptor :target])))
+    (is (= 'codec (:namespace inspection)))
+    (is (= '[[impl.jvm]]
+           (get-in inspection [:selected-dependencies :requires])))
+    (is (= '[encode] (:exports inspection)))
+    (is (= ['(def encode impl.jvm/encode)] (:repl-forms inspection)))
+    (is (= 9 (count (:all-form-tree inspection))))
+    (is (= 4 (count (:selected-form-tree inspection))))))
+
+(deftest inspection-accepts-active-c2-wrapper-and-c5-projections
+  (let [dependency-graph {:module 'codec :dependencies [{:module 'impl.jvm}]}
+        import-export-table {:requires [{:module 'impl.jvm :alias 'impl}]
+                             :imports [] :exports ['encode]}
+        products {:full-c2-artifact raw-product
+                  :selected-products (select-keys selected-product
+                                                  [:form-tree :root-form-ids
+                                                   :top-level-form-ids
+                                                   :parsed-records :parsed-values])
+                  :reader-selection (:reader-selection selected-product)
+                  :import-export-table import-export-table
+                  :dependency-graph dependency-graph}
+        inspection (tooling/inspect-view "codec.uform" source products)]
+    (is (= 9 (count (:all-form-tree inspection))))
+    (is (= 4 (count (:selected-form-tree inspection))))
+    (is (= import-export-table (:import-export-table inspection)))
+    (is (= dependency-graph (:dependency-graph inspection)))
+    (is (= [{:module 'impl.jvm :alias 'impl}]
+           (get-in inspection [:selected-dependencies :requires])))
+    (is (= ['encode] (:exports inspection)))))
+
+(deftest semantic-token-positions-use-lsp-utf16-columns
+  (let [text "😀 #?(:jvm value :default fallback)"
+        tokens (tooling/semantic-tokens text {})
+        conditional (first (filter #(= "#?" (:text %)) tokens))
+        value-token (first (filter #(= "value" (:text %)) tokens))]
+    (is (= 3 (:character conditional)))
+    (is (= 11 (:character value-token)))
+    (is (= 2 (:length (first tokens))))))
+
+(deftest semantic-tokens-recognize-reader-splice-dispatch
+  (let [tokens (tooling/semantic-tokens "#?@(:jvm [x] :default [y])" {})
+        splice (first tokens)]
+    (is (= :reader-splice (:type splice)))
+    (is (= 3 (:length splice)))
+    (is (= "#?@" (:text splice)))))
+
+(deftest inspection-preserves-reader-diagnostics
+  (let [bad-source "#?(:jvm x)"
+        diagnostic {:id "RC-NO-MATCH"
+                    :message "No branch matches the descriptor."
+                    :source-span (span bad-source "#?")}
+        inspection (tooling/inspect-view "bad.uform" bad-source
+                                         {:status :rejected
+                                          :diagnostics [diagnostic]})]
+    (is (= :rejected (:status inspection)))
+    (is (= [diagnostic] (:diagnostics inspection)))
+    (is (= {:start {:line 0 :character 0} :end {:line 0 :character 2}}
+           (get-in inspection [:editor-data :diagnostics 0 :range])))))
+
+(deftest tooling-rejects-non-uform-paths-before-reading
+  (let [inspection (tooling/inspect-file! "does-not-exist.txt")
+        error (try
+                (tooling/format-file "does-not-exist.txt")
+                nil
+                (catch clojure.lang.ExceptionInfo error error))]
+    (is (= :rejected (:status inspection)))
+    (is (= "RC-TOOLING-PATH" (get-in inspection [:diagnostics 0 :id])))
+    (is (= "RC-TOOLING-PATH" (get-in inspection [:editor-data :diagnostics 0 :code])))
+    (is (= "RC-TOOLING-PATH" (:id (ex-data error))))))
+
+(deftest inspection-marks-unconditional-forms-active-and-reports-file-errors
+  (let [inspection (tooling/inspect-view "plain.uform" "(def value 1)"
+                                         {:form-tree [{:form-id :definition
+                                                       :kind :list
+                                                       :children []}]
+                                          :root-form-ids [:definition]
+                                          :parsed-values ['(def value 1)]})
+        missing-file (java.io.File/createTempFile "uniform-reader-tooling-missing-" ".uform")
+        _ (.delete missing-file)
+        missing (tooling/inspect-file! missing-file)]
+    (is (= [:definition] (:active-form-ids inspection)))
+    (is (= [] (:inactive-form-ids inspection)))
+    (is (= :rejected (:status missing)))
+    (is (= "RC-TOOLING-IO" (get-in missing [:diagnostics 0 :id])))
+    (is (= "RC-TOOLING-IO" (get-in missing [:editor-data :diagnostics 0 :code])))))
+
+(deftest formatter-preserves-comments-strings-and-branch-order
+  (let [input (str "#?(\n:jvm\n[alpha\n      beta]\n:default\n; keep this comment\n"
+                   "[portable \"line one\n  line two\"] )\n")
+        output (tooling/format-source input)]
+    (is (= (tooling/format-source output) output))
+    (is (str/includes? output "; keep this comment"))
+    (is (str/includes? output "\"line one\n  line two\""))
+    (is (< (.indexOf output ":jvm") (.indexOf output ":default")))
+    (is (< (.indexOf output "alpha") (.indexOf output "portable")))
+    (is (= "    :jvm" (nth (str/split-lines output) 1)))
+    (is (= "    :default" (nth (str/split-lines output) 4)))
+    (is (= "    ; keep this comment" (nth (str/split-lines output) 5)))))
+
+(deftest formatter-keeps-source-lexemes-and-does-not-rewrite-file
+  (let [input "(def message \"one\\n  two\")  ; tail\n"
+        output (tooling/format-source input)]
+    (is (str/includes? output "\"one\\n  two\""))
+    (is (str/includes? output "; tail"))
+    (is (= 1 (count (re-seq #"message" output))))
+    (is (= "(def message \"one\\n  two\")  ; tail\n" output))))
+
+(deftest format-file-returns-indented-text-without-writing-the-source
+  (let [file (java.io.File/createTempFile "uniform-reader-tooling-" ".uform")
+        path (.toPath file)
+        input "(do\n    (def value 1)\n   )\n"]
+    (try
+      (spit file input)
+      (is (= "(do\n  (def value 1)\n)\n" (tooling/format-file path)))
+      (is (= input (slurp file)))
+      (let [inspection (tooling/inspect-file! path)]
+        (is (= :accepted (:status inspection)))
+        (is (= ['(do (def value 1))] (:repl-forms inspection)))
+        (is (seq (get-in inspection [:editor-data :semantic-tokens]))))
+      (finally (.delete file)))))
+
+(deftest actual-file-tooling-retains-and-classifies-unselected-branches
+  (let [file (java.io.File/createTempFile "uniform-reader-conditionals-" ".uform")
+        path (.toPath file)]
+    (try
+      (spit file conditional-source)
+      (reader-conditionals/with-destination
+       jvm-destination
+       #(let [inspection (tooling/inspect-file! path)
+              formatted (tooling/format-file path)
+              tokens (:semantic-tokens inspection)
+              token-state (fn [text]
+                            (set (mapcat :modifiers
+                                         (filter (fn [token] (= text (:text token)))
+                                                 tokens))))]
+          (is (= :accepted (:status inspection)))
+          (is (= 'tooling.codec (:namespace inspection)))
+          (is (= '[[impl.jvm :as impl]]
+                 (get-in inspection [:selected-dependencies :requires])))
+          (is (= '[encode] (:exports inspection)))
+          (is (= '(def label "jvm") (second (:repl-forms inspection))))
+          (is (contains? (token-state "impl.jvm") :reader-active))
+          (is (contains? (token-state "impl.portable") :reader-inactive))
+          (is (contains? (token-state ":jvm") :conditional-selector))
+          (is (str/includes? formatted "impl.portable"))
+          (is (str/includes? formatted "; preserved comment"))
+          (is (= conditional-source (slurp file)))))
+      (finally (.delete file)))))

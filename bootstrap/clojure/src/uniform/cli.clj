@@ -102,6 +102,12 @@
    "Usage:\n"
    "  uniform --version\n"
    "  uniform help\n"
+   (when-not packaged-jvm-cli?
+     (str "  uniform inspect <file.uform> [--destination <file.edn>]\n"
+          "  uniform fmt <file.uform> [--destination <file.edn>]\n"
+          "    (print formatted source with all branches and comments)\n"
+          "  Add --destination <file.edn> to read, check, run, run-compiled or compile.\n"
+          "    (one locked R2 destination or a vector with the primary destination first)\n"))
    "  uniform check <file.uform>\n"
    "  uniform sh07-core <file.uform>\n"
    "  uniform run <file.uform>\n"
