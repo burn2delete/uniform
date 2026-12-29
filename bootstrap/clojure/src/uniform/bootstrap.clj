@@ -6,6 +6,9 @@
   as diagnostics instead of pretending to be the final compiler."
   (:require [uniform.release]
             [uniform.build]
+            [uniform.bootstrap.collection-order :as collection-order]
+            [uniform.bootstrap.ordered-admission :as ordered-admission]
+            [uniform.bootstrap.quoted-datum :as quoted-datum]
             [uniform.bootstrap.module-literals]
             [uniform.checked-core]
             [uniform.mir]
@@ -42,6 +45,7 @@
             [uniform.c2-source-identity :as c2-source-identity]
             [uniform.c2-pass-cache :as c2-pass-cache]
             [uniform.c2-lexical-validation :as c2-lexical-validation]
+            [uniform.reader]
             [uniform.reader.dispatch :as reader-dispatch]
             [uniform.reader.pure-text :as reader-pure-text]
             [uniform.c3-artifact-identity :as c3-artifact-identity]

@@ -270,7 +270,10 @@
          :effect-summary {:declared (:effects module)
                           :inferred #{}
                           :capabilities (:capabilities module)}}
-        plan-base (p15-s23-stage2-seed-throw-plan-boundary plan-base)]
+        ;; Occurrences have become explicitly scheduled instruction vectors.
+        ;; Do not export transient reader metadata into the trusted carrier.
+        plan-base (uniform.reader/strip-reader-internal-metadata
+                   (p15-s23-stage2-seed-throw-plan-boundary plan-base))]
     (assoc plan-base
            :plan-id (str "sha256:"
                          (sha256-hex

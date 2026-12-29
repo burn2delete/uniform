@@ -2,7 +2,9 @@
   (:require [clojure.test :refer [deftest is testing]]
             [uniform.digest :as digest]
             [uniform.macro-expansion :as macro-expansion]
+            [uniform.macro-expansion.artifact :as macro-artifact]
             [uniform.macro-expansion.engine :as engine]
+            [uniform.macro-expansion.collection :as collection]
             [uniform.macro-expansion.operations :as operations]))
 
 (defn- syntax
@@ -49,7 +51,7 @@
                                  :partial-overrides?])))
     (is (true? (get-in contract [:operation-interposition
                                  :leaf-functions-add-final-operations-argument?])))
-    (is (= ['clojure.core 'clojure.set 'uniform.digest]
+    (is (= ['clojure.core 'clojure.set 'uniform.digest 'uniform.reader]
            (get-in contract [:dependency-direction :requires])))
     (is (= ['uniform.bootstrap 'uniform.diagnostics]
            (get-in contract [:dependency-direction :forbids])))
@@ -155,10 +157,10 @@
                 registry module call trace 0 ops)
         origin (first (:generated-origin result))
         record (first @trace)
-        expected-input-hash (str "sha256:"
-                                 (digest/sha256-hex (pr-str '(twice 4))))
-        expected-output-hash (str "sha256:"
-                                  (digest/sha256-hex (pr-str '(+ 4 4))))]
+        expected-input-hash
+        (str "sha256:" (digest/sha256-hex (pr-str '(twice 4))))
+        expected-output-hash
+        (str "sha256:" (digest/sha256-hex (pr-str '(+ 4 4))))]
     (is (= [(pr-str '(twice 4)) (pr-str '(+ 4 4))]
            @hash-inputs))
     (is (= expected-input-hash (:input-hash origin) (:input-hash record)))
@@ -192,10 +194,10 @@
         result (macro-expansion/expand-syntax-object
                 registry module call trace 0 ops)
         record (first @trace)
-        expected-input-hash (str "sha256:"
-                                 (digest/sha256-hex (pr-str '(twice 4))))
-        expected-output-hash (str "sha256:"
-                                  (digest/sha256-hex (pr-str '(+ 4 4))))]
+        expected-input-hash
+        (str "sha256:" (digest/sha256-hex (pr-str (nth (first @origin-calls) 2))))
+        expected-output-hash
+        (str "sha256:" (digest/sha256-hex (pr-str (nth (first @origin-calls) 3))))]
     (is (= 1 (count @origin-calls)))
     (is (= 2 (count @hash-inputs)))
     (is (= injected-origin (:generated-origin result)))
@@ -560,9 +562,320 @@
            (:expanded-forms artifact)))
     (is (= '(+ 4 4) (first (:expanded-forms artifact))))
     (is (= 1 (count (:macro-expansion-trace artifact))))
+    (is (= [collection/collection-duplicate-diagnostic-extension]
+           (:diagnostic-extensions artifact)))
     (is (= [:source :generated]
            (mapv :origin (:expanded-syntax-object-stream artifact))))
     (is (seq (:generated-origin-source-map artifact)))
     (is (= :hosted (get-in artifact [:module :profile])))
     (is (not (contains? artifact :canonical-c4-authority?)))
     (is (not (contains? artifact :self-hosted?)))))
+
+
+(defn- ordered-test-collection [kind values]
+  (let [parent :test-parent
+        edges (mapv (fn [ordinal value]
+                      {:occurrence-id [parent ordinal] :ordinal ordinal
+                       :form-id (keyword (str "test-form-" ordinal))
+                       :child-form-id (keyword (str "test-form-" ordinal))
+                       :role (case kind
+                               :map (if (even? ordinal) :map-key :map-value)
+                               :set :set-item :vector :vector-item :operand)
+                       :value value
+                       :span {:source "test.uform" :start ordinal :end (inc ordinal)}
+                       :token-id [:test-token ordinal]
+                       :raw (pr-str value)
+                       :origin {:kind :source :ordinal ordinal}})
+                    (range) values)]
+    (collection/materialize kind edges)))
+
+(defn- source-macro [name params body]
+  {:identity (symbol "example" (str name)) :name name :version "test-v1"
+   :macro-namespace 'example.core :kind :source :params {:fixed (vec params) :rest nil}
+   :source-span {:source "macro-def.uform" :form-index 0}
+   :body [body] :build-effects #{} :uses-build-effects #{}
+   :required-build-capabilities #{} :hygiene-policy :hygienic
+   :output-contract :uniform-syntax})
+
+(defn- expand-source-macro [name params body args]
+  (let [form (ordered-test-collection :list (into [name] args))
+        macro (source-macro name params body)
+        trace (atom [])
+        expanded (macro-expansion/expand-syntax-object
+                  {name macro} {:module 'example.core :profile :hosted :safety :safe}
+                  (assoc (syntax :macro-call form 3) :form form) trace 0)]
+    [expanded trace macro]))
+
+(deftest static-duplicates-are-found-across-dynamic-occurrences
+  (let [map-form (ordered-test-collection :map [:x 1 '(dynamic-key) '(tick :middle) :x 2])
+        set-form (ordered-test-collection :set [:x '(tick :middle) :x])
+        dynamic-form (ordered-test-collection :set ['(same) '(same)])
+        legacy-failures
+        (mapv (fn [values]
+                (fail-data #(collection/check-static-duplicates!
+                             [(ordered-test-collection :set values)]
+                             operations/fail-default!)))
+              [[true true] ["same" "same"] [:qualified/x :qualified/x]])
+        map-failure (fail-data #(collection/check-static-duplicates!
+                                 [map-form] operations/fail-default!))
+        set-failure (fail-data #(collection/check-static-duplicates!
+                                 [set-form] operations/fail-default!))]
+    (is (= "C4-COLLECTION-DUPLICATE" (:id map-failure)))
+    (is (= :S00-static-literal (:rule map-failure)))
+    (is (= [0] (:first-path map-failure)))
+    (is (= [4] (:repeated-path map-failure)))
+    (is (= :test-form-0 (:first-form-id map-failure)))
+    (is (= :test-form-4 (:repeated-form-id map-failure)))
+    (is (= [:test-token 4] (:token-id map-failure)))
+    (is (= ":x" (:raw map-failure)))
+    (is (= "C4-COLLECTION-DUPLICATE" (:id set-failure)))
+    (is (= :S00-static-literal (:rule set-failure)))
+    (is (= [0] (:first-path set-failure)))
+    (is (= [2] (:repeated-path set-failure)))
+    (is (= :test-form-0 (:first-form-id set-failure)))
+    (is (= :test-form-2 (:repeated-form-id set-failure)))
+    (is (every? #(= "C2-SET" (:id %)) legacy-failures))
+    (is (every? #(= :legacy-hosted-static (:rule %)) legacy-failures))
+    (is (every? #(contains? % :facts) legacy-failures))
+    (is (every? #(and (:token-id %) (:raw %)) legacy-failures))
+    (is (= [dynamic-form]
+           (collection/check-static-duplicates! [dynamic-form]
+                                                operations/fail-default!)))))
+
+(deftest restricted-ordered-collection-macro-constructors
+  (let [argument-map (ordered-test-collection :map
+                                              [:z '(println "z") :a '(println "a")])
+        [identity-map _ _] (expand-source-macro 'identity-map ['m] 'm [argument-map])
+        map-args ['(println "z") '(println "a")]
+        make-map-template (ordered-test-collection :map [:z 'z :a 'a])
+        [make-map _ _] (expand-source-macro 'make-map ['z 'a]
+                                            make-map-template map-args)
+        reverse-template (ordered-test-collection :map [:a 'a :z 'z])
+        [reverse-map _ _] (expand-source-macro 'reverse-map ['z 'a]
+                                               reverse-template map-args)
+        set-template (ordered-test-collection :set ['z 'a])
+        [make-set _ _] (expand-source-macro 'make-set ['z 'a]
+                                            set-template map-args)
+        numeric-duplicate-template (ordered-test-collection :map [:x 1 :x 2])
+        [numeric-duplicate _ _] (expand-source-macro 'numeric-duplicate []
+                                                      numeric-duplicate-template [])
+        duplicate-template (ordered-test-collection :map [:x 'x :x 'x])
+        [duplicate-map _ _] (expand-source-macro 'duplicate-map ['x]
+                                                 duplicate-template [1])
+        duplicate-input-set (ordered-test-collection :set [:x :x])
+        [pass-set _ _] (expand-source-macro 'pass ['x] 'x [duplicate-input-set])
+        set-input (ordered-test-collection :set [:z :a])
+        [identity-set _ _] (expand-source-macro 'identity-set ['s] 's [set-input])
+        [identity-symbol _ _] (expand-source-macro 'identity ['x] 'x ['flag])
+        scalar-error (fail-data #(expand-source-macro 'scalar [] 42 []))
+        free-variable-error
+        (fail-data #(expand-source-macro 'free-map []
+                                         (ordered-test-collection :map [:x 'unbound]) []))
+        untracked-map-error
+        (fail-data #(expand-source-macro 'untracked-map ['x] (hash-map :x 'x) [1]))
+        untracked-set-error
+        (fail-data #(expand-source-macro 'untracked-set [] #{:x} []))
+        duplicate-error (fail-data #(collection/check-static-duplicates!
+                                     [(:form duplicate-map)] operations/fail-default!))
+        numeric-duplicate-error
+        (fail-data #(collection/check-static-duplicates!
+                     [(:form numeric-duplicate)] operations/fail-default!))
+        pass-error (fail-data #(collection/check-static-duplicates!
+                                [(:form pass-set)] operations/fail-default!))
+        identity-edges (collection/ordered-occurrences (:form identity-map))
+        make-map-edges (collection/ordered-occurrences (:form make-map))
+        reverse-edges (collection/ordered-occurrences (:form reverse-map))
+        set-edges (collection/ordered-occurrences (:form make-set))
+        identity-set-edges (collection/ordered-occurrences (:form identity-set))]
+    (is (= [:z :a] (mapv :value (take-nth 2 identity-edges))))
+    (is (= map-args (mapv :value (take-nth 2 (rest identity-edges)))))
+    (is (= [:z :a] (mapv :value (take-nth 2 make-map-edges))))
+    (is (= map-args (mapv :value (take-nth 2 (rest make-map-edges)))))
+    (is (= [:a :z] (mapv :value (take-nth 2 reverse-edges))))
+    (is (= (reverse map-args)
+           (mapv :value (take-nth 2 (rest reverse-edges)))))
+    (is (= map-args (mapv :value set-edges)))
+    (is (= [:z :a] (mapv :value identity-set-edges)))
+    (is (= 'flag (:form identity-symbol)))
+    (is (some? (:syntax-id identity-symbol)))
+    (is (not (contains? (or (meta (:form identity-symbol)) {})
+                        collection/node-id-key)))
+    (is (= [:x 1 :x 1] (mapv :value (collection/ordered-occurrences
+                                      (:form duplicate-map)))))
+    (is (= [:x 1 :x 2] (mapv :value (collection/ordered-occurrences
+                                      (:form numeric-duplicate)))))
+    (is (= 2 (count (collection/ordered-occurrences (:form pass-set)))))
+    (is (= "C4-COLLECTION-DUPLICATE" (:id duplicate-error)))
+    (is (= "C4-COLLECTION-DUPLICATE" (:id pass-error)))
+    (is (= "C4-COLLECTION-DUPLICATE" (:id numeric-duplicate-error)))
+    (is (= :S00-static-literal (:rule duplicate-error)))
+    (is (= :S00-static-literal (:rule pass-error)))
+    (is (= [0] (:first-path duplicate-error)))
+    (is (= [2] (:repeated-path duplicate-error)))
+    (is (= [2] (:repeated-path numeric-duplicate-error)))
+    (is (= "L4-MACRO-NOT-SYNTAX" (:id scalar-error)))
+    (is (= "L4-MACRO-NOT-SYNTAX" (:id free-variable-error)))
+    (is (= "C4-TRACE" (:id untracked-map-error)))
+    (is (= "C4-TRACE" (:id untracked-set-error)))
+    (is (= :test-form-1 (:source-form-id (second make-map-edges))))
+    (is (= :test-form-1 (get-in (second make-map-edges) [:substitution-origin :form-id])))))
+
+(deftest quoted-data-is-inert-and-reports-parent-duplicate-before-value
+  (let [nested-duplicate (ordered-test-collection :set [:z :z])
+        quoted-map (ordered-test-collection :map [:x nil :x nested-duplicate])
+        quote-form (ordered-test-collection :list ['quote quoted-map])
+        failure (fail-data #(collection/check-static-duplicates!
+                             [quote-form] operations/fail-default!))
+        repeated-vector (ordered-test-collection :vector [:x :x])
+        allowed-quote (ordered-test-collection :list ['quote repeated-vector])]
+    (is (= "C4-COLLECTION-DUPLICATE" (:id failure)))
+    (is (= :D16-quoted-datum (:rule failure)))
+    (is (= [0] (:first-path failure)))
+    (is (= [2] (:repeated-path failure)))
+    (is (= :test-form-0 (:first-form-id failure)))
+    (is (= :test-form-2 (:repeated-form-id failure)))
+    (is (= [allowed-quote]
+           (collection/check-static-duplicates! [allowed-quote]
+                                                operations/fail-default!)))))
+
+(deftest quoted-datum-key-preserves-structural-and-numeric-equality
+  (let [map-ab (ordered-test-collection :map [:a 1 :b 2])
+        map-ba (ordered-test-collection :map [:b 2 :a 1])
+        set-ab (ordered-test-collection :set [:a :b])
+        set-ba (ordered-test-collection :set [:b :a])
+        list-vector-set (ordered-test-collection :set [(list :x) [:x]])
+        nested-duplicate (ordered-test-collection :set [:same :same])
+        nested-quote (ordered-test-collection :list ['quote [:outer nested-duplicate]])
+        nested-failure (fail-data #(collection/check-static-duplicates!
+                                    [nested-quote] operations/fail-default!))
+        huge-scale (java.math.BigDecimal.
+                    java.math.BigInteger/ONE Integer/MAX_VALUE)]
+    (is (= (collection/quoted-datum-key map-ab)
+           (collection/quoted-datum-key map-ba)))
+    (is (= (collection/quoted-datum-key set-ab)
+           (collection/quoted-datum-key set-ba)))
+    (is (= :set (first (collection/quoted-datum-key list-vector-set))))
+    (is (= (collection/quoted-datum-key 1N)
+           (collection/quoted-datum-key (java.math.BigDecimal. "1.000"))))
+    (is (= (collection/quoted-datum-key map-ab)
+           (collection/quoted-key map-ab)))
+    (is (= (collection/quoted-datum-key 1/2)
+           (collection/quoted-datum-key (java.math.BigDecimal. "0.50"))))
+    (is (not= (collection/quoted-datum-key 1/3)
+              (collection/quoted-datum-key (java.math.BigDecimal. "0.333333"))))
+    (is (not= (collection/quoted-datum-key 1N)
+              (collection/quoted-datum-key 1.0)))
+    (is (= (collection/quoted-datum-key 0.0)
+           (collection/quoted-datum-key -0.0)))
+    (is (not= (collection/quoted-datum-key (float 0.0))
+              (collection/quoted-datum-key 0.0)))
+    (is (= (collection/quoted-datum-key (Float/intBitsToFloat 2143289345))
+           (collection/quoted-datum-key (Float/intBitsToFloat 2143289346))))
+    (is (vector? (collection/quoted-datum-key huge-scale)))
+    (is (= [1 0] (:first-path nested-failure)))
+    (is (= [1 1] (:repeated-path nested-failure)))
+    (is (= :D16-quoted-datum (:rule nested-failure)))))
+
+(deftest artifact-checks-expanded-duplicates-in-unselected-cascade-branches
+  (let [duplicate-set (ordered-test-collection :set [:x '(dynamic-member) :x])
+        registry {'outer {:identity 'example/outer :version "1" :macro-namespace 'example
+                          :kind :built-in :build-effects #{}
+                          :required-build-capabilities #{} :hygiene-policy :hygienic
+                          :expander (fn [_ _] '(inner))}
+                  'inner {:identity 'example/inner :version "1" :macro-namespace 'example
+                          :kind :built-in :build-effects #{}
+                          :required-build-capabilities #{} :hygiene-policy :hygienic
+                          :expander (fn [_ _] duplicate-set)}}
+        module {:module 'example.core :profile :hosted :target :jvm
+                :effects #{} :capabilities #{} :safety :safe :metadata {}}
+        records [(syntax "s-ns" '(ns example.core) 0)
+                 (syntax "s-if" '(if true 1 (outer)) 1)]
+        failure (fail-data
+                 #(macro-artifact/from-records
+                   "macro.uform" "(ns example.core) (if true 1 (outer))"
+                   records module records {} {:macro-registry (fn [_ _] registry)}))]
+    (is (= "C4-COLLECTION-DUPLICATE" (:id failure)))
+    (is (= :S00-static-literal (:rule failure)))
+    (is (= (last (:callsite-spans failure)) (:callsite-span failure)))
+    (is (seq (:callsite-spans failure)))
+    (is (= :test-form-0 (:first-form-id failure)))
+    (is (= :test-form-2 (:repeated-form-id failure)))
+    (is (= ["example/outer" "example/inner"]
+           (mapv (comp str :macro)
+                 (filter :macro (:repeated-origin-chain failure)))))))
+
+(deftest quote-suppresses-macro-expansion-and-preserves-cascade-ancestry
+  (let [registry {'twice {:identity 'example/twice :version "1" :macro-namespace 'example
+                          :kind :built-in :build-effects #{}
+                          :required-build-capabilities #{} :hygiene-policy :hygienic
+                          :expander (fn [_ _] :expanded)}}
+        quote-trace (atom [])
+        quote-result (macro-expansion/expand-syntax-object
+                      registry {:profile :hosted} (syntax "quoted" '(quote (twice x)) 0)
+                      quote-trace 0)
+        cascade-registry
+        {'outer {:identity 'example/outer :version "1" :macro-namespace 'example
+                 :kind :built-in :build-effects #{} :required-build-capabilities #{}
+                 :hygiene-policy :hygienic :expander (fn [_ _] '(inner))}
+         'inner {:identity 'example/inner :version "1" :macro-namespace 'example
+                 :kind :built-in :build-effects #{} :required-build-capabilities #{}
+                 :hygiene-policy :hygienic :expander (fn [_ _] :leaf)}}
+        trace (atom [])
+        result (macro-expansion/expand-syntax-object cascade-registry {:profile :hosted}
+                                                     (syntax "cascade" '(outer) 1) trace 0)
+        stream (collection/occurrence-stream [result]
+                                             (get (meta trace) collection/expansion-records-key)
+                                             {:module 'example.core} "(outer)" cascade-registry)
+        unused-registry (assoc cascade-registry 'unused
+                               {:identity 'example/unused :version "1" :macro-namespace 'example
+                                :kind :built-in :build-effects #{}
+                                :required-build-capabilities #{} :hygiene-policy :hygienic
+                                :params {:fixed []} :body '(literal-body)
+                                :expander (fn [_ _] :unused)})
+        relocated-registry (update cascade-registry 'outer
+                                   assoc :source-span {:source "/different/checkout/macro.uform"
+                                                       :start 200})
+        expansions (:expansions stream)]
+    (is (= '(quote (twice x)) (:form quote-result)))
+    (is (empty? @quote-trace))
+    (is (= :leaf (:form result)))
+    (is (= 2 (count expansions)))
+    (is (empty? (:output-node-ids (first expansions))))
+    (is (= 1 (count (:output-node-ids (second expansions)))))
+    (is (= (:expansion-id (first expansions)) (:parent-expansion-id (second expansions))))
+    (is (= (collection/macro-environment-sha256 cascade-registry)
+           (:macro-environment-sha256 stream)))
+    (is (= (:macro-environment-sha256 stream)
+           (collection/macro-environment-sha256 relocated-registry)))
+    (is (not= (:macro-environment-sha256 stream)
+              (collection/macro-environment-sha256 unused-registry)))))
+
+(deftest macro-environment-binds-ordered-bodies-numeric-families-and-dependencies
+  (let [macro-record (fn [identity body dependencies]
+                       {:identity identity :version "1" :kind :source
+                        :macro-namespace 'example :params {:fixed [] :rest nil}
+                        :body [body] :dependencies dependencies
+                        :build-effects #{} :uses-build-effects #{}
+                        :required-build-capabilities #{}
+                        :hygiene-policy :hygienic :output-contract :uniform-syntax})
+        ordered-a (ordered-test-collection :map [:a 1 :b 2])
+        ordered-b (ordered-test-collection :map [:b 2 :a 1])
+        base-dependency (macro-record 'example/dep '(quote :a) #{})
+        changed-dependency (macro-record 'example/dep '(quote :b) #{})
+        main (macro-record 'example/main '(example/dep) #{'example/dep})
+        a {'example/main (macro-record 'example/main ordered-a #{})}
+        b {'example/main (macro-record 'example/main ordered-b #{})}
+        long-number {'example/main (macro-record 'example/main [1] #{})}
+        big-number {'example/main (macro-record 'example/main [1N] #{})}
+        dependency-a {'example/dep base-dependency 'example/main main}
+        dependency-b {'example/dep changed-dependency 'example/main main}]
+    (is (not= (collection/macro-environment-sha256 a)
+              (collection/macro-environment-sha256 b)))
+    (is (not= (collection/macro-environment-sha256 long-number)
+              (collection/macro-environment-sha256 big-number)))
+    (is (not= (collection/macro-environment-sha256 dependency-a)
+              (collection/macro-environment-sha256 dependency-b)))
+    (is (= (collection/macro-environment-sha256 a)
+           (binding [*print-meta* true *print-length* 1 *print-level* 1
+                     *print-namespace-maps* true *print-dup* true]
+             (collection/macro-environment-sha256 a))))))

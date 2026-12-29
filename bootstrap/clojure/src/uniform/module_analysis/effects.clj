@@ -1,9 +1,13 @@
-(ns uniform.module-analysis.effects)
+(ns uniform.module-analysis.effects
+  (:require [uniform.reader :as reader]))
 
 (defn uses-println?
   [recur-check form]
   (cond
-    (seq? form) (or (= 'println (first form)) (some recur-check form))
+    (seq? form) (and (not= 'quote (first form))
+                     (or (= 'println (first form)) (some recur-check form)))
+    (reader/ordered-occurrences form)
+    (some (comp recur-check :value) (reader/ordered-occurrences form))
     (coll? form) (some recur-check form)
     :else false))
 

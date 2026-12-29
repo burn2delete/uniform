@@ -1,7 +1,8 @@
 ^{:line 87, :column 18}
 (ns
  uniform.resolution
- "Uniform resolution source and plan runtime with explicit temporary seed operations.")
+ "Uniform resolution source and plan runtime with explicit temporary seed operations."
+ (:require [uniform.reader]))
 
 (def ^:private ^:dynamic *verified-sh05-parent* nil)
 
@@ -355,7 +356,7 @@
     :source-span
     :system-property],
    :dependency-direction
-   {:requires [clojure.core], :forbids [uniform.bootstrap]},
+   {:requires [clojure.core uniform.reader], :forbids [uniform.bootstrap]},
    :seed-lifetime
    [:cache-atom
     :scoped-operation-binding
@@ -1722,6 +1723,55 @@
      [(meta-type
        [value]
        (when-let [m (meta value)] (or (:type m) (:tag m))))
+      (ordered-collection-values
+       [value kind]
+       (let [m (meta value)
+             sidecar-present?
+             (and (map? m)
+                  (or (contains? m :uniform.reader/ordered-occurrences)
+                      (contains? m :uniform.reader/form-id)))
+             occurrences
+             (when sidecar-present?
+               (uniform.reader/ordered-occurrences value))
+             values (when (vector? occurrences) (mapv :value occurrences))
+             valid-map?
+             (and (vector? occurrences)
+                  (even? (count occurrences))
+                  (= (mapv :ordinal occurrences) (vec (range (count occurrences))))
+                  (every? true?
+                          (map-indexed
+                           (fn [ordinal occurrence]
+                             (and (= (if (even? ordinal) :map-key :map-value)
+                                     (:role occurrence))
+                                  (= (quot ordinal 2) (:pair-ordinal occurrence))
+                                  (contains? occurrence :value)))
+                           occurrences))
+                  (= (count values) (* 2 (count value)))
+                  (= (into {} (map vec (partition 2 values))) value)
+                  (= (count (map first (partition 2 values)))
+                     (count (set (map first (partition 2 values))))))
+             valid-set?
+             (and (vector? occurrences)
+                  (= (mapv :ordinal occurrences) (vec (range (count occurrences))))
+                  (every? true?
+                          (map-indexed
+                           (fn [ordinal occurrence]
+                             (and (= :set-item (:role occurrence))
+                                  (= ordinal (:ordinal occurrence))
+                                  (contains? occurrence :value)))
+                           occurrences))
+                  (= (count values) (count value) (count (set values)))
+                  (= (set values) value))]
+         (when (and sidecar-present?
+                    (not (case kind :map valid-map? :set valid-set? false)))
+           (throw (ex-info "reader collection occurrence sidecar is malformed"
+                           {:id "C2-HASH" :reason :invalid-ordered-occurrences
+                            :collection-kind kind})))
+         (if sidecar-present?
+           values
+           (case kind
+             :map (vec (mapcat identity value))
+             :set (vec value)))))
       (walk-type-form
        [type scope-chain syntax]
        (when (some? type)
@@ -2022,8 +2072,12 @@
             (conj path index)))))
         (map? value)
         (doseq
-         [[key item] value]
+         [[key item] (partition 2 (ordered-collection-values value :map))]
          (walk-at key scope-chain syntax :expression [])
+         (walk-at item scope-chain syntax :expression []))
+        (set? value)
+        (doseq
+         [item (ordered-collection-values value :set)]
          (walk-at item scope-chain syntax :expression []))
         (coll? value)
         (doseq

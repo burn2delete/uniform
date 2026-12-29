@@ -2,7 +2,8 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.test :refer [deftest is]]
-            [uniform.bootstrap :as b]))
+            [uniform.bootstrap :as b]
+            [uniform.reader :as reader]))
 
 ;; C01/BOOT2/BOOT8: actual seed plans and potential executable occurrences,
 ;; not an execution trace, Uniform compilation, or migration acceptance.
@@ -42,6 +43,24 @@
                 :local-call-arity)))
   true)
 
+(defn- collection-values [form]
+  ;; Join the independent leaf census to reader slots, including coalesced
+  ;; expressions. Sorting the printed host value changes the claimed callee.
+  (let [edges (reader/ordered-occurrences form)
+        values (mapv :value edges)]
+    (require! (and (vector? edges)
+                   (= (mapv :ordinal edges) (vec (range (count edges))))
+                   (every? #(contains? % :value) edges)
+                   (if (map? form)
+                     (and (even? (count edges))
+                          (= (mapv :role edges)
+                             (vec (take (count edges) (cycle [:map-key :map-value]))))
+                          (= form (into {} (map vec (partition 2 values)))))
+                     (and (every? #(= :set-item (:role %)) edges)
+                          (= form (set values)))))
+              :ordered-collection-join)
+    values))
+
 (defn- children [form instruction source-path plan-path]
   (let [pairs (fn [forms nodes source-slots plan-slots]
                 (require! (= (count forms) (count nodes) (count source-slots) (count plan-slots)) :child-count)
@@ -66,9 +85,9 @@
                    (mapv #(vector :bindings % :expr) (range (count (:bindings instruction)))))
             (indexed (vec (drop 2 form)) (:body instruction) 2 :body))
       :vector-literal (indexed form (:items instruction) 0 :items)
-      :set-literal (indexed (vec (sort-by pr-str form)) (:items instruction) 0 :items)
+      :set-literal (indexed (collection-values form) (:items instruction) 0 :items)
       :map-literal
-      (let [entries (vec (sort-by (fn [[k v]] (pr-str [k v])) form))]
+      (let [entries (partition 2 (collection-values form))]
         (pairs (vec (mapcat identity entries)) (vec (mapcat (juxt :key :value) (:entries instruction)))
                (vec (mapcat (fn [i] [[:map-entry i :key] [:map-entry i :value]]) (range (count entries))))
                (vec (mapcat (fn [i] [[:entries i :key] [:entries i :value]]) (range (count entries))))))
@@ -224,8 +243,8 @@
               list-form? (do (require! (symbol? op) :source-operator-unclassified) (indexed (vec (rest value)) 1))
               (map? value) (vec (mapcat (fn [i [k v]] [[k (conj source-path :map-entry i :key)]
                                                        [v (conj source-path :map-entry i :value)]])
-                                       (range) (sort-by (fn [[k v]] (pr-str [k v])) value)))
-              (set? value) (indexed (vec (sort-by pr-str value)) 0)
+                                       (range) (partition 2 (collection-values value))))
+              (set? value) (indexed (collection-values value) 0)
               (vector? value) (indexed value 0)
               :else [])]
         (recur (into (pop pending) children) (conj rows [(b/form-kind value) op source-path])

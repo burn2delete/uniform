@@ -61,18 +61,12 @@
     (when-not (= (count params) (count args))
       (fail-call-arity! "L2-FUNCTION-ARITY" module callee args
                         (count params)))
-    (eval-do module (zipmap params args) (:body definition))))
+    (collection-order/with-call
+      #(eval-do module (zipmap params args) (:body definition)))))
 
 (defn eval-collection
   [module env form]
-  (cond
-    (vector? form) (mapv #(eval-expr module env %) form)
-    (map? form) (into {} (map (fn [[k v]]
-                                [(eval-expr module env k)
-                                 (eval-expr module env v)]))
-                      form)
-    (set? form) (set (map #(eval-expr module env %) form))
-    :else form))
+  (collection-order/evaluate-literal form #(eval-expr module env %)))
 
 (defn eval-expr
   [module env form]
@@ -98,7 +92,7 @@
              (eval-expr module env else)))
       let (let [[_ bindings & body] form]
             (eval-do module (bind-let module env bindings) body))
-      quote (second form)
+      quote (quoted-datum/convert (second form))
       host-reflect (fail! "P4-HOST-REFLECTION"
                           "host reflection is not implemented in stage0"
                           {:source-span {:source (:source-path module)}
@@ -142,30 +136,16 @@
                {:source-span {:source (:source-path module)}
                 :params params
                 :remediation "Use (defn main [] ...)."}))
+      ;; Resolve every operand, including unselected branches, before output.
+      (validate-module-effects! module)
+      (collection-order/occurrence-record module)
+      (ordered-admission/check! module stage0-builtin-functions)
       (with-out-str
-        (eval-do module {} body)))))
+        (collection-order/with-invocation #(eval-do module {} body))))))
 
 (defn compile-stage0-collection
   [module locals form]
-  (cond
-    (vector? form)
-    {:op :vector-literal
-     :items (mapv #(compile-stage0-expr module locals %) form)}
-
-    (map? form)
-    {:op :map-literal
-     :entries (mapv (fn [[k v]]
-                      {:key (compile-stage0-expr module locals k)
-                       :value (compile-stage0-expr module locals v)})
-                    (sort-by (fn [[k v]] (pr-str [k v])) form))}
-
-    (set? form)
-    {:op :set-literal
-     :items (mapv #(compile-stage0-expr module locals %)
-                  (sort-by pr-str form))}
-
-    :else
-    {:op :literal :value form}))
+  (collection-order/lower-literal form #(compile-stage0-expr module locals %)))
 
 (defn compile-stage0-let
   [module locals bindings body]

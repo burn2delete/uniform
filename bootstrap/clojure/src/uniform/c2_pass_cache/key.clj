@@ -113,6 +113,7 @@
          :schema-version cache-schema-version
          :canonicalizer-version canonicalizer-version
          :stage cache-stage
+         :syntax-contract :uniform.collection-occurrences/v0.1
          :source-unit (:source-unit validated)
          :source-snapshot (:source-snapshot validated)
          :reader-policy (:reader-policy validated)

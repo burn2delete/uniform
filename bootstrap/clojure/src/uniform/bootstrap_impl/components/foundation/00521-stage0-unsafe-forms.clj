@@ -12,6 +12,10 @@
     (seq? form)
     (mapcat stage0-unsafe-forms form)
 
+    (uniform.reader/ordered-occurrences form)
+    (mapcat (comp stage0-unsafe-forms :value)
+            (uniform.reader/ordered-occurrences form))
+
     (coll? form)
     (mapcat stage0-unsafe-forms form)
 

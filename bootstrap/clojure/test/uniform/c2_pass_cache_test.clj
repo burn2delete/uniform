@@ -78,7 +78,7 @@
      :compiler-binding {:compiler-id (hash-id :compiler-v1)
                         :sh03-binding-id (hash-id :sh03-v1)
                         :adapter-contract
-                        :uniform/sh03-to-c2-reader-products-v2}
+                        :uniform/sh03-to-c2-reader-products-v3}
      :pass-binding {:pass-contract-id (hash-id :c2-pass-v1)
                     :pass :c2-reader}
      :dependency-binding {:identity (hash-id :c2-no-dependencies)
@@ -94,7 +94,7 @@
      :boundary-binding
      (let [base {:slice :SH-03
                  :owner :uniform-source
-                 :adapter-contract :uniform/sh03-to-c2-reader-products-v2
+                 :adapter-contract :uniform/sh03-to-c2-reader-products-v3
                  :plan-binding-id (hash-id :sh03-plan-v1)
                  :semantic-value-table-contract-id
                  (hash-id :semantic-value-table-contract-v1)
@@ -109,7 +109,7 @@
                  :clojure-adapter-residual? true
                  :self-hosted? false}]
        (assoc base :identity
-              (hash-id {:domain :uniform/c2-pass-cache-boundary-binding-v1
+              (hash-id {:domain :uniform/c2-pass-cache-boundary-binding-v2
                         :binding base})))
      :path-provenance {:canonical-path (:canonical-path snapshot)}}))
 
@@ -121,7 +121,7 @@
               :uniform-reader-boundary
               {:slice :SH-03
                :owner :uniform-source
-               :adapter-contract :uniform/sh03-to-c2-reader-products-v2
+               :adapter-contract :uniform/sh03-to-c2-reader-products-v3
                :target-source-reread? false
                :clojure-adapter-residual? true
                :self-hosted? false
@@ -1749,7 +1749,7 @@
       (is (= source-path (get-in second-artifact [:source-unit-record :path])
              (get-in second-artifact [:uniform-reader-boundary :resolved-reader-result :actual-path-provenance :path])))
       (is (= :SH-03 (get-in second-artifact [:uniform-reader-boundary :slice])))
-      (is (= :uniform/sh03-to-c2-reader-products-v2 (get-in second-artifact [:uniform-reader-boundary :adapter-contract])))
+      (is (= :uniform/sh03-to-c2-reader-products-v3 (get-in second-artifact [:uniform-reader-boundary :adapter-contract])))
       (is (false? (get-in second-artifact [:uniform-reader-boundary :target-source-reread?])))
       (is (true? (:clojure-adapter-residual? second-evidence)))
       (is (false? (:self-hosted? second-evidence)))

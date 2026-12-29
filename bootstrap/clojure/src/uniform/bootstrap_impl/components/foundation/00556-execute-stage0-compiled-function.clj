@@ -16,8 +16,24 @@
                         callee
                         args
                         (count params)))
-    (execute-stage0-instructions plan (zipmap params args)
-                                 (:instructions definition))))
+    (collection-order/with-validated-plan
+      plan valid-stage2-comparison-plan?
+      (fn []
+        (collection-order/with-call
+          #(execute-stage0-instructions plan (zipmap params args)
+                                        (:instructions definition)))))))
+
+(defn- valid-stage2-comparison-plan? [plan]
+  (and (= :p15-s23-stage2-plan-emitter (get-in plan [:compiler :rule-source]))
+       (= :uniform-source (get-in plan [:compiler :plan-assembly-owner]))
+       (true? (get-in plan [:compiler :plan-assembly-invoked?]))
+       (not (contains? plan :request))
+       (= (:plan-id plan)
+          (c4-artifact-id
+           (c-backend-canonical-value
+            (-> plan (dissoc :plan-id)
+                (update :source dissoc :path)
+                (update :module dissoc :source-path)))))))
 
 (defn execute-stage0-compiled-plan
   [plan]
@@ -35,4 +51,6 @@
               :params params
               :remediation "Use (defn main [] ...)."}))
     (with-out-str
-      (execute-stage0-instructions plan {} (:instructions main-function)))))
+      (collection-order/with-validated-plan
+        plan valid-stage2-comparison-plan?
+        #(execute-stage0-instructions plan {} (:instructions main-function))))))

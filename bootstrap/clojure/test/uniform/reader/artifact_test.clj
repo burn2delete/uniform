@@ -149,7 +149,9 @@
              'compatibility-reader-products 'validate-native-reader-report! 'native-document-projection
              'tokenize-compatibility-source 'build-compatibility-forms
              'classify-compatibility-token 'reject-compatibility-numeric! 'decode-compatibility-atom
-             'decode-compatibility-string 'decode-compatibility-character 'parse-compatibility-records}
+             'decode-compatibility-string 'decode-compatibility-character 'parse-compatibility-records
+             'ordered-occurrences 'strip-reader-internal-metadata 'rehydrate-ordered-form-tree
+             'with-stage0-host-numeric-literals}
            (set (keys (ns-publics 'uniform.reader)))))
     (is (= (set (keys (:public-api contract)))
            (set (keep (fn [[name operation]]

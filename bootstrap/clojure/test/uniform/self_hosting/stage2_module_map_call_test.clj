@@ -3,7 +3,7 @@
             [uniform.bootstrap :as bootstrap] [uniform.self-hosting.stage2-module-map-order-test]))
 
 ;; L2 evaluation order and L3 original bindings, NOT STD3 Map enumeration.
-;; Temporary seed composition; effects remain unchecked and Q is parser-only.
+;; Temporary seed composition; effects remain unchecked; fixtures use .uform.
 (defn- diagnostic [f] (try (f) nil (catch clojure.lang.ExceptionInfo e (ex-data e))))
 (defn- fixture [family name extension]
   (loop [root (.getParentFile (io/file (.toURI (io/resource "uniform/self_hosting/stage2_module_map_call_test.clj"))))]
@@ -17,6 +17,27 @@
   (merge (get-in source [:functions 'main])
          {:source-path (:source-path source)
           :p15-s23-stage2-map-order (bootstrap/p15-s23-stage2-module-map-order source)}))
+(defn- ordered-map [value ordered-keys]
+  (let [parent-id :reference-map
+        pairs (mapv (fn [key] [key (get value key)]) ordered-keys)]
+    (with-meta
+      (into {} pairs)
+      {:uniform.reader/form-id parent-id
+       :uniform.reader/ordered-occurrences
+       (vec
+        (mapcat
+         (fn [[pair-ordinal [key value]]]
+           (let [key-ordinal (* 2 pair-ordinal)
+                 value-ordinal (inc key-ordinal)
+                 key-id [parent-id key-ordinal]
+                 value-id [parent-id value-ordinal]]
+             [{:occurrence-id [parent-id key-ordinal] :ordinal key-ordinal
+               :pair-ordinal pair-ordinal :form-id key-id :child-form-id key-id
+               :role :map-key :value key}
+              {:occurrence-id [parent-id value-ordinal] :ordinal value-ordinal
+               :pair-ordinal pair-ordinal :form-id value-id :child-form-id value-id
+               :role :map-value :value value}]))
+         (map-indexed vector pairs)))})))
 (defn- reference-input [source actual-body]
   (let [syntax (assoc (first (:syntax source)) :span {:source "normalized-map.uform" :byte-start 9 :byte-end 999}
                       :form (list 'def 'main (list 'fn [] actual-body)))
@@ -30,17 +51,19 @@
         request (bootstrap/sh06-resolution-analysis-inputs {} {:expanded-syntax-stream [syntax]} {})]
     [{:map-order {} :request request} syntax]))
 
-(deftest stage2-module-map-fixture-parity
+(deftest stage2-module-map-uform-fixtures
   (doseq [[family name] [["modules" "module-map-caller"] ["modules" "module-map-leaf"]
                          ["rejected" "module-map-private-import"]]]
-    (let [g (fixture family name ".uform") q (fixture family name ".qst")]
-      (is (= (slurp g) (slurp q)))
-      (is (= (bootstrap/read-forms g (slurp g)) (bootstrap/read-forms q (slurp q)))))))
+    (let [path (fixture family name ".uform") text (slurp path)]
+      (is (seq text))
+      (is (seq (bootstrap/read-forms path text))))))
 
 (deftest stage2-module-map-reference-development-kernel
   (let [keys [:z :b :y :a :x :c :w :d :v]
         pairs (mapv #(vector % (list 'leaf/identity (list 'do (list 'println (name %)) 'local))) keys)
-        maps [(into {} pairs) (into (sorted-map) pairs) (apply array-map (mapcat identity pairs))]]
+        maps [(ordered-map (into {} pairs) keys)
+              (ordered-map (into (sorted-map) pairs) keys)
+              (ordered-map (apply array-map (mapcat identity pairs)) keys)]]
     (doseq [seed maps actual maps]
       (let [body (list 'let ['local :local] seed) source (supplied-source body keys)
             [caller syntax] (reference-input source (list 'let ['local :local] actual))
@@ -48,8 +71,8 @@
             index (bootstrap/p15-s23-stage2-module-map-reference-index caller syntax definition)
             sites (bootstrap/p15-s23-stage2-module-call-sites definition)
             original (filterv #(= 'leaf/identity (:symbol %)) (get-in caller [:request :references]))
-            by-key (zipmap (map first actual) original)
-            slots (zipmap (map first seed) (range))
+            by-key (zipmap keys original)
+            slots (zipmap keys (range))
             expected (into {} (map (fn [key] [[0 2 (inc (* 2 (get slots key)))] (get by-key key)])) keys)]
         (is (= expected index))
         (is (= (mapv #(vector 0 2 (inc (* 2 (get slots %)))) keys) (mapv :path sites)))
@@ -119,8 +142,9 @@
 (deftest stage2-module-map-wrapped-arity-diagnostic-development-kernel
   ;; Supplied bindings/callee DATA with conditional origin join, NOT C5 proof.
   ;; Use the original reference producer and original route/arity forwarder.
-  (let [body '{:z (leaf/identity (do (println "never") :first) :extra)
-               :a (leaf/identity :later :extra :extra)}
+  (let [body (ordered-map
+              '{:z (leaf/identity (do (println "never") :first) :extra)
+                :a (leaf/identity :later :extra :extra)} [:z :a])
         source (supplied-source body [:z :a]) [caller syntax] (reference-input source body)
         primary {:source "normalized-map.uform" :file :source-id :byte-start 9 :byte-end 999}
         syntax (assoc syntax :span {:primary primary :all [primary]})
@@ -128,6 +152,7 @@
         refs (:references request) imported (filterv #(= 'leaf/identity (:symbol %)) refs)
         import-binding {:binding-id :import :binding-class :import :semantic-span {:ordinary-module-artifact-id :leaf}}
         callee {:functions {'identity {:params '[value]}}}
+        expected-callee (assoc callee :p15-s23-stage2-binding-by-id {})
         caller (assoc caller :syntax [syntax] :request request :module-id :caller
                       :artifact {:binding-table {:bindings [{:binding-id :main :binding-class :namespace :name 'main :definition-syntax-id :root}
                                                             import-binding]}
@@ -138,7 +163,7 @@
                  (with-redefs [bootstrap/p15-s23-stage2-module-origin!
                                (fn [actual-caller actual-binding actual-callee]
                                  (when-not (and (identical? caller actual-caller) (= import-binding actual-binding)
-                                                (identical? callee actual-callee))
+                                                (= expected-callee actual-callee))
                                    (throw (ex-info "Unexpected normalized origin join" {:id :normalized-origin-mismatch})))
                                  (swap! visits inc) {:name 'identity})]
                    (reset! failure (diagnostic #(bootstrap/p15-s23-stage2-module-routes

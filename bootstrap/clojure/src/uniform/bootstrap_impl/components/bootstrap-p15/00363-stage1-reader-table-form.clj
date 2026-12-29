@@ -3,8 +3,9 @@
 (defn stage1-reader-table-form
   [source-path]
   (let [source-file (stage1-reader-owned-source-file source-path)
-        forms (mapv :form (read-source-form-records source-path
-                                                     (slurp source-file)))
+        forms (mapv :form
+                    (read-source-form-records-host-oracle
+                     source-path (slurp source-file)))
         table-form (first (filter #(and (seq? %)
                                         (= 'def (first %))
                                         (= 'stage1-reader-table (second %)))
@@ -36,7 +37,19 @@
 
 (defn stage1-reader-location
   [source-text line-starts idx]
-  (uniform.source-span/indexed-source-location #'utf8-byte-count source-text line-starts idx))
+  (let [index *ordered-ascii-locations*
+        lines (when index @(:lines index))]
+    (if (and lines (identical? source-text (:text index))
+             (identical? line-starts (first lines))
+             (int? idx) (<= 0 idx (count source-text))
+             (identical? standard-indexed-location source-span/indexed-source-location)
+             (identical? standard-byte-count utf8-byte-count)
+             (identical? standard-span-byte-count source-span/utf8-byte-count))
+      (let [found (java.util.Arrays/binarySearch ^ints (second lines) (int idx))
+            line (if (neg? found) (- -2 found) found)]
+        {:line (inc line) :column (inc (- idx (line-starts line)))
+         :column-unit :unicode-scalar :char idx :byte idx})
+      (uniform.source-span/indexed-source-location #'utf8-byte-count source-text line-starts idx))))
 
 (defn stage1-reader-span
   [source-path source-text line-starts start end]

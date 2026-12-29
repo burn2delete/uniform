@@ -27,7 +27,7 @@
             :else (compile-stage0-expr module locals else)})
       let (let [[_ bindings & body] form]
             (compile-stage0-let module locals bindings body))
-      quote {:op :quote :value (second form)}
+      quote (quoted-datum/lower form)
       host-reflect (fail! "P4-HOST-REFLECTION"
                           "host reflection is not implemented in stage0"
                           {:source-span {:source (:source-path module)}
@@ -100,7 +100,7 @@
                        (map stage0-instruction-summary
                             (remove nil? children))))))
 
-(defn stage0-compiled-core-plan
+(defn- produce-stage0-compiled-core-plan
   [source-path source-text module]
   (let [function-table (stage0-function-table module)
         module (assoc module :function-table function-table)
@@ -119,6 +119,7 @@
         _ (validate-stage0-compiled-package! module)
         _ (validate-stage0-compiled-tooling! module)
         _ (validate-stage0-compiled-conformance! module)
+        _ (ordered-admission/check! module stage0-builtin-functions)
         functions (into (sorted-map)
                         (map (fn [[name definition]]
                                [name (compile-stage0-function
@@ -171,8 +172,15 @@
                                                 #{})
                                     :capabilities (:capabilities module)}
                    :diagnostics []}]
-    (assoc plan-base
-           :plan-id (str "sha256:" (sha256-hex (pr-str plan-base))))))
+    plan-base))
+
+(defn with-stage0-plan-cache [f]
+  (collection-order/with-stage0-plan-cache f))
+
+(defn stage0-compiled-core-plan [source-path source-text module]
+  (collection-order/compile-plan
+   source-path source-text module
+   #(produce-stage0-compiled-core-plan source-path source-text module)))
 
 (defn execute-stage0-instructions
   [plan env instructions]
@@ -186,6 +194,7 @@
   (case (:op instruction)
     :literal (:value instruction)
     :quote (:value instruction)
+    :quoted-datum (collection-order/constant! (:datum-node-id instruction))
     :local (if (contains? env (:name instruction))
              (get env (:name instruction))
              (fail! "L2-UNKNOWN-SYMBOL"
@@ -193,15 +202,9 @@
                     {:source-span {:source (get-in plan [:source :path])}
                      :symbol (:name instruction)
                      :remediation "Regenerate the compiled plan from a valid stage0 source module."}))
-    :vector-literal (mapv #(execute-stage0-instruction plan env %)
-                          (:items instruction))
-    :set-literal (set (map #(execute-stage0-instruction plan env %)
-                           (:items instruction)))
-    :map-literal (into {}
-                       (map (fn [{:keys [key value]}]
-                              [(execute-stage0-instruction plan env key)
-                               (execute-stage0-instruction plan env value)]))
-                       (:entries instruction))
+    (:vector-literal :set-literal :map-literal)
+    (collection-order/execute-literal
+     plan instruction #(execute-stage0-instruction plan env %))
     :println (let [module (:module plan)
                    args (mapv #(execute-stage0-instruction plan env %)
                               (:args instruction))]

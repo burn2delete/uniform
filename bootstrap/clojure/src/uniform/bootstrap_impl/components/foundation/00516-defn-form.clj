@@ -23,9 +23,7 @@
 (def stage0-special-forms
   '#{println do if let quote host-reflect})
 
-(def stage0-builtin-functions
-  '#{+ - * / = < > <= >= str pr-str hash-map vector list conj assoc get
-     first second rest count build-read-declared-input})
+(def stage0-builtin-functions collection-order/builtins)
 
 (def stage0-build-read-builtin-contract
   {:function 'build-read-declared-input :arity 1 :arguments [:string] :result :string

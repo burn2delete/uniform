@@ -133,7 +133,8 @@
 
 (defn- p15-s23-h6-fresh-source-form-records! [path text]
   (let [_ (p15-s23-h6-seed-text-preflight! text)
-        records (binding [*authenticated-source-form-records* nil *read-eval* false
+        records (binding [*h6-seed-data-input* [path text]
+                          *authenticated-source-form-records* nil *read-eval* false
                           *data-readers* {} *default-data-reader-fn* nil]
                   (read-source-form-records path text))
         forms (mapv :form records)]

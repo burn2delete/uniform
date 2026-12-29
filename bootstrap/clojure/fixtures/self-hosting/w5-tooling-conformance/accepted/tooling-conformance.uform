@@ -52,7 +52,7 @@
    :source-id :tooling-source-v1
    :profile :meta
    :target :jvm
-   :extension-policy [".qst" ".uform"]
+   :extension-policy [".uform"]
    :source-kind source-kind
    :source-content-status :pending
    :hash-final? false

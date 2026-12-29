@@ -56,6 +56,30 @@
                         :span-var :canonical-hash-var :decode-atom-var :fail-var
                         :read-tagged-var :form-kind-var]
      :metadata-target-class 'clojure.lang.IObj :test-owner 'uniform.reader.forms-test}
+    'ordered-occurrences
+    {:arglists '([form]) :returns :ordered-source-occurrences-or-nil
+     :contract-boundary :lossless-order-sidecar-for-reader-compatibility-values
+     :admission :none :authenticates-inputs? false :opens-source? false
+     :returns-duplicates? true :field-order :source-occurrence-order
+     :test-owner 'uniform.reader.forms-test}
+    'strip-reader-internal-metadata
+    {:arglists '([value]) :returns :value-with-reader-internal-metadata-removed
+     :contract-boundary :post-syntax-use-authenticated-carrier-cleanup
+     :removed-metadata-keys [:uniform.reader/form-id
+                             :uniform.reader/ordered-occurrences]
+     :preserves-ordinary-metadata? true
+     :admission :none :authenticates-inputs? false :opens-source? false
+     :test-owner 'uniform.reader.forms-test}
+    'rehydrate-ordered-form-tree
+    {:arglists '([form-tree form-id]) :returns :occurrence-complete-host-form
+     :contract-boundary :stage0-only-rehydration-from-flat-c2-form-tree
+     :admission :none :authenticates-inputs? false :opens-source? false
+     :test-owner 'uniform.reader.forms-test}
+    'with-stage0-host-numeric-literals
+    {:arglists '([thunk]) :returns :thunk-result
+     :contract-boundary :stage0-scoped-host-numeric-literal-compatibility
+     :admission :none :authenticates-inputs? false :opens-source? false
+     :test-owner 'uniform.reader.forms-test}
     'tokenize-compatibility-source
     {:arglists '([source-path source-text table reader-options operations])
      :contract-boundary :hosted-compatibility-source-tokenization
@@ -198,6 +222,242 @@
    :canonical-c2-reader? false
    :authenticated-reader? false
    :self-hosted? false})
+
+;; This reserved metadata field is an internal source-order sidecar. Source
+;; metadata readers remove it, and an input metadata map cannot replace it.
+(def ^:private ordered-occurrences-key ::ordered-occurrences)
+(def ^:private form-id-key ::form-id)
+(def ^:private reader-internal-metadata-keys
+  ;; Expansion assigns the reader edge a fresh identity when syntax is copied.
+  #{ordered-occurrences-key form-id-key :uniform.macro-expansion/node-id})
+(def ^:dynamic ^:private *stage0-host-numeric-literals?* false)
+
+(defn with-stage0-host-numeric-literals
+  "Run a Stage0 compatibility callback with historical numeric suffixes enabled.
+
+  Canonical C2 reader calls retain the default narrower lexical policy."
+  [thunk]
+  (binding [*stage0-host-numeric-literals?* true]
+    (thunk)))
+
+(defn ordered-occurrences
+  "Return the ordered child-occurrence sidecar for a parsed collection form.
+
+  The compatibility Map or Set value may have coalesced equal children. This
+  sidecar does not. C2 edge :value fields are immediate projections with
+  nested sidecars detached, so artifact encoding stays polynomial. Resolve
+  deeper syntax by child-form-id through the flat form tree. Stage0 forms are
+  explicitly rehydrated and have complete values."
+  [form]
+  (let [occurrences (get (meta form) ordered-occurrences-key)]
+    (when (vector? occurrences) occurrences)))
+
+(defn- compatibility-form-attach-occurrences
+  [value form-id occurrences]
+  (if (instance? clojure.lang.IObj value)
+    (with-meta value (assoc (or (meta value) {})
+                            form-id-key form-id
+                            ordered-occurrences-key occurrences))
+    value))
+
+(defn- compatibility-form-edge-role
+  [collection-kind ordinal]
+  (case collection-kind
+    :list (if (zero? ordinal) :operator :operand)
+    :vector :vector-item
+    :set :set-item
+    :map (if (even? ordinal) :map-key :map-value)
+    :metadata-wrapper (if (zero? ordinal) :metadata :target)
+    :abbreviation :operand
+    :operand))
+
+(declare compatibility-form-detach-occurrence-metadata)
+
+(defn- compatibility-form-generated-abbreviation-occurrences
+  [parent-form-id abbrev token-span child-id child-value child-span child-origin]
+  (let [operator (case abbrev
+                   :quote 'quote
+                   :syntax-quote 'syntax-quote
+                   :unquote 'unquote
+                   :splice-unquote 'splice-unquote
+                   :deref 'deref)
+        origin {:kind :generated
+                :producer :reader-abbreviation
+                :reason abbrev
+                :from token-span}]
+    [{:occurrence-id [parent-form-id 0]
+      :ordinal 0
+      :form-id [parent-form-id :generated-operator]
+      :child-form-id [parent-form-id :generated-operator]
+      :role :operator
+      :value operator
+      :span token-span
+      :origin origin}
+     {:occurrence-id [parent-form-id 1]
+      :ordinal 1
+      :form-id child-id
+      :child-form-id child-id
+      :role :operand
+      :value (compatibility-form-detach-occurrence-metadata child-value)
+      :span child-span
+      :origin child-origin}]))
+
+(defn- compatibility-form-detach-occurrence-metadata
+  [value]
+  (letfn [(detach [x]
+            (let [m (when (instance? clojure.lang.IObj x) (meta x))
+                  clean-meta (when m (dissoc m ordered-occurrences-key))
+                  result
+                  (cond
+                    (map? x) (into (empty x) (map (fn [[k v]] [(detach k) (detach v)]) x))
+                    (set? x) (into (empty x) (map detach x))
+                    (vector? x) (mapv detach x)
+                    (seq? x) (apply list (map detach x))
+                    :else x)]
+              (if (and clean-meta (instance? clojure.lang.IObj result))
+                (with-meta result clean-meta)
+                result)))]
+    (detach value)))
+
+(defn- compatibility-form-ordered-occurrences
+  [{:keys [nodes]} parent-form-id collection-kind child-ids values]
+  (mapv
+   (fn [ordinal child-id value]
+     (let [child-node (get @nodes child-id)]
+       (cond-> {:occurrence-id [parent-form-id ordinal]
+                :ordinal ordinal
+                :form-id child-id
+                :child-form-id child-id
+                :role (compatibility-form-edge-role collection-kind ordinal)
+                :value (compatibility-form-detach-occurrence-metadata value)
+                :span (:span child-node)
+                :token-id (or (:open-token child-node) (:token-id child-node))
+                :raw (:raw child-node)
+                :origin (:origin child-node)}
+         (= :map collection-kind)
+         (assoc :pair-ordinal (quot ordinal 2)))))
+   (range) child-ids values))
+
+(defn- compatibility-form-stage0-numeric-value
+  [{:keys [kind raw value]}]
+  (if (and (contains? #{:integer :ratio :decimal} kind) (string? raw))
+    (try
+      ;; C2 keeps mathematical integers as BigInt. Stage0 historically saw the
+      ;; host reader representation, so re-read only this token with eval off.
+      (binding [*read-eval* false]
+        (read-string raw))
+      (catch Exception _ value))
+    value))
+
+(defn rehydrate-ordered-form-tree
+  "Rebuild one complete source form from a flat C2 form tree.
+
+  C2 occurrence edges store immediate child projections so artifact encoding
+  remains polynomial. Stage0 evaluation needs nested collection sidecars, so
+  this explicit boundary resolves child-form-id values against the flat tree
+  and returns an occurrence-complete form. A caller reading several roots can
+  pass its source-local form-id index. No process-global registry is used."
+  [form-tree root-form-id]
+  (let [nodes (if (map? form-tree) form-tree
+                  (into {} (map (juxt :form-id identity)) form-tree))
+        cache (atom {})]
+    (letfn [(node-value [form-id]
+              (if (contains? @cache form-id)
+                (get @cache form-id)
+                (let [node (get nodes form-id)]
+                  (when-not (and node (= form-id (:form-id node)))
+                    (throw (ex-info "reader form tree has a missing child"
+                                    {:form-id form-id})))
+                  (let [children (mapv node-value (:children node))
+                        kind (:kind node)
+                        value
+                        (case kind
+                          :list (apply list children)
+                          :vector (vec children)
+                          :map (apply hash-map children)
+                          :set (set children)
+                          :abbreviation
+                          (let [edges (:expanded-occurrences node)
+                                values (mapv (fn [edge]
+                                               (let [child-id (:child-form-id edge)]
+                                                 (if (contains? nodes child-id)
+                                                   (node-value child-id)
+                                                   (:value edge))))
+                                             edges)]
+                            (apply list values))
+                          :metadata-wrapper
+                          (let [target (last children)]
+                            (if (instance? clojure.lang.IObj target)
+                              (with-meta target (merge (meta target)
+                                                       (:metadata node)))
+                              target))
+                          (compatibility-form-stage0-numeric-value node))
+                        value
+                        (if (and (contains? #{:list :vector :map :set :abbreviation} kind)
+                                 (instance? clojure.lang.IObj value))
+                          (let [edges (if (= kind :abbreviation)
+                                        (:expanded-occurrences node)
+                                        (:ordered-occurrences node))
+                                full-edges
+                                (mapv (fn [edge]
+                                        (let [child-id (:child-form-id edge)]
+                                          (if (contains? nodes child-id)
+                                            (assoc edge :value (node-value child-id))
+                                            edge)))
+                                      edges)]
+                            (with-meta value
+                              (assoc (or (meta value) {})
+                                     form-id-key form-id
+                                     ordered-occurrences-key full-edges)))
+                          value)]
+                    (swap! cache assoc form-id value)
+                    value))))]
+      (node-value root-form-id))))
+
+(defn strip-reader-internal-metadata
+  "Remove only reader occurrence metadata and the corresponding expanded node ID.
+
+  Call this after consumers have finished using reader sidecars and before
+  placing values in an authenticated carrier that does not admit host metadata.
+  Ordinary metadata is retained, including metadata on nested forms. Collection
+  values and their iteration behavior are otherwise preserved."
+  [value]
+  (letfn [(strip [x]
+            (let [cleaned
+                  (cond
+                    (map? x)
+                    (into (empty x)
+                          (map (fn [[k v]] [(strip k) (strip v)])) x)
+
+                    (set? x) (into (empty x) (map strip) x)
+                    (vector? x) (mapv strip x)
+                    (seq? x) (apply list (map strip x))
+                    :else x)
+                  metadata (when (instance? clojure.lang.IObj x) (meta x))
+                  cleaned-metadata
+                  (when metadata
+                    (into (empty metadata)
+                          (comp
+                           (remove (fn [[key _]]
+                                     (contains? reader-internal-metadata-keys key)))
+                           (map (fn [[key item]] [(strip key) (strip item)])))
+                          metadata))
+                  cleaned-metadata
+                  (when (or (seq cleaned-metadata)
+                            (empty? metadata))
+                    cleaned-metadata)]
+              ;; empty and the symbol branch can retain the original metadata.
+              ;; Clear reader-only metadata by explicitly passing nil.
+              (if (and metadata
+                       (instance? clojure.lang.IObj cleaned))
+                (with-meta cleaned cleaned-metadata)
+                cleaned)))]
+    (strip value)))
+
+(alter-meta! #'ordered-occurrences assoc :uniform/namespace-contract namespace-contract)
+(alter-meta! #'rehydrate-ordered-form-tree assoc :uniform/namespace-contract namespace-contract)
+(alter-meta! #'strip-reader-internal-metadata assoc :uniform/namespace-contract namespace-contract)
+(alter-meta! #'with-stage0-host-numeric-literals assoc :uniform/namespace-contract namespace-contract)
 
 (defn read-source-artifact
   "Assemble the existing stage0 artifact using explicit owning operations.
@@ -1004,46 +1264,13 @@
      source-path (:kind token) (:lexeme token) (:span token)
      (token-id token))))
 
-(defn- compatibility-form-literal-set-key?
-  [{:keys [nodes] :as context} node]
-  (or (contains? #{:nil :boolean :integer :ratio :decimal
-                   :string :character :symbol :keyword
-                   :tagged-literal}
-                 (:kind node))
-      (and (contains? #{:list :vector :map :set
-                        :abbreviation :metadata-wrapper}
-                      (:kind node))
-           (every? #(compatibility-form-literal-set-key?
-                     context (@nodes %))
-                   (:children node)))))
-
 (defn- compatibility-form-set-value
-  [{:keys [reader-operations source-path nodes] :as context} child-ids values]
-  (loop [pairs (map vector child-ids values)
-         seen {}]
-    (if-let [[child-id value] (first pairs)]
-      (let [node (@nodes child-id)]
-        (if (and (compatibility-form-literal-set-key? context node)
-                 (contains? seen value))
-          (let [first-id (seen value)
-                first-node (@nodes first-id)]
-            ((deref (:fail-var reader-operations))
-             "C2-SET" source-path value
-             {:source-span (:span node)
-              :token-id (:open-token node)
-              :form-id child-id
-              :raw (:raw node)
-              :related [{:role :first-literal
-                         :span (:span first-node)
-                         :artifact first-id}]
-              :facts {:duplicate-value (pr-str value)
-                      :first-form-id first-id
-                      :duplicate-form-id child-id}}))
-          (recur (rest pairs)
-                 (if (compatibility-form-literal-set-key? context node)
-                   (assoc seen value child-id)
-                   seen))))
-      (set values))))
+  [_ _ values]
+  ;; Duplicate checking requires the complete expanded tree and differs for
+  ;; executable collection expressions and inert quoted data. The host Set is
+  ;; only a compatibility projection. The occurrence sidecar retains every
+  ;; source child until the later static and quotation checks run.
+  (set values))
 
 (defn- compatibility-form-metadata-map
   [{:keys [reader-operations source-path]} value node]
@@ -1064,7 +1291,23 @@
 (defn- compatibility-form-attach-metadata
   [{:keys [reader-operations source-path]} metadata target target-node]
   (if (instance? clojure.lang.IObj target)
-    (with-meta target (merge (meta target) metadata))
+    (let [reserved-field
+          (first (filter #(contains? metadata %)
+                         [ordered-occurrences-key form-id-key
+                          :uniform.macro-expansion/node-id
+                          :uniform.macro-expansion/ordered-occurrence-stream
+                          :uniform.macro-expansion/expansion-records
+                          :uniform.macro-expansion/argument-occurrences]))]
+      (when reserved-field
+        ((deref (:fail-var reader-operations))
+         "C2-METADATA" source-path target
+         {:source-span (:span target-node)
+          :token-id (:open-token target-node)
+          :form-id (:form-id target-node)
+          :raw (:raw target-node)
+          :facts {:metadata-kind :reserved-reader-field
+                  :reserved-field reserved-field}}))
+      (with-meta target (merge (meta target) metadata)))
     ((deref (:fail-var reader-operations))
      "C2-METADATA" source-path target
      {:source-span (:span target-node)
@@ -1104,7 +1347,7 @@
                  (= close-token (:lexeme token)))
             (let [span (compatibility-form-combined-span
                         context open-token token)
-                  value (case collection-kind
+                  raw-value (case collection-kind
                           :list (apply list values)
                           :vector (vec values)
                           :set (compatibility-form-set-value
@@ -1120,6 +1363,11 @@
                                      :raw (:raw token)
                                      :facts {:entry-count (count values)}}))
                                  (apply hash-map values)))
+                  ordered-occurrences
+                  (compatibility-form-ordered-occurrences
+                   context form-id collection-kind child-ids values)
+                  value (compatibility-form-attach-occurrences
+                         raw-value form-id ordered-occurrences)
                   node {:form-id form-id
                         :kind collection-kind
                         :collection-kind collection-kind
@@ -1128,6 +1376,7 @@
                         :close-token
                         (token-id token)
                         :children child-ids
+                        :ordered-occurrences ordered-occurrences
                         :span span
                         :metadata {}
                         :origin {:kind :source
@@ -1219,6 +1468,23 @@
           children (cond-> []
                      metadata-id (conj metadata-id)
                      true (conj child-id))
+          ordered-occurrences
+          (compatibility-form-ordered-occurrences
+           context form-id
+           (if metadata-id :metadata-wrapper :abbreviation)
+           children
+           (cond-> []
+             metadata-id (conj metadata-value)
+             true (conj child-value)))
+          expanded-occurrences
+          (when-not (= :metadata abbrev)
+            (compatibility-form-generated-abbreviation-occurrences
+             form-id abbrev (:span token) child-id child-value child-span
+             (:origin child-node)))
+          value (if expanded-occurrences
+                  (compatibility-form-attach-occurrences
+                   value form-id expanded-occurrences)
+                  value)
           node {:form-id form-id
                 :kind (if (= :metadata abbrev)
                         :metadata-wrapper
@@ -1227,6 +1493,8 @@
                 :open-token (token-id token)
                 :close-token (:close-token child-node)
                 :children children
+                :ordered-occurrences ordered-occurrences
+                :expanded-occurrences expanded-occurrences
                 :span span
                 :surface-span (:span token)
                 :metadata (or metadata {})
@@ -1284,6 +1552,9 @@
                 :open-token (token-id token)
                 :close-token (:close-token child-node)
                 :children [child-id]
+                :ordered-occurrences
+                (compatibility-form-ordered-occurrences
+                 context form-id :tagged-literal [child-id] [child-value])
                 :span span
                 :metadata {}
                 :origin {:kind :source :reader :stage1-token-parser}
@@ -1307,6 +1578,7 @@
               :close-token (token-id token)
               :token-id (token-id token)
               :children []
+              :ordered-occurrences []
               :span span
               :metadata {}
               :origin {:kind :source :reader :stage1-token-parser}
@@ -1428,20 +1700,23 @@
 
 (defn classify-compatibility-token
   [starts-with-var token]
-  (cond
-    (= token "nil") :nil
-    (= token "true") :boolean
-    (= token "false") :boolean
-    ((deref starts-with-var) token ":") :keyword
-    (re-matches #"[+-]?(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[0-9]+)" token)
-    :integer
-    (re-matches #"[+-]?[0-9]+/[0-9]+" token) :ratio
-    (re-matches #"[+-]?(?:(?:(?:[0-9]+\.[0-9]*)|(?:[0-9]*\.[0-9]+))(?:[eE][+-]?[0-9]+)?|(?:[0-9]+[eE][+-]?[0-9]+))"
-                token)
-    :decimal
-    (re-find #"^[+-]?[0-9]" token) :malformed-number
-    :else :symbol))
-
+  (let [host-suffix? *stage0-host-numeric-literals?*]
+    (cond
+      (= token "nil") :nil
+      (= token "true") :boolean
+      (= token "false") :boolean
+      ((deref starts-with-var) token ":") :keyword
+      (or (re-matches #"[+-]?(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|[0-9]+)" token)
+          (and host-suffix? (re-matches #"[+-]?[0-9]+N" token)))
+      :integer
+      (re-matches #"[+-]?[0-9]+/[0-9]+" token) :ratio
+      (or
+       (re-matches #"[+-]?(?:(?:(?:[0-9]+\.[0-9]*)|(?:[0-9]*\.[0-9]+))(?:[eE][+-]?[0-9]+)?|(?:[0-9]+[eE][+-]?[0-9]+))" token)
+       (and host-suffix?
+            (re-matches #"[+-]?(?:(?:[0-9]+(?:\.[0-9]*)?|(?:[0-9]*\.[0-9]+))(?:[eE][+-]?[0-9]+)?)M" token)))
+      :decimal
+      (re-find #"^[+-]?[0-9]" token) :malformed-number
+      :else :symbol)))
 
 (defn reject-compatibility-numeric!
   [fail-var source-path raw span token-id cause]
@@ -1463,9 +1738,13 @@
       :boolean (= "true" raw)
       :keyword (keyword (subs raw 1))
       :integer
-      (let [negative? ((deref starts-with-var) raw "-")
-            positive? ((deref starts-with-var) raw "+")
-            unsigned (if (or negative? positive?) (subs raw 1) raw)
+      (let [numeric-raw (if (and *stage0-host-numeric-literals?*
+                                 (.endsWith ^String raw "N"))
+                          (subs raw 0 (dec (count raw)))
+                          raw)
+            negative? ((deref starts-with-var) numeric-raw "-")
+            positive? ((deref starts-with-var) numeric-raw "+")
+            unsigned (if (or negative? positive?) (subs numeric-raw 1) numeric-raw)
             [radix digits] (cond
                              (re-find #"^0[xX]" unsigned)
                              [16 (subs unsigned 2)]
@@ -1489,7 +1768,10 @@
            :semantic-validation :deferred
            :reason :zero-denominator}
           (/ numerator denominator)))
-      :decimal (Double/parseDouble raw)
+      :decimal (if (and *stage0-host-numeric-literals?*
+                        (.endsWith ^String raw "M"))
+                 (bigdec (subs raw 0 (dec (count raw))))
+                 (Double/parseDouble raw))
       :malformed-number
       ((deref malformed-numeric-var)
        source-path raw span token-id

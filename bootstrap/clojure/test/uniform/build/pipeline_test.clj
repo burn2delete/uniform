@@ -2,6 +2,7 @@
   (:require [clojure.java.io :as io]
             [clojure.test :refer [deftest is]]
             [uniform.bootstrap :as b]
+            [uniform.bootstrap.collection-order :as collection-order]
             [uniform.build :as build]))
 
 (defn- failure [operation]
@@ -79,7 +80,8 @@
     (let [relative (str "bootstrap/clojure/fixtures/build/accepted/metadata-checks" extension)
           plan (compile-fixture relative)]
       (is (= :uniform/stage0-hosted-core-compiled-plan (:kind plan)))
-      (is (= (:plan-id plan) (str "sha256:" (b/sha256-hex (pr-str (dissoc plan :plan-id))))))
+      (is (= 2 (:schema-version plan)))
+      (is (= (:plan-id plan) (collection-order/plan-id plan)))
       (is (= (get-in plan [:source :sha256]) (str "sha256:" (b/sha256-hex (slurp relative)))))
       (is (= (.getCanonicalPath (io/file relative)) (get-in plan [:source :path])))
       (is (= "build-metadata\n" (b/execute-stage0-compiled-plan plan))))

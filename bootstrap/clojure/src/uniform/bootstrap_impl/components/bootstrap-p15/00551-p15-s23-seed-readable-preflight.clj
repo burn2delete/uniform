@@ -60,7 +60,7 @@
                         (loop [cursor (seq value)
                                snapshot []]
                           (if (nil? cursor)
-                            (let [result (into #{} snapshot)]
+                            (let [result (into (quoted-datum/empty-snapshot value #{}) snapshot)]
                               (when-not (= (count result) (count snapshot))
                                 (p15-s23-seed-readable-printer-fail!
                                  source-path :snapshot-collision {}))
@@ -72,6 +72,18 @@
                                     (first cursor) (inc depth))))))
 
                         :map
+                        (if (= :map (quoted-datum/carrier-kind value))
+                          (let [result (reduce-kv
+                                        (fn [out k v]
+                                          (assoc out
+                                                 (snapshot-value! k (inc depth))
+                                                 (snapshot-value! v (inc depth))))
+                                        (quoted-datum/empty-snapshot value {})
+                                        value)]
+                            (when-not (= (count result) (count value))
+                              (p15-s23-seed-readable-printer-fail!
+                               source-path :snapshot-collision {}))
+                            result)
                         (loop [cursor (seq value)
                                snapshot []]
                           (if (nil? cursor)
@@ -93,7 +105,7 @@
                                      [(snapshot-value!
                                        (key entry) (inc depth))
                                       (snapshot-value!
-                                       (val entry) (inc depth))]))))))
+                                       (val entry) (inc depth))])))))))
                       (finally
                         (.remove active value)))))))]
       (let [snapshot-args

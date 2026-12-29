@@ -21,7 +21,7 @@
   (try (f) nil (catch clojure.lang.ExceptionInfo ex ex)))
 
 (deftest refusal-owner-is-captured-before-tagged-cause-message
-  (let [path "owner.qst" text "#uuid \"invalid\"" table (b/stage1-reader-table)
+  (let [path "owner.uform" text "#uuid \"invalid\"" table (b/stage1-reader-table)
         tokens (tokenize path text table false)
         cause (proxy [Exception] []
                 (getMessage []
@@ -58,7 +58,7 @@
         (is (= #{:records :form-tree :root-form-ids :parsed-values} (set (keys result))))
         (is (= (:root-form-ids result) (mapv :form-id (:records result))))
         (is (= (:parsed-values result) (mapv :form (:records result))))
-        (is (= {:doc "metadata survives reading"} (meta (second (:parsed-values result)))))
+        (is (= {:doc "metadata survives reading"} (b/source-metadata (second (:parsed-values result)))))
         (is (= (count (:form-tree result)) (count by-id)))
         (doseq [{:keys [form-id children parent-form-id raw span origin] :as node} (:form-tree result)]
           (is (= path (:source span)))
@@ -71,7 +71,7 @@
           (when parent-form-id (is (some #{form-id} (:children (by-id parent-form-id))))))))))
 
 (deftest metadata-generated-origins-tagged-values-and-deferral-survive
-  (let [path "forms.qst" table (b/stage1-reader-table)
+  (let [path "forms.uform" table (b/stage1-reader-table)
         flags {:doc "kept" :ai/human-review true :unsafe-island true :runtime-checked true}
         text (str "^{:doc \"kept\" :ai/human-review true :unsafe-island true :runtime-checked true} "
                   "(def v {:ratio 1/0}) '(x) `(a ~x ~@xs) @v "
@@ -79,7 +79,7 @@
         result (parse path text table (tokenize path text table true))
         tree (:form-tree result) generated (filter :generated-origin tree)]
     (is (= 6 (count (:parsed-values result))))
-    (is (= flags (meta (first (:parsed-values result)))))
+    (is (= flags (b/source-metadata (first (:parsed-values result)))))
     (is (= flags (:metadata (first tree))))
     (is (= #{:metadata :quote :syntax-quote :unquote :splice-unquote :deref}
            (set (map :abbrev generated))))
@@ -91,20 +91,176 @@
     (is (instance? java.util.UUID (nth (:parsed-values result) 4)))
     (is (instance? java.util.Date (nth (:parsed-values result) 5)))))
 
-(deftest recursive-composite-set-keys-build-or-produce-the-required-duplicate-refusal
-  (let [table (b/stage1-reader-table) path "sets.uform"]
-    (doseq [text ["#{[1] [2]}" "#{{:a [1]} {:a [2]}}" "#{'x 'y}"]]
-      (let [result (parse path text table (tokenize path text table true))]
-        (is (= 2 (count (first (:parsed-values result)))))
-        (is (set? (first (:parsed-values result))))))
-    (doseq [text ["#{[1] [1]}" "#{{:a [1]} {:a [1]}}" "#{'x 'x}" "#{^:a x ^:a x}" "#{@x @x}"]]
-      (let [failure (ex-data (rejection #(parse path text table (tokenize path text table true))))]
-        (is (= "C2-SET" (:id failure)))
-        (is (= path (get-in failure [:source-span :source])))
-        (is (= :first-literal (get-in failure [:related 0 :role])))
-        (is (= path (get-in failure [:related 0 :span :source])))
-        (is (keyword? (:form-id failure)))
-        (is (not= (:form-id failure) (get-in failure [:related 0 :artifact])))))))
+(deftest collection-occurrences-preserve-source-order-and-duplicates
+  (let [table (b/stage1-reader-table)
+        path "occurrences.uform"
+        text "{:k 1 :k 2} #{[:a] [:a]} [1 2] (f 1 2)"
+        result (parse path text table (tokenize path text table true))
+        [map-form set-form vector-form list-form] (:parsed-values result)
+        map-edges (reader/ordered-occurrences map-form)
+        set-edges (reader/ordered-occurrences set-form)]
+    (is (= [:map-key :map-value :map-key :map-value] (mapv :role map-edges)))
+    (is (= [0 0 1 1] (mapv :pair-ordinal map-edges)))
+    (is (= [:k 1 :k 2] (mapv :value map-edges)))
+    (is (= 4 (count map-edges)))
+    (is (= 2 (count set-edges)))
+    (is (= [:set-item :set-item] (mapv :role set-edges)))
+    (is (= 1 (count set-form)))
+    (is (= 2 (count (reader/ordered-occurrences vector-form))))
+    (is (= [:operator :operand :operand]
+           (mapv :role (reader/ordered-occurrences list-form))))
+    (doseq [edge (concat map-edges set-edges)]
+      (is (some? (:child-form-id edge)))
+      (is (= path (get-in edge [:span :source])))
+      (is (keyword? (first (:occurrence-id edge))))
+      (is (= (:ordinal edge) (second (:occurrence-id edge)))))))
+
+(deftest reader-sidecar-metadata-is-hidden-and-cannot-be-forged
+  (let [table (b/stage1-reader-table)
+        path "reserved-reader-metadata.uform"
+        result (parse path "^{:doc \"kept\"} [1]" table
+                      (tokenize path "^{:doc \"kept\"} [1]" table true))
+        form (first (:parsed-values result))]
+    (is (= {:doc "kept"} (b/source-metadata form)))
+    (doseq [field [:uniform.reader/form-id :uniform.reader/ordered-occurrences
+                   :uniform.macro-expansion/node-id
+                   :uniform.macro-expansion/ordered-occurrence-stream
+                   :uniform.macro-expansion/expansion-records
+                   :uniform.macro-expansion/argument-occurrences]]
+      (let [text (str "^{" field " :forged} [1]")
+            failure (ex-data (rejection #(parse path text table
+                                              (tokenize path text table true))))]
+        (is (= "C2-METADATA" (:id failure)))
+        (is (= field (get-in failure [:facts :reserved-field])))))))
+
+(deftest rehydrated-form-tree-restores-nested-occurrence-values
+  (let [table (b/stage1-reader-table)
+        path "nested-occurrences.uform"
+        result (parse path "{[:key] #{:x :x}}" table
+                      (tokenize path "{[:key] #{:x :x}}" table true))
+        root-id (first (:root-form-ids result))
+        form (reader/rehydrate-ordered-form-tree (:form-tree result) root-id)
+        nested-set (:value (second (reader/ordered-occurrences form)))]
+    (is (= [:map-key :map-value] (mapv :role (reader/ordered-occurrences form))))
+    (is (set? nested-set))
+    (is (= 1 (count nested-set)))
+    (is (= [:x :x] (mapv :value (reader/ordered-occurrences nested-set))))
+    (is (= root-id (:uniform.reader/form-id (meta form))))))
+
+(deftest authenticated-carrier-cleanup-removes-only-reader-metadata
+  (let [child (with-meta [:child]
+                {:doc "child docs"
+                 :uniform.reader/form-id :reader-child
+                 :uniform.reader/ordered-occurrences [{:value :internal}]
+                 :user/payload (with-meta #{:nested}
+                                 {:uniform.reader/form-id :nested-id
+                                  :note "keep nested user metadata"})})
+        source (with-meta {:entry child}
+                 {:doc "root docs"
+                  :uniform.reader/form-id :reader-root
+                  :uniform.reader/ordered-occurrences [{:value child}]
+                  :user/review :preserve})
+        cleaned (reader/strip-reader-internal-metadata source)
+        cleaned-child (:entry cleaned)
+        reader-only (with-meta [0]
+                      {:uniform.reader/form-id :reader-only
+                       :uniform.reader/ordered-occurrences []})
+        cleaned-reader-only (reader/strip-reader-internal-metadata reader-only)
+        ordinary-metadata (with-meta [1] {:doc "ordinary metadata"})
+        cleaned-ordinary (reader/strip-reader-internal-metadata ordinary-metadata)]
+    (is (= {:doc "root docs" :user/review :preserve} (meta cleaned)))
+    (is (= {:doc "child docs"
+            :user/payload (with-meta #{:nested}
+                            {:note "keep nested user metadata"})}
+           (meta cleaned-child)))
+    (is (= :preserve (:user/review (meta cleaned))))
+    (is (= [:child] cleaned-child))
+    (is (= #{:nested} (:user/payload (meta cleaned-child))))
+    (is (= {:note "keep nested user metadata"}
+           (meta (:user/payload (meta cleaned-child)))))
+    (is (nil? (reader/ordered-occurrences cleaned)))
+    (is (nil? (:uniform.reader/form-id (meta cleaned-child))))
+    (is (nil? (meta cleaned-reader-only)))
+    (doseq [form ['token {:literal :value} #{:literal} [] '(:literal)]]
+      (let [marked (with-meta form {:uniform.reader/form-id :internal
+                                    :uniform.macro-expansion/node-id :expanded})]
+        (is (nil? (meta (reader/strip-reader-internal-metadata marked)))))
+      (is (= {} (meta (reader/strip-reader-internal-metadata (with-meta form {}))))))
+    (is (= {:status :passed}
+           (b/p15-s23-trusted-carrier-validation cleaned-reader-only :default-only)))
+    (is (= {:doc "ordinary metadata"} (meta cleaned-ordinary)))
+    (is (= {:status :rejected :reason :carrier-metadata
+            :class "clojure.lang.PersistentVector"}
+           (select-keys
+            (b/p15-s23-trusted-carrier-validation cleaned-ordinary :default-only)
+            [:status :reason :class])))))
+
+(deftest empty-collections-and-quoted-nested-collections-retain-identities
+  (let [table (b/stage1-reader-table)
+        empty-result (parse "empty.uform" "{} #{} [] ()" table
+                            (tokenize "empty.uform" "{} #{} [] ()" table true))
+        empty-forms (:parsed-values empty-result)
+        quote-text "'{:k #{:x :x} :k2 1 :k2 2}"
+        quote-result (parse "quoted.uform" quote-text table
+                            (tokenize "quoted.uform" quote-text table true))
+        quoted (reader/rehydrate-ordered-form-tree
+                (:form-tree quote-result) (first (:root-form-ids quote-result)))
+        quoted-map (second quoted)
+        nested-set (:value (second (reader/ordered-occurrences quoted-map)))]
+    (doseq [form empty-forms]
+      (is (keyword? (:uniform.reader/form-id (meta form))))
+      (is (= [] (reader/ordered-occurrences form))))
+    (is (= 'quote (first quoted)))
+    (is (= 6 (count (reader/ordered-occurrences quoted-map))))
+    (is (= 2 (count (reader/ordered-occurrences nested-set))))))
+
+(deftest stage0-source-reader-preserves-duplicate-collection-occurrences
+  (let [path "stage0-occurrences.uform"
+        records (b/read-source-form-records path "{:k 1 :k 2} #{:x :x}")
+        map-form (:form (first records))
+        set-form (:form (second records))]
+    (is (= 4 (count (reader/ordered-occurrences map-form))))
+    (is (= 2 (count (reader/ordered-occurrences set-form))))
+    (is (= 2 (get map-form :k)))
+    (is (= 1 (count set-form)))
+    (is (= :map-key (-> map-form reader/ordered-occurrences first :role)))
+    (is (= :set-item (-> set-form reader/ordered-occurrences first :role)))
+    (is (keyword? (:uniform.reader/form-id (meta map-form))))))
+
+(deftest stage0-numeric-representation-remains-host-compatible
+  (let [path "stage0-numeric-compat.uform"
+        text (str "9223372036854775807 -9223372036854775808 "
+                  "9223372036854775808 9223372036854775807N "
+                  "1.25M 1.25 1/2 1/0")
+        read-values #(mapv :form (b/read-source-form-records path text))
+        cold (read-values)
+        warm (read-values)]
+    (is (= cold warm))
+    (is (instance? Long (nth cold 0)))
+    (is (instance? Long (nth cold 1)))
+    (is (instance? clojure.lang.BigInt (nth cold 2)))
+    (is (instance? clojure.lang.BigInt (nth cold 3)))
+    (is (= 1.25M (nth cold 4)))
+    (is (instance? java.math.BigDecimal (nth cold 4)))
+    (is (instance? Double (nth cold 5)))
+    (is (ratio? (nth cold 6)))
+    (is (= :deferred (get-in (nth cold 7) [:semantic-validation]))))
+  (let [table (b/stage1-reader-table)]
+    (doseq [text ["9223372036854775807N" "1.25M"]]
+      (let [failure (ex-data (rejection #(tokenize "strict-c2.uform" text table false)))]
+        (is (= "STAGE1READER007" (:id failure)))))))
+
+(deftest frozen-stage1-table-uses-the-explicit-host-oracle-boundary
+  (let [host-calls (atom [])
+        original-host-reader b/read-source-form-records-host-oracle]
+    (with-redefs [b/read-source-form-records
+                  (fn [& _] (throw (AssertionError. "public source callback is not an input here")))
+                  b/read-source-form-records-host-oracle
+                  (fn [path text]
+                    (swap! host-calls conj path)
+                    (original-host-reader path text))]
+      (is (map? (b/stage1-reader-table)))
+      (is (some #{b/stage1-reader-source-path} @host-calls)))))
 
 (deftest actual-form-errors-retain-the-owning-diagnostic-and-provenance
   (let [table (b/stage1-reader-table)]
@@ -123,7 +279,7 @@
         (is (keyword? (:token-id (ex-data direct))))))))
 
 (deftest existing-native-join-refusals-precede-form-construction
-  (let [path "join.qst" text "1 2" table (b/stage1-reader-table)
+  (let [path "join.uform" text "1 2" table (b/stage1-reader-table)
         tokens (tokenize path text table false)
         alterations [[:kind (assoc tokens :kind :wrong)] [:source-path (assoc tokens :source-path "wrong")]
                      [:source-id (assoc tokens :source-id "wrong")] [:reader-table-id (assoc tokens :reader-table-id "wrong")]
@@ -167,7 +323,7 @@
              @events)))))
 
 (deftest token-index-is-delayed-on-empty-input-and-forced-once-per-product
-  (let [path "index.qst" table (b/stage1-reader-table) index (var-get #'b/stage1-reader-token-index)
+  (let [path "index.uform" table (b/stage1-reader-table) index (var-get #'b/stage1-reader-token-index)
         empty-tokens (tokenize path "" table true) tokens (tokenize path "1 2" table true) calls (atom 0)]
     (with-redefs [b/stage1-reader-token-index (fn [ts] (swap! calls inc) (index ts))]
       (is (= [] (:parsed-values (parse path "" table empty-tokens))))
@@ -195,7 +351,7 @@
              @calls)))))
 
 (deftest owner-exception-identity-and-tagged-decoder-containment-stay-intact
-  (let [path "owners.qst" table (b/stage1-reader-table) sentinel (ex-info "owner sentinel" {:owner :forms})
+  (let [path "owners.uform" table (b/stage1-reader-table) sentinel (ex-info "owner sentinel" {:owner :forms})
         list-tokens (tokenize path "(1)" table false)
         atom-tokens (update-in (tokenize path "1" table false) [:tokens 0] dissoc :decoded)
         tag-tokens (tokenize path "#uuid \"invalid\"" table false)]
@@ -212,7 +368,7 @@
         (is (= "owner sentinel" (:cause-message (ex-data failure))))))))
 
 (deftest native-joins-do-not-authenticate-token-semantics-or-discover-inputs
-  (let [path "supplied.qst" text "1" table (b/stage1-reader-table)
+  (let [path "supplied.uform" text "1" table (b/stage1-reader-table)
         tokens (assoc-in (tokenize path text table false) [:tokens 0 :decoded] 'forged)
         ports (assoc (operations) :nodes (atom {:forged true}) :read-form (fn [& _] (throw (AssertionError. "Not an owner port"))))
         unexpected (fn [& _] (throw (AssertionError. "No source discovery")))]
@@ -226,3 +382,22 @@
 (deftest compatibility-form-facade-retains-its-public-arity
   (is (= '([source-path source-text table token-stream])
          (:arglists (meta #'b/stage1-reader-products-from-token-stream)))))
+
+(deftest ordered-location-index-is-scoped-and-observationally-identical
+  (let [path "ordered-locations.uform"
+        calls (atom [])
+        measure b/utf8-byte-count]
+    (doseq [text ["; title\r\n{:a 0 :b 1}\r[:x :y]\n#{:z}"
+                  "\n\n    [1\t2]\n\n"
+                  "; 𝄞\r\n{:a \"é\" :b \"😀\"}\r[:x]\n"]]
+      (let [normal (b/read-source-form-records path text)
+            _ (reset! calls [])
+            bypass (with-redefs [b/utf8-byte-count
+                                 (fn [s] (swap! calls conj s) (measure s))]
+                     (b/read-source-form-records path text))
+            edges #(mapcat :ordered-occurrences %)]
+        (is (= normal bypass))
+        (is (= (map :span (edges normal)) (map :span (edges bypass))))
+        (is (seq (edges normal)))
+        (is (some #(and (pos? (count %)) (< (count %) (count text))) @calls))
+        (is (nil? @(ns-resolve 'uniform.bootstrap '*ordered-ascii-locations*)))))))
