@@ -131,15 +131,21 @@
      path source-text project-context products
      sh03-reader-internal-product-authority)))
 
-(defn compiler-c2-reader-file-artifact-cached
-  "Return the local persistent C2 pass-cache result for one source file.
+(defn- read-file-with-reader-owner!
+  "A development owner must construct fresh products from the selected source.
+  Never pass it the private authority for precomputed pinned products."
+  [path reader-source-path]
+  (if reader-source-path
+    (let [bytes (sh03-reader-read-target-source-bytes! path)
+          text (sh03-reader-strict-source-text! path path bytes)]
+      (compiler-c2-reader-source-artifact
+       path text (reader-project-context-for-source path) nil nil reader-source-path))
+    (compiler-c2-reader-file-artifact-uncached path)))
 
-  The operational envelope contains the unchanged C2 artifact and explicit
-  hit/miss evidence.  A validated hit does not execute the target reader.  This
-  local cache has no release, proof, equivalence, or self-hosting authority."
-  [path cache-base]
+(defn- local-reader-cache-result!
+  [path cache-base reader-source-path]
   (let [snapshot (c2-pass-cache/source-snapshot! path)
-        current-binding (c2-pass-cache-current-binding! path)
+        current-binding (c2-pass-cache-current-binding! path reader-source-path)
         {:keys [key source-text source-unit]}
         (c2-pass-cache-key-context! path snapshot current-binding)
         store (c2-pass-cache/open-local-store cache-base)
@@ -152,10 +158,14 @@
           c2-pass-cache-boundary-projection-id
           :validate-artifact!
           (fn [artifact entry cache-key]
+            (when reader-source-path
+              (sh03-reader-invocation-source!
+               path reader-source-path (:exact-sh03-binding current-binding)))
             (c2-pass-cache-revalidate-artifact!
              path source-text source-unit current-binding
-             artifact entry cache-key))
-          :compute! #(compiler-c2-reader-file-artifact-uncached path)})]
+             artifact entry cache-key
+             (when reader-source-path {:source :development-current})))
+          :compute! #(read-file-with-reader-owner! path reader-source-path)})]
     {:kind :uniform/local-c2-pass-cache-result
      :stage :c2-reader
      :c2-reader-artifact (:artifact result)
@@ -167,6 +177,15 @@
      :proof-authority? false
      :equivalence-authority? false}))
 
+(defn compiler-c2-reader-file-artifact-cached
+  "Return the local persistent C2 pass-cache result for one source file.
+
+  The operational envelope contains the unchanged C2 artifact and explicit
+  hit/miss evidence.  A validated hit does not execute the target reader.  This
+  local cache has no release, proof, equivalence, or self-hosting authority."
+  [path cache-base]
+  (local-reader-cache-result! path cache-base nil))
+
 (defn compiler-c2-reader-file-artifact
   "Compile one source file through the ordinary C2 reader path.
 
@@ -174,7 +193,7 @@
   unchanged C2 artifact. Persistent local reuse is opt-in through
   compiler-c2-reader-file-artifact-cached and its explicit cache base."
   [path]
-  (compiler-c2-reader-file-artifact-uncached path))
+  (read-file-with-reader-owner! path nil))
 
 (def c3-syntax-diagnostic-ids
   c3-syntax-diagnostics/c3-syntax-diagnostic-ids)

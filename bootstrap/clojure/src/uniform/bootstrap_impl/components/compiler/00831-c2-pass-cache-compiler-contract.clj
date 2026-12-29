@@ -57,9 +57,12 @@
    :builtin-functions-hash :instruction-summary])
 
 (defn- c2-pass-cache-current-binding!
-  [source-path]
+  [source-path reader-source-path]
   (let [exact-sh03-binding
-        (dissoc (sh03-reader-current-binding! source-path) :plan)
+        (dissoc (if reader-source-path
+                  (sh03-reader-current-binding! source-path reader-source-path)
+                  (sh03-reader-current-binding! source-path))
+                :plan)
         sh03-semantic-binding
         (select-keys exact-sh03-binding
                      c2-pass-cache-sh03-semantic-binding-fields)
