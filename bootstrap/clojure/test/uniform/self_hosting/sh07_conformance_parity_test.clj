@@ -51,7 +51,7 @@
   "Construct one producer-shaped B15 diagnostic for contract-only tests.
 
   This is a bounded injected value; it does not invoke the SH-07 compiler or
-  either co-canonical fixture.  The extra lineage facts mirror the producer's
+  the reviewed fixture.  The extra lineage facts mirror the producer's
   enriched payload while the row oracle remains intentionally compact."
   []
   (let [oracle (:oracle (parity/reviewed-row
@@ -95,7 +95,7 @@
     (is (= "sh07-b1/control-flow-order" (:id row)))
     (is (= :accepted (:status row)))
     (is (= "control-flow-order.uform" (:uniform row)))
-    (is (= "control-flow-order.qst" (:qst row)))))
+    (is (re-matches #"sha256:[0-9a-f]{64}" (:sha256 row)))))
 
 (deftest all-reviewed-rows-split-into-bounded-suite-batches
   (let [suite-ids table/expected-suite-ids
@@ -122,11 +122,26 @@
     (is (false? (:authoritative? report)) report)
     (is (= {:selected 2 :passed 2 :failed 0} (:counts report)) report)
     (is (= 2 (count (:records report))))
-    (is (every? true? (map :co-canonical? (:records report))))
+    (is (every? true? (map :replay-match? (:records report))))
     (is (every? false? (map :exact? (:records report))))
     (is (every? true? (map :simulated-parity? (:records report))))
     (is (every? #(= (:row-id %) (get-in % [:legacy :row-id]))
                 (:records report)))))
+
+(deftest replay-must-execute-and-match-the-whole-outcome
+  (let [calls (atom [])
+        oracle (fn [path row]
+                 (let [result (fake-oracle path row)]
+                   (if (= 1 (count (swap! calls conj (str path))))
+                     result
+                     (assoc result :artifact-id (str "sha256:" (apply str (repeat 64 "c")))))))
+        report (parity/prove-exact-batch
+                "sh07-b1" ["sh07-b1/control-flow-order"]
+                {:oracle oracle :oracle-id parity/simulated-oracle-id :simulated? true})]
+    (is (= 2 (count @calls)))
+    (is (apply = @calls))
+    (is (false? (get-in report [:records 0 :replay-match?])))
+    (is (= 1 (get-in report [:counts :failed])))))
 
 (deftest parity-mismatch-is-reported-without-authority
   (let [wrong-oracle (fn [_path _row]

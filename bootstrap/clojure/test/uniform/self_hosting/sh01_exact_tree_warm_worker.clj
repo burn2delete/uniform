@@ -196,19 +196,14 @@
        :bytes-sha256 (:bytes-hash snapshot)
        :bytes (:bytes snapshot)})))
 
-(defn- artifact-pair-snapshot
+(defn- artifact-bound-snapshot
   [^Path root binding]
-  (let [uniform (artifact-path-snapshot root (:uniform-path binding))
-        qst (artifact-path-snapshot root (:qst-path binding))]
-    (ensure! (and (= (:bytes-count uniform) (:bytes-count qst))
-                  (= (:bytes-sha256 uniform) (:bytes-sha256 qst))
-                  (java.util.Arrays/equals ^bytes (:bytes uniform)
-                                           ^bytes (:bytes qst)))
-             "WARM-ARTIFACT-PAIR" "Fixture peers changed or differ" {})
-    {:uniform uniform
-     :qst qst
-     :pair-sha256 (:bytes-sha256 uniform)
-     :pair-bytes (:bytes-count uniform)}))
+  (let [source (artifact-path-snapshot root (:uniform-path binding))]
+    (ensure! (and (= (:bytes-count source) (:fixture-bytes binding))
+                  (= (:bytes-sha256 source) (:fixture-sha256 binding)))
+             "WARM-ARTIFACT-BINDING"
+             "Fixture binding bytes do not match the request" {})
+    source))
 
 (defn- strict-edn [text]
   (let [eof (Object.)]
@@ -767,11 +762,7 @@
 (defn- invoke-artifact-runner
   [request fixture-binding]
   (let [root (repository-root)
-        before (artifact-pair-snapshot root fixture-binding)
-        _ (ensure! (and (= (:pair-sha256 before) (:fixture-sha256 fixture-binding))
-                        (= (:pair-bytes before) (:fixture-bytes fixture-binding)))
-                   "WARM-ARTIFACT-BINDING"
-                   "Fixture binding bytes do not match the request" {})
+        before (artifact-bound-snapshot root fixture-binding)
         result
         (let [runner (or *artifact-pipeline-runner*
                          (requiring-resolve
@@ -817,22 +808,13 @@
              :out-truncated? (:truncated? out-result)
              :err-truncated? (:truncated? err-result)}))
         after-binding (artifact-plan-for-request request)
-        after (artifact-pair-snapshot root (:binding after-binding))]
-        (ensure! (and (= (:pair-sha256 before) (:pair-sha256 after))
-                  (= (:pair-bytes before) (:pair-bytes after))
-                  (= (:paths (:uniform before)) (:paths (:uniform after)))
-                  (= (:paths (:qst before)) (:paths (:qst after)))
-                  (java.util.Arrays/equals ^bytes (get-in before [:uniform :bytes])
-                                           ^bytes (get-in after [:uniform :bytes]))
-                  (java.util.Arrays/equals ^bytes (get-in before [:qst :bytes])
-                                           ^bytes (get-in after [:qst :bytes])))
+        after (artifact-bound-snapshot root (:binding after-binding))]
+    (ensure! (and (= fixture-binding (:binding after-binding))
+                  (= (:paths before) (:paths after))
+                  (java.util.Arrays/equals ^bytes (:bytes before) ^bytes (:bytes after)))
              "WARM-ARTIFACT-MUTATED" "Fixture closure changed during artifact execution"
-             {:before (select-keys before [:pair-sha256 :pair-bytes])
-              :after (select-keys after [:pair-sha256 :pair-bytes])})
-    (ensure! (and (= (:fixture-sha256 fixture-binding) (:pair-sha256 after))
-                  (= (:fixture-bytes fixture-binding) (:pair-bytes after)))
-             "WARM-ARTIFACT-BINDING" "Fixture binding bytes changed"
-             {})
+             {:before (select-keys before [:bytes-sha256 :bytes-count])
+              :after (select-keys after [:bytes-sha256 :bytes-count])})
     result))
 
 (defn validate-request!

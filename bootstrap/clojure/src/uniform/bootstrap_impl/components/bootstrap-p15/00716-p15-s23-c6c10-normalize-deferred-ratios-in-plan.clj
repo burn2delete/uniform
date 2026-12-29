@@ -166,15 +166,16 @@
                         (coordinate (get source-children 1) (get projected-children 1))]
                        (mapcat paired-tree (drop 2 source-children) (rest function-children)))}))]
       (let [rows (mapv declaration source-roots projected-roots)]
-        {:kind :uniform/c6-c10-resolved-scalar-functions-v1
-         :source-content-hash hash :sh06-artifact-id (:artifact-id resolved)
-         :sh06-semantic-projection-id (get-in request [:lineage :sh06-semantic-projection-id])
-         :projection-binding (:projection-binding request)
-         :root-syntax-id (:syntax-id (first projected-roots))
-         :root-syntax-ids (mapv :syntax-id projected-roots)
-         :declarations (mapv :declaration rows)
-         :bindings bindings :resolutions resolutions
-         :coordinates (into {} (mapcat :coordinates rows))}))))
+        (cond-> {:kind :uniform/c6-c10-resolved-scalar-functions-v1
+                 :source-content-hash hash :sh06-artifact-id (:artifact-id resolved)
+                 :sh06-semantic-projection-id (get-in request [:lineage :sh06-semantic-projection-id])
+                 :projection-binding (:projection-binding request)
+                 :root-syntax-id (:syntax-id (first projected-roots))
+                 :root-syntax-ids (mapv :syntax-id projected-roots)
+                 :declarations (mapv :declaration rows)
+                 :bindings bindings :resolutions resolutions
+                 :coordinates (into {} (mapcat :coordinates rows))}
+          *selector-module-context* (assoc :sh05-artifact-id (:artifact-id parent)))))))
 
 (defn- p15-s23-c6c10-project-scalar-plan
   [source-path source-content-hash literal-authentication raw-plan]
