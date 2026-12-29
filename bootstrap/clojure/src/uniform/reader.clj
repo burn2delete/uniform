@@ -267,6 +267,8 @@
     :vector :vector-item
     :set :set-item
     :map (if (even? ordinal) :map-key :map-value)
+    :reader-conditional :reader-conditional-argument
+    :reader-splice :reader-splice-argument
     :metadata-wrapper (if (zero? ordinal) :metadata :target)
     :abbreviation :operand
     :operand))
@@ -349,6 +351,46 @@
       (catch Exception _ value))
     value))
 
+(defn project-selected-node
+  "Transport an already chosen vector of C2 child IDs. Rebuild both the
+  compatibility value and each occurrence edge from the same children.
+  Never enumerate a host map or set to recover source order."
+  [node children nodes]
+  (let [{:keys [form-id kind abbrev]} node
+        values (mapv #(get-in nodes [% :value]) children)
+        target (last values)
+        child (get nodes (last children))
+        ordered? (contains? node :ordered-occurrences)
+        edges (when ordered?
+                (compatibility-form-ordered-occurrences
+                 {:nodes (delay nodes)} form-id kind children values))
+        expanded (when (and ordered? (= kind :abbreviation))
+                   (compatibility-form-generated-abbreviation-occurrences
+                    form-id abbrev (:surface-span node) (:form-id child)
+                    target (:span child) (:origin child)))
+        value (case kind
+                :list (apply list values)
+                :vector values
+                :map (apply hash-map values)
+                :set (set values)
+                :abbreviation (list (first (:value node)) target)
+                :metadata-wrapper
+                (if (instance? clojure.lang.IObj target)
+                  (with-meta target (merge (meta target) (:metadata node)))
+                  (throw (ex-info "Metadata requires a valid selected target"
+                                  {:id "C2-METADATA" :source-span (:span node)})))
+                (:value node))
+        value (if (and ordered? (not= kind :metadata-wrapper))
+                (compatibility-form-attach-occurrences value form-id (or expanded edges))
+                value)]
+    (cond-> (assoc node :children children :value value)
+      ordered? (assoc :ordered-occurrences edges)
+      expanded (assoc :expanded-occurrences expanded)
+      (contains? node :expanded-form) (assoc :expanded-form value)
+      (seq (:generated-origin node))
+      (update :generated-origin
+              #(mapv (fn [origin] (assoc origin :child-form-id (:form-id child))) %)))))
+
 (defn rehydrate-ordered-form-tree
   "Rebuild one complete source form from a flat C2 form tree.
 
@@ -374,8 +416,20 @@
                         (case kind
                           :list (apply list children)
                           :vector (vec children)
-                          :map (apply hash-map children)
-                          :set (set children)
+                          :map (if (some #(contains? #{:reader-conditional :reader-splice}
+                                                     (:kind (nodes %)))
+                                         (:children node))
+                                 {:kind :map :entries children}
+                                 (apply hash-map children))
+                          :set (if (some #(contains? #{:reader-conditional :reader-splice}
+                                                     (:kind (nodes %)))
+                                         (:children node))
+                                 {:kind :set :entries children}
+                                 (set children))
+                          :reader-conditional
+                          (assoc (:value node) :arguments (first children))
+                          :reader-splice
+                          (assoc (:value node) :arguments (first children))
                           :abbreviation
                           (let [edges (:expanded-occurrences node)
                                 values (mapv (fn [edge]
@@ -1046,7 +1100,11 @@
   (let [dispatch-token ((:char-string ops) context idx)
         next-token (when (< (inc idx) source-length)
                      ((:char-string ops) context (inc idx)))
-        dispatch-entry (get-in dispatch [dispatch-token next-token])]
+        dispatch-entry (get-in dispatch [dispatch-token next-token])
+        splice-token (:splice-marker dispatch-entry)
+        splice? (and splice-token
+                     (< (+ idx 2) source-length)
+                     (= splice-token ((:char-string ops) context (+ idx 2))))]
     (if (= :set-open (:kind dispatch-entry))
       (let [end (+ idx 2)]
         [{:index token-index
@@ -1059,6 +1117,19 @@
           :span ((deref (:span-var ops)) source-path source-text
                                     line-starts idx end)}
          end])
+      (if (= :reader-conditional-open (:kind dispatch-entry))
+        (let [kind (if splice? (:splice-kind dispatch-entry) :reader-conditional-open)
+              end (+ idx (if splice? 3 2))
+              raw (subs source-text idx end)]
+          [{:index token-index
+            :kind kind
+            :lexeme raw
+            :raw raw
+            :decoded kind
+            :dispatch dispatch-token
+            :span ((deref (:span-var ops)) source-path source-text
+                                      line-starts idx end)}
+           end])
       (let [end ((:atom-end ops) ops context (inc idx))
             raw (subs source-text idx end)
             tag (subs raw 1)]
@@ -1079,7 +1150,7 @@
                                 (min source-length (max (inc idx) end)))
             :token-id (keyword (str "tok-" token-index))
             :raw raw
-            :extension-tag (when (seq tag) (symbol tag))}))))))
+           :extension-tag (when (seq tag) (symbol tag))})))))))
 
 (defn- compatibility-reader-delimiter-token
   [ops {:keys [source-path source-text line-starts] :as context}
@@ -1347,13 +1418,22 @@
                  (= close-token (:lexeme token)))
             (let [span (compatibility-form-combined-span
                         context open-token token)
+                  conditional-child?
+                  (some #(contains? #{:reader-conditional :reader-splice}
+                                    (:kind (@nodes %)))
+                        child-ids)
+                  splice-child?
+                  (some #(= :reader-splice (:kind (@nodes %))) child-ids)
                   raw-value (case collection-kind
                           :list (apply list values)
                           :vector (vec values)
-                          :set (compatibility-form-set-value
-                                context child-ids values)
+                          :set (if conditional-child?
+                                 {:kind :set :entries (vec values)}
+                                 (compatibility-form-set-value
+                                  context child-ids values))
                           :map (do
-                                 (when (odd? (count values))
+                                 (when (and (odd? (count values))
+                                            (not splice-child?))
                                    ((deref (:fail-var reader-operations))
                                     "STAGE1READER005" source-path values
                                     {:source-span span
@@ -1362,7 +1442,9 @@
                                      :form-id form-id
                                      :raw (:raw token)
                                      :facts {:entry-count (count values)}}))
-                                 (apply hash-map values)))
+                                 (if splice-child?
+                                   {:kind :map :entries (vec values)}
+                                   (apply hash-map values))))
                   ordered-occurrences
                   (compatibility-form-ordered-occurrences
                    context form-id collection-kind child-ids values)
@@ -1568,6 +1650,49 @@
       (swap! nodes assoc form-id node)
       [value next-idx span form-id])))
 
+(defn- compatibility-form-read-conditional
+  [{:keys [reader-operations source-path source-text tokens nodes token-id] :as context}
+   idx token leading-trivia form-id]
+  (let [[child-idx child-trivia]
+        (compatibility-form-skip-trivia context (inc idx))]
+    (when (>= child-idx (:token-count context))
+      ((deref (:fail-var reader-operations))
+       "RC-PAIRS" source-path nil
+       {:source-span (:span token)
+        :token-id (token-id token)
+        :form-id form-id
+        :raw (:raw token)
+        :facts {:expected :conditional-argument-list}}))
+    (let [[argument-value next-idx argument-span argument-id]
+          (compatibility-form-read-form context child-idx child-trivia)
+          argument-node (@nodes argument-id)
+          kind (if (= :reader-splice-open (:kind token))
+                 :reader-splice
+                 :reader-conditional)
+          span (compatibility-form-combined-span
+                context token (tokens (dec next-idx)))
+          value {:kind kind :arguments argument-value}
+          node {:form-id form-id
+                :kind kind
+                :open-token (token-id token)
+                :close-token (:close-token argument-node)
+                :children [argument-id]
+                :ordered-occurrences
+                (compatibility-form-ordered-occurrences
+                 context form-id kind [argument-id] [argument-value])
+                :span span
+                :metadata {}
+                :origin {:kind :source :reader :stage1-token-parser}
+                :leading-trivia-token-ids leading-trivia
+                :leading-trivia-hash
+                (compatibility-form-trivia-hash context leading-trivia)
+                :raw (subs source-text
+                           (get-in token [:span :start :char])
+                           (get-in argument-span [:end :char]))
+                :value value}]
+      (swap! nodes assoc form-id node)
+      [value next-idx span form-id])))
+
 (defn- compatibility-form-read-literal
   [{:keys [nodes token-id] :as context} idx token leading-trivia form-id]
   (let [value (compatibility-form-parse-token-literal context token)
@@ -1636,6 +1761,14 @@
 
       :tag
       (compatibility-form-read-tagged
+       context idx token leading-trivia form-id)
+
+      :reader-conditional-open
+      (compatibility-form-read-conditional
+       context idx token leading-trivia form-id)
+
+      :reader-splice-open
+      (compatibility-form-read-conditional
        context idx token leading-trivia form-id)
 
       (compatibility-form-read-literal
@@ -1927,19 +2060,33 @@
 
                       (close-token? idx close-token)
                       (let [end (inc idx)
+                            conditional-child? (some #(and (map? %)
+                                                           (contains? #{:reader-conditional
+                                                                        :reader-splice}
+                                                                      (:kind %)))
+                                                     values)
+                            splice-child? (some #(and (map? %)
+                                                      (= :reader-splice (:kind %)))
+                                                values)
                             value (case collection-kind
                                     :list (apply list values)
                                     :vector (vec values)
-                                    :set (set values)
+                                    :set (if conditional-child?
+                                           {:kind :set :entries (vec values)}
+                                           (set values))
                                     :map (do
-                                           (when (odd? (count values))
+                                           (when (and (odd? (count values))
+                                                      (not splice-child?))
                                              ((deref fail-var)
                                               "STAGE1READER005" source-path values
                                               {:source-span
                                                ((deref span-var)
                                                 source-path source-text
                                                 line-starts start end)}))
-                                           (apply hash-map values)))]
+                                           (if (or conditional-child?
+                                                   (odd? (count values)))
+                                             {:kind :map :entries (vec values)}
+                                             (apply hash-map values))))]
                         [value
                          end
                          ((deref span-var) source-path source-text
@@ -1952,19 +2099,37 @@
               (let [dispatch-token (char-string idx)
                     next-token (when (< (inc idx) source-length)
                                  (char-string (inc idx)))
-                    dispatch-entry (get-in dispatch [dispatch-token next-token])]
+                    dispatch-entry (get-in dispatch [dispatch-token next-token])
+                    splice-token (:splice-marker dispatch-entry)
+                    splice? (and splice-token
+                                 (< (+ idx 2) source-length)
+                                 (= splice-token (char-string (+ idx 2))))]
                 (if (= :set-open (:kind dispatch-entry))
                   (let [[value next-idx span]
                         (read-delimited (inc idx) :set (:closes dispatch-entry))]
                     [value next-idx (assoc span :dispatch dispatch-token)])
-                  ((deref fail-var) "STAGE1READER004" source-path dispatch-token
+                  (if (= :reader-conditional-open (:kind dispatch-entry))
+                    (let [argument-start (+ idx (if splice? 3 2))
+                          argument-start (skip-ignored argument-start)]
+                      (when (>= argument-start source-length)
+                        ((deref fail-var) "RC-PAIRS" source-path nil
+                         {:source-span ((deref span-var) source-path source-text
+                                                        line-starts idx argument-start)
+                          :facts {:expected :conditional-argument}}))
+                      (let [[argument next-idx _span] (read-form argument-start)
+                            kind (if splice? :reader-splice :reader-conditional)]
+                        [{:kind kind :arguments argument}
+                         next-idx
+                         ((deref span-var) source-path source-text
+                                           line-starts idx next-idx)]))
+                    ((deref fail-var) "STAGE1READER004" source-path dispatch-token
                                        {:source-span
                                         ((deref span-var) source-path
                                                             source-text
                                                             line-starts
                                                             idx
                                                             (min source-length
-                                                                 (+ idx 2)))}))))
+                                                                 (+ idx 2)))})))))
             (read-form [idx]
               (let [idx (skip-ignored idx)]
                 (when (>= idx source-length)

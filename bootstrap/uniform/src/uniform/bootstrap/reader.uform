@@ -107,13 +107,19 @@
                 ")" {:kind :close}
                 "]" {:kind :close}
                 "}" {:kind :close}}
-   :dispatch {"#" {"{" {:kind :set-open :closes "}"}}}
+   :dispatch {"#" {"{" {:kind :set-open :closes "}"}
+                    "?" {:kind :reader-conditional-open
+                         :splice-marker "@"
+                         :splice-kind :reader-splice-open}}}
    :literal-kinds [:nil :boolean :integer :string :keyword :symbol
-                   :list :vector :map :set]
+                   :list :vector :map :set
+                   :reader-conditional :reader-splice]
    :diagnostics {:unexpected-close "STAGE1READER001"
                  :unclosed-form "STAGE1READER002"
                  :unclosed-string "STAGE1READER003"
                  :unsupported-dispatch "STAGE1READER004"
+                 :conditional-pairs "RC-PAIRS"
+                 :conditional-argument "RC-PAIRS"
                  :odd-map "STAGE1READER005"
                  :missing-table "STAGE1READER006"}
    :accepted-fixture "bootstrap/clojure/fixtures/accepted/stage1-reader-execution.uform"
@@ -140,13 +146,19 @@
                 ")" {:kind :close}
                 "]" {:kind :close}
                 "}" {:kind :close}}
-   :dispatch {"#" {"{" {:kind :set-open :closes "}"}}}
+   :dispatch {"#" {"{" {:kind :set-open :closes "}"}
+                    "?" {:kind :reader-conditional-open
+                         :splice-marker "@"
+                         :splice-kind :reader-splice-open}}}
    :literal-kinds [:nil :boolean :integer :string :keyword :symbol
-                   :list :vector :map :set]
+                   :list :vector :map :set
+                   :reader-conditional :reader-splice]
    :diagnostics {:unexpected-close "STAGE1READER001"
                  :unclosed-form "STAGE1READER002"
                  :unclosed-string "STAGE1READER003"
                  :unsupported-dispatch "STAGE1READER004"
+                 :conditional-pairs "RC-PAIRS"
+                 :conditional-argument "RC-PAIRS"
                  :odd-map "STAGE1READER005"
                  :invalid-classifier "STAGE1CLASS004"}
    :provenance {:owner :uniform-source
@@ -3017,6 +3029,29 @@
                                                          :dispatch-codepoint 35
                                                          :closes-codepoint 125}]))]
                               (recur end next-token-index (conj tokens (native-first-datum [token]))))
+                            (if (= next-codepoint 63)
+                              (let [third-position (exact-integer-add position 2)
+                                    splice? (if (< third-position size)
+                                              (= (sh03-codepoint-at characters
+                                                                    (native-first-datum [third-position]))
+                                                 64)
+                                              false)
+                                    end (if splice?
+                                          (exact-integer-add position 3)
+                                          (exact-integer-add position 2))
+                                    kind (if splice? :reader-splice :reader-conditional)
+                                    token
+                                    (sh03-make-token
+                                     characters token-index-data
+                                     (native-first-datum [kind])
+                                     position-data (native-first-datum [end])
+                                     (native-first-datum [{:kind kind
+                                                           :dispatch-codepoints [35 63]
+                                                           :splice-marker? splice?}])
+                                     (native-first-datum [{:reader-directive kind
+                                                           :splice-marker? splice?}]))]
+                                (recur end next-token-index
+                                       (conj tokens (native-first-datum [token]))))
                             (if (sh03-atom-boundary? (native-first-datum [next-codepoint]))
                               (sh03-lexical-rejection
                                (native-first-datum ["C2-EXTENSION"])
@@ -3036,7 +3071,7 @@
                                      position-data end-data
                                      (native-first-datum [{:kind :reader-tag :tag-codepoints tag-codepoints}])
                                      (native-first-datum [{:tag-codepoints tag-codepoints}]))]
-                                (recur end next-token-index (conj tokens (native-first-datum [token])))))))
+                                (recur end next-token-index (conj tokens (native-first-datum [token]))))))))
                         (sh03-lexical-rejection
                          (native-first-datum ["C2-EXTENSION"])
                          (native-first-datum ["STAGE1READER004"])
@@ -3872,16 +3907,23 @@
 (defn sh03-frame-with-child
   [^CompilerDatum frame ^CompilerDatum record ^CompilerDatum value
    ^CompilerDatum semantic-key ^CompilerDatum semantic-key-index]
-  (sh03-append-map
-   frame
-   (native-first-datum
-    [{:children (conj (native-traversal-items (native-map-datum frame :children))
-                      (native-map-datum record :form-id))
-      :child-values (conj (native-traversal-items (native-map-datum frame :child-values)) value)
-      :semantic-keys (conj (native-traversal-items (native-map-datum frame :semantic-keys)) semantic-key)
-      :subtree-form-counts (conj (native-traversal-items (native-map-datum frame :subtree-form-counts))
-                                 (native-map-datum record :subtree-form-count))
-      :semantic-key-index semantic-key-index}])))
+  (let [child-kind (native-map-datum record :kind)
+        conditional-child? (scalar-id-member? [:reader-conditional :reader-splice] child-kind)
+        splice-child? (scalar-id-member? [:reader-splice] child-kind)]
+    (sh03-append-map
+     frame
+     (native-first-datum
+      [{:children (conj (native-traversal-items (native-map-datum frame :children))
+                        (native-map-datum record :form-id))
+        :child-values (conj (native-traversal-items (native-map-datum frame :child-values)) value)
+        :semantic-keys (conj (native-traversal-items (native-map-datum frame :semantic-keys)) semantic-key)
+        :subtree-form-counts (conj (native-traversal-items (native-map-datum frame :subtree-form-counts))
+                                   (native-map-datum record :subtree-form-count))
+        :reader-conditional-child? (if conditional-child? true
+                                       (native-map-datum frame :reader-conditional-child?))
+        :reader-splice-child? (if splice-child? true
+                                  (native-map-datum frame :reader-splice-child?))
+        :semantic-key-index semantic-key-index}]))))
 
 (defn sh03-sum-integers [^CompilerDatum values]
   (let [length (native-collection-count values)]
@@ -3927,7 +3969,9 @@
 
 (defn sh03-wrapper-value
   [^CompilerDatum kind ^CompilerDatum abbreviation ^CompilerDatum tag ^CompilerDatum payload]
-  (if (scalar-id-member? [:metadata-wrapper] kind)
+  (if (scalar-id-member? [:reader-conditional :reader-splice] kind)
+    (native-first-datum [{:kind kind :arguments payload}])
+    (if (scalar-id-member? [:metadata-wrapper] kind)
     payload
     (if (scalar-id-member? [:tagged-literal] kind)
       (native-first-datum [{:kind :tagged-literal :tag-codepoints tag :payload payload}])
@@ -3935,7 +3979,7 @@
        [{:kind :list
          :items [{:kind :symbol
                   :name-codepoints (sh03-abbreviation-operator-codepoints abbreviation)}
-                 payload]}]))))
+                 payload]}])))))
 
 (defn sh03-finalize-wrapper
   [^CompilerDatum tokens ^CompilerDatum frame ^CompilerDatum child-record]
@@ -3951,7 +3995,12 @@
         metadata-value (if metadata? (native-vector-datum child-values 0) (native-first-datum [nil]))
         payload-position (if metadata? 1 0)
         value (sh03-wrapper-value kind abbreviation tag (native-vector-datum child-values payload-position))
-        semantic-key (sh03-wrapper-value kind abbreviation tag (native-vector-datum semantic-keys payload-position))
+        semantic-key (if (scalar-id-member? [:reader-conditional :reader-splice] kind)
+                       (native-first-datum
+                        [{:kind kind
+                          :source-form-id (native-map-datum frame-data :form-id)}])
+                       (sh03-wrapper-value kind abbreviation tag
+                                           (native-vector-datum semantic-keys payload-position)))
         start (native-map-datum frame-data :open-token-index)
         end (native-map-datum child :close-token-index)
         open-token (native-map-datum frame-data :open-token)
@@ -3999,10 +4048,17 @@
               more-frames (native-rest-list remaining-frames)
               old-key-index (native-map-datum frame :semantic-key-index)]
           (if (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
-            (let [entry (if (scalar-id-member? [:set] (native-map-datum frame :collection-kind))
+            (let [entry (if (if (scalar-id-member? [:set] (native-map-datum frame :collection-kind))
+                              (if (scalar-id-member? [true] (native-map-datum frame :reader-conditional-child?))
+                                false
+                                (scalar-id-member? [:reader-conditional :reader-splice]
+                                                   (native-map-datum completed-record :kind)))
+                              false)
+                          (native-traversal-items [false nil old-key-index])
+                          (if (scalar-id-member? [:set] (native-map-datum frame :collection-kind))
                           (native-data-map-insert-missing
                            [old-key-index completed-key (native-map-datum completed-record :form-id)])
-                          (native-traversal-items [false nil old-key-index]))]
+                          (native-traversal-items [false nil old-key-index])))]
               (if (scalar-id-member? [true] (native-vector-datum entry 0))
                 (let [first-id (native-vector-datum entry 1)
                       first-record (sh03-record-by-id (native-first-datum [result-records]) first-id)]
@@ -4078,6 +4134,8 @@
    :open-token-index token-position
    :closes-codepoint (native-map-datum token :closes-codepoint)
    :children []
+   :reader-conditional-child? false
+   :reader-splice-child? false
    :child-values []
    :semantic-keys []
    :subtree-form-counts []
@@ -4086,9 +4144,13 @@
 (defn sh03-open-wrapper-frame
   [^CompilerDatum token ^CompilerDatum token-position ^CompilerDatum form-index ^CompilerDatum parent-id]
   (let [abbreviation (native-map-datum token :abbreviation)
+        token-kind (native-map-datum token :kind)
+        reader-conditional? (scalar-id-member? [:reader-conditional :reader-splice] token-kind)
         metadata? (scalar-id-member? [:metadata] abbreviation)]
     {:frame-kind :wrapper
-     :wrapper-kind (if metadata? :metadata-wrapper :abbreviation)
+     :wrapper-kind (if reader-conditional?
+                     token-kind
+                     (if metadata? :metadata-wrapper :abbreviation))
      :form-id (sh03-form-id form-index)
      :form-index form-index
      :parent-form-id parent-id
@@ -4156,7 +4218,11 @@
      (native-first-datum [(sh03-token-range-span tokens start close-position)])
      (native-first-datum [(sh03-token-range-source-slice tokens start close-position)])
      (native-first-datum [value])
-     (native-first-datum [(sh03-collection-semantic-key kind (native-map-datum frame :semantic-keys))])
+     (native-first-datum
+      [(if (scalar-id-member? [true] (native-map-datum frame :reader-conditional-child?))
+         (native-first-map
+          [{:kind kind :source-form-id (native-map-datum frame :form-id)}])
+         (sh03-collection-semantic-key kind (native-map-datum frame :semantic-keys)))])
      (native-first-datum [(sh03-frame-subtree-form-count frame)])
      nil-data nil-data nil-data)))
 
@@ -4226,7 +4292,13 @@
                      (native-list-prepend-vector
                       frames [(sh03-open-collection-frame token cursor-data form-index-data parent-id)])
                      (conj records nil) roots root-values)
-              (if (scalar-id-member? [:abbreviation] kind)
+              (if (scalar-id-member? [:reader-conditional :reader-splice] kind)
+                (recur next-position
+                       (exact-integer-add next-form-index 1)
+                       (native-list-prepend-vector
+                        frames [(sh03-open-wrapper-frame token cursor-data form-index-data parent-id)])
+                       (conj records nil) roots root-values)
+                (if (scalar-id-member? [:abbreviation] kind)
                 (if (sh03-abbreviation-placement-valid? frames-data (native-map-datum token :abbreviation))
                   (recur next-position
                          (exact-integer-add next-form-index 1)
@@ -4239,7 +4311,7 @@
                    {:abbreviation (native-map-datum token :abbreviation)
                     :token-id (native-map-datum token :token-id)
                     :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
-                (if (scalar-id-member? [:reader-tag] kind)
+                  (if (scalar-id-member? [:reader-tag] kind)
                   (if (sh03-vector-contains? enabled-tags (native-map-datum token :tag-codepoints))
                     (let [frame (native-first-datum [(sh03-open-tag-frame token cursor-data form-index-data parent-id)])
                           tagged (if (scalar-id-member? [:uniform/sealed-pure-text-reader
@@ -4257,7 +4329,7 @@
                      {:tag-codepoints (native-map-datum token :tag-codepoints)
                       :token-id (native-map-datum token :token-id)
                       :form-id (sh03-form-id (native-first-datum [next-form-index]))}))
-                  (if (scalar-id-member? [:close] kind)
+                      (if (scalar-id-member? [:close] kind)
                     (if (native-nonempty? frames)
                       (let [frame (native-first-datum frames)]
                         (if (scalar-id-member? [:collection] (native-map-datum frame :frame-kind))
@@ -4265,7 +4337,9 @@
                                                   (native-map-datum token :delimiter-codepoint))
                             (let [child-count (native-collection-count (native-map-datum frame :children))]
                               (if (if (scalar-id-member? [:map] (native-map-datum frame :collection-kind))
-                                    (= child-count (exact-integer-multiply 2 (nonnegative-integer-quotient child-count 2)))
+                                    (if (scalar-id-member? [true] (native-map-datum frame :reader-splice-child?))
+                                      true
+                                      (= child-count (exact-integer-multiply 2 (nonnegative-integer-quotient child-count 2))))
                                     true)
                                 (let [record (sh03-finalize-collection tokens frame token cursor-data)
                                       record-data (native-first-datum [record])
@@ -4332,7 +4406,7 @@
                                (native-traversal-items (native-map-datum result :records))
                                (native-traversal-items (native-map-datum result :roots))
                                (native-traversal-items (native-map-datum result :root-values)))
-                        (native-first-map [attached])))))))))))))
+                        (native-first-map [attached]))))))))))))))
 
 (defn sh03-namespace-clause-category [^CompilerDatum key-codepoints]
   (if (sh03-vector-contains?
@@ -4371,7 +4445,8 @@
       (loop [position 0]
         (if (= position size)
           true
-          (if (scalar-id-member? [:vector] (native-map-datum (native-vector-datum args position) :kind))
+          (if (scalar-id-member? [:vector :reader-conditional :reader-splice]
+                                (native-map-datum (native-vector-datum args position) :kind))
             (recur (exact-integer-add position 1))
             false))))))
 

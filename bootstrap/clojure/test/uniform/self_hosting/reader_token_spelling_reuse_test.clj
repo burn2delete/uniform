@@ -46,6 +46,44 @@
            ["(ns sample (:unknown :x))" :rejected]]]
     (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
 
+(deftest sh03-retains-raw-conditional-nodes-and-direct-splice-children
+  (let [source "#?(:jvm [1 2] :default []) #?@(:jvm [3 4]) {:k 0 #?@(:jvm [5 6])} #{#?(:jvm :x) #?(:jvm :x)}"
+        result (execute 'sh03-read-source-unit (input source true))
+        tree (:form-tree result)
+        by-id (into {} (map (juxt :form-id identity)) tree)
+        roots (mapv by-id (:top-level-form-ids result))
+        [conditional splice pending-map pending-set] roots]
+    (is (= :accepted (:status result)))
+    (is (= [:reader-conditional :reader-splice :map :set] (mapv :kind roots)))
+    (is (= 1 (count (:children conditional))))
+    (is (= :list (:kind (by-id (first (:children conditional))))))
+    (let [arguments (mapv by-id
+                          (:children (by-id (first (:children conditional)))))]
+      (is (= 4 (count arguments)))
+      (is (= [:keyword :vector :keyword :vector] (mapv :kind arguments))))
+    (is (= 1 (count (:children splice))))
+    (is (= :list (:kind (by-id (first (:children splice))))))
+    (is (= 3 (count (:children pending-map))))
+    (is (= 2 (count (:children pending-set))))
+    (doseq [node roots]
+      (let [slice (:raw node)
+            start (:scalar-start slice)
+            end (:scalar-end slice)]
+        (is (= :uniform/source-slice (:artifact slice)))
+        (is (= (get-in node [:span :start :char]) start))
+        (is (= (get-in node [:span :end :char]) end))
+        (is (= (get-in node [:span :byte-start]) (:byte-start slice)))
+        (is (= (get-in node [:span :byte-end]) (:byte-end slice)))
+        (is (string? (subs source start end)))))
+    (is (every? #(contains? by-id %) (mapcat :children roots)))
+    (is (not-any? :reader-conditional-child? tree))))
+
+(deftest sh03-parses-inactive-malformed-branch-syntax-before-selection
+  (let [result (execute 'sh03-read-source-unit
+                        (input "#?(:jvm 1 :default \"unterminated)" true))]
+    (is (= :rejected (:status result)))
+    (is (= :unclosed-string (get-in result [:diagnostics 0 :reader-state :reason])))))
+
 (deftest registered-reader-tags-check-the-complete-payload
   (doseq [[source status]
           [["#inst \"2000-02-29\"" :accepted]

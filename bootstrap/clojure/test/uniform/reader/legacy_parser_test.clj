@@ -81,6 +81,44 @@
     (is (= [1 2] (mapv :form (parse "table.qst" "!skip\n1_2"
                                     (assoc table :line-comment "!" :whitespace ["_" "\n"])))))))
 
+(deftest conditional-directives-remain-raw-reader-values
+  (let [table (b/stage1-reader-table)
+        path "conditional.qst"
+        text "#?(:jvm [1 2] :js-ts [3]) #?@(:jvm [4 5])"
+        records (parse path text table)
+        [conditional splice] (mapv :form records)]
+    (is (= {:kind :reader-conditional
+            :arguments '(:jvm [1 2] :js-ts [3])}
+           conditional))
+    (is (= {:kind :reader-splice :arguments '(:jvm [4 5])} splice))
+    (is (= 0 (get-in records [0 :span :start :char])))
+    (is (= (count "#?(:jvm [1 2] :js-ts [3])")
+           (get-in records [0 :span :end :char])))
+    (is (= text (subs text (get-in records [0 :span :start :char])
+                      (get-in records [1 :span :end :char]))))))
+
+(deftest splice-map-parity-and-set-children-stay-pending
+  (let [table (b/stage1-reader-table)
+        map-record (first (parse "odd-splice-map.qst"
+                                 "{:a 0 #?@(:jvm [1 2])}" table))
+        set-record (first (parse "conditional-set.qst"
+                                 "#{#?(:jvm :x) #?(:jvm :x)}" table))
+        ordinary-odd (rejection #(parse "ordinary-odd-map.qst"
+                                        "{:a 0 #?(:jvm 1)}" table))]
+    (is (= {:kind :map
+            :entries [:a 0 {:kind :reader-splice :arguments '(:jvm [1 2])}]}
+           (:form map-record)))
+    (is (= :set (:kind (:form set-record))))
+    (is (= 2 (count (:entries (:form set-record)))))
+    (is (= "STAGE1READER005" (:id (ex-data ordinary-odd))))))
+
+(deftest missing-conditional-argument-has-reader-owned-pair-diagnostic
+  (let [error (rejection #(parse "missing-conditional.qst" "#?@" (b/stage1-reader-table)))]
+    (is (= "RC-PAIRS" (:id (ex-data error))))
+    (is (= "missing-conditional.qst"
+           (get-in (ex-data error) [:source-span :source])))
+    (is (= {:expected :conditional-argument} (:facts (ex-data error))))))
+
 (deftest failure-operator-is-captured-before-span-but-later-calls-stay-late
   (let [table (b/stage1-reader-table)]
     (with-redefs [b/stage1-reader-fail! (fn [& _] (throw (ex-info "original" {:owner :original})))
