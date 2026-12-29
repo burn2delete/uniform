@@ -176,6 +176,10 @@
     (symbol? value) [:symbol (namespace value) (name value)]
     (string? value) [:string value]
     (char? value) [:character (int value)]
+    ;; Standard tagged literals share the cache codec's scalar vocabulary.
+    ;; No Class object is part of a quoted comparison key.
+    (instance? java.util.UUID value) [:uuid (str value)]
+    (instance? java.util.Date value) [:date (.getTime ^java.util.Date value)]
     (vector? value) [:vector (mapv quoted-datum-key value)]
     (seq? value) [:list (mapv quoted-datum-key value)]
     (map? value)

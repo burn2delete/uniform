@@ -3,8 +3,8 @@
 (defn- reject-legacy-target-declarations!
   [source-path ns-form fail! source-span]
   (let [clauses (drop 2 ns-form)
-        singular (filterv #(= :target (first %)) clauses)
-        plural (filterv #(= :targets (first %)) clauses)]
+        singular (filterv #(and (seq? %) (= :target (first %))) clauses)
+        plural (filterv #(and (seq? %) (= :targets (first %))) clauses)]
     (when (or (> (count singular) 1) (> (count plural) 1))
       (fail! "U01-TARGET-DUPLICATE-CLAUSE"
              "legacy source target declarations must not be repeated"

@@ -249,6 +249,13 @@
     (is (= "B1-TARGET-UNSUPPORTED" (:id rejected)))
     (is (= supported-targets (:supported rejected)))))
 
+(deftest malformed-namespace-clauses-retain-their-own-diagnostic
+  (doseq [bad [:not-a-clause 7 nil [:targets :jvm] '()]]
+    (let [forms [(list 'ns 'demo.main '(:profile :hosted) bad)]
+          failure (diagnostic #(analysis/parse-module source-path forms))]
+      (is (= "L3-NS-CLAUSE" (:id failure)) bad)
+      (is (= bad (:clause failure)) bad))))
+
 (deftest parse-module-rejects-plural-targets-before-legacy-defaulting
   (let [plural-only
         ['(ns demo.main (:profile :hosted)

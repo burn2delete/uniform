@@ -254,6 +254,42 @@
         set-form (raw-ordered-set ['(leaf/z) '(leaf/a)])]
     (is (= ['leaf/z 'leaf/a] (imported-operators map-form)))
     (is (= ['leaf/z 'leaf/a] (imported-operators set-form)))
+    ;; Equal expressions may have different effects or references. Only the
+    ;; compatibility value has coalesced them. Every site is still resolved.
+    (let [m (raw-ordered-map [['(leaf/key) '(leaf/first)] ['(leaf/key) '(leaf/last)]])
+          s (raw-ordered-set ['(leaf/k) '(leaf/k)])
+          edges :uniform.reader/ordered-occurrences]
+      (is (= 1 (count m) (count s)))
+      (is (= '[leaf/key leaf/first leaf/key leaf/last] (imported-operators m)))
+      (is (= '[leaf/k leaf/k] (imported-operators s)))
+      (let [expand (fn [text]
+                     (-> (bootstrap/macro-source-artifact
+                          "resolution-order.uform"
+                          (str "(ns examples.order (:profile :hosted) (:target :jvm))\n"
+                               "(defn main [] " text ")\n"))
+                         :expanded-forms last last last))]
+        (is (= '[leaf/key leaf/first leaf/key leaf/last]
+               (imported-operators
+                (expand "{(leaf/key) (leaf/first) (leaf/key) (leaf/last)}"))))
+        (is (= '[leaf/k leaf/k] (imported-operators (expand "#{(leaf/k) (leaf/k)}"))))
+        (doseq [literal ["{:k 1 :k 2}" "#{:k :k}"]]
+          (is (= ["C4-COLLECTION-DUPLICATE" :S00-static-literal]
+                 ((juxt :id :rule) (diagnostic #(expand literal)))))))
+      (doseq [value [m s]
+              :let [original (meta value)
+                    first-id (get-in original [edges 0 :child-form-id])]
+              changed [(assoc-in original [edges 0 :ordinal] 2)
+                       (assoc-in original [edges 0 :role] :other)
+                       (assoc-in original [edges 0 :occurrence-id] [:another 0])
+                       (assoc-in original [edges 1 :child-form-id] first-id)
+                       (update-in original [edges 1] dissoc :value)
+                       (assoc-in original [edges 0 :value] '(leaf/different))]]
+        (is (= ["C2-HASH" :invalid-ordered-occurrences]
+               ((juxt :id :reason)
+                (diagnostic #(imported-operators (with-meta value changed)))))))
+      (is (= :invalid-ordered-occurrences
+             (:reason (diagnostic #(imported-operators
+                                    (vary-meta m assoc-in [edges 2 :pair-ordinal] 0)))))))
     (let [malformed-map
           (with-meta {:z '(leaf/z) :a '(leaf/a)}
             {:uniform.reader/form-id :malformed-map

@@ -1729,41 +1729,39 @@
              sidecar-present?
              (and (map? m)
                   (or (contains? m :uniform.reader/ordered-occurrences)
+                      (contains? m :uniform.macro-expansion/node-id)
                       (contains? m :uniform.reader/form-id)))
+             parent (or (:uniform.macro-expansion/node-id m) (:uniform.reader/form-id m))
              occurrences
              (when sidecar-present?
                (uniform.reader/ordered-occurrences value))
              values (when (vector? occurrences) (mapv :value occurrences))
-             valid-map?
-             (and (vector? occurrences)
-                  (even? (count occurrences))
-                  (= (mapv :ordinal occurrences) (vec (range (count occurrences))))
+             ;; The host projection coalesces equal expressions. Only the
+             ;; child identities must be distinct. Static duplicate admission
+             ;; belongs to expansion, before this reference walk.
+             valid?
+             (and (some? parent) (vector? occurrences)
+                  (= (count occurrences) (count (into #{} (map :child-form-id) occurrences)))
                   (every? true?
                           (map-indexed
-                           (fn [ordinal occurrence]
-                             (and (= (if (even? ordinal) :map-key :map-value)
-                                     (:role occurrence))
-                                  (= (quot ordinal 2) (:pair-ordinal occurrence))
-                                  (contains? occurrence :value)))
+                           (fn [ordinal edge]
+                             (and (map? edge) (contains? edge :value)
+                                  (= ordinal (:ordinal edge))
+                                  (= [parent ordinal] (:occurrence-id edge))
+                                  (some? (:child-form-id edge))
+                                  (= (:child-form-id edge)
+                                     (or (:expanded-node-id edge) (:form-id edge)))
+                                  (case kind
+                                    :map (and (= (if (even? ordinal) :map-key :map-value)
+                                                 (:role edge))
+                                              (= (quot ordinal 2) (:pair-ordinal edge)))
+                                    :set (= :set-item (:role edge)))))
                            occurrences))
-                  (= (count values) (* 2 (count value)))
-                  (= (into {} (map vec (partition 2 values))) value)
-                  (= (count (map first (partition 2 values)))
-                     (count (set (map first (partition 2 values))))))
-             valid-set?
-             (and (vector? occurrences)
-                  (= (mapv :ordinal occurrences) (vec (range (count occurrences))))
-                  (every? true?
-                          (map-indexed
-                           (fn [ordinal occurrence]
-                             (and (= :set-item (:role occurrence))
-                                  (= ordinal (:ordinal occurrence))
-                                  (contains? occurrence :value)))
-                           occurrences))
-                  (= (count values) (count value) (count (set values)))
-                  (= (set values) value))]
-         (when (and sidecar-present?
-                    (not (case kind :map valid-map? :set valid-set? false)))
+                  (case kind
+                    :map (and (even? (count values))
+                              (= (into {} (map vec (partition 2 values))) value))
+                    :set (= (set values) value)))]
+         (when (and sidecar-present? (not valid?))
            (throw (ex-info "reader collection occurrence sidecar is malformed"
                            {:id "C2-HASH" :reason :invalid-ordered-occurrences
                             :collection-kind kind})))

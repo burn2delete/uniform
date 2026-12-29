@@ -67,6 +67,20 @@
            ["(println [(count []) (count {}) (count #{})])" "[0 0 0]\n"]]]
     (testing program (is (= answer (first (compare-routes (source program))))))))
 
+(deftest quoted-tagged-keys-survive-hosted-and-persisted-execution
+  (let [id "#uuid \"550e8400-e29b-41d4-a716-446655440000\""
+        time "#inst \"2020-01-02T03:04:05.006Z\""
+        later "#inst \"2020-01-02T03:04:05.007Z\""]
+    (doseq [[body result]
+            [[(str "(count '#{" id " " time " " later "})") "3"]
+             [(str "(get '{" time " 1 " id " 2} '" id ")") "2"]
+             [(str "(get '{" later " 2 " time " 1} '" time ")") "1"]]]
+      (is (= (str result "\n")
+             (first (compare-routes (source (str "(println " body ")")))))))
+    (doseq [item [id time]]
+      (is (= "C4-COLLECTION-DUPLICATE"
+             (:id (refused #(expand (source (str "(println '#{" item " " item "})"))))))))))
+
 (deftest dynamic-calls-do-not-reuse-execution-identities
   (let [[out trace] (compare-routes
                      (str header "(defn f [v] (get {:a v} :a))\n"
