@@ -1,4 +1,4 @@
-(declare p15-s23-stage2-module-map-entries p15-s23-stage2-module-set-items)
+(declare p15-s23-stage2-module-map-entries stage2-module-set-items)
 (defn- p15-s23-stage2-seed-throw-arity! [module form]
   (when-not (= 2 (count form))
     (fail! "L2-THROW-ILLEGAL" "seed throw requires exactly one operand"
@@ -16,7 +16,7 @@
       (let [[current current-target current-tail? path] (peek pending)
             pending (pop pending)
             map-items (when (map? current) (p15-s23-stage2-module-map-entries module current path))
-            set-items (when (set? current) (p15-s23-stage2-module-set-items module current path))
+            set-items (when (set? current) (stage2-module-set-items module current path))
             tasks
             (cond
               (seq? current)

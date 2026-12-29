@@ -276,7 +276,7 @@
             "target-policy-control.uform" source
           (fn [path]
             (let [data (failure
-                        #(bootstrap/p15-s23-preflight-compile-source-target!
+                        #(bootstrap/preflight-compile-source-target!
                           path request))]
               (if (= :legacy expected)
                 (is (nil? data) (pr-str data))
@@ -424,7 +424,7 @@
     (fn [path]
       (let [stage0-var
             (ns-resolve 'uniform.bootstrap
-                        'p15-s23-application-stage0-syntax)
+                        'application-stage0-syntax)
             stage0-products ((var-get stage0-var) path
                              scalar-select-policy-source)
             raw-context
@@ -1344,7 +1344,7 @@
   (with-source-file
     "choose.uform" (selector-source-with-policy :hosted "(:target :jvm)")
     (fn [path]
-      (is (nil? (bootstrap/p15-s23-preflight-compile-source-target! path :jvm)))
+      (is (nil? (bootstrap/preflight-compile-source-target! path :jvm)))
       ;; Neither an earlier path preflight nor a legitimate file can authorize
       ;; caller-supplied text on the pinned or current source packet route.
       (doseq [[target options text expected]

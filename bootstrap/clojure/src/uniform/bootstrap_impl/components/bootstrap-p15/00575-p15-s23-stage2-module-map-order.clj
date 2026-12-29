@@ -14,7 +14,7 @@
        (not (contains? p15-s23-stage2-expression-map-key-forbidden-operators
                        (first value)))))
 
-(defn- sh03-ordered-children [record index fail]
+(defn- reader-ordered-children [record index fail]
   ;; SH03's authenticated, flat C2 projection has ordered child IDs but
   ;; no host metadata. Derive local edges only from this explicit sequence.
   ;; The original C2/C5 artifacts are neither rewritten nor resealed.
@@ -69,7 +69,7 @@
       (fail :map-source-form-bijection nil))
     (letfn [(children [record]
               (let [ids (:children record)
-                    occurrences (if sh03? (sh03-ordered-children record index fail)
+                    occurrences (if sh03? (reader-ordered-children record index fail)
                                     (:ordered-occurrences record))]
                 (when-not (and (vector? ids) (= (count ids) (count (set ids)))
                                (vector? occurrences) (= (count occurrences) (count ids))
@@ -191,7 +191,7 @@
               (walk item value name [slot]))))))
     @orders))
 
-(defn- p15-s23-stage2-map-occurrences [form path kind]
+(defn- stage2-map-occurrences [form path kind]
   (let [parent (or (:uniform.macro-expansion/node-id (meta form))
                    (:uniform.reader/form-id (meta form)))
         occurrences (uniform.reader/ordered-occurrences form)
@@ -216,8 +216,8 @@
       (p15-s23-stage2-module-fail! :map-source-order-missing {:callsite path :collection-kind kind}))
     occurrences))
 
-(defn- p15-s23-stage2-map-occurrence-entries [form path]
-  (let [occurrences (p15-s23-stage2-map-occurrences form path :map)]
+(defn- stage2-map-occurrence-entries [form path]
+  (let [occurrences (stage2-map-occurrences form path :map)]
     (mapv (fn [[key-occurrence value-occurrence]]
             [(:value key-occurrence) (:value value-occurrence)])
           (partition 2 occurrences))))
@@ -230,7 +230,7 @@
         source-entries (if has-context?
                          (if (map? row) (:source-entries row)
                              (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
-                         (p15-s23-stage2-map-occurrence-entries form path))]
+                         (stage2-map-occurrence-entries form path))]
     (when-not (and (map? form) (vector? source-entries)
                    (= (count source-entries) (count form))
                    (= (count (map first source-entries)) (count (set (map first source-entries))))
@@ -242,7 +242,7 @@
       (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
     (mapv (fn [ordinal [key value]] [ordinal key value]) (range) source-entries)))
 
-(defn p15-s23-stage2-module-set-items [module form path]
+(defn stage2-module-set-items [module form path]
   (let [has-context? (contains? module :p15-s23-stage2-map-order)
         row (when has-context?
               (get (:p15-s23-stage2-map-order module)
@@ -250,7 +250,7 @@
         items (if has-context?
                 (if (map? row) (:source-items row)
                     (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
-                (let [occurrences (p15-s23-stage2-map-occurrences form path :set)]
+                (let [occurrences (stage2-map-occurrences form path :set)]
                   (mapv :value occurrences)))]
     (when-not (and (set? form) (vector? items)
                    (= (count items) (count form) (count (set items)))
@@ -318,7 +318,7 @@
                       (walk (get actual slot) (get seed slot) (when path (conj path slot)) position)))
                 (set? actual)
                 (let [actual-items (uniform.reader/ordered-occurrences actual)
-                      seed-items (when (set? seed) (p15-s23-stage2-module-set-items module seed path))]
+                      seed-items (when (set? seed) (stage2-module-set-items module seed path))]
                   (when-not (and (set? seed) (= actual seed)
                                  (or (nil? actual-items)
                                      (and (vector? actual-items)
@@ -377,7 +377,7 @@
                          :value (p15-s23-stage2-seed-compile-expr emitter (child-module (inc (* 2 index))) locals v)})
                       (p15-s23-stage2-module-map-entries module form path))}
       (set? form)
-      (let [items (p15-s23-stage2-module-set-items module form path)]
+      (let [items (stage2-module-set-items module form path)]
         {:op (get-in rules [:set :op] :set-literal)
          :items (mapv (fn [index item] (p15-s23-stage2-seed-compile-expr emitter (child-module index) locals item))
                       (range) items)})

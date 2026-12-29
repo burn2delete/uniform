@@ -302,7 +302,7 @@
         resolver
         (fn [operation]
           (case operation
-            p15-s23-authorize-source-target
+            authorize-source-target
             (fn [path target]
               (swap! calls conj [path target])
               {:artifact :uniform/source-target-admission
@@ -372,7 +372,7 @@
             (fn [operation]
               (case operation
                 p18-t04-parse-compile-request #'bootstrap/p18-t04-parse-compile-request
-                p15-s23-preflight-compile-source-target!
+                preflight-compile-source-target!
                 (fn [& values]
                   (swap! calls conj [operation (vec values)])
                   nil)
@@ -386,7 +386,7 @@
         (is (true? @selected?) (str arguments))
         (let [output-call [expected-operation
                            (if (= :request expected-arguments) [request] expected-arguments)]
-              preflight ['p15-s23-preflight-compile-source-target!
+              preflight ['preflight-compile-source-target!
                          [source (when (:target-requested? request) (:target request))]]
               direct? (or (= :verified-mir (:lowering-mode request))
                           (and (= :js-ts (:target request)) (:lowering-mode request)))]

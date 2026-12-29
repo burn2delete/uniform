@@ -97,7 +97,7 @@
                   (p15-s23-c11-mir-contain-exception! source-path :contained-public-c11-verifier-diagnostic error))
                 (catch Exception error
                   (p15-s23-c11-mir-contain-exception! source-path :contained-public-c11-verifier-host-failure error)))))]
-    (defn- p15-s23-application-syntax-preserves-reader-records?
+    (defn- application-syntax-preserves-reader-records?
       [records syntax]
       (and (= (count records) (count syntax))
            (every?
@@ -116,7 +116,7 @@
                     (or (not (contains? record :form-id))
                         (= (:form-id record) (:form-id syntax-record)))))
              records syntax))))
-    (defn- p15-s23-application-stage0-syntax
+    (defn- application-stage0-syntax
       "Read one immutable source snapshot through the ordinary ordered Stage0
        reader and its Stage0 syntax-object projection. This is a preflight
        seam only: it does not claim C2/C3 owner authentication or downstream
@@ -130,7 +130,7 @@
               module-context (reader-module-context forms)
               syntax (syntax-object-stream source-path records module-context)
               syntax-forms (mapv :form syntax)]
-          (when-not (p15-s23-application-syntax-preserves-reader-records?
+          (when-not (application-syntax-preserves-reader-records?
                      records syntax)
             (diagnostics/fail!
              "U01-STAGE0-SYNTAX"
@@ -143,35 +143,35 @@
            :syntax syntax
            :module-context module-context})))
 
-    (defn- p15-s23-application-has-plural-targets?
+    (defn- application-has-plural-targets?
       [forms]
       (let [ns-form (first forms)]
         (and (reader-namespace/ns-form? ns-form)
              (some #(and (seq? %) (= :targets (first %)))
                    (drop 2 ns-form)))))
 
-    (defn- p15-s23-application-policy-preflight
+    (defn- application-policy-preflight
       "Return nil for the legacy singular/no-target route. For a plural source
        declaration, validate the complete source policy and optional target
        request before the C2/SH03 path can run."
       [source-path source-text requested-target]
-      (let [{:keys [forms]} (p15-s23-application-stage0-syntax
+      (let [{:keys [forms]} (application-stage0-syntax
                              source-path source-text)]
-        (if (p15-s23-application-has-plural-targets? forms)
+        (if (application-has-plural-targets? forms)
           (if (some? requested-target)
             (reader-namespace/validate-source-target-request!
              source-path forms requested-target)
             (reader-namespace/source-target-policy source-path forms))
           (reader-namespace/reject-legacy-target-declarations! source-path forms))))
 
-    (defn- p15-s23-application-compiler-policy
+    (defn- application-compiler-policy
       "The policy reader cannot confer a compiler diagnostic. On a lexical
        refusal replay the current C2 owner on the same snapshot. If C2 finds
        no fault the preflight refusal still stands. Never continue to C3 or
        a backend after either failure."
       [source-path source-text requested-target]
       (try
-        (p15-s23-application-policy-preflight source-path source-text requested-target)
+        (application-policy-preflight source-path source-text requested-target)
         (catch clojure.lang.ExceptionInfo failure
           (when-let [id (:id (ex-data failure))]
             (when (some #(= id (:remapped-from %))
@@ -182,7 +182,7 @@
                  nil nil (sh03-reader-resolve-source-path)))))
           (throw failure))))
 
-    (defn- p15-s23-u01-request-mismatch!
+    (defn- target-policy-request-mismatch!
       [source-path reason]
       (diagnostics/fail!
        "U01-REQUEST-MISMATCH"
@@ -191,31 +191,31 @@
         :facts {:reason reason}
         :remediation "For the P2 scalar-select request, provide exactly :profile :core, one declared :target, empty :effects and :capabilities, and :safety :safe."}))
 
-    (defn- p15-s23-u01-plain-policy-map?
+    (defn- target-policy-plain-policy-map?
       [policy]
       (contains? #{clojure.lang.PersistentArrayMap
                    clojure.lang.PersistentHashMap}
                  (class policy)))
 
-    (defn- p15-s23-u01-plain-keyword-set?
+    (defn- target-policy-plain-keyword-set?
       [value]
       (and (= clojure.lang.PersistentHashSet (class value))
            (every? keyword? value)))
 
-    (defn- p15-s23-u01-check-request-shape!
+    (defn- target-policy-check-request-shape!
       "Reject custom carriers before reading any application-policy field.
        Returns the original immutable request after a closed, keyword-keyed
        shape check so existing singular handling can preserve its semantics."
       [source-path policy]
-      (when-not (p15-s23-u01-plain-policy-map? policy)
-        (p15-s23-u01-request-mismatch! source-path :non-plain-request))
+      (when-not (target-policy-plain-policy-map? policy)
+        (target-policy-request-mismatch! source-path :non-plain-request))
       (let [policy-keys (vec (keys policy))]
         (when-not (and (nil? (meta policy))
                        (= 5 (count policy-keys))
                        (every? keyword? policy-keys)
                        (= #{:profile :target :effects :capabilities :safety}
                           (set policy-keys)))
-          (p15-s23-u01-request-mismatch! source-path :request-shape)))
+          (target-policy-request-mismatch! source-path :request-shape)))
       (let [profile (get policy :profile)
             target (get policy :target)
             effects (get policy :effects)
@@ -223,27 +223,27 @@
             safety (get policy :safety)]
         (when-not (and (keyword? profile)
                        (keyword? target)
-                       (p15-s23-u01-plain-keyword-set? effects)
-                       (p15-s23-u01-plain-keyword-set? capabilities)
+                       (target-policy-plain-keyword-set? effects)
+                       (target-policy-plain-keyword-set? capabilities)
                        (keyword? safety))
-          (p15-s23-u01-request-mismatch! source-path :request-shape)))
+          (target-policy-request-mismatch! source-path :request-shape)))
       policy)
 
-    (defn- p15-s23-u01-require-source-request-match!
+    (defn- target-policy-require-source-request-match!
       [source-path source-policy request]
       (when-not (= (:profile source-policy) (:profile request))
-        (p15-s23-u01-request-mismatch! source-path :profile-mismatch))
+        (target-policy-request-mismatch! source-path :profile-mismatch))
       (when-not (some #{(:target request)} (:declared-targets source-policy))
-        (p15-s23-u01-request-mismatch! source-path :target-mismatch))
+        (target-policy-request-mismatch! source-path :target-mismatch))
       (when-not (= (:effects source-policy) (:effects request))
-        (p15-s23-u01-request-mismatch! source-path :effects-mismatch))
+        (target-policy-request-mismatch! source-path :effects-mismatch))
       (when-not (= (:capabilities source-policy) (:capabilities request))
-        (p15-s23-u01-request-mismatch! source-path :capabilities-mismatch))
+        (target-policy-request-mismatch! source-path :capabilities-mismatch))
       (when-not (= (:safety source-policy) (:safety request))
-        (p15-s23-u01-request-mismatch! source-path :safety-mismatch))
+        (target-policy-request-mismatch! source-path :safety-mismatch))
       nil)
 
-    (defn- p15-s23-reject-admitted-policy-downstream!
+    (defn- reject-admitted-policy-downstream!
       [source requested-target policy]
       (diagnostics/fail!
        "U01-DOWNSTREAM-NOT-AVAILABLE"
@@ -256,16 +256,16 @@
                 :product :not-built}
         :remediation "Use target-policy for policy-only admission; target construction requires the separately integrated target compiler."}))
 
-    (defn- p15-s23-preflight-runtime-source-target!
+    (defn- preflight-runtime-source-target!
       "Recheck the actual runtime packet input, including in-memory callers.
        An earlier CLI path check cannot authorize changed or substituted text."
       [source-path source-text requested-target]
-      (when-let [policy (p15-s23-application-policy-preflight
+      (when-let [policy (application-policy-preflight
                          source-path source-text requested-target)]
-        (p15-s23-reject-admitted-policy-downstream!
+        (reject-admitted-policy-downstream!
          {:path source-path} requested-target policy)))
 
-    (defn p15-s23-preflight-compile-source-target!
+    (defn preflight-compile-source-target!
       "Preflight an actual compile request before C2/SH03. Legacy singular and
        omitted-target source remains on its existing path; an admitted plural
        scalar-select request receives a distinct downstream-unavailable
@@ -273,15 +273,15 @@
       [source-path requested-target]
       (let [source (p15-s23-application-source-snapshot! source-path)
             policy (if (= requested-target :js-ts)
-                     (p15-s23-application-compiler-policy
+                     (application-compiler-policy
                       (:path source) (:text source) requested-target)
-                     (p15-s23-application-policy-preflight
+                     (application-policy-preflight
                       (:path source) (:text source) requested-target))]
         (when policy
-          (p15-s23-reject-admitted-policy-downstream!
+          (reject-admitted-policy-downstream!
            source requested-target policy))))
 
-    (defn p15-s23-authorize-source-target
+    (defn authorize-source-target
       "Admit one source-declared scalar-select target request at the ordered
        Stage0 policy boundary. This is source-policy evidence only. It stops
        before the current C2/SH03 owner check, C6-C10, C11, backend lowering,
@@ -324,7 +324,7 @@
                             :captured-byte-count (:byte-count raw-before)
                             :same-strict-utf8-text? (= (:text source) raw-before-text)}}))
               owner-sources (p15-s23-c6c10-application-owner-sources)
-              syntax-products (p15-s23-application-stage0-syntax
+              syntax-products (application-stage0-syntax
                                path (:text source))
               policy
               (reader-namespace/validate-source-target-request!
@@ -393,15 +393,15 @@
       (let [source (p15-s23-application-source-snapshot! source-path)
             path (:path source)
             source-policy-admission
-            (p15-s23-application-compiler-policy path (:text source) nil)
+            (application-compiler-policy path (:text source) nil)
             _ (when source-policy-admission
                 (if discover-policy?
-                  (p15-s23-u01-request-mismatch! path :missing-target)
+                  (target-policy-request-mismatch! path :missing-target)
                   (let [request
-                        (p15-s23-u01-check-request-shape! path policy)]
-                    (p15-s23-u01-require-source-request-match!
+                        (target-policy-check-request-shape! path policy)]
+                    (target-policy-require-source-request-match!
                      path source-policy-admission request)
-                    (p15-s23-reject-admitted-policy-downstream!
+                    (reject-admitted-policy-downstream!
                      source (:target request) source-policy-admission))))
             _ (when-not discover-policy?
                 (p15-s23-application-request! source-path policy))

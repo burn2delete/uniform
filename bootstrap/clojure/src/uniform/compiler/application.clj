@@ -25,7 +25,7 @@
    an admission record. It does not construct or relabel Checked Core, MIR,
    executable code, a program image, or runtime authority."
   [source-path requested-target]
-  (bootstrap/p15-s23-authorize-source-target source-path requested-target))
+  (bootstrap/authorize-source-target source-path requested-target))
 
 (defn current-source-to-js-module
   "Compile hosted/safe :js-ts source and atomically publish a standalone module.

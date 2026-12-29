@@ -192,7 +192,7 @@
    #(uniform.runtime/execute-function-scoped
      runtime plan callee args public-invocation-scope (p15-s23-runtime-stage-operations))))
 
-(defn- p15-s23-stage2-require-ordered-profile!
+(defn- stage2-require-ordered-profile!
   [plan target]
   (when-let [bad (collection-order/unordered-emitter-instruction plan)]
     (p15-s23-stage2-runtime-executor-fail!
@@ -203,7 +203,7 @@
 
 (defn p15-s23-stage2-runtime-execute-function
   [runtime plan callee args]
-  (p15-s23-stage2-require-ordered-profile! plan (get-in plan [:module :target]))
+  (stage2-require-ordered-profile! plan (get-in plan [:module :target]))
   (uniform.runtime/execute-function runtime plan callee args (p15-s23-runtime-stage-operations)))
 
 (defn p15-s23-stage2-runtime-artifact-invoke
@@ -212,7 +212,7 @@
 
 (defn p15-s23-stage2-runtime-execute-plan
   [runtime plan]
-  (p15-s23-stage2-require-ordered-profile! plan (get-in plan [:module :target]))
+  (stage2-require-ordered-profile! plan (get-in plan [:module :target]))
   (uniform.runtime/execute-plan runtime plan (p15-s23-runtime-stage-operations)))
 
 (def ^:private p15-s23-runtime-stage-operations-map

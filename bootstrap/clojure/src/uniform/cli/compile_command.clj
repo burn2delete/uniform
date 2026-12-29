@@ -25,7 +25,7 @@
                (or output-path
                    (and (nil? lowering-mode)
                         (not (contains? #{:js-ts :c :c-hosted :c11} target)))))
-      (invoke resolve-operation 'p15-s23-preflight-compile-source-target!
+      (invoke resolve-operation 'preflight-compile-source-target!
               source-path (when target-requested? target)))
     (if (and (= :verified-mir lowering-mode) (not= :js-ts target))
       (prn
@@ -103,5 +103,5 @@
               {:source-span {:source (or path "bin/uniform")}
                :command arguments
                :remediation "Use uniform target-policy <file.uform> --target js-ts|silicon-i64."}))
-    (prn (invoke resolve-operation 'p15-s23-authorize-source-target
+    (prn (invoke resolve-operation 'authorize-source-target
                  path (keyword target)))))
