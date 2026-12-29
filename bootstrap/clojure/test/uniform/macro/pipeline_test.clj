@@ -41,7 +41,6 @@
     {:source source :invocation invocation :c3 c3 :request request
      :binding binding})))
 (def ^:private uniform-context (delay (context ".uform")))
-(def ^:private qst-context (delay (context ".qst")))
 
 (defn- current-binding-fixture []
   (let [source {:source-path "current-macro.uform"
@@ -182,7 +181,8 @@
                   (development/observe-macro-paired-interval!
                    :lineage #(assert-parent-lineage artifact c3 binding))
                   artifact))
-              [uniform-context qst-context])]
+              [uniform-context (delay (context ".uform"))])]
+    (is (not (identical? (first artifacts) (second artifacts))))
     (development/observe-macro-paired-interval!
      :compare
      #(is (= (select-keys (first artifacts) [:artifact-id :expanded-syntax-stream-id :macro-expansion-trace-id :expanded-forms])
@@ -265,7 +265,6 @@
             (macro/assemble source c3 false invocation (operations)
                             :development-current)))))
 (def ^:private multi-uniform (delay (artifact-context ".uform")))
-(def ^:private multi-qst (delay (artifact-context ".qst")))
 (def ^:private basic-uniform (delay (artifact-context ".uform" "defn-basic")))
 (defn- private-var [name] (or (ns-resolve 'uniform.bootstrap name)
                             (throw (ex-info "Required seed seam is absent" {:name name}))))
@@ -287,7 +286,7 @@
       (finally (swap! ctx assoc :open? false :receipts [])))))
 
 (deftest multi-artifact-construction-and-verification-are-co-canonical
-  (doseq [ctx [multi-uniform multi-qst]]
+  (doseq [ctx [multi-uniform (delay (artifact-context ".uform"))]]
     (let [{:keys [source c3 invocation artifact binding]} @ctx
           ops (operations)
           report (macro/verify artifact false invocation :development-current ops)]
@@ -298,6 +297,7 @@
              (bootstrap/sh05-macro-artifact-from-c3-artifact
               source c3 invocation :development-current)))
       (is (= 2 (:expanded-defn-count artifact)))
+      (is (= (:artifact-id (:artifact @multi-uniform)) (:artifact-id artifact)))
       (is (= '[(def add-one (fn [x] (+ x 1))) (def double-value (fn [x] (+ x x)))]
              (:expanded-forms artifact)))
       (assert-parent-lineage artifact c3 binding)

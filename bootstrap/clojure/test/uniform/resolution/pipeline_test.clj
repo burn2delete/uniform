@@ -623,7 +623,19 @@
     (is (= (expected/resolution-preimage accepted)
            (resolution/artifact-identity-input accepted (operations))))
     (is (= (expected/resolution-id accepted) (:artifact-id accepted)))
-    (is (= 276 (count (get-in accepted [:binding-table :bindings]))))
+    ;; The fixture owns its declarations and locals. Every current core
+    ;; binding must also occur exactly once, in canonical catalog order.
+    (let [bindings (get-in accepted [:binding-table :bindings])
+          by-class (group-by :binding-class bindings)
+          catalog (sort (input :sh06-resolution-all-core-symbols))]
+      (is (= {:namespace 3 :lexical 10 :core (count catalog)}
+             (frequencies (map :binding-class bindings))))
+      (is (= '[nested-pair sequential-values matched-pair]
+             (mapv :name (:namespace by-class))))
+      (is (= '[items left right copy value earlier later items left right]
+             (mapv :name (:lexical by-class))))
+      (is (= catalog (map :name (:core by-class))))
+      (is (every? #(= 'uniform.core (:namespace %)) (:core by-class))))
     (is (= 21 (count (:resolution-table accepted))))
     (is (= :passed (:status (b/sh06-resolution-artifact-verification accepted :uniform.bootstrap/legacy invocation))))
     (is (= "C5-UNRESOLVED" (:id (ex-data rejected))))

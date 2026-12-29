@@ -90,8 +90,18 @@
         calls (atom 0) sort-key @(:canonical-sort-key ops)
         many (into {} (map #(vector (keyword (str "key-" %)) %) (range 64)))]
     (is (= :passed (:status report)))
-    (is (= "sha256:47d0870e8d6ea4c344f3654f55c7cfef711d8039bf68a66148e025a311b8568b"
-           (:canonical-digest report)))
+    ;; Pin the versioned domain tag as well as the sorted, typed payload.
+    ;; The former digest used the pre-rename tag over the same payload.
+    (let [wire (pr-str [:uniform/canonical-edn-v1
+                        [:map [[:entry [:keyword nil "a"]
+                                [:set [[:keyword nil "y"] [:keyword nil "z"]]]]
+                               [:entry [:keyword nil "b"]
+                                [:vector [[:integer "2"] [:integer "3"]]]]]]])]
+      (is (= wire (:text ((:canonical-record ops) source value))))
+      (is (= "sha256:c3ef2d01ca60e5144fde5da25941eaa42b3cdff62343e4fa48d1661a4df68faa"
+             (str "sha256:" (b/sha256-hex wire))
+             (:canonical-digest report)
+             ((:canonical-digest ops) source reordered))))
     (is (true? (core/canonical-identical? source value reordered ops)))
     (is (false? (core/canonical-identical? source 1.25M 1.250M ops)))
     (is (= {:path [] :expected-kind :vector :actual-kind :list}

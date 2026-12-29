@@ -152,8 +152,8 @@
   ;; Core constructor, private artifact factory or native process runs.
   (let [products
         (mapv
-         (fn [extension]
-           (let [path (.getCanonicalPath (io/file (str "examples/hello" extension)))
+         (fn [source-file]
+           (let [path (.getCanonicalPath (io/file source-file))
                  text (slurp path :encoding "UTF-8")
                  emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :c))
                  plan (bootstrap/p15-s23-stage2-compiler-artifact-plan emitter path text)
@@ -179,7 +179,7 @@
                  (is (= :function-call (:unsupported-op refusal)))
                  (is (= :runtime-c-lowering-rule (:missing-fact refusal))))
                {:source source :plan-id (:plan-id plan)})))
-         [".uform"])]
+         (repeat 2 "examples/hello.uform"))]
     (is (= (first products) (second products)))))
 
 (deftest runtime-validator-rejects-actual-shape-local-and-value-gaps
@@ -518,13 +518,13 @@
         forbidden (fn [& _] (throw (Exception. "unused unit operation invoked")))
         self! (fn [& args] (reset! calls (vec args)) marker)]
     (is (identical? marker
-           (c/run-compiler! self! forbidden forbidden forbidden forbidden "a.c" "a-bin" "source.qst" :unit)))
-    (is (= ["a.c" "a-bin" "source.qst" :unit false] @calls))
+           (c/run-compiler! self! forbidden forbidden forbidden forbidden "a.c" "a-bin" "source.uform" :unit)))
+    (is (= ["a.c" "a-bin" "source.uform" :unit false] @calls))
     (is (= '([c-source-path executable-path source-path target]
              [c-source-path executable-path source-path target execute?])
            (:arglists (meta #'bootstrap/c-backend-run-cc!))))
     ;; Only the forwarding wrapper runs; the stage is an inert observer.
-    (doseq [arguments [["a.c" "a-bin" "source.qst" :unit]
+    (doseq [arguments [["a.c" "a-bin" "source.uform" :unit]
                        ["a.c" "a-bin" "source.uform" :unit true]]]
       (with-redefs [c/run-compiler! (fn [& args] (reset! calls (vec args)) marker)]
         (is (identical? marker (apply bootstrap/c-backend-run-cc! arguments))))
