@@ -166,3 +166,53 @@
         (is (= descriptor (rc/selected-destination-for path)))
         (rc/read-views! path r1)
         (is (nil? (rc/selected-destination-for path)))))))
+
+(def ^:private codec-path "examples/reader-conditionals/codec.uform")
+
+(defn- codec-graph [descriptor text]
+  (rc/with-build codec-path [descriptor] :reproducible
+    #(let [records (bootstrap/read-source-form-records codec-path text)
+           graph (bootstrap/module-source-artifact-from-records codec-path text records)]
+       (select-keys graph [:module-dependency-graph :alias-table :import-export-table
+                           :namespace-effect-summary :namespace-capability-summary
+                           :profile-boundary-records :diagnostics]))))
+
+(defn- manual-jvm-codec [module]
+  (str "(ns reader.example.codec (:profile :hosted) (:target :jvm)"
+       " (:requires [" module " :as impl])"
+       " (:imports [example.jdk :as system])"
+       " (:effects #{}) (:capabilities #{}) (:exports [encode]) (:safety :safe))\n"
+       "(defn encode [^I64 value] (impl/encode value))"))
+
+(deftest alternate-locked-module-graphs-in-one-process
+  (let [source (slurp codec-path)
+        cases [[(jvm "11") 'example.codec.jvm]
+               [js 'example.codec.portable]
+               [(jvm "17") 'example.codec.jvm17]
+               [(jvm "20") 'example.codec.jvm17]
+               [(assoc-in js [:platforms :node] "20.9") 'example.codec.portable]
+               [(jvm "21") 'example.codec.jvm21]
+               [(jvm "22") 'example.codec.jvm22]
+               [js 'example.codec.portable]
+               [(jvm "23") 'example.codec.jvm21]]
+        cold (mapv #(codec-graph (first %) source) cases)
+        warm (mapv #(codec-graph (first %) source) (rseq cases))]
+    (is (= cold (vec (rseq warm))))
+    (doseq [[[descriptor provider] graph] (map vector cases cold)]
+      (let [jvm? (= :jvm (:target descriptor))
+            required (bootstrap/parse-dependencies codec-path :require
+                                                   [[provider :as 'impl]])
+            imports (when jvm?
+                      (bootstrap/parse-dependencies codec-path :import
+                                                    '[[example.jdk :as system]]))
+            dependencies (mapv #(select-keys % [:kind :module :alias :profile
+                                                 :boundary :effects :capabilities])
+                               (concat required imports))
+            edges (get-in graph [:module-dependency-graph :dependencies])]
+        (is (= [] (:diagnostics graph)))
+        (is (= dependencies edges) descriptor)
+        (is (= (if jvm? ['impl 'system] ['impl]) (mapv :alias (:alias-table graph))))
+        ;; The R1 JS scalar application rejects imports and requires before
+        ;; construction. Its dependency entries can still be checked directly.
+        (when jvm?
+          (is (= (codec-graph descriptor (manual-jvm-codec provider)) graph)))))))

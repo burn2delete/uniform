@@ -4791,13 +4791,13 @@
     (let [ordinary-catalog (ci/commands-for-selection "bootstrap" ordinary-reader)
           ordinary-commands (mapv first ordinary-catalog)]
       (is (some #{"reader-regression"} ordinary-commands))
-      (let [[_ _ args] (some #(when (= "reader-conditionals" (first %)) %) ordinary-catalog)]
+      (let [[_ _ args] (some #(when (= "reader-regression" (first %)) %) ordinary-catalog)]
         (is (every? (set args) ["uniform.reader.selectors-test"
-                               "uniform.reader.conditionals-test"
-                               "uniform.reader.projection-test"
-                               "uniform.reader.portable-api-test"
-                               "uniform.cli.destination-test"
-                               "uniform.tooling.reader-conditionals-test"])))
+                                "uniform.reader.conditionals-test"
+                                "uniform.reader.projection-test"
+                                "uniform.reader.portable-api-test"
+                                "uniform.cli.destination-test"
+                                "uniform.tooling.reader-conditionals-test"])))
       (is (some #{"syntax-regression"} ordinary-commands))
       (is (= [["compiler-controls" 240
                (ci/command "2g" "-M:dev-test"

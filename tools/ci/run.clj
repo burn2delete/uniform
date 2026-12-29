@@ -1252,9 +1252,7 @@
                          "--namespace" "uniform.reader-primitives-test"
                          "--namespace" "uniform.c3-reader-expansions-test"
                          "--namespace" "uniform.cli.launcher-test"
-                         "--namespace" "uniform.self-hosting.seed-readable-printer-test")]
-               ["reader-conditionals" 600
-                (command "2g" "-M:dev-test"
+                         "--namespace" "uniform.self-hosting.seed-readable-printer-test"
                          "--namespace" "uniform.reader.selectors-test"
                          "--namespace" "uniform.reader.conditionals-test"
                          "--namespace" "uniform.reader.projection-test"

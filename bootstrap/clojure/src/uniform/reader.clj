@@ -70,6 +70,12 @@
      :preserves-ordinary-metadata? true
      :admission :none :authenticates-inputs? false :opens-source? false
      :test-owner 'uniform.reader.forms-test}
+    'project-selected-node
+    {:arglists '([node children nodes]) :returns :node-with-selected-children
+     :contract-boundary :rebuild-value-and-occurrence-edges-after-r2-selection
+     :admission :none :authenticates-inputs? false :opens-source? false
+     :selects-branches? false :field-order :source-occurrence-order
+     :test-owner 'uniform.reader.conditionals-test}
     'rehydrate-ordered-form-tree
     {:arglists '([form-tree form-id]) :returns :occurrence-complete-host-form
      :contract-boundary :stage0-only-rehydration-from-flat-c2-form-tree
