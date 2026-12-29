@@ -1352,6 +1352,7 @@
                                  "--namespace" "uniform.backend.js-checked-guard-test"
                                  "--exact" "scalar-module-target-execution"
                                  "--exact" "scalar-module-composed-and-shadowed-call"
+                                 "--exact" "scalar-module-discovery-and-explicit-policy-ordering"
                                  "--exact" "scalar-module-rejects-unsupported-source-extension"
                                  "--exact" "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "--exact" "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"

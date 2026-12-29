@@ -166,16 +166,17 @@
 
     (defn- application-compiler-policy
       "The policy reader cannot confer a compiler diagnostic. On a lexical
-       refusal replay the current C2 owner on the same snapshot. If C2 finds
-       no fault the preflight refusal still stands. Never continue to C3 or
-       a backend after either failure."
-      [source-path source-text requested-target]
+       refusal check the explicit request, if any, before replaying C2
+       on the same snapshot. If C2 finds no fault the preflight refusal
+       still stands."
+      [source-path source-text requested-target before-replay!]
       (try
         (application-policy-preflight source-path source-text requested-target)
         (catch clojure.lang.ExceptionInfo failure
           (when-let [id (:id (ex-data failure))]
             (when (some #(= id (:remapped-from %))
                         (vals p15-s23-stage2-reader-compatibility-diagnostic-map))
+              (when before-replay! (before-replay!))
               (p15-s23-with-stage2-plan-emission-context
                #(compiler-c2-reader-source-artifact
                  source-path source-text (reader-project-context-for-source source-path)
@@ -229,6 +230,17 @@
           (target-policy-request-mismatch! source-path :request-shape)))
       policy)
 
+    (defn- check-request-before-reader-replay!
+      "Unreadable source cannot authorize a target. Preserve the explicit
+       hosted check and recognize plain core requests for shape checks only.
+       Source membership and policy matching require a readable declaration."
+      [source-path policy]
+      (if (and (target-policy-plain-policy-map? policy)
+               (every? keyword? (keys policy))
+               (= :core (:profile policy)))
+        (target-policy-check-request-shape! source-path policy)
+        (p15-s23-application-request! source-path policy)))
+
     (defn- target-policy-require-source-request-match!
       [source-path source-policy request]
       (when-not (= (:profile source-policy) (:profile request))
@@ -274,7 +286,7 @@
       (let [source (p15-s23-application-source-snapshot! source-path)
             policy (if (= requested-target :js-ts)
                      (application-compiler-policy
-                      (:path source) (:text source) requested-target)
+                      (:path source) (:text source) requested-target nil)
                      (application-policy-preflight
                       (:path source) (:text source) requested-target))]
         (when policy
@@ -393,7 +405,10 @@
       (let [source (p15-s23-application-source-snapshot! source-path)
             path (:path source)
             source-policy-admission
-            (application-compiler-policy path (:text source) nil)
+            (application-compiler-policy
+             path (:text source) nil
+             (when-not discover-policy?
+               #(check-request-before-reader-replay! source-path policy)))
             _ (when source-policy-admission
                 (if discover-policy?
                   (target-policy-request-mismatch! path :missing-target)

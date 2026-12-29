@@ -3885,6 +3885,7 @@
           c7-tests (dev-test-command-selection (nth c7-command 2))
           required-owner-tests #{"uniform.backend.js-checked-mir-test/scalar-module-target-execution"
                                  "uniform.backend.js-checked-mir-test/scalar-module-composed-and-shadowed-call"
+                                 "uniform.backend.js-checked-mir-test/scalar-module-discovery-and-explicit-policy-ordering"
                                  "uniform.backend.js-checked-mir-test/scalar-module-rejects-unsupported-source-extension"
                                  "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
                                  "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
