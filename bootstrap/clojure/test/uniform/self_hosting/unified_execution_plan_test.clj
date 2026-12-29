@@ -240,16 +240,30 @@
     (is (= "UEP-PLAN-ARTIFACT"
            (error-id #(plan/validate-plan altered))))))
 
+(deftest closure-snapshots-cover-every-reviewed-source-once
+  (let [suites (:suites (conformance/table))
+        expected (into {}
+                       (for [suite suites
+                             status [:accepted :rejected]
+                             row (get suite status)]
+                         [(str (:fixture-root suite) "/" (name status) "/" (:uniform row))
+                          (:sha256 row)]))
+        snapshot (#'plan/closure-snapshot
+                  {:dependency-closure {:paths [] :fixture-suite-ids (mapv :id suites)}})
+        entries (:entries snapshot)]
+    (is (= 174 (count expected) (count entries)))
+    (is (= expected (into {} (map (juxt :path :sha256)) entries)))))
+
 (deftest fixture-source-binding-is-closed-and-plan-bound
   (let [p (plan/plan {:route-id "sh07-conformance-table" :lane :fast})
         row-id "sh07-b15/keyword-lookup-zero-arity"
         binding (plan/fixture-source-binding p row-id :checked-core)
         source-binding (plan/fixture-source-binding p row-id :source)]
     (is (= #{:schema :plan-id :catalog-id :route-id :suite-id :row-id :status
-             :module-id :module-owner :stage :uniform-path :qst-path
+             :module-id :module-owner :stage :uniform-path
              :fixture-sha256 :fixture-bytes :authenticated? :binding-id}
            (set (keys binding))))
-    (is (= :uniform/fixture-source-binding-v1 (:schema binding)))
+    (is (= :uniform/fixture-source-binding-v2 (:schema binding)))
     (is (= (:plan-id p) (:plan-id binding)))
     (is (= (:catalog-id p) (:catalog-id binding)))
     (is (= "sh07-conformance-table" (:route-id binding)))
@@ -261,11 +275,12 @@
     (is (= :checked-core (:stage binding)))
     (is (= "bootstrap/clojure/fixtures/self-hosting/sh-07-b15/rejected/keyword-lookup-zero-arity.uform"
            (:uniform-path binding)))
-    (is (= "bootstrap/clojure/fixtures/self-hosting/sh-07-b15/rejected/keyword-lookup-zero-arity.uform"
-           (:qst-path binding)))
+    (is (= (:sha256 (first (filter #(= row-id (:id %))
+                                   (conformance/rows (conformance/table)))))
+           (:fixture-sha256 binding)))
     (is (re-matches #"sha256:[0-9a-f]{64}" (:fixture-sha256 binding)))
     (is (pos? (:fixture-bytes binding)))
-    (is (<= (:fixture-bytes binding) conformance/maximum-fixture-peer-bytes))
+    (is (<= (:fixture-bytes binding) conformance/maximum-fixture-bytes))
     (is (true? (:authenticated? binding)))
     (is (re-matches #"sha256:[0-9a-f]{64}" (:binding-id binding)))
     ;; The plan identity is part of the binding preimage, while an earlier
@@ -459,9 +474,9 @@
              :integrity :fresh-replayable? :required-evidence :nonclaims
              :fresh-authoritative-gate-required? :receipt-id}
            (set (keys receipt))))
-    ;; The additive iteration declaration changes the complete catalog identity.
-    ;; Selection metadata stays authenticated; no identity-input exclusion.
-    (is (= "sha256:aadaa54e4cacd4ecdd31d1594c3da011f16fe2e115558056467abd23474b9afb"
+    ;; The complete catalog, including the reviewed .uform source pins, is
+    ;; authenticated by the plan. Only execution observations are excluded.
+    (is (= "sha256:c676d09e9f3074c5bdf7c828cb832cbd1c4268a22fb84ac5953cd2e9a9d4c4d9"
            (:receipt-id receipt)))
     (is (= receipt (plan/verify-receipt p receipt)))))
 
