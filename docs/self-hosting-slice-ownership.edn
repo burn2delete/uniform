@@ -52,6 +52,13 @@
    "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
    "bootstrap/clojure/src/uniform/compiler/application.clj"
    "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+   "bootstrap/clojure/src/uniform/compiler/portability.clj"
+   "bootstrap/clojure/src/uniform/reader/conditionals.clj"
+   "bootstrap/clojure/src/uniform/reader/selectors.clj"
+   "bootstrap/clojure/src/uniform/cli/destination.clj"
+   "bootstrap/clojure/src/uniform/tooling/reader_conditionals.clj"
+   "contracts/reader-platforms.edn"
+   "contracts/reader-conditionals-cases.edn"
    "bootstrap/clojure/src/uniform/compiler/scalar_source.clj"
    "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
    "bootstrap/clojure/src/uniform/compiler/uc01.clj"
@@ -299,6 +306,8 @@
   "bootstrap/uniform/src/uniform/backend/w5_b14_backend_conformance_verifier.uform" :master-coordinator
   "bootstrap/uniform/src/uniform/bootstrap/diagnostics.uform" :master-coordinator
   "bootstrap/uniform/src/uniform/bootstrap/reader.uform" :sh-reader
+  "language/compiler/src/uniform/compiler/reader_conditionals.uform" :sh-reader
+  "language/compiler/src/uniform/compiler/reader_projection.uform" :sh-reader
   "bootstrap/uniform/src/uniform/reader.uform" :sh-reader
   "bootstrap/uniform/src/uniform/bootstrap/syntax.uform" :sh-syntax
   "language/compiler/src/uniform/checked_core.uform" :sh-core
