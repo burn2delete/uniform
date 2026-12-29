@@ -167,9 +167,12 @@
 (defn read-board [path]
   (with-open [r (java.io.PushbackReader. (io/reader path :encoding "UTF-8"))]
     (let [end (Object.)
-          opts {:eof end}
-          board (edn/read opts r)]
-      (when-not (and (map? board) (identical? end (edn/read opts r)))
+          read-form (fn []
+                      (try (edn/read {:eof end} r)
+                           (catch RuntimeException _
+                             (refuse nil "P7-ABI" "Supply one well-formed EDN board map."))))
+          board (read-form)]
+      (when-not (and (map? board) (identical? end (read-form)))
         (refuse nil "P7-ABI" "Supply one board map."))
       board)))
 

@@ -84,8 +84,16 @@
     (testing (str k)
       (rejected id #(boot/build path (assoc board k value)))))
   (is (= 160 (get-in (boot/build path (assoc-in board [:scratch 1] 160)) [:frame :bytes])))
-  (with-file (str (pr-str board) " :uniform.compiler.sim-boot/eof")
-    (fn [p] (is (= "P7-ABI" (:id (diagnostic #(boot/read-board p))))))))
+  (is (= board (with-file (str (pr-str board) " ; end of board\n") boot/read-board))))
+
+(deftest requires-one-edn-board
+  (doseq [text ["" "[]" "{:platform " "{:irq 1 :irq 2}"
+                (str (pr-str board) " {")
+                (str (pr-str board) " :uniform.compiler.sim-boot/eof")]]
+    (testing text
+      (let [d (diagnostic #(with-file text boot/read-board))]
+        (is (= "P7-ABI" (:id d)))
+        (is (seq (:remediation d)))))))
 
 (deftest uniform-os-fixtures
   (let [p "tests/boot.uform"
