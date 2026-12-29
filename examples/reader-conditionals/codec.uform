@@ -7,7 +7,7 @@
        :jvm/v22     [example.codec.jvm22 :as impl]
        :jvm         [example.codec.jvm :as impl]
        :default     [example.codec.portable :as impl]))
-  #?@(:jvm [(:imports [example.jdk :as system])] :default [])
+  #?@(:jvm [(:imports [example.jdk :as system :profile :hosted :boundary :interop])] :default [])
   (:effects #{}) (:capabilities #{}) (:exports [encode]) (:safety :safe))
 
 (defn encode [^I64 value] (impl/encode value))

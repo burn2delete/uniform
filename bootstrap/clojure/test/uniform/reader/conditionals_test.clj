@@ -108,6 +108,28 @@
     (is (= '[(quote (let [odd]))] (read-jvm "'(let [#?@(:jvm [odd])])")))
     (is (= '[(quote (let [odd]))]
            (read-jvm "(#?(:jvm quote :default f) (let [#?@(:jvm [odd])]))")))
+    (is (= '[(quote (if test then else))]
+           (read-jvm "(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) then else))")))
+    (is (= '[(quote (if test then else))]
+           (read-jvm "'(if #?@(:jvm [test]) then else)")))
+    (is (= "RC-POSITION"
+           (:id (refusal (jvm "21")
+                 "(^:m #?(:jvm quote :default f) #?@(:jvm [x]))"))))
+    (is (= "RC-POSITION"
+           (:id (refusal (jvm "21")
+                 "(^:m #?(:jvm if :default f) #?@(:jvm [true]) 1 2)"))))
+    (is (= "RC-POSITION"
+           (:id (refusal (jvm "21")
+                 "(^:outer ^:inner #?(:jvm let :default f) #?@(:jvm [[x 1]]) x)"))))
+    (is (= "RC-POSITION"
+           (:id (refusal (jvm "21")
+                 "(^:m #?(:jvm set! :default f) #?@(:jvm [x]) value)"))))
+    (is (= "RC-POSITION"
+           (:id (refusal (jvm "21")
+                 "(^:m #?(:jvm defn :default f) #?@(:jvm [main]) [] 7)"))))
+    (is (= "RC-BINDING"
+           (:id (refusal (jvm "21")
+                 "(^:m #?(:jvm let :default f) [x] x)"))))
     (is (= '[(quote x)] (read-jvm "'#?(:jvm x :default other)")))
     (is (= "[#?@(:jvm [1])] ; #?()" (first (read-jvm "\"[#?@(:jvm [1])] ; #?()\""))))
     (is (nil? (:reader-selection (read-at (jvm "21") "; #?(:jvm x)\n42"))))))
@@ -206,7 +228,7 @@
 (defn- manual-jvm-codec [module]
   (str "(ns reader.example.codec (:profile :hosted) (:target :jvm)"
        " (:requires [" module " :as impl])"
-       " (:imports [example.jdk :as system])"
+       " (:imports [example.jdk :as system :profile :hosted :boundary :interop])"
        " (:effects #{}) (:capabilities #{}) (:exports [encode]) (:safety :safe))\n"
        "(defn encode [^I64 value] (impl/encode value))"))
 
@@ -230,7 +252,7 @@
                                                    [[provider :as 'impl]])
             imports (when jvm?
                       (bootstrap/parse-dependencies codec-path :import
-                                                    '[[example.jdk :as system]]))
+                                                    '[[example.jdk :as system :profile :hosted :boundary :interop]]))
             dependencies (mapv #(select-keys % [:kind :module :alias :profile
                                                  :boundary :effects :capabilities])
                                (concat required imports))

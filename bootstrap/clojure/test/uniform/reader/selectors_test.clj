@@ -4,15 +4,17 @@
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.test :refer [deftest is testing]]
+            [clojure.walk :as walk]
+            [uniform.reader.conditionals :as reader]
             [uniform.digest :as digest]
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@64374c8. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@f500cf0. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "8245d5c4dcff245adfa3028db614c99f99df84fb01964ba61c88a2fdae61cefb"
+    (is (= "52fdda4684b46e9d4bd6adf57caf1277103f02d42fda195952e87de7a0c4d431"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -105,3 +107,29 @@
                   :selector expected-selector
                   :strategy expected-strategy}
                  (result-view {:status nil :index nil :selector nil :strategy nil} result))))))))
+
+(defn- fixture-value [form]
+  (walk/postwalk
+   (fn [node]
+     (case (:kind node)
+       :metadata-wrapper (:target node)
+       :quote (list 'quote (:datum node))
+       node))
+   form))
+
+(deftest project-shared-source-cases-before-expansion
+  (let [{:keys [descriptors tree-cases]} (read-shared-fixtures)
+        cases (filterv :source tree-cases)
+        path "examples/reader-conditionals/version.uform"]
+    (is (seq cases))
+    (doseq [{:keys [source id descriptor expect]} cases]
+      (testing id
+        (let [outcome (try
+                        (reader/with-build path [(get descriptors descriptor)] :reproducible
+                          #(reader/read-views! path source))
+                        (catch clojure.lang.ExceptionInfo e (ex-data e)))]
+          (if (= :rejected (:status expect))
+            (do (is (= (:id expect) (:id outcome)))
+                (is (map? (:source-span outcome))))
+            (do (is (some? (:reader-selection outcome)))
+                (is (= [(fixture-value (:tree expect))] (:parsed-values outcome))))))))))

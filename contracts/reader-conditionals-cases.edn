@@ -391,6 +391,11 @@
    :branches [{:selector :jvm} {:selector :default}]
    :values [:single-form []]
    :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "splice-rejects-scalar-unselected-value"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default}]
+   :values [[:ok] :single-form]
+   :expect {:status :rejected :id "RC-SPLICE"}}
   {:id "splice-no-match-is-a-selection-error"
    :descriptor :jvm-8 :mode :reproducible
    :branches [{:selector :node}] :values [[:node-only]]
@@ -514,6 +519,72 @@
           :forms [{:kind :form :value :literal}
                   {:kind :form :value :init}]}
    :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "inactive-splice-needs-a-sequence"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?@(:jvm [ok] :default invalid)"
+   :forms [{:kind :splice :branches [{:selector :jvm :value [ok]}
+                                    {:selector :default :value invalid}]}]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "inactive-nested-splice-needs-a-sequence-before-selector-checks"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:unknown ok :default [#?@(:default bad)])"
+   :tree {:kind :conditional
+          :branches [{:selector :unknown :value ok}
+                     {:selector :default
+                      :value [{:kind :splice :branches [{:selector :default :value bad}]}]}]}
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "inactive-unspliced-map-must-have-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional :branches [{:selector :jvm :value ok}
+                                       {:selector :default :value {:kind :map :forms [:dangling]}}]}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "selected-metadata-operator-requires-one-binding-vector"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm let :default f) #?@(:jvm [[x 1]]) x)"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value let}
+                                                 {:selector :default :value f}]}}
+          {:kind :splice :branches [{:selector :jvm :value [[x 1]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "fixed-slot-refused-before-matching"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(if flag #?@(:js-ts [then]) else)"
+   :tree (if flag {:kind :splice :branches [{:selector :js-ts :value [then]}]} else)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "selected-operator-can-allow-several-arguments"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm f :default if) #?@(:jvm [one two]))"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value f}
+                                         {:selector :default :value if}]}
+          {:kind :splice :branches [{:selector :jvm :value [one two]}]})
+   :expect {:status :accepted :tree (f one two)}}
+  {:id "selected-quote-projects-data-with-special-form-spelling"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) then else))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value quote}
+                                                 {:selector :default :value f}]}}
+          (if {:kind :splice :branches [{:selector :jvm :value [test]}]} then else))
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target quote} (if test then else))}}
+  {:id "quoted-binding-data-has-no-executable-binder-rules"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'(let [#?@(:jvm [odd])])"
+   :tree {:kind :quote
+          :datum (let [{:kind :splice :branches [{:selector :jvm :value [odd]}]}])}
+   :expect {:status :accepted :tree {:kind :quote :datum (let [odd])}}}
+  {:id "quote-still-requires-one-datum"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote #?@(:jvm [datum]))"
+   :tree (quote {:kind :splice :branches [{:selector :jvm :value [datum]}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "quoted-map-still-requires-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'{:a 1 #?@(:jvm [:b])}"
+   :tree {:kind :quote
+          :datum {:kind :map :forms [:a 1 {:kind :splice
+                                           :branches [{:selector :jvm :value [:b]}]}]}}
+   :expect {:status :rejected :id "RC-MAP"}}
   {:id "splice-in-single-value-position-is-rejected"
    :descriptor :js-ts-linux-arm64-node :mode :reproducible
    :tree {:kind :binary

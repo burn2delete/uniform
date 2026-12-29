@@ -23,6 +23,17 @@
       (recur (second (rc-kids nodes ref)))
       (rc-scalar nodes ref))))
 
+; Resolve a selected operator through projected metadata children. Raw
+; children can still contain the conditional that selected the operator.
+(defn rc-selected-operator [nodes edges id]
+  (loop [ref id]
+    (if (= :metadata-wrapper (rc-kind nodes ref))
+      (let [children (get edges ref)]
+        (if (> (count children) 1)
+          (recur (second children))
+          nil))
+      (rc-scalar nodes ref))))
+
 (defn rc-head [nodes id]
   (if (= :list (rc-kind nodes id))
     (rc-operator nodes (first (rc-kids nodes id)))
@@ -196,7 +207,8 @@
   (let [i (get item :operator-slot)]
     (if (= nil i) item
       (if (= 0 i) item
-        (let [head (rc-operator nodes (first (get edges (get item :parent))))]
+        (let [head (rc-selected-operator
+                     nodes edges (first (get edges (get item :parent))))]
           (assoc (assoc item :many (rc-many? :list head i false))
                  :quoted (= 'quote head)))))))
 
@@ -207,7 +219,8 @@
         (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
       (if quoted nil
         (if (= :list kind)
-          (let [head (rc-operator nodes (first children)) bindings (get children 1)]
+          (let [head (rc-selected-operator nodes edges (first children))
+                bindings (get children 1)]
             (if (if (= head 'let) true (= head 'loop))
               (if (= :vector (rc-kind nodes bindings))
                 (if (even? (count (get edges bindings))) nil
