@@ -147,6 +147,43 @@
     (is (= {:start {:line 0 :character 0} :end {:line 0 :character 2}}
            (get-in inspection [:editor-data :diagnostics 0 :range])))))
 
+(deftest inspection-exposes-descriptors-carried-by-diagnostics
+  (let [descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :jvm :platforms {:jvm "not-a-version"} :locked? false}
+        diagnostic {:id "RC-DESCRIPTOR"
+                    :message "Invalid explicit destination descriptor."
+                    :facts {:descriptor descriptor}}
+        inspection (tooling/inspect-view "bad-descriptor.uform" "#?(:jvm x)"
+                                         {:status :rejected
+                                          :diagnostics [diagnostic]})]
+    (is (= :rejected (:status inspection)))
+    (is (= descriptor (:target-descriptor inspection)))
+    (is (= [diagnostic] (:diagnostics inspection)))))
+
+(deftest inspection-retains-explicit-descriptor-from-no-match-diagnostic
+  (let [file (java.io.File/createTempFile "uniform-reader-no-match-" ".uform")
+        path (.toPath file)
+        input "#?(:bun/v19 (def mode \"bun\"))\n"]
+    (try
+      (spit file input)
+      (reader-conditionals/with-destination
+       jvm-destination
+       #(let [inspection (tooling/inspect-file! path)]
+          (is (= :rejected (:status inspection)))
+          (is (= jvm-destination (:target-descriptor inspection)))
+          (is (= "RC-NO-MATCH" (get-in inspection [:diagnostics 0 :id])))))
+      (finally (.delete file)))))
+
+(deftest explicit-invalid-destination-is-rejected-without-inference
+  (let [descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :jvm :platforms {:jvm "not-a-version"} :locked? false}
+        error (try
+                (reader-conditionals/validate-destination! descriptor :local)
+                nil
+                (catch clojure.lang.ExceptionInfo error error))]
+    (is (instance? clojure.lang.ExceptionInfo error))
+    (is (= descriptor (get-in (ex-data error) [:facts :descriptor])))))
+
 (deftest tooling-rejects-non-uform-paths-before-reading
   (let [inspection (tooling/inspect-file! "does-not-exist.txt")
         error (try
@@ -207,6 +244,24 @@
         (is (= :accepted (:status inspection)))
         (is (= ['(do (def value 1))] (:repl-forms inspection)))
         (is (seq (get-in inspection [:editor-data :semantic-tokens]))))
+      (finally (.delete file)))))
+
+(deftest format-file-preserves-comments-and-unmatched-branches-without-a-destination
+  (let [file (java.io.File/createTempFile "uniform-reader-unmatched-" ".uform")
+        path (.toPath file)
+        input (str "#?(:bun/v19 (def mode \"bun\")\n"
+                   "   :deno/v21 (def mode \"deno\")) ; preserve both alternatives\n")]
+    (try
+      (spit file input)
+      (let [formatted (tooling/format-file path)]
+        (is (str/includes? formatted ":bun/v19"))
+        (is (str/includes? formatted ":deno/v21"))
+        (is (str/includes? formatted "; preserve both alternatives"))
+        (is (str/includes? formatted "\"bun\""))
+        (is (str/includes? formatted "\"deno\""))
+        (is (< (.indexOf formatted ":bun/v19") (.indexOf formatted ":deno/v21")))
+        (is (= (tooling/format-source formatted) formatted))
+        (is (= input (slurp file))))
       (finally (.delete file)))))
 
 (deftest actual-file-tooling-retains-and-classifies-unselected-branches

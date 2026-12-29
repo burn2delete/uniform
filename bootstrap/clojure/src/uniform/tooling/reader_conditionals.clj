@@ -4,7 +4,8 @@
   The reader remains the authority for syntax, target selection and diagnostics.
   This namespace only presents the retained source and reader products to
   formatters, editors, inspectors and interactive callers."
-  (:require [clojure.string :as str])
+  (:require [clojure.string :as str]
+            [uniform.reader.conditionals :as reader-conditionals])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files Path Paths]))
 
@@ -326,11 +327,15 @@
                        [])
         tokens (semantic-tokens source-text (assoc products :unselected-products raw))
         diagnostics (vec (or (:diagnostics products)
-                             (:reader-diagnostics products) []))]
+                             (:reader-diagnostics products) []))
+        diagnostic-descriptor (some #(or (get-in % [:facts :descriptor])
+                                         (get-in % [:data :facts :descriptor]))
+                                    diagnostics)]
     {:status (if (= :rejected (:status products)) :rejected :accepted)
      :source-path (str source-path)
      :source-text source-text
-     :target-descriptor (or (:descriptor receipt) (:descriptor products))
+     :target-descriptor (or (:descriptor receipt) (:descriptor products)
+                            diagnostic-descriptor)
      :reader-selection receipt
      :all-form-tree (form-tree raw)
      :selected-form-tree (form-tree selected)
@@ -371,7 +376,8 @@
             {:status :rejected
              :source-path (str source-path)
              :source-text source-text
-             :target-descriptor (or (:descriptor data) (:target-descriptor data))
+             :target-descriptor (or (:descriptor data) (:target-descriptor data)
+                                    (get-in data [:facts :descriptor]))
              :semantic-tokens tokens
              :diagnostics diagnostics
              :editor-data {:semantic-tokens tokens
@@ -514,9 +520,9 @@
   [source-path]
   (ensure-uniform-source-path! source-path)
   (let [source-text (source-string source-path)
-        before (reader-view! source-path source-text)
+        before (reader-conditionals/read-lossless-views! source-path source-text)
         formatted (format-source source-text)
-        after (reader-view! source-path formatted)]
+        after (reader-conditionals/read-lossless-views! source-path formatted)]
     (when-not (and (= (form-snapshot (raw-product before))
                       (form-snapshot (raw-product after)))
                    (= (lexical-snapshot source-text) (lexical-snapshot formatted)))

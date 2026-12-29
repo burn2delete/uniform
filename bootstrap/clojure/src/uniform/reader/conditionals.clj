@@ -354,3 +354,15 @@
         options @(requiring-resolve 'uniform.bootstrap/standard-reader-options)]
     (reader/with-stage0-host-numeric-literals
       #(read! source-path source-text options))))
+
+(defn read-lossless-views!
+  "Read every source occurrence for formatting without selecting a destination.
+
+  Unlike read-views!, this returns the complete C2 compatibility-reader product
+  and never creates selection authority or substitutes an inferred descriptor."
+  [source-path source-text]
+  (let [read! (requiring-resolve
+               'uniform.bootstrap/c2-reader-products-lossless-clojure-oracle)
+        options @(requiring-resolve 'uniform.bootstrap/standard-reader-options)]
+    (reader/with-stage0-host-numeric-literals
+      #(read! (str source-path) source-text options))))

@@ -120,9 +120,11 @@
 
 ;; Keep the seed dependency at this compatibility seam, before the first
 ;; ordered reader use. The stage never loads the orchestrator.
-(clojure.core/require 'uniform.reader)
+(clojure.core/require 'uniform.reader
+                      '[uniform.reader.conditionals :as reader-conditionals])
 
 (declare c2-reader-products-clojure-oracle
+         p15-s23-confirm-reader-build!
          reader-project-context-for-source
          standard-reader-options)
 
@@ -203,7 +205,11 @@
      bootstrap-read-source-form-records
      source-path
      source-text
-     (not (map? *authenticated-source-form-records*)))))
+     ;; This invocation-local cache has only a path and source preimage.
+     ;; A selected record also depends on the destination. The persistent
+     ;; SH-03 cache retains reusable raw occurrences for every destination.
+     (and (not (map? *authenticated-source-form-records*))
+          (not (and (string? source-text) (.contains ^String source-text "#?")))))))
 
 (defn read-forms
   "Read source into Lisp forms with C2 occurrence records and the stage 0
