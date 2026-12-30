@@ -150,7 +150,14 @@ selection or splice introduces equal quoted set members or equal quoted
 map keys, the compiler reports both original locations. Equal members
 in dormant alternatives remain available to editors.
 
-The first operand of a selected `let` or `loop` must be a vector of
+In a [syntax-quoted macro template](../examples/reader-conditionals/syntax-quote.uform)
+the reader selects branches and inserts `#?@` elements before expansion.
+For example, in `(syntax-quote (let [(unquote name) #?(:jvm 1 :default 2)] body))`
+the JVM reader selects `1`. The placeholder `(unquote name)` survives until
+C4 supplies the name. Backtick uses the same rule. A template takes
+one form and its selected maps must still have complete pairs.
+
+In executable code the first operand of a selected `let` or `loop` must be a vector of
 pattern and initializer pairs. The reader checks this operand before
 choosing any body alternatives. In `(let [#?@(:jvm [x])] #?(:js-ts lost))`
 on JVM, `RC-BINDING` points at the odd vector. An invalid pattern points
@@ -355,7 +362,7 @@ product can hold unresolved clauses. The active C2 handoff checks the
 selected namespace, including on a raw cache hit. An invalid selected
 clause still prevents compilation.
 
-Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals)
+Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/3b2201842709fe5d8de735bb97dce9f9bb5677f6/reader-conditionals)
 with sibling repositories. The test suite also contains a pinned copy of
 the shared cases for a standalone checkout. Set `UNIFORM_SPECS_ROOT` to the
 specs checkout if it has a different name or location, for example
@@ -383,7 +390,7 @@ The executable cases exercise the actual Stage2 bridge, including all
 across seven versions with both exact 21 and minimum 21. The generated
 comparison uses seed 190029 to check 5,000 selector and destination
 combinations against the reference. The
-[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals/proofs)
+[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/3b2201842709fe5d8de735bb97dce9f9bb5677f6/reader-conditionals/proofs)
 establish properties of the model. The [decimal comparison proof](../proofs/reader-conditionals/VersionRefinement.lean)
 compares a Lean implementation of the digit algorithm against that model
 for arbitrary strings. The [compiler receipt checker](../proofs/reader-conditionals/README.md)

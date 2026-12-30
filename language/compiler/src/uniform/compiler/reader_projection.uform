@@ -209,12 +209,14 @@
 
 ; In data, list elements are a sequence. In code, the operator itself
 ; must select one form. Defer its operands until the operator and any
-; earlier operands have been completely projected.
+; earlier operands have been completely projected. A syntax-quote
+; template is data here. C4 substitutes its macro parameters later.
 (defn rc-push-children [stack children parent kind abbrev quoted]
   (let [is-list (= kind :list)
         many (if is-list quoted (contains? #{:vector :map :set} kind))
         child-quoted (if quoted true
-                       (if (= kind :abbreviation) (= abbrev :quote) false))]
+                       (if (= kind :abbreviation)
+                         (contains? #{:quote :syntax-quote} abbrev) false))]
     (loop [out stack n (count children)]
       (if (= 0 n) out
         (let [i (- n 1)
@@ -225,13 +227,16 @@
 (defn rc-binding-head? [head]
   (if (= head 'let) true (= head 'loop)))
 
+(defn rc-quote-head? [head]
+  (if (= head 'quote) true (= head 'syntax-quote)))
+
 (defn rc-adjust-operand [nodes edges item]
   (let [i (get item :operator-slot)]
     (if (= nil i) item
       (let [prefix (get edges (get item :parent))
             head (rc-selected-operator nodes edges (first prefix))
             operand (assoc (assoc item :many (rc-list-many? nodes edges prefix head i))
-                           :quoted (= 'quote head))]
+                           :quoted (rc-quote-head? head))]
         (if (= 1 i)
           (if (rc-binding-head? head) (assoc operand :binding-operand? true) operand)
           operand)))))
@@ -293,6 +298,16 @@
     (if (= :ratio kind) (= true (get (get nodes id) :deferred-ratio?))
       (contains? #{:symbol :list :vector :map :set :abbreviation :metadata-wrapper} kind))))
 
+(defn rc-check-list [nodes edges id children]
+  (let [head (rc-selected-operator nodes edges (first children))]
+    (if (rc-quote-head? head)
+      (if (= 2 (count children)) nil
+        (rc-fail "RC-POSITION" id "Supply exactly one form to quote or syntax-quote."))
+      (if (= 1 (count children))
+        (if (rc-binding-head? head)
+          (rc-fail "RC-BINDING" id "Supply a selected binding vector.") nil)
+        nil))))
+
 (defn rc-check-container [nodes edges id quoted]
   (let [children (get edges id) kind (rc-kind nodes id)]
     (if (= :metadata-wrapper kind)
@@ -309,12 +324,7 @@
         (if (even? (count children)) nil
           (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
         (if quoted nil
-          (if (= :list kind)
-            (if (= 1 (count children))
-              (if (rc-binding-head? (rc-selected-operator nodes edges (first children)))
-                (rc-fail "RC-BINDING" id "Supply a selected binding vector.") nil)
-              nil)
-            nil))))))
+          (if (= :list kind) (rc-check-list nodes edges id children) nil))))))
 
 ; Only the chosen branch is put on the work stack. A finish marker
 ; captures exactly which children the conditional inserted, even when

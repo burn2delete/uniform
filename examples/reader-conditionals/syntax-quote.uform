@@ -1,0 +1,9 @@
+; At the reader boundary each form is a template. C4 substitutes the
+; name and the body after selection. Only #?@ splices at read time.
+(syntax-quote
+  (let [(unquote name) #?(:jvm 1 :default 2)]
+    (do #?@(:jvm [x] :default []) (splice-unquote body))))
+`(let [~name #?(:jvm 1 :default 2)] (do ~@body))
+(^:m #?(:jvm syntax-quote :default f) (let [(unquote name) 1] name))
+; This last list is ordinary data and has no operator arity.
+'(syntax-quote #?(:jvm x) y)

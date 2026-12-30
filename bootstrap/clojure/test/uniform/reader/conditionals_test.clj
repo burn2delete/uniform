@@ -251,6 +251,35 @@
     (is (= "[#?@(:jvm [1])] ; #?()" (first (read-jvm "\"[#?@(:jvm [1])] ; #?()\""))))
     (is (nil? (:reader-selection (read-at (jvm "21") "; #?(:jvm x)\n42"))))))
 
+(deftest syntax-quote-selects-template-data-before-macro-substitution
+  (let [target (jvm "22")
+        template "(let [(unquote name) #?(:jvm 1 :default 2)] (do #?@(:jvm [x]) (splice-unquote body)))"
+        expected '[(syntax-quote (let [(unquote name) 1] (do x (splice-unquote body))))]
+        dynamic (str "(^:m #?(:jvm syntax-quote :default f) " template ")")]
+    (is (= expected (selected target (str "(syntax-quote " template ")"))))
+    (is (= expected (selected target "`(let [~name #?(:jvm 1 :default 2)] (do #?@(:jvm [x]) ~@body))")))
+    (is (= expected (selected target dynamic)))
+    (is (= "RC-BINDING" (:id (refusal js dynamic))))
+    (is (= "RC-BINDING" (:id (refusal target template))))
+    (doseq [source ["(syntax-quote #?@(:jvm [x]))"
+                    "`#?@(:jvm [x])"
+                    "(^:m #?(:jvm syntax-quote :default f) #?@(:jvm [x]))"]]
+      (is (= "RC-POSITION" (:id (refusal target source))) source))
+    (is (= "RC-MAP" (:id (refusal target "`{:a 1 #?@(:jvm [:b])}"))))))
+
+(deftest selected-quotation-has-one-operand-in-code
+  (let [target (jvm "22")]
+    (doseq [source ["(#?(:jvm quote))" "(#?(:jvm syntax-quote))"
+                    "(quote #?(:jvm x) y)" "(syntax-quote #?(:jvm x) y)"]]
+      (let [error (refusal target source)]
+        (is (= "RC-POSITION" (:id error)) source)
+        (is (= [0 (count source)]
+               (mapv #(get-in error [:source-span % :char]) [:start :end])) source)))
+    (is (= '[(quote (syntax-quote x y))]
+           (selected target "'(syntax-quote #?(:jvm x) y)")))
+    (is (= '[(syntax-quote (quote))]
+           (selected target "`(#?(:jvm quote))")))))
+
 (deftest selected-binding-errors-precede-the-body
   (doseq [[source offender]
           [["(let [#?@(:jvm [x])] #?(:js-ts lost))" "[#?@(:jvm [x])]"]

@@ -1087,6 +1087,79 @@
    :tree {:kind :quote
           :datum (let [{:kind :splice :branches [{:selector :jvm :value [odd]}]}])}
    :expect {:status :accepted :tree {:kind :quote :datum (let [odd])}}}
+  {:id "template-binding-precedes-macro-substitution"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(syntax-quote (let [(unquote name) #?(:jvm 1 :default 2)] (do #?@(:jvm [x]) (splice-unquote body))))"
+   :tree (syntax-quote
+          (let [(unquote name) {:kind :conditional
+                                :branches [{:selector :jvm :value 1}
+                                           {:selector :default :value 2}]}]
+            (do {:kind :splice :branches [{:selector :jvm :value [x]}]} (splice-unquote body))))
+   :expect {:status :accepted
+            :tree (syntax-quote (let [(unquote name) 1] (do x (splice-unquote body))))}}
+  {:id "template-abbreviation-has-the-same-binding-context"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`(let [~name #?(:jvm 1)] (do ~@body))"
+   :tree {:kind :syntax-quote
+          :datum (let [(unquote name) {:kind :conditional :branches [{:selector :jvm :value 1}]}]
+                   (do (splice-unquote body)))}
+   :expect {:status :accepted
+            :tree {:kind :syntax-quote :datum (let [(unquote name) 1] (do (splice-unquote body)))}}}
+  {:id "selected-template-operator-under-metadata"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm syntax-quote :default f) (let [(unquote name) 1] name))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value syntax-quote}
+                                                 {:selector :default :value f}]}}
+          (let [(unquote name) 1] name))
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target syntax-quote}
+                   (let [(unquote name) 1] name))}}
+  {:id "unselected-template-operator-cannot-hide-a-bad-binding"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :source "(^:m #?(:jvm syntax-quote :default f) (let [(unquote name) 1] name))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value syntax-quote}
+                                                 {:selector :default :value f}]}}
+          (let [(unquote name) 1] name))
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "template-operand-requires-one-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(syntax-quote #?@(:jvm [x]))"
+   :tree (syntax-quote {:kind :splice :branches [{:selector :jvm :value [x]}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-abbreviation-requires-one-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`#?@(:jvm [x])"
+   :tree {:kind :syntax-quote :datum {:kind :splice :branches [{:selector :jvm :value [x]}]}}
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-map-still-requires-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`{:a 1 #?@(:jvm [:b])}"
+   :tree {:kind :syntax-quote
+          :datum {:kind :map :forms [:a 1 {:kind :splice
+                                           :branches [{:selector :jvm :value [:b]}]}]}}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "selected-template-needs-an-operand"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm syntax-quote))"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value syntax-quote}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "quote-disallows-a-second-operand"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote #?(:jvm x) y)"
+   :tree (quote {:kind :conditional :branches [{:selector :jvm :value x}]} y)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-as-data-does-not-impose-arity"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'(syntax-quote #?(:jvm x) y)"
+   :tree {:kind :quote :datum (syntax-quote {:kind :conditional :branches [{:selector :jvm :value x}]} y)}
+   :expect {:status :accepted :tree {:kind :quote :datum (syntax-quote x y)}}}
+  {:id "dormant-template-abbreviation-missing-its-child"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional :branches [{:selector :js-ts :value {:kind :syntax-quote}}
+                                        {:selector :default :value fallback}]}
+   :expect {:status :rejected :id "RC-POSITION"}}
   {:id "quote-still-requires-one-datum"
    :descriptor :jvm-20 :mode :reproducible
    :source "(quote #?@(:jvm [datum]))"

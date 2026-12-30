@@ -36,7 +36,7 @@ nested bindings, version selection, quoted data, attached metadata and
 typed scalar JS code. A namespace without an explicit target accepts the
 JVM and rejects JS. Competing errors in the namespace header, the target
 request and spliced declarations must point at the first offending
-occurrence in [authority order](https://github.com/burn2delete/uniform-specs/blob/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals/README.md#namespace-authority-and-diagnostic-order).
+occurrence in [authority order](https://github.com/burn2delete/uniform-specs/blob/3b2201842709fe5d8de735bb97dce9f9bb5677f6/reader-conditionals/README.md#namespace-authority-and-diagnostic-order).
 
 The reader requires a complete pair list first. It then checks each
 splice payload's outer container before inspecting
@@ -56,6 +56,12 @@ require the first invalid pattern or odd vector to win over an unmatched
 body selector, including through metadata and conditional operators.
 The [quoted namespace example](../../examples/reader-conditionals/quoted-namespace.uform)
 checks that a namespace used as data cannot redefine the header.
+
+In [syntax-quote.uform](../../examples/reader-conditionals/syntax-quote.uform)
+the reader selects the initializer and splices template data. It preserves
+the binding placeholder for C4, including under backtick and a selected
+operator. Changing the operator to an ordinary call exposes an invalid
+binding. Both spellings still reject a splice as the template itself.
 
 In [quoted-occurrences.uform](../../examples/reader-conditionals/quoted-occurrences.uform)
 both configurations must pass C2 with two distinct original occurrences.

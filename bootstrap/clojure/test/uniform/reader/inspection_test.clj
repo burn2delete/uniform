@@ -80,6 +80,25 @@
               (is (= (get-in site [:owner-span :primary]) (second (:all span))))))
           nil)))))
 
+(deftest selected-template-expands-the-chosen-initializer-and-body
+  (let [fixture "bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform"
+        source (-> (slurp fixture :encoding "UTF-8")
+                   (str/replace "\"captured\"" "#?(:jvm \"chosen\" :default (never-expand 7))")
+                   (str/replace "(do (splice-unquote body))"
+                                "(do #?@(:jvm [42] :default [(never-expand 8)]) (splice-unquote body))"))
+        path (Files/createTempFile "uniform-template-" ".uform" (make-array FileAttribute 0))]
+    (try
+      (spit (.toFile path) source :encoding "UTF-8")
+      (let [artifact (inspect "compiler-c4-macro" (str path))
+            forms (mapv :form (:expanded-syntax-stream artifact))
+            decisions (get-in artifact [:macro-expansion-input :reader-selection :decisions])]
+        (is (= [0 0] (mapv :index decisions)))
+        (is (some #{'(def captured-value (let [local-name "chosen"] (do 42 local-name)))} forms))
+        (is (not-any? #{'never-expand} (tree-seq coll? seq forms)))
+        (is (seq (:hygiene-capture-records artifact)))
+        (is (= :passed (get-in artifact [:trace-replay-report :status]))))
+      (finally (Files/deleteIfExists path)))))
+
 (deftest selected-native-macros-retain-capture-and-replay-evidence
   (let [fixture "bootstrap/clojure/fixtures/accepted/compiler-c4-macro-engine.uform"
         source (str/replace (slurp fixture :encoding "UTF-8")

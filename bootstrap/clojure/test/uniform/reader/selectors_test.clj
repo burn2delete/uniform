@@ -16,7 +16,7 @@
   ;; A standalone checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "7366a6980ee198147d56de6e5be93a0d0aaf6f87dfd2a0f43a33041b79f7289f"
+    (is (= "ac9b355d8a455e558219192381c60fca94747a98ddeb339c1c215ed6ba1be7e4"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -193,6 +193,7 @@
        :map (apply hash-map (:forms node))
        :set (set (:forms node))
        :quote (list 'quote (:datum node))
+       :syntax-quote (list 'syntax-quote (:datum node))
        node))
    form))
 
@@ -216,7 +217,7 @@
               (is (= expected observed))
               ;; Compare equal occurrences too. A host set alone discards them.
               (let [tree (:tree expect)
-                    quoted? (= :quote (:kind tree))
+                    quoted? (contains? #{:quote :syntax-quote} (:kind tree))
                     datum (if quoted? (:datum tree) tree)]
                 (when (= :set (:kind datum))
                   (let [value (if quoted? (second (first observed)) (first observed))
