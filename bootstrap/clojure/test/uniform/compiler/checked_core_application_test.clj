@@ -2,6 +2,7 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.c2-pass-cache :as cache]
             [uniform.compiler.application :as application]
             [uniform.compiler.uc01 :as uc01])
   (:import [java.nio.file Files]
@@ -43,6 +44,36 @@
     (is (= (mapv #(get % "id") (filter #(= "local" (get % "tag")) (get core "nodes")))
            (mapv #(get % "canonicalNode")
                  (sort-by #(parse-long (get % "sourceOrder")) (mapcat #(get % "uses") joins)))))))
+
+(deftest file-identity-travels-with-the-secure-snapshot
+  (let [text (slurp selector :encoding "UTF-8")
+        read-bound cache/file-bound-source-snapshot!]
+    (with-source text
+      (fn [path]
+        (let [original (read-bound path)
+              ordinary (cache/source-snapshot! path)
+              observed (atom [])]
+          (is (seq (:file-key original)))
+          (is (not (contains? ordinary :file-key)))
+          (is (= (dissoc original :bytes :file-key) (dissoc ordinary :bytes)))
+          (with-source text
+            (fn [replacement]
+              ;; Replace the file after reading the requested path and before
+              ;; reading its canonical spelling. Neither path nor bytes change.
+              (with-redefs [cache/file-bound-source-snapshot!
+                            (fn [source]
+                              (let [snap (read-bound source)]
+                                (when (= 1 (count (swap! observed conj (:file-key snap))))
+                                  (Files/move (.toPath (java.io.File. ^String replacement))
+                                              (.toPath (java.io.File. ^String path))
+                                              (into-array java.nio.file.CopyOption
+                                                          [java.nio.file.StandardCopyOption/REPLACE_EXISTING])))
+                                snap))]
+                (is (= :same-source-at-canonical-path
+                       (:missing-fact (refusal #(application/export-checked-core path))))))))
+          (is (= 2 (count (distinct @observed))))
+          (is (= (:file-key original) (first @observed)))
+          (is (= (:bytes-hash original) (:bytes-hash (read-bound path)))))))))
 
 (deftest source-only-checked-core-export
   (let [{:keys [producer package digest request-ids bytes] :as result}

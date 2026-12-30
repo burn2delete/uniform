@@ -49,6 +49,7 @@
 
 (def ^:private selector-export-paths
   #{"examples/checked-core/choose.uform"
+    "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
     "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
     "bootstrap/clojure/src/uniform/reader_namespace.clj"
     "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"

@@ -125,6 +125,14 @@ enclosing form. Ordinary occurrences use the SH07 form coordinate. Both
 retain the enclosing syntax digest. Node and origin identities use
 `scalar-producer-node` and `scalar-producer-origin` before the portable join.
 
+Expression records are built in reverse preorder so each immediate child
+already has a producer digest. Each conditional commits to its test, then
+arm and else arm in order. Each let records its ordered definitions,
+initializer digests and body digest. Binding records identify their
+initializer when present. The function records parameter digests and the
+body digest. No row embeds a descendant tree. The returned table stays in
+preorder, including dead arms and unused binders.
+
 Subject inputs are ordered by source, C2, C3, C4, C5, projection binding,
 semantic projection, checked producer, fresh verifier, C5 view and C6 view.
 Binder and read rows append the binding report digest. A local read's
@@ -135,8 +143,13 @@ The local `:physical` map binds the source and provenance identities to the
 source directory, canonical path, observed filesystem key and content
 digest. The `physical` domain produces `:physical-id`. Replay the receipt
 against the same file. Moving or replacing it requires a new receipt.
-The secure source reader and matching before/after file keys guard this
-check. Filesystem keys are host-specific. A missing key fails closed.
+The [secure source reader](../bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj)
+returns the key checked around the double read with those exact bytes.
+The requested and canonical spellings must agree on that identity at
+capture and recheck. Filesystem keys are host-specific. A missing key fails
+closed. The normal cache snapshot and semantic key stay unchanged. This
+relies on the host and filesystem checks during those reads. It does not
+assert continuous monitoring of the directory.
 Keep the map and its digest out of distributed packages and diagnostics.
 
 ## Construction and trust

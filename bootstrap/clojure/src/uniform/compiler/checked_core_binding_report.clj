@@ -271,12 +271,12 @@
               {:where where :site site :span span :matches (count matches)})
     (get (first matches) "id")))
 
-(defn- producer-entry! [entry class producer-class index fact source-fact where]
+(defn- producer-entry! [entry class producer-class index source-fact where]
   (require! (and (map? entry) (= class (:class entry))
                  (= producer-class (:producer-class entry))
                  (= index (:producer-index entry))
                  (digest? (:node entry)) (digest? (:origin entry))
-                 (= fact (:fact entry)) (= source-fact (:source-fact entry)))
+                 (= source-fact (:source-fact entry)))
             :producer-identity-entry
             {:where where :expected-class class :producer-class producer-class
              :producer-index index
@@ -344,7 +344,6 @@
         function-identities (filterv #(= "function" (:class %)) identities)
         _ (require! (and (= 1 (count function-identities))
                          (= 0 (:producer-index (first function-identities)))
-                         (= (:function checked-core) (:fact (first function-identities)))
                          (= (select-keys (:function checked-core) [:form :syntax :span])
                             (:source-fact (first function-identities)))
                          (= (count binders) (count binder-identities))
@@ -358,7 +357,7 @@
            (let [subject (get portable "id")
                  type (:type binder)
                  _ (same! (str "b" index) subject :canonical-binding-order {:index index})
-                 _ (producer-entry! entry "binder" "binding" index (:checked binder)
+                 _ (producer-entry! entry "binder" "binding" index
                                     (get-in binder [:checked :facts]) [:binding index])
                  _ (require! (= type (get portable "type")) :binding-type {:subject subject})
                  _ (require! (= (:role binder) (get portable "role")) :binding-role {:subject subject})
@@ -398,7 +397,7 @@
                  source-span (:span source-node)
                  origin (package-origin package subject source-span [:site index])
                  _ (same! (str "n" index) subject :canonical-node-order {:index index})
-                 _ (producer-entry! entry "site" "expression" index checked-node checked-fact
+                 _ (producer-entry! entry "site" "expression" index checked-fact
                                     [:site index])
                  _ (require! (= (name (:tag source-node)) (get portable "tag"))
                              :site-tag {:subject subject :expected (:tag source-node)

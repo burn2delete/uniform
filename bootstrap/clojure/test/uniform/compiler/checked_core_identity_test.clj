@@ -39,7 +39,7 @@
         report (:identity-report producer)
         rows (get report "rows")
         function-entry (first (filter #(= "function" (:class %)) identity-entries))
-        function-fact (:fact function-entry)
+        function-fact (:source-fact function-entry)
         function-declaration (first (:declarations resolved))
         root-coordinate (get-in resolved [:coordinates (:form function-fact)])
         ordinary-entries (filter #(contains? #{"binder" "site"} (:class %))
@@ -81,8 +81,17 @@
       (is (= (into ["f0"] (concat (map #(get % "id") (get core "bindings"))
                                   (map #(get % "id") (get core "nodes"))))
              (mapv #(get % "subject") rows)))
-      (is (not-any? #(= :truthiness-normalization (or (:op %) (:tag %)))
-                    (map :fact (filter #(= "site" (:class %)) identity-entries)))))
+      (is (not-any? #(contains? % :fact) identity-entries))
+      (let [[f flag left right chosen outer branch test yes no body] identity-entries
+            record :producer-record]
+        (is (= (mapv :node [flag left right]) (get (record f) "parameters")))
+        (is (= (:node outer) (get (record f) "body")))
+        (is (= (:node branch) (get (record chosen) "init")
+               (get-in (record outer) ["bindings" 0 "init"])))
+        (is (= (:node body) (get (record outer) "body")))
+        (is (= (mapv :node [test yes no]) (mapv (record branch) ["test" "then" "else"])))
+        (is (= ["let" "if" "local" "local" "local" "local"]
+               (mapv #(get (record %) "tag") (filter #(= "site" (:class %)) identity-entries))))))
     (testing "different vector positions cannot silently share a producer digest"
       (with-redefs [uc01/identity (fn [_ _] digest)]
         (is (refusal? #(identities/producer-identities identity-input)))))
@@ -101,3 +110,39 @@
             altered (assoc-in resolved [:coordinates form :projected-syntax-id] replacement)]
         (is (refusal? #(identities/producer-identities
                         (assoc identity-input :resolved altered)))))))
+
+(deftest nested-conditions-have-constant-size-edges
+  ;; This checks representation cost in the identity builder, independently
+  ;; of the reader's limits. No synthetic inputs are admitted by the exporter.
+  (let [build (ns-resolve 'uniform.compiler.checked-core-identity 'identity-entries)
+        preorder (ns-resolve 'uniform.compiler.checked-core-identity 'preorder)
+        placeholder (str "sha256:" (apply str (repeat 64 "0")))
+        coordinate {:coordinate-kind :sh07-form :root-syntax-id placeholder
+                    :projected-form-id placeholder :projected-syntax-id placeholder}
+        facts (fn [form type] {:form form :syntax placeholder :span [0 1] :type type})
+        literal (fn [id type value] {:op :literal :facts (facts id type) :value value})
+        depth 96
+        root (reduce (fn [rest i]
+                       (let [k (* 3 i)]
+                         {:op :if :facts (facts k "I64")
+                          :test (literal (inc k) "Bool" false)
+                          :then (literal (+ k 2) "I64" i)
+                          :else rest}))
+                     (literal -1 "I64" -1) (range depth))
+        nodes (preorder root)
+        context {:function (merge (facts "fn" "I64")
+                                   {:name 'choose :result "I64" :parameters [] :body root})
+                 :nodes nodes :binders [] :facts {:nodes (mapv :facts nodes) :bindings []}
+                 :function-coordinate coordinate :binding-coordinates []
+                 :site-coordinates (vec (repeat (count nodes) coordinate))}
+        rows (build {:checked-core {:artifact-id placeholder} :verification {:id placeholder}}
+                    context)
+        records (map :producer-record rows)
+        branches (filter #(= "if" (get % "tag")) records)
+        child-ids (mapcat #(mapv % ["test" "then" "else"]) branches)]
+    (is (= (+ 2 (* 3 depth)) (count rows)))
+    (is (= depth (count branches)))
+    (is (= (* 3 depth) (count child-ids) (count (distinct child-ids))))
+    (is (every? uc01/digest-string? child-ids))
+    (is (= (set child-ids) (set (map :node (drop 2 rows)))))
+    (is (not-any? #(contains? % :fact) rows))))

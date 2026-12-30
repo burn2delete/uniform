@@ -141,13 +141,22 @@
     ;; separately and use the bare namespace symbol in canonical records.
     (mapv #(update-in % [:policy :module] (fn [s] (symbol (str s)))) admissions)))
 
+(defn- selector-file-snapshot [requested]
+  ;; Carry the key that C2 checked for this read, never a later pathname query.
+  (let [raw (c2-pass-cache/file-bound-source-snapshot! requested)]
+    {:path (:canonical-path raw)
+     :file-key (:file-key raw)
+     :content-hash (:bytes-hash raw)
+     :byte-count (:byte-count raw)
+     :text (sh03-reader-strict-source-text! requested requested (:bytes raw))}))
+
 (defn- selector-source-snapshot [requested]
   ;; Capture the requested leaf without following links *before* resolving
   ;; directory aliases (e.g. /var on macOS). C4 authenticates the real path.
   ;; Compare both byte snapshots again at publication.
-  (let [raw (p15-s23-application-source-snapshot! requested)
+  (let [raw (selector-file-snapshot requested)
         path (.getCanonicalPath (java.io.File. ^String (:path raw)))
-        source (p15-s23-application-source-snapshot! path)]
+        source (selector-file-snapshot path)]
     (selector-evidence/check!
      (and (= path (.getCanonicalPath (java.io.File. ^String requested)))
           (= (assoc raw :path path) source))
@@ -167,7 +176,6 @@
      :actual-selector-source)
     (let [source (selector-source-snapshot source-path)
           path (:path source)
-          file-key (checked-core-identity/local-file-key! path)
           owners (p15-s23-c6c10-application-owner-sources)
           owner (selector-owner-snapshot owners)
           admissions (selector-admissions source-path source)
@@ -191,7 +199,7 @@
           identity-input (assoc identity-base :binding-report-digest (:digest binding-report))
           identity-report (checked-core-identity/project identity-input)
           _ (checked-core-identity/verify! identity-input identity-report)
-          location (checked-core-identity/physical-receipt source file-key (:package portable))
+          location (checked-core-identity/physical-receipt source (:package portable))
           receipt (assoc (dissoc produced :input)
                          :kind :uniform/selector-production-record :version 2
                          :physical (:physical location) :physical-id (:physical-id location)
@@ -213,9 +221,8 @@
       (p15-s23-c6c10-recheck-application-owners! path owners)
       (selector-evidence/check!
        (and (= owner (selector-owner-snapshot owners))
-            (= source (p15-s23-application-source-snapshot! path)
-               (selector-source-snapshot source-path))
-            (= file-key (checked-core-identity/local-file-key! path)))
+            (= source (selector-file-snapshot path)
+               (selector-source-snapshot source-path)))
        :stable-source-and-selector-owner)
       artifact)))
 

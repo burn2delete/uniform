@@ -3928,6 +3928,7 @@
                   "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
+                  "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
                   "examples/checked-core/choose.uform"]
             :let [selection (ci/stage-selection [{:path path :status "M"

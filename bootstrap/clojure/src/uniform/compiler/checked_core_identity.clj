@@ -7,9 +7,7 @@
   with the historical C6 selector or invent a truth-normalization node."
   (:require [clojure.string :as str]
             [uniform.compiler.uc01 :as uc01])
-  (:import [java.io File IOException]
-           [java.nio.file Files LinkOption]
-           [java.nio.file.attribute BasicFileAttributes]))
+  (:import [java.io File]))
 
 (def ^:private report-kind "uniform.export.subjects.0")
 (def ^:private producer-kind "uniform.scalar-producer.0")
@@ -25,24 +23,12 @@
   (require! (uc01/digest-string? x) :digest-shape {:where where :value x})
   x)
 
-(defn local-file-key!
-  "Observe a local filesystem identity without following the source leaf.
-   This supplements the secure current-source snapshots, never replaces them."
-  [^String path]
-  (let [attrs (try
-                (Files/readAttributes (.toPath (File. path)) BasicFileAttributes
-                                      (into-array LinkOption [LinkOption/NOFOLLOW_LINKS]))
-                (catch IOException _ nil))
-        key (when (and attrs (.isRegularFile ^BasicFileAttributes attrs))
-              (.fileKey ^BasicFileAttributes attrs))]
-    (require! (some? key) :physical-file {})
-    (str key)))
-
 (defn physical-receipt
   "The file key and canonical path are private replay data. Use the source
    parent as the workspace for the single-source application."
-  [{:keys [^String path content-hash]} file-key package]
+  [{:keys [^String path content-hash file-key]} package]
   (let [source (get-in package ["provenance" "sources" 0])
+        _ (require! (and (string? file-key) (seq file-key)) :physical-file {})
         _ (require! (= content-hash (get source "digest")) :physical-content {})
         binding {"fileId" file-key "path" path "source" (get source "id")
                  "digest" content-hash}
@@ -83,18 +69,19 @@
       out)))
 
 (defn- binder-preorder [root]
-  (let [op (expression-op root)]
-    (case op
-      :if (vec (concat (binder-preorder (:test root))
-                       (binder-preorder (:then root))
-                       (binder-preorder (:else root))))
-      :let (vec (concat
-                 (mapcat (fn [binding]
-                           (cons binding (binder-preorder (:init binding))))
-                         (:bindings root))
-                 (binder-preorder (:body root))))
-      (:literal :local) []
-      (reject! :unsupported-expression {:tag op}))))
+  ;; A binder precedes its own initializer, then the next binder. An explicit
+  ;; work list avoids copying all nested binder vectors at every parent.
+  (loop [todo [[:expr root]] out []]
+    (if-let [[kind item] (peek todo)]
+      (let [rest-work (pop todo)]
+        (if (= kind :binder)
+          (recur rest-work (conj out item))
+          (let [more (if (= :let (expression-op item))
+                       (concat (mapcat (fn [b] [[:binder b] [:expr (:init b)]]) (:bindings item))
+                               [[:expr (:body item)]])
+                       (map #(vector :expr %) (children item)))]
+            (recur (into rest-work (reverse more)) out))))
+      out)))
 
 (defn- producer-bindings [function]
   (vec (concat (:parameters function) (binder-preorder (:body function)))))
@@ -323,47 +310,47 @@
     (require! (= (first xs) (:digest source)) :producer-source {})
     xs))
 
-(defn- producer-expression-record [node]
+(defn- child-digest [digests child]
+  (let [form (get-in child [:facts :form])]
+    (digest! (get digests form) [:child form])))
+
+(defn- declaration-record [binding]
+  {"name" (str (:name binding))
+   "type" (type-text (get-in binding [:facts :type]) :producer-binder)
+   "binding" (str (:binding binding))
+   "span" (span-text (get-in binding [:facts :span]) :producer-binder)})
+
+(defn- producer-expression-record [digests node]
   (let [op (expression-op node)
         base {"tag" (name op)
               "type" (type-text (get-in node [:facts :type]) :producer-expression)
-              "span" (span-text (get-in node [:facts :span]) :producer-expression)}]
+              "span" (span-text (get-in node [:facts :span]) :producer-expression)}
+        child #(child-digest digests %)]
     (case op
       :literal (assoc base "value" (if (integer? (:value node))
-                                       (str (:value node)) (:value node)))
+                                     (str (:value node)) (:value node)))
       :local (assoc base "name" (str (:name node))
                     "ordinal" (ntext (:ordinal node))
                     "use" (some-> (:use node) str))
-      :if (assoc base "test" (producer-expression-record (:test node))
-                 "then" (producer-expression-record (:then node))
-                 "else" (producer-expression-record (:else node)))
+      :if (assoc base "test" (child (:test node)) "then" (child (:then node))
+                 "else" (child (:else node)))
       :let (assoc base
-                  "bindings" (mapv (fn [binding]
-                                     {"name" (str (:name binding))
-                                      "type" (type-text (get-in binding [:facts :type])
-                                                        :producer-binder)
-                                      "span" (span-text (get-in binding [:facts :span])
-                                                        :producer-binder)
-                                      "binding" (str (:binding binding))
-                                      "init" (producer-expression-record (:init binding))})
+                  "bindings" (mapv #(assoc (declaration-record %) "init" (child (:init %)))
                                    (:bindings node))
-                  "body" (producer-expression-record (:body node)))
+                  "body" (child (:body node)))
       (reject! :unsupported-expression {:tag op}))))
 
-(defn- producer-binding-record [binding index]
-  (cond-> {"index" (ntext index) "name" (str (:name binding))
-           "type" (type-text (get-in binding [:facts :type]) :producer-binder)
-           "binding" (str (:binding binding))
-           "span" (span-text (get-in binding [:facts :span]) :producer-binder)}
-    (:init binding) (assoc "init" (producer-expression-record (:init binding)))))
+(defn- producer-binding-record [digests binding index]
+  (cond-> (assoc (declaration-record binding) "index" (ntext index))
+    (:init binding) (assoc "init" (child-digest digests (:init binding)))))
 
-(defn- producer-function-record [function]
+(defn- producer-function-record [digests bindings function]
   {"name" (str (:name function)) "result" (type-text (:result function) :producer-function)
    "effects" (mapv str (:effects function))
    "capabilities" (mapv str (:capabilities function))
    "exits" (mapv str (:exits function))
-   "parameters" (mapv producer-binding-record (:parameters function) (range))
-   "body" (producer-expression-record (:body function))})
+   "parameters" (mapv :node (take (count (:parameters function)) bindings))
+   "body" (child-digest digests (:body function))})
 
 (defn- producer-id [kind producer-core producer-report stage class index record fact coordinate]
   (uc01/identity kind
@@ -403,50 +390,39 @@
                 binding-coordinates site-coordinates]} context
         producer-core (:artifact-id checked-core)
         producer-report (:id verification)
-        function-fact (select-keys function [:form :syntax :span])
-        function-record (producer-function-record function)
-        function-entry
-        {:index 0 :producer-index 0 :class "function" :producer-class "function"
-         :node (digest! (producer-id "scalar-producer-node" producer-core producer-report
-                                     "C6-C10" "function" 0 function-record function-fact
-                                     function-coordinate)
-                        :function)
-         :origin (digest! (producer-id "scalar-producer-origin" producer-core producer-report
-                                       "C5" "source-origin" 0 {"kind" "source-origin"}
-                                       function-fact function-coordinate) :function-origin)
-         :producer-record function-record :fact function :source-fact function-fact}
+        entry (fn [class producer-class index position record fact coordinate]
+                {:index position :producer-index index :class class :producer-class producer-class
+                 :node (digest! (producer-id "scalar-producer-node" producer-core producer-report
+                                             "C6-C10" producer-class index record fact coordinate)
+                                [class index])
+                 :origin (digest! (producer-id "scalar-producer-origin" producer-core producer-report
+                                               "C5" "source-origin" position {"kind" "source-origin"}
+                                               fact coordinate)
+                                  [:origin position])
+                 :producer-record record :source-fact fact})
+        ;; Reverse preorder places every operand before its parent. The C5
+        ;; form key is local to this verified tree. Keep only digest edges in
+        ;; the receipt, while retaining the original preorder for all indices.
+        [digests reversed]
+        (reduce
+         (fn [[known entries] index]
+           (let [fact (nth (:nodes facts) index)
+                 key (:form fact)
+                 _ (require! (not (contains? known key)) :duplicate-site-form {:index index})
+                 record (producer-expression-record known (nth nodes index))
+                 row (entry "site" "expression" index (+ 1 (count binders) index)
+                            record fact (nth site-coordinates index))]
+             [(assoc known key (:node row)) (conj entries row)]))
+         [{} []] (range (dec (count nodes)) -1 -1))
         binding-entries
-        (map-indexed
-         (fn [index [binding fact coordinate]]
-           (let [record (producer-binding-record binding index)]
-             {:index (inc index) :producer-index index :class "binder"
-              :producer-class "binding"
-              :node (digest! (producer-id "scalar-producer-node" producer-core producer-report
-                                          "C6-C10" "binding" index record fact coordinate)
-                             [:binding index])
-              :origin (digest! (producer-id "scalar-producer-origin" producer-core producer-report
-                                            "C5" "source-origin" (inc index)
-                                            {"kind" "source-origin"} fact coordinate)
-                               [:binding-origin index])
-              :producer-record record :fact binding :source-fact fact}))
-         (map vector binders (:bindings facts) binding-coordinates))
-        site-entries
-        (map-indexed
-         (fn [index [node fact coordinate]]
-           (let [record (producer-expression-record node)
-                 row-index (+ 1 (count binders) index)]
-             {:index row-index :producer-index index :class "site"
-              :producer-class "expression"
-              :node (digest! (producer-id "scalar-producer-node" producer-core producer-report
-                                          "C6-C10" "expression" index record fact coordinate)
-                             [:site index])
-              :origin (digest! (producer-id "scalar-producer-origin" producer-core producer-report
-                                            "C5" "source-origin" row-index
-                                            {"kind" "source-origin"} fact coordinate)
-                               [:site-origin index])
-              :producer-record record :fact node :source-fact fact}))
-         (map vector nodes (:nodes facts) site-coordinates))]
-    (vec (concat [function-entry] binding-entries site-entries))))
+        (mapv (fn [i binding fact coordinate]
+                (entry "binder" "binding" i (inc i)
+                       (producer-binding-record digests binding i) fact coordinate))
+              (range) binders (:bindings facts) binding-coordinates)
+        function-entry (entry "function" "function" 0 0
+                              (producer-function-record digests binding-entries function)
+                              (select-keys function [:form :syntax :span]) function-coordinate)]
+    (into (into [function-entry] binding-entries) (rseq reversed))))
 
 (defn producer-identities
   "Return local scalar producer IDs and their exact source/Core subjects for
