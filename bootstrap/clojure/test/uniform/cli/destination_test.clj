@@ -153,6 +153,30 @@
     (is (identical? delegated observed))
     (is (= (ex-data delegated) (ex-data observed)))))
 
+(deftest destination-selects-development-syntax-only-for-r2
+  (let [ordinary "examples/reader-conditionals/manual/version.uform"
+        conditional "examples/reader-conditionals/version.uform"
+        ;; Keep the real C2 read and selection. Observe the input to SH04
+        ;; independently of whether this checkout has the pinned sources.
+        route (fn [path]
+                (destination/with-options!
+                  ["compiler-c3-syntax" path "--destination" jvm]
+                  (fn [_]
+                    (with-redefs [bootstrap/compiler-c3-syntax-source-artifact
+                                  (fn [_ text _ c2 _ & [_ invocation]]
+                                    {:text text :selection (:reader-selection c2)
+                                     :invocation invocation})]
+                      (bootstrap/compiler-c3-syntax-file-artifact path)))))
+        r1 (route ordinary)
+        r2 (route conditional)]
+    (is (= (slurp ordinary :encoding "UTF-8") (:text r1)))
+    (is (nil? (:selection r1)))
+    (is (nil? (:invocation r1)))
+    (is (= (slurp conditional :encoding "UTF-8") (:text r2)))
+    (is (= :r2 (get-in r2 [:selection :reader-revision])))
+    (is (= (first (destination/read-descriptors! jvm)) (get-in r2 [:selection :descriptor])))
+    (is (= (bootstrap/stage2-runtime-current-reader-invocation) (:invocation r2)))))
+
 (deftest tooling-command-without-destination-keeps-its-existing-dispatch
   (let [source "examples/core-app.uform"
         observed

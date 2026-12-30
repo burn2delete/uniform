@@ -86,13 +86,9 @@
 
 (defn compiler-c3-syntax-file-artifact
   [path]
-  (let [current-reader-request?
-        ((requiring-resolve 'uniform.reader.conditionals/current-request?) path)
-        c2-artifact (compiler-c2-reader-file-artifact path)
-        source-text (c2-reader-artifact-source-text path c2-artifact)]
-    (if current-reader-request?
-      (compiler-current-file-syntax
-       path source-text c2-artifact (stage2-runtime-current-reader-invocation))
+  (let [{:keys [c2 text selection]} (compiler-current-file-input path)]
+    (if selection
+      (compiler-current-file-syntax path text c2 (stage2-runtime-current-reader-invocation))
       (compiler-c3-syntax-source-artifact
-       path source-text (reader-project-context-for-source path) c2-artifact
+       path text (reader-project-context-for-source path) c2
        sh03-reader-internal-product-authority))))
