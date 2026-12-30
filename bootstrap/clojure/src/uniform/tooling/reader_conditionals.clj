@@ -122,8 +122,10 @@
                              :selector-form-id selector-id
                              :branch-index branch-index
                              :selector (get-in index [selector-id :value])
-                             :state (if (contains? selected-ids payload-id)
-                                      :active :inactive)}))))))
+                             :state (cond
+                                      (= :rejected (:status product)) :unresolved
+                                      (contains? selected-ids payload-id) :active
+                                      :else :inactive)}))))))
     {:branches (persistent! ranges)
      :selectors (persistent! selector-ranges)}))
 
@@ -266,7 +268,9 @@
                :modifiers (case state
                             :inactive [:reader-inactive]
                             :selector [:conditional-selector]
-                            [:reader-active])
+                            (if (= :rejected (:status products))
+                              [:reader-unresolved]
+                              [:reader-active]))
                :text token
                :source-range {:start start :end end}}))
           (scan-token-ranges source-text))))
@@ -318,13 +322,34 @@
                            (string? doc) (assoc :doc doc)))))))
            (:parsed-records selected))}))
 
+(defn- lint-input [source-path selected descriptor diagnostics]
+  ;; A semantic lint may consume selected roots only. Reader refusals
+  ;; remain available as structural diagnostics at original coordinates.
+  {:target-descriptor descriptor
+   :semantic-roots (or (:root-form-ids selected) (:top-level-form-ids selected)
+                       (mapv :form-id (:parsed-records selected)))
+   :diagnostics (mapv (fn [d]
+                        {:id (:id d)
+                         :severity (or (:severity d) :error)
+                         :message (:message d)
+                         :source-span (or (:source-span d) (:span d)
+                                          {:source (str source-path)})})
+                      diagnostics)})
+
 (defn inspect-view
-  "Project a reader view into source, editor, dependency, docs and REPL views."
+  "Project a reader view into source, editor, lint, dependency, docs and REPL views."
   [source-path source-text products]
   (let [raw (raw-product products)
-        selected (or (:selected-products products)
-                     (when (:form-tree products) products)
-                     raw)
+        rejected? (= :rejected (:status products))
+        products (if rejected?
+                   (assoc (select-keys products [:status :diagnostics :reader-diagnostics
+                                                 :descriptor])
+                          :unselected-products raw)
+                   products)
+        selected (when-not rejected?
+                   (or (:selected-products products)
+                       (when (:form-tree products) products)
+                       raw))
         receipt (:reader-selection products)
         summary (selected-module-summary selected)
         import-export-table (or (:import-export-table products)
@@ -342,9 +367,10 @@
         {:keys [branches selectors]} (branch-ranges source-text products)
         selected-ids (set (:selected-occurrences receipt))
         all-ids (mapv :form-id (form-tree raw))
-        active-ids (if receipt
-                     (vec (filter selected-ids all-ids))
-                     all-ids)
+        active-ids (cond
+                     rejected? []
+                     receipt (vec (filter selected-ids all-ids))
+                     :else all-ids)
         inactive-ids (if receipt
                        (vec (remove selected-ids all-ids))
                        [])
@@ -353,12 +379,13 @@
                              (:reader-diagnostics products) []))
         diagnostic-descriptor (some #(or (get-in % [:facts :descriptor])
                                          (get-in % [:data :facts :descriptor]))
-                                    diagnostics)]
-    {:status (if (= :rejected (:status products)) :rejected :accepted)
+                                    diagnostics)
+        descriptor (or (:descriptor receipt) (:descriptor products) diagnostic-descriptor)]
+    {:status (if rejected? :rejected :accepted)
      :source-path (str source-path)
      :source-text source-text
-     :target-descriptor (or (:descriptor receipt) (:descriptor products)
-                            diagnostic-descriptor)
+     :target-descriptor descriptor
+     :lint-input (lint-input source-path selected descriptor diagnostics)
      :reader-selection receipt
      :all-form-tree (form-tree raw)
      :selected-form-tree (form-tree selected)
@@ -377,7 +404,7 @@
      :namespace (or (:namespace module-summary) (:namespace summary)
                     (:module module-summary))
      :documentation-input (when (and (symbol? (:namespace summary))
-                                     (not= :rejected (:status products))
+                                     (not rejected?)
                                      (empty? diagnostics))
                             (documentation-input source-text selected summary receipt))
      :repl-forms (:repl-forms summary)
@@ -399,17 +426,15 @@
                 diagnostics [(assoc data
                                     :id (or (:id data) "RC-TOOLING-READ")
                                     :message (ex-message error))]
-                tokens (semantic-tokens source-text {})]
-            {:status :rejected
-             :source-path (str source-path)
-             :source-text source-text
-             :target-descriptor (or (:descriptor data) (:target-descriptor data)
-                                    (get-in data [:facts :descriptor]))
-             :semantic-tokens tokens
-             :diagnostics diagnostics
-             :editor-data {:semantic-tokens tokens
-                           :diagnostics (mapv #(editor-diagnostic source-text %)
-                                              diagnostics)}}))))
+                ;; A syntactically readable source can still fail selection.
+                ;; Keep its raw branches, without selecting a fallback.
+                raw (try (reader-conditionals/read-lossless-views! source-path source-text)
+                         (catch clojure.lang.ExceptionInfo _ nil))]
+            (inspect-view source-path source-text
+                          {:status :rejected :unselected-products raw
+                           :descriptor (or (:descriptor data) (:target-descriptor data)
+                                           (get-in data [:facts :descriptor]))
+                           :diagnostics diagnostics})))))
     (catch clojure.lang.ExceptionInfo error
       (let [diagnostic (assoc (ex-data error)
                               :id (or (:id (ex-data error)) "RC-TOOLING-PATH")
@@ -419,6 +444,7 @@
          :source-text nil
          :semantic-tokens []
          :diagnostics [diagnostic]
+         :lint-input (lint-input source-path nil nil [diagnostic])
          :editor-data {:semantic-tokens []
                        :diagnostics [(editor-diagnostic "" diagnostic)]}}))
     (catch Exception error
@@ -430,6 +456,7 @@
          :source-text nil
          :semantic-tokens []
          :diagnostics [diagnostic]
+         :lint-input (lint-input source-path nil nil [diagnostic])
          :editor-data {:semantic-tokens []
                        :diagnostics [(editor-diagnostic "" diagnostic)]}}))))
 
