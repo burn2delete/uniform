@@ -3709,7 +3709,10 @@
 (defn sh03-metadata-target-valid? [^CompilerDatum record]
   (let [kind (native-map-datum record :kind)
         value (native-map-datum record :value)]
+    ; Preserve a dispatch in the lossless tree. Projection checks the
+    ; single target slot and attaches metadata to the selected form.
     (if (scalar-id-member? [:symbol :list :vector :map :set
+                            :reader-conditional :reader-splice
                             :abbreviation :metadata-wrapper]
                            kind)
       true

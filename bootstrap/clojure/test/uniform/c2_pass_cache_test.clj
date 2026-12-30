@@ -1839,6 +1839,27 @@
       (let [rejection (try (read! source-path) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
         (is (= "C2-DELIMITER" (:id rejection)))))))
 
+(deftest current-r2-preserves-metadata-through-a-conditional-operator
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "metadata.uform")
+          path (str source)
+          read-current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [text]
+                    (spit (.toFile source) text :encoding "UTF-8")
+                    (with-build path [(r2-jvm-destination "22")] :reproducible
+                      #(read-current path)))
+          failure (fn [text]
+                    (try (read-at text) nil
+                         (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))
+          artifact (read-at "(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) yes no))")
+          form (first (:parsed-semantic-values artifact))]
+      (is (= '(quote (if test yes no)) form))
+      (is (true? (:m (meta (first form)))))
+      (is (= [0 0] (mapv :index (get-in artifact [:reader-selection :decisions]))))
+      (is (= "RC-POSITION" (failure "^:m #?@(:jvm [x])")))
+      (is (= "C2-METADATA" (failure "^:m #?(:jvm 1 :default x)"))))))
+
 (deftest current-r2-cache-keeps-raw-c2-independent-from-selection
   (with-temporary-directory [directory]
     (let [source-path (.getCanonicalPath
