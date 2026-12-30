@@ -153,6 +153,35 @@
         (is (= [3] (mapv :arity (:public-api-signatures report))))
         (is (= ["10" "7"] (first (run-score! path output))))))))
 
+(deftest portable-single-target-still-checks-each-version
+  (in-temporary-root
+    (fn [dir]
+      (let [source (io/file dir "jvm-versions.uform")
+            path (.getCanonicalPath source)
+            jvm22 (first (destinations "jvm"))
+            matrix [jvm22 (assoc-in jvm22 [:platforms :jvm] "23")]
+            policy {:target :jvm :profile :hosted :effects #{:error/raise}
+                    :capabilities #{} :safety :safe}]
+        (spit source
+              (str "(ns reader.example.versions (:profile :hosted) (:targets #{:jvm})\n"
+                   "  (:effects #{:error/raise}) (:capabilities #{})\n"
+                   "  (:safety :safe) (:exports [score]))\n"
+                   "(defn score [^I64 x ^I64 y]\n"
+                   "  #?(:jvm/v22 (+ x y) [:jvm/v21 _] (+ y x)))\n")
+              :encoding "UTF-8")
+        (let [product (application/with-destinations
+                        path matrix #(application/current-source-to-verified-mir path policy))
+              report (:portable-api product)
+              rows (:configurations report)]
+          (is (= :passed (:status report)))
+          (is (= #{:jvm} (:declared-targets report)))
+          (is (= matrix (mapv :descriptor rows)))
+          (is (= [0 1] (mapv #(get-in % [:decisions 0 :index]) rows)))
+          (is (= [2] (mapv :arity (:public-api-signatures report))))
+          (is (= #{(get-in product [:source :content-hash])} (set (map :source-hash rows))))
+          (is (= 2 (count (set (map :application-id rows)))))
+          (is (= 2 (count (set (map :checked-core-id rows))))))))))
+
 (def ^:private differing-exports
   (str "(ns reader.example.incompatible\n"
        "  (:profile :hosted) (:targets #{:jvm :js-ts})\n"
@@ -204,3 +233,69 @@
                  (mapv #(get-in error [:facts :uniform-comparison :facts % 0 :arity])
                        [:reference-signatures :observed-signatures])))
           (is (not (.exists output))))))))
+
+(defn- manual-codec [provider jvm?]
+  ;; Retain the same authority for comparison of the selected syntax.
+  ;; A plain R1 JS application cannot grant itself a dependency by doing so.
+  (str "(ns reader.example.codec (:profile :hosted) (:targets #{:jvm :js-ts})"
+       " (:requires [" provider " :as impl])"
+       (when jvm? " (:imports [example.jdk :as system :profile :hosted :boundary :interop])")
+       " (:effects #{}) (:capabilities #{}) (:exports [encode]) (:safety :safe))\n"
+       "(defn encode [^I64 value] (impl/encode value))"))
+
+(defn- dependency-observation [path text descriptor provider cache]
+  (let [jvm? (= :jvm (:target descriptor))
+        manual (manual-codec provider jvm?)
+        expected (mapv :form (bootstrap/read-source-form-records path manual))
+        expected-modules (cond-> [provider] jvm? (conj 'example.jdk))]
+    (application/with-destinations
+     path [descriptor]
+     (fn []
+       (let [seed (bootstrap/read-source-form-records path text)
+             analysis #(bootstrap/module-source-artifact-from-records path text %)
+             cold (analysis seed)
+             result (bootstrap/compiler-c2-reader-file-artifact-current-cached path cache)
+             active (:c2-reader-artifact result)
+             selected (bootstrap/c2-reader-artifact-top-level-records active)
+             replay (analysis selected)
+             fields [:module-dependency-graph :alias-table :import-export-table
+                     :profile-boundary-records :namespace-effect-summary
+                     :namespace-capability-summary :diagnostics]]
+         (is (= descriptor (get-in active [:reader-selection :descriptor])))
+         (is (= (:target descriptor) (get-in replay [:namespace-table 0 :target])))
+         (is (= expected (mapv :form seed) (mapv :form selected)))
+         (is (= expected-modules (mapv :module (get-in replay [:module-dependency-graph :dependencies]))))
+         (is (= (select-keys cold fields) (select-keys replay fields)))
+         (is (= [] (:diagnostics replay)))
+         {:raw-id (get-in result [:raw-c2-reader-artifact :artifact-id])
+          :key (get-in result [:cache-evidence :semantic-key-id])
+          :status (get-in result [:cache-evidence :status])
+          :active-id (:artifact-id active)})))))
+
+(deftest alternating-dependencies-reuse-only-the-raw-c2-entry
+  (in-temporary-root
+   (fn [dir]
+     (let [path (.getCanonicalPath (io/file (fixture "codec")))
+           source (slurp path :encoding "UTF-8")
+           jvm #(assoc-in (first (destinations "jvm")) [:platforms :jvm] %)
+           js (first (destinations "node"))
+           cases [[(jvm "11") 'example.codec.jvm] [js 'example.codec.portable]
+                  [(jvm "17") 'example.codec.jvm17] [js 'example.codec.portable]
+                  [(jvm "20") 'example.codec.jvm17] [js 'example.codec.portable]
+                  [(jvm "21") 'example.codec.jvm21] [js 'example.codec.portable]
+                  [(jvm "22") 'example.codec.jvm22] [js 'example.codec.portable]
+                  [(jvm "23") 'example.codec.jvm21] [js 'example.codec.portable]
+                  [(jvm "11") 'example.codec.jvm]]
+           observations (mapv (fn [[descriptor provider]]
+                                (testing (pr-str descriptor)
+                                  (dependency-observation path source descriptor provider
+                                                          (.getCanonicalPath dir))))
+                              cases)]
+       (is (= :stored (:status (first observations))))
+       (is (every? #(= :hit (:status %)) (rest observations)))
+       (doseq [field [:key :raw-id]]
+         (is (every? string? (map field observations)))
+         (is (apply = (map field observations))))
+       (is (= 7 (count (set (map :active-id observations)))))
+       (is (= (:active-id (first observations)) (:active-id (last observations))))
+       (is (apply = (map :active-id (take-nth 2 (rest observations)))))))))
