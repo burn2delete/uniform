@@ -1,0 +1,2 @@
+(ns example (:targets #{:jvm :made-up}))
+#?(:jvm 1 :default 2)

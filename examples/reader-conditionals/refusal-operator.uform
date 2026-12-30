@@ -1,0 +1,1 @@
+(^:m #?(:jvm let :default f) #?@(:jvm [[x 1]]) x)
