@@ -606,6 +606,11 @@
    :branches [{:selector :jvm} {:selector :default}]
    :values [[:ok] :single-form]
    :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "splice-selector-literal-precedes-next-payload"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector (probe)} {:selector :jvm}]
+   :values [[] 7]
+   :expect {:status :rejected :id "RC-SELECTOR"}}
   {:id "splice-no-match-is-a-selection-error"
    :descriptor :jvm-8 :mode :reproducible
    :branches [{:selector :node}] :values [[:node-only]]
@@ -1032,6 +1037,34 @@
           :datum {:kind :map :forms [:a 1 {:kind :splice
                                            :branches [{:selector :jvm :value [:b]}]}]}}
    :expect {:status :rejected :id "RC-MAP"}}
+  {:id "dormant-nonliteral-precedes-platform-lookup"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:jvm 1 :unregistered #?([:jvm (execute)] 2))"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm :value 1}
+                     {:selector :unregistered
+                      :value {:kind :conditional
+                              :branches [{:selector [:jvm (execute)] :value 2}]}}]}
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "nonliteral-precedes-splice-error-in-the-next-pair"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?@((execute) [] :jvm 7)]"
+   :tree [{:kind :splice :branches [{:selector (execute) :value []}
+                                   {:selector :jvm :value 7}]}]
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "splice-body-shape-precedes-nonliteral-in-the-same-pair"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?@((execute) 7)]"
+   :tree [{:kind :splice :branches [{:selector (execute) :value 7}]}]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "bare-symbol-grammar-follows-outer-platform-lookup"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:unregistered 1 :jvm #?(flag 2))"
+   :tree {:kind :conditional
+          :branches [{:selector :unregistered :value 1}
+                     {:selector :jvm :value {:kind :conditional
+                                             :branches [{:selector flag :value 2}]}}]}
+   :expect {:status :rejected :id "RC-UNKNOWN"}}
   {:id "splice-in-single-value-position-is-rejected"
    :descriptor :js-ts-linux-arm64-node :mode :reproducible
    :tree {:kind :binary
@@ -1058,6 +1091,18 @@
             :branches [{:selector :jvm
                         :value {:kind :authority-declaration :declaration :safety}}]}}
    :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "inactive-plural-profile-declaration-is-protected"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm :value 1}
+                     {:selector :default
+                      :value {:kind :authority-declaration :declaration :profiles}}]}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "nonliteral-selector-precedes-a-hidden-profile"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm
+                      :value {:kind :authority-declaration :declaration :profile}}
+                     {:selector [:linux (probe)] :value 2}]}
+   :expect {:status :rejected :id "RC-SELECTOR"}}
   {:id "conditional-capability-authority-rejected"
    :tree {:kind :module
           :forms [{:kind :splice

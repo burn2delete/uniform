@@ -282,6 +282,15 @@
           [["#?@(:jvm [(ns first) (ns second)])" "RC-AUTHORITY" "(ns first)"]
            ["#?@(:js-ts [(ns first) (ns second)] :default [(ns fallback)])"
             "RC-AUTHORITY" "(ns first)"]
+           ["(ns 42) #?(:jvm 1 :default #?([:jvm (probe)] 2))"
+            "RC-SELECTOR" "(probe)"]
+           ["(ns 42) #?@((probe) 7)" "RC-SPLICE" "7"]
+           ["(ns 42) #?@((probe) [] :jvm 7)" "RC-SELECTOR" "(probe)"]
+           ["(ns 42) #?(flag 1)" "RC-AUTHORITY" "42"]
+           ["(ns 42) #?(:unregistered 1)" "RC-AUTHORITY" "42"]
+           ["(ns 42) #?([:jvm :default] 1)" "RC-AUTHORITY" "42"]
+           ["(ns m #?(:jvm (:requires) :default (:profiles #{:hosted})))"
+            "RC-AUTHORITY" "(:profiles #{:hosted})"]
            ["(ns m (:target :jvm) #?@(:jvm [] :default [(ns hidden) (:safety :safe)]))"
             "RC-AUTHORITY" "(ns hidden)"]
            ["(ns m (:target :jvm) #?(:jvm (:requires) :default (ns hidden)))"
