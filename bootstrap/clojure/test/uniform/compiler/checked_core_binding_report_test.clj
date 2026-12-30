@@ -125,8 +125,8 @@
                     (is (= (get-in u ["key" "syntaxId"]) (get-in c5 ["rows" m "syntaxId"])))
                     (is (= (get-in b ["key" "bindingId"]) (get-in c5 ["rows" m "bindingId"])))
                     (is (= (get-in r ["key" "node"]) (get-in c6 ["expressions" n "node"]))))))))
-          (is (= "unaccounted-read"
-                 (:reason (refusal #(binding-report/project (update tables :locals pop) package)))))
+          (is (= "U03-BINDING-UNACCOUNTED-READ"
+                 (:id (refusal #(binding-report/project (update tables :locals pop) package)))))
           (is (= 5 (count (:lexical-definitions tables))))
           (is (= 5 (count (:resolved-uses tables))))
           (is (= 5 (count (:bindings tables))))
@@ -151,9 +151,10 @@
                                      package altered)))))))
           (testing "duplicated C5 read coordinates are ambiguous"
             (let [altered (update resolved :resolutions conj (first (:resolutions resolved)))]
-              (is (some? (refusal #(binding-report/producer-tables
-                                    source altered core (:verification producer)
-                                    package identities)))))
+              (is (= "U03-RESOLUTION-INDEX-PROJECTION-INPUT"
+                     (:id (refusal #(binding-report/producer-tables
+                                     source altered core (:verification producer)
+                                     package identities))))))
           (testing "resolved-vector ordinal is separate from sourceOrder"
             (let [reordered (update resolved :resolutions #(vec (reverse %)))
                   reordered-tables (binding-report/producer-tables
@@ -170,5 +171,5 @@
                         (mapv #(get-in % ["producerUse" "key" "symbolIndex"]) reordered-uses)))))
           (testing "wire report is closed over exact package identities"
             (let [altered (assoc-in package ["integrity" "coreId"] (:digest result))]
-              (is (= "portable-identity-mismatch"
-                     (:reason (refusal #(binding-report/project tables altered)))))))))))))
+              (is (= "U03-BINDING-PORTABLE-IDENTITY-MISMATCH"
+                     (:id (refusal #(binding-report/project tables altered)))))))))))))
