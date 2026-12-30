@@ -92,12 +92,13 @@ without guessing its OS or architecture. Explicit locks receive no extra
 facts from the compiler host. For a reproducible build, commit the
 descriptor alongside the source and pass it to every invocation.
 
-When a local inspection has no target, a single declared destination
-determines the selection. A source with no target clause uses the JVM
-default. For a plural declaration with more than one target, give
-`inspect`, `read` or `check` a destination. The compiler cannot infer
-which of those views you want from a preceding command. Local `run`
-and `compile` request the JVM by default. `fmt` can preserve alternatives
+For a local R2 inspection with no requested target, a single declared
+target determines the selection. A namespace without a target clause
+authorizes only the JVM. A headerless expression can use the requested
+destination, with JVM as the default. For a declaration with multiple
+targets, give `inspect`, `read` or `check` a destination. The compiler
+cannot infer the view from a preceding command. Local `run` and
+`compile` request the JVM by default. `fmt` can preserve alternatives
 without making a choice.
 
 ## Combining selectors and splicing
@@ -236,9 +237,14 @@ additional public emitter.
 
 Keep namespace identity, profile, authorized targets, provider grants,
 capabilities and safety outside conditionals. Even a hidden declaration
-in an inactive alternative is invalid. The shared M1 Checked Core
-contract remains unchanged. A `:core` declaration for the shared
-`#{:js-ts :silicon-i64}` program cannot select different implementations.
+in an inactive alternative is invalid. After checking the raw pairs,
+splice bodies and selector literals, the reader checks namespace identity
+and header clauses, the requested target and the remaining declarations.
+It visits alternatives and splice children in source order.
+
+The shared M1 Checked Core contract remains unchanged. A `:core`
+declaration for the shared `#{:js-ts :silicon-i64}` program cannot select
+different implementations.
 The existing target-policy command retains its separate authority.
 
 ## Reading, formatting and diagnostics
@@ -269,7 +275,9 @@ string content and line endings, then checks the complete occurrence
 tree and token sequence. `inspect` returns EDN with both form trees,
 the target descriptor, dispatch spans, active IDs, selected dependencies,
 exports, REPL forms, semantic tokens and editor diagnostics. The
-[`uniform.tooling.reader-conditionals` adapter](../bootstrap/clojure/src/uniform/tooling/reader_conditionals.clj)
+`--destination` option also reports the requested destination for an
+ordinary source file. This does not create a reader selection receipt.
+The [`uniform.tooling.reader-conditionals` adapter](../bootstrap/clojure/src/uniform/tooling/reader_conditionals.clj)
 also accepts an existing reader view. Selection precedes expansion, even
 under quotation. The following fields serve different callers.
 
@@ -294,6 +302,11 @@ receive reader diagnostics. A well-formed unresolved symbol in an inactive
 branch is never sent to name resolution. Fix `RC-TARGET` by matching the
 unconditional source declaration. Fix `RC-PORTABILITY` by checking both
 the matrix coverage and the reported export differences.
+
+For R2, [C5 resolution](phase-06-compiler-architecture/084-c5-name-resolution-and-namespace-analyzer-design.md)
+receives only the selected dependencies and references. Stage2 routes a
+reference to its module using the enclosing syntax span and verifies the
+selected occurrence within it.
 
 On a selected source reference such as the operator in
 `#?(:jvm (score x) :js-ts (other x))`, C5 reports the original token
@@ -327,7 +340,14 @@ of conditional occurrences. Each malformed selector fails the request.
 Only active occurrences can demand a match or missing platform version.
 Generated instructions contain no conditional syntax or platform decision.
 
-Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/f80e72c7d6933479bca1b8885383c64f2be9c654/reader-conditionals)
+The [SH03 reader](../bootstrap/uniform/src/uniform/bootstrap/reader.uform)
+recognizes dispatch tokens outside strings and comments. Ordinary files
+keep their original namespace checks. For a conditional file the raw
+product can hold unresolved clauses. The active C2 handoff checks the
+selected namespace, including on a raw cache hit. An invalid selected
+clause still prevents compilation.
+
+Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals)
 with sibling repositories. The test suite also contains a pinned copy of
 the shared cases for a standalone checkout. Set `UNIFORM_SPECS_ROOT` to the
 specs checkout if it has a different name or location, for example
@@ -355,7 +375,7 @@ The executable cases exercise the actual Stage2 bridge, including all
 across seven versions with both exact 21 and minimum 21. The generated
 comparison uses seed 190029 to check 5,000 selector and destination
 combinations against the reference. The
-[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/f80e72c7d6933479bca1b8885383c64f2be9c654/reader-conditionals/proofs)
+[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals/proofs)
 establish properties of the model. The [decimal comparison proof](../proofs/reader-conditionals/VersionRefinement.lean)
 compares a Lean implementation of the digit algorithm against that model
 for arbitrary strings. The [compiler receipt checker](../proofs/reader-conditionals/README.md)

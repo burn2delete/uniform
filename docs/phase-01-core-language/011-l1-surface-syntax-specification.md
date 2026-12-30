@@ -167,7 +167,7 @@ before quotation, dependency resolution or macro expansion.
 Each versioned atom uses `:platform/vN`. An inclusive minimum is the
 single atom `[:platform/vN _]`. A nonempty vector of atoms requires all
 of them. A nonempty vector of groups requires one group to match. The
-[shared grammar](https://github.com/burn2delete/uniform-specs/blob/f80e72c7d6933479bca1b8885383c64f2be9c654/reader-conditionals/README.md)
+[shared grammar](https://github.com/burn2delete/uniform-specs/blob/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals/README.md)
 defines grouping, normalization, selection order, validation and errors.
 
 ## Metadata

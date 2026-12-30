@@ -33,16 +33,24 @@ The suite requires a specific outcome for every
 [fixture](../../examples/reader-conditionals). Positive cases exercise JVM
 and JS namespace dependencies, two implementations of a portable module,
 nested bindings, version selection, quoted data, attached metadata and
-typed scalar JS code. The refusal
-cases cover unknown, unmatched and duplicate selectors, a missing version,
-conditional authority, splice shape and position, selected maps and bindings
+typed scalar JS code. A namespace without an explicit target accepts the
+JVM and rejects JS. Competing errors in the namespace header, the target
+request and spliced declarations must point at the first offending
+occurrence in [authority order](https://github.com/burn2delete/uniform-specs/blob/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals/README.md#namespace-authority-and-diagnostic-order).
+
+The reader checks each splice payload's outer container before inspecting
+that pair's selector literals. A list such as `(probe)` in a selector
+fails before namespace authority. A bare symbol such as `flag` reaches
+the later grammar check only if the namespace passes.
+
+The refusal cases cover unknown, unmatched and duplicate selectors, a
+missing version, conditional authority, splice shape and position, selected maps and bindings
 and unauthorized, unknown or unsupported declared targets. They also
 cover invalid metadata, reserved keys, single-form payloads and the order
 of failures in nested selections, maps and bindings. A malformed or
 unknown operand must be diagnosed before backend support, and a valid
 but unsupported alternative still fails even when the first one matches.
-One span follows a
-multibyte UTF-8 comment.
+One span follows a multibyte UTF-8 comment.
 
 In [quoted-occurrences.uform](../../examples/reader-conditionals/quoted-occurrences.uform)
 both configurations must pass C2 with two distinct original occurrences.
