@@ -150,6 +150,14 @@ selection or splice introduces equal quoted set members or equal quoted
 map keys, the compiler reports both original locations. Equal members
 in dormant alternatives remain available to editors.
 
+The first operand of a selected `let` or `loop` must be a vector of
+pattern and initializer pairs. The reader checks this operand before
+choosing any body alternatives. In `(let [#?@(:jvm [x])] #?(:js-ts lost))`
+on JVM, `RC-BINDING` points at the odd vector. An invalid pattern points
+at the pattern itself. Symbols, vectors and maps pass this initial check,
+including [annotated bindings](../examples/reader-conditionals/annotated-bindings.uform).
+Each compiler path retains its ordinary rules for destructuring.
+
 Parameter vectors, the name bound by `catch`, the expression tested by
 `match` or `when` and the initial operand of `->` each take one form.
 Use `#?` to choose an entire parameter vector. Splicing into the vector
@@ -347,7 +355,7 @@ product can hold unresolved clauses. The active C2 handoff checks the
 selected namespace, including on a raw cache hit. An invalid selected
 clause still prevents compilation.
 
-Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals)
+Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals)
 with sibling repositories. The test suite also contains a pinned copy of
 the shared cases for a standalone checkout. Set `UNIFORM_SPECS_ROOT` to the
 specs checkout if it has a different name or location, for example
@@ -375,7 +383,7 @@ The executable cases exercise the actual Stage2 bridge, including all
 across seven versions with both exact 21 and minimum 21. The generated
 comparison uses seed 190029 to check 5,000 selector and destination
 combinations against the reference. The
-[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals/proofs)
+[shared Lean proofs](https://github.com/burn2delete/uniform-specs/tree/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals/proofs)
 establish properties of the model. The [decimal comparison proof](../proofs/reader-conditionals/VersionRefinement.lean)
 compares a Lean implementation of the digit algorithm against that model
 for arbitrary strings. The [compiler receipt checker](../proofs/reader-conditionals/README.md)
@@ -427,30 +435,30 @@ process alternates which module goes first for 11 pairs. Each pair starts
 with fresh source contexts and empty plan caches. Each module must miss
 once, hit once, return the identical plan on the hit and print `exact`.
 
-These are development observations on a shared arm64 macOS host running
-OpenJDK 26.0.1. The table gives the median of the three process medians,
-in milliseconds. CPU time covers the calling thread. Other builds ran
-concurrently.
+Measurements of [compiler revision f1de7fd78](https://github.com/burn2delete/uniform/commit/f1de7fd787f651702e9d4ae855ea561516e7a694)
+used a shared arm64 macOS host running OpenJDK 26.0.1. Each time is the
+median of three process medians in milliseconds. CPU time covers the
+calling thread. Other builds ran concurrently.
 
 | Measurement | Manual | R2 |
 | --- | ---: | ---: |
 | Source bytes | 226 | 511 |
-| Cold plan CPU / elapsed | 154.214 / 179.471 | 174.473 / 213.765 |
-| Warm plan CPU / elapsed | 120.466 / 143.075 | 157.974 / 198.651 |
+| Cold plan CPU / elapsed | 215.638 / 467.740 | 243.379 / 530.727 |
+| Warm plan CPU / elapsed | 159.618 / 346.325 | 214.601 / 462.300 |
 | Stored cache preimage bytes | 241,575 | 255,762 |
 | Canonical plan bytes | 67,689 | 72,308 |
 | Selection receipt bytes | 0 | 4,582 |
 | Canonical function table bytes | 1,595 | 1,595 |
 
-On this input R2 added 13.1% cold and 31.1% warm calling-thread CPU
-time. Across the three runs the increases ranged from 11.5% to 13.8%
-cold and 24.5% to 43.6% warm. The warm path still reads and validates
+On this input R2 added 12.9% cold and 34.4% warm calling-thread CPU
+time. Across the three runs the increases ranged from 8.7% to 12.9%
+cold and 23.4% to 35.7% warm. The warm path still reads and validates
 the source. The instruction tables matched in all 33 pairs. The stored
 plan preimage grew 5.9%. Canonical sizes measure serialized encodings.
 
 Each of the three separate `--c2` processes used fresh on-disk SH03
-pass caches. The median size of the six files was 607,854 bytes for
-the manual program and 912,566 for R2, an increase of 50.1%. Both first
+pass caches. The median size of the six files was 608,439 bytes for
+the manual program and 913,491 for R2, an increase of 50.1%. Both first
 reads stored the raw tree. The second reads hit and reproduced the active
 products. Reusing the conditional entry for JVM 21 hit the same raw key
 and left its size unchanged. Its selected forms and active artifact ID
@@ -459,12 +467,12 @@ occurrences. Its exact size also depends on source paths.
 
 | SH03 pass cache | Manual CPU / elapsed, ms | R2 CPU / elapsed, ms |
 | --- | ---: | ---: |
-| First store | 5,113.019 / 8,199.803 | 4,822.551 / 7,137.937 |
-| Replay | 2,832.592 / 3,992.975 | 3,255.349 / 4,026.868 |
+| First store | 6,841.821 / 17,105.504 | 7,046.123 / 19,229.050 |
+| Replay | 4,062.110 / 9,528.012 | 4,010.100 / 7,791.602 |
 
-These SH03 times are medians of three paired samples. First-store
-elapsed time varied in both directions. The samples do not establish
-a speedup.
+These SH03 times are medians of three paired samples. First-store CPU
+time rose by 3.0%. Replay CPU time ranged from 6.2% lower to 15.0%
+higher than manual replay. The samples do not establish a speedup.
 
 ### Generated artifacts
 

@@ -36,9 +36,10 @@ nested bindings, version selection, quoted data, attached metadata and
 typed scalar JS code. A namespace without an explicit target accepts the
 JVM and rejects JS. Competing errors in the namespace header, the target
 request and spliced declarations must point at the first offending
-occurrence in [authority order](https://github.com/burn2delete/uniform-specs/blob/799554f252e583d8beb55fc73ad94e4543e2e959/reader-conditionals/README.md#namespace-authority-and-diagnostic-order).
+occurrence in [authority order](https://github.com/burn2delete/uniform-specs/blob/37219ed9dcefbb370b3ad0066bc0641299363fd2/reader-conditionals/README.md#namespace-authority-and-diagnostic-order).
 
-The reader checks each splice payload's outer container before inspecting
+The reader requires a complete pair list first. It then checks each
+splice payload's outer container before inspecting
 that pair's selector literals. A list such as `(probe)` in a selector
 fails before namespace authority. A bare symbol such as `flag` reaches
 the later grammar check only if the namespace passes.
@@ -50,7 +51,11 @@ cover invalid metadata, reserved keys, single-form payloads and the order
 of failures in nested selections, maps and bindings. A malformed or
 unknown operand must be diagnosed before backend support, and a valid
 but unsupported alternative still fails even when the first one matches.
-One span follows a multibyte UTF-8 comment.
+One span follows a multibyte UTF-8 comment. The selected binding cases
+require the first invalid pattern or odd vector to win over an unmatched
+body selector, including through metadata and conditional operators.
+The [quoted namespace example](../../examples/reader-conditionals/quoted-namespace.uform)
+checks that a namespace used as data cannot redefine the header.
 
 In [quoted-occurrences.uform](../../examples/reader-conditionals/quoted-occurrences.uform)
 both configurations must pass C2 with two distinct original occurrences.
@@ -73,7 +78,11 @@ proof stops before the datum equality check.
    decisions, occurrence relationships and authority. The runner compares
    both complete records except for the additional authenticated C2 binding.
    `verified_receipt_matches_manual_compilation` relates an accepted receipt
-   to the resulting manual forms and original root IDs. The suite rejects
+   to the resulting manual forms and original root IDs.
+   `verified_receipt_has_valid_destination` requires descriptor admission
+   even for a module with no dispatch. The checker and
+   `verified_receipt_preserves_manual_authority` compare the raw namespace
+   and protected occurrences retained by both projections. The suite rejects
    changes to selected syntax, a decision index, occurrence IDs or edges,
    a substituted lock bit and a different well-formed active artifact ID.
    The bridge also rejects a change to just the metadata on a selected
@@ -168,6 +177,11 @@ for these records. Execution of the Uniform compiler, its type checker,
 the host implementation and generated code remain outside this proof.
 
 ## Trust boundary
+
+The independent manual projection supplies a comparison for selected
+syntax and source occurrences. It checks the descriptor and declaration
+positions. Only `Admission.checkModule` checks the requested target against
+the module's grants. The receipt proof requires both checks to succeed.
 
 The [bridge](../../tools/uniform/reader/conditionals/proof_bridge.clj)
 checks the source digest, revision bindings and complete normalized
