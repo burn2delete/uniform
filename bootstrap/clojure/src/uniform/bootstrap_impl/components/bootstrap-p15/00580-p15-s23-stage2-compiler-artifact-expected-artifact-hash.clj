@@ -215,10 +215,18 @@
     plan))
 
 (defn- p15-s23-stage2-compiler-plan-from-source
-  [emitter artifact-source artifact-text module-routes map-order]
+  [emitter artifact-source artifact-text module-routes map-order purpose]
   (let [records (read-source-form-records artifact-source artifact-text)
         {:keys [reader-selection portable-api]}
-        (p15-s23-confirm-reader-build! artifact-source artifact-text)
+        (case purpose
+          :compiler-artifact
+          (p15-s23-confirm-reader-build! artifact-source artifact-text)
+          ;; One private input to C6-C10. Only the outer application can
+          ;; compare the completed per-destination products. Starting another
+          ;; checked application here would re-enter this very construction.
+          :scalar-ingress
+          (when-let [selection (reader-conditionals/receipt-for artifact-source artifact-text)]
+            {:reader-selection selection}))
         macro-artifact (macro-source-artifact-from-records artifact-source artifact-text records)
         module (assoc (:module macro-artifact)
                       :forms (:expanded-forms macro-artifact))
@@ -294,7 +302,8 @@
    (p15-s23-stage2-compiler-artifact-plan-raw emitter artifact-source artifact-text module-routes nil))
   ([emitter artifact-source artifact-text module-routes map-order]
    (let [compile! #(p15-s23-stage2-compiler-plan-from-source
-                    emitter artifact-source artifact-text module-routes map-order)]
+                    emitter artifact-source artifact-text module-routes map-order
+                    :compiler-artifact)]
      (if (and (string? artifact-text) (.contains ^String artifact-text "#?"))
        (reader-conditionals/with-request artifact-source nil compile!)
        (compile!)))))
